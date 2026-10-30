@@ -164,3 +164,14 @@ the requirement (§3). No citing question rose past its own margin.
 The frame's example phrase says what sets the case apart, the outcome kept
 for the steps. Gap -0.012, margin 0.088. Framing-example name faults 15 →
 26; the cause it aimed at did not fall.
+
+### Attempt x3, `2a878d7`: discarded
+
+Requirement 2 of the F-12 sample gains an example named by its case, the
+refusal in its last step. Gap 0.010, margin 0.080; pooled with 3 more runs
+a question of each wording, gap -0.013, margin 0.072. Names giving the
+outcome 14 → 11. Two discards in a row.
+
+Stopped before attempt x4: the judge's fault under
+`The agent writes an example §2` reads two ways (whether a name may say
+which side of the rule its case falls on), brought to the record keeper.
