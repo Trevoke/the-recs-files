@@ -142,3 +142,19 @@ under leash with `workflows/skills-realization/leash/write-skill-text.sh`,
 never as a subagent
 (`ADR-20261029-cfj8: Keep the evals' questions in a repository of their own, beside the project`).
 This plan names the questions and quotes none of them.
+
+## Log
+
+Baseline (`f68357d`, the three new questions re-run after `4b4a117` agreed
+to the old doc's own words): overdue-fines 3.000, borrowing-limit 3.083,
+drop-box-returns 2.750; every example in every run had no steps.
+Framing-example name faults, citing and stopping questions: 27.
+
+### Attempt x1, `17b411e`: kept
+
+The feature form names an example and plays it out in steps, the F-12
+sample carrying the form. Gap 0.501, margin 0.096 over 11 questions.
+overdue-fines 3.000 → 0.167, borrowing-limit 3.083 → 0.500; examples with
+no steps 84 → 0. Left: 14 names that give the outcome
+(`The agent writes an example §2`), 2 that narrate (§1), 2 steps beyond
+the requirement (§3). No citing question rose past its own margin.
