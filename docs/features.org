@@ -16,4 +16,4 @@
 
 * Proposed
 - F-20261030-t9vt :: [[./features/f-20261030-t9vt-the-agent-brings-the-record-keeper-at-most-one-situation-at-a-time-as-an-example-played-out-in-steps.org][The agent brings the record keeper at most one situation at a time, as an example played out in steps]]
-- F-20261030-vq9r :: [[./features/f-20261030-vq9r-the-agent-names-an-example-by-what-sets-its-case-apart-and-gives-a-feature-records-example-only-the-steps-its-requirement-turns-on.org][The agent names an example by what sets its case apart, and gives a feature record's example only the steps its requirement turns on]]
+- F-20261030-vq9r :: [[./features/f-20261030-vq9r-the-agent-writes-an-example.org][The agent writes an example]]

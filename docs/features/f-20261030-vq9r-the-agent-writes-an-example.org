@@ -1,4 +1,4 @@
-* F-20261030-vq9r The agent names an example by what sets its case apart, and gives a feature record's example only the steps its requirement turns on
+* F-20261030-vq9r The agent writes an example
 :PROPERTIES:
 :STATUS: Proposed
 :END:

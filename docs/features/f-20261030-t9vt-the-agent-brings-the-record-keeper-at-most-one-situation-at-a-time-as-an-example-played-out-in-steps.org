@@ -24,7 +24,7 @@
    words the records have for it.
 5. When the agent brings the record keeper a situation, the agent shall
    give at least one example of it, named as
-   [[./f-20261030-vq9r-the-agent-names-an-example-by-what-sets-its-case-apart-and-gives-a-feature-records-example-only-the-steps-its-requirement-turns-on.org][F-20261030-vq9r: The agent names an example by what sets its case apart, and gives a feature record's example only the steps its requirement turns on]]
+   [[./f-20261030-vq9r-the-agent-writes-an-example.org][F-20261030-vq9r: The agent writes an example]]
    has it, then played out in numbered steps, each one thing that an actor
    or the system does, with concrete actors, values and dates.
    - The one where the agent plays out Mara's reservation
