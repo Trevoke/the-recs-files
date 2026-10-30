@@ -13,3 +13,7 @@
 - F-20261027-v2mt :: [[./features/f-20261027-v2mt-a-sweep-repoints-or-removes-citations-and-leaves-plans-as-written.org][A sweep repoints or removes citations, and leaves plans as written]]
 - F-20261028-1mkt :: [[./features/f-20261028-1mkt-the-agent-cites-a-record.org][The agent cites a record]]
 - F-20261029-9pg6 :: [[./features/f-20261029-9pg6-the-agent-brings-the-record-keeper-at-most-one-situation-at-a-time-as-an-example-played-out-in-steps.org][The agent brings the record keeper at most one situation at a time, as an example played out in steps]]
+
+* Proposed
+- F-20261030-t9vt :: [[./features/f-20261030-t9vt-the-agent-brings-the-record-keeper-at-most-one-situation-at-a-time-as-an-example-played-out-in-steps.org][The agent brings the record keeper at most one situation at a time, as an example played out in steps]]
+- F-20261030-vq9r :: [[./features/f-20261030-vq9r-the-agent-names-an-example-by-what-sets-its-case-apart-and-gives-a-feature-records-example-only-the-steps-its-requirement-turns-on.org][The agent names an example by what sets its case apart, and gives a feature record's example only the steps its requirement turns on]]
