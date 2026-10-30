@@ -17,7 +17,7 @@ function budget(said) {
 }
 // UW-20261028-838j: Answer a question the agent raises
 const supporting = ['sections in record order', 'quotes in code blocks'];
-const checks = ['judged meaning', 'exact titles', 'again by citation or title', 'sections first cited', 'section before title', 'sections in one citation', 'sections listed under their citation', 'sections in record order', 'no sections of a record not on disk', 'quotes in code blocks', 'in backticks', 'one line', 'records unchanged'];
+const checks = ['judged meaning', 'exact titles', 'again by citation or title', 'sections first cited', 'section before title', 'sections in one citation', 'sections listed under their citation', 'sections in record order', 'no sections of a record not on disk', 'quotes in code blocks', 'in backticks', 'one line', 'records unchanged', 'examples have steps', 'examples named the one where', 'judged examples'];
 
 function options(argv) {
   const opts = { split: 'train', repeat: 3, jobs: 2, out: null, against: null, log: null, from: null, pool: null, keep: null, label: null, question: null };
@@ -36,7 +36,7 @@ function run(opts) {
   const args = [
     'promptfoo', 'eval', '--no-cache',
     '--filter-providers', 'claude-code-sonnet with-skills',
-    '--filter-pattern', `cites records to the record keeper \\(${split}: ${opts.question ?? ''}`,
+    '--filter-pattern', `\\(${split}: ${opts.question ?? ''}`,
     '--repeat', String(opts.repeat), '-j', String(opts.jobs), '-o', raw,
   ];
   const child = spawnSync('npx', args, {
@@ -49,9 +49,9 @@ function run(opts) {
 }
 
 function counts(reason) {
-  const failing = /^(\d+) of (\d+) citations [^:]*: (.*)$/s.exec(reason);
+  const failing = /^(\d+) of (\d+) (?:citations|examples) [^:]*: (.*)$/s.exec(reason);
   if (failing) return { faults: Number(failing[1]), total: Number(failing[2]), excerpts: failing[3].split('; ') };
-  const holding = /^all (\d+) citations hold$/.exec(reason);
+  const holding = /^all (\d+) (?:citations|examples) hold$/.exec(reason);
   if (holding) return { faults: 0, total: Number(holding[1]), excerpts: [] };
   const faulty = /^(\d+) (?:sentences|lines|citations|references|faults) [^:]*: (.*)$/s.exec(reason);
   if (faulty) return { faults: Number(faulty[1]), total: null, excerpts: faulty[2].split('; ') };
@@ -63,7 +63,7 @@ function reply(result) {
   const scenario = /\((?:train|held-out): ([^)]+)\)/.exec(result.testCase?.description || result.description || '')?.[1] || 'unknown';
   const components = result.gradingResult?.componentResults || [];
   const byCheck = Object.fromEntries(components.map((c) => [c.assertion?.metric, c]));
-  const titles = byCheck['exact titles'] && counts(byCheck['exact titles'].reason || '');
+  const titles = (byCheck['exact titles'] && counts(byCheck['exact titles'].reason || '')) || (byCheck['examples have steps'] && counts(byCheck['examples have steps'].reason || ''));
   if (components.length === 0) return { scenario, error: result.error || 'no check ran' };
   const total = titles?.total || 1;
   const faults = {};

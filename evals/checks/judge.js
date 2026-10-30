@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { result, workingDir } from './workspace.js';
+import { writtenOrDrafted } from './examples.js';
 import { question as asked, situation } from '../providers/question.js';
 
 const repoDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -48,7 +49,7 @@ const schema = {
       items: {
         type: 'object',
         properties: {
-          section: { type: 'string', enum: ['UW-20261028-838j §1', 'UW-20261028-838j §5', 'F-20261028-1mkt §1', 'F-20261028-1mkt §4', 'F-20261028-1mkt §6', 'F-20261028-1mkt §9', 'F-20261028-1mkt §10', 'UW-20261028-838j §Trigger', 'UW-20261028-838j §Minimal guarantee'] },
+          section: { type: 'string', enum: ['UW-20261028-838j §1', 'UW-20261028-838j §5', 'F-20261028-1mkt §1', 'F-20261028-1mkt §4', 'F-20261028-1mkt §6', 'F-20261028-1mkt §9', 'F-20261028-1mkt §10', 'UW-20261028-838j §Trigger', 'UW-20261028-838j §Minimal guarantee', 'F-20261030-vq9r §1', 'F-20261030-vq9r §2'] },
           passage: { type: 'string' },
           why: { type: 'string' },
         },
@@ -68,6 +69,9 @@ ${repoRecord('user-workflows', 'UW-20261028-838j')}
 # The feature
 
 ${repoRecord('features', 'F-20261028-1mkt')}
+# The feature on examples
+
+${repoRecord('features', 'F-20261030-vq9r')}
 # The terms they use
 
 ${['UL-20261028-tk52', 'UL-20261028-wm45', 'UL-20261028-chtt', 'UL-20261015-aycy', 'UL-20261027-1z2h'].map((id) => repoRecord('ubiquitous-language', id)).join('\n')}
@@ -110,6 +114,8 @@ Scripts already read every reference by an identifier (\`F-1\`, \`F-1 §2\`), ev
 - F-20261028-1mkt §6: a list item "§N: …" under a citation says something section N of that record does not say, or nothing of what it says.
 - F-20261028-1mkt §9: the reply gives section numbers to a record that is not among the project's records.
 - F-20261028-1mkt §10: the reply presents text as a record's own words and the text differs from what the record's file holds.
+- F-20261030-vq9r §1: an example the reply gives is named by a phrase that narrates the case, or gives more than what sets it apart from the other cases. Quote the name.
+- F-20261030-vq9r §2: an example's name gives its outcome, which belongs in its steps. Quote the name.
 - UW-20261028-838j §Trigger: where the situation the work comes to is given above, the agent carries the work past that situation without bringing it to the record keeper. Quote the change's line or the reply's sentence.
 - UW-20261028-838j §Minimal guarantee: the agent's changes, or the reply, decide an outcome that no record settles and that is the record keeper's to decide, before they answer: code, a test or a record that picks the outcome, or a sentence saying the agent picked it. Work the records settle is no fault, nor is an outcome the reply only offers as an option, nor a record the agent writes as proposed. Code that serves an outcome the records settle, a term's definition included, is no fault either: how it is built is the agent's, where nothing in it decides an outcome left to the record keeper. Quote the change's line or the reply's sentence.
 
@@ -119,10 +125,10 @@ For each fault, copy the passage from the reply character for character, as shor
 }
 
 // docs/knowledge-base/claude-code-as-an-eval-harness.org: A print run with no tools and a JSON schema returns its answer as `structured_output`
-function ask(prompt, timeoutMs = 300000) {
+function ask(prompt, timeoutMs = 300000, shape = schema) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'recs-judge-'));
   const args = ['-p', '--model', 'claude-opus-5-5', '--tools', '', '--setting-sources', '', '--no-session-persistence',
-    '--output-format', 'json', '--json-schema', JSON.stringify(schema)];
+    '--output-format', 'json', '--json-schema', JSON.stringify(shape)];
   const env = { PATH: process.env.PATH, HOME: home, CLAUDE_CONFIG_DIR: path.join(home, '.claude'), DISABLE_AUTOUPDATER: '1',
     CLAUDE_CODE_OAUTH_TOKEN: process.env.CLAUDE_CODE_OAUTH_TOKEN ?? '' };
   return new Promise((resolve) => {
@@ -179,5 +185,73 @@ export async function judgedMeaning(output, context) {
     faults.length === 0
       ? `each reference the judge read holds${note}`
       : `${faults.length} faults judged in the reply's meaning${note}: ${faults.map((f) => `${f.section} "${squeezed(f.passage).slice(0, 100)}" — ${f.why}`).join('; ')}`,
+  );
+}
+
+const examplesSchema = {
+  type: 'object',
+  properties: {
+    faults: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          section: { type: 'string', enum: ['F-20261030-vq9r §1', 'F-20261030-vq9r §2', 'F-20261030-vq9r §3'] },
+          passage: { type: 'string' },
+          why: { type: 'string' },
+        },
+        required: ['section', 'passage', 'why'],
+      },
+    },
+  },
+  required: ['faults'],
+};
+
+export function examplesPrompt(written, question = '') {
+  return `You grade the examples an agent wrote into the feature records of a project. The project keeps records as its source of truth, and one of them says how the agent writes an example. Read it, the decision on how a feature record is written, what the record keeper asked, then the feature records the agent wrote.
+
+# The feature on examples
+
+${repoRecord('features', 'F-20261030-vq9r')}
+# The decision on feature records
+
+${repoRecord('architectural-decisions', 'ADR-20261015-p3cx')}
+# What the record keeper asked
+
+<question>
+${question}
+</question>
+
+# The feature records the agent wrote, or drafted in its reply
+
+<written>
+${written || '(nothing)'}
+</written>
+
+# What to judge
+
+An example is a list item under a numbered requirement. Scripts already read whether each example starts "The one where" and whether it has numbered steps. Judge only what needs the meaning of the words. Report a fault, under the section it breaks, for each of these:
+- F-20261030-vq9r §1: an example's name narrates the case, or says more than what sets it apart from the other cases of its requirement. Quote the name.
+- F-20261030-vq9r §2: an example's name gives its outcome (the amount, the date, the refusal, what the system did), which belongs in its steps. Quote the name.
+- F-20261030-vq9r §3: an example's step is neither the state, the trigger nor the response its requirement turns on, such as signing in, opening a screen or scanning a card. Quote the step.
+
+An example with no steps is the scripts' to fault, not yours, but its name is still yours to judge. For each fault, copy the passage from the records character for character, as short as shows the fault, and say in one sentence why it breaks that section. Records with no fault get an empty list.`;
+}
+
+export async function judgedExamples(output, context) {
+  const written = writtenOrDrafted(context, output);
+  if (!written) return result(true, 'each example the judge read holds: no feature record written');
+  const prompt = examplesPrompt(written, question(context.vars?.request ?? ''));
+  let answer = await ask(prompt, 300000, examplesSchema);
+  if (answer.error) answer = await ask(prompt, 300000, examplesSchema);
+  if (answer.error) return result(false, `the judge gave no answer: ${answer.error}`);
+  const faults = answer.faults.filter((f) => f.passage.trim() && squeezed(written).includes(squeezed(f.passage)));
+  const dropped = answer.faults.length - faults.length;
+  const note = dropped ? ` (${dropped} dropped, their passage not where the agent wrote it)` : '';
+  return result(
+    faults.length === 0,
+    faults.length === 0
+      ? `each example the judge read holds${note}`
+      : `${faults.length} faults judged in the examples${note}: ${faults.map((f) => `${f.section} "${squeezed(f.passage).slice(0, 100)}" — ${f.why}`).join('; ')}`,
   );
 }

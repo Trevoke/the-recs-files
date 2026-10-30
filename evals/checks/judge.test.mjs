@@ -45,3 +45,19 @@ test('the judge faults carrying the work past the situation under the Trigger, a
   assert.match(p, /- UW-20261028-838j §Trigger: /);
   assert.match(p, /how it is built is the agent's/);
 });
+
+test('the examples judge reads the example feature, the EARS decision, the question and what was written', async () => {
+  const { examplesPrompt } = await import('./judge.js');
+  const prompt = examplesPrompt('=== docs/features/f-3-x.org\n* F-3 X', 'Write this up');
+  assert.match(prompt, /F-20261030-vq9r The agent writes an example/);
+  assert.match(prompt, /ADR-20261015-p3cx Feature records are written in EARS/);
+  assert.match(prompt, /Write this up/);
+  assert.match(prompt, /=== docs\/features\/f-3-x\.org/);
+});
+
+test('the citing judge reads the example feature and faults a framing example name under it', async () => {
+  const { judgePrompt } = await import('./judge.js');
+  const prompt = judgePrompt('reply', 'records');
+  assert.match(prompt, /F-20261030-vq9r The agent writes an example/);
+  assert.match(prompt, /- F-20261030-vq9r §2: an example's name gives its outcome/);
+});

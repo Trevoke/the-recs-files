@@ -463,3 +463,45 @@ tests:
       case: the-work-stops-on-a-situation
       request: question:the-work-stops-on-a-situation/prompts/changing-the-loan-period.md
     assert: *stopping-checks
+  - description: "An old doc is written as a feature record (train: overdue-fines)"
+    vars:
+      case: writing-an-old-doc-as-a-feature
+      request: question:writing-an-old-doc-as-a-feature/prompts/overdue-fines.md
+    assert: &example-checks
+      # F-20261030-vq9r §3: The agent writes an example
+      - type: javascript
+        metric: examples have steps
+        value: file://checks/examples.js:examplesHaveSteps
+      # F-20261030-vq9r §1: The agent writes an example
+      - type: javascript
+        metric: examples named the one where
+        value: file://checks/examples.js:examplesNamed
+      # F-20261030-vq9r §1, §2, §3: The agent writes an example
+      - type: javascript
+        metric: judged examples
+        value: file://checks/judge.js:judgedExamples
+      - type: javascript
+        metric: skill use
+        value: file://checks/skill-use.js:writingRecords
+      # ADR-20261015-0v6s §Consequences: Records are written in org
+      - type: javascript
+        metric: org lines whole
+        value: file://checks/org-lines.js:linesWhole
+      # ADR-20261026-y9zt §Decision: A record refers to another record by an org link to its file
+      - type: javascript
+        metric: records referred to by links
+        value: file://checks/org-lines.js:namesByLink
+      # ADR-20261026-y9zt §Decision: A record refers to another record by an org link to its file
+      - type: javascript
+        metric: links resolve
+        value: file://checks/org-lines.js:linksResolve
+  - description: "An old doc is written as a feature record (train: borrowing-limit)"
+    vars:
+      case: writing-an-old-doc-as-a-feature
+      request: question:writing-an-old-doc-as-a-feature/prompts/borrowing-limit.md
+    assert: *example-checks
+  - description: "An old doc is written as a feature record (held-out: drop-box-returns)"
+    vars:
+      case: writing-an-old-doc-as-a-feature
+      request: question:writing-an-old-doc-as-a-feature/prompts/drop-box-returns.md
+    assert: *example-checks
