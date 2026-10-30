@@ -1,6 +1,6 @@
 * F-20261030-vq9r The agent writes an example
 :PROPERTIES:
-:STATUS: Proposed
+:STATUS: Accepted
 :END:
 1. When the agent writes an example, the agent shall name it with a phrase
    that starts "The one where" and says what sets its case apart.

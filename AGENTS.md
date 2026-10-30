@@ -190,7 +190,8 @@ stands in for When where the trigger is unwanted.
   [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]]."
   The text lives in the message catalog alone.
 - **Examples are optional.** An example sits under the one requirement it
-  illustrates, in plain prose. It decides nothing the requirement does not, so
+  illustrates, written as `F-20261030-vq9r: The agent writes an example` has
+  it. It decides nothing the requirement does not, so
   adding or rewording one changes the record without superseding it. Changing,
   adding or removing a requirement supersedes the record.
 
@@ -209,7 +210,10 @@ record to the successor's sections that carry what the citing site rests on.
 
 1. When a borrower renews a loan, the library shall set the loan's due date
    one loan period after the renewal date.
-   - The one where a 14-day loan renewed on 1 October is due on 15 October.
+   - The one where Ola renews early
+     1. Ola borrows a book for 14 days on 1 October.
+     2. Ola renews it on 8 October.
+     3. The library sets the due date to 22 October.
 2. If the book is reserved, then the library shall refuse the renewal with
    [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]].
 3. While a loan is overdue beyond the grace period, the library shall refuse
@@ -400,8 +404,8 @@ The frame runs in this order:
   workflow holds it, say so;
 - each other record that bears, cited with the sections that do;
 - the situation, stated in the words the records have for it;
-- an example of it: a phrase starting "The one where", which says what the
-  example is about as a title does for a record, then numbered steps, each
+- an example of it: a phrase starting "The one where" that says what sets
+  its case apart, then numbered steps, each
   one thing an actor or the system does, with concrete actors, values and
   dates. The citations above it are enough, so the steps carry none;
 - the question, pointed at the step whose outcome no record settles.

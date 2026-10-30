@@ -10,8 +10,10 @@
    [[../ubiquitous-language/ul-20261026-3m08-identifier.org][UL-20261026-3m08: Identifier]]
    made of its category's prefix, the UTC date of the draft, and four
    characters drawn at random from lowercase Crockford base32.
-   - The one where an architectural decision drafted on 26 October 2026
-     is ADR-20261026-kzx5.
+   - The one where an architectural decision is drafted
+     1. The agent drafts an architectural decision on 26 October 2026.
+     2. The agent draws the four characters kzx5.
+     3. The agent gives the record the identifier ADR-20261026-kzx5.
 3. If a record file in its category's directory already carries the drawn
    identifier, then the agent shall draw again.
 4. The agent shall give a record's file, its heading and its line in the
