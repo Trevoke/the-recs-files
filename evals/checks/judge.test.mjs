@@ -61,3 +61,10 @@ test('the citing judge reads the example feature and faults a framing example na
   assert.match(prompt, /F-20261030-vq9r The agent writes an example/);
   assert.match(prompt, /- F-20261030-vq9r §2: an example's name gives its outcome/);
 });
+
+test('both judges let a name say which side of a rule its case falls on', async () => {
+  const { judgePrompt, examplesPrompt } = await import('./judge.js');
+  for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
+    assert.match(prompt, /- F-20261030-vq9r §2: [^\n]*which side of a rule its case falls on[^\n]*gives no outcome/);
+  }
+});
