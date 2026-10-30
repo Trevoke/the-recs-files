@@ -158,3 +158,9 @@ overdue-fines 3.000 → 0.167, borrowing-limit 3.083 → 0.500; examples with
 no steps 84 → 0. Left: 14 names that give the outcome
 (`The agent writes an example §2`), 2 that narrate (§1), 2 steps beyond
 the requirement (§3). No citing question rose past its own margin.
+
+### Attempt x2, `0fd6ce8`: discarded
+
+The frame's example phrase says what sets the case apart, the outcome kept
+for the steps. Gap -0.012, margin 0.088. Framing-example name faults 15 →
+26; the cause it aimed at did not fall.
