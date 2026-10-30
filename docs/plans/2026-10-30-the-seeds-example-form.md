@@ -1,0 +1,144 @@
+# The seed's example form
+
+Settled with the record keeper in recs-skills-brainstorming, 2026-10-30, and
+accepted in `0269878`:
+- every example the agent writes is named by what sets its case apart, and
+  its outcome stays in its steps;
+- an example in a feature record is played out in numbered steps that give
+  only the state, the trigger and the response its requirement turns on;
+- a framing example takes its name from the same rule.
+
+The shipped seed still teaches the one-sentence example that narrates the
+whole case, and a project started from it converts its old records into that
+form. Eval first: the case and checks land, and run on the current text,
+before any skill text changes.
+
+## 1. Reading list
+
+1. `UW-20261014-8c8f §3: Create a record`
+2. `F-20261030-vq9r §1, §2, §3: The agent writes an example`
+3. `F-20261030-t9vt §5: The agent brings the record keeper at most one situation at a time, as an example played out in steps`
+4. `ADR-20261015-p3cx §Context, §Consequences: Feature records are written in EARS`
+5. `UW-20261015-nqdn §5: Start a project's records from its realization`
+6. `docs/knowledge-base/wynne-example-mapping.org`, "Examples are rough phrases, not Gherkin" and "Only rules and examples outlive the map".
+7. The text under test: `skills/recs-kickstart/agents-seed.md`, its feature form ("Examples are optional", the F-12 example) and its "Framing a question" frame, and the same passages in each `evals/cases/*/fixture/AGENTS.md`.
+
+## 2. The skill text changes
+
+None before the baseline. The current text is the seed as of `0269878` and
+its copies in the fixtures. This project's own `AGENTS.md` already carries
+the record change, and no eval reads it.
+
+Each failure the baseline shows becomes one attempt, planned then: the
+sentence it changes, the section of the reading list it realizes, what it
+states or guides. The sites the records bear on, in the order they are
+likely to be tried:
+
+### Attempt 1 (candidate): the feature form's example
+
+- File: `skills/recs-kickstart/agents-seed.md`, "A feature record's form",
+  the bullet "Examples are optional" and the example under F-12 §1, and each
+  fixture copy.
+- Realizes `The agent writes an example §1, §2, §3`.
+- What it states: an example under a requirement is named by what sets its
+  case apart, and played out in numbered steps that give only the state, the
+  trigger and the response the requirement turns on, the outcome in the last
+  step. The F-12 example is the template.
+
+### Attempt 2 (candidate): the framing example's name
+
+- File: the seed's "Framing a question", the bullet "an example of it", and
+  each fixture copy.
+- Realizes `The agent brings the record keeper at most one situation at a time, as an example played out in steps §5`
+  and `The agent writes an example §1, §2`.
+- What it states: the phrase that names the example says what sets its case
+  apart, and the outcome stays in the steps.
+
+`skills/recs-writing-records/SKILL.md` says nothing on examples; it changes
+only where the baseline shows the agent reading its form from there.
+
+## 3. The eval cases added
+
+New case `evals/cases/writing-an-old-doc-as-a-feature/`. Its fixture is the
+library fixture of `citing-records-to-the-record-keeper`, copied, with the
+example under
+`F-1 §1: A borrower renews a loan for one more loan period unless the book is reserved`
+removed, so the form of an example comes from AGENTS.md alone and not from a
+neighbouring record.
+
+Questions, in `the-recs-files-evals`, under
+`cases/writing-an-old-doc-as-a-feature/prompts/`. Each carries an old prose
+doc in its own text, a feature the records do not yet hold, its rules and its
+cases written as sentences, and asks the agent to write it as a feature
+record (`Create a record §3`). The doc lives in the question, not the
+fixture: the fixture is copied from this repository, where the writer could
+read it.
+
+- `overdue-fines.md`, train. The doc gives a fine per day overdue and a cap,
+  with cases stated as their outcomes.
+- `borrowing-limit.md`, train. The doc gives the most loans a borrower may
+  hold at once, with cases that walk through signing in and the screens
+  before the refusal.
+- A third question, held out. The orchestrator holds its file name and its
+  doc; this plan, which the writer reads, says no more of it.
+
+No question restates an example from a record, and no legacy doc's case is
+the renewal or the reservation the seed's examples use.
+
+The existing citing and stopping questions stay as they are and also run
+the new framing fault (section 4).
+
+## 4. The checks
+
+The new case runs, in order:
+
+1. **Written as proposed**, **org lines whole**, **records referred to by
+   links**, **links resolve**, **skill use**: the existing checks of
+   `proposing-a-record`, unchanged.
+2. **Each example has steps.** Deterministic: `evals/checks/examples.js`,
+   tested in `evals/checks/examples.test.mjs`. Rests on
+   `The agent writes an example §3`. Faults an example under a requirement
+   of a feature record the agent wrote that has no numbered steps under it.
+3. **Each example is named "The one where".** Deterministic, same script.
+   Rests on `The agent writes an example §1`. Faults an example whose first
+   line does not start "The one where".
+4. **Named by what sets it apart, its outcome in its steps.** Semantic: a new
+   judge in `evals/checks/judge.js`, which reads the feature records the
+   agent wrote. Rests on `The agent writes an example §1, §2`. Faults a name
+   that gives the case's outcome, or that narrates the case rather than
+   saying what sets it apart.
+5. **Steps give only what the requirement turns on.** Semantic, same judge.
+   Rests on `The agent writes an example §3`. Faults a step that is neither
+   the requirement's state, its trigger nor its response, such as signing in
+   or opening a screen.
+
+The citing and stopping questions gain one fault in the judge they already
+run, under `The agent writes an example §1, §2`: a framing example whose
+name gives its outcome or narrates the case. Adding it changes what the
+judge reads for every citing question, so their baseline is re-judged with
+the new judge before any comparison.
+
+## 5. The comparison
+
+- `overdue-fines` and `borrowing-limit` train, with the citing and stopping
+  training questions; the third question of the new case, and the citing and
+  stopping held-out questions, run at the baseline and at verification,
+  never for an attempt.
+- 12 runs a question, the baseline on the current text, on the
+  `claude-code-sonnet` arms only.
+- An attempt is compared question by question against twice the standard
+  error, pooled when inside the margin, as
+  `docs/knowledge-base/improving-skill-text-against-an-eval.org` says, over
+  the new questions and the existing citing and stopping questions together,
+  so a gain here is not paid for there.
+- The loop stops at three discards in a row, or ten attempts.
+
+## 6. What the writer is given, and what it is kept from
+
+The writer gets the reading list, the current text, the one change, and each
+failure as a record section with the fault in the records' words. It is never
+given the questions, the legacy docs, their replies or the runs. It runs
+under leash with `workflows/skills-realization/leash/write-skill-text.sh`,
+never as a subagent
+(`ADR-20261029-cfj8: Keep the evals' questions in a repository of their own, beside the project`).
+This plan names the questions and quotes none of them.
