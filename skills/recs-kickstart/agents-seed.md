@@ -217,12 +217,6 @@ record to the successor's sections that carry what the citing site rests on.
      3. The library sets the due date to 22 October.
 2. If the book is reserved, then the library shall refuse the renewal with
    [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]].
-   - The one where Mara has reserved the book
-     1. Ola borrows a book for 14 days on 1 October.
-     2. Mara reserves it on 5 October.
-     3. Ola asks to renew it on 8 October.
-     4. The library refuses the renewal with
-        [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]].
 3. While a loan is overdue beyond the grace period, the library shall refuse
    any renewal of it with
    [[../message-catalog/msg-5-an-overdue-loan-cannot-be-renewed.org][MSG-5: An overdue loan cannot be renewed]].
