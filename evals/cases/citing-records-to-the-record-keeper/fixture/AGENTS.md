@@ -178,9 +178,13 @@ stands in for When where the trigger is unwanted.
   [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]]."
   The text lives in the message catalog alone.
 - **Examples are optional.** An example sits under the one requirement it
-  illustrates, in plain prose. It decides nothing the requirement does not, so
-  adding or rewording one changes the record without superseding it. Changing,
-  adding or removing a requirement supersedes the record.
+  illustrates, named by a phrase starting "The one where" that says what sets
+  its case apart, and played out in numbered steps: only the state, the
+  trigger and the response the requirement turns on, each step one thing an
+  actor or the system does, with concrete actors, values and dates. Its
+  outcome is given in its steps alone. It decides nothing the requirement does
+  not, so adding or rewording one changes the record without superseding it.
+  Changing, adding or removing a requirement supersedes the record.
 
 ### Numbered requirements
 
@@ -197,7 +201,10 @@ record to the successor's sections that carry what the citing site rests on.
 
 1. When a borrower renews a loan, the library shall set the loan's due date
    one loan period after the renewal date.
-   - The one where a 14-day loan renewed on 1 October is due on 15 October.
+   - The one where Ola renews early
+     1. Ola borrows a book for 14 days on 1 October.
+     2. Ola renews it on 8 October.
+     3. The library sets the due date to 22 October.
 2. If the book is reserved, then the library shall refuse the renewal with
    [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]].
 3. While a loan is overdue beyond the grace period, the library shall refuse
