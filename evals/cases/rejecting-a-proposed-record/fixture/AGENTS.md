@@ -195,8 +195,8 @@ The frame runs in this order:
   workflow holds it, say so;
 - each other record that bears, cited with the sections that do;
 - the situation, stated in the words the records have for it;
-- an example of it: a phrase starting "The one where", which says what the
-  example is about as a title does for a record, then numbered steps, each
+- an example of it: a phrase starting "The one where" that says what sets
+  its case apart, in words understood without its steps, then numbered steps, each
   one thing an actor or the system does, with concrete actors, values and
   dates. The citations above it are enough, so the steps carry none;
 - the question, pointed at the step whose outcome no record settles.
@@ -226,8 +226,8 @@ Also open: no record says how long a reservation holds a widget.
 
 Where the decision is a choice between options, the one example is played out
 under each option with the same actors, values and dates, so that only the
-option changes: the one where Ola frobnicates widget 17 a fourth time, step 4
-refusing under a fixed limit of three and frobnicating under a limit the
+option changes. In the one where Ola frobnicates a widget a fourth time, step 4
+refuses under a fixed limit of three and frobnicates under a limit the
 record keeper sets at five.
 
 One situation at a time: the one the work stops on, or the one the record
