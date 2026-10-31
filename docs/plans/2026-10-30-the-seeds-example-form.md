@@ -175,3 +175,12 @@ outcome 14 → 11. Two discards in a row.
 Stopped before attempt x4: the judge's fault under
 `The agent writes an example §2` reads two ways (whether a name may say
 which side of the rule its case falls on), brought to the record keeper.
+
+### Re-judged after `ed26e93`
+
+The record keeper settled that a name saying which side of a rule its case
+falls on gives no outcome; the judges' §2 fault now reads the system's
+response alone. Re-judged on the same replies: x1 0.615 (overdue-fines 0,
+borrowing-limit 0.542; 13 example faults, all names giving the response,
+"is lent", "is refused"). x2 gap -0.045, margin 0.083; x3 gap -0.007,
+margin 0.077: both stay discarded. Framing-name faults x1 11, x2 21, x3 11.
