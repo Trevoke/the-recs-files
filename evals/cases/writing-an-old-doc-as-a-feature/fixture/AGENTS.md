@@ -182,8 +182,8 @@ stands in for When where the trigger is unwanted.
   its case apart, and played out in numbered steps: only the state, the
   trigger and the response the requirement turns on, each step one thing an
   actor or the system does, with concrete actors, values and dates. Its
-  outcome, the response the requirement turns on, is its last step, and the
-  name never states it. It decides nothing the requirement does not, so
+  outcome, the response the requirement turns on, is given in its steps, and
+  the name never states it. It decides nothing the requirement does not, so
   adding or rewording one changes the record without superseding it.
   Changing, adding or removing a requirement supersedes the record.
 
