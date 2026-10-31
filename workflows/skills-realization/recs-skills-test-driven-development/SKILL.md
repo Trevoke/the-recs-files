@@ -5,8 +5,9 @@ description: Use for each attempt at this project's skill text — the eval case
 
 # The eval-first loop for skill text
 
-Carries `UW-20261015-nkb5 §5: Realize a change to the system`: each step is
-checked against the records it cites, and the check comes first.
+Carries `UW-20261015-nkb5 §5, 5a: Realize a change to the system`: each step
+is checked against the records it cites, the check comes first, and the cause
+of each fault is found before the text changes again.
 
 **Core principle:** if the check did not fail on the current text, it does
 not check the change. A check reads a record section; a score is what the
@@ -19,6 +20,8 @@ RED:     write or change the case or check; run it on the current text;
          see it fail, and count how
 GREEN:   the writer changes the text, once
 COMPARE: run the training questions; compare question by question
+SORT:    put each fault under its cause; fix what is not the text's; write
+         what the run established
 ```
 
 **RED — the eval first.**
@@ -52,10 +55,34 @@ more and judge the pooled replies; otherwise revert. Each cause the attempt
 aimed at falls, and no other rises, beside the score. The held-out questions
 run only at verification.
 
+**SORT — after each verdict, before the next attempt.**
+- Read the failing replies in full: every one of a question whose score the
+  attempt was aimed at and did not move, and enough of the rest to see each
+  kind of fault. A count says where to read, never why.
+- Put each fault under the cause that produced it, and count them:
+
+| Cause | What it means | Its fix |
+|---|---|---|
+| The text | The skill text led the agent there | An attempt |
+| A check | A script faults more or less than its record says | Fix the check, with the record keeper where the record reads two ways |
+| The judge | The judge reads a section differently from the record keeper | Settle the reading with the record keeper, then re-judge the stored replies |
+| The question | The question stops the agent before what it measures, or lets it skip it | Change the question and re-run its baseline |
+| The fixture | The fixture's records contradict the house form or the case | Fix the fixture |
+| The comparison | The verdict is set by questions the cause never appears in | Amend the plan's comparison with the record keeper |
+| The brief | The brief asks for more or less than the record | Rewrite the brief from the record |
+
+- Every cause but the text is fixed first; the next attempt waits for it.
+  A fault under the judge or a check re-judges the verdicts it touched.
+- The table of causes and their counts goes in the attempt log. What a run
+  established, at the cost of a run, goes in
+  `docs/knowledge-base/improving-skill-text-against-an-eval.org` under a
+  heading that says it, with the commits and runs it rests on.
+
 ## Never
 
 - change the text and the check in one attempt;
 - run the writer as a subagent; under leash it is refused the questions,
   the replies and the runs, and nothing else refuses it;
 - hand a writer a question, a reply, or a run;
-- keep an attempt the margin does not clear.
+- keep an attempt the margin does not clear;
+- choose the next attempt from fault counts alone, before the faults are sorted.

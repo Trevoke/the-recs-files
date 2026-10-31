@@ -59,6 +59,15 @@ read of `the-recs-files-evals`, of `evals/runs/` and of the history of
 `evals/cases/`
 (`ADR-20261029-cfj8: Keep the evals' questions in a repository of their own, beside the project`).
 
+**7. What earlier loops established.** Read
+`docs/knowledge-base/improving-skill-text-against-an-eval.org` before the
+plan's eval is written. For each cause it records other than the text, the
+plan says how this eval stands against it: the reading each judge fault takes
+of its section, put to the record keeper where the section reads two ways;
+whether a question can stop before what it measures, or a reply can draft
+what it measures where no check reads it; which questions the comparison
+spans, so a cause is judged where it appears.
+
 ## Handoff
 
 The plan is run by `recs-skills-executing-plans`, each attempt through
