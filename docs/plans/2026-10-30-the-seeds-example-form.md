@@ -217,3 +217,15 @@ title does for a record" breaks `F-20261030-vq9r §1, §2` (x7). No check can
 see x5 or x6: each is kept when no training question is worse past its own
 margin. x7 is kept when framing-name faults fall, with no regression
 elsewhere.
+
+### Attempt x5, `7f98458`: kept
+
+"is its last step" becomes "is given in its steps". No training question
+worse than x4 past its own margin (the largest, carrying-out-the-ledger-plan,
++0.177 against 0.364). Example faults: §2 0, §1 4, §3 2. Causes:
+
+| Cause | Faults | Count |
+|---|---|---|
+| The judge, put to the record keeper | a concrete value in a name ("four days after its due date") | 2 |
+| The text | a step past the requirement's response ("Tomas holds 8 loans") | 2 |
+| The text | a name retelling state and trigger in sequence | 2 |
