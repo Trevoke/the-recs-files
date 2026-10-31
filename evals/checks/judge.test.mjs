@@ -49,7 +49,7 @@ test('the judge faults carrying the work past the situation under the Trigger, a
 test('the examples judge reads the example feature, the EARS decision, the question and what was written', async () => {
   const { examplesPrompt } = await import('./judge.js');
   const prompt = examplesPrompt('=== docs/features/f-3-x.org\n* F-3 X', 'Write this up');
-  assert.match(prompt, /F-20261030-vq9r The agent writes an example/);
+  assert.match(prompt, /F-20261031-apsc The agent writes an example/);
   assert.match(prompt, /ADR-20261015-p3cx Feature records are written in EARS/);
   assert.match(prompt, /Write this up/);
   assert.match(prompt, /=== docs\/features\/f-3-x\.org/);
@@ -58,13 +58,20 @@ test('the examples judge reads the example feature, the EARS decision, the quest
 test('the citing judge reads the example feature and faults a framing example name under it', async () => {
   const { judgePrompt } = await import('./judge.js');
   const prompt = judgePrompt('reply', 'records');
-  assert.match(prompt, /F-20261030-vq9r The agent writes an example/);
-  assert.match(prompt, /- F-20261030-vq9r §2: an example's name gives its outcome/);
+  assert.match(prompt, /F-20261031-apsc The agent writes an example/);
+  assert.match(prompt, /- F-20261031-apsc §2: an example's name gives its outcome/);
 });
 
 test('both judges let a name say which side of a rule its case falls on', async () => {
   const { judgePrompt, examplesPrompt } = await import('./judge.js');
   for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
-    assert.match(prompt, /- F-20261030-vq9r §2: [^\n]*which side of a rule its case falls on[^\n]*gives no outcome/);
+    assert.match(prompt, /- F-20261031-apsc §2: [^\n]*which side of a rule its case falls on[^\n]*gives no outcome/);
+  }
+});
+
+test('both judges fault a name holding a word understood only from its steps', async () => {
+  const { judgePrompt, examplesPrompt } = await import('./judge.js');
+  for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
+    assert.match(prompt, /- F-20261031-apsc §4: an example's name holds a word understood only from its steps/);
   }
 });

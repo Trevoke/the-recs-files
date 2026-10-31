@@ -190,7 +190,7 @@ stands in for When where the trigger is unwanted.
   [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]]."
   The text lives in the message catalog alone.
 - **Examples are optional.** An example sits under the one requirement it
-  illustrates, written as `F-20261030-vq9r: The agent writes an example` has
+  illustrates, written as `F-20261031-apsc: The agent writes an example` has
   it. It decides nothing the requirement does not, so
   adding or rewording one changes the record without superseding it. Changing,
   adding or removing a requirement supersedes the record.
@@ -435,7 +435,7 @@ Also open: no record says how long a reservation holds a widget.
 
 Where the decision is a choice between options, the one example is played out
 under each option with the same actors, values and dates, so that only the
-option changes: the one where Ola frobnicates widget 17 a fourth time, step 4
+option changes: the one where Ola frobnicates a widget a fourth time, step 4
 refusing under a fixed limit of three and frobnicating under a limit the
 record keeper sets at five.
 
