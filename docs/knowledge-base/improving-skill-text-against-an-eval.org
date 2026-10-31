@@ -338,6 +338,79 @@ Before an attempt aims at a fault, read each instance against the records
 the fault says nothing settles, terms included: an agent's "no record
 says" is a claim, and the judge repeats it.
 
+* A template of a name and its steps fixed examples written as one sentence
+Established 2026-10-30 on the case =writing-an-old-doc-as-a-feature=, under
+`F-20261030-vq9r: The agent writes an example`, plan
+=docs/plans/2026-10-30-the-seeds-example-form.md=. On the seed's text of
+`f68357d`, whose feature form said "in plain prose" and whose F-12 sample
+gave one example as one sentence, every example in 36 replies was one
+sentence with its outcome in its name ("The one where a loan due 3 March
+and returned 7 March is fined $1.00."). Attempt x1 (`17b411e`) changed
+the bullet and made the sample's example a name and three steps: examples
+with no steps 84 → 0, overdue-fines 3.000 → 0.167, borrowing-limit 3.083
+→ 0.500. The agent copies the sample's shape.
+
+* Defining the record's word moved the cause; a second template did not
+Established 2026-10-31, same case and plan. What remained after x1 was
+names stating the system's response ("The one where Priya is refused a
+ninth book"). Attempt x3 (`2a878d7`) added a second example to the
+sample, a refusal kept out of its name: names giving the response 14 → 11,
+borrowing-limit unchanged. Attempt x4 (`9bf0827`) changed one sentence to
+say what the outcome is, "the response the requirement turns on", and
+that the name never states it: borrowing-limit 0.533 → 0.100 over 15
+runs each, example faults 13 → 5.
+
+* Three eval faults surfaced only after a verdict
+Established 2026-10-30 and 2026-10-31, same case and plan. Each cost a run
+or a loop before it was seen:
+- A draft in the reply escaped the checks :: an agent that stopped to
+  propose a term wrote no file, and the checks, reading files, passed it
+  with the same one-sentence examples in its reply. Fixed in `f68357d`:
+  where no feature file is written, the examples drafted in the reply are
+  read.
+- The question stopped before what it measured :: half the held-out
+  question's runs stopped to propose the old doc's words as terms, as
+  `UW-20261014-8c8f 3a: Create a record` asks, and wrote no example. Fixed
+  by agreeing to the doc's own words in each question
+  (=the-recs-files-evals= `4b4a117`).
+- The judge read a section more strictly than the record keeper :: under
+  `F-20261030-vq9r §2`, it faulted names saying which side of a rule a
+  case falls on ("the fine reaches the cap"). The record keeper settled
+  that only the name can say so, and the outcome is the system's response
+  alone (`ed26e93`). Re-judged, x1's score fell 0.661 → 0.615, and the
+  discards of x2 and x3 held. This is the shape of "A judge that misreads
+  a defined term sank both attempts at stopping": both times the judge's
+  reading was checked against the record only after attempts had failed.
+
+* An eleven-question margin hid a gain on two
+Established 2026-10-31, same case and plan. The plan compared each attempt
+over all eleven training questions, nine of which (citing and stopping)
+have the agent write no feature example. Their spread set the margin:
+x4's pooled gap was 0.018 against 0.069 and it was reverted, while on its
+own two questions the gap was 0.194 against 0.124 and none of the nine
+was worse past its own margin. The record keeper amended the plan
+(`18878cc`): an attempt is judged on the questions its cause appears in,
+with a regression check on the rest. x4 was re-applied (`4502654`).
+
+* A framing phrase that said what sets the case apart doubled its faults
+Established 2026-10-31, same plan. Attempt x2 (`0fd6ce8`) changed the
+framing frame's "which says what the example is about as a title does for
+a record" to "that says what sets its case apart, its outcome kept for the
+steps". Framing-example name faults over the citing and stopping training
+questions, re-judged: 11 at x1, 21 at x2. Its failing replies were not
+read, so why is not established.
+
+* This loop kept no table of causes
+Established 2026-10-31. "The loop in use from 2026-10-27" sorts every
+failing reply's faults by the condition that produced it, after each run,
+before the next attempt. This loop chose attempts x3 and x4 from fault
+counts and quoted names, and read no failing reply of x2. The practice is
+written here and in part in `recs-skills-executing-plans` step 3, which
+runs only when a check fails, not after each verdict. One brief also
+carried the orchestrator's own wording past the record: x4's asked for
+the outcome as "its last step", which `F-20261030-vq9r §2` does not ask,
+and the review found it.
+
 * No tool runs this loop off the shelf (surveyed 2026-10-29)
 A web survey on 2026-10-29 found no tool that does all of these together:
 optimizes several readable files that an outside agent such as Claude Code
