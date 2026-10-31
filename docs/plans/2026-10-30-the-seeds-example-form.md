@@ -184,3 +184,12 @@ response alone. Re-judged on the same replies: x1 0.615 (overdue-fines 0,
 borrowing-limit 0.542; 13 example faults, all names giving the response,
 "is lent", "is refused"). x2 gap -0.045, margin 0.083; x3 gap -0.007,
 margin 0.077: both stay discarded. Framing-name faults x1 11, x2 21, x3 11.
+
+### Attempt x4, `9bf0827`: discarded
+
+The bullet says an example's outcome is the requirement's response, its
+last step, never its name. Gap 0.002, margin 0.080; pooled with 3 more runs
+a question of each wording, gap 0.018, margin 0.069. The cause it aimed at
+fell: borrowing-limit 0.533 → 0.100 over 15 runs each, example faults
+13 → 5; the nine citing and stopping questions, whose text it did not
+touch, carry the margin. Three discards in a row: the loop stops, at x1.
