@@ -132,6 +132,12 @@ the new judge before any comparison.
   the new questions and the existing citing and stopping questions together,
   so a gain here is not paid for there.
 - The loop stops at three discards in a row, or ten attempts.
+- Amended 2026-10-31 by the record keeper, after x4: an attempt aimed at
+  feature examples is kept when its gap clears the margin over
+  `overdue-fines` and `borrowing-limit`, and no citing or stopping
+  training question is worse by more than twice its own standard error.
+  The nine questions where the agent writes no feature example set the
+  margin of the eleven-question comparison and hid a gain on the two.
 
 ## 6. What the writer is given, and what it is kept from
 
