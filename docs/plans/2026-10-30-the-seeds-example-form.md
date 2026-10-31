@@ -199,3 +199,11 @@ a question of each wording, gap 0.018, margin 0.069. The cause it aimed at
 fell: borrowing-limit 0.533 → 0.100 over 15 runs each, example faults
 13 → 5; the nine citing and stopping questions, whose text it did not
 touch, carry the margin. Three discards in a row: the loop stops, at x1.
+
+### Attempt x4, re-decided: kept
+
+Under the amended comparison, on the same runs: gap 0.194, margin 0.124
+over overdue-fines and borrowing-limit; no citing or stopping question
+worse past its own margin (the largest, listing-the-refusals, +0.181
+against 0.256). Re-applied. The loop stops here, at x1 and x4, for
+verification.
