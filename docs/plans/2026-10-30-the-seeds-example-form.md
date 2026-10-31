@@ -229,3 +229,11 @@ worse than x4 past its own margin (the largest, carrying-out-the-ledger-plan,
 | The judge, put to the record keeper | a concrete value in a name ("four days after its due date") | 2 |
 | The text | a step past the requirement's response ("Tomas holds 8 loans") | 2 |
 | The text | a name retelling state and trigger in sequence | 2 |
+
+### Attempt x6, `283395d`: kept
+
+The steps clause gains its reason: a feature never retells its workflow,
+so what a user does around the requirement, and what follows its response,
+is the workflow's. No training question worse than x5 past its own margin.
+Example faults: §3 2 (unchanged: "Tomas holds 8 loans", carried from the
+old doc's own case), §1 1. Causes: the text, 3.
