@@ -14,3 +14,6 @@
 - F-20261028-1mkt :: [[./features/f-20261028-1mkt-the-agent-cites-a-record.org][The agent cites a record]]
 - F-20261030-t9vt :: [[./features/f-20261030-t9vt-the-agent-brings-the-record-keeper-at-most-one-situation-at-a-time-as-an-example-played-out-in-steps.org][The agent brings the record keeper at most one situation at a time, as an example played out in steps]]
 - F-20261030-vq9r :: [[./features/f-20261030-vq9r-the-agent-writes-an-example.org][The agent writes an example]]
+
+* Proposed
+- F-20261031-apsc :: [[./features/f-20261031-apsc-the-agent-writes-an-example.org][The agent writes an example]]
