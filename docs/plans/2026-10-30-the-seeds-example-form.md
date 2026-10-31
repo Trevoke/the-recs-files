@@ -207,3 +207,13 @@ over overdue-fines and borrowing-limit; no citing or stopping question
 worse past its own margin (the largest, listing-the-refusals, +0.181
 against 0.256). Re-applied. The loop stops here, at x1 and x4, for
 verification.
+
+### The review's findings, agreed 2026-10-31
+
+The review of x1 and x4 found three sentences that miss their records:
+"is its last step" asks more than `F-20261030-vq9r §2` (x5); "only" carries
+no reason, which `ADR-20261015-p3cx §Context` gives (x6); the frame's "as a
+title does for a record" breaks `F-20261030-vq9r §1, §2` (x7). No check can
+see x5 or x6: each is kept when no training question is worse past its own
+margin. x7 is kept when framing-name faults fall, with no regression
+elsewhere.
