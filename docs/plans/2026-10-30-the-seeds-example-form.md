@@ -237,3 +237,29 @@ so what a user does around the requirement, and what follows its response,
 is the workflow's. No training question worse than x5 past its own margin.
 Example faults: §3 2 (unchanged: "Tomas holds 8 loans", carried from the
 old doc's own case), §1 1. Causes: the text, 3.
+
+### Accepted `F-20261031-apsc: The agent writes an example`, `0b370a2`
+
+The record keeper settled finding 3's question: a value in a name is
+fine where it is understood without the steps ("Dune", "a fourth time"),
+and not where only the steps explain it ("loan 17"). It is §4 of the
+successor, and both judges fault it. x6 re-judged under it: framing-name
+faults 15, example faults 1.
+
+### Attempt x7, `eaa88e1`: discarded
+
+The frame's example phrase says what sets its case apart, in words
+understood without its steps, and the options paragraph's name drops
+"widget 17". Gap 0.011, margin 0.077; framing-name faults 15 → 14. No
+training question worse past its own margin. Causes:
+
+| Cause | Faults | Count |
+|---|---|---|
+| The text: the frame's worked example, whose name narrates who did what to whom and when | names of the same shape ("Mara reserves Ola's book an hour after Ola borrowed it") | 7 |
+| The text: the frame's worked example's steps ("widget 17") | an item number in a name | 1 |
+| The text | a name giving the outcome the question leaves open | 4 |
+| The judge, listed as open | the second playing of one example under another option faulted for no name | 1 |
+
+x2's brief left the worked example's name as it was; x2 and x7 changed
+the rule beside a template that contradicts it. x8 changes the template
+alone.
