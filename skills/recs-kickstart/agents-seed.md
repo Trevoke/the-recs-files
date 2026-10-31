@@ -191,11 +191,13 @@ stands in for When where the trigger is unwanted.
   illustrates, named by a phrase starting "The one where" that says what sets
   its case apart, and played out in numbered steps: only the state, the
   trigger and the response the requirement turns on, each step one thing an
-  actor or the system does, with concrete actors, values and dates. Its
-  outcome, the response the requirement turns on, is given in its steps, and
-  the name never states it. It decides nothing the requirement does not, so
-  adding or rewording one changes the record without superseding it.
-  Changing, adding or removing a requirement supersedes the record.
+  actor or the system does, with concrete actors, values and dates. The steps
+  hold no more because a feature never retells its workflow: what a user does
+  around the requirement, and what follows its response, is the workflow's.
+  The example's outcome, the response the requirement turns on, is given in
+  its steps, and the name never states it. It decides nothing the requirement
+  does not, so adding or rewording one changes the record without superseding
+  it. Changing, adding or removing a requirement supersedes the record.
 
 ### Numbered requirements
 
