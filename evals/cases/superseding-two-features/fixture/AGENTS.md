@@ -398,10 +398,10 @@ The frame runs in this order:
   workflow holds it, say so;
 - each other record that bears, cited with the sections that do;
 - the situation, stated in the words the records have for it;
-- an example of it: a phrase starting "The one where", which says what the
-  example is about as a title does for a record, then numbered steps, each
-  one thing an actor or the system does, with concrete actors, values and
-  dates. The citations above it are enough, so the steps carry none;
+- an example of it: a phrase starting "The one where" that says what sets
+  its case apart, then numbered steps, each one thing an actor or the
+  system does, with concrete actors, values and dates. The citations above
+  it are enough, so the steps carry none;
 - the question, pointed at the step whose outcome no record settles.
 
 ```
