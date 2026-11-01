@@ -539,3 +539,26 @@ faults 3 → 5, all on building-holds, +0.25 a reply against 0.45. Causes:
 
 Open for the record keeper: whether a framing name may give a response
 the records settle, where the question asks about another step.
+
+## Verification, third, 2026-11-01
+
+The kept text (`f94fc38`, through x12) against the text the loop started
+from (`f68357d`'s skills and fixtures, with `10b22af`'s fixture fix), both
+under the current checks and judges (`af99fcc`).
+
+Held-out, 12 runs a question, lower is better: overall 1.083 ± 0.136 →
+0.438 ± 0.051. drop-box-returns 2.625 → 0.042 (margin 0.155);
+counting-renewals 0.722 → 0.556 (0.163), past its margin;
+releasing-a-held-copy 0.614 → 0.758 (0.244) and changing-the-loan-period
+0.372 → 0.394 (0.234), inside theirs. Examples with no steps 24 → 0;
+judged example faults 38 → 1; example-name faults 40 → 3. No name carries
+how its example is laid out.
+
+Every case, one run on each `claude-code-sonnet` arm: passing 9 → 14 of
+42. One pass → fail, changing-the-loan-period without skills, which its 12
+held-out runs show inside its margin.
+
+Held-out example faults on the kept text: a framing name giving the
+release the steps show (1); "Ola's hold lapses" over steps that hold the
+copy for Mara (1, §1); a feature example step outside the requirement's
+response (1). The text, no line shown, each.
