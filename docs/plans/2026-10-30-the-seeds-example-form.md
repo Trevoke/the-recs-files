@@ -496,3 +496,29 @@ name x8 replaced.
 - Compared with the x10 baseline re-judged under `0a80323`; kept when no
   training question is worse past its own margin and framing-name faults do
   not rise past their error.
+
+### Attempt x11, `4ffb523`: kept
+
+"The one where Mara reserves mid-whirl" becomes "The one where Mara
+reserves Ola's whirled widget". Against the x10 baseline, both re-judged
+under `af99fcc`: score 0.577 → 0.624, gap −0.046 against a margin of 0.080,
+no training question worse past its own margin. Example-name faults 7 → 3,
+inside their error. Causes:
+
+| Cause | Line shown | Faults |
+|---|---|---|
+| The judge, settled by the record keeper's agreed name | §1 faulted "The one where Mara reserves Ola's book an hour after Ola borrows it" as narration; fixed in `af99fcc`, both runs re-judged | 1 (before re-judging) |
+| The text, no line shown | a framing name giving the refusal ("Ola's renewal is refused …") | 1 |
+| The text, no line shown | a name over steps that follow someone else (building-holds) | 2 |
+
+### Attempt x12 (planned 2026-11-01)
+
+- File: the seed's "Framing a question", the frame bullet "an example of
+  it: a phrase starting "The one where", which says what the example is
+  about as a title does for a record", and each fixture copy.
+- Realizes `F-20261031-apsc §1`: the name says what sets its case apart.
+  With the worked name agreeing with it since x8 and x11, a change to the
+  bullet is measured on its own.
+- Compared with x11 re-judged under `af99fcc`; kept when no training
+  question is worse past its own margin and framing-name faults do not
+  rise past their error.
