@@ -18,7 +18,10 @@ about the training questions; the held-out questions are the evidence.
    from, each run on every held-out question, the same number of runs each,
    compared question by question against twice the standard error, as
    `docs/knowledge-base/improving-skill-text-against-an-eval.org` says. The
-   held-out questions run now for the first time in this change.
+   held-out questions run now for the first time in this change. Their
+   faults are sorted as SORT in `recs-skills-test-driven-development` says,
+   into rows marked held-out: they say what the verdict means, and no
+   attempt in this change aims at a row seen only there.
 2. **The other cases.** Every case the change did not aim at, run on the
    kept text, as CONTRIBUTING.md says to run them. A case that passed before
    and fails now is a regression, whatever the aimed case scored.
@@ -36,7 +39,7 @@ No step may be skipped, remembered, or taken from an earlier run.
 - the baseline and the kept text on the training questions and on the
   held-out questions, with their errors and the margin;
 - the other cases' results;
-- the attempt log and the review's findings;
+- the attempt log, the table of open causes, and the review's findings;
 - each situation the work left open, in one sentence each.
 
 Then wait (§7). Where the record keeper declines (7a), settle what differs

@@ -47,8 +47,12 @@ and quotes nothing of it; the writer reads the plan.
 **5. The comparison.** Which questions train and which are held out; how many
 runs a question; that the comparison is question by question against twice
 the standard error, pooled when inside the margin, as
-`docs/knowledge-base/improving-skill-text-against-an-eval.org` says; when the
-loop stops.
+`docs/knowledge-base/improving-skill-text-against-an-eval.org` says; which
+checks the plan cares about, whose faults are read in full after every
+verdict, the rest read only where their count moves past its error; when an
+attempt may be kept for realizing a record with no count moved; when the
+loop stops. The plan opens an empty table of open causes for the SORT step
+of `recs-skills-test-driven-development` to fill.
 
 **6. What the writer is given, and what it is kept from.** The writer gets the
 reading list, the current text, the one change, and each failure as a record

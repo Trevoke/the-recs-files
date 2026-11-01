@@ -38,13 +38,16 @@ disk. Where the plan and a record disagree, stop and raise it.
 5. Log the attempt: commit, the change in a sentence, the score with its
    error, the verdict, and what moved.
 
-**3. A check fails (5a):** find the cause before the text changes again. Read
-each failing reply in full; put each fault under the condition that produced
-it — where in the reply it sits, what the agent was doing and had read. A
-cause that is the eval's — a check stricter than its record, a fixture
-against the house form — is raised with the record keeper and fixed before
-the next attempt. A cause that is the text's is handed to the writer as a
-record section and the condition, never as the question or the reply.
+**3. After each verdict (5a):** find the cause before the text changes
+again, as SORT in `recs-skills-test-driven-development` says, kept or
+reverted. Read the failing replies in full; put each fault under its cause
+and the line that produced it — where in the reply it sits, what the agent
+was doing and had read, what it copies. A cause that is the eval's — a
+check stricter than its record, a fixture against the house form — is
+raised with the record keeper and fixed before the next attempt. A cause
+that is the text's is handed to the writer as a record section and the
+condition, never as the question or the reply. Each cause goes into the
+plan's table of open causes.
 
 **4. A decision no record holds (5b):** stop. Frame it as AGENTS.md "Framing
 a question" says and raise it as a record change through
@@ -59,4 +62,5 @@ then `recs-skills-verification-before-completion`.
 - the plan and a record disagree;
 - the change needs a sentence no record section carries;
 - the eval, not the text, is what fails;
-- an attempt's verdict rests on noise and the plan does not say what to do.
+- an attempt's verdict rests on noise and the plan does not say what to do;
+- an open cause lies outside the plan's changes.
