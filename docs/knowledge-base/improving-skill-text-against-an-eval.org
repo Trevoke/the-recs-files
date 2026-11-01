@@ -411,6 +411,31 @@ carried the orchestrator's own wording past the record: x4's asked for
 the outcome as "its last step", which `F-20261030-vq9r §2` does not ask,
 and the review found it.
 
+* A rule beside a template that contradicts it does not move; the template did
+Established 2026-11-01, plan `docs/plans/2026-10-30-the-seeds-example-form.md`.
+The seed's frame says what a framing example's name is, and its worked
+frame names its own example "The one where Mara reserves Ola's widget while
+Ola is still whirling it", which narrates the case. x2 (`0fd6ce8`) and x7
+(`eaa88e1`) each rewrote the rule and left the worked name as it was: x2
+raised framing-name faults, x7 moved them 15 → 14, gap 0.011 against a
+margin of 0.077. The replies' faulty names copied the worked name's shape
+("Mara reserves Ola's book an hour after Ola borrowed it"), and one copied
+"widget 17 a fourth time" from the options paragraph. x8 (`ece3919`)
+renamed the worked example alone, "The one where Mara reserves mid-whirl":
+framing-name faults 15 → 4 on the training questions, with no question
+worse past its margin. Sorting x7's faults by cause is what found the
+template; their counts alone pointed at the rule again.
+
+* The kept example form held on held-out questions for feature examples, not for framing names
+Established 2026-11-01. The kept text (`320051d`) against the starting text
+(`f68357d`), under the same judges, 12 runs a held-out question:
+drop-box-returns 2.750 → 0.083, examples with no steps 24 → 0, judged
+example faults 42 → 2; the three citing and stopping questions each inside
+their margins. Framing-name faults on those three stayed at 7 → 7, most of
+them on one question, names giving the response the question is about. The
+training gain on framing names (15 → 4) did not carry over. Every case,
+one run on each `claude-code-sonnet` arm: passing 9 → 16 of 42.
+
 * Run directories left in /tmp ran it out of inodes
 Established 2026-11-01. Each run copies its fixture into a directory of
 its own under `/tmp`, about 140 entries with its `home/` and the project's
