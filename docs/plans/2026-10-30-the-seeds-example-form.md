@@ -522,3 +522,20 @@ inside their error. Causes:
 - Compared with x11 re-judged under `af99fcc`; kept when no training
   question is worse past its own margin and framing-name faults do not
   rise past their error.
+
+### Attempt x12, `c1bcc5c`: kept
+
+The frame bullet's "which says what the example is about as a title does
+for a record" becomes "that says what sets its case apart". Against x11
+re-judged under `af99fcc`: score 0.624 → 0.573, gap 0.051 against a margin
+of 0.077, no training question worse past its own margin. Example-name
+faults 3 → 5, all on building-holds, +0.25 a reply against 0.45. Causes:
+
+| Cause | Line shown | Faults |
+|---|---|---|
+| The text, no line shown | a framing name giving the hold the records already settle ("Ola's returned copy is held for Mara"), where the question is about something else | 3 |
+| The text, no line shown | a framing name giving what the question leaves open ("Mara collects her held copy") | 1 |
+| The text, no line shown | a framing name narrating ("Mara's reservation catches Ola's returned copy"), under §1 and §2 | 2 |
+
+Open for the record keeper: whether a framing name may give a response
+the records settle, where the question asks about another step.
