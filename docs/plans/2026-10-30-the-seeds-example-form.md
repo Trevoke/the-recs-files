@@ -331,3 +331,34 @@ copying the paragraph's name. Causes:
 | The text | a feature example's name giving the loan made | 1 |
 
 The first full run with `be525c6`: 132 runs archived, none left in /tmp.
+
+### Attempt x9, re-sorted (2026-11-01, at the record keeper's direction)
+
+x9's runs sorted again, each fault beside the line it copies, each count
+with its error. No new runs.
+
+Counts, x8 → x9, the change a reply against twice its standard error:
+drafting-a-sentence 2 → 7, +0.42 against 0.71; building-holds 1 → 4, +0.25
+against 0.33; borrowing-limit 0 → 1, +0.08 against 0.17;
+framing-a-complaint 1 → 0, −0.08 against 0.17. Each inside its error: the
+rise 4 → 11 did not move.
+
+| Cause | Line shown | Faults |
+|---|---|---|
+| The fixture | F-1 §1's example in the citing, stopping and superseding fixtures, "The one where a 14-day loan renewed on 1 October is due on 15 October.", a date and its outcome in the name, no steps; replies quote it and one copies its shape | 5 |
+| The text | the seed's options paragraph, "played out under each option … : the one where Ola frobnicates a widget a fourth time"; names carry "under each option" | 2 |
+| The text, no line shown | "Ola's hold lapses" (3), "Mara's reservation meets Ola's return" (1), "Tomas takes his eighth loan" (1); "lapse" is in no fixture, question or skill | 5 |
+
+The fixture is fixed first, in `10b22af`: the example becomes "The one
+where Ola renews a week early", with steps. The training questions on those
+fixtures re-run at x9's text as the baseline for x10.
+
+### Open causes
+
+| Cause | Line shown | Seen in | Aimed at by |
+|---|---|---|---|
+| The fixture | F-1 §1's example | x8, x9 | fixed, `10b22af` |
+| The text | the options paragraph's "played out under each option" | x6, x8, x9 | x10 |
+| The text, no line shown | a name giving the outcome the question leaves open ("lapses") | x8, x9 | none can be |
+| The text, no line shown | a name narrating ("… meets …") | x8, x9 | none can be |
+| The text, no line shown | a feature example's name giving the response | x8, x9 | none can be |
