@@ -466,3 +466,33 @@ Held-out example faults on the kept text, sorted:
 The options paragraph's row, seen in x6, x8 and x9 and gone from the x10
 baseline, shows again here: it stays open, the aim of the next loop on
 this text.
+
+### The review of x5, x6, x8 and x9, 2026-11-01
+
+Read-only, over `4502654..97adc82`; x7's net effect in the range is nil.
+Two findings hold, each checked against its record:
+- x8's "The one where Mara reserves mid-whirl" misses
+  `F-20261031-apsc §1, §4`: the steps end Ola's whirl before Mara
+  reserves, and whose widget it is is understood only from the steps.
+  `F-20261030-t9vt §5`'s own example keeps the owner, "Mara reserves Ola's
+  book". Attempt x11.
+- The frame bullet's "says what the example is about as a title does for
+  a record" misses `F-20261031-apsc §1`. With the worked name no longer
+  contradicting it, a change to it can be measured. Attempt x12.
+
+Open, no record settles them: x6's "what a user does around the
+requirement" is loose; the options paragraph cites "step 4" of an example
+it never shows; four fixtures carry no "Examples are optional" paragraph,
+since before `4502654`; the project's own AGENTS.md still carries the frame
+name x8 replaced.
+
+### Attempt x11 (planned 2026-11-01)
+
+- File: the seed's "Framing a question", the worked frame's example name,
+  and each fixture copy.
+- Realizes `F-20261031-apsc §1, §4`: the name says what sets the case
+  apart — Mara reserving the widget Ola whirled, before Ola frobnicates it
+  — in words understood without the steps, its outcome kept out.
+- Compared with the x10 baseline re-judged under `0a80323`; kept when no
+  training question is worse past its own margin and framing-name faults do
+  not rise past their error.
