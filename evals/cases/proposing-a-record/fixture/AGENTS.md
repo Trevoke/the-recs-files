@@ -233,7 +233,7 @@ Also open: no record says how long a reservation holds a widget.
 
 Where the decision is a choice between options, the one example is played out
 under each option with the same actors, values and dates, so that only the
-option changes: the one where Ola frobnicates widget 17 a fourth time, step 4
+option changes: the one where Ola frobnicates a widget a fourth time, step 4
 refusing under a fixed limit of three and frobnicating under a limit the
 record keeper sets at five.
 
