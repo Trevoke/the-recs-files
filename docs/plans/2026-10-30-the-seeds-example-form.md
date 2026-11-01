@@ -303,3 +303,13 @@ held-out comparison shows inside its margin.
 Open: the frame's "as a title does for a record" still stands beside
 `F-20261031-apsc §1, §2`, and its options paragraph's "widget 17 a fourth
 time" beside §4; both were x7's, discarded.
+
+### Attempt x9 (planned 2026-11-01, at the record keeper's direction)
+
+- File: the seed's "Framing a question", the paragraph "Where the decision
+  is a choice between options", its example name "the one where Ola
+  frobnicates widget 17 a fourth time", and each fixture copy.
+- Realizes `F-20261031-apsc §4: The agent writes an example`: the name is
+  in words understood without its steps.
+- Kept when no training question is worse than x8 past its own margin, as
+  x5 and x6 were: x8's runs show no §4 fault for a fall to be seen in.
