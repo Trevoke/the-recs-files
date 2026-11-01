@@ -76,6 +76,13 @@ test('both judges let a name give its trigger', async () => {
   }
 });
 
+test('both judges let a name relate two events where their relation sets the case apart', async () => {
+  const { judgePrompt, examplesPrompt } = await import('./judge.js');
+  for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
+    assert.match(prompt, /- F-20261031-apsc §1: [^\n]*A name that relates two events, where how they fall against each other is what sets the case apart, does not narrate/);
+  }
+});
+
 test('both judges fault a name holding a word understood only from its steps', async () => {
   const { judgePrompt, examplesPrompt } = await import('./judge.js');
   for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
