@@ -263,3 +263,22 @@ training question worse past its own margin. Causes:
 x2's brief left the worked example's name as it was; x2 and x7 changed
 the rule beside a template that contradicts it. x8 changes the template
 alone.
+
+### Attempt x8, `ece3919`: kept
+
+The worked frame's example is renamed "The one where Mara reserves
+mid-whirl", so the template the agent copies names what sets its case
+apart. Framing-name faults 15 → 4. No training question worse than x6
+past its own margin (the largest, borrowing-limit, +0.125 against
+0.165). The first run lost overdue-fines and borrowing-limit to a full
+`/tmp` (its inodes, taken by run directories no script removes); both
+were re-run alone. Faults left:
+
+| Cause | Faults | Count |
+|---|---|---|
+| The text | a framing name narrating or giving an outcome the question leaves open | 4 |
+| The text | a feature example's name giving the loan made ("takes his eighth loan") | 2 |
+| The text | "Tomas holds eight loans", a step after the response, from the old doc's case | 1 |
+| The text | a feature example's name retelling state and trigger | 1 |
+
+The loop stops here, at x1, x4, x5, x6 and x8, for verification.
