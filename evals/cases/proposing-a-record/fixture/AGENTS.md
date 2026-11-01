@@ -219,7 +219,7 @@ We are in `UW-X §3: Frobnicate a widget`.
 The situation: no record says what the user is told about a reservation that
 takes away their frobnication.
 
-The one where Mara reserves mid-whirl
+The one where Mara reserves Ola's whirled widget
 1. Ola whirls widget 17 on 3 March at 09:00.
 2. Mara reserves widget 17 on 3 March at 09:30.
 3. Ola asks to frobnicate widget 17 on 3 March at 10:00.
