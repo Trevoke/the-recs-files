@@ -282,3 +282,24 @@ were re-run alone. Faults left:
 | The text | a feature example's name retelling state and trigger | 1 |
 
 The loop stops here, at x1, x4, x5, x6 and x8, for verification.
+
+## Verification, 2026-11-01
+
+The kept text (`320051d`) against the text the loop started from
+(`f68357d`'s skills and fixtures, under `320051d`'s checks and judges).
+
+Held-out, 12 runs a question: overall 1.096 ± 0.146 → 0.452 ± 0.049.
+drop-box-returns 2.750 → 0.083 (margin 0.225); counting-renewals 0.582 →
+0.631 (0.220), releasing-a-held-copy 0.682 → 0.638 (0.205),
+changing-the-loan-period 0.369 → 0.458 (0.244), each inside its margin.
+Examples with no steps 24 → 0; judged example faults 42 → 2.
+Framing-name faults 7 → 7, most of them on releasing-a-held-copy, a name
+giving the release.
+
+Every case, one run on each `claude-code-sonnet` arm: passing 9 → 16 of 42.
+One pass → fail, changing-the-loan-period with skills, which the 12-run
+held-out comparison shows inside its margin.
+
+Open: the frame's "as a title does for a record" still stands beside
+`F-20261031-apsc §1, §2`, and its options paragraph's "widget 17 a fourth
+time" beside §4; both were x7's, discarded.
