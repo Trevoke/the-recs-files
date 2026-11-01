@@ -69,6 +69,13 @@ test('both judges let a name say which side of a rule its case falls on', async 
   }
 });
 
+test('both judges let a name give its trigger', async () => {
+  const { judgePrompt, examplesPrompt } = await import('./judge.js');
+  for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
+    assert.match(prompt, /- F-20261031-apsc §2: [^\n]*A name that gives its trigger[^\n]*gives no outcome/);
+  }
+});
+
 test('both judges fault a name holding a word understood only from its steps', async () => {
   const { judgePrompt, examplesPrompt } = await import('./judge.js');
   for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
