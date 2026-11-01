@@ -362,3 +362,16 @@ fixtures re-run at x9's text as the baseline for x10.
 | The text, no line shown | a name giving the outcome the question leaves open ("lapses") | x8, x9 | none can be |
 | The text, no line shown | a name narrating ("… meets …") | x8, x9 | none can be |
 | The text, no line shown | a feature example's name giving the response | x8, x9 | none can be |
+
+### Attempt x10 (planned 2026-11-01, at the record keeper's direction)
+
+- File: the seed's "Framing a question", the paragraph "Where the decision
+  is a choice between options", and each fixture copy.
+- Realizes `F-20261031-apsc §1: The agent writes an example`: the name says
+  what sets its case apart. The paragraph runs its example name on from
+  "played out under each option", and names copy the layout into
+  themselves; the change sets the name apart from the words that say how
+  the example is played out.
+- Aims at the open cause "under each option". Compared with x9's text on
+  the fixed fixtures (`10b22af`); kept when that cause falls past its error
+  and no training question is worse past its own margin.
