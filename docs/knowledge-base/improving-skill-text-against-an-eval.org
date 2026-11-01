@@ -411,6 +411,19 @@ carried the orchestrator's own wording past the record: x4's asked for
 the outcome as "its last step", which `F-20261030-vq9r §2` does not ask,
 and the review found it.
 
+* Run directories left in /tmp ran it out of inodes
+Established 2026-11-01. Each run copies its fixture into a directory of
+its own under `/tmp`, about 140 entries with its `home/` and the project's
+`.git`, and nothing removed it. On this machine `/tmp` is a tmpfs of
+1,048,576 inodes: 3,243 leftover directories held 570,612 of them, other
+sessions' temporary files most of the rest, and runs failed at `mkdtemp`
+with ENOSPC while `df -h` showed 56G free. `df -i /tmp` showed 100%.
+`score-citations.mjs` now archives each run's directory, without the
+skills it copied in, as one `projects/NN-<question>.tar.gz` beside the
+kept run, and removes the directory; `rejudge.mjs` unpacks the archive
+where the directory is gone, since the judges read the project's records
+and what the agent wrote from it.
+
 * No tool runs this loop off the shelf (surveyed 2026-10-29)
 A web survey on 2026-10-29 found no tool that does all of these together:
 optimizes several readable files that an outside agent such as Claude Code

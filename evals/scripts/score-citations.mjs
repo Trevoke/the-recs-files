@@ -165,6 +165,17 @@ function trace(transcript) {
   return steps;
 }
 
+// docs/knowledge-base/improving-skill-text-against-an-eval.org: Run directories left in /tmp ran it out of inodes
+function archive(dir, name, result) {
+  const project = result.response?.metadata?.workingDir;
+  if (!project || !fs.existsSync(project)) return;
+  const root = path.dirname(project);
+  if (path.dirname(root) !== os.tmpdir() || !path.basename(root).startsWith('recs-eval-')) return;
+  fs.mkdirSync(path.join(dir, 'projects'), { recursive: true });
+  const tar = spawnSync('tar', ['-czf', path.join(dir, 'projects', `${name}.tar.gz`), '--exclude=./project/.claude/skills', '--exclude=./project/.claude/agents', '-C', root, '.']);
+  if (tar.status === 0) fs.rmSync(root, { recursive: true, force: true });
+}
+
 function keep(dir, raw, replies, scored) {
   fs.mkdirSync(path.join(dir, 'transcripts'), { recursive: true });
   fs.copyFileSync(raw, path.join(dir, 'results.json'));
@@ -175,6 +186,7 @@ function keep(dir, raw, replies, scored) {
     const n = String(i + 1).padStart(2, '0');
     const transcript = result.response?.metadata?.transcript;
     if (transcript && fs.existsSync(transcript)) fs.copyFileSync(transcript, path.join(dir, 'transcripts', `${n}-${r.scenario}.jsonl`));
+    archive(dir, `${n}-${r.scenario}`, result);
     const failing = (result.gradingResult?.componentResults || []).filter((c) => !c.pass);
     pages.push('', `## Reply ${n}: ${r.scenario}, ${r.pass ? 'passes' : 'fails'}`, '');
     for (const c of failing) pages.push(`- ${c.assertion?.metric}: ${c.reason}`);
@@ -202,6 +214,7 @@ if (raw) {
   const dir = opts.keep || path.join(evalsDir, 'runs', `${stamp}-${scored.commit}${opts.label ? `-${opts.label}` : ''}`);
   keep(dir, raw, replies, scored);
   scored.kept = dir;
+  if (!opts.from) fs.rmSync(path.dirname(raw), { recursive: true, force: true });
 }
 if (opts.against) scored.verdict = verdict(scored, pooled(opts.against));
 if (opts.out) fs.writeFileSync(opts.out, JSON.stringify(scored, null, 2));
