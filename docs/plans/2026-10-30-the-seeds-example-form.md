@@ -375,3 +375,24 @@ fixtures re-run at x9's text as the baseline for x10.
 - Aims at the open cause "under each option". Compared with x9's text on
   the fixed fixtures (`10b22af`); kept when that cause falls past its error
   and no training question is worse past its own margin.
+
+### Baseline for x10, x9's text on the fixed fixtures, `0b403bd`
+
+Score 0.572 ± 0.039 against x9's 0.564; gap 0.008, margin 0.076. Example-name
+faults 12 → 9. drafting-a-sentence 7 → 0, −0.58 a reply against 0.67;
+overdue-fines 0 → 4, +0.33 against 0.51, on a fixture and text that did not
+change; building-holds 4 → 3. Each inside its error.
+
+No name carries "under each option" (x9: 2), so the cause x10 aims at has
+no count left to fall. Both were on drafting-a-sentence, beside the fixture's
+example.
+
+| Cause | Faults |
+|---|---|
+| The text, no line shown: names retelling a return date (overdue-fines) | 4 |
+| The text, no line shown: "Ola's hold lapses" | 3 |
+| The text, no line shown: names narrating ("… meets …", "Ola asks why") | 2 |
+
+At 12 replies a question, a count under about 7 cannot clear its error:
+overdue-fines rose 4 with nothing changed, and the fixture's fix fell 7
+inside it.
