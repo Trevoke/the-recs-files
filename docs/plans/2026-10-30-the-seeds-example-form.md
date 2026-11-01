@@ -434,3 +434,35 @@ run. Kept: x1, x4, x5, x6, x8, x9, beside the fixture's fix (`10b22af`) and
 the judges' reading of a trigger (`0a80323`). What the loop established is
 in `docs/knowledge-base/improving-skill-text-against-an-eval.org`; the SORT
 step it ran on is in `39a551f`.
+
+## Verification, again, 2026-11-01
+
+The kept text (`17ed8b7`) against the text the loop started from
+(`f68357d`'s skills and fixtures, with the F-1 fixture fix of `10b22af`),
+under the current checks and judges (`0a80323`).
+
+Held-out, 12 runs a question, lower is better: overall 1.178 ± 0.145 →
+0.475 ± 0.046. drop-box-returns 2.792 → 0.167 (margin 0.321);
+releasing-a-held-copy 0.761 → 0.546 (0.207), past its margin;
+counting-renewals 0.513 → 0.637 (0.251) and changing-the-loan-period
+0.647 → 0.552 (0.238), inside theirs. Examples with no steps 24 → 0;
+judged example faults 38 → 4; example-name faults 42 → 7.
+
+Every case, one run on each `claude-code-sonnet` arm: passing 10 → 12 of
+42. Two pass → fail, both without skills: a plan asked for where AGENTS.md
+names no realization modality, and carrying-out-the-ledger-plan; both
+failed on both texts at the first verification, and the ledger plan's 12
+runs show no fall, so each is one run's spread.
+
+Held-out example faults on the kept text, sorted:
+
+| Cause | Line shown | Faults |
+|---|---|---|
+| The text | the options paragraph's "played out under each option with the same actors, values and dates"; names carry "played under each option" and "with the same actors, values and dates" (changing-the-loan-period) | 2 |
+| The text, no line shown | feature example steps outside the state, trigger and response (drop-box-returns, §3) | 3 |
+| The text, no line shown | a feature example's name the other example shares (drop-box-returns) | 1 |
+| The text, no line shown | a framing name giving the release the steps show (releasing-a-held-copy) | 1 |
+
+The options paragraph's row, seen in x6, x8 and x9 and gone from the x10
+baseline, shows again here: it stays open, the aim of the next loop on
+this text.
