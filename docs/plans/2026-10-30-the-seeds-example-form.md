@@ -396,3 +396,32 @@ example.
 At 12 replies a question, a count under about 7 cannot clear its error:
 overdue-fines rose 4 with nothing changed, and the fixture's fix fell 7
 inside it.
+
+### The record keeper's reading of names, 2026-11-01
+
+- The names `F-20261031-apsc §1` asks for, as the record keeper agreed:
+  "The one where Ola returns a book four days late", "… two months late",
+  "… on its due date", "The one where Sam renews while Mara's copy is
+  held", "The one where Mara reserves the book an hour after Ola borrows
+  it". They are the judge's to read by, never the text's: they come from
+  the questions.
+- A name that gives its trigger gives no outcome under §2: "Ola's hold
+  lapses" names the lapse that starts what follows; the outcome is whether
+  the hold continues. The cause was the judge; both judges carry the
+  reading in `0a80323`.
+
+### Baseline for x10, re-judged under `0a80323`
+
+Score 0.579 ± 0.040. Example-name faults 9 → 8; "lapses" under §2 3 → 0.
+The one building-holds fault left is a name about Ola over steps that
+follow Mara. The overdue-fines dates moved from §1 to §4, and two names the
+first judging passed are faulted now, on the same replies: the judge's own
+spread.
+
+| Cause | Faults |
+|---|---|
+| The text, no line shown: names retelling a return date (overdue-fines) | 3 |
+| The text, no line shown: names narrating ("… meets …", "Ola asks why") | 2 |
+| The text, no line shown: a name over steps that follow someone else | 1 |
+| The text, no line shown: a name with a value that does not set the case apart ("loan period 7 days") | 1 |
+| The text, no line shown: a feature example's name giving the response ("lends his eighth") | 1 |
