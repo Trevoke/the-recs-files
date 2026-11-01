@@ -449,6 +449,37 @@ kept run, and removes the directory; `rejudge.mjs` unpacks the archive
 where the directory is gone, since the judges read the project's records
 and what the agent wrote from it.
 
+* A fixture's example the replies copied was logged as the text's fault for two attempts
+Established 2026-11-01, plan `docs/plans/2026-10-30-the-seeds-example-form.md`.
+x8's and x9's cause tables put every framing-name fault under the text.
+Sorted again with the line each fault copies, five of x9's twelve came from
+the fixtures' own F-1 §1 example, "The one where a 14-day loan renewed on 1
+October is due on 15 October.", a date and its outcome in the name and no
+steps: replies quoted it, and one named its examples in its shape ("… on 1
+October and it is due on 8 October"). With the example in the house form
+(`10b22af`), drafting-a-sentence went 7 → 0 on x9's text, and the two names
+carrying "under each option", on the same question, went with it. A row
+that says only "the text" hides which line to fix, and whether it is the
+text's at all.
+
+* At 12 replies a question, a fault count under about 7 does not clear its error
+Established 2026-11-01, same plan. On x9's text, run twice (`97adc82`, then
+`0b403bd` with only other fixtures changed), overdue-fines went 0 → 4
+example-name faults on a fixture and text that did not change, +0.33 a
+reply against twice its standard error of 0.51. drafting-a-sentence's
+7 → 0, whose cause the replies showed, was −0.58 against 0.67, inside it
+too. Reading the line a fault copies finds its cause; at this many runs its
+count confirms neither a rise nor a fall that small.
+
+* Re-judging the same replies moves example faults between sections, and adds some
+Established 2026-11-01, same plan. The baseline's replies (`0b403bd`),
+re-judged after `0a80323` changed only the §2 reading of a trigger: the
+three "Ola's hold lapses" faults under §2 went, as aimed; the three
+overdue-fines date names moved from §1 to §4; and two names the first
+judging passed were faulted ("… asks for a fourth renewal (loan period 7
+days)", "… lends his eighth"). The judge's count of a reply's faults has a
+spread of its own, beside the agent's.
+
 * No tool runs this loop off the shelf (surveyed 2026-10-29)
 A web survey on 2026-10-29 found no tool that does all of these together:
 optimizes several readable files that an outside agent such as Claude Code

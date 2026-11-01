@@ -425,3 +425,12 @@ spread.
 | The text, no line shown: a name over steps that follow someone else | 1 |
 | The text, no line shown: a name with a value that does not set the case apart ("loan period 7 days") | 1 |
 | The text, no line shown: a feature example's name giving the response ("lends his eighth") | 1 |
+
+### The loop closed, 2026-11-01, at the record keeper's direction
+
+No open text row has a line shown: the faults left are habits the records
+already rule on, which no line handed to the agent produces. x10 was not
+run. Kept: x1, x4, x5, x6, x8, x9, beside the fixture's fix (`10b22af`) and
+the judges' reading of a trigger (`0a80323`). What the loop established is
+in `docs/knowledge-base/improving-skill-text-against-an-eval.org`; the SORT
+step it ran on is in `39a551f`.
