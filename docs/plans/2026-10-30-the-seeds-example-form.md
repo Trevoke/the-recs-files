@@ -313,3 +313,21 @@ time" beside §4; both were x7's, discarded.
   in words understood without its steps.
 - Kept when no training question is worse than x8 past its own margin, as
   x5 and x6 were: x8's runs show no §4 fault for a fall to be seen in.
+
+### Attempt x9, `97adc82`: kept
+
+The options paragraph's name becomes "the one where Ola frobnicates a
+widget a fourth time". Gap 0.055, margin 0.080; no training question
+worse than x8 past its own margin (the largest, framing-a-complaint,
++0.015 against 0.184). No §4 fault. Framing-name faults 4 → 11, none
+copying the paragraph's name. Causes:
+
+| Cause | Faults | Count |
+|---|---|---|
+| The text | names retelling the case with its dates and due date, on one question, each counted under §1 and §2 | 4 |
+| The text | "under each option" in a name, seen in x6 and x8 before this change | 2 |
+| The text | a framing name giving an outcome the question leaves open ("Ola's hold lapses") | 3 |
+| The text | a framing name narrating ("Mara's reservation meets Ola's return"), a date in a name | 2 |
+| The text | a feature example's name giving the loan made | 1 |
+
+The first full run with `be525c6`: 132 runs archived, none left in /tmp.
