@@ -480,6 +480,43 @@ judging passed were faulted ("… asks for a fourth renewal (loan period 7
 days)", "… lends his eighth"). The judge's count of a reply's faults has a
 spread of its own, beside the agent's.
 
+* With the template agreeing, the rule beside it could be changed safely
+Established 2026-11-01, plan `docs/plans/2026-10-30-the-seeds-example-form.md`.
+x7 (`eaa88e1`) changed the frame bullet's "says what the example is about
+as a title does for a record" while the worked name under it narrated, and
+moved nothing. After x8 and x11 (`4ffb523`) renamed the worked example to
+agree with the record, x12 (`c1bcc5c`) made the same kind of change to the
+bullet, "says what sets its case apart": gap 0.051 against a margin of
+0.077, no training question worse past its own. Fix the template first,
+then the rule beside it.
+
+* The record keeper's readings of an example's name, for the judges
+Established 2026-11-01 and 2026-11-02, same plan; each carried by both
+judges or the citing judge, with a test:
+- A name that gives the trigger gives no outcome, even in a word that
+  could read as one: "Ola's hold lapses" names what starts what follows
+  (`0a80323`).
+- A name that relates two events, where how they fall against each other
+  sets the case apart, does not narrate: "Mara reserves the book an hour
+  after Ola borrows it" (`af99fcc`).
+- A framing name that gives a response the records settle, where the
+  question is about something else, gives no outcome; it misses
+  `F-20261031-apsc §1` where it skips what sets the case apart. With
+  Mara's reservation before Jon's, "The one where Mara has the oldest
+  standing reservation" (`bdc4f3a`).
+Each fault the judge read the other way had been logged as the text's.
+
+* The kept example form held on held-out questions, through x12
+Established 2026-11-02, same plan. The kept text (`f94fc38`) against the
+starting text (`f68357d`, with `10b22af`'s fixture fix), both re-judged
+under `bdc4f3a`, 12 runs a question, lower is better. Training 1.084 ±
+0.079 → 0.582 ± 0.038; held-out 1.076 ± 0.129 → 0.438 ± 0.050, with
+drop-box-returns 2.542 → 0.083 and no held-out question worse past its own
+margin. Example-name faults: training 117 → 7, held-out 39 → 5; examples
+with no steps 24 → 0 held out. The framing-name gain that did not carry to
+the held-out questions at the first verification carried at this one.
+Every case, one run on each `claude-code-sonnet` arm: passing 9 → 14 of 42.
+
 * No tool runs this loop off the shelf (surveyed 2026-10-29)
 A web survey on 2026-10-29 found no tool that does all of these together:
 optimizes several readable files that an outside agent such as Claude Code

@@ -585,3 +585,8 @@ A new open row: two replies on paused-on-a-contradiction name their frame
 example "The one where Ola renews a week early", the fixture's F-1
 example name since `10b22af`, for a case about how a renewal is recorded.
 The text, line shown: the fixture's example, reused as a frame's.
+
+## Agreed, 2026-11-02
+
+The record keeper agreed to the change as it stands. What the loop
+established is in `docs/knowledge-base/improving-skill-text-against-an-eval.org`.
