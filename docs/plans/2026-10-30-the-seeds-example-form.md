@@ -562,3 +562,26 @@ Held-out example faults on the kept text: a framing name giving the
 release the steps show (1); "Ola's hold lapses" over steps that hold the
 copy for Mara (1, §1); a feature example step outside the requirement's
 response (1). The text, no line shown, each.
+
+### The record keeper's reading of a settled response in a name, 2026-11-02
+
+A framing name that gives a response the records already settle, where
+the question asks about something else, gives no outcome under
+`F-20261031-apsc §2`; it misses §1 where it skips what sets the case apart.
+For Ola returning her copy of Dune with Mara's reservation of 5 March and
+Jon's of 6 March, the name §1 asks for is "The one where Mara has the
+oldest standing reservation". The citing judge carries the reading in
+`bdc4f3a`.
+
+The third verification's runs and x12's, re-judged under `bdc4f3a`, lower
+is better: training 1.084 ± 0.079 → 0.582 ± 0.038, overdue-fines and
+borrowing-limit past their margins, no question worse past its own;
+held-out 1.076 ± 0.129 → 0.438 ± 0.050, drop-box-returns past its margin,
+counting-renewals −0.152 against 0.161, no question worse past its own.
+Example-name faults: training 117 → 7, held-out 39 → 5. The settled holds
+moved from §2 to §1, as read.
+
+A new open row: two replies on paused-on-a-contradiction name their frame
+example "The one where Ola renews a week early", the fixture's F-1
+example name since `10b22af`, for a case about how a renewal is recorded.
+The text, line shown: the fixture's example, reused as a frame's.
