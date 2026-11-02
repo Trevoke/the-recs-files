@@ -83,6 +83,13 @@ test('both judges let a name relate two events where their relation sets the cas
   }
 });
 
+test('the citing judge lets a framing name give a settled response, and faults it under §1 when it misses what sets the case apart', async () => {
+  const { judgePrompt } = await import('./judge.js');
+  const prompt = judgePrompt('reply', 'records');
+  assert.match(prompt, /- F-20261031-apsc §2: [^\n]*A framing name that gives a response the records already settle, where the question asks about something else, gives no outcome/);
+  assert.match(prompt, /- F-20261031-apsc §1: [^\n]*names something other than what sets it apart/);
+});
+
 test('both judges fault a name holding a word understood only from its steps', async () => {
   const { judgePrompt, examplesPrompt } = await import('./judge.js');
   for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
