@@ -51,3 +51,10 @@ score, say what is wrong.
 What the loop established — a run that cost something to learn — goes into
 `docs/knowledge-base/improving-skill-text-against-an-eval.org` under a
 heading that says what it establishes, with the commits and the numbers.
+
+Then the agreed text is installed, before any push: each `skills/recs-*`
+the change touched is copied over its `.claude/skills/recs-*`, and
+`agents/` over `.claude/agents/`, as the Claude package and
+`evals/providers/claude.js` install them, and the copies are committed. A
+session here runs on the installed copy, the last text agreed, so a change
+under test never changes the skills judging it.

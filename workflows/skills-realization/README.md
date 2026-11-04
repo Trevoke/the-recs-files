@@ -43,6 +43,10 @@ it cannot run git, so the agent running the loop reads the diff and commits.
 These skills are not shipped: `packaging/` builds from `skills/` alone. They
 are used in this repository by a link from `.claude/skills/<name>` to
 `workflows/skills-realization/<name>`, so a session here loads them by name.
+The shipped `recs-*` skills are used here by a copy, not a link: `skills/` is
+the text being changed, measured and published, and `.claude/skills/recs-*`
+and `.claude/agents/` hold the last text agreed, installed by
+`recs-skills-verification-before-completion` after agreement.
 What the loop has established is in
 `docs/knowledge-base/improving-skill-text-against-an-eval.org`, and the
 eval's machinery is described in `CONTRIBUTING.md`.
