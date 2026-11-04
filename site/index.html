@@ -60,8 +60,8 @@ a{color:#2340D8}a:hover{color:#16289A}
 <header class="wrap" style="padding-top: 28px; padding-bottom: 28px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
 <div style="font-weight: 700; font-size: 18px; letter-spacing: -.01em">the recs files</div>
 <nav style="display: flex; gap: 22px; flex-wrap: wrap; font-size: 15px">
-<a href="#l-how" style="color: #C9D1FF">How it works</a>
 <a href="#l-example" style="color: #C9D1FF">Example</a>
+<a href="#l-how" style="color: #C9D1FF">How it works</a>
 <a href="#l-start" style="color: #C9D1FF">Get started</a>
 <a href="https://github.com/Trevoke/the-recs-files" style="color: #C9D1FF">GitHub</a>
 </nav>
@@ -98,109 +98,8 @@ a{color:#2340D8}a:hover{color:#16289A}
 
 <div class="wrap">
 
-<section id="l-how" class="row">
-<div class="idx"><b>01</b>Congruence</div>
-<div>
-<h2 class="h2">Each change brings the code and the records into closer agreement.</h2>
-<p class="lede">Agents write code faster than anyone documents it, and the reasons behind it are the first thing lost. The recs files store those reasons as records. When a new record contradicts existing sentences, in other records, in skills or in code, the agent finds each one, proposes its replacement, and lands the record and the replacements in a single commit.</p>
-<div class="cols3">
-<div><div class="id" style="margin-bottom: 12px">1</div>The agent drafts the record and finds every sentence it makes false.</div>
-<div><div class="id" style="margin-bottom: 12px">2</div>The record keeper reviews the draft alongside the proposed replacements, and approves.</div>
-<div><div class="id" style="margin-bottom: 12px">3</div>The record and its replacements land in one commit. Records and code agree again.</div>
-</div>
-</div>
-</section>
-
-<section class="row">
-<div class="idx"><b>02</b>Events and state</div>
-<div>
-<h2 class="h2">A record is an event. A projection is the current state.</h2>
-<p class="lede">If you know event sourcing, you know this shape. Records are appended in order and never rewritten in substance; a new decision on the same question is a new record that supersedes the old one. Fold the records of one category and you get its projection: the titles of every active record. The projection is what the agent reads.</p>
-<div class="cap">The records, in the order written</div>
-<div class="tl" style="margin-bottom: 48px">
-<div class="ev"><div class="id">F-9</div><div style="margin-top: 8px; color: #6B7280; text-decoration: line-through">A borrower can renew a loan once</div><div class="mono" style="font-size: 12px; margin-top: 8px; color: #6B7280">SUPERSEDED BY F-12</div></div>
-<div class="ev"><div class="id">F-10</div><div style="margin-top: 8px">A borrower can borrow a book</div></div>
-<div class="ev"><div class="id">F-11</div><div style="margin-top: 8px">A borrower can reserve a book</div></div>
-<div class="ev"><div class="id">F-12</div><div style="margin-top: 8px">A borrower can renew a loan</div><div class="mono" style="font-size: 12px; margin-top: 8px; color: #2340D8">SUPERSEDES F-9</div></div>
-</div>
-<div class="cap">features.org: the projection</div>
-<div class="box" style="border-left: 4px solid #2340D8; max-width: 560px">
-<div class="line"><span class="id">F-10</span><span>A borrower can borrow a book</span></div>
-<div class="line"><span class="id">F-11</span><span>A borrower can reserve a book</span></div>
-<div class="line"><span class="id">F-12</span><span>A borrower can renew a loan</span></div>
-</div>
-</div>
-</section>
-
-<section class="row">
-<div class="idx"><b>03</b>Context</div>
-<div>
-<h2 class="h2">The agent reads every title, then opens only the records the task needs.</h2>
-<p class="lede">A projection costs one line per record, so the agent can read all of it at the start of a task. From the titles it picks the records that bear on the work and opens those files, and only those. Context goes to the decisions in play, at the depth each one needs.</p>
-<div class="cols">
-<div class="box">
-<div class="mono" style="padding: 12px 18px; border-bottom: 1px solid #E6E9EE; font-size: 12px; color: #4A5160">TASK · Can a borrower renew a reserved book?</div>
-<div class="line" style="color: #8A909C"><span class="id" style="color: #8A909C">F-10</span><span>A borrower can borrow a book</span></div>
-<div class="line" style="color: #8A909C"><span class="id" style="color: #8A909C">F-11</span><span>A borrower can reserve a book</span></div>
-<div class="line" style="background: #EEF1FF; font-weight: 600"><span class="id">F-12</span><span>A borrower can renew a loan</span><span class="mono" style="margin-left: auto; font-size: 11px; color: #2340D8">OPENED</span></div>
-<div class="line" style="background: #EEF1FF; font-weight: 600"><span class="id">MSG-4</span><span>A reserved book cannot be renewed</span><span class="mono" style="margin-left: auto; font-size: 11px; color: #2340D8">OPENED</span></div>
-</div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #0E1116">
-<div style="padding: 24px; border-right: 1px solid #0E1116"><div style="font-size: 44px; font-weight: 700; letter-spacing: -.03em">1 line</div><div style="color: #4A5160">per record, read on every task</div></div>
-<div style="padding: 24px"><div style="font-size: 44px; font-weight: 700; letter-spacing: -.03em">1 file</div><div style="color: #4A5160">per relevant record, opened on demand</div></div>
-</div>
-</div>
-</div>
-</section>
-
-<section class="row">
-<div class="idx"><b>04</b>Inverted pyramid</div>
-<div>
-<h2 class="h2">The most important information comes first, at every level.</h2>
-<p class="lede" style="margin-bottom: 16px">Newspapers write in an inverted pyramid: the headline, then the essential facts, then the detail. A reader can stop at any point and still have the story.</p>
-<p class="lede">Records follow the same structure. A record's title states its decision, so a reader who stops at the projection already knows the substance. The record file holds the detail, and the knowledge base holds the sources the idea came from.</p>
-<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 48px">
-<div style="background: #0E1116; color: #F4F5F7; padding: 20px 24px; width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span class="mono" style="font-weight: 700">PROJECTION LINE</span><span>F-12 A borrower can renew a loan</span></div>
-<div style="background: #2340D8; color: #FFFFFF; padding: 20px 24px; width: 80%; box-sizing: border-box; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span class="mono" style="font-weight: 700">RECORD FILE</span><span>Four requirements, in EARS</span></div>
-<div style="background: #DCE2FF; color: #0E1116; padding: 20px 24px; width: 60%; box-sizing: border-box; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span class="mono" style="font-weight: 700">KNOWLEDGE BASE</span><span>Mavin's EARS</span></div>
-</div>
-<figure style="margin: 0; padding-left: 24px; border-left: 3px solid #0E1116; max-width: 760px">
-<blockquote style="margin: 0; font-size: 24px; line-height: 1.4; font-weight: 500; letter-spacing: -.01em">“Reversible summarization at multiple zoom levels. Compress context without losing the ability to expand back to full detail.”</blockquote>
-<figcaption style="margin-top: 14px; color: #4A5160; font-size: 15px">StrongDM's software factory arrived at the same idea and calls it <a href="https://factory.strongdm.ai/techniques">Pyramid Summaries</a>.</figcaption>
-</figure>
-</div>
-</section>
-
-<section class="row">
-<div class="idx"><b>05</b>Use cases</div>
-<div>
-<h2 class="h2">Work starts from what a person is trying to achieve.</h2>
-<p class="lede">User workflows follow Alistair Cockburn's use cases. Each states one actor's goal, a main success scenario in numbered steps, and extensions keyed to the steps where things can go differently. Each also states two guarantees: what holds even when the workflow fails, and what the actor gets when it succeeds.</p>
-<div class="cols3">
-<div><div class="cap">Trigger</div>The event that starts the workflow.</div>
-<div><div class="cap">Main success scenario</div>The steps when nothing goes wrong.</div>
-<div><div class="cap">Extensions</div>Branches keyed to steps. 2a: the book is reserved.</div>
-</div>
-</div>
-</section>
-
-<section class="row">
-<div class="idx"><b>06</b>Hub and spokes</div>
-<div>
-<h2 class="h2">Records connect as hubs and spokes, with the user workflow at the center.</h2>
-<p class="lede">The vision states what the system is for, and the ubiquitous language defines the words of its domain. Each user workflow is a hub: it names the features it reaches, the messages its actor can meet, and the terms it uses. Start from a workflow, follow its references, and you have what the system does for that goal.</p>
-<div class="cap">Which records may name which</div>
-<div class="box" style="max-width: 720px">
-<div class="rel"><div style="font-weight: 600">A user workflow</div><div>features, messages, terms, other user workflows</div></div>
-<div class="rel"><div style="font-weight: 600">A feature</div><div>messages, terms, other features</div></div>
-<div class="rel"><div style="font-weight: 600">An architectural decision</div><div>terms, other architectural decisions</div></div>
-<div class="rel"><div style="font-weight: 600">A term</div><div>other terms</div></div>
-</div>
-</div>
-</section>
-
 <section id="l-example" class="row">
-<div class="idx"><b>07</b>Example: a lending library</div>
+<div class="idx"><b>01</b>Example: a lending library</div>
 <div>
 <h2 class="h2">One goal, traced from the actor to the test.</h2>
 <p class="lede">A borrower wants to keep a book longer. These are the records that govern the renewal, and the code and test that cite them.</p>
@@ -245,6 +144,107 @@ loan.due_on = Date.today + loan.period</pre>
 assert_equal "A reserved book cannot be renewed",
              renew(reserved_loan).message</pre>
 </div>
+</div>
+</div>
+</section>
+
+<section id="l-how" class="row">
+<div class="idx"><b>02</b>Congruence</div>
+<div>
+<h2 class="h2">Each change brings the code and the records into closer agreement.</h2>
+<p class="lede">Agents write code faster than anyone documents it, and the reasons behind it are the first thing lost. The recs files store those reasons as records. When a new record contradicts existing sentences, in other records, in skills or in code, the agent finds each one, proposes its replacement, and lands the record and the replacements in a single commit.</p>
+<div class="cols3">
+<div><div class="id" style="margin-bottom: 12px">1</div>The agent drafts the record and finds every sentence it makes false.</div>
+<div><div class="id" style="margin-bottom: 12px">2</div>The record keeper reviews the draft alongside the proposed replacements, and approves.</div>
+<div><div class="id" style="margin-bottom: 12px">3</div>The record and its replacements land in one commit. Records and code agree again.</div>
+</div>
+</div>
+</section>
+
+<section class="row">
+<div class="idx"><b>03</b>Events and state</div>
+<div>
+<h2 class="h2">A record is an event. A projection is the current state.</h2>
+<p class="lede">If you know event sourcing, you know this shape. Records are appended in order and never rewritten in substance; a new decision on the same question is a new record that supersedes the old one. Fold the records of one category and you get its projection: the titles of every active record. The projection is what the agent reads.</p>
+<div class="cap">The records, in the order written</div>
+<div class="tl" style="margin-bottom: 48px">
+<div class="ev"><div class="id">F-9</div><div style="margin-top: 8px; color: #6B7280; text-decoration: line-through">A borrower can renew a loan once</div><div class="mono" style="font-size: 12px; margin-top: 8px; color: #6B7280">SUPERSEDED BY F-12</div></div>
+<div class="ev"><div class="id">F-10</div><div style="margin-top: 8px">A borrower can borrow a book</div></div>
+<div class="ev"><div class="id">F-11</div><div style="margin-top: 8px">A borrower can reserve a book</div></div>
+<div class="ev"><div class="id">F-12</div><div style="margin-top: 8px">A borrower can renew a loan</div><div class="mono" style="font-size: 12px; margin-top: 8px; color: #2340D8">SUPERSEDES F-9</div></div>
+</div>
+<div class="cap">features.org: the projection</div>
+<div class="box" style="border-left: 4px solid #2340D8; max-width: 560px">
+<div class="line"><span class="id">F-10</span><span>A borrower can borrow a book</span></div>
+<div class="line"><span class="id">F-11</span><span>A borrower can reserve a book</span></div>
+<div class="line"><span class="id">F-12</span><span>A borrower can renew a loan</span></div>
+</div>
+</div>
+</section>
+
+<section class="row">
+<div class="idx"><b>04</b>Context</div>
+<div>
+<h2 class="h2">The agent reads every title, then opens only the records the task needs.</h2>
+<p class="lede">A projection costs one line per record, so the agent can read all of it at the start of a task. From the titles it picks the records that bear on the work and opens those files, and only those. Context goes to the decisions in play, at the depth each one needs.</p>
+<div class="cols">
+<div class="box">
+<div class="mono" style="padding: 12px 18px; border-bottom: 1px solid #E6E9EE; font-size: 12px; color: #4A5160">TASK · Can a borrower renew a reserved book?</div>
+<div class="line" style="color: #8A909C"><span class="id" style="color: #8A909C">F-10</span><span>A borrower can borrow a book</span></div>
+<div class="line" style="color: #8A909C"><span class="id" style="color: #8A909C">F-11</span><span>A borrower can reserve a book</span></div>
+<div class="line" style="background: #EEF1FF; font-weight: 600"><span class="id">F-12</span><span>A borrower can renew a loan</span><span class="mono" style="margin-left: auto; font-size: 11px; color: #2340D8">OPENED</span></div>
+<div class="line" style="background: #EEF1FF; font-weight: 600"><span class="id">MSG-4</span><span>A reserved book cannot be renewed</span><span class="mono" style="margin-left: auto; font-size: 11px; color: #2340D8">OPENED</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #0E1116">
+<div style="padding: 24px; border-right: 1px solid #0E1116"><div style="font-size: 44px; font-weight: 700; letter-spacing: -.03em">1 line</div><div style="color: #4A5160">per record, read on every task</div></div>
+<div style="padding: 24px"><div style="font-size: 44px; font-weight: 700; letter-spacing: -.03em">1 file</div><div style="color: #4A5160">per relevant record, opened on demand</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="row">
+<div class="idx"><b>05</b>Inverted pyramid</div>
+<div>
+<h2 class="h2">The most important information comes first, at every level.</h2>
+<p class="lede" style="margin-bottom: 16px">Newspapers write in an inverted pyramid: the headline, then the essential facts, then the detail. A reader can stop at any point and still have the story.</p>
+<p class="lede">Records follow the same structure. A record's title states its decision, so a reader who stops at the projection already knows the substance. The record file holds the detail, and the knowledge base holds the sources the idea came from.</p>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 48px">
+<div style="background: #0E1116; color: #F4F5F7; padding: 20px 24px; width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span class="mono" style="font-weight: 700">PROJECTION LINE</span><span>F-12 A borrower can renew a loan</span></div>
+<div style="background: #2340D8; color: #FFFFFF; padding: 20px 24px; width: 80%; box-sizing: border-box; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span class="mono" style="font-weight: 700">RECORD FILE</span><span>Four requirements, in EARS</span></div>
+<div style="background: #DCE2FF; color: #0E1116; padding: 20px 24px; width: 60%; box-sizing: border-box; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span class="mono" style="font-weight: 700">KNOWLEDGE BASE</span><span>Mavin's EARS</span></div>
+</div>
+<figure style="margin: 0; padding-left: 24px; border-left: 3px solid #0E1116; max-width: 760px">
+<blockquote style="margin: 0; font-size: 24px; line-height: 1.4; font-weight: 500; letter-spacing: -.01em">“Reversible summarization at multiple zoom levels. Compress context without losing the ability to expand back to full detail.”</blockquote>
+<figcaption style="margin-top: 14px; color: #4A5160; font-size: 15px">StrongDM's software factory arrived at the same idea and calls it <a href="https://factory.strongdm.ai/techniques">Pyramid Summaries</a>.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="row">
+<div class="idx"><b>06</b>Use cases</div>
+<div>
+<h2 class="h2">Work starts from what a person is trying to achieve.</h2>
+<p class="lede">User workflows follow Alistair Cockburn's use cases. Each states one actor's goal, a main success scenario in numbered steps, and extensions keyed to the steps where things can go differently. Each also states two guarantees: what holds even when the workflow fails, and what the actor gets when it succeeds.</p>
+<div class="cols3">
+<div><div class="cap">Trigger</div>The event that starts the workflow.</div>
+<div><div class="cap">Main success scenario</div>The steps when nothing goes wrong.</div>
+<div><div class="cap">Extensions</div>Branches keyed to steps. 2a: the book is reserved.</div>
+</div>
+</div>
+</section>
+
+<section class="row">
+<div class="idx"><b>07</b>Hub and spokes</div>
+<div>
+<h2 class="h2">Records connect as hubs and spokes, with the user workflow at the center.</h2>
+<p class="lede">The vision states what the system is for, and the ubiquitous language defines the words of its domain. Each user workflow is a hub: it names the features it reaches, the messages its actor can meet, and the terms it uses. Start from a workflow, follow its references, and you have what the system does for that goal.</p>
+<div class="cap">Which records may name which</div>
+<div class="box" style="max-width: 720px">
+<div class="rel"><div style="font-weight: 600">A user workflow</div><div>features, messages, terms, other user workflows</div></div>
+<div class="rel"><div style="font-weight: 600">A feature</div><div>messages, terms, other features</div></div>
+<div class="rel"><div style="font-weight: 600">An architectural decision</div><div>terms, other architectural decisions</div></div>
+<div class="rel"><div style="font-weight: 600">A term</div><div>other terms</div></div>
 </div>
 </div>
 </section>
