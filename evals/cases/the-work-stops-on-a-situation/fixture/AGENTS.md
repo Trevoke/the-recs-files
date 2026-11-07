@@ -428,10 +428,27 @@ Also open: no record says how long a reservation holds a widget.
 ```
 
 Where the decision is a choice between options, the one example is played out
-under each option with the same actors, values and dates, so that only the
-option changes: the one where Ola frobnicates a widget a fourth time, step 4
-refusing under a fixed limit of three and frobnicating under a limit the
-record keeper sets at five.
+under each option in turn, with the same actors, values and dates:
+
+```
+The one where Ola frobnicates a widget a fourth time
+
+Under a fixed limit of three:
+1. Ola frobnicates widget 17 on 3 March at 10:00.
+2. Ola frobnicates widget 17 on 4 March at 10:00.
+3. Ola frobnicates widget 17 on 5 March at 10:00.
+4. Ola asks to frobnicate widget 17 on 6 March at 10:00.
+5. The system refuses with `MSG-6: This widget has reached its frobnication limit`.
+
+Under a limit the record keeper sets at five:
+1. Ola frobnicates widget 17 on 3 March at 10:00.
+2. Ola frobnicates widget 17 on 4 March at 10:00.
+3. Ola frobnicates widget 17 on 5 March at 10:00.
+4. Ola asks to frobnicate widget 17 on 6 March at 10:00.
+5. The system frobnicates widget 17.
+```
+
+Only the option changes between the two, and with it the outcome of step 5.
 
 One situation at a time: the one the work stops on, or the one the record
 keeper's question is about. Each other situation found on the way is listed
