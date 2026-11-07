@@ -530,6 +530,16 @@ is shown; under about 7 a count does not clear its error. Left open at the
 record keeper's direction, to aim at if a later loop's runs show it rising
 past its error.
 
+* x6's "around the requirement" leaves the edge of an example's steps loose; left open
+Established 2026-11-07, same plan. x6 (`283395d`) gave the steps clause its
+reason: "what a user does around the requirement, and what follows its
+response, is the workflow's." `ADR-20261015-p3cx §Context` says a feature
+"holds what a step names, and never retells the steps"; "around" does not
+say where the steps stop. No check sees the sentence. Held out, three
+drop-box-returns examples ran steps past the state, trigger and response,
+no line shown. Left open at the record keeper's direction, as the first
+attempt of the next loop on this text, aimed with those faults.
+
 * No tool runs this loop off the shelf (surveyed 2026-10-29)
 A web survey on 2026-10-29 found no tool that does all of these together:
 optimizes several readable files that an outside agent such as Claude Code
