@@ -606,3 +606,9 @@ choosing-a-renewal-limit +0.013 against 0.098). No name carries "under
 each option" or "the same actors, values and dates". Example faults 1 →
 3, each a feature example on overdue-fines or borrowing-limit, which the
 change does not reach.
+
+Held out, against the kept text re-judged under `bdc4f3a`: 0.438 ± 0.050
+→ 0.388 ± 0.039, no question worse past its own margin; no name carries
+the paragraph's words. Every case, one run each: 14 → 13 of 42, the three
+new failures on a modality choice, citations, and a drop-box name.
+Agreed 2026-11-07.

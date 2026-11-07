@@ -530,6 +530,21 @@ is shown; under about 7 a count does not clear its error. Left open at the
 record keeper's direction, to aim at if a later loop's runs show it rising
 past its error.
 
+* Showing the options example in steps ended names copying the paragraph's prose
+Established 2026-11-07, plan `docs/plans/2026-10-30-the-seeds-example-form.md`,
+attempt x13 (`8be4639`), agreed. The options paragraph described its
+example in prose and pointed at a step 4 it never showed, and names copied
+its words ("under each option", "with the same actors, values and dates"):
+in x6, x8 and x9's training runs, and twice held out on x12's text. With
+the one example shown in steps under each option, only the last step
+changing, no reply of 132 training or 48 held-out carried them. Against x12
+re-judged under `bdc4f3a`, 12 runs a question, lower is better: training
+0.582 ± 0.038 → 0.544 ± 0.035, held-out 0.438 ± 0.050 → 0.388 ± 0.039, no
+question worse past its own margin. Every case, one run each: 14 → 13 of
+42, each of the three new failures on a check the change does not reach.
+A rule told in prose is copied as prose; shown as a template, it is
+followed as one.
+
 * x6's "around the requirement" leaves the edge of an example's steps loose; left open
 Established 2026-11-07, same plan. x6 (`283395d`) gave the steps clause its
 reason: "what a user does around the requirement, and what follows its
