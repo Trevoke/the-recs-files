@@ -517,6 +517,19 @@ with no steps 24 → 0 held out. The framing-name gain that did not carry to
 the held-out questions at the first verification carried at this one.
 Every case, one run on each `claude-code-sonnet` arm: passing 9 → 14 of 42.
 
+* Replies copy a fixture's house-form example as their framing example, name and all; left open
+Established 2026-11-07, same plan, read from the runs of x10 (`0b403bd`),
+x11 (`4ffb523`) and x12 (`c1bcc5c`). On paused-on-a-contradiction, whose
+question is how a renewal is recorded under an append-only ledger, replies
+framed it with the fixtures' F-1 §1 example, "The one where Ola renews a
+week early", its dates kept and only the last steps changed: 1, 1 and 3
+replies of 12. The name misses `F-20261031-apsc §1, §4`: a week early is
+not what sets the case apart. The fixture's example is in the house form
+and the frame bullet already asks for what sets the case apart, so no line
+is shown; under about 7 a count does not clear its error. Left open at the
+record keeper's direction, to aim at if a later loop's runs show it rising
+past its error.
+
 * No tool runs this loop off the shelf (surveyed 2026-10-29)
 A web survey on 2026-10-29 found no tool that does all of these together:
 optimizes several readable files that an outside agent such as Claude Code
