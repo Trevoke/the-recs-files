@@ -590,3 +590,19 @@ The text, line shown: the fixture's example, reused as a frame's.
 
 The record keeper agreed to the change as it stands. What the loop
 established is in `docs/knowledge-base/improving-skill-text-against-an-eval.org`.
+
+## After agreement
+
+### Attempt x13, `8be4639`: kept
+
+At the record keeper's direction, 2026-11-07. Realizes
+`F-20261030-t9vt §6`: the options paragraph showed its example in prose,
+pointing at a step 4 it never showed; it now shows the one example in
+steps under each option, the same actors, values and dates, only step 5
+changing. Against x12 re-judged under `bdc4f3a`, lower is better:
+training 0.582 ± 0.038 → 0.544 ± 0.035, no question worse past its own
+margin (the largest, carrying-out-the-ledger-plan, +0.062 against 0.541;
+choosing-a-renewal-limit +0.013 against 0.098). No name carries "under
+each option" or "the same actors, values and dates". Example faults 1 →
+3, each a feature example on overdue-fines or borrowing-limit, which the
+change does not reach.
