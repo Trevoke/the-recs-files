@@ -12,6 +12,7 @@ realization modality, one skill to a step:
 | §5, 5a, 5b: realize the plan, checking each step against the records | `recs-skills-executing-plans`, with `recs-skills-test-driven-development` for each attempt |
 | §5: check a step against the records | `recs-skills-requesting-review`, `recs-skills-receiving-review` |
 | §6, §7, 7a: show the realization and how it was checked | `recs-skills-verification-before-completion` |
+| After §7: merge, push, keep or discard the agreed branch | `recs-skills-finishing-a-development-branch` |
 
 What the flow holds to, in every skill: the records are the only source of
 intent, and a score is evidence about the text, never the goal; the agent that

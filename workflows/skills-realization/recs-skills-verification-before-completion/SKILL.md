@@ -58,3 +58,5 @@ the change touched is copied over its `.claude/skills/recs-*`, and
 `evals/providers/claude.js` install them, and the copies are committed. A
 session here runs on the installed copy, the last text agreed, so a change
 under test never changes the skills judging it.
+
+Then `recs-skills-finishing-a-development-branch`.
