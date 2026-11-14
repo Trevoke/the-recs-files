@@ -123,6 +123,7 @@ Added to the cases above, each before any text changes:
 
 | Attempt | Fault | Cause | Line shown | Done |
 |---|---|---|---|---|
+| baseline | 4 openings faulted under `F-20261114-st19 §3` on drafting-a-sentence, each an option heading ("Under a renewal that ...:") read as the opening | the judge's: the script leaves an option heading out of the opening, the judge's fault does not say so | none; the record puts the opening after the name and before the steps, and says nothing of option headings | open: under 7, read in x15's replies; the judge's §3 fault gains the exclusion if the count holds |
 
 ## 6. What the writer is given, and what it is kept from
 
