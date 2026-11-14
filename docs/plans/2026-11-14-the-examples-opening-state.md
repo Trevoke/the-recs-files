@@ -165,3 +165,15 @@ subagent; leash refuses it every read of `the-recs-files-evals`, of
   `UW-20261028-838j §5` fault reads that, as before.
 
 ## Log
+
+Baseline (`e491f37`, the current text with the new checks; 12 runs a
+question, lower is better): training 1.031 ± 0.055 over eleven questions,
+overdue-fines 2.000 ± 0.000, borrowing-limit 2.167 ± 0.128; held-out
+1.294 ± 0.166, drop-box-returns 3.167 ± 0.167. Examples open with state:
+60 faults on the two example questions, every example written; framing
+examples open with state: 65 on the citing and stopping questions. The
+examples judge faults 62 steps that give the state under
+`F-20261114-st19 §4`; the citing judge faults 4 openings under §3, each an
+option heading read as the opening. Runs kept under `evals/runs/`,
+`2026-11-14T22-54-55-e491f37-baseline-state` and
+`2026-11-14T23-02-45-e491f37-baseline-state-held`.
