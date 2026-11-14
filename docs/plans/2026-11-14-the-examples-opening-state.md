@@ -177,3 +177,15 @@ examples judge faults 62 steps that give the state under
 option heading read as the opening. Runs kept under `evals/runs/`,
 `2026-11-14T22-54-55-e491f37-baseline-state` and
 `2026-11-14T23-02-45-e491f37-baseline-state-held`.
+
+### Attempt x14, `32d3cc9`: kept
+
+The F-12 sample's example opens with Ola's loan as a fact that holds, its
+steps the renewal and the due date; the bullet says an example has a name,
+an opening and steps, and what each is, the steps the trigger and the
+response alone. Gap 0.406, margin 0.083 over eleven questions.
+overdue-fines 2.000 → 0.000, borrowing-limit 2.167 → 0.000; examples open
+with state 60 → 0, judged examples 64 → 0, every state-as-step fault gone.
+No citing or stopping question worse past twice its own error (framing
+examples open with state 65 → 62: the frame is x15's). The root AGENTS.md
+cites the record in place of the bullet, so only its sample changed.
