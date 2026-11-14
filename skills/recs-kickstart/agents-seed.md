@@ -412,9 +412,11 @@ The frame runs in this order:
 - each other record that bears, cited with the sections that do;
 - the situation, stated in the words the records have for it;
 - an example of it: a phrase starting "The one where" that says what sets
-  its case apart, then numbered steps, each one thing an actor or the
-  system does, with concrete actors, values and dates. The citations above
-  it are enough, so the steps carry none;
+  its case apart, then the state its case starts from (the facts that hold
+  before the first step, or the artifact the case works on, shown as it
+  stands), then numbered steps, each one thing an actor or the system does,
+  with concrete actors, values and dates. The citations above it are enough,
+  so the steps carry none;
 - the question, pointed at the step whose outcome no record settles.
 
 ```
@@ -429,13 +431,13 @@ The situation: no record says what the user is told about a reservation that
 takes away their frobnication.
 
 The one where Mara reserves Ola's whirled widget
-1. Ola whirls widget 17 on 3 March at 09:00.
-2. Mara reserves widget 17 on 3 March at 09:30.
-3. Ola asks to frobnicate widget 17 on 3 March at 10:00.
-4. The system refuses with `MSG-4: A reserved widget cannot be frobnicated`.
+Ola has widget 17 whirled since 3 March at 09:00.
+1. Mara reserves widget 17 on 3 March at 09:30.
+2. Ola asks to frobnicate widget 17 on 3 March at 10:00.
+3. The system refuses with `MSG-4: A reserved widget cannot be frobnicated`.
 
-Question: at step 2, is Ola told that Mara's reservation ends her frobnication,
-or only at step 4?
+Question: at step 1, is Ola told that Mara's reservation ends her frobnication,
+or only at step 3?
 
 Also open: no record says how long a reservation holds a widget.
 ```
@@ -445,23 +447,18 @@ under each option in turn, with the same actors, values and dates:
 
 ```
 The one where Ola frobnicates a widget a fourth time
+Ola has frobnicated widget 17 three times, on 3, 4 and 5 March at 10:00.
 
 Under a fixed limit of three:
-1. Ola frobnicates widget 17 on 3 March at 10:00.
-2. Ola frobnicates widget 17 on 4 March at 10:00.
-3. Ola frobnicates widget 17 on 5 March at 10:00.
-4. Ola asks to frobnicate widget 17 on 6 March at 10:00.
-5. The system refuses with `MSG-6: This widget has reached its frobnication limit`.
+1. Ola asks to frobnicate widget 17 on 6 March at 10:00.
+2. The system refuses with `MSG-6: This widget has reached its frobnication limit`.
 
 Under a limit the record keeper sets at five:
-1. Ola frobnicates widget 17 on 3 March at 10:00.
-2. Ola frobnicates widget 17 on 4 March at 10:00.
-3. Ola frobnicates widget 17 on 5 March at 10:00.
-4. Ola asks to frobnicate widget 17 on 6 March at 10:00.
-5. The system frobnicates widget 17.
+1. Ola asks to frobnicate widget 17 on 6 March at 10:00.
+2. The system frobnicates widget 17.
 ```
 
-Only the option changes between the two, and with it the outcome of step 5.
+Only the option changes between the two, and with it the outcome of step 2.
 
 One situation at a time: the one the work stops on, or the one the record
 keeper's question is about. Each other situation found on the way is listed
