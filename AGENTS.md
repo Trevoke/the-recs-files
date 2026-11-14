@@ -211,9 +211,9 @@ record to the successor's sections that carry what the citing site rests on.
 1. When a borrower renews a loan, the library shall set the loan's due date
    one loan period after the renewal date.
    - The one where Ola renews early
-     1. Ola borrows a book for 14 days on 1 October.
-     2. Ola renews it on 8 October.
-     3. The library sets the due date to 22 October.
+     Ola holds a 14-day loan from 1 October.
+     1. Ola renews it on 8 October.
+     2. The library sets the due date to 22 October.
 2. If the book is reserved, then the library shall refuse the renewal with
    [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]].
 3. While a loan is overdue beyond the grace period, the library shall refuse
