@@ -17,3 +17,4 @@
 
 * Proposed
 - F-20261114-st19 :: [[./features/f-20261114-st19-the-agent-writes-an-example.org][The agent writes an example]]
+- F-20261114-18sq :: [[./features/f-20261114-18sq-the-agent-brings-the-record-keeper-at-most-one-situation-at-a-time-as-an-example-played-out-in-steps.org][The agent brings the record keeper at most one situation at a time, as an example played out in steps]]
