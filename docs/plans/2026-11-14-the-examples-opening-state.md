@@ -1,0 +1,167 @@
+# The example's opening state
+
+Settled with the record keeper on 2026-11-14 and standing in `3dc2375` and
+`016cd34`: an example opens, after its name and before its steps, with the
+state its case starts from, and a framing example is written the same way.
+The seed, this project's root `AGENTS.md` and the eight fixtures' `AGENTS.md`
+still go from an example's name straight to its steps, in the feature form's
+bullet and its F-12 sample, and in the frame bullet, the worked frame and the
+options example. Eval first: the checks land and run on the current text
+before any skill text changes.
+
+## 1. Reading list
+
+1. `F-20261114-st19 §3, §4: The agent writes an example`
+2. `F-20261114-18sq §5: The agent brings the record keeper at most one situation at a time, as an example played out in steps`
+3. `UW-20261014-8c8f §3: Create a record`
+4. `UW-20261028-838j §5: Answer a question the agent raises`
+5. `ADR-20261015-p3cx §Context, §Consequences: Feature records are written in EARS`
+6. `docs/knowledge-base/improving-skill-text-against-an-eval.org`,
+   "Showing the options example in steps ended names copying the paragraph's
+   prose" and "With the template agreeing, the rule beside it could be
+   changed safely".
+7. The text under change: `skills/recs-kickstart/agents-seed.md`, its
+   feature form (the bullet "Examples are optional" and the F-12 sample) and
+   its "Framing a question" (the bullet "an example of it", the worked frame
+   and the options example), and the same passages in the root `AGENTS.md`
+   and in each `evals/cases/*/fixture/AGENTS.md`.
+
+## 2. The skill text changes
+
+Each is one attempt, in this order; each is kept or reverted on its own.
+Every change lands in the seed and in each of its nine copies.
+
+### Attempt x14: the feature form's sample and bullet
+
+- File: `agents-seed.md`, "A feature record's form", the F-12 sample's
+  example under its requirement 1, and the bullet "Examples are optional".
+- Realizes `The agent writes an example §3, §4`.
+- What it shows and states: the sample's example opens with the state its
+  case starts from, on a line of its own between its name and its first
+  step, and its steps are the trigger and the response alone; the bullet
+  says an example opens with that state, and that its steps are the trigger
+  and the response. The knowledge base found the template is what is
+  followed, so the sample changes with the rule, not after it.
+
+### Attempt x15: the frame's example
+
+- File: `agents-seed.md`, "Framing a question", the bullet "an example of
+  it", the worked frame's example and the options example.
+- Realizes `The agent brings the record keeper at most one situation at a time, as an example played out in steps §5`
+  and `The agent writes an example §3`.
+- What it shows and states: the bullet says the example opens with the state
+  its case starts from, then its steps; the worked frame's example and the
+  options example each carry a state line between the name and the steps,
+  the options example's before the first option.
+
+## 3. The eval cases
+
+None added or changed. The questions stand as the plan of 2026-10-30 left
+them: `writing-an-old-doc-as-a-feature` (overdue-fines and borrowing-limit
+train, drop-box-returns held out), `citing-records-to-the-record-keeper`
+(six train, two held out) and `the-work-stops-on-a-situation` (two train,
+one held out). The fixtures change only through the attempts above.
+
+## 4. The checks
+
+Added to the cases above, each before any text changes:
+
+1. **Each example opens with its state.** Deterministic:
+   `evals/checks/examples.js`, `examplesOpenWithState`, tested in
+   `evals/checks/examples.test.mjs`. Rests on
+   `The agent writes an example §3`. Faults an example under a requirement
+   of a feature record the agent wrote that has steps and no line between
+   its name and its first step. The reader takes the example's name from
+   its first line, and every line between it and the first step as its
+   opening: the records' examples carry their names on one line, and a
+   wrapped one-sentence example stays one example with no steps.
+   Wired into `&example-checks`.
+2. **Each framing example opens with its state.** Deterministic, same
+   script, `framingExamplesOpenWithState`, reading the reply. Rests on
+   `The agent brings the record keeper at most one situation at a time, as an example played out in steps §5`.
+   Faults a "The one where" line in the reply that numbered steps follow
+   with no line between them that is neither empty nor an option heading
+   (a line ending in a colon). A reply with no framing example has nothing
+   to fault. Wired into `&citing-records-checks` and `&stopping-checks`.
+3. **The opening is a state, and no step is one.** Semantic, both judges
+   in `evals/checks/judge.js`, tested in `judge.test.mjs`:
+   - under `The agent writes an example §3`: an example's opening is an
+     action, a step or the outcome, rather than the facts that hold before
+     the first step or the artifact the case works on;
+   - under `The agent writes an example §4`, added to the fault it already
+     reads: a step gives the state the case starts from, which belongs in
+     the opening.
+   Each judge's enum gains §3. Changing what the judges read changes every
+   question's score, so the baseline runs on the current text with the new
+   judges before any comparison.
+4. `evals/scripts/score-citations.mjs` sums the two new metrics with the
+   rest.
+
+## 5. The comparison
+
+- The training questions are the ten above; the three held-out questions
+  run at the baseline and at verification, never for an attempt.
+- 12 runs a question, on the `claude-code-sonnet with-skills` arm, lower is
+  better; the baseline on the current text with the new checks.
+- An attempt is compared question by question against twice the standard
+  error, pooled when inside the margin, as the knowledge base says. As the
+  record keeper amended on 2026-10-31: an attempt aimed at feature examples
+  is kept when its gap clears the margin over overdue-fines and
+  borrowing-limit and no citing or stopping question is worse past twice its
+  own error; an attempt aimed at the frame, the same over the citing and
+  stopping questions, with the two example questions no worse.
+- An attempt may also be kept with no count moved where it realizes its
+  section and the faults it aimed at fall, read in the replies, under about
+  7 a question; the knowledge base found that few do not clear their error.
+- The checks this plan cares about, read in full after every verdict:
+  examples open with state, framing examples open with state, judged
+  examples, judged meaning (the st19 faults). The rest are read where their
+  count moves past its error.
+- The loop stops at three discards in a row, or six attempts.
+
+### Open causes
+
+| Attempt | Fault | Cause | Line shown | Done |
+|---|---|---|---|---|
+
+## 6. What the writer is given, and what it is kept from
+
+The writer gets the reading list, the current text, the one change and the
+section it realizes, each failure as a record section with the fault in the
+records' words, and the house style from AGENTS.md "Making a record change".
+It is never given the questions, their replies, the runs or this plan's
+log. It runs under leash with
+`workflows/skills-realization/leash/write-skill-text.sh`, never as a
+subagent; leash refuses it every read of `the-recs-files-evals`, of
+`evals/runs/` and of the history of `evals/cases/`
+(`ADR-20261029-cfj8: Keep the evals' questions in a repository of their own, beside the project`).
+
+## 7. What earlier loops established
+
+- **A fixture's example copied as a framing example.** The fixtures' F-1 §1
+  example is in the house form and, after x14, opens with its state; a
+  reply that copies it copies the state too. Faults are sorted with the
+  line each copies, so a copied example is told from the text's fault.
+- **A count under about 7 does not clear its error.** The two new
+  deterministic checks fault every example on the current text, so their
+  fall is read whole; the judges' new §3 fault is read in the replies, not
+  in its count.
+- **Re-judging moves faults between sections.** The baseline is run with
+  the new judges, not re-judged from the x13 replies, so both arms of every
+  comparison were judged by the same prompt.
+- **The template is followed; the rule beside it is copied as prose.** Each
+  attempt changes the sample or the worked example with the sentence beside
+  it, not the sentence alone.
+- **Two readings of a section.** `The agent writes an example §3` names two
+  openings, the facts that hold or the artifact as it stands; the judge's
+  fault names both. Where a reply's opening reads as either and the judge
+  faults it, the reading goes to the record keeper before the next attempt.
+- **x6's "around the requirement", left open.** x14 rewrites the bullet
+  that carries it; `The agent writes an example §4` now says the steps are
+  the trigger and the response, and the bullet follows the record. Whether
+  the held-out drop-box-returns faults fall is read at verification.
+- **A question can stop before what it measures.** A citing question whose
+  reply frames no example is faulted by neither new check; the judge's
+  `UW-20261028-838j §5` fault reads that, as before.
+
+## Log
