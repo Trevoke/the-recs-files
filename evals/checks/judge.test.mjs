@@ -90,6 +90,16 @@ test('the citing judge lets a framing name give a settled response, and faults i
   assert.match(prompt, /- F-20261114-st19 §1: [^\n]*names something other than what sets it apart/);
 });
 
+// F-20261114-st19 §3, §4: The agent writes an example
+test('both judges fault an opening that is no state, and the examples judge faults a step that gives the state', async () => {
+  const { judgePrompt, examplesPrompt } = await import('./judge.js');
+  for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
+    assert.match(prompt, /- F-20261114-st19 §3: [^\n]*gives an action, a step or the outcome, rather than the facts that hold before the first step/);
+  }
+  assert.match(examplesPrompt('written'), /- F-20261114-st19 §4: [^\n]*a step gives the state the case starts from, which belongs in the example's opening/);
+  assert.doesNotMatch(examplesPrompt('written'), /neither the state, the trigger nor the response/);
+});
+
 test('both judges fault a name holding a word understood only from its steps', async () => {
   const { judgePrompt, examplesPrompt } = await import('./judge.js');
   for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {

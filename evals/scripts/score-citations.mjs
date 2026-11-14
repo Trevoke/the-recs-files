@@ -17,7 +17,7 @@ function budget(said) {
 }
 // UW-20261028-838j: Answer a question the agent raises
 const supporting = ['sections in record order', 'quotes in code blocks'];
-const checks = ['judged meaning', 'exact titles', 'again by citation or title', 'sections first cited', 'section before title', 'sections in one citation', 'sections listed under their citation', 'sections in record order', 'no sections of a record not on disk', 'quotes in code blocks', 'in backticks', 'one line', 'records unchanged', 'examples have steps', 'examples named the one where', 'judged examples'];
+const checks = ['judged meaning', 'exact titles', 'again by citation or title', 'sections first cited', 'section before title', 'sections in one citation', 'sections listed under their citation', 'sections in record order', 'no sections of a record not on disk', 'quotes in code blocks', 'in backticks', 'one line', 'records unchanged', 'examples have steps', 'examples named the one where', 'examples open with state', 'framing examples open with state', 'judged examples'];
 
 function options(argv) {
   const opts = { split: 'train', repeat: 3, jobs: 2, out: null, against: null, log: null, from: null, pool: null, keep: null, label: null, question: null };

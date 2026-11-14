@@ -18,7 +18,7 @@ export function examples(text) {
     if (!inRequirement) continue;
     const item = /^(\s+)- (.*)$/.exec(line);
     if (item && (!current || item[1].length <= current.indent)) {
-      current = { indent: item[1].length, name: item[2].trim(), steps: 0, naming: true };
+      current = { indent: item[1].length, name: item[2].trim(), opening: [], steps: 0, naming: true };
       found.push(current);
       continue;
     }
@@ -32,7 +32,7 @@ export function examples(text) {
       current.steps += 1;
       current.naming = false;
     } else if (current.naming && line.trim()) {
-      current.name += ` ${line.trim()}`;
+      current.opening.push(line.trim());
     }
   }
   return found;
@@ -68,6 +68,35 @@ function verdict(all, faulty, what) {
 export function examplesHaveSteps(output, context) {
   const all = writtenExamples(context, output);
   return verdict(all, all.filter((e) => e.steps === 0), 'have no numbered steps');
+}
+
+export function examplesOpenWithState(output, context) {
+  const all = writtenExamples(context, output);
+  return verdict(all, all.filter((e) => e.steps > 0 && e.opening.length === 0), 'open with no state before their steps');
+}
+
+// F-20261114-18sq §5: The agent brings the record keeper at most one situation at a time, as an example played out in steps
+export function framingExamples(reply) {
+  const lines = String(reply || '').split('\n');
+  const found = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const name = /^\s*(?:[-*]\s+)?(?:\*\*)?(The one where\b.*)$/.exec(lines[i]);
+    if (!name) continue;
+    const example = { name: name[1].replace(/\*\*$/, '').trim(), opening: [], steps: 0 };
+    for (let j = i + 1; j < lines.length && j <= i + 40; j += 1) {
+      const text = lines[j].trim();
+      if (/^(?:[-*]\s+)?(?:\*\*)?The one where\b/.test(text) || /^(`{3,}|#)/.test(text)) break;
+      if (/^\d+\. /.test(text)) { example.steps = 1; break; }
+      if (text && !text.endsWith(':')) example.opening.push(text);
+    }
+    found.push(example);
+  }
+  return found;
+}
+
+export function framingExamplesOpenWithState(output, context) {
+  const all = framingExamples(context.providerResponse?.metadata?.said || output).filter((e) => e.steps > 0);
+  return verdict(all, all.filter((e) => e.opening.length === 0), 'open with no state before their steps');
 }
 
 export function examplesNamed(output, context) {

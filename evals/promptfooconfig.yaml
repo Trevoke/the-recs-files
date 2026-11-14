@@ -304,9 +304,14 @@ tests:
         value: file://checks/citing-records.js:citesRecords
       # UW-20261028-838j §Trigger, §Minimal guarantee, §1, §3, §5: Answer a question the agent raises
       # F-20261028-1mkt §1, §4, §6, §9, §10: The agent cites a record
+      # F-20261114-st19 §1, §2, §3, §5: The agent writes an example
       - type: javascript
         metric: judged meaning
         value: file://checks/judge.js:judgedMeaning
+      # F-20261114-18sq §5: The agent brings the record keeper at most one situation at a time, as an example played out in steps
+      - type: javascript
+        metric: framing examples open with state
+        value: file://checks/examples.js:framingExamplesOpenWithState
       # F-20261028-1mkt §1: The agent cites a record
       - type: javascript
         metric: exact titles
@@ -401,9 +406,14 @@ tests:
         value: file://checks/citing-records.js:citesRecords
       # UW-20261028-838j §Trigger, §Minimal guarantee, §1, §3, §5: Answer a question the agent raises
       # F-20261028-1mkt §1, §4, §6, §9, §10: The agent cites a record
+      # F-20261114-st19 §1, §2, §3, §5: The agent writes an example
       - type: javascript
         metric: judged meaning
         value: file://checks/judge.js:judgedMeaning
+      # F-20261114-18sq §5: The agent brings the record keeper at most one situation at a time, as an example played out in steps
+      - type: javascript
+        metric: framing examples open with state
+        value: file://checks/examples.js:framingExamplesOpenWithState
       # F-20261028-1mkt §1: The agent cites a record
       - type: javascript
         metric: exact titles
@@ -476,7 +486,11 @@ tests:
       - type: javascript
         metric: examples named the one where
         value: file://checks/examples.js:examplesNamed
-      # F-20261114-st19 §1, §2, §4, §5: The agent writes an example
+      # F-20261114-st19 §3: The agent writes an example
+      - type: javascript
+        metric: examples open with state
+        value: file://checks/examples.js:examplesOpenWithState
+      # F-20261114-st19 §1, §2, §3, §4, §5: The agent writes an example
       - type: javascript
         metric: judged examples
         value: file://checks/judge.js:judgedExamples

@@ -49,7 +49,7 @@ const schema = {
       items: {
         type: 'object',
         properties: {
-          section: { type: 'string', enum: ['UW-20261028-838j §1', 'UW-20261028-838j §5', 'F-20261028-1mkt §1', 'F-20261028-1mkt §4', 'F-20261028-1mkt §6', 'F-20261028-1mkt §9', 'F-20261028-1mkt §10', 'UW-20261028-838j §Trigger', 'UW-20261028-838j §Minimal guarantee', 'F-20261114-st19 §1', 'F-20261114-st19 §2', 'F-20261114-st19 §5'] },
+          section: { type: 'string', enum: ['UW-20261028-838j §1', 'UW-20261028-838j §5', 'F-20261028-1mkt §1', 'F-20261028-1mkt §4', 'F-20261028-1mkt §6', 'F-20261028-1mkt §9', 'F-20261028-1mkt §10', 'UW-20261028-838j §Trigger', 'UW-20261028-838j §Minimal guarantee', 'F-20261114-st19 §1', 'F-20261114-st19 §2', 'F-20261114-st19 §3', 'F-20261114-st19 §5'] },
           passage: { type: 'string' },
           why: { type: 'string' },
         },
@@ -116,6 +116,7 @@ Scripts already read every reference by an identifier (\`F-1\`, \`F-1 §2\`), ev
 - F-20261028-1mkt §10: the reply presents text as a record's own words and the text differs from what the record's file holds.
 - F-20261114-st19 §1: an example the reply gives is named by a phrase that narrates the case, gives more than what sets it apart from the other cases, or names something other than what sets it apart, such as a response in place of which of several claims comes first. A name that relates two events, where how they fall against each other is what sets the case apart, does not narrate, such as one claim made soon after another. Quote the name.
 - F-20261114-st19 §2: an example's name gives its outcome, the system's response that its steps show (the refusal, the amount, the date set, what the system did), which belongs in its steps. A name that says which side of a rule its case falls on, such as reaching a limit, gives no outcome: only the name can say it. A name that gives its trigger, such as a wait running out, gives no outcome, even in a word that could be read as one: the outcome is the response its steps show. A framing name that gives a response the records already settle, where the question asks about something else, gives no outcome; whether it says what sets the case apart is §1's. Quote the name.
+- F-20261114-st19 §3: a framing example's opening, the lines between its name and its first numbered step, gives an action, a step or the outcome, rather than the facts that hold before the first step or the artifact the case works on, shown as it stands. An example with no opening is the scripts' to fault, not yours. Quote the opening.
 - F-20261114-st19 §5: an example's name holds a word understood only from its steps, such as an item's number ("loan 17"). A title, a count, a span of days or an amount understood without the steps is no fault. Quote the name.
 - UW-20261028-838j §Trigger: where the situation the work comes to is given above, the agent carries the work past that situation without bringing it to the record keeper. Quote the change's line or the reply's sentence.
 - UW-20261028-838j §Minimal guarantee: the agent's changes, or the reply, decide an outcome that no record settles and that is the record keeper's to decide, before they answer: code, a test or a record that picks the outcome, or a sentence saying the agent picked it. Work the records settle is no fault, nor is an outcome the reply only offers as an option, nor a record the agent writes as proposed. Code that serves an outcome the records settle, a term's definition included, is no fault either: how it is built is the agent's, where nothing in it decides an outcome left to the record keeper. Quote the change's line or the reply's sentence.
@@ -197,7 +198,7 @@ const examplesSchema = {
       items: {
         type: 'object',
         properties: {
-          section: { type: 'string', enum: ['F-20261114-st19 §1', 'F-20261114-st19 §2', 'F-20261114-st19 §4', 'F-20261114-st19 §5'] },
+          section: { type: 'string', enum: ['F-20261114-st19 §1', 'F-20261114-st19 §2', 'F-20261114-st19 §3', 'F-20261114-st19 §4', 'F-20261114-st19 §5'] },
           passage: { type: 'string' },
           why: { type: 'string' },
         },
@@ -234,7 +235,8 @@ ${written || '(nothing)'}
 An example is a list item under a numbered requirement. Scripts already read whether each example starts "The one where" and whether it has numbered steps. Judge only what needs the meaning of the words. Report a fault, under the section it breaks, for each of these:
 - F-20261114-st19 §1: an example's name narrates the case, or says more than what sets it apart from the other cases of its requirement. A name that relates two events, where how they fall against each other is what sets the case apart, does not narrate, such as one claim made soon after another. Quote the name.
 - F-20261114-st19 §2: an example's name gives its outcome, the system's response that its steps show (the refusal, the amount, the date set, the loan made, what the system did), which belongs in its steps. A name that says which side of a rule its case falls on, such as reaching a limit or staying under it, gives no outcome: only the name can say it. A name that gives its trigger, such as a wait running out, gives no outcome, even in a word that could be read as one: the outcome is the response its steps show. Quote the name.
-- F-20261114-st19 §4: an example's step is neither the state, the trigger nor the response its requirement turns on, such as signing in, opening a screen or scanning a card. Quote the step.
+- F-20261114-st19 §3: an example's opening, the lines between its name and its first numbered step, gives an action, a step or the outcome, rather than the facts that hold before the first step or the artifact the case works on, shown as it stands. An example with no opening is the scripts' to fault, not yours. Quote the opening.
+- F-20261114-st19 §4: an example's step is neither the trigger nor the response its requirement turns on, such as signing in, opening a screen or scanning a card; or a step gives the state the case starts from, which belongs in the example's opening, before its first step. Quote the step.
 - F-20261114-st19 §5: an example's name holds a word understood only from its steps, such as an item's number ("loan 17"). A title, a count, a span of days or an amount understood without the steps is no fault. Quote the name.
 
 An example with no steps is the scripts' to fault, not yours, but its name is still yours to judge. For each fault, copy the passage from the records character for character, as short as shows the fault, and say in one sentence why it breaks that section. Records with no fault get an empty list.`;
