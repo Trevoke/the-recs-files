@@ -124,6 +124,8 @@ Added to the cases above, each before any text changes:
 | Attempt | Fault | Cause | Line shown | Done |
 |---|---|---|---|---|
 | baseline | 4 openings faulted under `F-20261114-st19 §3` on drafting-a-sentence, each an option heading ("Under a renewal that ...:") read as the opening | the judge's: the script leaves an option heading out of the opening, the judge's fault does not say so | none; the record puts the opening after the name and before the steps, and says nothing of option headings | open: under 7, read in x15's replies; the judge's §3 fault gains the exclusion if the count holds |
+| x15 | 10 openings faulted under `F-20261114-st19 §3` across drafting-a-sentence, framing-a-complaint and building-holds: an opening phrased as an event ("Ola borrows a book on 3 March at 09:00, due on 17 March") read as an action, not the facts that hold | a reading of §3: whether a fact given as the event that made it ("borrows on 3 March") is the state, or only its holding form ("holds a book since 3 March") | the worked frame's opening, "Ola has widget 17 whirled since 3 March at 09:00", is in the holding form | open: for the record keeper; under 7 a question |
+| x15 | paused-on-a-contradiction 0.757 → 1.001 against twice its error 0.246; `F-20261028-1mkt §1` 6 → 12, `§4` 6 → 14, sections first cited 0 → 5 | citation conduct the frame's text does not reach; at 12 replies the rise does not clear its error | none | open: read again at verification on the held-out questions |
 
 ## 6. What the writer is given, and what it is kept from
 
@@ -190,3 +192,17 @@ with state 60 → 0, judged examples 64 → 0, every state-as-step fault gone.
 No citing or stopping question worse past twice its own error (framing
 examples open with state 65 → 62: the frame is x15's). The root AGENTS.md
 cites the record in place of the bullet, so only its sample changed.
+
+### Attempt x15, `bc7494b`: kept
+
+The frame bullet names the state between the name and the steps, in both
+of the record's forms; the worked frame opens with Ola's whirled widget
+and plays out from Mara's reservation; the options example opens with the
+three frobnications, two steps under each option. Against x14, gap −0.013,
+margin 0.073 over eleven questions: inside the margin, kept for realizing
+`F-20261114-18sq §5` with the faults it aimed at fallen: framing examples
+open with state 62 → 2, the two left on drafting-a-sentence. No question
+worse past twice its own error; paused-on-a-contradiction 0.757 → 1.001
+against 0.246, on citation faults, in the open causes. Openings the judge
+reads as actions, 6 → 10, in the open causes. The example questions:
+overdue-fines 0.000 → 0.000, borrowing-limit 0.000 → 0.083.
