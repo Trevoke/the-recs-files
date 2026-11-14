@@ -1,6 +1,6 @@
 * F-20261114-18sq The agent brings the record keeper at most one situation at a time, as an example played out in steps
 :PROPERTIES:
-:STATUS: Proposed
+:STATUS: Accepted
 :SUPERSEDES: [[./f-20261030-t9vt-the-agent-brings-the-record-keeper-at-most-one-situation-at-a-time-as-an-example-played-out-in-steps.org][F-20261030-t9vt: The agent brings the record keeper at most one situation at a time, as an example played out in steps]]
 :END:
 1. When the agent brings the record keeper a situation that needs their
