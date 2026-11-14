@@ -468,15 +468,15 @@ tests:
       case: writing-an-old-doc-as-a-feature
       request: question:writing-an-old-doc-as-a-feature/prompts/overdue-fines.md
     assert: &example-checks
-      # F-20261031-apsc §3: The agent writes an example
+      # F-20261114-st19 §4: The agent writes an example
       - type: javascript
         metric: examples have steps
         value: file://checks/examples.js:examplesHaveSteps
-      # F-20261031-apsc §1: The agent writes an example
+      # F-20261114-st19 §1: The agent writes an example
       - type: javascript
         metric: examples named the one where
         value: file://checks/examples.js:examplesNamed
-      # F-20261031-apsc §1, §2, §3, §4: The agent writes an example
+      # F-20261114-st19 §1, §2, §4, §5: The agent writes an example
       - type: javascript
         metric: judged examples
         value: file://checks/judge.js:judgedExamples

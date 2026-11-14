@@ -1,6 +1,6 @@
 * F-20261114-st19 The agent writes an example
 :PROPERTIES:
-:STATUS: Proposed
+:STATUS: Accepted
 :SUPERSEDES: [[./f-20261031-apsc-the-agent-writes-an-example.org][F-20261031-apsc: The agent writes an example]]
 :END:
 1. When the agent writes an example, the agent shall name it with a phrase

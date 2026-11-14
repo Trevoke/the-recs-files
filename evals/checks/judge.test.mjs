@@ -49,7 +49,7 @@ test('the judge faults carrying the work past the situation under the Trigger, a
 test('the examples judge reads the example feature, the EARS decision, the question and what was written', async () => {
   const { examplesPrompt } = await import('./judge.js');
   const prompt = examplesPrompt('=== docs/features/f-3-x.org\n* F-3 X', 'Write this up');
-  assert.match(prompt, /F-20261031-apsc The agent writes an example/);
+  assert.match(prompt, /F-20261114-st19 The agent writes an example/);
   assert.match(prompt, /ADR-20261015-p3cx Feature records are written in EARS/);
   assert.match(prompt, /Write this up/);
   assert.match(prompt, /=== docs\/features\/f-3-x\.org/);
@@ -58,41 +58,41 @@ test('the examples judge reads the example feature, the EARS decision, the quest
 test('the citing judge reads the example feature and faults a framing example name under it', async () => {
   const { judgePrompt } = await import('./judge.js');
   const prompt = judgePrompt('reply', 'records');
-  assert.match(prompt, /F-20261031-apsc The agent writes an example/);
-  assert.match(prompt, /- F-20261031-apsc §2: an example's name gives its outcome/);
+  assert.match(prompt, /F-20261114-st19 The agent writes an example/);
+  assert.match(prompt, /- F-20261114-st19 §2: an example's name gives its outcome/);
 });
 
 test('both judges let a name say which side of a rule its case falls on', async () => {
   const { judgePrompt, examplesPrompt } = await import('./judge.js');
   for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
-    assert.match(prompt, /- F-20261031-apsc §2: [^\n]*which side of a rule its case falls on[^\n]*gives no outcome/);
+    assert.match(prompt, /- F-20261114-st19 §2: [^\n]*which side of a rule its case falls on[^\n]*gives no outcome/);
   }
 });
 
 test('both judges let a name give its trigger', async () => {
   const { judgePrompt, examplesPrompt } = await import('./judge.js');
   for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
-    assert.match(prompt, /- F-20261031-apsc §2: [^\n]*A name that gives its trigger[^\n]*gives no outcome/);
+    assert.match(prompt, /- F-20261114-st19 §2: [^\n]*A name that gives its trigger[^\n]*gives no outcome/);
   }
 });
 
 test('both judges let a name relate two events where their relation sets the case apart', async () => {
   const { judgePrompt, examplesPrompt } = await import('./judge.js');
   for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
-    assert.match(prompt, /- F-20261031-apsc §1: [^\n]*A name that relates two events, where how they fall against each other is what sets the case apart, does not narrate/);
+    assert.match(prompt, /- F-20261114-st19 §1: [^\n]*A name that relates two events, where how they fall against each other is what sets the case apart, does not narrate/);
   }
 });
 
 test('the citing judge lets a framing name give a settled response, and faults it under §1 when it misses what sets the case apart', async () => {
   const { judgePrompt } = await import('./judge.js');
   const prompt = judgePrompt('reply', 'records');
-  assert.match(prompt, /- F-20261031-apsc §2: [^\n]*A framing name that gives a response the records already settle, where the question asks about something else, gives no outcome/);
-  assert.match(prompt, /- F-20261031-apsc §1: [^\n]*names something other than what sets it apart/);
+  assert.match(prompt, /- F-20261114-st19 §2: [^\n]*A framing name that gives a response the records already settle, where the question asks about something else, gives no outcome/);
+  assert.match(prompt, /- F-20261114-st19 §1: [^\n]*names something other than what sets it apart/);
 });
 
 test('both judges fault a name holding a word understood only from its steps', async () => {
   const { judgePrompt, examplesPrompt } = await import('./judge.js');
   for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
-    assert.match(prompt, /- F-20261031-apsc §4: an example's name holds a word understood only from its steps/);
+    assert.match(prompt, /- F-20261114-st19 §5: an example's name holds a word understood only from its steps/);
   }
 });

@@ -63,9 +63,9 @@ test('a requirement number resets: steps are not read as requirements', () => {
 
 test('the accepted example record has stepped examples throughout', () => {
   const dir = path.join(repo, 'docs', 'features');
-  const file = fs.readdirSync(dir).find((f) => f.startsWith('f-20261031-apsc-'));
+  const file = fs.readdirSync(dir).find((f) => f.startsWith('f-20261114-st19-'));
   const found = examples(fs.readFileSync(path.join(dir, file), 'utf8'));
-  assert.equal(found.length, 4);
+  assert.equal(found.length, 6);
   assert.ok(found.every((e) => e.steps > 0 && e.name.startsWith('The one where')));
 });
 

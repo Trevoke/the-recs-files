@@ -190,7 +190,7 @@ stands in for When where the trigger is unwanted.
   [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]]."
   The text lives in the message catalog alone.
 - **Examples are optional.** An example sits under the one requirement it
-  illustrates, written as `F-20261031-apsc: The agent writes an example` has
+  illustrates, written as `F-20261114-st19: The agent writes an example` has
   it. It decides nothing the requirement does not, so
   adding or rewording one changes the record without superseding it. Changing,
   adding or removing a requirement supersedes the record.

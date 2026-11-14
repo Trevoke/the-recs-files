@@ -7,10 +7,12 @@
    other than in the words the record keeper used for it, the agent shall
    cite it, giving its record name as the record's heading carries it.
    - The one where the agent is about to open the sweep feature
-     1. The agent is about to open the feature on sweeps.
+     The reply has not yet referred to the feature on sweeps.
+     1. The agent is about to open it.
      2. The agent writes that it will open
         `F-20261027-v2mt: A sweep repoints or removes citations, and leaves plans as written`.
    - The one where the record keeper calls it the sweep feature
+     The reply has not yet referred to the feature on sweeps.
      1. The record keeper asks what the sweep feature says about plans.
      2. The agent writes that it will look for the sweep feature.
      3. The agent cites
@@ -21,53 +23,56 @@
    which cited record is meant: its citation, its title, or a description
    of it.
    - The one where the agent refers again by title
-     1. The agent has cited
-        `F-20261027-v2mt: A sweep repoints or removes citations, and leaves plans as written`
-        earlier in its reply.
-     2. The agent says that
+     The agent has cited
+     `F-20261027-v2mt: A sweep repoints or removes citations, and leaves plans as written`
+     earlier in its reply.
+     1. The agent says that
         `A sweep repoints or removes citations, and leaves plans as written`
         leaves plans as written.
    - The one where the agent refers again by description
-     1. The agent has cited
-        `ADR-20261015-nz3v: A changed decision is a new record that supersedes the old`
-        earlier in its reply.
-     2. The agent says that the decision keeps a superseded record's text as
+     The agent has cited
+     `ADR-20261015-nz3v: A changed decision is a new record that supersedes the old`
+     earlier in its reply.
+     1. The agent says that the decision keeps a superseded record's text as
         written.
 3. When the agent refers again to a section that the reply has cited, the
    agent shall refer to it in words that make plain to the record keeper
    which cited section is meant: its citation, its record's title followed
    by the section, or a description of it.
    - The one where the agent refers again to a section by title
-     1. The agent has cited
-        `F-20261027-v2mt §3: A sweep repoints or removes citations, and leaves plans as written`
-        earlier in its reply.
-     2. The agent says that
+     The agent has cited
+     `F-20261027-v2mt §3: A sweep repoints or removes citations, and leaves plans as written`
+     earlier in its reply.
+     1. The agent says that
         `A sweep repoints or removes citations, and leaves plans as written §3`
         removes the citations of a retired record.
    - The one where the agent refers again to a step by description
-     1. The agent has cited
-        `UW-20261028-838j §3: Answer a question the agent raises` earlier in
-        its reply.
-     2. The agent refers to it again as the step where the agent cites the
+     The agent has cited `UW-20261028-838j §3: Answer a question the agent raises`
+     earlier in its reply.
+     1. The agent refers to it again as the step where the agent cites the
         records that bear.
 4. When the agent first refers to a section of a record in a reply to the
    record keeper, the agent shall give that section in a citation.
    - The one where the agent comes to the third requirement
-     1. The agent has cited
-        `F-20261027-v2mt: A sweep repoints or removes citations, and leaves plans as written`
-        whole.
-     2. The agent comes to its third requirement.
-     3. The agent cites
+     The agent has cited
+     `F-20261027-v2mt: A sweep repoints or removes citations, and leaves plans as written`
+     whole.
+     1. The agent comes to its third requirement.
+     2. The agent cites
         `F-20261027-v2mt §3: A sweep repoints or removes citations, and leaves plans as written`.
 5. Where the agent refers to sections of a record to the record keeper, the
    agent shall refer to every section of that record a sentence means
    together, in one citation, after the identifier, each written out, in
    the record's order.
    - The one where the agent cites one requirement
+     The fourth requirement of F-20261027-v2mt bears on one sentence of the
+     agent's.
      1. The agent refers to the fourth requirement of F-20261027-v2mt.
      2. The agent cites it as
         `F-20261027-v2mt §4: A sweep repoints or removes citations, and leaves plans as written`.
    - The one where a sentence means two requirements
+     The second and seventh requirements of F-20261027-v2mt bear on one
+     sentence of the agent's.
      1. The agent writes a sentence that means the second and seventh
         requirements of F-20261027-v2mt.
      2. The agent cites them as
@@ -77,10 +82,14 @@
    section it refers to, either a list item of its own giving § and the
    section's number, then what that section says, or a quote of that section.
    - The one where one section is cited
+     The reply has not yet referred to the third requirement of
+     F-20261027-v2mt.
      1. The agent cites
         `F-20261027-v2mt §3: A sweep repoints or removes citations, and leaves plans as written`.
      2. The agent writes under it "- §3: a retirement removes each citation".
    - The one where two sections are cited
+     The reply has not yet referred to the first or the third requirement of
+     F-20261027-v2mt.
      1. The agent cites
         `F-20261027-v2mt §1, §3: A sweep repoints or removes citations, and leaves plans as written`.
      2. The agent writes under it "- §1: a supersede repoints each citation
@@ -88,6 +97,8 @@
      3. The agent writes under that "- §3: a retirement removes each
         citation".
    - The one where the agent quotes the section
+     The reply has not yet referred to the second requirement of
+     F-20261027-jtb9.
      1. The agent cites
         `F-20261027-jtb9 §2: A superseded record refers to its successor`.
      2. The agent quotes §2 in a code block under it.
@@ -99,18 +110,21 @@
 9. Where a record the agent speaks of is not yet on disk, the agent shall
    refer to its sections by what they say, without numbers.
    - The one where the successor is not yet written
-     1. The agent speaks of a successor that is not yet on disk.
+     The successor the agent speaks of is not yet on disk.
+     1. The agent speaks of the successor.
      2. The agent tells the record keeper that the successor would add a
         requirement that notifies the borrower.
 10. When the agent presents text as a record's own words, the agent shall
     give it exactly as the file holds it, under the line that refers to what
     it quotes, set in a code block.
     - The one where the agent quotes a requirement
+      The second requirement of F-20261027-jtb9 is on disk.
       1. The agent presents the second requirement of F-20261027-jtb9 as the
          record's own words.
       2. The agent sets it in a code block under
          `F-20261027-jtb9 §2: A superseded record refers to its successor`.
     - The one where the agent paraphrases
+      F-20261027-v2mt says that a sweep leaves plans as written.
       1. The agent writes, in its own sentence, that a sweep leaves plans as
          written, in the words of F-20261027-v2mt.
       2. The agent sets no quote.
