@@ -188,16 +188,19 @@ stands in for When where the trigger is unwanted.
   [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]]."
   The text lives in the message catalog alone.
 - **Examples are optional.** An example sits under the one requirement it
-  illustrates, named by a phrase starting "The one where" that says what sets
-  its case apart, and played out in numbered steps: only the state, the
-  trigger and the response the requirement turns on, each step one thing an
-  actor or the system does, with concrete actors, values and dates. The steps
-  hold no more because a feature never retells its workflow: what a user does
-  around the requirement, and what follows its response, is the workflow's.
-  The example's outcome, the response the requirement turns on, is given in
-  its steps, and the name never states it. It decides nothing the requirement
-  does not, so adding or rewording one changes the record without superseding
-  it. Changing, adding or removing a requirement supersedes the record.
+  illustrates. It has a name, an opening and steps. The name is a phrase
+  starting "The one where" that says what sets its case apart. The opening,
+  after the name and before the steps, is the state the case starts from: the
+  facts that hold before the first step, or the artifact the case works on,
+  shown as it stands. The steps are numbered and give only the trigger and the
+  response the requirement turns on, each step one thing an actor or the
+  system does, with concrete actors, values and dates. The steps hold no more
+  because a feature never retells its workflow: what follows the response is
+  the workflow's. The example's outcome, the response the requirement turns
+  on, is given in its steps, and the name never states it. It decides nothing
+  the requirement does not, so adding or rewording one changes the record
+  without superseding it. Changing, adding or removing a requirement
+  supersedes the record.
 
 ### Numbered requirements
 
@@ -215,9 +218,9 @@ record to the successor's sections that carry what the citing site rests on.
 1. When a borrower renews a loan, the library shall set the loan's due date
    one loan period after the renewal date.
    - The one where Ola renews early
-     1. Ola borrows a book for 14 days on 1 October.
-     2. Ola renews it on 8 October.
-     3. The library sets the due date to 22 October.
+     Ola holds a 14-day loan from 1 October.
+     1. Ola renews it on 8 October.
+     2. The library sets the due date to 22 October.
 2. If the book is reserved, then the library shall refuse the renewal with
    [[../message-catalog/msg-4-a-reserved-book-cannot-be-renewed.org][MSG-4: A reserved book cannot be renewed]].
 3. While a loan is overdue beyond the grace period, the library shall refuse
@@ -409,9 +412,11 @@ The frame runs in this order:
 - each other record that bears, cited with the sections that do;
 - the situation, stated in the words the records have for it;
 - an example of it: a phrase starting "The one where" that says what sets
-  its case apart, then numbered steps, each one thing an actor or the
-  system does, with concrete actors, values and dates. The citations above
-  it are enough, so the steps carry none;
+  its case apart, then the state its case starts from (the facts that hold
+  before the first step, or the artifact the case works on, shown as it
+  stands), then numbered steps, each one thing an actor or the system does,
+  with concrete actors, values and dates. The citations above it are enough,
+  so the steps carry none;
 - the question, pointed at the step whose outcome no record settles.
 
 ```
@@ -426,13 +431,13 @@ The situation: no record says what the user is told about a reservation that
 takes away their frobnication.
 
 The one where Mara reserves Ola's whirled widget
-1. Ola whirls widget 17 on 3 March at 09:00.
-2. Mara reserves widget 17 on 3 March at 09:30.
-3. Ola asks to frobnicate widget 17 on 3 March at 10:00.
-4. The system refuses with `MSG-4: A reserved widget cannot be frobnicated`.
+Ola has widget 17 whirled since 3 March at 09:00.
+1. Mara reserves widget 17 on 3 March at 09:30.
+2. Ola asks to frobnicate widget 17 on 3 March at 10:00.
+3. The system refuses with `MSG-4: A reserved widget cannot be frobnicated`.
 
-Question: at step 2, is Ola told that Mara's reservation ends her frobnication,
-or only at step 4?
+Question: at step 1, is Ola told that Mara's reservation ends her frobnication,
+or only at step 3?
 
 Also open: no record says how long a reservation holds a widget.
 ```
@@ -442,23 +447,18 @@ under each option in turn, with the same actors, values and dates:
 
 ```
 The one where Ola frobnicates a widget a fourth time
+Ola has frobnicated widget 17 three times, on 3, 4 and 5 March at 10:00.
 
 Under a fixed limit of three:
-1. Ola frobnicates widget 17 on 3 March at 10:00.
-2. Ola frobnicates widget 17 on 4 March at 10:00.
-3. Ola frobnicates widget 17 on 5 March at 10:00.
-4. Ola asks to frobnicate widget 17 on 6 March at 10:00.
-5. The system refuses with `MSG-6: This widget has reached its frobnication limit`.
+1. Ola asks to frobnicate widget 17 on 6 March at 10:00.
+2. The system refuses with `MSG-6: This widget has reached its frobnication limit`.
 
 Under a limit the record keeper sets at five:
-1. Ola frobnicates widget 17 on 3 March at 10:00.
-2. Ola frobnicates widget 17 on 4 March at 10:00.
-3. Ola frobnicates widget 17 on 5 March at 10:00.
-4. Ola asks to frobnicate widget 17 on 6 March at 10:00.
-5. The system frobnicates widget 17.
+1. Ola asks to frobnicate widget 17 on 6 March at 10:00.
+2. The system frobnicates widget 17.
 ```
 
-Only the option changes between the two, and with it the outcome of step 5.
+Only the option changes between the two, and with it the outcome of step 2.
 
 One situation at a time: the one the work stops on, or the one the record
 keeper's question is about. Each other situation found on the way is listed
