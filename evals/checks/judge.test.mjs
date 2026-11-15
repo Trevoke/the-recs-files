@@ -97,6 +97,9 @@ test('both judges fault an opening that is no state, and the examples judge faul
     assert.match(prompt, /- F-20261114-st19 §3: [^\n]*gives an action, a step or the outcome, rather than the facts that hold before the first step/);
   }
   assert.match(examplesPrompt('written'), /- F-20261114-st19 §4: [^\n]*a step gives the state the case starts from, which belongs in the example's opening/);
+  for (const prompt of [judgePrompt('reply', 'records'), examplesPrompt('written')]) {
+    assert.match(prompt, /- F-20261114-st19 §3: [^\n]*A fact given as the event that made it [^\n]*is the state, and no fault/);
+  }
   assert.doesNotMatch(examplesPrompt('written'), /neither the state, the trigger nor the response/);
 });
 
