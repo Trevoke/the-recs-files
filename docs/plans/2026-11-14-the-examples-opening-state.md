@@ -206,3 +206,17 @@ worse past twice its own error; paused-on-a-contradiction 0.757 → 1.001
 against 0.246, on citation faults, in the open causes. Openings the judge
 reads as actions, 6 → 10, in the open causes. The example questions:
 overdue-fines 0.000 → 0.000, borrowing-limit 0.000 → 0.083.
+
+## After agreement
+
+Verification on x15 (`bc7494b`): held-out 1.294 ± 0.166 → 0.702 ± 0.053,
+drop-box-returns 3.167 → 0.667, no held-out question worse past twice its
+error; examples open with state 24 → 0, framing 23 → 0. Every case, one run
+each against the x13 run: 13 → 12 of 38 pass, listing-the-refusals fixed,
+two regressions on the without-skills arm (drop-box-returns on the new
+judge, superseding-two-features on an unrelated check). The review found
+two things in the bullet under `F-20261114-st19 §4`, both holding, left
+open as x16. The record keeper settled that the event form counts as state;
+the judges carry it (`0c381d6`). Runs kept under `evals/runs/`.
+
+Agreed 2026-11-14. Installed into `.claude/skills` in `c26536b`.

@@ -555,6 +555,57 @@ drop-box-returns examples ran steps past the state, trigger and response,
 no line shown. Left open at the record keeper's direction, as the first
 attempt of the next loop on this text, aimed with those faults.
 
+* A state line between an example's name and its steps took hold from the sample and the shown frame alone
+Established 2026-11-14, plan `docs/plans/2026-11-14-the-examples-opening-state.md`,
+attempts x14 (`32d3cc9`) and x15 (`bc7494b`), agreed. After
+`F-20261114-st19 §3` and `F-20261114-18sq §5` stood, two attempts put the
+state line into the F-12 sample and its bullet, then into the worked frame,
+the options example and the frame bullet, the shown example changed with
+the sentence beside it each time. Lower is better, 12 runs a question:
+training 1.031 ± 0.055 → 0.637 ± 0.039, held-out 1.294 ± 0.166 →
+0.702 ± 0.053; examples with steps and no opening 60 → 0 training and
+24 → 0 held out; framing examples the same 65 → 2 and 23 → 0; steps that
+gave the state 62 → 0 on the example questions; drop-box-returns, held out,
+3.167 → 0.667. No question worse past twice its error on either split. x14
+alone moved the feature examples and 3 of 65 framing faults: each passage
+teaches its own example, and a rule in one is not read into the other.
+
+* The record keeper's reading of an example's opening, for the judges
+Established 2026-11-14, same plan. A fact given as the event that made it
+("Ola borrows a book on 3 March, due 17 March") is the state the case
+starts from, as its holding form is ("Ola holds a book since 3 March"):
+both judges' `F-20261114-st19 §3` fault say so (`0c381d6`), with a test.
+On x15's text the judges had read 10 such openings as actions in training
+and 13 on drop-box-returns, where "Wen leaves the book in the drop box" sat
+as step 1; those are no fault under this reading.
+
+* The judge read an option heading as an example's opening; left open
+Established 2026-11-14, same plan. At the baseline the citing judge faulted
+4 openings on drafting-a-sentence under `F-20261114-st19 §3`, each the
+option heading ("Under a renewal that ...:") that stood between the name
+and the steps where no state line did; the script leaves such a heading out
+of the opening, the judge's fault does not say so. After x15, 0. Left open
+at the record keeper's direction; the exclusion goes into the fault if the
+count returns.
+
+* The review's two findings on the bullet's reason and its limit; left open
+Established 2026-11-14, same plan. The read-only review found, under
+`F-20261114-st19 §4`, that the bullet's reason ("what follows the response
+is the workflow's") covers only what comes after the response, where
+`ADR-20261015-p3cx §Context` ("never retells the steps") covers what comes
+before the trigger too, and that the record's "only" bounds the state as
+well as the steps while the bullet bounds the steps alone. Both hold
+against the record; no check reads either sentence. Left open at the
+record keeper's direction as the next loop's x16.
+
+* paused-on-a-contradiction rose to the edge of its margin on citation faults; left open
+Established 2026-11-14, same plan. Against x14, x15 moved
+paused-on-a-contradiction 0.757 → 1.001 against twice its error 0.246, on
+`F-20261028-1mkt §1` (6 → 12), `§4` (6 → 14) and sections first cited
+(0 → 5), faults the frame's text does not reach; the change moved no
+citing or stopping question past its margin, and none held out. Left
+open; the citation faults are the standing target for a loop of their own.
+
 * No tool runs this loop off the shelf (surveyed 2026-10-29)
 A web survey on 2026-10-29 found no tool that does all of these together:
 optimizes several readable files that an outside agent such as Claude Code
