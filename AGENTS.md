@@ -36,6 +36,18 @@ the borrowing can be checked:
 This project's realization modality is skill text: the `recs-*` skills under
 `skills/`, checked by the evals under `evals/`.
 
+## The Relate Graph Database (`recs-db`)
+
+This project uses an embedded property-graph database powered by Relate (`.relate_recs.rl`) for fast queriability, native Lucene full-text search, and local vector embeddings.
+
+The CLI tool `bin/recs-db` (and `skills/scripts/recs-db`) provides:
+- `recs-db search "<query>" [--mode hybrid|semantic|lexical]`: Hybrid semantic vector and full-text search across all records.
+- `recs-db blast-radius <ID>`: Second-order impact analysis across all incoming/outgoing graph relationships.
+- `recs-db context <ID>`: 1-hop and 2-hop neighborhood of a workflow or feature for plan context.
+- `recs-db lineage <ID>`: Traverses the `:SUPERSEDES` DAG backwards to reveal predecessor history.
+- `recs-db stale-citations`: Audits the codebase and records for references to superseded record IDs.
+- `recs-db sync`: Re-parses `docs/` and updates the Relate database and vector embeddings.
+
 ## Making a record change
 
 When making a record change, be brief. Define by defining: state what something is; do not

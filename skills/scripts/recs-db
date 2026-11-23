@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Locate the root of the recs repository
+CURRENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$CURRENT_DIR"
+
+while [ "$REPO_ROOT" != "/" ]; do
+    if [ -f "$REPO_ROOT/tools/recs_relate.py" ]; then
+        break
+    fi
+    REPO_ROOT="$(dirname "$REPO_ROOT")"
+done
+
+if [ ! -f "$REPO_ROOT/tools/recs_relate.py" ]; then
+    echo "Error: Could not locate tools/recs_relate.py in any parent directory." >&2
+    exit 1
+fi
+
+if [ -f "$REPO_ROOT/.venv/bin/python" ]; then
+    PYTHON="$REPO_ROOT/.venv/bin/python"
+else
+    PYTHON="python3"
+fi
+
+exec "$PYTHON" "$REPO_ROOT/tools/recs_relate.py" "$@"

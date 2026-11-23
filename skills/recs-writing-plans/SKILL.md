@@ -25,6 +25,22 @@ A plan is built against the project's records — commonly user workflows, archi
 
 **Save plans to:** `docs/plans/YYYY-MM-DD-<feature-name>.md`
 
+## Targeted Subgraph Context via recs-db
+
+Before decomposing a workflow or feature into tasks, extract the relevant slice of records governing this work:
+
+```bash
+recs-db context <WORKFLOW-OR-FEATURE-ID>
+```
+
+This returns the exact governing ADRs, ubiquitous terms, sub-features, and catalog error messages without flooding context with full projection documents.
+
+Before finalizing the plan, verify citations:
+```bash
+recs-db stale-citations
+```
+Ensure no records cited in the plan are superseded.
+
 ## Speak using the ubiquitous language
 
 A project that keeps a ubiquitous language owns its words (check AGENTS.md and the records).
