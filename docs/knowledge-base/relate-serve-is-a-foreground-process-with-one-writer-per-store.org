@@ -1,0 +1,83 @@
+#+TITLE: relate serve is a foreground process with one writer per store
+
+*What it establishes.* =relate serve= (Relate 1.2.0) runs in the
+foreground until SIGINT or SIGTERM, and Relate ships nothing that starts it
+or keeps it running: no systemd, launchd or Windows service definition, and
+no daemon mode. A writable serve holds a writer lock on its store, so a
+second writable serve on the same store is refused; a taken port is
+refused at startup. A serve killed without warning leaves its lock file
+behind, and a restart opens the store anyway. The version it reports in the
+Bolt greeting can be overridden; =CALL dbms.components()= reports Relate's
+own version even then.
+
+*On the sources.* =relate serve --help= of Relate v1.2.0, read 2026-11-27,
+and a run of the same binary on Linux the same day; the Relate 1.2.0 docs
+(=README.md=, =install.md=, =quickstart.md=, =spec.md=, its ADRs) searched
+for systemd, launchd and daemon, with no match.
+
+* It runs until a signal, and nothing ships to supervise it
+
+#+begin_quote
+serve hosts Relate's network surfaces on one open database until
+SIGINT/SIGTERM. At least one surface flag is required; ports
+have no defaults, and a taken port is a startup error.
+#+end_quote
+
+Whatever starts it must also restart it: the process that launched it, or
+a service manager definition someone writes for it.
+
+* A second writer on one store, and a taken port, are refused
+
+The help says a read-only open takes "no writer lease". The run:
+
+#+begin_src sh
+relate serve --database store --bolt 17687 --auth none &   # first, stays up
+relate serve --database store --bolt 17688 --auth none     # same store
+relate serve --database store2 --bolt 17687 --auth none    # same port
+#+end_src
+
+#+begin_example
+Error: Failed to open Relate: storage locked: .../store/.cypherlite.writer
+Error: serve --bolt 17687: cannot bind 127.0.0.1:17687: Address already in use (os error 98)
+#+end_example
+
+Both exit 1. The first serve exits 0 on SIGTERM.
+
+* A killed serve leaves its lock file, and a restart opens the store
+
+#+begin_src sh
+relate serve --database store --bolt 17687 --auth none &
+kill -KILL $!
+ls store/.cypherlite.writer
+relate serve --database store --bolt 17687 --auth none
+#+end_src
+
+#+begin_example
+-rw------- 1 <user> <group> 0 Nov 27 15:34 store/.cypherlite.writer
+serve: Bolt listening on bolt://127.0.0.1:17687 (auth: none)
+#+end_example
+
+The lock file stays after the kill; the restart listens regardless, so the
+lock is held by the open process, not by the file's presence.
+
+* The Bolt version string is a setting
+
+#+begin_quote
+--bolt-identity STRING
+                 HELLO `server` agent string for the Bolt surface.
+                 Default: RELATE_IDENTITY, else
+                 Relate/<version>. Sent verbatim
+#+end_quote
+
+=CALL dbms.components()= reports Relate's version whatever the greeting
+says. The run, over the HTTP surface:
+
+#+begin_src sh
+RELATE_IDENTITY=Fake/9.9 relate serve --database s3 --http 17474 --auth none &
+curl -s -X POST http://127.0.0.1:17474/db/neo4j/query/v2 \
+  -H 'Content-Type: application/json' -d '{"statement":"CALL dbms.components()"}'
+#+end_src
+
+#+begin_example
+{"data":{"fields":["name","versions","edition"],"values":[["Neo4j Kernel",["2026.10-relate"],"community"],["Cypher",["5","25"],"community"],["Relate",["1.2.0"],"community"]]}, ...}
+#+end_example
