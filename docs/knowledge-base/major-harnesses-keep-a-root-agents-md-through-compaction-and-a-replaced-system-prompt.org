@@ -1,0 +1,130 @@
+#+TITLE: Major harnesses keep a root AGENTS.md through compaction and a replaced system prompt
+
+*What it establishes.* In every major agent harness examined, a root-level
+AGENTS.md (or the harness's own equivalent) survives context compaction,
+and replacing the system prompt does not drop it; only dedicated switches
+do. A nested or lazily loaded instruction file is summarized away by
+compaction everywhere except OpenCode V2. Whether AGENTS.md is read at all
+depends on the harness and on which other files the repository holds, and
+not every harness follows imports. After compaction, some harnesses re-read
+the file from disk and others restore the copy loaded at session start.
+
+*On the sources.* A research subagent's report of 2026-11-26
+(=reports/Agent harness instruction file handling.md=, notes under
+=research_notes/=), read here and not re-fetched. Each claim carries the
+report's evidence tag: *src*, read in source at a pinned commit; *doc*,
+vendor documentation; *sec*, secondary (forums, issues, third-party
+captures); *inf*, inference from those. Nothing here was run by this
+project.
+
+* A root file survives compaction, by one of three mechanisms
+
+- *Re-read from disk:* Claude Code. "Project-root CLAUDE.md survives
+  compaction: after =/compact=, Claude re-reads it from disk and re-injects
+  it into the session" (doc,
+  [[https://code.claude.com/docs/en/memory#instructions-seem-lost-after-compact][Claude Code memory]]).
+- *Re-rendered from the copy loaded at session start:* Codex
+  (=build_compaction_replacement_history()= re-emits the AGENTS.md
+  fragment from =AgentsMdManager='s cache; src,
+  [[https://github.com/openai/codex/blob/8727186a0a0e097f5e4496ba830f5d59c235b88c/codex-rs/core/src/compact.rs][compact.rs]])
+  and Gemini CLI (=getInitialChatHistory()= regenerates the
+  =environment-context= turn from its cache; src,
+  [[https://github.com/google-gemini/gemini-cli/blob/60f8082b14ffa7f10b608270232f3f57b5abbec8/packages/core/src/context/chatCompressionService.ts][chatCompressionService.ts]]).
+  Copilot CLI behaves alike: edits "are not immediately available for use
+  in active CLI sessions" (doc).
+- *Never in the history:* the system prompt is rebuilt each request with
+  the file's current text, in Copilot in VS Code, Pi, Cline, Roo, Goose and
+  Zed (src), and Antigravity's always-on rules (doc). OpenCode tells its
+  summarizer to leave AGENTS.md out, since "the next agent receives
+  current versions of all of these separately" (src,
+  [[https://github.com/anomalyco/opencode/blob/697db192101b3b3d3f576b826287b48fcf96a73b/packages/core/src/session/compaction.ts][compaction.ts]]).
+
+So a mid-session edit to AGENTS.md is seen after compaction in Claude Code,
+Copilot in VS Code, Goose, Roo and Zed, and not in Codex or Gemini CLI (inf).
+
+* A nested or lazily loaded file is lost at compaction
+
+#+begin_quote
+Path-scoped rules and nested CLAUDE.md files load into message history
+when Claude reads, writes, or edits their trigger file, so compaction
+summarizes them away with everything else. If a rule must persist across
+compaction, drop the =paths:= frontmatter or move it to the project-root
+CLAUDE.md.
+#+end_quote
+(doc, [[https://code.claude.com/docs/en/context-window#what-survives-compaction][Claude Code context window]]). They reload on the next touch of a
+matching file. In Gemini CLI a just-in-time subdirectory file is lost and
+not reloaded on the next touch, until =/memory reload= or a new chat (src,
+untested). Goose loses subdirectory hints once compaction removes the tool
+calls they came from (inf). Codex loads no nested file itself. OpenCode V2
+alone re-discovers and re-injects nested files that compaction dropped
+(src, [[https://github.com/anomalyco/opencode/blob/697db192101b3b3d3f576b826287b48fcf96a73b/packages/core/src/session/instructions.ts][instructions.ts]]).
+Copilot CLI strips a custom agent's =<agent_instructions>= at compaction
+(sec, open issue [[https://github.com/github/copilot-cli/issues/2895][#2895]]).
+
+* Where the file is placed decides its authority
+
+- *In a user-role message after the system prompt:* Claude Code (doc),
+  Codex (src; its base prompt says "developer message", its code assigns
+  the user role) and Gemini CLI for project files (src; since PR #22766,
+  2026-03-17, its user docs not updated). The reason given is a stable,
+  cacheable system prompt. Claude Code points to =--append-system-prompt=
+  "for instructions you want at the system prompt level" (doc).
+- *In the system prompt:* Copilot in VS Code (by default), Copilot CLI, Pi,
+  Cline, Roo, Goose, Zed (src or doc), Antigravity always-on rules (doc).
+  OpenCode sends it as a second system part beside the base prompt (src).
+- Cursor: "at the start of the model context" (doc); staff say system
+  prompt, a 2025 capture found a user message (sec).
+
+* Replacing the system prompt keeps the file; dedicated switches drop it
+
+Each harness with a replace option treats the instruction file as a
+separate channel:
+
+| Harness | Replace | Append | Drops the file |
+|---|---|---|---|
+| Claude Code | =--system-prompt= | =--append-system-prompt= (combinable since v2.1.283) | =--bare=, =--safe-mode=, =CLAUDE_CODE_DISABLE_CLAUDE_MDS=1=, empty =settingSources= (doc) |
+| Codex | =model_instructions_file= (base instructions only) | =developer_instructions= | =project_doc_max_bytes = 0=, untrusted project (src) |
+| Gemini CLI | =GEMINI_SYSTEM_MD= | none | none found; global memory is still appended, project files still in the first user turn (src) |
+| OpenCode | agent =system= | agent =instructions= | none found (src) |
+| Pi | =SYSTEM.md=, =--system-prompt= (replaces the preamble only) | =APPEND_SYSTEM.md=, =--append-system-prompt= | SDK =forceSystemPrompt= (src) |
+| Goose | =GOOSE_SYSTEM_PROMPT_FILE_PATH= | =--system= | none found (src) |
+| Cline | =-s= | | none found (inf) |
+| Copilot SDK | =systemMessage= =replace= | =append=, per-section =customize= | =replace= probably drops =custom_instructions= (inf) |
+
+In Claude Code a replaced prompt still receives CLAUDE.md, but the default
+prompt is what explains =<system-reminder>= blocks: "If you pass your own
+string as =systemPrompt=, add a sentence to it that says what a system
+reminder is" (doc,
+[[https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts][Agent SDK: modifying system prompts]]).
+Copilot CLI has no system-prompt flag; Cursor removed Custom Modes in 2.1;
+Roo removed its override in v3.48.0 (doc).
+
+* Whether AGENTS.md is read depends on the other files present
+
+- Gemini CLI reads =GEMINI.md= by default, AGENTS.md only if added to
+  =context.fileName= (src). Antigravity reads both (doc).
+- Claude Code reads AGENTS.md natively only "when you have no =CLAUDE.md=
+  in your working directory or above it", from v2.1.277, and recommends an
+  =@AGENTS.md= import in CLAUDE.md (doc,
+  [[https://code.claude.com/docs/en/memory#agents-md][Claude Code memory §AGENTS.md]]).
+- Codex and Pi prefer =AGENTS.override.md=; Codex ignores CLAUDE.md, Claude
+  Code ignores =AGENTS.override.md= (src, doc).
+- Zed takes the first match per worktree from a list starting with =.rules=
+  and =.cursorrules=, so either hides AGENTS.md (src).
+- Aider reads nothing automatically (doc). Copilot and Cursor concatenate
+  every file found; only nearness breaks a tie (doc).
+- Jules reads a root AGENTS.md (doc); nothing public describes Google's
+  internal Jetski.
+
+* Not every harness follows imports
+
+Claude Code follows =@= imports, four hops deep (doc); Gemini CLI and Goose
+follow =@= imports (src). Codex has no imports (src). The report does not
+say whether Pi or OpenCode follow imports; OpenCode reads files and URLs
+listed in its =instructions= setting (src).
+
+* Still open in the report
+
+Cursor's current prompt layout, the Copilot SDK's =replace= behaviour, and
+Gemini CLI's failure to reload just-in-time files could each be settled by
+a logged request against the harness.
