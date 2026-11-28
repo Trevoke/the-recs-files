@@ -531,7 +531,7 @@
         "from": "4"
       },
       {
-        "to": "UL-20261015-fdb5",
+        "to": "UL-20261128-x9mt",
         "rel": "USES",
         "from": "2b1"
       },
@@ -668,7 +668,7 @@
         "sections": []
       },
       {
-        "to": "UL-20261015-fdb5",
+        "to": "UL-20261128-x9mt",
         "rel": "USES",
         "sections": []
       },
@@ -836,7 +836,7 @@
         "sections": []
       },
       {
-        "to": "UL-20261015-fdb5",
+        "to": "UL-20261128-x9mt",
         "rel": "USES",
         "sections": []
       },
@@ -1163,5 +1163,17 @@
       }
     ],
     "supersedes": []
+  },
+  {
+    "id": "UL-20261128-x9mt",
+    "kind": "UL",
+    "title": "Abandoned",
+    "text": "The status of a proposed record that was not accepted. Its text stands as written and its identifier stays taken.",
+    "fields": {},
+    "parts": [],
+    "cites": [],
+    "supersedes": [
+      "UL-20261015-fdb5"
+    ]
   }
 ]
