@@ -28,6 +28,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - =ADR-20261026-77gd= (date plus four characters as the identifier) is kept for production. The prototype's =BR-1=-style identifiers were trial only.
 - =ADR-20261015-0v6s= (records in org) is superseded: records are stored in Relate.
 - This project's own 14 feature records dissolve too, as dogfooding.
+- The EARS retirement and the dissolving of the feature records come as early as possible (record keeper, 2026-11-28): =ADR-20261015-p3cx= is retired without waiting for the new placement tests.
 
 ** Business rules
 - A business rule is written in example mapping as Matt Wynne describes it: one rule, then examples that show it clearly, concisely, exhaustively, uniquely and unambiguously.
