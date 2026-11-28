@@ -34,7 +34,8 @@ defmodule RecsService.Writer do
 
     result =
       Relate.transaction(state.conn, fn tx ->
-        [%{"t" => stamp}] = Relate.query!(tx, @stamp)
+        [%{"t" => t}] = Relate.query!(tx, @stamp)
+        stamp = RecsService.Stamp.nine(t)
         write(tx, change, stamp)
 
         case Rules.check(tx, state.rules, Map.put(change.params, "stamp", stamp)) do

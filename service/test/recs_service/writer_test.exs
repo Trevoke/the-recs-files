@@ -14,9 +14,9 @@ defmodule RecsService.WriterTest do
 
     assert [
              %{
-               "at" => ^stamp,
+               "at" => true,
                "status" => "Proposed",
-               "recorded_at" => ^stamp,
+               "recorded_at" => true,
                "title" => "Title of " <> _
              }
            ] =
@@ -24,9 +24,9 @@ defmodule RecsService.WriterTest do
                c,
                """
                MATCH (r:Record:UL {id:$id})-[:STATUS_CHANGE]->(s:StatusChange)
-               RETURN toString(r.recorded_at) AS recorded_at, r.title AS title, s.status AS status, toString(s.at) AS at
+               RETURN r.recorded_at = datetime($stamp) AS recorded_at, r.title AS title, s.status AS status, s.at = datetime($stamp) AS at
                """,
-               %{id: @ul}
+               %{id: @ul, stamp: stamp}
              )
   end
 
@@ -38,11 +38,15 @@ defmodule RecsService.WriterTest do
   test "every record and status change in one change shares one stamp", %{writer: w, conn: c} do
     {:ok, %{stamp: stamp}} = propose(w, [record(@ul), record(@ul2)])
 
-    assert [%{"n" => 1, "at" => ^stamp}] =
-             rows!(c, """
-             MATCH (r:Record)-[:STATUS_CHANGE]->(s) WITH collect(DISTINCT toString(r.recorded_at)) + collect(DISTINCT toString(s.at)) AS ats
-             UNWIND ats AS at WITH DISTINCT at RETURN count(at) AS n, collect(at)[0] AS at
-             """)
+    assert [%{"n" => 1, "same" => true}] =
+             rows!(
+               c,
+               """
+               MATCH (r:Record)-[:STATUS_CHANGE]->(s) WITH collect(DISTINCT r.recorded_at) + collect(DISTINCT s.at) AS ats
+               UNWIND ats AS at WITH DISTINCT at RETURN count(at) AS n, collect(at)[0] = datetime($stamp) AS same
+               """,
+               %{stamp: stamp}
+             )
   end
 
   test "stamps strictly increase from change to change", %{writer: w} do
@@ -220,14 +224,14 @@ defmodule RecsService.WriterTest do
     {:ok, _} = propose(w, record(new, %{"supersedes" => [old]}))
     {:ok, %{stamp: stamp}} = accept(w, new)
 
-    assert [%{"status" => "Superseded", "at" => ^stamp}] =
+    assert [%{"status" => "Superseded", "at" => true}] =
              rows!(
                c,
                """
                MATCH (r:Record {id:$id})-[:STATUS_CHANGE]->(s) WITH s ORDER BY s.at DESC LIMIT 1
-               RETURN s.status AS status, toString(s.at) AS at
+               RETURN s.status AS status, s.at = datetime($stamp) AS at
                """,
-               %{id: old}
+               %{id: old, stamp: stamp}
              )
   end
 

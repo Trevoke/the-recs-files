@@ -1,5 +1,5 @@
 defmodule RecsService.Reads do
-  alias RecsService.Relate
+  alias RecsService.{Relate, Stamp}
 
   @end_of_time "9999-12-31T23:59:59.999999999Z"
   @citing ~w(CITES USES CALLS IMPORTS)
@@ -41,6 +41,8 @@ defmodule RecsService.Reads do
         :not_found
 
       [%{"record" => record, "status" => status}] ->
+        record = Map.update!(record, "recorded_at", &Stamp.nine/1)
+
         history =
           rows(
             conn,
@@ -50,6 +52,7 @@ defmodule RecsService.Reads do
             """,
             params
           )
+          |> Enum.map(&Map.update!(&1, "at", fn at -> Stamp.nine(at) end))
 
         parts =
           rows(
