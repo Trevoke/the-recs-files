@@ -56,6 +56,14 @@ defmodule RecsService.RelateCase do
     )
   end
 
+  def revise(writer, records, opts \\ []) do
+    RecsService.Writer.apply_change(
+      writer,
+      Enum.map(List.wrap(records), &%{"op" => "revise", "record" => &1}),
+      opts
+    )
+  end
+
   def accept(writer, ids) do
     RecsService.Writer.apply_change(
       writer,

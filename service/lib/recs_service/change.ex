@@ -29,7 +29,11 @@ defmodule RecsService.Change do
   def parse(_),
     do: {:malformed, [%{at: "ops", problem: "a change is a non-empty list of operations"}]}
 
-  defp op(%{"op" => "propose", "record" => record}, i), do: record(record, "ops[#{i}].record")
+  defp op(%{"op" => "propose", "record" => record}, i),
+    do: record(record, "ops[#{i}].record", :propose)
+
+  defp op(%{"op" => "revise", "record" => record}, i),
+    do: record(record, "ops[#{i}].record", :revise)
 
   defp op(%{"op" => move, "id" => id} = op, i) when is_map_key(@moves, move) and is_binary(id) do
     case Map.get(op, "reason") do
@@ -47,11 +51,11 @@ defmodule RecsService.Change do
        [
          %{
            at: "ops[#{i}]",
-           problem: "an operation is propose, accept, reject, withdraw or retire"
+           problem: "an operation is propose, revise, accept, reject, withdraw or retire"
          }
        ]}
 
-  defp record(record, at) when is_map(record) do
+  defp record(record, at, tag) when is_map(record) do
     errors =
       []
       |> need_string(record, "id", at)
@@ -66,7 +70,7 @@ defmodule RecsService.Change do
     case errors do
       [] ->
         {:ok,
-         {:propose,
+         {tag,
           %{
             "id" => record["id"],
             "kind" => record["kind"],
@@ -83,7 +87,7 @@ defmodule RecsService.Change do
     end
   end
 
-  defp record(_, at), do: {:error, [%{at: at, problem: "a record is an object"}]}
+  defp record(_, at, _tag), do: {:error, [%{at: at, problem: "a record is an object"}]}
 
   defp normalize_part(part, i) do
     %{
@@ -261,7 +265,9 @@ defmodule RecsService.Change do
   end
 
   defp build(ops) do
-    records = for {:propose, r} <- ops, do: r
+    proposed = for {:propose, r} <- ops, do: r
+    revised = for {:revise, r} <- ops, do: r
+    records = proposed ++ revised
     status = for {:status, s} <- ops, do: s
     cites = Enum.flat_map(records, & &1["cites"])
     supersedes = for r <- records, old <- r["supersedes"], do: %{"new" => r["id"], "old" => old}
@@ -272,10 +278,12 @@ defmodule RecsService.Change do
         Enum.map(status, &%{"record" => &1["id"], "referenced" => &1["id"]})
 
     %{
-      records: records,
+      records: proposed,
+      revisions: revised,
       status: status,
       params: %{
         "ids" => Enum.map(records, & &1["id"]),
+        "revised" => Enum.map(revised, & &1["id"]),
         "cites" => cites,
         "supersedes" => supersedes,
         "status" => status,

@@ -59,7 +59,8 @@ defmodule RecsService.Writer do
 
   defp write(tx, change, stamp) do
     Enum.each(change.records, &propose(tx, &1, stamp))
-    Enum.each(change.records, &cite(tx, &1))
+    Enum.each(change.revisions, &revise(tx, &1, stamp))
+    Enum.each(change.records ++ change.revisions, &cite(tx, &1))
     Enum.each(change.status, &status(tx, &1, stamp))
 
     accepted = for %{"status" => "Accepted", "id" => id} <- change.status, do: id
@@ -101,6 +102,47 @@ defmodule RecsService.Writer do
       }
     )
 
+    fill(tx, record, stamp)
+  end
+
+  defp revise(tx, record, stamp) do
+    Relate.query!(
+      tx,
+      "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) DETACH DELETE p",
+      %{id: record["id"]}
+    )
+
+    Relate.query!(
+      tx,
+      """
+      MATCH (:Record {id: $id})-[e]->(:Record)
+      WHERE type(e) IN $rels
+      DELETE e
+      """,
+      %{id: record["id"], rels: ["SUPERSEDES" | Change.rels()]}
+    )
+
+    Relate.query!(
+      tx,
+      """
+      MATCH (r:Record {id: $id})
+      SET r = {id: $id, kind: $kind, title: $title, text: $text, recorded_at: datetime($t)}
+      SET r += $fields
+      """,
+      %{
+        id: record["id"],
+        kind: record["kind"],
+        title: record["title"],
+        text: record["text"],
+        fields: record["fields"],
+        t: stamp
+      }
+    )
+
+    fill(tx, record, stamp)
+  end
+
+  defp fill(tx, record, stamp) do
     record["parts"]
     |> Enum.group_by(& &1["kind"])
     |> Enum.each(fn {kind, parts} ->
