@@ -20,9 +20,11 @@ always reaches back to the vision and the stakeholders' interests.
   time; it comes next. The two shared fragments (Agree to a record change,
   Choose a word for a new concept) look like subfunctions by Cockburn's
   coffee-break test; level to confirm with the record keeper.
-- Retire `ADR-20261015-p3cx: Feature records are written in EARS` as early as
-  possible, without waiting for the new placement tests (record keeper,
-  2026-11-28).
+- Change 3 done (record keeper, 2026-11-28): `ADR-20261015-p3cx: Feature
+  records are written in EARS` is Retired at stamp
+  2026-11-28T21:08:24.606156560Z (`rework-material/drafts/change-3-retire-ears.md`).
+  The 14 feature records in `docs/` still stand in EARS until each dissolves,
+  use case by use case.
 - Dissolve the 14 standing feature records as early as possible (record
   keeper, 2026-11-28). The dissolution map is drafted in
   `rework-material/drafts/dissolve/map.md`, with 8 questions (Q1-Q8) for the
@@ -40,8 +42,7 @@ always reaches back to the vision and the stakeholders' interests.
   `rework-material/drafts/change-1-records-in-relate.json`. The replacements
   are held: the old records in `docs/` are replaced use case by use case, and
   `AGENTS.md` in the skills phase; the falsified-sentence lists stay in
-  `drafts/change-1-records-in-relate.md`. Change 3 is still to show the
-  record keeper; nothing of it is proposed.
+  `drafts/change-1-records-in-relate.md`. Change 3 (retiring `p3cx`) is done, below.
 - Change 2 accepted (record keeper, 2026-11-28) into the records database:
   proposed at stamp 2026-11-28T21:03:16.397111051Z, accepted at stamp 2026-11-28T21:03:21.902715029Z (`zvqv`, `agq7`, `qd7w`, `szsy`,
   `4smt`; `ADR-20261015-nz3v` and `ADR-20261015-70tz` Superseded). The change
