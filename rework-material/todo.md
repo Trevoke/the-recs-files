@@ -7,8 +7,10 @@ The order of work. `rework.org` holds the record keeper's decisions alone.
   possible, without waiting for the new placement tests (record keeper,
   2026-11-28).
 - Dissolve the 14 standing feature records as early as possible (record
-  keeper, 2026-11-28). The dissolution map is being drafted to
-  `rework-material/drafts/dissolve/map.md`.
+  keeper, 2026-11-28). The dissolution map is drafted in
+  `rework-material/drafts/dissolve/map.md`, with 8 questions (Q1-Q8) for the
+  record keeper. Q1 (all of a feature's successors in one change?) blocks
+  dissolving use case by use case.
 - Change 1 is revised for the projection decision: five records now, with
   `Answer a projection as a read of the service, and keep none as a file`.
 - Show the record keeper changes 1, 2 and 3 for agreement. Nothing has been
