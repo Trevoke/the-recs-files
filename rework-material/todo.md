@@ -2,7 +2,16 @@
 
 The order of work. `rework.org` holds the record keeper's decisions alone.
 
+## The approach (record keeper, 2026-11-28)
+Use cases first. Review the nine user workflows (still named UW) against the
+new rules: which level of use case each is, and whether any needs reworking,
+recategorizing, or a reusable use case extracted. Then bring them in one at a
+time, and for each, break down the records it refers to as we go, so the work
+always reaches back to the vision and the stakeholders' interests.
+
 ## Now
+- Review of the nine user workflows: being drafted to
+  `rework-material/drafts/use-cases/review.md`.
 - Retire `ADR-20261015-p3cx: Feature records are written in EARS` as early as
   possible, without waiting for the new placement tests (record keeper,
   2026-11-28).
