@@ -36,6 +36,17 @@ always reaches back to the vision and the stakeholders' interests.
 - Show the record keeper changes 1, 2 and 3 for agreement. Nothing has been
   proposed yet.
 
+- Create a record drafted: 15 records in
+  `rework-material/drafts/use-cases/create/` (the use case, the subfunction
+  Agree to a record change, 10 business rules, 2 UI records, an ADR for acting
+  through an LLM agent). Waiting on the record keeper: the form choices, the
+  rewording question (Withdrawn, Rejected or Superseded), and the open list in
+  its `.md`.
+- Service: acceptance is not refused when another change has superseded the
+  predecessor since the proposal; `Writer.supersede/3` skips it silently.
+- Service: `status_move` allows Proposed to Withdrawn, against
+  `UL-20261015-agvt: Withdrawn`; waits on the rewording question.
+
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
   clarification and retires three records. Take it as a change of its own,

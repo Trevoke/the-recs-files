@@ -1,0 +1,1185 @@
+[
+  {
+    "id": "UC-20261128-gbqx",
+    "kind": "UC",
+    "title": "Create a record",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files: the skills, recs-db and the service (black-box)\n\n** Level\nUser goal\n\n** Minimal guarantee\nEvery exit holds `BR-20261128-4gs6: A record change stands only once the record keeper agrees to it`; a proposal that does not stand is kept, and no decision rests on it (`BR-20261128-5hxk: A decision rests on standing records alone`).\n\n** Success guarantee\nThe record stands in its category, and every record that held a sentence it falsifies is superseded, in the same change, by a successor that holds the replacement.\n\n** Trigger\nThe record keeper asks the recs files to record something about the system.\n\n** Stakeholders and interests\n- i1. Record keeper: what is recorded is what they agreed to, and nothing of it stands before they agree.\n- i2. Record keeper: once the record stands, no standing record holds a sentence it makes untrue.\n- i3. Record keeper: the record states one truth, under a title that states its substance, in the category its kind calls for.\n- i4. Record keeper: the truth it states is held in one record, never in a second beside one that already decides it.\n- i5. Record keeper: where other record keepers change the records at the same time, no change of theirs is lost or overwritten, and nothing stands that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper tells the recs files what is to be recorded.\n2. The recs files place it in a category by the placement tests, and validate that no standing record already decides it.\n3. The recs files draft the record in its category's form, and find every sentence it falsifies, with the wording that replaces it, as `BR-20261128-h8h7: No sentence in a withdrawn or rejected record, or in a plan, is falsified by a record change` bounds them.\n4. The recs files propose the record, with a successor for each record that holds a sentence it falsifies.\n5. The record keeper agrees to the record change: `UC-20261128-4wsa: Agree to a record change`.\n\n** Extensions\n2a. A standing record already decides it:\n    2a1. The record keeper supersedes that record: `UW-20261014-wewg: Supersede a record`; the use case ends.\n2b. The placement tests do not settle the category:\n    2b1. The recs files show the record keeper what each test found.\n    2b2. The record keeper picks the category; continue at 3.\n3a. The record needs a term the ubiquitous language does not define:\n    3a1. The recs files offer candidate words, built from terms the ubiquitous language already defines, as `BR-20261128-45v1: A candidate for a new term is never a word the ubiquitous language already defines` and `BR-20261128-qmrt: Each concept has one term and no synonym` bound them.\n    3a2. The record keeper agrees to one, as `BR-20261128-a7j8: A new term enters a record only once the record keeper agrees to it` requires; the recs files draft its ubiquitous language record into the record change; continue at 3.\n3b. The record is a data description whose Lean does not compile:\n    3b1. The recs files show the record keeper each record that does not compile; back to 3.\n4a. The identifier drawn for a record is already taken:\n    4a1. The recs files draw another, as `ADR-20261026-77gd §Consequences: Identify a record by the date it was drafted and four random characters` has it; back to 4.\n4b. Another record keeper's change has taken a record whose successor is proposed out of standing since step 3:\n    4b1. The recs files refuse the proposal, as `BR-20261128-bz1d: Only a standing record is superseded` requires, and tell the record keeper which record and which change took it; back to 3.\n4c. The write rules refuse the proposal:\n    4c1. The recs files tell the record keeper each rule that refused it and what that rule found (`BR-20261128-2j6n: A citation names a record, and sections of it, that exist`, `BR-20261128-xzqx: A record's status moves from Proposed to Accepted, Rejected or Withdrawn, and from Accepted to Superseded or Retired`, `BR-20261128-wppm: A record takes at most one status change in a change`); back to 3.\n5a. The record keeper rewords the draft (Agree to a record change ends at its 2a):\n    5a1. Back to 3.\n5b. The record keeper declines (Agree to a record change ends at its 2b):\n    5b1. The use case ends in failure.\n5c. Another record keeper's change has taken a record the change supersedes out of standing since step 4 (Agree to a record change ends at its 3a):\n    5c1. Back to 2.\n5d. The write rules refuse the acceptance (Agree to a record change ends at its 4a):\n    5d1. Back to 3.\n\n** Technology and data variations\nvar 3. The record is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files: the skills, recs-db and the service (black-box)",
+      "level": "User goal",
+      "minimal_guarantee": "Every exit holds `BR-20261128-4gs6: A record change stands only once the record keeper agrees to it`; a proposal that does not stand is kept, and no decision rests on it (`BR-20261128-5hxk: A decision rests on standing records alone`).",
+      "success_guarantee": "The record stands in its category, and every record that held a sentence it falsifies is superseded, in the same change, by a successor that holds the replacement."
+    },
+    "parts": [
+      {
+        "kind": "Trigger",
+        "key": "trigger",
+        "text": "The record keeper asks the recs files to record something about the system."
+      },
+      {
+        "kind": "Interest",
+        "key": "i1",
+        "text": "what is recorded is what they agreed to, and nothing of it stands before they agree.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i2",
+        "text": "once the record stands, no standing record holds a sentence it makes untrue.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i3",
+        "text": "the record states one truth, under a title that states its substance, in the category its kind calls for.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i4",
+        "text": "the truth it states is held in one record, never in a second beside one that already decides it.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i5",
+        "text": "where other record keepers change the records at the same time, no change of theirs is lost or overwritten, and nothing stands that was agreed against records that no longer stand.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The record keeper tells the recs files what is to be recorded."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The recs files place it in a category by the placement tests, and validate that no standing record already decides it."
+      },
+      {
+        "kind": "Step",
+        "key": "3",
+        "text": "The recs files draft the record in its category's form, and find every sentence it falsifies, with the wording that replaces it, as `BR-20261128-h8h7: No sentence in a withdrawn or rejected record, or in a plan, is falsified by a record change` bounds them."
+      },
+      {
+        "kind": "Step",
+        "key": "4",
+        "text": "The recs files propose the record, with a successor for each record that holds a sentence it falsifies."
+      },
+      {
+        "kind": "Step",
+        "key": "5",
+        "text": "The record keeper agrees to the record change: `UC-20261128-4wsa: Agree to a record change`."
+      },
+      {
+        "kind": "Extension",
+        "key": "2a",
+        "text": "A standing record already decides it"
+      },
+      {
+        "kind": "Step",
+        "key": "2a1",
+        "text": "The record keeper supersedes that record: `UW-20261014-wewg: Supersede a record`; the use case ends."
+      },
+      {
+        "kind": "Extension",
+        "key": "2b",
+        "text": "The placement tests do not settle the category"
+      },
+      {
+        "kind": "Step",
+        "key": "2b1",
+        "text": "The recs files show the record keeper what each test found."
+      },
+      {
+        "kind": "Step",
+        "key": "2b2",
+        "text": "The record keeper picks the category; continue at 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "3a",
+        "text": "The record needs a term the ubiquitous language does not define"
+      },
+      {
+        "kind": "Step",
+        "key": "3a1",
+        "text": "The recs files offer candidate words, built from terms the ubiquitous language already defines, as `BR-20261128-45v1: A candidate for a new term is never a word the ubiquitous language already defines` and `BR-20261128-qmrt: Each concept has one term and no synonym` bound them."
+      },
+      {
+        "kind": "Step",
+        "key": "3a2",
+        "text": "The record keeper agrees to one, as `BR-20261128-a7j8: A new term enters a record only once the record keeper agrees to it` requires; the recs files draft its ubiquitous language record into the record change; continue at 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "3b",
+        "text": "The record is a data description whose Lean does not compile"
+      },
+      {
+        "kind": "Step",
+        "key": "3b1",
+        "text": "The recs files show the record keeper each record that does not compile; back to 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "4a",
+        "text": "The identifier drawn for a record is already taken"
+      },
+      {
+        "kind": "Step",
+        "key": "4a1",
+        "text": "The recs files draw another, as `ADR-20261026-77gd §Consequences: Identify a record by the date it was drafted and four random characters` has it; back to 4."
+      },
+      {
+        "kind": "Extension",
+        "key": "4b",
+        "text": "Another record keeper's change has taken a record whose successor is proposed out of standing since step 3"
+      },
+      {
+        "kind": "Step",
+        "key": "4b1",
+        "text": "The recs files refuse the proposal, as `BR-20261128-bz1d: Only a standing record is superseded` requires, and tell the record keeper which record and which change took it; back to 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "4c",
+        "text": "The write rules refuse the proposal"
+      },
+      {
+        "kind": "Step",
+        "key": "4c1",
+        "text": "The recs files tell the record keeper each rule that refused it and what that rule found (`BR-20261128-2j6n: A citation names a record, and sections of it, that exist`, `BR-20261128-xzqx: A record's status moves from Proposed to Accepted, Rejected or Withdrawn, and from Accepted to Superseded or Retired`, `BR-20261128-wppm: A record takes at most one status change in a change`); back to 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "5a",
+        "text": "The record keeper rewords the draft (Agree to a record change ends at its 2a)"
+      },
+      {
+        "kind": "Step",
+        "key": "5a1",
+        "text": "Back to 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "5b",
+        "text": "The record keeper declines (Agree to a record change ends at its 2b)"
+      },
+      {
+        "kind": "Step",
+        "key": "5b1",
+        "text": "The use case ends in failure."
+      },
+      {
+        "kind": "Extension",
+        "key": "5c",
+        "text": "Another record keeper's change has taken a record the change supersedes out of standing since step 4 (Agree to a record change ends at its 3a)"
+      },
+      {
+        "kind": "Step",
+        "key": "5c1",
+        "text": "Back to 2."
+      },
+      {
+        "kind": "Extension",
+        "key": "5d",
+        "text": "The write rules refuse the acceptance (Agree to a record change ends at its 4a)"
+      },
+      {
+        "kind": "Step",
+        "key": "5d1",
+        "text": "Back to 3."
+      },
+      {
+        "kind": "Variation",
+        "key": "var 3",
+        "text": "The record is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form."
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-es61",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "BR-20261128-h8h7",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UC-20261128-4wsa",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "5"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "UW-20261014-wewg",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "2a1"
+      },
+      {
+        "to": "UL-20261015-es61",
+        "rel": "USES",
+        "from": "2b"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "2b2"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES",
+        "from": "3a"
+      },
+      {
+        "to": "BR-20261128-45v1",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3a1"
+      },
+      {
+        "to": "BR-20261128-qmrt",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3a1"
+      },
+      {
+        "to": "BR-20261128-a7j8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3a2"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "4a"
+      },
+      {
+        "to": "ADR-20261026-77gd",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "4a1"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "4b"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "4b"
+      },
+      {
+        "to": "BR-20261128-bz1d",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4b1"
+      },
+      {
+        "to": "BR-20261128-2j6n",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4c1"
+      },
+      {
+        "to": "BR-20261128-xzqx",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4c1"
+      },
+      {
+        "to": "BR-20261128-wppm",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4c1"
+      },
+      {
+        "to": "BR-20261128-4gs6",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "BR-20261128-5hxk",
+        "rel": "CITES",
+        "sections": []
+      }
+    ],
+    "supersedes": [
+      "UW-20261014-8c8f",
+      "F-20261014-0ymh",
+      "F-20261015-d7hq",
+      "F-20261026-tacr"
+    ]
+  },
+  {
+    "id": "UC-20261128-4wsa",
+    "kind": "UC",
+    "title": "Agree to a record change",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files: the skills, recs-db and the service (black-box)\n\n** Level\nSubfunction (to confirm)\n\n** Precondition\nThe calling use case has proposed every record of the change.\n\n** Minimal guarantee\nEvery exit holds `BR-20261128-4gs6: A record change stands only once the record keeper agrees to it`.\n\n** Success guarantee\nEvery proposed record of the change is accepted, and every record it supersedes is superseded, in one change.\n\n** Trigger\nA use case that has proposed a record change reaches the step that names this one.\n\n** Stakeholders and interests\n- i1. Record keeper: they agree to the change as it stands in the records, with every sentence it falsifies in front of them.\n- i2. Record keeper: the change stands whole or not at all, at one point in time.\n- i3. Record keeper: where other record keepers change the records at the same time, an agreement given against records that have since changed does not stand.\n\n** Main success scenario\n1. The recs files show the record keeper every proposed record of the change, and every falsified sentence with the wording that replaces it.\n2. The record keeper agrees.\n3. The recs files validate the change against the records as they now stand.\n4. The recs files accept the change: every proposed record of it accepted, and every record it supersedes superseded, in one change, as `BR-20261128-4gs6: A record change stands only once the record keeper agrees to it` allows.\n\n** Extensions\n2a. The record keeper rewords the draft:\n    2a1. OPEN: what becomes of the proposed records; the use case ends, and the calling use case redrafts.\n2b. The record keeper declines:\n    2b1. The recs files reject every proposed record of the change; the use case ends in failure.\n3a. A record the change supersedes no longer stands, another record keeper's change having taken it out of standing:\n    3a1. The recs files refuse the change, as `BR-20261128-bz1d: Only a standing record is superseded` requires, and tell the record keeper which record and which change took it; the use case ends in failure.\n3b. The records hold a sentence the change falsifies that was not shown at 1:\n    3b1. The recs files draft its replacement and propose its successor into the change; back to 1.\n4a. The write rules refuse the acceptance:\n    4a1. The recs files tell the record keeper each rule that refused it and what that rule found (`BR-20261128-xzqx: A record's status moves from Proposed to Accepted, Rejected or Withdrawn, and from Accepted to Superseded or Retired`, `BR-20261128-wppm: A record takes at most one status change in a change`); the use case ends in failure.\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files: the skills, recs-db and the service (black-box)",
+      "level": "Subfunction (to confirm)",
+      "precondition": "The calling use case has proposed every record of the change.",
+      "minimal_guarantee": "Every exit holds `BR-20261128-4gs6: A record change stands only once the record keeper agrees to it`.",
+      "success_guarantee": "Every proposed record of the change is accepted, and every record it supersedes is superseded, in one change."
+    },
+    "parts": [
+      {
+        "kind": "Trigger",
+        "key": "trigger",
+        "text": "A use case that has proposed a record change reaches the step that names this one."
+      },
+      {
+        "kind": "Interest",
+        "key": "i1",
+        "text": "they agree to the change as it stands in the records, with every sentence it falsifies in front of them.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i2",
+        "text": "the change stands whole or not at all, at one point in time.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i3",
+        "text": "where other record keepers change the records at the same time, an agreement given against records that have since changed does not stand.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The recs files show the record keeper every proposed record of the change, and every falsified sentence with the wording that replaces it."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The record keeper agrees."
+      },
+      {
+        "kind": "Step",
+        "key": "3",
+        "text": "The recs files validate the change against the records as they now stand."
+      },
+      {
+        "kind": "Step",
+        "key": "4",
+        "text": "The recs files accept the change: every proposed record of it accepted, and every record it supersedes superseded, in one change, as `BR-20261128-4gs6: A record change stands only once the record keeper agrees to it` allows."
+      },
+      {
+        "kind": "Extension",
+        "key": "2a",
+        "text": "The record keeper rewords the draft"
+      },
+      {
+        "kind": "Step",
+        "key": "2a1",
+        "text": "OPEN: what becomes of the proposed records; the use case ends, and the calling use case redrafts."
+      },
+      {
+        "kind": "Extension",
+        "key": "2b",
+        "text": "The record keeper declines"
+      },
+      {
+        "kind": "Step",
+        "key": "2b1",
+        "text": "The recs files reject every proposed record of the change; the use case ends in failure."
+      },
+      {
+        "kind": "Extension",
+        "key": "3a",
+        "text": "A record the change supersedes no longer stands, another record keeper's change having taken it out of standing"
+      },
+      {
+        "kind": "Step",
+        "key": "3a1",
+        "text": "The recs files refuse the change, as `BR-20261128-bz1d: Only a standing record is superseded` requires, and tell the record keeper which record and which change took it; the use case ends in failure."
+      },
+      {
+        "kind": "Extension",
+        "key": "3b",
+        "text": "The records hold a sentence the change falsifies that was not shown at 1"
+      },
+      {
+        "kind": "Step",
+        "key": "3b1",
+        "text": "The recs files draft its replacement and propose its successor into the change; back to 1."
+      },
+      {
+        "kind": "Extension",
+        "key": "4a",
+        "text": "The write rules refuse the acceptance"
+      },
+      {
+        "kind": "Step",
+        "key": "4a1",
+        "text": "The recs files tell the record keeper each rule that refused it and what that rule found (`BR-20261128-xzqx: A record's status moves from Proposed to Accepted, Rejected or Withdrawn, and from Accepted to Superseded or Retired`, `BR-20261128-wppm: A record takes at most one status change in a change`); the use case ends in failure."
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "trigger"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "trigger"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "BR-20261128-4gs6",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4"
+      },
+      {
+        "to": "ADR-20261128-qd7w",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-fdb5",
+        "rel": "USES",
+        "from": "2b1"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "3a"
+      },
+      {
+        "to": "BR-20261128-bz1d",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3a1"
+      },
+      {
+        "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "from": "3b"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "3b1"
+      },
+      {
+        "to": "BR-20261128-xzqx",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4a1"
+      },
+      {
+        "to": "BR-20261128-wppm",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4a1"
+      }
+    ],
+    "supersedes": [
+      "F-20261014-pbwk",
+      "F-20261026-tacr"
+    ]
+  },
+  {
+    "id": "BR-20261128-4gs6",
+    "kind": "BR",
+    "title": "A record change stands only once the record keeper agrees to it",
+    "text": "Rule: A record change stands only once the record keeper agrees to it.\n\n1. The one where Ola declines the proposed rule\nGiven the business rule \"A loan renews at most twice\" is proposed on 2 December at 09:00\n  And its change proposes a successor to the use case \"Renew a loan\"\nWhen Ola declines the change at 09:20\nThen the rule and the successor are Rejected\n  And \"Renew a loan\" stands as it stood\n",
+    "fields": {
+      "rule": "A record change stands only once the record keeper agrees to it."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where Ola declines the proposed rule\nGiven the business rule \"A loan renews at most twice\" is proposed on 2 December at 09:00\n  And its change proposes a successor to the use case \"Renew a loan\"\nWhen Ola declines the change at 09:20\nThen the rule and the successor are Rejected\n  And \"Renew a loan\" stands as it stood"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "sections": []
+      }
+    ],
+    "supersedes": [
+      "F-20261014-pbwk"
+    ]
+  },
+  {
+    "id": "BR-20261128-5hxk",
+    "kind": "BR",
+    "title": "A decision rests on standing records alone",
+    "text": "Rule: A decision rests on standing records alone.\n\n1. The one where Mara plans beside a proposed rule\nGiven the business rule \"A loan renews at most twice\" is proposed on 2 December\nWhen Mara plans the renewal work on 3 December\nThen her plan cites no section of it\n",
+    "fields": {
+      "rule": "A decision rests on standing records alone."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where Mara plans beside a proposed rule\nGiven the business rule \"A loan renews at most twice\" is proposed on 2 December\nWhen Mara plans the renewal work on 3 December\nThen her plan cites no section of it"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "sections": []
+      }
+    ],
+    "supersedes": [
+      "F-20261014-pbwk"
+    ]
+  },
+  {
+    "id": "BR-20261128-h8h7",
+    "kind": "BR",
+    "title": "No sentence in a withdrawn or rejected record, or in a plan, is falsified by a record change",
+    "text": "Rule: No sentence in a withdrawn or rejected record, or in a plan, is falsified by a record change.\n\n1. The one where a superseded decision says otherwise\nGiven ADR \"Retry every failed job from one shared queue\" is Superseded\n  And Ola proposes a business rule that each provider's failed jobs retry from a queue of their own\nWhen the recs files find the sentences the rule falsifies\nThen no sentence of the superseded ADR is among them\n\n2. The one where a plan names the shared queue\nGiven the plan of 2 November says \"failed jobs retry from the shared queue\"\nWhen the recs files find the sentences the same rule falsifies\nThen the plan's sentence is not among them\n\n3. The one where a rejected record names the shared queue\nGiven a rejected business rule reads \"Every failed job waits in the shared queue\"\nWhen the recs files find the sentences the same rule falsifies\nThen its sentence is not among them\n",
+    "fields": {
+      "rule": "No sentence in a withdrawn or rejected record, or in a plan, is falsified by a record change."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where a superseded decision says otherwise\nGiven ADR \"Retry every failed job from one shared queue\" is Superseded\n  And Ola proposes a business rule that each provider's failed jobs retry from a queue of their own\nWhen the recs files find the sentences the rule falsifies\nThen no sentence of the superseded ADR is among them"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where a plan names the shared queue\nGiven the plan of 2 November says \"failed jobs retry from the shared queue\"\nWhen the recs files find the sentences the same rule falsifies\nThen the plan's sentence is not among them"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where a rejected record names the shared queue\nGiven a rejected business rule reads \"Every failed job waits in the shared queue\"\nWhen the recs files find the sentences the same rule falsifies\nThen its sentence is not among them"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-agvt",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-fdb5",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "sections": []
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261128-bz1d",
+    "kind": "BR",
+    "title": "Only a standing record is superseded",
+    "text": "Rule: Only a standing record is superseded.\n\n1. The one where Mara supersedes it first\nGiven the business rule \"A loan renews at most twice\" is Accepted\n  And Mara's successor to it is accepted on 2 December at 09:58\nWhen Ola proposes her own successor to it at 10:00\nThen the recs files refuse the proposal, naming Mara's successor\n\n2. The one where the record is only proposed\nGiven the business rule \"A loan renews at most twice\" is Proposed\nWhen Ola proposes a successor to it\nThen the recs files refuse the proposal\n\n3. The one where Mara's successor is accepted between Ola's proposal and her agreement\nGiven Ola proposes a successor to \"A loan renews at most twice\" on 2 December at 09:00\n  And Mara's successor to it is accepted at 09:30\nWhen Ola agrees to her change at 10:00\nThen the recs files refuse to accept it, naming Mara's successor\n",
+    "fields": {
+      "rule": "Only a standing record is superseded."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where Mara supersedes it first\nGiven the business rule \"A loan renews at most twice\" is Accepted\n  And Mara's successor to it is accepted on 2 December at 09:58\nWhen Ola proposes her own successor to it at 10:00\nThen the recs files refuse the proposal, naming Mara's successor"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where the record is only proposed\nGiven the business rule \"A loan renews at most twice\" is Proposed\nWhen Ola proposes a successor to it\nThen the recs files refuse the proposal"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where Mara's successor is accepted between Ola's proposal and her agreement\nGiven Ola proposes a successor to \"A loan renews at most twice\" on 2 December at 09:00\n  And Mara's successor to it is accepted at 09:30\nWhen Ola agrees to her change at 10:00\nThen the recs files refuse to accept it, naming Mara's successor"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UI-20261128-ekje",
+        "rel": "CITES",
+        "sections": [],
+        "from": "1"
+      },
+      {
+        "to": "UI-20261128-ekje",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UI-20261128-ekje",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261128-2j6n",
+    "kind": "BR",
+    "title": "A citation names a record, and sections of it, that exist",
+    "text": "Rule: A citation names a record, and sections of it, that exist.\n\n1. The one where a cited step does not exist\nGiven the use case \"Renew a loan\" has steps 1 to 4\nWhen Ola proposes a UI record that cites its step 5\nThen the recs files refuse the proposal, naming step 5\n\n2. The one where the cited record was never written\nGiven no record BR-20261202-zz9q exists\nWhen Ola proposes a use case that cites it\nThen the recs files refuse the proposal, naming BR-20261202-zz9q\n\n3. The one where the citing step does not exist\nGiven Ola's proposed use case has steps 1 to 5\nWhen it carries a citation from its step 7\nThen the recs files refuse the proposal, naming step 7\n",
+    "fields": {
+      "rule": "A citation names a record, and sections of it, that exist."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where a cited step does not exist\nGiven the use case \"Renew a loan\" has steps 1 to 4\nWhen Ola proposes a UI record that cites its step 5\nThen the recs files refuse the proposal, naming step 5"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where the cited record was never written\nGiven no record BR-20261202-zz9q exists\nWhen Ola proposes a use case that cites it\nThen the recs files refuse the proposal, naming BR-20261202-zz9q"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where the citing step does not exist\nGiven Ola's proposed use case has steps 1 to 5\nWhen it carries a citation from its step 7\nThen the recs files refuse the proposal, naming step 7"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261027-1z2h",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UI-20261128-ekje",
+        "rel": "CITES",
+        "sections": [],
+        "from": "1"
+      },
+      {
+        "to": "UI-20261128-ekje",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UI-20261128-ekje",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261128-xzqx",
+    "kind": "BR",
+    "title": "A record's status moves from Proposed to Accepted, Rejected or Withdrawn, and from Accepted to Superseded or Retired",
+    "text": "Rule: A record's status moves from Proposed to Accepted, Rejected or Withdrawn, and from Accepted to Superseded or Retired.\n\n1. The one where a rejected rule is accepted\nGiven the business rule \"A loan renews at most twice\" is Rejected on 2 December\nWhen Ola accepts it on 3 December\nThen the recs files refuse it\n\n2. The one where a proposed rule is retired\nGiven the business rule \"A loan renews at most twice\" is Proposed\nWhen Ola retires it\nThen the recs files refuse it\n",
+    "fields": {
+      "rule": "A record's status moves from Proposed to Accepted, Rejected or Withdrawn, and from Accepted to Superseded or Retired."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where a rejected rule is accepted\nGiven the business rule \"A loan renews at most twice\" is Rejected on 2 December\nWhen Ola accepts it on 3 December\nThen the recs files refuse it"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where a proposed rule is retired\nGiven the business rule \"A loan renews at most twice\" is Proposed\nWhen Ola retires it\nThen the recs files refuse it"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-fdb5",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-agvt",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UI-20261128-ekje",
+        "rel": "CITES",
+        "sections": [],
+        "from": "1"
+      },
+      {
+        "to": "UI-20261128-ekje",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261128-wppm",
+    "kind": "BR",
+    "title": "A record takes at most one status change in a change",
+    "text": "Rule: A record takes at most one status change in a change.\n\n1. The one where a rule is proposed and accepted at once\nGiven no record of the rule \"A loan renews at most twice\" exists\nWhen one change proposes it and accepts it\nThen the recs files refuse the change\n",
+    "fields": {
+      "rule": "A record takes at most one status change in a change."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where a rule is proposed and accepted at once\nGiven no record of the rule \"A loan renews at most twice\" exists\nWhen one change proposes it and accepts it\nThen the recs files refuse the change"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UI-20261128-ekje",
+        "rel": "CITES",
+        "sections": [],
+        "from": "1"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261128-45v1",
+    "kind": "BR",
+    "title": "A candidate for a new term is never a word the ubiquitous language already defines",
+    "text": "Rule: A candidate for a new term is never a word the ubiquitous language already defines.\n\n1. The one where \"projection\" is already taken\nGiven the ubiquitous language defines \"Projection\"\n  And Ola's record needs a word for the history of one record's status\nWhen the recs files offer candidate words\nThen \"projection\" is not among them\n",
+    "fields": {
+      "rule": "A candidate for a new term is never a word the ubiquitous language already defines."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where \"projection\" is already taken\nGiven the ubiquitous language defines \"Projection\"\n  And Ola's record needs a word for the history of one record's status\nWhen the recs files offer candidate words\nThen \"projection\" is not among them"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES",
+        "sections": []
+      }
+    ],
+    "supersedes": [
+      "F-20261015-d7hq"
+    ]
+  },
+  {
+    "id": "BR-20261128-a7j8",
+    "kind": "BR",
+    "title": "A new term enters a record only once the record keeper agrees to it",
+    "text": "Rule: A new term enters a record only once the record keeper agrees to it.\n\n1. The one where Ola has not yet answered\nGiven Ola's record needs a word for the records changed together\n  And the recs files offered \"change set\" and \"batch\" on 2 December at 10:00\n  And Ola has not answered\nWhen the recs files draft the record\nThen the draft holds neither word\n",
+    "fields": {
+      "rule": "A new term enters a record only once the record keeper agrees to it."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where Ola has not yet answered\nGiven Ola's record needs a word for the records changed together\n  And the recs files offered \"change set\" and \"batch\" on 2 December at 10:00\n  And Ola has not answered\nWhen the recs files draft the record\nThen the draft holds neither word"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "sections": []
+      }
+    ],
+    "supersedes": [
+      "F-20261015-d7hq"
+    ]
+  },
+  {
+    "id": "BR-20261128-qmrt",
+    "kind": "BR",
+    "title": "Each concept has one term and no synonym",
+    "text": "Rule: Each concept has one term and no synonym.\n\n1. The one where a teammate is a record keeper\nGiven the ubiquitous language defines \"Record keeper\"\nWhen a step speaks of another record keeper on the team\nThen it says \"record keeper\", and no other word for them\n",
+    "fields": {
+      "rule": "Each concept has one term and no synonym."
+    },
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where a teammate is a record keeper\nGiven the ubiquitous language defines \"Record keeper\"\nWhen a step speaks of another record keeper on the team\nThen it says \"record keeper\", and no other word for them"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "sections": []
+      }
+    ],
+    "supersedes": [
+      "F-20261015-d7hq"
+    ]
+  },
+  {
+    "id": "UI-20261128-5qtt",
+    "kind": "UI",
+    "title": "The reply that shows a proposed record change",
+    "text": "Presents `UC-20261128-4wsa §1, §3b1: Agree to a record change`.\n\nThe reply gives each proposed record of the change by its record name, then its text exactly as the records database holds it, in a code block.\nUnder them, each falsified sentence: the citation of its record, the sentence quoted exactly in a code block, then the wording that replaces it in a code block, then the record name of the successor that carries it.\nA title or a word not yet agreed is marked as a candidate.\nThe reply ends by asking the record keeper to agree, reword or decline.\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UC-20261128-4wsa",
+        "rel": "CITES",
+        "sections": [
+          "1",
+          "3b1"
+        ]
+      },
+      {
+        "to": "F-20261028-1mkt",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "sections": []
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "UI-20261128-ekje",
+    "kind": "UI",
+    "title": "The reply that tells the record keeper why the recs files refused a change",
+    "text": "Presents `UC-20261128-gbqx §4b1, §4c1: Create a record` and `UC-20261128-4wsa §3a1, §4a1: Agree to a record change`.\n\nThe reply names each rule that refused the change by its record name, then, under it, each thing the rule found, one to a line, each record by its record name and each section by its citation.\nIt ends with the step the work goes back to, by its citation.\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UC-20261128-gbqx",
+        "rel": "CITES",
+        "sections": [
+          "4b1",
+          "4c1"
+        ]
+      },
+      {
+        "to": "UC-20261128-4wsa",
+        "rel": "CITES",
+        "sections": [
+          "3a1",
+          "4a1"
+        ]
+      },
+      {
+        "to": "F-20261028-1mkt",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "sections": []
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "ADR-20261128-6w7y",
+    "kind": "ADR",
+    "title": "Act through an LLM agent that the skills instruct",
+    "text": "** Context\nThe record keeper directs record changes in conversation, in their own words, and agrees to them there.\nA record change needs judgement in prose: placing a record by the placement tests, drafting it in its\ncategory's form, and finding every sentence it falsifies across the records. An LLM agent reads and\nwrites prose, and holds only what fits its context window.\n** Decision\nWe will have the recs files act through an LLM agent: the skills instruct it, recs-db is its way to the\nrecords, and the service holds the write rules.\n** Consequences\nThe record keeper directs and agrees in conversation. What the agent does is checked by evals, and the\nwrite rules check what it writes, whatever it read. The agent reads the records in bounded reads, such\nas the ubiquitous language in two tiers, since the records outgrow its context window. A word it coins\nor drifts to is one no one agreed to, as `ADR-20261015-q54w: The agent speaks in the ubiquitous language`\nanswers, and it draws no identifier itself, as\n`ADR-20261026-77gd: Identify a record by the date it was drafted and four random characters` has it.\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "The record keeper directs record changes in conversation, in their own words, and agrees to them there.\nA record change needs judgement in prose: placing a record by the placement tests, drafting it in its\ncategory's form, and finding every sentence it falsifies across the records. An LLM agent reads and\nwrites prose, and holds only what fits its context window.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will have the recs files act through an LLM agent: the skills instruct it, recs-db is its way to the\nrecords, and the service holds the write rules.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "The record keeper directs and agrees in conversation. What the agent does is checked by evals, and the\nwrite rules check what it writes, whatever it read. The agent reads the records in bounded reads, such\nas the ubiquitous language in two tiers, since the records outgrow its context window. A word it coins\nor drifts to is one no one agreed to, as `ADR-20261015-q54w: The agent speaks in the ubiquitous language`\nanswers, and it draws no identifier itself, as\n`ADR-20261026-77gd: Identify a record by the date it was drafted and four random characters` has it.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-es61",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UC-20261128-gbqx",
+        "rel": "CITES",
+        "sections": [
+          "2",
+          "3"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261015-q54w",
+        "rel": "CITES",
+        "sections": [],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261026-77gd",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      }
+    ],
+    "supersedes": []
+  }
+]
