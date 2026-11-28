@@ -15,7 +15,7 @@ defmodule RecsDb.CLI do
     supersede FILE      as propose; each record names what it supersedes
     revise FILE [--dry-run]
                         as propose, replacing a proposed record wholesale
-    accept ID... | reject ID...
+    accept ID... | abandon ID...
     retire ID --reason SENTENCE
   check:
     check form FILE     the change propose would send, as a dry run
@@ -77,7 +77,7 @@ defmodule RecsDb.CLI do
   defp command(["revise", file], f, http), do: send_records(file, f, http, Map.get(f, :dry_run, false), false, "revise")
   defp command(["check", "form", file], f, http), do: send_records(file, f, http, true, false)
 
-  defp command([move | ids], f, http) when move in ~w(accept reject) and ids != [],
+  defp command([move | ids], f, http) when move in ~w(accept abandon) and ids != [],
     do: change(http, Enum.map(ids, &%{"op" => move, "id" => &1}), f, false)
 
   defp command(["retire", id], %{reason: reason} = f, http),

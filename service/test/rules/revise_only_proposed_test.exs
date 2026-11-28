@@ -18,7 +18,7 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
   end
 
   test "refuses revising an abandoned or retired record", %{writer: w} do
-    for {op, n} <- [{"reject", "a"}] do
+    for {op, n} <- [{"abandon", "a"}] do
       id = "UL-20261015-jvr#{n}"
       {:ok, _} = propose(w, record(id))
       {:ok, _} = Writer.apply_change(w, [%{"op" => op, "id" => id}])

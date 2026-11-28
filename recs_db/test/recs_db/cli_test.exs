@@ -147,9 +147,19 @@ defmodule RecsDb.CLITest do
     refute_received {:request, _, _, _}
   end
 
-  test "accept and reject send one status change per identifier, in one record change" do
+  test "accept and abandon send one status change per identifier, in one record change" do
     {0, _} = CLI.run(["accept", "UL-20261015-jvrn", "UL-20261015-3avc"], fake([]) |> always(200, %{"stamp" => "s"}))
     assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "accept", "id" => "UL-20261015-jvrn"}, %{"op" => "accept", "id" => "UL-20261015-3avc"}]}}
+  end
+
+  test "abandon sends one abandon operation per identifier" do
+    {0, _} = CLI.run(["abandon", "UL-20261015-jvrn"], fake([]) |> always(200, %{"stamp" => "s"}))
+    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "abandon", "id" => "UL-20261015-jvrn"}]}}
+  end
+
+  test "reject is not a command" do
+    assert {2, _} = CLI.run(["reject", "UL-20261015-jvrn"], fake([]))
+    refute_received {:request, _, _, _}
   end
 
   test "retire sends its reason" do
