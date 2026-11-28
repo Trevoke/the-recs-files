@@ -88,6 +88,18 @@ always reaches back to the vision and the stakeholders' interests.
   checked against text; code as a second realization modality.
 
 ## Later
+- Setup use case: set up a project's recs files, with the step where the
+  record keeper chooses where the records database is kept (record keeper,
+  2026-11-28: the recommendation to keep it apart from the repository is not an
+  ADR; `ADR-20261128-81jq` is dropped). Reason held from `81jq`: a store inside
+  the repository is copied into every checkout and worktree, and git cannot
+  merge two copies; a byte copy of a `.rl` file taken while the writer commits
+  failed to open 36 of 40 (knowledge base,
+  `docs/knowledge-base/a-copy-of-a-relate-store-is-whole-when-the-writer-takes-it-or-the-store-is-a-directory.org`).
+  Also: a UI record for what is presented at that step, and a business rule for
+  the service's default store location. None drafted.
+- `ADR-20261128-6w7y` in the Create draft says "the service holds the write
+  rules"; it should get an edge to `ADR-20261128-dwfj` (change 1).
 - Placement tests and forms, kind by kind, each a write rule.
 - Reshape use case by use case.
 - Skills and AGENTS.md, then evals.

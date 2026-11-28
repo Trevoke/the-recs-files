@@ -200,8 +200,8 @@
   {
     "id": "ADR-20261128-dpfk",
     "kind": "ADR",
-    "title": "Concurrent access to the records is managed by a service we ship",
-    "text": "** Context\nThe record keeper may be a team: teammates and their agents read the one graph\nof the records and propose record changes to it at the same time, and a record\nchange can write several records and status changes at once. =relate serve= is\nthe one writer of the records database, and two transactions that write one\nnode conflict, one failing and having to be retried. A long transaction beside\na steady stream of short writes kept losing the conflict, and committed only\nonce they stopped, 31 seconds in the longest run.\n\nEach client of =relate serve= could send its own record changes, each as a\ntransaction, and retry its own conflicts; a long record change then retries\nfor as long as short ones keep committing, and every client carries its own\nretry. A service in front of =relate serve= as its only client receives every\nrecord change, and decides the order between those sent at the same time.\n** Decision\nWe will put a service, shipped with the recs files, in front of the writing\n=relate serve= as its only client, and have it apply each record change,\nhowever many records it writes, as one transaction.\n** Consequences\nA record change is written whole or not at all. Conflicts between record\nchanges sent at the same time are the service's to manage, and no client\nretries. A record change is checked against the records as they stand when the\nservice applies it. Every record change passes through the service.\n\nThe service is one more process to run, and no one changes the records while\nit is down, a cost we accept for one service a team shares. Every project that\nadopts the recs files runs the service.\n",
+    "title": "Manage concurrent access to the records through a service we ship",
+    "text": "** Context\nThe record keeper may be a team: teammates and their agents read the one graph\nof the records and propose record changes to it at the same time, and a record\nchange can write several records and status changes at once. =relate serve= is\nthe one writer of the records database, and two transactions that write one\nnode conflict, one failing and having to be retried. A long transaction beside\na steady stream of short writes kept losing the conflict, and committed only\nonce they stopped, 31 seconds in the longest run.\n\nEach client of =relate serve= could send its own record changes, each as a\ntransaction, and retry its own conflicts; a long record change then retries\nfor as long as short ones keep committing, and every client carries its own\nretry. A service in front of =relate serve= as its only client receives every\nrecord change, and decides the order between those sent at the same time.\n** Decision\nWe will put a service, shipped with the recs files, in front of the writing\n=relate serve= as its only client, and have it apply each record change,\nhowever many records it writes, as one transaction.\n** Consequences\nA record change is written whole or not at all. Conflicts between record\nchanges sent at the same time are the service's to manage, and no client\nretries. A record change is checked against the records as they stand when the\nservice applies it. Every record change a client sends passes through the\nservice.\n\nThe service answers the reads its clients send it. A read writes nothing and\nconflicts with nothing, so a project may read the records by other means, a\nread-only follower of the store for one; writing them by other means is the\nproject's own affair.\n\nThe service is one more process to run, and no client changes the records\nwhile it is down, a cost we accept for one service a team shares. Every project that\nadopts the recs files runs the service.\n",
     "parts": [
       {
         "kind": "Section",
@@ -216,7 +216,7 @@
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "A record change is written whole or not at all. Conflicts between record\nchanges sent at the same time are the service's to manage, and no client\nretries. A record change is checked against the records as they stand when the\nservice applies it. Every record change passes through the service.\n\nThe service is one more process to run, and no one changes the records while\nit is down, a cost we accept for one service a team shares. Every project that\nadopts the recs files runs the service.\n"
+        "text": "A record change is written whole or not at all. Conflicts between record\nchanges sent at the same time are the service's to manage, and no client\nretries. A record change is checked against the records as they stand when the\nservice applies it. Every record change a client sends passes through the\nservice.\n\nThe service answers the reads its clients send it. A read writes nothing and\nconflicts with nothing, so a project may read the records by other means, a\nread-only follower of the store for one; writing them by other means is the\nproject's own affair.\n\nThe service is one more process to run, and no client changes the records\nwhile it is down, a cost we accept for one service a team shares. Every project that\nadopts the recs files runs the service.\n"
       }
     ],
     "cites": [
@@ -284,12 +284,12 @@
     "id": "ADR-20261128-dwfj",
     "kind": "ADR",
     "title": "Hold the write rules in the records service",
-    "text": "** Context\nThe write rules are what every record change must meet: that an identifier has\nits category's form and is unique, that a citation names a record, and\nsections of it, that exist, that a status moves only as the statuses allow,\nand the like. Record changes come from each teammate's recs-db, at whatever\nversion that teammate installed, and may be sent by hand.\n\nA rule could run in each client, where each teammate's copy applies the rule\nits version holds and a change sent by hand meets none; in a Relate extension,\nwhich cannot write beside the writing =relate serve=; or in the service, which\nevery record change passes through.\n** Decision\nWe will hold the write rules in the service, and run them on every record\nchange it applies.\n** Consequences\nEvery record change meets the same write rules, whatever client sent it, a\nchange sent by hand included. recs-db holds no rule of its own, so a rule\nchanges in the service alone, and no teammate's recs-db is updated for it. A\nrecord change is checked only by sending it to the service, so even a dry run\nof one needs the service running, a cost we accept.\n",
+    "text": "** Context\nThe write rules are what every record change must meet: that an identifier has\nits category's form and is unique, that a citation names a record, and\nsections of it, that exist, that a status moves only as the statuses allow,\nand the like. Record changes come from each teammate's recs-db, at whatever\nversion that teammate installed, and may be sent by hand.\n\nA rule could run in each client, where each teammate's copy applies the rule\nits version holds and a change sent by hand meets none; in a Relate extension,\nwhich cannot write beside the writing =relate serve=; or in the service, which\nevery record change sent to it passes through.\n** Decision\nWe will hold the write rules in the service, and run them on every record\nchange it applies.\n** Consequences\nEvery record change the service applies meets the same write rules, whatever\nclient sent it, a change sent by hand included. A project that writes the\nrecords by other means meets none of them, which is its own affair. recs-db holds no rule of its own, so a rule changes\nin the service alone, and no teammate's recs-db is updated for it. A record\nchange is checked only by sending it to the service, so even a dry run\nof one needs the service running, a cost we accept.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The write rules are what every record change must meet: that an identifier has\nits category's form and is unique, that a citation names a record, and\nsections of it, that exist, that a status moves only as the statuses allow,\nand the like. Record changes come from each teammate's recs-db, at whatever\nversion that teammate installed, and may be sent by hand.\n\nA rule could run in each client, where each teammate's copy applies the rule\nits version holds and a change sent by hand meets none; in a Relate extension,\nwhich cannot write beside the writing =relate serve=; or in the service, which\nevery record change passes through.\n"
+        "text": "The write rules are what every record change must meet: that an identifier has\nits category's form and is unique, that a citation names a record, and\nsections of it, that exist, that a status moves only as the statuses allow,\nand the like. Record changes come from each teammate's recs-db, at whatever\nversion that teammate installed, and may be sent by hand.\n\nA rule could run in each client, where each teammate's copy applies the rule\nits version holds and a change sent by hand meets none; in a Relate extension,\nwhich cannot write beside the writing =relate serve=; or in the service, which\nevery record change sent to it passes through.\n"
       },
       {
         "kind": "Section",
@@ -299,7 +299,7 @@
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Every record change meets the same write rules, whatever client sent it, a\nchange sent by hand included. recs-db holds no rule of its own, so a rule\nchanges in the service alone, and no teammate's recs-db is updated for it. A\nrecord change is checked only by sending it to the service, so even a dry run\nof one needs the service running, a cost we accept.\n"
+        "text": "Every record change the service applies meets the same write rules, whatever\nclient sent it, a change sent by hand included. A project that writes the\nrecords by other means meets none of them, which is its own affair. recs-db holds no rule of its own, so a rule changes\nin the service alone, and no teammate's recs-db is updated for it. A record\nchange is checked only by sending it to the service, so even a dry run\nof one needs the service running, a cost we accept.\n"
       }
     ],
     "cites": [
@@ -363,84 +363,10 @@
     "supersedes": []
   },
   {
-    "id": "ADR-20261128-gqnp",
-    "kind": "ADR",
-    "title": "Read the records only through the records service",
-    "text": "** Context\nTeammates and their agents read the records: one record, what cites it, a\ncategory's records, and records found by meaning. A read gives the standing\nrecords unless it asks for others. Relate computes no vectors, so a search by\nmeaning needs its query embedded by the model that embedded the records, which\nthe service runs.\n\nReads could go to a read-only =relate serve= beside the writer, which follows\nthe writer's commits only on a directory store and offers Cypher over Bolt,\nMCP and HTTP; each client then writes which records stand into its own Cypher,\nand embeds its own query. Or they could go to the service, as record changes\ndo.\n** Decision\nWe will have every client, recs-db included, read the records through the\nservice.\n** Consequences\nThe service applies which records stand to every read it answers, so no client\nwrites that into a query of its own. A search by meaning embeds its query with\nthe model that embedded the records. The records database may be a single\n=.rl= file, since no live follower reads it. Every read is a request to the\nservice, and no one reads the records while it is down. recs-db reaches the\nrecords only through the service.\n",
-    "parts": [
-      {
-        "kind": "Section",
-        "key": "Context",
-        "text": "Teammates and their agents read the records: one record, what cites it, a\ncategory's records, and records found by meaning. A read gives the standing\nrecords unless it asks for others. Relate computes no vectors, so a search by\nmeaning needs its query embedded by the model that embedded the records, which\nthe service runs.\n\nReads could go to a read-only =relate serve= beside the writer, which follows\nthe writer's commits only on a directory store and offers Cypher over Bolt,\nMCP and HTTP; each client then writes which records stand into its own Cypher,\nand embeds its own query. Or they could go to the service, as record changes\ndo.\n"
-      },
-      {
-        "kind": "Section",
-        "key": "Decision",
-        "text": "We will have every client, recs-db included, read the records through the\nservice.\n"
-      },
-      {
-        "kind": "Section",
-        "key": "Consequences",
-        "text": "The service applies which records stand to every read it answers, so no client\nwrites that into a query of its own. A search by meaning embeds its query with\nthe model that embedded the records. The records database may be a single\n=.rl= file, since no live follower reads it. Every read is a request to the\nservice, and no one reads the records while it is down. recs-db reaches the\nrecords only through the service.\n"
-      }
-    ],
-    "cites": [
-      {
-        "to": "UL-20261015-3h0t",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
-        "to": "UL-20261015-0twc",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
-        "to": "UL-20261015-3avc",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
-        "to": "UL-20261015-b7wy",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
-        "to": "UL-20261015-4pyj",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
-        "to": "ADR-20261128-dpfk",
-        "rel": "CITES",
-        "from": "Context",
-        "sections": [
-          "Decision"
-        ]
-      },
-      {
-        "to": "UL-20261015-0twc",
-        "rel": "USES",
-        "from": "Decision"
-      },
-      {
-        "to": "UL-20261015-0twc",
-        "rel": "USES",
-        "from": "Consequences"
-      },
-      {
-        "to": "UL-20261015-b7wy",
-        "rel": "USES",
-        "from": "Consequences"
-      }
-    ],
-    "supersedes": []
-  },
-  {
     "id": "ADR-20261128-jkhk",
     "kind": "ADR",
     "title": "Serve the records service over HTTP",
-    "text": "** Context\nrecs-db runs on each teammate's machine and finds the service at an address it\nis configured with, and a team shares one service. The skills name recs-db's\ncommands, and an agent runs them.\n\nThe service could take requests over HTTP, which any HTTP client sends from\nany machine that reaches it; over MCP, whose tools an agent's harness calls\nitself, with no recs-db between; or over Bolt, which carries Cypher\nstatements, as =relate serve= does.\n** Decision\nWe will serve the service's requests over HTTP.\n** Consequences\nrecs-db is an HTTP client of the service, and any HTTP client, =curl=\nincluded, reaches the service from any machine that reaches its address.\nNothing but the network fences it, since the service has no authentication or\nTLS for now, a risk we accept while it is reached only from inside the\nnetwork. An agent reaches the records through recs-db's commands, and an MCP\nsurface would be one more to add.\n",
+    "text": "** Context\nrecs-db runs on each teammate's machine and finds the service at an address it\nis configured with, and a team shares one service. The skills name recs-db's\ncommands, and an agent runs them.\n\nThe service could take requests over HTTP, which any HTTP client sends from\nany machine that reaches it; over MCP, whose tools an agent's harness calls\nitself, with no recs-db between; or over Bolt, which carries Cypher\nstatements, as =relate serve= does.\n** Decision\nWe will serve the service's requests over HTTP.\n** Consequences\nrecs-db is an HTTP client of the service, and any HTTP client, =curl=\nincluded, reaches the service from any machine that reaches its address.\nNothing but the network fences it, since the service has no authentication or\nTLS for now, a risk we accept while it is reached only from inside the\nnetwork. An agent reaches the service through recs-db's commands, and an MCP\nsurface would be one more to add.\n",
     "parts": [
       {
         "kind": "Section",
@@ -455,7 +381,7 @@
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "recs-db is an HTTP client of the service, and any HTTP client, =curl=\nincluded, reaches the service from any machine that reaches its address.\nNothing but the network fences it, since the service has no authentication or\nTLS for now, a risk we accept while it is reached only from inside the\nnetwork. An agent reaches the records through recs-db's commands, and an MCP\nsurface would be one more to add.\n"
+        "text": "recs-db is an HTTP client of the service, and any HTTP client, =curl=\nincluded, reaches the service from any machine that reaches its address.\nNothing but the network fences it, since the service has no authentication or\nTLS for now, a risk we accept while it is reached only from inside the\nnetwork. An agent reaches the service through recs-db's commands, and an MCP\nsurface would be one more to add.\n"
       }
     ],
     "cites": [
@@ -476,11 +402,6 @@
         "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "Consequences"
-      },
-      {
-        "to": "UL-20261015-0twc",
-        "rel": "USES",
-        "from": "Consequences"
       }
     ],
     "supersedes": []
@@ -489,12 +410,12 @@
     "id": "ADR-20261128-2r7w",
     "kind": "ADR",
     "title": "Write the records service in Elixir",
-    "text": "** Context\nThe service is the only client of the writing =relate serve= and answers every\nread: it applies record changes from several clients, each as one transaction,\nwhile it answers reads beside them, and it starts and restarts =relate serve=\nwhere it runs it. It embeds the records' text with the model its release pins,\nruns on Linux first and macOS second, and ships, as recs-db does, as a single\nbinary per platform with nothing else installed to run it.\n\nConcurrency and parallelism are tricky to get right. It is the record keeper's\nview that Erlang and Elixir build in patterns and tooling that make them close\nto trivial: processes that share nothing and pass messages, supervisors that\nrestart a failed process, and the GenServer.\n\nThis project's recs-db so far is Python, reading an embedded store through the\n=relate= Python package, and the embedding models were measured in PyTorch.\nPython reaches =relate serve= through the Neo4j Python driver, which refuses\nthe default Bolt greeting of =relate serve= unless =RELATE_IDENTITY= is set.\nElixir, on OTP, reaches =relate serve= over Bolt through boltx 0.0.6, and runs\nan embedding model through Bumblebee with Nx on EXLA, or through Ortex.\n** Decision\nWe will write the service in Elixir, on OTP.\n** Consequences\nThe service starts =relate serve= under a supervisor, which restarts it when\nit exits. Whoever changes the service works in Elixir. Every host that runs\nthe service runs the Erlang runtime, which a release can carry with it. The\nservice reaches Relate through boltx, a library at version 0.0.6, a risk we\naccept. The embedding model runs in the service's own process through\nBumblebee with Nx on EXLA, which compiles its native code with g++ on first\ninstall and runs natively on Linux and macOS only, so the service does not run\non Windows, which we accept for now.\n",
+    "text": "** Context\nThe service is the only client of the writing =relate serve= and answers the\nreads its clients send it: it applies record changes from several clients, each as one transaction,\nwhile it answers reads beside them, and it starts and restarts =relate serve=\nwhere it runs it. It embeds the records' text with the model its release pins,\nruns on Linux first and macOS second, and ships, as recs-db does, as a single\nbinary per platform with nothing else installed to run it.\n\nConcurrency and parallelism are tricky to get right. It is the record keeper's\nview that Erlang and Elixir build in patterns and tooling that make them close\nto trivial: processes that share nothing and pass messages, supervisors that\nrestart a failed process, and the GenServer.\n\nThis project's recs-db so far is Python, reading an embedded store through the\n=relate= Python package, and the embedding models were measured in PyTorch.\nPython reaches =relate serve= through the Neo4j Python driver, which refuses\nthe default Bolt greeting of =relate serve= unless =RELATE_IDENTITY= is set.\nElixir, on OTP, reaches =relate serve= over Bolt through boltx 0.0.6, and runs\nan embedding model through Bumblebee with Nx on EXLA, or through Ortex.\n** Decision\nWe will write the service in Elixir, on OTP.\n** Consequences\nThe service starts =relate serve= under a supervisor, which restarts it when\nit exits. Whoever changes the service works in Elixir. Every host that runs\nthe service runs the Erlang runtime, which a release can carry with it. The\nservice reaches Relate through boltx, a library at version 0.0.6, a risk we\naccept. The embedding model runs in the service's own process through\nBumblebee with Nx on EXLA, which compiles its native code with g++ on first\ninstall and runs natively on Linux and macOS only, so the service does not run\non Windows, which we accept for now.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The service is the only client of the writing =relate serve= and answers every\nread: it applies record changes from several clients, each as one transaction,\nwhile it answers reads beside them, and it starts and restarts =relate serve=\nwhere it runs it. It embeds the records' text with the model its release pins,\nruns on Linux first and macOS second, and ships, as recs-db does, as a single\nbinary per platform with nothing else installed to run it.\n\nConcurrency and parallelism are tricky to get right. It is the record keeper's\nview that Erlang and Elixir build in patterns and tooling that make them close\nto trivial: processes that share nothing and pass messages, supervisors that\nrestart a failed process, and the GenServer.\n\nThis project's recs-db so far is Python, reading an embedded store through the\n=relate= Python package, and the embedding models were measured in PyTorch.\nPython reaches =relate serve= through the Neo4j Python driver, which refuses\nthe default Bolt greeting of =relate serve= unless =RELATE_IDENTITY= is set.\nElixir, on OTP, reaches =relate serve= over Bolt through boltx 0.0.6, and runs\nan embedding model through Bumblebee with Nx on EXLA, or through Ortex.\n"
+        "text": "The service is the only client of the writing =relate serve= and answers the\nreads its clients send it: it applies record changes from several clients, each as one transaction,\nwhile it answers reads beside them, and it starts and restarts =relate serve=\nwhere it runs it. It embeds the records' text with the model its release pins,\nruns on Linux first and macOS second, and ships, as recs-db does, as a single\nbinary per platform with nothing else installed to run it.\n\nConcurrency and parallelism are tricky to get right. It is the record keeper's\nview that Erlang and Elixir build in patterns and tooling that make them close\nto trivial: processes that share nothing and pass messages, supervisors that\nrestart a failed process, and the GenServer.\n\nThis project's recs-db so far is Python, reading an embedded store through the\n=relate= Python package, and the embedding models were measured in PyTorch.\nPython reaches =relate serve= through the Neo4j Python driver, which refuses\nthe default Bolt greeting of =relate serve= unless =RELATE_IDENTITY= is set.\nElixir, on OTP, reaches =relate serve= over Bolt through boltx 0.0.6, and runs\nan embedding model through Bumblebee with Nx on EXLA, or through Ortex.\n"
       },
       {
         "kind": "Section",
@@ -525,14 +446,6 @@
       },
       {
         "to": "ADR-20261128-dpfk",
-        "rel": "CITES",
-        "from": "Context",
-        "sections": [
-          "Decision"
-        ]
-      },
-      {
-        "to": "ADR-20261128-gqnp",
         "rel": "CITES",
         "from": "Context",
         "sections": [

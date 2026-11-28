@@ -22,9 +22,7 @@ A reference to another record inside a record's text is carried by an edge, and 
 
 ## Files
 
-- `change-1-records-in-relate.json`: the eight records both location options share, with `dpfk` under title option (a). It is change 1 under location option (b).
-- `change-1-location-adr.json`: `ADR-20261128-81jq` alone. Change 1 under location option (a) is both files, proposed as one change.
-- `change-1-dpfk-imperative-title.json`: `ADR-20261128-dpfk` under title option (b), to stand in for the `dpfk` of the first file. It differs from it in its title alone.
+- `change-1-records-in-relate.json`: the seven records of change 1, with `dpfk` under the imperative title. The location recommendation (`81jq`), the read-through-the-service split (`gqnp`) and the title option files are gone (record keeper, 2026-11-28; see "Settled").
 
 ## The records of this change
 
@@ -32,24 +30,20 @@ A reference to another record inside a record's text is carried by an edge, and 
 |---|---|---|---|
 | `ADR-20261128-0x9q` | Store the graph of the records in a Relate database | `ADR-20261015-0v6s` | Arachne 003 (Datomic-based Configuration) |
 | `ADR-20261128-1kjw` | Write the knowledge base in org | `ADR-20261015-0v6s` | adr-tools 0004 (Markdown format) |
-| `ADR-20261128-81jq` (location option (a) only) | Recommend that a project keep its records database apart from its repository | | GOV.UK 0023 (Use separate data repository) |
 | `ADR-20261128-bt47` (split from `dpfk`) | Run relate serve as the one writer of the records database | | GOV.UK 0018 (Use RDS instead of provisioned EC2 databases) |
-| `ADR-20261128-dpfk` | (title option (a) or (b), below) | | GOV.UK 0019 (Centralise MySQL Databases) |
+| `ADR-20261128-dpfk` | Manage concurrent access to the records through a service we ship | | GOV.UK 0019 (Centralise MySQL Databases) |
 | `ADR-20261128-dwfj` (split from `dpfk`) | Hold the write rules in the records service | | Arachne 003 |
-| `ADR-20261128-gqnp` (split from `dpfk`) | Read the records only through the records service | | GOV.UK 0019 |
 | `ADR-20261128-jkhk` (split from `2r7w`) | Serve the records service over HTTP | | adr-tools 0002 (Implement as shell scripts) |
 | `ADR-20261128-2r7w` | Write the records service in Elixir | | adr-tools 0002 |
 
-New identifiers drawn for the splits: `81jq`, `bt47`, `dwfj`, `gqnp`, `jkhk`, each checked unused under `docs/`, `rework-material/` and `rework.org`.
+New identifiers drawn for the splits: `bt47`, `dwfj`, `jkhk`, each checked unused under `docs/`, `rework-material/` and `rework.org`.
 
-## The splits, for the record keeper to decide
+## The splits (settled, record keeper, 2026-11-28: `bt47`, `dwfj` and `jkhk` stand)
 
 Each split is a choice the draft it came from bundled. One line each: why it is a choice of its own, and what happens if it is folded back.
 
-- `ADR-20261128-81jq` (from `0x9q`'s Decision, "where a project keeps its records database … we will recommend keeping it apart"): it has its own forces (a copy in each checkout that git cannot merge, a `.rl` copied under a writer failing to open, projects that run on one machine or a host of their own) and its own cost (each project arranges saving and backup). Folded back, `0x9q` decides two things, and its consequences carry the reason for a recommendation its context never prepares, as the measurement found. This is open point 1, below.
 - `ADR-20261128-bt47` (from `dpfk`'s "We will run =relate serve --bolt= as the one writer"): it would hold with no service at all, every client writing to `relate serve` itself, and `rework.org` decided it apart ("The one writer: try =relate serve="). Folded back, `dpfk` decides both which process writes and what stands in front of it, and its context has to carry Relate's three openers beside the team's concurrency.
 - `ADR-20261128-dwfj` (from `dpfk`'s "holds the write rules"): it has options of its own (each client, a Relate extension, the service) and a why `rework.org` gives apart ("The write rules live in the service, not in recs-db nor in a Relate extension"). Folded back, `dpfk`'s decision carries its own argument again ("so every client that sends it a request meets the same ones"), Reed's sign of a context short of a force.
-- `ADR-20261128-gqnp` (from `dpfk`'s "holds … the reads" and "recs-db reaches the records only through the service"): it was decided apart in `rework.org` ("Every read goes through the service too … no read-only =relate serve --mcp= beside it"), against an option of its own, a read-only follower. Folded back, `dpfk`'s "only client" decides reads as well as writes, and its context never names the follower it rules out.
 - `ADR-20261128-jkhk` (from `2r7w`'s "as a small web server"): it is the service's interface, which the measurement found the language record's context does not prepare, and it has options of its own (HTTP, MCP, Bolt). Folded back, `2r7w` decides the interface with no force for it. It could instead be dropped from this change while "Teammates and their agents reach it (probably through an MCP server)" (`rework.org`) stays open; then no record decides the interface yet.
 
 Kept in the draft they came from, not split:
@@ -59,19 +53,17 @@ Kept in the draft they came from, not split:
 
 Dropped, as not architectural decisions: none beyond the earlier cut (the behaviour cut from `dpfk`, kept below under it).
 
-## Open for the record keeper: two points, both options drafted
+## Settled (record keeper, 2026-11-28)
 
-1. The location recommendation.
-   - (a) A separate record, `ADR-20261128-81jq: Recommend that a project keep its records database apart from its repository`, proposed with this change (`change-1-records-in-relate.json` and `change-1-location-adr.json`).
-   - (b) Dropped from the records of this change, left to documentation or to a UI record (what the recs files tell a person who sets up a records database); `change-1-records-in-relate.json` alone. Its reason (a copy in each checkout that git cannot merge) is then held by no record. Either way `0x9q` no longer carries it.
-2. `dpfk`'s title.
-   - (a) The record keeper's wording: "Concurrent access to the records is managed by a service we ship" (`change-1-records-in-relate.json`).
-   - (b) An imperative, as the other titles are and Reed asks: "Manage concurrent access to the records through a service we ship" (`change-1-dpfk-imperative-title.json`).
+1. `ADR-20261128-gqnp: Read the records only through the records service` is dropped. The recs files have no control over what a project does once they ship; a read-only follower is allowed (a project may want hooks that copy or publish on a change), and writing by other means is the project's own affair. The service still answers the reads its clients send it; `dwfj` stands.
+2. The splits `bt47`, `dwfj` and `jkhk` stand.
+3. `ADR-20261128-81jq: Recommend that a project keep its records database apart from its repository` is dropped (option (b) of the location question): an architectural decision is not the place for a recommendation about what a project does with its own database. Its likely home is a use case for setting up the recs files (the step where the record keeper chooses where the records database is kept), a UI record for what is presented there, and the service's default store location as a business rule; none is drafted yet (`rework-material/todo.md`).
+4. `dpfk`'s title is the imperative: "Manage concurrent access to the records through a service we ship".
 
 Also open:
 - `0x9q`'s Context names the options on disk (plain text, a store re-parsed from the files, a Relate database holding the records). A relational store or another graph store is not named: nothing on disk says either was weighed, and writing one in would be Zimmermann's "Dummy Alternative".
 - `rework.org` decides that recs-db is written in Elixir too ("Two things ship, both built from this repository in Elixir"); no record of this change decides recs-db's language.
-- `ADR-20261128-6w7y: Act through an LLM agent that the skills instruct` (the Create draft) says "the service holds the write rules"; if `dwfj` stands, that sentence rests on it, and the Create draft has no edge to it yet.
+- `ADR-20261128-6w7y: Act through an LLM agent that the skills instruct` (the Create draft) says "the service holds the write rules"; `dwfj` stands, so that sentence rests on it, and the Create draft has no edge to it yet (`rework-material/todo.md`).
 
 ## ADR-20261128-0x9q: Store the graph of the records in a Relate database
 
@@ -147,7 +139,7 @@ Edges:
 What changed from the last draft:
 - Context: was the graph, how plain text holds it, and what Relate is. Now the need the store must meet (what cites a record or a section, hop after hop, for what a record change affects and what questions lead back to), plain text and what it does to that need (a search per hop; a wrapped heading or property loses a status), the store re-parsed from the files as this project's recs-db builds it (a second copy, out of step until the next re-parse), and a Relate database holding the records, described by what it does (one query to any number of hops, each record once, no editor or diff), with the Stone prototype's measured size and query time.
 - Decision: "Where a project keeps its records database, and how it saves it, is the project's to decide; we will recommend keeping it apart from the repository." is gone: open point 1.
-- Consequences: "A records database kept in a repository is copied into each checkout, and git cannot merge two copies of it" went with the location (to `81jq`'s Context under (a)). "The skills, the knowledge base and AGENTS.md are not records, and are not in the records database" is gone: it would hold under any option. Added: each record held once; a status no line break can lose; git history no longer shows a record, as a cost accepted; Relate keeps no history of a store, so the history of the records is in the graph or nowhere (the fact change 2's `qd7w` starts from); Relate as a dependency of every project that adopts the recs files; Relate's one writing connection (the fact `bt47` starts from).
+- Consequences: "A records database kept in a repository is copied into each checkout, and git cannot merge two copies of it" went with the location; it is held for the setup use case (`rework-material/todo.md`). "The skills, the knowledge base and AGENTS.md are not records, and are not in the records database" is gone: it would hold under any option. Added: each record held once; a status no line break can lose; git history no longer shows a record, as a cost accepted; Relate keeps no history of a store, so the history of the records is in the graph or nowhere (the fact change 2's `qd7w` starts from); Relate as a dependency of every project that adopts the recs files; Relate's one writing connection (the fact `bt47` starts from).
 - Edges: added §Context uses UL-20261015-5wrg (Successor), UL-20261015-4pyj (Record change) and UL-20261026-3m08 (Identifier), all now in the text. The §Consequences edges are unchanged.
 
 ## ADR-20261128-1kjw: Write the knowledge base in org
@@ -205,56 +197,6 @@ What changed from the last draft:
 - Consequences: adds "in whichever of its languages", that a reader without Emacs reruns the code by hand, and that the markdown-only views are a cost accepted.
 - Edges: added §Context uses UL-20261015-0twc (Record) and UL-20261015-xjgm (Projection), and §Context cites `ADR-20261128-0x9q` §Decision ("the records move to the records database").
 
-## ADR-20261128-81jq: Recommend that a project keep its records database apart from its repository
-
-Location option (a) only. New: split from `0x9q`'s Decision.
-
-Status on proposal: Proposed
-
-Modelled on: GOV.UK 0023, "Use separate data repository": where data is kept is a record of its own, its context the facts that bear on the place, its consequences the gain, the work created and the cost each build bears.
-
-```org
-* ADR-20261128-81jq Recommend that a project keep its records database apart from its repository
-** Context
-The records database is a Relate store, which is a single =.rl= file or a
-directory. A store kept inside a project's repository is copied into every
-checkout and worktree of it, and git, which merges text line by line, cannot
-merge two copies of a store. A byte copy of a =.rl= file taken by another
-process while the writer commits failed to open 36 times in 40; copies of a
-directory store taken the same way opened 30 times in 30. This project's
-earlier store, =.relate_recs.rl=, sits in the root of its checkout, and
-=.gitignore= holds it.
-
-Projects differ in where they run: one person may run everything on one
-machine, and a team may run the store on a host of its own. Nothing in the
-recs files saves or backs up the records database for now.
-
-The recs files could fix one place for every project, apart from its
-repository, and say how it is saved and backed up; they could say nothing of
-where it is kept; or they could leave the place to each project and say where
-they would keep it.
-** Decision
-We will leave where a project keeps its records database, and how it saves and
-backs it up, to the project, and recommend keeping it apart from the project's
-repository.
-** Consequences
-A project may keep its records database in its repository, and then holds a
-copy of it in each checkout that git cannot merge, by its own choice. Each
-project arranges how its records database is saved and backed up, and the recs
-files ship nothing that does it, a cost we accept for now. The recommendation
-is advice: no write rule checks where a records database is kept.
-```
-
-Edges:
-
-- from §Context: cites ADR-20261128-0x9q §Decision (Store the graph of the records in a Relate database)
-
-What it carries:
-- Context: what a records database is (a `.rl` file or a directory), what a repository does to it (a copy in each checkout and worktree, which git cannot merge), what a copy taken under a writer does (36 failures in 40 for a `.rl`, 30 clean in 30 for a directory), this project's own store in its checkout and `.gitignore`, how projects differ, that nothing saves or backs up the records database for now, and the three options.
-- Decision: the record keeper's direction (`rework.org`, 2026-11-28), as one choice.
-- Consequences: a project that keeps it in its repository bears the copies; each project arranges saving and backup, a cost accepted; no write rule checks the place.
-- Edges: §Context cites `ADR-20261128-0x9q` §Decision ("The records database").
-
 ## ADR-20261128-bt47: Run relate serve as the one writer of the records database
 
 New: split from `dpfk`'s Decision.
@@ -307,15 +249,11 @@ What it carries:
 - Decision: `dpfk`'s first clause, alone.
 - Consequences: any client can write over Bolt from any machine; so several can hold write transactions at once, and two that write one node conflict, a long one losing to short ones (the fact `dpfk` starts from); whatever starts `relate serve` restarts it; no Relate extension can write beside it (the fact `dwfj` starts from).
 
-## ADR-20261128-dpfk: Concurrent access to the records is managed by a service we ship (title option (a))
-
-Title: open point 2; the `.json` carries option (a), `change-1-dpfk-imperative-title.json` option (b).
+## ADR-20261128-dpfk: Manage concurrent access to the records through a service we ship
 
 Status on proposal: Proposed
 
 Modelled on: GOV.UK 0019, "Centralise MySQL Databases": a service-boundary choice whose options are stated with what each does, and whose consequences state the risk and say it is accepted.
-
-Under title option (b) the heading reads:
 
 ```org
 * ADR-20261128-dpfk Manage concurrent access to the records through a service we ship
@@ -324,7 +262,7 @@ Under title option (b) the heading reads:
 and nothing else changes.
 
 ```org
-* ADR-20261128-dpfk Concurrent access to the records is managed by a service we ship
+* ADR-20261128-dpfk Manage concurrent access to the records through a service we ship
 ** Context
 The record keeper may be a team: teammates and their agents read the one graph
 of the records and propose record changes to it at the same time, and a record
@@ -347,10 +285,16 @@ however many records it writes, as one transaction.
 A record change is written whole or not at all. Conflicts between record
 changes sent at the same time are the service's to manage, and no client
 retries. A record change is checked against the records as they stand when the
-service applies it. Every record change passes through the service.
+service applies it. Every record change a client sends passes through the
+service.
 
-The service is one more process to run, and no one changes the records while
-it is down, a cost we accept for one service a team shares. Every project that
+The service answers the reads its clients send it. A read writes nothing and
+conflicts with nothing, so a project may read the records by other means, a
+read-only follower of the store for one; writing them by other means is the
+project's own affair.
+
+The service is one more process to run, and no client changes the records
+while it is down, a cost we accept for one service a team shares. Every project that
 adopts the recs files runs the service.
 ```
 
@@ -369,14 +313,15 @@ Edges:
 
 What changed from the last draft:
 - Context: the team and the one graph, unchanged. Relate's one writer is now `bt47`'s decision, and the conflict and the starved long write its consequences, with the measured 31 seconds. "A rule that every client must remember to apply is one some client forgets" is gone (an aphorism; the rules are `dwfj`'s). Added the two options: each client writing and retrying for itself, and a service in front as the only client, each by what it does to the conflicts.
-- Decision: was five choices. Kept: a service, shipped with the recs files, as the only client of the writing `relate serve`, applying each record change as one transaction. Moved out: `relate serve` as the one writer (`bt47`), the write rules (`dwfj`), the reads and "recs-db reaches the records only through the service" (`gqnp`).
+- Decision: was five choices. Kept: a service, shipped with the recs files, as the only client of the writing `relate serve`, applying each record change as one transaction. Moved out: `relate serve` as the one writer (`bt47`) and the write rules (`dwfj`). Dropped (record keeper, 2026-11-28): the reads and "recs-db reaches the records only through the service"; reads are not restricted to the service.
 - Consequences: kept a change whole or not at all, conflicts the service's to manage, and a change checked against the records as they stand when applied (the open question below rests on it). "Every client meets the same write rules and the same reads, so no one has to remember them" and "recs-db holds no rule of its own" moved to `dwfj`. Added that every record change passes through the service (the fact `dwfj` starts from), that the cost of one more process is accepted for one service a team shares, and that every project that adopts the recs files runs the service.
 - Edges: added §Context cites `ADR-20261128-bt47` §Decision, §Consequences. The rest unchanged.
+- Consequences, after the record keeper's decision of 2026-11-28: "Every record change passes through the service" is "Every record change a client sends passes through the service"; added that the service answers the reads its clients send it, that a project may read the records by other means (a read-only follower included), and that writing them by other means is the project's own affair; "no one changes the records while it is down" is "no client changes the records while it is down".
 
 Kept from the earlier cut (where the behaviour taken out of `dpfk` goes):
 - "refuses a change that breaks a write rule whatever client sent it": an extension at the step that sends the change, in the use case successors of `UW-20261014-8c8f: Create a record`, `UW-20261014-wewg: Supersede a record` and `UW-20261014-zb7e: Retire a record`; each write rule (`service/priv/rules/`) is a business rule those extensions cite, and the text a person reads on the refusal is a UI record. That the rules are held in the service is now `dwfj`.
-- "answers every read, applying \"Accepted, as of P\" itself": "Accepted, as of P" goes to a business rule (the one that defines the records as of a point, cut from `ADR-20261128-szsy` in change 2), cited by the steps of the read use case. That every read goes through the service is now `gqnp`.
-- "for every command, read or write, it sends a request to the service and shows the answer": a sequence, and what recs-db prints is a UI record. What stays is that recs-db reaches the records only through the service, now `gqnp`'s last consequence.
+- "answers every read, applying \"Accepted, as of P\" itself": "Accepted, as of P" goes to a business rule (the one that defines the records as of a point, cut from `ADR-20261128-szsy` in change 2), cited by the steps of the read use case. That every read goes through the service is not decided (record keeper, 2026-11-28): a read-only follower is allowed.
+- "for every command, read or write, it sends a request to the service and shows the answer": a sequence, and what recs-db prints is a UI record. That recs-db reaches the records only through the service is not decided either; `jkhk` says recs-db is an HTTP client of the service.
 
 ## ADR-20261128-dwfj: Hold the write rules in the records service
 
@@ -398,16 +343,18 @@ version that teammate installed, and may be sent by hand.
 A rule could run in each client, where each teammate's copy applies the rule
 its version holds and a change sent by hand meets none; in a Relate extension,
 which cannot write beside the writing =relate serve=; or in the service, which
-every record change passes through.
+every record change sent to it passes through.
 ** Decision
 We will hold the write rules in the service, and run them on every record
 change it applies.
 ** Consequences
-Every record change meets the same write rules, whatever client sent it, a
-change sent by hand included. recs-db holds no rule of its own, so a rule
-changes in the service alone, and no teammate's recs-db is updated for it. A
-record change is checked only by sending it to the service, so even a dry run
-of one needs the service running, a cost we accept.
+Every record change the service applies meets the same write rules, whatever
+client sent it, a change sent by hand included. A project that writes the
+records by other means meets none of them, which is its own affair. recs-db
+holds no rule of its own, so a rule changes in the service alone, and no
+teammate's recs-db is updated for it. A record change is checked only by
+sending it to the service, so even a dry run of one needs the service running,
+a cost we accept.
 ```
 
 Edges:
@@ -419,7 +366,7 @@ Edges:
 - from §Context: uses UL-20261015-0twc (Record)
 - from §Context: uses UL-20261027-1z2h (Section)
 - from §Context: cites ADR-20261128-bt47 §Consequences (Run relate serve as the one writer of the records database)
-- from §Context: cites ADR-20261128-dpfk §Consequences (Concurrent access to the records is managed by a service we ship)
+- from §Context: cites ADR-20261128-dpfk §Consequences (Manage concurrent access to the records through a service we ship)
 - from §Decision: uses UL-20261015-4pyj (Record change)
 - from §Consequences: uses UL-20261015-4pyj (Record change)
 
@@ -427,57 +374,6 @@ What it carries:
 - Context: what the write rules are (as `service/priv/rules/` holds them), where record changes come from (each teammate's recs-db at its own version, or by hand), and the three places a rule could run, each by what it does to that: each client, a Relate extension (which cannot write beside `relate serve`, `bt47`'s consequence), the service (which every change passes through, `dpfk`'s consequence).
 - Decision: from `dpfk`'s "holds the write rules".
 - Consequences: from `dpfk`'s "Every client meets the same write rules" and "recs-db holds no rule of its own, so a rule changes in the service alone", now with the case that would be false under rules in each client (a change sent by hand), and a cost accepted (a dry run needs the service).
-
-## ADR-20261128-gqnp: Read the records only through the records service
-
-New: split from `dpfk`'s Decision.
-
-Status on proposal: Proposed
-
-Modelled on: GOV.UK 0019: the options stated with what each does, and the risk the choice brings said to be accepted.
-
-```org
-* ADR-20261128-gqnp Read the records only through the records service
-** Context
-Teammates and their agents read the records: one record, what cites it, a
-category's records, and records found by meaning. A read gives the standing
-records unless it asks for others. Relate computes no vectors, so a search by
-meaning needs its query embedded by the model that embedded the records, which
-the service runs.
-
-Reads could go to a read-only =relate serve= beside the writer, which follows
-the writer's commits only on a directory store and offers Cypher over Bolt,
-MCP and HTTP; each client then writes which records stand into its own Cypher,
-and embeds its own query. Or they could go to the service, as record changes
-do.
-** Decision
-We will have every client, recs-db included, read the records through the
-service.
-** Consequences
-The service applies which records stand to every read it answers, so no client
-writes that into a query of its own. A search by meaning embeds its query with
-the model that embedded the records. The records database may be a single
-=.rl= file, since no live follower reads it. Every read is a request to the
-service, and no one reads the records while it is down. recs-db reaches the
-records only through the service.
-```
-
-Edges:
-
-- from §Context: uses UL-20261015-3h0t (Agent)
-- from §Context: uses UL-20261015-0twc (Record)
-- from §Context: uses UL-20261015-3avc (Category)
-- from §Context: uses UL-20261015-b7wy (Standing record)
-- from §Context: uses UL-20261015-4pyj (Record change)
-- from §Context: cites ADR-20261128-dpfk §Decision (Concurrent access to the records is managed by a service we ship)
-- from §Decision: uses UL-20261015-0twc (Record)
-- from §Consequences: uses UL-20261015-0twc (Record)
-- from §Consequences: uses UL-20261015-b7wy (Standing record)
-
-What it carries:
-- Context: what is read, that a read gives the standing records unless it asks for others, that Relate computes no vectors so a search by meaning needs the model that embedded the records, and the two options: a read-only `relate serve` beside the writer (a directory store only, each client filtering and embedding for itself) or the service.
-- Decision: from `dpfk`'s "holds … the reads" and "recs-db reaches the records only through the service".
-- Consequences: the service applies which records stand; one model embeds the records and the query; the store may be a `.rl` file, since no live follower reads it; no read while the service is down; recs-db reaches the records only through the service.
 
 ## ADR-20261128-jkhk: Serve the records service over HTTP
 
@@ -505,21 +401,20 @@ recs-db is an HTTP client of the service, and any HTTP client, =curl=
 included, reaches the service from any machine that reaches its address.
 Nothing but the network fences it, since the service has no authentication or
 TLS for now, a risk we accept while it is reached only from inside the
-network. An agent reaches the records through recs-db's commands, and an MCP
+network. An agent reaches the service through recs-db's commands, and an MCP
 surface would be one more to add.
 ```
 
 Edges:
 
 - from §Context: uses UL-20261015-3h0t (Agent)
-- from §Context: cites ADR-20261128-dpfk §Decision (Concurrent access to the records is managed by a service we ship)
+- from §Context: cites ADR-20261128-dpfk §Decision (Manage concurrent access to the records through a service we ship)
 - from §Consequences: uses UL-20261015-3h0t (Agent)
-- from §Consequences: uses UL-20261015-0twc (Record)
 
 What it carries:
 - Context: where recs-db runs and how it finds the service, one service to a team, the skills naming recs-db's commands, and the three surfaces (HTTP, MCP, Bolt), each by what it does to who reaches the service and how.
 - Decision: from `2r7w`'s "as a small web server".
-- Consequences: recs-db is an HTTP client, and any HTTP client reaches the service; nothing but the network fences it, since authentication and TLS are dropped for now (`rework.org`), a risk accepted; an agent reaches the records through recs-db, and MCP would be a surface to add.
+- Consequences: recs-db is an HTTP client, and any HTTP client reaches the service; nothing but the network fences it, since authentication and TLS are dropped for now (`rework.org`), a risk accepted; an agent reaches the service through recs-db, and MCP would be a surface to add.
 
 ## ADR-20261128-2r7w: Write the records service in Elixir
 
@@ -530,8 +425,8 @@ Modelled on: adr-tools 0002, "Implement as shell scripts": a runtime choice whos
 ```org
 * ADR-20261128-2r7w Write the records service in Elixir
 ** Context
-The service is the only client of the writing =relate serve= and answers every
-read: it applies record changes from several clients, each as one transaction,
+The service is the only client of the writing =relate serve= and answers the
+reads its clients send it: it applies record changes from several clients, each as one transaction,
 while it answers reads beside them, and it starts and restarts =relate serve=
 where it runs it. It embeds the records' text with the model its release pins,
 runs on Linux first and macOS second, and ships, as recs-db does, as a single
@@ -566,14 +461,13 @@ Edges:
 - from §Context: uses UL-20261015-4pyj (Record change)
 - from §Context: uses UL-20261015-0twc (Record)
 - from §Context: uses UL-20261015-5dhq (Record keeper)
-- from §Context: cites ADR-20261128-dpfk §Decision (Concurrent access to the records is managed by a service we ship)
-- from §Context: cites ADR-20261128-gqnp §Decision (Read the records only through the records service)
+- from §Context: cites ADR-20261128-dpfk §Decision (Manage concurrent access to the records through a service we ship)
 
 What changed from the last draft:
 - Context: was what the service does, a general truth, and OTP's merits. Now the project's own forces: what the service must do at once (apply transactions, answer reads, start and restart `relate serve`), what else it does (embeds with a pinned model), its platforms and how it ships (a single binary per platform). The record keeper's reason is kept, stated as their view, as Reed asks of an opinion. The two languages on disk are stated by what they do: Python, which this project's recs-db and the embedding measurements use, and whose Neo4j driver refuses Relate's default Bolt greeting unless `RELATE_IDENTITY` is set; Elixir on OTP, which reaches `relate serve` through boltx 0.0.6 and runs an embedding model through Bumblebee or Ortex.
 - Decision: "as a small web server" is gone, to `jkhk`.
 - Consequences: "The service's concurrency and parallelism are built from OTP's processes, supervisors and GenServers" restated the decision, and is gone. Added: `relate serve` started under a supervisor that restarts it (which Relate ships nothing to do); the Erlang runtime on every host that runs the service; boltx at 0.0.6, a risk accepted; the embedding model in the service's process through Bumblebee with Nx on EXLA, which compiles with g++ on first install and runs natively on Linux and macOS only, so no Windows, accepted for now. "Whoever changes the service works in Elixir" is kept.
-- Edges: §Context uses UL-20261015-5dhq (Record keeper) for "the record keeper's view", and cites `ADR-20261128-gqnp` §Decision ("answers every read"). The cite of `dpfk` §Decision is kept.
+- Edges: §Context uses UL-20261015-5dhq (Record keeper) for "the record keeper's view". The cite of `dpfk` §Decision is kept; the cite of `gqnp` is gone with it (record keeper, 2026-11-28), and "answers every read" is "answers the reads its clients send it".
 
 ## Sentences the projection feature falsifies, with their replacements
 
@@ -1007,9 +901,9 @@ Plans under `docs/plans/` are left as written (`ADR-20261015-engp`).
 
 The quotes are exact, from the files under `docs/` and from `AGENTS.md` as they stand, with their lines. Standing records only: superseded records, plans under `docs/plans/` (`ADR-20261015-engp`) and knowledge-base entries (sources and analysis) are left as written. A replacement in an accepted record is carried by its successor (see change 2); the old file keeps its text. Where the projection feature's list above already replaces part of a sentence, the replacement here starts from that wording and says so.
 
-Attribution: `ADR-20261128-0x9q` no longer decides that git holds no records, so it falsifies only what says a record is a file, an org heading or drawer, or an org link, or is read from disk. What says the store is embedded falls to `ADR-20261128-bt47` (`relate serve` as the one writer); what lists the embedded recs-db's commands, which read the store themselves, falls to `ADR-20261128-gqnp` (every read through the service). Both were `dpfk`'s before the split, and `dpfk` itself now falsifies none. What says a record change is a commit falls to change 2, whose `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own` supersedes `ADR-20261015-70tz: A record change is one commit of its own`; those sentences are listed last, under change 2, and are not replaced when this change is accepted.
+Attribution: `ADR-20261128-0x9q` no longer decides that git holds no records, so it falsifies only what says a record is a file, an org heading or drawer, or an org link, or is read from disk. What says the store is embedded falls to `ADR-20261128-bt47` (`relate serve` as the one writer); what lists the embedded recs-db's commands, which read the store themselves, falls to `ADR-20261128-jkhk` (recs-db is an HTTP client of the service; `gqnp`, which first held it, is dropped, since reads are not restricted to the service). Both were `dpfk`'s before the split, and `dpfk` itself now falsifies none. What says a record change is a commit falls to change 2, whose `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own` supersedes `ADR-20261015-70tz: A record change is one commit of its own`; those sentences are listed last, under change 2, and are not replaced when this change is accepted.
 
-Counts: `0x9q` 31 items (21 in `AGENTS.md`, 10 records under `docs/`; 39 sentences or examples in all), 3 of them with no replacement yet (items 7, 12, 22); `1kjw` 0; `81jq` 0 (location option (a) only); `bt47` 1; `dpfk` 0 (its 2 moved, one to `bt47`, one to `gqnp`); `dwfj` 0; `gqnp` 1; `jkhk` 0; `2r7w` 0; change 2 (`qd7w`) 3, plus one sentence of `qd7w` itself.
+Counts: `0x9q` 31 items (21 in `AGENTS.md`, 10 records under `docs/`; 39 sentences or examples in all), 3 of them with no replacement yet (items 7, 12, 22); `1kjw` 0; `bt47` 1; `dpfk` 0 (its 2 moved, one to `bt47`, one to `jkhk`); `dwfj` 0; `jkhk` 1; `2r7w` 0; change 2 (`qd7w`) 3, plus one sentence of `qd7w` itself.
 
 ### `ADR-20261128-0x9q: Store the graph of the records in a Relate database`
 
@@ -1500,10 +1394,6 @@ Checked and not falsified: `docs/vision.org` (no word on how records are stored)
 
 None. The knowledge base was written in org under `ADR-20261015-0v6s` and still is; `AGENTS.md` lines 527-533 already say an entry carries the code that shows what it establishes and the output that code produced.
 
-### `ADR-20261128-81jq: Recommend that a project keep its records database apart from its repository`
-
-None (location option (a); under (b) there is no record). A recommendation leaves the place to the project, so nothing that names a place is falsified: `AGENTS.md` line 41 names `.relate_recs.rl`, a store in this project's checkout, which a project may keep. Its other words are `bt47`'s item 1.
-
 ### `ADR-20261128-bt47: Run relate serve as the one writer of the records database`
 
 1. `AGENTS.md`, line 41 (was `dpfk`'s item 1):
@@ -1512,37 +1402,35 @@ None (location option (a); under (b) there is no record). A recommendation leave
 This project uses an embedded property-graph database powered by Relate (`.relate_recs.rl`) for fast queriability, native Lucene full-text search, and local vector embeddings.
 ```
 
-"Embedded" is what `relate serve` as the one writer falsifies: the store is opened by a process of its own, not inside recs-db. Replacement (`rework.org`: a project's `AGENTS.md` says only where its service is; the address is recs-db's default; "served by the records service" rests on `dpfk`, the HTTP address on `jkhk`, and "only through the service" on `gqnp`):
+"Embedded" is what `relate serve` as the one writer falsifies: the store is opened by a process of its own, not inside recs-db. Replacement (`rework.org`: a project's `AGENTS.md` says only where its service is; the address is recs-db's default; "served by the records service" rests on `dpfk` and the HTTP address on `jkhk`; "only through the service" is dropped with `gqnp`, since a project may read the records by other means):
 
 ```
-This project's records are in a records database served by the records service at `http://127.0.0.1:4790`; recs-db reaches them only through the service.
+This project's records are in a records database served by the records service at `http://127.0.0.1:4790`.
 ```
 
-### `ADR-20261128-dpfk: Concurrent access to the records is managed by a service we ship`
+### `ADR-20261128-dpfk: Manage concurrent access to the records through a service we ship`
 
-None since the split: its two items moved to `bt47` (item 1) and `gqnp` (item 1). Checked and not falsified: nothing under `docs/` names how the records are reached, or by how many writers.
+None since the split: its two items moved to `bt47` (item 1) and `jkhk` (item 1). Checked and not falsified: nothing under `docs/` names how the records are reached, or by how many writers.
 
 ### `ADR-20261128-dwfj: Hold the write rules in the records service`
 
 None. No record and no line of `AGENTS.md` says where a record change is checked; the rules of a record's form that `AGENTS.md` states (a drawer holds each property once, a heading on one line) are `0x9q`'s items 5, 6 and 8-11.
 
-### `ADR-20261128-gqnp: Read the records only through the records service`
+### `ADR-20261128-jkhk: Serve the records service over HTTP`
 
-1. `AGENTS.md`, lines 43-48 (was `dpfk`'s item 2), the command list of `bin/recs-db` (`search`, `blast-radius`, `context`, `lineage`, `stale-citations`), a Python program (`tools/recs_relate.py`) that reads the embedded store itself:
+1. `AGENTS.md`, lines 43-48 (was `dpfk`'s item 2, then `gqnp`'s), the command list of `bin/recs-db` (`search`, `blast-radius`, `context`, `lineage`, `stale-citations`), a Python program (`tools/recs_relate.py`) that reads the embedded store itself:
 
 ```
 The CLI tool `bin/recs-db` (and `skills/scripts/recs-db`) provides:
 ```
 
-Replacement: the commands of the recs-db that is the service's client, as its usage text in `recs_db/lib/recs_db/cli.ex` gives them; what each does is recs-db's own use cases' to say (`rework.org`, "recs-db"), not this change's, so the wording waits on them. (Line 49, `sync`, is `0x9q`'s, item 1.)
+`jkhk` §Consequences says recs-db is an HTTP client of the service, which the Python tool opening the store itself is not. Replacement: the commands of the recs-db that is the service's client, as its usage text in `recs_db/lib/recs_db/cli.ex` gives them; what each does is recs-db's own use cases' to say (`rework.org`, "recs-db"), and the read use case is not drafted, so the wording waits on it. (Line 49, `sync`, is `0x9q`'s, item 1.)
 
-### `ADR-20261128-jkhk: Serve the records service over HTTP`
-
-None. No record or line of `AGENTS.md` names how the service is reached; the `http://` address in `bt47`'s replacement rests on this record.
+The `http://` address in `bt47`'s replacement rests on this record.
 
 ### `ADR-20261128-2r7w: Write the records service in Elixir`
 
-None. No record or line of `AGENTS.md` names the language of the service. (`bin/recs-db` is the Python tool `gqnp`'s item 1 covers; `2r7w` decides the service, not recs-db.)
+None. No record or line of `AGENTS.md` names the language of the service. (`bin/recs-db` is the Python tool `jkhk`'s item 1 covers; `2r7w` decides the service, not recs-db.)
 
 ### Falsified by change 2, not by this change
 
@@ -1590,27 +1478,18 @@ changed.
 
 ## Dry run
 
-Run 2026-11-28 on a throwaway store in the session's scratchpad, never the standing one. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` (79 records in 154 changes, 37 edges, no refusals); the service ran against it with `RECS_STORE=<scratch>/store RECS_PORT=4791 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17688 mix run --no-halt`; `rework-material/drafts/ul-abandoned.json` was proposed and accepted into it first (`UL-20261128-x9mt: Abandoned`, applied at 2026-11-28T19:38:03.210144954Z and 19:38:19.774979423Z). Each check ran from `recs_db/` with `./recs-db --service http://127.0.0.1:4791 check form <file>`, on a list made by joining the files named.
+Re-run 2026-11-28 after the record keeper's decisions, on a throwaway store in the session's scratchpad, never the standing one. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` (no refusals); the service ran against it with `RECS_STORE=<scratch>/store RECS_PORT=4791 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17688 mix run --no-halt`; `rework-material/drafts/ul-abandoned.json` was proposed and accepted into it first (`UL-20261128-x9mt: Abandoned`). Each check ran from `recs_db/` with `./recs-db --service http://127.0.0.1:4791 check form <file>`, on a list made by joining the files named.
 
 ```
-== change 1, location (a), title (a): change-1-records-in-relate.json + change-1-location-adr.json (9 records)
+== change 1 (7 records): change-1-records-in-relate.json
 The change would be applied; nothing was written.
 exit 0
-== change 1, location (b), title (a): change-1-records-in-relate.json (8 records)
-The change would be applied; nothing was written.
-exit 0
-== change 1, location (a), title (b): as the first, with change-1-dpfk-imperative-title.json's dpfk (9 records)
-The change would be applied; nothing was written.
-exit 0
-== change 1 (a) + change 2 + create-a-record.json (27 records)
-The change would be applied; nothing was written.
-exit 0
-== change 1 (b) + change 2 + create-a-record.json (26 records)
+== change 1 + change 2 + create-a-record.json (25 records)
 The change would be applied; nothing was written.
 exit 0
 ```
 
-A control, change 1 (a) with `dwfj`'s cite of `bt47` naming a section `Nope`, was refused by `cited_section_exists` (`record: ADR-20261128-dwfj, referenced: ADR-20261128-bt47, section: Nope`), so the rules were live. The service was stopped by its pid, and no `relate serve` is left.
+A control, change 1 with a cite of the dropped `ADR-20261128-gqnp` added to `2r7w`, was refused by `referenced_record_exists`, so the rules were live. The service was stopped by its pid, and no `relate serve` is left.
 
 ## Open: a record change and the point of the records it is based on
 
@@ -1620,7 +1499,7 @@ We are in `UW-20261014-8c8f §5, §6: Create a record`.
 - §5: the record keeper agrees
 - §6: the agent marks the record accepted, moves its line out from under the projection's Proposed heading, and writes the replacements
 
-`ADR-20261128-dpfk: Concurrent access to the records is managed by a service we ship` is not yet in the records database, so its sections are given by what they say: the service applies each record change as one transaction, and a record change is checked against the records as they stand when the service applies it.
+`ADR-20261128-dpfk: Manage concurrent access to the records through a service we ship` is not yet in the records database, so its sections are given by what they say: the service applies each record change as one transaction, and a record change is checked against the records as they stand when the service applies it.
 
 What the service does today: each change takes its stamp from the clock node in its own transaction (`service/lib/recs_service/writer.ex`, the `@stamp` statement, lines 6-12: `datetime.statement()`, or the clock's `last` plus one nanosecond), and the write rules run against the records at that stamp. `service/priv/rules/supersedes_standing.cypher` refuses accepting a successor whose predecessor is no longer Accepted at the stamp. No rule looks at a record the change only cites, and no change says which point it was written against.
 
