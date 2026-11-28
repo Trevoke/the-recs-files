@@ -47,6 +47,11 @@ always reaches back to the vision and the stakeholders' interests.
 - Service: `status_move` allows Proposed to Withdrawn, against
   `UL-20261015-agvt: Withdrawn`; waits on the rewording question.
 
+- Service: revising a proposed record is built (9df1c63, 2c163b6). To confirm
+  with the record keeper: `recorded_at` becomes the revise stamp; no earlier
+  wording of a proposal is kept. Open: a revision can drop a part another
+  proposal cites.
+
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
   clarification and retires three records. Take it as a change of its own,
