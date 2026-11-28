@@ -44,19 +44,22 @@ always reaches back to the vision and the stakeholders' interests.
   its `.md`.
 - Service: fixed (53af099). Accepting a successor whose predecessor is no
   longer Accepted is refused by `supersedes_standing`.
-- Service: `status_move` allows Proposed to Withdrawn, against
-  `UL-20261015-agvt: Withdrawn`; waits on the rewording question.
+- Service: `status_move` allows Proposed to Accepted or Abandoned only; the
+  `withdraw` operation is gone and `reject` sets Abandoned.
 
-- Service: revising a proposed record is built (9df1c63, 2c163b6). To confirm
-  with the record keeper: `recorded_at` becomes the revise stamp; no earlier
-  wording of a proposal is kept. Open: a revision can drop a part another
-  proposal cites.
+- Service: revising a proposed record is built (9df1c63, 2c163b6). Settled
+  (record keeper, 2026-11-28): the verb is revise; `recorded_at` becomes the
+  stamp of the revision; no earlier wording is kept. Open: a revision can drop
+  a part another proposal cites.
 
-- Drafts updated for editable proposals: Agree 2a edits in place; `zvqv` is
-  now `Every change to an accepted record supersedes it`. Open: the verb
-  (revise, amend, reshape; drafts say "edit"); Withdrawn means an accepted
-  record that no longer holds, but the service and `BR-…-xzqx` use it for a
-  proposal; Create's `.md` dry-run section predates the fix in 53af099.
+- Drafts updated: Agree 2a revises; a declined proposal is Abandoned; `zvqv`
+  is now `Every change to an accepted record supersedes it`. The rewording
+  question (Withdrawn, Rejected or Superseded) and the Withdrawn conflict are
+  settled by Abandoned. Remaining: the command name `reject` (recs-db and the
+  service op) is not renamed, awaiting the record keeper; no UL record
+  defines Abandoned, and `UL-20261015-fdb5: Rejected` is falsified by it;
+  Create's `.md` dry-run section is re-run (2026-11-28, throwaway store
+  loaded from `docs/`).
 
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
