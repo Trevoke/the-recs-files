@@ -234,7 +234,7 @@ Lines 27-28, §8:
    from its projection.
 ```
 
-Replacement §8: none; the requirement goes. Rejecting or withdrawing a record sets its status, and a projection read no longer gives it.
+Replacement §8: none; the requirement goes. Abandoning or withdrawing a record sets its status, and a projection read no longer gives it.
 
 The successor numbers from 1: §1 (above), §2 identifier, §3 draw again, §4 (above), §5 never reuse, §6 (old §7) mark the record accepted and write the replacements. The sweep repoints a citation of old §6 or §8 to nothing, and a citation of old §7 to the successor's §6.
 
@@ -289,7 +289,7 @@ Line 34, 4b1 (beyond the two sections named in the question; the decision falsif
 Replacement 4b1:
 
 ```
-**** 4b1. Agent marks the record rejected; the use case ends
+**** 4b1. Agent marks the record Abandoned; the use case ends
 ```
 
 ### `UW-20261014-wewg: Supersede a record`
@@ -345,7 +345,7 @@ Line 37, 3b1 (also falsified):
 Replacement 3b1:
 
 ```
-**** 3b1. Agent marks the successor rejected; the use case ends
+**** 3b1. Agent marks the successor Abandoned; the use case ends
 ```
 
 ### `UW-20261014-zb7e: Retire a record`

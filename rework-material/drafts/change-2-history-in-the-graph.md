@@ -8,7 +8,7 @@ Supersedes: ADR-20261015-nz3v
 
 Status on proposal: Proposed
 
-Narrowed 2026-11-28 by the record keeper's decision: every record is immutable except a proposed one, which is edited freely; once accepted, any change supersedes it. A proposed record is a decision still being shaped, not yet in the system.
+Narrowed 2026-11-28 by the record keeper's decision: every record is immutable except a proposed one, which is revised freely, its `recorded_at` becoming the stamp of the revision and no earlier wording kept; once accepted, any change supersedes it. A proposed record is a decision still being shaped, not yet in the system.
 
 After (narrowed to accepted records, record keeper's decision of 2026-11-28: every record is immutable except a proposed one):
 
