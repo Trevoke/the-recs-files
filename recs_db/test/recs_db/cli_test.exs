@@ -84,6 +84,36 @@ defmodule RecsDb.CLITest do
     assert out =~ "Supersedes:\n  F-20261014-bhn8: A superseded record names its successor (Superseded)"
   end
 
+  test "projection lists the record names of a kind, one to a line" do
+    answer = [%{"id" => "UL-20261015-3avc", "title" => "Category"}, %{"id" => "UL-20261015-jvrn", "title" => "Term"}]
+    {0, out} = CLI.run(["projection", "UL"], fake([]) |> always(200, answer))
+    assert out == "UL-20261015-3avc: Category\nUL-20261015-jvrn: Term\n"
+    assert_received {:request, :get, "/projections/UL", nil}
+  end
+
+  test "projection passes --proposed and --as-of to the service" do
+    {0, _} = CLI.run(["projection", "F", "--proposed", "--as-of", "2026-11-28T05:31:12Z"], fake([]) |> always(200, []))
+    assert_received {:request, :get, "/projections/F?as_of=2026-11-28T05%3A31%3A12Z&proposed=true", nil}
+  end
+
+  test "an empty projection says so" do
+    {0, out} = CLI.run(["projection", "F"], fake([]) |> always(200, []))
+    assert out == "No standing F records.\n"
+    {0, out} = CLI.run(["projection", "F", "--proposed"], fake([]) |> always(200, []))
+    assert out == "No proposed F records.\n"
+  end
+
+  test "projection with --json gives the raw answer" do
+    answer = [%{"id" => "UL-20261015-jvrn", "title" => "Term"}]
+    {0, out} = CLI.run(["--json", "projection", "UL"], fake([]) |> always(200, answer))
+    assert JSON.decode!(out) == answer
+  end
+
+  test "an unknown kind is reported as the service says" do
+    {1, out} = CLI.run(["projection", "XYZ"], fake([]) |> always(404, %{"error" => "no projection of kind XYZ"}))
+    assert out == "no projection of kind XYZ\n"
+  end
+
   test "propose sends the records in a file as one record change" do
     path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
     File.write!(path, JSON.encode!([%{"id" => "UL-20261015-jvrn"}, %{"id" => "UL-20261015-3avc"}]))

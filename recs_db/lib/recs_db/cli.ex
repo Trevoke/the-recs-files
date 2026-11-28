@@ -7,6 +7,7 @@ defmodule RecsDb.CLI do
     search WORDS... [--all] [--limit N] [--as-of STAMP]
     uses ID | cites ID | cited-by ID [--all] [--as-of STAMP]
     lineage ID
+    projection KIND [--proposed] [--as-of STAMP]
     context USE-CASE [--as-of STAMP]
     read CYPHER
   write (one record change each):
@@ -26,7 +27,7 @@ defmodule RecsDb.CLI do
   def run(argv, http) do
     {flags, args, invalid} =
       OptionParser.parse(argv,
-        strict: [as_of: :string, all: :boolean, limit: :integer, reason: :string, json: :boolean, service: :string]
+        strict: [as_of: :string, all: :boolean, proposed: :boolean, limit: :integer, reason: :string, json: :boolean, service: :string]
       )
 
     if invalid != [] do
@@ -51,6 +52,16 @@ defmodule RecsDb.CLI do
 
   defp command(["lineage", id], f, http), do: get(http, "/records/#{seg(id)}/lineage", f, read_q(f), &lineage/1)
   defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context/1)
+
+  defp command(["projection", kind], f, http) do
+    q = read_q(f) ++ if(f[:proposed], do: [{"proposed", "true"}], else: [])
+    which = if f[:proposed], do: "proposed", else: "standing"
+
+    get(http, "/projections/#{seg(kind)}", f, q, fn
+      [] -> "No #{which} #{kind} records.\n"
+      rows -> lines(rows, fn r -> name(r["id"], r["title"]) end)
+    end)
+  end
 
   defp command(["read", cypher], _f, http) do
     case http.(:post, "/read", %{"cypher" => cypher}) do
