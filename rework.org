@@ -46,6 +46,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 ** Actors
 - The stakeholders are the record keepers, plural (record keeper, 2026-11-28): a team, whose actions can be concurrent. A teammate is a record keeper.
 - A use case's scope is the recs files: the skills, recs-db and the service (record keeper, 2026-11-28). Use cases are written black-box: the steps name the recs files, never the agent, a skill or the service.
+  - A use case's scope line reads =The recs files=, with no parts list and no "black-box" (record keeper, 2026-11-28); a ubiquitous language record defines the recs files. The black-box rule stays a rule of how steps are written.
 - The agent runs inside the recs files and is not a stakeholder (record keeper, 2026-11-28). Working through an LLM agent is a choice of the recs files, kept in architectural decisions with what it enables and makes harder (as the tiered reads manage its context window); what the agent presents at a step is a UI record; where its behaviour is a rule, it is a business rule.
 - The primary actor of a sub use case that a state triggers is the person whose earlier choice it serves — e.g. the Operator who set an interlock — "triggered automatically on an event" (Cockburn's glossary).
 - The facility's behaviour ("given configured so, when…, then…") is a business rule the trigger cites.
@@ -103,6 +104,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - The record keeper agrees to both the Lean and its reading, shown side by side. The Lean decides; a reading that says less than the Lean is a defect in the draft.
 - The Lean is a property of the record in the graph, and only there: the record is the source of truth, one store, one copy. To check a draft, the agent writes every record's Lean out to a throwaway Lean project and compiles it, which shows that it is well formed and provable; a draft is shown only once it compiles, and a failure names each record that no longer compiles.
 - A data description has two fields: its Lean, pure code with no comments, and its description, in English, kept apart. A reference to another record is an import in the Lean, and an edge in the graph.
+- A data description's reading sits in the Lean as docstrings, as published Lean does (record keeper, 2026-11-28, over "pure code with no comments, and its description kept apart"): one docstring on the type opening "A … is …", one on each field, and the invariant as a proof field with its own docstring (knowledge base, =Published data descriptions name each part, say in one indicative sentence what it is, and carry its invariant as a part=). A reference to another record is still an import in the Lean, and an edge in the graph.
 - Each type is a data description of its own: Meter, Limit, Breach check and Interlock are four records, the interlock importing the other three. Each separate decision is a record; only what cannot be separated is one.
 - Lean 4 is the skills' default for data descriptions, in every project; installing Lean is part of installing recs-db. A knowledge-base entry for Lean 4 is written.
 
