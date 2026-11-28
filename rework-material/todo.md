@@ -10,8 +10,11 @@ time, and for each, break down the records it refers to as we go, so the work
 always reaches back to the vision and the stakeholders' interests.
 
 ## Now
-- Review of the nine user workflows: being drafted to
-  `rework-material/drafts/use-cases/review.md`.
+- Review of the nine user workflows: done, in
+  `rework-material/drafts/use-cases/review.md`. Suggested core: Create a
+  record; import order Create, Answer, Supersede, Retire, Clarify, Rename,
+  Redefine, Realize, Start. Open: review Q1-Q4 (Q2, agent as system or actor,
+  bears on every step).
 - Retire `ADR-20261015-p3cx: Feature records are written in EARS` as early as
   possible, without waiting for the new placement tests (record keeper,
   2026-11-28).
