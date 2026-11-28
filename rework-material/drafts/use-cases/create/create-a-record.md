@@ -7,7 +7,7 @@ Files:
 - `create-a-record.without-change-2-edge.json`: the same, without that edge, for a dry run against the store alone.
 
 Depends on the pending drafts:
-- change 1 (`ADR-20261128-0x9q`, `ADR-20261128-dpfk`): the records live in the store and every write goes through the service, so step 4 proposes to the store and the write rules refuse at 4c; without it, steps 4 and 5 fall back to files and commits.
+- change 1 (`ADR-20261128-0x9q`, `ADR-20261128-dpfk`), accepted into the records database on 2026-11-28 (stamp 2026-11-28T20:28:52.794120530Z; the change file is `rework-material/drafts/change-1-records-in-relate.json`): the records live in the store and every write goes through the service, so step 4 proposes to the store and the write rules refuse at 4c; without it, steps 4 and 5 fall back to files and commits.
 - change 2 (`ADR-20261128-zvqv`, `ADR-20261128-qd7w`): every change to an accepted record supersedes (a proposed record is revised), so "write the replacements" becomes "a successor for each record that holds a falsified sentence", accepted in one change under one stamp (`Agree to a record change §4`).
 - `BR-20261128-wppm` and `BR-20261128-bz1d`'s refusals are the sentences change 2 cut from `qd7w` and sent to a business rule.
 
@@ -572,6 +572,8 @@ What falls to changes 1, 2 or 3 and not to this change is left to their lists: t
 - "user workflow" appears in `recs-brainstorming` (4), `recs-kickstart` (3), `recs-executing-plans` (2), and once each in `recs-writing-records`, `recs-subagent-driven-development`, `recs-test-driven-development` and `recs-writing-plans`. These are for the UW→UC sweep, not this change alone.
 
 ## Dry run
+
+Re-run 2026-11-28 after change 1 was accepted: the throwaway store, loaded from `docs/`, took `ul-abandoned.json` and change 1 by `propose` and `accept` before the checks. `create-a-record.json` alone is still refused by `referenced_record_exists` for its edge to `ADR-20261128-qd7w`, as above; change 2 and `create-a-record.json` together pass `check form` (exit 0). The standing store was not used for the dry run.
 
 Re-run 2026-11-28 after `UL-20261128-x9mt: Abandoned` was accepted into the standing store. The throwaway store, loaded from `docs/`, took that record by `propose` and `accept` before the checks, so the edges to it resolve (it is not a record of this draft). A throwaway store was loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` (79 records, no refusals). The service ran against it with `RECS_STORE=<scratch>/store RECS_PORT=4791 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17688 mix run --no-halt`, and each check was run from `recs_db/` with `./recs-db --service http://127.0.0.1:4791 check form <file>`. The standing store was not used.
 

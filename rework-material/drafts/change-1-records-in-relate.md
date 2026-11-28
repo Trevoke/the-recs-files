@@ -1,4 +1,8 @@
-# Change 1: successors to ADR-20261015-0v6s, and the service records (draft, not proposed)
+# Change 1: successors to ADR-20261015-0v6s, and the service records (accepted)
+
+Accepted (record keeper, 2026-11-28) into the records database: proposed at stamp 2026-11-28T20:28:50.030331386Z, accepted at stamp 2026-11-28T20:28:52.794120530Z, the seven records in one change (`change-1-records-in-relate.json`). `ADR-20261015-0v6s` is Superseded at the accepting stamp.
+
+The replacements below are NOT written. The sentences each record falsifies stay listed here, with their wording, and the old records in `docs/` and `AGENTS.md` are replaced use case by use case (the old records) and in the skills phase (`AGENTS.md`), as `rework-material/todo.md` holds. Nothing in `docs/` or `AGENTS.md` changed with this acceptance.
 
 One change: both successors of 0v6s must be written in the same change, since the service refuses a successor to a record no longer Accepted.
 

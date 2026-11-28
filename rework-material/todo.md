@@ -28,13 +28,21 @@ always reaches back to the vision and the stakeholders' interests.
   `rework-material/drafts/dissolve/map.md`, with 8 questions (Q1-Q8) for the
   record keeper. Q1 (all of a feature's successors in one change?) blocks
   dissolving use case by use case.
-- Changes 1 and 2 are corrected against the placement test: change 1 has four
-  records, change 2 three. The projection ADR is gone (it is a feature), and
+- Changes 1 and 2 are corrected against the placement test: change 1 has seven
+  records (accepted), change 2 three. The projection ADR is gone (it is a feature), and
   `Name the point of the records on the commit…` is cut whole (OPEN: a step
   of the Realize use case, or an ADR). `dissolve/map.md` still cites the
   removed projection ADR and sends material to `nz3v`'s successor: to refresh.
-- Show the record keeper changes 1, 2 and 3 for agreement. Nothing has been
-  proposed yet.
+- Change 1 accepted (record keeper, 2026-11-28) into the records database:
+  proposed at stamp 2026-11-28T20:28:50.030331386Z, accepted at stamp
+  2026-11-28T20:28:52.794120530Z (`0x9q`, `1kjw`, `bt47`, `dpfk`, `dwfj`,
+  `jkhk`, `2r7w`; `ADR-20261015-0v6s` Superseded). The change file is
+  `rework-material/drafts/change-1-records-in-relate.json`. The replacements
+  are held: the old records in `docs/` are replaced use case by use case, and
+  `AGENTS.md` in the skills phase; the falsified-sentence lists stay in
+  `drafts/change-1-records-in-relate.md`. Changes 2 and 3 are still to show
+  the record keeper; nothing of them is proposed. Change 2 and the Create
+  drafts still dry-run (`check form`) against a store that includes change 1.
 
 - Create a record drafted: 15 records in
   `rework-material/drafts/use-cases/create/` (the use case, the subfunction
@@ -99,7 +107,7 @@ always reaches back to the vision and the stakeholders' interests.
   Also: a UI record for what is presented at that step, and a business rule for
   the service's default store location. None drafted.
 - `ADR-20261128-6w7y` in the Create draft says "the service holds the write
-  rules"; it should get an edge to `ADR-20261128-dwfj` (change 1).
+  rules"; it should get an edge to `ADR-20261128-dwfj` (change 1, now accepted).
 - Placement tests and forms, kind by kind, each a write rule.
 - Reshape use case by use case.
 - Skills and AGENTS.md, then evals.
