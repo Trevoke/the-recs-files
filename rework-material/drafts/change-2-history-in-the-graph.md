@@ -1,6 +1,10 @@
-# Change 2: the history of the records in the graph (draft, not proposed)
+# Change 2: the history of the records in the graph (accepted)
 
-Nothing here is proposed, nothing under `docs/` is a record change, and no record is in the records database. Five drafts, for the record keeper to read: `ADR-20261128-zvqv` (supersedes `ADR-20261015-nz3v: A changed decision is a new record that supersedes the old`), `ADR-20261128-qd7w` (supersedes `ADR-20261015-70tz: A record change is one commit of its own`), `ADR-20261128-szsy`, and two candidate splits, `ADR-20261128-agq7` (from `qd7w`) and `ADR-20261128-4smt` (from `szsy`). The record keeper decides which splits stand.
+Accepted (record keeper, 2026-11-28) into the records database: proposed at stamp 2026-11-28T21:03:16.397111051Z, accepted at stamp 2026-11-28T21:03:21.902715029Z, the five records in one change (`change-2-history-in-the-graph.json`; both splits stand). `ADR-20261015-nz3v` and `ADR-20261015-70tz` are Superseded at the accepting stamp.
+
+The replacements are NOT written. The sentences each record falsifies stay listed in this file, with their wording, and the old records in `docs/` and `AGENTS.md` are replaced use case by use case (the old records) and in the skills phase (`AGENTS.md`), as `rework-material/todo.md` holds. Nothing in `docs/` or `AGENTS.md` changed with this acceptance.
+
+Five records, for the record keeper to read: `ADR-20261128-zvqv` (supersedes `ADR-20261015-nz3v: A changed decision is a new record that supersedes the old`), `ADR-20261128-qd7w` (supersedes `ADR-20261015-70tz: A record change is one commit of its own`), `ADR-20261128-szsy`, and two candidate splits, `ADR-20261128-agq7` (from `qd7w`) and `ADR-20261128-4smt` (from `szsy`). The record keeper decides which splits stand.
 
 Redrafted 2026-11-28 against the published examples, as change 1 was (`git show c154e57`, `7ed3d7b`; knowledge base, `Published ADRs state the forces a decision answers, the one choice made, and what that choice brings` and `ADR guidance gives the context the forces, the decision one active choice, and the consequences all that follows`):
 - Each Context states the forces as facts and the options open, each described by what it does to those forces, with no praise of the option chosen.

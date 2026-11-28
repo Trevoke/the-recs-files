@@ -29,7 +29,7 @@ always reaches back to the vision and the stakeholders' interests.
   record keeper. Q1 (all of a feature's successors in one change?) blocks
   dissolving use case by use case.
 - Changes 1 and 2 are corrected against the placement test: change 1 has seven
-  records (accepted), change 2 three. The projection ADR is gone (it is a feature), and
+  records (accepted), change 2 five (accepted). The projection ADR is gone (it is a feature), and
   `Name the point of the records on the commit…` is cut whole (OPEN: a step
   of the Realize use case, or an ADR). `dissolve/map.md` still cites the
   removed projection ADR and sends material to `nz3v`'s successor: to refresh.
@@ -40,9 +40,17 @@ always reaches back to the vision and the stakeholders' interests.
   `rework-material/drafts/change-1-records-in-relate.json`. The replacements
   are held: the old records in `docs/` are replaced use case by use case, and
   `AGENTS.md` in the skills phase; the falsified-sentence lists stay in
-  `drafts/change-1-records-in-relate.md`. Changes 2 and 3 are still to show
-  the record keeper; nothing of them is proposed. Change 2 and the Create
-  drafts still dry-run (`check form`) against a store that includes change 1.
+  `drafts/change-1-records-in-relate.md`. Change 3 is still to show the
+  record keeper; nothing of it is proposed.
+- Change 2 accepted (record keeper, 2026-11-28) into the records database:
+  proposed at stamp 2026-11-28T21:03:16.397111051Z, accepted at stamp 2026-11-28T21:03:21.902715029Z (`zvqv`, `agq7`, `qd7w`, `szsy`,
+  `4smt`; `ADR-20261015-nz3v` and `ADR-20261015-70tz` Superseded). The change
+  file is `rework-material/drafts/change-2-history-in-the-graph.json`. The
+  replacements are held: the old records in `docs/` are replaced use case by
+  use case, and `AGENTS.md` in the skills phase; the falsified-sentence lists
+  stay in `drafts/change-2-history-in-the-graph.md`. The open questions it
+  carried remain open (the cut `Name the point of the records on the commit...`
+  record; a revision that drops a part another proposal cites; `hqcr`).
 
 - Create a record drafted: 15 records in
   `rework-material/drafts/use-cases/create/` (the use case, the subfunction
