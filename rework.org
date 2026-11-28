@@ -54,6 +54,8 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 ** Change, supersession, citation
 - Any change to a use case or a rule supersedes it.
 - Every record is immutable except a proposed one (record keeper, 2026-11-28). A proposed record is a decision still being shaped, not yet in the system, and is edited freely; once accepted, any change supersedes it.
+- Editing a proposed record is revising it (record keeper, 2026-11-28). A revised record's =recorded_at= becomes the stamp of the revision, and no earlier wording of it is kept.
+- A proposed record that is not accepted is Abandoned (record keeper, 2026-11-28). A proposed record moves to Accepted or to Abandoned, never to Withdrawn.
 - Citation keys: =UC-… §2c: title= uses Cockburn's keys as written (§3, §2c, §*a, §var 4); a business rule example is cited by number (=BR-… §3: title=); a DD violation as §v2. A successor numbers its own items, and the sweep repoints, as with features.
 - A dissolved feature is superseded, not retired, by the records of other kinds that carry it (rules, steps, extensions, DD, UI…). Each successor's =:SUPERSEDES:= names it, and the sweep repoints =F-… §n= citations to the successor's sections (=F-20261027-jtb9= §4, §5; =F-20261015-wxwj= §3).
 - Any text an LLM produces for the user, recs-db output included, names a record by its title or record name, never by its identifier alone.
