@@ -1,0 +1,218 @@
+#+TITLE: Relate pins one wall-clock instant per statement, at nanosecond precision
+
+*What it establishes.* Relate 1.2.0 has the six openCypher temporal types
+(=date=, =time=, =localtime=, =datetime=, =localdatetime=, =duration=), at
+nanosecond precision, and stores them as properties of nodes and of edges.
+=datetime()=, =datetime.statement()= and =datetime.transaction()= all read
+one instant pinned when a statement starts, so two statements of one
+transaction read two instants; =datetime.realtime()= reads the clock at
+each call. The instant is the host's wall clock (=Utc::now=). =time()= and
+=localdatetime()= read the host's local offset. A value at a whole
+microsecond comes back to Python as a =datetime.datetime=, a finer one as a
+=relate.Temporal=; a Python =datetime= passed in carries microseconds at
+most, so a nanosecond point goes in as a string. A =Clock= node holding the
+last stamp issued keeps stamps strictly increasing when the clock reads
+earlier than that stamp.
+
+*On the sources.* Runs of the =relate= Python package 1.2.0 (the project's
+=.venv=) on Linux, in a host zone at UTC-05:00, written 2026-11-26 and
+re-run 2026-11-27 for the output shown here; Relate's source
+=relate/relate-core/src/temporal/clock.rs=, a copy taken 2026-11-26 beside
+the 1.2.0 runs. That a wall clock can step back, and how stamps order
+against commits when several sessions of =relate serve= write at once, were
+not run.
+
+* One instant is pinned per statement, from the wall clock
+
+=clock.rs=, its module comment:
+
+#+begin_quote
+The engine pins one instant per statement ([`QueryClockGuard`]) and keeps
+no longer-lived transaction clock, so [`ClockMode::Transaction`] reads
+that same pinned instant while [`ClockMode::Realtime`] reads the wall
+clock at each call.
+#+end_quote
+
+and the reading it pins:
+
+#+begin_src rust
+    fn wall_clock() -> Self {
+        let utc = Utc::now();
+#+end_src
+
+The run:
+
+#+begin_src python
+import relate, sys, time
+c = relate.connect(sys.argv[1])
+def r(s, p=None):
+    try:
+        rows = c.execute(s, p).fetchall(); return [r.to_dict() if hasattr(r,'to_dict') else tuple(r) for r in rows]
+    except Exception as e: return "ERR " + str(e)[:160]
+for s in ["RETURN datetime() AS v", "RETURN localdatetime() AS v", "RETURN date() AS v", "RETURN time() AS v",
+          "RETURN localtime() AS v", "RETURN duration('P1DT2.123456789S') AS v", "RETURN timestamp() AS v",
+          "RETURN toString(datetime()) AS v", "RETURN datetime().nanosecond AS ns, datetime().microsecond AS us",
+          "RETURN datetime('2026-11-26T10:00:00.123456789Z') AS v, toString(datetime('2026-11-26T10:00:00.123456789Z')) AS s",
+          "RETURN datetime.transaction() AS t, datetime.statement() AS s, datetime.realtime() AS rt",
+          "RETURN datetime().epochMillis AS ms, datetime().epochSeconds AS s"]:
+    print(s, "->", r(s))
+print("statement pin:", r("UNWIND range(1,200000) AS i WITH i, datetime() AS d, datetime.transaction() AS t, datetime.realtime() AS rt WITH collect(DISTINCT d) AS ds, collect(DISTINCT t) AS ts, collect(DISTINCT rt) AS rts RETURN size(ds) AS nd, size(ts) AS nt, size(rts) AS nrt"))
+c.autocommit = False
+a = r("RETURN toString(datetime.transaction()) AS t, toString(datetime.statement()) AS s")
+time.sleep(0.01)
+b = r("RETURN toString(datetime.transaction()) AS t, toString(datetime.statement()) AS s")
+c.commit(); c.autocommit = True
+print("explicit txn stmt1:", a); print("explicit txn stmt2:", b)
+#+end_src
+
+#+begin_example
+RETURN datetime() AS v -> [{'v': Temporal(kind="datetime", text="2026-11-28T04:03:23.576327491Z")}]
+RETURN localdatetime() AS v -> [{'v': Temporal(kind="localdatetime", text="2026-11-27T23:03:23.583147467")}]
+RETURN date() AS v -> [{'v': datetime.date(2026, 11, 27)}]
+RETURN time() AS v -> [{'v': Temporal(kind="time", text="23:03:23.58327052-05:00")}]
+RETURN localtime() AS v -> [{'v': Temporal(kind="localtime", text="23:03:23.58331282")}]
+RETURN duration('P1DT2.123456789S') AS v -> [{'v': Duration(months=0, days=1, seconds=2, nanoseconds=123456789)}]
+RETURN timestamp() AS v -> [{'v': 1795838603583}]
+RETURN toString(datetime()) AS v -> [{'v': '2026-11-28T04:03:23.583576468Z'}]
+RETURN datetime().nanosecond AS ns, datetime().microsecond AS us -> [{'ns': 583641541, 'us': 583641}]
+RETURN datetime('2026-11-26T10:00:00.123456789Z') AS v, toString(datetime('2026-11-26T10:00:00.123456789Z')) AS s -> [{'v': Temporal(kind="datetime", text="2026-11-26T10:00:00.123456789Z"), 's': '2026-11-26T10:00:00.123456789Z'}]
+RETURN datetime.transaction() AS t, datetime.statement() AS s, datetime.realtime() AS rt -> [{'t': Temporal(kind="datetime", text="2026-11-28T04:03:23.583760235Z"), 's': Temporal(kind="datetime", text="2026-11-28T04:03:23.583760235Z"), 'rt': Temporal(kind="datetime", text="2026-11-28T04:03:23.583762099Z")}]
+RETURN datetime().epochMillis AS ms, datetime().epochSeconds AS s -> [{'ms': 1795838603583, 's': 1795838603}]
+statement pin: [{'nd': 1, 'nt': 1, 'nrt': 200000}]
+explicit txn stmt1: [{'t': '2026-11-28T04:03:23.948005231Z', 's': '2026-11-28T04:03:23.948005231Z'}]
+explicit txn stmt2: [{'t': '2026-11-28T04:03:23.958258068Z', 's': '2026-11-28T04:03:23.958258068Z'}]
+#+end_example
+
+Over 200,000 rows of one statement =datetime()= and
+=datetime.transaction()= take one value and =datetime.realtime()= 200,000.
+The two statements of one explicit transaction read
+=datetime.transaction()= ten milliseconds apart.
+
+* Stamps of successive statements are distinct at nanosecond precision and sort in write order
+
+Three thousand autocommit writes from one connection, each storing
+=datetime()= on its node:
+
+#+begin_src python
+import relate, sys
+c = relate.connect(sys.argv[1])
+N=3000
+for i in range(N):
+    c.execute("CREATE (:W {i:$i, at: datetime()})", {"i": i}).fetchall()
+rows = c.execute("MATCH (w:W) RETURN w.i AS i, w.at AS at, toString(w.at) AS s ORDER BY i").fetchall()
+rows=[r.to_dict() for r in rows]
+s=[r['s'] for r in rows]
+def us(x):
+    d,f=x.rstrip('Z').split('.') if '.' in x else (x.rstrip('Z'),'0'); return d+'.'+f.ljust(9,'0')[:6]
+def ns(x):
+    d,f=x.rstrip('Z').split('.') if '.' in x else (x.rstrip('Z'),'0'); return d+'.'+f.ljust(9,'0')
+nsv=[ns(x) for x in s]; usv=[us(x) for x in s]
+print("rows", len(s), "distinct ns", len(set(nsv)), "distinct us", len(set(usv)))
+print("non-increasing ns pairs", sum(1 for a,b in zip(nsv,nsv[1:]) if b<=a))
+print("min gap ns-strings sample", s[:3])
+r2=[r.to_dict()['i'] for r in c.execute("MATCH (w:W) RETURN w.i AS i ORDER BY w.at, w.i").fetchall()]
+print("ORDER BY at == insert order:", r2==list(range(N)))
+print(c.execute("RETURN datetime.truncate('microsecond', datetime('2026-11-26T10:00:00.123456789Z')) AS t").fetchall())
+#+end_src
+
+#+begin_example
+rows 3000 distinct ns 3000 distinct us 3000
+non-increasing ns pairs 0
+min gap ns-strings sample ['2026-11-28T04:03:23.996887431Z', '2026-11-28T04:03:23.997216894Z', '2026-11-28T04:03:23.997298829Z']
+ORDER BY at == insert order: True
+[{'t': datetime.datetime(2026, 11, 26, 10, 0, 0, 123456, tzinfo=datetime.timezone.utc)}]
+#+end_example
+
+The microsecond-truncated value comes back as a Python =datetime=; the
+nanosecond values above come back as =Temporal=.
+
+* Edges hold temporals, and Python passes at most microseconds
+
+From a run on 2,000 =Rec= nodes chained by =CITES= edges, each edge with a
+=valid_from= datetime:
+
+#+begin_src python
+import relate, sys
+c = relate.connect(sys.argv[1])
+def r(s, p=None, n=6):
+    try:
+        cur=c.execute(s, p); rows=cur.fetchall(); out=[x.to_dict() for x in rows][:n]
+        try:
+            notes=cur.consume().notifications
+        except Exception: notes=None
+        return out, notes
+    except Exception as e: return "ERR "+type(e).__name__+": "+str(e)[:220]
+c.execute("UNWIND range(0,1999) AS i CREATE (:Rec {id:i, valid_from: datetime('2026-01-01T00:00:00Z') + duration({seconds:i}), valid_to: CASE WHEN i%2=0 THEN null ELSE datetime('2026-01-01T00:00:00Z') + duration({seconds:i+100}) END})").fetchall()
+c.execute("MATCH (a:Rec) WHERE a.id < 1999 MATCH (b:Rec {id:a.id+1}) CREATE (a)-[:CITES {valid_from: a.valid_from, valid_to: null, n: a.id}]->(b)").fetchall()
+print("rel prop SET:", r("MATCH ()-[c:CITES {n:5}]->() SET c.valid_to = datetime.statement() RETURN toString(c.valid_to) AS vt, c.n AS n"))
+print("datetime param from python:", r("RETURN $p AS v, $p < datetime('2027-01-01T00:00:00Z') AS lt", {"p": __import__('datetime').datetime(2026,11,26,10,0,0,123456,tzinfo=__import__('datetime').timezone.utc)}))
+#+end_src
+
+#+begin_example
+rel prop SET: ([{'vt': '2026-11-28T04:03:24.272871906Z', 'n': 5}], [])
+datetime param from python: ([{'v': datetime.datetime(2026, 11, 26, 10, 0, 0, 123456, tzinfo=datetime.timezone.utc), 'lt': True}], [])
+#+end_example
+
+A Python =datetime= parameter compares with a Cypher =datetime=. To pass a
+point finer than a microsecond, pass its string and wrap it,
+=datetime($p)=, as the next section does.
+
+* A Clock node keeps stamps strictly increasing
+
+Each write reads =datetime.statement()= and the =Clock= node's =last=,
+takes the later of the two, a microsecond past =last= where the clock has
+not moved beyond it, and sets =last= to the stamp it takes. Records,
+status changes, and a query "as of" a stamp, on a new =.rl= file:
+
+#+begin_src python
+import relate, sys, time
+c = relate.connect(sys.argv[1])
+X=lambda s,p=None: [r.to_dict() for r in c.execute(s,p).fetchall()]
+X("CREATE (:Clock {id:'recs', last: datetime('1970-01-01T00:00:00Z')})")
+X("CREATE CONSTRAINT rec_id IF NOT EXISTS FOR (r:Record) REQUIRE r.id IS UNIQUE")
+STAMP = """MATCH (k:Clock {id:'recs'})
+WITH k, CASE WHEN datetime.statement() > k.last THEN datetime.statement() ELSE k.last + duration({nanoseconds:1000}) END AS t
+SET k.last = t WITH t """
+def add(id, cites=(), supersedes=None):
+    q = STAMP + """CREATE (n:Record {id:$id, recorded_at:t})-[:STATUS_CHANGE]->(:StatusChange {status:'Proposed', at:t})
+    WITH n, t UNWIND (CASE WHEN size($cites)=0 THEN [null] ELSE $cites END) AS cid
+    OPTIONAL MATCH (c:Record {id:cid}) FOREACH (_ IN CASE WHEN c IS NULL THEN [] ELSE [1] END | CREATE (n)-[:CITES]->(c))
+    WITH DISTINCT n, t OPTIONAL MATCH (o:Record {id:$sup})
+    FOREACH (_ IN CASE WHEN o IS NULL THEN [] ELSE [1] END | CREATE (n)-[:SUPERSEDES]->(o))
+    RETURN toString(t) AS t"""
+    return X(q, {"id":id, "cites":list(cites), "sup":supersedes})[0]['t']
+def status(ids_status):
+    q = STAMP + """UNWIND $rows AS row MATCH (r:Record {id:row.id})
+    CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status:row.status, at:t}) RETURN DISTINCT toString(t) AS t"""
+    return X(q, {"rows":[{"id":i,"status":s} for i,s in ids_status]})[0]['t']
+ASOF = """MATCH (r:Record) WHERE r.recorded_at <= datetime($p)
+CALL (r) { MATCH (r)-[:STATUS_CHANGE]->(s:StatusChange) WHERE s.at <= datetime($p)
+           RETURN s.status AS status ORDER BY s.at DESC LIMIT 1 }
+WITH r, status WHERE status = 'Accepted'
+OPTIONAL MATCH (r)-[e:CITES|SUPERSEDES]->(t:Record) WHERE t.recorded_at <= datetime($p)
+RETURN r.id AS id, status, collect(type(e)+'->'+t.id) AS out ORDER BY id"""
+t0=add("A"); t1=status([("A","Accepted")])
+t2=add("B", cites=["A"]); t3=status([("B","Accepted")])
+t4=add("A2", supersedes="A"); t5=status([("A2","Accepted"),("A","Superseded")])
+print("stamps", t0,t1,t2,t3,t4,t5)
+for p in [t1,t3,t4,t5]:
+    try: print("as of", p, X(ASOF, {"p":p}))
+    except Exception as e: print("ASOF ERR", str(e)[:300]); break
+X("MATCH (k:Clock) SET k.last = datetime.statement() + duration({seconds:5})")
+print("guarded stamps after skew:", add("C"), add("D"))
+#+end_src
+
+#+begin_example
+stamps 2026-11-28T04:03:24.476938105Z 2026-11-28T04:03:24.477370592Z 2026-11-28T04:03:24.47772875Z 2026-11-28T04:03:24.477987509Z 2026-11-28T04:03:24.478319066Z 2026-11-28T04:03:24.47856979Z
+as of 2026-11-28T04:03:24.477370592Z [{'id': 'A', 'status': 'Accepted', 'out': []}]
+as of 2026-11-28T04:03:24.477987509Z [{'id': 'A', 'status': 'Accepted', 'out': []}, {'id': 'B', 'status': 'Accepted', 'out': ['CITES->A']}]
+as of 2026-11-28T04:03:24.478319066Z [{'id': 'A', 'status': 'Accepted', 'out': []}, {'id': 'B', 'status': 'Accepted', 'out': ['CITES->A']}]
+as of 2026-11-28T04:03:24.47856979Z [{'id': 'A2', 'status': 'Accepted', 'out': ['SUPERSEDES->A']}, {'id': 'B', 'status': 'Accepted', 'out': ['CITES->A']}]
+guarded stamps after skew: 2026-11-28T04:03:29.479876108Z 2026-11-28T04:03:29.479877108Z
+#+end_example
+
+With =last= set five seconds ahead of the clock, standing in for a clock
+that steps back, the next two stamps are =last= plus one microsecond and
+plus two. As of the stamp at which A2 is proposed (the third "as of"), A2
+is not yet Accepted and does not appear; at the last, A is Superseded and
+drops out, and B's edge to A remains.

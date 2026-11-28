@@ -1,0 +1,214 @@
+#+TITLE: A copy of a Relate store is whole when the writer takes it or the store is a directory
+
+*What it establishes.* In Relate 1.2.0, a byte copy of a single =.rl= file
+taken by the process that holds it open as writer opens and holds exactly
+the committed state, at any moment tried: after a commit, in the middle of
+a transaction, after a flush, after close. A copy of a =.rl= file taken by
+another process while the writer commits mostly fails to open (36 of 40
+copies). A copy of a directory store taken by another process under the
+same load opened whole every time (30 of 30, a small sample). A copy
+carries on the bookmark sequence from where its source stood when copied.
+Relate's own guide says a copy is only consistent if no writer is
+mid-commit.
+
+*On the sources.* Runs of the =relate= Python package 1.2.0 (the project's
+=.venv=) on Linux, written 2026-11-26 and re-run 2026-11-27 for the output
+shown here; a race's counts vary from run to run. Relate's =backup-restore.md= and
+ADR-0074 "Single-file bundle VFS", copies taken 2026-11-26. The Python
+package has no backup call: a =Connection= offers =autocommit=, =close=,
+=closed=, =commit=, =cursor=, =execute=, =executemany=, =flush=,
+=namespace=, =rollback= and =set_namespace=.
+
+* Relate's guide: a copy is consistent only with no writer mid-commit
+
+=backup-restore.md=, "Quiescing before a copy":
+
+#+begin_quote
+Copy is only consistent if no writer is mid-commit. Either stop the process
+first, or force a checkpoint and copy the WAL alongside the snapshot (as
+above) — the WAL plus the last checkpoint is a complete, replayable state.
+#+end_quote
+
+A =.rl= file holds its WAL inside it (ADR-0074 §1: "One host file. Dual
+superblocks, the inode catalog, WAL extents, ..."); a directory store keeps
+it under =wal/=.
+
+* A copy the writing process takes holds exactly the committed state
+
+#+begin_src python
+import relate, shutil, os, sys
+B = sys.argv[1]; os.chdir(B)
+def ls(tag): print(f"  files [{tag}]:", sorted((f, os.path.getsize(f)) for f in os.listdir(".") if not f.startswith("c")))
+def probe(path, tag):
+    try:
+        c = relate.connect(path)
+        n = c.execute("MATCH (n:R) RETURN count(n) AS n").single().n
+        cur = c.execute("CREATE (:Probe)"); cur.fetchall(); bm = cur.consume().bookmark
+        c.close(); print(f"  {tag}: opens, R count={n}, next write bookmark={bm}")
+    except Exception as e: print(f"  {tag}: FAILED {type(e).__name__}: {e}")
+w = relate.connect("db.rl"); ls("after open, empty")
+for i in range(3):
+    cur = w.execute("CREATE (:R {i:$i})", {"i": i}); cur.fetchall(); print("  committed", cur.consume().bookmark)
+ls("3 commits, writer open")
+shutil.copyfile("db.rl", "c1_after_commit_open.rl")
+w.autocommit = False
+w.execute("CREATE (:R {i:100})"); w.execute("CREATE (:R {i:101})")
+shutil.copyfile("db.rl", "c2_mid_txn.rl"); ls("mid-txn")
+print("  commit ->", w.commit()); w.autocommit = True
+shutil.copyfile("db.rl", "c3_after_txn_commit_open.rl")
+w.flush(); shutil.copyfile("db.rl", "c4_after_flush.rl"); ls("after flush")
+w.close(); shutil.copyfile("db.rl", "c5_after_close.rl"); ls("after close")
+r = relate.connect("db.rl", read_only=True); shutil.copyfile("db.rl", "c6_during_readonly.rl"); r.close()
+for f in ["c1_after_commit_open.rl","c2_mid_txn.rl","c3_after_txn_commit_open.rl","c4_after_flush.rl","c5_after_close.rl","c6_during_readonly.rl"]:
+    probe(f, f)
+#+end_src
+
+#+begin_example
+  files [after open, empty]: [('db.rl', 16384)]
+  committed relate:1
+  committed relate:2
+  committed relate:3
+  files [3 commits, writer open]: [('db.rl', 24576)]
+  files [mid-txn]: [('db.rl', 24576)]
+  commit -> relate:4
+  files [after flush]: [('db.rl', 32768)]
+  files [after close]: [('db.rl', 32768)]
+  c1_after_commit_open.rl: opens, R count=3, next write bookmark=relate:4
+  c2_mid_txn.rl: opens, R count=3, next write bookmark=relate:4
+  c3_after_txn_commit_open.rl: opens, R count=5, next write bookmark=relate:5
+  c4_after_flush.rl: opens, R count=5, next write bookmark=relate:5
+  c5_after_close.rl: opens, R count=5, next write bookmark=relate:5
+  c6_during_readonly.rl: opens, R count=5, next write bookmark=relate:5
+#+end_example
+
+The mid-transaction copy (c2) holds none of the open transaction's writes.
+Each copy's next write takes the number after its source's last commit, so
+c1's =relate:4= and the source's =relate:4= are different commits.
+
+* A .rl file another process copies while commits run seldom opens
+
+A child process commits for eight seconds, each commit one =Ledger= counter
+step and two =R= nodes; the parent copies the file 40 times meanwhile and
+then opens each copy read-only. A whole copy has twice as many =R= nodes as
+the counter.
+
+#+begin_src python
+import relate, shutil, os, sys, subprocess, time
+B = sys.argv[1]; os.chdir(B)
+WRITER = r'''
+import relate, time
+c = relate.connect("db.rl"); c.execute("CREATE (:Ledger {n:0})").fetchall()
+c.autocommit = False
+t = time.time()
+while time.time() - t < 8:
+    c.execute("MATCH (l:Ledger) SET l.n = l.n + 1 WITH l CREATE (:R {k:l.n, side:'a'}), (:R {k:l.n, side:'b', pad: $p})", {"p": "x"*2000})
+    c.commit()
+c.close()
+'''
+p = subprocess.Popen([sys.executable, "-I", "-c", WRITER]); time.sleep(1.0)
+ok = bad = fail = 0
+for i in range(40):
+    shutil.copyfile("db.rl", f"r{i}.rl"); time.sleep(0.15)
+p.wait()
+for i in range(40):
+    try:
+        c = relate.connect(f"r{i}.rl", read_only=True)
+        n = c.execute("MATCH (l:Ledger) RETURN l.n AS n").single().n
+        r = c.execute("MATCH (x:R) RETURN count(x) AS r").single().r
+        c.close()
+        if r == 2*n: ok += 1
+        else: bad += 1; print("  inconsistent", i, n, r)
+        if i % 10 == 0: print(f"  copy {i}: ledger={n} R={r} size={os.path.getsize(f'r{i}.rl')}")
+    except Exception as e:
+        fail += 1; print(f"  copy {i} FAILED to open: {type(e).__name__}: {str(e)[:200]}")
+print(f"consistent={ok} inconsistent={bad} failed_open={fail}")
+#+end_src
+
+#+begin_example
+  copy 0 FAILED to open: OperationalError: storage error: .rl catalog inode count exceeds catalog bytes
+  copy 1 FAILED to open: OperationalError: storage error: .rl catalog inode count exceeds catalog bytes
+  ...
+  copy 4 FAILED to open: OperationalError: storage error: .rl freelist count exceeds catalog bytes
+  ...
+  copy 9 FAILED to open: OperationalError: storage error: invalid utf-8 sequence of 1 bytes from index 804
+  ...
+  copy 39 FAILED to open: OperationalError: storage error: .rl catalog inode count exceeds catalog bytes
+consistent=4 inconsistent=0 failed_open=36
+#+end_example
+
+Opening the same 40 copies writable, after copying each again, gives the
+same split:
+
+#+begin_src python
+import relate, shutil, os, sys, collections
+B = sys.argv[1]; os.chdir(B); res = collections.Counter()
+for i in range(40):
+    shutil.copyfile(f"r{i}.rl", f"w{i}.rl")
+    try:
+        c = relate.connect(f"w{i}.rl")
+        n = c.execute("MATCH (l:Ledger) RETURN l.n AS n").single().n
+        r = c.execute("MATCH (x:R) RETURN count(x) AS r").single().r
+        c.close(); res["consistent" if r == 2*n else "inconsistent"] += 1
+    except Exception as e: res["failed: " + str(e)[:70]] += 1
+print(dict(res))
+#+end_src
+
+#+begin_example
+{'failed: storage error: .rl catalog inode count exceeds catalog bytes': 32, 'failed: storage error: .rl freelist count exceeds catalog bytes': 1, 'failed: storage error: invalid utf-8 sequence of 1 bytes from index 804': 1, 'consistent': 4, 'failed: storage error: invalid utf-8 sequence of 1 bytes from index 268': 1, 'failed: storage error: invalid utf-8 sequence of 1 bytes from index 324': 1}
+#+end_example
+
+Every copy that opened was consistent; none opened holding a torn state.
+
+* A directory store another process copies while commits run opens whole
+
+The same load on a directory store, copied 30 times with =copytree=:
+
+#+begin_src python
+import relate, shutil, os, sys, subprocess, time, collections
+B = sys.argv[1]; os.chdir(B)
+WRITER = r'''
+import relate, time
+c = relate.connect("db"); c.execute("CREATE (:Ledger {n:0})").fetchall()
+c.autocommit = False
+t = time.time()
+while time.time() - t < 8:
+    c.execute("MATCH (l:Ledger) SET l.n = l.n + 1 WITH l CREATE (:R {k:l.n}), (:R {k:l.n, pad: $p})", {"p": "x"*2000})
+    c.commit()
+c.close()
+'''
+p = subprocess.Popen([sys.executable, "-I", "-c", WRITER]); time.sleep(1.0)
+for root, dirs, files in os.walk("db"): print("  on disk while open:", root, sorted(files)); break
+errs = 0
+for i in range(30):
+    try: shutil.copytree("db", f"d{i}")
+    except Exception as e: errs += 1
+    time.sleep(0.15)
+p.wait(); print("  copytree errors:", errs)
+for root, dirs, files in os.walk("db"): print("  after close:", root, dirs, sorted(files))
+res = collections.Counter()
+for i in range(30):
+    if not os.path.isdir(f"d{i}"): continue
+    try:
+        c = relate.connect(f"d{i}")
+        n = c.execute("MATCH (l:Ledger) RETURN l.n AS n").single().n
+        r = c.execute("MATCH (x:R) RETURN count(x) AS r").single().r
+        c.close(); res["consistent" if r == 2*n else "inconsistent"] += 1
+    except Exception as e: res["failed: " + str(e)[:90]] += 1
+print(dict(res))
+#+end_src
+
+#+begin_example
+relate: WAL recovery trimmed a torn tail in 00000002.log: 8 bytes discarded (unacknowledged frames, ADR-0114)
+relate: WAL recovery trimmed a torn tail in 00000004.log: 1120 bytes discarded (unacknowledged frames, ADR-0114)
+  on disk while open: db ['.cypherlite.lock', '.cypherlite.writer']
+  copytree errors: 0
+  after close: db ['.relate', 'nodes', 'wal'] ['.cypherlite.lock', '.cypherlite.writer', 'manifest.json']
+  after close: db/.relate ['schema'] []
+  after close: db/.relate/schema [] ['schema.cypher']
+  after close: db/nodes [] ['0-262144-d3df9743fcdd43b54b9d9b02a9ca5cba.parquet']
+  after close: db/wal [] ['.cypherlite.lock', '.cypherlite.writer', '00000008.log']
+{'consistent': 30}
+#+end_example
+
+Opening a copy replays its WAL and trims a torn tail, reported on stderr;
+what is left is a committed state.

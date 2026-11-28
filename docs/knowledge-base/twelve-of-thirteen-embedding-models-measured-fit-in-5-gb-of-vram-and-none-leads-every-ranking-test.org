@@ -1,0 +1,159 @@
+#+TITLE: Twelve of thirteen embedding models measured fit in 5 GB of VRAM, and none leads every ranking test
+
+*What it establishes.* Thirteen open embedding models, run in bf16 on an
+8 GB GPU over four texts of 4,096 tokens, peak between 0.9 and 4.4 GiB on the
+device, except =Qwen3-Embedding-4B= with its weights quantized to int8, at
+6.2 GiB. The two 1.7B models, =F2LLM-1.7B= and =F2LLM-v2-1.7B=, are the
+largest that fit 5 GB: 4.4 GiB on the device, 25 Stone records a second.
+=F2LLM-v2-1.7B= spreads the Stone records furthest apart (mean cosine
+between two records 0.30, against 0.38 to 0.68 for the others). On three
+ranking tests over the Stone records and this project's =docs/= records, no
+model leads all three, and the leaders are a few queries apart. On MTEB
+English v2, rebuilt from =mteb/results=, =Qwen3-Embedding-8B= is third and
+=F2LLM-v2-1.7B= twentieth (71.6 mean, 56.6 retrieval).
+
+*On the sources.* Runs on 2026-11-27 on GPU 1 of two NVIDIA GeForce RTX
+4060 Ti (8,188 MiB each), driver 610.43.02, with PyTorch 2.15.0+cu132,
+sentence-transformers 6.3.0 and transformers 5.24.1: one script per model,
+its results saved as JSON, summarised for this entry by a second script. The
+figures are PyTorch's; no model was run on EXLA's GPU path (see
+[[file:bumblebee-and-ortex-both-run-qwen3-embedding-from-elixir-and-give-the-same-vector.org][Bumblebee and Ortex both run Qwen3-Embedding from Elixir and give the same vector]]).
+The MTEB table was rebuilt on 2026-11-27 with =mteb= 2.27.26 from the
+leaderboard cache of =mteb/results= (the =embeddings-benchmark/results=
+repository at commit =087cf65=, 2026-11-26), with the benchmark's own
+summary-table code. The queries and their relevant records were written for
+the run.
+
+* How each model was measured
+
+Each model loads with sentence-transformers in bf16 on the GPU, its maximum
+sequence length set to the model's own (capped where the table says).
+
+#+begin_src python
+model = SentenceTransformer(name, device="cuda", model_kwargs={"dtype": torch.bfloat16})
+model.max_seq_length = maxlen
+torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats()
+model.encode([txt] * 4, batch_size=4)          # txt: filler cut to L - 4 tokens, L = min(4096, maxlen)
+peak_alloc = torch.cuda.max_memory_allocated() / 2**20
+device_used = nvidia_smi_used_mib() - used_before_load
+#+end_src
+
+Memory is PyTorch's peak allocation and the device's use as =nvidia-smi=
+reports it, less what was in use before the model loaded. Throughput is the
+whole corpus encoded in batches of 8 after a warm-up. The "w8" rows replace
+every linear layer with int8 weights, symmetric per output channel with a
+scale of absmax / 127.5, the scheme the script's comment attributes to
+=Axon.Quantization=, done in PyTorch.
+
+Three corpora, each with its queries:
+
+| Corpus | Documents | Tokens (F2LLM-v2) | Queries | What a query is |
+|--------+-----------+-------------------+---------+-----------------|
+| Stone | 260 entries built from the Stone TSV, each with its examples, steps and extensions | 66,098 | 26 | A question, with one or more relevant entries |
+| =docs/= | 79 records of this project's =docs/=, links reduced to their descriptions | 22,277 | 14 | A question, with one or more relevant records |
+| ex2rule | 116 business rules of the Stone TSV, title and rule | 7,337 | 204 | An example of the TSV, whose relevant document is the rule it illustrates |
+
+A Stone query:
+
+#+begin_example
+{'c': 'stone', 'q': 'What happens to the whole job when a spending limit is exceeded?', 'rel': ['BR-209', 'hold-the-job-at-a-breach', 'UI-ejqh', 'BR-208']}
+#+end_example
+
+For each query, R@5 is the share of its relevant documents in the top five
+(of at most five), and MRR the mean of one over the rank of the first
+relevant one. Each model ran with no query prompt, with its own published
+query prompt, and with an instruction written for the run; the "mean
+cosine" is over every pair of Stone documents.
+
+* Memory, throughput and spread
+
+Sorted by memory on the device; the ranking columns use the model's own
+query prompt at its full dimension (=gte-modernbert-base= has none).
+
+| Model | Dim | Tokens per text | Weights MiB | Peak alloc MiB | On device MiB | Stone docs/s | Stone mean cos | Stone R@5 / MRR | =docs/= R@5 / MRR | ex2rule R@5 / MRR |
+|-------+-----+-----------------+-------------+----------------+---------------+--------------+----------------+-----------------+-------------------+-------------------|
+| mxbai-embed-large-v1 | 1024 | 512 | 640 | 684 | 873 | 204 | 0.59 | 0.74 / 0.77 | 0.93 / 0.92 | 0.66 / 0.50 |
+| bge-large-en-v1.5 | 1024 | 512 | 640 | 684 | 873 | 180 | 0.60 | 0.79 / 0.80 | 0.96 / 0.96 | 0.71 / 0.51 |
+| gte-modernbert-base | 768 | 4096 | 294 | 808 | 1167 | 165 | 0.60 | 0.73 / 0.75 | 0.90 / 0.86 | 0.68 / 0.51 |
+| Qwen3-Embedding-0.6B-w8 | 1024 | 4096 | 726 | 1146 | 1499 | 42 | 0.45 | 0.82 / 0.81 | 0.89 / 0.80 | 0.66 / 0.47 |
+| Yuan-embedding-2.0-en | 1024 | 2048 | 1136 | 1347 | 1629 | 58 | 0.68 | 0.77 / 0.80 | 0.71 / 0.75 | 0.55 / 0.41 |
+| Jasper-Token-Compression-600M | 2048 | 4096 | 1158 | 1479 | 1779 | 71 | 0.63 | 0.78 / 0.89 | 0.90 / 0.75 | 0.65 / 0.48 |
+| snowflake-arctic-embed-l-v2.0 | 1024 | 4096 | 1083 | 1435 | 1797 | 100 | 0.41 | 0.75 / 0.80 | 0.90 / 0.96 | 0.67 / 0.48 |
+| opensearch-neural-embed-v1 | 2048 | 4096 | 1140 | 1561 | 1933 | 45 | 0.66 | 0.78 / 0.83 | 0.89 / 0.84 | 0.64 / 0.49 |
+| harrier-oss-v1-0.6b | 1024 | 4096 | 1137 | 1557 | 1933 | 45 | 0.60 | 0.80 / 0.88 | 0.94 / 0.94 | 0.67 / 0.50 |
+| Qwen3-Embedding-0.6B | 1024 | 4096 | 1136 | 1557 | 1933 | 47 | 0.45 | 0.82 / 0.86 | 0.92 / 0.80 | 0.65 / 0.46 |
+| F2LLM-1.7B | 2048 | 4096 | 3282 | 4117 | 4545 | 25 | 0.38 | 0.73 / 0.78 | 0.77 / 0.72 | 0.70 / 0.54 |
+| F2LLM-v2-1.7B | 2048 | 4096 | 3282 | 4117 | 4545 | 25 | 0.30 | 0.79 / 0.88 | 0.93 / 0.90 | 0.66 / 0.48 |
+| Qwen3-Embedding-4B-w8 | 2560 | 4096 | 4235 | 5469 | 6375 | 9 | 0.47 | 0.79 / 0.85 | 0.95 / 0.84 | 0.68 / 0.52 |
+
+At 512 tokens a text, =F2LLM-v2-1.7B= peaks at 3,387 MiB allocated and
+3,593 MiB on the device. It loaded in 114 s, download included.
+
+* No model leads all three ranking tests, and the leaders are close
+
+Taking the best of the three prompts at each model's full dimension:
+
+- Stone R@5: =opensearch-neural-embed-v1=, =Qwen3-Embedding-0.6B= (both
+  0.82 with their own prompt; 0.84 for opensearch truncated to 1,024),
+  =harrier-oss-v1-0.6b= 0.82 with no prompt; =F2LLM-v2-1.7B= 0.80.
+- =docs/= R@5: =F2LLM-v2-1.7B= and =bge-large-en-v1.5= 0.96; MRR:
+  =bge-large-en-v1.5= 0.96, =snowflake-arctic-embed-l-v2.0= 0.96 (own
+  prompt), =F2LLM-v2-1.7B= 0.95 (the run's instruction).
+- ex2rule R@5: =F2LLM-1.7B= 0.71, =bge-large-en-v1.5= 0.71,
+  =F2LLM-v2-1.7B= 0.71 (the run's instruction).
+
+The =docs/= test has 14 queries and the Stone test 26, so one query moves
+R@5 by up to 0.07 and 0.04. The prompt changes a model's results as much as
+the gap between models: =F2LLM-v2-1.7B= on ex2rule gives R@5 0.64 with no
+prompt and 0.71 with the run's instruction.
+
+Truncating =F2LLM-v2-1.7B= from 2,048 to 1,024 dimensions keeps Stone R@5
+(0.80 with no prompt at both) and lowers =docs/= R@5 from 0.96 to 0.90 with
+no prompt.
+
+* Four other models did not run
+
+| Model | What stopped it |
+|-------+-----------------|
+| =nomic-ai/nomic-embed-text-v1.5= | Its remote code needs =einops=; with it, =AttributeError: 'NomicBertModel' object has no attribute 'get_extended_attention_mask'= |
+| =NovaSearch/stella_en_400M_v5= | Its remote code needs =xformers=; with memory-efficient attention off, a CUDA assert |
+| =google/embeddinggemma-2= | =OSError: Can't load the model= |
+| =Qwen/Qwen3-Embedding-4B= at bf16 | Not run; its int8 run already exceeds 5 GB |
+
+=Qwen3-Embedding-8B= was not run on this GPU. Its config gives a hidden size
+of 4,096 and =Qwen3ForCausalLM=; at 7.57B parameters its weights are about
+15 GB in bf16 and 30 GB in f32.
+
+* MTEB English v2 places the measured models
+
+From the summary table of =MTEB(eng, v2)=, models ranked by mean over tasks
+among the 197 with a mean, closed models included:
+
+| Rank | Model | License | Params (B) | Dim | Max tokens | Mean (task) | Retrieval |
+|------+-------+---------+------------+-----+------------+-------------+-----------|
+| 3 | Qwen/Qwen3-Embedding-8B | apache-2.0 | 7.57 | 4096 | 32768 | 75.2 | 69.4 |
+| 5 | infgrad/Jasper-Token-Compression-600M | mit | 0.61 | 2048 | 32768 | 74.7 | 66.2 |
+| 6 | Qwen/Qwen3-Embedding-4B | apache-2.0 | 4.02 | 2560 | 32768 | 74.6 | 68.5 |
+| 9 | opensearch-project/opensearch-neural-embed-v1 | apache-2.0 | 0.60 | 2048 | 8192 | 73.8 | 63.1 |
+| 16 | codefuse-ai/F2LLM-1.7B | apache-2.0 | 1.72 | 2048 | 8192 | 72.0 | 57.8 |
+| 19 | IEITYuan/Yuan-embedding-2.0-en | apache-2.0 | 0.60 | 1024 | 2048 | 71.7 | 70.7 |
+| 20 | codefuse-ai/F2LLM-v2-1.7B | apache-2.0 | 1.72 | 2048 | 40960 | 71.6 | 56.6 |
+| 27 | microsoft/harrier-oss-v1-0.6b | mit | 0.60 | 1024 | 32768 | 70.6 | 58.5 |
+| 28 | Qwen/Qwen3-Embedding-0.6B | apache-2.0 | 0.60 | 1024 | 32768 | 70.5 | 61.8 |
+| 58 | mixedbread-ai/mxbai-embed-large-v1 | apache-2.0 | 0.34 | 1024 | 512 | 66.3 | 55.4 |
+| 64 | BAAI/bge-large-en-v1.5 | mit | 0.34 | 1024 | 512 | 65.9 | 55.4 |
+| 75 | BAAI/bge-small-en-v1.5 | mit | 0.03 | 384 | 512 | 64.3 | 53.9 |
+| 85 | Snowflake/snowflake-arctic-embed-l-v2.0 | apache-2.0 | 0.57 | 1024 | 8192 | 63.6 | 58.6 |
+
+The two above =Qwen3-Embedding-8B= are =jcorners/ingot-8b-r3= (not open)
+and =Kingsoft-LLM/QZhou-Embedding=. =gte-modernbert-base= has no mean in the
+table. The MTEB order and the order on the Stone and =docs/= tests differ:
+=bge-large-en-v1.5=, 64th, ties for first on =docs/=.
+
+* F2LLM-v2-1.7B is a Qwen3 model with last-token pooling
+
+Its =config.json= gives =architectures= =["Qwen3Model"]=, =model_type=
+=qwen3=, =bfloat16=, hidden size 2,048 and 40,960 positions; its
+=1_Pooling/config.json= sets =pooling_mode_lasttoken: true=. =Qwen3Model= is
+an architecture Bumblebee 0.8.0 maps to its Qwen3 module; the model has not
+been run through Bumblebee.

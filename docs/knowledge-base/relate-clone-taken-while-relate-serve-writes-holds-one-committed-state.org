@@ -1,0 +1,178 @@
+#+TITLE: relate clone taken while relate serve writes holds one committed state
+
+*What it establishes.* =relate clone STORE DEST= (Relate 1.2.0), run on a
+directory store while a writable =relate serve --bolt= commits to it, makes
+a copy that opens and holds exactly one committed state of the store, to a
+directory or to a =.rl= bundle alike. A transaction open while the clone
+runs, of up to 200,000 nodes, is in the copy wholly or not at all. The
+writer keeps committing while a clone runs. A clone takes milliseconds on an
+empty store, under a second on a store of some 24,000 records under
+steady writes, and several seconds when the source holds a large WAL not
+yet folded into its data files: about 4.5 s for a 43 MB WAL. A copy,
+whether served directly or cloned again to restore it, carries the
+writers' clock node forward, so the next stamp follows the last one in the
+copy. That only one writable serve may hold a store is in
+[[./relate-serve-is-a-foreground-process-with-one-writer-per-store.org][relate serve is a foreground process with one writer per store]]. What a byte
+copy of a store holds is in
+[[./a-copy-of-a-relate-store-is-whole-when-the-writer-takes-it-or-the-store-is-a-directory.org][A copy of a Relate store is whole when the writer takes it or the store is a directory]].
+
+*On the sources.* Runs of Relate v1.2.0 on Linux on 2026-11-26, writing over
+Bolt with the Neo4j Python driver 6.4.1, each script saving its results as
+JSON; the restore of a directory clone and the WAL replay timing were run
+again on 2026-11-27, and their output below is from that day. The scripts
+are not kept; their essential parts are below.
+
+* The test writes three-statement transactions through a clock node, and checks each clone for one committed state
+
+Each write is one explicit Bolt transaction of three statements, retried on
+any error:
+
+#+begin_src python
+TX_RECORD = """
+MATCH (k:Clock {id:'recs'})
+WITH k, CASE WHEN datetime.statement() > k.last THEN datetime.statement() ELSE k.last + duration({nanoseconds:1}) END AS t
+SET k.last = t, k.n = coalesce(k.n,0) + 1
+CREATE (r:Record {id:$id, seq: k.n, recorded_at:t})-[:STATUS_CHANGE]->(:StatusChange {status:'Proposed', at:t})
+RETURN k.n AS n
+"""
+TX_PARTS = """
+MATCH (r:Record {id:$id})
+UNWIND range(0, $parts - 1) AS i
+CREATE (r)-[:HAS_PART]->(:Part {rid:$id, i:i})
+"""
+TX_TAG = """
+MATCH (r:Record {id:$id}), (k:Clock {id:'recs'})
+CREATE (r)-[:TAGGED]->(g:Tag {rid:$id})-[:SEEN_BY]->(k)
+"""
+tx = session.begin_transaction()
+tx.run(TX_RECORD, id=rid).single()
+tx.run(TX_PARTS, id=rid, parts=3).consume()
+tx.run(TX_TAG, id=rid).consume()
+tx.commit()
+#+end_src
+
+A clone passes when, read with =relate -d CLONE --read-only=: the clock
+node's count =n= equals the number of records; the records' =seq= values
+are exactly 1..n; each record has one status change stamped with its
+=recorded_at=, its parts and one tag; there are no parts, status changes
+or tags beyond those; the latest =recorded_at= equals the clock node's
+=last=; and stamps rise with =seq=. A half-applied transaction fails at
+least one of these.
+
+* 247 clones taken during writes each held one committed state
+
+Four writers committed for about 35 s while 75 clones were taken, one
+every 50 ms after the previous ended, 60 to directories and 15 to =.rl=
+bundles (=run1/result.json=, abridged):
+
+#+begin_example
+"writers": 4,
+"commits": 24613,
+"clone_results": {"pass": 75, "pass_rl": 15, "pass_dir": 60},
+"failures": [],
+"clone_secs": {"min": 0.0939, "median": 0.3996, "max": 0.8560},
+"source_final": {"ok": true, "fails": [], "info": {"n": 24613, "records": 24613,
+  "totals": {"Tag": 24613, "Record": 24613, "StatusChange": 24613, "Part": 73839, "Clock": 1}, "inversions": 0}}
+#+end_example
+
+The clones' =n= ran from 1,703 to 23,519, each a different committed
+state.
+
+Three more runs took clones back to back while one large transaction was
+open beside a small writer: its middle statement created 10,000 parts in
+one statement, 10,000 parts in ten statements with a 0.3 s pause after
+each, or 200,000 parts in one statement. Every clone passed, and every
+clone held either all of the large record's parts or none:
+
+#+begin_example
+large-single-10000    16 clones: 9 with 0 parts, 7 with 10000
+large-chunked-10000  102 clones: 100 with 0 parts, 2 with 10000
+large-single-200000   54 clones: 53 with 0 parts, 1 with 200000
+#+end_example
+
+In the 200,000-part run the commit was sent at 17.83 s and acknowledged at
+21.68 s; the clone that started at 18.53 s, inside that commit, ended at
+23.80 s and holds all 200,000 parts (=large-single-200000/result.json=):
+
+#+begin_example
+"big_tx": {"open_s": 21.682, "commit_sent": 17.828, "commit_rtt_s": 3.854, ...}
+{"i": 53, "kind": "dir", "start": 18.533, "end": 23.798, "rc": 0, "ok": true, "n": 9902, "bulk_record": 1, "bulk_parts": 200000}
+#+end_example
+
+* The writer keeps committing while a clone runs
+
+In the 75-clone run, the writers' transaction times inside and outside the
+clones' windows (=run1/result.json=):
+
+#+begin_example
+"writer_latency_ms": {
+ "all_median": 1.42, "all_p99": 127.08, "all_max": 1527.20,
+ "during_clone_n": 19603, "during_clone_median": 1.46, "during_clone_max": 1527.20,
+ "outside_clone_n": 5010, "outside_clone_median": 1.27, "outside_clone_max": 1239.88}
+#+end_example
+
+19,603 of the 24,613 commits landed while a clone was running, at a median
+within 0.2 ms of the others. The long tail on both sides is the retries of
+[[./a-clock-node-in-every-write-orders-stamps-by-commit-and-makes-concurrent-writers-conflict.org][A clock node in every write orders stamps by commit and makes concurrent writers conflict]].
+
+* A clone replays the source's WAL, so a large uncheckpointed write makes it slow
+
+One 200,000-part transaction is committed with nothing else in flight;
+clones are taken before it, during its commit, and three times after it:
+
+#+begin_src python
+print("clone before big tx:", clone("c-before"))
+tx = s.begin_transaction()
+tx.run(TX_RECORD, id="bulk-1").consume()
+tx.run(TX_PARTS, id="bulk-1", parts=200000).consume()
+tx.run(TX_TAG, id="bulk-1").consume()
+th = threading.Thread(target=lambda: res.setdefault("during", (time.monotonic() - t1, clone("c-during-commit"))))
+th.start(); time.sleep(0.05); tx.commit(); th.join()
+print("wal files:", ...)
+for k in range(3):
+    print("clone after commit, big record in WAL, nothing in flight:", clone(f"c-after-{k}"))
+#+end_src
+
+#+begin_example
+clone before big tx: (0.004, 0)
+statements 1.287 s; commit rtt 3.925 s; clone started during commit: (0.00015223771333694458, (0.004, 0))
+wal files: ['.cypherlite.lock', '.cypherlite.writer', '00000003.log'] [43156528]
+clone after commit, big record in WAL, nothing in flight: (4.478, 0)
+clone after commit, big record in WAL, nothing in flight: (4.519, 0)
+clone after commit, big record in WAL, nothing in flight: (4.663, 0)
+c-during-commit [{'parts': 0}] (True, [])
+c-after-0 [{'parts': 200000}] (True, [])
+#+end_example
+
+Each pair is (seconds, exit code). With the 43,156,528-byte WAL in the
+source, a clone takes about 4.5 s; the clones' own WAL is 8 bytes, the
+replayed state written to their data files. The clone taken 0.15 ms into
+the commit holds the state before it.
+
+* A clone, served or restored, carries the clock node forward
+
+A clone is served directly, and is also cloned again to a fresh store and
+served, as a restore would be; each then takes 400 writes from two
+concurrent writers. The directory clone was taken at =n= 23,519:
+
+#+begin_src sh
+python test_restore.py backup-dir restore-dir
+#+end_src
+
+#+begin_example
+clone backup -> restored rc 0
+"backup-served-directly": {"clock_before": {"last": "2026-11-26T16:39:32.40924313Z", "n": 23519}, "new_seq_from_writers": [23520, 23919], "conflicts": 49, "evaluate_after": [true, [], {"n": 23919, "records": 23919, ..., "inversions": 0}]}
+"restored-by-clone":      {"clock_before": {"last": "2026-11-26T16:39:32.40924313Z", "n": 23519}, "new_seq_from_writers": [23520, 23919], "conflicts": 19, "evaluate_after": [true, [], {"n": 23919, "records": 23919, ..., "inversions": 0}]}
+#+end_example
+
+The first new record in each was stamped on 2026-11-28 UTC, after the
+clock node's =last= of 2026-11-26.
+
+The same run on a =.rl= clone taken at =n= 21,520 on 2026-11-26
+(=restore-rl.out=, abridged) gives the same shape: both copies continue
+from =seq= 21,521 to 21,920 and pass.
+
+#+begin_example
+"backup-served-directly": {"clock_before": {"last": "2026-11-26T16:39:29.724082159Z", "n": 21520}, "new_seq_from_writers": [21521, 21920], "conflicts": 21, "evaluate_after": [true, [], {"n": 21920, "records": 21920, ..., "inversions": 0}]}
+"restored-by-clone":      {"clock_before": {"last": "2026-11-26T16:39:29.724082159Z", "n": 21520}, "new_seq_from_writers": [21521, 21920], "conflicts": 31, "evaluate_after": [true, [], {"n": 21920, "records": 21920, ..., "inversions": 0}]}
+#+end_example

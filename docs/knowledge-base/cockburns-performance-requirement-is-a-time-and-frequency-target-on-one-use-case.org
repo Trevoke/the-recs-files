@@ -1,0 +1,141 @@
+#+TITLE: Cockburn's performance requirement is a time and frequency target on one use case
+#+STARTUP: overview
+
+*What it establishes.* The performance spoke of Cockburn's hub-and-spoke
+model holds, for one use case, how long that use case may take to deliver
+its goal and how often it is expected to occur. His template's field is
+"Performance Target", later "Response time", beside "Frequency"; every
+performance item he names is hung on a use case's name, and none is kept in
+a step. A timeout appears in his text as behaviour, an extension condition
+with its handling, never as a performance target. He says nothing about an
+internal capacity, such as a queue length, as a performance requirement.
+The hub-and-spoke model itself, and the list of what a use case leaves out,
+are in [[./cockburn-use-cases.org][Cockburn Use Cases — Reference]] and not repeated here.
+
+*On the sources.* Quoted from the same two pre-publication drafts of
+/Writing Effective Use Cases/ the reference entry uses, draft #3 of
+2000-02-21 [d3 p.N] and the 1999 draft [d99 p.N], and from Cockburn's
+"Basic Use Case Template" [TR96 p.N]; each quote was checked against a text
+extraction of the PDF on 2026-11-27. d99 page numbers are its "Page N of
+204" footers, which close each page; TR96's are its "Page -N-" footers.
+/Patterns for Effective Use Cases/ [PEUC p.N] is co-written by Adolph,
+Bramble, Cockburn and Pols, so it is not Cockburn's voice alone; only its
+first chapter, the publisher's sample, was read, and the Adornments pattern
+it names was not. The published book's own requirements outline was not
+read; the outline below is draft #3's.
+
+* The requirements outline gives performance a bare heading
+
+Draft #3's outline, cut down from the Robertsons' template ("I adapted it
+from the template that Suzanne Robertson and the Atlantic Systems Guild
+published" [d3 p.26]), lists "5c. Performance" under its chapter of other
+requirements, between "5b. Business rules" and "5d. Operations, security,
+documentation" [d3 p.27]. It gives the heading no questions and no
+definition, where other items of the outline carry questions. What the
+heading covers is therefore found in the template, not the outline.
+
+* The template field is the time one use case should take, beside how often it occurs
+
+#+begin_quote
+Performance Target: <the amount of time this use case should take>
+Frequency: <how often it is expected to happen>
+[TR96 p.2]
+#+end_quote
+
+Both sit under the template's optional related information [TR96 p.2]. The
+worked "Buy Goods" use case fills them as:
+
+#+begin_quote
+Performance Target: 5 minutes for order, 45 days until paid
+Frequency: 200/day
+[TR96 p.4]
+#+end_quote
+
+- *It is filled in late.* "When you are ready to work on your estimations,
+  fill in: Performance Target" [TR96 p.8].
+- *Later drafts call it response time.* Draft #3's fully dressed "Buy
+  Something" carries "Response time - various" and "Freq of use - 3/day"
+  [d3 p.23]; the 1999 draft's sample planning row has "Response time" and
+  "Rate of use" columns holding "5 minutes for order, 45 days until paid" and
+  "200/day" [d99 p.171].
+- *Draft #3's own template drops the field* into "Related Information
+  <whatever your project needs for additional information>" [d3 p.69].
+- *The measure is the use case's, not the screen's.* "45 days until paid" is
+  the duration of the goal's delivery, and "200/day" is a load the system
+  carries that no actor experiences.
+
+* Performance is hung on a use case's name and kept out of its steps
+
+#+begin_quote
+the names of use cases provide a terrific framework on which to hang many
+other project details, such as priority, teaming, release dates, status,
+performance requirements and interface channels [d99 p.20]
+#+end_quote
+
+- "Use case priority, expected frequency of occurrence, performance demand,
+  delivery date ... can be placed at the end of the use case" [d99 p.88].
+- The alternative is a table "With the use case name in the leftmost
+  column", one of whose columns is "performance requirement" [d99 p.88].
+- Of the planning table: "you can put other sorts of information in other,
+  similar, tables: performance requirement, external interfaces used"
+  [d99 p.137].
+- The co-written patterns book names the move: "remove performance
+  requirements, data formats, and ideas for the user interface from the use
+  case text, and document them separately as Adornments" [PEUC p.22].
+
+* A timeout is an extension, not a performance target
+
+Cockburn's brainstorm of failure conditions lists "Inaction by the primary
+actor (timeouts)" and "Critical performance failures of the SuD that you
+must detect" [d99 p.72], and his rules for weeding the list keep timeouts in:
+
+#+begin_quote
+Consider timeouts, in particular. What happens if the primary actor walks
+away, or the secondary actor never replies? [d99 p.74]
+#+end_quote
+
+TR96 lists "timeout" as a kind of channel: "Channel to Secondary Actors:
+<e.g. interactive, static, file, database, timeout>" [TR96 p.2].
+
+A sample he reprints, "Serialize access to a resource", writes its waiting
+timeout as behaviour, "A Process may specify the maximum amount of time
+which it is willing to wait for access" [d99 p.181], and its expiry as an
+extension condition, "Waiting Timer expires" [d99 p.184]; who sets the
+value is a variation, "The Lock waiting timeout can be specified by"
+[d99 p.184]. Cockburn did not write that sample: "I had nothing at all to do
+with the writing of these use cases ... I have left their text intact"
+[d99 p.180].
+
+* Cockburn is silent on internal capacities
+
+No passage in either draft, TR96 or the patterns chapter treats an internal
+limit, such as a queue length or a timeout no actor sees, as a performance
+requirement. The nearest he comes:
+
+- Requirements are black-box: "Internal actors are carefully not mentioned.
+  This makes good sense when we use the use cases to name requirements for a
+  system that has not yet been designed" [d3 p.55].
+- Design is written down as design, one of the two common uses being "Using
+  the use case form to document the design of a system" [d99 p.88].
+- Technology requirements have their own question in the outline: "4a. What
+  technology requirements are there for this system?" [d3 p.27].
+- Of non-functional requirements in his interview notes: "need to deal with
+  them also, separately" [d99 p.198].
+
+That an internal limit is behaviour where the system must react to it, and
+design otherwise, follows from these; Cockburn does not say it.
+
+* Sources
+
+- Cockburn, Alistair. /Writing Effective Use Cases/, pre-publication draft #3,
+  2000-02-21. Cited [d3].
+  https://kurzy.kpi.fei.tuke.sk/zsi/resources/CockburnBookDraft.pdf
+- Cockburn, Alistair. /Writing Effective Use Cases/, draft ©1999, 204 pp.
+  Cited [d99].
+  https://people.inf.elte.hu/molnarba/Informaciorendszerek_ELTE/Writing_effective_Use_cases_Cockburn.pdf
+- Cockburn, Alistair. "Basic Use Case Template", HaT TR.96.03a v2,
+  1998-10-26. Cited [TR96]. https://www.cs.helsinki.fi/u/mluukkai/ohmas09/usecase.pdf
+- Adolph, Steve; Bramble, Paul; Cockburn, Alistair; Pols, Andy. /Patterns for
+  Effective Use Cases/. Addison-Wesley, 2002, chapter 1 (publisher's sample).
+  Cited [PEUC].
+  https://ptgmedia.pearsoncmg.com/images/0201721848/samplechapter/adolphch01.pdf

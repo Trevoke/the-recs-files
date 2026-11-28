@@ -1,0 +1,88 @@
+#+TITLE: relate serve offers a fixed MCP tool set and follows only a directory store live
+
+*What it establishes.* The MCP surface of =relate serve= (Relate 1.2.0)
+lists three tools, =write_cypher=, =read_cypher= and =get_schema=, and
+=--read-only= drops =write_cypher=; no flag of =serve= chooses the tools,
+and one =--auth= credential covers every surface it serves. A read-only
+serve that follows the writer's commits (=--read-only=live=) is refused on
+a =.rl= bundle, and a read-only serve holding a =.rl= bundle blocks a writer
+on it, so a writer beside a live follower needs a directory store. What a
+writable serve refuses on a directory store is in
+[[./relate-serve-is-a-foreground-process-with-one-writer-per-store.org][relate serve is a foreground process with one writer per store]].
+
+*On the sources.* =relate serve --help= of Relate v1.2.0, and a run of the
+same binary on Linux on 2026-11-27, which produced every output below. Paths
+in the output are shortened to =.../=.
+
+* The MCP surface lists three tools, and read-only drops write_cypher
+
+#+begin_src sh
+L='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+for ro in "" "--read-only"; do
+  (echo "$L"; sleep 1) | relate serve -d store $ro --mcp stdio 2>/dev/null |
+    python3 -c "
+import sys, json
+for l in sys.stdin:
+    m = json.loads(l)
+    if m.get('id') == 2: print([t['name'] for t in m['result']['tools']])"
+done
+#+end_src
+
+#+begin_example
+['write_cypher', 'read_cypher', 'get_schema']
+['read_cypher', 'get_schema']
+#+end_example
+
+The usage line of =relate serve --help= lists every flag =serve= takes,
+and none of them names a tool:
+
+#+begin_example
+Usage: relate serve --database PATH [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F]
+#+end_example
+
+* One credential covers every surface
+
+#+begin_quote
+--auth USER:PASSWORD  Basic-auth credential shared by every served
+                      surface; `none` disables auth. Default:
+                      RELATE_AUTH, else a generated token printed at
+                      startup (persisted as <dir>.auth-token, 0600)
+#+end_quote
+
+* A .rl bundle cannot be followed live
+
+#+begin_quote
+--read-only[=FRESHNESS]  Open the existing store read-only:
+                  no writer lease, never creates it; every
+                  write fails. FRESHNESS is snapshot (default: a frozen
+                  snapshot at open) or live: tail the WAL and
+                  follow the writer's commits; refuses .rl and :memory:.
+#+end_quote
+
+#+begin_src sh
+relate clone store b.rl
+relate serve -d b.rl --read-only=live --http 17492 --auth none
+#+end_src
+
+#+begin_example
+Error: Failed to open Relate: semantic error: live freshness (WAL follow) is only supported for native directory databases
+#+end_example
+
+* A read-only serve on a .rl bundle blocks a writer on it
+
+#+begin_src sh
+relate serve -d b.rl --read-only --http 17493 --auth none &
+relate -d b.rl "CREATE (:X)"
+#+end_src
+
+#+begin_example
+serve: opened the store read-only — no writer lease and never creates the store; every write fails
+Failed to open Relate: storage locked: .../ext/b.rl
+{"error":{"code":"conflict","exit_code":5,"kind":"locked","message":"storage locked: .../ext/b.rl","retryable":false}}
+#+end_example
+
+On a directory store, a writer runs beside a live read-only serve, as
+[[./a-relate-extension-opens-the-store-as-its-writer-and-cannot-run-beside-a-writing-relate-serve.org][A Relate extension opens the store as its writer and cannot run beside a writing relate serve]]
+shows.

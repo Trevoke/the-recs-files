@@ -1,0 +1,112 @@
+#+TITLE: Relate seeks a node range index for a narrow range and never an edge property index
+
+*What it establishes.* In Relate 1.2.0 a range index on a node's temporal
+property serves an equality and a range that selects few nodes; a range
+that selects many of them (601 of 2,000 here) plans as a scan of the label
+instead, and the same holds for an integer property. Where to the planner
+switches was not measured. A range bounded on both sides seeks on one bound
+and filters on the other. An index on an edge property is accepted and
+listed but never used: an edge filter expands every edge of the type.
+
+*On the sources.* Runs of the =relate= Python package 1.2.0 (the project's
+=.venv=) on Linux, written 2026-11-26 and re-run 2026-11-27 for the output
+shown here, on one =.rl= file the scripts below build in turn.
+
+* The store: 2,000 nodes with a datetime each, chained by edges that carry one too
+
+Node =i= has =valid_from= at 2026-01-01T00:00:00Z plus =i= seconds; each
+node cites the next, the edge carrying the same =valid_from=.
+
+#+begin_src python
+import relate, sys
+c = relate.connect(sys.argv[1])
+def r(s, p=None, n=6):
+    try:
+        cur=c.execute(s, p); rows=cur.fetchall(); out=[x.to_dict() for x in rows][:n]
+        try:
+            notes=cur.consume().notifications
+        except Exception: notes=None
+        return out, notes
+    except Exception as e: return "ERR "+type(e).__name__+": "+str(e)[:220]
+c.execute("UNWIND range(0,1999) AS i CREATE (:Rec {id:i, valid_from: datetime('2026-01-01T00:00:00Z') + duration({seconds:i}), valid_to: CASE WHEN i%2=0 THEN null ELSE datetime('2026-01-01T00:00:00Z') + duration({seconds:i+100}) END})").fetchall()
+c.execute("MATCH (a:Rec) WHERE a.id < 1999 MATCH (b:Rec {id:a.id+1}) CREATE (a)-[:CITES {valid_from: a.valid_from, valid_to: null, n: a.id}]->(b)").fetchall()
+print("node index:", r("CREATE INDEX rec_vf FOR (n:Rec) ON (n.valid_from)"))
+for s in ["CREATE INDEX cites_vf FOR ()-[c:CITES]-() ON (c.valid_from)",
+          "CREATE RANGE INDEX cites_vf2 FOR ()-[c:CITES]-() ON (c.valid_from)",
+          "CREATE INDEX comp FOR (n:Rec) ON (n.valid_from, n.valid_to)"]:
+    print(s[:60], "->", r(s))
+print([ (x['name'], x['type'], x['entityType'], x['labelsOrTypes'], x['properties']) for x in (y.to_dict() for y in c.execute("SHOW INDEXES").fetchall())])
+#+end_src
+
+#+begin_example
+node index: ([], [])
+CREATE INDEX cites_vf FOR ()-[c:CITES]-() ON (c.valid_from) -> ([], [])
+CREATE RANGE INDEX cites_vf2 FOR ()-[c:CITES]-() ON (c.valid -> ERR OperationalError: semantic error: EquivalentSchemaRuleAlreadyExists
+CREATE INDEX comp FOR (n:Rec) ON (n.valid_from, n.valid_to) -> ([], [])
+[('index_1b9dcc97', 'LOOKUP', 'RELATIONSHIP', None, None), ('index_460996c0', 'LOOKUP', 'NODE', None, None), ('cites_vf', 'RANGE', 'RELATIONSHIP', ['CITES'], ['valid_from']), ('comp', 'RANGE', 'NODE', ['Rec'], ['valid_from', 'valid_to']), ('rec_vf', 'RANGE', 'NODE', ['Rec'], ['valid_from'])]
+#+end_example
+
+The edge index is a range index (the second spelling is refused as the same
+rule).
+
+* Equality seeks; a wide range scans; an edge filter expands every edge
+
+An index on =id= is added; =$p= is ten minutes past the first node, so
+=valid_from <= $p= selects 601 nodes.
+
+#+begin_src python
+import relate, sys, datetime as dt
+c = relate.connect(sys.argv[1])
+c.execute("CREATE INDEX rec_id IF NOT EXISTS FOR (n:Rec) ON (n.id)").fetchall()
+P = dt.datetime(2026,1,1,0,10,tzinfo=dt.timezone.utc)
+def walk(n, out):
+    a=n.get('actual') or {}
+    out.append((n['operator'], n.get('details'), a.get('start'), a.get('db_hits'))); [walk(ch,out) for ch in n['children']]; return out
+for q,p in [("MATCH (r:Rec) WHERE r.id < 10 RETURN count(r) AS n", None),
+            ("MATCH (r:Rec) WHERE r.id = 10 RETURN count(r) AS n", None),
+            ("MATCH (r:Rec) WHERE r.valid_from = $p RETURN count(r) AS n", {"p":P}),
+            ("MATCH (r:Rec) WHERE r.valid_from <= $p RETURN count(r) AS n", {"p":P}),
+            ("MATCH (r:Rec) WHERE r.valid_from > $p RETURN count(r) AS n", {"p":P}),
+            ("MATCH ()-[c:CITES]->() WHERE c.valid_from = $p RETURN count(c) AS n", {"p":P})]:
+    cur=c.execute("PROFILE "+q, p); rows=cur.fetchall(); s=cur.consume()
+    print(q[:80], [x.to_dict() for x in rows], walk(s.plan['root'], []))
+#+end_src
+
+#+begin_example
+MATCH (r:Rec) WHERE r.id < 10 RETURN count(r) AS n [{'n': 10}] [('EagerAggregation', '1 item(s), aggregation', None, 0), ('NodeIndexSeekByRange', 'RANGE INDEX r:Rec(id) WHERE id < 10, WHERE filter', {'backward': False, 'element': 0, 'reason': 'index-0'}, 10)]
+MATCH (r:Rec) WHERE r.id = 10 RETURN count(r) AS n [{'n': 1}] [('EagerAggregation', '1 item(s), aggregation', None, 0), ('NodeIndexSeek', 'RANGE INDEX r:Rec(id) WHERE id = 10', {'backward': False, 'element': 0, 'reason': 'index-0'}, 1)]
+MATCH (r:Rec) WHERE r.valid_from = $p RETURN count(r) AS n [{'n': 1}] [('EagerAggregation', '1 item(s), aggregation', None, 0), ('NodeIndexSeek', 'RANGE INDEX r:Rec(valid_from) WHERE valid_from = $p', {'backward': False, 'element': 0, 'reason': 'index-0'}, 1)]
+MATCH (r:Rec) WHERE r.valid_from <= $p RETURN count(r) AS n [{'n': 601}] [('EagerAggregation', '1 item(s), aggregation', None, 0), ('NodeByLabelScan', '(r:Rec), WHERE filter', {'backward': False, 'element': 0, 'reason': 'index-0'}, 2000)]
+MATCH (r:Rec) WHERE r.valid_from > $p RETURN count(r) AS n [{'n': 1399}] [('EagerAggregation', '1 item(s), aggregation', None, 0), ('NodeByLabelScan', '(r:Rec), WHERE filter', {'backward': False, 'element': 0, 'reason': 'index-0'}, 2000)]
+MATCH ()-[c:CITES]->() WHERE c.valid_from = $p RETURN count(c) AS n [{'n': 1}] [('EagerAggregation', '1 item(s), aggregation', None, None), ('Expand', '()-[c:CITES]->()', None, 3999)]
+#+end_example
+
+The edge equality touches 3,999 items for one edge of 1,999; the node
+equality touches one.
+
+* A narrow range seeks, on one bound where it has two
+
+#+begin_src python
+import relate, sys, datetime as dt
+c = relate.connect(sys.argv[1])
+def walk(n, out):
+    a=n.get('actual') or {}
+    out.append((n['operator'], n.get('details'), a.get('db_hits'))); [walk(ch,out) for ch in n['children']]; return out
+T=lambda s: dt.datetime(2026,1,1,tzinfo=dt.timezone.utc)+dt.timedelta(seconds=s)
+for q,p in [("MATCH (r:Rec) WHERE r.valid_from <= $p RETURN count(r) AS n", {"p":T(5)}),
+            ("MATCH (r:Rec) WHERE r.valid_from > $p RETURN count(r) AS n", {"p":T(1990)}),
+            ("MATCH (r:Rec) WHERE r.id < 600 RETURN count(r) AS n", None),
+            ("MATCH (r:Rec) WHERE r.valid_from >= $a AND r.valid_from < $b RETURN count(r) AS n", {"a":T(100),"b":T(105)})]:
+    cur=c.execute("PROFILE "+q, p); rows=cur.fetchall(); s=cur.consume()
+    print(q[:80], [x.to_dict() for x in rows], walk(s.plan['root'], [])[1:])
+#+end_src
+
+#+begin_example
+MATCH (r:Rec) WHERE r.valid_from <= $p RETURN count(r) AS n [{'n': 6}] [('NodeIndexSeekByRange', 'RANGE INDEX r:Rec(valid_from) WHERE valid_from <= $p, WHERE filter', 6)]
+MATCH (r:Rec) WHERE r.valid_from > $p RETURN count(r) AS n [{'n': 9}] [('NodeIndexSeekByRange', 'RANGE INDEX r:Rec(valid_from) WHERE valid_from > $p, WHERE filter', 9)]
+MATCH (r:Rec) WHERE r.id < 600 RETURN count(r) AS n [{'n': 600}] [('NodeByLabelScan', '(r:Rec), WHERE filter', 2000)]
+MATCH (r:Rec) WHERE r.valid_from >= $a AND r.valid_from < $b RETURN count(r) AS  [{'n': 5}] [('NodeIndexSeekByRange', 'RANGE INDEX r:Rec(valid_from) WHERE valid_from < $b, WHERE filter', 105)]
+#+end_example
+
+The five-second window seeks =valid_from < $b= and reads the 105 nodes
+below it, filtering out the 100 before =$a=.

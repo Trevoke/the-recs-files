@@ -1,0 +1,169 @@
+#+TITLE: Cockburn's UI spoke holds the user interface design that satisfies the use cases
+#+STARTUP: overview
+
+*What it establishes.* The user interface spoke of Cockburn's hub-and-spoke
+model, "GUI requirements" in 1999 and "UI requirements" in 2000, holds
+design: a UI designer reads the use cases and invents a presentation whose
+design "will satisfy the requirements given by the use cases". Screens and
+screen flow are linked from the use case, and a form a usage expert sketches
+is not a requirement. His requirements outline has no UI chapter; field
+details may sit in a "user interface requirements and design document", and
+which document holds them is the team's choice. He says nothing about style
+guides, or about where the exact wording of a message goes. That a use case
+keeps the UI out of its steps ("semantics, not dialog", and the mistake of
+"making assumptions about the user interface design") is in
+[[./cockburn-use-cases.org][Cockburn Use Cases — Reference]] and not repeated here.
+
+*On the sources.* Quoted from the 1999 draft of /Writing Effective Use
+Cases/ [d99 p.N], draft #3 of 2000-02-21 [d3 p.N], Cockburn's "Use Cases,
+Ten Years Later" (2002) [Ten Years Later] and his 2024 talk "Unifying User
+stories, Use cases, Story maps" [Unify slide N]; each quote was checked
+against a text extraction of its source on 2026-11-27. d99 page numbers are
+its "Page N of 204" footers, which close each page. /Patterns for Effective
+Use Cases/ [PEUC p.N] is co-written by Adolph, Bramble, Cockburn and Pols,
+and only its first chapter was read. Draft #3 is abridged: its §17.4 "Use
+Cases to UI Design" and Reminder 7 "Keep the GUI out" have no body. The
+published book indexes "User interface (UI) design from use cases" at
+pp.177–178 [published index]; those pages were not read.
+
+* The spoke is named GUI requirements in 1999 and UI requirements in 2000
+
+The 1999 hub figure, captioned "Use cases form the hub of requirements. The
+other requirements are spokes.", labels the spoke "GUI requirements"
+[d99 p.89]. Draft #3's figure labels it "UI requirements" and says what the
+hub does for it: the use cases "help the design team track certain results,
+particularly the design of the user interface and system tests" [d3 p.28].
+
+The requirements outline gives the spoke no chapter. Its nearest items are
+"5e. Use and usability" and "4b. What systems will this system interface
+with, with what requirements?" [d3 p.27]; the 1999 outline has "5d. Use and
+usability" [d99 p.19]. The 2024 talk keeps the split: a use case "Does not
+detail the data, UI, performance, security needs." [Unify slide 7].
+
+* UI design is invented after the use cases, to satisfy them
+
+#+begin_quote
+The short of the story is this: you have on staff someone with the
+assignment, and hopefully the skill, to invent pleasant-to-use user
+interfaces. They will read the use cases and invent a presentation that
+preserves the steps of the use case while minimizing the effort required of
+the user. Their UI design will satisfy the requirements given by the use
+cases. The design will be reviewed by users and programmers for that.
+[d99 p.100, "Use cases to UI"]
+#+end_quote
+
+The order of work is requirements first: "We document the system's
+functional requirements (mostly free of user interface design)", then "We
+invent a user interface and internal system design to meet the functional
+requirements, sometimes we co-invent both" [d99 p.87]; "In rare cases, we
+document the user interface" with use cases [d99 p.88].
+
+#+begin_quote
+First, a use case is normally intended as a requirements document, and the
+UI design is a design created by trained people after being told what the
+system should do. Secondly, UI design is brittle, changing often.
+[Ten Years Later]
+#+end_quote
+
+He names the forms that do the job: "Other forms of description,
+statecharts, Constantine's task cases, and screen shots do a better job when
+working with the user interface" [Ten Years Later]. The co-written patterns
+book says the same of the details: "The user interface design details are not
+usually requirements; they are usually design choices." [PEUC p.3]
+
+* Screens and screen flow are linked from the use case
+
+#+begin_quote
+It is therefore, not the place of the use case to describe the UI design. It
+is, however, very often beneficial to paste a snapshot of the designed GUI
+into the use case, at the bottom, so that readers can see what design is
+being nominated. Also beneficial, is to create what looks like a finite state
+machine, showing the screen flow, how the different screens link to each
+other. [d99 p.100]
+#+end_quote
+
+A sample use case he reprints ends with a "UI Links:" field beside
+"Business Rules:" and "Data descriptions:" [d99 p.165]; the patterns book's
+form of the link is "User provides the information on form XYZ (see
+attachment)." [PEUC p.4].
+
+* A usage expert's sketch of a form is not a requirement
+
+#+begin_quote
+Often, the use case writers will find it helpful to pretend they are typing
+into a screeen, or filling out a paper form, to discover what information
+has to be entered, and whether there are any sequencing constraints on
+entering that information. It is sometimes useful for the UI designer to see
+these forms and sketches. Pay attention that these forms are not interpreted
+as requirements, but rather as indications of how the usage experts view
+their task. [d99 p.100]
+#+end_quote
+
+("screeen" is the draft's spelling.)
+
+* Data descriptions feed the UI, and which document holds field details is the team's choice
+
+Both designers read the data description: "The program designer, and the
+user interface designer, need to know what exactly is meant by address"
+[d99 p.90]. Data that a step names together tells the UI designer something:
+
+#+begin_quote
+That you did so means that it is significant to you that these three
+parcels of information arrive together. This is useful information for the
+user interface designer. It is quite likely that these three parcels of
+information will tend to show up together. The UI designer may design a
+sub-screen, or field cluster, to support the fact that these three parcels
+show up together in different places. [d99 p.90–91]
+#+end_quote
+
+Field types, lengths and checks have no fixed home:
+
+#+begin_quote
+Different project teams put this information in different places. Some put
+it into a chapter of the requirements file called "Data requirements", or
+"External data formats". Some put it into another Lotus Notes page set or
+database called "Field definitions". And others put UI data details directly
+into the user interface requirements and design document. [d99 p.91]
+#+end_quote
+
+"Whatever you decide", the use case is not the place for them and links to
+them [d99 p.91]. User characteristics feed the same design: "This
+information will inform the user interface design." [d99 p.131]
+
+* Cockburn is silent on style guides and on the wording of messages
+
+No passage in either draft, the 2002 article, the 2024 talk or the patterns
+chapter mentions a style guide, visual style, or the look of a control; how
+other methods place look-and-feel rules is in
+[[./requirements-methods-keep-look-and-feel-rules-out-of-use-case-steps.org][Requirements methods keep look-and-feel rules out of use case steps]]. Nor
+does any say where the exact text the system shows a person goes: in a step
+a message stays an intent, as in "The system notifies the Student and the
+use case ends." [Unify slide 20]. What he says of machine interfaces is that
+"We collect secondary actors to identify the external interfaces the system
+will use, and the protocol that crosses that interface" [d99 p.29], and the
+template names only a channel, "Channel to primary actor: <e.g. interactive,
+static files, database>" [TR96 p.2].
+
+* Sources
+
+- Cockburn, Alistair. /Writing Effective Use Cases/, draft ©1999, 204 pp.
+  Cited [d99].
+  https://people.inf.elte.hu/molnarba/Informaciorendszerek_ELTE/Writing_effective_Use_cases_Cockburn.pdf
+- Cockburn, Alistair. /Writing Effective Use Cases/, pre-publication draft #3,
+  2000-02-21. Cited [d3].
+  https://kurzy.kpi.fei.tuke.sk/zsi/resources/CockburnBookDraft.pdf
+- Cockburn, Alistair. /Writing Effective Use Cases/. Addison-Wesley, 2001;
+  only its index and table of contents, from the publisher's sample pages.
+  Cited [published index].
+- Cockburn, Alistair. "Basic Use Case Template", HaT TR.96.03a v2,
+  1998-10-26. Cited [TR96]. https://www.cs.helsinki.fi/u/mluukkai/ohmas09/usecase.pdf
+- Cockburn, Alistair. "Use Cases, Ten Years Later", /STQE/, Mar–Apr 2002.
+  Cited [Ten Years Later].
+  https://www.dsc.ufcg.edu.br/~garcia/cursos/ger_processos/seminarios/Crystal/Use%20Cases,%20Ten%20Years%20Later.htm
+- Cockburn, Alistair. "Unifying User stories, Use cases, Story maps. The
+  talk.", 2024. Cited [Unify slide N].
+  https://alistaircockburn.com/Unifying%20us%20uc%20sm.pdf
+- Adolph, Steve; Bramble, Paul; Cockburn, Alistair; Pols, Andy. /Patterns for
+  Effective Use Cases/. Addison-Wesley, 2002, chapter 1 (publisher's sample).
+  Cited [PEUC].
+  https://ptgmedia.pearsoncmg.com/images/0201721848/samplechapter/adolphch01.pdf

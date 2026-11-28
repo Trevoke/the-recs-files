@@ -1,0 +1,226 @@
+#+TITLE: A Relate extension opens the store as its writer and cannot run beside a writing relate serve
+
+*What it establishes.* A Relate extension is a package run as
+=relate run NAME -d STORE=: the =relate= process opens the store itself,
+spawns the package's executable, hands it its flag values as one JSON line
+on stdin, and answers its MCP calls over stdio on five tools. One
+=batch_cypher= call is one transaction, rolled back whole when any of its
+statements fails. Because =relate run= opens the store as its writer, it is
+refused while a writable =relate serve= holds that store, and runs beside a
+read-only =relate serve --read-only=live=, whose follower sees the commit.
+The engine has no =db.checkpoint()= procedure. Packages install per user
+under =$XDG_CONFIG_HOME/relate/extensions/=; the first-party channel ships
+for macOS and Linux. That a writable serve refuses a second writer on a
+directory store is in
+[[./relate-serve-is-a-foreground-process-with-one-writer-per-store.org][relate serve is a foreground process with one writer per store]];
+this entry establishes that =relate run= is such a writer.
+
+*On the sources.* Relate v1.2.0 (=relate --version=), on Linux. The
+extension docs fetched with that binary on 2026-11-26: the extensions
+=spec.md=, =authoring.md=, and ADRs 0429, 0430, 0431 and 0447; and
+=relate run --help=, =relate extension --help=. A test extension,
+=recs-write=, scaffolded by =relate extension init= on 2026-11-26 and run
+again on 2026-11-27, which produced every output below. Paths in the output
+are shortened to =.../=.
+
+* An extension is a child process that drives the store over MCP stdio with five tools
+
+=relate extension --help=:
+
+#+begin_quote
+extension manages the command-kind extensions that mount as `relate run <name>`.
+Packages live under $XDG_CONFIG_HOME/relate/extensions/<name>/.
+#+end_quote
+
+The extensions =spec.md=, "The Transport contract":
+
+#+begin_quote
+3. **Call the five tools by name** — `write_cypher`, `read_cypher`,
+   `update_schema`, `batch_cypher`, `report_output` — with the arguments of
+   [The five tools](#the-five-tools). A result is the tool's JSON object
+   carried as MCP `content[0].text`; a refusal is an answered JSON-RPC error
+   (`-32602`), never a closed pipe.
+#+end_quote
+
+ADR 0430, §6, "The child never gets a store path":
+
+#+begin_quote
+The child receives exactly one parsed JSON envelope on stdin — its
+resolved flag values and positional from the manifest flag table —
+never raw argv, and never the `--database` value, a store path, or any
+other host flag.
+#+end_quote
+
+The package is a manifest and an executable. The test extension's manifest:
+
+#+begin_src json
+{
+  "kind": "command",
+  "name": "recs-write",
+  "version": "0.1.0",
+  "protocol": "2025-06-18",
+  "flags": [
+    {"kind": "string", "name": "file", "default": ""},
+    {"kind": "boolean", "name": "fail-after-clock", "default": false}
+  ],
+  "commit": "per-batch",
+  "executable": "recs-write.py"
+}
+#+end_src
+
+Its =walk()=, below the generated MCP client glue, checks the record's form,
+writes it with its clock-node stamp in one =batch_cypher= call, reads it
+back and reports:
+
+#+begin_src python
+CLOCK_AND_CREATE = """MATCH (k:Clock {id:'recs'})
+WITH k, CASE WHEN datetime.statement() > k.last THEN datetime.statement() ELSE k.last + duration({nanoseconds:1}) END AS t
+SET k.last = t
+CREATE (n:Record {id:$id, title:$title, recorded_at:t})-[:STATUS_CHANGE]->(:StatusChange {status:'Proposed', at:t})
+RETURN toString(t) AS t"""
+
+FAIL = "MATCH (k:Clock {id:'recs'}) SET k.boom = 1/0"
+
+def walk(client, envelope):
+    sys.stderr.write(f"envelope={json.dumps(envelope)} cwd={os.getcwd()} pid={os.getpid()} ppid={os.getppid()}\n")
+    rec = json.load(open(envelope["file"]))
+    if not re.fullmatch(r"F-\d{8}-[a-z0-9]{4}", rec.get("id", "")) or not rec.get("title"):
+        raise SystemExit(f"form check failed: {rec!r}")
+    stmts = [{"statement": CLOCK_AND_CREATE, "parameters": {"id": rec["id"], "title": rec["title"]}}]
+    if envelope.get("fail-after-clock"):
+        stmts.append({"statement": FAIL, "parameters": {}})
+    res = client.call("batch_cypher", {"statements": stmts})
+    back = client.call("read_cypher", {"statement": READ_BACK, "parameters": {"id": rec["id"]}})
+    client.call("report_output", {"text": json.dumps({"ok": True, "batch": res, "readback": back["rows"]}), "starters": []})
+#+end_src
+
+The run:
+
+#+begin_src sh
+export XDG_CONFIG_HOME=$PWD/xdg
+relate extension install recs-write --from ./recs-write
+relate -d store "CREATE (:Clock {id:'recs', last: datetime('1970-01-01T00:00:00Z')})"
+echo '{"id":"F-20261126-ab12","title":"A first record"}' > rec1.json
+relate run recs-write -d store --file rec1.json
+#+end_src
+
+#+begin_example
+installed local extension recs-write 0.1.0 from ./recs-write
+{"ok": true, "batch": {"results": [{"constraints_added": 0, ..., "labels_added": 2, "labels_removed": 0, "nodes_created": 2, "nodes_deleted": 0, "properties_set": 6, "relationships_created": 1, "relationships_deleted": 0}], "storeRemainingBytes": 18446744073709547293}, "readback": [{"id": "F-20261126-ab12", "recorded_at": "2026-11-28T04:04:24.938827048Z", "status": "Proposed"}]}
+#+end_example
+
+The run prints the =report_output= text as its one line of output.
+
+* The flags arrive as one JSON envelope, and a failing child's output is one line
+
+The child writes two lines to stderr before it fails: the envelope it read,
+then the refusal. The host prints them as one line:
+
+#+begin_src sh
+echo '{"id":"bad","title":""}' > bad.json
+relate run recs-write -d store --file bad.json; echo "rc=$?"
+#+end_src
+
+#+begin_example
+Error: the extension child exited with 1: envelope={"fail-after-clock": false, "file": "bad.json"} cwd=.../ext pid=1923575 ppid=1923573 form check failed: {'id': 'bad', 'title': ''}
+rc=1
+#+end_example
+
+ADR 0430 gives the reason: a child's error and summary "render through the
+host's =print_error=-grade sanitization — a child can never forge a second
+line, ANSI, or control characters into the host's output."
+
+* One batch_cypher call is one transaction, rolled back whole on any failure
+
+The extensions =spec.md=, "The five tools":
+
+#+begin_quote
+All statements in ONE transaction (one per call under `per-batch`; the
+session's one transaction under `whole-import`). A failing statement is
+atomic per call: `per-batch` rolls the call back and answers `-32602`
+#+end_quote
+
+The run: a batch whose first statement advances the clock node and creates
+the record, and whose second divides by zero.
+
+#+begin_src sh
+echo '{"id":"F-20261126-cd34","title":"Rolled back"}' > rec2.json
+relate run recs-write -d store --file rec2.json --fail-after-clock; echo "rc=$?"
+relate -d store --read-only --mode jsonl "MATCH (n:Record) RETURN n.id AS id, toString(n.recorded_at) AS at"
+relate -d store --read-only --mode jsonl "MATCH (k:Clock) RETURN toString(k.last) AS last, k.boom AS boom"
+#+end_src
+
+#+begin_example
+Error: the extension child exited with 1: envelope={"fail-after-clock": true, "file": "rec2.json"} ... batch refused: mcp: tools/call refused: {"code": -32602, "message": "engine error: type error: / by zero"} ...
+rc=1
+{"at":"2026-11-28T04:04:24.938827048Z","id":"F-20261126-ab12"}
+{"boom":null,"last":"2026-11-28T04:04:24.938827048Z"}
+#+end_example
+
+The second record is absent, and the clock node still holds the first
+record's stamp: the first statement's write was rolled back with the second.
+
+* relate run is refused beside a writable relate serve and runs beside a live read-only one
+
+#+begin_src sh
+relate serve -d store --bolt 17690 --auth none &
+relate run recs-write -d store --file rec3.json; echo "rc=$?"
+kill %1
+#+end_src
+
+#+begin_example
+serve: Bolt listening on bolt://127.0.0.1:17690 (auth: none)
+Error: Failed to open Relate: storage locked: .../ext/store/.cypherlite.writer
+rc=1
+#+end_example
+
+Beside a read-only serve following the WAL, the run commits, and the
+follower answers with the new record on the first poll after the run exits:
+
+#+begin_src sh
+relate serve -d store --read-only=live --http 17491 --auth none &
+q() { curl -s -X POST http://127.0.0.1:17491/db/neo4j/query/v2 \
+  -H 'Content-Type: application/json' -d '{"statement":"MATCH (n:Record) RETURN count(n) AS c"}'; }
+q
+relate run recs-write -d store --file rec4.json; echo "rc=$?"; T0=$(date +%s.%N)
+while ! q | grep -q '\[\[2\]\]'; do sleep 0.05; done; T1=$(date +%s.%N)
+q; python3 -c "print('follower saw it after', round($T1-$T0,2),'s')"
+#+end_src
+
+#+begin_example
+serve: opened the store read-only and following the WAL — the writer's committed frames appear as they land
+serve: HTTP Query API v2 listening on http://127.0.0.1:17491 (auth: none)
+{"data":{"fields":["c"],"values":[[1]]}, ...}
+{"ok": true, "batch": {...}, "readback": [{"id": "F-20261126-gh78", "recorded_at": "2026-11-28T04:04:36.757059174Z", "status": "Proposed"}]}
+rc=0
+{"data":{"fields":["c"],"values":[[2]]}, ...}
+follower saw it after 0.06 s
+#+end_example
+
+* The engine has no checkpoint procedure
+
+#+begin_src sh
+curl -s -X POST http://127.0.0.1:17491/db/neo4j/query/v2 \
+  -H 'Content-Type: application/json' -d '{"statement":"CALL db.checkpoint()"}'
+relate -d store "CALL db.checkpoint()"; echo "rc=$?"
+#+end_src
+
+#+begin_example
+{"errors":[{"code":"42N06","message":"syntax error: ProcedureNotFound: db.checkpoint"}]}
+syntax error: ProcedureNotFound: db.checkpoint
+rc=6
+#+end_example
+
+* First-party extensions ship for macOS and Linux
+
+ADR 0431, on the first-party channel's packages:
+
+#+begin_quote
+Platform scope matches the release channel's (ADR-0068): macOS and
+Linux. A host platform with no matching row refuses with an authored
+error naming the platform and the package.
+#+end_quote
+
+The extension docs read say nothing else about Windows: ADR 0429 names it
+once, among the platforms an in-process plugin ABI would have to cover, the
+alternative it rejects.

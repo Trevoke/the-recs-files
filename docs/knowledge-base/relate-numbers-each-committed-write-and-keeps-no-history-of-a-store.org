@@ -1,0 +1,224 @@
+#+TITLE: Relate numbers each committed write and keeps no history of a store
+
+*What it establishes.* Relate 1.2.0 has one thing that versions a store:
+the commit bookmark =relate:<n>= that each committed write returns, the
+engine's commit sequence. It increases and carries on across a close and
+reopen, but it has gaps: a write that changed nothing, a rolled-back
+transaction and a failed write each use a number, and a read uses none. It
+is returned only by a write, and only once the write commits; no procedure
+reads it. A copied store file carries on the same sequence as its source, so
+one number names a different commit in each file. Relate keeps no older
+versions of a store to read "as of" a point, ships no change feed, stamps no
+node with its commit, offers three fixed namespaces and no way to make a
+fourth, and has no triggers.
+
+*On the sources.* Runs of the =relate= Python package 1.2.0 (the project's
+=.venv=) on Linux, written 2026-11-26 and re-run 2026-11-27 for the output
+shown here; paths in the output are shortened. Copies of Relate's design
+records taken the same day: ADR-0310 "Bolt bookmarks", ADR-0502 §7
+"Bookmarks are the engine's commit sequence", ADR-0013 "Tuple MVCC",
+ADR-0574 "Withdraw CDC replication slots", ADR-0116 "Fixed namespaces with
+Neo4j Community Edition database semantics".
+
+* A committed write returns the commit sequence number as its bookmark
+
+ADR-0502 §7:
+
+#+begin_quote
+The commit timestamp `try_wal_commit` already assigns is threaded out of
+`cypherlite::Connection` instead of dropped
+#+end_quote
+
+ADR-0310 spells it =cypherlite:<n>=; Relate 1.2.0 returns =relate:<n>=.
+The run, on a new =.rl= file, with a byte copy taken after closing it:
+
+#+begin_src python
+import relate, shutil, sys
+P = sys.argv[1]; COPY = sys.argv[2]
+def q(c, s, p=None):
+    cur = c.execute(s, p); rows = cur.fetchall(); return rows, cur.consume().bookmark
+c = relate.connect(P)
+print("A autocommit CREATE      ->", q(c, "CREATE (:R {id: 1})")[1])
+print("A autocommit CREATE      ->", q(c, "CREATE (:R {id: 2})")[1])
+print("A autocommit read        ->", q(c, "MATCH (n:R) RETURN count(n) AS n")[1])
+print("A no-op write (MATCH none SET)->", q(c, "MATCH (n:Nope) SET n.x = 1")[1])
+c.autocommit = False
+_, b_in = q(c, "CREATE (:R {id: 3})")
+print("B in-txn statement bookmark ->", b_in)
+print("B commit()               ->", c.commit())
+print("B empty commit()         ->", c.commit())
+c.autocommit = True
+print("C node props visible?    ->", [r.to_dict() for r in c.execute("MATCH (n:R {id:1}) RETURN n").fetchall()])
+c.close()
+shutil.copyfile(P, COPY)
+c = relate.connect(P)
+print("D reopen original, CREATE ->", q(c, "CREATE (:R {id: 4})")[1]); c.close()
+c = relate.connect(COPY)
+print("E file copy, read count   ->", q(c, "MATCH (n:R) RETURN count(n) AS n")[0])
+print("E file copy, CREATE       ->", q(c, "CREATE (:R {id: 99})")[1]); c.close()
+#+end_src
+
+#+begin_example
+A autocommit CREATE      -> relate:1
+A autocommit CREATE      -> relate:2
+A autocommit read        -> None
+A no-op write (MATCH none SET)-> None
+B in-txn statement bookmark -> None
+B commit()               -> relate:4
+B empty commit()         -> None
+C node props visible?    -> [{'n': {'id': 0, 'element_id': '4:rl-id:n0', 'labels': ['R'], 'properties': {'id': 1}}}]
+D reopen original, CREATE -> relate:5
+E file copy, read count   -> [{'n': 3}]
+E file copy, CREATE       -> relate:5
+#+end_example
+
+A statement inside a transaction has no bookmark until =commit()=. The
+number carries on after the reopen (D). The copy carries on from the same
+point, so =relate:5= is a different commit in each file (D and E). The node
+carries no commit stamp of its own (C).
+
+* A no-op write, a rollback and a failed write each use a number
+
+#+begin_src python
+import relate, sys
+c = relate.connect(sys.argv[1])
+def w(s):
+    cur = c.execute(s); cur.fetchall(); return cur.consume().bookmark
+print("1 create        ", w("CREATE (:R {id:1})"))
+print("2 noop SET      ", w("MATCH (n:Nope) SET n.x=1"))
+print("3 create        ", w("CREATE (:R {id:2})"))
+print("4 read          ", w("MATCH (n) RETURN n"))
+print("5 create        ", w("CREATE (:R {id:3})"))
+c.autocommit=False
+c.execute("CREATE (:R {id:4})"); print("6 txn 1 stmt    ", c.commit())
+c.execute("CREATE (:R {id:5})"); c.execute("CREATE (:R {id:6})"); print("7 txn 2 stmts   ", c.commit())
+c.execute("CREATE (:R {id:7})"); c.rollback(); print("8 rolled back")
+c.autocommit=True
+print("9 create        ", w("CREATE (:R {id:8})"))
+print("10 SET status   ", w("MATCH (n:R {id:1}) SET n.status='Superseded'"))
+print("11 CREATE INDEX ", w("CREATE INDEX r_id IF NOT EXISTS FOR (n:R) ON (n.id)"))
+print("12 create       ", w("CREATE (:R {id:9})"))
+try:
+    w("CREATE (:R {id: 1/0})")
+except Exception as e: print("13 failed write", type(e).__name__)
+print("14 create       ", w("CREATE (:R {id:10})"))
+c.close()
+#+end_src
+
+#+begin_example
+1 create         relate:1
+2 noop SET       None
+3 create         relate:3
+4 read           None
+5 create         relate:4
+6 txn 1 stmt     relate:5
+7 txn 2 stmts    relate:6
+8 rolled back
+9 create         relate:8
+10 SET status    relate:9
+11 CREATE INDEX  relate:10
+12 create        relate:11
+13 failed write DataError
+14 create        relate:13
+#+end_example
+
+The no-op =SET= (2), the rollback (8) and the failed write (13) return no
+bookmark and leave a gap: 2, 7 and 12 are never seen. The read (4) leaves
+none. A transaction of two statements uses one number (7). ADR-0028 says
+"Empty redo is a no-op (no WAL append)"; the gap after the no-op =SET= shows
+a number is used all the same.
+
+* No procedure or function reads the commit sequence
+
+#+begin_src python
+import relate, re
+c = relate.connect(":memory:")
+for q in ["SHOW PROCEDURES YIELD name RETURN name", "SHOW FUNCTIONS YIELD name RETURN name"]:
+    names = [r["name"] for r in c.execute(q)]
+    print(q, len(names))
+    hits = [n for n in names if re.search(r"tx|transaction|commit|bookmark|version|history|time|snapshot|cdc|change|info|component|backup|export|dump|db\.", n, re.I)]
+    print("  relevant:", hits)
+for q in ["CALL db.info()", "SHOW TRANSACTIONS", "RETURN transaction.id() AS t",
+          "CALL db.lastCommittedTxId()", "CALL tx.getMetaData()"]:
+    try:
+        rows = c.execute(q).fetchall()
+        print(q, "->", [dict(r) for r in rows][:5])
+    except Exception as e:
+        print(q, "ERR", type(e).__name__, str(e)[:150])
+#+end_src
+
+#+begin_example
+SHOW PROCEDURES YIELD name RETURN name 31
+  relevant: ['db.awaitIndex', 'db.awaitIndexes', 'db.checkpoint', 'db.clearQueryCaches', 'db.createLabel', 'db.createProperty', 'db.createRelationshipType', 'db.index.fulltext.awaitEventuallyConsistentIndexRefresh', 'db.index.fulltext.listAvailableAnalyzers', 'db.index.fulltext.queryNodes', 'db.index.fulltext.queryRelationships', 'db.index.vector.queryNodes', 'db.index.vector.queryRelationships', 'db.info', 'db.labels', 'db.listLocks', 'db.ping', 'db.prepareForReplanning', 'db.propertyKeys', 'db.relationshipTypes', 'db.schema.nodeTypeProperties', 'db.schema.relTypeProperties', 'db.schema.visualization', 'db.stats.retrieve', 'dbms.components', 'dbms.info', 'tx.getMetaData', 'tx.setMetaData']
+SHOW FUNCTIONS YIELD name RETURN name 194
+  relevant: ['date.realtime', 'date.transaction', 'datetime', 'datetime.fromepoch', 'datetime.fromepochmillis', 'datetime.realtime', 'datetime.statement', 'datetime.transaction', 'datetime.truncate', 'db.nameFromElementId', 'local_datetime', 'local_datetime', 'local_time', 'local_time', 'localdatetime', 'localdatetime.realtime', 'localdatetime.statement', 'localdatetime.transaction', 'localdatetime.truncate', 'localtime', 'localtime.realtime', 'localtime.statement', 'localtime.transaction', 'localtime.truncate', 'time', 'time.realtime', 'time.statement', 'time.transaction', 'time.truncate', 'timestamp', 'zoned_datetime', 'zoned_datetime', 'zoned_time', 'zoned_time']
+CALL db.info() -> [{'id': 'neo4j', 'name': 'neo4j', 'creationDate': None}]
+SHOW TRANSACTIONS -> [{'transactionId': 'neo4j-transaction-1', 'currentQuery': 'SHOW TRANSACTIONS', 'database': 'neo4j', 'username': '', 'status': 'Running', 'connectionId': '', 'clientAddress': None}]
+RETURN transaction.id() AS t ERR ProgrammingError syntax error: UnknownFunction: unknown function transaction.id()
+CALL db.lastCommittedTxId() ERR ProgrammingError syntax error: ProcedureNotFound: db.lastCommittedTxId
+CALL tx.getMetaData() -> [{'metadata': {'source': 'cip230'}}]
+#+end_example
+
+The 31 procedures are the 28 above and =dbms.listCapabilities=,
+=dbms.listConfig= and =dbms.showCurrentUser=. No procedure or function name
+holds "trigger" or "hook":
+
+#+begin_src python
+import relate
+c = relate.connect(':memory:')
+p = [r['name'] for r in c.execute('SHOW PROCEDURES YIELD name RETURN name')]
+f = [r['name'] for r in c.execute('SHOW FUNCTIONS YIELD name RETURN name')]
+print([n for n in p + f if any(w in n.lower() for w in ('trigger', 'hook', 'apoc'))])
+#+end_src
+
+#+begin_example
+[]
+#+end_example
+
+* Older versions live in memory only, and no change feed ships
+
+ADR-0013, on persisting versions:
+
+#+begin_quote
+Rejected; MVCC is in RAM only.
+#+end_quote
+
+ADR-0574, which withdraws the change-data-capture slots of ADR-0045:
+
+#+begin_quote
+The first release does not ship change-data-capture. Slots, the poll, and
+the apply-only fence are product surface this release will not include.
+#+end_quote
+
+* A store has three fixed namespaces
+
+ADR-0116 §1:
+
+#+begin_quote
+Every store has exactly these. None can be
+created, dropped or renamed, and names match case-insensitively.
+#+end_quote
+
+They are =neo4j= (the data), =system= (administration only) and
+=system_ontologies= (read-only to Cypher). The run:
+
+#+begin_src python
+import relate
+c = relate.connect(":memory:", namespace="system")
+for s in ["CREATE (:X)", "USE neo4j CREATE (:X)", "USE neo4j MATCH (n) RETURN count(n) AS n", "MATCH (n) RETURN count(n) AS n"]:
+    try:
+        cur = c.execute(s); print(s, "->", [dict(r) for r in cur.fetchall()], cur.consume().bookmark)
+    except Exception as e: print(s, "ERR", str(e)[:140])
+try: relate.connect(":memory:", namespace="history")
+except Exception as e: print("namespace='history' ERR", e)
+#+end_src
+
+#+begin_example
+CREATE (:X) ERR semantic error: SemanticError: The following unsupported clauses were used: CREATE.
+The system database supports a restricted set of Cypher
+USE neo4j CREATE (:X) -> [] relate:1
+USE neo4j MATCH (n) RETURN count(n) AS n -> [{'n': 1}] None
+MATCH (n) RETURN count(n) AS n ERR semantic error: SemanticError: The following unsupported clauses were used: MATCH.
+The system database supports a restricted set of Cypher
+namespace='history' ERR semantic error: DatabaseNotFound: Graph not found: history
+#+end_example

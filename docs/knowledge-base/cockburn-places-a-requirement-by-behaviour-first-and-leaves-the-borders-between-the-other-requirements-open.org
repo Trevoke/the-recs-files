@@ -1,0 +1,172 @@
+#+TITLE: Cockburn places a requirement by behaviour first and leaves the borders between the other requirements open
+#+STARTUP: overview
+
+*What it establishes.* Cockburn's one placement test is whether a
+requirement is behaviour: behaviour goes into a use case, and everything
+else into a chapter of its own that the use case links to. Inside a use
+case his tests are sharp: a condition is an extension only if the system can
+detect it and must react to it, timeouts and internal failures that reach
+the outside world included; a variation holds how a step is done, never
+conditions and steps; an "if" belongs in an extension, or in a guarantee; a
+business rule enters a use case as the validation that enforces it; timing
+may stay in a step. Between the other requirements he gives no tests: no
+line between a business rule and a glossary entry, none between a field
+check and a business rule, and no fixed home for field checks. He says
+nothing about architectural decisions or a message catalog. The hub and its
+spokes, data precision levels, and the numbering of extensions are in
+[[./cockburn-use-cases.org][Cockburn Use Cases — Reference]] and not repeated here.
+
+*On the sources.* Quoted from the 1999 draft of /Writing Effective Use
+Cases/ [d99 p.N] and draft #3 of 2000-02-21 [d3 p.N]; each quote was checked
+against a text extraction of its source on 2026-11-27. d99 page numbers are
+its "Page N of 204" footers, which close each page. /Patterns for Effective
+Use Cases/ [PEUC p.N] is co-written by Adolph, Bramble, Cockburn and Pols;
+only its first chapter was read, which gives each pattern's role in a
+sentence and not the pattern itself. The Business Rules Manifesto was not
+read; what is said of it below comes from a web search.
+
+* Behaviour goes into a use case, and everything else into a chapter of its own
+
+Draft #3's requirements outline has six chapters: "Purpose and scope", "The
+terms used / Glossary", "The use cases", "The technology to be used", "Other
+various requirements" (business rules, performance, operations and security,
+use and usability, maintenance and portability) and "Human backup, legal,
+political, organizational issues" [d3 p.26–27]. What each part is for:
+
+#+begin_quote
+the use cases are there to show the system supplying value to its users,
+and handling the behavioral complexity of the interface. That is their
+purpose. It is the purpose of the detailed data descriptions, finite state
+machines, business rules, and other sections of the requirements document,
+to show the other requirements. [d99 p.103]
+#+end_quote
+
+The co-written patterns book puts it as a rule:
+
+#+begin_quote
+But a use case is not good for everything; it is really only good for
+describing behavior. Everything that the system must do should really go
+into a use case, but everything else should really go into some other
+format. [PEUC p.4]
+#+end_quote
+
+* A condition is an extension only if the system can detect it and must react
+
+His criteria for weeding a brainstormed list of failure conditions
+[d99 p.73–74]:
+
+#+begin_quote
+- Include only failures you can detect.
+- Exclude most failures that are merely incorrect performance of the SuD.
+  In most cases, the system will not be to detect them, so you can't handle
+  them anyway.
+...
+- Include internal failures that have an effect that reaches the outside
+  world. Bad data in the database is a standard example. Power failure is
+  another.
+- Include bad behavior of the external actors, since the system cannot
+  control their actions.
+- Consider timeouts, in particular. What happens if the primary actor walks
+  away, or the secondary actor never replies?
+- Include any condition that requires the system to do something to protect
+  an interest of a stakeholder. Exclude any condition that does not require
+  the system to react.
+- Ask yourself, "Will you require the system to test for the failure of
+  this?"
+[d99 p.73–74]
+#+end_quote
+
+("will not be to detect" is the draft's text.) The pass/fail tests ask the
+same of every extension condition: "26. Extension condition. Can and must
+the system detect it?" and "27. Extension condition. Must the system handle
+it?" [d99 p.117].
+
+* A variation holds how a step is done, never conditions and steps
+
+The reference entry records that variations are kept out of the extensions
+[d3 p.65]. The 1999 draft adds the converse:
+
+#+begin_quote
+The technology or deferred variation section of the use case template is
+rarely used. If you find yourself putting conditions and action steps there,
+then you are using the section incorrectly. [d99 p.79]
+#+end_quote
+
+Pass/fail test 28 checks a variation against the extensions: "Are you sure
+this is not an ordinary behavioral extension to the main success scenario?"
+[d99 p.117].
+
+* An "if" belongs in an extension, or in a guarantee
+
+"Put alternative behaviors in the extensions, rather than in 'if'
+statements." [d99 p.117]. The one place an "if" is written is a guarantee:
+
+#+begin_quote
+Write the failure protection to illustrate the ways in which the system must
+protect the interests of the stakeholders. Sometimes these will take the
+form of "if" or "only if" statements (usually phrased in the past tense).
+[d99 p.133]
+#+end_quote
+
+His example: "The account was only debited if the cash was successfully
+dispensed." [d99 p.133].
+
+* A business rule enters a use case as the validation that enforces it
+
+#+begin_quote
+Their interests show up in the checks and validations the system performs,
+the logs it creates, and the actions it performs. The business rules get
+documented because the system must enforce them on behalf of the
+stakeholders. [d3 p.53]
+#+end_quote
+
+The rule's text stays out: "Complex business rules do not fit neatly into
+the use case narrative, but again, we can link to a page containing the
+business rule" [d99 p.89]. A team's use case he reprints does it inside a
+step, "System assigns default adjuster (see business rule)" [d99 p.168].
+
+* Timing may stay in a step
+
+#+begin_quote
+Most steps follow directly from the previous. Occasionally, you will need to
+say, "At any time between steps 3 and 5, the user will ..." or "As soon as
+the user has ..., the system will ...". Feel free to put in the timing, but
+don't feel obliged to. Usually the timing is obvious and need not be
+mentioned. [d99 p.60]
+#+end_quote
+
+A measured target on a use case is the performance spoke's; see
+[[./cockburns-performance-requirement-is-a-time-and-frequency-target-on-one-use-case.org][Cockburn's performance requirement is a time and frequency target on one use case]].
+
+* Cockburn gives no test between the requirements outside the use cases
+
+- *Business rule and glossary.* The outline puts them in different chapters
+  [d3 p.26–27] and says nothing more.
+- *Field check and business rule.* "Field types, lengths and validations"
+  is data precision level 3 [d3 front matter, Reminders], and where field
+  checks are filed is left to the team: "Different project teams put this
+  information in different places" [d99 p.91]; see
+  [[./cockburns-ui-spoke-holds-the-user-interface-design-that-satisfies-the-use-cases.org][Cockburn's UI spoke holds the user interface design that satisfies the use cases]].
+- *Architectural decisions.* None. The nearest are black-box requirements,
+  white-box use cases documenting design [d99 p.88], and the outline's "The
+  technology to be used", which asks for technology requirements, not
+  decisions [d3 p.27].
+- *Exact message text.* None; see the UI entry above.
+- *"Rules are not process" is not Cockburn's.* It is attributed to the
+  Business Rules Group's /Business Rules Manifesto/ (v2.0, 2003), whose
+  Article 4 is "Declarative, Not Procedural". This was found by web search
+  and not read in the manifesto itself.
+
+* Sources
+
+- Cockburn, Alistair. /Writing Effective Use Cases/, draft ©1999, 204 pp.
+  Cited [d99].
+  https://people.inf.elte.hu/molnarba/Informaciorendszerek_ELTE/Writing_effective_Use_cases_Cockburn.pdf
+- Cockburn, Alistair. /Writing Effective Use Cases/, pre-publication draft #3,
+  2000-02-21. Cited [d3].
+  https://kurzy.kpi.fei.tuke.sk/zsi/resources/CockburnBookDraft.pdf
+- Adolph, Steve; Bramble, Paul; Cockburn, Alistair; Pols, Andy. /Patterns for
+  Effective Use Cases/. Addison-Wesley, 2002, chapter 1 (publisher's sample).
+  Cited [PEUC].
+  https://ptgmedia.pearsoncmg.com/images/0201721848/samplechapter/adolphch01.pdf
+- Business Rules Group. /Business Rules Manifesto/, v2.0, 2003. Not read.

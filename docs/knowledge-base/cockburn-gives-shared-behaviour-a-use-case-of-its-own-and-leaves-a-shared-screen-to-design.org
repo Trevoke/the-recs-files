@@ -1,0 +1,158 @@
+#+TITLE: Cockburn gives shared behaviour a use case of its own and leaves a shared screen to design
+#+STARTUP: overview
+
+*What it establishes.* Behaviour that several use cases share gets a use
+case of its own, usually a subfunction, "because many other goals use
+them", and each caller names it in a step or an extension. His worked case
+is Find a Whatever: the searching is written once as a parameterised use
+case, and what differs between callers is a data description. A screen
+several use cases share is something else: a "mechanism", a unit of
+programming work that is "a single line item buried in one use cases - or
+maybe, the same line repeated across multiple use cases", tracked in a task
+list and not kept as a requirement. A screen's existence is no reason for a
+use case: UI design comes after the use cases, and a use case named for a
+screen, such as "Display Form", delivers no value to anyone. Cockburn never
+discusses dashboards, or one use case per screen.
+[[./cockburn-use-cases.org][Cockburn Use Cases — Reference]] already holds how a sub use case is named in
+a step, the user-goal tests, and Cockburn's account of the feature list; they
+are not repeated here.
+
+*On the sources.* Quoted from the 1999 draft of /Writing Effective Use
+Cases/ [d99 p.N], draft #3 of 2000-02-21 [d3 p.N] and "Use Cases, Ten Years
+Later" (2002) [Ten Years Later]; each quote was checked against a text
+extraction of its source on 2026-11-27. d99 page numbers are its "Page N of
+204" footers, which close each page. /Patterns for Effective Use Cases/
+[PEUC p.N] is co-written by Adolph, Bramble, Cockburn and Pols, and only its
+first chapter was read. Not reached: the published book's chapter on
+parameterised use cases, its §17.4 "Use Cases to UI Design" and pp.177–178,
+and "Structuring Use Cases with Goals".
+
+* Any step or extension can name another use case
+
+#+begin_quote
+In the purely textual style of use case described in this book, every goal
+phrase is a potential reference to another use case. In UML terms, every
+step potentially "includes" another use case. [d99 p.80]
+#+end_quote
+
+Of /includes/: "In the way of writing shown in this book, it is what you do
+on every step." [d99 p.134]. An extension can name one too, as in a sample
+of his: "8a. At any time, the shopper can ask to be contacted (Request
+Contact)." [d99 p.151].
+
+* Behaviour many goals use is a subfunction use case
+
+#+begin_quote
+Subfunction-level goals are those required to carry out user goals. Include
+them only as you have to. They are needed on occasion for readability, or
+because many other goals use them. Examples of subfunction use cases are
+"Find a product", "Find a Customer", "Save as a file." [d3 p.59]
+#+end_quote
+
+A user goal inside another user goal is the exception. Set up a Membership,
+done as a step inside Rent a Video when the renter is not yet a member, "is
+the only time I can recall seeing a blue use case inside a blue use case"
+[d99 p.50].
+A goal served by looking at information can still be a user goal: "monitor
+promotion" sits at the user-goal level of his promotion example
+[d99 p.126, p.141].
+
+* Find a Whatever writes the shared searching once and parameterises it with data
+
+#+begin_quote
+It seems that finding a thing, whatever thing it might be, must use
+basically the same logic:
+- user specifies the thing
+- system searches, brings up a list
+- user selects, perhaps resorts the list, perhaps changes search
+- in the end system finds the thing (or doesn't)
+If that is true, then it is likely that one programming team will create the
+generic searching mechanism, and various other teams will make use of that in
+some specialized way. [d99 p.91]
+#+end_quote
+
+What differs each time is "the searchable qualities of the thing", "the
+display details of the thing" and "the sorting details of the things"; these
+are written as nicknames, which makes it a "parameterized use case"
+[d99 p.92]. The caller names the search and links its parameters:
+
+#+begin_quote
+One project separated their data descriptions into a set of Lotus Notes
+pages, so they could write, "Find a customer using Customer search details."
+... Using this neat trick, the use case stayed clean and uncluttered by
+details of searching, sorting, resorting, and the like, the common searching
+logic was localized and written only once, consistency was guaranteed, and
+the people who really needed to know the details for programming purposes
+could find their details. [d99 p.92]
+#+end_quote
+
+* A shared screen is a mechanism, a unit of programming work
+
+#+begin_quote
+The tension is this, that when the programmer/designers are implementing,
+say, the Undo mechanism, the Transaction Logging mechanism, or the Search
+Screen Framework, they are not working with the operational flow of the use
+case. They are working on a single line item buried in one use cases - or
+maybe, the same line repeated across multiple use cases. These designers
+cannot describe their work in use case language, except to say, "I'm
+working on the Search Screen part of use case 5." [d99 p.101]
+#+end_quote
+
+- *A screen framework sits beside non-UI mechanisms.* The Search Screen
+  Framework is named in one breath with Undo and Transaction Logging
+  [d99 p.101].
+- *A mechanism is planned, not specified.* Each piece "becomes a program
+  'feature' or 'mechanism' or 'design task' that will be assigned, tracked,
+  and checked off", allocated "to single developers, or single development
+  teams" [d99 p.101]. Cockburn's "feature" here is that unit of work.
+- *It is traced informally.* "we were able to break apart the line items in
+  our heads, or using a yellow highlighter, and write the key ones down into
+  the task list for scheduling" [d99 p.101].
+- *The same feature recurs across use cases.* "The same system feature is
+  likely to show up as a line item in multiple use cases" [Ten Years Later].
+
+* A screen is no reason for a use case
+
+- *UI design follows the use cases.* The UI designer "will read the use cases
+  and invent a presentation that preserves the steps of the use case"
+  [d99 p.100]; see
+  [[./cockburns-ui-spoke-holds-the-user-interface-design-that-satisfies-the-use-cases.org][Cockburn's UI spoke holds the user interface design that satisfies the use cases]].
+- *Each use case links its own UI.* The sample template carries "UI Links:"
+  per use case [d99 p.165]; nothing gives a shared screen's UI to one use
+  case.
+- *A use case named for a screen delivers no value.* The co-written patterns
+  book:
+
+#+begin_quote
+JAN: Look, Bob, this is not going to help me. Use cases called Display Form
+and Read File don't tell me anything about what this system actually does.
+These are not UserValuedTransactions. [PEUC p.14]
+#+end_quote
+
+* Inference: a shared screen has a use case only where a goal does
+
+Not Cockburn's words. From the sections above, a screen several use cases
+share (a dashboard) has a use case of its own only where an actor has a goal
+it serves: named for the goal ("Monitor promotions"), passing the user-goal
+tests, or a subfunction with steps and failures of its own as Find a
+Whatever has. Its callers name it by that goal. Otherwise the shared screen
+is a mechanism of UI design, linked from each use case it presents. Cockburn
+is silent on dashboards, on one use case per screen, on goals served only by
+showing information as a class, and on where a shared screen's UI is
+recorded.
+
+* Sources
+
+- Cockburn, Alistair. /Writing Effective Use Cases/, draft ©1999, 204 pp.
+  Cited [d99].
+  https://people.inf.elte.hu/molnarba/Informaciorendszerek_ELTE/Writing_effective_Use_cases_Cockburn.pdf
+- Cockburn, Alistair. /Writing Effective Use Cases/, pre-publication draft #3,
+  2000-02-21. Cited [d3].
+  https://kurzy.kpi.fei.tuke.sk/zsi/resources/CockburnBookDraft.pdf
+- Cockburn, Alistair. "Use Cases, Ten Years Later", /STQE/, Mar–Apr 2002.
+  Cited [Ten Years Later].
+  https://www.dsc.ufcg.edu.br/~garcia/cursos/ger_processos/seminarios/Crystal/Use%20Cases,%20Ten%20Years%20Later.htm
+- Adolph, Steve; Bramble, Paul; Cockburn, Alistair; Pols, Andy. /Patterns for
+  Effective Use Cases/. Addison-Wesley, 2002, chapter 1 (publisher's sample).
+  Cited [PEUC].
+  https://ptgmedia.pearsoncmg.com/images/0201721848/samplechapter/adolphch01.pdf

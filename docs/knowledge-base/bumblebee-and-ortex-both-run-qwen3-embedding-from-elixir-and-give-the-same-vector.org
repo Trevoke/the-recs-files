@@ -1,0 +1,177 @@
+#+TITLE: Bumblebee and Ortex both run Qwen3-Embedding from Elixir and give the same vector
+
+*What it establishes.* =Qwen/Qwen3-Embedding-0.6B= runs from Elixir both
+through Bumblebee 0.8.0 with Nx on EXLA 1.0.0 and through Ortex 0.1.10 on
+ONNX Runtime, and the two give the same 1,024-dimension vector, to six
+decimal places, as ONNX Runtime from Python. Bumblebee reads the Hugging Face
+repository itself: it maps Qwen3 architectures to its own Qwen3 model, takes a
+=:revision=, and needs last-token pooling and L2 normalisation set on the
+serving. Ortex needs an ONNX export chosen from the ones published, whose
+inputs differ, and the caller appends the end-of-text token and pools by
+hand. Both paths compile native code on first install: EXLA's NIF with =g++=,
+Ortex's with =cargo=. EXLA's GPU client claims 90% of the device's memory
+unless its options say otherwise.
+
+*On the sources.* Two scripts run with =Mix.install= on Linux, CPU only, on
+2026-11-27, Elixir 1.19.5 on OTP 28 (erts 16.2), their logs kept; a Python
+script on =onnxruntime= 1.32.0 over the same texts, its output saved as a
+NumPy array and read back for this entry. The source of Bumblebee 0.8.0
+(=lib/bumblebee.ex=, =lib/bumblebee/text/qwen3.ex=,
+=lib/bumblebee/text/text_embedding.ex=), of EXLA 1.0.0
+(=lib/exla/client.ex=) and of Ortex 0.1.10 (=mix.exs=, =Cargo.toml=,
+=README.md=), as =Mix.install= fetched them; the =xla= package's
+=README.md=. The ONNX exports were inspected with =onnxruntime= the same day.
+No GPU run of either Elixir path was made.
+
+* Bumblebee 0.8.0 loads a Qwen3 embedding model by its repository name
+
+Its architecture table maps the Hugging Face class names to its Qwen3
+module, and its tokenizer table reads a Qwen3 tokenizer as Qwen2's:
+
+#+begin_example
+    "Qwen3Model" => {Bumblebee.Text.Qwen3, :base},
+    "Qwen3ForCausalLM" => {Bumblebee.Text.Qwen3, :for_causal_language_modeling},
+    "Qwen3ForSequenceClassification" => {Bumblebee.Text.Qwen3, :for_sequence_classification},
+    ...
+    "qwen3" => :qwen2,
+#+end_example
+
+=Qwen/Qwen3-Embedding-0.6B= declares =Qwen3ForCausalLM=, so it is loaded with
+=architecture: :base= to get hidden states rather than a language-model head.
+=Bumblebee.load_model= takes =:revision=, "the specific model version to
+use". =Bumblebee.Text.text_embedding= offers =:last_token_pooling= among its
+pools, which Qwen3-Embedding needs.
+
+#+begin_src elixir
+Mix.install([{:bumblebee, "0.8.0"}, {:exla, "1.0.0"}, {:fine, "0.1.6", override: true}], config: [nx: [default_backend: EXLA.Backend]])
+repo = {:hf, "Qwen/Qwen3-Embedding-0.6B"}
+{:ok, model_info} = Bumblebee.load_model(repo, architecture: :base)
+{:ok, tokenizer} = Bumblebee.load_tokenizer(repo)
+texts = [
+  "Instruct: Given a requirement question, retrieve records that answer it\nQuery: Can a borrower renew a reserved book?",
+  "If the book is reserved, then the library shall refuse the renewal.",
+  "A quote is the price offered for a set of line items, valid until its expiry date."
+]
+serving = Bumblebee.Text.text_embedding(model_info, tokenizer,
+  output_attribute: :hidden_state, output_pool: :last_token_pooling, embedding_processor: :l2_norm,
+  compile: [batch_size: 3, sequence_length: 64], defn_options: [compiler: EXLA])
+Nx.Serving.run(serving, texts)
+#+end_src
+
+#+begin_example
+loaded Qwen/Qwen3-Embedding-0.6B in 9562 ms; spec=Bumblebee.Text.Qwen3
+first run (incl. compile) 2104 ms
+warm runs ms: [440, 422, 421]
+dims: {1024}
+first 5 of text 2: [-0.028554510325193405, -0.041215550154447556, -0.0029313855338841677, -0.05538370460271835, 0.02509406954050064]
+cosine matrix: [[1.0, 0.7727007269859314, 0.3976258635520935], [0.7727007269859314, 1.0, 0.39169326424598694], [0.3976258635520935, 0.39169326424598694, 0.9999998807907104]]
+#+end_example
+
+The load time includes the download. The =fine= override is the script's;
+the log does not say whether EXLA 1.0.0 needs it.
+
+* Ortex needs a chosen ONNX export, and its caller pools by hand
+
+Two exports of the model were fetched, and they take different inputs:
+
+| Export | =model.onnx= | =model.onnx_data= | Inputs | Outputs |
+|--------+--------------+-------------------+--------+---------|
+| =onnx-community/Qwen3-Embedding-0.6B-ONNX= | 307 MB | 2.09 GB | 59: =input_ids=, =attention_mask=, =position_ids=, =past_key_values.*= | =last_hidden_state=, =present.*= |
+| =Qdrant/Qwen3-Embedding-0.6B-onnx= | 4 MB | 2.38 GB | 2: =input_ids=, =attention_mask= | =last_hidden_state= |
+
+The Ortex run feeds two inputs, so it runs the Qdrant export. It appends
+token 151643 (=<|endoftext|>=) when the tokenizer has not, takes the last
+hidden state of the last token, and normalises it:
+
+#+begin_src elixir
+Mix.install([{:ortex, "0.1.10"}, {:tokenizers, "0.5.2"}, {:nx, "~> 0.9 or ~> 1.0"}])
+[onnx, tok_json] = System.argv()
+model = Ortex.load(onnx)
+{:ok, tok} = Tokenizers.Tokenizer.from_file(tok_json)
+embs = for t <- texts do
+  {:ok, enc} = Tokenizers.Tokenizer.encode(tok, t)
+  ids = Tokenizers.Encoding.get_ids(enc)
+  ids = if List.last(ids) == 151643, do: ids, else: ids ++ [151643]
+  n = length(ids)
+  out = Ortex.run(model, {Nx.tensor([ids], type: :s64), Nx.broadcast(Nx.tensor(1, type: :s64), {1, n})})
+  v = (elem(out, 0) |> Nx.backend_transfer())[[0, n - 1]]
+  Nx.divide(v, Nx.LinAlg.norm(v))
+end
+#+end_src
+
+(=texts= are the three of the Bumblebee run.)
+
+#+begin_example
+loaded in 2065 ms
+tokens 25 ms 394
+tokens 15 ms 307
+tokens 20 ms 371
+dims 1024; first 5 of text 2: [-0.02855459786951542, -0.04121556878089905, -0.0029313743580132723, -0.0553835853934288, 0.02509407140314579]
+cosine [[1.0000001192092896, 0.772700846195221, 0.39762577414512634], [0.772700846195221, 0.9999998211860657, 0.3916931748390198], [0.39762577414512634, 0.3916931748390198, 0.9999998807907104]]
+#+end_example
+
+Ortex runs one text at a time here, Bumblebee three in a compiled batch, so
+the timings do not compare.
+
+* The two Elixir paths and Python's ONNX Runtime agree
+
+The Python run over the same three texts, on the same export, read back:
+
+#+begin_example
+(3, 1024) [-0.02855452 -0.04121571 -0.00293135 -0.05538383  0.02509406]
+[[1.     0.7727 0.3976]
+ [0.7727 1.     0.3917]
+ [0.3976 0.3917 1.    ]]
+#+end_example
+
+The first five coordinates of text 2 agree across all three to six decimal
+places, and the cosine matrices to four or more.
+
+* Both paths compile native code when first installed
+
+The Bumblebee run's log shows EXLA's NIF built from C++ against the
+downloaded XLA archive, with the CUDA step skipped:
+
+#+begin_example
+Unpacking .../xla_cache/0.10.0/download/xla_extension-0.10.0-x86_64-linux-gnu-cpu.tar.gz into ...
+EXLA_CPU_ONLY is set, skipping nvcc step
+g++ -fPIC -I.../erts-16.2/include -I.../deps/fine/c_include -Icache/xla_extension/i...
+#+end_example
+
+The tokenizers NIF is precompiled and copied from cache:
+
+#+begin_example
+[debug] Copying NIF from cache and extracting to .../_build/dev/lib/tokenizers/priv/native/libex_tokeniz...
+#+end_example
+
+Ortex 0.1.10 depends on =rustler= alone, not =rustler_precompiled=, and its
+crate depends on =ort= 2.0.0-rc.8; the run left a cargo build tree,
+=deps/ortex/native/ortex/target/release/libortex.so=, and =ort-sys-2.0.0-rc.8=
+in its cargo cache. Its execution providers (=cuda=, =tensorrt=, =coreml=,
+=directml=) are cargo features.
+
+* XLA's precompiled builds cover Linux and macOS, not Windows
+
+#+begin_quote
+Currently supports UNIX systems, including macOS (although no built-in support for Apple Metal).
+Windows platforms are only supported upstream via [WSL](https://en.wikipedia.org/wiki/Windows_Subsystem_for_Linux).
+#+end_quote
+
+Its CUDA targets are =cuda12= (CUDA 12.1 or later, cuDNN 9.8 to 10) and
+=cuda13= (CUDA 13.0 or later, cuDNN 9.12 to 10); "all precompiled Linux
+binaries assume glibc 2.31 or newer".
+
+* EXLA's GPU client claims 90% of the device unless told otherwise
+
+From =EXLA.Client= in EXLA 1.0.0:
+
+#+begin_src elixir
+memory_fraction = Keyword.get(options, :memory_fraction, 0.9)
+preallocate = Keyword.get(options, :preallocate, true)
+...
+:cuda ->
+  EXLA.NIF.get_gpu_client(memory_fraction, preallocate)
+#+end_src
+
+A CUDA client configured without =:memory_fraction= or =preallocate: false=
+preallocates 90% of the GPU's memory, whatever the model needs.

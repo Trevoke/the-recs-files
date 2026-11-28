@@ -1,0 +1,141 @@
+#+TITLE: A clock node in every write orders stamps by commit and makes concurrent writers conflict
+
+*What it establishes.* On Relate 1.2.0 served over Bolt, a write that reads
+and sets one clock node, stamping itself with =datetime.statement()= or, if
+that is not later than the node's last stamp, the last stamp plus one
+nanosecond, gets stamps that strictly increase in the order the clock node
+counts its commits: no two equal, none out of order. When the wall clock is
+behind the last stamp, the one-nanosecond step carries the order. Two
+transactions that both write the clock node conflict: one fails with
+=Neo.TransientError.Transaction.Outdated= ("write-write conflict") and must
+be retried. A long transaction that writes the clock node beside a steady
+stream of short ones keeps losing that conflict, and commits only once the
+short writes stop.
+
+*On the sources.* Runs of Relate v1.2.0 on Linux on 2026-11-26, writing over
+Bolt with the Neo4j Python driver 6.4.1, each script saving its results as
+JSON. The stamp-order counts below were computed on 2026-11-27 from the
+stores those runs left. The scripts are not kept; their essential parts are
+below. The same runs back
+[[./relate-clone-taken-while-relate-serve-writes-holds-one-committed-state.org][relate clone taken while relate serve writes holds one committed state]].
+What =datetime.statement()= reads, and a clock node in one embedded
+connection, are in
+[[./relate-pins-one-wall-clock-instant-per-statement-at-nanosecond-precision.org][Relate pins one wall-clock instant per statement, at nanosecond precision]].
+
+* Each write stamps itself through the clock node
+
+The first statement of every write transaction:
+
+#+begin_src cypher
+MATCH (k:Clock {id:'recs'})
+WITH k, CASE WHEN datetime.statement() > k.last THEN datetime.statement() ELSE k.last + duration({nanoseconds:1}) END AS t
+SET k.last = t, k.n = coalesce(k.n,0) + 1
+CREATE (r:Record {id:$id, seq: k.n, recorded_at:t})-[:STATUS_CHANGE]->(:StatusChange {status:'Proposed', at:t})
+RETURN k.n AS n
+#+end_src
+
+=seq= is the clock node's count of committed writes at the moment of the
+write. The store is seeded with
+=CREATE (:Clock {id:'recs', last: datetime('1970-01-01T00:00:00Z'), n: 0})=.
+
+* Stamps rise with the commit count, with no ties
+
+Four writers, each in its own Bolt session, committed 24,613 writes in about
+36 s. Over the store they left, sorted by =seq=:
+
+#+begin_src python
+rows = cli(store, "MATCH (r:Record) RETURN r.id AS id, r.seq AS seq, r.recorded_at.epochSeconds AS s, r.recorded_at.nanosecond AS ns")
+by_w = collections.defaultdict(list)
+for r in rows:
+    w, i = r["id"].rsplit("-", 1); by_w[w].append((int(i), r["seq"]))
+bad = 0
+for w, l in by_w.items():
+    l.sort(); bad += sum(1 for a, b in zip(l, l[1:]) if not b[1] > a[1])
+rows.sort(key=lambda r: r["seq"]); st = [ns(r["s"], r["ns"]) for r in rows]
+gaps = [b - a for a, b in zip(st, st[1:])]
+print("records", len(rows), "writers", len(by_w), "per-writer seq out of session order:", bad)
+print("stamp inversions vs seq:", sum(1 for g in gaps if g <= 0), "equal stamps:", sum(1 for g in gaps if g == 0))
+print("+1ns branch (gap == 1ns):", sum(1 for g in gaps if g == 1), "min gap ns:", min(gaps), "median gap ns:", sorted(gaps)[len(gaps)//2])
+#+end_src
+
+#+begin_example
+records 24613 writers 4 per-writer seq out of session order: 0
+stamp inversions vs seq: 0 equal stamps: 0
++1ns branch (gap == 1ns): 0 min gap ns: 809986 median gap ns: 1411369
+#+end_example
+
+=seq= also rises in each session's own order. With the wall clock ahead of
+every stamp, the one-nanosecond branch never fired.
+
+* With the clock node ahead of the wall clock, the one-nanosecond step keeps the order
+
+A copy of a store at =n= 23,519 had its clock node's =last= set about an
+hour ahead of the wall clock; two writers then committed 100 writes each.
+The store's files were last written at 16:41:49 UTC; the stamps the writes
+took, and the same count over the store:
+
+#+begin_example
+{"c":200,"first":"2026-11-26T17:41:48.613247753Z","last":"2026-11-26T17:41:48.613247952Z","p":"skew"}
+{"last":"2026-11-26T17:41:48.613247952Z","n":23719}
+records 23719 writers 6 per-writer seq out of session order: 0
+stamp inversions vs seq: 0 equal stamps: 0
++1ns branch (gap == 1ns): 199 min gap ns: 1 median gap ns: 1411800
+#+end_example
+
+The 200 writes span 199 ns: each took the last stamp plus one nanosecond,
+and the order held.
+
+* Concurrent writers conflict on the clock node and must retry
+
+Each writer retries a failed transaction after a random pause of up to
+2 ms times its attempt count (capped at 20):
+
+#+begin_src python
+while True:
+    attempts += 1
+    tx = session.begin_transaction()
+    try:
+        ...  # the clock statement, then two more
+        tx.commit(); return
+    except Exception as e:
+        stats["errors"][f"{type(e).__name__}: {getattr(e, 'code', '')}: {str(e)[:300]}"] += 1
+        tx.close()
+        time.sleep(random.uniform(0, 0.002 * min(attempts, 20)))
+#+end_src
+
+Over the four writers' 24,613 commits (=run1/result.json=):
+
+#+begin_example
+"commits": 24613,
+"txs_retried": 1099,
+"max_attempts": 78,
+"failed_attempts_by_error": {
+ "TransientError: Neo.TransientError.Transaction.Outdated: {neo4j_code: Neo.TransientError.Transaction.Outdated} {message: write-write conflict} {gql_status: 50N42} {gql_status_description: error: general processing exception - unexpected error. write-write conflict}": 9890
+}
+#+end_example
+
+Every failed attempt was this conflict, and no write was lost: the store
+ended with 24,613 records and =n= 24,613. Writer latency had a median of
+1.42 ms, a 99th percentile of 127 ms and a maximum of 1,527 ms.
+
+* A long transaction that writes the clock node starves beside short writes
+
+One small writer commits back to back. A large transaction runs its clock
+statement first, then creates many parts, then commits, retrying as above.
+The script stops the small writer once the large transaction has failed ten
+attempts. Three runs (=large-*/result.json=, abridged):
+
+#+begin_example
+single 10000:  "attempts": 12, "errors": {"... write-write conflict ...": 11}, "small_writer_stopped_at": 0.575, "open_s": 0.728,  "commits_during_big": 445
+chunked 10000: "attempts": 12, "errors": {"... write-write conflict ...": 11}, "small_writer_stopped_at": 31.157, "open_s": 37.344, "commits_during_big": 21820
+single 200000: "attempts": 12, "errors": {"... write-write conflict ...": 11}, "small_writer_stopped_at": 15.07, "open_s": 21.682, "commits_during_big": 8862
+#+end_example
+
+=single= creates the parts in one statement; =chunked= in ten, with a 0.3 s
+pause after each. Times are seconds from the large transaction's first
+attempt; =open_s= is when it committed. In each run, all ten attempts made
+while the small writer ran failed on the conflict, while the small writer
+committed hundreds to tens of thousands of times; the eleventh, begun as the
+small writer was stopping, failed too, and the twelfth committed. The
+longest of these runs starved for 31 s before the script intervened; how
+long a large transaction would starve with no intervention was not run.

@@ -1,0 +1,166 @@
+#+TITLE: Change impact analysis needs trace links that say which changes cross them, and a recall-first list a person vets
+
+*What it establishes.* Change impact analysis over trace links gets more
+precise when each link carries what kind of change should cross it, so a
+change that should not (a rename) stops at the link, and when the links
+are finer grained [Kokaly]. Finding what a change affects is a "hairy"
+task in Berry's sense, and for such a task recall matters more than
+precision: when true positives are rare in the input, a tool can return
+many false positives and its output is still small enough for a person to
+vet [Berry]. Engineers who keep trace links do not on that account find
+them useful, so how the links are reached matters as much as their
+existence [Grand Challenges]. Goal models with links into scenario models
+show the effect of a choice on each stakeholder, weighed by how much each
+of that stakeholder's goals matters to them [URN].
+
+*On the sources.* Three texts were read: Berry's 2026 article on trading
+precision for recall, cited [Berry]; the 2017 report /Grand Challenges of
+Traceability: The Next Ten Years/, from which Kokaly's contribution is
+cited [Kokaly] and the rest [Grand Challenges]; and Amyot and Mussbacher's
+overview of the User Requirements Notation, cited [URN]. The research these
+came from also named Bohner's account of impact explosion through untyped
+reachability (as reported by Goknil et al.), the DRILS precision and recall
+figures, personalized PageRank as used in HippoRAG and MicroRCA, eBay's
+Groot, STPA, and Goldratt's current reality tree and evaporating cloud. None
+of those texts was on disk; nothing here rests on them, and their claims are
+listed at the end as not checked.
+
+* A link that says which changes cross it cuts unnecessary revision
+
+Kokaly's model-based impact assessment takes a system model, a safety
+case, the trace links between them and a change, and annotates the safety
+case with what the change reaches. Two of the three techniques that improve
+its precision concern the links themselves:
+
+#+begin_quote
+(1): Increasing the granularity of traceability between the system and the
+safety case. This allows us to identify finer-grained impact of system
+changes on the safety case elements.(2): Identifying sensitivity of safety
+case to system changes. By attaching additional knowledge to the trace links
+that identifies under which cases a change in the system should actually
+impact a linked element in the safety case, and when such a change can be
+ignored (e.g., name changes), we are able to reduce the cost of revising the
+safety case by eliminating unnecessary revision. [Kokaly]
+#+end_quote
+
+Which kinds of link a kind of change needs is left as the open question:
+"we aim to study the effect of changes, other than just system changes, on
+the safety case and understand what types or trace links are required to
+support them" [Kokaly]. A change that adds elements is out of reach, "since
+we are unable to automatically discover links to the safety case" [Kokaly].
+
+* Finding what a change affects favours recall, and a person vets the list
+
+Berry calls a task /hairy/ when it needs the whole input understood, is
+non-algorithmic, is easy for people on small input and unmanageable on
+large; searching for trace links among development artifacts is one of his
+examples [Berry]. For such a task:
+
+#+begin_quote
+A key characteristic of a hairy task is that the frequency of true
+positives in a tool's input is extremely low. Therefore, high recall is
+significantly more important to achieve than high precision. [Berry]
+#+end_quote
+
+He derives a formula relating recall, precision, λ (the frequency of true
+positives in the input) and selectivity (output size over input size), and
+gives its headline case:
+
+#+begin_quote
+if λ is 10% or less and the tool's recall is 100%, then the tool's
+precision can be as low as 50%, and the size of the tool's output, the file
+to vet to weed out false positives, is still no bigger than double the
+number of true positives in the input, and thus the output. [Berry]
+#+end_quote
+
+Vetting is a person sorting the tool's output into true and false
+positives, and it is cheaper per item than searching unaided: "for a trace
+link, the output might show directly the artifacts connected by the link.
+Vetting a link in O will be significantly easier than searching for a link
+and its connected artifacts in situ" [Berry]. The bound is λ-dependent: low
+precision is tolerable "up to a λ-dependent limit" [Berry].
+
+The same report on traceability says of trace matrices that "automated
+traceability techniques can achieve high recall and sometimes acceptable
+precision", that "the human analyst is required in the loop" to vet them,
+and that "humans are fallible and tend to decrease the accuracy of
+auto-generated trace matrices" [Grand Challenges].
+
+* Kept links go unused unless they are easy to reach
+
+From fourteen interviews in process automation, a domain where links are
+kept to satisfy safety standards:
+
+#+begin_quote
+the authors conclude that all engineers do not consider trace links
+particularly useful. The recommendation is that the development
+organization should attempt to make the links more accessible – to ensure
+traceability return on investment. [Grand Challenges]
+#+end_quote
+
+Lin and Cleland-Huang, in the same report, name the barrier: links "are
+often underutilized in practice, due to the fact that stakeholders often
+lack knowledge in how to leverage them", and "the lack of accessibility to
+underlying trace data" impedes their use for "impact analysis, test
+regression selection, and coverage analysis" [Grand Challenges].
+
+* Goal models linked to scenarios show a choice's effect on each stakeholder
+
+In the User Requirements Notation, the Goal-oriented Requirement Language
+(GRL) holds actors, each standing for a stakeholder, and the goals inside
+them; Use Case Maps hold scenarios; URN links tie the two: "links from GRL
+models to UCM models establish traceability between goal and scenario
+models in URN" [URN]. A strategy sets initial satisfaction values, which
+"are then propagated to the other intentional elements through their links
+taking contribution types into account" [URN]. Goals are weighed per actor:
+
+#+begin_quote
+GRL also takes into account that not all high-level goals and
+non-functional requirements are equally important to the stakeholder.
+Therefore, an importance attribute (again quantitative or qualitative) may
+be specified for intentional elements inside actors, which is used when
+evaluating strategies for the goal model. [URN]
+#+end_quote
+
+The result is read per stakeholder: "Globally, one can see the impact of
+all the decisions on the actors and their top-level goals" [URN]. What is
+evaluated is a strategy, a set of choices, not a change to a model.
+
+Keeping the links current is named as the hard part: "one of the main
+challenges that needs to be addressed here is the maintenance of these links
+as models and general requirements evolve" [URN]. The DOORS export creates
+links automatically so that the user can "exploit links directly that would
+otherwise need to be discovered transitively via (potentially many)
+intermediate links" [URN].
+
+* Named in the research, not checked here
+
+No text for these was on disk; each is the research summary's claim, not
+this entry's:
+
+- Untyped reachability makes the impact set explode (Bohner, as reported by
+  Goknil et al.), and typed links with a rule per kind of change cut it
+  down.
+- Similarity search alone reached 6–28% precision in DRILS, and graph plus
+  similarity plus an LLM judge 76% precision at 87% recall.
+- A ranking seeded at the change (personalized PageRank, as in HippoRAG and
+  MicroRCA) replaces a hop-by-hop walk.
+- Treating changes as events ranks root causes (eBay's Groot).
+- STPA requires every hazard to reach a loss to a stakeholder.
+- The current reality tree and the evaporating cloud give a backward
+  procedure, the cloud's textbook case being one word with two meanings.
+
+* Sources
+
+- Berry, Daniel M. "Who's Afraid of the Big Bad Imprecision? or How I
+  learned to love trading lower precision for higher recall in tools for
+  the hairiest tasks", dated 18 June 2026, read 2026-11-26. Cited [Berry].
+- Antoniol, Giuliano; Cleland-Huang, Jane; Huffman Hayes, Jane; Vierhauser,
+  Michael (eds.). /Grand Challenges of Traceability: The Next Ten Years/,
+  arXiv:1710.03129, 2017, read 2026-11-26. Cited [Grand Challenges]; its
+  contribution "Trace Links and Their Use in Automotive Software Safety
+  Assessment" by Sahar Kokaly is cited [Kokaly].
+  https://arxiv.org/abs/1710.03129
+- Amyot, Daniel and Mussbacher, Gunter. "Development of Telecommunications
+  Standards and Services with the User Requirements Notation", read
+  2026-11-26; the year and venue are not in the text on disk. Cited [URN].

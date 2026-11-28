@@ -1,0 +1,168 @@
+#+TITLE: Design system decision records borrow the ADR form and point at components, not use cases
+
+*What it establishes.* Decision records for interface design exist, and
+they are architecture decision records turned on a web design system: the
+same context, decision and consequences, with a status, and links to the
+components or code they concern. One log adds alternatives considered and
+calls them its most useful part. None of the pages read ties a decision to
+a use case, a user workflow or a step. The UK Department for Education
+keeps design histories instead, which record what prompted each change, and
+found that writing them after the work loses why it was done. HCI's design
+rationale notations (IBIS, QOC, claims analysis) are older; QOC cannot say
+one criterion matters more than another, and its overhead is the first
+thing cut when time is short. Claims analysis is the one that starts from
+the users' tasks and scenarios.
+
+*On the sources.* Read 2026-11-27: Donald's post introducing design system
+decision records, cited [Donald]; the Thoughtworks Technology Radar entry on
+them, cited [Radar]; the overview of the Wikimedia Codex ADRs, cited
+[Codex]; a published design system decision log, cited [Decision log]; and
+a DfE blog post on design histories, cited [DfE]. Those five pages were
+fetched and read through a summarising fetch, so the quotes from them are
+the fetch's verbatim quotes, not checked against a saved copy. Chapter 6.5
+of Dix et al.'s /Human–Computer Interaction/ was read on disk, cited
+[Dix]. The research these came from also named MADR, Zimmermann's
+Y-statement, design-system RFC processes, Figma plugins, DREAMER/TEAM, and
+several evaluations of design rationale; none was read here, and their
+claims are listed at the end as not checked.
+
+* A design system decision record is an ADR with a compliance field
+
+Donald's template has Title, Status, Date, Author, Context, Decision,
+Consequences (positive and negative), Compliance and Notes [Donald]. It has
+no field for the options weighed, and says nothing of superseding a record.
+What a record points at is the design system's own parts: records "could
+include links to any components or code they reference" [Donald]. Nothing
+in the post concerns use cases, user journeys or screens.
+
+Thoughtworks placed the technique in Assess in September 2023, describing a
+format borrowed from architecture decision records that teams use to record
+design system choices with their reasoning, user research and experiment
+results, and reporting shorter onboarding as a result [Radar] (paraphrased
+by the fetch; the blurb exceeded its quote limit).
+
+* Codex keeps ADRs for its component library
+
+Wikimedia's Codex, a design system, keeps thirteen records introduced as
+"An architecture decision record (ADR) documents an important software
+design decision by explaining the context and consequences of the decision"
+[Codex]. Their titles run from "Design tokens", "Visual styles as Less
+mixins", "Alternative color modes" and "Alternative font modes" to "String
+types in TypeScript", "FloatingUI" and "Codex PHP" [Codex]: decisions about
+how the library is built, visual ones among them. The overview shows no
+dates or statuses, and says nothing of use cases or user flows; the
+individual records were not read.
+
+* A decision log keeps the alternatives because they are the reasoning
+
+A design system's governance log gives each entry a title, a status, a date
+and tags, and "Each entry follows the same shape: context, decision,
+rationale, alternatives considered, consequences", some with a "Related"
+list of specs and decisions [Decision log]. Statuses are active,
+superseded and deprecated, a replaced entry staying "so the reasoning is
+preserved" [Decision log]. Of the alternatives: "The most useful part for
+future contributors revisiting a settled question"; of the whole: "The
+value of this log is the reasoning, not the conclusion" [Decision log]. No
+successor link is described; every visible entry was active. Entries are
+added "via a PR to data/decisions.json" [Decision log].
+
+* Design histories record what prompted a change, and lose it when written late
+
+DfE's design histories are "blogs that record the development of services":
+the user needs, stories and insights that prompted a change, the key design
+changes, and how the team tested or planned to test them [DfE]. They carry
+no status. Starting the post only once the design work was done "was
+leading us to miss out some of the detail about why changes had been made"
+[DfE].
+
+* QOC cannot weigh its criteria, and its overhead is cut first
+
+Design space analysis records Questions, Options and Criteria, each option
+assessed for or against each criterion [Dix]. The notation has a gap:
+
+#+begin_quote
+The positive and negative links in the QOC notation do not provide all of
+the context for a trade-off decision. There is no provision for indicating,
+for example, that one criterion is more important than any of the others
+and the most favorable option must be positively linked. [Dix]
+#+end_quote
+
+And a cost:
+
+#+begin_quote
+The major disadvantage is the increased overhead such an analysis warrants.
+More time must be taken away from the design activity to do this separate
+documentation task. When time is scarce, these kinds of overhead costs are
+the first to be trimmed. [Dix]
+#+end_quote
+
+Its structured successor DRL "can track the dependencies between different
+decision problems, so that subsequent changes to the design rationale for
+one decision problem can be automatically propagated to other dependent
+problems", at the price of a vocabulary "which may prove too difficult to
+use in practice" [Dix]. IBIS and gIBIS record issues, positions and
+arguments as a graph during design meetings [Dix]; PHI argumentation was
+linked to a CAD tool so that "When the CAD violates some known design rule,
+the designer is warned and can then browse a PHI argument to see the
+rationale for the design rule" [Dix].
+
+* Claims analysis is the rationale that starts from tasks and scenarios
+
+Carroll and Rosson's psychological design rationale is the one tied to what
+users do:
+
+#+begin_quote
+A psychological design rationale proceeds by having the designers of the
+system record what they believe are the tasks that the system should support
+and then building the system to support the tasks. The designers suggest
+scenarios for the tasks which will be used to observe new users of the
+system. [Dix]
+#+end_quote
+
+It must be done "during the actual design activity, and not as post hoc
+reconstruction" [Dix], the same finding DfE reached for design histories.
+
+* Named in the research, not checked here
+
+- XDR, Experience Decision Records (Rouse), a proposal with no schema.
+- MADR's considered options, decision drivers and confirmation; the
+  Y-statement (Zimmermann 2012), "In the context of <use case>, facing
+  <concern> we decided for <option> to achieve <quality>, accepting
+  <downside>".
+- RFC processes at USWDS, Lit, Norton and Morningstar, and GOV.UK's
+  component lifecycle statuses.
+- DfE design histories date from 2018 and passed 200 posts by 2020.
+- The Codex ADRs date from 2022 to 2025 and state their scope as rules over
+  token tiers.
+- Figma plugins attach decisions to frames, with no evidence of use.
+- DREAMER/TEAM (Martinie, Palanque) combine QOC with requirements
+  traceability for cockpit interfaces.
+- Design rationale tools "remain largely under adopted" (Gutierrez Lopez
+  2018); benefits unsubstantiated (Buckingham Shum and Hammond 1994);
+  about 41% of questions answered (Karsenty 1996); "little or no empirical
+  evaluation" (Burge 2008).
+- No decision-record format for CLI, editor or agent interfaces; principle
+  documents with rationale and no status (clig.dev, Primer CLI, Neovim
+  develop.txt, Kakoune design.asciidoc, Emacs key-binding conventions).
+
+* Sources
+
+- Donald, Dan. Post on the zeroheight blog, 2023-02-10, read 2026-11-27;
+  its title is not in the fetch and is given here by the URL only. Cited
+  [Donald].
+  https://zeroheight.com/blog/capturing-your-design-system-decisions/
+- Thoughtworks Technology Radar, "Design system decision records", Assess,
+  2023-09-27, read 2026-11-27. Cited [Radar].
+  https://www.thoughtworks.com/radar/techniques/design-system-decision-records
+- Wikimedia Codex, "ADRs" overview, read 2026-11-27. Cited [Codex].
+  https://doc.wikimedia.org/codex/latest/using-codex/adrs/overview.html
+- Design system governance, "Decisions", read 2026-11-27. Cited [Decision
+  log]. https://webgency.github.io/design-system/governance/decisions
+- Dale, Rob. "Making the most of design histories", DfE Digital blog,
+  2024-12-04, read 2026-11-27. Cited [DfE].
+  https://dfedigital.blog.gov.uk/2024/12/04/making-the-most-of-design-histories/
+- Dix, Alan; Finlay, Janet; Abowd, Gregory; Beale, Russell.
+  /Human–Computer Interaction/, chapter 6 "HCI in the software process",
+  §6.5 "Design rationale", pp. 248–254, read 2026-11-27. The text on disk
+  has no title page, so the authors, title and edition are as the research
+  named them, not confirmed. Cited [Dix].

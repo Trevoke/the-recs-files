@@ -1,0 +1,227 @@
+#+TITLE: Relate 1.2.0 stores and searches vectors by exact scan and computes none
+
+*What it establishes.* Relate 1.2.0 holds vectors as node and relationship
+properties and searches them through vector indexes, and has no function or
+procedure that turns text into a vector: the embedding is computed outside it.
+A vector and a vector index have at most 4,096 dimensions. An index takes
+=cosine= or =euclidean=, and refuses =dot=. Its scores are rebounded into
+=[0, 1]=: cosine as =(1 + cos) / 2=, euclidean as =1 / (1 + d²)=. The index
+builds no approximate structure; a search is an exact scan, and its time grows
+with the number of indexed vectors. A filter inside =SEARCH= is accepted only
+on a property the index declares with =WITH [...]=. A property of the wrong
+length, or not a list at all, is written without error and never returned by
+a search; a query vector of the wrong length is refused. Searches run the
+same over Bolt and over the HTTP Query API.
+
+*On the sources.* The vector reference of the Relate agent skill that ships
+with Relate v1.2.0 (=references/vector.md=, read 2026-11-27), and runs of the
+=relate= v1.2.0 binary on Linux (AMD Ryzen 7 7700X) on 2026-11-27: four
+scripts written for the research, rerun the same day with their output
+captured below, and a timing script written for this entry. The Bolt runs use
+the Neo4j Python driver 5.28.1, which refuses a server whose greeting is not
+=Neo4j/...=, so they set =RELATE_IDENTITY=Neo4j/5.26.0= (see
+[[file:relate-serve-is-a-foreground-process-with-one-writer-per-store.org][relate serve is a foreground process with one writer per store]]).
+
+In the runs, =q= is
+=relate -d $DB --jsonl "$1"=, its output with Relate's hint line removed.
+
+* Relate has no function that computes an embedding
+
+#+begin_src sh
+relate -d store --jsonl "SHOW FUNCTIONS YIELD name WHERE toLower(name) CONTAINS 'embed' OR toLower(name) CONTAINS 'vector' RETURN name"
+relate -d store --jsonl "SHOW PROCEDURES YIELD name WHERE toLower(name) CONTAINS 'embed' OR toLower(name) CONTAINS 'vector' OR toLower(name) CONTAINS 'genai' RETURN name"
+#+end_src
+
+#+begin_example
+{"name":"vector"}
+{"name":"vector.similarity.cosine"}
+{"name":"vector.similarity.euclidean"}
+{"name":"vector_dimension_count"}
+{"name":"vector_distance"}
+{"name":"vector_norm"}
+{"name":"db.index.vector.queryNodes"}
+{"name":"db.index.vector.queryRelationships"}
+#+end_example
+
+Each takes a vector it is given; none takes text.
+
+* A vector and a vector index have at most 4,096 dimensions
+
+#+begin_src sh
+for d in 384 1024 4096 8192 4097 65536; do
+  q "CREATE VECTOR INDEX idx_$d FOR (n:V$d) ON (n.e) OPTIONS {indexConfig: {\`vector.dimensions\`: $d, \`vector.similarity_function\`: 'cosine'}}"
+done
+q "RETURN vector_dimension_count(vector(range(1,4096), 4096, FLOAT32)) AS d"
+q "RETURN vector_dimension_count(vector(range(1,4097), 4097, FLOAT32)) AS d"
+#+end_src
+
+#+begin_example
+>>> CREATE VECTOR INDEX idx_8192 ... `vector.dimensions`: 8192 ...
+semantic error: NumberOutOfRange
+>>> CREATE VECTOR INDEX idx_4097 ... `vector.dimensions`: 4097 ...
+semantic error: NumberOutOfRange
+>>> CREATE VECTOR INDEX idx_65536 ... `vector.dimensions`: 65536 ...
+semantic error: NumberOutOfRange
+>>> RETURN vector_dimension_count(vector(range(1,4096), 4096, FLOAT32)) AS d
+{"d":4096}
+>>> RETURN vector_dimension_count(vector(range(1,4097), 4097, FLOAT32)) AS d
+syntax error: NumberOutOfRange: vector() dimension must be in the range 1 to 4096
+#+end_example
+
+The 384, 1,024 and 4,096 indexes are created and listed =ONLINE=.
+
+* An index takes cosine or euclidean, on nodes or relationships
+
+#+begin_src sh
+q "CREATE VECTOR INDEX idx_dot FOR (n:Vd) ON (n.e) OPTIONS {indexConfig: {\`vector.dimensions\`: 3, \`vector.similarity_function\`: 'dot'}}"
+q "CREATE VECTOR INDEX idx_euc FOR (n:Ve) ON (n.e) OPTIONS {indexConfig: {\`vector.dimensions\`: 3, \`vector.similarity_function\`: 'euclidean'}}"
+q "CREATE VECTOR INDEX idx_rel FOR ()-[r:SIM]-() ON (r.e) OPTIONS {indexConfig: {\`vector.dimensions\`: 3, \`vector.similarity_function\`: 'cosine'}}"
+#+end_src
+
+#+begin_example
+>>> CREATE VECTOR INDEX idx_dot ... 'dot' ...
+semantic error: InvalidInputValue
+>>> CREATE VECTOR INDEX idx_euc ... 'euclidean' ...
+>>> CREATE VECTOR INDEX idx_rel FOR ()-[r:SIM]-() ...
+#+end_example
+
+=SHOW VECTOR INDEXES= lists =idx_rel= with =entityType= =RELATIONSHIP=, and
+=db.index.vector.queryRelationships= searches it. =vector_distance= takes six
+metrics (=EUCLIDEAN=, =EUCLIDEAN_SQUARED=, =MANHATTAN=, =COSINE=, =DOT=,
+=HAMMING=), but only on constructed vectors and outside any index, by the
+manual.
+
+* Scores are rebounded into [0, 1]
+
+#+begin_quote
+`vector.similarity.cosine(a, b)` returns a **rebounded** similarity in `[0, 1]`
+where 1.0 = same direction, 0.5 = orthogonal, 0.0 = opposite. This is the score
+the vector index and `db.index.vector.queryNodes` are built on — not the raw
+cosine of the angle.
+#+end_quote
+
+#+begin_quote
+`vector.similarity.euclidean(a, b)` maps the squared Euclidean distance into a
+similarity: `1 / (1 + squaredEuclideanDistance)`, rebounded to `(0, 1]`.
+#+end_quote
+
+The runs agree. Against the query =[1.0, 0.05, 0.0]=, node =d= at
+=[0, 0, 1]= (orthogonal) scores 0.5 and node =c= at =[0, 1, 0]= scores
+0.525 (raw cosine 0.0499). On a euclidean index, the relationship vector
+=[0, 1, 0]= against =[1, 0, 0]= (squared distance 2) scores 1/3:
+
+#+begin_example
+{"s":"a","score":1.0,"t":"b"}
+{"s":"b","score":0.3333333432674408,"t":"c"}
+#+end_example
+
+* A search is an exact scan, and its time grows with the store
+
+#+begin_quote
+A vector index is schema metadata (name, label, property, dimensions,
+similarity function); Relate builds no ANN structure. Top-k search is an exact
+scan over the indexed vectors with a bounded top-k heap, so results are exact
+(no recall trade-off, no `ef`-style tuning) and cost grows linearly with the
+number of indexed vectors. The Neo4j HNSW tuning keys (`vector.hnsw.m`,
+`vector.hnsw.ef_construction`) are accepted and reported for compatibility but
+do not change the scan.
+#+end_quote
+
+=SHOW VECTOR INDEXES YIELD name, options= reports HNSW keys nonetheless:
+
+#+begin_example
+{"name":"rec_e","options":{"indexConfig":{"vector.default_search_expansion_factor":3.0,"vector.dimensions":3,"vector.hnsw.ef_construction":100,"vector.hnsw.m":16,"vector.quantization.type":"BINARY","vector.similarity_function":"COSINE"}}}
+#+end_example
+
+The timing run: random 4,096-dimension FLOAT32 vectors written through
+=relate serve --http= in batches of 100, the same query vector searched five
+times at each size, the median kept.
+
+#+begin_src python
+q("UNWIND $rows AS r CREATE (:Rec {id:r.id, kind:r.kind, e: vector(r.e, $dim, FLOAT32)})", rows=rows, dim=DIM)
+q("MATCH (n:Rec) SEARCH n IN (VECTOR INDEX rec_e FOR $q LIMIT 10) SCORE AS s RETURN n.id AS id, s")
+q("MATCH (n:Rec) SEARCH n IN (VECTOR INDEX rec_e FOR $q WHERE n.kind = 'UL' LIMIT 10) SCORE AS s RETURN n.id AS id, s")
+#+end_src
+
+#+begin_example
+1000 x 4096-d, SEARCH: median 11 ms, top ['r653', 0.5223011374473572]
+1000 x 4096-d, SEARCH WHERE kind='UL': median 10 ms, top ['r371', 0.5221179127693176]
+2000 x 4096-d, SEARCH: median 22 ms, top ['r1590', 0.5241276025772095]
+2000 x 4096-d, SEARCH WHERE kind='UL': median 24 ms, top ['r1590', 0.5241276025772095]
+4000 x 4096-d, SEARCH: median 37 ms, top ['r3392', 0.5322203040122986]
+4000 x 4096-d, SEARCH WHERE kind='UL': median 36 ms, top ['r2348', 0.5246400833129883]
+#+end_example
+
+Over Bolt, on 1,000 such vectors, the index and a scan by
+=vector.similarity.cosine= return the same top three:
+
+#+begin_example
+bolt queryNodes: median 22.2 ms; top3 [('r933', 0.5217), ('r353', 0.5217), ('r195', 0.5215)]
+bolt SEARCH: median 26.1 ms; top3 [('r933', 0.5217), ('r353', 0.5217), ('r195', 0.5215)]
+bolt brute-force cosine: median 40.5 ms; top3 [('r933', 0.5217), ('r353', 0.5217), ('r195', 0.5215)]
+#+end_example
+
+=EXPLAIN= of =db.index.vector.queryNodes= warns that the procedure is
+deprecated, with the remedy "Use the `SEARCH` clause instead."
+
+* A filter inside SEARCH needs the property declared on the index
+
+Without =WITH [n.kind]= on the index, a =WHERE= inside =SEARCH= is refused;
+a =WHERE= on the =MATCH= before it, or after =queryNodes=, filters the top
+=k= the scan returned, so fewer than =k= come back:
+
+#+begin_example
+>>> CALL db.index.vector.queryNodes('rec_e', 2, [1.0, 0.05, 0.0]) YIELD node, score WHERE node.kind='UW' RETURN node.id AS id, score
+{"id":"a","score":0.9993761777877808}
+>>> MATCH (n:Rec) SEARCH n IN (VECTOR INDEX rec_e FOR [1.0,0.05,0.0] WHERE n.kind = 'UW' LIMIT 2) SCORE AS s RETURN n.id AS id, s
+WrongPropertyForVectorSearchFilter
+>>> MATCH (n:Rec) WHERE n.kind='UW' SEARCH n IN (VECTOR INDEX rec_e FOR [1.0,0.05,0.0] LIMIT 2) SCORE AS s RETURN n.id AS id, s
+{"id":"a","s":0.9993761777877808}
+#+end_example
+
+With the property declared, the filter applies inside the search and fills
+the limit from matching nodes:
+
+#+begin_example
+>>> CREATE VECTOR INDEX rec_e FOR (n:Rec) ON (n.e) WITH [n.kind] OPTIONS {indexConfig: {`vector.dimensions`: 3, `vector.similarity_function`: 'cosine'}}
+>>> MATCH (n:Rec) SEARCH n IN (VECTOR INDEX rec_e FOR [1.0,0.05,0.0] WHERE n.kind = 'UW' LIMIT 2) SCORE AS s RETURN n.id AS id, s
+{"id":"a","s":0.9993761777877808}
+{"id":"c","s":0.5249688029289246}
+#+end_example
+
+* A wrong-length vector is written without error and never found
+
+The store holds four 3-dimension vectors (=a= to =d=), one of 2 dimensions
+(=bad=) and one string (=str=), all under the indexed label and property:
+
+#+begin_example
+>>> CREATE (:Rec {id:'a', kind:'UW', e: [1.0,0.0,0.0]}), ..., (:Rec {id:'bad', kind:'UW', e:[1.0,2.0]}), (:Rec {id:'str', kind:'UW', e:'oops'})
+>>> MATCH (n:Rec) SEARCH n IN (VECTOR INDEX rec_e FOR [1.0,0.05,0.0] LIMIT 10) SCORE AS s RETURN n.id AS id, s
+{"id":"a","s":0.9993761777877808}
+{"id":"b","s":0.9990792274475098}
+{"id":"c","s":0.5249688029289246}
+{"id":"d","s":0.5}
+>>> CALL db.index.vector.queryNodes('rec_e', 10, [1.0,0.05]) YIELD node, score RETURN node.id AS id, score
+type error: VectorIndexDimensionalityMismatch
+#+end_example
+
+The write succeeds, a search with room for ten returns four, and a query
+vector of the wrong length is refused. A plain list of numbers of the right
+length is indexed as a vector is.
+
+* Over Bolt a vector property reaches the Neo4j Python driver as a string
+
+Over Bolt, with the Neo4j Python driver 5.28.1 (Bolt 5.4), a =VECTOR=
+property arrives as a string; =toFloatList= gives the numbers:
+
+#+begin_src cypher
+MATCH (n:Rec {id:'r0'}) RETURN n.e AS e, toFloatList(n.e)[0..3] AS l, valueType(n.e) AS t
+#+end_src
+
+#+begin_example
+'vector([-1.6329190731048584, -0.758439838886261, 0.46207505464553833, 0.19346509873867035, 0.07781283557415009, -1.1279
+[-1.6329190731048584, -0.758439838886261, 0.46207505464553833] VECTOR<FLOAT32 NOT NULL>(4096) NOT NULL
+#+end_example
+
+Over the HTTP Query API, =queryNodes= with the query vector as a JSON list
+parameter returns the same top three as Bolt.

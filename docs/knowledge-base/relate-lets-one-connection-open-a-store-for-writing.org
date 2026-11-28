@@ -1,0 +1,123 @@
+#+TITLE: Relate lets one connection open a store for writing
+
+*What it establishes.* A Relate 1.2.0 store admits one writing connection
+at a time, whether the second opener is another process or the same one.
+The second opener fails at once with =storage locked=; it does not wait. A
+directory store also admits =read_only= connections beside its writer; a
+single =.rl= file refuses them too. A read-only connection refuses writes.
+Once the writer closes, the next writer opens and the bookmark sequence
+carries on.
+
+*On the sources.* Runs of the =relate= Python package 1.2.0 (the project's
+=.venv=) on Linux, written 2026-11-26 and re-run 2026-11-27 for the output
+shown here; paths in the output are shortened. Copies of Relate's design
+records taken the same day: ADR-0097 "Exclusive storage ownership" and
+ADR-0136 "Read-only open". For =relate serve= on one store, see
+[[./relate-serve-is-a-foreground-process-with-one-writer-per-store.org][relate serve is a foreground process with one writer per store]].
+
+* The lock is a non-blocking flock, a writer's lease exclusive and an opener's identity lock shared
+
+ADR-0097:
+
+#+begin_quote
+The inspected `fs4`
+0.8.4 `FileExt::try_lock_exclusive` offers nonblocking `flock` on Linux/macOS
+and `LockFileEx` with immediate failure on Windows.
+#+end_quote
+
+ADR-0136 §1:
+
+#+begin_quote
+Every live
+native opener takes `LOCK_SH` on the existing root `.cypherlite.lock` and,
+when the WAL directory is distinct, on its `.cypherlite.lock`, for the
+life of the process. A writable open also creates and exclusively locks
+a stable `.cypherlite.writer` beside each of those markers.
+#+end_quote
+
+* A second process cannot write; on a directory store it can read
+
+A parent process holds a writer while a child opens the same store, on a
+=.rl= file and on a directory:
+
+#+begin_src python
+import relate, subprocess, sys
+PY = sys.executable
+CHILD = r'''
+import relate, sys
+path, ro = sys.argv[1], sys.argv[2] == "ro"
+try:
+    c = relate.connect(path, read_only=ro)
+    n = c.execute("MATCH (n:R) RETURN count(n) AS n").single().n
+    print(f"  opened read_only={ro}: count={n}", end="")
+    try:
+        cur = c.execute("CREATE (:R {by:'child'})"); cur.fetchall(); print(" write bookmark", cur.consume().bookmark)
+    except Exception as e: print(f" write refused: {type(e).__name__}: {e} neo4j_code={getattr(e,'neo4j_code',None)}")
+    c.close()
+except Exception as e:
+    print(f"  open read_only={ro} failed: {type(e).__name__}: {e} neo4j_code={getattr(e,'neo4j_code',None)} retryable={getattr(e,'retryable',None)}")
+'''
+def child(path, mode):
+    r = subprocess.run([PY, "-I", "-c", CHILD, path, mode], capture_output=True, text=True, timeout=60)
+    print(r.stdout.rstrip(), r.stderr.strip()[-300:])
+for path in sys.argv[1:]:
+    print("==", path)
+    w = relate.connect(path)
+    cur = w.execute("CREATE (:R {by:'parent'})"); cur.fetchall(); print("  parent writer bookmark", cur.consume().bookmark)
+    print(" child writable while parent open:"); child(path, "rw")
+    print(" child read_only while parent open:"); child(path, "ro")
+    cur = w.execute("CREATE (:R {by:'parent2'})"); cur.fetchall(); print("  parent second write", cur.consume().bookmark)
+    w.close()
+    print(" child writable after parent closed:"); child(path, "rw")
+#+end_src
+
+Run as =python -I s4_twoproc.py t3.rl t3dir=:
+
+#+begin_example
+== .../t3.rl
+  parent writer bookmark relate:1
+ child writable while parent open:
+  open read_only=False failed: OperationalError: storage locked: .../t3.rl neo4j_code=Neo.DatabaseError.General.UnknownError retryable=False
+ child read_only while parent open:
+  open read_only=True failed: OperationalError: storage locked: .../t3.rl neo4j_code=Neo.DatabaseError.General.UnknownError retryable=False
+  parent second write relate:2
+ child writable after parent closed:
+  opened read_only=False: count=2 write bookmark relate:3
+== .../t3dir
+  parent writer bookmark relate:1
+ child writable while parent open:
+  open read_only=False failed: OperationalError: storage locked: .../t3dir/.cypherlite.writer neo4j_code=Neo.DatabaseError.General.UnknownError retryable=False
+ child read_only while parent open:
+  opened read_only=True: count=1 write refused: OperationalError: semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance. neo4j_code=Neo.ClientError.Statement.SemanticError
+  parent second write relate:2
+ child writable after parent closed:
+  opened read_only=False: count=2 write bookmark relate:3
+#+end_example
+
+The lock error is not marked retryable.
+
+* A second connection in the same process is refused the same way
+
+#+begin_src python
+import relate, sys
+for path in sys.argv[1:]:
+    w = relate.connect(path)
+    for ro in (False, True):
+        try:
+            relate.connect(path, read_only=ro); print(path, "second connection read_only=%s: opened" % ro)
+        except Exception as e: print(path, "second connection read_only=%s:" % ro, type(e).__name__, e)
+    w.close()
+#+end_src
+
+Run as =python -I sameproc.py s.rl sdir=:
+
+#+begin_example
+s.rl second connection read_only=False: OperationalError storage locked: s.rl
+s.rl second connection read_only=True: OperationalError storage locked: s.rl
+sdir second connection read_only=False: OperationalError storage locked: sdir/.cypherlite.writer
+sdir second connection read_only=True: opened
+#+end_example
+
+Two writing connections to one store cannot be held open together, so two
+writers interleaving their transactions on one store cannot be set up from
+the embedded package.

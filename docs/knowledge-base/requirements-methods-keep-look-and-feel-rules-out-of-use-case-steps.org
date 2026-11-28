@@ -1,0 +1,167 @@
+#+TITLE: Requirements methods keep look-and-feel rules out of use case steps
+
+*What it establishes.* Cockburn keeps user interface design out of use case
+steps and puts "use and usability" in a chapter of the requirements outline
+that is not the use cases. Volere gives look and feel a section of its own,
+written as requirements with fit criteria, and a fit criterion can hand the
+judgement to whoever keeps an outside standard; every Volere requirement
+carries a field tracing it to business events and use cases, not to steps.
+RUP feeds user-interface guidelines into the activity that models the user
+interface as an input, while the use-case storyboard it produces is traced
+to its use case. ICONIX, against the others, writes screens into the use
+case text. Aspect-oriented requirements engineering keeps a cross-cutting
+requirement apart from the requirements it applies to, and found that
+compositions which pick their targets by requirement id or name break when
+the targets change, where compositions which pick them by meaning do not.
+None of the texts read traces a style rule to a use case step.
+
+*On the sources.* Read on disk: a pre-publication draft of Cockburn's
+/Writing Effective Use Cases/ (draft #3, 2000-02-21), cited [Cockburn]; the
+Volere Requirements Specification Template, edition 13 (2007), cited
+[Volere], and the Robertsons' article on atomic requirements (2009), cited
+[Robertson]; the RUP activity page "Model the User-Interface", cited [RUP];
+the first chapter of a book on the ICONIX process, cited [ICONIX]; and
+Chitchyan et al.'s AOSD 2009 study, cited [Chitchyan]. The draft of Cockburn
+stops short of the body of §17.4 "Use Cases to UI Design"; the published
+edition's index was read for "style guide" and has no entry. RUP's
+User-Interface Guidelines artifact page was not on disk. The research these
+came from also cited GOV.UK's design system and Thovtrup and Nielsen's
+measurement of compliance with UI standards; neither text was on disk (the
+downloads saved error pages), so their claims are listed at the end as not
+checked.
+
+* Cockburn keeps the user interface out of the step
+
+The draft's reminders, for each step:
+
+#+begin_quote
+Highlight the actor's intention, not the user interface details. [Cockburn]
+#+end_quote
+
+The step checklist asks "Are you sure the step does not describe the user
+interface design of the system?", and the commonest mistakes include
+"making assumptions about the user interface design" [Cockburn]. What is
+left out of the use case is not dropped; it belongs elsewhere in the
+requirements:
+
+#+begin_quote
+Use cases are only "chapter three" of the requirements document, the
+behavioral requirements. They do not contain performance requirements,
+business rules, user interface design, data descriptions, finite state
+machine behavior, priority, and probably some other information. [Cockburn]
+#+end_quote
+
+His requirements outline puts the use cases in chapter 3 and "5e. Use and
+usability" among the "Other various requirements" of chapter 5, beside
+business rules and performance [Cockburn]. Nothing in the draft on disk, nor
+in the published edition's index, names a style guide.
+
+* Volere writes look and feel as product requirements with fit criteria
+
+Section 10 of the template, "Look and Feel Requirements", holds appearance
+(10a) and style (10b):
+
+#+begin_quote
+The section contains requirements relating to the spirit of the product.
+Your client may have made particular demands for the product, such as
+corporate branding, colors to be used, and so on. [Volere]
+#+end_quote
+
+Its examples are of the whole product: "The product shall comply with
+corporate branding standards", with the fit criterion "The office of
+branding shall certify the product complies with the current standards"
+[Volere]. The judgement is handed to whoever keeps the standard; the
+requirement does not restate it.
+
+Every Volere requirement, of any type, is written on the same shell, whose
+first line is "Requirement #: Requirement Type: Event/Use Case #'s:"
+[Robertson]. The trace goes to the business event, to "the business use
+case/s that contain this atomic requirement", and to "the product use
+case/s to which this requirement has been allocated" [Robertson]. The finest trace is
+to a use case; there is none to a step. Of constraints the template says
+"you will usually find that a constraint affects the entire product rather
+than one or more product use cases" [Volere].
+
+* RUP takes UI guidelines as an input and traces the storyboard to the use case
+
+The activity "Model the User-Interface" lists among its input artifacts
+"User-Interface Guidelines", beside "Supplementary Specifications", "Use
+Case" and "User-Interface Prototype" [RUP]. The trace the page asks for is
+from the storyboard it produces, not from the guidelines:
+
+#+begin_quote
+Start by creating a use-case storyboard for the use case, and assign a trace
+dependency between the two. [RUP]
+#+end_quote
+
+Usability requirements are captured on the storyboard, "defining how high
+the usability of the user interface must be", and then "Most of the
+usability requirements on the use-case storyboard should be distributed onto
+the participating boundary classes" [RUP]. The page names no trace from the
+guidelines to a use case or a step.
+
+* ICONIX writes the screens into the use case
+
+ICONIX, which places itself between RUP and XP, does the opposite of
+Cockburn: "In the text of our use cases, we want to explicitly reference both
+domain objects and boundary objects. We'll write about such things as how
+the users interact with the screens" [ICONIX]. Screens, here, are boundary
+objects; the chapter says nothing about style rules.
+
+* A cross-cutting requirement picked by id breaks; one picked by meaning holds
+
+Aspect-oriented requirements engineering holds a cross-cutting concern, the
+base requirements, and a composition that says where the one applies to the
+other. Base requirements are prepared for composition "albeit without any
+direct references to the aspects" [Chitchyan]. How the composition picks its
+targets decides how well it survives change:
+
+#+begin_quote
+By syntactic references we mean use of specific naming conventions and
+structural references (e.g., to requirements ids) or quantification over
+such elements using wildcards. When performing refactoring or maintenance
+activities this often leads to the well-documented fragile pointcut problem
+[8, 9] whereby a structural change in the base modules may invalidate the
+aspect composition specifications. [Chitchyan]
+#+end_quote
+
+In Arcade "The pointcuts are defined by enumerating the unique 'string-name
+and requirement id' pairs", and "A change in the concern name or id of a
+requirement will invalidate the compositions" [Chitchyan]. RDL's
+compositions instead select requirements by semantic queries over the
+requirement text, "without reference to any structural information, such as
+requirement id or string-based name matching" [Chitchyan]. The study found
+them "indeed more expressive and less fragile", able to "capture new
+requirements that may come within the scope of a pointcut during maintenance
+and evolution" [Chitchyan]. The cost was real: more effort specifying each
+composition, a lexicon to build, and dependence on "advanced tool support to
+expose the natural language semantics" [Chitchyan].
+
+* Named in the research, not checked here
+
+- GOV.UK's design system groups style rules by the component that shows
+  them (e.g. the error message).
+- Measured compliance with UI standards is poor (71% in Thovtrup and
+  Nielsen), and designers follow examples more than rules.
+
+* Sources
+
+- Cockburn, Alistair. /Writing Effective Use Cases/, pre-publication draft
+  #3, edit date 2000-02-21 (published Addison-Wesley, 2001), read
+  2026-11-27; and the published edition's front matter and index (ISBN
+  0-201-70225-8). Cited [Cockburn].
+- Robertson, James and Suzanne. Volere Requirements Specification Template,
+  edition 13, August 2007, read 2026-11-27. Cited [Volere].
+- Robertson, Suzanne and James. "Atomic Requirements: where the rubber hits
+  the road", The Atlantic Systems Guild, December 2009, read 2026-11-27.
+  Cited [Robertson].
+- Rational Unified Process, activity "Model the User-Interface" (role
+  User-Interface Designer), read 2026-11-27; the version is not on the page
+  on disk. Cited [RUP].
+- Chapter 1, "Introduction", of a book on the ICONIX process, page headers
+  dated 22 May 2001, read 2026-11-27. The text on disk names no author or
+  title. Cited [ICONIX].
+- Chitchyan, Ruzanna; Greenwood, Phil; Sampaio, Americo; Rashid, Awais;
+  Garcia, Alessandro; Fernandes da Silva, Lyrene. "Semantic vs. Syntactic
+  Compositions in Aspect-Oriented Requirements Engineering: an Empirical
+  Study", AOSD '09, 2009, read 2026-11-27. Cited [Chitchyan].
