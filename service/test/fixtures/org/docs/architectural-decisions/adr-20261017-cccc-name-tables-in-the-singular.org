@@ -1,0 +1,10 @@
+* ADR-20261017-cccc Name tables in the singular
+:PROPERTIES:
+:STATUS: Accepted
+:END:
+** Context
+Names drifted.
+** Decision
+We will name each table in the singular.
+** Consequences
+Old tables are renamed.

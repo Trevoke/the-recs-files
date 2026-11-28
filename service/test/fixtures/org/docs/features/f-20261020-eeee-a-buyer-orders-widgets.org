@@ -1,0 +1,15 @@
+* F-20261020-eeee A buyer orders widgets
+:PROPERTIES:
+:STATUS: Accepted
+:SUPERSEDES: [[./f-20261015-dddd-a-buyer-orders-a-widget.org][F-20261015-dddd: A buyer orders a widget]]
+:END:
+1. When a buyer orders each
+   [[../ubiquitous-language/ul-20261015-aaaa-widget.org][UL-20261015-aaaa: Widget]]
+   they picked, the shop shall reserve it.
+   - The one where Ola orders two
+     Ola has an empty basket.
+     1. Ola orders two widgets.
+     2. The shop reserves both.
+2. If a widget is sold out, then the shop shall refuse the order, as
+   [[./f-20261015-dddd-a-buyer-orders-a-widget.org][F-20261015-dddd §2: A buyer orders a widget]]
+   did.

@@ -1,0 +1,14 @@
+* ADR-20261016-bbbb Keep widgets in one table
+:PROPERTIES:
+:STATUS: Accepted
+:END:
+** Context
+Each
+[[../ubiquitous-language/ul-20261015-aaaa-widget.org][UL-20261015-aaaa: Widget]]
+had a table of its own.
+** Decision
+We will keep every widget in one table, as
+[[./adr-20261017-cccc-name-tables-in-the-singular.org][ADR-20261017-cccc: Name tables in the singular]]
+names it.
+** Consequences
+One migration moves them.
