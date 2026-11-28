@@ -9,8 +9,8 @@ The order of work. `rework.org` holds the record keeper's decisions alone.
 - Dissolve the 14 standing feature records as early as possible (record
   keeper, 2026-11-28). The dissolution map is being drafted to
   `rework-material/drafts/dissolve/map.md`.
-- Change 1 (successors to `ADR-20261015-0v6s: Records are written in org`)
-  is being revised for the projection decision.
+- Change 1 is revised for the projection decision: five records now, with
+  `Answer a projection as a read of the service, and keep none as a file`.
 - Show the record keeper changes 1, 2 and 3 for agreement. Nothing has been
   proposed yet.
 
@@ -28,6 +28,8 @@ The order of work. `rework.org` holds the record keeper's decisions alone.
 - `rework.org` line on renaming `UL-20261015-jvrn: Term` "a clarification of
   its title" against "No clarify".
 - "Point of the records" as a UL term.
+- Where the grouping of UL terms under bounded contexts lives, now a projection is a flat read (`ADR-20261015-dytn` line 16).
+- `docs/vision.org` lines 5-7, "read through a projection named after it".
 - From the load: extension sub-steps as keys; CALLS against CITES; parts not
   loaded (triggers, guarantees, interests, examples).
 - The Cypher read endpoint applying "Accepted, as of P"; citation edges

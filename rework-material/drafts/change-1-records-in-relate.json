@@ -66,12 +66,12 @@
     "id": "ADR-20261128-1kjw",
     "kind": "ADR",
     "title": "Write the knowledge base in org",
-    "text": "** Context\nThe knowledge base holds what the project has established about its subject\nand its tools, each entry under a heading that says what it establishes, and\nis cited by that heading. Its entries stay files in the repository.\n[PLACEHOLDER: whether the projections are carried here too; see the question\non change 1.]\n** Decision\nWe will write the knowledge base in org.\n** Consequences\nThe skills stay in markdown, which the skill format requires. Views that\nrender only markdown show org less well. Org ends a heading, a property, a\ntable row and a keyword line at the end of the line, and breaks a link's\ntarget at a line break, so each is written on one line however long it runs.\n",
+    "text": "** Context\nThe knowledge base holds what the project has established about its subject\nand its tools, each entry under a heading that says what it establishes, and\nis cited by that heading. Its entries stay files in the repository.\n** Decision\nWe will write the knowledge base in org.\n** Consequences\nThe skills stay in markdown, which the skill format requires. Views that\nrender only markdown show org less well. Org ends a heading, a property, a\ntable row and a keyword line at the end of the line, and breaks a link's\ntarget at a line break, so each is written on one line however long it runs.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The knowledge base holds what the project has established about its subject\nand its tools, each entry under a heading that says what it establishes, and\nis cited by that heading. Its entries stay files in the repository.\n[PLACEHOLDER: whether the projections are carried here too; see the question\non change 1.]\n"
+        "text": "The knowledge base holds what the project has established about its subject\nand its tools, each entry under a heading that says what it establishes, and\nis cited by that heading. Its entries stay files in the repository.\n"
       },
       {
         "kind": "Section",
@@ -173,6 +173,87 @@
         "to": "ADR-20261128-dpfk",
         "from": "Context",
         "sections": []
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "ADR-20261128-vmdx",
+    "kind": "ADR",
+    "title": "Answer a projection as a read of the service, and keep none as a file",
+    "text": "** Context\nA projection lists one category's records, and was kept as a file in the\nrepository, a line to a record. The records live in the records database, and\nthe service answers every read of it. A file that lists records holds a copy\nof them in git, to be kept in step with the records database.\n** Decision\nWe will answer a projection as a read of the service: the record names of\none category's standing records, in identifier order, or, when the read asks\nfor them, of its proposed records. We will keep no projection as a file.\n** Consequences\nA record change writes no line of a projection, and a projection is as\ncurrent as the records database. A projection holds record names alone. No\nfile in the repository lists records, and a category's records are listed\nonly while the service is up.\n",
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "A projection lists one category's records, and was kept as a file in the\nrepository, a line to a record. The records live in the records database, and\nthe service answers every read of it. A file that lists records holds a copy\nof them in git, to be kept in step with the records database.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will answer a projection as a read of the service: the record names of\none category's standing records, in identifier order, or, when the read asks\nfor them, of its proposed records. We will keep no projection as a file.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "A record change writes no line of a projection, and a projection is as\ncurrent as the records database. A projection holds record names alone. No\nfile in the repository lists records, and a category's records are listed\nonly while the service is up.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-xjgm",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-0x9q",
+        "from": "Context",
+        "sections": []
+      },
+      {
+        "to": "ADR-20261128-dpfk",
+        "from": "Context",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-xjgm",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-xjgm",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "from": "Consequences"
       }
     ],
     "supersedes": []
