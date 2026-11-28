@@ -30,7 +30,7 @@ The order of work. `rework.org` holds the record keeper's decisions alone.
 - `rework.org` line on renaming `UL-20261015-jvrn: Term` "a clarification of
   its title" against "No clarify".
 - "Point of the records" as a UL term.
-- Where the grouping of UL terms under bounded contexts lives, now a projection is a flat read (`ADR-20261015-dytn` line 16).
+- Service and recs-db: the UL projection in two tiers (bounded contexts, then one context's terms), once its feature is written. Open: how a UL term belongs to its bounded context in the graph.
 - `docs/vision.org` lines 5-7, "read through a projection named after it".
 - From the load: extension sub-steps as keys; CALLS against CITES; parts not
   loaded (triggers, guarantees, interests, examples).
