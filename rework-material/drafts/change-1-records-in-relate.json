@@ -99,22 +99,22 @@
     "id": "ADR-20261128-dpfk",
     "kind": "ADR",
     "title": "One service owns the records database, and every read and write goes through it",
-    "text": "** Context\nThe records are for a team: teammates and their agents read the records and\npropose record changes at the same time. Relate lets one connection open a\nstore for writing and refuses a second with =storage locked=. =relate serve=\nserves one store over Bolt, MCP and HTTP. Two writers that write one node\nconflict, and one must retry; a long write beside a steady stream of short\nones keeps losing. A filter that every client must remember to apply is one\nsome client forgets.\n** Decision\nWe will run =relate serve --bolt= as the one writer of the records database,\nand put one small service in front of it as its only client. The service\napplies record changes one at a time, refuses a change that breaks a write\nrule whatever client sent it, and answers every read, applying \"Accepted, as\nof P\" itself. recs-db is the service's client: for every command, read or\nwrite, it sends a request to the service and shows the answer.\n** Consequences\nRecord changes are applied in order, each tracked, and no writer retries\nagainst another. Every client meets the same write rules and reads through\nthe same filter, so no one has to remember it. The service is one more\nprocess to run, and no one reads or changes the records while it is down.\nrecs-db holds no rule of its own, so a rule changes in the service alone.\n",
+    "text": "** Context\nThe records are for a team: teammates and their agents read the records and\npropose record changes at the same time. Relate lets one connection open a\nstore for writing and refuses a second with =storage locked=. =relate serve=\nserves one store over Bolt, MCP and HTTP. Two writers that write one node\nconflict, and one must retry; a long write beside a steady stream of short\nones keeps losing. A rule that every client must remember to apply is one\nsome client forgets.\n** Decision\nWe will run =relate serve --bolt= as the one writer of the records database,\nand put one small service in front of it as its only client. The service\napplies record changes one at a time, and holds the write rules and the\nreads, so every client that sends it a request meets the same ones. recs-db\nis the service's client and reaches the records only through it.\n** Consequences\nRecord changes are applied in order, each tracked, and no writer retries\nagainst another. Every client meets the same write rules and the same reads,\nso no one has to remember them. The service is one more process to run, and\nno one reads or changes the records while it is down. recs-db holds no rule\nof its own, so a rule changes in the service alone.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The records are for a team: teammates and their agents read the records and\npropose record changes at the same time. Relate lets one connection open a\nstore for writing and refuses a second with =storage locked=. =relate serve=\nserves one store over Bolt, MCP and HTTP. Two writers that write one node\nconflict, and one must retry; a long write beside a steady stream of short\nones keeps losing. A filter that every client must remember to apply is one\nsome client forgets.\n"
+        "text": "The records are for a team: teammates and their agents read the records and\npropose record changes at the same time. Relate lets one connection open a\nstore for writing and refuses a second with =storage locked=. =relate serve=\nserves one store over Bolt, MCP and HTTP. Two writers that write one node\nconflict, and one must retry; a long write beside a steady stream of short\nones keeps losing. A rule that every client must remember to apply is one\nsome client forgets.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will run =relate serve --bolt= as the one writer of the records database,\nand put one small service in front of it as its only client. The service\napplies record changes one at a time, refuses a change that breaks a write\nrule whatever client sent it, and answers every read, applying \"Accepted, as\nof P\" itself. recs-db is the service's client: for every command, read or\nwrite, it sends a request to the service and shows the answer.\n"
+        "text": "We will run =relate serve --bolt= as the one writer of the records database,\nand put one small service in front of it as its only client. The service\napplies record changes one at a time, and holds the write rules and the\nreads, so every client that sends it a request meets the same ones. recs-db\nis the service's client and reaches the records only through it.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Record changes are applied in order, each tracked, and no writer retries\nagainst another. Every client meets the same write rules and reads through\nthe same filter, so no one has to remember it. The service is one more\nprocess to run, and no one reads or changes the records while it is down.\nrecs-db holds no rule of its own, so a rule changes in the service alone.\n"
+        "text": "Record changes are applied in order, each tracked, and no writer retries\nagainst another. Every client meets the same write rules and the same reads,\nso no one has to remember them. The service is one more process to run, and\nno one reads or changes the records while it is down. recs-db holds no rule\nof its own, so a rule changes in the service alone.\n"
       }
     ],
     "cites": [
@@ -130,11 +130,6 @@
       },
       {
         "to": "UL-20261015-4pyj",
-        "rel": "USES",
-        "from": "Decision"
-      },
-      {
-        "to": "UL-20261015-x3nr",
         "rel": "USES",
         "from": "Decision"
       }
@@ -173,87 +168,6 @@
         "to": "ADR-20261128-dpfk",
         "from": "Context",
         "sections": []
-      }
-    ],
-    "supersedes": []
-  },
-  {
-    "id": "ADR-20261128-vmdx",
-    "kind": "ADR",
-    "title": "Answer a projection as a read of the service, and keep none as a file",
-    "text": "** Context\nA projection lists one category's records, and was kept as a file in the\nrepository, a line to a record. The records live in the records database, and\nthe service answers every read of it. A file that lists records holds a copy\nof them in git, to be kept in step with the records database.\n** Decision\nWe will answer a projection as a read of the service: the record names of\none category's standing records, in identifier order, or, when the read asks\nfor them, of its proposed records. We will keep no projection as a file.\n** Consequences\nA record change writes no line of a projection, and a projection is as\ncurrent as the records database. A projection holds record names alone. No\nfile in the repository lists records, and a category's records are listed\nonly while the service is up.\n",
-    "parts": [
-      {
-        "kind": "Section",
-        "key": "Context",
-        "text": "A projection lists one category's records, and was kept as a file in the\nrepository, a line to a record. The records live in the records database, and\nthe service answers every read of it. A file that lists records holds a copy\nof them in git, to be kept in step with the records database.\n"
-      },
-      {
-        "kind": "Section",
-        "key": "Decision",
-        "text": "We will answer a projection as a read of the service: the record names of\none category's standing records, in identifier order, or, when the read asks\nfor them, of its proposed records. We will keep no projection as a file.\n"
-      },
-      {
-        "kind": "Section",
-        "key": "Consequences",
-        "text": "A record change writes no line of a projection, and a projection is as\ncurrent as the records database. A projection holds record names alone. No\nfile in the repository lists records, and a category's records are listed\nonly while the service is up.\n"
-      }
-    ],
-    "cites": [
-      {
-        "to": "UL-20261015-xjgm",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
-        "to": "UL-20261015-0twc",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
-        "to": "ADR-20261128-0x9q",
-        "from": "Context",
-        "sections": []
-      },
-      {
-        "to": "ADR-20261128-dpfk",
-        "from": "Context",
-        "sections": []
-      },
-      {
-        "to": "UL-20261015-xjgm",
-        "rel": "USES",
-        "from": "Decision"
-      },
-      {
-        "to": "UL-20261028-wm45",
-        "rel": "USES",
-        "from": "Decision"
-      },
-      {
-        "to": "UL-20261015-b7wy",
-        "rel": "USES",
-        "from": "Decision"
-      },
-      {
-        "to": "UL-20261015-qzvs",
-        "rel": "USES",
-        "from": "Decision"
-      },
-      {
-        "to": "UL-20261015-4pyj",
-        "rel": "USES",
-        "from": "Consequences"
-      },
-      {
-        "to": "UL-20261015-xjgm",
-        "rel": "USES",
-        "from": "Consequences"
-      },
-      {
-        "to": "UL-20261028-wm45",
-        "rel": "USES",
-        "from": "Consequences"
       }
     ],
     "supersedes": []

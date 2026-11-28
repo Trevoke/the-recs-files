@@ -2,7 +2,11 @@
 
 One change: both successors of 0v6s must be written in the same change, since the service refuses a successor to a record no longer Accepted.
 
-The projection question is settled (record keeper, 2026-11-28, option (a)): a projection is a read the service answers and no projection is kept as a file. `ADR-20261128-1kjw` carries the knowledge base alone, and `ADR-20261128-vmdx` carries the projection decision; the sentences the decision falsifies are listed at the end.
+The projection question is settled (record keeper, 2026-11-28, option (a)): a projection is a read the service answers and no projection is kept as a file. `ADR-20261128-1kjw` carries the knowledge base alone.
+
+The projection is not an architectural decision (record keeper, 2026-11-28): it is a feature of the system, and the architectural decision is that the records are stored in the graph (`ADR-20261128-0x9q`). The draft `ADR-20261128-vmdx: Answer a projection as a read of the service, and keep none as a file` is removed from this change, in this file and in the `.json`. Its behaviour lands in the use case and spokes outlined in the report (a use case for reading a category's records, and its UI record); nothing of that is drafted yet, since the form of a use case is not agreed. The sentences the projection decision falsifies are kept at the end of this file, and now fall to that projection feature, not to any record of this change. This change is four records: `0x9q`, `1kjw`, `dpfk`, `2r7w`.
+
+`ADR-20261128-dpfk` is cut back to its pattern and its why (see its section).
 
 ## ADR-20261128-0x9q: Store the records in a Relate database of their own, apart from the repository
 
@@ -72,47 +76,43 @@ Edges:
 
 - from §Context: uses UL-20261015-aycy
 
-## ADR-20261128-vmdx: Answer a projection as a read of the service, and keep none as a file
+## ADR-20261128-dpfk: One service owns the records database, and every read and write goes through it
 
 Status on proposal: Proposed
 
+After (the ruling's test applied, 2026-11-28):
+
 ```org
-* ADR-20261128-vmdx Answer a projection as a read of the service, and keep none as a file
+* ADR-20261128-dpfk One service owns the records database, and every read and write goes through it
 ** Context
-A projection lists one category's records, and was kept as a file in the
-repository, a line to a record. The records live in the records database, and
-the service answers every read of it. A file that lists records holds a copy
-of them in git, to be kept in step with the records database.
+The records are for a team: teammates and their agents read the records and
+propose record changes at the same time. Relate lets one connection open a
+store for writing and refuses a second with =storage locked=. =relate serve=
+serves one store over Bolt, MCP and HTTP. Two writers that write one node
+conflict, and one must retry; a long write beside a steady stream of short
+ones keeps losing. A rule that every client must remember to apply is one
+some client forgets.
 ** Decision
-We will answer a projection as a read of the service: the record names of
-one category's standing records, in identifier order, or, when the read asks
-for them, of its proposed records. We will keep no projection as a file.
+We will run =relate serve --bolt= as the one writer of the records database,
+and put one small service in front of it as its only client. The service
+applies record changes one at a time, and holds the write rules and the
+reads, so every client that sends it a request meets the same ones. recs-db
+is the service's client and reaches the records only through it.
 ** Consequences
-A record change writes no line of a projection, and a projection is as
-current as the records database. A projection holds record names alone. No
-file in the repository lists records, and a category's records are listed
-only while the service is up.
+Record changes are applied in order, each tracked, and no writer retries
+against another. Every client meets the same write rules and the same reads,
+so no one has to remember them. The service is one more process to run, and
+no one reads or changes the records while it is down. recs-db holds no rule
+of its own, so a rule changes in the service alone.
 ```
 
 Edges:
 
-- from §Context: uses UL-20261015-xjgm
 - from §Context: uses UL-20261015-0twc
-- from §Context: cites ADR-20261128-0x9q
-- from §Context: cites ADR-20261128-dpfk
-- from §Decision: uses UL-20261015-xjgm
-- from §Decision: uses UL-20261028-wm45
-- from §Decision: uses UL-20261015-b7wy
-- from §Decision: uses UL-20261015-qzvs
-- from §Consequences: uses UL-20261015-4pyj
-- from §Consequences: uses UL-20261015-xjgm
-- from §Consequences: uses UL-20261028-wm45
+- from §Context: uses UL-20261015-4pyj
+- from §Decision: uses UL-20261015-4pyj
 
-Why a record of its own, and not a sentence in `ADR-20261128-0x9q`'s Consequences: `0x9q` decides where the records are stored, and its Consequences already say "a record is read from the records database". Whether a projection is a read or a file was a choice between two options (the record keeper chose (a), 2026-11-28), and it changes for its own reason: a successor to `vmdx` would change how a category is listed, a successor to `0x9q` would change where records are stored. `0x9q` is left as drafted.
-
-## ADR-20261128-dpfk: One service owns the records database, and every read and write goes through it
-
-Status on proposal: Proposed
+Before:
 
 ```org
 * ADR-20261128-dpfk One service owns the records database, and every read and write goes through it
@@ -139,12 +139,17 @@ process to run, and no one reads or changes the records while it is down.
 recs-db holds no rule of its own, so a rule changes in the service alone.
 ```
 
-Edges:
+Cut, and where each piece goes (test: describing it names a verb, an argument or a sequence of events, so it is behaviour; in the new shape behaviour is a use case and its spokes):
 
-- from §Context: uses UL-20261015-0twc
-- from §Context: uses UL-20261015-4pyj
-- from §Decision: uses UL-20261015-4pyj
-- from §Decision: uses UL-20261015-x3nr
+- "refuses a change that breaks a write rule whatever client sent it": a refusal is an extension at the step that detects it (`rework.org`, "Shape of the Stone reshape"), so it goes to an extension at the step that sends the change, in the use case successors of `UW-20261014-8c8f: Create a record`, `UW-20261014-wewg: Supersede a record` and `UW-20261014-zb7e: Retire a record`; each write rule (`service/priv/rules/`) is a business rule those extensions cite, and the text a person reads on the refusal is a UI record. What stays in the ADR is where the rules are held: in the service, so every client meets the same ones.
+- "answers every read, applying \"Accepted, as of P\" itself": what a read gives is behaviour. "Accepted, as of P" goes to a business rule (the one that defines the records as of a point, cut from `ADR-20261128-szsy` in change 2), cited by the steps of the read use case outlined in the report. What stays is that every read goes through the service.
+- "for every command, read or write, it sends a request to the service and shows the answer": a sequence, and "shows the answer" is what recs-db prints, a UI record. What stays is that recs-db reaches the records only through the service.
+- Context, "A filter that every client must remember to apply": "filter" named the cut behaviour; the why now reads "A rule that every client must remember to apply", which covers write rules and reads alike.
+- Consequences, "reads through the same filter, so no one has to remember it": now "the same reads, so no one has to remember them".
+
+Kept as pattern, a judgement for the record keeper to check: "applies record changes one at a time" names no actor outside the system (triage Q1: how the inside is built); its outside effect, one stamp per change, is in `ADR-20261128-qd7w`.
+
+Edge dropped: §Decision uses UL-20261015-x3nr (Accepted), which only the cut sentence used.
 
 ## ADR-20261128-2r7w: Write the records service in Elixir
 
@@ -169,7 +174,9 @@ Edges:
 - from §Context: uses UL-20261015-4pyj
 - from §Context: cites ADR-20261128-dpfk
 
-## Sentences the projection decision falsifies, with their replacements
+## Sentences the projection feature falsifies, with their replacements
+
+These fall to the projection feature, not to this change. They were listed for the removed `ADR-20261128-vmdx`; no record of this change falsifies them now, and none is replaced when this change is accepted. Each is replaced in the change that brings in the projection feature's records (the read use case and its spokes), or in the successor that dissolves the feature or user workflow that holds it (see `dissolve/map.md`). The wording below stands as the candidate replacement, unchanged except where the two-tier UL read (record keeper, 2026-11-28) changes it.
 
 Decision (record keeper, 2026-11-28, option (a)): a projection is a read the service answers, the record names of one category's standing records, or of its proposed records when asked for them; no projection is kept as a file. The quotes are exact, from the files under `docs/` and from `AGENTS.md` as they stand. A record that changes a requirement or a step is superseded (see change 2); the replacement wording below is what its successor carries, and the old file keeps its text. The replacements for the wording about a record being "a file" are the other items of this change's list (`ADR-20261128-0x9q`), not this one: they are left as the old text has them.
 
@@ -399,13 +406,14 @@ The listing of every standing or proposed record in one category, in
 identifier order, named after the category.
 ```
 
-Replacement (the term stays; the definition is a read; "identifier order" is kept from the old definition and from `Reads.projection`'s `ORDER BY id`):
+Replacement (revised 2026-11-28 after the ruling; the term stays). A UL record says what a word means and nothing about behaviour, and a word that would be retired by a change of realization is not ubiquitous language, so the earlier candidate ("The read the service answers with ...") put a mechanism and a flag into the definition. What the read takes and gives (proposed records on request, as of a point, the ubiquitous language in two tiers) belongs to the projection feature's use case. Candidate:
 
 ```
-The read the service answers with the record names of one category's standing
-records, in identifier order, or, when it is asked for them, of its proposed
-records.
+The listing of one category's standing records by their record names, named
+after the category.
 ```
+
+"In identifier order" is left out as the order the read gives, which is the projection feature's to say (its UI record); whether the definition keeps it is the record keeper's call.
 
 ### `AGENTS.md`
 
@@ -556,7 +564,7 @@ record with a UL identifier, in a file of its own and titled with the term. The
 projection lists the terms grouped under their bounded contexts.
 ```
 
-Replacement: `The projection lists the terms.` The grouping under bounded contexts has no place in a read that gives record names alone; see the question below.
+Replacement: none needed. The record keeper settled the grouping on 2026-11-28: the ubiquitous language projection is read in two tiers, the bounded contexts first, then one bounded context's UL terms, so "grouped under their bounded contexts" holds of the read. How a UL term belongs to its bounded context in the graph is open (see the report).
 
 `docs/architectural-decisions/adr-20261026-77gd-identify-a-record-by-the-date-it-was-drafted-and-four-random-characters.org`, lines 20-22, §Consequences (`ADR-20261026-77gd: Identify a record by the date it was drafted and four random characters`):
 

@@ -3,7 +3,7 @@
     "id": "ADR-20261128-zvqv",
     "kind": "ADR",
     "title": "Every change to a record supersedes it",
-    "text": "** Context\nA record's text is what the record keeper agreed to, and records, code and\nplans cite it. An edit in place changes what each citation meant without\nanyone agreeing to the new meaning, and loses what the record once decided.\nSome changes only bring a record's wording closer to its intent. Nygard's\nrecords are never edited; a superseded one stays, and points at its\nsuccessor.\n** Decision\nWe will make every change to a record, its title and its wording included,\nas a new record that supersedes the old, and never reuse a record's\nidentifier. We will never edit a record once it is written.\n** Consequences\nEvery record the project has had stays readable, beside what replaced it,\nand a record's status is the only thing about it that changes. A supersede\nsweeps the old record's citations to its successors. A change that only\nbrings wording closer to its intent is a supersede, and there is no\nclarification. The record keeper no longer decides whether an edit keeps a\nrecord's intent, and the agent no longer assesses it.\n",
+    "text": "** Context\nA record's text is what the record keeper agreed to, and records, code and\nplans cite it. An edit in place changes what each citation meant without\nanyone agreeing to the new meaning, and loses what the record once decided.\nSome changes only bring a record's wording closer to its intent. Nygard's\nrecords are never edited; a superseded one stays, and points at its\nsuccessor.\n** Decision\nWe will make every change to a record, its title and its wording included,\nas a new record that supersedes the old. We will never edit a record once it\nis written.\n** Consequences\nEvery record the project has had stays readable, beside what replaced it,\nand a record's status is the only thing about it that changes. A change that\nonly brings wording closer to its intent is a supersede, and there is no\nclarification.\n",
     "parts": [
       {
         "kind": "Section",
@@ -13,12 +13,12 @@
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will make every change to a record, its title and its wording included,\nas a new record that supersedes the old, and never reuse a record's\nidentifier. We will never edit a record once it is written.\n"
+        "text": "We will make every change to a record, its title and its wording included,\nas a new record that supersedes the old. We will never edit a record once it\nis written.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Every record the project has had stays readable, beside what replaced it,\nand a record's status is the only thing about it that changes. A supersede\nsweeps the old record's citations to its successors. A change that only\nbrings wording closer to its intent is a supersede, and there is no\nclarification. The record keeper no longer decides whether an edit keeps a\nrecord's intent, and the agent no longer assesses it.\n"
+        "text": "Every record the project has had stays readable, beside what replaced it,\nand a record's status is the only thing about it that changes. A change that\nonly brings wording closer to its intent is a supersede, and there is no\nclarification.\n"
       }
     ],
     "cites": [
@@ -43,19 +43,9 @@
         "from": "Decision"
       },
       {
-        "to": "UL-20261026-3m08",
-        "rel": "USES",
-        "from": "Decision"
-      },
-      {
         "to": "UL-20261028-chtt",
         "rel": "USES",
         "from": "Decision"
-      },
-      {
-        "to": "UL-20261015-hw61",
-        "rel": "USES",
-        "from": "Consequences"
       },
       {
         "to": "UL-20261015-5wrg",
@@ -64,16 +54,6 @@
       },
       {
         "to": "UL-20261015-yr9q",
-        "rel": "USES",
-        "from": "Consequences"
-      },
-      {
-        "to": "UL-20261015-5dhq",
-        "rel": "USES",
-        "from": "Consequences"
-      },
-      {
-        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "Consequences"
       }
@@ -86,7 +66,7 @@
     "id": "ADR-20261128-qd7w",
     "kind": "ADR",
     "title": "Write each record change to the records database under one stamp of its own",
-    "text": "** Context\nA record change writes one or more records and the status changes it makes,\noften with successors to the records whose sentences it falsifies. A record\nnever changes once written; only its status does. Git holds no records, so\nno commit marks when the truth changed. Other work, such as code, skill text\nor a plan, goes on in the repository at the same time.\n** Decision\nWe will write each record change to the records database as one change under\none stamp. Every record it writes carries the stamp as =recorded_at=; every\nstatus change it makes is a status-change node of its own, linked from its\nrecord, at the stamp. Edges carry no time. A change is everything recorded\nat its stamp. We will write a proposal in a change of its own, before the\nchange that accepts or rejects it.\n** Consequences\nEvery change to the truth has a single point in time, found by its stamp,\nand the records can be read as they stood at any stamp. Records changed\ntogether share one stamp, so no change node and no second numbering is\nneeded. A record change never rides along with code. The history of the\nrecords is in the records database alone, and is lost with it.\n",
+    "text": "** Context\nA record change writes one or more records and the status changes it makes,\noften with successors to the records whose sentences it falsifies. A record\nnever changes once written; only its status does. Git holds no records, so\nno commit marks when the truth changed. Other work, such as code, skill text\nor a plan, goes on in the repository at the same time.\n** Decision\nWe will write each record change to the records database as one change under\none stamp. Every record it writes carries the stamp as =recorded_at=; every\nstatus change it makes is a status-change node of its own, linked from its\nrecord, at the stamp. Edges carry no time. A change is everything recorded\nat its stamp.\n** Consequences\nEvery change to the truth has a single point in time, found by its stamp,\nand the records can be read as they stood at any stamp. Records changed\ntogether share one stamp, so no change node and no second numbering is\nneeded. A record change never rides along with code. The history of the\nrecords is in the records database alone, and is lost with it.\n",
     "parts": [
       {
         "kind": "Section",
@@ -96,7 +76,7 @@
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will write each record change to the records database as one change under\none stamp. Every record it writes carries the stamp as =recorded_at=; every\nstatus change it makes is a status-change node of its own, linked from its\nrecord, at the stamp. Edges carry no time. A change is everything recorded\nat its stamp. We will write a proposal in a change of its own, before the\nchange that accepts or rejects it.\n"
+        "text": "We will write each record change to the records database as one change under\none stamp. Every record it writes carries the stamp as =recorded_at=; every\nstatus change it makes is a status-change node of its own, linked from its\nrecord, at the stamp. Edges carry no time. A change is everything recorded\nat its stamp.\n"
       },
       {
         "kind": "Section",
@@ -136,16 +116,6 @@
         "from": "Decision"
       },
       {
-        "to": "UL-20261015-qzvs",
-        "rel": "USES",
-        "from": "Decision"
-      },
-      {
-        "to": "UL-20261015-x3nr",
-        "rel": "USES",
-        "from": "Decision"
-      },
-      {
         "to": "ADR-20261128-zvqv",
         "from": "Context",
         "sections": [
@@ -161,7 +131,7 @@
     "id": "ADR-20261128-szsy",
     "kind": "ADR",
     "title": "Take the point of the records from Relate's clock, to the nanosecond, as a string",
-    "text": "** Context\nA record change needs a stamp that orders it among all the others, and the\nrecords need a point a realization can name. Relate numbers each committed\nwrite =relate:<n>=; the number has gaps, only a committed write returns it,\nno procedure reads it, and a copied store forks it. Relate's\n=datetime.statement()= reads one wall-clock instant, pinned when the\nstatement starts, to the nanosecond. A wall clock can step back. Python's\n=datetime= carries only microseconds.\n** Decision\nWe will take each change's stamp from =datetime.statement()=, through one\nclock node that holds the last stamp: the change takes the clock's reading,\nor the last stamp plus one nanosecond where the reading has not passed it,\nand sets it on the clock node, once per change. That stamp is the point of\nthe records, carried as a string to the nanosecond, as\n=2026-11-26T10:14:07.512309826Z=.\n** Consequences\nStamps strictly increase even when the wall clock steps back. Every change\nwrites the clock node, so two changes written at once conflict, and stamp\norder follows commit order. A point passed through a client that keeps only\nmicroseconds would lose its last three digits, so it is passed as a string.\nThe records as of a point P are the records recorded by P whose latest\nstatus change at or before P is Accepted, with their edges to records\nrecorded by P.\n",
+    "text": "** Context\nA record change needs a stamp that orders it among all the others, and the\nrecords need a point a realization can name. Relate numbers each committed\nwrite =relate:<n>=; the number has gaps, only a committed write returns it,\nno procedure reads it, and a copied store forks it. Relate's\n=datetime.statement()= reads one wall-clock instant, pinned when the\nstatement starts, to the nanosecond. A wall clock can step back. Python's\n=datetime= carries only microseconds.\n** Decision\nWe will take each change's stamp from =datetime.statement()=, through one\nclock node that holds the last stamp: the change takes the clock's reading,\nor the last stamp plus one nanosecond where the reading has not passed it,\nand sets it on the clock node, once per change. That stamp is the point of\nthe records, kept to the nanosecond and passed as a string.\n** Consequences\nStamps strictly increase even when the wall clock steps back. Every change\nwrites the clock node, so two changes written at once conflict, and stamp\norder follows commit order. A point passed through a client that keeps only\nmicroseconds would lose its last three digits, so it is passed as a string.\n",
     "parts": [
       {
         "kind": "Section",
@@ -171,12 +141,12 @@
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will take each change's stamp from =datetime.statement()=, through one\nclock node that holds the last stamp: the change takes the clock's reading,\nor the last stamp plus one nanosecond where the reading has not passed it,\nand sets it on the clock node, once per change. That stamp is the point of\nthe records, carried as a string to the nanosecond, as\n=2026-11-26T10:14:07.512309826Z=.\n"
+        "text": "We will take each change's stamp from =datetime.statement()=, through one\nclock node that holds the last stamp: the change takes the clock's reading,\nor the last stamp plus one nanosecond where the reading has not passed it,\nand sets it on the clock node, once per change. That stamp is the point of\nthe records, kept to the nanosecond and passed as a string.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Stamps strictly increase even when the wall clock steps back. Every change\nwrites the clock node, so two changes written at once conflict, and stamp\norder follows commit order. A point passed through a client that keeps only\nmicroseconds would lose its last three digits, so it is passed as a string.\nThe records as of a point P are the records recorded by P whose latest\nstatus change at or before P is Accepted, with their edges to records\nrecorded by P.\n"
+        "text": "Stamps strictly increase even when the wall clock steps back. Every change\nwrites the clock node, so two changes written at once conflict, and stamp\norder follows commit order. A point passed through a client that keeps only\nmicroseconds would lose its last three digits, so it is passed as a string.\n"
       }
     ],
     "cites": [
@@ -196,61 +166,8 @@
         "from": "Context"
       },
       {
-        "to": "UL-20261015-0twc",
-        "rel": "USES",
-        "from": "Consequences"
-      },
-      {
-        "to": "UL-20261015-x3nr",
-        "rel": "USES",
-        "from": "Consequences"
-      },
-      {
         "to": "ADR-20261128-qd7w",
         "from": "Decision",
-        "sections": [
-          "Decision"
-        ]
-      }
-    ],
-    "supersedes": []
-  },
-  {
-    "id": "ADR-20261128-hqcr",
-    "kind": "ADR",
-    "title": "Name the point of the records on the commit that brings the code up to it",
-    "text": "** Context\nA realization matches the records as of a point. How it names that point\ndepends on its realization modality. With code in git, the commits that\nbring the code up to a point may each move only part of the way.\n** Decision\nWe will name the point of the records that code in git matches on the\ntop-level merge, rebase or squash commit that brings the code up to it.\n** Consequences\nThe commits in between name no point, and a reader takes the point from the\ncommit that brought the code up to it. Which records the code matches is\nread from the records database as of that point. [PLACEHOLDER: how the point\nis written on the commit; rework.org gives a squash commit's =Records:= line\nas an example only.]\n",
-    "parts": [
-      {
-        "kind": "Section",
-        "key": "Context",
-        "text": "A realization matches the records as of a point. How it names that point\ndepends on its realization modality. With code in git, the commits that\nbring the code up to a point may each move only part of the way.\n"
-      },
-      {
-        "kind": "Section",
-        "key": "Decision",
-        "text": "We will name the point of the records that code in git matches on the\ntop-level merge, rebase or squash commit that brings the code up to it.\n"
-      },
-      {
-        "kind": "Section",
-        "key": "Consequences",
-        "text": "The commits in between name no point, and a reader takes the point from the\ncommit that brought the code up to it. Which records the code matches is\nread from the records database as of that point. [PLACEHOLDER: how the point\nis written on the commit; rework.org gives a squash commit's =Records:= line\nas an example only.]\n"
-      }
-    ],
-    "cites": [
-      {
-        "to": "UL-20261015-rj8e",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
-        "to": "UL-20261015-jekq",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
-        "to": "ADR-20261128-szsy",
-        "from": "Context",
         "sections": [
           "Decision"
         ]

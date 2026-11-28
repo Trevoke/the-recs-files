@@ -11,8 +11,11 @@ The order of work. `rework.org` holds the record keeper's decisions alone.
   `rework-material/drafts/dissolve/map.md`, with 8 questions (Q1-Q8) for the
   record keeper. Q1 (all of a feature's successors in one change?) blocks
   dissolving use case by use case.
-- Change 1 is revised for the projection decision: five records now, with
-  `Answer a projection as a read of the service, and keep none as a file`.
+- Changes 1 and 2 are corrected against the placement test: change 1 has four
+  records, change 2 three. The projection ADR is gone (it is a feature), and
+  `Name the point of the records on the commit…` is cut whole (OPEN: a step
+  of the Realize use case, or an ADR). `dissolve/map.md` still cites the
+  removed projection ADR and sends material to `nz3v`'s successor: to refresh.
 - Show the record keeper changes 1, 2 and 3 for agreement. Nothing has been
   proposed yet.
 
@@ -22,6 +25,8 @@ The order of work. `rework.org` holds the record keeper's decisions alone.
   after changes 1–3.
 
 ## Open, for the record keeper to pick
+- Projection feature: outlined in `drafts/change-1-records-in-relate.md`. No edge links a UL term to its bounded context in the store.
+- Whether "a record is never edited" and "an identifier is never reused" are business rules, not ADRs.
 - References inside a record's text, now that records have no file
   (`ADR-20261026-y9zt: A record refers to another record by an org link to its file`).
 - What markup a record's text takes in the store.
