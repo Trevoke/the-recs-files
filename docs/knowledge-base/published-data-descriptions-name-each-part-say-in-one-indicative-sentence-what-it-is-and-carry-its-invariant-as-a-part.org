@@ -1,0 +1,436 @@
+#+TITLE: Published data descriptions name each part, say in one indicative sentence what it is, and carry its invariant as a part
+#+STARTUP: overview
+
+*What it establishes.* Nine published items, from the Lean 4 core library,
+mathlib, /Functional Programming in Lean/, the Lean and mathlib style
+guides, Cockburn and Volere, show how a data description is written for a
+reader. In Lean, a type is a =structure= (a thing made of named parts) or
+an =inductive= (a thing that is one of several cases), each part named and
+typed; a docstring of one sentence, in the indicative, says what the type
+is, and a docstring of one sentence on each field says what that part is.
+Where the data has a rule, the well-written definitions carry it as a field
+of its own, a proof (=valid=, =proof=), with its own docstring. The style
+guides ask for the indicative mood, a docstring on every definition, the
+meaning rather than the implementation, and UpperCamelCase names for types.
+Outside Lean, Cockburn writes data at three levels of precision
+(nicknames, field lists, field details and checks), each kept out of the
+use case and linked from it; Volere's data dictionary gives each entry a
+name, its content as a composition of other entries, and its type, with
+units or a pointer to where an element's values are listed. None of the
+Lean examples gives an example value in its docstring; the reading is
+short, and the type decides. The docstrings are where Lean keeps the
+reading, which bears on this project's choice to keep a data description's
+Lean free of comments and its description apart (=rework.org=, "Data
+descriptions").
+
+*On the sources.* A web retrieval of 2026-11-28. Every item was fetched
+with =curl= (the Lean and mathlib sources as raw files from GitHub, the
+style guides and the book as HTML, Cockburn and Volere as PDF) and is quoted
+from the saved copy, exactly; the PDFs were read through a =pdftotext=
+extraction. Lean code is Apache-2.0 and quoted whole where short;
+/Functional Programming in Lean/ is CC BY 4.0; Cockburn's draft and the
+Volere template are copyright and are excerpted. The date given is the
+file's copyright year, or the document's own date. The analysis under each
+item is this entry's.
+
+* Lean core: a date whose docstrings say what each part is and whose validity is a field
+
+Sofia Rodrigues, Lean FRO, =src/Std/Time/Date/PlainDate.lean= in
+=leanprover/lean4=, copyright 2024, Apache-2.0; the structure whole:
+
+#+begin_src lean
+/--
+`PlainDate` represents a date in the Year-Month-Day (YMD) format. It encapsulates the year, month,
+and day components, with validation to ensure the date is valid.
+-/
+@[ext]
+structure PlainDate where
+
+  /-- The year component of the date. It is represented as an `Offset` type from `Year`. -/
+  year : Year.Offset
+
+  /-- The month component of the date. It is represented as an `Ordinal` type from `Month`. -/
+  month : Month.Ordinal
+
+  /-- The day component of the date. It is represented as an `Ordinal` type from `Day`. -/
+  day : Day.Ordinal
+
+  /-- Validates the date by ensuring that the year, month, and day form a correct and valid date. -/
+  valid : year.Valid month day
+deriving Repr, DecidableEq
+#+end_src
+
+- The type's docstring: two sentences, what the thing is and what it is
+  made of. The second sentence already says what the fields say.
+- Each field: one sentence of what the part is, and a second that repeats
+  the type annotation ("represented as an =Offset= type from =Year="); the
+  second sentence is what the type already shows.
+- The rule: =valid= is a proof that the three parts form a real date. A
+  =PlainDate= cannot be built for 31 February; the rule is in the type, not
+  in a check beside it.
+- Left out: which calendar (the module docstring elsewhere names it), the
+  range of years, an example value.
+
+* Lean core: a duration whose sign rule is a field with its own docstring
+
+Same author, =src/Std/Time/Duration.lean=, copyright 2024, Apache-2.0; the
+structure whole:
+
+#+begin_src lean
+/--
+Represents a time interval with nanoseconds precision.
+-/
+@[ext]
+structure Duration where
+
+  /--
+  Second offset of the duration.
+  -/
+  second : Second.Offset
+
+  /--
+  Nanosecond span that ranges from -999999999 and 999999999
+  -/
+  nano : Nanosecond.Span
+
+  /--
+  Proof that the duration is valid, ensuring that the `second` and `nano` values are correctly related.
+  -/
+  proof : (second.val ≥ 0 ∧ nano.val ≥ 0) ∨ (second.val ≤ 0 ∧ nano.val ≤ 0)
+deriving Repr, DecidableEq
+#+end_src
+
+- The type: one sentence, seven words, what the thing is and its
+  precision.
+- The fields: a noun phrase each. =nano='s docstring states its range,
+  which its type =Nanosecond.Span= also enforces.
+- The rule: the two parts share a sign, stated in the proof field's type.
+  Its docstring says only that the parts are "correctly related"; the
+  reading says less than the Lean, and the Lean decides.
+
+* Lean core: JSON as one inductive of six cases, and a number as two fields
+
+Gabriel Ebner and Marc Huisinga, =src/Lean/Data/Json/Basic.lean=, copyright
+2019, Apache-2.0; two excerpts:
+
+#+begin_src lean
+/-- A decimal number represented as `mantissa * 10^-exponent`. -/
+structure JsonNumber where
+  mantissa : Int
+  exponent : Nat
+  deriving DecidableEq, Hashable
+#+end_src
+
+#+begin_src lean
+/-- A [JSON](https://www.json.org/json-en.html) value. -/
+inductive Json where
+  | null
+  | bool (b : Bool)
+  | num (n : JsonNumber)
+  | str (s : String)
+  | arr (elems : Array Json)
+  | obj (kvPairs : Std.TreeMap.Raw String Json)
+  deriving Inhabited
+#+end_src
+
+- =JsonNumber=: one sentence that gives the meaning of the two fields
+  together, as a formula; the fields carry no docstrings of their own,
+  because the formula names them.
+- =Json=: four words and a link to the outside definition. The six cases
+  are the description; the docstring hands the meaning to json.org rather
+  than restate it.
+- An inductive is the form for "one of several kinds"; each case names
+  only what that kind carries.
+
+* mathlib: an automaton whose docstring lists its parts by name
+
+Fox Thomson, Chris Wong, Rudy Peterson,
+=Mathlib/Computability/DFA.lean= in =leanprover-community/mathlib4=,
+copyright 2020, Apache-2.0; the structure whole:
+
+#+begin_src lean
+/-- A DFA is a set of states (`σ`), a transition function from state to state labelled by the
+  alphabet (`step`), a starting state (`start`) and a set of acceptance states (`accept`). -/
+structure DFA (α : Type u) (σ : Type v) where
+  /-- A transition function from state to state labelled by the alphabet. -/
+  step : σ → α → σ
+  /-- Starting state. -/
+  start : σ
+  /-- Set of acceptance states. -/
+  accept : Set σ
+#+end_src
+
+- The type's docstring is a definition by parts: "A DFA is …", each part
+  followed by its field name in parentheses.
+- Field docstrings shrink to noun phrases ("Starting state.").
+- The parameters =α= and =σ= are the alphabet and the states; the
+  docstring names =σ= and leaves =α= to "the alphabet".
+
+* Functional Programming in Lean: a structure introduced as a domain concept
+
+David Thrane Christiansen, /Functional Programming in Lean/, §1.4
+"Structures", first released by Microsoft in 2023, revised by Lean FRO,
+CC BY 4.0. The chapter opens:
+
+#+begin_quote
+Sometimes, a domain concept is a collection of other, simpler, concepts.
+In that case, it can be convenient to group these simpler components together into a single “package”, which can then be given a meaningful name.
+#+end_quote
+
+and gives the first example:
+
+#+begin_quote
+A Cartesian point is a structure with two Float fields, called x and y.
+#+end_quote
+
+#+begin_src lean
+structure Point where
+  x : Float
+  y : Float
+#+end_src
+
+and why two structures with the same data are kept apart:
+
+#+begin_quote
+Defining separate structures prevents API clients from confusing one for another.
+#+end_quote
+
+- The sentence before the code is the reading: what the thing is (a
+  Cartesian point), what it is made of (two fields), their names.
+- The book's =Point= has no docstring; the prose around it does the
+  docstring's work, as a tutorial does.
+- A separate type per concept, even where the data is the same, is the
+  book's reason for a structure at all; it is this project's "each type is
+  a data description of its own" (=rework.org=, "Data descriptions").
+
+* The Lean standard library style guide asks for the indicative mood and a docstring on every declaration
+
+=doc/std/style.md= in =leanprover/lean4=, retrieved from =master=,
+Apache-2.0; from "Documentation comments":
+
+#+begin_quote
+Declarations should be documented as required by the `docBlame` linter, which may be activated in a file using
+`set_option linter.missingDocs true` (we allow these to stay in the file).
+
+Single-line documentation comments should go on the same line as `/--`/`-/`, while multi-line documentation strings
+should have these delimiters on their own line, with the documentation comment itself unindented.
+
+Documentation comments must be written in the indicative mood. Use American orthography.
+#+end_quote
+
+From "Declaring structures", its example:
+
+#+begin_src lean
+/--
+A bitvector of the specified width.
+
+This is represented as the underlying `Nat` number in both the runtime
+and the kernel, inheriting all the special support for `Nat`.
+-/
+structure BitVec (w : Nat) where
+  /--
+  Constructs a `BitVec w` from a number less than `2^w`.
+  O(1), because we use `Fin` as the internal representation of a bitvector.
+  -/
+  ofFin ::
+  /--
+  Interprets a bitvector as a number less than `2^w`.
+  O(1), because we use `Fin` as the internal representation of a bitvector.
+  -/
+  toFin : Fin (2 ^ w)
+#+end_src
+
+=doc/std/naming.md=, "Naming convention for types":
+
+#+begin_quote
+When defining a type, i.e., a (possibly 0-ary) function whose codomain is Sort u for some u, it should be named in UpperCamelCase. Examples include `List`, and `List.IsPrefix`.
+
+When defining a predicate, prefix the name by `Is`, like in `List.IsPrefix`.
+#+end_quote
+
+- The type's docstring opens with a noun phrase of what the thing is ("A
+  bitvector of the specified width."), then a paragraph on its
+  representation. The style guide marks this section as one where Lean
+  core and mathlib differ.
+- Every declaration is documented, and a linter checks it.
+
+* The mathlib documentation guide asks for the meaning, allowed to lie slightly about the implementation
+
+mathlib, "Documentation style", =mathlib.org/contribute/doc.html=
+(moved there from =leanprover-community.github.io=); from "Doc strings":
+
+#+begin_quote
+Every definition and major theorem is required to have a doc string.
+#+end_quote
+
+#+begin_quote
+Doc strings should convey the mathematical meaning of the definition. They are allowed to lie
+slightly about the actual implementation.
+#+end_quote
+
+Its example:
+
+#+begin_src lean
+/-- If `q ≠ 0`, the `p`-adic norm of a rational `q` is `p ^ (-padicValRat p q)`.
+If `q = 0`, the `p`-adic norm of `q` is `0`. -/
+def padicNorm (p : ℕ) (q : ℚ) : ℚ :=
+  if q = 0 then 0 else (p : ℚ) ^ (-padicValRat p q)
+#+end_src
+
+- The docstring states the meaning case by case, one sentence a case,
+  each a definition ("the =p=-adic norm of … is …").
+- "Allowed to lie slightly": the reading is for a person; the code is
+  the authority. This project's rule (the Lean decides; a reading that
+  says less is a defect) is stricter on the reading than mathlib's.
+
+* Cockburn writes data at three levels of precision, out of the use case and linked from it
+
+Cockburn, /Writing Effective Use Cases/, draft ©1999, "Data descriptions"
+[d99 p.90–91]; excerpts:
+
+#+begin_quote
+I
+separate the information into three levels:
+     • Information nicknames - the first level of precision
+     • Field lists - the second level of precision
+     • Field details & checks - the third level of precision
+#+end_quote
+
+#+begin_quote
+The second level of precision is to
+list what separate field items are needed for each of the nicknames.
+#+end_quote
+
+#+begin_quote
+What the programmers and database designers really need to know is
+detail on the order of: "How many characters long can the customer's name be?", and "What
+restrictions are there on the 'Date of Loss' field?" These are field types, field lengths, and field
+checks.
+#+end_quote
+
+#+begin_quote
+     • The use case should link to that expansion.
+     • The field details are likely to change over time, independently from the use case details.
+#+end_quote
+
+- The first level is the word in the step ("customer's name, address, and
+  phone number"); the second is the list of fields under each nickname;
+  the third is types, lengths and checks.
+- A Lean =structure= with typed fields and a proof field is the second and
+  third levels at once: the field list, and the checks as the type.
+- He leaves to the team which document holds them, and gives two ways to
+  group them (a page per nickname, or a page per cluster named together in
+  one step) [d99 p.90–91].
+
+* Volere's data dictionary gives each entry a name, its content and its type
+
+James and Suzanne Robertson, Volere Requirements Specification Template,
+edition 16, 2012, §7b "Data Dictionary", copyright © 1995–2012 the
+Atlantic Systems Guild Limited; excerpt of the template's example (the
+road de-icing project), its column layout kept:
+
+#+begin_example
+Name                                Content                          Type
+District                            District Name + District Size    Class
+Temperature Reading                 Reading Time + Temperature          Class
+                                    Measurement
+Road De-Icing Schedule              {Road Section Identifier +          Dataflow
+                                    Treatment Scheduled Date +
+                                    Treatment Scheduled Start Time
+                                    + Critical Start Time + Truck
+                                    Identifier}
+District Size                       *Measured in Kilometres*            Attribute/Element
+Forecast Time                       *HH/MM/SS                           Attribute/Element
+                                    24 hour clock*
+Road Name                           *See Road Database*                 Attribute/Element
+#+end_example
+
+and of what an entry is for:
+
+#+begin_quote
+The terms that you define in this dictionary, right down to elemental level, are the
+same terms that you use when defining detailed atomic requirements.
+#+end_quote
+
+- A composite entry is its parts joined by =+=, a repeated group in
+  braces: a structure, and an array of structures.
+- An element entry gives its unit ("Measured in Kilometres"), its format
+  ("HH/MM/SS 24 hour clock"), or where its values are kept ("See Road
+  Database"), between asterisks, and nothing else.
+- The names are the domain's ("Road Section Identifier"), and the same
+  names are used in the requirements: the dictionary is the ubiquitous
+  language's data side.
+- The template leaves the implementation format for later: "When
+  implementation decisions are eventually made the format of the data is
+  added to the dictionary by the designers/implementors."
+
+* What the examples share
+
+- *A data description says what the thing is, then what it is made of.*
+  The opening is a definition in the indicative: "A DFA is …", "Represents
+  a time interval …", "A decimal number represented as …", "A Cartesian
+  point is a structure with two Float fields". Lean's style guide makes the
+  mood a rule.
+- *One sentence a part, and the part's name is the domain's.* Field
+  docstrings run from two words ("Starting state.") to one sentence; the
+  Volere entries are the domain's nouns joined by =+=.
+- *A composite is a structure; a choice among kinds is an inductive.* JSON
+  is six cases; a date is three parts and a proof.
+- *The data's rule is part of the data.* =PlainDate.valid= and
+  =Duration.proof= make an invalid value impossible to build, each with a
+  docstring of its own; Cockburn's third level ("field checks") and
+  Volere's element notes are the same content in prose.
+- *The reading defers to the definition.* Docstrings that restate the type
+  ("represented as an =Offset= type") add nothing; =Json='s docstring hands
+  the meaning to json.org; mathlib lets the docstring "lie slightly".
+- *No example values, no history, no reason for the choice.* None of the
+  Lean definitions gives an example, a rationale or what it replaced;
+  where a representation is explained (=BitVec=), it is a paragraph after
+  the definition sentence.
+- *Kept apart from the steps, linked from them.* Cockburn's three levels and
+  Volere's dictionary both sit outside the use cases and are referenced by
+  name.
+
+* What this bears on here
+
+Recorded for the record keeper, not decided by this entry:
+
+- This project keeps a data description's Lean "pure code with no
+  comments" and its description, in English, in a field apart
+  (=rework.org=, "Data descriptions"). Every Lean example above keeps the
+  reading in docstrings, =/-- … -/=, beside each part; the field-by-field
+  pairing of name and sentence is what the published examples rely on to be
+  read. A description kept apart would need its own way to say which
+  sentence reads which field.
+- A data description's rule written as a proof field, as =PlainDate= and
+  =Duration= do, is what makes the Lean compile check the rule: a value
+  breaking it is not well typed.
+
+* Sources
+
+- Rodrigues, Sofia (Lean FRO). =src/Std/Time/Date/PlainDate.lean= and
+  =src/Std/Time/Duration.lean=, copyright 2024, Apache-2.0.
+  https://github.com/leanprover/lean4/tree/master/src/Std/Time
+- Ebner, Gabriel; Huisinga, Marc. =src/Lean/Data/Json/Basic.lean=,
+  copyright 2019, Apache-2.0.
+  https://github.com/leanprover/lean4/blob/master/src/Lean/Data/Json/Basic.lean
+- Thomson, Fox; Wong, Chris; Peterson, Rudy. =Mathlib/Computability/DFA.lean=,
+  copyright 2020, Apache-2.0.
+  https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/DFA.lean
+- Christiansen, David Thrane. /Functional Programming in Lean/, §1.4
+  "Structures", Microsoft 2023, revised Lean FRO 2023–2026, CC BY 4.0.
+  https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Structures/
+  (the older path =…/getting-to-know/structures.html= returned "Page not
+  found").
+- Lean FRO. "Standard library style" and "Standard library naming
+  conventions", =doc/std/style.md= and =doc/std/naming.md=, Apache-2.0.
+  https://github.com/leanprover/lean4/tree/master/doc/std
+- mathlib community. "Documentation style".
+  https://mathlib.org/contribute/doc.html
+- Cockburn, Alistair. /Writing Effective Use Cases/, draft ©1999, pp. 90–91.
+  Cited [d99].
+  https://people.inf.elte.hu/molnarba/Informaciorendszerek_ELTE/Writing_effective_Use_cases_Cockburn.pdf
+- Robertson, James and Suzanne. Volere Requirements Specification Template,
+  edition 16, 2012, §7b. Copyright © 1995–2012 the Atlantic Systems Guild
+  Limited.
+  https://www.cs.uic.edu/~i442/VolereMaterials/templateArchive16/c%20Volere%20template16.pdf

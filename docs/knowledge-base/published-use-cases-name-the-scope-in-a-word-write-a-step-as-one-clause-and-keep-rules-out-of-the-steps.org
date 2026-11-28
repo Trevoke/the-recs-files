@@ -1,0 +1,1166 @@
+#+TITLE: Published use cases name the scope in a word, write a step as one clause, and keep rules out of the steps
+#+STARTUP: overview
+
+*What it establishes.* Twenty-one published use cases, from Cockburn's book and
+its drafts, his 1998 template, Larman, Adolph and Bramble, and Jacobson,
+Spence and Bittner, show how much text each field of Cockburn's form
+carries where the form works. The scope is the system's name, a word or
+two; where the name alone is ambiguous it is defined once ("'System' means
+the claims-capturing computer system"). The level is one word. The
+stakeholders and interests, where present, are one line per party, each
+party wanting something different; a use case with one party, and every
+subfunction, leaves the field out. The guarantees are one sentence of
+plain state ("MyInsCo logs the claim and all activities."). The trigger is
+a short clause, or is left out where step 1 is the trigger. A step is one
+clause, subject first, in which one actor does one thing that moves the
+goal forward; it names a sub use case by making its title the step's verb
+phrase, and carries no rule, no justification and no cross-reference. An
+extension's condition is a phrase saying what was detected, and its
+handling is one or two steps or a clause after the colon. Business rules,
+data descriptions and open questions sit in fields of their own after the
+scenario, or in parentheses where the writer has not decided. Subfunctions
+carry only actor, scope, level, scenario and extensions. The examples that
+fail do so by putting the interface, the rules or the data into the steps,
+and grow to four times their length. The last section measures the two
+drafted use cases =Create a record= and =Agree to a record change=
+(=rework-material/drafts/use-cases/create/create-a-record.md=) against
+them, field by field. What Cockburn's form is, field by field, is in
+[[./cockburn-use-cases.org][Cockburn Use Cases — Reference]];
+how a shared behaviour becomes a sub use case is in
+[[./cockburn-gives-shared-behaviour-a-use-case-of-its-own-and-leaves-a-shared-screen-to-design.org][Cockburn gives shared behaviour a use case of its own and leaves a shared screen to design]].
+Neither is repeated here.
+
+*On the sources.* A web retrieval of 2026-11-28. Each source was fetched
+with =curl= and saved; text was extracted with =pdftotext -layout=, and
+every quote from a text extraction was copied from it, exactly, keeping the
+source's spelling and slips ("Nightime", "Buyers pays", "existing" for
+"exiting"), marked /[sic]/ only where it could mislead. The published
+book's sample pages (Pearson's sample PDF) are scanned images with no text
+layer and no OCR tool was at hand: Use Cases 8–17 were transcribed from
+page images rendered at 150–170 dpi and read by eye, and are the only
+quotes here not checked against a text copy. Cockburn's own site,
+alistair.cockburn.us, now holds a landing page with no use case material;
+O'Reilly's preview of /Patterns for Effective Use Cases/ returned 403;
+InformIT's article version of its chapter 1 redirects to an index; no
+public copy of Wiegers' "Request a Chemical" was found. The books are all
+rights reserved: the short use cases are quoted whole, for analysis, and
+the long ones (Register Loss, Process Sale, Manage Reports, Research a
+solution) are excerpted, each excerpt saying what it leaves out. Cockburn's
+template report says it may be copied and distributed with its source
+referenced. Citations: [WEUC p.N] the published book's page, [d3 p.N]
+draft #3 of 2000-02-21, [d99 p.N] the 1999 draft (its "Page N of 204"
+footers close each page), [TR96 p.N] the template, [Larman p.N], [PEUC p.N],
+[UC2.0 p.N]. Two quotes join a word the source hyphenates across a line (Larman's brief Process Sale) or a step split across the source's two columns (Research a Solution, before); the rest keep the source's line breaks and hyphens. The analysis under each use case is this entry's.
+
+* Cockburn's Buy Stocks over the Web is a user-goal use case whose every field is a line
+
+Draft #3, Use Case 1 [d3 p.17], whole:
+
+#+begin_example
+   USE CASE 1:      BUY STOCKS OVER THE WEB
+   Primary Actor: Purchaser
+   Scope: Personal Advisors / Finance package ("PAF")
+   Level: User goal
+   Stakeholders and Interests:
+   Purchaser - wants to buy stocks, get them added to the PAF portfolio automatically.
+   Stock agency - wants full purchase information.
+   Precondition: User already has PAF open.
+   Minimal guarantee: sufficient logging information that PAF can detect that something went
+   wrong and can ask the user to provide details.
+   Success guarantee: remote web site has acknowledged the purchase, the logs and the user's
+   portfolio are updated.
+   Main success scenario:
+   1. User selects to buy stocks over the web.
+   2. PAF gets name of web site to use (E*Trade, Schwabb, etc.) from user.
+   3. PAF opens web connection to the site, retaining control.
+   4. User browses and buys stock from the web site.
+   5. PAF intercepts responses from the web site, and updates the user's portfolio.
+   6. PAF shows the user the new portfolio standing.
+   Extensions:
+   2a. User wants a web site PAF does not support:
+       2a1. System gets new suggestion from user, with option to cancel use case.
+   3a. Web failure of any sort during setup:
+       3a1. System reports failure to user with advice, backs up to previous step.
+       3a2. User either backs out of this use case, or tries again.
+   4a. Computer crashes or gets switched off during purchase transaction:
+       4a1. (what do we do here?)
+   4b. Web site does not acknowledge purchase, but puts it on delay:
+       4b1. PAF logs the delay, sets a timer to ask the user about the outcome.
+       4b2. (see use case Update questioned purchase)
+   5a. Web site does not return the needed information from the purchase:
+       5a1. PAF logs the lack of information, has the user Update questioned purchase.
+#+end_example
+
+- Scope: the product's name, with the short name the steps use. Nothing
+  says what PAF is made of; "black box" is an icon beside the title, not
+  words [d3 p.16].
+- Stakeholders: two parties, one line each, each a want. The purchaser's
+  interest is the goal itself, said once.
+- Precondition: five words of state, never checked in the steps.
+- Guarantees: what is true afterwards, in nouns (logs, portfolio), not in
+  terms of rules.
+- No trigger: step 1 is the trigger.
+- Steps: six, each subject–verb–object; the SuD is "PAF", by name.
+- Extensions: conditions are what was detected, each under ten words. An
+  undecided handling is left as "(what do we do here?)". A sub use case is
+  named twice, once by a pointer ("see use case …") and once as the verb
+  phrase of a step ("has the user Update questioned purchase").
+
+* Cockburn's Get Paid for Car Accident is a summary use case of five steps whose interests conflict
+
+Draft #3, Use Case 2 [d3 p.18], whole (the second "Main success scenario:"
+heading, standing where "Extensions:" belongs, is the draft's slip):
+
+#+begin_example
+   USE CASE 2:         GET PAID FOR CAR ACCIDENT
+   Primary Actor: The Claimant
+   Scope: The insurance company ("MyInsCo")
+   Level: Summary
+   Stakeholders and Interests:
+    the claimant - to get paid the most possible
+    MyInsCo - to pay the smallest appropriate amount
+    the dept. of insurance - to see that all guidelines are followed.
+   Precondition: none
+   Minimal guarantees: MyInsCo logs the claim and all activities.
+   Success guarantees: Claimant and MyInsCo agree on amount to be paid, claimant gets paid
+  that.
+   Trigger: Claimant submits a claim
+   Main success scenario:
+   1. Claimant submits claim with substantiating data.
+   2. Insurance company verifies claimant owns a valid policy
+   3. Insurance company assigns agent to examine case
+   4. Insurance company verifies all details are within policy guidelines
+   5. Insurance company pays claimant and closes file.
+   Main success scenario:
+   1a. Submitted data is incomplete:
+        1a1. Insurance company requests missing information
+        1a2. Claimant supplies missing information
+   2a. Claimant does not own a valid policy:
+        2a1. Insurance company declines claim, notifies claimant, records all this, terminates pro-
+              ceedings.
+   3a. No agents are available at this time
+        3a1. (What does the insurance company do here?)
+   4a. Accident violates basic policy guidelines:
+        4a1. Insurance company declines claim, notifies claimant, records all this, terminates pro-
+              ceedings.
+   4b. Accident violates some minor policy guidelines:
+        4b1. Insurance company begins negotiation with claimant as to degree of payment to be
+              made.
+#+end_example
+
+- Stakeholders: three parties whose interests pull apart (most, smallest,
+  guidelines followed). The off-stage regulator never acts in a step; its
+  interest is why step 4 and "records all this" are there.
+- Trigger and step 1 say the same thing; Cockburn lets them.
+- "verifies … owns a valid policy", "verifies all details are within
+  policy guidelines": a rule is named by what it establishes, and what the
+  guidelines are is not in the use case.
+- A failing extension ends with a verb ("terminates proceedings"), not a
+  formula.
+
+Cockburn's note after it: the samples come "from live projects", not
+touched up, because "People rarely have time to make the use cases formal,
+complete, and pretty. They usually only have time to make them
+\"sufficient\". Sufficient is fine." [d3 p.18]
+
+* Register Arrival of a Box drops every field but actor, scope and level
+
+Draft #3, Use Case 3 [d3 p.19], written by Torfinn Aas, Central Bank of
+Norway, whole:
+
+#+begin_example
+   USE CASE 3:         REGISTER ARRIVAL OF A BOX
+   RA means "Receiving Agent".
+   RO means "Registration Operator"
+   Primary Actor: RA
+   Scope: Nightime Receiving Registry Software
+   Level: user goal
+   Main success scenario:
+   1. RA receives and opens box (box id, bags with bag ids) from TransportCompany TC
+   2. RA validates box id with TC registered ids.
+   3. RA maybe signs paper form for delivery person
+   4. RA registers arrival into system, which stores:
+        RA id
+        date, time
+        box id
+        TransportCompany
+        <Person name?>
+        # bags (?with bag ids)
+        <estimated value?>
+   5. RA removes bags from box, puts onto cart, takes to RO.
+   Extensions:
+   2a. box id does not match transport company
+   4a. fire alarm goes off and interrupts registration
+   4b. computer goes down
+    leave the money on the desk and wait for computer to come back up.
+   Variations:
+   4'. with and without Person id
+   4''. with and without estimated value
+   5'. RA leaves bags in box.
+#+end_example
+
+- No stakeholders, guarantees, precondition or trigger. Cockburn calls it
+  a form "modified without losing value" that "confused no one" [d3 p.19].
+- Open questions are written where they arise, in angle brackets and
+  question marks, not in a field.
+- Extensions without handling are allowed: the condition list alone is
+  worth having.
+- Variations take what differs in data ("with and without Person id") out
+  of the steps.
+
+* Buy Something is one use case written casual and fully dressed
+
+Draft #3, Use Cases 4 and 5 [d3 p.22–23]. The casual version, whole:
+
+#+begin_example
+   USE CASE 4:         BUY SOMETHING (CASUAL VERSION)
+    The Requestor initiates a request and sends it to her or his Approver. The Approver checks that
+   there is money in the budget, check the price of the goods, completes the request for submis-
+   sion, and sends it to the Buyer. The Buyer checks the contents of storage, finding best vendor
+   for goods. Authorizer: validate Approver's signature. Buyer: complete request for ordering, ini-
+   tiate PO with Vendor. Vendor: deliver goods to Receiving, get receipt for delivery (out of scope
+   of system under design). Receiver: register delivery, send goods to Requestor. Requestor:
+   mark request delivered.
+    At any time prior to receiving goods, Requestor can change or cancel the request. Canceling it
+   removes it from any active processing. (delete from system?)Reducing the price leaves it intact
+   in process. Raising the price sends it back to Approver.
+#+end_example
+
+The fully dressed version, excerpted: its header, and five of its
+fourteen extensions; its eight steps are the casual paragraph's sentences,
+one per actor, and its related-information and open-issues lists are left
+out.
+
+#+begin_example
+   Primary Actor: Requestor
+   Goal in Context: Requestor buys something through the system, gets it. Does not include pay-
+  ing for it.
+   Scope: Business - The overall purchasing mechanism, electronic and non-electronic, as seen
+  by the people in the company.
+   Level: Summary
+   Stakeholders and Interests:
+   Requestor: wants what he/she ordered, easy way to do that.
+   Company: wants to control spending but allow needed purchases.
+   Vendor: wants to get paid for any goods delivered.
+   Precondition: none
+   Minimal guarantees: Every order sent out has been approved by a valid authorizer. Order was
+  tracked so that company can only be billed for valid goods received.
+   Success guarantees: Requestor has goods, correct budget ready to be debited.
+   Trigger: Requestor decides to buy something.
+   Main success scenario:
+   1. Requestor: initiate a request
+   2. Approver: check money in the budget, check price of goods, complete request for submis-
+  sion
+   ...
+   Extensions:
+   1a. Requestor does not know vendor or price: leave those parts blank and continue.
+   2a. Approver does not know vendor or price: leave blank and let Buyer fill in or call back.
+   2b. Approver is not Requestor's manager: still ok, as long as approver signs
+   2c. Approver declines: send back to Requestor for change or deletion
+   4a. Authorizer declines Approver: send back to Requestor and remove from active processing.
+  (what does this mean exactly?)
+#+end_example
+
+- The casual form is two paragraphs: the success story, then what can
+  differ. It carries nearly everything the fully dressed one does.
+- The minimal guarantee "Every order sent out has been approved by a valid
+  authorizer" is a business rule stated as a fact about every exit, in the
+  domain's words, with no rule cited.
+- Scope here is long because it names a business, not a computer system,
+  and must say the paper side is in: the one long scope in the samples,
+  and it says what is inside the boundary, not what the parts are.
+- An extension whose handling is one action puts it after the colon, on
+  the condition's line ("2c. Approver declines: send back to Requestor for
+  change or deletion").
+- Cockburn on the pair: "Neither is wrong. Those choices must be made on a
+  project-by-project basis." [d3 p.21]
+
+* Buy Goods, the template's sample, names its sub use cases by number and puts the how in sub-variations
+
+Cockburn, "Basic Use Case Template", HaT TR96.03a, 1998-10-26, sample in
+plain text [TR96 p.4–5], excerpted: the characteristic information,
+scenario, extensions and sub-variations; the related information,
+open issues and schedule are left out.
+
+#+begin_example
+   Use Case: 5          Buy Goods
+   CHARACTERISTIC INFORMATION
+   Goal in Context: Buyer issues request directly to our company, expects goods shipped
+   and to be billed.
+   Scope: Company
+   Level: Summary
+   Preconditions: We know Buyer, their address, etc.
+   Success End Condition: Buyer has goods, we have money for the goods.
+   Failed End Condition: We have not sent the goods, Buyer has not spent the money.
+   Primary Actor: Buyer, any agent (or computer) acting for the customer
+   Trigger: purchase request comes in.
+   MAIN SUCCESS SCENARIO
+   1. Buyer calls in with a purchase request.
+   2. Company captures buyer's name, address, requested goods, etc.
+   3. Company gives buyer information on goods, prices, delivery dates, etc.
+   4. Buyer signs for order.
+   5. Company creates order, ships order to buyer.
+   6. Company ships invoice to buyer.
+   7. Buyers pays invoice.
+   EXTENSIONS
+   3a. Company is out of one of the ordered items:
+             3a1. Renegotiate order.
+   4a. Buyer pays directly with credit card:
+             4a1. Take payment by credit card (use case 44)
+   7a. Buyer returns goods:
+             7a. Handle returned goods (use case 105)
+   SUB-VARIATIONS
+   1. Buyer may use
+             phone in,
+             fax in,
+             use web order form,
+             electronic interchange
+   7. Buyer may pay by
+             cash or money order
+             check
+             credit card
+#+end_example
+
+- Scope: one word.
+- Failed end condition: the failure exit in one clause of state, matched
+  to the success one.
+- A sub use case's handling step is its title and nothing else
+  ("Take payment by credit card (use case 44)"): the title says what
+  happens.
+- Data is a nickname list ("name, address, requested goods, etc.").
+
+* Handle a Claim (system) is a summary that strings user goals and ends the claim's life in two steps
+
+1999 draft, "UC #: 2 Handle a Claim (system)" [d99 p.163–165], excerpted:
+the header, scenario and extensions; the technology variations, end
+conditions, stakeholders and commentary are left out.
+
+#+begin_example
+   UC #: 2 Handle a Claim (system)
+     Scope:      "System" means all computer systems combined
+     Level:      White (Strategic)
+      Context of use: Customer wants to get paid for an incident
+      Primary Actor: Customer
+      Preconditions: none
+      Trigger: Customer reports a claim
+   Main Success Scenario:
+      1. Customer reports a claim (paper, phone or fax) to Clerk
+      2. Clerk finds the policy, captures loss in System, and assigns an Adjuster.
+      3. Adjuster investigates the claim and updates claim with additional information.
+      4. Adjuster enters progress notes over time.
+      5. Adjuster corrects entries and sets monies aside over time.
+      6. Adjuster receives documentation including bills throughout the life of the claim and enters
+   bills.
+      7. Adjuster evaluates damages for claim and documents the negotiation process in System.
+      8. Adjuster settles and closes claim in System.
+      9. System purges claim 6 months after close.
+      10. System archives claim after time period.
+   Extensions:
+   *a. At any time, System goes down:
+                   *a1. System group repairs system.
+   ...
+   8a. Claimant notifies adjuster of new claim activity:
+                   8a1. Clerk reopens claim. Reverts to step 3.
+#+end_example
+
+Its end conditions, as written: "Success End Condition: Claim is closed"
+and "Failed End Protection: Claim must be reopened".
+
+- Scope as a one-line definition, because "System" would otherwise be
+  ambiguous across several computers.
+- Steps 9 and 10 are the system's own housekeeping, written as steps with
+  the system as subject and the time as the trigger, not as a separate use
+  case.
+- Cockburn's commentary: it "seemed so vague as to be useless" to some on
+  the project, yet "glues together a number of user-goal use cases" and
+  "serves as an introduction and table of contents" [d99 p.165].
+
+* Register Loss is a long user-goal use case that keeps its business rules and data in fields after the scenario
+
+1999 draft, "UC #: 22 Register Loss" [d99 p.165–169], excerpted: the
+header, the six steps, two of its sixteen extensions, and the openings of
+the business rules and data descriptions.
+
+#+begin_example
+      Scope: "System" means the claims-capturing computer system
+      Level: Blue (User Goal)
+      Context of use: Capture loss fully
+      Primary Actor: Clerk
+      Preconditions: Clerk already logged in.
+      Trigger: Clerk has started entering loss already
+      ...
+      1. Clerk enters insured's policy number or else name and date of incident. System populates
+   available policy information and indicates claim is matched to policy.
+      2. Clerk enters basic loss information, System confirms there are no existing, possibly
+   competing claims and assigns a claim number.
+      3. Clerk continues entering loss information specific to claim line.
+      4. Clerk has System pull other coverage information from other computer systems.
+      5. Clerk selects and assigns an adjuster.
+      6. Clerk confirms they are finished, System saves and triggers acknowledgement be sent to
+        agent..
+      ...
+      1d. Clerk wants to restart a loss which has been interrupted, saved or needs completion:
+                 1d1. Clerk Finds a loss using search details for "loss".
+                 1d2. System opens it for editing.
+      ...
+      6b. Timeout: Clerk has saved the loss temporarily, intending to return, System decides it is
+   time to commit and log the loss, but handling adjuster has still not been entered:
+                  6b1. System assigns default adjuster (see business rule)
+      ...
+       Success End Condition: loss information is captured and stored
+       Failed End Protection: Nothing happens.
+       Stakeholder & interest:
+      Business Rules:
+      0. When does saved loss goes to System A (timelines)?
+      1. Minimum fields needed for saving an loss (and be able to find it again) are: ...
+      2. Claim number, once assigned by system, cannot be changed.
+      ...
+      6b. Rules for default adjuster are: ...
+      Data descriptions: Search details for policy, Policy index information,
+#+end_example
+
+- The rule is cited from the step by "(see business rule)", and the rule
+  itself is numbered by the step that needs it in a Business Rules field
+  after the scenario. The step reads as an action, not as a rule.
+- A sub use case is its verb in the step, parameterised: "Clerk Finds a
+  loss using search details for \"loss\"", with "Finds" capitalised for
+  /Find a Whatever/.
+- The failed end protection is two words: "Nothing happens."
+- The Stakeholder & interest field is present and empty.
+- Cockburn: "This is one of the most interesting and complex use cases I
+  have seen", written in "at least four completely versions" [sic]
+  [d99 p.169]. Its length comes from the sixteen extensions; the main
+  scenario stays at six steps.
+
+* Find a Whatever is a subfunction used by every search, written once with the searched thing as a parameter
+
+1999 draft, "UC#: 24 Find a Whatever" [d99 p.170], excerpted:
+
+#+begin_quote
+Any sentence that read Find a Customer or Find a Product would mean "use
+the use case Find a Thing, where 'thing' is Customer (or Product, or
+whatever)". The particular data and search restrictions were logged on a
+separate sheet in Lotus Notes, so the correct invocation would be "Find a
+customer using Customer search details."
+#+end_quote
+
+The draft gives no body; it sets the writing as an exercise whose success
+ends "with a whatever being identified by the computer, for whatever use
+the calling use case specifies next". What it shows: a subfunction reused
+from many callers, each call a verb phrase in a step, with what differs
+between calls (the search details) kept as data outside both.
+
+* Serialize Access to a Resource calls four subfunctions that carry only actor, scope, level, steps and extensions
+
+The published book, §3.2 "Nuts and Bolts Use Cases", Use Cases 13–17,
+written by Dale Margel [WEUC p.46–49], transcribed from page images.
+Cockburn: the group "drafted 40 use cases" and, "Using extensions and the
+data variations list, they revised those down to just six", and "sub use
+cases are underlined" (here between underscores). Use Case 13, excerpted:
+its header, steps and first extensions.
+
+#+begin_example
+   Use Case 13   Serialize Access to a Resource
+   Primary Actor: Service Client object
+   Scope: Concurrency Service Framework (CSF)
+   Level: User goal
+   Main Success Scenario:
+   1. Service Client asks a Resource Lock to give it specified access.
+   2. The Resource Lock returns control to the Service Client so that it may use the
+      Resource.
+   3. Service Client uses the Resource.
+   4. Service Client informs the Resource Lock that it is finished with the Resource.
+   5. Resource Lock cleans up after the Service Client.
+   Extensions:
+   2a. Resource Lock finds that Service Client already has access to the resource:
+       2a1. Resource Lock _applies a lock conversion policy_ (Use Case 14) to the request.
+   2b. Resource Lock finds that the resource is already in use:
+       2b1. The Resource Lock _applies a compatibility policy_ (Use Case 15) to grant ac-
+            cess to the Service Client.
+   2c. Resource Locking Holding time limit is nonzero:
+       2c1. Resource Lock starts the holding timer.
+   3a. Holding Timer expires before the Client informs the Resource Lock that it is
+       finished:
+       3a1. Resource Lock sends an Exception to the Client's process.
+       3a2. Fail!
+#+end_example
+
+Use Case 14, whole:
+
+#+begin_example
+   Use Case 14   Apply a Lock Conversion Policy
+   Primary Actor: Client object
+   Scope: Concurrency Service Framework (CSF)
+   Level: Subfunction
+   Main Success Scenario:
+   1. Resource Lock verifies that request is for exclusive access.
+   2. Resource Lock verifies that Service Client already has shared access.
+   3. Resource Lock verifies that there is no Service Client waiting to upgrade access.
+   4  Resource Lock verifies that there are no other Service Clients sharing the resource.
+   5. Resource Lock grants Service Client exclusive access to the resource.
+   6. Resource Lock increments Service Client lock count.
+   Extensions:
+   1a. Resource Lock finds that the request is for shared access:
+       1a1. Resource Lock increments lock count on Service Client.
+       1a2. Success!
+   2a. Resource Lock finds that the Service Client already has exclusive access:
+       2a1. Resource Lock increments lock count on Service Client.
+       2a2. Success!
+   3a. Resource Lock finds that there is another Service Client waiting to upgrade access:
+       3a1. Signal Service Client that requested access could not be granted.
+       3a2. Fail!
+   4a. Resource Lock finds that there are other Service Clients using the resource:
+       4a1. Resource Lock _makes Service Client wait for resource access_ (Use Case 17).
+#+end_example
+
+Use Case 17, whole:
+
+#+begin_example
+   Use Case 17   Make Service Client Wait for Resource Access
+   Primary Actor: Client object
+   Scope: Concurrency Service Framework (CSF)
+   Level: Subfunction
+   Main Success Scenario:
+   Used By: CC 2,4 Resource Locking:
+   1. Resource Lock suspends Service Client process.
+   2. Service Client waits until resumed.
+   3. Service Client process is resumed.
+   Extensions:
+   1a. Resource Lock finds that a waiting time-out has been specified:
+       1a1. Resource Lock starts timer.
+   2a. Waiting Timer expires:
+       2a1. Signal Service Client that requested access could not be granted.
+       2a2. Fail!
+   Technology and Data Variations List:
+   1a1. The Lock waiting time-out can be specified by:
+        The Service Client
+        A Resource Locking policy
+        A global default value
+#+end_example
+
+- The subfunctions have no stakeholders, guarantees, precondition or
+  trigger. Their exits are one word, "Success!" or "Fail!".
+- Use Case 17 is called from three handling steps (Use Case 14's 4a1, Use Case 15's 2a1 and 2b1), and Use Case 16 from Use Case 13's 5a1, each time as the verb phrase of the step with the use case's number after it. The caller does not repeat the callee's
+  failure exits as extensions of its own.
+- "verifies that …" throughout: a validation is a goal reached, its
+  failure an extension ("finds that …").
+- "Used By:" names the callers in one line.
+- Who may set the time-out is a variation, not an extension.
+
+* Enter and Update Requests is a summary of four steps, each a sub use case's title
+
+The published book, Use Case 8 [WEUC p.43], transcribed from the page
+image, whole; the four user-goal use cases it names (9–12) follow it with
+three header lines each and ". . . use case body follows. . ." [WEUC p.44].
+
+#+begin_example
+   Use Case 8   Enter and Update Requests (Joint System)
+   Primary Actor: Clerk for external customer
+   Scope: Computer systems, including Acura and BSSO (see diagram)
+   Level: Summary
+   Main Success Scenario:
+   1. Clerk _adds new service_ into Acura.
+   2. Acura _notes new service request_ in BSSO.
+   3. Some time later, Clerk _updates service request_ in BSSO.
+   4. BSSO _notes the updated request_ in Acura.
+#+end_example
+
+The headers of Use Cases 9–12, whole:
+
+#+begin_example
+   Use Case 9   Add New Service (into Acura)        Use Case 10   Note New Service Request (in BSSO)
+   Primary Actor: Clerk for external customer       Primary Actor: Acura
+   Scope: Acura                                     Scope: BSSO
+   Level: User goal                                 Level: User goal
+
+   Use Case 11   Update Service Request (in BSSO)   Use Case 12   Note Updated Request (in Acura)
+   Primary Actor: Clerk for external customer       Primary Actor: BSSO
+   Scope: BSSO                                      Scope: Acura
+   Level: User Goal                                 Level: User goal
+#+end_example
+
+- Scope: one system name; for the joint summary, the names of the
+  systems it spans and a pointer to a diagram.
+- Each summary step is the called use case's title turned into the
+  step's verb phrase, underlined. The reader gets the summary from the
+  steps alone and follows a link for the detail.
+
+* Manage Reports and Save Report are an information system's own CRUD use cases, and show the length the template adds
+
+1999 draft, "4. Manage Reports (a CRUD use case)", by John Colaizzi, in the
+Rational Unified Process template [d99 p.174–178]. Cockburn's note: CRUD
+use cases "plague use case writers, because they are similar and simple,
+which implies they should take little time and space, but they are hard to
+fold together" [d99 p.174]. Save Report, excerpted: its brief description
+and basic flow; three alternative flows, special requirements, three
+preconditions and two post-conditions are left out.
+
+#+begin_example
+   Use Case 2: Save Report
+   Brief Description
+              This Use Case describes the Save report process. This use case is called from the use
+              case: "Manage Reports" and from the use case: "Exit Report".
+   ...
+   Basic Flow – Save New Report
+              a. Use case begins when user selects Save Report.
+              b. System detects that report name status is "not set" and prompts for new report
+                  name
+              c. User chooses report name, system validates that the report name doesn't exist in
+                  Report List yet. Adds entry to Report List.
+                  1.        User cancels save operation… Use case ends.
+              d. System updates Report List with Report information. System creates unique
+                  report file name if not already set, and saves report specs to file system.
+              e. Report is set as "unmodified" and name status set to "set"
+              f.  Use Case ends with report displayed.
+#+end_example
+
+- Save Report is the subfunction that two callers share, as Create a
+  record's sub use case is here. Its body runs about two pages for one
+  goal, because the RUP template restates each alternative flow from its
+  start ("Report name exists - overwrite" appears twice, word for word,
+  under two flows) instead of keying a condition to a step.
+- "Use case begins when …" and "Use Case ends with …" frame each flow;
+  Cockburn's form says neither.
+- Larman's idiom for the same family of goals: "collapse CRUD (create,
+  retrieve, update, delete) separate goals into one CRUD use case,
+  idiomatically called Manage <X>. For example, the goals \"edit user,\"
+  \"delete user,\" and so forth are all satisfied by the Manage Users use
+  case." [Larman p.67]
+
+* Research a Solution, before and after, shows the cut from eight pages to two
+
+1999 draft, "Mistakes Fixed: 1. Getting the GUI out", by Russell Walters
+and Dave Scott of FirePond [d99 p.143–149]. Cockburn: "The \"before\"
+version covered 8 pages … The \"after\" version is 1/4 as long, containing
+the same basic information, but without constraining the user interface."
+Before, steps 1–6 of 29, in its two-column form flattened:
+
+#+begin_example
+   1. This use case begins when the Shopper visits the e-commerce web-site.
+   2. The system may receive information about the type of Shopper visiting the web-site.
+   3. System will require establishing the identity of the Shopper, Initiate Establish
+      Identity. If the system doesn't establish the identity here, it must be established prior to
+      saving a solution.
+   4. The system will provide the Shopper with the following options: Create a new solution,
+      recall a saved solution
+   5. Shopper selects create a new solution.
+   6. System will present the first question to begin determining the Shopper's needs and
+      interests.
+#+end_example
+
+After, the header and all seven steps (the context of use paragraph and the
+extensions are left out):
+
+#+begin_example
+       Scope: web software system
+       Level: Task
+       Preconditions: none
+       Success End Condition: Shopper has zero or more product(s) ready to purchase, the system
+   has a log of the product selection(s), navigation moves and characteristics of the shopper.
+       Primary Actor: Shopper (any arbitrary web surfer)
+       Trigger: Shopper selects to research a solution.
+      MAIN SUCCESS SCENARIO
+   1. Shopper initiates the search for a new solution.
+   2. The system helps the shopper select a product line, model and model options, presenting
+      information to the shopper, and asking a series of questions to determine the shopper's needs
+      and interests. The series of questions and the screens presented depend on the answers the
+      shopper gives along the way. The system chooses them according to programmed selection
+      paths, in order to highlight and recommend what will be of probable interest to the shopper.
+      The presented information contains production information, features, benefits, comparison
+      information, etc.
+   3. The system logs the navigation information along the way.
+   4. Shopper selects a final product configuration, considers it.
+   5. Shopper adds it to the shopping cart.
+   6. The system adds to the shopping cart the selected product, and the navigation information.
+   7. The system presents a view of the shopping cart and all the products in it.
+#+end_example
+
+- What was cut: "This use case begins when", "will", conditionals inside
+  steps ("If the system doesn't establish …"), the system's options as a
+  list, and a step per question. Twenty-nine steps became seven.
+- Step 2 is long but is one goal: the question-and-answer loop is one
+  step, raised a level by asking why.
+- The "Initiate Establish Identity" call moved to the extension where it
+  is needed ("1b. Shopper wants to continue a previous, saved, partial
+  solution:").
+
+* Larman's Process Sale is written brief, casual and fully dressed, and the brief one is one paragraph
+
+Larman, /Applying UML and Patterns/, 2nd edition, chapter 6, as hosted for
+a Duke course. The brief format, whole [Larman p.46]:
+
+#+begin_quote
+Process Sale: A customer arrives at a checkout with items to purchase. The
+cashier uses the POS system to record each purchased item. The system
+presents a running total and line-item details. The customer enters
+payment information, which the system validates and records. The system
+updates inventory. The customer receives a receipt from the system and
+then leaves with the items.
+#+end_quote
+
+The fully dressed version, excerpted: the first two of six stakeholders,
+the precondition, the guarantee, steps 1–5 of 10, and two of its
+extensions [Larman p.50–51]:
+
+#+begin_example
+   Primary Actor: Cashier
+   Stakeholders and Interests:
+   – Cashier: Wants accurate, fast entry, and no payment errors, as cash drawer short-
+     ages are deducted from his/her salary.
+   – Salesperson: Wants sales commissions updated.
+   ...
+   Preconditions: Cashier is identified and authenticated.
+   Success Guarantee (postconditions): Sale is saved. Tax is correctly calculated.
+   Accounting and Inventory are updated. Commissions recorded. Receipt is generated.
+   Main Success Scenario (or Basic Flow):
+   1. Customer arrives at POS checkout with goods and/or services to purchase.
+   2. Cashier starts a new sale.
+   3. Cashier enters item identifier.
+   4. System records sale line item and presents item description, price, and running total.
+      Price calculated from a set of price rules.
+   Cashier repeats steps 3-4 until indicates done.
+   5. System presents total with taxes calculated.
+   ...
+   3a. Invalid identifier:
+       1. System signals error and rejects entry.
+   ...
+   3-6b. Customer tells Cashier to cancel sale:
+       1. Cashier cancels sale on System.
+#+end_example
+
+- Larman's brief format is "terse one-paragraph summary, usually of the
+  main success scenario" [Larman p.49].
+- Success guarantee: five short sentences of state.
+- "Price calculated from a set of price rules": the rule is named, its
+  content is elsewhere; Larman lists "Pluggable business rules to be
+  insertable at steps 3 and 7" under Special Requirements.
+- Extension "3a. Invalid identifier:" is two words; its handling one step.
+- Larman's black-box test: "The system records the sale." and not "The
+  system writes the sale to a database." [Larman p.49]
+
+* Register for Courses is the Adolph and Bramble pair, a poorly written main scenario and a well-written one
+
+Adolph, Bramble, Cockburn and Pols, /Patterns for Effective Use Cases/,
+chapter 1, Pearson's sample chapter. The poorly written version, steps 1–8
+of 11 [PEUC p.3]:
+
+#+begin_example
+    1. Display a blank schedule.
+    2. Display a list of all classes in the following way: The left window lists all the
+       courses in the system in alphabetical order. The lower window displays the
+       times the highlighted course is available. The third window shows all the
+       courses currently in the schedule.
+    3. Do
+    4. Student clicks on a course.
+    5. Update the lower window to show the times the course is available.
+    6. Student clicks on a course time and then clicks on the "Add Course" button.
+    7. Check if the Student has the necessary prerequisites and that the course offer-
+       ing is open.
+    8. If the course is open and the Student has the necessary prerequisites, add the
+       Student to the course. Display the updated schedule showing the new course.
+       If no, put up a message, "You are missing the prerequisites. Choose another
+       course."
+#+end_example
+
+The full use case with extensions, whole [PEUC p.24–25]:
+
+#+begin_example
+   Register for Courses (Use Case with Extensions)
+   Primary actor: Student
+   System under Discussion: Course Enrollment System
+   Level: User Goal
+    1. Student requests to construct a schedule.
+    2. The system prepares a blank schedule form.
+    3. The system pulls in a list of open and available courses from the Course Catalog
+       System.
+    4. Student selects up to 4 primary course offerings and 2 alternate course offer-
+       ings from the available offerings.
+    5. For each course, the system verifies that the Student has the necessary prereq-
+       uisites and adds the Student to the course, marking the Student as "enrolled"
+       in that course in the schedule.
+    6. When the Student indicates the schedule is complete, the system saves the
+       schedule.
+   Extensions:
+   1a. Student already has a schedule:
+       System brings up the current version of the Student's schedule for editing in-
+       stead of creating a new one.
+   1b. Current semester is closed and next semester is not yet open:
+       System lets Student look at existing schedules, but not create new ones.
+   3a. Course Catalog System does not respond:
+       The system notifies the Student and terminates the use case.
+   4a. Course full or Student has not fulfilled all prerequisites:
+       System disables selection of that course and notifies the Student.
+#+end_example
+
+- The poorly written version's faults, as the authors list them: "Too much
+  user interface detail", "Too many use cases at low goal levels", "Using a
+  use case for non-behavioral information", "Too long", "Not a complete
+  goal accomplishment", "Sentence fragments" [PEUC p.3–5].
+- "Check if … If the course is open … If no, put up a message" became
+  "the system verifies that …" plus extension 4a.
+- Four header lines; each extension's handling is one unnumbered sentence
+  that says how the use case ends ("terminates the use case").
+- "A well-written use case is short, usually only three to nine steps
+  long. (Oddly, many people feel embarrassed with such a short start to
+  their use case. They should not fear, however, as there are usually more
+  than enough extension conditions to make the use case worth writing and
+  reading.)" [PEUC p.4]
+
+* Use-Case 2.0's Withdraw Cash is a bulleted outline of step titles and alternative-flow titles
+
+Jacobson, Spence and Bittner, /Use-Case 2.0/, December 2011, © Ivar
+Jacobson International, read from a copy hosted on a third-party blog.
+Figure 2, whole [UC2.0 p.7]:
+
+#+begin_example
+   BASIC FLOW                   ALTERNATIVE FLOWS
+   1. Insert Card               A1 Invalid Card
+   2. Validate Card             A2 Non-Standard Amount
+   3. Select Cash Withdrawal    A3 Receipt Required
+   4. Select Account            A4 Insufficient Funds in ATM
+   5. Confirm Availability      A5 Insufficient Funds in Acct
+      of Funds                  A6 Would Cause Overdraft
+   6. Return Card               A7 Card Stuck
+   7. Dispense Cash             A8 Cash Left Behind
+                                etc..
+#+end_example
+
+- Each step is a verb–object title of two to four words; each alternative
+  flow a noun phrase naming the condition.
+- The guide defines four levels of detail for a narrative: "Briefly
+  Described: The lightest level of detail that just captures the goal of
+  the use case and which actor starts it"; "Bulleted Outline", "the
+  lightest level of detail that enables the use case to be sliced up and
+  development to progress"; "Essential Outline"; "Fully Described"
+  [UC2.0 p.47–48].
+- "anything beyond the essentials should have a clear reason for existing
+  or be eliminated" [UC2.0 p.23]. "Not every use-case narrative needs to be
+  taken to the same level of detail" [UC2.0 p.48].
+
+* Cockburn's guidelines that bear on concision
+
+From the 1999 draft, quoted where the existing reference entry only names
+the guideline:
+
+#+begin_quote
+The sentence structure should be absurdly simple:
+"Noun... verb... direct object... prepositional phrase." [d99 p.58]
+#+end_quote
+
+#+begin_quote
+"Verifies" / "validates" / "ensures" / "establishes" are good,
+goal-achieving action verbs. "Checks" is not. After you write "checks", you
+must immediately write, "If the check passed...", and, of course, "If the
+check failed..." [d99 p.59]
+#+end_quote
+
+#+begin_quote
+A handy idiom to use in this situation is: "User has the system fetch the z
+data from system B." [d99 p.60]
+#+end_quote
+
+#+begin_quote
+Write the condition as a phrase saying what is wrong or different here,
+compared to the main success scenario. Occasionally a sentence (expressed
+in the past tense, as though it already happened) is appropriate.
+[d99 p.74]
+#+end_quote
+
+#+begin_quote
+Include any condition that requires the system to do something to protect
+an interest of a stakeholder. Exclude any condition that does not require
+the system to react. [d99 p.74]
+#+end_quote
+
+On how much goes in one step, his four versions of one scenario (one step
+to five) end: "None of them is wrong. … I have a slight preference for
+version 4. It separates out the validation, and the actions internal to
+the company from those that go out to the primary actor." [d99 p.61–62]
+
+* What the examples share
+
+** Title
+
+A short active verb phrase naming the primary actor's goal: "Buy stocks
+over the web", "Register arrival of a box", "Apply a Lock Conversion
+Policy", "Save Report". Where one goal exists for several systems the title
+adds the system in parentheses ("Add New Service (into Acura)").
+
+** Scope
+
+The system's name, usually one to four words: "PAF", "Company", "Acura",
+"BSSO", "Concurrency Service Framework (CSF)", "Course Enrollment System".
+None lists the system's parts. Two kinds of exception: a scope that is an
+organisation and must say the paper side is in (Buy Something), and a
+"System" that must be defined because several computers are in play
+(Handle a Claim, Register Loss), each one clause. Black-box or white-box is
+an icon, not words.
+
+** Level
+
+One word or two: "User goal", "Summary", "Subfunction". No example marks a
+level as provisional; an undecided matter goes in Open Issues or in
+parentheses in the text it bears on.
+
+** Primary actor
+
+A role name, one to four words. Where the role needs a gloss it goes in a
+parenthesis ("Shopper (any arbitrary web surfer)") or a definition line
+above the header (RA, RO).
+
+** Stakeholders and interests
+
+Present in five of the twenty-one (Buy Stocks, Car Accident, Buy Something,
+Process Sale, Handle a Claim), and empty in a sixth (Register Loss). Each
+is one line, "<party> - wants …", and the parties are different parties
+whose wants differ or conflict; the primary actor's line is the goal
+itself. No example lists several interests of one party as separate items,
+and no subfunction has the field.
+
+** Preconditions
+
+A short clause of state, or "none": "User already has PAF open.", "Clerk
+already logged in.", "We know Buyer, their address, etc.", "Cashier is
+identified and authenticated." Subfunctions have none, except Save Report's
+RUP template.
+
+** Minimal guarantee (failed end condition)
+
+One sentence of plain state, in the domain's words: "MyInsCo logs the
+claim and all activities.", "Nothing happens.", "We have not sent the
+goods, Buyer has not spent the money.", "Every order sent out has been
+approved by a valid authorizer." A rule appears as a fact, never as a
+citation.
+
+** Success guarantee
+
+One sentence, or a few clauses, of what holds at the end: "remote web site
+has acknowledged the purchase, the logs and the user's portfolio are
+updated.", "Claim is closed", "Requestor has goods, correct budget ready
+to be debited."
+
+** Trigger
+
+A short clause ("Claimant submits a claim", "purchase request comes in.",
+"Requestor decides to buy something."), or absent where step 1 is the
+trigger. Subfunctions have none; Save Report's says it is called.
+
+** Main success scenario
+
+Three to ten steps (seven of the use cases have five or six). Each step a
+clause or two, subject first, present tense, one actor reaching one goal
+("PAF opens web connection to the site, retaining control."). Validation
+is "verifies"/"validates", never "checks if". No step cites a rule or
+explains why; a rule is named by what it establishes ("verifies all
+details are within policy guidelines") or pointed at ("see business
+rule"). A sub use case is the step's verb phrase, underlined, optionally
+followed by its number. Data is a nickname or a comma list. The last step
+is the last action, not a restatement of the guarantee.
+
+** Extensions
+
+Keyed 2a, 2-5a, *a. The condition is a phrase of what was detected,
+usually under ten words ("Invalid identifier:", "Waiting Timer expires:",
+"Approver declines:"). Handling is one or two steps; where it is one
+action it may follow the colon on the same line. The ending is a word or
+clause ("Fail!", "Success!", "terminates the use case", "Reverts to step
+3", "continue"), or left implicit where the reader can see it. An undecided handling is written as a question in parentheses. A failed sub use case is not mirrored exit by exit in the caller: Cockburn has it roll up into one condition of the step that names it ("The outer, or calling, use case simply builds on the success or failure of the step naming the sub use case" [d3 p.39]).
+
+** Variations
+
+A step number and a list of the hows that do not change what happens:
+payment by cash, cheque or card; time-out set by the client, a policy or a
+default.
+
+** What else sits after the scenario
+
+Business rules (numbered by the step that needs them), data descriptions,
+open issues, "Used By", priority, frequency. Each is a field, so nothing of
+it is in the steps.
+
+* Measured against the examples: Create a record and Agree to a record change
+
+The two drafts are as =create-a-record.md= holds them on 2026-11-28 (its
+sections "=UC-20261128-gbqx: Create a record=" and
+"=UC-20261128-4wsa: Agree to a record change="). Each field is measured
+against the shared form above; "the examples would" means what the
+published use cases do in the same field.
+
+** Title
+
+=Create a record= and =Agree to a record change= are short active verb
+phrases naming the record keeper's goal, as Buy Goods and Save Report are.
+Nothing to cut.
+
+** Scope
+
+"The recs files: the skills, recs-db and the service (black-box)", in both.
+Every example names the system and stops: "Acura", "Company",
+"Concurrency Service Framework (CSF)". The parts list and "(black-box)" are
+what none of them carries; the examples would write "The recs files". The
+record keeper has already cut this line for verbosity.
+
+** Level
+
+"Subfunction (to confirm)" in Agree. The examples write the level only;
+the open matter would go to an Open Issues line, as Buy Something's
+questions do. Create's "User goal" matches.
+
+** Primary actor
+
+"Record keeper" in both. Matches.
+
+** Stakeholders and interests
+
+Create has five items, i1–i5, all for one stakeholder, each a clause of thirteen to thirty-one words; Agree has three. The examples have one line per
+party and several parties who want different things. Measured against
+them:
+- i1 ("nothing of it stands before they agree") and i2 ("no standing
+  record holds a sentence it makes untrue") are the record keeper's two
+  wants and would be one line: "Record keeper: wants the records to say
+  what they agreed to, and nothing that contradicts it."
+- i3 and i4 restate the form's rules (one truth, a headline title, one
+  record per truth); in the examples such things are business rules or the
+  project's writing standard, not interests.
+- i5 is another party's want (record keepers changing the records at the
+  same time). The examples give a different party its own line; the
+  project settled in =rework.org= that a teammate is a record keeper, so
+  in this project's terms it stays the one stakeholder, and the examples
+  would still keep it to one clause ("no change of another's is lost").
+- Agree is a subfunction. No subfunction in the samples has the field;
+  the examples would drop all three of its lines, whose substance is in
+  Create's.
+
+** Precondition
+
+Agree: "The calling use case has proposed every record of the change."
+The examples state the world, not who made it so ("Clerk already logged
+in."): "Every record of the change is proposed." Create has none, and the
+examples would write "none" or leave it out.
+
+** Minimal guarantee
+
+Create's cites two business rules by full record name inside the sentence
+and adds "a proposal that does not stand is kept, and no decision rests on
+it". The examples state the guarantee as a fact in the domain's words and
+cite nothing; Buy Something's "Every order sent out has been approved by a
+valid authorizer." is the same kind of guarantee as
+=BR-20261128-4gs6=. The examples would write "Nothing stands that the
+record keeper has not agreed to; a declined proposal is kept, Abandoned."
+Agree's is one citation and would be the first clause of that.
+
+** Success guarantee
+
+Create's is twenty-eight words; Agree's restates its own step 4. The examples
+are one clause of end state ("Claim is closed"). The examples would write,
+for Create, "The record stands, with a successor for each record it
+falsifies." and for Agree, "The change stands whole."
+
+** Trigger
+
+Create's trigger ("The record keeper asks the recs files to record
+something about the system.") and its step 1 ("The record keeper tells the
+recs files what is to be recorded.") say the same thing. Buy Stocks drops
+the trigger in that case; Car Accident keeps both. Agree's ("A use case
+that has proposed a record change reaches the step that names this one.")
+describes being called; the subfunction examples have no trigger, and
+Use Case 17 puts its callers in a "Used By:" line instead.
+
+** Main success scenario
+
+Five steps and four, within the examples' range. What the examples would
+cut:
+- Citations in steps. Create step 3 carries the full record name of
+  =BR-20261128-h8h7= (an eighteen-word title) after its own clause; Agree step 4
+  carries =BR-20261128-4gs6= after "as … allows". No example step cites a
+  rule or says what allows it; Register Loss writes "(see business rule)"
+  and numbers the rule by the step in a Business Rules field. The steps
+  would read "The recs files draft the record, and find each sentence it
+  falsifies with its replacement." and "The recs files accept the
+  change."
+- The sub use case as a trailing citation. Create step 5 reads "The record
+  keeper agrees to the record change: `UC-20261128-4wsa: Agree to a record
+  change`." The examples make the title the step's verb phrase and link it
+  ("Clerk _adds new service_ into Acura."): "The record keeper _agrees to
+  the record change_."
+- Two goals in one step. Create step 2 places the record in a category and
+  validates that no standing record decides it; Cockburn's version 4
+  separates a validation from an action, and Create is still within nine
+  steps if they are two.
+- The last step restating the guarantee. Agree step 4 spells out "every
+  proposed record of it accepted, and every record it supersedes
+  superseded, in one change", which is the success guarantee; the
+  examples' last step is the action.
+
+** Extensions
+
+Measured condition by condition against "a phrase of what was detected":
+- Create 4b, "Another record keeper's change has taken a record whose
+  successor is proposed out of standing since step 3:" (eighteen words), and Agree 3a (eighteen words) would be "A record the change supersedes no
+  longer stands:".
+- Create 4c1 names three business rules by full record name inside the
+  handling; Agree 4a1 two. The examples' handling says what the system
+  does ("System signals error and rejects entry."); which rules apply is a
+  Business Rules field. "The recs files tell the record keeper which rule
+  refused it and why; back to 3."
+- Create 4a (an identifier already taken, redrawn) is a condition the
+  record keeper never sees and need not act on; Cockburn's test "Exclude
+  any condition that does not require the system to react" keeps it only
+  if the redraw is a requirement, and the examples would put that in the
+  identifier's own place (a data description or decision), not in this
+  use case.
+- Create 5a–5c mirror each failure exit of Agree, each with "(Agree to a
+  record change ends at its 2b)". No example keys a caller's extension to
+  a callee's step numbers, and Use Cases 13–17 do not mirror the callees'
+  "Fail!" exits. The examples would keep at most the one the caller
+  handles differently, "5a. The record keeper declines: the use case
+  fails.", and let the others read from the sub use case.
+- Handling of one action goes after the colon (Buy Something 2c): Create
+  2a, 3b, 5a and Agree 2a, 2b would each fit on one line.
+- Endings: "continue at 3", "back to 3", "the use case ends in failure"
+  match the examples' "Reverts to step 3" and "Fail!"; "Fail!" is the
+  shortest the samples use.
+
+** Variations
+
+Create's "var 3" lists the categories a record may be drafted in. It has
+the examples' shape (a step number and a list of hows). Matches.
+
+** What sits outside the steps
+
+The examples keep business rules, data descriptions and open issues in
+fields after the scenario. Every rule the drafts cite inline
+(=h8h7=, =45v1=, =qmrt=, =a7j8=, =bz1d=, =2j6n=, =xzqx=, =wppm=,
+=ADR-20261026-77gd=) would move to one such list, keyed by the step or
+extension that needs it, which is also where the edges the drafts record
+under "Edges:" already point.
+
+* Sources
+- Alistair Cockburn, /Writing Effective Use Cases/, Addison-Wesley, 2001,
+  © Addison-Wesley, all rights reserved; Pearson's sample pages (preface,
+  chapter 3 "Scope", index), scanned.
+  https://ptgmedia.pearsoncmg.com/images/9780201702255/samplepages/0201702258.pdf
+- Alistair Cockburn, /Writing Effective Use Cases/, pre-publication draft
+  #3, 2000-02-21.
+  https://kurzy.kpi.fei.tuke.sk/zsi/resources/CockburnBookDraft.pdf
+- Alistair Cockburn, /Writing Effective Use Cases/, draft, 1999.
+  https://people.inf.elte.hu/molnarba/Informaciorendszerek_ELTE/Writing_effective_Use_cases_Cockburn.pdf
+- Alistair Cockburn, "Basic Use Case Template", HaT TR96.03a, version 2,
+  1998-10-26; copying and distribution permitted with the source
+  referenced. https://www.cs.helsinki.fi/u/mluukkai/ohmas09/usecase.pdf
+- Craig Larman, /Applying UML and Patterns/, 2nd edition, Prentice Hall,
+  chapter 6 "Use-Case Model: Writing Requirements in Context", all rights
+  reserved; as hosted for a Duke course.
+  https://courses.cs.duke.edu/cps108/spring04/readings/usecaseslarman.pdf
+- Steve Adolph, Paul Bramble, Alistair Cockburn, Andy Pols, /Patterns for
+  Effective Use Cases/, Addison-Wesley, 2002, chapter 1 "What Is a Quality
+  Use Case?", all rights reserved; Pearson's sample chapter.
+  https://ptgmedia.pearsoncmg.com/images/0201721848/samplechapter/adolphch01.pdf
+- Ivar Jacobson, Ian Spence, Kurt Bittner, /Use-Case 2.0: The Guide to
+  Succeeding with Use Cases/, December 2011, © 2005–2011 Ivar Jacobson
+  International SA, all rights reserved; read from a third-party copy.
+  https://businessanalystblog.squarespace.com/s/Use-Case2_0_Jan11.pdf
+- Not reached: alistair.cockburn.us (a landing page with no use case
+  material); O'Reilly's preview of /Patterns for Effective Use Cases/
+  (403); InformIT's article "What Is a Quality Use Case?" (redirects to an
+  index); Karl Wiegers' "Request a Chemical" (no public copy found).

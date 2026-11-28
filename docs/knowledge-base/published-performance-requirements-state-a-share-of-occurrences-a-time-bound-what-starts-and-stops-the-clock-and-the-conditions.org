@@ -1,0 +1,363 @@
+#+TITLE: Published performance requirements state a share of occurrences, a time bound, what starts and stops the clock, and the conditions
+#+STARTUP: overview
+
+*What it establishes.* Nine published performance requirements and the
+guidance around them, from Cockburn, Volere, Gilb's Planguage (in Gilb's
+own papers and in Wiegers and Beatty's rendering), Google's SRE book, and
+web.dev's Core Web Vitals and RAIL, show how a time target on one operation
+is written. The ones that can be tested name one operation, a bound in
+seconds or milliseconds, and the share of occurrences that must meet it
+("95 percent of reports", "99% of Get RPC calls", "the 75th percentile of
+page loads"); the most exact also say what starts and stops the clock
+("between pressing the Enter key … and the beginning of the display"),
+how it is measured, and the conditions it holds under (a platform, a class
+of client, a payload size). Several give more than one level: a must and a
+wish (Planguage), or a curve of percentiles (SRE). A requirement stated
+without a number ("fast enough to avoid interrupting the user's flow of
+thought") is paired with a fit criterion that supplies one. Frequency
+appears as a load beside the time (Cockburn's "200/day"), and the human
+thresholds the targets come from (0.1, 1 and 10 seconds) are stated once,
+apart. The project's own reading of Cockburn's field is in
+[[./cockburns-performance-requirement-is-a-time-and-frequency-target-on-one-use-case.org][Cockburn's performance requirement is a time and frequency target on one use case]].
+
+*On the sources.* A web retrieval of 2026-11-28. Each item was fetched with
+=curl= and is quoted from the saved copy, exactly; PDFs were read through a
+=pdftotext= extraction, and layout columns of slides are given as they
+extracted. Cockburn's template was not fetched again; its quotes are the
+reference entry's. The Volere template and case study are copyright the
+Atlantic Systems Guild, the SRE book is CC BY-NC-ND 4.0, web.dev is CC BY
+4.0, Gilb's and Wiegers's texts and Nielsen's article are copyright; all
+are excerpted. One glyph in Wiegers's example is an image in the page
+(between "95 percent of reports." and "Field Office Manager"); Wiegers
+calls it "notation" showing the goal's origin, and it is shown here as
+=[source:]=. A list item of a page is shown with a leading dash. The analysis under each
+item is this entry's.
+
+* Cockburn: a target for one use case beside how often it happens
+
+Cockburn, "Basic Use Case Template", 1998, as quoted in the reference entry
+[TR96 p.4], the worked "Buy Goods":
+
+#+begin_quote
+Performance Target: 5 minutes for order, 45 days until paid
+Frequency: 200/day
+#+end_quote
+
+- Two targets on one use case, each a duration and the event that ends it
+  (the order placed, the payment made).
+- Frequency is a load, not a share: how many occurrences a day.
+- Left out: from when the clock runs, the share of orders that must meet
+  it, and how it is measured.
+
+* Volere: four performance examples, and a fit criterion that turns the unquantified one into a percentile
+
+Robertson and Robertson, Volere template edition 16, 2012, §12a "Speed and
+Latency Requirements", copyright the Atlantic Systems Guild; the examples
+whole:
+
+#+begin_quote
+Any interface between a user and the automated system shall have a
+maximum response time of 2 seconds.
+The response shall be fast enough to avoid interrupting the user’s
+flow of thought.
+The product shall poll the sensor every 10 seconds.
+The product shall download the new status parameters within 5
+minutes of a change.
+#+end_quote
+
+and the fit criterion for the second:
+
+#+begin_quote
+Fit criteria are needed when the description of the requirement is not
+quantified. However, we find that most performance requirements are stated in
+quantified terms. The exception is the second requirement shown above, for
+which the suggested fit criterion is
+The product shall respond in less than 1 second for 90 percent of the
+interrogations. No response shall take longer than 2.5 seconds.
+#+end_quote
+
+- Each example is one "shall" sentence of 9 to 17 words: what is timed, the
+  bound, and (in the last) the event that starts the clock ("within 5
+  minutes of a change").
+- The first applies to "any interface", a product-wide bound; the
+  template's own fit criterion is the only one that names a share (90
+  percent) and a ceiling (2.5 seconds).
+- "poll the sensor every 10 seconds" is a frequency the product keeps,
+  internal to it.
+
+* Volere's library case: a performance requirement traced to one product use case
+
+Robertson and Robertson, "Library Loans" partial example specification,
+V2, 2012, the atomic requirements for product use case 2.1 "Determine
+Extension Eligibility"; requirement 0010 is a row of a table, whose cells
+read across (each cell's text exact, its line breaks not kept; the type cell
+breaks the word as "Performanc e"):
+
+- Reqt #: =0010=
+- Reqt Type: =Performance=
+- Description: "The product shall communicate the decision quickly."
+- Rationale: "To avoid annoying the Borrower"
+- Fit Criterion: "The product communicates the loan extension decision
+  within n secs of the Borrower communicating the Borrower Id, Book Title,
+  requested Extension Date"
+
+- Traced to one use case (PUC 2.1), with the rationale in a column of its
+  own.
+- The fit criterion names the clock's start (the borrower giving three
+  data items, by the capitalised names the specification defines) and its stop (the
+  decision communicated); the bound is left as "n secs" in the published
+  example.
+- No share of occurrences: the bound reads as every time.
+
+* Planguage, in Wiegers and Beatty: the clock's start and stop, the meter, and four levels
+
+Karl Wiegers and Joy Beatty, "Specifying Quality Requirements With
+Planguage", Modern Analyst, adapted from /Software Requirements/, 3rd ed.,
+Microsoft Press, 2013; the example whole:
+
+#+begin_quote
+TAG: Performance.Report.ResponseTime
+
+AMBITION: Fast response time to generate accounting reports on the base user platform.
+
+SCALE: Seconds of elapsed time between pressing the Enter key or clicking OK to request a report and the beginning of the display of the report.
+
+METER: Stopwatch testing performed on 30 test reports that represent a defined usage operational profile for a field office accountant.
+
+GOAL: No more than 8 seconds for 95 percent of reports. [source:] Field Office Manager
+
+STRETCH: No more than 2 seconds for predefined reports, 5 seconds for all reports.
+
+WISH: No more than 1.5 seconds for all reports.
+
+base user platform DEFINED: Quad-core processor, 8GB RAM, Windows 8, Query Gen 3.3 running, single user, at least 50 percent of system RAM and 70 percent of system CPU capacity free, network connection speed of at least 30 Mbps.
+#+end_quote
+
+and the plain form it replaces:
+
+#+begin_quote
+"At least 95 percent of the time, the system shall take no more than 8 seconds to display any of the predefined accounting reports."
+#+end_quote
+
+- The scale is where the precision is: the event that starts the clock
+  and the one that stops it. The authors' reason: a user who times "until
+  the complete report appears" and a developer who times "until the
+  beginning of the report display" would disagree on the same system.
+- The goal is one sentence: a bound and a share (8 seconds, 95 percent),
+  and who asked for it.
+- The conditions are defined once, by name ("base user platform").
+- The authors' own cost: "the resulting requirements are much bulkier than
+  simple quality requirement statements".
+
+* Planguage, in Gilb: dated goals on one scale, each with its own meter
+
+Tom Gilb, /Technoscopes/ (Leanpub sample, 2021 edition), p. 9; the example
+whole:
+
+#+begin_example
+Productivity:
+Scale: Average Time for Average Salesperson to Make Sales Activity Report, Daily
+Past: 60 minutes.
+D1: Goal [End this Year, New Salespersons] 30 minutes.
+         Meter: Stopwatch by Trainer.
+D2: Goal [Within 3 Years, Top Salespersons] 15 minutes.
+      Report ST: Meter: Self Timing Reports.
+D3: Goal [Within 5 Years, All Salesforce] < 5 minutes.
+      Meter [After App is used by everybody] Automated measurement in the reporting app.
+#+end_example
+
+and from his 2004 tutorial at ICEIS (slide 16), a
+target with a benchmark and two deadlines:
+
+#+begin_example
+Past [Expert Reconfiguration, Version 0.3, Asian Market]: < 1 hour.
+Goal [Expert Reconfiguration, Deadline = Version 1.0]: < 0.5 hours.
+Goal [Expert Reconfiguration, Deadline = Version 2.0]: < 0.1 hours.
+#+end_example
+
+- The scale names one task ("Make Sales Activity Report") and one statistic
+  (an average); the goals vary only the qualifiers in brackets: when, and
+  for whom.
+- =Past= gives the measured level today, so the goal reads as a change.
+- Each goal can carry its own meter, as the means of measuring changes.
+- This is a time on one user's task, the kind of measure Cockburn's field
+  holds, and averaged rather than given as a share.
+
+* The SRE book: a share, a bound and an operation, with the curve given as several lines
+
+Chris Jones, John Wilkes, Niall Murphy, with Cody Smith; edited by Betsy
+Beyer; /Site Reliability Engineering/, chapter 4 "Service Level
+Objectives", Google and O'Reilly, 2017, CC BY-NC-ND 4.0. From "Defining
+Objectives":
+
+#+begin_quote
+For maximum clarity, SLOs should specify how they’re measured and the conditions under which they’re valid.
+#+end_quote
+
+#+begin_example
+- 99% (averaged over 1 minute) of Get RPC calls will complete in less than 100 ms (measured across all the backend servers).
+
+- 99% of Get RPC calls will complete in less than 100 ms.
+#+end_example
+
+#+begin_example
+- 90% of Get RPC calls will complete in less than 1 ms.
+
+- 99% of Get RPC calls will complete in less than 10 ms.
+
+- 99.9% of Get RPC calls will complete in less than 100 ms.
+#+end_example
+
+#+begin_example
+- 95% of throughput clients’ Set RPC calls will complete in < 1 s.
+
+- 99% of latency clients’ Set RPC calls with payloads < 1 kB will complete in < 10 ms.
+#+end_example
+
+- Each line is one sentence of the same shape: a share, an operation, a
+  bound. The second line is the first with the measurement defaults
+  dropped, as the book says.
+- "If the shape of the performance curves are important", several lines
+  on one operation give the curve.
+- A class of caller and a payload size are conditions written into the
+  sentence.
+- "It's both unrealistic and undesirable to insist that SLOs will be met
+  100% of the time"; the share is never 100.
+
+* Core Web Vitals: one threshold per measure, judged at the 75th percentile
+
+Philip Walton, "Web Vitals", web.dev, published 2020-05-04, updated
+2024-10-31, CC BY 4.0; excerpt:
+
+#+begin_quote
+- Largest Contentful Paint (LCP): measures loading performance. To provide a good user experience, LCP should occur within 2.5 seconds of when the page first starts loading.
+
+- Interaction to Next Paint (INP): measures interactivity. To provide a good user experience, pages should have a INP of 200 milliseconds or less.
+#+end_quote
+
+#+begin_quote
+To ensure you're hitting the recommended target for these metrics for most of your users, a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.
+#+end_quote
+
+- Each target is one sentence with what is measured, why ("to provide a
+  good user experience") and the bound; LCP states the clock's start ("when
+  the page first starts loading").
+- The share is stated once for all three, with the condition that splits
+  the measurement (mobile and desktop apart).
+
+* RAIL: a user-facing goal, with the internal budget that serves it kept apart as a guideline
+
+web.dev, "Measure performance with the RAIL model", updated 2020-06-10, CC
+BY 4.0; from "Response: Process events in under 50ms":
+
+#+begin_quote
+Goal: Complete a transition initiated by user input within 100 ms, so
+users feel like the interactions are instantaneous.
+#+end_quote
+
+#+begin_quote
+- To ensure a visible response within 100 ms, process user input events
+within 50 ms. This applies to most inputs, such as clicking buttons,
+toggling form controls, or starting animations. This does not apply to touch
+drags or scrolls.
+#+end_quote
+
+and how the page tells the two apart:
+
+#+begin_quote
+- Goals. Key performance metrics related to user experience. For example,
+tap to paint in under 100 milliseconds. Since human perception is relatively
+constant, these goals are unlikely to change any time soon.
+
+- Guidelines. Recommendations that help you achieve goals. These may be
+specific to current hardware and network connection conditions, and therefore
+may change over time.
+#+end_quote
+
+- The goal is what the user experiences (100 ms from input to visible
+  change); the 50 ms is a budget inside the system that serves it, and is
+  called a guideline because it changes with hardware.
+- That split is the one this project draws between a performance
+  requirement and an internal timeout or capacity (=rework.org=: internal
+  timeouts are extension timeouts; internal capacities are an extension
+  and an architectural decision).
+
+* Nielsen: the three human limits targets are taken from, stated once
+
+Jakob Nielsen, "Response Times: The 3 Important Limits", Nielsen Norman
+Group, 1993-01-01, an excerpt of /Usability Engineering/, ch. 5; the first
+of the three, whole:
+
+#+begin_quote
+0.1 second is about the limit for having the user feel that the system is reacting instantaneously, meaning that no special feedback is necessary except to display the result.
+#+end_quote
+
+The other two are 1.0 second ("the user's flow of thought to stay
+uninterrupted") and 10 seconds ("keeping the user's attention focused on
+the dialogue").
+
+- Each limit is one sentence: the bound, what it preserves for the user,
+  and what the interface owes when it is passed (no feedback; a progress
+  indicator past ten seconds).
+- These are the grounds of a target, not a target: Volere's "fast enough
+  to avoid interrupting the user's flow of thought" is Nielsen's 1.0 second
+  limit as a requirement, and RAIL's 100 ms and 10,000 ms are his limits
+  again.
+
+* What the examples share
+
+- *One operation, named.* "Get RPC calls", "to request a report", "Make
+  Sales Activity Report", "PUC 2.1". The product-wide bound ("any
+  interface … 2 seconds") is the exception and the vaguest.
+- *A bound with its unit, and a share of occurrences.* 95 percent, 99%,
+  the 75th percentile; never 100%. Where the share is missing (Cockburn,
+  Volere 0010) the bound reads as every time, and no example says so
+  outright.
+- *The clock's start and stop.* The most exact say both events (Planguage's
+  scale; LCP's "when the page first starts loading"; Volere 0010's "within
+  n secs of the Borrower communicating …").
+- *The conditions, named once.* A platform defined by name, a class of
+  client, a payload size, mobile and desktop apart.
+- *How it is measured.* A meter (stopwatch on 30 reports), an averaging
+  window ("averaged over 1 minute"), where it is measured ("across all the
+  backend servers").
+- *Levels, where one number is not enough.* Must, goal, stretch, wish; or
+  a curve of percentiles; or dated goals for different users.
+- *Frequency is a separate number.* Cockburn's "200/day" sits beside the
+  target; Volere puts volumes in a capacity section (12f) of their own.
+- *The user's experience apart from the internal budget.* RAIL's goal and
+  guideline; the SRE book's advice to start from "what your users care
+  about, not what you can measure".
+- *Short.* A single target is one sentence of 10 to 25 words; Planguage
+  spends eight lines on one, and its users name the bulk as its cost.
+
+* Sources
+
+- Cockburn, Alistair. "Basic Use Case Template", HaT TR.96.03a v2,
+  1998-10-26, as quoted in the reference entry. Cited [TR96].
+- Robertson, James and Suzanne. Volere Requirements Specification Template,
+  edition 16, 2012, §12a and §12f.
+  https://www.cs.uic.edu/~i442/VolereMaterials/templateArchive16/c%20Volere%20template16.pdf
+- Robertson, James and Suzanne. "Library Loans", Volere partial example
+  requirements specification, V2, 2012, PUC 2.1.
+  https://www.cs.uic.edu/~i442/VolereMaterials/templateArchive16/e%20Library%20Case%20Spec%20V2.pdf
+- Wiegers, Karl; Beatty, Joy. "Specifying Quality Requirements With
+  Planguage", Modern Analyst, adapted from /Software Requirements/, 3rd ed.,
+  2013.
+  https://www.modernanalyst.com/Resources/Articles/tabid/115/ID/2926/Specifying-Quality-Requirements-With-Planguage.aspx
+- Gilb, Tom. /Technoscopes/, Leanpub sample, PDF dated 2021-05-17, p. 9.
+  https://s3.amazonaws.com/samples.leanpub.com/Technoscopes-sample.pdf
+- Gilb, Tom. "Competitive Engineering: A totally metrics-based
+  system-development method", tutorial slides, ICEIS 2004.
+  https://iceis.scitevents.org/ICEIS2004/tutorials/gilb%20tut.pdf
+- Jones, Chris; Wilkes, John; Murphy, Niall; Smith, Cody. "Service Level
+  Objectives", in Beyer et al. (eds.), /Site Reliability Engineering/,
+  O'Reilly, 2017, CC BY-NC-ND 4.0.
+  https://sre.google/sre-book/service-level-objectives/
+- Walton, Philip. "Web Vitals", web.dev, 2020-05-04, updated 2024-10-31,
+  CC BY 4.0. https://web.dev/articles/vitals
+- web.dev. "Measure performance with the RAIL model", updated 2020-06-10,
+  CC BY 4.0. https://web.dev/articles/rail
+- Nielsen, Jakob. "Response Times: The 3 Important Limits", Nielsen Norman
+  Group, 1993-01-01.
+  https://www.nngroup.com/articles/response-times-3-important-limits/

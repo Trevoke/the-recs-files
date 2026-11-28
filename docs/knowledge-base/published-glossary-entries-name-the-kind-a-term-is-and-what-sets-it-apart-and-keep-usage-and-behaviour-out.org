@@ -1,0 +1,559 @@
+#+TITLE: Published glossary entries name the kind a term is and what sets it apart, and keep usage and behaviour out
+#+STARTUP: overview
+
+*What it establishes.* Over thirty entries from ten published sources
+(Evans's own glossary, two ddd-crew glossaries and the DDD cargo sample,
+three open projects' glossaries, the Business Rules Group's concepts
+catalog, an ontology standard, and the Volere template) show how a term is
+defined so that it is short and still exact. The entries that work open on
+the kind of thing the term is (the genus: "a language", "a worker
+machine", "a collection of attributes") and add only what sets it apart
+from others of that kind (the difference), in one sentence of six to
+twenty-five words. A second sentence, where there is one, is a fact the
+term always carries ("Every cluster has at least one worker node") or a
+pointer to a sibling term. Usage notes, examples, history and how the
+thing behaves are kept out of the definition: in a longer part the reader
+opens on demand (Kubernetes), in separate annotations (OBO Foundry), or in
+another document. The entries that fail do so by defining a pattern as an
+instruction, by mixing the term with workshop practice (sticky-note
+colours), or by circularity. The last section measures a sample of this
+project's UL records against them. What Evans says the ubiquitous language
+is, is in
+[[./evans-ubiquitous-language.org][Evans's Ubiquitous Language — Reference]].
+
+*On the sources.* A web retrieval of 2026-11-28. Every quote was fetched
+with =curl= into a scratch directory and is quoted from that saved copy:
+GitHub sources from their raw files, web pages from their HTML, the
+/Domain-Driven Design Reference/ and the Business Rules Group paper from
+the text =pdftotext= drew out of the saved PDFs (line breaks rejoined).
+Glossaries under a free licence are quoted entry by entry; others are
+excerpted. Licences are as stated by the source, or by the GitHub
+repository's licence field where the page states none. The analysis under
+each item is this entry's.
+
+*Not retrieved.* Vaughn Vernon's =IDDD_Samples= has no glossary file;
+its terms live in class names, and it was not used. The ddd-crew Bounded
+Context Canvas asks for a glossary ("What are the key domain terms that
+exist within this context, and what do they mean?") but gives no sample
+entries. Evans's printed glossary (/Domain-Driven Design/, 2003) was not
+read; the 2015 /Reference/ stands in for it.
+
+* Evans's Reference defines each term by its kind and what bounds it, in one or two sentences
+
+Eric Evans, /Domain-Driven Design Reference: Definitions and Pattern
+Summaries/, March 2015, CC BY 4.0. "Definitions", p. vi, whole:
+
+#+begin_quote
+domain A sphere of knowledge, influence, or activity. The subject area to which the user applies a program is the domain of the software.
+
+model A system of abstractions that describes selected aspects of a domain and can be used to solve problems related to that domain.
+
+ubiquitous language A language structured around the domain model and used by all team members within a bounded context to connect all the activities of the team with the software.
+
+context The setting in which a word or statement appears that determines its meaning. Statements about a model can only be understood in a context.
+
+bounded context A description of a boundary (typically a subsystem, or the work of a particular team) within which a particular model is defined and applicable.
+#+end_quote
+
+- Each opens on a genus in a noun phrase: "A sphere", "A system of
+  abstractions", "A language", "The setting", "A description of a
+  boundary". The term's own words never appear in its genus.
+- The difference is a relative clause or two participles: "that describes
+  selected aspects … and can be used to solve problems"; "structured
+  around the domain model and used by all team members".
+- Length: seven to twenty-five words for the defining sentence. Two of the
+  five add a second sentence: one narrows the general sense to software
+  ("is the domain of the software"), one states a fact the term always
+  carries ("can only be understood in a context").
+- A parenthesis gives typical instances ("typically a subsystem, or the
+  work of a particular team") without making them the definition.
+- Left out: why each matters, how to find one, what to do with it. Those
+  are in the pattern summaries, each opening on the problem and ending on
+  "Therefore:" and an instruction, as in "Entities": "Many objects
+  represent a thread of continuity and identity, going through a
+  lifecycle, though their attributes may change." The definitions and the
+  patterns are kept in separate parts of the book.
+
+* The DDD sample's cargo model defines one term against its siblings
+
+Citerus, =dddsample-core= (the cargo-shipping sample written with Evans's
+model), MIT; files first committed to GitHub 2015-01-31 (the project dates
+from 2008). Class comments, whole unless marked:
+
+#+begin_example
+/**
+ * The actual transportation of the cargo, as opposed to
+ * the customer requirement (RouteSpecification) and the plan (Itinerary).
+ *
+ */
+public class Delivery implements ValueObject<Delivery> {
+#+end_example
+
+#+begin_example
+/**
+ * Route specification. Describes where a cargo origin and destination is,
+ * and the arrival deadline.
+ *
+ */
+#+end_example
+
+=Cargo.java=, opening of its comment (excerpt; the rest describes booking
+and routing):
+
+#+begin_example
+/**
+ * A Cargo. This is the central class in the domain model,
+ * and it is the root of the Cargo-Itinerary-Leg-Delivery-RouteSpecification aggregate.
+ *
+ * A cargo is identified by a unique tracking id, and it always has an origin
+ * and a route specification. The life cycle of a cargo begins with the booking procedure,
+ * when the tracking id is assigned. During a (short) period of time, between booking
+ * and initial routing, the cargo has no itinerary.
+#+end_example
+
+#+begin_example
+/**
+ * An itinerary.
+ *
+ */
+#+end_example
+
+- =Delivery= is defined in one sentence by setting three siblings side by
+  side: what happened, what was asked for, what was planned. The "as
+  opposed to" clause is the difference, given as the neighbouring terms
+  rather than as a property; it works because the three are one family
+  and each is named.
+- =Route specification= is defined by what it holds (origin, destination,
+  deadline).
+- =Cargo= mixes a definition ("identified by a unique tracking id, and it
+  always has an origin and a route specification") with design ("the root
+  of the … aggregate") and with its life cycle; a glossary would keep the
+  first.
+- =Itinerary= ("An itinerary.") is the counter-example: circular, it
+  defines nothing, which OBO's counter-example below names.
+
+* The EventStorming glossary defines its terms with the workshop's practice in them
+
+ddd-crew, "EventStorming Glossary & Cheat sheet", =README.md= (the README
+says CC BY 4.0; the repository's =LICENSE= file is CC BY-SA 4.0). Entries,
+whole; the term, bold in the source, is given here on a line of its own:
+
+#+begin_quote
+Domain Event
+A Domain Event is the main concept of EventStorming. It is an event that is relevant for the domain experts and contextual for the domain that is being explored. A Domain Event is a verb at the past tense. The official EventStorming colour is orange.
+#+end_quote
+
+#+begin_quote
+Policy
+A policy is a reaction that says "whenever X happens, we do Y", eventually ending up in the flow between a Domain Event and a Command/action. We use a big lilac post-it for these. A policy can be an automated process or manual. A policy can also be named a reactor, eventual business constraint or rule or a lie detector because there is always more to policies than you first think.
+#+end_quote
+
+#+begin_quote
+Actor/Agent
+Actor or Agent is a group of people, a department, a team or a specific person involved around a (group of) Domain Event(s). The official colour to use is a small yellow post-it.
+#+end_quote
+
+- "Policy" has the genus-and-difference sentence in its first eighteen
+  words ("a reaction that says 'whenever X happens, we do Y'"); the rest
+  adds where it sits on the wall, its sticky-note colour, its kinds, and
+  four synonyms. Evans's glossary would keep the first sentence.
+- "Domain Event" opens on its importance ("the main concept"), not its
+  kind; the defining sentence is the second.
+- Synonyms are listed as accepted ("can also be named a reactor …",
+  "Actor/Agent"), which a ubiquitous language within one bounded context
+  does not allow.
+- The glossary says of itself: "try and avoid jargon as much as possible,
+  as it sets up the unnecessary insider-outsider distinction."
+
+* The ddd-crew context-mapping patterns are instructions, not definitions
+
+ddd-crew, "Context Mapping", =README.md= (CC BY-SA 4.0 per the
+repository), quoting Evans's Reference:
+
+#+begin_quote
+#### Conformist
+"Eliminate the complexity of translation between bounded contexts by slavishly adhering to the model of the upstream team. Although this cramps the style of the downstream designers and probably does not yield the ideal model for the application, choosing conformity enormously simplifies integration. …"
+#+end_quote
+
+and its own advice: "many folks struggle to get started with the context
+mapping patterns based on the definitions in the existing DDD books", so
+"you will do yourself and the stakeholders of your context map a big
+favour by providing an explanation of those patterns. … Examples are
+always a good idea for such explanations."
+
+- A pattern summary says what to do and why ("Eliminate … by …"); it does
+  not say what a conformist relationship is. The repository finds readers
+  cannot use these as definitions, and asks for an explanation and an
+  example beside each.
+- The line between a definition (what the word means) and a decision (what
+  to do) is the one this project draws between a UL record and an ADR.
+
+* Kubernetes keeps a one-sentence definition and a longer part the reader opens
+
+Kubernetes documentation, Glossary, CC BY 4.0. Each entry is a short
+definition, then a longer part shown on demand ("[+]" on the page,
+=<!--more-->= in the source). Short definitions:
+
+#+begin_quote
+Node: A node is a worker machine in Kubernetes.
+#+end_quote
+
+#+begin_quote
+Pod: The smallest and simplest Kubernetes object. A Pod represents a set of running containers on your cluster.
+#+end_quote
+
+#+begin_quote
+Cluster: A set of worker machines, called nodes, that run containerized applications. Every cluster has at least one worker node.
+#+end_quote
+
+#+begin_quote
+Namespace: An abstraction used by Kubernetes to support isolation of groups of API resources within a single cluster.
+#+end_quote
+
+#+begin_quote
+Label: Tags objects with identifying attributes that are meaningful and relevant to users.
+#+end_quote
+
+and the longer part of Node, whole:
+
+#+begin_quote
+A worker node may be a VM or physical machine, depending on the cluster. It has local daemons or services necessary to run Pods and is managed by the control plane. The daemons on a node include kubelet, kube-proxy, and a container runtime implementing the CRI such as Docker.
+In early Kubernetes versions, Nodes were called "Minions".
+#+end_quote
+
+The source file of Pod carries a third, shorter form, its
+=short_description=: "A Pod represents a set of running containers in
+your cluster."
+
+- Length: seven to nineteen words. "Node" is genus and difference in
+  seven: a machine, the worker kind, in Kubernetes.
+- "Cluster" defines by genus ("A set of worker machines"), names its
+  members' term in passing ("called nodes") and adds one invariant ("Every
+  cluster has at least one worker node").
+- "Label" opens on what it does ("Tags objects …"), a verb phrase where
+  the others have a noun; the longer part supplies the genus ("key/value
+  pairs").
+- The longer part holds what varies or explains: realizations ("a VM or
+  physical machine"), the parts that run on it, and the term's history
+  ("were called 'Minions'"). None of it is needed to know what a node is.
+- The glossary is three tiers: =short_description= for tooltips, the
+  definition for the glossary, the longer part on demand.
+
+* Git's glossary gives each sense its own label and points at its neighbours by link
+
+Git, =Documentation/glossary-content.adoc=, GPL-2.0 (excerpted entries):
+
+#+begin_quote
+branch: A "branch" is a line of development. The most recent commit on a branch is referred to as the tip of that branch. …
+#+end_quote
+
+#+begin_quote
+commit: As a noun: A single point in the Git history; the entire history of a project is represented as a set of interrelated commits. … As a verb: The action of storing a new snapshot of the project's state in the Git history, by creating a new commit representing the current state of the index and advancing HEAD to point at the new commit.
+#+end_quote
+
+#+begin_quote
+ref: A name that points to an object name or another ref (the latter is called a symbolic ref). …
+#+end_quote
+
+#+begin_quote
+tag: A ref under refs/tags/ namespace that points to an object of an arbitrary type (typically a tag points to either a tag or a commit object). In contrast to a head, a tag is not updated by the commit command. …
+#+end_quote
+
+(The source marks each linked term, e.g. =<<def_commit,commit>>=; the
+links are shown here as plain words, and "…" marks what is left out.)
+
+- "branch" is six words: "a line of development". The sentences after it
+  name the parts (tip, head) and link each to its own entry.
+- "commit" splits the noun and the verb into two labelled senses, each
+  with its own genus ("A single point", "The action of storing").
+- "tag" is defined on top of "ref" ("A ref under refs/tags/"), and set
+  apart from its sibling by one difference ("not updated by the commit
+  command").
+- Every other term an entry uses links to that term's entry, so no entry
+  repeats another's definition.
+
+* PostgreSQL's glossary defines by genus and lists, and splits a word's two senses
+
+PostgreSQL 19 documentation, Appendix M, "Glossary", © 1996–2026 The
+PostgreSQL Global Development Group (no licence stated on the page;
+excerpted entries, each followed on the page by "For more information,
+see …"):
+
+#+begin_quote
+Database: A named collection of local SQL objects.
+#+end_quote
+
+#+begin_quote
+Constraint: A restriction on the values of data allowed within a table, or in attributes of a domain.
+#+end_quote
+
+#+begin_quote
+Savepoint: A special mark in the sequence of steps in a transaction. Data modifications after this point in time may be reverted to the time of the savepoint.
+#+end_quote
+
+#+begin_quote
+Tuple: A collection of attributes in a fixed order. That order may be defined by the table (or other relation) where the tuple is contained, in which case the tuple is often called a row. It may also be defined by the structure of a result set, in which case it is sometimes called a record.
+#+end_quote
+
+#+begin_quote
+Relation: Mathematically, a relation is a set of tuples; this is the sense meant in the term "relational database".
+
+In PostgreSQL, "relation" is commonly used to mean an SQL object that has a name and a list of attributes defined in a specific order. Tables, sequences, views, foreign tables, materialized views, composite types, and indexes are all relations. …
+#+end_quote
+
+- "Database" is six words: genus "collection", difference "named",
+  "local", "of SQL objects".
+- "Savepoint" adds, after its definition, the one fact that makes the
+  term worth having (modifications after it can be reverted). That is
+  behaviour; it stays because without it the mark is pointless, and it is
+  one sentence.
+- "Tuple" names what it is called in each of two settings ("often called a
+  row", "sometimes called a record"): synonyms by context, the bounded
+  contexts of a database.
+- "Relation" separates the general sense from the project's sense by
+  saying which is which, and then defines the project's sense by
+  enumeration of its members.
+- Each entry points to the chapter that explains it, rather than
+  explaining.
+
+* The Business Rules Group's concepts catalog defines each term as a specialization of another
+
+Business Rules Group, /Defining Business Rules ~ What Are They Really?/,
+revision 1.3, July 2000, Appendix E, "Concepts Catalog of Model Terms and
+Definitions", © the Business Rules Group (excerpted):
+
+#+begin_quote
+Action Assertion: a statement that concerns some dynamic aspect of the business. It specifies constraints on the results that actions can produce.
+#+end_quote
+
+#+begin_quote
+Action Controlling Assertion: an ACTION ASSERTION that describes what must or must not be (or happen).
+#+end_quote
+
+#+begin_quote
+Action Influencing Assertion: an ACTION ASSERTION that describes what should or should not be (or happen).
+#+end_quote
+
+#+begin_quote
+Base Fact: a FACT that is not a DERIVED FACT.
+#+end_quote
+
+- Each sub-term's genus is its parent term, in capitals, so the catalog
+  reads as a tree: an action controlling assertion is an action assertion
+  that says "must"; its sibling says "should". The two differ by one word.
+- "Base Fact" is defined in seven words by the negation of its sibling;
+  it holds because the two exhaust the parent (a fact is base or derived).
+- The catalog also has an entry with a second definition for the same term
+  (Base Fact appears twice, from two chapters), which a catalog of one
+  sense to a term would not.
+
+* OBO Foundry requires genus-and-difference definitions and keeps usage in other fields
+
+OBO Foundry, Principle 6, "Textual Definitions", © 2024 OBO Technical WG:
+
+#+begin_quote
+Textual definitions MUST be unique within an ontology (i.e. no two terms should share a definition) and be written in English. Textual definitions SHOULD follow Aristotelian form (e.g. "a B that Cs" where B is the parent and C is the differentia), where this is practical.
+#+end_quote
+
+#+begin_quote
+Terms often benefit from examples of usage, as well as editor notes about edge cases and the history of the term, but these should be included as separate annotations and not in the definition.
+#+end_quote
+
+Its examples and counter-example:
+
+#+begin_quote
+Class: ecto-epithelial cell
+ Definition: An epithelial cell derived from ectoderm.
+#+end_quote
+
+#+begin_quote
+Class: primary phloem sieve element
+ Definition: A sieve element (PO:0025406) that is part of a portion of primary phloem (PO:0006075).
+#+end_quote
+
+#+begin_quote
+Circular/Self-referential definition
+"A chromatography device is a device that uses chromatography" when chromatography is not defined elsewhere
+#+end_quote
+
+- The rule the other glossaries follow when they work, stated as a
+  requirement: the parent, then what sets this one apart.
+- "An epithelial cell derived from ectoderm" is six words, and the parent
+  ("epithelial cell") is itself a defined term.
+- Usage, edge cases and history go in separate fields; Kubernetes's
+  longer part is the same separation.
+
+* Volere: a glossary entry is where misunderstandings are found
+
+The Volere Requirements Specification Template, section 4a, "Glossary of
+All Terms, Including Acronyms, Used by Stakeholders involved in the
+Project" (© 2019 Atlantic Systems Guild; excerpted):
+
+#+begin_quote
+Names are very important. They invoke meanings that, if carefully defined, can save hours of explanations. Attention to names at this stage of the project helps to highlight misunderstandings.
+#+end_quote
+
+The template places the glossary (4) before the business rules (5b) and
+the data dictionary (7), the order of the manifesto's "Rules build on
+facts, and facts build on concepts as expressed by terms".
+
+* What the examples share
+
+The definition:
+- Opens on a genus that is a noun phrase, often a term already defined
+  ("A ref under …", "An ACTION ASSERTION that …", "An epithelial cell …",
+  "A set of worker machines, called nodes"); Evans, Kubernetes, git,
+  PostgreSQL, the BRG catalog and OBO.
+- Adds one difference, in a relative clause or a participle: six to
+  twenty-five words in all ("A node is a worker machine in Kubernetes";
+  "A named collection of local SQL objects").
+- Matches the term's part of speech: a noun is defined by a noun phrase
+  ("A single point in the Git history"), a verb or act by an act ("The
+  action of storing", PostgreSQL's "The act of finalizing a
+  transaction"); a word with two senses gets two labelled definitions (git
+  "commit", PostgreSQL "Relation").
+- Sets a term apart from a sibling by naming the sibling, where they form
+  a family (dddsample's =Delivery=; git's tag "in contrast to a head";
+  BRG's "must" against "should"; "Base Fact: a FACT that is not a DERIVED
+  FACT").
+- May add one sentence: an invariant ("Every cluster has at least one
+  worker node"), the fact that gives the term its point (Savepoint), or
+  what it is called elsewhere (Tuple).
+
+Left out of the definition:
+- Usage, examples, history, edge cases and realizations, which go in a
+  longer part (Kubernetes), separate fields (OBO), or the chapter linked
+  ("For more information, see …", PostgreSQL).
+- Instructions and design: what to do with the thing (the context-mapping
+  patterns, which fail as definitions for that reason), and which class or
+  aggregate implements it (dddsample's =Cargo=).
+- The method's own practice (EventStorming's colours and wall positions).
+- Synonyms within one context, and the term's own words in its genus
+  (=Itinerary=, OBO's chromatography device).
+
+* A sample of UL records measured against the examples
+
+Twelve records under =docs/ubiquitous-language/=, as they stood on
+2026-11-28. The records are not changed by this entry; what follows is a
+reading for the record keeper.
+
+** Most records already have the published shape
+
+=UL-20261015-5wrg Successor= ("A record that replaces one or more
+superseded records"), =UL-20261015-wsw6 Falsified sentence= ("A sentence
+that a record change makes untrue"), =UL-20261015-5dhq Record keeper=
+("The person or team who directs a project's record changes") and
+=UL-20261015-jvrn Term= are genus and difference in seven to sixteen
+words, each genus a defined term or a plain word. They read as OBO's
+"An epithelial cell derived from ectoderm" and Kubernetes's "Node".
+=UL-20261015-b7wy Standing record= ("An accepted record that is not
+withdrawn") is the BRG's "Base Fact" shape: a sub-term defined by
+excluding a sibling.
+
+** The status records do not share a genus
+
+=UL-20261015-x3nr Accepted=, =UL-20261015-qzvs Proposed=,
+=UL-20261015-sc9n Superseded=, =UL-20261015-t5vd Retired= and
+=UL-20261015-fdb5 Rejected= open "The status of a … record"; their
+sibling =UL-20261015-agvt Withdrawn= opens "An accepted record that no
+longer holds", so it defines a record, not a status, and its own siblings
+Superseded and Retired define themselves as "The status of a withdrawn
+record". The BRG catalog and git keep a family on one genus; the examples
+would give Withdrawn the genus the others have, or name the record and the
+status apart, as git names the noun and the verb of "commit" apart.
+
+** Three status records carry a rule about the record's text
+
+Superseded, Retired and Rejected each add "Its text stands as written",
+and Rejected adds "its identifier stays taken". These say what may not be
+done to such a record: behaviour, which the published glossaries keep out
+(OBO's separate annotations), and which this project's UL records exclude
+("nothing about behaviour", =rework.org=). The same sentence three times
+is a copy that can fall out of step; in the examples it would be one
+business rule that the three terms' records do not state.
+
+** Two records state the procedure they name
+
+=UL-20261015-es61 Placement tests= is defined by the two questions
+themselves ("whether describing it names a verb, an argument or a sequence
+of events, and whether its word would survive a change of realization"),
+and =rework.org= has them being redone; a change to the tests changes the
+definition. The examples define the kind and point at the content
+(PostgreSQL's "For more information, see …"): "The questions that settle a
+record's category", with the questions held where the rule is.
+=UL-20261015-yr9q Clarification= ends "as the record keeper decides",
+which says who decides, the manifesto's 4.6 "who, where, when, or how";
+it would go to a business rule.
+
+** Some records carry the realization in the definition
+
+=UL-20261026-3m08 Identifier= ends "A record's file, heading, projection
+line and every citation of it carry it", and =UL-20261015-xjgm
+Projection= says "in identifier order, named after the category". These
+are where the term shows up and how it is laid out, the kind of sentence
+Kubernetes puts in its longer part ("A worker node may be a VM or physical
+machine"). With the records moving into the records database, files and
+headings are what change; the examples would keep "The part of a record
+name that tells one record from every other" and move the rest out.
+
+** A record that states its purpose where its kind would go
+
+=UL-20261028-wm45 Record name= is "A record's identifier and its title,
+together: what bounds what is said to that record and gives its context".
+The first half is the definition (genus and parts); the second is what it
+is for, as the ddd-crew patterns give purpose. Evans's "context" carries a
+function in its difference ("that determines its meaning") but as a
+relative clause on a genus; the examples would keep the first half, and
+the purpose belongs in the guidance that uses record names.
+
+** A record that joins two kinds with "or"
+
+=UL-20261015-aycy Citation= is "A reference to a record by its record
+name, with any sections it means written after its identifier, or to a
+heading of the knowledge base". It defines two things under one genus with
+"or", the second with a different object. Git and PostgreSQL give two
+senses two labelled definitions; the BRG catalog would make each a
+sub-term of "reference". The citation of a record also carries its
+written form ("written after its identifier"), which the examples keep out
+of the definition.
+
+** =UL-20261015-0twc Record= is a published shape with a form rule in its difference
+
+"A short statement of one truth about a system, with an identifier and a
+title that states its substance. Every record belongs to one category."
+The genus ("A short statement") and difference ("of one truth about a
+system") are Evans's shape; the second sentence is an invariant in
+Kubernetes's "Every cluster has at least one worker node" shape. "a title
+that states its substance" is guidance on how to write a title; the
+examples would leave it to the title's own record, =UL-20261028-chtt
+Title=.
+
+* Sources
+- Eric Evans, /Domain-Driven Design Reference: Definitions and Pattern
+  Summaries/, March 2015, CC BY 4.0.
+  https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf
+- Citerus, =dddsample-core=, =Cargo.java=, =Delivery.java=,
+  =RouteSpecification.java=, =Itinerary.java=, MIT.
+  https://github.com/citerus/dddsample-core
+- ddd-crew, "EventStorming Glossary & Cheat sheet", CC BY-SA 4.0
+  (README says CC BY 4.0).
+  https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet
+- ddd-crew, "Context Mapping", CC BY-SA 4.0.
+  https://github.com/ddd-crew/context-mapping
+- ddd-crew, "Bounded Context Canvas", CC BY 4.0.
+  https://github.com/ddd-crew/bounded-context-canvas
+- Kubernetes documentation, Glossary, CC BY 4.0; Pod source file
+  =content/en/docs/reference/glossary/pod.md= in =kubernetes/website=.
+  https://kubernetes.io/docs/reference/glossary/?all=true
+- Git, =Documentation/glossary-content.adoc=, GPL-2.0.
+  https://github.com/git/git/blob/master/Documentation/glossary-content.adoc
+- PostgreSQL 19 documentation, Appendix M, Glossary.
+  https://www.postgresql.org/docs/current/glossary.html
+- Business Rules Group, /Defining Business Rules ~ What Are They Really?/,
+  revision 1.3, July 2000, Appendix E.
+  https://www.businessrulesgroup.org/first_paper/BRG-whatisBR_3ed.pdf
+- OBO Foundry, Principle 6, "Textual Definitions".
+  https://obofoundry.org/principles/fp-006-textual-definitions.html
+- Atlantic Systems Guild, Volere Requirements Specification Template,
+  section 4a.
+  https://www.volere.org/templates/volere-requirements-specification-template/

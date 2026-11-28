@@ -1,0 +1,483 @@
+#+TITLE: Published UI specifications tie each presentation to the situation it serves and give its words as a template with an example
+#+STARTUP: overview
+
+*What it establishes.* Eight published specifications of what a user is
+shown, from Constantine and Lockwood's usage-centred design, Volere, the
+GOV.UK Design System and Google's conversation design guidelines, show how
+a presentation is tied to the task or step it serves and how much of it is
+stated. Constantine and Lockwood tie each view (an "interaction context")
+to the essential use cases it supports and list its contents as abstract
+tools and materials, independent of layout. Volere traces each usability or
+look-and-feel requirement to one product use case and makes it testable by
+a fit criterion. The GOV.UK Design System, the most exact, states for each
+situation (a date that is missing, incomplete, impossible, in the future)
+what is highlighted and the exact words, as a template with slots and a
+filled-in example: one presentation to each condition, which is the shape
+of an extension. Its check-answers pattern says what the page before a
+commitment must make plain. Google's conversation design asks for an error
+response at each turn, varied by how many times the error has happened.
+None of them cites a step by number; the finest tie is to a condition
+named in words ("If the date is incomplete"), to a turn, or to a use case.
+The last section measures this project's two UI drafts against them. Where
+UI design sits in Cockburn's model is in
+[[./cockburns-ui-spoke-holds-the-user-interface-design-that-satisfies-the-use-cases.org][Cockburn's UI spoke holds the user interface design that satisfies the use cases]],
+and where other methods put look-and-feel rules is in
+[[./requirements-methods-keep-look-and-feel-rules-out-of-use-case-steps.org][Requirements methods keep look-and-feel rules out of use case steps]].
+
+*On the sources.* A web retrieval of 2026-11-28. Every page was fetched
+with =curl= and quoted from the saved copy, exactly; PDFs were read through
+a =pdftotext= extraction. The two Constantine and Lockwood papers were not
+at their own address (=www.foruse.com/articles/canonical.pdf= returned an
+HTML page, not the PDF) and were fetched from the Internet Archive's
+copies; they are © Constantine & Lockwood, Ltd., and are excerpted. The
+Volere case study is copyright the Atlantic Systems Guild; GOV.UK content
+is OGL v3.0; Google's pages are CC BY 4.0. Google's "Conversational
+components" page returned 404; its "Write sample dialogs" page was fetched
+but not used. Google's do and don't examples on the errors page are images
+and are not quoted; only the guidance text is. The analysis under each item
+is this entry's.
+
+* Constantine and Lockwood: a view's contents listed as tools and materials, for the tasks it supports
+
+Larry Constantine, Helmut Windl, James Noble, Lucy Lockwood, "From
+Abstraction to Realization: Canonical Abstract Prototypes for User
+Interface Design", working paper, version 2.0, July 2003, © 2000, 2003
+Constantine & Lockwood, Ltd.; from "State of the Abstract Art":
+
+#+begin_quote
+In its original form in usage-centered design, an abstract prototype consists of a
+content model and a navigation map. The content model comprises a series of views
+(interaction contexts)1 populated with abstract components, that is, with the tools and
+materials needed for users to perform the tasks being supported within each view.
+#+end_quote
+
+and from its glossary:
+
+#+begin_quote
+content model              an abstract prototype representing only the abstract tools
+                           and materials in a view independent of their appearance,
+                           behavior, or layout
+#+end_quote
+
+The paper's Figure 1, a view labelled "Standard test running", lists as its
+contents "test list", "print option setter", "configuration display" and
+"test changer" (as extracted; the figure is a drawing of sticky notes).
+
+- A view is specified by what is in it, named in the task's words, and
+  "independent of layout, appearance, and behavior"; layout comes later, in
+  a canonical prototype.
+- The tie is to the tasks the view supports, not to a step.
+
+* Constantine and Lockwood: the essential use case a view is built from, as intentions and responsibilities
+
+Larry L. Constantine and Lucy A. D. Lockwood, "Structure and Style in Use
+Cases for User Interface Design", © 2000; Example 11, whole as extracted:
+
+#+begin_example
+        User Intentions
+
+               System Responsibilities
+
+               1. present list of standard test setups
+
+        2. select standard test setup
+
+               3. display selected test setup
+
+        4. optionally [do modifying test setup]
+
+        5. confirm test setup
+
+               6. run test as set up and report
+
+        7. optionally [print test results]
+
+               8. print and confirm
+#+end_example
+
+and what the content model is:
+
+#+begin_quote
+The
+content model represents the contents of the various interaction contexts ( or “views” as they
+are referred to in WISDOM [Nunes and Cunha, 2000] and some other methods) within which
+users can interact with the system; the navigation map represents the interconnections among
+these interaction contexts.
+#+end_quote
+
+- The steps say only what is presented ("present list of standard test
+  setups") and leave how to the content model, which lists what the view
+  holds for those steps. The test-running view of the other paper holds a
+  list, a display, a changer and a print option, one for each system
+  responsibility here; the papers do not say that the figure was drawn
+  from this use case.
+- "Present" and "display" are the steps' words for what a UI record is
+  about; the step names the content, and the view decides its form.
+
+* Volere's library case: a usability and a look-and-feel requirement on one product use case
+
+Robertson and Robertson, "Library Loans" partial example specification,
+V2, 2012, the atomic requirements for PUC 2.1 "Determine Extension
+Eligibility". Each is a row of a table; the cells, read across, each
+cell's text exact and its line breaks not kept:
+
+- 0008, Look and Feel. Description: "The product shall be recognisable as
+  a product belonging to the specific library". Rationale: "To promote the
+  image of the library to the borrower". Fit Criterion: "Borrowers are able
+  to recognise the product as belonging to their Library the first time
+  they use it." Other related PUCs: "All other PUC's with a direct
+  interface to the Borrower".
+- 0009, Usability. Description: "The product shall make it easy for the
+  Borrower to enter his identification and details of the loan that he
+  wants to extend". Rationale: "To avoid annoying the Borrower and wasting
+  his time." Fit Criterion: "The Borrower can tell the product his Borrower
+  Id, Book Title, requested Extension Date within n secs without any
+  training or need to consult instructions."
+
+- Each is one "shall" sentence of intent, made testable by a fit
+  criterion that names the user, the data, and a bound.
+- The tie is to a use case (PUC 2.1), and 0008 lists every other use case
+  it applies to: a look-and-feel rule shared by many use cases is still
+  traced to them.
+- Neither says what the screen shows or how; Volere leaves that to design.
+
+* GOV.UK Design System: for each condition, what is highlighted and the words, as a template with an example
+
+GOV.UK Design System, "Date input", "Error messages", OGL v3.0; four of
+its thirteen conditions:
+
+#+begin_quote
+If nothing is entered
+
+Highlight the date input as a whole.
+
+Say ‘Enter [whatever it is]’. For example, ‘Enter your date of birth’.
+
+If the date is incomplete
+
+Highlight the day, month or year field where the information is missing or incomplete. If more than one field is missing information, highlight the fields the user needs to fill in.
+
+Say ‘[whatever it is] must include a [whatever is missing]’.
+
+For example, ‘Date of birth must include a month’, ‘Date of birth must include a day and month’ or ‘Year must include 4 numbers’.
+
+If the date entered cannot be correct
+
+For example, ‘13’ in the month field cannot be correct.
+
+Highlight the day, month or year field with the incorrect information. Or highlight the date as a whole if there’s incorrect information in more than one field, or it’s not clear which field is incorrect.
+
+Say ‘[Whatever it is] must be a real date’. For example, ‘Date of birth must be a real date’.
+
+If the date is in the future when it needs to be in the past
+
+Highlight the date input as a whole.
+
+Say ‘[whatever it is] must be in the past’. For example, ‘Date of birth must be in the past’.
+#+end_quote
+
+(Each condition is a heading in the source.)
+
+- The heading of each is the condition, stated as a use case extension
+  is: "If the date is incomplete".
+- Under it, two things, each one or two sentences: what is presented
+  (which field is highlighted) and the exact words, "Say '…'".
+- The words are a template with named slots, followed by one to three
+  filled-in examples, so a test can assert the text and a writer can see
+  it.
+- Thirteen conditions, thirteen presentations: one to each case, none
+  shared by "an error occurred".
+
+* GOV.UK Design System: what an error message shows, where, and what it never says
+
+GOV.UK Design System, "Error message", OGL v3.0; from "How it works" and
+"Be clear and concise":
+
+#+begin_quote
+For each error:
+
+- put the message in red after the question text and hint text
+
+- use a red border to visually connect the message and the question it belongs to
+
+- if the error relates to a specific field within the question, give it a red border and refer to that field in the error message - for example: “you must enter a year”
+#+end_quote
+
+#+begin_quote
+Describe what has happened and tell them how to fix it. The message must be in plain English, use positive language and get to the point.
+#+end_quote
+
+and from "When not to use this component":
+
+#+begin_quote
+Do not use error messages to tell a user that they are not eligible or do not have permission to do something. Or to tell them about a lack of capacity or other problem the user cannot fix - because the problem is with the service rather than with the information the user has provided.
+#+end_quote
+
+- The component's page holds the layout (where, what colour, what is
+  linked to what) and the rules every message follows; the words of each
+  message are in the page of the component that raises it, as above.
+- It separates two situations by who can fix them: a problem with what the
+  user gave, shown in place, and a problem the user cannot fix, given a
+  page of its own.
+
+* GOV.UK Design System: the page before a commitment says that nothing is done until the user confirms
+
+GOV.UK Design System, "Check answers", OGL v3.0; from "When to use this
+pattern" and "Make the page easy to understand":
+
+#+begin_quote
+Show a single check answers page immediately before the confirmation screen for small to medium-sized transactions.
+#+end_quote
+
+#+begin_quote
+Use the page title to tell the user what they need to do – otherwise, they might miss the ‘submit’ button at the end of the page.
+
+On the page, you should also:
+
+- make it clear the transaction will not be complete until a user confirms their information is correct
+
+- break the content up into sections when you can
+
+- only show sections that are relevant to users – for example, if they’ve said they’re from the UK, do not show sections for questions they have not answered about locations outside of the UK
+#+end_quote
+
+#+begin_quote
+- make sure the ‘submit’ button clearly shows the action it performs – for example, ‘Change your tax details’ or ‘Send your claim form’
+#+end_quote
+
+and on an empty answer:
+
+#+begin_quote
+If you have questions that are optional, let users know that they’ve skipped it without giving an answer by showing their response as ‘Not provided’.
+#+end_quote
+
+- Tied to a point in the flow ("immediately before the confirmation
+  screen").
+- States what the opening says (what to do), what the page must make clear
+  (nothing is done yet), what is left out (irrelevant sections), what an
+  empty part shows (the exact words 'Not provided'), and what the final
+  action is called.
+- Each answer section has a 'Change' link; the way back is part of the
+  presentation.
+
+* GOV.UK Design System: one question to a page
+
+GOV.UK Design System, "Question pages", OGL v3.0:
+
+#+begin_quote
+Asking just one question per question page helps users understand what you’re asking them to do, and focus on the specific question and its answer.
+#+end_quote
+
+- A rule on how much one presentation holds: one question, one page, so a
+  page's content follows from the one step it serves.
+
+* Google conversation design: an error response at each turn, varied by how often it has happened
+
+Google, "Errors", Conversation design guidelines for Assistant
+(developers.google.com/assistant/conversation-design/errors), updated
+2024-09-18, CC BY 4.0; excerpts:
+
+#+begin_quote
+Errors occur when your Action can’t move forward because it 1) didn’t understand the user’s input, or 2) didn’t get input. Since this can happen at any time, your Action needs to have unique error handling for each turn in the conversation to help the user get back on track.
+#+end_quote
+
+#+begin_quote
+Quickly and concisely collect the information again or in another way. The user was trying to engage, so they probably just need another chance. Do not repeat the original prompt verbatim since it will sound robotic.
+#+end_quote
+
+(the guidance for the "1st level No Match (rapid reprompt)")
+
+#+begin_quote
+End the conversation after 2 No Match collection attempts, to avoid further user frustration.
+#+end_quote
+
+(the guidance for "Max No Match")
+
+- A reply is specified per turn and per kind of failure (No Match, No
+  Input, system error), and changes on the second occurrence: the attempt
+  count is part of the situation.
+- Each level is a rule in two or three sentences, illustrated by do and
+  don't sample dialogs; the exact prompts are left to each Action.
+
+* What the examples share
+
+- *Each presentation is tied to the situation it serves.* A view to the
+  tasks it supports (Constantine and Lockwood), a requirement to a use case
+  (Volere), a message to a named condition (GOV.UK), a reply to a turn and
+  a failure count (Google), a page to a point in the flow (check answers).
+  No source ties a presentation to a step by its number; the conditions
+  are named in words.
+- *One presentation to each condition.* GOV.UK's thirteen date errors,
+  Google's three levels of No Match, Microsoft's "a different error message
+  … for each detectable cause" (in the style guide entry). A shared "an
+  error occurred" is the named failure.
+- *What is shown, then the exact words.* GOV.UK states the highlight and
+  then "Say '…'"; the words are a template with slots, and one to three
+  filled-in examples follow.
+- *What the presentation must make plain to the user,* in one sentence:
+  "make it clear the transaction will not be complete until a user
+  confirms"; "Describe what has happened and tell them how to fix it".
+- *What is left out, and what an empty part shows.* "only show sections
+  that are relevant"; 'Not provided'.
+- *The way back or on.* A 'Change' link per section; "move on to the next
+  step in the dialog" when information is not required.
+- *Contents before layout.* Constantine and Lockwood specify a view's
+  tools and materials first and their layout later; GOV.UK's component
+  pages hold layout once and the pages that use them hold the words.
+- *Testable where it is not exact.* Volere's look-and-feel and usability
+  requirements carry a fit criterion; GOV.UK's are exact enough to need
+  none.
+
+* The two UI drafts measured against the examples
+
+The two UI drafts of =rework-material/drafts/use-cases/create/create-a-record.md=,
+as they stood on 2026-11-28, set beside what the specifications above do.
+The drafts are not changed by this entry; what follows is a reading for the
+record keeper. The drafts' identifiers are kept as they are written there.
+
+** The draft for the reply that shows a proposed record change states the order of its contents but not what the reply makes plain, how a candidate is marked, or what an empty part shows
+
+=UI-20261128-5qtt: The reply that shows a proposed record change= presents
+=UC-20261128-4wsa §1, §3b1: Agree to a record change= and reads, whole:
+
+#+begin_example
+Presents `UC-20261128-4wsa §1, §3b1: Agree to a record change`.
+
+The reply gives each proposed record of the change by its record name, then its text exactly as the records database holds it, in a code block.
+Under them, each falsified sentence: the citation of its record, the sentence quoted exactly in a code block, then the wording that replaces it in a code block, then the record name of the successor that carries it.
+A title or a word not yet agreed is marked as a candidate.
+The reply ends by asking the record keeper to agree, reword or decline.
+Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.
+#+end_example
+
+What it matches:
+- It is the check-answers page of this project: the presentation
+  immediately before the record keeper commits, tied to the step that
+  shows the change. Like the GOV.UK pattern, it gives its contents in
+  order, in sections (the records, then the falsified sentences), and
+  names the action at the end ("agree, reword or decline", as the pattern's
+  'Send your claim form').
+- It states contents and their order, not visual form, as Constantine and
+  Lockwood's content model does, and leaves the citation's form to the
+  record that holds it, as GOV.UK's component pages hold the rules every
+  message follows.
+- Five sentences, each one thing, in the indicative: the length of a
+  GOV.UK pattern section.
+- It ties itself to two step keys, which is finer than any example: no
+  published specification read cites a step.
+
+What the examples would add:
+- *What the reply makes plain.* The check-answers pattern says the page
+  must "make it clear the transaction will not be complete until a user
+  confirms", and opens with what the user needs to do. The draft opens on
+  the first record; it says nothing of telling the record keeper that the
+  change does not stand until they agree, which is what
+  =BR-20261128-4gs6: A record change stands only once the record keeper agrees to it=
+  rests on.
+- *How a candidate is marked.* "is marked as a candidate" names no mark. GOV.UK
+  gives the exact form wherever something is flagged ('Not provided'; the
+  hidden 'Error:' prefix). A test cannot assert a mark the record does not
+  give.
+- *What an empty part shows.* A change that falsifies no sentence leaves
+  "Under them, each falsified sentence" with nothing under it; GOV.UK says
+  what an empty answer shows.
+- *What §3b1 changes.* At §3b1 the recs files add a successor and show the
+  change again. The draft presents both steps with one layout and says
+  nothing of what differs the second time (which record was added, and
+  why); Google's guidance changes the response on a second occurrence.
+- *An example.* Every GOV.UK specification ends its words with a filled-in
+  example. The draft has none: a reply for a one-record change, with one
+  falsified sentence, would show the layout the five sentences describe.
+
+** The draft for the reply that tells the record keeper why the recs files refused a change gives the structure of the reply but none of its words, and joins two situations GOV.UK keeps apart
+
+=UI-20261128-ekje: The reply that tells the record keeper why the recs files refused a change=
+presents
+=UC-20261128-gbqx §4b1, §4c1: Create a record= and
+=UC-20261128-4wsa §3a1, §4a1: Agree to a record change= and reads, whole:
+
+#+begin_example
+Presents `UC-20261128-gbqx §4b1, §4c1: Create a record` and `UC-20261128-4wsa §3a1, §4a1: Agree to a record change`.
+
+The reply names each rule that refused the change by its record name, then, under it, each thing the rule found, one to a line, each record by its record name and each section by its citation.
+It ends with the step the work goes back to, by its citation.
+Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.
+#+end_example
+
+What it matches:
+- One finding to a line, under the rule that found it, is Microsoft's "a
+  different error message … for each detectable cause" and GOV.UK's "Be
+  specific".
+- Ending with where the work goes back to is GOV.UK's "tell them how to
+  fix it", and the check-answers 'Change' link: the way on is part of the
+  presentation.
+
+What the examples would add:
+- *The words.* GOV.UK states, for each condition, "Say '…'" with a template
+  and an example. The draft gives the reply's structure and no wording:
+  not the sentence that says the change was refused, not how a finding is
+  phrased. =rework.org= puts "the exact wording each shows" in a UI record,
+  and has a business rule example cite "the UI record that holds the
+  message a person sees"; four business rules of the change, among them
+  =BR-20261128-2j6n: A citation names a record, and sections of it, that exist=,
+  cite this draft from their examples, and it holds no message for them to
+  cite.
+- *One presentation to each condition.* The four steps it presents are two
+  situations. At
+  =UC-20261128-gbqx §4b1: Create a record= and
+  =UC-20261128-4wsa §3a1: Agree to a record change=
+  another record keeper's change has taken a record out of standing, and
+  the step tells the record keeper "which record and which change took it";
+  at =UC-20261128-gbqx §4c1: Create a record= and
+  =UC-20261128-4wsa §4a1: Agree to a record change=
+  a write rule found something in the change itself. GOV.UK keeps a problem
+  with what the user gave apart from one the user cannot fix ("When not to
+  use this component"), and gives each condition its own presentation. The
+  draft frames both as "each rule that refused", which fits the first only
+  through =BR-20261128-bz1d: Only a standing record is superseded=, and
+  says nothing of how the other change is named (the draft's own finding 4
+  notes the same).
+- *Where the work goes back to, when the use case ends.* §3a1 and §4a1 of
+  =Agree to a record change= end that use case in failure; the step the
+  work goes back to is in the calling use case
+  (=UC-20261128-gbqx §5b, §5c: Create a record=). The draft does not say
+  which step it cites in that case.
+- *An example.* As above: one refusal, one rule, two findings, and the
+  step it goes back to, written out.
+
+** What both drafts share against the examples
+
+- Both say what the reply holds and in what order, and leave its words to
+  the steps and to the citation feature; the examples that are exact
+  (GOV.UK) give the words as templates with filled-in examples, and the
+  ones that are not (Volere) give a fit criterion. Neither draft does
+  either, so an eval judging a reply's wording has nothing in these
+  records to assert character for character.
+- Both cite steps by key, which none of the examples does; the examples
+  instead name each condition in words in a heading ("If the date is
+  incomplete"). A draft that named, beside each key, the condition it
+  presents would read the way GOV.UK's do.
+
+* Sources
+
+- Constantine, Larry; Windl, Helmut; Noble, James; Lockwood, Lucy. "From
+  Abstraction to Realization: Canonical Abstract Prototypes for User
+  Interface Design", working paper v2.0, July 2003, Constantine & Lockwood,
+  Ltd. Fetched from the Internet Archive's copy of
+  http://www.foruse.com/articles/canonical.pdf
+- Constantine, Larry L.; Lockwood, Lucy A. D. "Structure and Style in Use
+  Cases for User Interface Design", © 2000 (PDF dated 2002). Fetched from
+  the Internet Archive's copy of
+  http://www.foruse.com/articles/structurestyle2.pdf
+- Robertson, James and Suzanne. "Library Loans", Volere partial example
+  requirements specification, V2, 2012, PUC 2.1.
+  https://www.cs.uic.edu/~i442/VolereMaterials/templateArchive16/e%20Library%20Case%20Spec%20V2.pdf
+- GOV.UK Design System. "Date input", "Error message", "Check answers" and
+  "Question pages", OGL v3.0.
+  https://design-system.service.gov.uk/components/date-input/ ,
+  https://design-system.service.gov.uk/components/error-message/ ,
+  https://design-system.service.gov.uk/patterns/check-answers/ ,
+  https://design-system.service.gov.uk/patterns/question-pages/
+- Google. "Errors", Conversation design guidelines for Assistant, updated
+  2024-09-18, CC BY 4.0.
+  https://developers.google.com/assistant/conversation-design/errors

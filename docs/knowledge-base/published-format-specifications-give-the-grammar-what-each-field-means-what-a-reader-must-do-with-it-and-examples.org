@@ -1,0 +1,361 @@
+#+TITLE: Published format specifications give the grammar, what each field means, what a reader must do with it, and examples
+#+STARTUP: overview
+
+*What it establishes.* Seven published specifications of an input or
+output format, from the IETF, JSON:API, JSON Lines, Git and the OpenAPI
+Initiative, show how one format or one field is stated for a reader. The
+ones that work give the form as a grammar or a template line (ABNF in the
+RFCs, =<xy> <path>= in Git), then one sentence for what each field means,
+then what a producer and a consumer must and must not do with it, in
+RFC 2119 words, then two to five examples, each followed by a sentence
+reading it. Each field's entry is short (two to six sentences) and states
+its type ("a JSON string", "a non-negative decimal integer"), its meaning,
+its default where it is absent, and its stability ("SHOULD NOT change from
+occurrence to occurrence"). They say what is guaranteed not to change
+(Git's porcelain) and where the edge cases are (leap seconds, a trailing
+newline). The one that fails, an operation description in OpenAPI's own
+sample, says something the operation does not do.
+
+*On the sources.* A web retrieval of 2026-11-28. Each specification was
+fetched with =curl= (the RFCs as text from rfc-editor.org, Git's manual
+page as its AsciiDoc source, the OpenAPI sample as raw YAML, the rest as
+HTML) and is quoted from the saved copy, exactly. RFC text is under the
+IETF Trust's legal provisions; JSON:API is CC0; Git is GPL-2.0; the
+OpenAPI sample is Apache-2.0. Long sections are excerpted, and the excerpt
+says what it leaves out. A list item of a page is shown with a leading dash. The analysis under each
+item is this entry's.
+
+* RFC 3339: a timestamp as an ABNF grammar, with a range comment on each part and five read examples
+
+Klyne and Newman, RFC 3339 "Date and Time on the Internet: Timestamps",
+July 2002, Standards Track. §5.6, the grammar whole:
+
+#+begin_example
+   date-fullyear   = 4DIGIT
+   date-month      = 2DIGIT  ; 01-12
+   date-mday       = 2DIGIT  ; 01-28, 01-29, 01-30, 01-31 based on
+                             ; month/year
+   time-hour       = 2DIGIT  ; 00-23
+   time-minute     = 2DIGIT  ; 00-59
+   time-second     = 2DIGIT  ; 00-58, 00-59, 00-60 based on leap second
+                             ; rules
+   time-secfrac    = "." 1*DIGIT
+   time-numoffset  = ("+" / "-") time-hour ":" time-minute
+   time-offset     = "Z" / time-numoffset
+
+   partial-time    = time-hour ":" time-minute ":" time-second
+                     [time-secfrac]
+   full-date       = date-fullyear "-" date-month "-" date-mday
+   full-time       = partial-time time-offset
+
+   date-time       = full-date "T" full-time
+#+end_example
+
+and its first note, on case:
+
+#+begin_quote
+NOTE: Per [ABNF] and ISO8601, the "T" and "Z" characters in this
+syntax may alternatively be lower case "t" or "z" respectively.
+#+end_quote
+
+§5.8, two of the five examples:
+
+#+begin_example
+      1985-04-12T23:20:50.52Z
+
+   This represents 20 minutes and 50.52 seconds after the 23rd hour of
+   April 12th, 1985 in UTC.
+
+      1990-12-31T23:59:60Z
+
+   This represents the leap second inserted at the end of 1990.
+#+end_example
+
+- The grammar is the specification; the comments give each part's range,
+  the one thing ABNF cannot say.
+- Variation is stated as what a reader must accept (lower case =t=, =z=)
+  and what a writer SHOULD produce (upper case), apart.
+- Each example is followed by one sentence that reads it, and the examples
+  are chosen for their edge cases: a fraction, an offset, a leap second, a
+  historical offset that is not a whole number of minutes.
+- Left out: why ISO 8601 was profiled this way (in §5.1–5.5), and anything
+  about storage or precision limits.
+
+* RFC 9457: each member of a problem object in a few sentences of type, meaning and handling
+
+Nottingham, Wilde and Dalal, RFC 9457 "Problem Details for HTTP APIs", July
+2023, Standards Track (obsoletes RFC 7807). §3.1.3 whole, and §3.1.4
+whole:
+
+#+begin_quote
+3.1.3.  "title"
+
+   The "title" member is a JSON string containing a short, human-
+   readable summary of the problem type.
+
+   It SHOULD NOT change from occurrence to occurrence of the problem,
+   except for localization (e.g., using proactive content negotiation;
+   see [HTTP], Section 12.1).
+
+   The "title" string is advisory and is included only for users who are
+   unaware of and cannot discover the semantics of the type URI (e.g.,
+   during offline log analysis).
+
+3.1.4.  "detail"
+
+   The "detail" member is a JSON string containing a human-readable
+   explanation specific to this occurrence of the problem.
+
+   The "detail" string, if present, ought to focus on helping the client
+   correct the problem, rather than giving debugging information.
+
+   Consumers SHOULD NOT parse the "detail" member for information;
+   extensions are more suitable and less error-prone ways to obtain such
+   information.
+#+end_quote
+
+- First sentence of each: the member's type and what it is ("a JSON
+  string containing …").
+- Then its stability (the title is per problem type, the detail per
+  occurrence), its audience, and what a consumer must not do with it.
+- §3.1.1 "type" adds a default ("When this member is not present, its
+  value is assumed to be \"about:blank\"") and a worked example of a
+  relative URI going wrong; §3.1.2 "status" says the member "is only
+  advisory" and that "Generators MUST use the same status code in the
+  actual HTTP response".
+- Separating the fixed summary from the per-occurrence explanation is the
+  split between a message's catalogued text and the facts filled into it.
+
+* RFC 9110: a header field in one paragraph of purpose, a two-line grammar and two read examples
+
+Fielding, Nottingham and Reschke (eds.), RFC 9110 "HTTP Semantics", June
+2022, STD 97. §10.2.3 whole:
+
+#+begin_quote
+10.2.3.  Retry-After
+
+   Servers send the "Retry-After" header field to indicate how long the
+   user agent ought to wait before making a follow-up request.  When
+   sent with a 503 (Service Unavailable) response, Retry-After indicates
+   how long the service is expected to be unavailable to the client.
+   When sent with any 3xx (Redirection) response, Retry-After indicates
+   the minimum time that the user agent is asked to wait before issuing
+   the redirected request.
+
+   The Retry-After field value can be either an HTTP-date or a number of
+   seconds to delay after receiving the response.
+
+     Retry-After = HTTP-date / delay-seconds
+
+   A delay-seconds value is a non-negative decimal integer, representing
+   time in seconds.
+
+     delay-seconds  = 1*DIGIT
+
+   Two examples of its use are
+
+   Retry-After: Fri, 31 Dec 1999 23:59:59 GMT
+   Retry-After: 120
+
+   In the latter example, the delay is 2 minutes.
+#+end_quote
+
+- About 120 words. Who sends it and why; what it means in each context it
+  can appear in; its two forms in prose and in ABNF; the unit; two
+  examples, one read.
+- The meaning is stated per situation (with 503, with 3xx), each one
+  sentence.
+- Left out: what a client does if it ignores the field, or a maximum.
+
+* JSON:API: an error object as a list of optional members, each one line of meaning and type
+
+JSON:API 1.1, "Error Objects", jsonapi.org/format, CC0. Excerpt (the
+=links=, =source= and =meta= members are left out):
+
+#+begin_quote
+Error objects provide additional information about problems encountered while
+performing an operation. Error objects MUST be returned as an array
+keyed by errors in the top level of a JSON:API document.
+
+An error object MAY have the following members, and MUST contain at
+least one of:
+
+- id: a unique identifier for this particular occurrence of the problem.
+
+- status: the HTTP status code applicable to this problem, expressed as a
+string value.  This SHOULD be provided.
+
+- code: an application-specific error code, expressed as a string value.
+
+- title: a short, human-readable summary of the problem that SHOULD NOT
+change from occurrence to occurrence of the problem, except for purposes of
+localization.
+
+- detail: a human-readable explanation specific to this occurrence of the
+problem. Like title, this field’s value can be localized.
+#+end_quote
+
+and, from "Creating Resources", the responses a server owes:
+
+#+begin_quote
+A server MUST return 409 Conflict when processing a POST request to
+create a resource with a client-generated ID that already exists.
+#+end_quote
+
+- Each member is one line: its name, what it is, its type ("expressed as a
+  string value"), and its obligation where it has one.
+- The responses to an operation are stated one situation to a sentence,
+  each with the status a server MUST or MAY return: the format's
+  equivalent of a use case's extensions.
+
+* JSON Lines: a whole format in three numbered requirements
+
+Ian Ward (maintainer), "JSON Lines", jsonlines.org; licence not stated on
+the page. The three requirements, their headings and first sentences:
+
+#+begin_quote
+ 1. UTF-8 Encoding
+#+end_quote
+
+#+begin_quote
+ 2. Each Line is a Valid JSON Value
+ The most common values will be objects or arrays, but any JSON value is permitted.
+ e.g. null is a valid value but a blank line is not.
+#+end_quote
+
+#+begin_quote
+ 3. Line Terminator is '\n'
+ This means '\r\n' is also supported because surrounding white space is
+ implicitly ignored when parsing JSON values.
+#+end_quote
+
+and one convention:
+
+#+begin_quote
+ Text editing programs call the first line of a text file "line 1". The first value in a
+ JSON Lines file should also be called "value 1".
+#+end_quote
+
+- The format is three headed rules, each a title that states it ("Each Line
+  is a Valid JSON Value") and two or three sentences on its edge cases (a
+  blank line, =\r\n=, a final newline).
+- How to number the values is stated, so a message about value 7 means one
+  thing.
+
+* Git: an output format as a template line, a field table and a stability promise
+
+Git, =Documentation/git-status.adoc=, GPL-2.0. "Short Format", excerpt:
+
+#+begin_example
+In the short-format, the status of each path is shown as one of these
+forms
+
+	<xy> <path>
+	<xy> <orig-path> -> <path>
+
+where _<orig-path>_ is where the renamed/copied contents came
+from. _<orig-path>_ is only shown when the entry is renamed or
+copied. The _<xy>_ is a two-letter status code `XY`.
+
+The fields (including the `->`) are separated from each other by a
+single space. If a filename contains whitespace or other nonprintable
+characters, that field will be quoted in the manner of a C string
+literal: surrounded by ASCII double quote (34) characters, and with
+interior special characters backslash-escaped.
+#+end_example
+
+"Porcelain Format Version 1", its first paragraph:
+
+#+begin_quote
+Version 1 porcelain format is similar to the short format, but is guaranteed
+not to change in a backwards-incompatible way between Git versions or
+based on user configuration. This makes it ideal for parsing by scripts.
+#+end_quote
+
+and version 2's rule for readers:
+
+#+begin_quote
+Header lines start with `#` and are added in response to specific
+command line arguments.  Parsers should ignore headers they
+don't recognize.
+#+end_quote
+
+- The line's shape is shown as a template with named fields, then each
+  field is defined, then the separators and the quoting rule.
+- The same output has two audiences, and the manual says which form is
+  for which: the short format for people, the porcelain for scripts, with
+  a promise not to change it.
+- A reader is told what to do with what it does not know (ignore unknown
+  headers), so the format can grow.
+
+* OpenAPI's sample: an operation whose description says what the operation does not do
+
+OpenAPI Initiative, =petstore-expanded.yaml= (a v3.0 sample in the
+specification's repository archive), Apache-2.0; one operation:
+
+#+begin_example
+  /pets/{id}:
+    get:
+      description: Returns a user based on a single ID, if the user does not have access to the pet
+      operationId: find pet by id
+      parameters:
+        - name: id
+          in: path
+          description: ID of pet to fetch
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: pet response
+#+end_example
+
+- The structured parts are exact: the parameter's place, type, format and
+  whether it is required.
+- The prose is not: the description says it returns "a user", and its
+  condition reads as the opposite of what the operation does. Nothing
+  checks prose against the schema; the parts a machine reads are the ones
+  that stay right.
+- "pet response" and "unexpected error" name a response without saying
+  what is in it; the schema reference carries that.
+
+* What the examples share
+
+- *The form first, as a grammar or a template line.* ABNF (RFC 3339, RFC
+  9110), a template with named fields (Git), a list of members (RFC 9457,
+  JSON:API). A reader sees the whole shape before any field is explained.
+- *One field, one short entry, in a fixed order.* Its type, what it is,
+  then its default, its stability and who it is for. The first sentence
+  is always a definition: "The \"title\" member is a JSON string containing
+  …", "A delay-seconds value is a non-negative decimal integer".
+- *Obligations apart from description, in RFC 2119 words.* What a producer
+  MUST do and what a consumer SHOULD NOT do are separate sentences
+  (RFC 3339's case note, RFC 9457's "Consumers SHOULD NOT parse").
+- *Meaning stated per situation.* Retry-After with 503 and with 3xx; JSON:API's
+  409 for each cause; Git's =XY= for each of three states.
+- *A few examples, each read.* Two to five, chosen for edge cases, each
+  followed by a sentence of what it means.
+- *A promise about change.* Git's porcelain "guaranteed not to change";
+  RFC 9457's title that "SHOULD NOT change from occurrence to occurrence";
+  Git v2's "ignore headers they don't recognize".
+- *No rationale in the field entry.* Why the format is so lives elsewhere
+  (RFC 3339 §5.1–5.5) or nowhere.
+- *Prose that no tool checks drifts.* The OpenAPI sample's description
+  contradicts its own operation.
+
+* Sources
+
+- Klyne, G.; Newman, C. RFC 3339, "Date and Time on the Internet:
+  Timestamps", July 2002. https://www.rfc-editor.org/rfc/rfc3339.txt
+- Nottingham, M.; Wilde, E.; Dalal, S. RFC 9457, "Problem Details for HTTP
+  APIs", July 2023. https://www.rfc-editor.org/rfc/rfc9457.txt
+- Fielding, R.; Nottingham, M.; Reschke, J. (eds.). RFC 9110, "HTTP
+  Semantics", June 2022, §10.2.3. https://www.rfc-editor.org/rfc/rfc9110.txt
+- JSON:API, "Latest Specification (v1.1)", CC0-1.0.
+  https://jsonapi.org/format/
+- Ward, Ian (maintainer). "JSON Lines". https://jsonlines.org/
+- Git, =Documentation/git-status.adoc=, GPL-2.0.
+  https://github.com/git/git/blob/master/Documentation/git-status.adoc
+- OpenAPI Initiative, =_archive_/schemas/v3.0/pass/petstore-expanded.yaml=,
+  Apache-2.0. https://github.com/OAI/OpenAPI-Specification

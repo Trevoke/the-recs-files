@@ -1,0 +1,325 @@
+#+TITLE: Published style guide entries state one rule under a headword, in a sentence or two, with an example
+#+STARTUP: overview
+
+*What it establishes.* Thirteen entries from five published style guides
+(GOV.UK's A to Z, the GOV.UK Design System, Google's developer
+documentation style guide, Microsoft's Writing Style Guide and its Windows
+error-message guidelines, and Mailchimp's content style guide) show how one
+entry states one rule. An entry sits under a headword that names what it
+governs ("Dates", "click", "contractions", "Ampersands"), opens with the
+rule in the imperative, in one or two sentences, and gives an example of
+the right form, often beside the wrong one ("2 June and not 2nd June",
+"Recommended … Not recommended", "Ben and Dan / Ben & Jerry's"). Where a
+rule has a reason, it is one clause ("because not all users click"); where
+it has exceptions, they follow the rule. Entries that govern a component
+tie the wording to the situation it is shown in ("'Continue' when the
+service does not save a user's information"). Two guides can give opposite
+rules on the same headword (dates; contractions), so a rule is the
+project's choice, not a fact about English. One rule this project already
+names, "no message ends in a period", is a published rule in Microsoft's
+Windows guidelines for an error's main instruction.
+
+*On the sources.* A web retrieval of 2026-11-28. Every page was fetched with
+=curl= and quoted from a text conversion of the saved HTML, exactly. GOV.UK
+content is under the Open Government Licence v3.0; Google's developer pages
+are CC BY 4.0; Mailchimp's guide is CC BY-NC 4.0; Microsoft's pages are ©
+Microsoft and are excerpted. Two addresses failed: Mailchimp's
+=styleguide.mailchimp.com/grammar/= and Microsoft's
+=learn.microsoft.com/en-us/style-guide/developer-content/error-messages=
+both returned "Page not found"; the Mailchimp entries below come from its
+"Grammar and Mechanics" page, and the Microsoft error-message rule from the
+Windows guidelines instead. A list item of a page is shown with a leading dash. The analysis under each
+item is this entry's.
+
+* GOV.UK: a headword, a one-sentence rule, its reason in a clause, and the exception
+
+GOV.UK, "A to Z of GOV.UK style", Government Digital Service, OGL v3.0.
+Three entries whole:
+
+#+begin_quote
+click
+
+Don’t use “click” when talking about user interfaces because not all users click. Use “select”.
+
+You can use “right-click” if the user needs to right-click to open up a list of options to progress through the user journey.
+#+end_quote
+
+#+begin_quote
+contractions
+
+Avoid negative contractions like can’t and don’t. Many users find them harder to read, or misread them as the opposite of what they say. Use cannot, instead of can’t.
+
+Avoid complex or conditional contractions such as should’ve, could’ve, would’ve too. These can also be hard to read.
+#+end_quote
+
+#+begin_quote
+Ampersands
+
+Use ‘and’ rather than ‘&’, unless it’s a department’s logo image or a company’s name as it appears on the Companies House register.
+#+end_quote
+
+- Each is under 60 words: the rule, the replacement, the reason, the
+  exception. "click" gives its reason in one clause ("because not all
+  users click").
+- The headword is the word governed, so a writer finds the entry by the
+  word they are about to write.
+- The "click" entry opens "Don’t", the contraction the "contractions" entry
+  asks writers to avoid: an entry is applied to the service's text, and
+  the guide's own text does not always follow it.
+
+* GOV.UK: a rule as a list of right forms, each with its example
+
+Same guide, "Dates", its first four items, and "Times", its opening:
+
+#+begin_quote
+- use upper case for months - for example: January, February
+
+- do not use ordinal numbers for the day - for example: 2 June and not 2nd June
+
+- do not use a comma between the month and year - for example: 4 June 2017
+
+- when space is an issue - in tables or publication titles, for example - you can use truncated months like Jan, Feb
+#+end_quote
+
+#+begin_quote
+When writing times:
+
+- use ‘to’ in time ranges, not hyphens, en rules or em dashes: 10am to 11am (not 10-11am)
+
+- 5:30pm (not 1730hrs)
+
+- midnight (not 00:00)
+
+- midday (not 12 noon, noon or 12pm)
+#+end_quote
+
+The "Times" entry then gives a case where a rule's form decides meaning:
+
+#+begin_quote
+For example, “You must register by 11:59pm on Tuesday 14 June.” can only be read one way, but “You must register by midnight on Tuesday 14 June” can be read in two ways (the end of Monday 13, or end of Tuesday 14).
+#+end_quote
+
+- One headword gathers several rules about one kind of text, each a line
+  with its example and, often, the wrong form in brackets.
+- "Times" shows the bare form: a right form and the wrong one, no verb at
+  all ("midnight (not 00:00)").
+- The "midnight" example is the one place the entry argues: by two
+  readings of one sentence.
+
+* GOV.UK Design System: a component rule that ties the words to where the button is
+
+GOV.UK Design System, "Button", "How it works", OGL v3.0; excerpt:
+
+#+begin_quote
+Write button text in sentence case, describing the action it performs. For example:
+
+- ‘Start now’ at the start of your service
+
+- ‘Sign in’ to an account a user has already created
+
+- ‘Continue’ when the service does not save a user’s information
+
+- ‘Save and continue’ when the service does save a user’s information
+#+end_quote
+
+- One rule (sentence case; name the action), then examples each paired
+  with the situation that calls for it.
+- The examples are where the style rule meets the screen: which words a
+  button carries depends on what the step does (whether the service saves).
+
+* Google developer documentation style guide: the rule, then a Recommended and a Not recommended line
+
+Google, "Dates and times", developers.google.com/style, updated
+2024-10-15, CC BY 4.0; from "Express dates" and "Partial dates and
+abbreviations":
+
+#+begin_quote
+In general, spell out the names of months and days of the week in full. Give
+the full four-digit year, not a two-digit abbreviation.
+
+Recommended: January 19, 2017
+#+end_quote
+
+#+begin_quote
+If you abbreviate, do so for the entire date. Don't mix written-out forms with
+abbreviated forms in the same date.
+#+end_quote
+
+#+begin_quote
+Recommended: Mon, Sep 3, 2018
+
+Not recommended: Mon, September 3, 2018
+#+end_quote
+
+- Each rule is two imperative sentences, then labelled examples: a
+  "Recommended" line, and a "Not recommended" line where a wrong form is
+  likely.
+- The examples are full values, so a reader copies one.
+- Against GOV.UK's "Dates": Google writes "January 19, 2017", GOV.UK "4
+  June 2017"; Google puts a comma before the year, GOV.UK forbids one.
+  Each guide's rule binds only its own texts.
+
+* Microsoft Writing Style Guide: a rule, its exceptions, and examples without labels
+
+Microsoft, "Capitalization", learn.microsoft.com/style-guide, dated
+2024-08-26, © Microsoft; from "Sentence-style capitalization in titles and
+headings":
+
+#+begin_quote
+Use sentence-style capitalization in most titles and headings: capitalize
+the first word and lowercase the rest.
+
+Exceptions Proper nouns, including brand, product, and service names, are always
+capitalized. If a title or heading includes a colon, capitalize the first word after it.
+#+end_quote
+
+and two of its six examples:
+
+#+begin_quote
+Choose the Office version that's right for you
+
+Block party: Communities use Minecraft to create public spaces
+#+end_quote
+
+- The rule defines its own term after a colon ("capitalize the first word
+  and lowercase the rest"), so the entry needs no glossary.
+- Exceptions are a labelled paragraph of their own, each one sentence.
+- The examples are chosen to show the exceptions (a product name, a
+  colon).
+
+* Microsoft's Windows guidelines: the rules for one part of a message, among them no final period
+
+Microsoft, "Error Messages", Windows desktop UX guidelines
+(learn.microsoft.com/windows/win32/uxguide/mess-error), dated 2022-01-11,
+© Microsoft; from "Main instructions", five of its rules:
+
+#+begin_quote
+- Use the main instruction to describe the problem in clear, plain, specific language.
+#+end_quote
+
+#+begin_quote
+- Be specific if there are objects involved, give their names.
+#+end_quote
+
+#+begin_quote
+- Use present tense whenever possible.
+
+- Use sentence-style capitalization.
+
+- Don't include final periods if the instruction is a statement. If the instruction is a question, include a final question mark.
+#+end_quote
+
+and two of its templates:
+
+#+begin_quote
+- [optional subject name] can't [perform action] because [reason]
+#+end_quote
+
+#+begin_quote
+- [Device or setting] isn't [available | found | turned on | enabled]
+#+end_quote
+
+- The rules govern one named part of a message (the main instruction), so
+  each is short and needs no scope of its own.
+- "Don't include final periods" is the rule this project cites as a style
+  guide example ("no message ends in a period", =rework.org=, style guide
+  records), here with its exception for questions.
+- The templates are wording with slots, the form GOV.UK's date-input
+  errors also use.
+
+* Mailchimp: a rule in a sentence, with its reason as a simile
+
+Mailchimp, "Grammar and Mechanics", Mailchimp Content Style Guide, ©
+Mailchimp 2023, CC BY-NC 4.0. Four entries; "Contractions" whole:
+
+#+begin_quote
+Contractions
+
+They’re great! They give your writing an informal, friendly tone.
+#+end_quote
+
+"Exclamation points", its first and last paragraphs:
+
+#+begin_quote
+Use exclamation points sparingly, and never more than one at a time. They’re like high-fives: A well-timed one is great, but too many can be annoying.
+#+end_quote
+
+#+begin_quote
+Never use exclamation points in failure messages or alerts. When in doubt, avoid!
+#+end_quote
+
+"Ampersands" whole:
+
+#+begin_quote
+Ampersands
+
+Don't use ampersands unless one is part of a company or brand name.
+
+- Ben and Dan
+
+- Ben & Jerry’s
+#+end_quote
+
+"Dates" whole:
+
+#+begin_quote
+Dates
+
+Generally, spell out the day of the week and the month. Abbreviate only if space is an issue in the app.
+
+- Saturday, January 24
+
+- Sat., Jan. 24
+#+end_quote
+
+- The same shape as GOV.UK's: headword, rule, example; the voice is the
+  brand's ("They’re great!").
+- "Ampersands" gives the rule and the exception as one example each, with
+  no label: the second example is the exception, not the wrong form.
+- One rule scoped to a kind of message ("failure messages or alerts") sits
+  inside an entry about a punctuation mark.
+- Against GOV.UK's "contractions": Mailchimp welcomes them, GOV.UK avoids
+  the negative ones.
+
+* What the examples share
+
+- *A headword that names what is governed.* A word ("click"), a mark
+  ("Ampersands"), a kind of value ("Dates"), a part of a message ("Main
+  instructions"), a component ("Button"). A writer finds the entry from
+  what they are about to write.
+- *The rule first, in the imperative, in one or two sentences.* "Use 'and'
+  rather than '&' …", "Use sentence-style capitalization in most titles
+  and headings …". Entries run from 15 to about 80 words before their
+  examples.
+- *Then an example of the right form, and often the wrong one beside it.*
+  "(not 10-11am)", "Recommended / Not recommended", "and not 2nd June".
+  Examples are whole values a writer can copy.
+- *The reason, when there is one, in a clause.* "because not all users
+  click"; "Many users find them harder to read". Most entries give none.
+- *Exceptions after the rule, each one sentence.* "unless it's a
+  department's logo image …"; Microsoft's labelled "Exceptions".
+- *One rule to an entry; an entry may gather a family of them.* "Dates"
+  holds several rules on one kind of text, one to a line.
+- *Where the rule is about a component, the examples name the situation.*
+  The button's words change with what the step does.
+- *Wording with slots, where the text varies.* Microsoft's main-instruction
+  templates.
+- *A rule is the guide's choice.* GOV.UK and Google order a date
+  differently; GOV.UK and Mailchimp disagree on contractions. An entry
+  states what the project does, and the guide's authority is its own.
+
+* Sources
+
+- Government Digital Service. "A to Z of GOV.UK style", OGL v3.0.
+  https://www.gov.uk/guidance/style-guide/a-to-z
+- GOV.UK Design System. "Button", OGL v3.0.
+  https://design-system.service.gov.uk/components/button/
+- Google. "Dates and times", Google developer documentation style guide,
+  updated 2024-10-15, CC BY 4.0.
+  https://developers.google.com/style/dates-times
+- Microsoft. "Capitalization", Microsoft Writing Style Guide, 2024-08-26.
+  https://learn.microsoft.com/en-us/style-guide/capitalization
+- Microsoft. "Error Messages", Windows desktop UX guidelines, 2022-01-11.
+  https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-error
+- Mailchimp. "Grammar and Mechanics", Mailchimp Content Style Guide, 2023,
+  CC BY-NC 4.0. https://styleguide.mailchimp.com/grammar-and-mechanics/

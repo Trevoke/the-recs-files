@@ -1,0 +1,625 @@
+#+TITLE: Published business rules are one short sentence in the domain's words, and their examples sit either side of the rule
+#+STARTUP: overview
+
+*What it establishes.* Twenty-odd business rules from ten published
+sources, most of them stated with the examples that illustrate them, show
+how practitioners write a rule that is short and still settles a case. The
+rule is one declarative sentence of five to twenty-six words (median about
+fourteen), in the words the domain already uses, saying what holds rather
+than what a system does or who checks it. Where the rule leaves a
+threshold, a list or a boundary open, the examples carry it: two to five
+concrete cases, chosen so that at least one falls each side of the rule's
+line (the 9 that does not earn free delivery beside the 10 that does; the
+essay that may be returned beside the one that may not). An example names
+real values and nothing the rule does not turn on. The last section
+measures this project's ten =BR-20261128-*= drafts against them. What
+example mapping is, and how a rule and its examples relate, is in
+[[./wynne-example-mapping.org][Wynne's Example Mapping — Reference]].
+
+*On the sources.* A web retrieval of 2026-11-28. Every quote was fetched
+with =curl= into a scratch directory and is quoted from that saved copy,
+except where an item says otherwise: Gojko Adzic's free delivery table is
+an image, read from the saved image and transcribed; the Business Rules
+Group paper is quoted from the text =pdftotext= drew out of the saved PDF.
+Gherkin blocks are given with the indentation of the page's =<pre>= block.
+Copyrighted posts are excerpted; nothing is quoted whole except the short
+Gherkin examples. Dates are the page's own. The analysis under each item is
+this entry's.
+
+*Not retrieved.* Karl Wiegers's Cafeteria Ordering System business rules
+(the table quoted in /Software Requirements/): the course mirror that a
+search returned does not resolve, and no archived copy was found, so no
+Wiegers rule is quoted. The sample of /Software Requirements/, 3rd ed.
+(Microsoft Press) that was fetched holds only the contents and index, not
+chapter 9, "Playing by the rules". Nagy and Rose's /Discovery/ and
+/Formulation/, Smart's /BDD in Action/ and Adzic's /Specification by
+Example/ were not read; their authors' freely published posts stand in for
+them. RuleSpeak's practitioner kits were not fetched;
+=rework.org= rejected RuleSpeak as a form, and it is used here only
+through the Business Rules Group texts Ross edited, for what they say about
+phrasing.
+
+* Rose's library rules: seven words each, and the scenario under one uses the rule's own nouns and verbs
+
+Seb Rose, "Gherkin Rules", Cucumber blog, 2021-03-15. The rules as first
+listed in a feature description:
+
+#+begin_example
+Feature: Library changes
+
+  Rules implemented:
+  - Members pay reservation of $1 per item
+  - Maximum of 2 active reservations per member
+#+end_example
+
+and the first rule with its example, once Gherkin had a =Rule= keyword:
+
+#+begin_example
+Feature: Library changes
+
+  Rule: Members pay reservation of $1 per item
+
+    Scenario: Reserving a single book
+      Given Andrew is a member
+      When he reserves one book
+      Then he is charged $1.00
+#+end_example
+
+- Length: seven words each. The first is a full sentence; the second a noun
+  phrase, a limit with no verb, which reads as a rule only on a rule card.
+- What it leaves out: who charges, when, by what means, and what happens at
+  the limit. The second rule's refusal is left to its examples.
+- The example names one member and one value; it uses the rule's words
+  ("member", "reservation" as "reserves", "$1"). One example is shown; it
+  sits at the rule's simplest case, not at a boundary.
+
+* The Gherkin reference: a five-word rule, and two examples either side of it
+
+Cucumber documentation, Gherkin Reference, "Rule" (MIT, =cucumber/docs=;
+the page as served on 2026-11-28):
+
+#+begin_example
+# -- FILE: features/gherkin.rule_example.feature
+Feature: Highlander
+
+  Rule: There can be only One
+
+    Example: Only One -- More than one alive
+      Given there are 3 ninjas
+      And there are more than one ninja alive
+      When 2 ninjas meet, they will fight
+      Then one ninja dies (but not me)
+      And there is one ninja less alive
+
+    Example: Only One -- One alive
+      Given there is only 1 ninja alive
+      Then they will live forever ;-)
+
+  Rule: There can be Two (in some cases)
+
+    Example: Two -- Dead and Reborn as Phoenix
+      ...
+#+end_example
+
+The page says of the keyword: "The purpose of the Rule keyword is to
+represent one business rule that should be implemented", and of an example
+that it is "a concrete example that illustrates a business rule", with
+"3-5 steps per example" recommended.
+
+- Length: five words. The rule is a statement of what holds, not of what
+  the system does.
+- The two examples are the two sides of the rule: more than one alive (the
+  rule acts), and exactly one alive (it does not). The second has no
+  =When=, which Adzic's advice below would not allow.
+- An exception is a rule of its own ("There can be Two (in some cases)"),
+  not a clause in the first; the Business Rules Manifesto's 4.7 says the
+  same ("Exceptions to rules are expressed by other rules").
+- The raw =reference.md= on the repository's main branch reads "Then he
+  (or she) will live forever"; the served page reads as quoted.
+
+* Smart's essay rules: plain statements a business analyst writes first, and examples chosen as counter-examples
+
+John Ferguson Smart, "Feature Mapping – A simpler path from stories to
+executable acceptance criteria", 2017-01-25, © John Ferguson Smart
+(excerpted). The rules a business analyst notes for a story "Teachers can
+return bad essays to be corrected":
+
+#+begin_quote
+- The minimum mark in any category should be 0
+- If the 'reasoning' mark is less than 7, then the 'relevance' mark cannot be above 6
+- A teacher can return an essay to a student if any mark is 6 or below
+- A teacher must return an essay to a student if it is being reviewed for the first time and at least one mark is below 5
+#+end_quote
+
+He asks that they be "one-liner business-rules, and not fully-blown
+Given-When-Then statements", and keeps the interface out: "good acceptance
+criteria avoid mentioning user interfaces, field formats, buttons and so
+on." The examples for the third rule, one written to show it applies and
+one because "the rule ... begs the question: can a teacher return an essay
+if the marks are good?":
+
+#+begin_quote
+- Stu got 4 in spelling and his essay is returned for correction
+- Tess records 9/9/9 for Stu's essay and tries to return it, but she is not allowed to.
+#+end_quote
+
+A later rule, that history essays are marked from 1 to 10, gets a pair by
+design: "To illustrate this rule properly, we really need two examples: one
+that shows that you can't enter a 0 mark for a History exam, and another to
+show that we can enter a 0 mark for some other subject":
+
+#+begin_quote
+- Tess records 0/1/2 for Stu's English essay and it is returned for correction
+- Tess records 0/1/2 for Stu's History essay but she is not allowed save the marks
+#+end_quote
+
+- Length: nine to twenty-six words; the longest carries two conditions
+  joined by "and", which is still one rule because both conditions are
+  needed for the one obligation.
+- Modal verbs carry the rule's force: "can", "must", "cannot", "should".
+- The examples are one line each, with named people (Stu, Tess) and exact
+  marks, and the outcome stated as the domain sees it ("returned for
+  correction", "not allowed"), never as a message or a screen.
+- The examples sit either side of the rule's line: a 4 that triggers it,
+  a 9/9/9 that does not; a History 0 that is refused, an English 0 that is
+  accepted.
+- Smart also says where no rule card is needed: "Many scenarios illustrate
+  the overall flow of a feature, so the rule is simply the goal of the
+  feature."
+
+* Keogh's pet shop: the rule stated as a constraint, and the scenario that makes its number concrete
+
+Liz Keogh, "Acceptance Criteria vs. Scenarios", 2011-06-20 (excerpted).
+She defines the two: "Acceptance criteria are a set of rules which cover
+aspects of a system's behavior, and from which scenarios can be derived",
+and "A scenario is an example of the system's behavior from one or more
+users' perspectives." The criterion in plain language, then the one it
+made people find:
+
+#+begin_quote
+We should be prevented from selling animals younger than the recommended age.
+#+end_quote
+
+#+begin_quote
+Customers should be encouraged to return when the animal is old enough to sell.
+#+end_quote
+
+and the scenario that made the first concrete:
+
+#+begin_example
+Given rabbits can't be sold before they're 2 months old
+
+Given Fluffy the rabbit is 1 1/2 months old
+
+When we try to sell Fluffy
+
+Then we should be prompted to tell the customer, "This pet is too young. Please come back in 15 days to collect your pet."
+#+end_example
+
+- Length: twelve words. The rule names the threshold by its meaning ("the
+  recommended age"); the example gives its value for one kind of animal
+  (two months for rabbits). The precision is in the example.
+- Keogh warns against a rule dressed as a scenario ("Given a baby animal
+  is younger than its recommended selling age / When we try to sell it /
+  Then we should be told it's too young"): "Despite the Given, When and
+  Then, this is not a scenario." An example needs actual data.
+- Talking the example through found a second rule (encourage the customer
+  to return), which is written as a rule of its own.
+- Her example quotes the words the customer is told; in this project that
+  text lives in a UI record the example cites.
+
+* Adzic's free delivery: a rule in two sentences, and a table whose rows straddle the threshold
+
+Gojko Adzic, "Anatomy of a good acceptance test", 2010-06-16, © Gojko
+Adzic, all rights reserved. The example is an image on the page; this is a
+transcription of the saved image, excerpted: of the table's ten rows (VIP
+and Regular at 8 to 12 books, then an ellipsis), rows 2, 3 and 8 are given:
+
+#+begin_example
+Free delivery
+
+Free delivery is offered to VIP customers once they reach a certain number of books in their cart.  Regular customers, and VIP customers beneath this threshold, do not receive free delivery.
+
+Examples
+
+Given the threshold for free delivery is  10 books or more, then we expect the following:
+
+| Type of customer | Number of books in cart | Free Delivery? |
+| VIP              | 9                       | No             |
+| VIP              | 10                      | Yes            |
+| Regular          | 10                      | No             |
+#+end_example
+
+Adzic's reading of it: "It is focused on a very particular rule of free
+delivery availability, does not explain how the books are purchased but
+just what the available delivery mechanism is, and does not try to talk
+about any implementation specifics." His five tests for an example: "self
+explanatory", "focused", "a specification, not a script", "in domain
+language", "about business functionality, not about software design".
+
+- Length: eighteen words for the rule, plus a sentence stating who does not
+  qualify.
+- The rule leaves the threshold as "a certain number"; the examples fix it
+  at 10 and test 8 to 12 either side of it, for both kinds of
+  customer.
+- Nothing about checkout, login or screens appears; the outcome is a yes or
+  a no.
+
+* Adzic on key examples: a small set at the boundaries, not every case
+
+Gojko Adzic, "Focus on key examples", 2014-05-05 (excerpted; a polished
+version is in /Fifty Quick Ideas To Improve Your Tests/). Against a payment
+routing story specified by pages of card-by-country scenarios, he states
+the rule those scenarios were trying to show:
+
+#+begin_quote
+These examples tried to show that, in cases when several processors could potentially execute a card transaction, high risk transactions should be sent to a more expensive processor with better fraud controls, and low risk transactions need to go to a cheaper processor even if it has worse fraud controls.
+#+end_quote
+
+and what he would have written instead: "key examples - a small number of
+relatively simple scenarios that will be easy to understand, evaluate for
+completeness and criticise", in groups of "five to 10 important examples",
+one group to each rule. In "How to get the most out of Given-When-Then"
+(2015-02-25) he gives the form of each example: "All parameters should be
+specified with 'Given' clauses, the action under test should be specified
+with the 'When' clause, and all expected outcomes should be listed with
+'Then' clauses. Each scenario should ideally have only one When clause";
+"use past tense for 'Given' clauses, present tense for 'When' and future
+tense for 'Then'"; "Make 'Given' and 'Then' passive – they should describe
+values rather than actions. Make sure 'When' is active".
+
+- The rule is named by the business concepts the examples were hiding
+  ("transaction risk score, processor cost or fraud capabilities");
+  examples written without those words specified the rule only by
+  enumeration.
+- One rule to a group of examples; a group too big to read is a sign of
+  several rules.
+
+* Ambler's grade rules: a short name, an exact description, and an example with named people
+
+Scott W. Ambler, Agile Modeling, "Business Rules" (excerpted from /The
+Object Primer/, 3rd ed.), © 2002–2026 Ambysoft Inc. The summary form:
+
+#+begin_quote
+- BR123 Tenured professors may administer student grades.
+- BR124 Teaching assistants who have been granted authority by a tenured professor may administer student grades.
+- BR177 Table to convert between numeric grades and letter grades.
+- BR245 All master's degree programs must include the development of a thesis.
+#+end_quote
+
+and the full card for BR123:
+
+#+begin_example
+Name:
+Tenured professors may administer student grades
+Identifier:
+BR123
+Description:
+Only tenured professors are granted the ability to initially input, modify, and delete grades students receive in the seminars that they and they only instruct. They may do so only during the period a seminar is active.
+Example:
+Dr. Bruce, instructor of "Biology 301 Advanced Uses of Gamma Radiation," may administer the marks of all students enrolled in that seminar, but not those enrolled in "Biology 302 Effects of Radiation on Arachnids," which is taught by Dr. Peters.
+#+end_example
+
+- The name is a six-word headline; the description says the same rule
+  exactly, adding what the name leaves loose (which grades, which
+  seminars, during which period). The name and the description are not the
+  same sentence.
+- The one example holds both sides: the seminar Dr. Bruce may grade and the
+  one he may not.
+- BR124 is the exception to BR123, written as a rule of its own.
+- BR177 is a rule whose content is a table, named in five words.
+- Ambler on scope: "A good business rule is cohesive: in other words, it
+  describes one, and only one, concept."
+
+* EU-Rent's loyalty scheme: six rules of six to twenty words, each stating one fact about the scheme
+
+Business Rules Group, /Defining Business Rules ~ What Are They Really?/,
+final report, revision 1.3, July 2000; prepared by David Hay and Keri
+Anderson Healy, example by John Hall; © the Business Rules Group. Appendix
+D, "Loyalty incentive scheme", whole:
+
+#+begin_quote
+To join the loyalty incentive scheme, a customer must have made 4 rentals within a year.
+Each paid rental in the scheme (including the 4 qualifying rentals) earns points that may be used to buy 'free rentals.'
+Only the basic rental cost of a free rental can be bought with points. Extras, such as insurance, fuel and taxes must be paid by cash or credit card.
+A free rental must be booked at least fourteen days before the pick-up date.
+Free rentals do not earn points.
+Unused points expire three years after the end of the year in which they were earned.
+#+end_quote
+
+The paper's definition, and its distinction between a statement of policy
+and an atomic rule (pp. 11–12):
+
+#+begin_quote
+A business rule is a statement that defines or constrains some aspect of the business.
+#+end_quote
+
+#+begin_quote
+For example, a BUSINESS RULE might be:
+• "A car with accumulated mileage greater than 5000 since its last service must be scheduled for service."
+#+end_quote
+
+drawn from the statement "Under any of the following conditions the car
+should be scheduled for service or repair:" with five conditions; an atomic
+rule "cannot be broken down or decomposed further into more detailed
+business rules. If reduced any further, there would be loss of important
+information about the business."
+
+- Length: six to twenty words a sentence; one rule ("Only the basic rental
+  cost …") runs to two sentences, the second naming what the first
+  excludes.
+- Each rule has its number in it (4 rentals, fourteen days, three years);
+  no examples are given, and the numbers make most of them unnecessary.
+- Each is a fact of the business with no system in it: "must be booked",
+  "do not earn", "expire".
+- The policy statement lists five conditions; the atomic rule takes one of
+  them. A rule with a list of conditions is a policy until it is split.
+
+* The Shouty example map: a rule found from an example, and a scope rule that needs none
+
+Matt Wynne, "BDD Overview", Cucumber School script (excerpted; no licence
+stated). The team's first example under the "buy" rule:
+
+#+begin_quote
+"I start with 10 credits, I shout buy my muffins and then I want to buy some socks, then I have zero credits. Correct?"
+#+end_quote
+
+then the example that found a rule:
+
+#+begin_quote
+Tammy the tester chimes in: "How about the one where you shout a word that contains buy, like buyer for example?
+#+end_quote
+
+#+begin_quote
+decides that no, only the whole word buy counts. They've discovered a new rule!
+#+end_quote
+
+and a rule about scope, written down without examples: "This isn't a
+behaviour rule - it's a rule about the scope of the story. It's still
+useful to write it down since we've agreed on it. But it won't need any
+examples." The example whose outcome nobody knew (shouting "buy" three
+times on 10 credits) became a question card.
+
+- The new rule is five words ("only the whole word buy counts"), and its
+  example is named in Wynne's form, "the one where you shout a word that
+  contains buy".
+- The example that found it sits at the edge of the earlier rule: a word
+  that contains "buy" but is not "buy".
+- The script closes: "it's the rules that will go into the code. If you
+  understand the rules, you'll be able to build an elegant solution."
+
+* Wynne's own examples carry only what sets the case apart
+
+Matt Wynne, "Introducing Example Mapping", Cucumber blog, 2015-12-08. The
+three examples he gives:
+
+#+begin_example
+The one where the customer forgot his receipt
+
+The one where the product is damaged
+
+The one where the product was bought 15 days ago
+#+end_example
+
+The post shows its map with the rule cards blank, so its rules are not
+known from the page. Each name is five to eight words after "The one
+where", and each is the single fact that makes its case differ from the
+others: no receipt, damage, a number of days. The rule the third tests
+must have a day limit, and 15 is chosen to sit near it.
+
+* What the Business Rules Group says about phrasing (Ross's manifesto, not RuleSpeak's form)
+
+The Business Rules Manifesto, version 2.0, 2003-11-01, edited by Ronald G.
+Ross, © Business Rules Group (articles quoted singly; the manifesto may be
+reproduced only whole and unaltered, so it is excerpted here):
+
+#+begin_quote
+4.1. Rules should be expressed declaratively in natural-language sentences for the business audience.
+#+end_quote
+
+#+begin_quote
+4.3. A set of statements is declarative only if the set has no implicit sequencing.
+#+end_quote
+
+#+begin_quote
+4.6. Rules should be defined independently of responsibility for the who, where, when, or how of their enforcement.
+#+end_quote
+
+#+begin_quote
+4.7. Exceptions to rules are expressed by other rules.
+#+end_quote
+
+#+begin_quote
+3.1. Rules build on facts, and facts build on concepts as expressed by terms.
+#+end_quote
+
+These are the principles behind RuleSpeak, which =rework.org= rejected as
+a sentence form; the phrasing lessons stand apart from it: a rule names no
+enforcer and no order, an exception is a rule of its own, and a rule is
+written in terms already defined.
+
+* Volere's fit criterion: an intention paired with the measure that tests it
+
+The Volere Requirements Specification Template (© 2019 Atlantic Systems
+Guild; excerpted) pairs each requirement with a fit criterion, which plays
+the part an example plays under a rule. One pair from its usability
+section:
+
+#+begin_quote
+The product shall be easy for 11-year-old children to use.
+#+end_quote
+
+#+begin_quote
+Eighty percent of a test panel of 11-year-old children shall be able to successfully complete [list of tasks] within [specified time].
+#+end_quote
+
+with the reason: "These examples may seem simplistic, but they do express
+the intention of the client. To completely specify what is meant by the
+requirement, you must add a measurement against which it can be tested."
+The template keeps business rules in a section of their own (5b), apart
+from the requirements; no Volere rule text was retrieved.
+
+- The same division as Wynne's: the statement keeps the intent and may be
+  loose; the precision is in what tests it.
+
+* What the examples share
+
+The rule:
+- Is one sentence, five to twenty-six words, in the present tense or with
+  a modal ("can", "must", "may", "do not"): Rose, Highlander, Smart,
+  EU-Rent, Ambler.
+- Uses the domain's nouns and verbs and names no system, screen, enforcer
+  or sequence (Smart's "avoid mentioning user interfaces", Adzic's "in
+  domain language", manifesto 4.6).
+- Leaves a threshold or a list to the examples where it can (Adzic's "a
+  certain number", Keogh's "the recommended age"), or carries the number
+  in itself where it is the rule's substance (EU-Rent's "fourteen days").
+- Takes an exception as a rule of its own (Highlander's "Two", Ambler's
+  BR124, manifesto 4.7), and a list of conditions as several rules (the
+  EU-Rent service rule).
+- Where it has a short name and a longer statement, the two differ: the
+  name is the headline, the statement the exact rule (Ambler BR123).
+
+The examples:
+- Are few, and chosen at the rule's edge, at least one each side: 9 and 10
+  books (Adzic), 4 and 9/9/9 (Smart), English and History 0 (Smart),
+  Biology 301 and 302 (Ambler), one ninja and more (Highlander), "buyer"
+  against "buy" (Shouty).
+- Name concrete people and values (Andrew, Stu and Tess, Fluffy at 1 1/2
+  months, 10 credits), and only the values the rule turns on (Adzic: "does
+  not explain how the books are purchased").
+- Have one action; givens are values, the outcome is what the domain sees
+  ("returned for correction", "charged $1.00", "not allowed"): Adzic's
+  Given-When-Then rules.
+- Are named, in a map, by what sets the case apart (Wynne's "The one
+  where …", five to eight words).
+- Are sometimes absent: a rule that is obvious, or a rule about scope, has
+  none (Wynne, the Shouty script).
+
+* The ten BR drafts measured against the examples
+
+The ten =BR-20261128-*= drafts in
+=rework-material/drafts/use-cases/create/create-a-record.md=, as they stood
+on 2026-11-28. The drafts are not changed by this entry; what follows is a
+reading for the record keeper.
+
+** The rule lines are the published length, and say what holds
+
+The ten =Rule:= lines run six to eighteen words (median about twelve),
+inside the published range; each is declarative and names no enforcer,
+which is manifesto 4.6. =BR-20261128-bz1d= "Only a standing record is
+superseded" (six words) and =BR-20261128-2j6n= "A citation names a record,
+and sections of it, that exist" (eleven) read like Rose's and the
+Highlander's. Each rule's title, its =Fields: rule== and its =Rule:= line
+are the same sentence three times; Ambler's card has a short name and an
+exact description that differ, Gherkin's =Rule:= line is the name.
+
+** Almost every example is a refusal, and none shows the rule letting a case through
+
+Of the seventeen examples, sixteen show the rule refusing or excluding
+something; the one under =BR-20261128-qmrt= shows the word to use. None
+shows the case next to a refusal that the rule lets through. The published examples are chosen in pairs across the line:
+- =BR-20261128-bz1d: Only a standing record is superseded= has three
+  refusals and no example where Ola's successor to a standing rule is
+  proposed and accepted.
+- =BR-20261128-xzqx: A record's status moves from Proposed to Accepted or
+  Abandoned, and from Accepted to Superseded or Retired= lists four
+  allowed moves and illustrates only two refused ones; Adzic's table
+  would set each allowed move beside a refused one, or the rule's list
+  would be the table.
+- =BR-20261128-2j6n=, =BR-20261128-wppm: A record takes at most one status
+  change in a change= and =BR-20261128-45v1: A candidate for a new term is
+  never a word the ubiquitous language already defines= show only the
+  refused case; Smart's "we really need two examples" would add a citation
+  to a step that exists, a change that proposes in one change and accepts
+  in the next, and a candidate built from a defined term that is offered.
+- =BR-20261128-h8h7: No sentence in a withdrawn or abandoned record, or in
+  a plan, is falsified by a record change= has three examples of a
+  sentence not found and none of a sentence that is: the standing ADR on
+  the same queue whose sentence the rule does falsify.
+
+** Two rules are stated by what they exclude, where the examples would state what is included
+
+=BR-20261128-h8h7= names three kinds of text a record change does not
+falsify; the published rules state the set that holds (EU-Rent's "Free
+rentals do not earn points" is the one negative among six, and names one
+thing). Stated by what is included, it would say which sentences a record
+change does falsify, and the withdrawn record, the abandoned record and the
+plan would be examples outside it. =BR-20261128-45v1= ("never a word …")
+is the same shape.
+
+** Some examples carry dates and times the rule does not turn on
+
+Adzic's test is that an example holds only what the rule depends on. In
+=BR-20261128-bz1d= §1 and §3 the times are the rule (which acceptance came
+first). In =BR-20261128-4gs6: A record change stands only once the record
+keeper agrees to it= (09:00, 09:20), =BR-20261128-5hxk: A decision rests
+on standing records alone= (2 and 3 December), =BR-20261128-xzqx= §1 (2
+and 3 December) and =BR-20261128-a7j8: A new term enters a record only once
+the record keeper agrees to it= (10:00), the dates change nothing and
+would be cut.
+
+** An example's words differ from its rule's
+
+Rose's example uses the rule's nouns and verbs. =BR-20261128-5hxk=
+speaks of "a decision" and its example of "her plan"; a reader cannot tell
+whether a plan is a decision or the example extends the rule.
+=BR-20261128-wppm= uses "change" for two things in seven words ("one
+status change in a change"); the published rules give each concept one
+word in the rule. In =BR-20261128-2j6n= §3 the =When= is "it carries a
+citation from its step 7", a state rather than an action; Adzic's =When=
+is the action under test (Ola proposes the use case).
+
+** The examples are about a library rule, which the reader may take for the rule under test
+
+Most examples use the business rule "A loan renews at most twice" as the
+record acted on. The published examples have one domain; here two are in
+play, the records and the library, and a reader of
+=BR-20261128-xzqx= §1 ("the business rule … is Abandoned") meets the
+library rule before the rule the example illustrates. The examples work
+because the library rule is only a value; Adzic's "self explanatory"
+would ask that it read as one (a record's title, not a rule's text).
+
+** One rule may need no examples
+
+=BR-20261128-qmrt: Each concept has one term and no synonym= is the kind
+of rule Wynne and the Shouty script say may stand alone, being clear on
+its face; its one example restates it ("it says 'record keeper', and no
+other word"). =rework.org= keeps examples on every rule; this is a reading
+of the published practice, not a proposal.
+
+* Sources
+- Seb Rose, "Gherkin Rules", Cucumber blog, 2021-03-15.
+  https://cucumber.io/blog/bdd/gherkin-rules/
+- Cucumber, Gherkin Reference, "Rule" and "Example", MIT (=cucumber/docs=).
+  https://cucumber.io/docs/gherkin/reference/
+- John Ferguson Smart, "Feature Mapping – A simpler path from stories to
+  executable acceptance criteria", 2017-01-25.
+  https://johnfergusonsmart.com/feature-mapping-a-simpler-path-from-stories-to-executable-acceptance-criteria/
+- Liz Keogh, "Acceptance Criteria vs. Scenarios", 2011-06-20.
+  https://lizkeogh.com/2011/06/20/acceptance-criteria-vs-scenarios/
+- Gojko Adzic, "Anatomy of a good acceptance test", 2010-06-16 (example
+  image https://gojko.net/assets/offer2.png).
+  https://gojko.net/2010/06/16/anatomy-of-a-good-acceptance-test/
+- Gojko Adzic, "Focus on key examples", 2014-05-05.
+  https://gojko.net/2014/05/05/focus-on-key-examples/
+- Gojko Adzic, "How to get the most out of Given-When-Then", 2015-02-25.
+  https://gojko.net/2015/02/25/how-to-get-the-most-out-of-given-when-then/
+- Scott W. Ambler, "Business Rules", Agile Modeling.
+  https://agilemodeling.com/artifacts/businessrule.htm
+- Business Rules Group, /Defining Business Rules ~ What Are They Really?/,
+  revision 1.3, July 2000.
+  https://www.businessrulesgroup.org/first_paper/BRG-whatisBR_3ed.pdf
+- Business Rules Group, The Business Rules Manifesto, version 2.0,
+  2003-11-01, ed. Ronald G. Ross.
+  https://www.businessrulesgroup.org/brmanifesto.htm
+- Matt Wynne, "BDD Overview", Cucumber School.
+  https://cucumber-school.github.io/scripts/bdd-overview/index.html
+- Matt Wynne, "Introducing Example Mapping", Cucumber blog, 2015-12-08.
+  https://cucumber.io/blog/bdd/example-mapping-introduction/
+- Atlantic Systems Guild, Volere Requirements Specification Template.
+  https://www.volere.org/templates/volere-requirements-specification-template/
+- Not retrieved: Wiegers, Cafeteria Ordering System business rules
+  (https://katie.cs.mtech.edu/classes/esof328/Resources/COS_business_rules.pdf,
+  host does not resolve); Nagy and Rose, /The BDD Books/; Smart, /BDD in
+  Action/; Adzic, /Specification by Example/; RuleSpeak practitioner kits.
