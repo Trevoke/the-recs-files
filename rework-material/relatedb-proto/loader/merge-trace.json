@@ -1,0 +1,645 @@
+[
+ [
+  "moved",
+  "RP",
+  "extension",
+  "2a",
+  [
+   "7a"
+  ]
+ ],
+ [
+  "moved",
+  "RP",
+  "extension",
+  "3a",
+  [
+   "7b"
+  ]
+ ],
+ [
+  "moved",
+  "RP",
+  "extension",
+  "4a",
+  [
+   "7f"
+  ]
+ ],
+ [
+  "moved",
+  "RP",
+  "extension",
+  "4b",
+  [
+   "7g"
+  ]
+ ],
+ [
+  "moved",
+  "RP",
+  "extension",
+  "4c",
+  [
+   "7h"
+  ]
+ ],
+ [
+  "moved",
+  "RP",
+  "extension",
+  "5a",
+  [
+   "7i"
+  ]
+ ],
+ [
+  "replaced",
+  "RP",
+  "step",
+  "5",
+  "Operator declares the max revise for that word (F-20261124-f"
+ ],
+ [
+  "replaced",
+  "RP",
+  "extension",
+  "6a",
+  "No interlock is addressed to the planner's word: an interloc"
+ ],
+ [
+  "variation replaced",
+  "RP",
+  "4",
+  "addressed to the process plan's outermost workcell, or to on"
+ ],
+ [
+  "variation replaced",
+  "RP",
+  "4",
+  "addressed to a workcell whose routing a process plan writes,"
+ ],
+ [
+  "variation replaced",
+  "RP",
+  "4",
+  "one resident planner addressed under two words (F-20261124-f"
+ ],
+ [
+  "replaced",
+  "RP",
+  "step",
+  "2",
+  "Operator declares the resident planner in the facility (F-20"
+ ],
+ [
+  "replaced",
+  "RP",
+  "step",
+  "6",
+  "Operator *addresses interlocks* and *declares a max rework* "
+ ],
+ [
+  "moved",
+  "PP",
+  "extension",
+  "1a",
+  [
+   "7a",
+   "7b"
+  ]
+ ],
+ [
+  "moved",
+  "PP",
+  "extension",
+  "3a",
+  [
+   "7f"
+  ]
+ ],
+ [
+  "moved",
+  "PP",
+  "extension",
+  "3b",
+  [
+   "7g"
+  ]
+ ],
+ [
+  "moved",
+  "PP",
+  "extension",
+  "3c",
+  [
+   "7l"
+  ]
+ ],
+ [
+  "moved",
+  "PP",
+  "extension",
+  "3d",
+  [
+   "7j"
+  ]
+ ],
+ [
+  "moved",
+  "PP",
+  "extension",
+  "4a",
+  [
+   "7m"
+  ]
+ ],
+ [
+  "replaced",
+  "PP",
+  "step",
+  "1",
+  "Operator declares, in a facility, the resources every job re"
+ ],
+ [
+  "replaced",
+  "PP",
+  "step",
+  "2",
+  "Operator writes a production plan in the facility's module, "
+ ],
+ [
+  "replaced",
+  "PP",
+  "step",
+  "3",
+  "Operator allocates the facility's resources to each capabili"
+ ],
+ [
+  "replaced",
+  "PP",
+  "step",
+  "4",
+  "Operator *declares the max rework* of each workcell that may"
+ ],
+ [
+  "variation replaced",
+  "PP",
+  "1",
+  "an LLM client that names a pool, or none (F-20261105-1464 §2"
+ ],
+ [
+  "variation replaced",
+  "PP",
+  "3",
+  "an allocation addressed to the process plan's outermost work"
+ ],
+ [
+  "variation replaced",
+  "PP",
+  "3",
+  "an allocation with a fallback, or without one (Name an alloc"
+ ],
+ [
+  "annotated",
+  "PP",
+  "step",
+  "5"
+ ],
+ [
+  "replaced",
+  "PP",
+  "step",
+  "7",
+  "Stone validates the facility and the production plan where t"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "step",
+  "1",
+  "Operator releases a job from a production plan the facility "
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "step",
+  "3",
+  "Stone appends the release entry and revision 0 to the job's "
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "step",
+  "5",
+  "Stone walks the process plan, entering each result in the as"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "5a",
+  "A model call comes back with no answer: Stone makes the same"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "5b",
+  "A workcell's task fails, or its inspection rejects it: Stone"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "5c",
+  "A workcell fails with its max rework spent, and its allocati"
+ ],
+ [
+  "variation replaced",
+  "4cwz",
+  "1",
+  "a release that begins the job, or one that resumes it (F-202"
+ ],
+ [
+  "added",
+  "4cwz",
+  "step",
+  "1"
+ ],
+ [
+  "added",
+  "4cwz",
+  "extension",
+  "2a"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "2b",
+  "A subscriber cannot be built: the job runs without it, and t"
+ ],
+ [
+  "added",
+  "4cwz",
+  "step",
+  "3"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "4–5a",
+  "Operator interrupts the release: the release ends with the j"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "5f",
+  "A workcell fails and no workcell enclosing it reworks it: th"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "5g",
+  "A machine raises: the release ends with the job failed (F-20"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "step",
+  "2",
+  "Stone validates the facility, the resident planner it declar"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "2a",
+  "Validation fails: Stone refuses the release with every failu"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "5d",
+  "A resident planner's consultation is due: Stone *consults th"
+ ],
+ [
+  "added",
+  "4cwz",
+  "step",
+  "5"
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "extension",
+  "5e",
+  "An interlock breaches: Stone *holds the job at the breach* ("
+ ],
+ [
+  "replaced",
+  "4cwz",
+  "step",
+  "6",
+  "The release ends with the job complete, and Stone hands back"
+ ],
+ [
+  "moved",
+  "consult",
+  "extension",
+  "*a",
+  [
+   "3a3a"
+  ]
+ ],
+ [
+  "replaced",
+  "consult",
+  "step",
+  "1",
+  "Stone starts nothing further within the workcell the planner"
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "1a",
+  "Another planner's consultation is under way: this one waits "
+ ],
+ [
+  "replaced",
+  "consult",
+  "step",
+  "2",
+  "Stone gives the machines within the planner's workcell what "
+ ],
+ [
+  "replaced",
+  "consult",
+  "step",
+  "3",
+  "The planner's workcell produces *ok* (F-20261124-fhqm §17)."
+ ],
+ [
+  "replaced",
+  "consult",
+  "step",
+  "4",
+  "Stone ends the consultation and journals an assess entry (F-"
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "3a2",
+  "Stone validates the revise (F-20261124-fhqm §24)."
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "3a2b",
+  "The revise is refused at the max revise: the job fails (F-20"
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "3b",
+  "The planner's workcell reports a success that is neither: St"
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "3c",
+  "The planner's workcell fails: Stone *reworks* it, then *star"
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "*b",
+  "The process dies during the consultation: on the next releas"
+ ],
+ [
+  "second statement",
+  "consult",
+  "extension",
+  "3c"
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "3a3",
+  "Stone ends the consultation, appends the revision entry, and"
+ ],
+ [
+  "added",
+  "consult",
+  "extension",
+  "3c"
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "3a",
+  "The planner's workcell produces a revise:"
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "3a1",
+  "Stone lets the work running beside the planner's workcell fi"
+ ],
+ [
+  "second statement",
+  "consult",
+  "extension",
+  "3a3"
+ ],
+ [
+  "replaced",
+  "consult",
+  "extension",
+  "3a2a",
+  "The revise is refused, and the max revise allows another: St"
+ ],
+ [
+  "replaced",
+  "consult",
+  "step",
+  "5",
+  "Stone carries on the workcell the planner is addressed to (F"
+ ],
+ [
+  "annotated",
+  "v8a9",
+  "step",
+  "1"
+ ],
+ [
+  "annotated",
+  "v8a9",
+  "step",
+  "3"
+ ],
+ [
+  "annotated",
+  "v8a9",
+  "extension",
+  "1a"
+ ],
+ [
+  "added",
+  "v8a9",
+  "extension",
+  "1c"
+ ],
+ [
+  "annotated",
+  "v8a9",
+  "extension",
+  "4a"
+ ],
+ [
+  "replaced",
+  "p4xb",
+  "step",
+  "1",
+  "Operator releases the job again, naming its job id. Resource"
+ ],
+ [
+  "replaced",
+  "p4xb",
+  "step",
+  "3",
+  "Stone resumes at the first unrealized operation. Each WIP ta"
+ ],
+ [
+  "replaced",
+  "p4xb",
+  "extension",
+  "3c",
+  "A failure failed the job when it was last released :: The op"
+ ],
+ [
+  "replaced",
+  "p4xb",
+  "extension",
+  "3d",
+  "A WIP task is past what the new release's max rework allows "
+ ],
+ [
+  "added",
+  "p4xb",
+  "step",
+  "2"
+ ],
+ [
+  "annotated",
+  "p4xb",
+  "extension",
+  "2a"
+ ],
+ [
+  "added",
+  "p4xb",
+  "extension",
+  "3c"
+ ],
+ [
+  "replaced",
+  "7va0",
+  "extension",
+  "1a",
+  "The edited plan does not validate, or the production plan no"
+ ],
+ [
+  "replaced",
+  "7va0",
+  "step",
+  "4",
+  "Operator releases the job with ~#:revise-plan~ ([[./uw-20260"
+ ],
+ [
+  "replaced",
+  "es68",
+  "extension",
+  "2c",
+  "The edit changed the machine of a WIP task, or anything insi"
+ ],
+ [
+  "replaced",
+  "es68",
+  "step",
+  "3",
+  "Stone appends the revision with its revision reason and its "
+ ],
+ [
+  "replaced",
+  "es68",
+  "extension",
+  "2d",
+  "The edit gave an instance a new word :: Its work moves with "
+ ],
+ [
+  "replaced",
+  "es68",
+  "extension",
+  "2b",
+  "The edited plan does not validate, or the production plan do"
+ ],
+ [
+  "replaced",
+  "f959",
+  "step",
+  "1",
+  "Operator writes another production plan, allocating a differ"
+ ],
+ [
+  "replaced",
+  "f959",
+  "extension",
+  "1b",
+  "A capability has no LLM client in the new resource allocatio"
+ ],
+ [
+  "annotated",
+  "r6qk",
+  "step",
+  "5"
+ ],
+ [
+  "annotated",
+  "r6qk",
+  "step",
+  "3"
+ ],
+ [
+  "annotated",
+  "dskc",
+  "step",
+  "2"
+ ],
+ [
+  "added",
+  "dskc",
+  "extension",
+  "2a"
+ ],
+ [
+  "annotated",
+  "dskc",
+  "step",
+  "3"
+ ]
+]

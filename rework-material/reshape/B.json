@@ -1,0 +1,4045 @@
+{
+ "agent": "B",
+ "features": [
+  "F-20261105-1464",
+  "F-20261105-abnm",
+  "F-20261113-bj0q",
+  "F-20261117-77s9",
+  "F-20261124-gevc",
+  "F-20261122-r72t",
+  "F-20261125-9fqg",
+  "F-20261114-n8xj"
+ ],
+ "rules": [
+  {
+   "id": "BR-B1",
+   "title": "A facility and its production plans are validated where they are written and again at each release",
+   "rule": "A facility, the resident planner it declares, and each production plan it holds must validate where it is written and again at each release from the facility, before the release runs anything; a release that does not validate must be refused with every failure found.",
+   "examples": [
+    {
+     "title": "The one where an interlock addressed to triage.nowhere is refused where the production plan is written, and one addressed to watcher.watching.watch-wrk only at release",
+     "given": [
+      "A production plan for triage addresses the resident planner watcher.",
+      "It writes an interlock addressed to triage.nowhere and another addressed to watcher.watching.watch-wrk."
+     ],
+     "when": [
+      "The production plan's module is compiled.",
+      "A job is released from it."
+     ],
+     "then": [
+      "Where it is written, Stone refuses the production plan for triage.nowhere with UI-yx5b.",
+      "Only at release, Stone refuses the release for watcher.watching.watch-wrk with UI-yx5b."
+     ]
+    },
+    {
+     "title": "The one where (watcher 1) and (watcher 2) are refused at release",
+     "given": [
+      "A production plan writes the max reworks (watcher 1) and (watcher 2)."
+     ],
+     "when": [
+      "A job is released from it."
+     ],
+     "then": [
+      "Stone refuses the release with UI-28es."
+     ]
+    },
+    {
+     "title": "The one where (triage.extraction 4) and (triage.extraction 2) are refused where the production plan is written",
+     "given": [
+      "A production plan writes the max reworks (triage.extraction 4) and (triage.extraction 2)."
+     ],
+     "when": [
+      "Its module is compiled."
+     ],
+     "then": [
+      "Stone refuses the production plan with UI-28es."
+     ]
+    },
+    {
+     "title": "The one where Ola misspells the LLM client allocated to screening (from MSG-20260822-m57h)",
+     "given": [
+      "Ola's facility declares the LLM client anthropic.",
+      "Ola writes (triage.screen (capability cheap-screening antropic)) in the production plan triage."
+     ],
+     "when": [
+      "Ola releases job \"triage-1\" from the production plan on 3 November at 22:00."
+     ],
+     "then": [
+      "Stone refuses the release with UI-m57h, under the prefix production plan validation:."
+     ]
+    },
+    {
+     "title": "The one where Ola allocates screening twice to a misspelt workcell (from MSG-20261022-0y1x)",
+     "given": [
+      "Ola's plan triage names the workcell screening.",
+      "Ola writes two allocations of cheap-screening addressed to screenign in a production plan for triage."
+     ],
+     "when": [
+      "Ola releases job \"triage-1\" from the facility on 3 November at 22:00."
+     ],
+     "then": [
+      "Stone refuses the release twice for addressing a workcell the process plan does not name (UI-yx5b), and once with UI-0y1x: every failure found."
+     ]
+    }
+   ],
+   "questions": [
+    "Which refusals are made only where the form is written? F-20261105-abnm §3, §6, §7, §8, F-20261113-bj0q §4, F-20261124-gevc §8 and F-20261122-r72t §17 name no occasion, where their neighbours say \"where it is written and at each release\".",
+    "F-20261113-bj0q §9 and §10 and F-20261124-gevc §9 and §10 split the occasion by what the address reaches: within a resident planner, only at release; within the process plan, where written too. Is that the whole of the split, and does it hold for every refusal that reads an address?",
+    "F-20261125-9fqg §6 cites F-20261117-yp85 and F-20261107-9gxb as part of what a release validates; those are outside these features.",
+    "Do the refusals of F-20261125-9fqg §2 to §5 come before validation, each alone, or among \"every failure found\"?"
+   ],
+   "terms": [
+    "UL-20260816-g4vf: Facility",
+    "UL-20260816-g01c: Production plan",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-4w10: Release",
+    "UL-20260816-pwg4: Process plan"
+   ],
+   "uses": [
+    "DD-B1",
+    "DD-B2",
+    "DD-B3",
+    "DD-B4",
+    "DD-B5",
+    "UI-yx5b",
+    "UI-28es",
+    "UI-m57h",
+    "UI-0y1x"
+   ],
+   "covers": [
+    "F-20261125-9fqg §6",
+    "F-20261113-bj0q §9",
+    "F-20261113-bj0q §10",
+    "F-20261124-gevc §9",
+    "F-20261124-gevc §10",
+    "F-20261105-1464 §3",
+    "F-20261105-1464 §4",
+    "F-20261105-1464 §5",
+    "F-20261105-1464 §6",
+    "F-20261105-1464 §7",
+    "F-20261105-1464 §8",
+    "F-20261105-1464 §9",
+    "F-20261105-1464 §10",
+    "F-20261105-abnm §4",
+    "F-20261105-abnm §5",
+    "F-20261117-77s9 §7",
+    "F-20261117-77s9 §8",
+    "F-20261117-77s9 §9",
+    "F-20261117-77s9 §10",
+    "F-20261122-r72t §13",
+    "F-20261122-r72t §14",
+    "F-20261122-r72t §15",
+    "F-20261122-r72t §16"
+   ]
+  },
+  {
+   "id": "BR-B2",
+   "title": "A model call draws only on the pool its LLM client names",
+   "rule": "A model call must be made under the pool its LLM client names, and under no pool where its LLM client names none.",
+   "examples": [
+    {
+     "title": "The one where the LLM client names no pool [constructed from F-20261105-1464 §2]",
+     "given": [
+      "The facility declares the LLM client llama, written with no #:pool."
+     ],
+     "when": [
+      "A model call is served by llama."
+     ],
+     "then": [
+      "Stone makes the call without drawing on any pool."
+     ]
+    },
+    {
+     "title": "The one where the LLM client names a pool [constructed from F-20261117-77s9 §5]",
+     "given": [
+      "The facility declares the pool local, and the LLM client llama drawing on local."
+     ],
+     "when": [
+      "A model call is served by llama."
+     ],
+     "then": [
+      "Stone makes the call under local."
+     ]
+    }
+   ],
+   "questions": [
+    "Neither requirement carries an example; both above are constructed from the requirement's own words and the names MSG-20260907-9zhm uses."
+   ],
+   "terms": [
+    "UL-20260816-zhsx: Pool",
+    "UL-20260828-amfs: LLM client"
+   ],
+   "uses": [
+    "DD-B1"
+   ],
+   "covers": [
+    "F-20261105-1464 §2",
+    "F-20261117-77s9 §5"
+   ]
+  },
+  {
+   "id": "BR-B3",
+   "title": "A pool holds no more calls in flight than its max-concurrent, within one release",
+   "rule": "A pool must hold no more calls in flight at once, model calls and device calls together, than its #:max-concurrent, within one release.",
+   "examples": [
+    {
+     "title": "The one where a model call and a device call allocated one pool at #:max-concurrent 1 are never two in flight",
+     "given": [
+      "A pool is declared with #:max-concurrent 1.",
+      "A model call and a device call are allocated that pool."
+     ],
+     "when": [
+      "Both calls are due at once within one release."
+     ],
+     "then": [
+      "The two are never in flight together."
+     ]
+    }
+   ],
+   "questions": [
+    "\"Within one release\": two releases from one facility at once each hold their own count? The requirement says so only by that phrase.",
+    "What happens to the call that must wait is not said: that it waits is read from \"never two in flight\"."
+   ],
+   "terms": [
+    "UL-20260816-zhsx: Pool",
+    "UL-20260816-8nj8: Device",
+    "UL-20260816-4w10: Release"
+   ],
+   "uses": [
+    "DD-B1"
+   ],
+   "covers": [
+    "F-20261117-77s9 §6"
+   ]
+  },
+  {
+   "id": "BR-B4",
+   "title": "An address reaches a workcell only: never a machine, nor a word Stone writes",
+   "rule": "The addresses of a process plan's workcells are only those of the workcells the process plan writes, its workstations, and each structured LLM machine and each LLM inspector as one address, its own word; an address ending in a machine's word, or in a word Stone writes within a structured LLM machine or an LLM inspector, reaches no workcell.",
+   "examples": [
+    {
+     "title": "The one where triage answers its workcells' addresses",
+     "given": [
+      "The process plan triage."
+     ],
+     "when": [
+      "Stone is asked the address of each of its workcells."
+     ],
+     "then": [
+      "Stone answers '(triage triage.investigate triage.investigate.screen triage.screen-work triage.screen-work.cited triage.extraction triage.collate).",
+      "triage.screen-work.screen, a machine, is not among them.",
+      "triage.screen-work.cited.stone-cited-work, which Stone writes, is not among them."
+     ]
+    },
+    {
+     "title": "The one where triage.asking.screen.screen reaches nothing",
+     "given": [
+      "screen is the machine in the workstation screen's primary role."
+     ],
+     "when": [
+      "A production plan addresses triage.asking.screen.screen, and triage.asking.screen."
+     ],
+     "then": [
+      "triage.asking.screen.screen reaches nothing.",
+      "triage.asking.screen reaches the workstation."
+     ]
+    },
+    {
+     "title": "The one where triage.screen-work.cited.stone-cited-work reaches nothing",
+     "given": [
+      "cited is an LLM inspector within screen-work."
+     ],
+     "when": [
+      "A production plan addresses triage.screen-work.cited.stone-cited-work, and triage.screen-work.cited."
+     ],
+     "then": [
+      "triage.screen-work.cited.stone-cited-work reaches nothing.",
+      "triage.screen-work.cited reaches the LLM inspector cited, both machines within it included."
+     ]
+    }
+   ],
+   "questions": [
+    "F-20261113-bj0q §1 says Stone \"shall answer\" the addresses; what a person or a program calls to be answered is not named.",
+    "\"Read off the plan value without running anything\" says how the answer is come by; it is listed in leftover."
+   ],
+   "terms": [
+    "UL-20261113-f6pn: Address",
+    "UL-20260816-pwg4: Process plan",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-p7yj: Workstation",
+    "UL-20261113-bebc: Structured LLM machine",
+    "UL-20260816-q74d: Machine"
+   ],
+   "uses": [
+    "DD-B3",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261113-bj0q §1",
+    "F-20261113-bj0q §8"
+   ]
+  },
+  {
+   "id": "BR-B5",
+   "title": "What is addressed to a workcell reaches the one instance at that address, and every task of it",
+   "rule": "An allocation, a max rework, an interlock or a resident planner must reach only the one instance at its address, and every task of that instance: each element, pass, consultation and attempt.",
+   "examples": [
+    {
+     "title": "The one where (triage.screen-work tokens 500000) bounds the 200 papers between them",
+     "given": [
+      "The map in triage works screen-work over 200 papers.",
+      "The production plan writes the interlock (triage.screen-work tokens 500000)."
+     ],
+     "when": [
+      "The job runs."
+     ],
+     "then": [
+      "The interlock bounds the 200 papers the map works over, between them."
+     ]
+    },
+    {
+     "title": "The one where (triage.screen-work[143] tokens 500) is refused",
+     "given": [
+      "The production plan writes the interlock (triage.screen-work[143] tokens 500)."
+     ],
+     "when": [
+      "The production plan's module is compiled."
+     ],
+     "then": [
+      "Stone refuses it with UI-01gq: an interlock reaches no one element, pass or attempt."
+     ]
+    },
+    {
+     "title": "The one where investigation and (investigation #:as backup) stand beside each other",
+     "given": [
+      "investigation and (investigation #:as backup) stand beside each other in a fan-out in triage."
+     ],
+     "when": [
+      "The production plan writes (triage.investigation tokens 50000)."
+     ],
+     "then": [
+      "It bounds triage.investigation and not triage.backup.",
+      "An interlock for each, or one addressed to a workcell holding both, bounds both."
+     ]
+    }
+   ],
+   "questions": [
+    "F-20261124-gevc §2 has a max rework \"reach no other workcell\" than the one addressed, where this rule has what is addressed reach \"every task of that instance\", and BR-B6 has it reach \"every instance within the plan\". For a max rework, is \"reach\" only the addressed workcell's own tasks? The two features use the one word differently."
+   ],
+   "terms": [
+    "UL-20261113-f6pn: Address",
+    "UL-20261113-w0ap: Task address",
+    "UL-20260816-yynd: Instance",
+    "UL-20261101-bsj4: Task",
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ks2j: Interlock",
+    "UL-20260816-hs3w: Resident planner"
+   ],
+   "uses": [
+    "DD-B3",
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261113-bj0q §3",
+    "F-20261113-bj0q §5"
+   ]
+  },
+  {
+   "id": "BR-B6",
+   "title": "What is addressed to the process plan's outermost workcell reaches every instance within the plan, and no resident planner",
+   "rule": "An allocation, a max rework, an interlock or a resident planner addressed to the word of the process plan's outermost workcell must reach every instance within the plan, and no resident planner.",
+   "examples": [
+    {
+     "title": "The one where (triage tokens 2000000) bounds the night's work",
+     "given": [
+      "The production plan addresses the resident planner watcher.",
+      "It writes the interlocks (triage tokens 2000000) and (watcher tokens 30000)."
+     ],
+     "when": [
+      "The job runs."
+     ],
+     "then": [
+      "(triage tokens 2000000) bounds the night's work.",
+      "(watcher tokens 30000) bounds the resident planner watcher."
+     ]
+    },
+    {
+     "title": "The one where (triage 2) gives nothing to screen-work [contrast, from F-20261124-gevc §2]",
+     "given": [
+      "The production plan writes the max rework (triage 2)."
+     ],
+     "when": [
+      "The job runs."
+     ],
+     "then": [
+      "triage has a max rework of 2, and screen-work within it has none of it (BR-B11)."
+     ]
+    }
+   ],
+   "questions": [
+    "See the question under BR-B5: this rule names a max rework among what reaches every instance within, and F-20261124-gevc §2 and §3 say a max rework reaches the addressed workcell alone."
+   ],
+   "terms": [
+    "UL-20261113-f6pn: Address",
+    "UL-20260816-yynd: Instance",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-pwg4: Process plan"
+   ],
+   "uses": [
+    "DD-B3",
+    "BR-B11"
+   ],
+   "covers": [
+    "F-20261113-bj0q §6"
+   ]
+  },
+  {
+   "id": "BR-B7",
+   "title": "A resident planner is reached by the word the production plan gives it",
+   "rule": "A max rework or an interlock addressed to the word a production plan gives a resident planner must reach that planner, and one addressed from that word down must reach the instance within the planner's workcell at that address.",
+   "examples": [
+    {
+     "title": "The one where watcher reaches the resident planner watcher",
+     "given": [
+      "The production plan addresses the resident planner watcher, whose workcell is watching."
+     ],
+     "when": [
+      "A max rework or an interlock is addressed to watcher, and another to watcher.watching.watch-work."
+     ],
+     "then": [
+      "watcher reaches the resident planner watcher.",
+      "watcher.watching.watch-work reaches watch-work within watching, the planner's workcell."
+     ]
+    },
+    {
+     "title": "The one where an allocation addressed to watcher is refused",
+     "given": [
+      "The production plan addresses the resident planner watcher."
+     ],
+     "when": [
+      "The production plan writes an allocation addressed to watcher."
+     ],
+     "then": [
+      "Stone refuses the release with UI-yx5b: define-production-plan: an allocation is addressed to a workcell the process plan names; found: watcher, a resident planner, for an allocation"
+     ]
+    }
+   ],
+   "questions": [
+    "The rule holds \"where the production plan addresses a resident planner\"; an address from a word no planner is given reaches nothing (DD-B3)."
+   ],
+   "terms": [
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20261113-f6pn: Address",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ks2j: Interlock"
+   ],
+   "uses": [
+    "DD-B3",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261113-bj0q §7"
+   ]
+  },
+  {
+   "id": "BR-B8",
+   "title": "A model call is served by the innermost allocation of its machine's capability",
+   "rule": "A model call must be served by the allocation of its machine's capability at the innermost workcell that encloses the machine and is allocated that capability.",
+   "examples": [
+    {
+     "title": "The one where answering is allocated mock at putting-the-question and elsewhere at the plan's outermost workcell",
+     "given": [
+      "answering is allocated mock at putting-the-question.",
+      "answering is allocated elsewhere at the plan's outermost workcell."
+     ],
+     "when": [
+      "A machine within putting-the-question makes a model call, and so does a machine outside it."
+     ],
+     "then": [
+      "The machine within putting-the-question is served by mock.",
+      "The machine outside it is served by elsewhere."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20260816-5ka3: Capability",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-q74d: Machine"
+   ],
+   "uses": [
+    "DD-B4"
+   ],
+   "covers": [
+    "F-20261117-77s9 §1"
+   ]
+  },
+  {
+   "id": "BR-B9",
+   "title": "An allocation's LLM clients are called in the order it names them, the next only on no answer",
+   "rule": "A model call must go to the first LLM client its allocation names, and to the next only when the one before came back with no answer; a model call no LLM client of the allocation answers raises a model call fault.",
+   "examples": [
+    {
+     "title": "The one where cheap-screening is allocated llama then haiku, and llama times out",
+     "given": [
+      "cheap-screening is allocated llama then haiku."
+     ],
+     "when": [
+      "A model call requiring cheap-screening is made, and llama times out."
+     ],
+     "then": [
+      "The same call goes to haiku."
+     ]
+    },
+    {
+     "title": "The one where both screening clients time out (from MSG-20260907-4029)",
+     "given": [
+      "Ola's production plan allocates cheap-screening the LLM clients llama then haiku.",
+      "Ola releases job \"triage-1\" on 3 November at 22:00."
+     ],
+     "when": [
+      "The machine screen, which requires cheap-screening, makes a model call, and llama comes back with no answer.",
+      "Stone makes the same call to haiku, and haiku comes back with no answer."
+     ],
+     "then": [
+      "Stone raises a model call fault with UI-4029."
+     ]
+    }
+   ],
+   "questions": [
+    "What counts as \"no answer\" besides a timeout is not said here (the message cites ADR-20261019-hhtf)."
+   ],
+   "terms": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20260828-amfs: LLM client",
+    "UL-20260907-rrd0: Model call fault"
+   ],
+   "uses": [
+    "DD-B4",
+    "UI-4029"
+   ],
+   "covers": [
+    "F-20261117-77s9 §2",
+    "F-20261117-77s9 §3",
+    "F-20261117-77s9 §4"
+   ]
+  },
+  {
+   "id": "BR-B10",
+   "title": "Every capability a machine requires is allocated at a workcell enclosing the machine",
+   "rule": "A capability a machine requires must be allocated at a workcell enclosing that machine; a capability a machine within a resident planner's workcell requires must be allocated by an allocation the facility writes for that planner.",
+   "examples": [
+    {
+     "title": "The one where cheap-screening is allocated only at investigate, and screen stands outside investigate",
+     "given": [
+      "cheap-screening is allocated only at investigate.",
+      "screen, which requires cheap-screening, stands outside investigate."
+     ],
+     "when": [
+      "The production plan is written, or a job is released from its facility."
+     ],
+     "then": [
+      "Stone refuses the production plan with UI-fxts."
+     ]
+    },
+    {
+     "title": "The one where only the investigation is allocated careful extraction (from MSG-20261113-fxts)",
+     "given": [
+      "Ola's plan triage holds the workstation summarise-work, outside the workcell investigate, whose machine summarise requires careful-extraction.",
+      "Ola's production plan allocates careful-extraction an LLM client only at investigate."
+     ],
+     "when": [
+      "Ola compiles the facility's module."
+     ],
+     "then": [
+      "Stone refuses the production plan with: define-production-plan: a production plan allocates every capability the process plan requires, at a workcell enclosing each machine that requires it; found: no allocation for 'careful-extraction at machine triage.summarise-work.summarise; allocated for triage.investigate"
+     ]
+    },
+    {
+     "title": "The one where the resident planner's machine has no allocation (from MSG-20261113-fxts)",
+     "given": [
+      "The machine watcher.watching.watch-work.watch requires strong-reasoning.",
+      "No allocation the facility writes for its resident planner allocates strong-reasoning."
+     ],
+     "when": [
+      "A job is released from the facility."
+     ],
+     "then": [
+      "Stone refuses the facility with: facility validation: a production plan allocates every capability the process plan requires, at a workcell enclosing each machine that requires it; found: no allocation for 'strong-reasoning at machine watcher.watching.watch-work.watch, for the resident planner"
+     ]
+    }
+   ],
+   "questions": [
+    "Does an allocation the production plan addresses to the process plan's outermost workcell ever serve a machine within a resident planner's workcell? §8 reads as no: only the facility's allocations for the planner do."
+   ],
+   "terms": [
+    "UL-20260816-5ka3: Capability",
+    "UL-20261019-3dfj: Allocation",
+    "UL-20260816-q74d: Machine",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-g4vf: Facility"
+   ],
+   "uses": [
+    "DD-B4",
+    "UI-fxts",
+    "BR-B8"
+   ],
+   "covers": [
+    "F-20261117-77s9 §7",
+    "F-20261117-77s9 §8"
+   ]
+  },
+  {
+   "id": "BR-B11",
+   "title": "A workcell's max rework is the one addressed to it, and 0 where none is",
+   "rule": "A workcell's max rework must be the count of the max rework addressed to it, and 0 where none is addressed to it, whatever is addressed to the workcells enclosing it.",
+   "examples": [
+    {
+     "title": "The one where (triage.extraction 4) gives 4 to extraction",
+     "given": [
+      "The production plan writes (triage.extraction 4), or (triage 2)."
+     ],
+     "when": [
+      "Stone gives each workcell its max rework."
+     ],
+     "then": [
+      "(triage.extraction 4) gives 4 to extraction.",
+      "(triage 2) gives 2 to triage and nothing to screen-work within it."
+     ]
+    },
+    {
+     "title": "The one where a production plan written without #:max-rework reworks nothing",
+     "given": [
+      "A production plan is written without #:max-rework."
+     ],
+     "when": [
+      "A job is released from it."
+     ],
+     "then": [
+      "Nothing is reworked."
+     ]
+    },
+    {
+     "title": "The one where (triage 2) is the only max rework",
+     "given": [
+      "(triage 2) is the only max rework."
+     ],
+     "when": [
+      "screen-work's first attempt fails."
+     ],
+     "then": [
+      "screen-work's first failed attempt fails screen-work."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-ym2f: Rework",
+    "UL-20261013-3brv: Attempt"
+   ],
+   "uses": [
+    "DD-B5"
+   ],
+   "covers": [
+    "F-20261124-gevc §2",
+    "F-20261124-gevc §3"
+   ]
+  },
+  {
+   "id": "BR-B12",
+   "title": "A max rework counts a workcell's reworks, and no pass of a loop",
+   "rule": "A max rework of n must allow its workcell n reworks, and counts no pass of a loop that runs the workcell.",
+   "examples": [
+    {
+     "title": "The one where (triage.extraction 2) lets extraction run three tasks",
+     "given": [
+      "The production plan writes (triage.extraction 2)."
+     ],
+     "when": [
+      "extraction's tasks fail one after another."
+     ],
+     "then": [
+      "extraction runs three tasks: a first task and two reworks of it.",
+      "A third rework does not start."
+     ]
+    },
+    {
+     "title": "The one where the loop runs investigation a forty-first pass",
+     "given": [
+      "(triage.investigation 2) is addressed to investigation, the workcell a loop in triage runs."
+     ],
+     "when": [
+      "The loop's exit condition asks for a forty-first pass."
+     ],
+     "then": [
+      "The loop runs investigation a forty-first pass, no pass counted."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ym2f: Rework",
+    "UL-20261113-vz1f: Pass",
+    "UL-20261103-8qbb: Loop",
+    "UL-20261101-bsj4: Task"
+   ],
+   "uses": [
+    "DD-B5"
+   ],
+   "covers": [
+    "F-20261124-gevc §4"
+   ]
+  },
+  {
+   "id": "BR-B13",
+   "title": "A max rework addressed to a structured LLM machine counts its tasks whole",
+   "rule": "A max rework addressed to a structured LLM machine or an LLM inspector must count the tasks of the structured LLM machine whole, both machines Stone writes within it starting afresh in each.",
+   "examples": [
+    {
+     "title": "The one where (triage.screen-work.cited 1) lets cited rework once",
+     "given": [
+      "cited is an LLM inspector within screen-work.",
+      "The production plan writes (triage.screen-work.cited 1)."
+     ],
+     "when": [
+      "cited's task fails."
+     ],
+     "then": [
+      "cited reworks once, stone-cited-work and stone-cited-structure-output both starting afresh.",
+      "No address reaches either alone."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261116-zfkm: Max rework",
+    "UL-20261113-bebc: Structured LLM machine",
+    "UL-20261101-bsj4: Task",
+    "UL-20261016-memw: Inspector"
+   ],
+   "uses": [
+    "DD-B5",
+    "BR-B4"
+   ],
+   "covers": [
+    "F-20261124-gevc §5"
+   ]
+  },
+  {
+   "id": "BR-B14",
+   "title": "A resident planner's workcell takes its max rework from the planner's own word",
+   "rule": "A resident planner's workcell must take its max rework only from the max rework addressed to the word the planner is addressed under, and each workcell within it only from the max rework addressed to it from that word down; each word a planner is addressed under counts its reworks on its own.",
+   "examples": [
+    {
+     "title": "The one where (triage 2) leaves watching at a max rework of 0, and (watcher 1) gives it 1",
+     "given": [
+      "watching is the resident planner watcher's workcell."
+     ],
+     "when": [
+      "The production plan writes (triage 2); or it writes (watcher 1)."
+     ],
+     "then": [
+      "(triage 2) leaves watching at a max rework of 0.",
+      "(watcher 1) gives it 1."
+     ]
+    },
+    {
+     "title": "The one where watcher is addressed to triage and (watcher #:as dig-watcher) to triage.digging",
+     "given": [
+      "watcher is addressed to triage, and (watcher #:as dig-watcher) to triage.digging.",
+      "The production plan writes (watcher 1)."
+     ],
+     "when": [
+      "Each planner's workcell fails a task."
+     ],
+     "then": [
+      "(watcher 1) lets watcher's watching rework once.",
+      "dig-watcher's watching is left at 0."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-ym2f: Rework"
+   ],
+   "uses": [
+    "DD-B5",
+    "BR-B7",
+    "BR-B11"
+   ],
+   "covers": [
+    "F-20261124-gevc §6",
+    "F-20261124-gevc §7"
+   ]
+  },
+  {
+   "id": "BR-B15",
+   "title": "A workcell's rework count carries on across releases, held to the new production plan's max rework",
+   "rule": "A workcell's count at a release must carry on from the tasks of it the journal holds, counted afresh from where a revision, a release's or a resident planner's own, gave the workcell a new definition, and is held to the max rework the new production plan addresses to the workcell.",
+   "examples": [
+    {
+     "title": "The one where extraction fails the job at a max rework of 0, and is released again with (triage.extraction 1)",
+     "given": [
+      "extraction failed the job at a max rework of 0."
+     ],
+     "when": [
+      "The job is released again with (triage.extraction 1)."
+     ],
+     "then": [
+      "extraction is reworked once, its second task standing within triage's first.",
+      "The job carries on."
+     ]
+    },
+    {
+     "title": "The one where extraction fails the job in its third task with (triage.extraction 2) spent",
+     "given": [
+      "extraction failed the job in its third task with (triage.extraction 2) spent, its allocation naming no fallback."
+     ],
+     "when": [
+      "The job is released again with (triage.extraction 4)."
+     ],
+     "then": [
+      "extraction may run a fourth and a fifth task, five in all."
+     ]
+    },
+    {
+     "title": "The one where extraction fails the job in its fourth task, its max rework of 1 spent on haiku and again under sonnet",
+     "given": [
+      "extraction failed the job in its fourth task, its max rework of 1 spent on haiku and again under its allocation's fallback, sonnet."
+     ],
+     "when": [
+      "The job is released again with (triage.extraction 2)."
+     ],
+     "then": [
+      "extraction may run a fifth and a sixth task, six in all, each served by sonnet.",
+      "The fifth is written triage#1.extraction#5.extract."
+     ]
+    },
+    {
+     "title": "The one where extraction's count is spent under the new release too",
+     "given": [
+      "extraction's count is spent under the new release too.",
+      "(triage 1) is addressed."
+     ],
+     "when": [
+      "The job is released again."
+     ],
+     "then": [
+      "The failure reported to triage starts triage's second task."
+     ]
+    },
+    {
+     "title": "The one where the process died with extraction's second task WIP",
+     "given": [
+      "The process died with extraction's second task WIP, its last under (triage.extraction 1) on haiku."
+     ],
+     "when": [
+      "The job is released again unchanged."
+     ],
+     "then": [
+      "That task resumes.",
+      "Where it fails, the task after it begins under the allocation's fallback, sonnet."
+     ]
+    }
+   ],
+   "questions": [
+    "The condition of F-20261124-gevc §11, \"no revision has taken as new work the instance matched to the task that failed\", rests on F-20261125-2v99 §13, outside these features; what happens when a revision has taken it as new work is not said here.",
+    "\"Counted afresh from where a revision gave the workcell a new definition\" rests on F-20261125-2v99 §8 and §12; none of the examples here shows it."
+   ],
+   "terms": [
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ym2f: Rework",
+    "UL-20261101-bsj4: Task",
+    "UL-20260816-vafr: Journal",
+    "UL-20260816-4w10: Release",
+    "UL-20260816-tcvz: Revision",
+    "UL-20261106-wyxn: WIP",
+    "UL-20260816-g01c: Production plan"
+   ],
+   "uses": [
+    "DD-B5",
+    "BR-B21"
+   ],
+   "covers": [
+    "F-20261124-gevc §11",
+    "F-20261124-gevc §12"
+   ]
+  },
+  {
+   "id": "BR-B16",
+   "title": "A WIP task past what the new max rework allows does not resume, and is scrap",
+   "rule": "A WIP task past every task the max rework the new production plan addresses to its workcell allows, under its allocation's fallback too, must not resume at a release, and is scrap.",
+   "examples": [
+    {
+     "title": "The one where Ola releases again with (triage.extraction 0)",
+     "given": [
+      "Ola's extraction, under (triage.extraction 1), fails its tasks 1 and 2 on haiku and its task 3 on sonnet on 22 November.",
+      "Task 4 is cycling on sonnet when the process dies at 22:40."
+     ],
+     "when": [
+      "On 23 November Ola releases again with (triage.extraction 0), which allows two tasks in all."
+     ],
+     "then": [
+      "Task 4 does not resume.",
+      "What it spent is scrap.",
+      "Task 3's failure goes to triage."
+     ]
+    },
+    {
+     "title": "The one where the WIP task is within what the new max rework allows [contrast, from F-20261122-r72t §8]",
+     "given": [
+      "Ola's job \"triage-7\" died on 22 November at 22:35 with extraction's third task WIP, begun on haiku under (triage.extraction 2)."
+     ],
+     "when": [
+      "It is released again on 23 November at 08:00 with (triage.extraction 1)."
+     ],
+     "then": [
+      "Two tasks have failed, past the new max rework, and the third task resumes from its last completed cycle with its calls from then on served by sonnet."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261106-wyxn: WIP",
+    "UL-20261122-r566: Scrap",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20261101-bsj4: Task",
+    "UL-20260816-4w10: Release",
+    "UL-20261019-3dfj: Allocation"
+   ],
+   "uses": [
+    "DD-B5",
+    "BR-B15",
+    "BR-B21"
+   ],
+   "covers": [
+    "F-20261124-gevc §13"
+   ]
+  },
+  {
+   "id": "BR-B17",
+   "title": "A task under an allocation's fallback has that allocation's model calls served by the fallback's LLM clients",
+   "rule": "While a workcell's task runs under an allocation's fallback, each model call that allocation serves must be served by the fallback's LLM clients, the first then the next on no answer, under the capability the machine requires and with its prompt unchanged.",
+   "examples": [
+    {
+     "title": "The one where extract's calls in extraction's fourth task go to sonnet",
+     "given": [
+      "extract requires strong-extraction.",
+      "The allocation is (triage.extraction (capability strong-extraction haiku #:fallback sonnet opus)).",
+      "extraction's fourth task runs under the fallback."
+     ],
+     "when": [
+      "extract makes a model call."
+     ],
+     "then": [
+      "The call goes to sonnet, and to opus where sonnet comes back with no answer."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20260828-amfs: LLM client",
+    "UL-20260816-5ka3: Capability",
+    "UL-20261101-bsj4: Task"
+   ],
+   "uses": [
+    "DD-B4",
+    "BR-B8",
+    "BR-B9"
+   ],
+   "covers": [
+    "F-20261122-r72t §4"
+   ]
+  },
+  {
+   "id": "BR-B18",
+   "title": "A nearer allocation still serves its model calls while an enclosing workcell runs under a fallback",
+   "rule": "While a workcell's task runs under an allocation's fallback, a model call that an allocation addressed to a workcell within it serves must be served by that nearer allocation's LLM clients.",
+   "examples": [
+    {
+     "title": "The one where cheap-screening is allocated llama at triage.extraction.screen",
+     "given": [
+      "cheap-screening is allocated llama at triage.extraction.screen.",
+      "extraction runs under the fallback of triage's allocation."
+     ],
+     "when": [
+      "screen makes a model call."
+     ],
+     "then": [
+      "screen's calls go to llama."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20260828-amfs: LLM client",
+    "UL-20260903-z5pf: Workcell"
+   ],
+   "uses": [
+    "DD-B4",
+    "BR-B8"
+   ],
+   "covers": [
+    "F-20261122-r72t §5"
+   ]
+  },
+  {
+   "id": "BR-B19",
+   "title": "A workcell under an allocation's fallback counts its max rework from zero again",
+   "rule": "A workcell running under an allocation's fallback must count its max rework from zero again.",
+   "examples": [
+    {
+     "title": "The one where extraction's max rework is 2: six tasks in all",
+     "given": [
+      "extraction's max rework is 2, and its allocation names a fallback."
+     ],
+     "when": [
+      "Each of extraction's tasks fails."
+     ],
+     "then": [
+      "Three tasks are served by haiku, then three under the fallback, six in all."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261116-zfkm: Max rework",
+    "UL-20261019-3dfj: Allocation",
+    "UL-20260816-ym2f: Rework",
+    "UL-20261101-bsj4: Task"
+   ],
+   "uses": [
+    "DD-B5",
+    "DD-B4"
+   ],
+   "covers": [
+    "F-20261122-r72t §6"
+   ]
+  },
+  {
+   "id": "BR-B20",
+   "title": "A workcell is under an allocation's fallback only for the tasks its max rework counts together",
+   "rule": "A workcell must stay under an allocation's fallback for the tasks its max rework counts together, and for no other task.",
+   "examples": [
+    {
+     "title": "The one where paper 18's first task is served by haiku",
+     "given": [
+      "(map extraction papers) runs over 200 papers.",
+      "Paper 17's extraction runs its fourth task under the fallback."
+     ],
+     "when": [
+      "Paper 18's extraction starts its first task."
+     ],
+     "then": [
+      "Paper 18's first task is served by haiku."
+     ]
+    },
+    {
+     "title": "The one where extraction is in audit's primary role",
+     "given": [
+      "extraction is in audit's primary role, and ran under the fallback in audit's first task."
+     ],
+     "when": [
+      "audit's second task starts extraction's first task within it."
+     ],
+     "then": [
+      "That task is served by haiku."
+     ]
+    },
+    {
+     "title": "The one where watching spent (watcher 1) in its twelfth consultation",
+     "given": [
+      "watching, the resident planner watcher's workcell, spent (watcher 1) in its twelfth consultation and ran under opus."
+     ],
+     "when": [
+      "The thirteenth consultation starts watching's first task."
+     ],
+     "then": [
+      "That task is served by sonnet, each consultation counting its reworks afresh."
+     ]
+    }
+   ],
+   "questions": [
+    "Which tasks a max rework \"counts together\" is F-20261123-7htv §12's to say, outside these features."
+   ],
+   "terms": [
+    "UL-20261116-zfkm: Max rework",
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261101-bsj4: Task",
+    "UL-20261122-1mae: Consultation"
+   ],
+   "uses": [
+    "DD-B4",
+    "DD-B5"
+   ],
+   "covers": [
+    "F-20261122-r72t §7"
+   ]
+  },
+  {
+   "id": "BR-B21",
+   "title": "At a release, a task is under its allocation's fallback where the carried count has passed the new max rework",
+   "rule": "At a release, a task of a workcell, one the journal shows begun and each further one, must be under its allocation's fallback only where the workcell's carried count has passed the max rework the new production plan addresses to the workcell, whichever LLM clients served that task before.",
+   "examples": [
+    {
+     "title": "The one where the process died in extraction's fifth task at a max rework of 2",
+     "given": [
+      "The process died in extraction's fifth task at a max rework of 2."
+     ],
+     "when": [
+      "The job is released again unchanged."
+     ],
+     "then": [
+      "The task resumes with its calls served by sonnet."
+     ]
+    },
+    {
+     "title": "The one where extraction failed the job in its fourth task, under sonnet at a max rework of 1",
+     "given": [
+      "extraction failed the job in its fourth task, under sonnet at a max rework of 1."
+     ],
+     "when": [
+      "The job is released again with (triage.extraction 2)."
+     ],
+     "then": [
+      "Its fifth task is served by sonnet."
+     ]
+    },
+    {
+     "title": "The one where Ola's job \"triage-7\" died with extraction's third task WIP",
+     "given": [
+      "Ola's job \"triage-7\" died on 22 November at 22:35 with extraction's third task WIP, begun on haiku under (triage.extraction 2)."
+     ],
+     "when": [
+      "It is released again on 23 November at 08:00 with (triage.extraction 1)."
+     ],
+     "then": [
+      "Two tasks have failed, past the new max rework.",
+      "The third task resumes from its last completed cycle with its calls from then on served by sonnet."
+     ]
+    }
+   ],
+   "questions": [
+    "In the second example the fifth task is served by sonnet although (triage.extraction 2) allows three tasks before the fallback and four had run: is the fifth \"under the fallback\" because the count (4) has passed the new max rework? The rule's arithmetic is only shown, not stated."
+   ],
+   "terms": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20261101-bsj4: Task",
+    "UL-20260816-vafr: Journal",
+    "UL-20260816-4w10: Release",
+    "UL-20261106-wyxn: WIP"
+   ],
+   "uses": [
+    "BR-B15",
+    "DD-B4",
+    "DD-B5"
+   ],
+   "covers": [
+    "F-20261122-r72t §8"
+   ]
+  },
+  {
+   "id": "BR-B22",
+   "title": "A workcell a revision moves keeps its count, and is served from the allocation at its new address",
+   "rule": "A workcell a revision moves must carry its count with its tasks, and its model calls must be served from the allocation the production plan addresses at its new address, under that allocation's fallback where BR-B21 puts its task.",
+   "examples": [
+    {
+     "title": "The one where (investigation #:as backup) becomes (investigation #:as second-opinion)",
+     "given": [
+      "(investigation #:as backup) is in its fourth task under sonnet at a max rework of 2.",
+      "The production plan addresses the max rework and the allocation at triage.second-opinion."
+     ],
+     "when": [
+      "A revision makes it (investigation #:as second-opinion)."
+     ],
+     "then": [
+      "The fourth task resumes there with its calls served by sonnet."
+     ]
+    }
+   ],
+   "questions": [
+    "What \"moves\" a workcell is F-20261125-2v99 §3's to say, outside these features."
+   ],
+   "terms": [
+    "UL-20260816-tcvz: Revision",
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20261113-f6pn: Address",
+    "UL-20261101-bsj4: Task"
+   ],
+   "uses": [
+    "BR-B21",
+    "DD-B3"
+   ],
+   "covers": [
+    "F-20261122-r72t §9"
+   ]
+  },
+  {
+   "id": "BR-B23",
+   "title": "A task that began under an allocation's fallback says so in its first work entry",
+   "rule": "A task that began under an allocation's fallback must say so in its first work entry.",
+   "examples": [
+    {
+     "title": "The one where extract's first cycle entry in extraction's fourth task says it began under the fallback",
+     "given": [
+      "extraction's fourth task begins under the fallback."
+     ],
+     "when": [
+      "extract's first cycle entry of that task is written."
+     ],
+     "then": [
+      "The entry says it began under the fallback.",
+      "Each cost entry of that task names sonnet."
+     ]
+    }
+   ],
+   "questions": [
+    "How the first work entry says it (a key, a value) is not given; the work entry is agent C's type.",
+    "The example's first work entry is extract's, a machine's, though the task that began under the fallback is extraction's, a workcell's: is it written in the first work entry of every task within?"
+   ],
+   "terms": [
+    "UL-20261121-rsjq: Work entry",
+    "UL-20261101-bsj4: Task",
+    "UL-20261019-3dfj: Allocation"
+   ],
+   "uses": [
+    "DD-B4"
+   ],
+   "covers": [
+    "F-20261122-r72t §12"
+   ]
+  },
+  {
+   "id": "BR-B24",
+   "title": "A job's active revision is the one its latest revision entry names",
+   "rule": "A job's active revision must be the revision its latest revision entry names.",
+   "examples": [
+    {
+     "title": "The one where job \"triage-1\" is released with #:revise-plan #t [constructed from F-20261114-n8xj §3]",
+     "given": [
+      "Job \"triage-1\"'s journal holds the entries of revision 0 and revision 1."
+     ],
+     "when": [
+      "Stone takes the job's active revision."
+     ],
+     "then": [
+      "It is revision 1."
+     ]
+    }
+   ],
+   "questions": [
+    "F-20261125-9fqg §8 carries no example."
+   ],
+   "terms": [
+    "UL-20261021-tpkf: Active revision",
+    "UL-20260816-tcvz: Revision",
+    "UL-20260816-1aac: Job",
+    "UL-20260816-vafr: Journal"
+   ],
+   "uses": [
+    "DD-B8"
+   ],
+   "covers": [
+    "F-20261125-9fqg §8"
+   ]
+  },
+  {
+   "id": "BR-B25",
+   "title": "A release begins its job while the journal holds no revision entry, and resumes it otherwise",
+   "rule": "A release must begin its job only while the job's journal holds no revision entry, and must resume the job while it holds one.",
+   "examples": [
+    {
+     "title": "The one where \"walk-1\" has no journal yet [constructed from F-20261125-9fqg §1, §9]",
+     "given": [
+      "No revision entry is held for job \"walk-1\"."
+     ],
+     "when": [
+      "(release \"walk-facility.rkt\" 'walk-shop 'walking \"walk-1\") is called."
+     ],
+     "then": [
+      "The release begins the job."
+     ]
+    },
+    {
+     "title": "The one where the journal holds revision 0 [constructed from F-20261125-9fqg §10, §11]",
+     "given": [
+      "Job \"walk-1\"'s journal holds revision 0."
+     ],
+     "when": [
+      "(release \"walk-facility.rkt\" 'walk-shop 'walking \"walk-1\") is called again."
+     ],
+     "then": [
+      "The release resumes the job."
+     ]
+    }
+   ],
+   "questions": [
+    "A release that began a job, appended its release entry, and was refused or died before revision 0: the next release finds a journal with no revision entry and begins the job again. Is that intended?"
+   ],
+   "terms": [
+    "UL-20260816-4w10: Release",
+    "UL-20260816-1aac: Job",
+    "UL-20260816-vafr: Journal",
+    "UL-20260816-tcvz: Revision"
+   ],
+   "uses": [
+    "DD-B6"
+   ],
+   "covers": [
+    "F-20261125-9fqg §9",
+    "F-20261125-9fqg §10"
+   ]
+  },
+  {
+   "id": "BR-B26",
+   "title": "A revision entry is appended, and source text written, only at a release that begins its job or revises it",
+   "rule": "A revision entry must be appended, and source text written, only at a release that begins its job or revises it.",
+   "examples": [
+    {
+     "title": "The one where the job is released again unchanged [constructed]",
+     "given": [
+      "Job \"triage-1\"'s journal holds revision 0."
+     ],
+     "when": [
+      "The job is released again with no #:revise-plan."
+     ],
+     "then": [
+      "The release appends no revision entry and writes no source text."
+     ]
+    }
+   ],
+   "questions": [
+    "F-20261114-n8xj §4 has Stone append the revision of a resident planner's accepted revise, which is at no release that begins or revises. Does \"only at a release that begins its job or revises it\" bound the release's own appending alone?",
+    "What \"source text\" is, and where it is written, is not in these requirements."
+   ],
+   "terms": [
+    "UL-20260816-4w10: Release",
+    "UL-20260816-tcvz: Revision",
+    "UL-20260816-1aac: Job"
+   ],
+   "uses": [
+    "DD-B8"
+   ],
+   "covers": [
+    "F-20261125-9fqg §12"
+   ]
+  },
+  {
+   "id": "BR-B27",
+   "title": "A revision entry names who made the revision, and why",
+   "rule": "A revision entry must name as its author the release that made the revision, or the resident planner whose accepted revise it is with the workcell that planner is addressed to, and as its revision reason the one that author gave.",
+   "examples": [
+    {
+     "title": "The one where job \"triage-1\" is released with #:revise-plan #t",
+     "given": [
+      "plan.rkt was edited."
+     ],
+     "when": [
+      "Job \"triage-1\" is released with #:revise-plan #t and #:revision-reason \"loosen the screening threshold\"."
+     ],
+     "then": [
+      "Revision 1's entry names the release, that reason, and plan.rkt as replaced."
+     ]
+    },
+    {
+     "title": "The one where revision 0 is appended",
+     "given": [
+      "A release that begins a job validates."
+     ],
+     "when": [
+      "Stone appends revision 0."
+     ],
+     "then": [
+      "Its entry writes the release as its author, initial release as its revision reason, and no module as replaced."
+     ]
+    },
+    {
+     "title": "The one where a resident planner's revise is accepted [constructed from F-20261114-n8xj §4]",
+     "given": [
+      "The resident planner watcher is addressed to triage."
+     ],
+     "when": [
+      "Stone appends the revision of watcher's accepted revise."
+     ],
+     "then": [
+      "The entry writes the resident planner and the workcell it is addressed to as its author, and the revision reason its revise carried."
+     ]
+    }
+   ],
+   "questions": [
+    "What a resident planner's revision writes as \"the modules it replaced\" is not said."
+   ],
+   "terms": [
+    "UL-20260816-tcvz: Revision",
+    "UL-20260816-4w10: Release",
+    "UL-20260816-hs3w: Resident planner"
+   ],
+   "uses": [
+    "DD-B8",
+    "IO-B4"
+   ],
+   "covers": [
+    "F-20261114-n8xj §2",
+    "F-20261114-n8xj §3",
+    "F-20261114-n8xj §4"
+   ]
+  },
+  {
+   "id": "BR-B28",
+   "title": "An allocation's fallback starts its workcell again only once the workcell's max rework is spent",
+   "rule": "A workcell must be started on a further task under its allocation's fallback only when it fails with its max rework spent and the allocation is not under its fallback; a workcell that fails with its max rework spent, its allocation naming no fallback or already under it, reports its failure to the workcell enclosing it.",
+   "examples": [
+    {
+     "title": "The one where extraction's max rework is 2",
+     "given": [
+      "extraction's max rework is 2, and its allocation names a fallback."
+     ],
+     "when": [
+      "extraction's first three tasks, served by haiku, fail."
+     ],
+     "then": [
+      "Its fourth begins under the fallback."
+     ]
+    },
+    {
+     "title": "The one where no max rework is addressed to extraction",
+     "given": [
+      "No max rework is addressed to extraction."
+     ],
+     "when": [
+      "Its first task fails."
+     ],
+     "then": [
+      "Its second begins under the fallback."
+     ]
+    },
+    {
+     "title": "The one where the allocation is addressed to triage, the outermost workcell",
+     "given": [
+      "The allocation is addressed to triage, the outermost workcell, and no max rework is addressed to it."
+     ],
+     "when": [
+      "The first failure reaches triage."
+     ],
+     "then": [
+      "The whole job starts on a further task under the fallback, every paper worked again.",
+      "What the first task spent is kept in the ledger."
+     ]
+    },
+    {
+     "title": "The one where gathering, in review's primary role, fails with (triage.review.gathering 2) spent",
+     "given": [
+      "gathering is in review's primary role.",
+      "The allocation addressed to triage.review.gathering names a fallback."
+     ],
+     "when": [
+      "gathering fails with (triage.review.gathering 2) spent."
+     ],
+     "then": [
+      "gathering's fourth task begins under it within review's first attempt, before any failure is that attempt's."
+     ]
+    },
+    {
+     "title": "The one where watching, watcher's workstation, fails at a max rework of 1 under (watcher 1)",
+     "given": [
+      "The facility writes #:resident-planner (watcher #:allocation [(capability strong-reasoning sonnet #:fallback opus)]).",
+      "The production plan writes (watcher 1)."
+     ],
+     "when": [
+      "watching fails its tasks in the consultation."
+     ],
+     "then": [
+      "watching's first two tasks in the consultation are served by sonnet, and its third by opus."
+     ]
+    },
+    {
+     "title": "The one where extraction's max rework is 2 and its sixth task fails",
+     "given": [
+      "extraction's max rework is 2; three tasks ran on haiku and three under the fallback."
+     ],
+     "when": [
+      "Its sixth task fails."
+     ],
+     "then": [
+      "The failure goes to the workcell enclosing extraction."
+     ]
+    },
+    {
+     "title": "The one where (triage.extraction (capability strong-extraction haiku)) names no fallback",
+     "given": [
+      "(triage.extraction (capability strong-extraction haiku)) names no fallback."
+     ],
+     "when": [
+      "extraction's third task fails."
+     ],
+     "then": [
+      "extraction's third task's failure goes to the workcell enclosing it."
+     ]
+    }
+   ],
+   "questions": [
+    "Where two allocations are addressed to one workcell, each for a different capability, and only one names a fallback: is the workcell started again, with the other allocation's calls served as before? §2 speaks of \"an allocation\" singly.",
+    "F-20261122-r72t §3 says \"an allocation the facility writes for the planner\": where the facility writes several, does each go under its fallback together?",
+    "In the last example the max rework is not stated; the third task's failing implies a max rework of 2."
+   ],
+   "terms": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ym2f: Rework",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-7rjg: Ledger",
+    "UL-20261122-1mae: Consultation"
+   ],
+   "uses": [
+    "DD-B4",
+    "DD-B5",
+    "BR-B19",
+    "BR-B20"
+   ],
+   "covers": [
+    "F-20261122-r72t §2",
+    "F-20261122-r72t §3",
+    "F-20261122-r72t §10",
+    "F-20261122-r72t §11"
+   ]
+  }
+ ],
+ "types": [
+  {
+   "id": "DD-B1",
+   "title": "A facility: the LLM clients, pools and secrets it declares, the resident planner its production plans may address, and the production plans it holds",
+   "lean": "/-- A name, written bare: haiku, anthropic, watcher, overnight. -/\nstructure Name where\n  text : String\nderiving DecidableEq\n\ninductive Protocol where\n  | openai | anthropic\n\nstructure LLMClient where\n  name     : Name\n  endpoint : String            -- #:endpoint  \"an endpoint, as text\"\n  model    : String            -- #:model     \"a model name, as text\"\n  protocol : Protocol          -- #:protocol  \"a protocol, openai or anthropic\"\n  pool     : Option Name       -- #:pool      \"a pool name\"; none: its calls draw on no pool (BR-B2)\n  auth     : Option Name       -- #:auth      \"a secret name\"\n\nstructure Pool where\n  name          : Name\n  maxConcurrent : { n : Nat // n > 0 }   -- #:max-concurrent \"a concurrency budget, as a positive whole number\"\n\n/-- \"Where a value is read from\"; never the value, written as text.\n    Its shape is not given by these requirements. -/\nopaque SecretSource : Type\n\nstructure Secret where\n  name   : Name\n  source : SecretSource\n\n/-- A resource is one of the three things a facility declares for its jobs to draw on. -/\ninductive Resource where\n  | llmClient (c : LLMClient)\n  | pool      (p : Pool)\n  | secret    (s : Secret)\n\n/-- The resident planner a facility declares, with the allocations the facility writes for it.\n    Written: (watcher #:allocation [(capability strong-reasoning sonnet #:fallback opus)]) -/\nstructure PlannerDeclaration where\n  planner     : ResidentPlanner        -- external: agent A\n  allocations : List Allocation        -- DD-B4, each written without a workcell\n\nstructure Facility where\n  name            : Name\n  llmClients      : List LLMClient              -- may be left out\n  pools           : List Pool                   -- may be left out\n  secrets         : List Secret                 -- may be left out\n  residentPlanner : Option PlannerDeclaration   -- #:resident-planner; one, or left out\n  productionPlans : List ProductionPlan         -- #:production-plans; may be left out (DD-B2)\n\ndef Facility.resourceNames (f : Facility) : List Name :=\n  f.llmClients.map (·.name) ++ f.pools.map (·.name) ++ f.secrets.map (·.name)\n\nstructure Facility.Valid (f : Facility) : Prop where\n  eachResourceNamedOnce : f.resourceNames.Nodup\n  drawsOnDeclaredPool   : ∀ c ∈ f.llmClients, ∀ p, c.pool = some p → p ∈ f.pools.map (·.name)\n  authIsDeclaredSecret  : ∀ c ∈ f.llmClients, ∀ s, c.auth = some s → s ∈ f.secrets.map (·.name)\n  plannerAllocations    : ∀ d, f.residentPlanner = some d → PlannerAllocationsValid f d.allocations   -- DD-B4\n\n/-- The facility's module, in the order it is written. A facility holds values, so each name\n    it writes under #:resident-planner and #:production-plans must resolve, above the\n    facility, to a value of the slot's kind. -/\ninductive Defined where\n  | processPlan     (p : ProcessPlan)\n  | productionPlan  (p : ProductionPlan)\n  | residentPlanner (r : ResidentPlanner)\n  | facility        (f : Facility)\n  | somethingElse                         -- screen-machine, a machine\n\nstructure Definition where\n  name  : Name\n  value : Defined\n\nabbrev Module := List Definition\n\n/-- `n` is defined in `m` above the form at position `i`. -/\ndef Module.definedAbove (m : Module) (i : Nat) (n : Name) : Prop :=\n  ∃ d ∈ m.take i, d.name = n",
+   "reading": "A facility is a name, a list of LLM clients, a list of pools, a list of secrets, at most one resident planner with the allocations written for it, and a list of production plans; any of them may be left out. An LLM client has a name, an endpoint, a model and a protocol, and may name one pool and one secret; a pool has a name and a max-concurrent that is a whole number above zero; a secret has a name and where its value is read from. A facility is valid when no resource name appears twice, every pool an LLM client draws on and every secret its #:auth names is one the facility declares, and the resident planner's allocations are valid. The resident planner and the production plans it names must each be defined, as that kind of thing, above the facility in its module.",
+   "violations": [
+    {
+     "what": "the facility names one resource more than once",
+     "ui": "UI-nbvz"
+    },
+    {
+     "what": "a position holds a value it does not take, written other than as a name (e.g. #:max-concurrent 0; a secret's source holding a credential written as text)",
+     "ui": "UI-vbab"
+    },
+    {
+     "what": "an LLM client's #:pool names a pool the facility does not declare",
+     "ui": "UI-9zhm"
+    },
+    {
+     "what": "an LLM client's #:auth names a secret the facility does not declare",
+     "ui": "UI-nxcv"
+    },
+    {
+     "what": "#:production-plans or #:resident-planner names something the module defines below the facility",
+     "ui": "UI-vmn4"
+    },
+    {
+     "what": "#:production-plans or #:resident-planner names nothing the module defines",
+     "ui": "UI-vmn4"
+    },
+    {
+     "what": "#:resident-planner names other than a resident planner (the machine screen-machine)",
+     "ui": "UI-8aj2"
+    },
+    {
+     "what": "#:production-plans names other than a production plan (the process plan triage)",
+     "ui": "UI-8aj2"
+    }
+   ],
+   "questions": [
+    "F-20261105-1464 §1 names LLM clients, pools and secrets but not their positions. #:endpoint, #:model, #:protocol, #:pool, #:max-concurrent and #:auth are carried from MSG-20260822-vbab's SLOT list. Which of them a resource must write, and which it may leave out, is not in these requirements (only #:pool is said to be optional, by §2).",
+    "Is \"one resource more than once\" (§3) judged across kinds? MSG-20260827-nbvz's example is three LLM clients named anthropic; no example has an LLM client and a pool sharing a name.",
+    "What is a secret's source, as a shape? §4 says only what it is not: a credential written as text.",
+    "§7 and §10 refuse a resident planner or production plan defined below the facility, or not defined; no requirement says the same of an LLM client's pool or secret, which §5 and §6 judge by declaration alone."
+   ],
+   "terms": [
+    "UL-20260816-g4vf: Facility",
+    "UL-20260828-nq9r: Resource",
+    "UL-20260828-amfs: LLM client",
+    "UL-20260816-zhsx: Pool",
+    "UL-20261103-z76a: Secret",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-g01c: Production plan"
+   ],
+   "covers": [
+    "F-20261105-1464 §1",
+    "F-20261105-1464 §3",
+    "F-20261105-1464 §4",
+    "F-20261105-1464 §5",
+    "F-20261105-1464 §6",
+    "F-20261105-1464 §7",
+    "F-20261105-1464 §8",
+    "F-20261105-1464 §9",
+    "F-20261105-1464 §10"
+   ]
+  },
+  {
+   "id": "DD-B2",
+   "title": "A production plan: one process plan, the allocations of the facility's resources, and the max reworks, interlocks, subscribers, resident planners and max revises that hold for it",
+   "lean": "/-- Each allocation, max rework, interlock and resident planner is written\n    with the workcell it is addressed to first.  [candidate] helper name -/\nstructure Addressed (α : Type) where\n  workcell : Address          -- DD-B3: the whole address\n  item     : α\n\nstructure ProductionPlan where\n  name             : Name\n  processPlan      : ProcessPlan                         -- #:process-plan, exactly one (external)\n  allocations      : List (Addressed Allocation)         -- #:allocation          (DD-B4)\n  maxReworks       : List (Addressed MaxRework)          -- #:max-rework          (DD-B5) may be left out\n  interlocks       : List (Addressed Interlock)          -- #:interlocks          (external) may be left out\n  subscribers      : List Subscriber                     -- #:subscribers         (external) may be left out\n  residentPlanners : List (Addressed PlannerPlacement)   -- #:resident-planners   (external) may be left out\n  maxRevises       : List MaxRevise                      -- #:max-revise          (external) may be left out\n\n/-- The allocations addressed to the workcell `a` reaches, however each wrote it. -/\ndef ProductionPlan.allocatedAt (p : ProductionPlan) (a : Address) : List Allocation :=\n  (p.allocations.filter (fun x => p.reach x.workcell = p.reach a)).map (·.item)\n\n/-- The max reworks that reach what `a` reaches. -/\ndef ProductionPlan.maxReworksAt (p : ProductionPlan) (a : Address) : List MaxRework :=\n  (p.maxReworks.filter (fun x => p.reach x.workcell = p.reach a)).map (·.item)\n\n/-- `f` is the facility whose module the production plan is written in. -/\nstructure ProductionPlan.Valid (f : Facility) (p : ProductionPlan) : Prop where\n  namesDeclaredResources   : ∀ x ∈ p.allocations, x.item.In f                              -- DD-B4\n  addressesDeclaredPlanner : ∀ x ∈ p.residentPlanners,\n                               ∃ d, f.residentPlanner = some d ∧ x.item.planner = d.planner\n  oneAllocationToAName     : ∀ a, ((p.allocatedAt a).map (·.declares)).Nodup               -- per capability, per device\n  oneMaxReworkToAWorkcell  : ∀ a, (p.maxReworksAt a).length ≤ 1\n  allocationsReach         : ∀ x ∈ p.allocations,      p.ReachesWorkcellOfPlan x.workcell   -- DD-B3\n  plannersReach            : ∀ x ∈ p.residentPlanners, p.ReachesWorkcellOfPlan x.workcell\n  maxReworksReach          : ∀ x ∈ p.maxReworks,       p.Reaches x.workcell\n  interlocksReach          : ∀ x ∈ p.interlocks,       p.Reaches x.workcell\n  everyCapabilityAllocated : EveryCapabilityAllocated p                                    -- BR-B10",
+   "reading": "A production plan is a name, exactly one process plan, a list of allocations, and five lists that may each be left out: max reworks, interlocks, subscribers, resident planners and max revises. Each allocation, max rework, interlock and resident planner is a pair: the address of the workcell it is addressed to, written first, then the thing itself. A production plan is valid for its facility when every allocation names resources that facility declares, every resident planner it addresses is the one the facility declares, no workcell holds two allocations for one capability or device, no workcell is reached by two max reworks, every address reaches something, and every capability a machine requires is allocated.",
+   "violations": [
+    {
+     "what": "an allocation, a max rework, an interlock or a resident planner written without its workcell: #:interlocks [(tokens 100)]",
+     "ui": "UI-7nwh"
+    },
+    {
+     "what": "an allocation names a resource the facility does not declare",
+     "ui": "UI-m57h"
+    },
+    {
+     "what": "the production plan addresses a resident planner other than the one the facility declares",
+     "ui": "UI-sd8s"
+    },
+    {
+     "what": "#:process-plan names a process plan defined below the production plan",
+     "ui": "UI-vmn4"
+    },
+    {
+     "what": "#:process-plan names nothing its module defines: #:process-plan triag, in a module defining only triage",
+     "ui": "UI-vmn4"
+    },
+    {
+     "what": "#:process-plan names other than a process plan",
+     "ui": "UI-8aj2"
+    },
+    {
+     "what": "two allocations addressed to one workcell declare one capability",
+     "ui": "UI-0y1x"
+    },
+    {
+     "what": "two max reworks reach one workcell",
+     "ui": "UI-28es"
+    },
+    {
+     "what": "an address reaches nothing",
+     "ui": "UI-yx5b"
+    },
+    {
+     "what": "a workcell position holds other than words joined by dots",
+     "ui": "UI-01gq"
+    }
+   ],
+   "questions": [
+    "F-20261105-abnm §1 lets \"each of the last five\" be left out, which leaves the allocations out of that list. May #:allocation be left out, or written empty, for a process plan that requires no capability and no device?",
+    "How a resident planner and a max revise are written in a production plan is not in these requirements beyond the word-first rule; PlannerPlacement and MaxRevise are placeholders for agent A's types.",
+    "F-20261105-abnm §3, §6, §7 and §8 say the production plan is refused but, unlike §4 and §5, do not say \"where it is written and at each release from it\". Are they refused only where written?"
+   ],
+   "terms": [
+    "UL-20260816-g01c: Production plan",
+    "UL-20260816-pwg4: Process plan",
+    "UL-20261019-0yw3: Resource allocation",
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ks2j: Interlock",
+    "UL-20260816-pb0m: Subscriber",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20261020-tst6: Max revise",
+    "UL-20261113-f6pn: Address"
+   ],
+   "covers": [
+    "F-20261105-abnm §1",
+    "F-20261105-abnm §2",
+    "F-20261105-abnm §3",
+    "F-20261105-abnm §4",
+    "F-20261105-abnm §5",
+    "F-20261105-abnm §6",
+    "F-20261105-abnm §7",
+    "F-20261105-abnm §8",
+    "F-20261117-77s9 §9",
+    "F-20261124-gevc §9",
+    "F-20261124-gevc §10",
+    "F-20261113-bj0q §9",
+    "F-20261113-bj0q §10"
+   ]
+  },
+  {
+   "id": "DD-B3",
+   "title": "An address: the word of each workcell enclosing an instance, outermost first, then its own word; a production plan writes it whole",
+   "lean": "/-- One word of an address. It holds no dot; an element, pass or attempt in brackets\n    (triage.screen-work[143]) is no word. -/\nstructure Word where\n  text       : String\n  nonEmpty   : text ≠ \"\"\n  noDot      : '.' ∉ text.toList\n  noBracket  : '[' ∉ text.toList ∧ ']' ∉ text.toList\nderiving DecidableEq\n\n/-- Outermost first; written joined by dots: triage.screen-work.cited -/\nstructure Address where\n  words    : List Word\n  nonEmpty : words ≠ []\n\ndef Address.first (a : Address) : Word := a.words.head a.nonEmpty\n\n/-- Whole: from the word of the process plan's outermost workcell down,\n    or from the word the production plan gives a resident planner down. -/\ndef ProductionPlan.Whole (p : ProductionPlan) (a : Address) : Prop :=\n  a.first = p.processPlan.outermostWord ∨ a.first ∈ p.plannerWords\n\n/-- What an address may reach. (Which instance, and which tasks: BR-B4 to BR-B7.) -/\ninductive Reached where\n  | workcellOfPlan    (i : Instance)             -- a workcell the process plan writes, a workstation,\n                                                 -- a structured LLM machine or an LLM inspector\n  | planner           (w : Word)                 -- the resident planner addressed under that word\n  | workcellInPlanner (w : Word) (i : Instance)  -- an instance within that planner's workcell\n  | nothing                                      -- a machine's word, a word Stone writes, or no instance at all\n\n/-- Read off the process plan and the resident planners the production plan addresses. -/\nopaque ProductionPlan.reach (p : ProductionPlan) (a : Address) : Reached\n\ndef ProductionPlan.Reaches (p : ProductionPlan) (a : Address) : Prop :=\n  p.Whole a ∧ p.reach a ≠ .nothing\n\ndef ProductionPlan.ReachesWorkcellOfPlan (p : ProductionPlan) (a : Address) : Prop :=\n  p.Whole a ∧ ∃ i, p.reach a = .workcellOfPlan i\n\n/-- An address a production plan may write. -/\ndef WorkcellAddress (p : ProductionPlan) := { a : Address // p.Reaches a }",
+   "reading": "An address is a non-empty list of words, outermost first, written joined by dots; a word is non-empty text holding no dot and no bracket. In a production plan an address is whole: its first word is the word of the process plan's outermost workcell, or a word the production plan gives a resident planner. An address reaches one of four things: a workcell of the process plan, a resident planner, a workcell within a resident planner's workcell, or nothing. A production plan may write only an address that is whole and reaches something; an allocation's or a resident planner's must reach a workcell of the process plan.",
+   "violations": [
+    {
+     "what": "a workcell position holds other than words joined by dots: (triage.screen-work[143] tokens 500)",
+     "ui": "UI-01gq"
+    },
+    {
+     "what": "an address is not written whole, so reaches nothing: (screen-work tokens 500000)",
+     "ui": "UI-yx5b"
+    },
+    {
+     "what": "an address reaches nothing: triage.investigaton; triage.nowhere; watcher.watching.watch-wrk",
+     "ui": "UI-yx5b"
+    },
+    {
+     "what": "an allocation is addressed to the word of a resident planner: watcher",
+     "ui": "UI-yx5b"
+    },
+    {
+     "what": "an address ends in a machine's word, or in a word Stone writes within a structured LLM machine or an LLM inspector: triage.asking.screen.screen; triage.screen-work.cited.stone-cited-work",
+     "ui": "UI-yx5b"
+    }
+   ],
+   "questions": [
+    "F-20261113-bj0q §4 says \"words joined by dots\" and its example refuses brackets. MSG-20261113-ps6a's title adds a hash; that message is outside these features, so the type Word names only the dot and the bracket.",
+    "F-20261113-bj0q §9 has an allocation addressed to the resident planner's word refused, where §7 lets a max rework or an interlock reach the planner. May a resident planner be addressed under another planner's word? No requirement here says."
+   ],
+   "terms": [
+    "UL-20261113-f6pn: Address",
+    "UL-20261113-w0ap: Task address",
+    "UL-20260816-yynd: Instance",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-hs3w: Resident planner"
+   ],
+   "covers": [
+    "F-20261113-bj0q §2",
+    "F-20261113-bj0q §4",
+    "F-20261113-bj0q §9",
+    "F-20261113-bj0q §10"
+   ]
+  },
+  {
+   "id": "DD-B4",
+   "title": "An allocation: a facility's LLM clients for one capability, with an optional fallback, or a facility's pool for one device",
+   "lean": "/-- What a machine declares it needs of the model it calls, as a name:\n    cheap-screening, strong-extraction, strong-reasoning. -/\nstructure Capability where\n  name : Name\nderiving DecidableEq\n\n/-- The allocation's fallback: the LLM clients #:fallback names, in their order.\n    [candidate]: no ubiquitous-language term. -/\nstructure Fallback where\n  clients  : List Name\n  nonEmpty : clients ≠ []\n\ninductive Allocation where\n  /-- written (capability cheap-screening llama haiku) -/\n  | forCapability\n      (capability : Capability)\n      (clients    : List Name)            -- the LLM clients that serve it, in the order written\n      (nonEmpty   : clients ≠ [])\n      (fallback   : Option Fallback)      -- #:fallback, after the clients, at most once\n  /-- written (device fetch-pdf anthropic) -/\n  | forDevice\n      (device : Name)\n      (pool   : Name)                     -- \"an allocation declaring a device draws on one pool\"\n\n-- In a production plan an allocation is addressed:  Addressed Allocation  (DD-B2)\n--   (triage.extraction (capability strong-extraction haiku #:fallback sonnet opus))\n-- For a facility's resident planner it is written without a workcell (DD-B1):\n--   (capability strong-reasoning sonnet #:fallback opus)\n\n/-- What an allocation declares: a capability or a device, told apart though they share a name. -/\ninductive Declared where\n  | capability (c : Capability)\n  | device     (d : Name)\nderiving DecidableEq\n\ndef Allocation.declares : Allocation → Declared\n  | .forCapability c _ _ _ => .capability c\n  | .forDevice d _         => .device d\n\n/-- The allocation names only resources the facility declares, each of the right kind. -/\ndef Allocation.In (a : Allocation) (f : Facility) : Prop :=\n  match a with\n  | .forCapability _ clients _ fallback =>\n      (∀ n ∈ clients, n ∈ f.llmClients.map (·.name)) ∧\n      (∀ fb, fallback = some fb → ∀ n ∈ fb.clients, n ∈ f.llmClients.map (·.name))\n  | .forDevice _ pool => pool ∈ f.pools.map (·.name)\n\n/-- The allocations a facility writes for its resident planner (DD-B1). -/\nstructure PlannerAllocationsValid (f : Facility) (as : List Allocation) : Prop where\n  namesDeclaredResources    : ∀ a ∈ as, a.In f\n  oneAllocationToACapability : (as.map (·.declares)).Nodup\n  everyCapabilityAllocated  : EveryPlannerCapabilityAllocated f as      -- BR-B10",
+   "reading": "An allocation is one of two things. For a capability, it is the capability's name, a non-empty list of LLM clients in the order written, and optionally one fallback, itself a non-empty list of LLM clients in order. For a device, it is the device's name and one pool; it takes no fallback. An allocation fits a facility when every LLM client it names, in its clients and in its fallback, is an LLM client that facility declares, and the pool it names is a pool that facility declares. The allocations a facility writes for its resident planner carry no workcell, and hold at most one for each capability.",
+   "violations": [
+    {
+     "what": "an allocation names a resource the facility does not declare",
+     "ui": "UI-m57h"
+    },
+    {
+     "what": "#:fallback names a resource the facility does not declare: #:fallback sonet, the facility declaring sonnet",
+     "ui": "UI-m57h"
+    },
+    {
+     "what": "#:fallback names a resource the facility declares as other than an LLM client: #:fallback anthropic, a pool",
+     "ui": "UI-0wqb"
+    },
+    {
+     "what": "an allocation declaring a device is written with #:fallback: (triage (device fetch-pdf anthropic #:fallback local))",
+     "ui": "UI-5tef"
+    },
+    {
+     "what": "#:fallback names no LLM client: (triage (capability strong-extraction haiku #:fallback))",
+     "ui": "UI-z3yg"
+    },
+    {
+     "what": "#:fallback is written more than once on one allocation",
+     "ui": "UI-fjaj"
+    },
+    {
+     "what": "two allocations addressed to one workcell declare one capability",
+     "ui": "UI-0y1x"
+    },
+    {
+     "what": "two allocations the facility writes for its resident planner declare one capability",
+     "ui": "UI-0y1x"
+    }
+   ],
+   "questions": [
+    "The device arm is carried from MSG-20261019-0wqb, MSG-20261117-5tef and MSG-20261021-z3yg and from the example (device fetch-pdf anthropic); its own requirements are in F-20261117-yp85, outside these features.",
+    "F-20261122-r72t §17 does not say \"where it is written and at each release\", where §13 to §16 do.",
+    "May one LLM client be named twice within one allocation, or in both its clients and its fallback? No requirement says."
+   ],
+   "terms": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261019-0yw3: Resource allocation",
+    "UL-20260816-5ka3: Capability",
+    "UL-20260816-8nj8: Device",
+    "UL-20260828-amfs: LLM client",
+    "UL-20260816-zhsx: Pool",
+    "UL-20260828-nq9r: Resource"
+   ],
+   "covers": [
+    "F-20261105-abnm §4",
+    "F-20261117-77s9 §9",
+    "F-20261117-77s9 §10",
+    "F-20261122-r72t §1",
+    "F-20261122-r72t §13",
+    "F-20261122-r72t §14",
+    "F-20261122-r72t §15",
+    "F-20261122-r72t §16",
+    "F-20261122-r72t §17"
+   ]
+  },
+  {
+   "id": "DD-B5",
+   "title": "A max rework: a whole number from 0, addressed to one workcell",
+   "lean": "/-- How many times the workcell it is addressed to may be started again at one operation:\n    a whole number from 0. 1.5 is none. -/\nabbrev MaxRework := { n : Nat // n ≥ 0 }\n\n-- Written under #:max-rework, the workcell's whole address first:  Addressed MaxRework  (DD-B2)\n--   #:max-rework\n--   [(triage.extraction    4)\n--    (triage.investigation 2)]\n\n/-- Declared once for a workcell. -/\ndef ProductionPlan.OneMaxReworkToAWorkcell (p : ProductionPlan) : Prop :=\n  ∀ a, (p.maxReworksAt a).length ≤ 1\n\n/-- The max rework a workcell has: the one addressed to it, and 0 where none is (BR-B11). -/\ndef ProductionPlan.maxReworkOf (p : ProductionPlan) (a : WorkcellAddress p) : MaxRework :=\n  match p.maxReworksAt a.val with\n  | m :: _ => m\n  | []     => ⟨0, Nat.le_refl 0⟩\n\n/-- A max rework of n allows n reworks: n + 1 tasks, and n + 1 more under the\n    allocation's fallback where it names one (BR-B12, BR-B19). -/\ndef tasksAllowed (m : MaxRework) (namesFallback : Bool) : Nat :=\n  if namesFallback then 2 * (m.val + 1) else m.val + 1",
+   "reading": "A max rework is a whole number from 0. It is written under #:max-rework as a pair: the whole address of its workcell, then the number. At most one max rework reaches any one workcell. The max rework a workcell has is the one addressed to it, and 0 where none is addressed to it; a max rework of n allows n plus one tasks, and as many again under the allocation's fallback where it names one.",
+   "violations": [
+    {
+     "what": "a max rework's count is other than a whole number from 0: (triage 1.5)",
+     "ui": "UI-01gq"
+    },
+    {
+     "what": "two max reworks reach one workcell of the process plan: (triage.extraction 4) and (triage.extraction 2)",
+     "ui": "UI-28es"
+    },
+    {
+     "what": "two max reworks reach one resident planner: (watcher 1) and (watcher 2)",
+     "ui": "UI-28es"
+    },
+    {
+     "what": "a max rework is written without its workcell",
+     "ui": "UI-7nwh"
+    }
+   ],
+   "questions": [
+    "F-20261124-gevc §8 does not say where the production plan is refused; MSG-20260823-01gq's notes give both prefixes.",
+    "tasksAllowed is read off the examples of F-20261124-gevc §4 and §13 and F-20261122-r72t §6 (\"which allows two tasks in all\", \"six in all\"); no requirement states it as a formula."
+   ],
+   "terms": [
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ym2f: Rework",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20261113-f6pn: Address"
+   ],
+   "covers": [
+    "F-20261124-gevc §1",
+    "F-20261124-gevc §8",
+    "F-20261124-gevc §9",
+    "F-20261124-gevc §10"
+   ]
+  },
+  {
+   "id": "DD-B6",
+   "title": "A release: a facility's module, a facility that module defines, a production plan that facility holds, and a job id",
+   "lean": "structure JobId where\n  text : String                     -- \"walk-1\", \"triage-1\"\nderiving DecidableEq\n\n/-- #:revise-plan #t with #:revision-reason (external: F-20261113-n3x9) -/\nstructure Revising where\n  revisionReason : String\n\nstructure Release where\n  facilityModule : System.FilePath  -- \"walk-facility.rkt\"\n  facility       : Name             -- 'walk-shop\n  productionPlan : Name             -- 'walking\n  jobId          : JobId            -- \"walk-1\"\n  revising       : Option Revising\n\n/-- What the module binds the name to, if anything. -/\nopaque bindingOf (m : System.FilePath) (n : Name) : Option Defined\n\nstructure Release.Valid (r : Release) : Prop where\n  /-- the module defines the name, and it is bound to a facility -/\n  definesAFacility   : ∃ f, bindingOf r.facilityModule r.facility = some (.facility f)\n  /-- that facility was written with define-facility -/\n  writtenWithDefineFacility :\n    ∀ f, bindingOf r.facilityModule r.facility = some (.facility f) → WrittenWithDefineFacility f\n  /-- and it holds the production plan the release names -/\n  holdsProductionPlan :\n    ∀ f, bindingOf r.facilityModule r.facility = some (.facility f) →\n      r.productionPlan ∈ f.productionPlans.map (·.name)\n\n/-- What a release does with its job (BR-B25). -/\ninductive ReleaseKind where\n  | begins | resumes\n\ndef Journal.releaseKind (j : Journal) : ReleaseKind :=\n  if j.holdsRevisionEntry then .resumes else .begins",
+   "reading": "A release names four things: a facility's module, a facility, a production plan and a job id; it may also carry a revision reason, where it revises the plan. A release is valid when the module binds the facility's name to a facility, that facility was written with define-facility, and it holds a production plan of the name given. A release begins its job when the job's journal holds no revision entry, and resumes it otherwise.",
+   "violations": [
+    {
+     "what": "the module does not define the facility the release names",
+     "ui": "UI-thg5"
+    },
+    {
+     "what": "the name the release gives is bound to a value that is not a facility",
+     "ui": "UI-szq1"
+    },
+    {
+     "what": "the facility the release names was not written with define-facility",
+     "ui": "UI-80gh"
+    },
+    {
+     "what": "the facility does not hold the production plan the release names",
+     "ui": "UI-y6xv"
+    }
+   ],
+   "questions": [
+    "What separates F-20261125-9fqg §3 (a value that is not a facility) from §4 (a facility not written with define-facility)? §4 implies a facility value can exist that define-facility did not write; no requirement here says how.",
+    "May a job id be any text? No requirement here bounds it."
+   ],
+   "terms": [
+    "UL-20260816-4w10: Release",
+    "UL-20260816-1aac: Job",
+    "UL-20260816-g4vf: Facility",
+    "UL-20260816-g01c: Production plan"
+   ],
+   "covers": [
+    "F-20261125-9fqg §1",
+    "F-20261125-9fqg §2",
+    "F-20261125-9fqg §3",
+    "F-20261125-9fqg §4",
+    "F-20261125-9fqg §5"
+   ]
+  },
+  {
+   "id": "DD-B7",
+   "title": "A release entry: the job, the time, the active revision, the Racket and Stone versions, and the production plan the release read",
+   "lean": "abbrev RevisionNumber := Nat\n\n/-- The production plan the release read: each of the four as the production plan\n    writes it, with the address of the workcell it is addressed to. -/\nstructure ProductionPlanRead where\n  allocations      : List (Addressed Allocation)        -- (triage.screen (capability cheap-screening haiku))\n  maxReworks       : List (Addressed MaxRework)         -- (triage.screen 1)\n  interlocks       : List (Addressed Interlock)\n  residentPlanners : List (Addressed PlannerPlacement)\n\nstructure ReleaseEntry where\n  job            : JobId\n  time           : Time                   -- 23 November at 08:00\n  activeRevision : RevisionNumber         -- BR-B24\n  racketVersion  : String\n  stoneVersion   : String\n  productionPlan : ProductionPlanRead\n\n/-- It is the first entry its release appends. -/\ndef ReleaseEntryFirst (appendedByRelease : List Entry) : Prop :=\n  ∃ e rest, appendedByRelease = Entry.release e :: rest",
+   "reading": "A release entry names the job, the time, the active revision, the Racket version, the Stone version, and the production plan the release read. The production plan it read is four lists: the allocations, the max reworks, the interlocks and the resident planners, each as the production plan writes it, with the address of its workcell. It is the first entry its release appends to the job's journal.",
+   "violations": [],
+   "questions": [
+    "What does a release that begins its job write as the active revision? F-20261125-9fqg §7 has the release entry appended first, and §11 has revision 0 appended after it.",
+    "F-20261125-9fqg §7 lists allocations, max reworks, interlocks and resident planners. Does the release entry carry the production plan's subscribers and max revises too?",
+    "No requirement here gives the entry's layout in the job log (its keys, or how an allocation is written in it), so there is no IO record for it."
+   ],
+   "terms": [
+    "UL-20260816-4w10: Release",
+    "UL-20260816-1aac: Job",
+    "UL-20261021-tpkf: Active revision",
+    "UL-20260816-g01c: Production plan",
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ks2j: Interlock",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-vafr: Journal"
+   ],
+   "covers": [
+    "F-20261125-9fqg §7"
+   ]
+  },
+  {
+   "id": "DD-B8",
+   "title": "A revision entry: the tree the revision wrote, the process plan's module and binding, the revision number, its author, its revision reason, the modules it replaced, its revision diff and its matching",
+   "lean": "inductive RevisionAuthor where\n  /-- revision 0, and the revision a release makes -/\n  | release\n  /-- an accepted revise: the resident planner, and the workcell it is addressed to -/\n  | residentPlanner (planner : Word) (addressedTo : Address)\n\nstructure RevisionEntry where\n  tree            : Tree                      -- the tree the revision wrote\n  planModule      : System.FilePath           -- the process plan's module\n  planBinding     : Name                      -- and binding\n  revisionNumber  : RevisionNumber            -- the job's new revision number\n  author          : RevisionAuthor\n  revisionReason  : String\n  modulesReplaced : List System.FilePath      -- plan.rkt\n  revisionDiff    : RevisionDiff              -- external: F-20261125-rh36\n  /-- its matching: from the address of each instance of the revised plan matched to a task\n      the journal holds, to the task ids of the tasks matched to it, a task the revision\n      moved among them -/\n  tasksMatchedToInstances : List (Address × List TaskId)\n  /-- an address appears once, and only with a task matched to it -/\n  matchingKeysOnce  : (tasksMatchedToInstances.map (·.1)).Nodup\n  matchingNonEmpty  : ∀ m ∈ tasksMatchedToInstances, m.2 ≠ []\n  /-- revision 0, appended when a release that begins a job validates -/\n  revisionZero :\n    revisionNumber = 0 →\n      author = .release ∧\n      revisionReason = \"initial release\" ∧\n      modulesReplaced = [] ∧\n      tasksMatchedToInstances = [] ∧\n      revisionDiff.EveryInstanceNewWorkAddedByTheRevision",
+   "reading": "A revision entry holds the tree the revision wrote, the process plan's module and binding, the job's new revision number, the revision's author, its revision reason, the modules it replaced, its revision diff, and its matching. The author is either the release, or a resident planner together with the workcell it is addressed to. The matching goes from the address of each instance matched to a task the journal holds, to the task ids of the tasks matched to it. Where the revision number is 0, the author is the release, the reason is \"initial release\", no module is replaced, the matching is empty, and the diff lists every instance as new work added by the revision.",
+   "violations": [],
+   "questions": [
+    "What is \"the tree the revision wrote\", as a shape? F-20261114-n8xj §1 names it and no more.",
+    "How is \"the release\" written as an author, and how are the resident planner and the workcell it is addressed to written (a word and an address, as typed here, or the planner's word alone)?",
+    "F-20261114-n8xj §1 lists six things; §6 and §7 add the revision diff and the matching. Only the matching's key, tasks-matched-to-instances, is given; the other keys are not in these requirements.",
+    "Does \"the modules it replaced\" hold the file name as written (plan.rkt) or a path?"
+   ],
+   "terms": [
+    "UL-20260816-tcvz: Revision",
+    "UL-20261021-tpkf: Active revision",
+    "UL-20261113-0brr: Revision diff",
+    "UL-20261114-3krn: Matching",
+    "UL-20261106-ygfa: Task id",
+    "UL-20261113-f6pn: Address",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-pwg4: Process plan"
+   ],
+   "covers": [
+    "F-20261114-n8xj §1",
+    "F-20261114-n8xj §2",
+    "F-20261114-n8xj §3",
+    "F-20261114-n8xj §4",
+    "F-20261114-n8xj §6",
+    "F-20261114-n8xj §7"
+   ]
+  }
+ ],
+ "io": [
+  {
+   "id": "IO-B1",
+   "title": "How a facility is written with define-facility",
+   "describes": "DD-B1",
+   "format": "(define-facility NAME\n  LLM-CLIENT ... POOL ... SECRET ...            ; each may be left out; how each is written\n                                                ; is not in these requirements\n  #:resident-planner (PLANNER #:allocation [ALLOCATION ...])\n  #:production-plans [PRODUCTION-PLAN ...])\n\nKeywords a resource takes (from MSG-20260822-vbab):\n  #:endpoint  an endpoint, as text\n  #:model     a model name, as text\n  #:protocol  a protocol, openai or anthropic\n  #:pool      a pool name\n  #:max-concurrent  a concurrency budget, as a positive whole number\n  #:auth      a secret name\n  a secret's source: where a value is read from\n\nAs the requirements write it:\n  (define-facility bare)\n  (define-facility overnight #:resident-planner (screen-machine))     ; refused\n  (define-facility overnight #:production-plans [triage])             ; refused: triage is the process plan\n  #:resident-planner (watcher #:allocation [(capability strong-reasoning sonnet #:fallback opus)])",
+   "covers": [
+    "F-20261105-1464 §1",
+    "F-20261122-r72t §1"
+   ],
+   "questions": [
+    "The forms that write an LLM client, a pool and a secret inside define-facility are not given by F-20261105-1464; only their keywords appear, in MSG-20260822-vbab."
+   ]
+  },
+  {
+   "id": "IO-B2",
+   "title": "How a production plan writes what it addresses: the workcell's whole address first",
+   "describes": "DD-B2",
+   "format": "(define-production-plan NAME\n  #:process-plan PROCESS-PLAN\n  #:allocation        [(ADDRESS ALLOCATION) ...]\n  #:max-rework        [(ADDRESS COUNT) ...]\n  #:interlocks        [(ADDRESS METER LIMIT ...) ...]      ; rest of an interlock: external\n  #:subscribers       [...]                                ; external\n  #:resident-planners [...]                                ; workcell first; rest external\n  #:max-revise        [...])                               ; external\n\nADDRESS    ::= WORD { \".\" WORD }          ; whole: from the process plan's outermost workcell's word,\n                                          ; or from the word given a resident planner, down\nALLOCATION ::= (capability NAME LLM-CLIENT ... [#:fallback LLM-CLIENT ...])\n             | (device NAME POOL)\nCOUNT      ::= a whole number from 0\n\nAs the requirements write it:\n  (triage.screen (capability cheap-screening haiku))\n  (triage.extraction (capability strong-extraction haiku #:fallback sonnet opus))\n  (triage (device fetch-pdf anthropic))\n  #:max-rework\n  [(triage.extraction    4)\n   (triage.investigation 2)]\n  (triage.screen-work tokens 500000)\n  (watcher tokens 30000)\n  (watcher 1)",
+   "covers": [
+    "F-20261105-abnm §1",
+    "F-20261105-abnm §2",
+    "F-20261113-bj0q §2",
+    "F-20261124-gevc §1",
+    "F-20261122-r72t §1"
+   ],
+   "questions": [
+    "The keyword order, and whether the form's name is a position or a keyword, are not given by F-20261105-abnm §1; the layout above is assembled from the keywords the requirements and MSG-20260823-01gq name."
+   ]
+  },
+  {
+   "id": "IO-B3",
+   "title": "The release call and release-wait",
+   "describes": "DD-B6",
+   "format": "(release MODULE 'FACILITY 'PRODUCTION-PLAN JOB-ID)\n  MODULE           the facility's module, as text      \"walk-facility.rkt\"\n  FACILITY         a facility that module defines      'walk-shop\n  PRODUCTION-PLAN  a production plan that facility holds  'walking\n  JOB-ID           the job id, as text                 \"walk-1\"\n  #:revise-plan #t  #:revision-reason \"loosen the screening threshold\"    ; external: F-20261113-n3x9\n\n  (release \"walk-facility.rkt\" 'walk-shop 'walking \"walk-1\")\n\nrelease-wait\n  answers  the job's directory, when the release's walk completes\n  raises   whatever raised during the release\n           (a breach holding the job: UI-ejqh)",
+   "covers": [
+    "F-20261125-9fqg §1",
+    "F-20261125-9fqg §14",
+    "F-20261125-9fqg §15"
+   ],
+   "questions": [
+    "What release-wait takes, and how it stands to release (what release itself answers), is not in F-20261125-9fqg §14 or §15."
+   ]
+  },
+  {
+   "id": "IO-B4",
+   "title": "A revision entry in the journal, and on the bus as stone-revision",
+   "describes": "DD-B8",
+   "format": "Published as:  stone-revision          (each revision entry, when it is appended)\n\nOne key is given by name:\n  \"tasks-matched-to-instances\": { ADDRESS: [TASK-ID, ...], ... }\n      ADDRESS   the address of an instance of the revised plan matched to a task the journal holds\n      TASK-ID   the task ids of the tasks matched to it, a task the revision moved among them\n  revision 0:   \"tasks-matched-to-instances\": {}\n  after (investigation #:as backup) becomes (investigation #:as second-opinion):\n                \"tasks-matched-to-instances\": { \"triage.second-opinion\": [<the task id backup's task carried>] }\n\nRevision reason of revision 0:   initial release\n\nRevision diff lines, as the examples give them (line format: external, F-20261125-rh36):\n  new work triage: its definition changed\n  triage.screen.screen stands, 1 task\n  triage.extract.extract stands, 1 task\n  new work triage.dedupe.dedupe: added by the revision\n  revision 0: each instance of the plan as   new work: added by the revision",
+   "covers": [
+    "F-20261114-n8xj §2",
+    "F-20261114-n8xj §5",
+    "F-20261114-n8xj §6",
+    "F-20261114-n8xj §7"
+   ],
+   "questions": [
+    "Only tasks-matched-to-instances is named as a key. The keys of the tree, the module and binding, the revision number, the author, the revision reason, the modules replaced and the revision diff are not in F-20261114-n8xj.",
+    "Is what is published as stone-revision the entry whole, or a part of it?"
+   ]
+  }
+ ],
+ "ui": [
+  {
+   "id": "UI-nbvz",
+   "title": "A facility naming a resource more than once",
+   "from": "MSG-20260827-nbvz",
+   "text": "define-facility: a facility names each resource once; found: 'anthropic, named 3 times",
+   "notes": "The found: field carries however many the facility named: named 2 times upward."
+  },
+  {
+   "id": "UI-vbab",
+   "title": "A facility position holding a value it does not take",
+   "from": "MSG-20260822-vbab",
+   "text": "define-facility: SLOT holds WHAT; found: 0",
+   "notes": "SLOT and WHAT pair as #:endpoint with 'an endpoint, as text', #:model with 'a model name, as text', #:protocol with 'a protocol, openai or anthropic', #:pool with 'a pool name', #:max-concurrent with 'a concurrency budget, as a positive whole number', #:auth with 'a secret name', a secret's source with 'where a value is read from', and #:resident-planner with 'a resident planner and its allocations'. Example in full: define-facility: #:max-concurrent holds a concurrency budget, as a positive whole number; found: 0"
+  },
+  {
+   "id": "UI-9zhm",
+   "title": "An LLM client drawing on a pool the facility does not declare",
+   "from": "MSG-20260907-9zhm",
+   "text": "define-facility: an LLM client draws on a pool the facility declares; found: 'staging, for 'llama",
+   "notes": ""
+  },
+  {
+   "id": "UI-nxcv",
+   "title": "An LLM client naming a secret the facility does not declare",
+   "from": "MSG-20261103-nxcv",
+   "text": "define-facility: an LLM client's #:auth names a secret the facility declares; found: 'anthropic-key, for 'haiku",
+   "notes": ""
+  },
+  {
+   "id": "UI-vmn4",
+   "title": "A name with no definition above it",
+   "from": "MSG-20261025-vmn4",
+   "text": "FORM: WHAT; unknown name: 'extractoin",
+   "notes": "Pairs used by these features: define-production-plan with 'a production plan holds a process plan defined before it'; define-facility with 'a facility holds production plans defined before it' for a production plan, and with 'a facility declares a resident planner defined before it' for its resident planner. Where the module does define the name, below the form that refers to it, the second field says which way it went: 'screen is defined below. (The MSG file lists further pairs for other forms.)"
+  },
+  {
+   "id": "UI-8aj2",
+   "title": "A slot naming something of the wrong kind",
+   "from": "MSG-20261025-8aj2",
+   "text": "FORM: SLOT names a KIND; found: 'extraction, a workstation",
+   "notes": "Pairs used by these features: define-production-plan with #:process-plan and 'a process plan'; define-facility with #:production-plans and 'a production plan'; define-facility with #:resident-planner and 'a resident planner'. (The MSG file lists further pairs and variants for other forms.)"
+  },
+  {
+   "id": "UI-7nwh",
+   "title": "An allocation, a max rework, an interlock or a resident planner written without its workcell",
+   "from": "MSG-20261101-7nwh",
+   "text": "define-production-plan: KIND is written with its workcell first; found: (tokens 100)",
+   "notes": "KIND pairs as #:allocation with 'an allocation', #:max-rework with 'a max rework', #:interlocks with 'an interlock', and #:resident-planners with 'a resident planner'. The found: field prints the form as written. Example in full: define-production-plan: an interlock is written with its workcell first; found: (tokens 100)"
+  },
+  {
+   "id": "UI-m57h",
+   "title": "A resource the facility does not declare",
+   "from": "MSG-20260822-m57h",
+   "text": "production plan validation: an allocation names resources the facility declares; found: 'antropic, for 'cheap-screening",
+   "notes": "Where a production plan is refused as its module expands, the prefix is define-production-plan:. The allocations a facility writes for its resident planner draw it too, with facility validation: as the prefix at release and define-facility: where the facility is written, and ', for the resident planner' closing the found: field: facility validation: an allocation names resources the facility declares; found: 'antropic, for 'strong-reasoning, for the resident planner"
+  },
+  {
+   "id": "UI-sd8s",
+   "title": "A resident planner the facility does not declare",
+   "from": "MSG-20260904-sd8s",
+   "text": "production plan validation: a production plan addresses the resident planner the facility declares; found: watcher",
+   "notes": "Where a production plan is refused as its module expands, the prefix is define-production-plan:."
+  },
+  {
+   "id": "UI-01gq",
+   "title": "A production plan position holding a value it does not take",
+   "from": "MSG-20260823-01gq",
+   "text": "production plan validation: SLOT holds WHAT; found: 'oops at (allocation 'cheap-screening, resources)",
+   "notes": "Where a production plan is refused as its module expands, the prefix is define-production-plan: and no place follows. Pairs used by these features: an allocation's workcell with 'an address', a max rework's workcell with 'an address', its count with 'a whole number from 0', an interlock's workcell with 'an address', a resident planner's workcell with 'an address', an allocation's fallback with 'resource names'. A workcell written with an element, a pass or an attempt in brackets is written in the found: field as the author wrote it: define-production-plan: an interlock's workcell holds an address; found: triage.screen-work[143]"
+  },
+  {
+   "id": "UI-yx5b",
+   "title": "A production plan addressing a workcell the process plan does not name",
+   "from": "MSG-20261113-yx5b",
+   "text": "define-production-plan: a production plan addresses a workcell the process plan names, or a resident planner it addresses; found: triage.investigation, for an interlock",
+   "notes": "The found: field writes the address as the production plan wrote it, bare; an interlock that leaves off the word of the process plan's outermost workcell reads found: investigation, for an interlock. For a resident planner: define-production-plan: a resident planner is addressed to a workcell the process plan names; found: watcher, a resident planner, for a resident planner. For an allocation: define-production-plan: an allocation is addressed to a workcell the process plan names; found: watcher, a resident planner, for an allocation. An allocation and a resident planner take their own sentence whatever their address names, and the found: field says 'a resident planner' only where the address is the word of one: define-production-plan: an allocation is addressed to a workcell the process plan names; found: triage.investigaton, for an allocation. For a max revise: define-production-plan: a max revise names a resident planner the production plan addresses; found: watchr, for a max revise. The last term of the found: field says which of the five things a production plan addresses named it: an interlock, an allocation, a max rework, a max revise, or a resident planner."
+  },
+  {
+   "id": "UI-4029",
+   "title": "A model call no client answered",
+   "from": "MSG-20260907-4029",
+   "text": "allocation-lookup: cannot be performed, no client allocated to 'cheap-screening answered: '(llama haiku)",
+   "notes": "What arrived is the clients that served the call, in order: the allocation's, or its fallback's where the task runs under it: allocation-lookup: cannot be performed, no client allocated to 'strong-extraction answered: '(sonnet opus)"
+  },
+  {
+   "id": "UI-fxts",
+   "title": "A capability with no allocation",
+   "from": "MSG-20261113-fxts",
+   "text": "define-production-plan: a production plan allocates every capability the process plan requires, at a workcell enclosing each machine that requires it; found: no allocation for 'careful-extraction at machine triage.summarise-work.summarise; allocated for triage.investigate",
+   "notes": "The found: field names every placement of a machine requiring the capability that no allocation encloses, by its address, in the order the plan enumerates them; several render comma-separated with 'and' before the last. Where nothing allocates the capability at any workcell, the field ends there; where an allocation names it somewhere, the field goes on to name the workcells the capability is allocated for, each by its address, comma-separated in the order first written. A workcell the process plan does not name carries its own clause ('allocated for investigation, which the process plan does not name'); several render as their count ('allocated for 3 workcells the process plan does not name'). The allocations a facility writes for its resident planner draw it too, with facility validation: as the prefix at release and define-facility: where the facility is written, and ', for the resident planner' closing the found: field: facility validation: a production plan allocates every capability the process plan requires, at a workcell enclosing each machine that requires it; found: no allocation for 'strong-reasoning at machine watcher.watching.watch-work.watch, for the resident planner"
+  },
+  {
+   "id": "UI-0y1x",
+   "title": "Two allocations for one name at one workcell",
+   "from": "MSG-20261022-0y1x",
+   "text": "production plan validation: each workcell holds one allocation for each capability and each device; found: 2 allocations of device 'fetch-pdf for triage.investigate",
+   "notes": "Where a production plan is refused as its module expands, the prefix is define-production-plan:. The found: field names the kind, telling apart a capability and a device that share a name. The workcell is written by its address, however each allocation wrote it; a name that reaches nothing in the process plan is written as the production plan wrote it. For the allocations a facility writes for its resident planner (facility validation: at release, define-facility: where written) the stem reads 'the resident planner's allocations hold one for each capability and each device' and the found: field names no workcell: facility validation: the resident planner's allocations hold one for each capability and each device; found: 2 allocations of capability 'strong-reasoning"
+  },
+  {
+   "id": "UI-28es",
+   "title": "Two max reworks for one workcell",
+   "from": "MSG-20261022-28es",
+   "text": "define-production-plan: a workcell's max rework is declared once; found: max rework, declared 2 times for triage.extraction",
+   "notes": "The found: field names the workcell by its address, however the max reworks wrote it; a name that reaches nothing, or more than one of the plan's workcells, is written as they wrote it."
+  },
+  {
+   "id": "UI-0wqb",
+   "title": "An allocation naming a resource of the wrong kind",
+   "from": "MSG-20261019-0wqb",
+   "text": "define-production-plan: an allocation declaring a KIND names a WHAT; found: 'anthropic, a pool",
+   "notes": "KIND and WHAT pair as capability with 'an LLM client', and device with 'a pool'. The found: field names what the name turned out to be; the name it was for is not repeated. For a facility's allocations for its resident planner: facility validation: an allocation declaring a capability names an LLM client; found: 'anthropic, a pool, for the resident planner (define-facility: where the facility is written)."
+  },
+  {
+   "id": "UI-5tef",
+   "title": "A keyword written on a kind that does not take it",
+   "from": "MSG-20261117-5tef",
+   "text": "define-deterministic-machine: a deterministic machine decides by calling its #:fn; found: #:prompt, which define-llm-machine takes",
+   "notes": "The variant these features draw: an allocation declaring a device draws one for #:fallback, which only an allocation declaring a capability takes, with define-production-plan: as the prefix, and define-facility: where the facility writes the allocation for its resident planner: define-production-plan: an allocation declaring a device draws on one pool; found: #:fallback. (The MSG file lists the variants for machines, workcells, workstations, devices and resident planners.)"
+  },
+  {
+   "id": "UI-z3yg",
+   "title": "An allocation naming no resource",
+   "from": "MSG-20261021-z3yg",
+   "text": "production plan validation: an allocation declaring a capability names the LLM clients that serve it; found: capability 'cheap-screening for triage, naming none",
+   "notes": "Where a production plan is refused as its module expands, the prefix is define-production-plan:. The variant these features draw: an allocation whose #:fallback names no LLM client reads 'an allocation's fallback names the LLM clients that serve it; found: capability 'strong-extraction for triage, #:fallback naming none'. The device form reads 'an allocation declaring a device names the pool it draws on; found: device 'fetch-pdfs for triage, naming none'. A workcell the process plan names is written by its address. For a facility's allocations for its resident planner the found: field closes ', for the resident planner': facility validation: an allocation declaring a capability names the LLM clients that serve it; found: capability 'strong-reasoning, naming none, for the resident planner"
+  },
+  {
+   "id": "UI-fjaj",
+   "title": "A keyword taken once, written more than once",
+   "from": "MSG-20261113-fjaj",
+   "text": "define-plan: an instance is placed with #:as and #:reads, each written at most once; found: #:as, written more than once on investigation in triage",
+   "notes": "The variant these features draw: an allocation holding #:fallback more than once, with define-production-plan as FORM, and define-facility where the facility writes the allocation for its resident planner; the found: field names the keyword, the allocation's name and the workcell it is addressed to, or the allocation's name closed ', for the resident planner': define-production-plan: an allocation names the LLM clients that serve it, then #:fallback at most once; found: #:fallback, written more than once on 'strong-extraction for triage / define-facility: an allocation names the LLM clients that serve it, then #:fallback at most once; found: #:fallback, written more than once on 'strong-reasoning, for the resident planner. (The MSG file lists the variants for the define- forms.)"
+  },
+  {
+   "id": "UI-thg5",
+   "title": "A release naming a facility its module does not define",
+   "from": "MSG-20260929-thg5",
+   "text": "release: a release names a facility its module defines; found: 'shpo in \"shop.rkt\"",
+   "notes": ""
+  },
+  {
+   "id": "UI-szq1",
+   "title": "A value that is not a facility",
+   "from": "MSG-20260829-szq1",
+   "text": "facility validation: a facility holds LLM clients, pools, secrets, a resident planner and the production plans released from it; found: 42",
+   "notes": ""
+  },
+  {
+   "id": "UI-80gh",
+   "title": "A release naming a facility not written with define-facility",
+   "from": "MSG-20261006-80gh",
+   "text": "release: a release names a facility written with define-facility; found: 'shop in \"shop.rkt\"",
+   "notes": ""
+  },
+  {
+   "id": "UI-y6xv",
+   "title": "A release naming a production plan the facility does not hold",
+   "from": "MSG-20260929-y6xv",
+   "text": "release: a release names a production plan the facility holds; found: 'triag, for 'shop",
+   "notes": ""
+  },
+  {
+   "id": "UI-ejqh",
+   "title": "A job held by a breach",
+   "from": "MSG-20261113-ejqh",
+   "text": "run-machine: cannot be continued, the interlock on tokens for triage.investigate breached its limit of 400000: '#hasheq((revisions . 0) (revisions-as-built . 0) (revisions-scrap . 0) (revisions-wip . 0) (tokens . 400213) (tokens-as-built . 391000) (tokens-scrap . 0) (tokens-wip . 9213) (unreported . 0) (unreported-as-built . 0) (unreported-scrap . 0) (unreported-wip . 0))",
+   "notes": "Cited here only as what release-wait raises (F-20261125-9fqg §15); the breach is agent C's. What arrived is the reading the breach check was given. The prefix is run-machine: for a breach at a checkpoint, release: for one found at release, and consult: for one found as a resident planner's revision entry or refused-revise entry is appended. The interlock's workcell is written after 'for' by its address, bare; where the interlock is addressed to a resident planner, the word the production plan addresses the planner under is written after 'resident planner'."
+  }
+ ],
+ "uc_changes": [
+  {
+   "use_case": "PP",
+   "where": "step",
+   "key": "1",
+   "text": "Operator declares, in a facility, the LLM clients, the pools and the secrets every job released from it shares (DD-B1, written as IO-B1).",
+   "cites": [
+    "DD-B1",
+    "IO-B1"
+   ],
+   "covers": [
+    "F-20261105-1464 §1"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "1a",
+   "text": "The facility names one resource more than once :: Stone refuses the facility (DD-B1; UI-nbvz).",
+   "cites": [
+    "DD-B1",
+    "UI-nbvz"
+   ],
+   "covers": [
+    "F-20261105-1464 §3"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "1b",
+   "text": "A position of the facility holds a value it does not take, such as a credential written as text in a secret's source :: Stone refuses the facility (DD-B1; UI-vbab).",
+   "cites": [
+    "DD-B1",
+    "UI-vbab"
+   ],
+   "covers": [
+    "F-20261105-1464 §4"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "1c",
+   "text": "An LLM client draws on a pool, or its #:auth names a secret, that the facility does not declare :: Stone refuses the facility (DD-B1; UI-9zhm, UI-nxcv).",
+   "cites": [
+    "DD-B1",
+    "UI-9zhm",
+    "UI-nxcv"
+   ],
+   "covers": [
+    "F-20261105-1464 §5",
+    "F-20261105-1464 §6"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "step",
+   "key": "2",
+   "text": "Operator writes a production plan in the facility's module, naming its one process plan, and the facility holds it (DD-B2, written as IO-B2).",
+   "cites": [
+    "DD-B2",
+    "IO-B2"
+   ],
+   "covers": [
+    "F-20261105-abnm §1",
+    "F-20261105-1464 §1"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "2a",
+   "text": "The production plan's #:process-plan names a process plan defined below it, nothing its module defines, or other than a process plan :: Stone refuses the production plan (DD-B2; UI-vmn4, UI-8aj2).",
+   "cites": [
+    "DD-B2",
+    "UI-vmn4",
+    "UI-8aj2"
+   ],
+   "covers": [
+    "F-20261105-abnm §6",
+    "F-20261105-abnm §7",
+    "F-20261105-abnm §8"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "2b",
+   "text": "The facility's #:production-plans names a production plan defined below the facility, nothing its module defines, or other than a production plan :: Stone refuses the facility (DD-B1; UI-vmn4, UI-8aj2).",
+   "cites": [
+    "DD-B1",
+    "UI-vmn4",
+    "UI-8aj2"
+   ],
+   "covers": [
+    "F-20261105-1464 §7",
+    "F-20261105-1464 §9",
+    "F-20261105-1464 §10"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "step",
+   "key": "3",
+   "text": "Operator allocates the facility's resources to each capability and device of the process plan, each allocation written with the whole address of its workcell first (DD-B4, DD-B3, IO-B2; BR-B5, BR-B8, BR-B10).",
+   "cites": [
+    "DD-B4",
+    "DD-B3",
+    "IO-B2",
+    "BR-B5",
+    "BR-B8",
+    "BR-B10"
+   ],
+   "covers": [
+    "F-20261105-abnm §1",
+    "F-20261105-abnm §2",
+    "F-20261113-bj0q §2",
+    "F-20261113-bj0q §3"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3a",
+   "text": "No workcell enclosing a machine is allocated the capability it requires :: Stone refuses the production plan (BR-B10; UI-fxts).",
+   "cites": [
+    "BR-B10",
+    "UI-fxts"
+   ],
+   "covers": [
+    "F-20261117-77s9 §7"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3b",
+   "text": "An allocation names a resource the facility does not declare :: Stone refuses the production plan (DD-B4; UI-m57h).",
+   "cites": [
+    "DD-B4",
+    "UI-m57h"
+   ],
+   "covers": [
+    "F-20261105-abnm §4"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3c",
+   "text": "An address reaches nothing :: Stone refuses the production plan where it is written, and the release (DD-B3, BR-B1, BR-B4; UI-yx5b).",
+   "cites": [
+    "DD-B3",
+    "BR-B1",
+    "BR-B4",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261113-bj0q §8",
+    "F-20261113-bj0q §9",
+    "F-20261113-bj0q §10"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3d",
+   "text": "An allocation, a max rework, an interlock or a resident planner is written without its workcell :: Stone refuses the production plan (DD-B2; UI-7nwh).",
+   "cites": [
+    "DD-B2",
+    "UI-7nwh"
+   ],
+   "covers": [
+    "F-20261105-abnm §3"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3e",
+   "text": "A workcell position holds other than words joined by dots :: Stone refuses the production plan (DD-B3; UI-01gq).",
+   "cites": [
+    "DD-B3",
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261113-bj0q §4"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3f",
+   "text": "Two allocations addressed to one workcell declare one capability :: Stone refuses the production plan (DD-B2; UI-0y1x).",
+   "cites": [
+    "DD-B2",
+    "UI-0y1x"
+   ],
+   "covers": [
+    "F-20261117-77s9 §9"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "step",
+   "key": "4",
+   "text": "Operator *declares the max rework* of each workcell that may rework (maxrw).",
+   "cites": [
+    "DD-B5"
+   ],
+   "covers": [
+    "F-20261124-gevc §1"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "4a",
+   "text": "Two max reworks reach one workcell :: Stone refuses the production plan where it is written, and the release (DD-B5, BR-B1; UI-28es).",
+   "cites": [
+    "DD-B5",
+    "BR-B1",
+    "UI-28es"
+   ],
+   "covers": [
+    "F-20261124-gevc §9",
+    "F-20261124-gevc §10"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "step",
+   "key": "7",
+   "text": "Stone validates the facility and the production plan where they are written (BR-B1).",
+   "cites": [
+    "BR-B1"
+   ],
+   "covers": [
+    "F-20261125-9fqg §6"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "variation",
+   "key": "1",
+   "text": "An LLM client that names a pool, or none (BR-B2).",
+   "cites": [
+    "BR-B2"
+   ],
+   "covers": [
+    "F-20261105-1464 §2"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "variation",
+   "key": "1",
+   "text": "A facility written with no resources, no resident planner and no production plans: (define-facility bare) (DD-B1).",
+   "cites": [
+    "DD-B1"
+   ],
+   "covers": [
+    "F-20261105-1464 §1"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "variation",
+   "key": "3",
+   "text": "An allocation addressed to the process plan's outermost workcell, reaching every instance within the plan, or to one workcell by its whole address; one of two instances of one instance definition is addressed under its own word (BR-B5, BR-B6).",
+   "cites": [
+    "BR-B5",
+    "BR-B6"
+   ],
+   "covers": [
+    "F-20261113-bj0q §5",
+    "F-20261113-bj0q §6"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "variation",
+   "key": "3",
+   "text": "An allocation with a fallback (nfb), or without one (DD-B4).",
+   "cites": [
+    "DD-B4"
+   ],
+   "covers": [
+    "F-20261122-r72t §1"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "step",
+   "key": "2",
+   "text": "Operator declares the resident planner in the facility, under #:resident-planner (DD-B1).",
+   "cites": [
+    "DD-B1"
+   ],
+   "covers": [
+    "F-20261105-1464 §1"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "2a",
+   "text": "The facility's #:resident-planner names other than a resident planner, one defined below it, or one its module does not define :: Stone refuses the facility (DD-B1; UI-8aj2, UI-vmn4).",
+   "cites": [
+    "DD-B1",
+    "UI-8aj2",
+    "UI-vmn4"
+   ],
+   "covers": [
+    "F-20261105-1464 §7",
+    "F-20261105-1464 §8",
+    "F-20261105-1464 §10"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "3a",
+   "text": "No allocation the facility writes for the planner allocates a capability a machine within the planner's workcell requires :: Stone refuses the facility (BR-B10; UI-fxts).",
+   "cites": [
+    "BR-B10",
+    "UI-fxts"
+   ],
+   "covers": [
+    "F-20261117-77s9 §8"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "3b",
+   "text": "Two allocations the facility writes for the planner declare one capability :: Stone refuses the facility (DD-B4; UI-0y1x).",
+   "cites": [
+    "DD-B4",
+    "UI-0y1x"
+   ],
+   "covers": [
+    "F-20261117-77s9 §10"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "3c",
+   "text": "An allocation the facility writes for the planner names a resource the facility does not declare :: Stone refuses the facility (DD-B4; UI-m57h).",
+   "cites": [
+    "DD-B4",
+    "UI-m57h"
+   ],
+   "covers": [
+    "F-20261105-abnm §4"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4a",
+   "text": "The production plan addresses a resident planner other than the one the facility declares :: Stone refuses the production plan (DD-B2; UI-sd8s).",
+   "cites": [
+    "DD-B2",
+    "UI-sd8s"
+   ],
+   "covers": [
+    "F-20261105-abnm §5"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4b",
+   "text": "The resident planner is written without its workcell :: Stone refuses the production plan (DD-B2; UI-7nwh).",
+   "cites": [
+    "DD-B2",
+    "UI-7nwh"
+   ],
+   "covers": [
+    "F-20261105-abnm §3"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4c",
+   "text": "The address reaches nothing :: Stone refuses the production plan where it is written, and the release (DD-B3, BR-B1; UI-yx5b).",
+   "cites": [
+    "DD-B3",
+    "BR-B1",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261113-bj0q §9",
+    "F-20261113-bj0q §10"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "step",
+   "key": "6",
+   "text": "Operator addresses interlocks and declares a max rework for the planner's word, and for a workcell within the planner's workcell from that word down (BR-B7, BR-B14).",
+   "cites": [
+    "BR-B7",
+    "BR-B14"
+   ],
+   "covers": [
+    "F-20261113-bj0q §7",
+    "F-20261124-gevc §6"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "6b",
+   "text": "An address from the planner's word down reaches nothing, or two max reworks reach the planner :: Stone refuses the release, and not the production plan where it is written (BR-B1; UI-yx5b, UI-28es).",
+   "cites": [
+    "BR-B1",
+    "UI-yx5b",
+    "UI-28es"
+   ],
+   "covers": [
+    "F-20261113-bj0q §9",
+    "F-20261124-gevc §9"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "variation",
+   "key": "4",
+   "text": "One resident planner addressed under two words: each takes its max rework from its own word, and counts its reworks on its own (BR-B14).",
+   "cites": [
+    "BR-B14"
+   ],
+   "covers": [
+    "F-20261124-gevc §7"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "variation",
+   "key": "3",
+   "text": "An allocation the facility writes for the planner names a fallback (nfb; DD-B4).",
+   "cites": [
+    "DD-B4"
+   ],
+   "covers": [
+    "F-20261122-r72t §1"
+   ]
+  },
+  {
+   "use_case": "maxrw",
+   "where": "step",
+   "key": "1",
+   "text": "Operator writes, under #:max-rework, the workcell's whole address and a whole number from 0 (DD-B5, DD-B3, IO-B2).",
+   "cites": [
+    "DD-B5",
+    "DD-B3",
+    "IO-B2"
+   ],
+   "covers": [
+    "F-20261124-gevc §1"
+   ]
+  },
+  {
+   "use_case": "maxrw",
+   "where": "step",
+   "key": "2",
+   "text": "Stone gives the workcell that count as its max rework, and reaches no other workcell with it (BR-B11).",
+   "cites": [
+    "BR-B11"
+   ],
+   "covers": [
+    "F-20261124-gevc §2"
+   ]
+  },
+  {
+   "use_case": "maxrw",
+   "where": "extension",
+   "key": "1a",
+   "text": "The count is other than a whole number from 0 :: Stone refuses the production plan (DD-B5; UI-01gq).",
+   "cites": [
+    "DD-B5",
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261124-gevc §8"
+   ]
+  },
+  {
+   "use_case": "maxrw",
+   "where": "extension",
+   "key": "1b",
+   "text": "Two max reworks reach one workcell :: Stone refuses the production plan where it is written where the workcell is the process plan's, and the release (DD-B5, BR-B1; UI-28es).",
+   "cites": [
+    "DD-B5",
+    "BR-B1",
+    "UI-28es"
+   ],
+   "covers": [
+    "F-20261124-gevc §9",
+    "F-20261124-gevc §10"
+   ]
+  },
+  {
+   "use_case": "maxrw",
+   "where": "extension",
+   "key": "1c",
+   "text": "The max rework is written without its workcell, or its address reaches nothing :: Stone refuses the production plan (DD-B2, DD-B3; UI-7nwh, UI-yx5b).",
+   "cites": [
+    "DD-B2",
+    "DD-B3",
+    "UI-7nwh",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261105-abnm §3",
+    "F-20261113-bj0q §9",
+    "F-20261113-bj0q §10"
+   ]
+  },
+  {
+   "use_case": "maxrw",
+   "where": "variation",
+   "key": "1",
+   "text": "No max rework addressed to the workcell: its max rework is 0, whatever is addressed to the workcells enclosing it (BR-B11).",
+   "cites": [
+    "BR-B11"
+   ],
+   "covers": [
+    "F-20261124-gevc §3"
+   ]
+  },
+  {
+   "use_case": "maxrw",
+   "where": "variation",
+   "key": "1",
+   "text": "Addressed to a structured LLM machine or an LLM inspector: its tasks are counted whole (BR-B13).",
+   "cites": [
+    "BR-B13"
+   ],
+   "covers": [
+    "F-20261124-gevc §5"
+   ]
+  },
+  {
+   "use_case": "maxrw",
+   "where": "variation",
+   "key": "1",
+   "text": "Addressed to a resident planner's word, or from that word down (BR-B14, BR-B7).",
+   "cites": [
+    "BR-B14",
+    "BR-B7"
+   ],
+   "covers": [
+    "F-20261124-gevc §6",
+    "F-20261124-gevc §7",
+    "F-20261113-bj0q §7"
+   ]
+  },
+  {
+   "use_case": "maxrw",
+   "where": "variation",
+   "key": "1",
+   "text": "Addressed to the workcell a loop runs: reworks are counted, passes are not (BR-B12).",
+   "cites": [
+    "BR-B12"
+   ],
+   "covers": [
+    "F-20261124-gevc §4"
+   ]
+  },
+  {
+   "use_case": "nfb",
+   "where": "step",
+   "key": "1",
+   "text": "Operator writes #:fallback after the LLM clients of an allocation declaring a capability, naming the fallback's LLM clients in their order (DD-B4, IO-B2).",
+   "cites": [
+    "DD-B4",
+    "IO-B2"
+   ],
+   "covers": [
+    "F-20261122-r72t §1"
+   ]
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1a",
+   "text": "#:fallback names a resource the facility does not declare :: Stone refuses the production plan, or the facility that writes the allocation for its resident planner (DD-B4; UI-m57h).",
+   "cites": [
+    "DD-B4",
+    "UI-m57h"
+   ],
+   "covers": [
+    "F-20261122-r72t §13"
+   ]
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1b",
+   "text": "#:fallback names a resource the facility declares as other than an LLM client :: Stone refuses the production plan, or the facility (DD-B4; UI-0wqb).",
+   "cites": [
+    "DD-B4",
+    "UI-0wqb"
+   ],
+   "covers": [
+    "F-20261122-r72t §14"
+   ]
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1c",
+   "text": "The allocation declares a device :: Stone refuses the production plan, or the facility (DD-B4; UI-5tef).",
+   "cites": [
+    "DD-B4",
+    "UI-5tef"
+   ],
+   "covers": [
+    "F-20261122-r72t §15"
+   ]
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1d",
+   "text": "#:fallback names no LLM client :: Stone refuses the production plan, or the facility (DD-B4; UI-z3yg).",
+   "cites": [
+    "DD-B4",
+    "UI-z3yg"
+   ],
+   "covers": [
+    "F-20261122-r72t §16"
+   ]
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1e",
+   "text": "#:fallback is written more than once on one allocation :: Stone refuses the production plan, or the facility (DD-B4; UI-fjaj).",
+   "cites": [
+    "DD-B4",
+    "UI-fjaj"
+   ],
+   "covers": [
+    "F-20261122-r72t §17"
+   ]
+  },
+  {
+   "use_case": "nfb",
+   "where": "variation",
+   "key": "1",
+   "text": "The facility writes the fallback on an allocation for its resident planner, the same way (DD-B1, IO-B1).",
+   "cites": [
+    "DD-B1",
+    "IO-B1"
+   ],
+   "covers": [
+    "F-20261122-r72t §1"
+   ]
+  },
+  {
+   "use_case": "nfb",
+   "where": "variation",
+   "key": "1",
+   "text": "The allocation names no fallback: once its workcell's max rework is spent, the failure is reported to the workcell enclosing it (BR-B28).",
+   "cites": [
+    "BR-B28"
+   ],
+   "covers": [
+    "F-20261122-r72t §11"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "1",
+   "text": "Operator releases a job, naming a facility's module, a facility that module defines, a production plan that facility holds, and a job id (DD-B6, called as IO-B3).",
+   "cites": [
+    "DD-B6",
+    "IO-B3"
+   ],
+   "covers": [
+    "F-20261125-9fqg §1"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "1a",
+   "text": "The module does not define the facility the release names :: Stone refuses the release (DD-B6; UI-thg5).",
+   "cites": [
+    "DD-B6",
+    "UI-thg5"
+   ],
+   "covers": [
+    "F-20261125-9fqg §2"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "1b",
+   "text": "The name the release gives is bound to a value that is not a facility :: Stone refuses the release (DD-B6; UI-szq1).",
+   "cites": [
+    "DD-B6",
+    "UI-szq1"
+   ],
+   "covers": [
+    "F-20261125-9fqg §3"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "1c",
+   "text": "The facility the release names was not written with define-facility :: Stone refuses the release (DD-B6; UI-80gh).",
+   "cites": [
+    "DD-B6",
+    "UI-80gh"
+   ],
+   "covers": [
+    "F-20261125-9fqg §4"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "1d",
+   "text": "The facility does not hold the production plan the release names :: Stone refuses the release (DD-B6; UI-y6xv).",
+   "cites": [
+    "DD-B6",
+    "UI-y6xv"
+   ],
+   "covers": [
+    "F-20261125-9fqg §5"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "2",
+   "text": "Stone validates, before it runs anything, the facility, the resident planner it declares, and the production plan against the facility and its process plan (BR-B1; DD-B1, DD-B2).",
+   "cites": [
+    "BR-B1",
+    "DD-B1",
+    "DD-B2"
+   ],
+   "covers": [
+    "F-20261125-9fqg §6"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2a",
+   "text": "Validation fails :: Stone refuses the release with every failure found (BR-B1; each failure's message is the violation's in DD-B1 to DD-B5, and UI-fxts for BR-B10); the Operator fixes what stopped the job (v8a9).",
+   "cites": [
+    "BR-B1",
+    "DD-B1",
+    "DD-B2",
+    "DD-B3",
+    "DD-B4",
+    "DD-B5",
+    "BR-B10",
+    "UI-fxts"
+   ],
+   "covers": [
+    "F-20261125-9fqg §6",
+    "F-20261113-bj0q §9",
+    "F-20261124-gevc §9",
+    "F-20261117-77s9 §7",
+    "F-20261117-77s9 §8"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "3",
+   "text": "Stone appends the release entry first (DD-B7) and, where the release begins the job and validates, revision 0 after it (DD-B8, BR-B27, written and published as IO-B4).",
+   "cites": [
+    "DD-B7",
+    "DD-B8",
+    "BR-B27",
+    "IO-B4"
+   ],
+   "covers": [
+    "F-20261125-9fqg §7",
+    "F-20261125-9fqg §11",
+    "F-20261114-n8xj §1",
+    "F-20261114-n8xj §2",
+    "F-20261114-n8xj §5",
+    "F-20261114-n8xj §6",
+    "F-20261114-n8xj §7"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "5",
+   "text": "Stone walks the process plan, serving each model call by its allocation and under its LLM client's pool (BR-B8, BR-B9, BR-B2, BR-B3).",
+   "cites": [
+    "BR-B8",
+    "BR-B9",
+    "BR-B2",
+    "BR-B3"
+   ],
+   "covers": [
+    "F-20261117-77s9 §1",
+    "F-20261117-77s9 §2",
+    "F-20261117-77s9 §5",
+    "F-20261117-77s9 §6"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5a",
+   "text": "A model call comes back with no answer :: Stone makes the same call to the next LLM client the allocation names (BR-B9); rejoin at 5.",
+   "cites": [
+    "BR-B9"
+   ],
+   "covers": [
+    "F-20261117-77s9 §3"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5a1",
+   "text": "No LLM client the allocation names answers :: Stone raises a model call fault (BR-B9; UI-4029).",
+   "cites": [
+    "BR-B9",
+    "UI-4029"
+   ],
+   "covers": [
+    "F-20261117-77s9 §4"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5b",
+   "text": "A workcell's task fails, or its inspection rejects it :: Stone *reworks the workcell* (rework), counting the rework against the workcell's max rework (BR-B11, BR-B12); rejoin at 5.",
+   "cites": [
+    "BR-B11",
+    "BR-B12"
+   ],
+   "covers": [
+    "F-20261124-gevc §4"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5c",
+   "text": "A workcell fails with its max rework spent, and its allocation names a fallback it is not under :: Stone *starts the workcell again under its allocation's fallback* (fb; BR-B28); rejoin at 5.",
+   "cites": [
+    "BR-B28"
+   ],
+   "covers": [
+    "F-20261122-r72t §2"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "6",
+   "text": "The release's walk completes, and release-wait answers the job's directory (IO-B3).",
+   "cites": [
+    "IO-B3"
+   ],
+   "covers": [
+    "F-20261125-9fqg §14"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "*a",
+   "text": "Something raises during the release :: release-wait raises it (IO-B3); a breach that holds the job raises UI-ejqh.",
+   "cites": [
+    "IO-B3",
+    "UI-ejqh"
+   ],
+   "covers": [
+    "F-20261125-9fqg §15"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "minimal guarantee",
+   "key": "",
+   "text": "When a release ends, however it ended, its job's journal is closed.",
+   "cites": [],
+   "covers": [
+    "F-20261125-9fqg §13"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "variation",
+   "key": "1",
+   "text": "A release that begins the job, its journal holding no revision entry, or one that resumes it (BR-B25); the job's active revision is the one its latest revision entry names (BR-B24).",
+   "cites": [
+    "BR-B25",
+    "BR-B24"
+   ],
+   "covers": [
+    "F-20261125-9fqg §8",
+    "F-20261125-9fqg §9",
+    "F-20261125-9fqg §10"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "variation",
+   "key": "3",
+   "text": "A release that neither begins its job nor revises it appends no revision entry and writes no source text (BR-B26).",
+   "cites": [
+    "BR-B26"
+   ],
+   "covers": [
+    "F-20261125-9fqg §12"
+   ]
+  },
+  {
+   "use_case": "rework",
+   "where": "step",
+   "key": "1",
+   "text": "Stone counts the rework against the workcell's max rework: n allows n reworks, and no pass of a loop is counted (BR-B11, BR-B12, BR-B13, BR-B14).",
+   "cites": [
+    "BR-B11",
+    "BR-B12",
+    "BR-B13",
+    "BR-B14"
+   ],
+   "covers": [
+    "F-20261124-gevc §2",
+    "F-20261124-gevc §4",
+    "F-20261124-gevc §5",
+    "F-20261124-gevc §6",
+    "F-20261124-gevc §7"
+   ]
+  },
+  {
+   "use_case": "rework",
+   "where": "extension",
+   "key": "1a",
+   "text": "No max rework is addressed to the workcell :: its max rework is 0, and its first failed task is its last (BR-B11).",
+   "cites": [
+    "BR-B11"
+   ],
+   "covers": [
+    "F-20261124-gevc §3"
+   ]
+  },
+  {
+   "use_case": "rework",
+   "where": "extension",
+   "key": "1b",
+   "text": "The workcell's max rework is spent, and its allocation names a fallback it is not under :: Stone *starts the workcell again under its allocation's fallback* (fb; BR-B28).",
+   "cites": [
+    "BR-B28"
+   ],
+   "covers": [
+    "F-20261122-r72t §2"
+   ]
+  },
+  {
+   "use_case": "rework",
+   "where": "extension",
+   "key": "1c",
+   "text": "The workcell's max rework is spent, and the allocation addressed to it names no fallback :: Stone reports its failure to the workcell enclosing it (BR-B28).",
+   "cites": [
+    "BR-B28"
+   ],
+   "covers": [
+    "F-20261122-r72t §11"
+   ]
+  },
+  {
+   "use_case": "fb",
+   "where": "step",
+   "key": "1",
+   "text": "Stone starts the workcell on a further task under the allocation's fallback, and writes that it began so in the task's first work entry (BR-B28, BR-B23).",
+   "cites": [
+    "BR-B28",
+    "BR-B23"
+   ],
+   "covers": [
+    "F-20261122-r72t §2",
+    "F-20261122-r72t §12"
+   ]
+  },
+  {
+   "use_case": "fb",
+   "where": "step",
+   "key": "2",
+   "text": "Stone serves each model call the allocation serves by the fallback's LLM clients, the first then the next on no answer (BR-B17), and each call a nearer allocation serves by that allocation's (BR-B18).",
+   "cites": [
+    "BR-B17",
+    "BR-B18",
+    "DD-B4"
+   ],
+   "covers": [
+    "F-20261122-r72t §4",
+    "F-20261122-r72t §5"
+   ]
+  },
+  {
+   "use_case": "fb",
+   "where": "step",
+   "key": "3",
+   "text": "Stone counts the workcell's max rework from zero again, and *reworks the workcell* under the fallback where a task fails (rework; BR-B19).",
+   "cites": [
+    "BR-B19"
+   ],
+   "covers": [
+    "F-20261122-r72t §6"
+   ]
+  },
+  {
+   "use_case": "fb",
+   "where": "step",
+   "key": "4",
+   "text": "The workcell's task succeeds, and the workcell is under the fallback for no task beyond those its max rework counts together (BR-B20).",
+   "cites": [
+    "BR-B20"
+   ],
+   "covers": [
+    "F-20261122-r72t §7"
+   ]
+  },
+  {
+   "use_case": "fb",
+   "where": "extension",
+   "key": "2a",
+   "text": "No LLM client of the fallback answers a model call :: Stone raises a model call fault (BR-B9; UI-4029, naming the fallback's clients).",
+   "cites": [
+    "BR-B9",
+    "UI-4029"
+   ],
+   "covers": [
+    "F-20261117-77s9 §4"
+   ]
+  },
+  {
+   "use_case": "fb",
+   "where": "extension",
+   "key": "3a",
+   "text": "The workcell's max rework is spent again under the fallback :: Stone reports its failure to the workcell enclosing it (BR-B28).",
+   "cites": [
+    "BR-B28"
+   ],
+   "covers": [
+    "F-20261122-r72t §10"
+   ]
+  },
+  {
+   "use_case": "fb",
+   "where": "variation",
+   "key": "1",
+   "text": "The workcell is a resident planner's, and the allocation one the facility writes for the planner: the further task is of the planner's workcell, within the consultation (BR-B28).",
+   "cites": [
+    "BR-B28"
+   ],
+   "covers": [
+    "F-20261122-r72t §3"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3c",
+   "text": "The planner's workcell fails :: Stone *reworks* it within the max rework addressed to the planner's word (BR-B14), then *starts it again under the fallback* of an allocation the facility writes for the planner (fb; BR-B28).",
+   "cites": [
+    "BR-B14",
+    "BR-B28"
+   ],
+   "covers": [
+    "F-20261124-gevc §6",
+    "F-20261122-r72t §3"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a3",
+   "text": "Stone appends the revision entry, writing the resident planner and the workcell it is addressed to as its author and the revision reason its revise carried, and publishes it as stone-revision (DD-B8, BR-B27, IO-B4).",
+   "cites": [
+    "DD-B8",
+    "BR-B27",
+    "IO-B4"
+   ],
+   "covers": [
+    "F-20261114-n8xj §1",
+    "F-20261114-n8xj §4",
+    "F-20261114-n8xj §5",
+    "F-20261114-n8xj §6",
+    "F-20261114-n8xj §7"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "step",
+   "key": "1",
+   "text": "Operator releases the job again, naming its job id; its journal holds a revision entry, so the release resumes it (BR-B25).",
+   "cites": [
+    "BR-B25",
+    "DD-B6"
+   ],
+   "covers": [
+    "F-20261125-9fqg §10"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "step",
+   "key": "3",
+   "text": "Stone carries on each workcell's count from the tasks of it the journal holds, holds it to the max rework the new production plan addresses to the workcell, and takes each task as under its allocation's fallback where the count has passed that max rework (BR-B15, BR-B21).",
+   "cites": [
+    "BR-B15",
+    "BR-B21"
+   ],
+   "covers": [
+    "F-20261124-gevc §12",
+    "F-20261122-r72t §8"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3c",
+   "text": "A failure failed the job when it was last released, and no revision has taken as new work the instance matched to the task that failed :: Stone takes that failure again at the workcell where it began: it reworks that workcell, within the task of each workcell enclosing it that the journal shows was reached, where the max rework the new production plan addresses to it allows a further task, and reports the failure to the workcell enclosing it where it allows none (BR-B15, BR-B21).",
+   "cites": [
+    "BR-B15",
+    "BR-B21"
+   ],
+   "covers": [
+    "F-20261124-gevc §11",
+    "F-20261122-r72t §8"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3d",
+   "text": "A WIP task is past every task the new production plan's max rework allows, under its allocation's fallback too :: Stone does not resume it and takes it as scrap, and reports the failure of the workcell's last failed task to the workcell enclosing it (BR-B16).",
+   "cites": [
+    "BR-B16"
+   ],
+   "covers": [
+    "F-20261124-gevc §13"
+   ]
+  },
+  {
+   "use_case": "es68",
+   "where": "step",
+   "key": "3",
+   "text": "Stone appends the revision entry, writing the release as its author and the release's #:revision-reason as its revision reason, with its revision diff and its matching, and publishes it as stone-revision (DD-B8, BR-B27, IO-B4).",
+   "cites": [
+    "DD-B8",
+    "BR-B27",
+    "IO-B4"
+   ],
+   "covers": [
+    "F-20261114-n8xj §1",
+    "F-20261114-n8xj §3",
+    "F-20261114-n8xj §5",
+    "F-20261114-n8xj §6",
+    "F-20261114-n8xj §7",
+    "F-20261125-9fqg §12"
+   ]
+  },
+  {
+   "use_case": "es68",
+   "where": "extension",
+   "key": "2d",
+   "text": "The edit gave an instance a new word :: its work moves with it; a workcell the revision moves carries its count with its tasks, and is served from the allocation the production plan addresses at its new address (BR-B22); the revision entry's matching holds the new address with the task ids its tasks carried (IO-B4).",
+   "cites": [
+    "BR-B22",
+    "IO-B4"
+   ],
+   "covers": [
+    "F-20261122-r72t §9",
+    "F-20261114-n8xj §7"
+   ]
+  },
+  {
+   "use_case": "es68",
+   "where": "extension",
+   "key": "2b",
+   "text": "The production plan does not validate against the edited plan: an allocation, a max rework, an interlock or a resident planner names an address the edit no longer places :: refused as at any release (BR-B1; UI-yx5b).",
+   "cites": [
+    "BR-B1",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261125-9fqg §6",
+    "F-20261113-bj0q §9"
+   ]
+  },
+  {
+   "use_case": "7va0",
+   "where": "step",
+   "key": "4",
+   "text": "Operator releases the job with #:revise-plan (es68); the revision entry carries the same revision diff (DD-B8).",
+   "cites": [
+    "DD-B8"
+   ],
+   "covers": [
+    "F-20261114-n8xj §6"
+   ]
+  },
+  {
+   "use_case": "f959",
+   "where": "step",
+   "key": "1",
+   "text": "Operator writes another production plan, in another facility's module, allocating that facility's resources to the plan's capabilities (DD-B1, DD-B2, DD-B4).",
+   "cites": [
+    "DD-B1",
+    "DD-B2",
+    "DD-B4"
+   ],
+   "covers": [
+    "F-20261105-abnm §1"
+   ]
+  },
+  {
+   "use_case": "f959",
+   "where": "extension",
+   "key": "1b",
+   "text": "A capability has no LLM client in the new resource allocation :: Stone refuses the production plan where it is written, and the release before anything runs (BR-B10, BR-B1; UI-fxts).",
+   "cites": [
+    "BR-B10",
+    "BR-B1",
+    "UI-fxts"
+   ],
+   "covers": [
+    "F-20261117-77s9 §7"
+   ]
+  }
+ ],
+ "new_use_cases": [],
+ "mapping": {
+  "F-20261105-1464 §1": [
+   "DD-B1",
+   "IO-B1",
+   "uc:PP 1",
+   "uc:PP 2",
+   "uc:PP variation 1",
+   "uc:RP 2"
+  ],
+  "F-20261105-1464 §2": [
+   "BR-B2",
+   "uc:PP variation 1"
+  ],
+  "F-20261105-1464 §3": [
+   "DD-B1",
+   "UI-nbvz",
+   "BR-B1",
+   "uc:PP 1a"
+  ],
+  "F-20261105-1464 §4": [
+   "DD-B1",
+   "UI-vbab",
+   "BR-B1",
+   "uc:PP 1b"
+  ],
+  "F-20261105-1464 §5": [
+   "DD-B1",
+   "UI-9zhm",
+   "BR-B1",
+   "uc:PP 1c"
+  ],
+  "F-20261105-1464 §6": [
+   "DD-B1",
+   "UI-nxcv",
+   "BR-B1",
+   "uc:PP 1c"
+  ],
+  "F-20261105-1464 §7": [
+   "DD-B1",
+   "UI-vmn4",
+   "BR-B1",
+   "uc:PP 2b",
+   "uc:RP 2a"
+  ],
+  "F-20261105-1464 §8": [
+   "DD-B1",
+   "UI-8aj2",
+   "BR-B1",
+   "uc:RP 2a"
+  ],
+  "F-20261105-1464 §9": [
+   "DD-B1",
+   "UI-8aj2",
+   "BR-B1",
+   "uc:PP 2b"
+  ],
+  "F-20261105-1464 §10": [
+   "DD-B1",
+   "UI-vmn4",
+   "BR-B1",
+   "uc:PP 2b",
+   "uc:RP 2a"
+  ],
+  "F-20261105-abnm §1": [
+   "DD-B2",
+   "IO-B2",
+   "uc:PP 2",
+   "uc:PP 3",
+   "uc:f959 1"
+  ],
+  "F-20261105-abnm §2": [
+   "DD-B2",
+   "IO-B2",
+   "uc:PP 3"
+  ],
+  "F-20261105-abnm §3": [
+   "DD-B2",
+   "UI-7nwh",
+   "uc:PP 3d",
+   "uc:RP 4b",
+   "uc:maxrw 1c"
+  ],
+  "F-20261105-abnm §4": [
+   "DD-B4",
+   "UI-m57h",
+   "DD-B2",
+   "BR-B1",
+   "uc:PP 3b",
+   "uc:RP 3c"
+  ],
+  "F-20261105-abnm §5": [
+   "DD-B2",
+   "UI-sd8s",
+   "BR-B1",
+   "uc:RP 4a"
+  ],
+  "F-20261105-abnm §6": [
+   "DD-B2",
+   "UI-vmn4",
+   "uc:PP 2a"
+  ],
+  "F-20261105-abnm §7": [
+   "DD-B2",
+   "UI-8aj2",
+   "uc:PP 2a"
+  ],
+  "F-20261105-abnm §8": [
+   "DD-B2",
+   "UI-vmn4",
+   "uc:PP 2a"
+  ],
+  "F-20261113-bj0q §1": [
+   "BR-B4"
+  ],
+  "F-20261113-bj0q §2": [
+   "DD-B3",
+   "IO-B2",
+   "uc:PP 3"
+  ],
+  "F-20261113-bj0q §3": [
+   "BR-B5",
+   "uc:PP 3"
+  ],
+  "F-20261113-bj0q §4": [
+   "DD-B3",
+   "UI-01gq",
+   "uc:PP 3e"
+  ],
+  "F-20261113-bj0q §5": [
+   "BR-B5",
+   "uc:PP variation 3"
+  ],
+  "F-20261113-bj0q §6": [
+   "BR-B6",
+   "uc:PP variation 3"
+  ],
+  "F-20261113-bj0q §7": [
+   "BR-B7",
+   "uc:RP 6",
+   "uc:maxrw variation 1"
+  ],
+  "F-20261113-bj0q §8": [
+   "BR-B4",
+   "uc:PP 3c"
+  ],
+  "F-20261113-bj0q §9": [
+   "DD-B3",
+   "UI-yx5b",
+   "DD-B2",
+   "BR-B1",
+   "uc:PP 3c",
+   "uc:RP 4c",
+   "uc:RP 6b",
+   "uc:maxrw 1c",
+   "uc:4cwz 2a",
+   "uc:es68 2b"
+  ],
+  "F-20261113-bj0q §10": [
+   "DD-B3",
+   "UI-yx5b",
+   "DD-B2",
+   "BR-B1",
+   "uc:PP 3c",
+   "uc:RP 4c",
+   "uc:maxrw 1c"
+  ],
+  "F-20261117-77s9 §1": [
+   "BR-B8",
+   "uc:4cwz 5"
+  ],
+  "F-20261117-77s9 §2": [
+   "BR-B9",
+   "uc:4cwz 5"
+  ],
+  "F-20261117-77s9 §3": [
+   "BR-B9",
+   "uc:4cwz 5a"
+  ],
+  "F-20261117-77s9 §4": [
+   "BR-B9",
+   "UI-4029",
+   "uc:4cwz 5a1",
+   "uc:fb 2a"
+  ],
+  "F-20261117-77s9 §5": [
+   "BR-B2",
+   "uc:4cwz 5"
+  ],
+  "F-20261117-77s9 §6": [
+   "BR-B3",
+   "uc:4cwz 5"
+  ],
+  "F-20261117-77s9 §7": [
+   "BR-B10",
+   "UI-fxts",
+   "BR-B1",
+   "uc:PP 3a",
+   "uc:4cwz 2a",
+   "uc:f959 1b"
+  ],
+  "F-20261117-77s9 §8": [
+   "BR-B10",
+   "UI-fxts",
+   "BR-B1",
+   "uc:RP 3a",
+   "uc:4cwz 2a"
+  ],
+  "F-20261117-77s9 §9": [
+   "DD-B2",
+   "UI-0y1x",
+   "DD-B4",
+   "BR-B1",
+   "uc:PP 3f"
+  ],
+  "F-20261117-77s9 §10": [
+   "DD-B4",
+   "UI-0y1x",
+   "BR-B1",
+   "uc:RP 3b"
+  ],
+  "F-20261124-gevc §1": [
+   "DD-B5",
+   "IO-B2",
+   "uc:PP 4",
+   "uc:maxrw 1"
+  ],
+  "F-20261124-gevc §2": [
+   "BR-B11",
+   "uc:maxrw 2",
+   "uc:rework 1"
+  ],
+  "F-20261124-gevc §3": [
+   "BR-B11",
+   "uc:maxrw variation 1",
+   "uc:rework 1a"
+  ],
+  "F-20261124-gevc §4": [
+   "BR-B12",
+   "uc:maxrw variation 1",
+   "uc:4cwz 5b",
+   "uc:rework 1"
+  ],
+  "F-20261124-gevc §5": [
+   "BR-B13",
+   "uc:maxrw variation 1",
+   "uc:rework 1"
+  ],
+  "F-20261124-gevc §6": [
+   "BR-B14",
+   "uc:RP 6",
+   "uc:maxrw variation 1",
+   "uc:rework 1",
+   "uc:consult 3c"
+  ],
+  "F-20261124-gevc §7": [
+   "BR-B14",
+   "uc:RP variation 4",
+   "uc:maxrw variation 1",
+   "uc:rework 1"
+  ],
+  "F-20261124-gevc §8": [
+   "DD-B5",
+   "UI-01gq",
+   "uc:maxrw 1a"
+  ],
+  "F-20261124-gevc §9": [
+   "DD-B5",
+   "UI-28es",
+   "DD-B2",
+   "BR-B1",
+   "uc:PP 4a",
+   "uc:RP 6b",
+   "uc:maxrw 1b",
+   "uc:4cwz 2a"
+  ],
+  "F-20261124-gevc §10": [
+   "DD-B5",
+   "UI-28es",
+   "DD-B2",
+   "BR-B1",
+   "uc:PP 4a",
+   "uc:maxrw 1b"
+  ],
+  "F-20261124-gevc §11": [
+   "uc:p4xb 3c",
+   "BR-B15"
+  ],
+  "F-20261124-gevc §12": [
+   "BR-B15",
+   "uc:p4xb 3"
+  ],
+  "F-20261124-gevc §13": [
+   "uc:p4xb 3d",
+   "BR-B16"
+  ],
+  "F-20261122-r72t §1": [
+   "DD-B4",
+   "IO-B1",
+   "IO-B2",
+   "uc:PP variation 3",
+   "uc:RP variation 3",
+   "uc:nfb 1",
+   "uc:nfb variation 1"
+  ],
+  "F-20261122-r72t §2": [
+   "uc:fb 1",
+   "BR-B28",
+   "uc:4cwz 5c",
+   "uc:rework 1b"
+  ],
+  "F-20261122-r72t §3": [
+   "uc:fb variation 1",
+   "BR-B28",
+   "uc:consult 3c"
+  ],
+  "F-20261122-r72t §4": [
+   "BR-B17",
+   "uc:fb 2"
+  ],
+  "F-20261122-r72t §5": [
+   "BR-B18",
+   "uc:fb 2"
+  ],
+  "F-20261122-r72t §6": [
+   "BR-B19",
+   "uc:fb 3"
+  ],
+  "F-20261122-r72t §7": [
+   "BR-B20",
+   "uc:fb 4"
+  ],
+  "F-20261122-r72t §8": [
+   "BR-B21",
+   "uc:p4xb 3",
+   "uc:p4xb 3c"
+  ],
+  "F-20261122-r72t §9": [
+   "BR-B22",
+   "uc:es68 2d"
+  ],
+  "F-20261122-r72t §10": [
+   "uc:fb 3a",
+   "BR-B28"
+  ],
+  "F-20261122-r72t §11": [
+   "uc:rework 1c",
+   "BR-B28",
+   "uc:nfb variation 1"
+  ],
+  "F-20261122-r72t §12": [
+   "BR-B23",
+   "uc:fb 1"
+  ],
+  "F-20261122-r72t §13": [
+   "DD-B4",
+   "UI-m57h",
+   "BR-B1",
+   "uc:nfb 1a"
+  ],
+  "F-20261122-r72t §14": [
+   "DD-B4",
+   "UI-0wqb",
+   "BR-B1",
+   "uc:nfb 1b"
+  ],
+  "F-20261122-r72t §15": [
+   "DD-B4",
+   "UI-5tef",
+   "BR-B1",
+   "uc:nfb 1c"
+  ],
+  "F-20261122-r72t §16": [
+   "DD-B4",
+   "UI-z3yg",
+   "BR-B1",
+   "uc:nfb 1d"
+  ],
+  "F-20261122-r72t §17": [
+   "DD-B4",
+   "UI-fjaj",
+   "uc:nfb 1e"
+  ],
+  "F-20261125-9fqg §1": [
+   "uc:4cwz 1",
+   "DD-B6",
+   "IO-B3"
+  ],
+  "F-20261125-9fqg §2": [
+   "uc:4cwz 1a",
+   "UI-thg5",
+   "DD-B6"
+  ],
+  "F-20261125-9fqg §3": [
+   "uc:4cwz 1b",
+   "UI-szq1",
+   "DD-B6"
+  ],
+  "F-20261125-9fqg §4": [
+   "uc:4cwz 1c",
+   "UI-80gh",
+   "DD-B6"
+  ],
+  "F-20261125-9fqg §5": [
+   "uc:4cwz 1d",
+   "UI-y6xv",
+   "DD-B6"
+  ],
+  "F-20261125-9fqg §6": [
+   "uc:4cwz 2",
+   "BR-B1",
+   "uc:PP 7",
+   "uc:4cwz 2a",
+   "uc:es68 2b"
+  ],
+  "F-20261125-9fqg §7": [
+   "DD-B7",
+   "uc:4cwz 3"
+  ],
+  "F-20261125-9fqg §8": [
+   "BR-B24",
+   "uc:4cwz variation 1"
+  ],
+  "F-20261125-9fqg §9": [
+   "BR-B25",
+   "uc:4cwz variation 1"
+  ],
+  "F-20261125-9fqg §10": [
+   "BR-B25",
+   "uc:4cwz variation 1",
+   "uc:p4xb 1"
+  ],
+  "F-20261125-9fqg §11": [
+   "uc:4cwz 3"
+  ],
+  "F-20261125-9fqg §12": [
+   "BR-B26",
+   "uc:4cwz variation 3",
+   "uc:es68 3"
+  ],
+  "F-20261125-9fqg §13": [
+   "uc:4cwz minimal guarantee"
+  ],
+  "F-20261125-9fqg §14": [
+   "uc:4cwz 6",
+   "IO-B3"
+  ],
+  "F-20261125-9fqg §15": [
+   "uc:4cwz *a",
+   "UI-ejqh",
+   "IO-B3"
+  ],
+  "F-20261114-n8xj §1": [
+   "DD-B8",
+   "uc:4cwz 3",
+   "uc:consult 3a3",
+   "uc:es68 3"
+  ],
+  "F-20261114-n8xj §2": [
+   "DD-B8",
+   "BR-B27",
+   "IO-B4",
+   "uc:4cwz 3"
+  ],
+  "F-20261114-n8xj §3": [
+   "BR-B27",
+   "DD-B8",
+   "uc:es68 3"
+  ],
+  "F-20261114-n8xj §4": [
+   "BR-B27",
+   "DD-B8",
+   "uc:consult 3a3"
+  ],
+  "F-20261114-n8xj §5": [
+   "IO-B4",
+   "uc:4cwz 3",
+   "uc:consult 3a3",
+   "uc:es68 3"
+  ],
+  "F-20261114-n8xj §6": [
+   "DD-B8",
+   "IO-B4",
+   "uc:4cwz 3",
+   "uc:consult 3a3",
+   "uc:es68 3",
+   "uc:7va0 4"
+  ],
+  "F-20261114-n8xj §7": [
+   "DD-B8",
+   "IO-B4",
+   "uc:4cwz 3",
+   "uc:consult 3a3",
+   "uc:es68 3",
+   "uc:es68 2d"
+  ]
+ },
+ "leftover": [
+  {
+   "covers": "F-20261113-bj0q §1 (the clause \"read off the plan value without running anything\")",
+   "why": "It says how Stone comes by the answer, not what the answer is: an architectural property of the plan value. The rest of §1 is BR-B4."
+  },
+  {
+   "covers": "\"where it is written\" in F-20261105-1464 §3 to §10, F-20261105-abnm §4, §5, F-20261117-77s9 §7 to §10, F-20261122-r72t §13 to §16, F-20261113-bj0q §10, F-20261124-gevc §10",
+   "why": "The messages show \"where it is written\" to be the expansion of the form's module (\"Where a production plan is refused as its module expands, the prefix is define-production-plan:\"). That a written form is checked as its module expands is a decision about the realization; the occasion itself is kept as BR-B1, and each requirement is mapped to its own record."
+  },
+  {
+   "covers": "F-20261125-9fqg §13",
+   "why": "Mapped to 4cwz's minimal guarantee, but \"close its job's journal\" names an act on a resource of the realization; what a person can observe of a closed journal is not said. Partly architectural."
+  }
+ ],
+ "external_types": [
+  "ProcessPlan",
+  "ResidentPlanner (the definition; agent A)",
+  "PlannerPlacement (a resident planner as a production plan addresses it, with #:as; agent A)",
+  "MaxRevise (agent A)",
+  "Interlock (agent C)",
+  "Subscriber",
+  "Instance",
+  "Machine",
+  "Journal",
+  "Entry",
+  "Work entry (agent C)",
+  "TaskId",
+  "Task address",
+  "RevisionDiff (F-20261125-rh36)",
+  "Tree (the tree a revision wrote)",
+  "SecretSource",
+  "Time",
+  "outermostWord (of a process plan) and plannerWords (of a production plan), left abstract",
+  "Device (the definition; F-20261117-yp85 holds what a device allocation may name)"
+ ],
+ "candidates": [
+  {
+   "word": "fallback (an allocation's fallback; a task \"under\" it) — used by F-20261122-r72t's title and requirements, no ubiquitous-language term",
+   "checked_against": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20260828-amfs: LLM client",
+    "UL-20261019-0yw3: Resource allocation"
+   ]
+  },
+  {
+   "word": "release entry — used by F-20261125-9fqg §7, no term",
+   "checked_against": [
+    "UL-20261121-rsjq: Work entry",
+    "UL-20260816-vafr: Journal",
+    "UL-20260816-4w10: Release"
+   ]
+  },
+  {
+   "word": "revision entry — used by F-20261114-n8xj, no term",
+   "checked_against": [
+    "UL-20261121-rsjq: Work entry",
+    "UL-20260816-tcvz: Revision",
+    "UL-20260816-vafr: Journal"
+   ]
+  },
+  {
+   "word": "revision reason — used by F-20261114-n8xj, no term",
+   "checked_against": [
+    "UL-20260816-tcvz: Revision",
+    "UL-20261113-0brr: Revision diff"
+   ]
+  },
+  {
+   "word": "author (of a revision) — used by F-20261114-n8xj §1 to §4, no term",
+   "checked_against": [
+    "UL-20260816-tcvz: Revision",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-4w10: Release"
+   ]
+  },
+  {
+   "word": "job id — used inside UL-20260816-1aac: Job, no term of its own",
+   "checked_against": [
+    "UL-20260816-1aac: Job",
+    "UL-20261106-ygfa: Task id"
+   ]
+  },
+  {
+   "word": "word (one segment of an address) — used inside UL-20261113-f6pn: Address, no term of its own",
+   "checked_against": [
+    "UL-20261113-f6pn: Address",
+    "UL-20260917-xcq4: Instance definition",
+    "UL-20261113-w0ap: Task address"
+   ]
+  },
+  {
+   "word": "whole address — used by F-20261113-bj0q's title and §2",
+   "checked_against": [
+    "UL-20261113-f6pn: Address",
+    "UL-20261113-w0ap: Task address"
+   ]
+  },
+  {
+   "word": "count (a workcell's count of reworks) and spent (a max rework spent) — used by F-20261124-gevc and F-20261122-r72t",
+   "checked_against": [
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ym2f: Rework"
+   ]
+  },
+  {
+   "word": "reach (what an address, or what is addressed, reaches) — used by F-20261113-bj0q",
+   "checked_against": [
+    "UL-20261113-f6pn: Address",
+    "UL-20260816-yynd: Instance"
+   ]
+  },
+  {
+   "word": "validate (a facility or a production plan validates) — used by F-20261125-9fqg §6, §11",
+   "checked_against": [
+    "UL-20260816-g4vf: Facility",
+    "UL-20260816-g01c: Production plan",
+    "UL-20260816-4w10: Release"
+   ]
+  },
+  {
+   "word": "begin and resume (a release begins or resumes its job) — used inside UL-20260816-4w10: Release",
+   "checked_against": [
+    "UL-20260816-4w10: Release",
+    "UL-20260816-8d1g: Job state"
+   ]
+  },
+  {
+   "word": "secret's source — used by F-20261105-1464 §4 and MSG-20260822-vbab",
+   "checked_against": [
+    "UL-20261103-z76a: Secret"
+   ]
+  },
+  {
+   "word": "concurrency budget — MSG-20260822-vbab's word for a pool's #:max-concurrent",
+   "checked_against": [
+    "UL-20260816-zhsx: Pool"
+   ]
+  },
+  {
+   "word": "Lean helper names with no Stone word: Addressed, Reached, PlannerDeclaration, PlannerPlacement, ProductionPlanRead, Definition/Defined, ReleaseKind, Revising, RevisionAuthor",
+   "checked_against": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261113-f6pn: Address",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-g01c: Production plan",
+    "UL-20260816-4w10: Release",
+    "UL-20260816-tcvz: Revision"
+   ]
+  }
+ ],
+ "notes": "Completeness: 90 requirements mapped of 90 that exist (1464: 10, abnm: 8, bj0q: 10, 77s9: 10, gevc: 13, r72t: 17, 9fqg: 15, n8xj: 7). In each mapping list the first id is the requirement's primary home; the ids after it are the message it cites and every other record or use case line that carries part of it. No new use case was needed: maxrw, nfb, rework and fb are in the list as candidates with no text, so their steps are given as uc_changes with where=step. Keys for PP, RP, 4cwz and consult follow the draft's step numbers; keys for p4xb, es68, 7va0 and f959 follow Stone's records. A 'minimal guarantee' entry (F-20261125-9fqg §13) is used as a fourth 'where' beside step, extension and variation, because the requirement is none of the three. Examples not in a feature are marked in their title: '[constructed ...]' where none existed (BR-B2, BR-B24, BR-B25, BR-B26, one of BR-B27), '[contrast, from ...]' where another requirement's example is reused as the edge, and '(from MSG-...)' where the message file's own example is carried. Hard cases. (1) Refusals of a written form have two homes at once: the type absorbs the shape (DD violations), and the occasion of the refusal (where written, at each release, only at release) is behaviour; the occasion is gathered in one rule, BR-B1, and as extensions of PP, RP and 4cwz 2a. Fourteen requirements differ only by which form is refused and when. (2) Cross-reference constraints (a pool the facility declares, a resource the facility declares, an address that reaches a workcell of this process plan, a name defined above) need a type indexed by another value: written in Lean 4 as Prop-valued structures over a facility f or a production plan p (Facility.Valid, ProductionPlan.Valid, Release.Valid), with reach and bindingOf left opaque. They read aloud; the Lean was not compiled, and the records refer to each other's types across DD-B1 to DD-B8 in an order Lean would not accept as one file. (3) 'Defined below it' (1464 §7, abnm §6) is an order in a module, which a record type has no place for; DD-B1 adds a Module as an ordered list, and Module.definedAbove, to say it. (4) F-20261113-bj0q uses 'reach' for a max rework the same as for an interlock (§3, §6: every instance within), while F-20261124-gevc §2, §3 give a max rework to the addressed workcell alone; raised as a question under BR-B5 and BR-B6, not resolved. (5) F-20261124-gevc §11 to §13 and F-20261122-r72t §8, §9 are the densest: each mixes a counting rule (kept as BR-B15, BR-B16, BR-B21, BR-B22) with what Stone does at a release (kept as p4xb step 3, 3c, 3d and es68 2d). They lean on F-20261125-2v99 and F-20261123-7htv, outside these features. (6) The facility's resource positions (#:endpoint, #:model, #:protocol, #:auth, #:max-concurrent) and the device arm of an allocation appear in no requirement of these features, only in the messages they cite; they are typed from the messages and flagged in questions. (7) The release entry and the revision entry get data descriptions but only a thin IO record: one JSON key (tasks-matched-to-instances) and one event name (stone-revision) are all the requirements give of their format. (8) UI-ejqh, UI-vmn4, UI-8aj2, UI-5tef, UI-fjaj, UI-01gq and UI-yx5b are shared with other agents' features; the notes here carry only the variants these features draw."
+}

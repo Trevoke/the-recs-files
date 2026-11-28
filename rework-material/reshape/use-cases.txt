@@ -1,0 +1,29 @@
+S        | summary     | candidate | Take a problem to a complete job
+m8c4     | user goal   | Stone UW-…-m8c4 | Decompose a problem into a process plan
+defm     | subfunction | candidate | Define a machine
+t9bp     | subfunction | Stone UW-…-t9bp | Give a machine equipment
+defws    | subfunction | decided | Define a workstation that checks its own work
+defwc    | subfunction | candidate | Define a workcell
+route    | subfunction | candidate | Write a workcell's routing
+RP       | user goal   | candidate | Have a resident planner assess a workcell
+defrp    | subfunction | candidate | Define a resident planner
+PP       | user goal   | candidate | Write a production plan for a process plan
+intlk    | subfunction | candidate | Address an interlock to a workcell
+maxrw    | subfunction | candidate | Declare a workcell's max rework
+nfb      | subfunction | candidate | Name an allocation's fallback
+subs     | subfunction | candidate | Subscribe to what a job publishes
+4cwz     | user goal   | Stone UW-…-4cwz | Get a long job done without watching it
+rework   | subfunction | candidate | Rework a workcell
+fb       | subfunction | candidate | Start a workcell again under its allocation's fallback
+consult  | subfunction | candidate | Consult a resident planner
+hold     | subfunction | candidate | Hold the job at a breach
+v8a9     | user goal   | Stone UW-…-v8a9 | Fix what stopped a job
+p4xb     | user goal   | Stone UW-…-p4xb | Recover a job whose process died partway
+7va0     | user goal   | Stone UW-…-7va0 | See what a revision would do before releasing it
+es68     | user goal   | Stone UW-…-es68 | Resume a job under a plan you have since edited
+f959     | user goal   | Stone UW-…-f959 | Run the same plan somewhere else
+x5as     | user goal   | Stone UW-…-x5as | Make the next job better than this one
+r6qk     | summary     | Stone UW-…-r6qk | Oversee a facility
+whfd     | user goal   | Stone UW-…-whfd | Steer a machine while its job runs
+848g     | subfunction | Stone UW-…-848g | Raise a limit on a running job
+dskc     | user goal   | Stone UW-…-dskc | See the job in your own terms

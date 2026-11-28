@@ -3,13 +3,15 @@
 
 Lines moved out of =rework.org= on 2026-11-27 (the research a standing decision rests on was moved back, corrected, the same day): walked back, superseded, not taken, or research rather than decisions. Each sits under the heading it stood under. None of it is a decision. The research it reports is in =docs/knowledge-base/=.
 
-* Working material (the session scratchpads, which may be cleared)
-=/tmp/claude-1000/-home-stag-src-workbench-recs-files-relatedb/a80ed164-94e7-4711-b96f-6ead5a018d97/scratchpad/=
+* Working material
+Copied on 2026-11-28 from a session scratchpad into =rework-material/= (scripts inside it still name their old =/tmp= paths; they are kept as evidence, not to run):
 - =skills-survey/changes.md= — the 81 skill changes and the 17 design questions
 - =example-mapping/report.md= — Matt Wynne's example mapping, researched
 - =cockburn-spokes/perf.md=, =ui.md=, =triage.md= — where PERF, UI and each kind of thing go, per Cockburn
-- =relatedb-proto/db/use-cases.rl= — the Stone prototype database
+- =relatedb-proto/loader/= — the Stone prototype's loader and =model.json=; its database is at =.relate/proto/use-cases.rl= (ignored by git)
+- =reshape/=, =stone-trial/=, =req-forms/=, =lean/=, =artifact/= — the Stone reshape's outputs, its Lean data descriptions and the graph builders
 - =redteam/= — the blind Cockburn review of the prototype
+- The =relate= 1.2.0 binary, checked against its =SHA256SUMS=, is at =.relate/bin/relate= (ignored by git)
 - Artifact: https://claude.ai/artifact/GdrmQdp9nCxPs6SGytUGaX (graph 3, v13)
 
 

@@ -1,0 +1,438 @@
+# Take a problem to a complete job | summary
+   context_of_use : "People running agentic work that is long, expensive, or unattended, where being wrong is costly and finding out late is worse."
+   scope : Stone (system, black-box).
+   primary_actor : the User, who takes on the roles Planner, Operator, Guardian and Reviewer in turn.
+   stakeholders : ['Planner: a plan that "names the capability each machine needs, never a model, a credential, or an endpoint" (Portable).', 'Operator: "A declared ceiling that stops the job" (Bounded); "Enforcement does not depend on your attention" (Abandonable); work that resumes "without re-executing anything already done, and without resetting the budget" (Resumable).', 'Reviewer: "Every result, cost, and plan change is in the job log, in order" (Auditable).']
+   precondition : none.
+   notes : ['Steps 2 and 3 can be done in either order, or together: a resident planner is declared in the facility and addressed in the production plan (DD-101, IO-101, DD-102, IO-102).']
+   field_cites : {'notes': ['DD-101', 'IO-101', 'DD-102', 'IO-102']}
+   [s 1] Planner *decomposes the problem into a process plan* (Decompose a problem into a process plan).
+   [s 2] Operator *has a resident planner assess the work that may not converge* (Have a resident planner assess a workcell).
+   [s 3] Operator *writes a production plan for the process plan* in a facility (Write a production plan for a process plan).
+   [s 4] Operator *releases a job from the production plan and gets it done without watching it* (Get a long job done without watching it).
+   [s 5] Reviewer *makes the next job better than this one* (Make the next job better than this one).
+   [e 2a] No work in the plan needs a resident planner: the Operator goes on to step 3.
+   [e 3a] The same process plan is to run on another facility's resources: Run the same plan somewhere else.
+   [e 4a] Operator stays at a console: Oversee a facility, which reaches Steer a machine while its job runs, Raise a limit on a running job and See the job in your own terms.
+   [e 4b] The release ends with the job held or failed, or is refused: Fix what stopped a job, then step 4 again.
+   [e 4c] The job's process dies: Recover a job whose process died partway.
+   [e 4d] Operator has edited the process plan since the job began: See what a revision would do before releasing it, then Resume a job under a plan you have since edited.
+   [e 4e] Operator will not release the job again: the job is *abandoned*; the use case ends in failure.
+   [e 5a] Reviewer declines to amend the plan: the use case ends; "The revision holds for its own job only".
+   [v 2] the resident planner's workcell decides by a deterministic machine, or by a structured LLM machine (IO-4, IO-5).
+   [v 3] "a local model for development and a hosted one for production".
+   [v 3] the sample console's subscriber, or the Operator's own.
+# Decompose a problem into a process plan | user goal
+   primary_actor : Planner
+   description : The activity users spend the most time on, and the one Stone constrains least.
+   stakeholders : ["Planner — what they write is the order that runs, and the nesting that governs it; to place one definition at several places, each reading what its instance binds there; a machine reaching every part it names, wherever those parts came from, and only those; to branch on any part already produced, not only on what just finished; to route on, and read, the fields of a part whose structure its machine declares; a workcell that reports one result the planner declares, built from the instances within it, and means the same wherever it is placed; a machine that tries again knowing what its workcell reported the last time; and, when a plan is refused, to be told what was expected, what arrived and where to look, their own words quoted so ~'extractoin~ reads as their typo."]
+   precondition : A goal that is too large for one machine.
+   [s 1] Planner decides what the pieces of work are, and what each must assert on finishing.
+   [s 2] Planner defines a machine for each, declares the names each reads, and places each in a workcell with a goal of its own: directly in the workcell's body, under its own word, or in the primary role of a workstation where the work should check itself.
+   [s 3] Planner composes the workcells with the combinators — ~sequence~, ~fan-out~, ~fan-in~, ~map~, ~reduce~, ~loop~ — binding, where each is placed, what it reads, and routes on parts with ~match-on~ and ~filter~.
+   [s 4] Planner makes a workcell of anything that should be accountable on its own, giving it a goal and, optionally, declaring its result with ~#:result~: a JSON object or list, each position holding a location that names an instance within the workcell, whose part fills that position; a workcell declaring no result reports what its workcell exits produced. Every workcell is placed under a word, and the words down to it are the address a production plan writes (DD-103, IO-102).
+   [s 5] Planner declares what capability each LLM machine requires — a name for what it needs, never a model.
+   [s 6] Planner names the process plan, gives it a goal and writes its body, optionally declaring the result its outermost workcell reports, and it is authored, ready for release.
+   [e 1a] The decomposition is uncertain: Plan what is known, and name a workcell with its goal where the rest will go, before its work is known.
+   [e 1b] How much work there will be is not known when the plan is written: ~map~ and ~reduce~ take their width from the data at run time.
+   [e 2a] A machine's answers must run longer or shorter than its model would give: The machine passes ~#:max-tokens~ to the LLM client that serves it, and the plan still names no model.
+   [e 2b] A piece of work should check its own result: Wrap it in a workstation with an inspection.
+   [e 2c] What reads or routes on a part needs its fields known: Planner writes a structured LLM machine there, declaring its part's structure.
+   [e 2d] A machine no resident planner's workcell encloses reads stone-goal, stone-as-built, stone-running-totals or stone-refused-revises: Stone refuses the plan (DD-5, UI-c528).
+   [e 3a] Planner routes work into the middle of a workcell: Not expressible. A workcell is entered at its start (UI-zchg).
+   [e 3b] Only some of the branches should go on: Put a ~filter~ after the fan-in, with a workcell judging each branch, and read the parts it keeps. The judging workcell is the planner's own, producing a part other than ~false~ or ~null~ to keep a branch; an inspector, or a workstation whose primary is one, is refused as the predicate where it is written (UI-f13t) and so is a workcell whose part is always an object or a list (UI-4492) — a reject is a part, routed on with ~match-on~. A branch that could not be built is a failure: the workcell holding the ~filter~ ends its task and is reworked where a max rework is addressed to it, and otherwise the failure goes to the workcell around it, and fails the job where nothing reworks it (BR-214).
+   [e 3c] A branch depends on something further back than the previous step: ~match-on~ names it by its words, the first one a workcell enclosing the branch places upstream, a dot for each workcell below that. A machine needing one reads it the same way, resolved from where its binding is written.
+   [e 3d] Planner names an instance not on every route to its reader — one in a sibling branch of a ~fan-out~, one on a branch of a ~match-on~ that not every route takes, or, inside the workcell a ~loop~ runs, one placed after the reader or the loop's exit condition — a word no workcell enclosing the reader places upstream, or a word naming no instance within the one before it: A compile error, before anything runs (UI-4dwg, UI-jepz, UI-85j0), wherever the name is written — in a ~match-on~, in a ~fan-in~, in what a machine reads, or in a workcell's ~#:result~. Where a part made on one branch of a ~match-on~ is wanted, write its reader inside that branch; where what follows the ~match-on~ must run whichever branch was taken, have the workcell holding the ~match-on~ declare a result whose position names the branch's instance, ~null~ where the branch was not taken, and read the workcell.
+   [e 3e] Planner places a machine as a combinator's work: Refused; a combinator's work is a workcell (UI-8aj2). Written in a ~define-workcell~'s body, a machine is that workcell's work, and written in a plan's body, the work of the process plan's outermost workcell, placed under its own word; Stone writes no workcell around a machine the planner placed.
+   [e 3f] Some work must finish before other work starts: The planner writes it in a ~sequence~, in the order it must run.
+   [e 3g] Branches that did not come from one fan-out must converge: The planner names them in a ~fan-in~.
+   [e 3h] Pieces of work need not wait on one another: The planner writes them in a ~fan-out~.
+   [e 3i] A machine should know what its workcell reported the last time it ran — the previous pass of a ~loop~, or the failed task a rework follows: The machine reads the workcell it stands in by its word, the word its definition gives it, among the names its definition declares or by a binding where it is placed, and is given the workcell's previous task at the same operation, a ~loop~'s passes and the workcell's reworks alike: its type, success or failure, ~null~ in the workcell's first task; and its part, each position of a declared result filled with this task's part where the instance it names is placed upstream of the reader, and with the previous task's part otherwise, ~null~ where there is none; a workcell declaring no result gives what it reported in that task. One instance's part is read under the workcell's word, a dot and the instance's: this task's part where the instance is placed upstream of the reader, and the previous task's otherwise.
+   [e 4a] A workcell built from several instances should report one result, so that a ~loop~, ~map~ or ~reduce~ can run it, or a workstation's role hold it: Declare its result with ~#:result~. A workcell declaring its result reports one result wherever it is placed: its part its declared result filled, its type success, or failure where an instance within it failed, the failed instance's position holding its failure and a position not reached ~null~.
+   [e 4b] Planner writes ~#:result~ on a workstation: Refused where it is written (UI-5tef); a workstation's result is, on success, a success whose part is its primary's, and on failure the failure of the role that failed.
+   [e 4c] A location in ~#:result~ names no instance within the workcell: Refused before anything runs: a first word naming no instance within the declaring workcell is refused with UI-98ye, and a later word naming no instance within the one before it is refused with UI-85j0.
+   [e 5a] Planner names a model: Not expressible. Resource choice belongs to a production plan, not to the process plan (BR-108, BR-109, UI-4029, BR-102, BR-103, BR-110, UI-fxts, DD-104, UI-0y1x, UI-jb23).
+   [e 5b] Planner leaves an LLM machine's capability out, or gives one to a deterministic machine: Refused when the module compiles.
+# Define a machine | subfunction
+# Give a machine equipment | subfunction
+   primary_actor : Planner
+   stakeholders : ['Planner — to write a device that names the secret it needs and never holds its value; to touch the world with the whole of Racket and hand back a JSON value; to write a device once for every kind of machine that uses it, and have a model told what it does in the words it was written with; to give a model a skill whose text takes up its context only once the model asks for it', "to lose a cycle, not the machine's work, to a device that fails once."]
+   precondition : A process plan (Decompose a problem into a process plan), and a facility to release it in (Get a long job done without watching it step 1).
+   [s 1] Planner defines at least one device — a shell command, an HTTP call, a plain function — and attaches it to the machine as equipment.
+   [s 2] Stone attaches cost metering to each and hands back the machine's equipment.
+   [s 3] In a job, the machine commands its devices and performs each command, cycle after cycle, until it reports a result.
+   [e 1a] The device goes out to a rate-limited provider: Allocate it a pool in the facility, and its calls share that provider's budget with everything else allocated there in the same release (BR-102, BR-103, DD-101, IO-101, BR-102, UI-nbvz, UI-vbab, UI-9zhm, UI-nxcv, UI-vmn4, UI-8aj2, DD-102, IO-102, UI-7nwh, DD-104, UI-m57h, UI-sd8s, UI-vmn4, UI-8aj2, UI-5s22).
+   [e 1b] The device needs a secret to reach what it calls: The device declares the name; the facility it is released in holds the value (DD-101, IO-101, BR-102, UI-nbvz, UI-vbab, UI-9zhm, UI-nxcv, UI-vmn4, UI-8aj2, UI-p12f).
+   [e 1c] The device fails when it is called: Stone writes the cost entry and hands the device fault to the machine as the outcome of its command, and the machine decides what follows (UI-0v92, BR-230, IO-205).
+   [e 2a] Planner attempts to omit metering: Not expressible. Metering cannot be stripped off (BR-230, IO-205).
+   [e 3a] The operator interrupts the release, or a breach holds the job, while a machine is cycling: Interrupted, it starts no further commands, stops its devices, and loses the cycle it had not checkpointed (PERF-1, BR-221, BR-222, UI-s0xa); stopped by a breach, it halts at its next checkpoint, and nothing further starts (step 4).
+   [e 3b] A deterministic machine commands a device it does not have: The machine faults (UI-04qg, Fix what stopped a job).
+   [e 3c] An LLM machine's model asks for a device it does not have, or gives arguments the device does not take: The model is told, as the outcome of that call, and asks again (UI-04qg, UI-smh2, UI-hnc5).
+   [e 3d] A deterministic machine gives an argument the device does not take: The machine faults (UI-smh2, Fix what stopped a job).
+   [e 3e] An LLM machine's task reaches its #:max-cycles: It reports a failure, which its workcell reworks where a max rework is addressed to it.
+# Define a workstation that checks its own work | subfunction
+# Define a workcell | subfunction
+# Write a workcell's routing | subfunction
+# Have a resident planner assess a workcell | user goal
+   context_of_use : "Investigations that may not converge. The resident planner catches the loop producing successful results while going nowhere."
+   scope : Stone (system, black-box).
+   primary_actor : Operator.
+   precondition : a process plan, each workcell to be addressed placed under a word.
+   [s 1] Operator *defines a resident planner*: a word, and the one workcell that is the planner (Define a resident planner; DD-1, IO-1).
+   [s 2] Operator declares the resident planner in the facility, under #:resident-planner (DD-101).
+   [s 3] Operator allocates, in the facility, each capability the machines within the planner's workcell require (BR-110, UI-fxts, DD-104, UI-m57h).
+   [s 4] Operator addresses the resident planner to a workcell, in the production plan, under a word of its own (DD-102, IO-102, DD-103).
+   [s 5] Operator declares the max revise for that word (DD-2, IO-2).
+   [s 6] Operator addresses interlocks and declares a max rework for the planner's word, and for a workcell within the planner's workcell from that word down (BR-107, BR-114).
+   [s 7] Stone validates the resident planner, the facility and the production plan where each is written.
+   [e 1a] The resident planner is written with no workcell, or with a second: Stone refuses it (DD-1, UI-2x4b).  NOTE: names Define a resident planner 2a (DD-1, UI-2x4b).
+   [e 1b] Its position names other than a workcell reporting one result: Stone refuses it (DD-1, UI-8aj2).  NOTE: names Define a resident planner 2b (DD-1, UI-8aj2).
+   [e 1c] It is written with a keyword, names a workcell no form above it defines, or holds other than a name: Stone refuses it (DD-1, UI-5tef, UI-vmn4, UI-5bjc).  NOTE: names Define a resident planner 2c, 2d, 2e (DD-1, UI-5bjc, UI-5tef, UI-vmn4).
+   [e 4d] The workcell is within a `map`, `filter`, `reduce` or `loop`: Stone refuses the release (DD-6, UI-pcey); the Operator addresses the workcell around it.
+   [e 4e] The address is a structured LLM machine's or an LLM inspector's: Stone refuses the release (DD-6, UI-8zk3).
+   [e 4f] The workcell is a workstation that fills another workstation's role: Stone refuses the release (DD-6, UI-ha0v, UI-8zk3); the Operator addresses the workstation whose role it fills.
+   [e 6a] No interlock is addressed to the planner's word: the planner spends on a ledger of its own, which an interlock addressed to a workcell of the work does not read (BR-28, BR-30).
+   [e 7a] The facility's #:resident-planner names other than a resident planner, one defined below the facility, or one its module does not define: Stone refuses the facility (DD-101, UI-8aj2, UI-vmn4).
+   [e 7b] No allocation the facility writes for the planner allocates a capability a machine within the planner's workcell requires: Stone refuses the facility (BR-110, UI-fxts).
+   [e 7c] Two allocations the facility writes for the planner declare one capability: Stone refuses the facility (DD-104, UI-0y1x).
+   [e 7d] An allocation the facility writes for the planner, or its #:fallback, names a resource the facility does not declare: Stone refuses the facility (DD-104, UI-m57h).
+   [e 7e] The #:fallback of an allocation the facility writes for the planner names a resource the facility declares as other than an LLM client, names no LLM client, is written on an allocation declaring a device, or is written more than once: Stone refuses the facility (DD-104, UI-0wqb, UI-z3yg, UI-5tef, UI-fjaj).
+   [e 7f] The production plan addresses a resident planner other than the one the facility declares: Stone refuses the production plan (DD-102, UI-sd8s).
+   [e 7g] The resident planner is written without its workcell: Stone refuses the production plan (DD-102, UI-7nwh).
+   [e 7h] The address the resident planner is addressed to reaches nothing: Stone refuses the production plan (DD-103, UI-yx5b).
+   [e 7i] A max revise is written as other than a whole number from 0, is written twice for one word, or names a word no resident planner is addressed under, or a resident planner is addressed with no max revise: Stone refuses the production plan (DD-2, UI-01gq, UI-20ap, UI-yx5b).
+   [v 1] the planner's workcell decides by a deterministic machine, or by a structured LLM machine (IO-4, IO-5).
+   [v 1] the planner's workcell is a workstation with an inspection and, optionally, a diagnosis (BR-33, BR-23, BR-24).
+   [v 3] An allocation the facility writes for the planner names a fallback (Name an allocation's fallback; DD-104).
+   [v 4] One resident planner is addressed under two words (BR-29).
+   [v 4] Addressed to a workcell whose routing a process plan writes (BR-1), or to a workstation (BR-35, BR-39).
+   [v 4] One resident planner addressed under two words: each takes its max rework from its own word, and counts its reworks on its own (BR-114).
+   [v 6] A tokens interlock (BR-30) or a revisions interlock (BR-31) is addressed to the planner's word.
+# Define a resident planner | subfunction
+   [s 1] Operator writes define-resident-planner with a word and the one workcell that is the planner, named or written in place (DD-1, IO-1).
+   [s 2] Stone validates the resident planner where it is written (DD-1).
+   [e 2a] The resident planner is written with no workcell, or with a second: Stone refuses it (DD-1, UI-2x4b).
+   [e 2b] The planner's position names, or holds written in place, other than a workcell reporting one result: Stone refuses the resident planner (DD-1, UI-8aj2).
+   [e 2c] The planner's position holds other than a name: Stone refuses the resident planner (DD-1, UI-5bjc).
+   [e 2d] It is written with a keyword: the plan language refuses it (DD-1, UI-5tef).
+   [e 2e] It names a workcell, or its workcell applies one, that no form above it defines: Stone refuses the resident planner (DD-1, UI-vmn4).
+   [v 1] The planner's workcell decides by a deterministic machine, whose #:fn builds its answer (IO-4), or by a structured LLM machine declaring resident-planner-part (IO-5).
+   [v 1] The planner's workcell is a workstation with an inspection and, optionally, a diagnosis (BR-33).
+   [v 1] A machine within the planner's workcell reads stone-goal, stone-as-built, stone-running-totals or stone-refused-revises (DD-5).
+# Write a production plan for a process plan | user goal
+   scope : Stone (system, black-box).
+   primary_actor : Operator.
+   stakeholders : ['Operator: "to write the resources once, in the facility, and release as many production plans against them as they write"; "to have a job missing a secret refused at release, not at the first call that needs it, hours in" (Get a long job done without watching it).', 'Planner: a process plan left untouched. "Resource choice belongs to a production plan, not to the process plan".']
+   precondition : a process plan (Decompose a problem into a process plan).
+   [s 1] Operator declares, in a facility, the LLM clients, the pools and the secrets every job released from it shares (DD-101, written as IO-101).
+   [s 2] Operator writes a production plan in the facility's module, naming its one process plan, and the facility holds it (DD-102, written as IO-102).
+   [s 3] Operator allocates the facility's resources to each capability and device of the process plan, each allocation written with the whole address of its workcell first (DD-104, DD-103, IO-102, BR-105, BR-108, BR-110).
+   [s 4] Operator *declares the max rework* of each workcell that may rework (Declare a workcell's max rework).
+   [s 5] Operator *addresses an interlock* to each workcell to be held to a limit (Address an interlock to a workcell; DD-201, IO-201).
+   [s 6] Operator *subscribes* what should receive what the job publishes (Subscribe to what a job publishes; PERF-3).
+   [s 7] Stone validates the facility and the production plan where they are written (DD-101, DD-102).
+   [e 6a] A resident planner is wanted: Have a resident planner assess a workcell.
+   [e 7a] The facility names one resource more than once: Stone refuses the facility (DD-101, UI-nbvz).
+   [e 7b] A position of the facility holds a value it does not take, such as a credential written as text in a secret's source: Stone refuses the facility (DD-101, UI-vbab).
+   [e 7c] An LLM client draws on a pool, or its #:auth names a secret, that the facility does not declare: Stone refuses the facility (DD-101, UI-9zhm, UI-nxcv).
+   [e 7d] The facility's #:production-plans names a production plan defined below the facility, nothing its module defines, or other than a production plan: Stone refuses the facility (DD-101, UI-vmn4, UI-8aj2).
+   [e 7e] The production plan's #:process-plan names a process plan defined below it, nothing its module defines, or other than a process plan: Stone refuses the production plan (DD-102, UI-vmn4, UI-8aj2).
+   [e 7f] No workcell enclosing a machine is allocated the capability it requires: Stone refuses the production plan (BR-110, UI-fxts).
+   [e 7g] An allocation, or its #:fallback, names a resource the facility does not declare: Stone refuses the production plan (DD-104, UI-m57h).
+   [e 7h] An allocation's #:fallback names a resource the facility declares as other than an LLM client, names no LLM client, is written on an allocation declaring a device, or is written more than once: Stone refuses the production plan (DD-104, UI-0wqb, UI-z3yg, UI-5tef, UI-fjaj).
+   [e 7i] Two allocations addressed to one workcell declare one capability: Stone refuses the production plan (DD-104, UI-0y1x).
+   [e 7j] An allocation, a max rework, an interlock or a resident planner is written without its workcell: Stone refuses the production plan (DD-102, UI-7nwh).
+   [e 7k] A workcell position holds other than words joined by dots: Stone refuses the production plan (DD-103, UI-01gq).
+   [e 7l] An address other than one from a resident planner's word down reaches nothing (BR-104, BR-101): Stone refuses the production plan (DD-103, UI-yx5b).
+   [e 7m] Two max reworks reach one workcell of the process plan (BR-101): Stone refuses the production plan (DD-105, UI-28es).
+   [e 7n] A max rework's count is other than a whole number from 0: Stone refuses the production plan (DD-105, UI-01gq).
+   [v 1] An LLM client that names a pool, or none (BR-102).
+   [v 1] A facility written with no resources, no resident planner and no production plans: (define-facility bare) (DD-101).
+   [v 3] An allocation addressed to the process plan's outermost workcell, reaching every instance within the plan, or to one workcell by its whole address; one of two instances of one instance definition is addressed under its own word (BR-105, BR-106).
+   [v 3] An allocation with a fallback (Name an allocation's fallback), or without one (DD-104).
+   [v 4] no max rework addressed to a workcell gives it a max rework of 0 (BR-111).
+   [v 4–6] max reworks, interlocks and subscribers may each be left out (DD-102, IO-102).
+   [v 5] the default breach check, or one the Operator writes.
+# Address an interlock to a workcell | subfunction
+   [s 1] Operator writes, in the production plan's #:interlocks, the address of the workcell, a meter, a limit and, where wanted, a breach check (DD-201, IO-201).
+   [s 2] Stone validates the interlock with the production plan (DD-201).
+   [e 2a] The meter is other than tokens or revisions, the limit other than a number, or the breach check other than a name or a procedure written in place: Stone refuses the production plan (DD-201, UI-01gq).
+   [v 1] The interlock is addressed to one workcell by its whole address, to the process plan's outermost workcell (BR-202), or to a resident planner by its word; its meter is tokens or revisions; its breach check is left out (BR-208), named, or written in place (IO-202).
+# Declare a workcell's max rework | subfunction
+   [s 1] Operator writes, under #:max-rework, the workcell's whole address and a whole number from 0 (DD-105, DD-103, IO-102).
+   [s 2] Stone gives the workcell that count as its max rework, and reaches no other workcell with it (BR-111).
+   [v 1] No max rework addressed to the workcell: its max rework is 0, whatever is addressed to the workcells enclosing it (BR-111).
+   [v 1] Addressed to a structured LLM machine or an LLM inspector: its tasks are counted whole (BR-113).
+   [v 1] Addressed to a resident planner's word, or from that word down (BR-114, BR-107).
+   [v 1] Addressed to the workcell a loop runs: reworks are counted, passes are not (BR-112).
+# Name an allocation's fallback | subfunction
+   [s 1] Operator writes #:fallback after the LLM clients of an allocation declaring a capability, naming the fallback's LLM clients in their order (DD-104, IO-102).
+   [v 1] The facility writes the fallback on an allocation for its resident planner, the same way (DD-101, IO-101).
+   [v 1] The allocation names no fallback: once its workcell's max rework is spent, the failure is reported to the workcell enclosing it (BR-128).
+# Subscribe to what a job publishes | subfunction
+   [s 1] Operator writes each subscriber in the production plan's #:subscribers, e.g. #:subscribers [(dashboard "https://dash.local")].
+   [s 2] At each release Stone builds and attaches the subscribers, then publishes the built-in events to the bus: stone-release-started, the journalled entries, the running totals, warnings and stone-release-ended (IO-205, IO-206, IO-207, BR-230, BR-235).
+   [e 2a] A subscriber raises as it is built: Stone runs the job without it and writes UI-b3tv where the release was run.
+   [e 2b] 1024 events wait for a subscriber: Stone offers it no event until fewer wait (PERF-3).
+   [e 2c] A subscriber raises on what it receives, or does anything else with it: the job runs and resumes the same (BR-236).
+# Get a long job done without watching it | user goal
+   context_of_use : "Two hundred papers to screen and extract from, running overnight, on a fixed budget."
+   scope : Stone (system, black-box).
+   primary_actor : Operator.
+   stakeholders : ['Operator: "to know afterwards which LLM client and pool served each call"; "to hand a job\'s directory … to somebody without handing them a credential"; "to have an interrupted release end within seconds, whatever its devices are doing".', 'Reviewer: "to read what each job did beside what its plan told it to do".']
+   precondition : a facility holding a production plan.
+   trigger : Operator releases a job.
+   minimal_guarantee : When a release ends, however it ended, its job's journal is closed.
+   [s 1] Operator releases a job, naming a facility's module, a facility that module defines, a production plan that facility holds, and a job id (DD-106, called as IO-103); once the release's subscribers are attached, and before anything else the release does, Stone publishes stone-release-started (IO-207).
+   [s 2] Stone validates the facility, the resident planner it declares, and the production plan against the facility and its process plan (DD-101, DD-1, DD-102).
+   [s 3] Stone appends the release entry first (DD-107) and, where the release begins the job and validates, revision 0 after it (DD-108, BR-127, written and published as IO-104). The job's record is one directory of the journals directory (BR-223, DD-204, IO-203), holding the job log and a complete tree of the process plan's source text for revision 0 and each later revision.
+   [s 4] Operator stops watching.
+   [s 5] Stone walks the process plan, serving each model call by its allocation and under its LLM client's pool (BR-108, BR-109, BR-102, BR-103). Each task that starts gets its edge entries (BR-229); each entry is one line of the job log (DD-401, IO-401, BR-225, BR-227, BR-228, BR-237, BR-238); Stone publishes each entry of a published kind as it journals it (BR-230, IO-205), the running totals (BR-301, IO-206) and each warning (BR-241), whatever subscribes and whatever subscribers do (PERF-3, BR-235, BR-236); Stone checks the interlocks due (Check the interlocks due).
+   [s 6] Stone publishes stone-release-ended naming the job and the job state its journal records (IO-207), and waits for what it published to reach its subscribers (PERF-2).
+   [e 1a] The module does not define the facility the release names: Stone refuses the release (DD-106, UI-thg5).
+   [e 1b] The name the release gives is bound to a value that is not a facility: Stone refuses the release (DD-106, UI-szq1).
+   [e 1c] The facility the release names was not written with define-facility: Stone refuses the release (DD-106, UI-80gh).
+   [e 1d] The facility does not hold the production plan the release names: Stone refuses the release (DD-106, UI-y6xv).
+   [e 2a] The release does not validate: Stone refuses the release with every failure found, each one of 2c to 2r; the Operator fixes what stopped the job (Fix what stopped a job). Stone publishes stone-release-ended with the reason refusal (IO-207); where it is the production plan's subscribers that are refused, Stone publishes nothing for the release (UI-01gq).
+   [e 2b] A subscriber raises as it is built: Stone runs the job without it and writes UI-b3tv where the release was run.
+   [e 2c] The facility names one resource more than once: Stone refuses the release (DD-101, UI-nbvz).
+   [e 2d] A position of the facility holds a value it does not take: Stone refuses the release (DD-101, UI-vbab).
+   [e 2e] An LLM client draws on a pool, or its #:auth names a secret, that the facility does not declare: Stone refuses the release (DD-101, UI-9zhm, UI-nxcv).
+   [e 2f] The facility's #:production-plans or #:resident-planner names something defined below the facility, nothing its module defines, or other than a production plan or a resident planner: Stone refuses the release (DD-101, UI-vmn4, UI-8aj2).
+   [e 2g] No workcell enclosing a machine is allocated the capability it requires, or no allocation the facility writes for its resident planner allocates one a machine within the planner's workcell requires: Stone refuses the release (BR-110, UI-fxts).
+   [e 2h] Two allocations addressed to one workcell, or two the facility writes for its resident planner, declare one capability: Stone refuses the release (DD-104, UI-0y1x).
+   [e 2i] An allocation, or its #:fallback, names a resource the facility does not declare: Stone refuses the release (DD-104, UI-m57h).
+   [e 2j] An allocation's #:fallback names a resource the facility declares as other than an LLM client, names no LLM client, or is written on an allocation declaring a device: Stone refuses the release (DD-104, UI-0wqb, UI-z3yg, UI-5tef).
+   [e 2k] The production plan addresses a resident planner other than the one the facility declares: Stone refuses the release (DD-102, UI-sd8s).
+   [e 2l] An address reaches nothing, one from a resident planner's word down among them (BR-101): Stone refuses the release (DD-103, UI-yx5b).
+   [e 2m] Two max reworks reach one workcell, a resident planner among them (BR-101): Stone refuses the release (DD-105, UI-28es).
+   [e 2n] The production plan addresses a resident planner to a workcell within a map, filter, reduce or loop: Stone refuses the release (DD-6, UI-pcey); the Operator addresses the workcell around it.
+   [e 2o] The production plan addresses a resident planner to a structured LLM machine or an LLM inspector: Stone refuses the release (DD-6, UI-8zk3).
+   [e 2p] The production plan addresses a resident planner to a workstation that fills another workstation's role: Stone refuses the release (DD-6, UI-ha0v).
+   [e 2q] A resident planner is addressed with no max revise, or a max revise is written twice for one word, names a word no resident planner is addressed under, or is written as other than a whole number from 0: Stone refuses the release (DD-2, UI-20ap, UI-yx5b, UI-01gq).
+   [e 2r] A subscriber position of the production plan holds a value it does not take: Stone refuses the release (UI-01gq) and publishes nothing for the release (IO-207).
+   [e 3a] More than one directory of the journals directory names the job: Stone refuses to open the job's journal with UI-t427 (BR-223).
+   [e 3b] Another release holds the job's journal open: Stone refuses the opening with UI-yvpe (BR-224); a subscriber receives stone-release-started, then stone-release-ended (IO-207).
+   [e 4–5a] Operator interrupts the release: Interrupt a release; the release ends with UI-s0xa and the job still running; Recover a job whose process died partway.
+   [e 5a] A model call comes back with no answer: Stone makes the same call to the next LLM client the allocation names (BR-109); rejoin at 5.
+   [e 5a1] No LLM client the allocation names answers: Stone raises a model call fault (BR-109, UI-4029).
+   [e 5b] A workcell's task fails, or its inspection rejects it: Stone *reworks the workcell* (Rework a workcell), counting the rework against the workcell's max rework (BR-111, BR-112); rejoin at 5.
+   [e 5c] A workcell fails with its max rework spent, and its allocation names a fallback it is not under: Stone *starts the workcell again under its allocation's fallback* (Start a workcell again under its allocation's fallback; BR-128); rejoin at 5.
+   [e 5d] A resident planner's consultation falls due (BR-1, BR-2, BR-34 to BR-38): Stone consults the resident planner (Consult a resident planner); rejoin at 5, or the job fails or is held as that use case ends.
+   [e 5e] An interlock due (BR-303) breaches (Check the interlocks due 1a): Stone holds the job at the breach (Hold the job at a breach); the release ends with the job held and UI-ejqh; Fix what stopped a job.
+   [e 5f] A workcell fails and no rework follows, of it or of a workcell enclosing it, or an operation that does not run fails: Stone fails the job (BR-214), journals the fail entry apart from the as-built (BR-239, BR-240, BR-215, BR-216), takes the task where the failure began as scrap (BR-217), starts no operation (BR-210), and ends the release with the job failed and UI-1bw2 (BR-211); Fix what stopped a job.
+   [e 5g] A machine raises: Stone raises a machine fault in its place (BR-218), journals a fault entry at the machine's task address (BR-219), and ends the release with the job failed and UI-7atn, whether or not a breach held the job (BR-211); Fix what stopped a job.
+   [e 5h] The process dies: Recover a job whose process died partway.
+   [e *a] Something raises during the release: release-wait raises it (IO-103); a breach that holds the job raises UI-ejqh.
+   [v 1] A release that begins the job, its journal holding no revision entry, or one that resumes it (BR-125); the job's active revision is the one its latest revision entry names (BR-124).
+   [v 3] A release that neither begins its job nor revises it appends no revision entry and writes no source text (BR-126).
+# Rework a workcell | subfunction
+   [s 1] Stone counts the rework against the workcell's max rework: n allows n reworks, and no pass of a loop is counted (BR-111, BR-112, BR-113, BR-114).
+   [e 1a] No max rework is addressed to the workcell: its max rework is 0, and its first failed task is its last (BR-111).
+   [e 1b] The workcell's max rework is spent, and its allocation names a fallback it is not under: Stone *starts the workcell again under its allocation's fallback* (Start a workcell again under its allocation's fallback; BR-128).
+   [e 1c] The workcell's max rework is spent, and the allocation addressed to it names no fallback: Stone reports its failure to the workcell enclosing it (BR-128).
+# Start a workcell again under its allocation's fallback | subfunction
+   trigger : A workcell fails with its max rework spent (BR-111), and the allocation addressed to it, or one the facility writes for its resident planner, names a fallback it is not under (BR-128, DD-104).
+   trigger_cites : ['BR-111', 'BR-128', 'DD-104']
+   [s 1] Stone starts the workcell on a further task under the allocation's fallback, and writes that it began so in the task's first work entry (BR-128, BR-123).
+   [s 2] Stone serves each model call the allocation serves by the fallback's LLM clients, the first then the next on no answer (BR-117), and each call a nearer allocation serves by that allocation's (BR-118).
+   [s 3] Stone counts the workcell's max rework from zero again, and *reworks the workcell* under the fallback where a task fails (Rework a workcell; BR-119).
+   [s 4] The workcell's task succeeds, and the workcell is under the fallback for no task beyond those its max rework counts together (BR-120).
+   [e 2a] No LLM client of the fallback answers a model call: Stone raises a model call fault (BR-109; UI-4029, naming the fallback's clients).
+   [e 3a] The workcell's max rework is spent again under the fallback: Stone reports its failure to the workcell enclosing it (BR-128).
+   [v 1] The workcell is a resident planner's, and the allocation one the facility writes for the planner: the further task is of the planner's workcell, within the consultation (BR-128).
+# Consult a resident planner | subfunction
+   trigger : A consultation of a resident planner falls due (BR-1, BR-2, BR-34, BR-35, BR-36, BR-37, BR-38).
+   trigger_cites : ['BR-1', 'BR-2', 'BR-34', 'BR-35', 'BR-36', 'BR-37', 'BR-38']
+   [s 1] Stone starts nothing further within the workcell the planner is addressed to (BR-3), and starts the planner's workcell on its first task of the consultation (BR-5, DD-7).
+   [s 2] Stone gives the machines within the planner's workcell what they read (DD-5, BR-6 to BR-9, IO-7).
+   [s 3] The planner's workcell produces ok as the part of its success (DD-3, IO-3).
+   [s 4] Stone ends the consultation and journals an assess entry.
+   [s 5] Stone carries on the workcell the planner is addressed to, under the revision the consultation made where it made one.
+   [e 1a] Another planner's consultation is under way: this one waits, and starts in the order it fell due once that one has ended and any revision entry it made is appended (BR-4).
+   [e 1b] The job fails or is held as the consultation falls due: Stone does not start it; it is made at that seam when the job is next released, before anything further in its workcell starts (Recover a job whose process died partway 3e).
+   [e 3a] The planner's workcell produces a revise (DD-3): Stone counts it toward revisions (BR-25), publishes the running totals (BR-301, IO-206), and:
+   [e 3a1] Stone lets an operation, a map, a filter, a reduce or a loop already running beside the planner's workcell run to its end, and starts nothing else.
+   [e 3a2] Stone checks the revise in five stages (DD-8, BR-11): the revise itself (DD-4), against the job's tree (BR-12, BR-13), loading the revised plan (BR-14), the process plan validator (BR-15), and against the active revision, the production plan and the journal (BR-16 to BR-20, DD-6).
+   [e 3a2a] The revise is refused, and the max revise allows another (BR-32): Stone enters every failure found in one refusal (DD-8), appends one refused-revise entry (BR-21) and checks the interlocks due (Check the interlocks due) before the refusal reaches the planner, takes the task as scrap (BR-22), makes the refusal a failure of that task (BR-23) and reworks the planner's workcell (BR-24); back to 3.
+   [e 3a2b] The revise is refused once the planner's count has reached its max revise (BR-32): Stone appends the refused-revise entry, ends the consultation with a failure, its part the refusal's text, and fails the job, the fail entry naming the consultation (DD-7, IO-6). The use case ends in failure.
+   [e 3a3] Stone appends the revision entry, writing the resident planner and the workcell it is addressed to as its author and the revision reason its revise carried, and publishes it as stone-revision (DD-108, BR-127, IO-104).
+   [e 3a3] Stone accepts the revise: it ends the consultation, then appends the revision entry, checks the interlocks due (Check the interlocks due), and runs the job under the revision it names from then (BR-305); rejoin at 5.
+   [e 3a3a] A breach lands at the checkpoint where the planner's workcell produced the revise Stone accepts: Stone holds the job once the revision entry is appended (BR-27; Hold the job at a breach).
+   [e 3b] The planner's workcell reports a success whose part is neither ok nor a revise: Stone ends the release (DD-3, UI-129y).
+   [e 3c] The planner's workcell reports a failure: Stone fails the job. The use case ends in failure. The planner's workcell fails: Stone fails the job (BR-214), journals the fail entry a resident planner's workcell is given (BR-239, BR-238), and ends the release with UI-1bw2 in its consult: pairing.
+   [e 3c] The planner's workcell fails: Stone *reworks* it within the max rework addressed to the planner's word (BR-114), then *starts it again under the fallback* of an allocation the facility writes for the planner (Start a workcell again under its allocation's fallback; BR-128).
+   [e 3d] The planner's workcell is a workstation with an inspection, and the inspection rejects the ok or the revise its primary produces: Stone reworks the primary; nothing is checked and nothing journalled for the consultation (BR-33); back to 3.
+   [e 3e] A structured LLM machine declaring resident-planner-part gets an answer that parses as neither an ok nor a revise: its conversation gains a user message carrying UI-9bq0, and its next cycle asks its model again (IO-5).
+   [e 5a] The planner is addressed to a workstation, its revise was accepted, and every role is defined as before: the workstation carries on from the seam under the new revision; its attempt carries on, every task within it stands, and its reworks stay as counted (BR-40).
+   [e 5b] The planner is addressed to a workstation, its revise was accepted, and a role is not defined as before: Stone takes every attempt's tasks as scrap and starts the workstation over under the next number (BR-40, BR-41, BR-42); at the consultation at the workstation's end, it starts over instead of its result entering the as-built.
+   [e *b] The process dies during the consultation: on the next release the consultation resumes or is scrap (Recover a job whose process died partway 3f to 3l).
+   [e *c] The task of a workcell the planner is addressed to, or stands within, fails while the consultation is under way: Stone halts each machine running within the planner's workcell at its next checkpoint and journals each halt naming the machine, the same entry whatever halted the machine; the halted consultation is WIP (BR-49, BR-50), and scrap once a later task of that workcell reaches its seam, where consultation 1 of that task is made (BR-51).
+# Hold the job at a breach | subfunction
+   trigger : An interlock due (BR-303) breaches (BR-207, BR-208).
+   trigger_cites : ['BR-303', 'BR-207', 'BR-208']
+   [s 1] Stone journals the breach entry and the hold entry, and holds the job, wherever the interlock is addressed (BR-209, DD-401, IO-401).
+   [s 2] Stone starts no further operation; each machine still running halts at its next checkpoint (BR-210).
+   [s 3] The release ends with the job held, and Stone gives UI-ejqh (BR-211).
+   [e 1a] The interlock has already breached in this release: Stone journals no further breach of it (BR-213).
+   [e 3a] A failure or a machine fault failed the job in the same release: the release ends with the job failed, each giving its own message (BR-211, UI-ejqh, UI-1bw2, UI-7atn).
+   [v 3] UI-ejqh is prefixed run-machine:, release: or consult:, by the occasion on which the interlock was due (BR-303).
+# Interrupt a release | subfunction
+   primary_actor : Operator
+   [s 1] Operator interrupts the release.
+   [s 2] Stone starts no further operation.
+   [s 3] Stone breaks each device call still running.
+   [s 4] Each broken device call ends within five seconds, and Stone gives back the place it held in its pool (PERF-1).
+   [s 5] Stone closes the job's journal once every operation it started has stopped, having journalled nothing of a cycle that had not reached its checkpoint (BR-221) and no change of the job's state (BR-222).
+   [s 6] Stone ends the release with UI-s0xa.
+   [e 1a] A machine is deciding: Stone starts none of the commands that decision gives.
+   [e 4a] A device call Stone broke is still running five seconds after the break: Stone ends it where it stands (PERF-1).
+# Check the interlocks due | subfunction
+   primary_actor : Operator (absent)
+   trigger : An interlock is due (BR-303).
+   trigger_cites : ['BR-303']
+   [s 1] Stone checks every interlock due (BR-303, BR-212), applying its breach check (BR-208) to the reading at the interlock's workcell and to its limit (BR-207, BR-201, DD-202).
+   [s 2] Each breach check answers true; Stone goes on from the step that made the interlocks due (BR-304, BR-305, BR-306).
+   [e 1a] A breach check answers false: Stone holds the job at the breach (Hold the job at a breach).
+   [e 1b] No interlock has breached, and a breach check raises or answers other than true or false: Stone ends the release with the job still running, with UI-1rzz (DD-201, IO-202).
+# Fix what stopped a job | user goal
+   primary_actor : Operator
+   stakeholders : ['Operator — to read a stopped job at the grain its cause is at, from one entry per workcell down to each of its tasks, and to trace any part back to the parts it was made from', 'to read a refused production plan or facility in the same words whether it was refused as written or at release', 'to find a part in the journal by searching for what the machine returned', 'to read what a device raised with no credential in it', 'to read first, of everything that stopped a release, what takes most to recover from, and to see in one release everything that stopped it', 'to read which machines a hold or a failure halted.']
+   precondition : A release has ended with the job failed or held, or a release was refused (Get a long job done without watching it, Recover a job whose process died partway, Resume a job under a plan you have since edited).
+   [s 1] The release ends, and the operator reads what stopped it: the message names each instance it concerns by its address, and each task by its task address, outermost first.  NOTE: what the operator reads is UI-ejqh, UI-1rzz, UI-1bw2, UI-7atn or UI-s0xa, or more than one of them (BR-211).
+   [s 2] Operator finds that place in the process plan by following the address down from the plan.
+   [s 3] Operator reads the job's journal at that place: each task of a reworked workcell in the as-built, the failed tasks a further task of the workcell followed among them, a rework or the task its allocation's fallback started, and the failure that failed the job, or the fault, journalled apart (BR-239, DD-401, BR-240, BR-215).  NOTE: the failure that failed the job is the fail entry, and the fault the fault entry, each a line of the job log apart from the as-built (DD-401, IO-401, BR-215, BR-216, BR-239, BR-240, BR-219); a breach is the breach entry and the hold entry.
+   [s 4] Operator corrects the cause: the process plan, a machine's prompt or equipment, or the production plan.
+   [s 5] Operator releases the job again (Recover a job whose process died partway), under the edited plan where the plan changed (Resume a job under a plan you have since edited).
+   [e 1a] A machine raised: The release ends with the job failed by the fault, naming the machine by its address (BR-218, UI-7atn); the as-built holds nothing for that operation.
+   [e 1b] The release was refused: Nothing ran; the job log holds at most the release's own release entry, and no revision (DD-107); each validation failure names what the plan or production plan must change, by address where it names a place.
+   [e 1c] The job is held by a breach: What stopped it is a limit, not a fault. The operator raises the limit or leaves it, and releases again (Recover a job whose process died partway). Where the breach check could not answer, the release ended with the job still running and UI-1rzz; the operator corrects the breach check and releases again.
+   [e 1d] The job failed at a resident planner's max revise: the fail entry names the consultation (IO-6); the Operator raises the max revise for the planner's word, or corrects what the planner's workcell reads, and releases again (BR-47).
+   [e 2a] The place is inside a resident planner: The address begins with the word the production plan gave the planner and runs from there down (BR-107).
+   [e 4a] The operator interrupted the release: Nothing went wrong; the operator releases again unchanged, and the job picks up exactly where it stopped.
+# Recover a job whose process died partway | user goal
+   primary_actor : Operator
+   stakeholders : ['Operator — to pick a job up whenever they come back to it, with no window in which it had to be watched to stay recoverable.']
+   precondition : A journal exists for the job (Get a long job done without watching it).
+   [s 1] Operator releases the job again, naming its job id; its journal holds a revision entry, so the release resumes it (BR-125).
+   [s 2] Stone folds the job's journal, rebuilding the active revision, the as-built and the ledger. Stone folds the job log's last line whether or not a newline follows it, and begins its own appends on a new line (BR-226, BR-225); Stone publishes the running totals the fold counts (BR-301, IO-206) and checks the interlocks due (Check the interlocks due), and nothing starts before both (BR-306).
+   [s 3] Stone carries on each workcell's count from the tasks of it the journal holds, holds it to the max rework the new production plan addresses to the workcell, and takes each task as under its allocation's fallback where the count has passed that max rework (BR-115, BR-121).
+   [s 4] The job continues as Get a long job done without watching it.
+   [e 1a] Operator has edited the process plan since: A release resumes the job under the plan in the journal; to resume it under the edit, see Resume a job under a plan you have since edited.
+   [e 1b] The release does not validate: Stone refuses the release with every failure found, as at Get a long job done without watching it 2a (Get a long job done without watching it 2c to 2r).
+   [e 2a] Ledger already at limit: The job holds again immediately unless the new release raises the limit (BR-303, BR-306). Resume cannot reset spend, because the ledger folds the same file.
+   [e 2b] The job log's last line is an invalid entry: The release is refused, naming the line (UI-cjkx). The operator removes it and releases the job again. An invalid entry is not folded.
+   [e 2c] A line of the job log other than its last is an invalid entry: Stone refuses to read the job log with UI-5sfp (DD-204).
+   [e 2d] More than one directory names the job, or another release holds its journal open: as Get a long job done without watching it 3a, 3b (UI-t427, UI-yvpe).
+   [e 3a] No unrealized operation: The job was already complete; the release hands back its journal without any model call.
+   [e 3b] A machine faulted when the job was last released (Get a long job done without watching it 4c): It is performed again from its start, and what it spent the first time is scrap.
+   [e 3c] A failure failed the job when it was last released, and no revision has taken as new work the instance matched to the task that failed: Stone takes that failure again at the workcell where it began: it reworks that workcell, within the task of each workcell enclosing it that the journal shows was reached, where the max rework the new production plan addresses to it allows a further task, and reports the failure to the workcell enclosing it where it allows none (BR-115, BR-121). The task where the failure began is scrap, and its spend is counted as scrap in what the fold publishes and checks before anything runs (BR-217, BR-301, BR-306).
+   [e 3d] A WIP task is past every task the new production plan's max rework allows, under its allocation's fallback too: Stone does not resume it and takes it as scrap, and reports the failure of the workcell's last failed task to the workcell enclosing it (BR-116).
+   [e 3e] A consultation fell due as the job failed or was held: Stone makes it at that seam, before anything further in its workcell starts.
+   [e 3f] The journal holds a consultation's end, its assess entry or its revision entry: Stone does not consult the planner again about that seam (BR-43).
+   [e 3g] The journal shows a consultation begun and not ended, and it can resume (BR-44): Stone resumes it, keeping its number and its refused revises, each machine within the planner's workcell restored from its checkpoint, and holds its count to the max revise of the production plan it is released under (BR-45) before the planner's workcell runs.
+   [e 3g1] That max revise allows no other revise: Stone fails the job with the last refused revise, the fail entry naming the consultation (BR-45, IO-6).
+   [e 3h] A planner's last refused revise is journalled and has not reached its workcell: Stone reworks the planner's workcell with it (BR-23).
+   [e 3i] A revise was accepted and its revision entry never appended, and nothing its consultation rests on has changed (BR-44): Stone checks that revise again, as the planner's workcell produced it, against the active revision, before anything further in the planner's workcell starts and before the interlocks are checked at that release; where a breach is found, Stone holds the job once the revision entry is appended (BR-27).
+   [e 3j] A machine within a planner's workcell faulted when the job was last released: Stone consults the planner again at that seam.
+   [e 3k] The journal shows a consultation begun and not ended, and it cannot resume: it is scrap (BR-46); when its seam is reached again within the same task, Stone makes a new consultation there, taking the next number, no refused revise counted (BR-48).
+   [e 3l] A consultation was halted when a workcell's task failed, and a later task of that workcell reaches its seam: Stone makes consultation 1 of that task there, and the halted consultation is scrap (BR-51).
+   [e 3m] A consultation's failure at the max revise failed the job: where the new release's max revise allows a revise beyond those it counted, Stone makes a new consultation at its seam, taking the next number and counting them; where it allows none, Stone makes no consultation and the same failure fails the job again (BR-47).
+# See what a revision would do before releasing it | user goal
+   primary_actor : Operator
+   stakeholders : ['Operator — to know, before anything is appended, which finished work a revision keeps, which it redoes and why, and which it throws away; to find a rename that reads as new work while it is still an edit; to spend nothing finding out.']
+   precondition : A journal exists for the job (Get a long job done without watching it), and the operator has edited the process plan on disk since the job was begun (Decompose a problem into a process plan).
+   [s 1] Operator asks for the revision diff with what a release names: the facility's module, the facility, the production plan and the job id, and ~#:revise-plan #t~.
+   [s 2] Stone reads the job log as it stands, lays the edited plan over it, and answers the revision diff in four sections. Three are of instances, each in the order its plan is written, a workcell before the instances within it: the instances both plans place, each standing, moved from another address, new work and why, or scrap already; the instances only the edited plan places; and the instances only the journalled plan places, each removed; with the task id of each task that becomes scrap. The fourth is of the queued guardian messages, in the order they were queued, each staying queued, or not delivered and why. Nothing is appended and no journal is opened.
+   [s 3] Operator reads the diff against what they meant: the work they expected to keep stands or moved, and only what they changed, what reads it, and what failed and may now run again, is new work.
+   [s 4] Operator releases the job with #:revise-plan (Resume a job under a plan you have since edited); the revision entry carries the same revision diff (DD-108).
+   [e 1a] A revision diff is asked for against a revised plan that fails loading, the process plan validator, or the check against the active revision, the production plan and the journal: Stone refuses the revision diff with every failure found, and diffs nothing (BR-14 to BR-19).
+   [e 1b] A release is running the job: The diff is answered from the job log as it stands at that moment.
+   [e 1c] The job log's last line is an invalid entry: The diff is answered from the entries before it; the release at step 4 is refused until the line is removed (UI-cjkx).
+   [e 1d] The job has never been released: The diff is refused: there is nothing to diff with (UI-7keg).
+   [e 1e] The edited plan holds nothing after the work already done: The diff lists every instance as standing and says nothing follows the work already done; the release at step 4 would be refused (UI-vwnx), so the operator edits again.
+   [e 1f] Operator asks without ~#:revise-plan~: The diff is of the plan the job runs under, whatever is on disk: it says what releasing the job again would do where the production plan has changed since the last release, and is refused where it has not (UI-yn21). The operator asks again with ~#:revise-plan #t~.
+   [e 3a] Work the operator renamed reads as new work: Two instances of one definition both took new words in one revision, so neither can be told from the other and both are new work. The operator renames one of them per revision, and asks again.
+   [e 3b] A workcell the operator left alone reads as new work: Something it reads is redone, or it is a map's, a filter's, a reduce's or a loop's workcell with a change inside it, or a role of its workstation changed, or its failure failed the job and the max rework the production plan addresses to it allows a further task, or the fallback of the allocation addressed to it does; its new work lines say which, one to a why.
+   [e 3c] A queued guardian message is listed as not delivered: The revision makes its task scrap, leaves no LLM machine at the task address it names, or leaves its LLM machine not defined as before, and the line says which; the guardian sends it again after the release (Steer a machine while its job runs).
+   [e 3d] The diff is not what the operator meant: The operator edits the plan again and returns to step 1; nothing was appended.
+# Resume a job under a plan you have since edited | user goal
+   primary_actor : Operator
+   precondition : A journal exists for the job (Get a long job done without watching it), and the operator has edited the process plan as originally authored since it was begun (Decompose a problem into a process plan), having seen what the revision would do where they chose to (See what a revision would do before releasing it).
+   [s 1] Operator releases the job again with ~#:revise-plan~ and a ~#:revision-reason~ saying what prompted the edit.
+   [s 2] Stone folds the journal and lays the edited plan over it: each instance is matched to the task at its own task address, the rest by instance definition and inputs one to one, work the edit touched is scrap, and a WIP task that stands finishes under the revision it began under.
+   [s 3] Stone appends the revision entry, writing the release as its author and the release's #:revision-reason as its revision reason, with its revision diff and its matching, and publishes it as stone-revision (DD-108, BR-127, IO-104).
+   [s 4] The job continues as Recover a job whose process died partway from step 3.
+   [e 1a] Operator gives a reason without asking for the plan on disk, or the other way round: The release is refused (UI-5bsh).
+   [e 1b] The job has never been released: The release is refused; there is no plan to revise (UI-7keg).
+   [e 1c] The reason is the one the last revising release gave: A warning is published, and the release carries on (UI-c250).
+   [e 2a] The edited plan holds nothing that follows the work already done: The release is refused, naming the last operation done and the machine that ran it, each by its address (UI-vwnx). No revision entry is appended (DD-108, BR-127, IO-104), only the release entry (DD-107); the operator edits again (Fix what stopped a job), or releases without ~#:revise-plan~ (Recover a job whose process died partway).
+   [e 2b] The production plan does not validate against the edited plan: an allocation, a max rework, an interlock or a resident planner names an address the edit no longer places: Stone refuses the release, as at Get a long job done without watching it 2l (DD-103, UI-yx5b).
+   [e 2c] The edit changed a role of a workstation a resident planner is addressed to, or what the machine in that role reads: every attempt's tasks are scrap and the workstation starts over under the next number, its max rework counted afresh (BR-40).
+   [e 2d] The edit gave an instance a new word: its work moves with it; a workcell the revision moves carries its count with its tasks, and is served from the allocation the production plan addresses at its new address (BR-122); the revision entry's matching holds the new address with the task ids its tasks carried (IO-104).
+   [e 2e] The edit changed what a consultation begun and not ended rests on: that consultation is scrap (BR-46).
+# Run the same plan somewhere else | user goal
+   primary_actor : Operator
+   precondition : A process plan as originally authored (Decompose a problem into a process plan).
+   [s 1] Operator writes another production plan, in another facility's module, allocating that facility's resources to the plan's capabilities (DD-101, DD-102, DD-104).
+   [s 2] Operator releases as usual.
+   [s 3] The plan is untouched; the job runs against the new resources.
+   [e 1a] Developing against a local model: Allocate it to everything. The plan cannot tell the difference, because it never named a model.
+   [e 1b] A capability has no LLM client in the new resource allocation: Stone refuses the production plan where it is written, as at Write a production plan for a process plan 7f (BR-110, UI-fxts).
+   [e 1c] The new facility's provider speaks another protocol: Its LLM clients say which, and the plan is untouched.
+   [e 2a] A capability has no LLM client in the new resource allocation: Stone refuses the release before anything runs, as at Get a long job done without watching it 2g (BR-110, UI-fxts).
+   [e 3a] Comparing the two: Each job wrote its own journal (BR-223, DD-204, IO-203), so the same plan's as-builts sit side by side.
+# Make the next job better than this one | user goal
+   primary_actor : Reviewer
+   stakeholders : ['Reviewer — to read what each job did beside what its plan told it to do, each part against the revision it ran under, to see what it threw away and what that cost, and to read in the as-built what each prompt showed its model.']
+   precondition : One or more revisions journalled by past jobs.
+   [s 1] Reviewer reads the revisions past jobs journalled (DD-108, BR-127, IO-104) — what prompted each, what it changed, who made it, and in which job — against the as-built and its scrap.
+   [s 2] Reviewer edits the process plan as originally authored to incorporate one — the same activity as Decompose a problem into a process plan, done again with a job's experience behind it.
+   [s 3] Future jobs use the amended plan; past journals stay valid against their own revisions.
+   [e 1a] The same revision recurs across jobs: The strongest signal the plan is wrong rather than the job being unlucky.
+   [e 2a] Reviewer declines: The revision holds for its own job only. Nothing in the plan as originally authored changes.
+# Oversee a facility | summary
+   primary_actor : Operator
+   open_questions : ["Where a console finds a facility's jobs.", 'Abandoning a job, as an act.', 'Whether a breach with a guardian present waits for them.']
+   [s 1] Operator opens a console on a facility and sees its jobs: each job's state, its releases, and what it has spent.
+   [s 2] Operator releases a job from a production plan the facility holds (DD-106, IO-103, UI-thg5, UI-szq1, UI-80gh, UI-y6xv, DD-107, BR-124, BR-125, BR-126, UI-ejqh), or releases a held or failed one again (Recover a job whose process died partway, Fix what stopped a job).
+   [s 3] Operator watches the running jobs' spend, and what they publish, as it lands (BR-230, IO-205, BR-301, IO-206, See the job in your own terms).  NOTE: the spend is what stone-running-total carries (DD-203, IO-206, BR-301), and what jobs publish arrives on the topics of IO-205
+   [s 4] Operator sits with one job as its guardian (Steer a machine while its job runs), and leaves it when they like.
+   [s 5] Operator stops a job: interrupts its release (PERF-1, BR-221, BR-222, UI-s0xa), or abandons it.  NOTE: interrupting a release is Interrupt a release.
+   [e 1a] A job whose process died: Shows as running with no release attached (Recover a job whose process died partway).
+   [e 3a] A running job needs more than a limit allows: The guardian raises the limit (Raise a limit on a running job).
+   [e 4a] Guardian messages not delivered because of a revision: Marked as such, and the guardian may send them again (Steer a machine while its job runs).
+# Steer a machine while its job runs | user goal
+   primary_actor : Operator
+   precondition : A job is running, and the guardian is at a console attached to its release (Oversee a facility).
+   [s 1] Guardian watches the job at the console as it runs.
+   [s 2] Guardian sends a guardian message to an LLM machine, addressed to it by the task id of an entry they watched, or by its task address, before it starts or while it runs.
+   [s 3] Stone journals it and answers that it is queued, with its identifier.
+   [s 4] Before the machine's next decision, the guardian message joins its state, after the prompt on its first cycle.
+   [s 5] The machine carries on, steered, and so does the job.
+   [e 2a] The task address or the task id reaches no LLM machine, or the task address names a machine within a map, filter or reduce with no element: Refused (UI-twex, UI-qhcz).
+   [e 2b] The machine has a result and will not cycle again: Refused (UI-w83z).
+   [e 2c] The console wrote the guardian message wrongly: Refused (UI-ayzk).
+   [e 2d] The task id names no task of the job, or a task that is scrap: Refused (UI-k6kp, UI-5e37).
+   [e 4a] The machine decided its result before the guardian message reached it: It stays queued until it is known whether a rework follows: delivered on the rework's first cycle, otherwise not delivered, and the guardian sees why.
+   [e 4b] The release ends first: The queued guardian message outlives it, and is delivered in a later release.
+   [e 4c] A revision makes the machine's task scrap, places no LLM machine at its task address, or leaves the machine not defined as before: Not delivered, because of that revision, and the revision diff says which. Where the machine is not defined as before, Stone cannot tell whether the guardian message still applies to it; the guardian sends it again, to the machine's task address, if they still want it sent.
+   [e 4d] The process plan's outermost workcell finishes for good with it still queued: Not delivered, as for any workcell.
+   [e 4e] Several are queued for one machine: Delivered together, in the order sent.
+   [e 4f] The map, filter, reduce or loop the task address names an element or a pass of finishes without one there: Not delivered, and the guardian sees that the task address reached nothing.
+   [e 5a] Guardian leaves: The job carries on, and their queued guardian messages stand.
+# Raise a limit on a running job | subfunction
+   primary_actor : Operator
+   [s 1] Guardian raises a limit at the console.
+   [s 2] Stone journals the raise, and the interlock holds to the new limit from its next check.
+# See the job in your own terms | user goal
+   primary_actor : Planner, then Operator
+   description : Stone reports tokens, cycles, and results. A job is about papers screened, contracts flagged, or confidence falling — things Stone could not have known to watch.
+   stakeholders : ['Planner — to see what only their machine knows: domain progress, a confidence it computed, why it chose what it chose', 'what a device learned from the world, such as a status, a latency or a page count, while its call is under way.', 'Operator — that nothing a machine publishes can move a meter, alter the record, or change what a job does', "to file what a machine publishes beside the cycle it came from, read by whatever reads that cycle's ~stone-cycle~ event."]
+   [s 1] Planner has the machine publish what it knows, on a topic of its own naming, from its state or from a device's body.
+   [s 2] Operator subscribes whatever should receive it, in a production plan (PERF-3).
+   [s 3] It arrives beside the built-in events, at the same grain, and can be read the same way.  NOTE: the built-in events it arrives beside are IO-205, IO-206 and IO-207.
+   [e 1a] The chosen name begins stone-: Refused where the plan or the device is written (UI-dye6).
+   [e 1b] What the machine would publish cannot be published: A payload is not a JSON value, or the function computing it raised; Stone publishes ~stone-publish-refused~ saying why, and the machine carries on.
+   [e 2a] Nothing subscribes: The topic costs only the publishing, and the machine need not know whether anybody is listening. The built-in events are published all the same (BR-235).
+   [e 3a] It should also survive the job: Nothing published this way reaches the journal. Anything worth keeping belongs in the part a machine returns, which does — and holds it as a JSON value.

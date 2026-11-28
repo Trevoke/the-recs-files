@@ -1,0 +1,52 @@
+{
+ "agent": "E",
+ "perf": [
+  {
+   "id": "PERF-1",
+   "title": "A device call broken by an interruption has five seconds to end",
+   "requirement": "A device call Stone broke when the operator interrupted a release must end within five seconds of the break; one still running at five seconds is ended where it stands.",
+   "measure": "five seconds, from the break to the end of the device call",
+   "examples": [
+    {"title": "The one where fetch-pdf ignores the break", "given": ["The operator has interrupted the release and Stone has broken the fetch-pdf call."], "when": ["fetch-pdf is still running five seconds after the break."], "then": ["At five seconds it is ended, and the place it held in its pool is not given back."]},
+    {"title": "The one where the broken call ends in time", "given": ["The operator has interrupted the release and Stone has broken a device call."], "when": ["The call ends within the five seconds."], "then": ["Stone gives back the place it held in its pool."]}
+   ],
+   "questions": ["That an ended call's place is not given back is stated only in F-20261011-f3aw §4's example, not in a requirement."],
+   "replaces": "BR-C20",
+   "covers": ["F-20261011-f3aw §4", "F-20261011-f3aw §5"]
+  },
+  {
+   "id": "PERF-2",
+   "title": "A release waits up to two seconds for what it published to reach its subscribers",
+   "requirement": "Once a release has closed its job's journal, Stone must wait no more than two seconds for what it published to reach its subscribers.",
+   "measure": "up to two seconds, from the close of the job's journal",
+   "examples": [],
+   "questions": ["F-20261124-71tc §14 gives no example: what a subscriber that is not reached within the two seconds misses is not said."],
+   "cited_by": [{"use_case": "4cwz", "key": "6"}],
+   "covers": ["F-20261124-71tc §14"]
+  },
+  {
+   "id": "PERF-3",
+   "title": "A subscriber is offered events only while fewer than 1024 wait for it",
+   "requirement": "Stone must offer a subscriber every event it publishes while fewer than 1024 events wait for that subscriber, and none while 1024 wait.",
+   "measure": "1024 events waiting, per subscriber",
+   "examples": [
+    {"title": "The one where a subscriber's dashboard server is down from 23:10 to 23:20", "given": ["A subscriber's dashboard server is down from 23:10 to 23:20.", "triage-1 publishes 3,000 events in that time."], "when": ["At 23:20 the subscriber takes what waits for it."], "then": ["It takes the first 1,024 of them and none of the 1,976 after."]}
+   ],
+   "questions": [],
+   "replaces": "BR-C34",
+   "uses": ["IO-C5"],
+   "covers": ["F-20261124-71tc §10", "F-20261124-71tc §11"]
+  }
+ ],
+ "uc_changes_replace": [
+  {"use_case": "4cwz", "where": "step", "key": "6", "text": "Stone publishes stone-release-ended naming the job and the job state its journal records (IO-C7), and waits for what it published to reach its subscribers (PERF-2).", "cites": ["IO-C7", "PERF-2"], "covers": ["F-20261124-71tc §8", "F-20261124-71tc §14"]},
+  {"use_case": "consult", "where": "step", "key": "5", "text": "Stone carries on the workcell the planner is addressed to, under the revision the consultation made where it made one. Owed: the rule how it carries on, reusing each task defined as before, is F-20261125-jtxz §1, §12, §15's, and comes from that feature's reshaping. Its example waits for it: the one where digger, addressed to triage.investigation, is consulted after dig in triage#1.investigation#1, and its revise adding tally after summarise is accepted: investigation begins triage#1.investigation#2, dig's task is reused in it, and summarise and tally run there.", "cites": [], "covers": ["F-20261124-fhqm §47"]}
+ ],
+ "mapping_updates": {
+  "F-20261011-f3aw §4": ["PERF-1"], "F-20261011-f3aw §5": ["PERF-1"],
+  "F-20261124-71tc §10": ["PERF-3"], "F-20261124-71tc §11": ["PERF-3"],
+  "F-20261124-71tc §14": ["PERF-2"],
+  "F-20261124-fhqm §47": ["uc:consult 5"]
+ },
+ "leftover_remove": ["F-20261124-71tc §10, §11", "F-20261124-71tc §14", "F-20261011-f3aw §4, §5", "F-20261124-fhqm §47"]
+}

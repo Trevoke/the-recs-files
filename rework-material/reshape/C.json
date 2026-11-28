@@ -1,0 +1,3536 @@
+{
+ "agent": "C",
+ "features": [
+  "F-20261123-b7cc",
+  "F-20261123-hvf9",
+  "F-20261113-j0rp",
+  "F-20261011-f3aw",
+  "F-20261114-fsw5",
+  "F-20261124-71tc"
+ ],
+ "rules": [
+  {
+   "id": "BR-C1",
+   "title": "An interlock meters every task of the instance it addresses, and of every instance within it, as one total",
+   "rule": "An interlock's reading must be the total spend of every task of the instance the interlock addresses — each element, pass and attempt — together with that of every instance within it, and of no other instance.",
+   "examples": [
+    {
+     "title": "The one where (triage.screen-work tokens 500000) bounds the 200 papers a map screens",
+     "given": [
+      "The production plan writes the interlock (triage.screen-work tokens 500000).",
+      "A map screens 200 papers within triage.screen-work."
+     ],
+     "when": [
+      "Paper 143's cycle takes the total of the papers so far to 500200."
+     ],
+     "then": [
+      "The 200 papers are bounded at 500000 tokens between them.",
+      "The job holds."
+     ]
+    },
+    {
+     "title": "The one where (triage.screen-paper.check-citations tokens 30) bounds check-citations across three papers",
+     "given": [
+      "The production plan writes the interlock (triage.screen-paper.check-citations tokens 30).",
+      "check-citations stands within the screen-paper a map runs over three papers."
+     ],
+     "when": [
+      "Paper 2's cycle takes their total to 40."
+     ],
+     "then": [
+      "The job holds."
+     ]
+    },
+    {
+     "title": "The one where triage.backup is the second instance of the same definition",
+     "given": [
+      "The production plan writes the interlock (triage.investigation tokens 50000).",
+      "triage.backup is the second instance of the same definition as triage.investigation."
+     ],
+     "when": [
+      "Tasks of triage.investigation and of triage.backup spend tokens."
+     ],
+     "then": [
+      "triage.investigation is bounded at 50000 tokens.",
+      "triage.backup is not bounded at all."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20261101-bsj4",
+    "UL-20260816-yynd",
+    "UL-20261113-mzy5",
+    "UL-20261113-vz1f",
+    "UL-20261013-3brv",
+    "UL-20261113-f6pn"
+   ],
+   "uses": [
+    "DD-C1",
+    "DD-C2"
+   ],
+   "covers": [
+    "F-20261123-b7cc §5"
+   ]
+  },
+  {
+   "id": "BR-C2",
+   "title": "A tokens interlock on the process plan's outermost workcell counts every task of the plan, scrap included, and nothing a resident planner spent",
+   "rule": "A tokens interlock addressed to the process plan's outermost workcell must be read against what every task within the plan spent, scrap included, and against nothing a resident planner spent.",
+   "examples": [
+    {
+     "title": "The one where (triage tokens 2000000) bounds the night's screening and extraction",
+     "given": [
+      "The production plan writes the interlocks (triage tokens 2000000) and (watcher tokens 30000).",
+      "watcher is a resident planner."
+     ],
+     "when": [
+      "The night's screening and extraction spend tokens, and watcher is consulted."
+     ],
+     "then": [
+      "(triage tokens 2000000) bounds the night's screening and extraction.",
+      "watcher's consultations draw on (watcher tokens 30000) alone."
+     ]
+    }
+   ],
+   "questions": [
+    "The requirement speaks only of a tokens interlock; what a revisions interlock on the outermost workcell counts is settled by BR-C4 alone?"
+   ],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20260816-pwg4",
+    "UL-20260903-z5pf",
+    "UL-20261122-r566",
+    "UL-20260816-hs3w",
+    "UL-20261122-1mae"
+   ],
+   "uses": [
+    "DD-C1"
+   ],
+   "covers": [
+    "F-20261123-b7cc §6"
+   ]
+  },
+  {
+   "id": "BR-C3",
+   "title": "A tokens interlock is checked at every checkpoint of a machine its workcell encloses",
+   "rule": "A tokens interlock addressed to a workcell enclosing a machine must be checked at each checkpoint of that machine, before the machine halts or runs its next cycle.",
+   "examples": [
+    {
+     "title": "The one where extract's third cycle takes triage past (triage tokens 400)",
+     "given": [
+      "The production plan writes the interlock (triage tokens 400).",
+      "extract runs within triage."
+     ],
+     "when": [
+      "extract's third cycle ends, taking triage to 450 tokens."
+     ],
+     "then": [
+      "The interlock is checked at that checkpoint.",
+      "extract halts at that checkpoint with three cycles journalled."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20260816-0fsj",
+    "UL-20260816-tt3j",
+    "UL-20260816-q74d",
+    "UL-20260903-z5pf",
+    "UL-20261012-ah7r"
+   ],
+   "uses": [
+    "DD-C1",
+    "UC hold"
+   ],
+   "covers": [
+    "F-20261123-b7cc §7"
+   ]
+  },
+  {
+   "id": "BR-C4",
+   "title": "A revisions interlock is checked as each revision entry or refused-revise entry of a resident planner is appended",
+   "rule": "A revisions interlock addressed to a resident planner, to the workcell that planner is addressed to, or to a workcell enclosing that workcell must be checked when the revision entry or the refused-revise entry of a revise the planner's workcell produced is appended, before anything under a revised plan starts.",
+   "examples": [
+    {
+     "title": "The one where (triage revisions 1) stands and the planner's second revision is appended",
+     "given": [
+      "The production plan writes the interlock (triage revisions 1)."
+     ],
+     "when": [
+      "The planner's second revision is appended."
+     ],
+     "then": [
+      "The job holds before anything under revision 2 starts."
+     ]
+    },
+    {
+     "title": "The one where (watcher revisions 1) stands, watcher's first revise is refused and its second is appended",
+     "given": [
+      "The production plan writes the interlock (watcher revisions 1).",
+      "watcher's first revise is refused."
+     ],
+     "when": [
+      "watcher's second revise is appended as revision 1."
+     ],
+     "then": [
+      "The reading carries revisions 2, revisions-as-built 1 and revisions-scrap 1.",
+      "The job holds before anything under revision 1 starts."
+     ]
+    }
+   ],
+   "questions": [
+    "A refused revise counts toward `revisions` (the second example reads 2 with one revision appended). The rule that says so is F-20261124-fhqm's (agent A); is it restated anywhere as a rule of the meter?"
+   ],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20260816-hs3w",
+    "UL-20260816-tcvz",
+    "UL-20260816-e7s2",
+    "UL-20260903-z5pf"
+   ],
+   "uses": [
+    "DD-C1",
+    "DD-C2",
+    "IO-C4"
+   ],
+   "covers": [
+    "F-20261123-b7cc §8"
+   ]
+  },
+  {
+   "id": "BR-C5",
+   "title": "At a release, every interlock with spend or revisions already counted is checked before anything starts",
+   "rule": "An interlock addressed to a workcell at which the fold of the job log counts tokens spent or revisions counted must be checked at each release of the job, before anything starts.",
+   "examples": [
+    {
+     "title": "The one where extract spent 9,400 tokens within investigate and faulted, and the job is released again",
+     "given": [
+      "extract spent 9,400 tokens within investigate and faulted."
+     ],
+     "when": [
+      "The job is released again."
+     ],
+     "then": [
+      "Before anything starts, triage.investigate's running total carries tokens 9,400 and tokens-scrap 9,400, as triage's does."
+     ]
+    },
+    {
+     "title": "The one where the job was held at 400213 tokens against a limit of 400000 and is released again under the same limit",
+     "given": [
+      "The job was held at 400213 tokens against a limit of 400000."
+     ],
+     "when": [
+      "The job is released again under the same limit."
+     ],
+     "then": [
+      "The job holds again before any call is made."
+     ]
+    },
+    {
+     "title": "The one where the job is released again with the limit raised (contrast, from UW-20261116-p4xb 2a)",
+     "given": [
+      "The job was held at 400213 tokens against a limit of 400000."
+     ],
+     "when": [
+      "The job is released again and the new release raises the limit above 400213."
+     ],
+     "then": [
+      "The interlock is checked before anything starts and does not breach; the job resumes. Resume cannot reset spend, because the ledger folds the same file."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20260816-4w10",
+    "UL-20261106-0ny6",
+    "UL-20260816-7rjg",
+    "UL-20260816-nqxg"
+   ],
+   "uses": [
+    "DD-C1",
+    "DD-C3",
+    "UC hold"
+   ],
+   "covers": [
+    "F-20261123-b7cc §10"
+   ]
+  },
+  {
+   "id": "BR-C6",
+   "title": "At a release, the running total of every machine and workcell with spend or revisions already counted is published before anything starts",
+   "rule": "A running total [candidate] must be published at each release of a job, before anything starts, for each machine and each workcell at which the fold of the job log counts tokens spent or revisions counted.",
+   "examples": [
+    {
+     "title": "The one where asker spent 20 tokens on each of three papers and the job is released again",
+     "given": [
+      "asker spent 20 tokens on each of three papers."
+     ],
+     "when": [
+      "The job is released again."
+     ],
+     "then": [
+      "Before anything starts a subscriber receives 20 at each paper's asker, triage#1.asking-each-paper[1]#1.asker the first.",
+      "The subscriber receives 60 at triage.asking-each-paper."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-4w10",
+    "UL-20261106-0ny6",
+    "UL-20260816-pb0m",
+    "UL-20260816-q74d",
+    "UL-20260903-z5pf"
+   ],
+   "uses": [
+    "DD-C3",
+    "IO-C6"
+   ],
+   "covers": [
+    "F-20261123-b7cc §9"
+   ]
+  },
+  {
+   "id": "BR-C7",
+   "title": "A breach check is given the reading at its interlock's workcell, and the interlock's limit",
+   "rule": "A breach check must be applied to the reading [candidate] at its interlock's workcell — the tokens spent, the unreported calls and the revisions counted there as tokens, unreported and revisions, and the as-built, the scrap and the WIP of each under the keys the workcell's running total carries them under — and to the interlock's limit.",
+   "examples": [
+    {
+     "title": "The one where at-ninety-per-cent answers false once investigate has spent 360000 of its 400000 tokens",
+     "given": [
+      "The breach check is (define (at-ninety-per-cent reading limit) (< (hash-ref reading 'tokens) (* 9/10 limit))).",
+      "The interlock's limit is 400000."
+     ],
+     "when": [
+      "investigate has spent 360000 tokens and the interlock is checked."
+     ],
+     "then": [
+      "at-ninety-per-cent answers false."
+     ]
+    },
+    {
+     "title": "The one where fewer-unreported-than answers false on unreported calls alone",
+     "given": [
+      "An interlock is written with the breach check fewer-unreported-than."
+     ],
+     "when": [
+      "The unreported calls at its workcell reach its limit, however few tokens were reported."
+     ],
+     "then": [
+      "fewer-unreported-than answers false."
+     ]
+    },
+    {
+     "title": "The one where scrap-under answers false on scrap alone",
+     "given": [
+      "The breach check is (define (scrap-under reading limit) (< (hash-ref reading 'tokens-scrap) limit))."
+     ],
+     "when": [
+      "The tokens investigate spent on scrap reach its limit, however many it spent in all."
+     ],
+     "then": [
+      "scrap-under answers false."
+     ]
+    }
+   ],
+   "questions": [
+    "The reading carries all twelve keys whatever the interlock's meter (the fewer-unreported-than example reads `unreported` under an interlock whose meter can only be tokens or revisions). Is that intended to be stated as a rule?"
+   ],
+   "terms": [
+    "UL-20261012-j2y3",
+    "UL-20260816-ks2j",
+    "UL-20260816-6htp",
+    "UL-20261008-qh2y",
+    "UL-20260816-e02k",
+    "UL-20261122-r566",
+    "UL-20261106-wyxn",
+    "UL-20260903-z5pf"
+   ],
+   "uses": [
+    "DD-C1",
+    "DD-C2",
+    "IO-C2"
+   ],
+   "covers": [
+    "F-20261123-b7cc §11"
+   ]
+  },
+  {
+   "id": "BR-C8",
+   "title": "An interlock written without a breach check breaches once its meter's reading is greater than its limit",
+   "rule": "An interlock written without a breach check must take as its breach check one that answers false only once the meter's reading at the interlock's workcell is greater than its limit.",
+   "examples": [
+    {
+     "title": "The one where (triage tokens 400000) stands",
+     "given": [
+      "The production plan writes the interlock (triage tokens 400000), with no breach check."
+     ],
+     "when": [
+      "triage's tokens reach 400000, and later 400213."
+     ],
+     "then": [
+      "The job carries on at 400000.",
+      "The interlock breaches at 400213."
+     ]
+    },
+    {
+     "title": "The one where (triage.extraction tokens 2000) stands and part of the spend is scrap",
+     "given": [
+      "The production plan writes the interlock (triage.extraction tokens 2000), with no breach check.",
+      "extraction has spent 2,200 tokens, 1,200 of them scrap."
+     ],
+     "when": [
+      "The interlock is checked."
+     ],
+     "then": [
+      "The interlock breaches on the 2,200 its tokens carries."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20261012-j2y3",
+    "UL-20260816-8pxn",
+    "UL-20260816-6htp",
+    "UL-20260816-hwth",
+    "UL-20261122-r566"
+   ],
+   "uses": [
+    "DD-C1",
+    "DD-C2"
+   ],
+   "covers": [
+    "F-20261123-b7cc §12"
+   ]
+  },
+  {
+   "id": "BR-C9",
+   "title": "A breach holds the whole job, wherever its interlock is addressed",
+   "rule": "A breach — an interlock's breach check first answering false in a release — must be journalled and must hold the job, wherever the interlock is addressed.",
+   "examples": [
+    {
+     "title": "The one where the interlock on triage.investigate breaches and screen runs outside investigate",
+     "given": [
+      "An interlock is addressed to triage.investigate.",
+      "screen is running outside investigate."
+     ],
+     "when": [
+      "The interlock on triage.investigate breaches."
+     ],
+     "then": [
+      "Stone journals the breach and holds the job.",
+      "screen halts at its next checkpoint (F-20261109-h3c0 §3)."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-hwth",
+    "UL-20260816-ks2j",
+    "UL-20261012-j2y3",
+    "UL-20260816-nqxg",
+    "UL-20260816-1aac",
+    "UL-20261012-ah7r",
+    "UL-20260816-0fsj"
+   ],
+   "uses": [
+    "IO-C4",
+    "DD-C5",
+    "UC hold"
+   ],
+   "covers": [
+    "F-20261123-b7cc §13"
+   ]
+  },
+  {
+   "id": "BR-C10",
+   "title": "A held or failed job starts no operation",
+   "rule": "A job whose job state is held or failed must start no further operation.",
+   "examples": [
+    {
+     "title": "The one where the job is held and screen is still running (from F-20261123-b7cc §13)",
+     "given": [
+      "The interlock on triage.investigate has breached and the job is held.",
+      "screen, outside investigate, is running."
+     ],
+     "when": [
+      "screen reaches its next checkpoint."
+     ],
+     "then": [
+      "screen halts; Stone starts no further operation."
+     ]
+    },
+    {
+     "title": "The one where screen fails with no rework to follow (from F-20261123-hvf9 §1)",
+     "given": [
+      "screen, the workcell (filter screen papers) runs, fails its last task with its max rework spent and its allocation naming no fallback, and no workcell enclosing it reworks it."
+     ],
+     "when": [
+      "The job fails."
+     ],
+     "then": [
+      "Stone starts no operation."
+     ]
+    }
+   ],
+   "questions": [
+    "F-20261123-b7cc §14 says 'no further operation' and F-20261123-hvf9 §4 says 'no operation'. Is the difference meant (a held job's running machines carry on to their next checkpoint; do a failed job's)?"
+   ],
+   "terms": [
+    "UL-20260816-1aac",
+    "UL-20260816-8d1g",
+    "UL-20260816-nqxg",
+    "UL-20260816-8vjm"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261123-b7cc §14",
+    "F-20261123-hvf9 §4"
+   ]
+  },
+  {
+   "id": "BR-C11",
+   "title": "A release in which a failure or a machine fault failed the job ends with the job failed, whether or not a breach held it",
+   "rule": "A release must end with the job failed where a failure or a machine fault failed the job in that release, and with the job held only where a breach held it and neither did; each of the breach, the failure and the fault gives its own message as the release ends.",
+   "examples": [
+    {
+     "title": "The one where triage.extraction fails and the interlock on tokens for triage.investigate breaches in one release",
+     "given": [
+      "An interlock on tokens is addressed to triage.investigate."
+     ],
+     "when": [
+      "triage.extraction fails and the interlock breaches in one release."
+     ],
+     "then": [
+      "Stone journals the breach, the hold and the failure as it meets each.",
+      "The operator reads both messages (UI-ejqh, UI-1bw2).",
+      "The release ends with the job failed."
+     ]
+    },
+    {
+     "title": "The one where watcher's revise is refused under (watcher revisions 0) and (watcher 0)",
+     "given": [
+      "The production plan writes the interlock (watcher revisions 0) and the max revise (watcher 0)."
+     ],
+     "when": [
+      "watcher's revise is refused."
+     ],
+     "then": [
+      "Stone appends the refused-revise entry, journals the breach and holds the job, then journals the fail entry.",
+      "The release ends with the job failed."
+     ]
+    },
+    {
+     "title": "The one where the interlock on investigate breaches at 23:40 and screen faults before it halts",
+     "given": [
+      "The interlock on investigate breaches at 23:40.",
+      "screen is running outside investigate."
+     ],
+     "when": [
+      "screen faults before it halts."
+     ],
+     "then": [
+      "The release ends with \"triage-1\" failed.",
+      "The operator reads the fault's line and the breach's (UI-7atn, UI-ejqh)."
+     ]
+    },
+    {
+     "title": "The one where screen faults and Ola releases again",
+     "given": [
+      "Ola has released job \"triage-1\"."
+     ],
+     "when": [
+      "screen faults on 3 November at 22:05."
+     ],
+     "then": [
+      "The release ends with job \"triage-1\" failed.",
+      "Ola, having fixed screen, releases it again."
+     ]
+    },
+    {
+     "title": "The one where only the breach happens (contrast, from MSG-20261113-ejqh)",
+     "given": [
+      "Ola's production plan for the plan triage writes the interlock (triage.investigate tokens 400000).",
+      "Ola releases job \"triage-1\" on 3 November at 22:00.",
+      "dig, within investigate, finishes its task having spent 391000 tokens."
+     ],
+     "when": [
+      "summarise, within investigate, ends its first cycle having spent 9213 tokens, which takes investigate to 400213."
+     ],
+     "then": [
+      "Stone journals the breach, holds the job, and ends the release with UI-ejqh, the job held."
+     ]
+    }
+   ],
+   "questions": [
+    "Which message is read first is F-20261012-jdcn's to say (most severe first); not restated here."
+   ],
+   "terms": [
+    "UL-20260816-4w10",
+    "UL-20260816-1aac",
+    "UL-20260816-8d1g",
+    "UL-20260816-hwth",
+    "UL-20260816-nqxg",
+    "UL-20260914-pexp"
+   ],
+   "uses": [
+    "UI-ejqh",
+    "UI-1bw2",
+    "UI-7atn"
+   ],
+   "covers": [
+    "F-20261123-b7cc §15",
+    "F-20261123-hvf9 §10",
+    "F-20261113-j0rp §3"
+   ]
+  },
+  {
+   "id": "BR-C12",
+   "title": "Every interlock due is checked, even where another breached or could not answer",
+   "rule": "Every interlock due at a checkpoint, at the appending of a revision entry or a refused-revise entry, or at a release must be checked there, even where another interlock checked there breached or its breach check could not answer.",
+   "examples": [],
+   "questions": [
+    "No example in the feature. Where one interlock breaches and another's breach check cannot answer at the same check, F-20261123-b7cc §17 (which holds only 'while no interlock has breached') gives no outcome for the second: is UI-1rzz given, and how does the release end?"
+   ],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20260816-0fsj",
+    "UL-20260816-4w10",
+    "UL-20261012-j2y3",
+    "UL-20260816-hwth"
+   ],
+   "uses": [
+    "BR-C3",
+    "BR-C4",
+    "BR-C5"
+   ],
+   "covers": [
+    "F-20261123-b7cc §16"
+   ]
+  },
+  {
+   "id": "BR-C13",
+   "title": "A job log holds one breach of an interlock per release",
+   "rule": "A release must journal at most one breach entry for any one interlock; each release in which the interlock breaches journals a breach of its own.",
+   "examples": [
+    {
+     "title": "The one where (triage.screen-work tokens 500000) bounds a map of 200 papers worked three at a time",
+     "given": [
+      "The production plan writes the interlock (triage.screen-work tokens 500000).",
+      "A map works 200 papers three at a time."
+     ],
+     "when": [
+      "Paper 143's cycle takes the total to 500200, and papers 144 and 145 end their cycles at 500900 and 501300."
+     ],
+     "then": [
+      "The journal holds one breach, reading 500200."
+     ]
+    },
+    {
+     "title": "The one where watcher's revision is appended at a release and breaches (watcher revisions 0)",
+     "given": [
+      "The production plan writes the interlock (watcher revisions 0)."
+     ],
+     "when": [
+      "watcher's revision is appended at a release and breaches, and the release's check before anything starts finds it breached still."
+     ],
+     "then": [
+      "The journal holds one breach."
+     ]
+    },
+    {
+     "title": "The one where the job was held at 400213 tokens and is released again under the same limit",
+     "given": [
+      "The job was held at 400213 tokens."
+     ],
+     "when": [
+      "The job is released again under the same limit."
+     ],
+     "then": [
+      "That release journals a breach of its own."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-hwth",
+    "UL-20260816-ks2j",
+    "UL-20260816-4w10",
+    "UL-20261106-0ny6"
+   ],
+   "uses": [
+    "IO-C4"
+   ],
+   "covers": [
+    "F-20261123-b7cc §18"
+   ]
+  },
+  {
+   "id": "BR-C14",
+   "title": "A job fails on a failure no rework follows, on an operation that does not run, and on the failure of a resident planner's workcell",
+   "rule": "A job must be failed by each of: the failure of a workcell that no rework follows, of it or of a workcell enclosing it; the failure of an operation that does not run; the failure of a resident planner's workcell.",
+   "examples": [
+    {
+     "title": "The one where screen fails its last task with its max rework spent",
+     "given": [
+      "screen is the workcell (filter screen papers) runs.",
+      "screen's max rework is spent and its allocation names no fallback."
+     ],
+     "when": [
+      "screen fails its last task, and no workcell enclosing it reworks it."
+     ],
+     "then": [
+      "The job fails."
+     ]
+    },
+    {
+     "title": "The one where watcher's revise is refused at a max revise of 0",
+     "given": [
+      "watcher's max revise is 0."
+     ],
+     "when": [
+      "watcher's revise is refused once its max revise of 0 is reached."
+     ],
+     "then": [
+      "The job fails."
+     ]
+    },
+    {
+     "title": "The one where a rework follows (contrast, from UW-20261116-4cwz 5b)",
+     "given": [
+      "A workcell's task fails and its max rework is not spent."
+     ],
+     "when": [
+      "Stone reworks the workcell."
+     ],
+     "then": [
+      "The job does not fail."
+     ]
+    }
+   ],
+   "questions": [
+    "Three conditions are held here as one rule because they share one outcome; F-20261123-hvf9 §2 has no example. The operations that 'do not run' are defined by four other features (F-20261120-6pwf, F-20261117-2gp5, F-20261124-231m, F-20261117-w6xv), not reshaped by this agent."
+   ],
+   "terms": [
+    "UL-20260816-1aac",
+    "UL-20260903-z5pf",
+    "UL-20260816-ym2f",
+    "UL-20260816-8vjm",
+    "UL-20260816-hs3w",
+    "UL-20261116-zfkm",
+    "UL-20261020-tst6"
+   ],
+   "uses": [
+    "BR-C10",
+    "BR-C11",
+    "DD-C5"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §1",
+    "F-20261123-hvf9 §2",
+    "F-20261123-hvf9 §3"
+   ]
+  },
+  {
+   "id": "BR-C15",
+   "title": "The as-built holds no failure that fails the job",
+   "rule": "The as-built must hold no failure that fails the job; that failure is journalled in a fail entry, apart from the as-built.",
+   "examples": [
+    {
+     "title": "The one where extraction's inspector rejects its last attempt with \"no sample size\"",
+     "given": [
+      "extraction's max rework is spent."
+     ],
+     "when": [
+      "extraction's inspector rejects its last attempt with \"no sample size\"."
+     ],
+     "then": [
+      "The rejection is in the as-built.",
+      "The failure is in the fail entry."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-e02k",
+    "UL-20260816-1aac",
+    "UL-20261106-0ny6"
+   ],
+   "uses": [
+    "DD-C5",
+    "BR-C16"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §8"
+   ]
+  },
+  {
+   "id": "BR-C16",
+   "title": "The as-built holds every success a machine within a failed workcell reported, an inspector's rejection among them",
+   "rule": "The as-built must hold each success a machine within a failed workcell reported, an inspector's rejection among them.",
+   "examples": [
+    {
+     "title": "The one where extraction's inspector rejects its last attempt with \"no sample size\"",
+     "given": [
+      "extraction's max rework is spent."
+     ],
+     "when": [
+      "extraction's inspector rejects its last attempt with \"no sample size\"."
+     ],
+     "then": [
+      "The rejection is in the as-built, and the failure is in the fail entry."
+     ]
+    },
+    {
+     "title": "The one where collect succeeds and source fails in gathering's last task",
+     "given": [
+      "collect and source run in gathering's last task."
+     ],
+     "when": [
+      "collect succeeds and source fails."
+     ],
+     "then": [
+      "collect's result is in the as-built.",
+      "gathering's last task has no entry."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-e02k",
+    "UL-20260816-q74d",
+    "UL-20260903-z5pf",
+    "UL-20261016-memw",
+    "UL-20261016-c4hf",
+    "UL-20260816-s6qp"
+   ],
+   "uses": [
+    "BR-C15"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §9"
+   ]
+  },
+  {
+   "id": "BR-C17",
+   "title": "The task where a job-failing failure began is scrap, and what it spent counts as scrap",
+   "rule": "The task where a failure that fails the job began — the task its fail entry names — must be scrap from then on, what it spent counted as scrap, its failure still failing the job.",
+   "examples": [
+    {
+     "title": "The one where Ola's screen reports \"paper unreadable\" and extract halts",
+     "given": [
+      "Ola's triage holds (fan-out screen extract).",
+      "Her production plan addresses no max rework and writes (triage tokens 5000 scrap-below-300), scrap-below-300 answering (< (hash-ref reading 'tokens-scrap) 300).",
+      "She releases job \"triage-1\" on 22 November at 22:00."
+     ],
+     "when": [
+      "At 22:20 screen, at triage#1.screen, having spent 400 tokens, reports the failure \"paper unreadable\"; no rework follows."
+     ],
+     "then": [
+      "The job fails, and the fail entry names triage#1.screen: triage#1.screen is scrap.",
+      "extract, at triage#1.extract, having spent 300 tokens, halts at its 22:20 checkpoint, its task WIP.",
+      "triage's reading carries tokens 700, tokens-scrap 400 and tokens-wip 300, and scrap-below-300 answers false.",
+      "The breach is journalled, and the release ends with the job failed."
+     ]
+    },
+    {
+     "title": "The one where that job is released again on 23 November at 08:00 with only the limit raised to 6000",
+     "given": [
+      "Job \"triage-1\" ended failed as above."
+     ],
+     "when": [
+      "The job is released again on 23 November at 08:00 with only the limit raised to 6000."
+     ],
+     "then": [
+      "The fold lays the plan over the job log and finds that no rework follows the failure.",
+      "Before the job is failed again and before anything runs, triage's running total carries tokens 700, tokens-scrap 400 and tokens-wip 300, scrap-below-300 answers false, and the job holds."
+     ]
+    },
+    {
+     "title": "The one where that job is released again on 23 November at 08:00 with (triage 1) instead",
+     "given": [
+      "Job \"triage-1\" ended failed as above."
+     ],
+     "when": [
+      "The job is released again on 23 November at 08:00 with the max rework (triage 1)."
+     ],
+     "then": [
+      "The fold lays the plan over the job log and finds that a rework of triage follows the failure.",
+      "triage#1.screen is scrap still, and extract's task, halted within triage#1, is scrap with it.",
+      "Before anything runs, triage's running total carries tokens 700, tokens-scrap 700 and tokens-wip 0, scrap-below-300 answers false, and the job holds before triage#2 starts."
+     ]
+    },
+    {
+     "title": "The one where extraction's inspector rejects its third attempt with the max rework spent, no machine having failed",
+     "given": [
+      "extraction's max rework is spent."
+     ],
+     "when": [
+      "extraction's inspector rejects its third attempt, and the fail entry names triage#1.extraction[77]#3."
+     ],
+     "then": [
+      "The attempt is scrap, what its primary and its inspector spent counted as scrap.",
+      "The primary's success and the inspector's reject stay entries in the as-built, as those of a rejected attempt a rework follows do."
+     ]
+    },
+    {
+     "title": "The one where collect succeeds and source fails in gathering's last task, and the failure fails the job",
+     "given": [
+      "collect and source run in gathering's last task."
+     ],
+     "when": [
+      "collect succeeds, source fails, and the failure fails the job."
+     ],
+     "then": [
+      "source's task is scrap, collect's spend stays as-built, and gathering's task is not scrap.",
+      "Where a rework of gathering follows in a later release, gathering's task is scrap, and collect's spend with it."
+     ]
+    },
+    {
+     "title": "The one where watch-machine fails in the first consultation",
+     "given": [
+      "watch-machine stands in watch-work in watcher's workcell watching."
+     ],
+     "when": [
+      "watch-machine fails in the first consultation, and the job fails."
+     ],
+     "then": [
+      "The fail entry's planner-address is watcher#1.watching[1]#1.watch-work#1.watch-machine.",
+      "That task is scrap, what it spent counted as scrap in watcher's running totals and in no workcell of the plan."
+     ]
+    },
+    {
+     "title": "The one where watcher's third revise in consultation 1 is refused at (watcher 2)",
+     "given": [
+      "The production plan writes the max revise (watcher 2)."
+     ],
+     "when": [
+      "watcher's third revise in consultation 1 is refused."
+     ],
+     "then": [
+      "The fail entry names the consultation, watcher#1.watching[1].",
+      "The consultation is scrap, the tasks of watching that produced its refused revises scrap already."
+     ]
+    }
+   ],
+   "questions": [
+    "The rule covers failures of a machine or workcell (F-20261123-hvf9 §5) and within a resident planner's workcell (§7). A combinator's failure (§6) names no task: is anything scrap then?"
+   ],
+   "terms": [
+    "UL-20261101-bsj4",
+    "UL-20261122-r566",
+    "UL-20260816-1aac",
+    "UL-20261106-wyxn",
+    "UL-20260816-e02k",
+    "UL-20260816-ym2f",
+    "UL-20261122-1mae",
+    "UL-20260816-hs3w",
+    "UL-20261113-w0ap"
+   ],
+   "uses": [
+    "DD-C5",
+    "DD-C2",
+    "BR-C5",
+    "BR-C39"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §11"
+   ]
+  },
+  {
+   "id": "BR-C18",
+   "title": "Whatever a machine raises reaches the operator as a machine fault",
+   "rule": "Anything a machine raises that is not a machine fault must be carried by a machine fault raised in its place.",
+   "examples": [
+    {
+     "title": "The one where screen raises \"car: contract violation\" in cycle 1",
+     "given": [
+      "screen stands in screen-work of the plan triage."
+     ],
+     "when": [
+      "screen raises \"car: contract violation\" in cycle 1."
+     ],
+     "then": [
+      "The operator reads UI-7atn naming triage#1.screen-work#1.screen."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-q74d",
+    "UL-20260914-pexp"
+   ],
+   "uses": [
+    "UI-7atn",
+    "DD-C5"
+   ],
+   "covers": [
+    "F-20261113-j0rp §1"
+   ]
+  },
+  {
+   "id": "BR-C19",
+   "title": "A fault entry carries the task address of the machine that faulted",
+   "rule": "A fault entry must be journalled at the task address of the machine that faulted.",
+   "examples": [
+    {
+     "title": "The one where a machine Stone writes within a structured LLM machine faults",
+     "given": [
+      "A structured LLM machine cited stands in triage.screen-work, on paper 143 (ADR-20261116-ajq2)."
+     ],
+     "when": [
+      "A machine Stone writes within it faults."
+     ],
+     "then": [
+      "The fault entry carries triage#1.screen-work[143]#1.cited#1.stone-cited-work.",
+      "The message names triage#1.screen-work[143]#1.cited#1."
+     ]
+    }
+   ],
+   "questions": [
+    "The example shows entry and message naming different addresses for one fault; the rule for the message's address is F-20261124-49t4's, outside this agent's features."
+   ],
+   "terms": [
+    "UL-20260914-pexp",
+    "UL-20260816-q74d",
+    "UL-20261113-w0ap",
+    "UL-20261113-bebc"
+   ],
+   "uses": [
+    "DD-C5",
+    "IO-C4",
+    "UI-7atn"
+   ],
+   "covers": [
+    "F-20261113-j0rp §2"
+   ]
+  },
+  {
+   "id": "BR-C20",
+   "title": "A device call broken by an interruption has five seconds to end",
+   "rule": "A device call broken when the operator interrupts a release must end within five seconds of the break to give back the place it held in its pool; one still running at five seconds is ended where it stands.",
+   "examples": [
+    {
+     "title": "The one where fetch-pdf ignores the break",
+     "given": [
+      "The operator has interrupted the release and Stone has broken the fetch-pdf call."
+     ],
+     "when": [
+      "fetch-pdf is still running five seconds after the break."
+     ],
+     "then": [
+      "At five seconds it is ended, and the place it held in its pool is not given back."
+     ]
+    },
+    {
+     "title": "The one where the broken call ends in time (contrast, F-20261011-f3aw §5)",
+     "given": [
+      "The operator has interrupted the release and Stone has broken a device call."
+     ],
+     "when": [
+      "The call ends within the five seconds."
+     ],
+     "then": [
+      "Stone gives back the place it held in its pool."
+     ]
+    }
+   ],
+   "questions": [
+    "That an ended call's place is not given back is stated only in §4's example, not in a requirement."
+   ],
+   "terms": [
+    "UL-20260816-8nj8",
+    "UL-20260816-zhsx",
+    "UL-20260816-4w10"
+   ],
+   "uses": [
+    "UC-NEW-C1"
+   ],
+   "covers": [
+    "F-20261011-f3aw §4",
+    "F-20261011-f3aw §5"
+   ]
+  },
+  {
+   "id": "BR-C21",
+   "title": "An interrupted release journals nothing of a cycle that had not reached its checkpoint",
+   "rule": "A cycle that had not reached its checkpoint when the operator interrupted its release must have nothing journalled of it; the cost of each call that finished is journalled.",
+   "examples": [
+    {
+     "title": "The one where fetch-pdf for 10.1/a has finished and fetch-pdf for 10.1/b is still running",
+     "given": [
+      "One cycle called fetch-pdf for 10.1/a and for 10.1/b.",
+      "fetch-pdf for 10.1/a has finished; fetch-pdf for 10.1/b is still running."
+     ],
+     "when": [
+      "The operator interrupts the release."
+     ],
+     "then": [
+      "The cycle that called both is not journalled.",
+      "The cost of 10.1/a is."
+     ]
+    }
+   ],
+   "questions": [
+    "The requirement says 'nothing of a cycle'; the example journals the cost entry of a finished call of that cycle. The rule above follows the example. Is the cost entry not 'of the cycle'?"
+   ],
+   "terms": [
+    "UL-20260816-tt3j",
+    "UL-20260816-0fsj",
+    "UL-20260816-4w10",
+    "UL-20260816-45w0",
+    "UL-20260816-vafr"
+   ],
+   "uses": [
+    "UC-NEW-C1",
+    "DD-C5"
+   ],
+   "covers": [
+    "F-20261011-f3aw §6"
+   ]
+  },
+  {
+   "id": "BR-C22",
+   "title": "An interrupted release journals no change of the job's state",
+   "rule": "A release the operator interrupts must journal no change of the job's state.",
+   "examples": [
+    {
+     "title": "The one where Ola stops the triage partway (from MSG-20261013-s0xa)",
+     "given": [
+      "Ola releases job \"triage-1\" on 3 November at 22:00."
+     ],
+     "when": [
+      "At 22:40, while fetch-pdf fetches 10.1/b for screen, Ola interrupts the release."
+     ],
+     "then": [
+      "Stone breaks the fetch-pdf call, closes the job's journal once every operation it started has stopped, and ends the release with UI-s0xa; the job is still running (UW-20261116-4cwz 4–5a)."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-4w10",
+    "UL-20260816-8d1g",
+    "UL-20260816-vafr"
+   ],
+   "uses": [
+    "UC-NEW-C1",
+    "UI-s0xa"
+   ],
+   "covers": [
+    "F-20261011-f3aw §7"
+   ]
+  },
+  {
+   "id": "BR-C23",
+   "title": "A job's record is one directory, named for the job id and the time its first release opened its journal",
+   "rule": "A job's record must be kept in exactly one directory of the journals directory [candidate], named for the job id and the UTC time at which the release that began the job opened its journal; every later release of the job writes there.",
+   "examples": [
+    {
+     "title": "The one where job triage-1 is begun on 21 August 2026 at 22:55:08 UTC",
+     "given": [
+      "Job triage-1 is begun on 21 August 2026 at 22:55:08 UTC."
+     ],
+     "when": [
+      "Later releases of triage-1 run."
+     ],
+     "then": [
+      "The job's record is kept in journals/triage-1-20260821T225508Z, and every later release of it writes there."
+     ]
+    },
+    {
+     "title": "The one where the journals directory holds two directories for one job (from MSG-20260905-t427)",
+     "given": [
+      "The journals directory holds journals/triage-1-20260821T225508Z and journals/triage-1-20260822T090000Z."
+     ],
+     "when": [
+      "Ola releases job \"triage-1\" on 3 November at 22:00."
+     ],
+     "then": [
+      "Stone refuses to open the job's journal with UI-t427."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-1aac",
+    "UL-20260816-vafr",
+    "UL-20260816-4w10"
+   ],
+   "uses": [
+    "DD-C4",
+    "IO-C3",
+    "UI-t427"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §1",
+    "F-20261114-fsw5 §2"
+   ]
+  },
+  {
+   "id": "BR-C24",
+   "title": "Only one release at a time holds a job's journal open",
+   "rule": "A job's journal must be held open by only one release at a time.",
+   "examples": [
+    {
+     "title": "The one where the job is released twice at once (from MSG-20260907-yvpe)",
+     "given": [
+      "Ola releases job \"triage-1\" on 21 August 2026 at 22:55:08 UTC, and its journal is opened in journals/triage-1-20260821T225508Z."
+     ],
+     "when": [
+      "Ola releases job \"triage-1\" again while the first release still runs."
+     ],
+     "then": [
+      "Stone refuses the opening with UI-yvpe."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-vafr",
+    "UL-20260816-4w10",
+    "UL-20260816-1aac"
+   ],
+   "uses": [
+    "UI-yvpe"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §3"
+   ]
+  },
+  {
+   "id": "BR-C25",
+   "title": "A job log is only appended to",
+   "rule": "A job log must be appended to at every release of its job, and no line of it rewritten.",
+   "examples": [
+    {
+     "title": "The one where triage-1 is held at paper 180 and released again the next morning",
+     "given": [
+      "triage-1 is held at paper 180."
+     ],
+     "when": [
+      "triage-1 is released again the next morning."
+     ],
+     "then": [
+      "The second release's entries follow the first's, its release entry first."
+     ]
+    },
+    {
+     "title": "The one where dig is moved by revision 1 (from F-20261114-fsw5 §24)",
+     "given": [
+      "dig is cycling within backup."
+     ],
+     "when": [
+      "Revision 1 writes (investigation #:as second-opinion) in backup's place."
+     ],
+     "then": [
+      "dig's cycles before carry triage.backup.dig.dig and its cycles after triage.second-opinion.dig.dig; none of the earlier entries is rewritten."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261106-0ny6",
+    "UL-20260816-4w10",
+    "UL-20260816-1aac"
+   ],
+   "uses": [
+    "IO-C4"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §5"
+   ]
+  },
+  {
+   "id": "BR-C26",
+   "title": "A job log's last line is folded whether or not a newline follows it, and the next entry starts on a line of its own",
+   "rule": "The last line of a job log that is an entry must be folded whether or not a newline follows it, and the next append must begin on a line of its own.",
+   "examples": [],
+   "questions": [
+    "No example in the feature. A last line that is an invalid entry is outside this rule (UW-20261116-p4xb 2b, MSG-20261012-cjkx, not among this agent's features)."
+   ],
+   "terms": [
+    "UL-20261106-0ny6",
+    "UL-20261106-d8gf"
+   ],
+   "uses": [
+    "IO-C4",
+    "DD-C4"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §6"
+   ]
+  },
+  {
+   "id": "BR-C27",
+   "title": "An entry carries its task's task address under the active revision when the entry is written",
+   "rule": "An entry a task makes must carry the task's task address under the active revision at the time the entry is written; an entry already written keeps the task address it was written with.",
+   "examples": [
+    {
+     "title": "The one where screen's third cycle on the second paper is journalled",
+     "given": [
+      "screen is on its third cycle on the second paper."
+     ],
+     "when": [
+      "The cycle is journalled."
+     ],
+     "then": [
+      "The cycle entry carries its task id and the task address triage#1.screen-work[2]#1.screen, and so does the cost entry of each call that cycle made."
+     ]
+    },
+    {
+     "title": "The one where dig is cycling within backup when revision 1 writes (investigation #:as second-opinion) in its place",
+     "given": [
+      "dig is cycling within backup."
+     ],
+     "when": [
+      "Revision 1 writes (investigation #:as second-opinion) in its place."
+     ],
+     "then": [
+      "dig's cycles before carry triage.backup.dig.dig, its cycles after triage.second-opinion.dig.dig, and all carry one task id."
+     ]
+    }
+   ],
+   "questions": [
+    "The §24 example's addresses (triage.backup.dig.dig) carry no #attempt or [element] marks where §23's do (triage#1.screen-work[2]#1.screen). Are both task addresses?"
+   ],
+   "terms": [
+    "UL-20261113-w0ap",
+    "UL-20261101-bsj4",
+    "UL-20261106-ygfa",
+    "UL-20261021-tpkf",
+    "UL-20260816-tcvz",
+    "UL-20261106-wyxn"
+   ],
+   "uses": [
+    "DD-C5",
+    "BR-C25"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §23",
+    "F-20261114-fsw5 §24"
+   ]
+  },
+  {
+   "id": "BR-C28",
+   "title": "A task has one task id across every entry it makes, and shares it with no other task of the job",
+   "rule": "A task id must be carried by every entry its task makes, and by no entry of any other task of the job.",
+   "examples": [
+    {
+     "title": "The one where screen halts on paper 2 and is restored at the next release",
+     "given": [
+      "screen halts on paper 2."
+     ],
+     "when": [
+      "screen is restored at the next release, and later reworks on the same paper."
+     ],
+     "then": [
+      "Its cycles before and after the hold carry one task id.",
+      "Its rework on the same paper carries another."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261106-ygfa",
+    "UL-20261101-bsj4",
+    "UL-20260816-1aac",
+    "UL-20260816-ym2f",
+    "UL-20261012-ah7r"
+   ],
+   "uses": [
+    "DD-C5"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §25"
+   ]
+  },
+  {
+   "id": "BR-C29",
+   "title": "A task that starts has one edge entry to each task its routing put it after",
+   "rule": "A task must have, written when it starts, exactly one edge entry for each task its routing put it after, naming the task id of the task that starts as its from and the task id of the task it was put after as its to, and nothing else.",
+   "examples": [
+    {
+     "title": "The one where Ola's (sequence screen extraction report) runs",
+     "given": [
+      "Ola's (sequence screen extraction report) runs, screen as task t-01."
+     ],
+     "when": [
+      "extraction starts as task t-02, reading nothing."
+     ],
+     "then": [
+      "Its edge entry is the line {\"entry\":\"edge\",\"from\":\"t-02\",\"to\":\"t-01\"}."
+     ]
+    },
+    {
+     "title": "The one where collate reads (map screen papers) over three papers",
+     "given": [
+      "collate reads (map screen papers) over three papers."
+     ],
+     "when": [
+      "collate starts, and later reports its result."
+     ],
+     "then": [
+      "It has three edge entries, one to each screen task.",
+      "Its result entry carries the same three task ids as the tasks whose parts it read."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261101-bsj4",
+    "UL-20261027-k0ae",
+    "UL-20260816-xv4p",
+    "UL-20261106-ygfa"
+   ],
+   "uses": [
+    "DD-C5",
+    "IO-C4"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §27"
+   ]
+  },
+  {
+   "id": "BR-C30",
+   "title": "Each published entry goes out as it is journalled, on stone- followed by its kind, as the same JSON object its line holds",
+   "rule": "A cost, cycle, result, fault, assess, refused-revise, guardian-message, guardian-message-delivered or guardian-message-not-delivered entry must be published as it is journalled, on the topic [candidate] stone- followed by the entry's kind, as the JSON object its line of the job log holds.",
+   "examples": [
+    {
+     "title": "The one where screen's third cycle is journalled",
+     "given": [
+      "A subscriber is attached."
+     ],
+     "when": [
+      "screen's third cycle is journalled."
+     ],
+     "then": [
+      "The subscriber receives its cycle entry on stone-cycle."
+     ]
+    },
+    {
+     "title": "The one where a subscriber and jq read screen's cost entry",
+     "given": [
+      "screen's cost entry is journalled and published."
+     ],
+     "when": [
+      "A subscriber receives it, and jq reads log.jsonl."
+     ],
+     "then": [
+      "Both read screen's cost entry as the same object."
+     ]
+    }
+   ],
+   "questions": [
+    "The list leaves out breach, hold, fail, halt, edge, release and revision entries. Are those never published, or published by a feature outside this agent's six?"
+   ],
+   "terms": [
+    "UL-20260816-8h9d",
+    "UL-20260816-pb0m",
+    "UL-20261106-0ny6",
+    "UL-20260816-45w0",
+    "UL-20260816-j01e"
+   ],
+   "uses": [
+    "IO-C5",
+    "DD-C5"
+   ],
+   "covers": [
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §3"
+   ]
+  },
+  {
+   "id": "BR-C31",
+   "title": "At a machine's checkpoint a running total is published for the machine and for every workcell enclosing it",
+   "rule": "A running total [candidate] must be published at each checkpoint of a machine for the machine, over its task address, and for every workcell enclosing it, the process plan's outermost workcell among them, each workcell's over its address with every element, pass and task within it together.",
+   "examples": [
+    {
+     "title": "The one where screen, within screen-work within triage, reaches a checkpoint",
+     "given": [
+      "screen stands within screen-work within triage."
+     ],
+     "when": [
+      "screen reaches a checkpoint."
+     ],
+     "then": [
+      "A subscriber receives running totals for screen, for screen-work and for triage."
+     ]
+    },
+    {
+     "title": "The one where screen reaches a checkpoint on paper 143 of the 200 a map in triage screens",
+     "given": [
+      "That paper has spent 2600 tokens and the 143 so far 500200 between them."
+     ],
+     "when": [
+      "screen reaches a checkpoint on paper 143."
+     ],
+     "then": [
+      "A subscriber receives 2600 at triage#1.screen-work[143]#1.screen and 500200 at triage.screen-work."
+     ]
+    },
+    {
+     "title": "The one where check-citations stands within the screen-paper a map runs over three papers",
+     "given": [
+      "check-citations stands within the screen-paper a map runs over three papers."
+     ],
+     "when": [
+      "A machine within check-citations reaches a checkpoint."
+     ],
+     "then": [
+      "A subscriber receives their total at triage.screen-paper.check-citations."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-0fsj",
+    "UL-20260816-q74d",
+    "UL-20260903-z5pf",
+    "UL-20260816-9q9d",
+    "UL-20261113-mzy5",
+    "UL-20261113-vz1f",
+    "UL-20261113-f6pn",
+    "UL-20261113-w0ap"
+   ],
+   "uses": [
+    "DD-C3",
+    "IO-C6"
+   ],
+   "covers": [
+    "F-20261124-71tc §5",
+    "F-20261124-71tc §17"
+   ]
+  },
+  {
+   "id": "BR-C32",
+   "title": "Within a resident planner's workcell, running totals are published at the planner's name and carry the planner",
+   "rule": "A running total [candidate] published for a machine within a resident planner's workcell must be published at the planner's name, and for the machine and every workcell enclosing it up to the planner, each carrying the planner's name as planner, its address from the planner's word down as planner-address, and the address of the workcell the planner is addressed to as address.",
+   "examples": [
+    {
+     "title": "The one where watch-machine, within watcher's workstation watching, reaches a checkpoint",
+     "given": [
+      "watch-machine stands within the resident planner watcher's workstation watching.",
+      "watcher is addressed to triage."
+     ],
+     "when": [
+      "watch-machine reaches a checkpoint."
+     ],
+     "then": [
+      "Running totals are published for watcher and for watching, the second carrying workcell watching and planner-address watcher.watching, each over the address triage."
+     ]
+    }
+   ],
+   "questions": [
+    "The rule says 'and for the machine', but the example lists totals for watcher and watching only, none for watch-machine. Is a machine's total published here?"
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260816-0fsj",
+    "UL-20260816-q74d",
+    "UL-20260903-z5pf",
+    "UL-20261113-f6pn",
+    "UL-20260816-p7yj"
+   ],
+   "uses": [
+    "DD-C3",
+    "IO-C6"
+   ],
+   "covers": [
+    "F-20261124-71tc §6"
+   ]
+  },
+  {
+   "id": "BR-C33",
+   "title": "Running totals are published again when a machine's result entry is journalled",
+   "rule": "A running total [candidate] must be published again, when a machine's result entry is journalled, for the machine and for each workcell one is published for at that machine's checkpoints.",
+   "examples": [
+    {
+     "title": "The one where screen reports a success after a last cycle that took its spend to 2,600 tokens",
+     "given": [
+      "screen stands within screen-work within triage.",
+      "At its last cycle's checkpoint screen's running total carries tokens 2,600 and tokens-wip 2,600."
+     ],
+     "when": [
+      "screen reports a success and its result entry is journalled."
+     ],
+     "then": [
+      "A subscriber receives running totals for screen, for screen-work and for triage again, screen's carrying tokens-as-built 2,600 and tokens-wip 0."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-q74d",
+    "UL-20260816-s6qp",
+    "UL-20260903-z5pf",
+    "UL-20261106-wyxn",
+    "UL-20260816-e02k"
+   ],
+   "uses": [
+    "DD-C3",
+    "IO-C6",
+    "BR-C31",
+    "BR-C32"
+   ],
+   "covers": [
+    "F-20261124-71tc §18"
+   ]
+  },
+  {
+   "id": "BR-C34",
+   "title": "A subscriber is offered events only while fewer than 1024 wait for it",
+   "rule": "A subscriber must be offered an event Stone publishes only while fewer than 1024 events wait for that subscriber.",
+   "examples": [
+    {
+     "title": "The one where a subscriber's dashboard server is down from 23:10 to 23:20",
+     "given": [
+      "A subscriber's dashboard server is down from 23:10 to 23:20.",
+      "triage-1 publishes 3,000 events in that time."
+     ],
+     "when": [
+      "At 23:20 the subscriber takes what waits for it."
+     ],
+     "then": [
+      "It takes the first 1,024 of them and none of the 1,976 after."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-pb0m",
+    "UL-20260816-8h9d"
+   ],
+   "uses": [
+    "IO-C5"
+   ],
+   "covers": [
+    "F-20261124-71tc §10",
+    "F-20261124-71tc §11"
+   ]
+  },
+  {
+   "id": "BR-C35",
+   "title": "The built-in events are published whether or not anything subscribes",
+   "rule": "The built-in events must be published whether or not anything subscribes.",
+   "examples": [],
+   "questions": [
+    "No example in the feature."
+   ],
+   "terms": [
+    "UL-20260816-8h9d",
+    "UL-20260816-pb0m"
+   ],
+   "uses": [
+    "IO-C5",
+    "IO-C6",
+    "IO-C7"
+   ],
+   "covers": [
+    "F-20261124-71tc §12"
+   ]
+  },
+  {
+   "id": "BR-C36",
+   "title": "A job runs and resumes the same whatever its subscribers do with what they receive",
+   "rule": "A job must run, and resume, the same whatever its subscribers do with what they receive.",
+   "examples": [
+    {
+     "title": "The one where a subscriber writing to a dashboard raises on every event",
+     "given": [
+      "A subscriber writes to a dashboard."
+     ],
+     "when": [
+      "The subscriber raises on every event."
+     ],
+     "then": [
+      "The job completes as it would with no subscriber."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-1aac",
+    "UL-20260816-pb0m"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261124-71tc §13"
+   ]
+  },
+  {
+   "id": "BR-C37",
+   "title": "A result entry names what produced it by the word its definition gave it",
+   "rule": "A result entry's instance must be the machine or the workcell that produced the result, by the word its definition gave it.",
+   "examples": [
+    {
+     "title": "The one where screen, an inline workcell and a defined workcell each report",
+     "given": [
+      "The plan holds screen, (workcell investigation #:goal \"the lead confirmed\" (sequence screen verify)) and (define-workcell screened #:goal \"the papers worth reading\" (filter screen papers))."
+     ],
+     "when": [
+      "Each reports a result."
+     ],
+     "then": [
+      "screen's result entry carries screen, the inline workcell's carries investigation, and the defined workcell's carries screened."
+     ]
+    },
+    {
+     "title": "The one where (investigation #:as backup) is placed",
+     "given": [
+      "(investigation #:as backup) is placed in triage."
+     ],
+     "when": [
+      "It reports a result."
+     ],
+     "then": [
+      "Its result entry carries investigation as its instance and triage.backup as its address."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-s6qp",
+    "UL-20260816-yynd",
+    "UL-20260816-q74d",
+    "UL-20260903-z5pf",
+    "UL-20261113-f6pn"
+   ],
+   "uses": [
+    "DD-C5",
+    "IO-C4"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §13"
+   ]
+  },
+  {
+   "id": "BR-C38",
+   "title": "An entry made within a resident planner's workcell carries the planner's name, the address the planner is addressed to, and its own planner-address",
+   "rule": "An entry other than an edge entry that a resident planner makes must carry the planner's name and, in place of a task's address, the address of the workcell the planner is addressed to; a cycle, cost, fault, halt, result or fail entry among them must also carry as its planner-address the operation's task address from the planner's word down; a breach entry of an interlock addressed to the planner carries the same planner and address.",
+   "examples": [
+    {
+     "title": "The one where watch-machine's cycle entry is made in watcher's third consultation",
+     "given": [
+      "Each consultation is made in the one task of the workcell watcher is addressed to."
+     ],
+     "when": [
+      "watch-machine's cycle entry is written in watcher's third consultation."
+     ],
+     "then": [
+      "It carries the planner-address watcher#3.watching[3]#1.watch-work#1.watch-machine."
+     ]
+    },
+    {
+     "title": "The one where watcher, addressed to triage.investigate, breaches (watcher tokens 30)",
+     "given": [
+      "watcher is addressed to triage.investigate.",
+      "The production plan writes the interlock (watcher tokens 30)."
+     ],
+     "when": [
+      "The interlock breaches."
+     ],
+     "then": [
+      "The breach entry carries watcher as its planner and triage.investigate as its address."
+     ]
+    }
+   ],
+   "questions": [
+    "F-20261114-fsw5 §21 ('names what wrote an entry … as it names what wrote an entry of the process plan's work: the machine, or for a result entry its instance') gives no key for the machine in cycle, cost, fault or halt entries; DD-C5 assumes `machine`."
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20261113-f6pn",
+    "UL-20261113-w0ap",
+    "UL-20261122-1mae",
+    "UL-20260816-hwth",
+    "UL-20260816-ks2j"
+   ],
+   "uses": [
+    "DD-C5",
+    "IO-C4"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §19",
+    "F-20261114-fsw5 §20",
+    "F-20261114-fsw5 §21",
+    "F-20261114-fsw5 §26"
+   ]
+  },
+  {
+   "id": "BR-C39",
+   "title": "A fail entry names the task where the failure began",
+   "rule": "A fail entry for the failure of a machine or a workcell must carry the task address of the task where the failure began — as its planner-address where the failure is within a resident planner's workcell — with the failure, the machine that reported it (null where none did) and the failure that machine reported where one did, and the task id of each task whose parts it read.",
+   "examples": [
+    {
+     "title": "The one where extract fails on paper 77 in extraction's third attempt",
+     "given": [
+      "extract stands in extract-work within extraction."
+     ],
+     "when": [
+      "extract fails on paper 77 in extraction's third attempt."
+     ],
+     "then": [
+      "The fail entry carries triage#1.extraction[77]#3.extract-work#1.extract."
+     ]
+    },
+    {
+     "title": "The one where extraction's inspector rejects its third attempt with the max rework spent, no machine having failed",
+     "given": [
+      "extraction's max rework is spent."
+     ],
+     "when": [
+      "extraction's inspector rejects its third attempt, no machine having failed."
+     ],
+     "then": [
+      "The fail entry carries triage#1.extraction[77]#3."
+     ]
+    },
+    {
+     "title": "The one where watch-machine fails in the first consultation",
+     "given": [
+      "watch-machine stands in watch-work in watcher's workcell watching."
+     ],
+     "when": [
+      "watch-machine fails in the first consultation."
+     ],
+     "then": [
+      "The fail entry's planner-address is watcher#1.watching[1]#1.watch-work#1.watch-machine."
+     ]
+    },
+    {
+     "title": "The one where watch-work's inspection rejects its last attempt with the max rework spent, no machine having failed",
+     "given": [
+      "watch-work's max rework is spent."
+     ],
+     "when": [
+      "watch-work's inspection rejects its last attempt, no machine having failed."
+     ],
+     "then": [
+      "The fail entry's planner-address is watcher#1.watching[1]#1.watch-work#1."
+     ]
+    },
+    {
+     "title": "The one where watcher's third revise in consultation 1 is refused at (watcher 2)",
+     "given": [
+      "The production plan writes the max revise (watcher 2)."
+     ],
+     "when": [
+      "watcher's third revise in consultation 1 is refused."
+     ],
+     "then": [
+      "The fail entry's planner-address is watcher#1.watching[1]."
+     ]
+    }
+   ],
+   "questions": [
+    "In the inspector-rejection example, is the fail entry's machine null ('no machine having failed'), or the inspector, which reported the reject?",
+    "F-20261114-fsw5 §23 gives every fail entry 'the task id of the task that made it'. Which task makes the fail entry when a workcell's inspection rejects, or a revise is refused at the max revise?"
+   ],
+   "terms": [
+    "UL-20261113-w0ap",
+    "UL-20261101-bsj4",
+    "UL-20260816-q74d",
+    "UL-20260816-hs3w",
+    "UL-20261106-ygfa",
+    "UL-20260816-g0sx",
+    "UL-20261016-memw",
+    "UL-20261122-1mae"
+   ],
+   "uses": [
+    "DD-C5",
+    "IO-C4",
+    "BR-C17",
+    "BR-C38"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §5",
+    "F-20261123-hvf9 §7",
+    "F-20261114-fsw5 §18",
+    "F-20261114-fsw5 §22"
+   ]
+  },
+  {
+   "id": "BR-C40",
+   "title": "A fail entry for a combinator's failure names the workcell the combinator stands in, and the combinator by its kind and what it works over",
+   "rule": "A fail entry for the failure of a combinator of the process plan must carry the address of the workcell the combinator stands in, the combinator named by its kind and what it works over, the failure, and the task id of each task whose parts it read.",
+   "examples": [
+    {
+     "title": "The one where the map in triage is given one paper where it needs a list",
+     "given": [
+      "A map stands in triage, over triage.retrieve."
+     ],
+     "when": [
+      "The map is given one paper where it needs a list."
+     ],
+     "then": [
+      "The fail entry carries triage and the map over triage.retrieve."
+     ]
+    }
+   ],
+   "questions": [
+    "Under which keys does the fail entry carry 'triage' and 'the map over triage.retrieve'? The feature gives none.",
+    "F-20261114-fsw5 §23 requires a task id and task address in each fail entry; a combinator's fail entry has, by this rule, an address and no task. Which holds?"
+   ],
+   "terms": [
+    "UL-20260816-xmqs",
+    "UL-20260903-z5pf",
+    "UL-20261113-f6pn",
+    "UL-20260816-9q9d",
+    "UL-20261106-ygfa",
+    "UL-20260816-g0sx"
+   ],
+   "uses": [
+    "DD-C5",
+    "IO-C4",
+    "UI-1bw2"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §6"
+   ]
+  },
+  {
+   "id": "BR-C41",
+   "title": "Every warning Stone gives is also published on stone-warning",
+   "rule": "A warning Stone gives must be published on stone-warning, naming the job and carrying the warning's text.",
+   "examples": [
+    {
+     "title": "The one where triage-1 is released again with the revision reason its last revising release gave",
+     "given": [
+      "triage-1's last revising release gave a revision reason."
+     ],
+     "when": [
+      "triage-1 is released again with that same revision reason."
+     ],
+     "then": [
+      "A subscriber receives stone-warning carrying UI-c250."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-8h9d",
+    "UL-20260816-pb0m",
+    "UL-20260816-1aac"
+   ],
+   "uses": [
+    "IO-C7",
+    "UI-c250"
+   ],
+   "covers": [
+    "F-20261124-71tc §4"
+   ]
+  }
+ ],
+ "types": [
+  {
+   "id": "DD-C1",
+   "title": "Interlock, as a production plan writes it",
+   "haskell": "-- UL-20260816-ks2j Interlock, UL-20260816-8pxn Meter, UL-20260816-6htp Limit, UL-20261012-j2y3 Breach check\ndata Meter = Tokens | Revisions\n\nnewtype Limit = Limit Number                 -- \"a number\"; nothing narrower is required\n\n-- A breach check is named, or written in place. Either way it is a procedure of the reading and the limit.\ndata BreachCheck\n  = Named   Name                             -- e.g. trusted-max-tokens\n  | InPlace (Reading -> Limit -> Bool)       -- \"a procedure written in place\"\n\ndata Interlock = Interlock\n  { workcell    :: Address                   -- external: the whole address of one workcell, or a resident planner's word\n  , meter       :: Meter\n  , limit       :: Limit\n  , breachCheck :: Maybe BreachCheck         -- Nothing: the default breach check (BR-C8)\n  }\n\n-- The default breach check, per meter (BR-C8): false once the meter's reading is greater than the limit.\n{-@ defaultBreachCheck :: m:Meter -> r:Reading -> l:Limit -> {b:Bool | b <=> not (meterOf m r > l)} @-}\n\n{-@ measure meterOf :: Meter -> Reading -> Number @-}\n-- meterOf Tokens r = tokens r ; meterOf Revisions r = revisions r",
+   "violations": [
+    {
+     "what": "the meter is other than tokens or revisions",
+     "ui": "UI-01gq"
+    },
+    {
+     "what": "the limit is other than a number",
+     "ui": "UI-01gq"
+    },
+    {
+     "what": "the breach check is other than a name or a procedure written in place",
+     "ui": "UI-01gq"
+    },
+    {
+     "what": "the breach check, when applied, raises or answers other than true or false (a run-time violation of Reading -> Limit -> Bool)",
+     "ui": "UI-1rzz"
+    }
+   ],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20260816-8pxn",
+    "UL-20260816-6htp",
+    "UL-20261012-j2y3",
+    "UL-20261113-f6pn",
+    "UL-20260816-g01c"
+   ],
+   "covers": [
+    "F-20261123-b7cc §1",
+    "F-20261123-b7cc §2",
+    "F-20261123-b7cc §3",
+    "F-20261123-b7cc §4",
+    "F-20261123-b7cc §12"
+   ],
+   "questions": [
+    "Is a negative or fractional limit meant to be accepted? The requirement says only 'a number'.",
+    "The workcell position ill-typed, missing, or reaching nothing is agent B's (F-20261113-bj0q, F-20261105-abnm); not repeated here."
+   ]
+  },
+  {
+   "id": "DD-C2",
+   "title": "Reading [candidate]: what a breach check is given",
+   "haskell": "-- The reading at a workcell: three measures, each with its as-built, its scrap and its WIP.\n-- Keys are the ones a running total carries (DD-C3); a breach check reads them with hash-ref.\ndata Reading = Reading\n  { tokens              :: Number   -- 'tokens      : the tokens spent there\n  , tokensAsBuilt       :: Number   -- 'tokens-as-built\n  , tokensScrap         :: Number   -- 'tokens-scrap\n  , tokensWip           :: Number   -- 'tokens-wip\n  , unreported          :: Number   -- 'unreported  : the unreported calls counted there\n  , unreportedAsBuilt   :: Number   -- 'unreported-as-built\n  , unreportedScrap     :: Number   -- 'unreported-scrap\n  , unreportedWip       :: Number   -- 'unreported-wip\n  , revisions           :: Number   -- 'revisions   : the revisions counted there\n  , revisionsAsBuilt    :: Number   -- 'revisions-as-built\n  , revisionsScrap      :: Number   -- 'revisions-scrap\n  , revisionsWip        :: Number   -- 'revisions-wip\n  }\n\n-- OPEN, not asserted by these features (F-20261122-wr4v §6 owns it); every example here satisfies it:\n-- {-@ type ReadingSum = {r:Reading | tokens r     == tokensAsBuilt r     + tokensScrap r     + tokensWip r\n--                                 && unreported r == unreportedAsBuilt r + unreportedScrap r + unreportedWip r\n--                                 && revisions r  == revisionsAsBuilt r  + revisionsScrap r  + revisionsWip r} @-}",
+   "violations": [],
+   "terms": [
+    "UL-20261012-j2y3",
+    "UL-20261008-qh2y",
+    "UL-20260816-e02k",
+    "UL-20261122-r566",
+    "UL-20261106-wyxn",
+    "UL-20260816-tcvz"
+   ],
+   "covers": [
+    "F-20261123-b7cc §11",
+    "F-20261124-71tc §7"
+   ],
+   "questions": [
+    "Does each measure equal the sum of its as-built, scrap and WIP? All examples agree (2,200 = 1,000 + 1,200 + 0; 700 = 400 + 300; 400213 = 391000 + 0 + 9213; revisions 2 = 1 + 1), but no requirement of these six features says so.",
+    "'Each a number': are they whole numbers from 0?"
+   ]
+  },
+  {
+   "id": "DD-C3",
+   "title": "Running total [candidate]: what stone-running-total carries",
+   "haskell": "-- What is totalled: one machine's one task, or one workcell with every task within it together.\ndata Totalled\n  = OfMachine  { machine  :: Name, address :: TaskAddress, taskId :: TaskId }   -- keys: machine, address, task-id\n  | OfWorkcell { workcell :: Name, address :: Address }                         -- keys: workcell, address\n\n-- Present only within a resident planner's workcell (BR-C32).\ndata WithinPlanner = WithinPlanner\n  { planner        :: Name       -- key: planner\n  , plannerAddress :: Address    -- key: planner-address ; from the planner's word down, e.g. watcher.watching\n  }                              -- and then `address` is the address of the workcell the planner is addressed to\n\ndata RunningTotal = RunningTotal\n  { job     :: JobId             -- key: job\n  , of_     :: Totalled\n  , within  :: Maybe WithinPlanner\n  , reading :: Reading           -- the twelve keys of DD-C2, flat in the same object\n  }\n\n{-@ measure isMachine :: Totalled -> Bool @-}\n-- task-id is written exactly where the total is a machine's (ADR-20261113-a8bn).",
+   "violations": [],
+   "terms": [
+    "UL-20260816-1aac",
+    "UL-20260816-q74d",
+    "UL-20260903-z5pf",
+    "UL-20261113-w0ap",
+    "UL-20261113-f6pn",
+    "UL-20261106-ygfa",
+    "UL-20260816-hs3w",
+    "UL-20260816-e02k",
+    "UL-20261122-r566",
+    "UL-20261106-wyxn",
+    "UL-20261008-qh2y"
+   ],
+   "covers": [
+    "F-20261124-71tc §7",
+    "F-20261124-71tc §6",
+    "F-20261123-b7cc §9"
+   ],
+   "questions": [
+    "Within a resident planner's workcell, is `address` always the address of the workcell the planner is addressed to (so a machine's task address appears only as planner-address)? F-20261124-71tc §6 says so for workcells; §7 says a machine's `address` is its task address.",
+    "The total published 'at the planner's name' (F-20261124-71tc §6): is it written with `workcell` the planner's name, or with `planner` alone?"
+   ]
+  },
+  {
+   "id": "DD-C4",
+   "title": "A job's record: its directory, its job log, its revisions",
+   "haskell": "-- UL-20260816-vafr Journal, UL-20261106-0ny6 Job log, UL-20261106-d8gf Invalid entry\ndata JobDirectory = JobDirectory\n  { jobId     :: JobId\n  , openedAt  :: UTCTime                     -- when the release that began the job opened its journal\n  , jobLog    :: JobLog                      -- log.jsonl\n  , revisions :: NonEmpty PlanSourceTree     -- one complete tree of the process plan's source text per revision, revision 0 first\n  }\n\n-- directory name (IO-C3):  <job id> \"-\" <openedAt as YYYYMMDD \"T\" HHMMSS \"Z\">\n{-@ measure dirName :: JobDirectory -> String @-}\n\n-- The journals directory [candidate]: at most one directory names a job.\n{-@ type JournalsDirectory = {ds:[JobDirectory] | noDuplicates (map jobId ds)} @-}\n\n-- A job log: entries one to a line; only the last line may be an invalid entry.\ndata Line   = Valid Entry | Invalid Text     -- Invalid: a line other than one JSON object Stone wrote as an entry\ntype JobLog = [Line]\n{-@ type JobLog = {ls:[Line] | allValid (init ls)} @-}\n\n-- At most one release holds a JobDirectory's journal open at a time (BR-C24); a property of the open journal, not of the file.",
+   "violations": [
+    {
+     "what": "more than one directory of the journals directory names the job",
+     "ui": "UI-t427"
+    },
+    {
+     "what": "a line of the job log other than its last is an invalid entry",
+     "ui": "UI-5sfp"
+    },
+    {
+     "what": "a second release opens the job's journal while another holds it open",
+     "ui": "UI-yvpe"
+    }
+   ],
+   "terms": [
+    "UL-20260816-vafr",
+    "UL-20261106-0ny6",
+    "UL-20261106-d8gf",
+    "UL-20260816-1aac",
+    "UL-20260816-tcvz",
+    "UL-20260816-pwg4"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §1",
+    "F-20261114-fsw5 §2",
+    "F-20261114-fsw5 §4",
+    "F-20261114-fsw5 §7",
+    "F-20261114-fsw5 §8"
+   ],
+   "questions": [
+    "Where in the job's directory, and under what name, is each revision's tree written? F-20261114-fsw5 §8 says only that it is.",
+    "The last line being an invalid entry is refused at a later release by MSG-20261012-cjkx (UW-20261116-p4xb 2b), which is outside these six features; the type therefore allows it."
+   ]
+  },
+  {
+   "id": "DD-C5",
+   "title": "Entry: one line of a job log",
+   "haskell": "-- Every entry names its kind in its `entry` field (F-20261114-fsw5 §9).\n-- Haskell field names follow the JSON key where a requirement gives one; a field marked (key?) has no key given.\n\n-- Where a task-made entry was made (F-20261114-fsw5 §19, §20, §23).\ndata MadeBy\n  = InPlan    { taskId :: TaskId, address :: TaskAddress }       -- the task, and its task address under the active revision at writing\n  | InPlanner { taskId :: TaskId\n              , planner        :: Name                           -- the resident planner's name\n              , address        :: Address                        -- the workcell the planner is addressed to, in place of a task's\n              , plannerAddress :: TaskAddress }                  -- key: planner-address ; from the planner's word down\n\ndata ServedBy = ByLlmClient Name | ByDevice Name\n\ndata Entry\n  = Cost   { madeBy :: MadeBy                 -- the task whose machine made the call\n           , spent  :: Spend                  -- (key?) what one call spent\n           , served :: ServedBy               -- (key?) the LLM client or the device\n           , pool   :: Name }                 -- (key?) the pool that served it\n  | Cycle  { madeBy :: MadeBy\n           , stateDelta :: Json               -- (key?) the machine's state delta at its checkpoint\n           , result :: Maybe Result           -- where the cycle produced one\n           , number :: CycleNumber }          -- (key?)\n  | Result { madeBy   :: MadeBy\n           , result   :: Result               -- what a machine or a workcell reported\n           , instance_ :: Name                -- key: instance ; the word its definition gave it (BR-C37)\n           , read     :: [TaskId] }           -- (key?) the task id of each task whose parts it read\n  | Fault  { madeBy :: MadeBy                 -- at the machine's task address (BR-C19)\n           , raised :: Json }                 -- (key?) what the machine raised instead of reporting a result\n  | Halt   { madeBy :: MadeBy }\n  | Fail   { began   :: FailedAt\n           , failure :: Json                  -- (key?)\n           , machine :: Maybe Name            -- key: machine ; null where no machine reported the failure\n           , reported :: Maybe Json           -- (key?) the failure that machine reported, where one did\n           , read    :: [TaskId] }            -- (key?)\n  | Breach { workcell :: Address              -- key: workcell ; as the production plan wrote it\n           , meter    :: Meter                -- (key?)\n           , reading  :: Number               -- (key?) the reading that breached\n           , ofPlanner :: Maybe (Name, Address) }  -- keys: planner, address ; where the interlock is addressed to a resident planner\n  | Hold   { job :: JobId, timestamp :: UTCTime\n           , workcell :: Name }               -- key: workcell ; the word of the process plan's outermost workcell\n  | RefusedRevise\n           { revision :: Natural              -- (key?) the revision the revise was checked against\n           , refusal  :: Text                 -- (key?) the refusal's text\n           , modules  :: Json                 -- (key?) the modules the revise carried\n           , reason   :: Maybe Text }         -- (key?) the revision reason it carried; null where none\n  | Edge   { from :: TaskId, to :: TaskId }   -- keys: from, to ; and nothing else\n  | Release | Revision | Assess               -- external: other agents' features give their fields\n  | GuardianMessage | GuardianMessageDelivered | GuardianMessageNotDelivered   -- external\n\ndata FailedAt\n  = AtTask       MadeBy                       -- the task where the failure began (BR-C39)\n  | AtCombinator { workcell :: Address, combinator :: Text }   -- (keys?) e.g. triage, \"the map over triage.retrieve\" (BR-C40)\n\n{-@ type CycleNumber = {v:Natural | v >= 1} @-}   -- counts from 1 whenever the machine starts over and at each rework attempt\n\n-- A task id is one task's across every entry, and no other task's (BR-C28).\n{-@ measure taskOf :: TaskId -> Task @-}\n\n-- Published kinds (BR-C30): Cost, Cycle, Result, Fault, Assess, RefusedRevise and the three guardian-message kinds.",
+   "violations": [
+    {
+     "what": "a line that is not one JSON object Stone wrote as an entry, other than the last",
+     "ui": "UI-5sfp"
+    }
+   ],
+   "terms": [
+    "UL-20261106-0ny6",
+    "UL-20261121-rsjq",
+    "UL-20260816-45w0",
+    "UL-20260816-tt3j",
+    "UL-20260816-s6qp",
+    "UL-20260914-pexp",
+    "UL-20261012-ah7r",
+    "UL-20260816-hwth",
+    "UL-20260816-nqxg",
+    "UL-20261027-k0ae",
+    "UL-20261106-ygfa",
+    "UL-20261113-w0ap",
+    "UL-20260816-hs3w",
+    "UL-20260816-yynd",
+    "UL-20260816-9n34",
+    "UL-20260816-zhsx",
+    "UL-20260828-amfs",
+    "UL-20260816-8nj8",
+    "UL-20260816-e7s2",
+    "UL-20260816-ks2j",
+    "UL-20260816-8pxn"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §9",
+    "F-20261114-fsw5 §10",
+    "F-20261114-fsw5 §11",
+    "F-20261114-fsw5 §12",
+    "F-20261114-fsw5 §14",
+    "F-20261114-fsw5 §15",
+    "F-20261114-fsw5 §16",
+    "F-20261114-fsw5 §17",
+    "F-20261114-fsw5 §18",
+    "F-20261114-fsw5 §19",
+    "F-20261114-fsw5 §20",
+    "F-20261114-fsw5 §22",
+    "F-20261114-fsw5 §23",
+    "F-20261114-fsw5 §26",
+    "F-20261114-fsw5 §27",
+    "F-20261123-hvf9 §5",
+    "F-20261123-hvf9 §6",
+    "F-20261123-hvf9 §7",
+    "F-20261113-j0rp §2"
+   ],
+   "questions": [
+    "Which JSON keys do the fields marked (key?) take? These six features fix only: entry, job, timestamp, workcell, instance, address, machine, planner, planner-address, from, to.",
+    "Do all entries other than an edge entry carry job and timestamp, as the one hold line shown does?",
+    "A breach entry's 'reading that breached': the meter's one number (the §18 example says 'one breach, reading 500200'), or the whole twelve-key reading the breach check was given?",
+    "A breach entry of an interlock addressed to a resident planner carries planner and address (F-20261114-fsw5 §26); what does its workcell hold then?",
+    "A cost entry's pool: an LLM client may name no pool (F-20261105-1464 §2, agent B). Is pool null then?",
+    "A cost entry of an unreported call (UL-20261008-qh2y) says nothing of what it spent: how is that written?",
+    "A halt entry's contents beyond its task id and task address are not given in these features."
+   ]
+  }
+ ],
+ "io": [
+  {
+   "id": "IO-C1",
+   "title": "An interlock, as written in a production plan's #:interlocks",
+   "format": "interlock    ::= \"(\" address meter limit [ breach-check ] \")\"\nmeter        ::= \"tokens\" | \"revisions\"\nlimit        ::= <a number>\nbreach-check ::= <a name> | <a procedure written in place>\naddress      ::= <the whole address of one workcell, or a resident planner's word; agent B's Address>\n\nExamples, as the requirements write them:\n(triage.investigate tokens 400000 trusted-max-tokens)\n(triage.screen-work tokens 500000)\n(triage tokens 2000000)\n(watcher tokens 30000)\n(triage revisions 1)\n(watcher revisions 0)\n(triage tokens 5000 scrap-below-300)",
+   "describes": "DD-C1",
+   "covers": [
+    "F-20261123-b7cc §1"
+   ]
+  },
+  {
+   "id": "IO-C2",
+   "title": "A breach check, as Stone calls it",
+   "format": "(breach-check reading limit) -> #t | #f\n\nreading : a hasheq of twelve keys, each a number:\n  tokens tokens-as-built tokens-scrap tokens-wip\n  unreported unreported-as-built unreported-scrap unreported-wip\n  revisions revisions-as-built revisions-scrap revisions-wip\nlimit   : the interlock's limit\nanswer  : #t = no breach; #f = breach. Anything else, or a raise: UI-1rzz.\n\n(define (at-ninety-per-cent reading limit)\n  (< (hash-ref reading 'tokens) (* 9/10 limit)))\n\n(define (scrap-under reading limit)\n  (< (hash-ref reading 'tokens-scrap) limit))\n\nThe reading as UI-ejqh prints it:\n'#hasheq((revisions . 0) (revisions-as-built . 0) (revisions-scrap . 0) (revisions-wip . 0) (tokens . 400213) (tokens-as-built . 391000) (tokens-scrap . 0) (tokens-wip . 9213) (unreported . 0) (unreported-as-built . 0) (unreported-scrap . 0) (unreported-wip . 0))",
+   "describes": "DD-C2",
+   "covers": [
+    "F-20261123-b7cc §11",
+    "F-20261123-b7cc §17"
+   ]
+  },
+  {
+   "id": "IO-C3",
+   "title": "A job's directory in the journals directory",
+   "format": "journals/<job id>-<YYYYMMDD>T<HHMMSS>Z/\n    log.jsonl                 the job log (IO-C4)\n    <one complete tree of the process plan's source text per revision, revision 0 included>   (name and place not given)\n\nThe time is UTC, that at which the release that began the job opened its journal.\nExample: job triage-1, begun on 21 August 2026 at 22:55:08 UTC  ->  journals/triage-1-20260821T225508Z",
+   "describes": "DD-C4",
+   "covers": [
+    "F-20261114-fsw5 §1",
+    "F-20261114-fsw5 §8"
+   ]
+  },
+  {
+   "id": "IO-C4",
+   "title": "log.jsonl: one entry to a line, each one JSON object",
+   "format": "File: log.jsonl in the job's directory. JSON Lines: one entry to a line, each entry one JSON object; appended at every release, no line rewritten; the last line is folded with or without a trailing newline, and the next append begins on a line of its own.\n\nEvery entry: \"entry\": <its kind>. Kinds these features name: cost, cycle, result, fault, halt, fail, breach, hold, refused-revise, edge, assess, release, revision, guardian-message, guardian-message-delivered, guardian-message-not-delivered.\n\nLines the requirements give whole:\n{\"entry\":\"hold\",\"job\":\"triage-1\",\"timestamp\":\"2026-08-21T23:40:12Z\",\"workcell\":\"triage\"}\n{\"entry\":\"edge\",\"from\":\"t-02\",\"to\":\"t-01\"}\n\nKeys the requirements fix, by kind (other fields are required but their keys are not given; see DD-C5):\n  hold            job, timestamp, workcell (the word of the process plan's outermost workcell)\n  edge            from (task id of the task that starts), to (task id of the task it was put after); nothing else\n  result          instance (the word its definition gave it), address (e.g. \"triage.backup\")\n  fail            machine (the machine that reported the failure, or null); planner-address within a resident planner's workcell\n  breach          workcell (the interlock's address as the production plan wrote it: \"triage.investigate\", \"triage\"); for an interlock addressed to a resident planner: planner (\"watcher\"), address (\"triage.investigate\")\n  cycle, cost, fault, halt, result, fail    the task id and the task address of the task that made it; within a resident planner's workcell: planner, address (of the workcell the planner is addressed to), planner-address (e.g. \"watcher#3.watching[3]#1.watch-work#1.watch-machine\")\n  refused-revise  the revision reason is null where the revise carried none",
+   "describes": "DD-C5",
+   "covers": [
+    "F-20261114-fsw5 §4",
+    "F-20261114-fsw5 §5",
+    "F-20261114-fsw5 §6",
+    "F-20261114-fsw5 §9",
+    "F-20261114-fsw5 §16",
+    "F-20261114-fsw5 §27"
+   ]
+  },
+  {
+   "id": "IO-C5",
+   "title": "The bus topics that carry journalled entries",
+   "format": "topic   ::= \"stone-\" kind\nkind    ::= cost | cycle | result | fault | assess | refused-revise | guardian-message | guardian-message-delivered | guardian-message-not-delivered\npayload ::= the JSON object the entry's line of log.jsonl holds, unchanged\n\ne.g. screen's third cycle -> its cycle entry on stone-cycle\n\nDelivery: each subscriber is offered an event only while fewer than 1024 events wait for it; events published while 1024 wait are not offered to it.",
+   "describes": "DD-C5",
+   "covers": [
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §3",
+    "F-20261124-71tc §10",
+    "F-20261124-71tc §11"
+   ]
+  },
+  {
+   "id": "IO-C6",
+   "title": "stone-running-total",
+   "format": "topic: stone-running-total\npayload: one JSON object\n  job                  the job\n  machine | workcell   the name of the machine it totals, or of the workcell\n  address              a machine's: the task address of the task; a workcell's: the address of the workcell, every task within it together\n  task-id              only where it totals a machine: the task id of the task\n  planner              only within a resident planner's workcell: the planner's name\n  planner-address      only within a resident planner's workcell: its address from the planner's word down; address is then the address of the workcell the planner is addressed to\n  tokens      tokens-as-built      tokens-scrap      tokens-wip\n  unreported  unreported-as-built  unreported-scrap  unreported-wip\n  revisions   revisions-as-built   revisions-scrap   revisions-wip      each a number\n\nValues the examples fix:\n  machine \"asker-machine\", address \"asking-each#1.asking-each-paper[2]#1.asker#1.asker-machine\", task-id <its task id>\n  workcell \"triage\", address \"triage\"\n  workcell \"watching\", planner \"watcher\", planner-address \"watcher.watching\", address \"triage\"\n  triage.extraction: tokens 2200, tokens-as-built 1000, tokens-scrap 1200, tokens-wip 0\n\nPublished: at each checkpoint of a machine (BR-C31, BR-C32), again when the machine's result entry is journalled (BR-C33), and at a release before anything starts (BR-C6).",
+   "describes": "DD-C3",
+   "covers": [
+    "F-20261124-71tc §7"
+   ]
+  },
+  {
+   "id": "IO-C7",
+   "title": "stone-release-started, stone-release-ended and stone-warning",
+   "format": "stone-release-started   names the job, and the Racket and Stone versions it is released under.\n                        Published once the release's subscribers are attached, before anything else the release does (before the job's journal is opened).\nstone-release-ended     names the job, and the job state its journal records; its reason is \"refusal\" where the release is refused.\n                        Published when a release whose subscribers are attached ends, however it ends.\nstone-warning           names the job, and carries the warning's text (e.g. UI-c250).\n\nNo key names are given for any of the three. Nothing is published for a release whose production plan's subscribers are refused.",
+   "describes": "(no DD: the requirements give contents, not keys)",
+   "covers": [
+    "F-20261124-71tc §1",
+    "F-20261124-71tc §4",
+    "F-20261124-71tc §8",
+    "F-20261124-71tc §9"
+   ]
+  }
+ ],
+ "ui": [
+  {
+   "id": "UI-01gq",
+   "title": "A production plan position holding a value it does not take",
+   "from": "MSG-20260823-01gq",
+   "text": "production plan validation: SLOT holds WHAT; found: 'oops at (allocation 'cheap-screening, resources)",
+   "notes": "Where a production plan is refused as its module expands, the prefix is `define-production-plan:` and no place follows. SLOT/WHAT pairs used here: `#:interlocks` with `interlocks`, an interlock's workcell with `an address`, its meter with `tokens or revisions`, its limit with `a number`, its breach check with `a name or a procedure written in place`, `#:subscribers` with `subscribers`, a subscriber's name with `a reference to a module-level name`. A workcell written with an element, a pass or an attempt in brackets is written in `found:` as the author wrote it: `define-production-plan: an interlock's workcell holds an address; found: triage.screen-work[143]`. Shared with agent B's records."
+  },
+  {
+   "id": "UI-ejqh",
+   "title": "A job held by a breach",
+   "from": "MSG-20261113-ejqh",
+   "text": "run-machine: cannot be continued, the interlock on tokens for triage.investigate breached its limit of 400000: '#hasheq((revisions . 0) (revisions-as-built . 0) (revisions-scrap . 0) (revisions-wip . 0) (tokens . 400213) (tokens-as-built . 391000) (tokens-scrap . 0) (tokens-wip . 9213) (unreported . 0) (unreported-as-built . 0) (unreported-scrap . 0) (unreported-wip . 0))",
+   "notes": "What arrived is the reading the breach check was given. The prefix is `run-machine:` for a breach at a checkpoint, `release:` for one found at release, and `consult:` for one found as a resident planner's revision entry or refused-revise entry is appended; each pairing is asserted whole. The interlock's workcell is written after `for` by its address, bare; an interlock on the process plan's outermost workcell writes that workcell's word (`… for triage breached its limit of 400000: …`). Where the interlock is addressed to a resident planner: `run-machine: cannot be continued, the interlock on tokens for resident planner watcher breached its limit of 30: '#hasheq((revisions . 0) (revisions-as-built . 0) (revisions-scrap . 0) (revisions-wip . 0) (tokens . 40) (tokens-as-built . 0) (tokens-scrap . 0) (tokens-wip . 40) (unreported . 0) (unreported-as-built . 0) (unreported-scrap . 0) (unreported-wip . 0))`"
+  },
+  {
+   "id": "UI-1rzz",
+   "title": "An interlock's breach check that could not answer",
+   "from": "MSG-20261113-1rzz",
+   "text": "run-machine: cannot be checked, 'trusted-max-tokens answered no boolean for the interlock on tokens for triage.investigate: \"yes\"",
+   "notes": "Where the breach check raised, `raised` replaces `answered no boolean`, and what arrived is what was raised, printed as MSG-20260914-7atn prints it. Where the breach check was written in place, `the breach check` stands for its name. The prefix is `run-machine:` at a checkpoint, `release:` at release, before anything starts, and `consult:` as a resident planner's revision entry is appended, once its consultation has ended, or as its refused-revise entry is appended; each pairing is asserted whole. Outermost workcell: `… for the interlock on tokens for triage: \"yes\"`. Resident planner: `… for the interlock on tokens for resident planner watcher: \"yes\"`."
+  },
+  {
+   "id": "UI-1bw2",
+   "title": "A job failed by a failure",
+   "from": "MSG-20261015-1bw2",
+   "text": "perform-operation: cannot be continued, triage#1.extraction#3 failed: '#hasheq((title . \"Rates of decay\"))",
+   "notes": "What arrived is the failure's part. Paired, for a resident planner's workcell, with `consult: cannot be continued, watcher#1.watching[1] failed: \"revise: a revision says what prompted it; found: no reason\"`. Paired, for a map, a filter or a reduce whose collection is not a list, with the part MSG-20260909-1cfw gives: `perform-operation: cannot be continued, the map over triage.papers, in triage failed: \"triage.papers produced no collection for a map: \\\"none found\\\"\"`"
+  },
+  {
+   "id": "UI-7atn",
+   "title": "A machine that raised instead of reporting a result",
+   "from": "MSG-20260914-7atn",
+   "text": "run-machine: cannot be performed, triage#1.screen-work#1.screen raised: \"car: contract violation\\n  expected: pair?\\n  given: '()\"",
+   "notes": "What arrived is what was raised: an exception's message, or any other value as Racket prints it."
+  },
+  {
+   "id": "UI-s0xa",
+   "title": "A release the operator interrupted",
+   "from": "MSG-20261013-s0xa",
+   "text": "release: interrupted by the operator",
+   "notes": ""
+  },
+  {
+   "id": "UI-t427",
+   "title": "Several directories naming one job",
+   "from": "MSG-20260905-t427",
+   "text": "open-journal: cannot be opened, 2 directories name job \"triage-1\": (\"journals/triage-1-20260821T225508Z\" \"journals/triage-1-20260822T090000Z\")",
+   "notes": ""
+  },
+  {
+   "id": "UI-yvpe",
+   "title": "A second opening of one job's journal",
+   "from": "MSG-20260907-yvpe",
+   "text": "open-journal: cannot be opened, job \"triage-1\" is already open: \"journals/triage-1-20260821T225508Z\"",
+   "notes": "Reads as MSG-20260905-t427's does: the job in the qualifier, the path last."
+  },
+  {
+   "id": "UI-5sfp",
+   "title": "An invalid entry other than the last",
+   "from": "MSG-20260905-5sfp",
+   "text": "journal-read: cannot be read, line 1 is an invalid entry: \"{\\\"entry\\\": \\\"cost\\\"\"",
+   "notes": ""
+  },
+  {
+   "id": "UI-b3tv",
+   "title": "A subscriber that raised as it was built",
+   "from": "MSG-20260929-b3tv",
+   "text": "release: cannot be attached, subscriber '(sample-console \"h.sock\") raised: (exn:fail \"unix-socket-connect: failed to connect socket\\n  path: \\\"h.sock\\\"\\n  errno: 2\\n  error: No such file or directory\" #<continuation-mark-set>)",
+   "notes": "The subscriber is written as the production plan wrote it, arguments included. What raised is printed as MSG-20260914-7atn prints it. Written where the release was run; the job runs without the subscriber."
+  },
+  {
+   "id": "UI-c250",
+   "title": "A revision reason repeating the last revising release's",
+   "from": "MSG-20261018-c250",
+   "text": "release: the revision reason repeats the one given when job \"triage-1\" was last revised by a release: \"loosen the screening threshold\"",
+   "notes": "A warning: Stone publishes it on stone-warning and carries on with the release. Cited only in an example of F-20261124-71tc §4; the feature that gives the warning is agent B's."
+  }
+ ],
+ "uc_changes": [
+  {
+   "use_case": "intlk",
+   "where": "step",
+   "key": "1",
+   "text": "Operator writes, in the production plan's #:interlocks, the address of the workcell, a meter, a limit and, where wanted, a breach check (DD-C1, IO-C1).",
+   "cites": [
+    "DD-C1",
+    "IO-C1"
+   ],
+   "covers": [
+    "F-20261123-b7cc §1"
+   ]
+  },
+  {
+   "use_case": "intlk",
+   "where": "step",
+   "key": "2",
+   "text": "Stone validates the interlock with the production plan (DD-C1).",
+   "cites": [
+    "DD-C1"
+   ],
+   "covers": [
+    "F-20261123-b7cc §1"
+   ]
+  },
+  {
+   "use_case": "intlk",
+   "where": "extension",
+   "key": "2a",
+   "text": "The meter is other than tokens or revisions, the limit other than a number, or the breach check other than a name or a procedure written in place :: Stone refuses the production plan (DD-C1, UI-01gq).",
+   "cites": [
+    "DD-C1",
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261123-b7cc §2",
+    "F-20261123-b7cc §3",
+    "F-20261123-b7cc §4"
+   ]
+  },
+  {
+   "use_case": "intlk",
+   "where": "variation",
+   "key": "1",
+   "text": "The interlock is addressed to one workcell by its whole address, to the process plan's outermost workcell (BR-C2), or to a resident planner by its word; its meter is tokens or revisions; its breach check is left out (BR-C8), named, or written in place (IO-C2).",
+   "cites": [
+    "BR-C1",
+    "BR-C2",
+    "BR-C8",
+    "IO-C2"
+   ],
+   "covers": [
+    "F-20261123-b7cc §1",
+    "F-20261123-b7cc §5",
+    "F-20261123-b7cc §6",
+    "F-20261123-b7cc §12"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "step",
+   "key": "5",
+   "text": "(unchanged step) relies on DD-C1 and IO-C1 for the interlock's form, in place of F-20261123-b7cc §1.",
+   "cites": [
+    "DD-C1",
+    "IO-C1"
+   ],
+   "covers": [
+    "F-20261123-b7cc §1"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "1",
+   "text": "Stone checks each interlock that is due (BR-C3, BR-C4, BR-C5, BR-C12), applying its breach check to the reading at the interlock's workcell and to its limit (BR-C7, BR-C1, DD-C2).",
+   "cites": [
+    "BR-C1",
+    "BR-C3",
+    "BR-C4",
+    "BR-C5",
+    "BR-C7",
+    "BR-C12",
+    "DD-C2"
+   ],
+   "covers": [
+    "F-20261123-b7cc §7",
+    "F-20261123-b7cc §8",
+    "F-20261123-b7cc §10",
+    "F-20261123-b7cc §11",
+    "F-20261123-b7cc §16"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "2",
+   "text": "A breach check answers false for the first time in the release: Stone journals the breach entry and the hold entry and holds the job, wherever the interlock is addressed (BR-C9, DD-C5, IO-C4).",
+   "cites": [
+    "BR-C9",
+    "DD-C5",
+    "IO-C4"
+   ],
+   "covers": [
+    "F-20261123-b7cc §13",
+    "F-20261114-fsw5 §15",
+    "F-20261114-fsw5 §16"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "3",
+   "text": "Stone starts no further operation; each machine still running halts at its next checkpoint (BR-C10).",
+   "cites": [
+    "BR-C10"
+   ],
+   "covers": [
+    "F-20261123-b7cc §14"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "4",
+   "text": "The release ends with the job held, and Stone gives UI-ejqh (BR-C11).",
+   "cites": [
+    "BR-C11",
+    "UI-ejqh"
+   ],
+   "covers": [
+    "F-20261123-b7cc §15"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "extension",
+   "key": "1a",
+   "text": "No interlock has breached, and a breach check raises or answers other than true or false :: Stone ends the release with the job still running, with UI-1rzz (DD-C1, IO-C2).",
+   "cites": [
+    "UI-1rzz",
+    "DD-C1",
+    "IO-C2"
+   ],
+   "covers": [
+    "F-20261123-b7cc §17"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "extension",
+   "key": "2a",
+   "text": "The interlock has already breached in this release :: Stone journals no further breach of it (BR-C13).",
+   "cites": [
+    "BR-C13"
+   ],
+   "covers": [
+    "F-20261123-b7cc §18"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "extension",
+   "key": "4a",
+   "text": "A failure or a machine fault failed the job in the same release :: the release ends with the job failed, each giving its own message (BR-C11, UI-ejqh, UI-1bw2, UI-7atn).",
+   "cites": [
+    "BR-C11",
+    "UI-ejqh",
+    "UI-1bw2",
+    "UI-7atn"
+   ],
+   "covers": [
+    "F-20261123-b7cc §15",
+    "F-20261123-hvf9 §10",
+    "F-20261113-j0rp §3"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "variation",
+   "key": "1",
+   "text": "The check is at a machine's checkpoint (BR-C3; messages prefixed run-machine:), at a release before anything starts (BR-C5; release:), or as a resident planner's revision entry or refused-revise entry is appended (BR-C4; consult:).",
+   "cites": [
+    "BR-C3",
+    "BR-C4",
+    "BR-C5",
+    "UI-ejqh",
+    "UI-1rzz"
+   ],
+   "covers": [
+    "F-20261123-b7cc §7",
+    "F-20261123-b7cc §8",
+    "F-20261123-b7cc §10"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "1",
+   "text": "…; once the release's subscribers are attached, and before anything else the release does, Stone publishes stone-release-started (IO-C7).",
+   "cites": [
+    "IO-C7"
+   ],
+   "covers": [
+    "F-20261124-71tc §1"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2a",
+   "text": "(added to 2a) Stone publishes stone-release-ended with the reason refusal (IO-C7); where it is the production plan's subscribers that are refused, Stone publishes nothing for the release (UI-01gq).",
+   "cites": [
+    "IO-C7",
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261124-71tc §9",
+    "F-20261124-71tc §15"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2b",
+   "text": "A subscriber raises as it is built :: Stone runs the job without it and writes UI-b3tv where the release was run.",
+   "cites": [
+    "UI-b3tv"
+   ],
+   "covers": [
+    "F-20261124-71tc §16"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "3",
+   "text": "(added) The job's record is one directory of the journals directory (BR-C23, DD-C4, IO-C3), holding the job log and a complete tree of the process plan's source text for revision 0 and each later revision.",
+   "cites": [
+    "BR-C23",
+    "DD-C4",
+    "IO-C3"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §1",
+    "F-20261114-fsw5 §8"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "3a",
+   "text": "More than one directory of the journals directory names the job :: Stone refuses to open the job's journal with UI-t427 (BR-C23).",
+   "cites": [
+    "UI-t427",
+    "BR-C23"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §2"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "3b",
+   "text": "Another release holds the job's journal open :: Stone refuses the opening with UI-yvpe (BR-C24); a subscriber receives stone-release-started, then stone-release-ended (IO-C7).",
+   "cites": [
+    "UI-yvpe",
+    "BR-C24",
+    "IO-C7"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §3",
+    "F-20261124-71tc §8"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "5",
+   "text": "(added) Each task that starts gets its edge entries (BR-C29); each entry is one line of the job log (DD-C5, IO-C4, BR-C25, BR-C27, BR-C28, BR-C37, BR-C38) and the published kinds go out as they are journalled (BR-C30, IO-C5); running totals are published at each checkpoint and each result entry (BR-C31, BR-C32, BR-C33, IO-C6), whether or not anything subscribes and whatever subscribers do (BR-C34, BR-C35, BR-C36); each warning is published too (BR-C41).",
+   "cites": [
+    "BR-C25",
+    "BR-C27",
+    "BR-C28",
+    "BR-C29",
+    "BR-C30",
+    "BR-C31",
+    "BR-C32",
+    "BR-C33",
+    "BR-C34",
+    "BR-C35",
+    "BR-C36",
+    "BR-C37",
+    "BR-C38",
+    "BR-C41",
+    "DD-C5",
+    "IO-C4",
+    "IO-C5",
+    "IO-C6"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §4",
+    "F-20261114-fsw5 §5",
+    "F-20261114-fsw5 §9",
+    "F-20261114-fsw5 §10",
+    "F-20261114-fsw5 §11",
+    "F-20261114-fsw5 §12",
+    "F-20261114-fsw5 §13",
+    "F-20261114-fsw5 §14",
+    "F-20261114-fsw5 §23",
+    "F-20261114-fsw5 §24",
+    "F-20261114-fsw5 §25",
+    "F-20261114-fsw5 §27",
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §3",
+    "F-20261124-71tc §4",
+    "F-20261124-71tc §5",
+    "F-20261124-71tc §6",
+    "F-20261124-71tc §7",
+    "F-20261124-71tc §10",
+    "F-20261124-71tc §11",
+    "F-20261124-71tc §12",
+    "F-20261124-71tc §13",
+    "F-20261124-71tc §17",
+    "F-20261124-71tc §18"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "4–5a",
+   "text": "Operator interrupts the release :: Interrupt a release [candidate] (UC-NEW-C1); the release ends with UI-s0xa and the job still running; UW-20261116-p4xb.",
+   "cites": [
+    "UC-NEW-C1",
+    "UI-s0xa"
+   ],
+   "covers": [
+    "F-20261011-f3aw §1",
+    "F-20261011-f3aw §9"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5e",
+   "text": "An interlock breaches :: Stone holds the job at the breach (hold); the release ends with the job held and UI-ejqh; v8a9.",
+   "cites": [
+    "UI-ejqh",
+    "BR-C9"
+   ],
+   "covers": [
+    "F-20261123-b7cc §13",
+    "F-20261123-b7cc §15"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5f",
+   "text": "A workcell fails and no rework follows, of it or of a workcell enclosing it, or an operation that does not run fails :: Stone fails the job (BR-C14), journals the fail entry apart from the as-built (BR-C39, BR-C40, BR-C15, BR-C16), takes the task where the failure began as scrap (BR-C17), starts no operation (BR-C10), and ends the release with the job failed and UI-1bw2 (BR-C11); v8a9.",
+   "cites": [
+    "BR-C10",
+    "BR-C11",
+    "BR-C14",
+    "BR-C15",
+    "BR-C16",
+    "BR-C17",
+    "BR-C39",
+    "BR-C40",
+    "UI-1bw2",
+    "DD-C5"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §1",
+    "F-20261123-hvf9 §2",
+    "F-20261123-hvf9 §4",
+    "F-20261123-hvf9 §5",
+    "F-20261123-hvf9 §6",
+    "F-20261123-hvf9 §8",
+    "F-20261123-hvf9 §9",
+    "F-20261123-hvf9 §10",
+    "F-20261123-hvf9 §11"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5g",
+   "text": "A machine raises :: Stone raises a machine fault in its place (BR-C18), journals a fault entry at the machine's task address (BR-C19), and ends the release with the job failed and UI-7atn, whether or not a breach held the job (BR-C11); v8a9.",
+   "cites": [
+    "BR-C11",
+    "BR-C18",
+    "BR-C19",
+    "UI-7atn",
+    "DD-C5"
+   ],
+   "covers": [
+    "F-20261113-j0rp §1",
+    "F-20261113-j0rp §2",
+    "F-20261113-j0rp §3"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "6",
+   "text": "(added) When the release has closed the job's journal, Stone publishes stone-release-ended naming the job and the job state its journal records (IO-C7), and waits up to 2 seconds for what it published to reach its subscribers.",
+   "cites": [
+    "IO-C7"
+   ],
+   "covers": [
+    "F-20261124-71tc §8",
+    "F-20261124-71tc §14"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "*a",
+   "text": "(added) The revisions interlocks addressed to the planner, to the workcell it is addressed to, or to a workcell enclosing that are checked as the revision entry or the refused-revise entry is appended, before anything under a revised plan starts (BR-C4); the refused-revise entry is DD-C5's.",
+   "cites": [
+    "BR-C4",
+    "DD-C5"
+   ],
+   "covers": [
+    "F-20261123-b7cc §8",
+    "F-20261114-fsw5 §17"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3c",
+   "text": "(added, and 3a2b) The planner's workcell fails :: Stone fails the job (BR-C14), journals the fail entry a resident planner's workcell is given (BR-C39, BR-C38), and ends the release with UI-1bw2 in its consult: pairing.",
+   "cites": [
+    "BR-C14",
+    "BR-C38",
+    "BR-C39",
+    "UI-1bw2"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §3",
+    "F-20261123-hvf9 §7",
+    "F-20261114-fsw5 §22"
+   ]
+  },
+  {
+   "use_case": "v8a9",
+   "where": "step",
+   "key": "1",
+   "text": "(unchanged step) what the operator reads is UI-ejqh, UI-1rzz, UI-1bw2, UI-7atn or UI-s0xa, or more than one of them (BR-C11).",
+   "cites": [
+    "UI-ejqh",
+    "UI-1rzz",
+    "UI-1bw2",
+    "UI-7atn",
+    "UI-s0xa",
+    "BR-C11"
+   ],
+   "covers": [
+    "F-20261123-b7cc §15",
+    "F-20261123-b7cc §17",
+    "F-20261123-hvf9 §10",
+    "F-20261113-j0rp §3"
+   ]
+  },
+  {
+   "use_case": "v8a9",
+   "where": "step",
+   "key": "3",
+   "text": "(unchanged step) the failure that failed the job is the fail entry, and the fault the fault entry, each a line of the job log apart from the as-built (DD-C5, IO-C4, BR-C15, BR-C16, BR-C39, BR-C40, BR-C19); a breach is the breach entry and the hold entry.",
+   "cites": [
+    "DD-C5",
+    "IO-C4",
+    "BR-C15",
+    "BR-C16",
+    "BR-C19",
+    "BR-C39",
+    "BR-C40"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §5",
+    "F-20261123-hvf9 §6",
+    "F-20261123-hvf9 §8",
+    "F-20261123-hvf9 §9",
+    "F-20261113-j0rp §2",
+    "F-20261114-fsw5 §14",
+    "F-20261114-fsw5 §15",
+    "F-20261114-fsw5 §16",
+    "F-20261114-fsw5 §18"
+   ]
+  },
+  {
+   "use_case": "v8a9",
+   "where": "extension",
+   "key": "1a",
+   "text": "(unchanged) relies on BR-C18 and UI-7atn in place of F-20261113-j0rp §1.",
+   "cites": [
+    "BR-C18",
+    "UI-7atn"
+   ],
+   "covers": [
+    "F-20261113-j0rp §1"
+   ]
+  },
+  {
+   "use_case": "v8a9",
+   "where": "extension",
+   "key": "1c",
+   "text": "(added) Where the breach check could not answer, the release ended with the job still running and UI-1rzz; the operator corrects the breach check and releases again.",
+   "cites": [
+    "UI-1rzz"
+   ],
+   "covers": [
+    "F-20261123-b7cc §17"
+   ]
+  },
+  {
+   "use_case": "v8a9",
+   "where": "extension",
+   "key": "4a",
+   "text": "(unchanged) relies on UC-NEW-C1: nothing of an unfinished cycle and no change of job state was journalled (BR-C21, BR-C22).",
+   "cites": [
+    "UC-NEW-C1",
+    "BR-C21",
+    "BR-C22"
+   ],
+   "covers": [
+    "F-20261011-f3aw §6",
+    "F-20261011-f3aw §7"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "step",
+   "key": "2",
+   "text": "(added) Stone folds the job log's last line whether or not a newline follows it, and begins its own appends on a new line (BR-C26, BR-C25); before anything starts it publishes the running totals the fold counts (BR-C6, IO-C6) and checks each interlock with spend or revisions counted (BR-C5).",
+   "cites": [
+    "BR-C5",
+    "BR-C6",
+    "BR-C25",
+    "BR-C26",
+    "IO-C6"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §5",
+    "F-20261114-fsw5 §6",
+    "F-20261123-b7cc §9",
+    "F-20261123-b7cc §10"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "2a",
+   "text": "(unchanged) relies on BR-C5; the release that holds again journals a breach of its own (BR-C13).",
+   "cites": [
+    "BR-C5",
+    "BR-C13"
+   ],
+   "covers": [
+    "F-20261123-b7cc §10",
+    "F-20261123-b7cc §18"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "2c",
+   "text": "A line of the job log other than its last is an invalid entry :: Stone refuses to read the job log with UI-5sfp (DD-C4).",
+   "cites": [
+    "UI-5sfp",
+    "DD-C4"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §7"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "2d",
+   "text": "More than one directory names the job, or another release holds its journal open :: as 4cwz 3a, 3b (UI-t427, UI-yvpe).",
+   "cites": [
+    "UI-t427",
+    "UI-yvpe"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §2",
+    "F-20261114-fsw5 §3"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3c",
+   "text": "(added) The task where the failure began is scrap, and its spend is counted as scrap in what the fold publishes and checks before anything runs (BR-C17, BR-C5).",
+   "cites": [
+    "BR-C17",
+    "BR-C5"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §11"
+   ]
+  },
+  {
+   "use_case": "subs",
+   "where": "step",
+   "key": "1",
+   "text": "Operator writes each subscriber in the production plan's #:subscribers, e.g. #:subscribers [(dashboard \"https://dash.local\")] (Subscriber form: agent B's).",
+   "cites": [],
+   "covers": [
+    "F-20261124-71tc §16"
+   ]
+  },
+  {
+   "use_case": "subs",
+   "where": "step",
+   "key": "2",
+   "text": "At each release Stone builds and attaches the subscribers, then publishes the built-in events to the bus: stone-release-started, the journalled entries, the running totals, warnings and stone-release-ended (IO-C5, IO-C6, IO-C7, BR-C30, BR-C35).",
+   "cites": [
+    "IO-C5",
+    "IO-C6",
+    "IO-C7",
+    "BR-C30",
+    "BR-C35"
+   ],
+   "covers": [
+    "F-20261124-71tc §1",
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §5",
+    "F-20261124-71tc §8",
+    "F-20261124-71tc §12"
+   ]
+  },
+  {
+   "use_case": "subs",
+   "where": "extension",
+   "key": "1a",
+   "text": "A subscriber position holds a value it does not take, e.g. (subscriber 42 '()) :: the release is refused with UI-01gq, and Stone publishes nothing for the release.",
+   "cites": [
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261124-71tc §15"
+   ]
+  },
+  {
+   "use_case": "subs",
+   "where": "extension",
+   "key": "2a",
+   "text": "A subscriber raises as it is built :: Stone runs the job without it and writes UI-b3tv where the release was run.",
+   "cites": [
+    "UI-b3tv"
+   ],
+   "covers": [
+    "F-20261124-71tc §16"
+   ]
+  },
+  {
+   "use_case": "subs",
+   "where": "extension",
+   "key": "2b",
+   "text": "1024 events wait for a subscriber :: Stone offers it no event until fewer wait (BR-C34).",
+   "cites": [
+    "BR-C34"
+   ],
+   "covers": [
+    "F-20261124-71tc §10",
+    "F-20261124-71tc §11"
+   ]
+  },
+  {
+   "use_case": "subs",
+   "where": "extension",
+   "key": "2c",
+   "text": "A subscriber raises on what it receives, or does anything else with it :: the job runs and resumes the same (BR-C36).",
+   "cites": [
+    "BR-C36"
+   ],
+   "covers": [
+    "F-20261124-71tc §13"
+   ]
+  },
+  {
+   "use_case": "dskc",
+   "where": "step",
+   "key": "2",
+   "text": "(unchanged step) cites BR-C34 in place of F-20261124-71tc §10.",
+   "cites": [
+    "BR-C34"
+   ],
+   "covers": [
+    "F-20261124-71tc §10"
+   ]
+  },
+  {
+   "use_case": "dskc",
+   "where": "extension",
+   "key": "2a",
+   "text": "(added) The built-in events are published all the same (BR-C35).",
+   "cites": [
+    "BR-C35"
+   ],
+   "covers": [
+    "F-20261124-71tc §12"
+   ]
+  },
+  {
+   "use_case": "dskc",
+   "where": "step",
+   "key": "3",
+   "text": "(unchanged step) the built-in events it arrives beside are IO-C5, IO-C6 and IO-C7.",
+   "cites": [
+    "IO-C5",
+    "IO-C6",
+    "IO-C7"
+   ],
+   "covers": [
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §7"
+   ]
+  },
+  {
+   "use_case": "r6qk",
+   "where": "step",
+   "key": "3",
+   "text": "(unchanged step) the spend is what stone-running-total carries (DD-C3, IO-C6, BR-C31), and what jobs publish arrives on the topics of IO-C5; cites these in place of F-20261124-71tc §2, §5.",
+   "cites": [
+    "DD-C3",
+    "IO-C5",
+    "IO-C6",
+    "BR-C31"
+   ],
+   "covers": [
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §5"
+   ]
+  },
+  {
+   "use_case": "r6qk",
+   "where": "step",
+   "key": "5",
+   "text": "(unchanged step) interrupting a release is UC-NEW-C1, in place of F-20261011-f3aw.",
+   "cites": [
+    "UC-NEW-C1"
+   ],
+   "covers": [
+    "F-20261011-f3aw §1"
+   ]
+  }
+ ],
+ "new_use_cases": [
+  {
+   "id": "UC-NEW-C1",
+   "title": "Interrupt a release [candidate]",
+   "level": "subfunction",
+   "primary_actor": "Operator",
+   "called_from": [
+    {
+     "use_case": "4cwz",
+     "key": "4–5a"
+    },
+    {
+     "use_case": "r6qk",
+     "key": "5"
+    },
+    {
+     "use_case": "v8a9",
+     "key": "4a"
+    }
+   ],
+   "steps": [
+    "1. Operator interrupts the release.",
+    "2. Stone starts no further operation.",
+    "3. Stone breaks each device call still running.",
+    "4. Each broken device call ends within five seconds, and Stone gives back the place it held in its pool (BR-C20).",
+    "5. Stone closes the job's journal once every operation it started has stopped, having journalled nothing of a cycle that had not reached its checkpoint (BR-C21) and no change of the job's state (BR-C22).",
+    "6. Stone ends the release with UI-s0xa."
+   ],
+   "extensions": [
+    "1a. A machine is deciding :: Stone starts none of the commands that decision gives.",
+    "4a. A device call Stone broke is still running five seconds after the break :: Stone ends it where it stands (BR-C20)."
+   ],
+   "covers": [
+    "F-20261011-f3aw §1",
+    "F-20261011-f3aw §2",
+    "F-20261011-f3aw §3",
+    "F-20261011-f3aw §4",
+    "F-20261011-f3aw §5",
+    "F-20261011-f3aw §6",
+    "F-20261011-f3aw §7",
+    "F-20261011-f3aw §8",
+    "F-20261011-f3aw §9"
+   ]
+  }
+ ],
+ "mapping": {
+  "F-20261123-b7cc §1": [
+   "DD-C1",
+   "IO-C1",
+   "uc:intlk 1",
+   "uc:PP 5"
+  ],
+  "F-20261123-b7cc §2": [
+   "DD-C1",
+   "UI-01gq",
+   "uc:intlk 2a"
+  ],
+  "F-20261123-b7cc §3": [
+   "DD-C1",
+   "UI-01gq",
+   "uc:intlk 2a"
+  ],
+  "F-20261123-b7cc §4": [
+   "DD-C1",
+   "UI-01gq",
+   "uc:intlk 2a"
+  ],
+  "F-20261123-b7cc §5": [
+   "BR-C1"
+  ],
+  "F-20261123-b7cc §6": [
+   "BR-C2"
+  ],
+  "F-20261123-b7cc §7": [
+   "BR-C3",
+   "uc:hold 1"
+  ],
+  "F-20261123-b7cc §8": [
+   "BR-C4",
+   "uc:hold 1",
+   "uc:consult *a"
+  ],
+  "F-20261123-b7cc §9": [
+   "BR-C6",
+   "IO-C6",
+   "uc:p4xb 2"
+  ],
+  "F-20261123-b7cc §10": [
+   "BR-C5",
+   "uc:hold 1",
+   "uc:p4xb 2"
+  ],
+  "F-20261123-b7cc §11": [
+   "BR-C7",
+   "DD-C2",
+   "IO-C2",
+   "uc:hold 1"
+  ],
+  "F-20261123-b7cc §12": [
+   "BR-C8",
+   "DD-C1"
+  ],
+  "F-20261123-b7cc §13": [
+   "BR-C9",
+   "uc:hold 2",
+   "uc:4cwz 5e"
+  ],
+  "F-20261123-b7cc §14": [
+   "BR-C10",
+   "uc:hold 3"
+  ],
+  "F-20261123-b7cc §15": [
+   "uc:hold 4",
+   "uc:hold 4a",
+   "BR-C11",
+   "UI-ejqh"
+  ],
+  "F-20261123-b7cc §16": [
+   "BR-C12",
+   "uc:hold 1"
+  ],
+  "F-20261123-b7cc §17": [
+   "uc:hold 1a",
+   "UI-1rzz",
+   "DD-C1",
+   "IO-C2"
+  ],
+  "F-20261123-b7cc §18": [
+   "BR-C13",
+   "uc:hold 2a"
+  ],
+  "F-20261123-hvf9 §1": [
+   "BR-C14",
+   "uc:4cwz 5f"
+  ],
+  "F-20261123-hvf9 §2": [
+   "BR-C14",
+   "uc:4cwz 5f"
+  ],
+  "F-20261123-hvf9 §3": [
+   "BR-C14",
+   "uc:consult 3c"
+  ],
+  "F-20261123-hvf9 §4": [
+   "BR-C10",
+   "uc:4cwz 5f"
+  ],
+  "F-20261123-hvf9 §5": [
+   "BR-C39",
+   "DD-C5"
+  ],
+  "F-20261123-hvf9 §6": [
+   "BR-C40",
+   "DD-C5"
+  ],
+  "F-20261123-hvf9 §7": [
+   "BR-C39",
+   "DD-C5",
+   "uc:consult 3c"
+  ],
+  "F-20261123-hvf9 §8": [
+   "BR-C15"
+  ],
+  "F-20261123-hvf9 §9": [
+   "BR-C16"
+  ],
+  "F-20261123-hvf9 §10": [
+   "BR-C11",
+   "UI-1bw2",
+   "uc:4cwz 5f"
+  ],
+  "F-20261123-hvf9 §11": [
+   "BR-C17"
+  ],
+  "F-20261113-j0rp §1": [
+   "BR-C18",
+   "UI-7atn",
+   "uc:4cwz 5g",
+   "uc:v8a9 1a"
+  ],
+  "F-20261113-j0rp §2": [
+   "BR-C19",
+   "DD-C5",
+   "uc:4cwz 5g"
+  ],
+  "F-20261113-j0rp §3": [
+   "BR-C11",
+   "uc:4cwz 5g"
+  ],
+  "F-20261011-f3aw §1": [
+   "UC-NEW-C1 2",
+   "uc:4cwz 4–5a"
+  ],
+  "F-20261011-f3aw §2": [
+   "UC-NEW-C1 1a"
+  ],
+  "F-20261011-f3aw §3": [
+   "UC-NEW-C1 3"
+  ],
+  "F-20261011-f3aw §4": [
+   "BR-C20",
+   "UC-NEW-C1 4a"
+  ],
+  "F-20261011-f3aw §5": [
+   "BR-C20",
+   "UC-NEW-C1 4"
+  ],
+  "F-20261011-f3aw §6": [
+   "BR-C21",
+   "UC-NEW-C1 5"
+  ],
+  "F-20261011-f3aw §7": [
+   "BR-C22",
+   "UC-NEW-C1 5"
+  ],
+  "F-20261011-f3aw §8": [
+   "UC-NEW-C1 5"
+  ],
+  "F-20261011-f3aw §9": [
+   "UC-NEW-C1 6",
+   "UI-s0xa"
+  ],
+  "F-20261114-fsw5 §1": [
+   "BR-C23",
+   "DD-C4",
+   "IO-C3",
+   "uc:4cwz 3"
+  ],
+  "F-20261114-fsw5 §2": [
+   "DD-C4",
+   "UI-t427",
+   "uc:4cwz 3a",
+   "BR-C23"
+  ],
+  "F-20261114-fsw5 §3": [
+   "BR-C24",
+   "UI-yvpe",
+   "uc:4cwz 3b"
+  ],
+  "F-20261114-fsw5 §4": [
+   "IO-C4",
+   "DD-C4"
+  ],
+  "F-20261114-fsw5 §5": [
+   "BR-C25",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §6": [
+   "BR-C26",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §7": [
+   "DD-C4",
+   "UI-5sfp",
+   "uc:p4xb 2c"
+  ],
+  "F-20261114-fsw5 §8": [
+   "DD-C4",
+   "IO-C3"
+  ],
+  "F-20261114-fsw5 §9": [
+   "DD-C5",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §10": [
+   "DD-C5",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §11": [
+   "DD-C5",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §12": [
+   "DD-C5",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §14": [
+   "DD-C5",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §15": [
+   "DD-C5",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §16": [
+   "DD-C5",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §17": [
+   "DD-C5",
+   "IO-C4"
+  ],
+  "F-20261114-fsw5 §13": [
+   "BR-C37",
+   "DD-C5"
+  ],
+  "F-20261114-fsw5 §18": [
+   "DD-C5",
+   "BR-C39"
+  ],
+  "F-20261114-fsw5 §19": [
+   "BR-C38",
+   "DD-C5"
+  ],
+  "F-20261114-fsw5 §20": [
+   "BR-C38",
+   "DD-C5"
+  ],
+  "F-20261114-fsw5 §21": [
+   "BR-C38"
+  ],
+  "F-20261114-fsw5 §22": [
+   "BR-C39",
+   "DD-C5"
+  ],
+  "F-20261114-fsw5 §23": [
+   "DD-C5",
+   "BR-C27"
+  ],
+  "F-20261114-fsw5 §24": [
+   "BR-C27"
+  ],
+  "F-20261114-fsw5 §25": [
+   "BR-C28"
+  ],
+  "F-20261114-fsw5 §26": [
+   "BR-C38",
+   "DD-C5"
+  ],
+  "F-20261114-fsw5 §27": [
+   "BR-C29",
+   "DD-C5",
+   "IO-C4"
+  ],
+  "F-20261124-71tc §1": [
+   "uc:4cwz 1",
+   "IO-C7"
+  ],
+  "F-20261124-71tc §2": [
+   "BR-C30",
+   "IO-C5"
+  ],
+  "F-20261124-71tc §3": [
+   "BR-C30",
+   "IO-C5"
+  ],
+  "F-20261124-71tc §4": [
+   "BR-C41",
+   "IO-C7",
+   "UI-c250"
+  ],
+  "F-20261124-71tc §5": [
+   "BR-C31"
+  ],
+  "F-20261124-71tc §6": [
+   "BR-C32",
+   "DD-C3"
+  ],
+  "F-20261124-71tc §7": [
+   "DD-C3",
+   "IO-C6",
+   "DD-C2"
+  ],
+  "F-20261124-71tc §8": [
+   "uc:4cwz 6",
+   "IO-C7",
+   "uc:4cwz 3b"
+  ],
+  "F-20261124-71tc §9": [
+   "uc:4cwz 2a",
+   "IO-C7"
+  ],
+  "F-20261124-71tc §10": [
+   "BR-C34",
+   "IO-C5"
+  ],
+  "F-20261124-71tc §11": [
+   "BR-C34",
+   "IO-C5"
+  ],
+  "F-20261124-71tc §12": [
+   "BR-C35"
+  ],
+  "F-20261124-71tc §13": [
+   "BR-C36"
+  ],
+  "F-20261124-71tc §14": [
+   "uc:4cwz 6"
+  ],
+  "F-20261124-71tc §15": [
+   "uc:subs 1a",
+   "uc:4cwz 2a",
+   "UI-01gq"
+  ],
+  "F-20261124-71tc §16": [
+   "uc:4cwz 2b",
+   "uc:subs 2a",
+   "UI-b3tv"
+  ],
+  "F-20261124-71tc §17": [
+   "BR-C31"
+  ],
+  "F-20261124-71tc §18": [
+   "BR-C33"
+  ]
+ },
+ "leftover": [
+  {
+   "covers": "F-20261124-71tc §10, §11",
+   "why": "Mapped to BR-C34, but the figure 1024 and the drop-newest policy read as a decision about how the bus is built (a bounded queue per subscriber) more than as a rule of the domain. Kept as a rule because the requirement states it as observable behaviour; evidence that an ADR may be its better home."
+  },
+  {
+   "covers": "F-20261124-71tc §14",
+   "why": "Mapped to uc:4cwz 6. 'Wait up to 2 seconds' for delivery is a tuning constant of the release's shutdown; no example, no actor sees it except as delay."
+  },
+  {
+   "covers": "F-20261011-f3aw §4, §5",
+   "why": "Mapped to BR-C20. The five-second allowance and the pool place lost are consequences of how device calls are broken; the Operator's interest ('end within seconds, whatever its devices are doing') is the use case's, the mechanism reads as a decision."
+  },
+  {
+   "covers": "F-20261114-fsw5 §6",
+   "why": "Mapped to BR-C26. It is a tolerance of the file format against a process that died mid-write (a robustness decision resting on ADR-20260816-aqxh), with no example and no actor-visible outcome."
+  },
+  {
+   "covers": "F-20261113-j0rp §2 (example)",
+   "why": "The example's point — the fault entry names the inner machine Stone writes, the message the structured LLM machine — exists only because of ADR-20261116-ajq2 (a structured LLM machine is built as two LLM machines). Carried in BR-C19, but it describes a realization."
+  }
+ ],
+ "external_types": [
+  "Address",
+  "TaskAddress",
+  "TaskId",
+  "JobId",
+  "Name",
+  "Number",
+  "Json",
+  "Result",
+  "Spend",
+  "PlanSourceTree",
+  "UTCTime",
+  "Production plan",
+  "Subscriber (written form)",
+  "Max revise",
+  "Max rework",
+  "Allocation",
+  "Release entry",
+  "Revision entry",
+  "Assess entry",
+  "Guardian message entries"
+ ],
+ "candidates": [
+  {
+   "word": "reading",
+   "checked_against": [
+    "UL-20260816-8pxn",
+    "UL-20260816-6htp",
+    "UL-20260816-7rjg",
+    "UL-20261012-j2y3"
+   ],
+   "note": "Stone's features and MSG-20261113-ejqh use it ('the reading the breach check was given'); no UL term."
+  },
+  {
+   "word": "running total",
+   "checked_against": [
+    "UL-20260816-7rjg",
+    "UL-20260816-45w0",
+    "UL-20260816-j01e"
+   ],
+   "note": "Stone's features and ADR-20261123-ndg4 use it; no UL term."
+  },
+  {
+   "word": "journals directory",
+   "checked_against": [
+    "UL-20260816-vafr",
+    "UL-20261106-0ny6"
+   ],
+   "note": "F-20261114-fsw5 §1's own words; no UL term. 'Job's directory' likewise."
+  },
+  {
+   "word": "topic",
+   "checked_against": [
+    "UL-20260816-8h9d",
+    "UL-20260816-45w0",
+    "UL-20260816-j01e"
+   ],
+   "note": "UW-20260816-dskc's word for what an event is published on; no UL term. 'Built-in event' and 'entry' are likewise feature words without a UL term of their own."
+  },
+  {
+   "word": "Interrupt a release (use case title)",
+   "checked_against": [
+    "UL-20261023-2y5v",
+    "UL-20261012-ah7r",
+    "UL-20260816-4w10"
+   ],
+   "note": "UL-20261023-2y5v Interruption means a task stopping before its result; the operator's act on a release is a different thing with the same root. The title uses F-20261011-f3aw's verb."
+  }
+ ],
+ "notes": "Mapped 86 of 86 requirements (b7cc 18, hvf9 11, j0rp 3, f3aw 9, fsw5 27, 71tc 18); none left unmapped, five flagged in leftover as decision-like while still mapped. Judgement calls: (1) 'When X, Stone shall check/publish' requirements (b7cc §7-§10, 71tc §5, §6, §17, §18) are timing, so in principle use-case steps; I made each a BR with the trigger folded into the rule's condition, because their examples need a home and the use case 'hold' only needs to cite them. (2) The precedence of failed over held is stated three times (b7cc §15, hvf9 §10, j0rp §3) and is one rule, BR-C11. (3) hvf9 §1-§3 are three triggers with one outcome, merged as BR-C14 against the one-rule guideline. (4) f3aw is a whole interaction with its own sequence and became UC-NEW-C1; its two journal rules and the five-second rule are BRs it cites. (5) hold, intlk and subs have no text yet, so their steps are given here as uc_changes with where=step. (6) The journal entry type DD-C5 is the weakest record: the six features fix only eleven JSON keys (entry, job, timestamp, workcell, instance, address, machine, planner, planner-address, from, to) and two whole lines; every other field is named in prose only, so the Haskell field names are placeholders marked (key?) and IO-C4 cannot be a full layout. Release, revision, assess and guardian-message entries belong to other features. (7) Reading/RunningTotal: the as-built + scrap + WIP = total refinement is left commented out, since F-20261122-wr4v owns it. (8) types carry an extra `questions` field where the shape itself is open. (9) Tensions found and recorded as questions: fsw5 §23 (every fail entry has a task id and task address) against hvf9 §6 (a combinator's fail entry has an address and no task); f3aw §6 ('nothing of a cycle') against its own example (the finished call's cost is journalled); 71tc §6 ('for the machine') against its example (no machine total); b7cc §17 holds only while no interlock has breached, leaving the breached-and-cannot-answer case open; 71tc §2's list omits breach, hold, fail, halt, edge, release and revision."
+}

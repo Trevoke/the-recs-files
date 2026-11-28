@@ -1,0 +1,2797 @@
+{
+ "rules_replace": [
+  {
+   "id": "BR-B1",
+   "title": "An address into a resident planner's workcell is checked only at release, because the planner is declared in the facility",
+   "rule": "An address from the word a production plan gives a resident planner down, and a max rework that reaches a resident planner, must be checked only at release, since the resident planner, and so the workcell such an address reaches into, is declared in the facility (UL-20260816-hs3w) and not in the process plan the production plan names; every other address and max rework is checked where the production plan is written as well.",
+   "examples": [
+    {
+     "title": "The one where an interlock addressed to triage.nowhere is refused where the production plan is written, and one addressed to watcher.watching.watch-wrk only at release",
+     "given": [
+      "A production plan for triage addresses the resident planner watcher.",
+      "It writes an interlock addressed to triage.nowhere and another addressed to watcher.watching.watch-wrk."
+     ],
+     "when": [
+      "The production plan's module is compiled.",
+      "A job is released from it."
+     ],
+     "then": [
+      "Where it is written, Stone refuses the production plan for triage.nowhere with UI-yx5b.",
+      "Only at release, Stone refuses the release for watcher.watching.watch-wrk with UI-yx5b."
+     ]
+    },
+    {
+     "title": "The one where (watcher 1) and (watcher 2) are refused at release",
+     "given": [
+      "A production plan writes the max reworks (watcher 1) and (watcher 2)."
+     ],
+     "when": [
+      "A job is released from it."
+     ],
+     "then": [
+      "Stone refuses the release with UI-28es."
+     ]
+    },
+    {
+     "title": "The one where (triage.extraction 4) and (triage.extraction 2) are refused where the production plan is written",
+     "given": [
+      "A production plan writes the max reworks (triage.extraction 4) and (triage.extraction 2)."
+     ],
+     "when": [
+      "Its module is compiled."
+     ],
+     "then": [
+      "Stone refuses the production plan with UI-28es."
+     ]
+    }
+   ],
+   "questions": [
+    "No Stone record states this reason. The split is F-20261113-bj0q §9, §10 and F-20261124-gevc §9, §10; the reason is read from UL-20260816-hs3w (\"A workcell declared in the facility\") and F-20261105-1464 §1, §7 (the facility, defined below the production plans it holds, declares the planner). Is that the reason?",
+    "F-20261124-fhqm §4, §5 and F-20261124-04jd §14, §15 refuse a resident planner's address only at release, though the workcell addressed is the process plan's. This rule does not explain why they wait.",
+    "Which refusals are made only where the form is written? F-20261105-abnm §3, §6, §7, §8, F-20261113-bj0q §4, F-20261124-gevc §8 and F-20261122-r72t §17 name no occasion, where their neighbours say \"where it is written and at each release\".",
+    "F-20261125-9fqg §6 cites F-20261117-yp85 and F-20261107-9gxb as part of what a release validates; those are outside these features.",
+    "Do the refusals of F-20261125-9fqg §2 to §5 come before validation, each alone, or among \"every failure found\"?"
+   ],
+   "terms": [
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-g4vf: Facility",
+    "UL-20260816-g01c: Production plan",
+    "UL-20261113-f6pn: Address",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-4w10: Release",
+    "UL-20260816-pwg4: Process plan"
+   ],
+   "uses": [
+    "DD-B3",
+    "DD-B5",
+    "UI-yx5b",
+    "UI-28es"
+   ],
+   "covers": [
+    "F-20261113-bj0q §9",
+    "F-20261113-bj0q §10",
+    "F-20261124-gevc §9",
+    "F-20261124-gevc §10"
+   ]
+  },
+  {
+   "id": "BR-A2",
+   "title": "A consultation falls due after the last operation of its workcell, or on reaching that workcell where it holds no operation",
+   "rule": "A consultation of a resident planner must fall due after the last operation of the workcell it is addressed to, and on reaching that workcell where it holds no operation.",
+   "examples": [
+    {
+     "title": "The one where not-known-yet holds no operation",
+     "given": [
+      "A resident planner is addressed to not-known-yet",
+      "not-known-yet holds no operation"
+     ],
+     "when": [
+      "the job reaches not-known-yet"
+     ],
+     "then": [
+      "its planner is consulted once it is reached"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20260816-8vjm"
+   ],
+   "uses": [
+    "BR-A1",
+    "BR-D2"
+   ],
+   "covers": [
+    "F-20261124-fhqm §7"
+   ]
+  },
+  {
+   "id": "BR-A37",
+   "title": "The consultation after the step that gives a workstation its result is the consultation at its end",
+   "rule": "The consultation after the step that gives a workstation its result must be the consultation at the workstation's end.",
+   "examples": [
+    {
+     "title": "The one where screen-work's planner is consulted after each attempt",
+     "given": [
+      "screen-work is a workstation whose primary is a machine",
+      "a planner is addressed to screen-work"
+     ],
+     "when": [
+      "screen-work makes its attempts"
+     ],
+     "then": [
+      "its planner is consulted once after each attempt",
+      "the last of them at its end"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-p7yj",
+    "UL-20260816-s6qp",
+    "UL-20260816-e02k",
+    "UL-20261122-1mae",
+    "UL-20261013-3brv"
+   ],
+   "uses": [
+    "BR-A35",
+    "BR-A40",
+    "BR-D2"
+   ],
+   "covers": [
+    "F-20261124-04jd §4"
+   ]
+  },
+  {
+   "id": "BR-A45",
+   "title": "A resumed consultation is held to the max revise of the production plan it is released under",
+   "rule": "A consultation that resumes must be held to the max revise of the production plan it is released under, its count folded from the journal; where that max revise allows no other revise, the job fails with the last refused revise.",
+   "examples": [
+    {
+     "title": "The one where the job is released again at (watcher 5)",
+     "given": [
+      "watcher's consultation 1 holds two refused revises when the process dies"
+     ],
+     "when": [
+      "the job is released again at (watcher 5)"
+     ],
+     "then": [
+      "the consultation goes on"
+     ]
+    },
+    {
+     "title": "The one where the job is released again at (watcher 2)",
+     "given": [
+      "watcher's consultation 1 holds three refused revises when the process dies"
+     ],
+     "when": [
+      "the job is released again at (watcher 2)"
+     ],
+     "then": [
+      "the job fails",
+      "the fail entry names watcher#1.watching[1]"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20261020-tst6",
+    "UL-20260816-g01c",
+    "UL-20260816-vafr",
+    "UL-20260816-4w10",
+    "UL-20260816-e7s2"
+   ],
+   "uses": [
+    "BR-A32",
+    "DD-A2",
+    "IO-A6"
+   ],
+   "covers": [
+    "F-20261124-dr0m §7"
+   ]
+  },
+  {
+   "id": "BR-B28",
+   "title": "A workcell goes under its allocation's fallback at most once, and only after its max rework is spent",
+   "rule": "A workcell must be started again under its allocation's fallback only after its max rework is spent, and at most once; once its max rework is spent under the fallback, or where its allocation names no fallback, its failure must go to the workcell enclosing it.",
+   "examples": [
+    {
+     "title": "The one where extraction's max rework is 2",
+     "given": [
+      "extraction's max rework is 2, and its allocation names a fallback."
+     ],
+     "when": [
+      "extraction's first three tasks, served by haiku, fail."
+     ],
+     "then": [
+      "Its fourth begins under the fallback."
+     ]
+    },
+    {
+     "title": "The one where no max rework is addressed to extraction",
+     "given": [
+      "No max rework is addressed to extraction."
+     ],
+     "when": [
+      "Its first task fails."
+     ],
+     "then": [
+      "Its second begins under the fallback."
+     ]
+    },
+    {
+     "title": "The one where the allocation is addressed to triage, the outermost workcell",
+     "given": [
+      "The allocation is addressed to triage, the outermost workcell, and no max rework is addressed to it."
+     ],
+     "when": [
+      "The first failure reaches triage."
+     ],
+     "then": [
+      "The whole job starts on a further task under the fallback, every paper worked again.",
+      "What the first task spent is kept in the ledger."
+     ]
+    },
+    {
+     "title": "The one where gathering, in review's primary role, fails with (triage.review.gathering 2) spent",
+     "given": [
+      "gathering is in review's primary role.",
+      "The allocation addressed to triage.review.gathering names a fallback."
+     ],
+     "when": [
+      "gathering fails with (triage.review.gathering 2) spent."
+     ],
+     "then": [
+      "gathering's fourth task begins under it within review's first attempt, before any failure is that attempt's."
+     ]
+    },
+    {
+     "title": "The one where watching, watcher's workstation, fails at a max rework of 1 under (watcher 1)",
+     "given": [
+      "The facility writes #:resident-planner (watcher #:allocation [(capability strong-reasoning sonnet #:fallback opus)]).",
+      "The production plan writes (watcher 1)."
+     ],
+     "when": [
+      "watching fails its tasks in the consultation."
+     ],
+     "then": [
+      "watching's first two tasks in the consultation are served by sonnet, and its third by opus."
+     ]
+    },
+    {
+     "title": "The one where extraction's max rework is 2 and its sixth task fails",
+     "given": [
+      "extraction's max rework is 2; three tasks ran on haiku and three under the fallback."
+     ],
+     "when": [
+      "Its sixth task fails."
+     ],
+     "then": [
+      "The failure goes to the workcell enclosing extraction."
+     ]
+    },
+    {
+     "title": "The one where (triage.extraction (capability strong-extraction haiku)) names no fallback",
+     "given": [
+      "(triage.extraction (capability strong-extraction haiku)) names no fallback."
+     ],
+     "when": [
+      "extraction's third task fails."
+     ],
+     "then": [
+      "extraction's third task's failure goes to the workcell enclosing it."
+     ]
+    }
+   ],
+   "questions": [
+    "Where two allocations are addressed to one workcell, each for a different capability, and only one names a fallback: is the workcell started again, with the other allocation's calls served as before? §2 speaks of \"an allocation\" singly.",
+    "F-20261122-r72t §3 says \"an allocation the facility writes for the planner\": where the facility writes several, does each go under its fallback together?",
+    "In the last example the max rework is not stated; the third task's failing implies a max rework of 2."
+   ],
+   "terms": [
+    "UL-20261019-3dfj: Allocation",
+    "UL-20261116-zfkm: Max rework",
+    "UL-20260816-ym2f: Rework",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-7rjg: Ledger",
+    "UL-20261122-1mae: Consultation"
+   ],
+   "uses": [
+    "DD-B4",
+    "DD-B5",
+    "BR-B11",
+    "BR-B19",
+    "BR-B20"
+   ],
+   "covers": [
+    "F-20261122-r72t §2",
+    "F-20261122-r72t §3",
+    "F-20261122-r72t §10",
+    "F-20261122-r72t §11"
+   ]
+  },
+  {
+   "id": "BR-C30",
+   "title": "A published entry is the same JSON object its job log line holds",
+   "rule": "A published cost, cycle, result, fault, assess, refused-revise, guardian-message, guardian-message-delivered or guardian-message-not-delivered entry must be the JSON object its line of the job log holds, on its kind's topic [candidate] (IO-C5).",
+   "examples": [
+    {
+     "title": "The one where a subscriber and jq read screen's cost entry",
+     "given": [
+      "screen's cost entry is journalled and published."
+     ],
+     "when": [
+      "A subscriber receives it, and jq reads log.jsonl."
+     ],
+     "then": [
+      "Both read screen's cost entry as the same object."
+     ]
+    }
+   ],
+   "questions": [
+    "The list leaves out breach, hold, fail, halt, edge, release and revision entries. Are those never published, or published by a feature outside this agent's six?"
+   ],
+   "terms": [
+    "UL-20260816-8h9d",
+    "UL-20260816-pb0m",
+    "UL-20261106-0ny6",
+    "UL-20260816-45w0",
+    "UL-20260816-j01e"
+   ],
+   "uses": [
+    "IO-C5",
+    "DD-C5"
+   ],
+   "covers": [
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §3"
+   ]
+  },
+  {
+   "id": "BR-A25",
+   "title": "Every revise a planner's workcell produces counts toward revisions, as WIP, as-built or scrap",
+   "rule": "A revise a resident planner's workcell produces must count toward revisions at the planner's word, at the workcell the planner is addressed to and at every workcell enclosing that: as WIP while it is accepted and its revision entry is not yet appended, as as-built once that entry is appended, and as scrap where it is refused or its consultation is scrap.",
+   "examples": [
+    {
+     "title": "The one where watcher's first revise is refused and its second is appended as revision 1",
+     "given": [
+      "watcher is being consulted"
+     ],
+     "when": [
+      "its first revise is refused",
+      "its second is appended as revision 1"
+     ],
+     "then": [
+      "watcher's running total carries (revisions . 2) (revisions-as-built . 1) (revisions-scrap . 1) (revisions-wip . 0)"
+     ]
+    }
+   ],
+   "questions": [
+    "Is revisions always the sum of the three? DD-A9 assumes so from the one example."
+   ],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20260816-tcvz",
+    "UL-20261106-wyxn",
+    "UL-20260816-e02k",
+    "UL-20261122-r566",
+    "UL-20260816-hs3w",
+    "UL-20260816-8pxn"
+   ],
+   "uses": [
+    "DD-A9",
+    "IO-A8",
+    "BR-D1"
+   ],
+   "covers": [
+    "F-20261124-fhqm §44"
+   ]
+  },
+  {
+   "id": "BR-C17",
+   "title": "The task where a job-failing failure began is scrap, and what it spent counts as scrap",
+   "rule": "The task where a failure that fails the job began — the task its fail entry names — must be scrap from then on, what it spent counted as scrap, its failure still failing the job.",
+   "examples": [
+    {
+     "title": "The one where Ola's screen reports \"paper unreadable\" and extract halts",
+     "given": [
+      "Ola's triage holds (fan-out screen extract).",
+      "Her production plan addresses no max rework and writes (triage tokens 5000 scrap-below-300), scrap-below-300 answering (< (hash-ref reading 'tokens-scrap) 300).",
+      "She releases job \"triage-1\" on 22 November at 22:00."
+     ],
+     "when": [
+      "At 22:20 screen, at triage#1.screen, having spent 400 tokens, reports the failure \"paper unreadable\"; no rework follows."
+     ],
+     "then": [
+      "The job fails, and the fail entry names triage#1.screen: triage#1.screen is scrap.",
+      "extract, at triage#1.extract, having spent 300 tokens, halts at its 22:20 checkpoint, its task WIP.",
+      "triage's reading carries tokens 700, tokens-scrap 400 and tokens-wip 300, and scrap-below-300 answers false.",
+      "The breach is journalled, and the release ends with the job failed."
+     ]
+    },
+    {
+     "title": "The one where that job is released again on 23 November at 08:00 with only the limit raised to 6000",
+     "given": [
+      "Job \"triage-1\" ended failed as above."
+     ],
+     "when": [
+      "The job is released again on 23 November at 08:00 with only the limit raised to 6000."
+     ],
+     "then": [
+      "The fold lays the plan over the job log and finds that no rework follows the failure.",
+      "Before the job is failed again and before anything runs, triage's running total carries tokens 700, tokens-scrap 400 and tokens-wip 300, scrap-below-300 answers false, and the job holds."
+     ]
+    },
+    {
+     "title": "The one where that job is released again on 23 November at 08:00 with (triage 1) instead",
+     "given": [
+      "Job \"triage-1\" ended failed as above."
+     ],
+     "when": [
+      "The job is released again on 23 November at 08:00 with the max rework (triage 1)."
+     ],
+     "then": [
+      "The fold lays the plan over the job log and finds that a rework of triage follows the failure.",
+      "triage#1.screen is scrap still, and extract's task, halted within triage#1, is scrap with it.",
+      "Before anything runs, triage's running total carries tokens 700, tokens-scrap 700 and tokens-wip 0, scrap-below-300 answers false, and the job holds before triage#2 starts."
+     ]
+    },
+    {
+     "title": "The one where extraction's inspector rejects its third attempt with the max rework spent, no machine having failed",
+     "given": [
+      "extraction's max rework is spent."
+     ],
+     "when": [
+      "extraction's inspector rejects its third attempt, and the fail entry names triage#1.extraction[77]#3."
+     ],
+     "then": [
+      "The attempt is scrap, what its primary and its inspector spent counted as scrap.",
+      "The primary's success and the inspector's reject stay entries in the as-built, as those of a rejected attempt a rework follows do."
+     ]
+    },
+    {
+     "title": "The one where collect succeeds and source fails in gathering's last task, and the failure fails the job",
+     "given": [
+      "collect and source run in gathering's last task."
+     ],
+     "when": [
+      "collect succeeds, source fails, and the failure fails the job."
+     ],
+     "then": [
+      "source's task is scrap, collect's spend stays as-built, and gathering's task is not scrap.",
+      "Where a rework of gathering follows in a later release, gathering's task is scrap, and collect's spend with it."
+     ]
+    },
+    {
+     "title": "The one where watch-machine fails in the first consultation",
+     "given": [
+      "watch-machine stands in watch-work in watcher's workcell watching."
+     ],
+     "when": [
+      "watch-machine fails in the first consultation, and the job fails."
+     ],
+     "then": [
+      "The fail entry's planner-address is watcher#1.watching[1]#1.watch-work#1.watch-machine.",
+      "That task is scrap, what it spent counted as scrap in watcher's running totals and in no workcell of the plan."
+     ]
+    },
+    {
+     "title": "The one where watcher's third revise in consultation 1 is refused at (watcher 2)",
+     "given": [
+      "The production plan writes the max revise (watcher 2)."
+     ],
+     "when": [
+      "watcher's third revise in consultation 1 is refused."
+     ],
+     "then": [
+      "The fail entry names the consultation, watcher#1.watching[1].",
+      "The consultation is scrap, the tasks of watching that produced its refused revises scrap already."
+     ]
+    }
+   ],
+   "questions": [
+    "The rule covers failures of a machine or workcell (F-20261123-hvf9 §5) and within a resident planner's workcell (§7). A combinator's failure (§6) names no task: is anything scrap then?"
+   ],
+   "terms": [
+    "UL-20261101-bsj4",
+    "UL-20261122-r566",
+    "UL-20260816-1aac",
+    "UL-20261106-wyxn",
+    "UL-20260816-e02k",
+    "UL-20260816-ym2f",
+    "UL-20261122-1mae",
+    "UL-20260816-hs3w",
+    "UL-20261113-w0ap"
+   ],
+   "uses": [
+    "DD-C5",
+    "DD-C2",
+    "BR-D6",
+    "BR-C39"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §11"
+   ]
+  },
+  {
+   "id": "BR-C12",
+   "title": "Every interlock due is checked, even where another breached or could not answer",
+   "rule": "Every interlock due (BR-D3) must be checked, even where another interlock checked there breached or its breach check could not answer.",
+   "examples": [],
+   "questions": [
+    "No example in the feature. Where one interlock breaches and another's breach check cannot answer at the same check, F-20261123-b7cc §17 (which holds only 'while no interlock has breached') gives no outcome for the second: is UI-1rzz given, and how does the release end?"
+   ],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20260816-0fsj",
+    "UL-20260816-4w10",
+    "UL-20261012-j2y3",
+    "UL-20260816-hwth"
+   ],
+   "uses": [
+    "BR-D3"
+   ],
+   "covers": [
+    "F-20261123-b7cc §16"
+   ]
+  }
+ ],
+ "rules_remove": {
+  "BR-A10": "uc:consult 3a1",
+  "BR-C3": "BR-D3, BR-D4 (occasion: UC-NEW-D1 trigger)",
+  "BR-C4": "BR-D3, BR-D5 (occasion: UC-NEW-D1 trigger)",
+  "BR-C5": "BR-D3, BR-D6 (occasion: UC-NEW-D1 trigger)",
+  "BR-C6": "BR-D1, BR-D6",
+  "BR-C31": "BR-D1",
+  "BR-C32": "BR-D1, IO-C6",
+  "BR-C33": "BR-D1"
+ },
+ "rules_add": [
+  {
+   "id": "BR-D1",
+   "title": "A running total is published at a checkpoint, at a result entry, at release and as a revise is counted, and on no other occasion",
+   "rule": "A running total [candidate] must be published only on these four occasions, and for these: (1) a machine reaches a checkpoint: for the machine, over its task address, and for every workcell enclosing it, the process plan's outermost workcell among them; within the workcell a map, a filter, a reduce or a loop runs, for that workcell and for each workcell within it enclosing the machine, every element or pass together; within a resident planner's workcell, at the planner's name and for the machine and every workcell enclosing it up to the planner; (2) a machine's result entry is journalled: again, for the machine and for each workcell one is published for at that machine's checkpoints; (3) a job is released: for each machine and each workcell at which the fold of the job log counts tokens spent or revisions counted; (4) a resident planner's workcell produces a revise: at the planner's word, at the workcell the planner is addressed to and at every workcell enclosing that.",
+   "examples": [
+    {
+     "title": "The one where screen, within screen-work within triage, reaches a checkpoint",
+     "given": [
+      "screen stands within screen-work within triage."
+     ],
+     "when": [
+      "screen reaches a checkpoint."
+     ],
+     "then": [
+      "A subscriber receives running totals for screen, for screen-work and for triage."
+     ]
+    },
+    {
+     "title": "The one where screen reaches a checkpoint on paper 143 of the 200 a map in triage screens",
+     "given": [
+      "That paper has spent 2600 tokens and the 143 so far 500200 between them."
+     ],
+     "when": [
+      "screen reaches a checkpoint on paper 143."
+     ],
+     "then": [
+      "A subscriber receives 2600 at triage#1.screen-work[143]#1.screen and 500200 at triage.screen-work."
+     ]
+    },
+    {
+     "title": "The one where check-citations stands within the screen-paper a map runs over three papers",
+     "given": [
+      "check-citations stands within the screen-paper a map runs over three papers."
+     ],
+     "when": [
+      "A machine within check-citations reaches a checkpoint."
+     ],
+     "then": [
+      "A subscriber receives their total at triage.screen-paper.check-citations."
+     ]
+    },
+    {
+     "title": "The one where watch-machine, within watcher's workstation watching, reaches a checkpoint",
+     "given": [
+      "watch-machine stands within the resident planner watcher's workstation watching.",
+      "watcher is addressed to triage."
+     ],
+     "when": [
+      "watch-machine reaches a checkpoint."
+     ],
+     "then": [
+      "Running totals are published for watcher and for watching, the second carrying workcell watching and planner-address watcher.watching, each over the address triage."
+     ]
+    },
+    {
+     "title": "The one where screen reports a success after a last cycle that took its spend to 2,600 tokens",
+     "given": [
+      "screen stands within screen-work within triage.",
+      "At its last cycle's checkpoint screen's running total carries tokens 2,600 and tokens-wip 2,600."
+     ],
+     "when": [
+      "screen reports a success and its result entry is journalled."
+     ],
+     "then": [
+      "A subscriber receives running totals for screen, for screen-work and for triage again, screen's carrying tokens-as-built 2,600 and tokens-wip 0."
+     ]
+    },
+    {
+     "title": "The one where asker spent 20 tokens on each of three papers and the job is released again",
+     "given": [
+      "asker spent 20 tokens on each of three papers."
+     ],
+     "when": [
+      "The job is released again."
+     ],
+     "then": [
+      "Before anything starts a subscriber receives 20 at each paper's asker, triage#1.asking-each-paper[1]#1.asker the first.",
+      "The subscriber receives 60 at triage.asking-each-paper."
+     ]
+    },
+    {
+     "title": "The one where extract spent 9,400 tokens within investigate and faulted, and the job is released again",
+     "given": [
+      "extract spent 9,400 tokens within investigate and faulted."
+     ],
+     "when": [
+      "The job is released again."
+     ],
+     "then": [
+      "Before anything starts, triage.investigate's running total carries tokens 9,400 and tokens-scrap 9,400, as triage's does."
+     ]
+    }
+   ],
+   "questions": [
+    "Stone's features name these four occasions (F-20261124-71tc §5, §6, §17, §18; F-20261123-b7cc §9; F-20261124-fhqm §44) and none says \"only\"; the closed list is the record keeper's decision. F-20261124-dr0m §11, §12 change what a planner's running total counts as WIP and scrap: does either publish one?",
+    "The rule says 'and for the machine', but the example lists totals for watcher and watching only, none for watch-machine. Is a machine's total published here?",
+    "The example of occasion (2) also shows WIP becoming as-built, which is F-20261122-wr4v §6's (no agent here holds it)."
+   ],
+   "terms": [
+    "UL-20260816-0fsj: Checkpoint",
+    "UL-20260816-q74d: Machine",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20261113-w0ap: Task address",
+    "UL-20261113-f6pn: Address",
+    "UL-20260816-9q9d: Map",
+    "UL-20261113-mzy5: Element",
+    "UL-20261113-vz1f: Pass",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-s6qp: Result",
+    "UL-20260816-4w10: Release",
+    "UL-20261106-0ny6: Job log",
+    "UL-20260816-e7s2: Revise"
+   ],
+   "uses": [
+    "DD-C3",
+    "IO-C6",
+    "BR-A25"
+   ],
+   "covers": [
+    "F-20261124-71tc §5",
+    "F-20261124-71tc §6",
+    "F-20261124-71tc §17",
+    "F-20261124-71tc §18",
+    "F-20261123-b7cc §9",
+    "F-20261124-fhqm §44"
+   ]
+  },
+  {
+   "id": "BR-D2",
+   "title": "A workcell a resident planner is addressed to ends only after the consultation at its end",
+   "rule": "A workcell a resident planner is addressed to must finish, and a workstation's result must enter the as-built, only after the consultation that falls due at its end (BR-A2, BR-A37).",
+   "examples": [
+    {
+     "title": "The one where not-known-yet holds no operation",
+     "given": [
+      "A resident planner is addressed to not-known-yet",
+      "not-known-yet holds no operation"
+     ],
+     "when": [
+      "the job reaches not-known-yet"
+     ],
+     "then": [
+      "not-known-yet finishes with the empty set only after its planner is consulted"
+     ]
+    },
+    {
+     "title": "The one where the planner on triage.investigate adds an operation after summarise-work",
+     "given": [
+      "A resident planner is addressed to triage.investigate",
+      "summarise-work is investigate's last operation"
+     ],
+     "when": [
+      "summarise-work finishes and the planner's revise, adding an operation after it, is accepted"
+     ],
+     "then": [
+      "investigate runs the added operation before it finishes"
+     ]
+    }
+   ],
+   "questions": [
+    "After the added operation runs it is now the last: is the planner consulted again after it?",
+    "No example shows a workstation's result waiting for the consultation at its end (F-20261124-04jd §4)."
+   ],
+   "terms": [
+    "UL-20261122-1mae: Consultation",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-p7yj: Workstation",
+    "UL-20260816-e02k: As-built"
+   ],
+   "uses": [
+    "BR-A2",
+    "BR-A37"
+   ],
+   "covers": [
+    "F-20261124-fhqm §7",
+    "F-20261124-04jd §4"
+   ]
+  },
+  {
+   "id": "BR-D3",
+   "title": "An interlock is due at a checkpoint within it, as a planner's revise is journalled, and at release",
+   "rule": "An interlock is due only: at each checkpoint of a machine, where it is a tokens interlock addressed to a workcell enclosing the machine; as the revision entry or the refused-revise entry of a revise a resident planner's workcell produced is appended, where it is a revisions interlock addressed to the planner, to the workcell the planner is addressed to, or to a workcell enclosing that; and at each release, where it is addressed to a workcell at which the fold of the job log counts tokens spent or revisions counted.",
+   "examples": [
+    {
+     "title": "The one where extract's third cycle takes triage past (triage tokens 400)",
+     "given": [
+      "The production plan writes the interlock (triage tokens 400).",
+      "extract runs within triage."
+     ],
+     "when": [
+      "extract's third cycle ends, taking triage to 450 tokens."
+     ],
+     "then": [
+      "The interlock is checked at that checkpoint."
+     ]
+    }
+   ],
+   "questions": [
+    "The revisions clause and the release clause have their examples under BR-D5 and BR-D6, where their Then is the bound; neither feature gives one about reach alone."
+   ],
+   "terms": [
+    "UL-20260816-ks2j: Interlock",
+    "UL-20260816-0fsj: Checkpoint",
+    "UL-20260816-q74d: Machine",
+    "UL-20260903-z5pf: Workcell",
+    "UL-20260816-hs3w: Resident planner",
+    "UL-20260816-tcvz: Revision",
+    "UL-20260816-4w10: Release",
+    "UL-20261106-0ny6: Job log"
+   ],
+   "uses": [
+    "DD-C1"
+   ],
+   "covers": [
+    "F-20261123-b7cc §7",
+    "F-20261123-b7cc §8",
+    "F-20261123-b7cc §10"
+   ]
+  },
+  {
+   "id": "BR-D4",
+   "title": "A machine runs no next cycle before the interlocks due at its checkpoint are checked",
+   "rule": "A machine must neither halt nor run its next cycle before the tokens interlocks due at its checkpoint (BR-D3) are checked.",
+   "examples": [
+    {
+     "title": "The one where extract's third cycle takes triage past (triage tokens 400)",
+     "given": [
+      "The production plan writes the interlock (triage tokens 400).",
+      "extract runs within triage."
+     ],
+     "when": [
+      "extract's third cycle ends, taking triage to 450 tokens."
+     ],
+     "then": [
+      "extract halts at that checkpoint with three cycles journalled."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-q74d: Machine",
+    "UL-20260816-tt3j: Cycle",
+    "UL-20260816-0fsj: Checkpoint",
+    "UL-20261012-ah7r: Halt",
+    "UL-20260816-ks2j: Interlock"
+   ],
+   "uses": [
+    "BR-D3"
+   ],
+   "covers": [
+    "F-20261123-b7cc §7"
+   ]
+  },
+  {
+   "id": "BR-D5",
+   "title": "Nothing under a revised plan starts before its revise's running totals are published and its revisions interlocks checked",
+   "rule": "Nothing under a revised plan must start before Stone has published the running totals [candidate] that count its revise (BR-D1) and checked the revisions interlocks due as its entry is appended (BR-D3).",
+   "examples": [
+    {
+     "title": "The one where (triage revisions 1) stands and the planner's second revision is appended",
+     "given": [
+      "The production plan writes the interlock (triage revisions 1)."
+     ],
+     "when": [
+      "The planner's second revision is appended."
+     ],
+     "then": [
+      "The job holds before anything under revision 2 starts."
+     ]
+    }
+   ],
+   "questions": [
+    "F-20261123-b7cc §8 also checks as a refused-revise entry is appended, which makes no revised plan: what does the bound hold back then?"
+   ],
+   "terms": [
+    "UL-20260816-tcvz: Revision",
+    "UL-20260816-e7s2: Revise",
+    "UL-20260816-ks2j: Interlock"
+   ],
+   "uses": [
+    "BR-D1",
+    "BR-D3"
+   ],
+   "covers": [
+    "F-20261123-b7cc §8",
+    "F-20261124-fhqm §44"
+   ]
+  },
+  {
+   "id": "BR-D6",
+   "title": "Nothing starts at a release before the folded running totals are published and the interlocks due checked",
+   "rule": "Nothing must start at a release before Stone has published the running totals [candidate] the fold of the job log counts (BR-D1) and checked every interlock due at the release (BR-D3).",
+   "examples": [
+    {
+     "title": "The one where the job was held at 400213 tokens against a limit of 400000 and is released again under the same limit",
+     "given": [
+      "The job was held at 400213 tokens against a limit of 400000."
+     ],
+     "when": [
+      "The job is released again under the same limit."
+     ],
+     "then": [
+      "The job holds again before any call is made."
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-4w10: Release",
+    "UL-20261106-0ny6: Job log",
+    "UL-20260816-ks2j: Interlock",
+    "UL-20260816-nqxg: Hold"
+   ],
+   "uses": [
+    "BR-D1",
+    "BR-D3"
+   ],
+   "covers": [
+    "F-20261123-b7cc §9",
+    "F-20261123-b7cc §10"
+   ]
+  }
+ ],
+ "uc_changes_remove": [
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "1a",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "1b",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "1c",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "2a",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "2b",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3a",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3b",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3c",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3d",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3e",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "3f",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "4a",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to PP 7a-7n (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "PP",
+   "where": "step",
+   "key": "7",
+   "why": "re-added without BR-B1, which no longer says when",
+   "agent": "B"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "2a",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to RP 7a-7i (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "3a",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to RP 7a-7i (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "3b",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to RP 7a-7i (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "3c",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to RP 7a-7i (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4a",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to RP 7a-7i (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4b",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to RP 7a-7i (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4c",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to RP 7a-7i (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "6b",
+   "why": "decision 1: a refusal lives at the step that detects it; moved to RP 7a-7i (where written) and 4cwz 2c-2r (at release)",
+   "agent": "B"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4d",
+   "why": "decision 1: a refusal lives at the step that detects it; refused at release only, so moved to 4cwz 2n, 2o, 2p",
+   "agent": "A"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4e",
+   "why": "decision 1: a refusal lives at the step that detects it; refused at release only, so moved to 4cwz 2n, 2o, 2p",
+   "agent": "A"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4f",
+   "why": "decision 1: a refusal lives at the step that detects it; refused at release only, so moved to 4cwz 2n, 2o, 2p",
+   "agent": "A"
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "5a",
+   "why": "decision 1: a refusal lives at the step that detects it; split into RP 7i (where written) and 4cwz 2q (at release)",
+   "agent": "A"
+  },
+  {
+   "use_case": "maxrw",
+   "where": "extension",
+   "key": "1a",
+   "why": "decision 1: a refusal lives at the step that detects it; detected where the production plan is validated: PP 7j, 7l, 7m, 7n and 4cwz 2l, 2m",
+   "agent": "B"
+  },
+  {
+   "use_case": "maxrw",
+   "where": "extension",
+   "key": "1b",
+   "why": "decision 1: a refusal lives at the step that detects it; detected where the production plan is validated: PP 7j, 7l, 7m, 7n and 4cwz 2l, 2m",
+   "agent": "B"
+  },
+  {
+   "use_case": "maxrw",
+   "where": "extension",
+   "key": "1c",
+   "why": "decision 1: a refusal lives at the step that detects it; detected where the production plan is validated: PP 7j, 7l, 7m, 7n and 4cwz 2l, 2m",
+   "agent": "B"
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1a",
+   "why": "decision 1: a refusal lives at the step that detects it; detected where the production plan or facility is validated: PP 7g, 7h, RP 7d, 7e, 4cwz 2i, 2j",
+   "agent": "B"
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1b",
+   "why": "decision 1: a refusal lives at the step that detects it; detected where the production plan or facility is validated: PP 7g, 7h, RP 7d, 7e, 4cwz 2i, 2j",
+   "agent": "B"
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1c",
+   "why": "decision 1: a refusal lives at the step that detects it; detected where the production plan or facility is validated: PP 7g, 7h, RP 7d, 7e, 4cwz 2i, 2j",
+   "agent": "B"
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1d",
+   "why": "decision 1: a refusal lives at the step that detects it; detected where the production plan or facility is validated: PP 7g, 7h, RP 7d, 7e, 4cwz 2i, 2j",
+   "agent": "B"
+  },
+  {
+   "use_case": "nfb",
+   "where": "extension",
+   "key": "1e",
+   "why": "decision 1: a refusal lives at the step that detects it; detected where the production plan or facility is validated: PP 7g, 7h, RP 7d, 7e, 4cwz 2i, 2j",
+   "agent": "B"
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "2",
+   "why": "re-added without BR-B1",
+   "agent": "B"
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2a",
+   "why": "re-added without BR-B1; each refusal now its own extension 2c-2r",
+   "agent": "B"
+  },
+  {
+   "use_case": "es68",
+   "where": "extension",
+   "key": "2b",
+   "why": "re-added citing 4cwz 2l in place of BR-B1",
+   "agent": "B"
+  },
+  {
+   "use_case": "f959",
+   "where": "extension",
+   "key": "1b",
+   "why": "split: where written (f959 1b) and at release (f959 2a)",
+   "agent": "B"
+  },
+  {
+   "use_case": "consult",
+   "where": "trigger",
+   "key": "trigger",
+   "why": "decision 6: the trigger is given in triggers.consult, citing the rules that define 'falls due'",
+   "agent": "A"
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a",
+   "why": "re-added: publishes the running totals here (BR-D1)",
+   "agent": "A"
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a1",
+   "why": "re-added without BR-A10, removed as step order",
+   "agent": "A"
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a3",
+   "why": "re-added: running totals move to 3a (BR-D1); interlocks checked by UC-NEW-D1",
+   "agent": "A"
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a2a",
+   "why": "re-added: interlocks checked by UC-NEW-D1 as the refused-revise entry is appended",
+   "agent": "A"
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "*a",
+   "why": "decision 6: the condition is met at 3a3; re-keyed 3a3a",
+   "agent": "A"
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "*a",
+   "why": "decision 6: occasion is UC-NEW-D1's trigger; reach BR-D3; bound BR-D5",
+   "agent": "C"
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5d",
+   "why": "re-added citing the rules that define 'falls due'",
+   "agent": "A"
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3g",
+   "why": "decision 6: its 'where that allows no other' becomes extension condition 3g1",
+   "agent": "A"
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "5",
+   "why": "re-added citing BR-D1 and UC-NEW-D1 in place of BR-C31, BR-C32, BR-C33",
+   "agent": "C"
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5e",
+   "why": "re-added citing BR-D3 and UC-NEW-D1",
+   "agent": "C"
+  },
+  {
+   "use_case": "p4xb",
+   "where": "step",
+   "key": "2",
+   "why": "re-added citing BR-D1, BR-D6 and UC-NEW-D1 in place of BR-C5, BR-C6",
+   "agent": "C"
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "2a",
+   "why": "re-added citing BR-D3, BR-D6 in place of BR-C5",
+   "agent": "C"
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3c",
+   "why": "re-added citing BR-D1, BR-D6 in place of BR-C5",
+   "agent": "C"
+  },
+  {
+   "use_case": "subs",
+   "where": "extension",
+   "key": "1a",
+   "why": "decision 1: a refusal lives at the step that detects it; the release is refused, so moved to 4cwz 2r",
+   "agent": "C"
+  },
+  {
+   "use_case": "r6qk",
+   "where": "step",
+   "key": "3",
+   "why": "re-added citing BR-D1 in place of BR-C31",
+   "agent": "C"
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "1",
+   "why": "decision 6: checking moves to UC-NEW-D1, whose extension 1a calls hold; hold starts at its trigger and is renumbered",
+   "agent": "C"
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "2",
+   "why": "decision 6: checking moves to UC-NEW-D1, whose extension 1a calls hold; hold starts at its trigger and is renumbered",
+   "agent": "C"
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "3",
+   "why": "decision 6: checking moves to UC-NEW-D1, whose extension 1a calls hold; hold starts at its trigger and is renumbered",
+   "agent": "C"
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "4",
+   "why": "decision 6: checking moves to UC-NEW-D1, whose extension 1a calls hold; hold starts at its trigger and is renumbered",
+   "agent": "C"
+  },
+  {
+   "use_case": "hold",
+   "where": "extension",
+   "key": "1a",
+   "why": "decision 6: checking moves to UC-NEW-D1, whose extension 1a calls hold; hold starts at its trigger and is renumbered",
+   "agent": "C"
+  },
+  {
+   "use_case": "hold",
+   "where": "extension",
+   "key": "2a",
+   "why": "decision 6: checking moves to UC-NEW-D1, whose extension 1a calls hold; hold starts at its trigger and is renumbered",
+   "agent": "C"
+  },
+  {
+   "use_case": "hold",
+   "where": "extension",
+   "key": "4a",
+   "why": "decision 6: checking moves to UC-NEW-D1, whose extension 1a calls hold; hold starts at its trigger and is renumbered",
+   "agent": "C"
+  },
+  {
+   "use_case": "hold",
+   "where": "variation",
+   "key": "1",
+   "why": "decision 6: checking moves to UC-NEW-D1, whose extension 1a calls hold; hold starts at its trigger and is renumbered",
+   "agent": "C"
+  }
+ ],
+ "uc_changes_add": [
+  {
+   "use_case": "PP",
+   "where": "step",
+   "key": "7",
+   "text": "Stone validates the facility and the production plan where they are written (DD-B1, DD-B2).",
+   "cites": [
+    "DD-B1",
+    "DD-B2"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7a",
+   "text": "The facility names one resource more than once :: Stone refuses the facility (DD-B1, UI-nbvz).",
+   "cites": [
+    "DD-B1",
+    "UI-nbvz"
+   ],
+   "covers": [
+    "F-20261105-1464 §3"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7b",
+   "text": "A position of the facility holds a value it does not take, such as a credential written as text in a secret's source :: Stone refuses the facility (DD-B1, UI-vbab).",
+   "cites": [
+    "DD-B1",
+    "UI-vbab"
+   ],
+   "covers": [
+    "F-20261105-1464 §4"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7c",
+   "text": "An LLM client draws on a pool, or its #:auth names a secret, that the facility does not declare :: Stone refuses the facility (DD-B1, UI-9zhm, UI-nxcv).",
+   "cites": [
+    "DD-B1",
+    "UI-9zhm",
+    "UI-nxcv"
+   ],
+   "covers": [
+    "F-20261105-1464 §5",
+    "F-20261105-1464 §6"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7d",
+   "text": "The facility's #:production-plans names a production plan defined below the facility, nothing its module defines, or other than a production plan :: Stone refuses the facility (DD-B1, UI-vmn4, UI-8aj2).",
+   "cites": [
+    "DD-B1",
+    "UI-vmn4",
+    "UI-8aj2"
+   ],
+   "covers": [
+    "F-20261105-1464 §7",
+    "F-20261105-1464 §9",
+    "F-20261105-1464 §10"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7e",
+   "text": "The production plan's #:process-plan names a process plan defined below it, nothing its module defines, or other than a process plan :: Stone refuses the production plan (DD-B2, UI-vmn4, UI-8aj2).",
+   "cites": [
+    "DD-B2",
+    "UI-vmn4",
+    "UI-8aj2"
+   ],
+   "covers": [
+    "F-20261105-abnm §6",
+    "F-20261105-abnm §7",
+    "F-20261105-abnm §8"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7f",
+   "text": "No workcell enclosing a machine is allocated the capability it requires :: Stone refuses the production plan (BR-B10, UI-fxts).",
+   "cites": [
+    "BR-B10",
+    "UI-fxts"
+   ],
+   "covers": [
+    "F-20261117-77s9 §7"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7g",
+   "text": "An allocation, or its #:fallback, names a resource the facility does not declare :: Stone refuses the production plan (DD-B4, UI-m57h).",
+   "cites": [
+    "DD-B4",
+    "UI-m57h"
+   ],
+   "covers": [
+    "F-20261105-abnm §4",
+    "F-20261122-r72t §13"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7h",
+   "text": "An allocation's #:fallback names a resource the facility declares as other than an LLM client, names no LLM client, is written on an allocation declaring a device, or is written more than once :: Stone refuses the production plan (DD-B4, UI-0wqb, UI-z3yg, UI-5tef, UI-fjaj).",
+   "cites": [
+    "DD-B4",
+    "UI-0wqb",
+    "UI-z3yg",
+    "UI-5tef",
+    "UI-fjaj"
+   ],
+   "covers": [
+    "F-20261122-r72t §14",
+    "F-20261122-r72t §15",
+    "F-20261122-r72t §16",
+    "F-20261122-r72t §17"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7i",
+   "text": "Two allocations addressed to one workcell declare one capability :: Stone refuses the production plan (DD-B4, UI-0y1x).",
+   "cites": [
+    "DD-B4",
+    "UI-0y1x"
+   ],
+   "covers": [
+    "F-20261117-77s9 §9"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7j",
+   "text": "An allocation, a max rework, an interlock or a resident planner is written without its workcell :: Stone refuses the production plan (DD-B2, UI-7nwh).",
+   "cites": [
+    "DD-B2",
+    "UI-7nwh"
+   ],
+   "covers": [
+    "F-20261105-abnm §3"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7k",
+   "text": "A workcell position holds other than words joined by dots :: Stone refuses the production plan (DD-B3, UI-01gq).",
+   "cites": [
+    "DD-B3",
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261113-bj0q §4"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7l",
+   "text": "An address other than one from a resident planner's word down reaches nothing (BR-B4, BR-B1) :: Stone refuses the production plan (DD-B3, UI-yx5b).",
+   "cites": [
+    "DD-B3",
+    "BR-B4",
+    "BR-B1",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261113-bj0q §8",
+    "F-20261113-bj0q §10"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7m",
+   "text": "Two max reworks reach one workcell of the process plan (BR-B1) :: Stone refuses the production plan (DD-B5, UI-28es).",
+   "cites": [
+    "DD-B5",
+    "BR-B1",
+    "UI-28es"
+   ],
+   "covers": [
+    "F-20261124-gevc §10"
+   ]
+  },
+  {
+   "use_case": "PP",
+   "where": "extension",
+   "key": "7n",
+   "text": "A max rework's count is other than a whole number from 0 :: Stone refuses the production plan (DD-B5, UI-01gq).",
+   "cites": [
+    "DD-B5",
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261124-gevc §8"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "7a",
+   "text": "The facility's #:resident-planner names other than a resident planner, one defined below the facility, or one its module does not define :: Stone refuses the facility (DD-B1, UI-8aj2, UI-vmn4).",
+   "cites": [
+    "DD-B1",
+    "UI-8aj2",
+    "UI-vmn4"
+   ],
+   "covers": [
+    "F-20261105-1464 §7",
+    "F-20261105-1464 §8",
+    "F-20261105-1464 §10"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "7b",
+   "text": "No allocation the facility writes for the planner allocates a capability a machine within the planner's workcell requires :: Stone refuses the facility (BR-B10, UI-fxts).",
+   "cites": [
+    "BR-B10",
+    "UI-fxts"
+   ],
+   "covers": [
+    "F-20261117-77s9 §8"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "7c",
+   "text": "Two allocations the facility writes for the planner declare one capability :: Stone refuses the facility (DD-B4, UI-0y1x).",
+   "cites": [
+    "DD-B4",
+    "UI-0y1x"
+   ],
+   "covers": [
+    "F-20261117-77s9 §10"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "7d",
+   "text": "An allocation the facility writes for the planner, or its #:fallback, names a resource the facility does not declare :: Stone refuses the facility (DD-B4, UI-m57h).",
+   "cites": [
+    "DD-B4",
+    "UI-m57h"
+   ],
+   "covers": [
+    "F-20261105-abnm §4",
+    "F-20261122-r72t §13"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "7e",
+   "text": "The #:fallback of an allocation the facility writes for the planner names a resource the facility declares as other than an LLM client, names no LLM client, is written on an allocation declaring a device, or is written more than once :: Stone refuses the facility (DD-B4, UI-0wqb, UI-z3yg, UI-5tef, UI-fjaj).",
+   "cites": [
+    "DD-B4",
+    "UI-0wqb",
+    "UI-z3yg",
+    "UI-5tef",
+    "UI-fjaj"
+   ],
+   "covers": [
+    "F-20261122-r72t §14",
+    "F-20261122-r72t §15",
+    "F-20261122-r72t §16",
+    "F-20261122-r72t §17"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "7f",
+   "text": "The production plan addresses a resident planner other than the one the facility declares :: Stone refuses the production plan (DD-B2, UI-sd8s).",
+   "cites": [
+    "DD-B2",
+    "UI-sd8s"
+   ],
+   "covers": [
+    "F-20261105-abnm §5"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "7g",
+   "text": "The resident planner is written without its workcell :: Stone refuses the production plan (DD-B2, UI-7nwh).",
+   "cites": [
+    "DD-B2",
+    "UI-7nwh"
+   ],
+   "covers": [
+    "F-20261105-abnm §3"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "7h",
+   "text": "The address the resident planner is addressed to reaches nothing :: Stone refuses the production plan (DD-B3, UI-yx5b).",
+   "cites": [
+    "DD-B3",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261113-bj0q §10"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "7i",
+   "text": "A max revise is written as other than a whole number from 0, is written twice for one word, or names a word no resident planner is addressed under, or a resident planner is addressed with no max revise :: Stone refuses the production plan (DD-A2, UI-01gq, UI-20ap, UI-yx5b).",
+   "cites": [
+    "DD-A2",
+    "UI-01gq",
+    "UI-20ap",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261124-fhqm §59",
+    "F-20261124-fhqm §60",
+    "F-20261124-fhqm §61",
+    "F-20261124-fhqm §62"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "2",
+   "text": "Stone validates the facility, the resident planner it declares, and the production plan against the facility and its process plan (DD-B1, DD-A1, DD-B2).",
+   "cites": [
+    "DD-B1",
+    "DD-A1",
+    "DD-B2"
+   ],
+   "covers": [
+    "F-20261125-9fqg §6"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2a",
+   "text": "The release does not validate :: Stone refuses the release with every failure found, each one of 2c to 2r; the Operator fixes what stopped the job (v8a9).",
+   "cites": [],
+   "covers": [
+    "F-20261125-9fqg §6"
+   ],
+   "examples": [
+    {
+     "title": "The one where Ola allocates screening twice to a misspelt workcell (from MSG-20261022-0y1x)",
+     "given": [
+      "Ola's plan triage names the workcell screening.",
+      "Ola writes two allocations of cheap-screening addressed to screenign in a production plan for triage."
+     ],
+     "when": [
+      "Ola releases job \"triage-1\" from the facility on 3 November at 22:00."
+     ],
+     "then": [
+      "Stone refuses the release twice for addressing a workcell the process plan does not name (UI-yx5b), and once with UI-0y1x: every failure found."
+     ]
+    }
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2c",
+   "text": "The facility names one resource more than once :: Stone refuses the release (DD-B1, UI-nbvz).",
+   "cites": [
+    "DD-B1",
+    "UI-nbvz"
+   ],
+   "covers": [
+    "F-20261105-1464 §3"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2d",
+   "text": "A position of the facility holds a value it does not take :: Stone refuses the release (DD-B1, UI-vbab).",
+   "cites": [
+    "DD-B1",
+    "UI-vbab"
+   ],
+   "covers": [
+    "F-20261105-1464 §4"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2e",
+   "text": "An LLM client draws on a pool, or its #:auth names a secret, that the facility does not declare :: Stone refuses the release (DD-B1, UI-9zhm, UI-nxcv).",
+   "cites": [
+    "DD-B1",
+    "UI-9zhm",
+    "UI-nxcv"
+   ],
+   "covers": [
+    "F-20261105-1464 §5",
+    "F-20261105-1464 §6"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2f",
+   "text": "The facility's #:production-plans or #:resident-planner names something defined below the facility, nothing its module defines, or other than a production plan or a resident planner :: Stone refuses the release (DD-B1, UI-vmn4, UI-8aj2).",
+   "cites": [
+    "DD-B1",
+    "UI-vmn4",
+    "UI-8aj2"
+   ],
+   "covers": [
+    "F-20261105-1464 §7",
+    "F-20261105-1464 §8",
+    "F-20261105-1464 §9",
+    "F-20261105-1464 §10"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2g",
+   "text": "No workcell enclosing a machine is allocated the capability it requires, or no allocation the facility writes for its resident planner allocates one a machine within the planner's workcell requires :: Stone refuses the release (BR-B10, UI-fxts).",
+   "cites": [
+    "BR-B10",
+    "UI-fxts"
+   ],
+   "covers": [
+    "F-20261117-77s9 §7",
+    "F-20261117-77s9 §8"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2h",
+   "text": "Two allocations addressed to one workcell, or two the facility writes for its resident planner, declare one capability :: Stone refuses the release (DD-B4, UI-0y1x).",
+   "cites": [
+    "DD-B4",
+    "UI-0y1x"
+   ],
+   "covers": [
+    "F-20261117-77s9 §9",
+    "F-20261117-77s9 §10"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2i",
+   "text": "An allocation, or its #:fallback, names a resource the facility does not declare :: Stone refuses the release (DD-B4, UI-m57h).",
+   "cites": [
+    "DD-B4",
+    "UI-m57h"
+   ],
+   "covers": [
+    "F-20261105-abnm §4",
+    "F-20261122-r72t §13"
+   ],
+   "examples": [
+    {
+     "title": "The one where Ola misspells the LLM client allocated to screening (from MSG-20260822-m57h)",
+     "given": [
+      "Ola's facility declares the LLM client anthropic.",
+      "Ola writes (triage.screen (capability cheap-screening antropic)) in the production plan triage."
+     ],
+     "when": [
+      "Ola releases job \"triage-1\" from the production plan on 3 November at 22:00."
+     ],
+     "then": [
+      "Stone refuses the release with UI-m57h, under the prefix production plan validation:."
+     ]
+    }
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2j",
+   "text": "An allocation's #:fallback names a resource the facility declares as other than an LLM client, names no LLM client, or is written on an allocation declaring a device :: Stone refuses the release (DD-B4, UI-0wqb, UI-z3yg, UI-5tef).",
+   "cites": [
+    "DD-B4",
+    "UI-0wqb",
+    "UI-z3yg",
+    "UI-5tef"
+   ],
+   "covers": [
+    "F-20261122-r72t §14",
+    "F-20261122-r72t §15",
+    "F-20261122-r72t §16"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2k",
+   "text": "The production plan addresses a resident planner other than the one the facility declares :: Stone refuses the release (DD-B2, UI-sd8s).",
+   "cites": [
+    "DD-B2",
+    "UI-sd8s"
+   ],
+   "covers": [
+    "F-20261105-abnm §5"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2l",
+   "text": "An address reaches nothing, one from a resident planner's word down among them (BR-B1) :: Stone refuses the release (DD-B3, UI-yx5b).",
+   "cites": [
+    "DD-B3",
+    "BR-B1",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261113-bj0q §9"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2m",
+   "text": "Two max reworks reach one workcell, a resident planner among them (BR-B1) :: Stone refuses the release (DD-B5, UI-28es).",
+   "cites": [
+    "DD-B5",
+    "BR-B1",
+    "UI-28es"
+   ],
+   "covers": [
+    "F-20261124-gevc §9"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2n",
+   "text": "The production plan addresses a resident planner to a workcell within a map, filter, reduce or loop :: Stone refuses the release (DD-A6, UI-pcey); the Operator addresses the workcell around it.",
+   "cites": [
+    "DD-A6",
+    "UI-pcey"
+   ],
+   "covers": [
+    "F-20261124-fhqm §4"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2o",
+   "text": "The production plan addresses a resident planner to a structured LLM machine or an LLM inspector :: Stone refuses the release (DD-A6, UI-8zk3).",
+   "cites": [
+    "DD-A6",
+    "UI-8zk3"
+   ],
+   "covers": [
+    "F-20261124-fhqm §5",
+    "F-20261124-04jd §15"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2p",
+   "text": "The production plan addresses a resident planner to a workstation that fills another workstation's role :: Stone refuses the release (DD-A6, UI-ha0v).",
+   "cites": [
+    "DD-A6",
+    "UI-ha0v"
+   ],
+   "covers": [
+    "F-20261124-04jd §14"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2q",
+   "text": "A resident planner is addressed with no max revise, or a max revise is written twice for one word, names a word no resident planner is addressed under, or is written as other than a whole number from 0 :: Stone refuses the release (DD-A2, UI-20ap, UI-yx5b, UI-01gq).",
+   "cites": [
+    "DD-A2",
+    "UI-20ap",
+    "UI-yx5b",
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261124-fhqm §53",
+    "F-20261124-fhqm §55",
+    "F-20261124-fhqm §56",
+    "F-20261124-fhqm §57"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "2r",
+   "text": "A subscriber position of the production plan holds a value it does not take :: Stone refuses the release (UI-01gq) and publishes nothing for the release (IO-C7).",
+   "cites": [
+    "UI-01gq",
+    "IO-C7"
+   ],
+   "covers": [
+    "F-20261124-71tc §15"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5d",
+   "text": "(as drafted) A resident planner's consultation falls due (BR-A1, BR-A2, BR-A34 to BR-A38) :: Stone consults the resident planner (consult); rejoin at 5, or the job fails or is held as that use case ends.",
+   "cites": [
+    "BR-A1",
+    "BR-A2",
+    "BR-A34",
+    "BR-A35",
+    "BR-A36",
+    "BR-A37",
+    "BR-A38"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "4cwz",
+   "where": "step",
+   "key": "5",
+   "text": "(added) Each task that starts gets its edge entries (BR-C29); each entry is one line of the job log (DD-C5, IO-C4, BR-C25, BR-C27, BR-C28, BR-C37, BR-C38); Stone publishes each entry of a published kind as it journals it (BR-C30, IO-C5), the running totals (BR-D1, IO-C6) and each warning (BR-C41), whatever subscribes and whatever subscribers do (BR-C34, BR-C35, BR-C36); Stone checks the interlocks due (UC-NEW-D1).",
+   "cites": [
+    "BR-C25",
+    "BR-C27",
+    "BR-C28",
+    "BR-C29",
+    "BR-C30",
+    "BR-D1",
+    "BR-C34",
+    "BR-C35",
+    "BR-C36",
+    "BR-C37",
+    "BR-C38",
+    "BR-C41",
+    "DD-C5",
+    "IO-C4",
+    "IO-C5",
+    "IO-C6",
+    "UC-NEW-D1"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §4",
+    "F-20261114-fsw5 §5",
+    "F-20261114-fsw5 §9",
+    "F-20261114-fsw5 §10",
+    "F-20261114-fsw5 §11",
+    "F-20261114-fsw5 §12",
+    "F-20261114-fsw5 §13",
+    "F-20261114-fsw5 §14",
+    "F-20261114-fsw5 §23",
+    "F-20261114-fsw5 §24",
+    "F-20261114-fsw5 §25",
+    "F-20261114-fsw5 §27",
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §3",
+    "F-20261124-71tc §4",
+    "F-20261124-71tc §5",
+    "F-20261124-71tc §6",
+    "F-20261124-71tc §7",
+    "F-20261124-71tc §10",
+    "F-20261124-71tc §11",
+    "F-20261124-71tc §12",
+    "F-20261124-71tc §13",
+    "F-20261124-71tc §17",
+    "F-20261124-71tc §18",
+    "F-20261123-b7cc §7"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5e",
+   "text": "An interlock due (BR-D3) breaches (UC-NEW-D1 1a) :: Stone holds the job at the breach (hold); the release ends with the job held and UI-ejqh; v8a9.",
+   "cites": [
+    "BR-D3",
+    "UC-NEW-D1",
+    "BR-C9",
+    "UI-ejqh"
+   ],
+   "covers": [
+    "F-20261123-b7cc §13",
+    "F-20261123-b7cc §15"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "1b",
+   "text": "The release does not validate :: Stone refuses the release with every failure found, as at 4cwz 2a (4cwz 2c to 2r).",
+   "cites": [],
+   "covers": [
+    "F-20261125-9fqg §6"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "step",
+   "key": "2",
+   "text": "(added) Stone folds the job log's last line whether or not a newline follows it, and begins its own appends on a new line (BR-C26, BR-C25); Stone publishes the running totals the fold counts (BR-D1, IO-C6) and checks the interlocks due (UC-NEW-D1), and nothing starts before both (BR-D6).",
+   "cites": [
+    "BR-C25",
+    "BR-C26",
+    "BR-D1",
+    "BR-D6",
+    "IO-C6",
+    "UC-NEW-D1"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §5",
+    "F-20261114-fsw5 §6",
+    "F-20261123-b7cc §9",
+    "F-20261123-b7cc §10"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "2a",
+   "text": "(unchanged) relies on BR-D3 and BR-D6; the release that holds again journals a breach of its own (BR-C13).",
+   "cites": [
+    "BR-D3",
+    "BR-D6",
+    "BR-C13"
+   ],
+   "covers": [
+    "F-20261123-b7cc §10",
+    "F-20261123-b7cc §18"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3c",
+   "text": "(added) The task where the failure began is scrap, and its spend is counted as scrap in what the fold publishes and checks before anything runs (BR-C17, BR-D1, BR-D6).",
+   "cites": [
+    "BR-C17",
+    "BR-D1",
+    "BR-D6"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §11"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3g",
+   "text": "The journal shows a consultation begun and not ended, and it can resume (BR-A44) :: Stone resumes it, keeping its number and its refused revises, each machine within the planner's workcell restored from its checkpoint, and holds its count to the max revise of the production plan it is released under (BR-A45) before the planner's workcell runs.",
+   "cites": [
+    "BR-A44",
+    "BR-A45",
+    "BR-A49"
+   ],
+   "covers": [
+    "F-20261124-dr0m §3",
+    "F-20261124-dr0m §7"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3g1",
+   "text": "That max revise allows no other revise :: Stone fails the job with the last refused revise, the fail entry naming the consultation (BR-A45, IO-A6).",
+   "cites": [
+    "BR-A45",
+    "IO-A6"
+   ],
+   "covers": [
+    "F-20261124-dr0m §7"
+   ]
+  },
+  {
+   "use_case": "es68",
+   "where": "extension",
+   "key": "2b",
+   "text": "The production plan does not validate against the edited plan: an allocation, a max rework, an interlock or a resident planner names an address the edit no longer places :: Stone refuses the release, as at 4cwz 2l (DD-B3, UI-yx5b).",
+   "cites": [
+    "DD-B3",
+    "UI-yx5b"
+   ],
+   "covers": [
+    "F-20261125-9fqg §6",
+    "F-20261113-bj0q §9"
+   ]
+  },
+  {
+   "use_case": "f959",
+   "where": "extension",
+   "key": "1b",
+   "text": "A capability has no LLM client in the new resource allocation :: Stone refuses the production plan where it is written, as at PP 7f (BR-B10, UI-fxts).",
+   "cites": [
+    "BR-B10",
+    "UI-fxts"
+   ],
+   "covers": [
+    "F-20261117-77s9 §7"
+   ]
+  },
+  {
+   "use_case": "f959",
+   "where": "extension",
+   "key": "2a",
+   "text": "A capability has no LLM client in the new resource allocation :: Stone refuses the release before anything runs, as at 4cwz 2g (BR-B10, UI-fxts).",
+   "cites": [
+    "BR-B10",
+    "UI-fxts"
+   ],
+   "covers": [
+    "F-20261117-77s9 §7"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a",
+   "text": "The planner's workcell produces a revise (DD-A3) :: Stone counts it toward revisions (BR-A25), publishes the running totals (BR-D1, IO-C6), and:",
+   "cites": [
+    "DD-A3",
+    "BR-A25",
+    "BR-D1",
+    "IO-C6"
+   ],
+   "covers": [
+    "F-20261124-fhqm §44"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a1",
+   "text": "Stone lets an operation, a map, a filter, a reduce or a loop already running beside the planner's workcell run to its end, and starts nothing else.",
+   "cites": [],
+   "covers": [
+    "F-20261124-fhqm §23"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a3",
+   "text": "Stone accepts the revise: it ends the consultation, then appends the revision entry, checks the interlocks due (UC-NEW-D1), and runs the job under the revision it names from then (BR-D5); rejoin at 5.",
+   "cites": [
+    "UC-NEW-D1",
+    "BR-D5"
+   ],
+   "covers": [
+    "F-20261124-fhqm §43",
+    "F-20261123-b7cc §8"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a3a",
+   "text": "A breach lands at the checkpoint where the planner's workcell produced the revise Stone accepts :: Stone holds the job once the revision entry is appended (BR-A27; hold).",
+   "cites": [
+    "BR-A27",
+    "BR-A30",
+    "BR-A31"
+   ],
+   "covers": [
+    "F-20261124-fhqm §46"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a2a",
+   "text": "The revise is refused, and the max revise allows another (BR-A32) :: Stone enters every failure found in one refusal (DD-A8), appends one refused-revise entry (BR-A21) and checks the interlocks due (UC-NEW-D1) before the refusal reaches the planner, takes the task as scrap (BR-A22), makes the refusal a failure of that task (BR-A23) and reworks the planner's workcell (BR-A24); back to 3.",
+   "cites": [
+    "BR-A32",
+    "DD-A8",
+    "BR-A21",
+    "UC-NEW-D1",
+    "BR-A22",
+    "BR-A23",
+    "BR-A24"
+   ],
+   "covers": [
+    "F-20261124-fhqm §38",
+    "F-20261124-fhqm §39",
+    "F-20261124-fhqm §40",
+    "F-20261124-fhqm §41",
+    "F-20261025-7c4f §2",
+    "F-20261025-7c4f §3",
+    "F-20261123-b7cc §8"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "1",
+   "text": "Stone journals the breach entry and the hold entry, and holds the job, wherever the interlock is addressed (BR-C9, DD-C5, IO-C4).",
+   "cites": [
+    "BR-C9",
+    "DD-C5",
+    "IO-C4"
+   ],
+   "covers": [
+    "F-20261123-b7cc §13",
+    "F-20261114-fsw5 §15",
+    "F-20261114-fsw5 §16"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "2",
+   "text": "Stone starts no further operation; each machine still running halts at its next checkpoint (BR-C10).",
+   "cites": [
+    "BR-C10"
+   ],
+   "covers": [
+    "F-20261123-b7cc §14"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "step",
+   "key": "3",
+   "text": "The release ends with the job held, and Stone gives UI-ejqh (BR-C11).",
+   "cites": [
+    "BR-C11",
+    "UI-ejqh"
+   ],
+   "covers": [
+    "F-20261123-b7cc §15"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "extension",
+   "key": "1a",
+   "text": "The interlock has already breached in this release :: Stone journals no further breach of it (BR-C13).",
+   "cites": [
+    "BR-C13"
+   ],
+   "covers": [
+    "F-20261123-b7cc §18"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "extension",
+   "key": "3a",
+   "text": "A failure or a machine fault failed the job in the same release :: the release ends with the job failed, each giving its own message (BR-C11, UI-ejqh, UI-1bw2, UI-7atn).",
+   "cites": [
+    "BR-C11",
+    "UI-ejqh",
+    "UI-1bw2",
+    "UI-7atn"
+   ],
+   "covers": [
+    "F-20261123-b7cc §15",
+    "F-20261123-hvf9 §10",
+    "F-20261113-j0rp §3"
+   ]
+  },
+  {
+   "use_case": "hold",
+   "where": "variation",
+   "key": "3",
+   "text": "UI-ejqh is prefixed run-machine:, release: or consult:, by the occasion on which the interlock was due (BR-D3).",
+   "cites": [
+    "UI-ejqh",
+    "BR-D3"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "r6qk",
+   "where": "step",
+   "key": "3",
+   "text": "(unchanged step) the spend is what stone-running-total carries (DD-C3, IO-C6, BR-D1), and what jobs publish arrives on the topics of IO-C5; cites these in place of F-20261124-71tc §2, §5.",
+   "cites": [
+    "DD-C3",
+    "IO-C6",
+    "BR-D1",
+    "IO-C5"
+   ],
+   "covers": [
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §5"
+   ]
+  }
+ ],
+ "triggers": {
+  "consult": {
+   "text": "Trigger: A consultation of a resident planner falls due (BR-A1, BR-A2, BR-A34, BR-A35, BR-A36, BR-A37, BR-A38).",
+   "cites": [
+    "BR-A1",
+    "BR-A2",
+    "BR-A34",
+    "BR-A35",
+    "BR-A36",
+    "BR-A37",
+    "BR-A38"
+   ]
+  },
+  "fb": {
+   "text": "Trigger: A workcell fails with its max rework spent (BR-B11), and the allocation addressed to it, or one the facility writes for its resident planner, names a fallback it is not under (BR-B28, DD-B4).",
+   "cites": [
+    "BR-B11",
+    "BR-B28",
+    "DD-B4"
+   ]
+  },
+  "hold": {
+   "text": "Trigger: An interlock due (BR-D3) breaches (BR-C7, BR-C8).",
+   "cites": [
+    "BR-D3",
+    "BR-C7",
+    "BR-C8"
+   ]
+  }
+ },
+ "new_use_cases": [
+  {
+   "id": "UC-NEW-D1",
+   "title": "Check the interlocks due [candidate]",
+   "level": "subfunction",
+   "primary_actor": "Operator (absent)",
+   "trigger": "An interlock is due (BR-D3).",
+   "called_from": [
+    {
+     "use_case": "4cwz",
+     "key": "5"
+    },
+    {
+     "use_case": "consult",
+     "key": "3a3"
+    },
+    {
+     "use_case": "consult",
+     "key": "3a2a"
+    },
+    {
+     "use_case": "p4xb",
+     "key": "2"
+    }
+   ],
+   "steps": [
+    "1. Stone checks every interlock due (BR-D3, BR-C12), applying its breach check (BR-C8) to the reading at the interlock's workcell and to its limit (BR-C7, BR-C1, DD-C2).",
+    "2. Each breach check answers true; Stone goes on from the step that made the interlocks due (BR-D4, BR-D5, BR-D6)."
+   ],
+   "extensions": [
+    "1a. A breach check answers false :: Stone holds the job at the breach (hold).",
+    "1b. No interlock has breached, and a breach check raises or answers other than true or false :: Stone ends the release with the job still running, with UI-1rzz (DD-C1, IO-C2)."
+   ],
+   "covers": [
+    "F-20261123-b7cc §7",
+    "F-20261123-b7cc §8",
+    "F-20261123-b7cc §10",
+    "F-20261123-b7cc §11",
+    "F-20261123-b7cc §16",
+    "F-20261123-b7cc §17"
+   ]
+  }
+ ],
+ "mapping_updates": {
+  "F-20261124-fhqm §4": [
+   "DD-A6",
+   "UI-pcey",
+   "uc:4cwz 2n"
+  ],
+  "F-20261124-fhqm §5": [
+   "DD-A6",
+   "UI-8zk3",
+   "uc:4cwz 2o"
+  ],
+  "F-20261124-fhqm §7": [
+   "BR-A2",
+   "BR-D2",
+   "uc:consult trigger"
+  ],
+  "F-20261124-fhqm §23": [
+   "uc:consult 3a1"
+  ],
+  "F-20261124-fhqm §44": [
+   "BR-A25",
+   "BR-D1",
+   "BR-D5",
+   "DD-A9",
+   "IO-A8",
+   "uc:consult 3a"
+  ],
+  "F-20261124-fhqm §46": [
+   "BR-A27",
+   "uc:consult 3a3a"
+  ],
+  "F-20261124-fhqm §53": [
+   "DD-A2",
+   "UI-20ap",
+   "uc:4cwz 2q"
+  ],
+  "F-20261124-fhqm §55": [
+   "DD-A2",
+   "UI-yx5b",
+   "uc:4cwz 2q"
+  ],
+  "F-20261124-fhqm §56": [
+   "DD-A2",
+   "UI-01gq",
+   "uc:RP 7i",
+   "uc:4cwz 2q"
+  ],
+  "F-20261124-fhqm §57": [
+   "DD-A2",
+   "UI-20ap",
+   "uc:4cwz 2q"
+  ],
+  "F-20261124-fhqm §59": [
+   "DD-A2",
+   "UI-yx5b",
+   "uc:RP 7i"
+  ],
+  "F-20261124-fhqm §60": [
+   "DD-A2",
+   "UI-01gq",
+   "uc:RP 7i"
+  ],
+  "F-20261124-fhqm §61": [
+   "DD-A2",
+   "UI-20ap",
+   "uc:RP 7i"
+  ],
+  "F-20261124-fhqm §62": [
+   "DD-A2",
+   "UI-20ap",
+   "uc:RP 7i"
+  ],
+  "F-20261124-04jd §4": [
+   "BR-A37",
+   "BR-D2",
+   "uc:consult trigger"
+  ],
+  "F-20261124-04jd §14": [
+   "DD-A6",
+   "UI-ha0v",
+   "uc:4cwz 2p"
+  ],
+  "F-20261124-04jd §15": [
+   "DD-A6",
+   "UI-8zk3",
+   "uc:4cwz 2o"
+  ],
+  "F-20261124-dr0m §7": [
+   "BR-A45",
+   "uc:p4xb 3g",
+   "uc:p4xb 3g1"
+  ],
+  "F-20261105-1464 §3": [
+   "DD-B1",
+   "UI-nbvz",
+   "uc:PP 7a",
+   "uc:4cwz 2c"
+  ],
+  "F-20261105-1464 §4": [
+   "DD-B1",
+   "UI-vbab",
+   "uc:PP 7b",
+   "uc:4cwz 2d"
+  ],
+  "F-20261105-1464 §5": [
+   "DD-B1",
+   "UI-9zhm",
+   "uc:PP 7c",
+   "uc:4cwz 2e"
+  ],
+  "F-20261105-1464 §6": [
+   "DD-B1",
+   "UI-nxcv",
+   "uc:PP 7c",
+   "uc:4cwz 2e"
+  ],
+  "F-20261105-1464 §7": [
+   "DD-B1",
+   "UI-vmn4",
+   "uc:PP 7d",
+   "uc:RP 7a",
+   "uc:4cwz 2f"
+  ],
+  "F-20261105-1464 §8": [
+   "DD-B1",
+   "UI-8aj2",
+   "uc:RP 7a",
+   "uc:4cwz 2f"
+  ],
+  "F-20261105-1464 §9": [
+   "DD-B1",
+   "UI-8aj2",
+   "uc:PP 7d",
+   "uc:4cwz 2f"
+  ],
+  "F-20261105-1464 §10": [
+   "DD-B1",
+   "UI-vmn4",
+   "uc:PP 7d",
+   "uc:RP 7a",
+   "uc:4cwz 2f"
+  ],
+  "F-20261105-abnm §3": [
+   "DD-B2",
+   "UI-7nwh",
+   "uc:PP 7j",
+   "uc:RP 7g"
+  ],
+  "F-20261105-abnm §4": [
+   "DD-B4",
+   "UI-m57h",
+   "uc:PP 7g",
+   "uc:RP 7d",
+   "uc:4cwz 2i"
+  ],
+  "F-20261105-abnm §5": [
+   "DD-B2",
+   "UI-sd8s",
+   "uc:RP 7f",
+   "uc:4cwz 2k"
+  ],
+  "F-20261105-abnm §6": [
+   "DD-B2",
+   "UI-vmn4",
+   "uc:PP 7e"
+  ],
+  "F-20261105-abnm §7": [
+   "DD-B2",
+   "UI-8aj2",
+   "uc:PP 7e"
+  ],
+  "F-20261105-abnm §8": [
+   "DD-B2",
+   "UI-vmn4",
+   "uc:PP 7e"
+  ],
+  "F-20261113-bj0q §4": [
+   "DD-B3",
+   "UI-01gq",
+   "uc:PP 7k"
+  ],
+  "F-20261113-bj0q §8": [
+   "BR-B4",
+   "uc:PP 7l"
+  ],
+  "F-20261113-bj0q §9": [
+   "DD-B3",
+   "UI-yx5b",
+   "BR-B1",
+   "uc:4cwz 2l",
+   "uc:es68 2b"
+  ],
+  "F-20261113-bj0q §10": [
+   "DD-B3",
+   "UI-yx5b",
+   "BR-B1",
+   "uc:PP 7l",
+   "uc:RP 7h"
+  ],
+  "F-20261117-77s9 §7": [
+   "BR-B10",
+   "UI-fxts",
+   "uc:PP 7f",
+   "uc:4cwz 2g",
+   "uc:f959 1b",
+   "uc:f959 2a"
+  ],
+  "F-20261117-77s9 §8": [
+   "BR-B10",
+   "UI-fxts",
+   "uc:RP 7b",
+   "uc:4cwz 2g"
+  ],
+  "F-20261117-77s9 §9": [
+   "DD-B4",
+   "UI-0y1x",
+   "uc:PP 7i",
+   "uc:4cwz 2h"
+  ],
+  "F-20261117-77s9 §10": [
+   "DD-B4",
+   "UI-0y1x",
+   "uc:RP 7c",
+   "uc:4cwz 2h"
+  ],
+  "F-20261124-gevc §8": [
+   "DD-B5",
+   "UI-01gq",
+   "uc:PP 7n"
+  ],
+  "F-20261124-gevc §9": [
+   "DD-B5",
+   "UI-28es",
+   "BR-B1",
+   "uc:4cwz 2m"
+  ],
+  "F-20261124-gevc §10": [
+   "DD-B5",
+   "UI-28es",
+   "BR-B1",
+   "uc:PP 7m"
+  ],
+  "F-20261122-r72t §2": [
+   "uc:fb trigger",
+   "uc:fb 1",
+   "BR-B28",
+   "uc:4cwz 5c",
+   "uc:rework 1b"
+  ],
+  "F-20261122-r72t §3": [
+   "uc:fb trigger",
+   "uc:fb variation 1",
+   "BR-B28",
+   "uc:consult 3c"
+  ],
+  "F-20261122-r72t §13": [
+   "DD-B4",
+   "UI-m57h",
+   "uc:PP 7g",
+   "uc:RP 7d",
+   "uc:4cwz 2i"
+  ],
+  "F-20261122-r72t §14": [
+   "DD-B4",
+   "UI-0wqb",
+   "uc:PP 7h",
+   "uc:RP 7e",
+   "uc:4cwz 2j"
+  ],
+  "F-20261122-r72t §15": [
+   "DD-B4",
+   "UI-5tef",
+   "uc:PP 7h",
+   "uc:RP 7e",
+   "uc:4cwz 2j"
+  ],
+  "F-20261122-r72t §16": [
+   "DD-B4",
+   "UI-z3yg",
+   "uc:PP 7h",
+   "uc:RP 7e",
+   "uc:4cwz 2j"
+  ],
+  "F-20261122-r72t §17": [
+   "DD-B4",
+   "UI-fjaj",
+   "uc:PP 7h",
+   "uc:RP 7e"
+  ],
+  "F-20261125-9fqg §6": [
+   "uc:4cwz 2",
+   "uc:4cwz 2a",
+   "uc:p4xb 1b",
+   "uc:es68 2b"
+  ],
+  "F-20261123-b7cc §7": [
+   "BR-D3",
+   "BR-D4",
+   "UC-NEW-D1 trigger",
+   "uc:4cwz 5"
+  ],
+  "F-20261123-b7cc §8": [
+   "BR-D3",
+   "BR-D5",
+   "UC-NEW-D1 trigger",
+   "uc:consult 3a3",
+   "uc:consult 3a2a"
+  ],
+  "F-20261123-b7cc §9": [
+   "BR-D1",
+   "BR-D6",
+   "IO-C6",
+   "uc:p4xb 2"
+  ],
+  "F-20261123-b7cc §10": [
+   "BR-D3",
+   "BR-D6",
+   "UC-NEW-D1 trigger",
+   "uc:p4xb 2"
+  ],
+  "F-20261123-b7cc §11": [
+   "BR-C7",
+   "DD-C2",
+   "IO-C2",
+   "UC-NEW-D1 1"
+  ],
+  "F-20261123-b7cc §13": [
+   "BR-C9",
+   "uc:hold 1",
+   "uc:4cwz 5e"
+  ],
+  "F-20261123-b7cc §14": [
+   "BR-C10",
+   "uc:hold 2"
+  ],
+  "F-20261123-b7cc §15": [
+   "uc:hold 3",
+   "uc:hold 3a",
+   "BR-C11",
+   "UI-ejqh"
+  ],
+  "F-20261123-b7cc §16": [
+   "BR-C12",
+   "UC-NEW-D1 1"
+  ],
+  "F-20261123-b7cc §17": [
+   "UC-NEW-D1 1b",
+   "UI-1rzz",
+   "DD-C1",
+   "IO-C2"
+  ],
+  "F-20261123-b7cc §18": [
+   "BR-C13",
+   "uc:hold 1a"
+  ],
+  "F-20261124-71tc §2": [
+   "BR-C30",
+   "IO-C5",
+   "uc:4cwz 5"
+  ],
+  "F-20261124-71tc §5": [
+   "BR-D1",
+   "IO-C6",
+   "uc:4cwz 5"
+  ],
+  "F-20261124-71tc §6": [
+   "BR-D1",
+   "IO-C6",
+   "DD-C3",
+   "uc:4cwz 5"
+  ],
+  "F-20261124-71tc §15": [
+   "uc:4cwz 2r",
+   "uc:4cwz 2a",
+   "UI-01gq"
+  ],
+  "F-20261124-71tc §17": [
+   "BR-D1",
+   "IO-C6",
+   "uc:4cwz 5"
+  ],
+  "F-20261124-71tc §18": [
+   "BR-D1",
+   "IO-C6",
+   "uc:4cwz 5"
+  ]
+ },
+ "summary": {
+  "decision1": "BR-B1 shrinks from 23 covered requirements to 4 (F-20261113-bj0q §9, §10; F-20261124-gevc §9, §10): it now says only why an address from a resident planner's word down, and a max rework reaching a planner, is checked at release alone; its examples 1-3 stay; example 5 (every failure found) moves to 4cwz 2a and example 4 (antropic) to 4cwz 2i. Every refusal now sits at the step that detects it: where written at PP 7a-7n (14) and RP 7a-7i (9); at release at 4cwz 2c-2r (16) under 2a (every failure found), with p4xb 1b, es68 2b, f959 1b and 2a. Each cites the DD for what is invalid and the UI. Refusals keyed to writing steps (PP 1a-4a, RP 2a-6b, maxrw 1a-1c, nfb 1a-1e, subs 1a; RP 4d-4f and 5a, which were release refusals sitting in RP) are removed: 38 removed, 46 added. No other validation-timing rule exists in A, B or C; defrp 2a-2e and intlk 2a are already at their detecting step and stay.",
+  "decision3": "BR-D1 gives the closed list of four occasions a running total is published, each with for whom: a checkpoint (F-20261124-71tc §5, §6, §17), a result entry (§18), a release (F-20261123-b7cc §9), a revise counted (F-20261124-fhqm §44). It replaces BR-C6, BR-C31, BR-C32 (its format part is IO-C6's) and BR-C33, and takes the publish clause out of BR-A25. It carries 7 examples: C31's 3, C32's, C33's, C6's, and C5's 9,400-as-scrap. Steps that publish cite it: 4cwz 5, p4xb 2, p4xb 3c, consult 3a, r6qk 3.",
+  "decision6": "Of the 12 SPLIT and 2 STEP ORDER rules: BR-B1 is decision 1's; BR-C31, C32, C33, C6 are decision 3's. BR-A2, A37 (reach) are rewritten as definitions of where a consultation falls due, and their shared bound becomes BR-D2. BR-A45 drops its step order, and p4xb 3g's 'where that allows no other' becomes extension 3g1. BR-B28 becomes an invariant (at most once, only after max rework spent), with its occasion as the trigger of fb. BR-C30 keeps what is published, and the 'as journalled' occasion goes to 4cwz 5. BR-A10 is removed as step order (consult 3a1). BR-C3, C4, C5 are removed: their reach is one definition of 'due', BR-D3, and their bounds are BR-D4 (checkpoint), BR-D5 (revise) and BR-D6 (release). The occasion is the trigger of the new sub use case UC-NEW-D1 'Check the interlocks due [candidate]', called from 4cwz 5, consult 3a3 and 3a2a, and p4xb 2. 'Hold the job at a breach' now starts at its trigger (an interlock due breaches): 8 changes are removed and 6 added, renumbered. Triggers are given for consult, fb and hold. consult *a (A's and C's) is removed; A's is re-keyed 3a3a, where its condition is met. BR-C12 and BR-C17 change only to cite BR-D3 and BR-D6."
+ },
+ "questions": [
+  "BR-B1's reason (the resident planner is declared in the facility, not in the process plan) is read from UL-20260816-hs3w and F-20261105-1464 §1, §7; no Stone record states it. Is it the reason?",
+  "F-20261124-fhqm §4, §5 and F-20261124-04jd §14, §15 refuse a planner's address only at release, though the workcell addressed is the process plan's. BR-B1 does not explain why they wait. What does?",
+  "These refusals name no occasion: F-20261105-abnm §3, §6-§8; F-20261113-bj0q §4; F-20261124-gevc §8; F-20261122-r72t §17; F-20261124-fhqm §2, §3, §58, §64, §65, §69; F-20261123-b7cc §2-§4. They are placed only at the step where the form is written. Does F-20261125-9fqg §6 (validate at each release) make each a release refusal too?",
+  "BR-D1's list is closed by the record keeper's decision; no feature says 'only'. Does a WIP or scrap change in a planner's running total (F-20261124-dr0m §11, §12) publish one? And does a machine within a planner's workcell get a total of its own (C's question on F-20261124-71tc §6)?",
+  "Is checking the interlocks due its own sub use case (UC-NEW-D1, proposed), or three extension conditions of its callers (4cwz 5, consult 3a3/3a2a, p4xb 2)?",
+  "BR-D5: F-20261123-b7cc §8 also checks as a refused-revise entry is appended, which makes no revised plan. What does 'before anything under a revised plan starts' hold back then?",
+  "IO-C6's 'Published:' line still names BR-C6, BR-C31-C33. This overlay has no IO slot, so that line needs pointing at BR-D1 outside it.",
+  "intlk 2a stays at intlk's own step 2, which validates where written. maxrw's and nfb's refusals moved to PP 7. Should intlk's move as well?"
+ ]
+}

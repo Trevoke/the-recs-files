@@ -1,0 +1,4082 @@
+{
+ "agent": "A",
+ "features": [
+  "F-20261124-fhqm",
+  "F-20261124-04jd",
+  "F-20261025-7c4f",
+  "F-20261124-dr0m"
+ ],
+ "rules": [
+  {
+   "id": "BR-A1",
+   "title": "A consultation falls due wherever the plan is serial within the workcell the planner is addressed to",
+   "rule": "A consultation of a resident planner addressed to a workcell whose routing a process plan writes must fall due only where the plan is serial within that workcell: after each machine and each workstation the plan runs there on its own, after each concurrent region and each loop there has finished, and after each workcell there with a planner of its own has finished.",
+   "examples": [
+    {
+     "title": "The one where the planner addressed to triage is consulted after screen, and once after the map over 200 papers",
+     "given": [
+      "A resident planner is addressed to triage",
+      "triage runs screen, then a map over 200 papers"
+     ],
+     "when": [
+      "screen finishes",
+      "the map over 200 papers finishes"
+     ],
+     "then": [
+      "the planner is consulted after screen",
+      "the planner is consulted once after the map, not once for each paper"
+     ]
+    },
+    {
+     "title": "The one where investigate has a planner of its own",
+     "given": [
+      "A resident planner is addressed to triage",
+      "investigate, within triage, has a planner of its own"
+     ],
+     "when": [
+      "investigate's last operation finishes",
+      "investigate finishes"
+     ],
+     "then": [
+      "investigate's planner is consulted after investigate's last operation",
+      "the planner addressed to triage is consulted after investigate has finished"
+     ]
+    }
+   ],
+   "questions": [
+    "The features call the place a consultation is made a seam; no ubiquitous-language term names it.",
+    "Is a fan-out one concurrent region, or does the region end at a fan-in?"
+   ],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20260816-xv4p",
+    "UL-20260816-pwg4",
+    "UL-20261103-8qbb",
+    "UL-20260816-9q9d"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261124-fhqm §6"
+   ]
+  },
+  {
+   "id": "BR-A2",
+   "title": "A resident planner is consulted after the last operation of its workcell, or on reaching it where it holds no operation, before the workcell finishes",
+   "rule": "A workcell a resident planner is addressed to must finish only after a consultation made after its last operation, or on reaching it where it holds no operation.",
+   "examples": [
+    {
+     "title": "The one where not-known-yet holds no operation",
+     "given": [
+      "A resident planner is addressed to not-known-yet",
+      "not-known-yet holds no operation"
+     ],
+     "when": [
+      "the job reaches not-known-yet"
+     ],
+     "then": [
+      "its planner is consulted once it is reached",
+      "not-known-yet finishes with the empty set only after that"
+     ]
+    },
+    {
+     "title": "The one where the planner on triage.investigate adds an operation after summarise-work",
+     "given": [
+      "A resident planner is addressed to triage.investigate",
+      "summarise-work is investigate's last operation"
+     ],
+     "when": [
+      "summarise-work finishes and the planner's revise, adding an operation after it, is accepted"
+     ],
+     "then": [
+      "investigate runs the added operation before it finishes"
+     ]
+    }
+   ],
+   "questions": [
+    "After the added operation runs it is now the last: is the planner consulted again after it?"
+   ],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20260816-8vjm"
+   ],
+   "uses": [
+    "BR-A1"
+   ],
+   "covers": [
+    "F-20261124-fhqm §7"
+   ]
+  },
+  {
+   "id": "BR-A3",
+   "title": "Nothing further starts within a workcell while its planner's consultation is due or under way",
+   "rule": "A workcell a resident planner is addressed to must start nothing further while that planner's consultation is due or under way.",
+   "examples": [
+    {
+     "title": "The one where screen-batch's consultation waits behind investigate's",
+     "given": [
+      "Planners are addressed to triage.investigate and to triage.screen-batch",
+      "both consultations fall due at once"
+     ],
+     "when": [
+      "investigate's planner is being consulted"
+     ],
+     "then": [
+      "nothing further starts within triage.screen-batch, whose consultation is due",
+      "nothing further starts within triage.investigate, whose consultation is under way"
+     ]
+    }
+   ],
+   "questions": [
+    "The example applies the rule to fhqm §10's case; §8 has none of its own."
+   ],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf"
+   ],
+   "uses": [
+    "BR-A4"
+   ],
+   "covers": [
+    "F-20261124-fhqm §8"
+   ]
+  },
+  {
+   "id": "BR-A4",
+   "title": "A job runs one consultation at a time, the others in the order they fell due",
+   "rule": "A job must have only one consultation under way; a consultation that fell due meanwhile starts in the order it fell due, only once the one before it has ended and any revision entry it made is appended.",
+   "examples": [
+    {
+     "title": "The one where the planners on triage.investigate and on triage.screen-batch fall due at once",
+     "given": [
+      "Planners are addressed to triage.investigate and to triage.screen-batch",
+      "investigate's consultation falls due first"
+     ],
+     "when": [
+      "both fall due at once"
+     ],
+     "then": [
+      "investigate's planner is consulted",
+      "screen-batch's consultation starts once investigate's ends"
+     ]
+    }
+   ],
+   "questions": [
+    "Where the first consultation's revision changes what the waiting consultation would read, does the waiting one read the new active revision? (BR-A6 says the goal is read as the active revision holds it when the consultation begins.)"
+   ],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20260816-1aac",
+    "UL-20260816-tcvz"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261124-fhqm §9",
+    "F-20261124-fhqm §10"
+   ]
+  },
+  {
+   "id": "BR-A5",
+   "title": "A consultation is a task of the resident planner, numbered within each task of the workcell it is addressed to",
+   "rule": "Each consultation must be one task of the resident planner: the planner's tasks counted from 1 across the job, its consultations counted from 1 within each task of the workcell the planner is addressed to, and the planner's workcell beginning its first task in each consultation, each rework within the consultation a further task.",
+   "examples": [
+    {
+     "title": "The one where watch is written in consultation 1, in its rework, and in consultation 2",
+     "given": [
+      "watch is in watcher's workcell watching"
+     ],
+     "when": [
+      "watcher is consulted, watching is reworked within that consultation, and watcher is consulted again"
+     ],
+     "then": [
+      "consultation 1: watcher#1.watching[1]#1.watch",
+      "the rework within it: watcher#1.watching[1]#2.watch",
+      "consultation 2: watcher#2.watching[2]#1.watch"
+     ]
+    },
+    {
+     "title": "The one where investigation is reworked and digger's count starts again",
+     "given": [
+      "digger is addressed to triage.investigation",
+      "digger was consulted once in investigation's first task, at digger#1.digging[1]#1",
+      "(triage.investigation 1) stands"
+     ],
+     "when": [
+      "investigation is reworked and a consultation is made in its second task"
+     ],
+     "then": [
+      "it is consultation 1 of that task, at digger#2.digging[1]#1"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20261101-bsj4",
+    "UL-20261113-w0ap",
+    "UL-20260816-hs3w",
+    "UL-20260816-ym2f"
+   ],
+   "uses": [
+    "DD-A7",
+    "IO-A6"
+   ],
+   "covers": [
+    "F-20261124-fhqm §11"
+   ]
+  },
+  {
+   "id": "BR-A6",
+   "title": "stone-goal is the goal of the workcell the planner is addressed to, as the active revision holds it when the consultation begins",
+   "rule": "stone-goal must be the goal of the workcell the resident planner is addressed to, as the active revision holds it when the consultation begins.",
+   "examples": [
+    {
+     "title": "The one where a planner addressed to triage reads triage's goal",
+     "given": [
+      "A planner is addressed to triage, the process plan's outermost workcell",
+      "a machine within the planner's workcell reads stone-goal"
+     ],
+     "when": [
+      "the planner is consulted"
+     ],
+     "then": [
+      "the machine reads triage's goal"
+     ]
+    },
+    {
+     "title": "The one where Ola rewords investigation's goal between releases",
+     "given": [
+      "The process died during consultation 3 of watcher, addressed to triage.investigation, on 22 November",
+      "on 23 November Ola rewords only investigation's goal and releases with #:revise-plan"
+     ],
+     "when": [
+      "the consultation is made at consultation 3's seam"
+     ],
+     "then": [
+      "it reads the reworded goal"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-a8r0",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20261021-tpkf",
+    "UL-20261122-1mae"
+   ],
+   "uses": [
+    "DD-A5",
+    "IO-A7"
+   ],
+   "covers": [
+    "F-20261124-fhqm §12"
+   ]
+  },
+  {
+   "id": "BR-A7",
+   "title": "stone-as-built is every result entry of the workcell the planner is addressed to and of each instance within it, across every task, in the order journalled",
+   "rule": "stone-as-built must hold every result entry of the workcell the resident planner is addressed to and of each instance within it, across every task of that workcell, a failed task's among them, in the order journalled; a workcell with a planner of its own appears only as its own result entry.",
+   "examples": [
+    {
+     "title": "The one where watcher reads triage's failed first task",
+     "given": [
+      "watcher is addressed to triage under (triage 1)",
+      "summarise fails triage's first task"
+     ],
+     "when": [
+      "watcher is consulted after retrieve in triage's second task"
+     ],
+     "then": [
+      "watcher reads the first task's entries, the failure that is triage's first task's result among them",
+      "then retrieve's entry in the second"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-e02k",
+    "UL-20260816-s6qp",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20261101-bsj4",
+    "UL-20260816-yynd",
+    "UL-20261106-0ny6"
+   ],
+   "uses": [
+    "DD-A5",
+    "IO-A7"
+   ],
+   "covers": [
+    "F-20261124-fhqm §13"
+   ]
+  },
+  {
+   "id": "BR-A8",
+   "title": "stone-running-totals is the running total of the workcell the planner is addressed to and of every workcell within it that has spent",
+   "rule": "stone-running-totals must hold the running total of the workcell the resident planner is addressed to and of every workcell within it that has spent, stopping at a workcell with a planner of its own.",
+   "examples": [],
+   "questions": [
+    "No example in the feature. Does 'stopping at' include the running total of the workcell with a planner of its own, or leave it out?"
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf"
+   ],
+   "uses": [
+    "DD-A5",
+    "IO-A7"
+   ],
+   "covers": [
+    "F-20261124-fhqm §14"
+   ]
+  },
+  {
+   "id": "BR-A9",
+   "title": "stone-refused-revises is every refused-revise entry journalled for the planner in the consultation under way",
+   "rule": "stone-refused-revises must hold only the refused-revise entries journalled for the resident planner in the consultation under way, in the order journalled.",
+   "examples": [],
+   "questions": [
+    "No example in the feature. Where a consultation follows one that failed at the max revise (BR-A47), its count carries the earlier refused revises: does stone-refused-revises carry them too?"
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20261122-1mae",
+    "UL-20260816-vafr",
+    "UL-20261106-0ny6"
+   ],
+   "uses": [
+    "DD-A5",
+    "IO-A7"
+   ],
+   "covers": [
+    "F-20261124-fhqm §15"
+   ]
+  },
+  {
+   "id": "BR-A10",
+   "title": "A revise is checked only once the work running beside the planner's workcell has finished",
+   "rule": "A revise must be checked only once the work running beside the resident planner's workcell has finished: an operation, a map, a filter, a reduce or a loop already started runs to its end, and nothing else starts meanwhile.",
+   "examples": [
+    {
+     "title": "The one where screen is in its third cycle beside the planner",
+     "given": [
+      "A planner is addressed to triage.investigate",
+      "screen is in the fan-out branch beside it, in its third cycle"
+     ],
+     "when": [
+      "the planner produces a revise"
+     ],
+     "then": [
+      "Stone checks the revise once screen has reported"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20260816-hs3w",
+    "UL-20260816-8vjm",
+    "UL-20260816-9q9d",
+    "UL-20261103-8qbb",
+    "UL-20260816-tt3j"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261124-fhqm §23"
+   ]
+  },
+  {
+   "id": "BR-A11",
+   "title": "A stage of the check of a revise runs only where the stages before it passed",
+   "rule": "A stage of the check of a revise must run only where every stage before it passed; a revise with no reason is the exception, reported beside whatever a later stage finds.",
+   "examples": [
+    {
+     "title": "The one where a revise with no reason also replaces a directory",
+     "given": [
+      "Job \"triage-1\"'s tree holds the directory sub, holding the module sub/x.rkt"
+     ],
+     "when": [
+      "watcher's workcell produces a revise with no reason, replacing the module \"sub\""
+     ],
+     "then": [
+      "the refusal carries UI-5bsh, then UI-g84k"
+     ]
+    },
+    {
+     "title": "The one where a revise names one module twice",
+     "given": [
+      "watcher's workcell produces a revise, with a reason, replacing the module \"plan.rkt\" twice"
+     ],
+     "when": [
+      "Stone checks the revise"
+     ],
+     "then": [
+      "the refusal carries UI-qc6f",
+      "no later stage runs"
+     ]
+    }
+   ],
+   "questions": [
+    "Both examples are built from the rule and the message catalog; the feature gives none for §24 or §25.",
+    "Do the other stage-one failures (no module, a path outside the tree, a path not plain, a module twice) stop the later stages as any failed stage does?"
+   ],
+   "terms": [
+    "UL-20260816-e7s2"
+   ],
+   "uses": [
+    "DD-A8",
+    "DD-A4",
+    "UI-5bsh"
+   ],
+   "covers": [
+    "F-20261124-fhqm §25"
+   ]
+  },
+  {
+   "id": "BR-A12",
+   "title": "A revise names no module where the job's tree holds a directory",
+   "rule": "A module a revise replaces must not be named by a path where the job's tree at the active revision holds a directory.",
+   "examples": [
+    {
+     "title": "The one where the planner replaces a directory with a module",
+     "given": [
+      "Job \"triage-1\"'s tree holds the directory sub, holding the module sub/x.rkt",
+      "Ola releases job \"triage-1\" on 3 November at 22:00, its production plan addressing the resident planner watcher to triage",
+      "Stone consults watcher after screen"
+     ],
+     "when": [
+      "watcher's workcell produces a revise, with a reason, replacing the module \"sub\""
+     ],
+     "then": [
+      "Stone refuses the revise with UI-g84k"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20261021-tpkf"
+   ],
+   "uses": [
+    "UI-g84k",
+    "DD-A8"
+   ],
+   "covers": [
+    "F-20261124-fhqm §30"
+   ]
+  },
+  {
+   "id": "BR-A13",
+   "title": "A revise names no module beneath another module",
+   "rule": "A module a revise replaces must not be named by a path that lies beneath another module, one the revise names or one already in the job's tree.",
+   "examples": [
+    {
+     "title": "The one where the planner puts a module inside the plan's module",
+     "given": [
+      "Job \"triage-1\"'s tree holds the module revisable-plan.rkt",
+      "Ola releases job \"triage-1\" on 3 November at 22:00, its production plan addressing the resident planner watcher to triage",
+      "Stone consults watcher after screen"
+     ],
+     "when": [
+      "watcher's workcell produces a revise, with a reason, replacing the module \"revisable-plan.rkt/inner.rkt\""
+     ],
+     "then": [
+      "Stone refuses the revise with UI-ykr0"
+     ]
+    }
+   ],
+   "questions": [
+    "The requirement says 'beneath another module'; that the other module may be one the revise names comes from the message's note."
+   ],
+   "terms": [
+    "UL-20260816-e7s2"
+   ],
+   "uses": [
+    "UI-ykr0",
+    "DD-A8"
+   ],
+   "covers": [
+    "F-20261124-fhqm §31"
+   ]
+  },
+  {
+   "id": "BR-A14",
+   "title": "A revised plan must load",
+   "rule": "A revise must be accepted only where loading the revised plan raises nothing; the refusal carries what loading raised.",
+   "examples": [],
+   "questions": [
+    "No example and no message of its own: the text is whatever loading raised, as F-20261113-9faz gives a validation failure."
+   ],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20260816-pwg4"
+   ],
+   "uses": [
+    "DD-A8"
+   ],
+   "covers": [
+    "F-20261124-fhqm §32"
+   ]
+  },
+  {
+   "id": "BR-A15",
+   "title": "A revised plan must pass the process plan validator",
+   "rule": "A revise must be accepted only where the process plan validator accepts the revised plan and the plan's word is bound to a process plan; the refusal carries every failure the validator found.",
+   "examples": [
+    {
+     "title": "The one where Ola's resident planner binds the plan's name to a number",
+     "given": [
+      "Ola releases triage-1 from triage-overnight, its resident planner convergence addressed to triage"
+     ],
+     "when": [
+      "convergence produces a revise replacing triage-plan.rkt with a module that writes (define triage 42)"
+     ],
+     "then": [
+      "Stone refuses the revise with UI-bdr0"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20260816-pwg4"
+   ],
+   "uses": [
+    "UI-bdr0",
+    "DD-A8"
+   ],
+   "covers": [
+    "F-20261124-fhqm §33",
+    "F-20261124-fhqm §63"
+   ]
+  },
+  {
+   "id": "BR-A16",
+   "title": "A revise changes only what is within the resident planner's workcell",
+   "rule": "A revise must change only what is within the reach of the resident planner that produced it, the workcell it is addressed to read as one operation that keeps its word: outside that reach are an instance, the goal of the process plan's outermost workcell, the goal of the workcell the planner is addressed to, a map, filter or reduce whose location or #:label-fn changed, a loop whose exit condition changed, and a routing.",
+   "examples": [
+    {
+     "title": "The one where watcher rewords investigation's goal",
+     "given": [
+      "watcher is addressed to investigation"
+     ],
+     "when": [
+      "watcher's revise rewords investigation's goal"
+     ],
+     "then": [
+      "the revise is refused with UI-4k8r"
+     ]
+    },
+    {
+     "title": "The one where watcher rewords only dig's goal",
+     "given": [
+      "watcher is addressed to investigation",
+      "dig is within investigation"
+     ],
+     "when": [
+      "watcher's revise rewords only dig's goal"
+     ],
+     "then": [
+      "the revise is accepted"
+     ]
+    },
+    {
+     "title": "The one where the planner addressed to triage changes what the investigation's planner watches",
+     "given": [
+      "Ola's production plan addresses the resident planner watcher to triage, and the resident planner prober to triage.investigation",
+      "Ola releases job \"triage-1\" on 3 November at 22:00",
+      "Stone consults watcher after investigation has finished"
+     ],
+     "when": [
+      "watcher's workcell produces a revise, with a reason, whose revised plan changes pick-lead within investigation"
+     ],
+     "then": [
+      "Stone refuses the revise with UI-4k8r"
+     ]
+    }
+   ],
+   "questions": [
+    "'Reach' is the feature's word (§34, and 04jd §7 'reaching'); no ubiquitous-language term names it.",
+    "§34 lists what counts as a change outside the reach, but the third example shows a workcell with a planner of its own is also outside: the rule's list reads as kinds of change, not places. Which records say where the reach ends?"
+   ],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20260816-a8r0",
+    "UL-20260816-yynd",
+    "UL-20260816-xv4p",
+    "UL-20261103-hpyd"
+   ],
+   "uses": [
+    "UI-4k8r",
+    "BR-A17",
+    "BR-A39"
+   ],
+   "covers": [
+    "F-20261124-fhqm §34"
+   ]
+  },
+  {
+   "id": "BR-A17",
+   "title": "A change to what an instance's reads are bound to is that instance's change",
+   "rule": "A change to what an instance's reads are bound to must be taken as that instance's change, and a change to a map's, filter's or reduce's location as that combinator's; neither is a change of routing.",
+   "examples": [
+    {
+     "title": "The one where watcher's revise binds summarise-work's read to another location",
+     "given": [
+      "watcher's revise binds summarise-work's read to another location"
+     ],
+     "when": [
+      "Stone refuses the revise"
+     ],
+     "then": [
+      "the revise draws one message, naming triage.investigation.summarise-work",
+      "no message for routing"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-yynd",
+    "UL-20260816-xv4p",
+    "UL-20260816-9q9d"
+   ],
+   "uses": [
+    "UI-4k8r",
+    "BR-A16"
+   ],
+   "covers": [
+    "F-20261124-fhqm §67"
+   ]
+  },
+  {
+   "id": "BR-A18",
+   "title": "A revised plan holds every workcell the production plan addresses",
+   "rule": "A revise must leave, at its address, every workcell an interlock, an allocation, a max rework or a resident planner of the production plan addresses.",
+   "examples": [
+    {
+     "title": "The one where watcher places investigation under the word probe",
+     "given": [
+      "(triage.investigation tokens 50000) stands"
+     ],
+     "when": [
+      "watcher's revise places investigation under the word probe"
+     ],
+     "then": [
+      "the revise is refused with UI-yx5b",
+      "the planner edits the plan and the interlock together"
+     ]
+    }
+   ],
+   "questions": [
+    "'The planner edits the plan and the interlock together' is the example's wording: a resident planner's revise replaces modules of the job's tree. Is the production plan among them, and may a resident planner change an interlock?"
+   ],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20260816-g01c",
+    "UL-20260816-ks2j",
+    "UL-20261116-zfkm",
+    "UL-20260816-hs3w",
+    "UL-20261113-f6pn"
+   ],
+   "uses": [
+    "UI-yx5b",
+    "DD-A6"
+   ],
+   "covers": [
+    "F-20261124-fhqm §35"
+   ]
+  },
+  {
+   "id": "BR-A19",
+   "title": "A revised plan holds something after the work the journal holds",
+   "rule": "A revise must leave the revised plan holding something after the work the journal holds.",
+   "examples": [
+    {
+     "title": "The one where the plan is cut to what has already run",
+     "given": [
+      "The plan triage is (sequence screen extract), the workstation screen's machine being screener",
+      "screener has finished screen and extract has not yet begun"
+     ],
+     "when": [
+      "a revise makes the plan (sequence screen)"
+     ],
+     "then": [
+      "the revise is refused with UI-vwnx, its found: field 'nothing after triage.screen, last run by machine triage.screen.screener'"
+     ]
+    }
+   ],
+   "questions": [
+    "The example's facts are the message catalog's, which tells them of a release revising; the feature gives none for a resident planner's revise. The message's revise: line is not written out in the catalog."
+   ],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20260816-vafr"
+   ],
+   "uses": [
+    "UI-vwnx",
+    "BR-A20"
+   ],
+   "covers": [
+    "F-20261124-fhqm §36"
+   ]
+  },
+  {
+   "id": "BR-A20",
+   "title": "A workstation's own attempts are work its planner's revise may change",
+   "rule": "The attempts of a workstation a resident planner is addressed to must be read, when that planner's revise is checked against the work the journal holds, as work the revise may change.",
+   "examples": [
+    {
+     "title": "The one where extraction's planner swaps schema-ok, which inspected the first attempt",
+     "given": [
+      "A planner is addressed to extraction",
+      "schema-ok inspected extraction's first attempt"
+     ],
+     "when": [
+      "the planner's revise swaps schema-ok"
+     ],
+     "then": [
+      "the revise is accepted"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-p7yj",
+    "UL-20261013-3brv",
+    "UL-20260816-hs3w",
+    "UL-20260816-e7s2",
+    "UL-20260816-vafr"
+   ],
+   "uses": [
+    "BR-A19"
+   ],
+   "covers": [
+    "F-20261124-04jd §12"
+   ]
+  },
+  {
+   "id": "BR-A21",
+   "title": "A refused revise is journalled as one refused-revise entry and no revision entry",
+   "rule": "A refused revise must be journalled as exactly one refused-revise entry, however many failures its refusal carries, and as no revision entry.",
+   "examples": [
+    {
+     "title": "The one where a revise fails twice over",
+     "given": [
+      "watcher's workcell produces a revise with no reason, replacing no module"
+     ],
+     "when": [
+      "Stone refuses it with UI-5bsh and UI-c7ct"
+     ],
+     "then": [
+      "the journal gains one refused-revise entry",
+      "the journal gains no revision entry"
+     ]
+    }
+   ],
+   "questions": [
+    "The example is built from the rule; the feature gives none."
+   ],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20260816-vafr",
+    "UL-20260816-tcvz"
+   ],
+   "uses": [
+    "DD-A8"
+   ],
+   "covers": [
+    "F-20261124-fhqm §39"
+   ]
+  },
+  {
+   "id": "BR-A22",
+   "title": "The task that produced a refused revise is scrap",
+   "rule": "The task of the planner's workcell that produced a refused revise must be scrap, what it spent counted as scrap in the planner's running totals.",
+   "examples": [
+    {
+     "title": "The one where watcher's first revise is refused after 700 tokens and its second is accepted after 500",
+     "given": [
+      "watcher is in consultation 1"
+     ],
+     "when": [
+      "its first revise is refused after 700 tokens",
+      "its second is accepted after 500"
+     ],
+     "then": [
+      "the first task of watching is scrap",
+      "watcher's running total carries 1,200 tokens, 700 of them scrap"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261122-r566",
+    "UL-20261101-bsj4",
+    "UL-20260816-e7s2",
+    "UL-20260816-hs3w"
+   ],
+   "uses": [
+    "IO-A8"
+   ],
+   "covers": [
+    "F-20261124-fhqm §39"
+   ]
+  },
+  {
+   "id": "BR-A23",
+   "title": "A refused revise is a failure of the task that produced it, its part the refusal's text",
+   "rule": "A refused revise must be a failure of the task of the planner's workcell that produced it (the attempt, where that workcell is a workstation), its part the refusal's text.",
+   "examples": [
+    {
+     "title": "The one where judge reads judging's refusal",
+     "given": [
+      "watcher's workcell is judging, whose routing a process plan writes"
+     ],
+     "when": [
+      "Stone refuses judging's first revise with UI-c7ct"
+     ],
+     "then": [
+      "judge, in judging's second task, reads judging as {\"type\": \"failure\", \"part\": …}, the refusal's text as its part"
+     ]
+    },
+    {
+     "title": "The one where Stone refuses watch-work's revise for carrying no reason",
+     "given": [
+      "watching is a workstation with #:primary watch-work, #:inspection revise-check, #:diagnosis revise-explain"
+     ],
+     "when": [
+      "Stone refuses watch-work's revise for carrying no reason"
+     ],
+     "then": [
+      "the attempt is a failure whose part is the refusal's text",
+      "revise-explain, which runs on a reject alone, does not run"
+     ]
+    }
+   ],
+   "questions": [
+    "At the max revise the refusal is the consultation's failure and fails the job (consult 3a2b); is that failure also the task's?"
+   ],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20261101-bsj4",
+    "UL-20261013-3brv",
+    "UL-20260816-g0sx",
+    "UL-20260816-p7yj",
+    "UL-20260816-cd38"
+   ],
+   "uses": [
+    "IO-A7",
+    "DD-A8"
+   ],
+   "covers": [
+    "F-20261124-fhqm §41",
+    "F-20261025-7c4f §2"
+   ]
+  },
+  {
+   "id": "BR-A24",
+   "title": "A rework after a refused revise counts toward the max revise and toward no max rework",
+   "rule": "A rework of a resident planner's workcell that follows a refused revise must count toward the planner's max revise only, and toward no max rework.",
+   "examples": [
+    {
+     "title": "The one where watching's max rework is 0 and watcher's max revise is 1",
+     "given": [
+      "watching's max rework is 0",
+      "watcher's max revise is 1"
+     ],
+     "when": [
+      "Stone refuses watch-work's first revise"
+     ],
+     "then": [
+      "watch-work is reworked",
+      "Stone accepts its second"
+     ]
+    },
+    {
+     "title": "The one where sonnet still serves the third task",
+     "given": [
+      "The facility's allocation of strong-reasoning for watcher names sonnet, with opus as its fallback, at a max rework of 1"
+     ],
+     "when": [
+      "within one consultation, revise-check rejects in watching's first task",
+      "Stone refuses the revise of its second"
+     ],
+     "then": [
+      "its third is still served by sonnet"
+     ]
+    }
+   ],
+   "questions": [
+    "§3 of the inspection feature speaks of a planner whose workcell is a workstation; fhqm §41 gives the rework for a workcell whose routing a process plan writes and does not say which max it counts toward. Does this rule hold there too?"
+   ],
+   "terms": [
+    "UL-20260816-ym2f",
+    "UL-20261020-tst6",
+    "UL-20261116-zfkm",
+    "UL-20260816-e7s2",
+    "UL-20260816-hs3w",
+    "UL-20260816-p7yj",
+    "UL-20261022-j86k"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261025-7c4f §3"
+   ]
+  },
+  {
+   "id": "BR-A25",
+   "title": "Every revise a planner's workcell produces counts toward revisions, as WIP, as-built or scrap",
+   "rule": "A revise a resident planner's workcell produces must count toward revisions at the planner's word, at the workcell the planner is addressed to and at every workcell enclosing that: as WIP while it is accepted and its revision entry is not yet appended, as as-built once that entry is appended, and as scrap where it is refused or its consultation is scrap; the running total at each is published before anything under a revised plan starts.",
+   "examples": [
+    {
+     "title": "The one where watcher's first revise is refused and its second is appended as revision 1",
+     "given": [
+      "watcher is being consulted"
+     ],
+     "when": [
+      "its first revise is refused",
+      "its second is appended as revision 1"
+     ],
+     "then": [
+      "watcher's running total carries (revisions . 2) (revisions-as-built . 1) (revisions-scrap . 1) (revisions-wip . 0)"
+     ]
+    }
+   ],
+   "questions": [
+    "Is revisions always the sum of the three? DD-A9 assumes so from the one example."
+   ],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20260816-tcvz",
+    "UL-20261106-wyxn",
+    "UL-20260816-e02k",
+    "UL-20261122-r566",
+    "UL-20260816-hs3w",
+    "UL-20260816-8pxn"
+   ],
+   "uses": [
+    "DD-A9",
+    "IO-A8"
+   ],
+   "covers": [
+    "F-20261124-fhqm §44"
+   ]
+  },
+  {
+   "id": "BR-A26",
+   "title": "A revision a release makes counts toward no revisions",
+   "rule": "Only a revise a resident planner's workcell produces may count toward revisions; a revision a release makes counts toward none.",
+   "examples": [
+    {
+     "title": "The one where Ola revises with a release",
+     "given": [
+      "(watcher revisions 1) stands and watcher has produced no revise"
+     ],
+     "when": [
+      "Ola releases the job again with #:revise-plan and the revision is appended"
+     ],
+     "then": [
+      "watcher's running total carries revisions 0"
+     ]
+    }
+   ],
+   "questions": [
+    "The example is built from the rule; the feature gives none."
+   ],
+   "terms": [
+    "UL-20260816-tcvz",
+    "UL-20260816-4w10",
+    "UL-20260816-8pxn"
+   ],
+   "uses": [
+    "BR-A25"
+   ],
+   "covers": [
+    "F-20261124-fhqm §45"
+   ]
+  },
+  {
+   "id": "BR-A27",
+   "title": "A breach found where an accepted revise is to be appended holds the job only once its revision entry is appended",
+   "rule": "A job must be held, at a breach that lands at the checkpoint where the planner's workcell produced a revise Stone accepts, or that is found at a release where a revise accepted again is appended, only once that revise's revision entry is appended.",
+   "examples": [
+    {
+     "title": "The one where watcher's second revise breaches (watcher revisions 1)",
+     "given": [
+      "(watcher revisions 1) stands",
+      "watcher's first revise is refused"
+     ],
+     "when": [
+      "its second is accepted, and the interlock, reading 2, breaches at the second"
+     ],
+     "then": [
+      "the revision entry is appended",
+      "then the job is held"
+     ]
+    }
+   ],
+   "questions": [
+    "The example joins fhqm §50's third example to §46; neither §46 nor dr0m §6 has one of its own."
+   ],
+   "terms": [
+    "UL-20260816-hwth",
+    "UL-20260816-nqxg",
+    "UL-20260816-0fsj",
+    "UL-20260816-e7s2",
+    "UL-20260816-tcvz",
+    "UL-20260816-4w10"
+   ],
+   "uses": [
+    "BR-A30"
+   ],
+   "covers": [
+    "F-20261124-fhqm §46",
+    "F-20261124-dr0m §6"
+   ]
+  },
+  {
+   "id": "BR-A28",
+   "title": "A resident planner spends on a ledger of its own",
+   "rule": "What a resident planner spends must be charged to a ledger of its own, toward no workcell of the work.",
+   "examples": [
+    {
+     "title": "The one where watcher spends 1,200 tokens",
+     "given": [
+      "watcher is addressed to triage.investigation",
+      "watcher#1.watching[1] has spent 1,200 tokens"
+     ],
+     "when": [
+      "the running totals are read"
+     ],
+     "then": [
+      "the 1,200 tokens are counted beneath watcher",
+      "none are counted toward triage.investigation or triage"
+     ]
+    }
+   ],
+   "questions": [
+    "The example's 1,200 tokens beneath watcher are dr0m §16's; that none count toward triage is the rule applied.",
+    "Revisions do count at the workcell the planner is addressed to and those enclosing it (BR-A25) while tokens do not: is that intended?"
+   ],
+   "terms": [
+    "UL-20260816-7rjg",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261124-fhqm §48"
+   ]
+  },
+  {
+   "id": "BR-A29",
+   "title": "One resident planner addressed under two words is two resident planners",
+   "rule": "A resident planner addressed under two words must be taken, under each word, as a resident planner of its own: with a ledger, a count toward its max revise, and the interlocks and the max revise addressed to its word.",
+   "examples": [
+    {
+     "title": "The one where judging is addressed twice",
+     "given": [
+      "judging is addressed to triage.rescoping",
+      "(judging #:as recheck-judging) is addressed to triage.rechecking"
+     ],
+     "when": [
+      "(judging tokens 50000) stands"
+     ],
+     "then": [
+      "it bounds judging alone",
+      "recheck-judging takes an interlock of its own"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260816-7rjg",
+    "UL-20261020-tst6",
+    "UL-20260816-ks2j",
+    "UL-20261113-f6pn"
+   ],
+   "uses": [
+    "DD-A6",
+    "DD-A2"
+   ],
+   "covers": [
+    "F-20261124-fhqm §49"
+   ]
+  },
+  {
+   "id": "BR-A30",
+   "title": "A tokens interlock at a resident planner reads everything on the planner's ledger",
+   "rule": "A tokens interlock addressed to a resident planner must read that planner's running total: what it spent in every task across the job, scrap and WIP included, which no rework and no revision starts again.",
+   "examples": [
+    {
+     "title": "The one where digger has spent in two tasks of investigation",
+     "given": [
+      "digger is addressed to triage.investigation under (digger tokens 5000)",
+      "digger spent 4,000 tokens in investigation's first task"
+     ],
+     "when": [
+      "digger has spent 600 in its second"
+     ],
+     "then": [
+      "digger's running total and the interlock both read 4,600"
+     ]
+    },
+    {
+     "title": "The one where digger's accepted revise begins triage#1.investigation#2",
+     "given": [
+      "digger spent 4,000 tokens"
+     ],
+     "when": [
+      "digger's accepted revise begins triage#1.investigation#2 and digger is next consulted"
+     ],
+     "then": [
+      "the interlock reads 4,000"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20260816-hs3w",
+    "UL-20260816-7rjg",
+    "UL-20261122-r566",
+    "UL-20261106-wyxn",
+    "UL-20260816-8pxn"
+   ],
+   "uses": [
+    "BR-A28"
+   ],
+   "covers": [
+    "F-20261124-fhqm §50"
+   ]
+  },
+  {
+   "id": "BR-A31",
+   "title": "A revisions interlock at a resident planner reads every revise its workcell produced across the job",
+   "rule": "A revisions interlock addressed to a resident planner must read every revise that planner's workcell produced across the job, as BR-A25 counts them; a breach check there is given the as-built, the scrap and the WIP of each meter across the job.",
+   "examples": [
+    {
+     "title": "The one where (watcher revisions 1) stands",
+     "given": [
+      "(watcher revisions 1) stands"
+     ],
+     "when": [
+      "watcher's first revise is refused and its second is appended"
+     ],
+     "then": [
+      "the interlock, reading 2, breaches at the second"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-ks2j",
+    "UL-20260816-hs3w",
+    "UL-20260816-e7s2",
+    "UL-20260816-hwth",
+    "UL-20260816-8pxn"
+   ],
+   "uses": [
+    "BR-A25",
+    "DD-A9"
+   ],
+   "covers": [
+    "F-20261124-fhqm §50"
+   ]
+  },
+  {
+   "id": "BR-A32",
+   "title": "A max revise counts the refused revises of the consultation under way",
+   "rule": "Only the refused-revise entries journalled for a resident planner in the consultation under way, and those counted in the consultation that failed where BR-A47 made the consultation under way, may count toward that planner's max revise.",
+   "examples": [
+    {
+     "title": "The one where consultation 5 begins with none counted",
+     "given": [
+      "(watcher 2) stands",
+      "watcher's consultation 4 ended with two refused revises"
+     ],
+     "when": [
+      "consultation 5 begins"
+     ],
+     "then": [
+      "none are counted"
+     ]
+    },
+    {
+     "title": "The one where #:max-revise [(watcher 3)] lets watcher follow three refused revises with another",
+     "given": [
+      "#:max-revise [(watcher 3)]"
+     ],
+     "when": [
+      "three of watcher's revises are refused in one consultation"
+     ],
+     "then": [
+      "watcher's workcell is reworked and may produce another"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261020-tst6",
+    "UL-20261122-1mae",
+    "UL-20260816-hs3w",
+    "UL-20260816-e7s2"
+   ],
+   "uses": [
+    "DD-A2",
+    "BR-A47"
+   ],
+   "covers": [
+    "F-20261124-fhqm §52"
+   ]
+  },
+  {
+   "id": "BR-A33",
+   "title": "An ok or a revise is the planner's answer only once the inspection has accepted it",
+   "rule": "An ok or a revise the primary of a resident planner's workstation produces must be the planner's answer only once that workstation's inspection has accepted it.",
+   "examples": [
+    {
+     "title": "The one where revise-check rejects a revise of watch-work's",
+     "given": [
+      "(define-workstation watching #:primary watch-work #:inspection revise-check #:diagnosis revise-explain #:goal \"an ok, or a revise with its reason\")",
+      "(define-resident-planner watcher watching)"
+     ],
+     "when": [
+      "revise-check rejects a revise of watch-work's"
+     ],
+     "then": [
+      "Stone does not check that revise",
+      "Stone journals no refused revise for it",
+      "watch-work is reworked"
+     ]
+    },
+    {
+     "title": "The one where revise-check rejects an ok of watch-work's",
+     "given": [
+      "the same watching"
+     ],
+     "when": [
+      "revise-check rejects an ok of watch-work's"
+     ],
+     "then": [
+      "watch-work is reworked",
+      "no assess entry is journalled"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260816-p7yj",
+    "UL-20260816-7gwr",
+    "UL-20261022-j86k",
+    "UL-20261016-34r0",
+    "UL-20261016-c4hf",
+    "UL-20260816-33fk"
+   ],
+   "uses": [
+    "DD-A3"
+   ],
+   "covers": [
+    "F-20261025-7c4f §1"
+   ]
+  },
+  {
+   "id": "BR-A34",
+   "title": "A planner addressed to a workcell enclosing a workstation is consulted about that workstation as one operation",
+   "rule": "A resident planner addressed to a workcell enclosing a workstation must be consulted about that workstation as one operation, only once the workstation has finished.",
+   "examples": [
+    {
+     "title": "The one where triage's planner is consulted once after extraction has finished",
+     "given": [
+      "A planner is addressed to triage",
+      "extraction, within triage, has primary extract-work and inspection schema-ok"
+     ],
+     "when": [
+      "extract-work makes its attempts and schema-ok accepts and rejects"
+     ],
+     "then": [
+      "triage's planner is consulted once after extraction has finished",
+      "not between extract-work's attempts and schema-ok's accepts and rejects"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20260816-p7yj",
+    "UL-20260816-8vjm",
+    "UL-20261122-1mae"
+   ],
+   "uses": [
+    "BR-A1"
+   ],
+   "covers": [
+    "F-20261124-04jd §1"
+   ]
+  },
+  {
+   "id": "BR-A35",
+   "title": "A planner addressed to a workstation is consulted after each task of the workcell in each of its roles",
+   "rule": "A resident planner addressed to a workstation must be consulted after each task of the workcell in each of the workstation's roles.",
+   "examples": [
+    {
+     "title": "The one where extraction's planner is consulted four times",
+     "given": [
+      "A planner is addressed to extraction, whose roles hold extract-work, schema-ok and thin-diagnosis"
+     ],
+     "when": [
+      "extract-work makes its first attempt, schema-ok rejects it, thin-diagnosis reports, and extract-work makes its second attempt"
+     ],
+     "then": [
+      "the planner is consulted after extract-work's first attempt",
+      "after schema-ok rejects it",
+      "after thin-diagnosis reports",
+      "and again after extract-work's second attempt"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260816-p7yj",
+    "UL-20261101-bsj4",
+    "UL-20260903-z5pf",
+    "UL-20261122-1mae",
+    "UL-20261022-j86k",
+    "UL-20260816-7gwr",
+    "UL-20260816-cd38"
+   ],
+   "uses": [
+    "BR-A34"
+   ],
+   "covers": [
+    "F-20261124-04jd §2"
+   ]
+  },
+  {
+   "id": "BR-A36",
+   "title": "A workstation's planner is consulted within a role's routed workcell wherever the plan is serial there",
+   "rule": "A resident planner addressed to a workstation must be consulted, within a workcell in a role whose routing a process plan writes and which has no planner of its own, wherever the plan is serial within that workcell; an operation and the step it ends are one seam where the operation is the workcell's last or its failure ends the workcell's task.",
+   "examples": [
+    {
+     "title": "The one where gathering is review's primary",
+     "given": [
+      "gathering is review's primary",
+      "gathering holds collect-work then source-work"
+     ],
+     "when": [
+      "collect-work and source-work each finish"
+     ],
+     "then": [
+      "review's planner is consulted after collect-work",
+      "and once after source-work, which ends both gathering and review's attempt"
+     ]
+    },
+    {
+     "title": "The one where collect-work fails in gathering#1",
+     "given": [
+      "gathering is review's primary"
+     ],
+     "when": [
+      "collect-work fails in gathering#1"
+     ],
+     "then": [
+      "review's planner is consulted once, at [1], before gathering#2 begins"
+     ]
+    }
+   ],
+   "questions": [
+    "'Step' here is a step of the workstation (an attempt, an inspection, a diagnosis); the feature does not define it."
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260816-p7yj",
+    "UL-20260903-z5pf",
+    "UL-20260816-xv4p",
+    "UL-20260816-8vjm",
+    "UL-20261122-1mae",
+    "UL-20261101-bsj4"
+   ],
+   "uses": [
+    "BR-A1",
+    "BR-A35"
+   ],
+   "covers": [
+    "F-20261124-04jd §3"
+   ]
+  },
+  {
+   "id": "BR-A37",
+   "title": "The consultation after the step that gives a workstation its result is made before that result enters the as-built",
+   "rule": "A workstation's result must enter the as-built only after the consultation at the workstation's end, the one after the step that gives the workstation its result.",
+   "examples": [
+    {
+     "title": "The one where screen-work's planner is consulted after each attempt",
+     "given": [
+      "screen-work is a workstation whose primary is a machine",
+      "a planner is addressed to screen-work"
+     ],
+     "when": [
+      "screen-work makes its attempts"
+     ],
+     "then": [
+      "its planner is consulted once after each attempt",
+      "the last of them at its end"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-p7yj",
+    "UL-20260816-s6qp",
+    "UL-20260816-e02k",
+    "UL-20261122-1mae",
+    "UL-20261013-3brv"
+   ],
+   "uses": [
+    "BR-A35",
+    "BR-A40"
+   ],
+   "covers": [
+    "F-20261124-04jd §4"
+   ]
+  },
+  {
+   "id": "BR-A38",
+   "title": "A workstation's planner is consulted about a task's failure only where an enclosing workcell reworks it",
+   "rule": "A resident planner addressed to a workstation must be consulted about a task within it that ends in a failure only where a workcell enclosing the workstation reworks that failure, and then once the failure is in the as-built; a failure that fails the job fails it without a consultation about that task.",
+   "examples": [
+    {
+     "title": "The one where extraction fails with its max rework spent and review reworks gathering",
+     "given": [
+      "extraction stands within gathering, review's primary",
+      "a planner is addressed to extraction"
+     ],
+     "when": [
+      "extraction fails with its max rework spent"
+     ],
+     "then": [
+      "its planner is consulted on the failure",
+      "before review reworks gathering"
+     ]
+    },
+    {
+     "title": "The one where extraction's failure fails the job",
+     "given": [
+      "a planner is addressed to extraction",
+      "no workcell enclosing extraction reworks its failure"
+     ],
+     "when": [
+      "a task within extraction ends in a failure that fails the job"
+     ],
+     "then": [
+      "the job fails",
+      "the planner is not consulted about that task"
+     ]
+    }
+   ],
+   "questions": [
+    "The second example is built from 04jd §6, which has none."
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260816-p7yj",
+    "UL-20261101-bsj4",
+    "UL-20260816-ym2f",
+    "UL-20260816-e02k",
+    "UL-20260816-1aac"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261124-04jd §5",
+    "F-20261124-04jd §6"
+   ]
+  },
+  {
+   "id": "BR-A39",
+   "title": "A planner addressed to a workstation reaches the workstation and every workcell within it without a planner of its own",
+   "rule": "A revise from a resident planner addressed to a workstation may change only the workstation, which keeps its name and its goal, and every workcell within it without a planner of its own.",
+   "examples": [
+    {
+     "title": "The one where extraction's planner changes extraction",
+     "given": [
+      "A planner is addressed to extraction"
+     ],
+     "when": [
+      "its revise swaps schema-ok for cited, adds a diagnosis, or changes extract-work's machine"
+     ],
+     "then": [
+      "each is within its reach"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260816-p7yj",
+    "UL-20260903-z5pf",
+    "UL-20260816-a8r0",
+    "UL-20260816-e7s2"
+   ],
+   "uses": [
+    "BR-A16"
+   ],
+   "covers": [
+    "F-20261124-04jd §7"
+   ]
+  },
+  {
+   "id": "BR-A40",
+   "title": "A workstation carries on under its planner's revise only where every role is defined as before",
+   "rule": "A workstation whose resident planner's revise is accepted must carry on from the seam where the planner was consulted only where the revise leaves every role of the workstation, and everything within a workcell in a role, defined as before; otherwise every attempt's tasks are scrap and the workstation starts over under the next number, its max rework counted afresh.",
+   "examples": [
+    {
+     "title": "The one where review's planner leaves review as it was",
+     "given": [
+      "gathering, which holds (sequence collect-work source-work), is review's primary",
+      "collect-work's task reports in gathering#1 and review's planner is consulted there"
+     ],
+     "when": [
+      "its revise, which leaves review as it was, is accepted"
+     ],
+     "then": [
+      "collect-work's task stands",
+      "source-work runs next in gathering#1",
+      "review's first attempt carries on"
+     ]
+    },
+    {
+     "title": "The one where screen-work's planner leaves screen-work as it was",
+     "given": [
+      "screen-work's planner is consulted at screen-work's end"
+     ],
+     "when": [
+      "its revise leaves screen-work as it was"
+     ],
+     "then": [
+      "screen-work's result enters the as-built"
+     ]
+    },
+    {
+     "title": "The one where extraction's planner swaps schema-ok for cited after extraction's first attempt",
+     "given": [
+      "extraction's planner is consulted after extraction's first attempt"
+     ],
+     "when": [
+      "its revise swaps schema-ok for cited and is accepted"
+     ],
+     "then": [
+      "that attempt's tasks are scrap, each standing in the journal under its own task id",
+      "extraction starts over at extraction#2, the first attempt its max rework counts"
+     ]
+    }
+   ],
+   "questions": [
+    "'Defined as before' is F-20261125-v5k1's, external here. 'Starts over' has no ubiquitous-language term.",
+    "Where the workstation carries on, its reworks and those of every workcell within it stay as counted (04jd §8); where it starts over they count afresh (BR-A41)."
+   ],
+   "terms": [
+    "UL-20260816-p7yj",
+    "UL-20260816-hs3w",
+    "UL-20260816-e7s2",
+    "UL-20261013-3brv",
+    "UL-20261101-bsj4",
+    "UL-20261122-r566",
+    "UL-20261116-zfkm",
+    "UL-20260903-z5pf"
+   ],
+   "uses": [
+    "BR-A41",
+    "BR-A42"
+   ],
+   "covers": [
+    "F-20261124-04jd §8",
+    "F-20261124-04jd §9"
+   ]
+  },
+  {
+   "id": "BR-A41",
+   "title": "A workstation that starts over begins every workcell within it on a fresh task",
+   "rule": "A workstation that starts over must begin every workcell within it on a fresh task carrying no rework, its reworks counted from none.",
+   "examples": [],
+   "questions": [
+    "No example in the feature."
+   ],
+   "terms": [
+    "UL-20260816-p7yj",
+    "UL-20260903-z5pf",
+    "UL-20261101-bsj4",
+    "UL-20260816-ym2f"
+   ],
+   "uses": [
+    "BR-A40"
+   ],
+   "covers": [
+    "F-20261124-04jd §10"
+   ]
+  },
+  {
+   "id": "BR-A42",
+   "title": "A workstation that starts over takes its result from its attempts under the new revision alone",
+   "rule": "The result of a workstation that starts over must come only from its attempts under the new revision.",
+   "examples": [],
+   "questions": [
+    "No example in the feature."
+   ],
+   "terms": [
+    "UL-20260816-p7yj",
+    "UL-20260816-s6qp",
+    "UL-20261013-3brv",
+    "UL-20260816-tcvz"
+   ],
+   "uses": [
+    "BR-A40"
+   ],
+   "covers": [
+    "F-20261124-04jd §11"
+   ]
+  },
+  {
+   "id": "BR-A43",
+   "title": "A seam whose consultation ended is not consulted again",
+   "rule": "A seam whose consultation's end, its assess entry or its revision entry, the journal holds must not be consulted again when the job is released again.",
+   "examples": [],
+   "questions": [
+    "No example in the feature.",
+    "A consultation that ended in failure at the max revise has an end of a third kind, a fail entry; BR-A47 covers it."
+   ],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20260816-vafr",
+    "UL-20260816-33fk",
+    "UL-20260816-tcvz",
+    "UL-20260816-4w10"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261124-dr0m §2"
+   ]
+  },
+  {
+   "id": "BR-A44",
+   "title": "A consultation begun and not ended resumes only where its task carries on, none has followed it, and nothing it rests on changed",
+   "rule": "A consultation the journal shows begun and not ended must resume, keeping its number and the refused revises journalled in it, each machine within the planner's workcell restored from its checkpoint, only where the task of the workcell its planner is addressed to carries on, no later consultation of that planner has followed it, and no revision appended since it began changed what it rests on: the workcell its planner is addressed to, that workcell's goal, and every instance upstream of that workcell.",
+   "examples": [
+    {
+     "title": "The one where the process died during watcher's consultation 3 and the plan is as it was",
+     "given": [
+      "the process died during watcher's consultation 3 on 22 November, with two refused revises journalled in it"
+     ],
+     "when": [
+      "the job is released again on 23 November under the plan as it was"
+     ],
+     "then": [
+      "consultation 3 resumes from its checkpoints",
+      "its two refused revises are still counted"
+     ]
+    },
+    {
+     "title": "The one where Ola rewords report, which reads investigation",
+     "given": [
+      "the process died during consultation 3 of watcher, addressed to triage.investigation"
+     ],
+     "when": [
+      "Ola rewords report, which reads investigation, and releases with #:revise-plan on 23 November"
+     ],
+     "then": [
+      "the revision changed nothing consultation 3 rests on",
+      "consultation 3 resumes"
+     ]
+    },
+    {
+     "title": "The one where the interlock breaches in consultation 3",
+     "given": [
+      "(watcher tokens 30000) stands",
+      "watch-machine's cycle in watcher's consultation 3 takes watcher to 30,400 tokens on 22 November at 22:40",
+      "the interlock breaches at that checkpoint and the job is held, watch-machine halted and its task WIP"
+     ],
+     "when": [
+      "the job is released again on 23 November at 08:00 with (watcher tokens 60000)"
+     ],
+     "then": [
+      "consultation 3 resumes from its checkpoints"
+     ]
+    },
+    {
+     "title": "The one where screening fails beside digger's consultation 1",
+     "given": [
+      "digger, addressed to triage.investigate, is in consultation 1 on 22 November at 22:20",
+      "screening, beside investigate in a fan-out, fails triage's first task and the job",
+      "digger's machine halts, its task WIP"
+     ],
+     "when": [
+      "the job is released again on 23 November at 08:00 with (triage.screening 1)"
+     ],
+     "then": [
+      "screening is reworked within triage's first task",
+      "investigate's task carries on",
+      "consultation 1 resumes from its checkpoints at digger#1.digging[1]#1"
+     ]
+    }
+   ],
+   "questions": [
+    "'What a consultation rests on' is defined here and has no ubiquitous-language term."
+   ],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20260816-vafr",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20260816-a8r0",
+    "UL-20260816-yynd",
+    "UL-20260816-0fsj",
+    "UL-20260816-4w10",
+    "UL-20260816-tcvz",
+    "UL-20261101-bsj4"
+   ],
+   "uses": [
+    "BR-A45",
+    "BR-A46",
+    "DD-A7"
+   ],
+   "covers": [
+    "F-20261124-dr0m §3"
+   ]
+  },
+  {
+   "id": "BR-A45",
+   "title": "A resumed consultation is held to the max revise of the production plan it is released under",
+   "rule": "The count of a consultation that resumes must be folded from the journal and held to the production plan's max revise before the planner's workcell runs; where that max revise allows no other revise, the job fails with the last refused revise.",
+   "examples": [
+    {
+     "title": "The one where the job is released again at (watcher 5)",
+     "given": [
+      "watcher's consultation 1 holds two refused revises when the process dies"
+     ],
+     "when": [
+      "the job is released again at (watcher 5)"
+     ],
+     "then": [
+      "the consultation goes on"
+     ]
+    },
+    {
+     "title": "The one where the job is released again at (watcher 2)",
+     "given": [
+      "watcher's consultation 1 holds three refused revises when the process dies"
+     ],
+     "when": [
+      "the job is released again at (watcher 2)"
+     ],
+     "then": [
+      "the job fails",
+      "the fail entry names watcher#1.watching[1]"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20261020-tst6",
+    "UL-20260816-g01c",
+    "UL-20260816-vafr",
+    "UL-20260816-4w10",
+    "UL-20260816-e7s2"
+   ],
+   "uses": [
+    "BR-A32",
+    "DD-A2",
+    "IO-A6"
+   ],
+   "covers": [
+    "F-20261124-dr0m §7"
+   ]
+  },
+  {
+   "id": "BR-A46",
+   "title": "A consultation is scrap once a revision changes what it rests on, or a release does not resume it",
+   "rule": "A consultation the journal shows begun and not ended must be scrap, each of its tasks, the refused revises journalled in it and a revise accepted in it and never appended with it, what it spent counted as scrap in the planner's running totals, where a revision, a release's or a resident planner's, changes what it rests on, or where a release does not resume it.",
+   "examples": [
+    {
+     "title": "The one where Ola rewords screen, upstream of investigation",
+     "given": [
+      "the process died during consultation 3 of watcher, addressed to triage.investigation"
+     ],
+     "when": [
+      "Ola rewords screen, upstream of investigation, and releases with #:revise-plan"
+     ],
+     "then": [
+      "consultation 3 is scrap"
+     ]
+    },
+    {
+     "title": "The one where watcher's appended revise rewords an instance upstream of digger's workcell",
+     "given": [
+      "watcher and digger each had a revise accepted when the process died"
+     ],
+     "when": [
+      "watcher's, appended as revision 2, rewords an instance upstream of the workcell digger is addressed to"
+     ],
+     "then": [
+      "digger's consultation is scrap, its accepted revise with it"
+     ]
+    },
+    {
+     "title": "The one where Ola rewords only investigation's goal",
+     "given": [
+      "the process died during consultation 3 of watcher, addressed to triage.investigation, on 22 November"
+     ],
+     "when": [
+      "on 23 November Ola rewords only investigation's goal and releases with #:revise-plan"
+     ],
+     "then": [
+      "investigation is defined as before and its task carries on",
+      "consultation 3 is scrap",
+      "the consultation made at its seam reads the reworded goal"
+     ]
+    },
+    {
+     "title": "The one where Ola releases with (triage.investigation 0)",
+     "given": [
+      "the process died on 22 November during digger's consultation 1, made in investigation's second task under (triage.investigation 1)"
+     ],
+     "when": [
+      "on 23 November Ola releases again with (triage.investigation 0)"
+     ],
+     "then": [
+      "investigation's second task does not resume",
+      "consultation 1 is scrap"
+     ]
+    }
+   ],
+   "questions": [
+    "§13 and §14 are merged: §14 takes the consultation 'as §13 takes it', so the two state one standing, scrap, for two conditions."
+   ],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20261122-r566",
+    "UL-20260816-tcvz",
+    "UL-20260816-4w10",
+    "UL-20260816-hs3w",
+    "UL-20260816-e7s2",
+    "UL-20260816-vafr"
+   ],
+   "uses": [
+    "BR-A44",
+    "BR-A25"
+   ],
+   "covers": [
+    "F-20261124-dr0m §13",
+    "F-20261124-dr0m §14"
+   ]
+  },
+  {
+   "id": "BR-A47",
+   "title": "A consultation made where one failed at the max revise counts that one's refused revises",
+   "rule": "A consultation that failed at the max revise must stay scrap; a new consultation is made at its seam, within the same task of the workcell the planner is addressed to, taking the next number and counting every refused revise the failed one counted, only where the max revise allows a revise beyond them; where it allows none, no consultation is made and the same failure fails the job again.",
+   "examples": [
+    {
+     "title": "The one where Ola releases the job again with (watcher 5)",
+     "given": [
+      "watcher is addressed to triage.investigation under (watcher 2)",
+      "Ola releases job \"triage-1\" on 22 November at 22:00",
+      "in consultation 1, watcher#1.watching[1], three of watcher's revises are refused, the last at 22:40 at (watcher 2)",
+      "the consultation ends with that failure, the job fails, and the fail entry names watcher#1.watching[1], which has spent 1,200 tokens, counted as tokens-scrap beneath watcher"
+     ],
+     "when": [
+      "on 23 November at 08:00 Ola releases the job again with (watcher 5)"
+     ],
+     "then": [
+      "watcher#1.watching[1] stays scrap",
+      "consultation 2 is made at its seam, at watcher#2.watching[2], with three refused revises counted, its work WIP",
+      "the job goes on"
+     ]
+    },
+    {
+     "title": "The one where that job is released again still under (watcher 2)",
+     "given": [
+      "the same job, failed on 22 November at 22:40 at (watcher 2)"
+     ],
+     "when": [
+      "it is released again on 23 November at 08:00 still under (watcher 2)",
+      "it is released once more at 09:00, unchanged"
+     ],
+     "then": [
+      "no consultation 2 is made",
+      "consultation 1's failure is taken again, and the job fails, the fail entry naming watcher#1.watching[1]",
+      "at 09:00 it fails the same way, the fail entry naming watcher#1.watching[1]"
+     ]
+    }
+   ],
+   "questions": [
+    "§16 and §17 are merged: §17's example is §16's with the max revise left alone."
+   ],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20261020-tst6",
+    "UL-20261122-r566",
+    "UL-20260816-4w10",
+    "UL-20260816-hs3w",
+    "UL-20260816-e7s2",
+    "UL-20261106-wyxn"
+   ],
+   "uses": [
+    "BR-A32",
+    "IO-A6",
+    "DD-A2"
+   ],
+   "covers": [
+    "F-20261124-dr0m §16",
+    "F-20261124-dr0m §17"
+   ]
+  },
+  {
+   "id": "BR-A48",
+   "title": "A consultation made where one was taken as scrap takes the next number and counts no refused revise",
+   "rule": "A consultation made at the seam of a consultation BR-A46 took as scrap, within the same task of the workcell the planner is addressed to, must take the next number in that task, with no refused revise counted toward its max revise.",
+   "examples": [
+    {
+     "title": "The one where consultation 4 follows a scrap consultation 3",
+     "given": [
+      "the process died during consultation 3 of watcher, addressed to triage.investigation, each of its consultations made in investigation's first task"
+     ],
+     "when": [
+      "Ola rewords screen, upstream of investigation, and releases with #:revise-plan"
+     ],
+     "then": [
+      "consultation 3 is scrap",
+      "investigation's task carries on",
+      "consultation 4 is made at its seam, at watcher#4.watching[4]#1, no refused revise counted"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20261122-r566",
+    "UL-20261020-tst6",
+    "UL-20261101-bsj4"
+   ],
+   "uses": [
+    "BR-A46",
+    "BR-A5",
+    "IO-A6"
+   ],
+   "covers": [
+    "F-20261124-dr0m §15"
+   ]
+  },
+  {
+   "id": "BR-A49",
+   "title": "The tasks within a resident planner's workcell are scrap and WIP as a process plan's are",
+   "rule": "A task within a resident planner's workcell must be taken as a task within a workcell of the process plan is: a task that failed as scrap, the task of a machine halted when a task around it failed as WIP until a rework follows that task, and that machine restored from its last checkpoint where a later release carries its task on.",
+   "examples": [
+    {
+     "title": "The one where judge-cost fails beside judge-progress",
+     "given": [
+      "watching holds (fan-out judge-cost judge-progress)"
+     ],
+     "when": [
+      "judge-cost fails in consultation 1 and its failure fails the job"
+     ],
+     "then": [
+      "judge-cost's task is scrap",
+      "judge-progress, halted at its next checkpoint, has a task that is WIP"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261101-bsj4",
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20261122-r566",
+    "UL-20261106-wyxn",
+    "UL-20261012-ah7r",
+    "UL-20260816-0fsj",
+    "UL-20260816-ym2f"
+   ],
+   "uses": [],
+   "covers": [
+    "F-20261124-dr0m §9"
+   ]
+  },
+  {
+   "id": "BR-A50",
+   "title": "A halted consultation is WIP until a later consultation of its planner follows",
+   "rule": "The task of a machine halted within a consultation, when the task of a workcell its planner is addressed to or stands within failed, must be WIP, what it spent counted as WIP in the planner's running totals, while the machine has reported no result and no later consultation of its planner has followed.",
+   "examples": [
+    {
+     "title": "The one where digger's machine is halted after spending 900 tokens",
+     "given": [
+      "screening fails triage's first task during digger's consultation 1",
+      "no max rework allows a rework, and the job fails"
+     ],
+     "when": [
+      "digger's machine is halted after spending 900 tokens"
+     ],
+     "then": [
+      "its task is WIP",
+      "digger's running total carries tokens 900 and tokens-wip 900"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261106-wyxn",
+    "UL-20261012-ah7r",
+    "UL-20261122-1mae",
+    "UL-20260816-q74d",
+    "UL-20261101-bsj4",
+    "UL-20260816-hs3w"
+   ],
+   "uses": [
+    "IO-A8",
+    "BR-A51"
+   ],
+   "covers": [
+    "F-20261124-dr0m §11"
+   ]
+  },
+  {
+   "id": "BR-A51",
+   "title": "A halted consultation is scrap once a later task of the workcell reaches its seam",
+   "rule": "A halted consultation must be scrap, each of its tasks and the refused revises journalled in it, what it spent counted as scrap in the planner's running totals, once a later task of the workcell whose task failed reaches its seam, in the release that halted it or in a later one; the consultation made there is consultation 1 of that task.",
+   "examples": [
+    {
+     "title": "The one where (triage 1) lets triage rework",
+     "given": [
+      "screening failed triage's first task during digger's consultation 1",
+      "(triage 1) stands"
+     ],
+     "when": [
+      "triage's second task reaches the seam after investigate"
+     ],
+     "then": [
+      "the consultation is made there, consultation 1 of investigate's task there, at digger#2.digging[1]#1",
+      "the halted consultation is scrap from then"
+     ]
+    },
+    {
+     "title": "The one where the job failed and is released again with (triage 1)",
+     "given": [
+      "screening's failure failed the job on 22 November with digger's consultation 1 halted, its task WIP"
+     ],
+     "when": [
+      "the job is released again on 23 November with (triage 1)",
+      "triage is reworked and its second task reaches the seam after investigate"
+     ],
+     "then": [
+      "the consultation is made at digger#2.digging[1]#1",
+      "the halted consultation, WIP until then, is scrap"
+     ]
+    },
+    {
+     "title": "The one where scout is addressed to triage.not-known-yet",
+     "given": [
+      "scout is addressed to triage.not-known-yet, which holds no operation",
+      "screening fails triage's first task during scout's consultation 1 under (triage 1)"
+     ],
+     "when": [
+      "triage's second task reaches not-known-yet"
+     ],
+     "then": [
+      "scout is consulted afresh, as consultation 1 at scout#2.scouting[1]#1",
+      "its halted consultation is scrap from then"
+     ]
+    }
+   ],
+   "questions": [],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20261122-r566",
+    "UL-20261012-ah7r",
+    "UL-20261101-bsj4",
+    "UL-20260903-z5pf",
+    "UL-20260816-hs3w",
+    "UL-20260816-ym2f"
+   ],
+   "uses": [
+    "BR-A50",
+    "BR-A5",
+    "IO-A6"
+   ],
+   "covers": [
+    "F-20261124-dr0m §12"
+   ]
+  }
+ ],
+ "types": [
+  {
+   "id": "DD-A1",
+   "title": "A resident planner is a word and the one workcell that is the planner",
+   "haskell": "-- written form: (define-resident-planner <word> <workcell>)\ndata ResidentPlanner = ResidentPlanner\n  { word     :: Word              -- the word the resident planner is written as\n  , workcell :: PlannerWorkcell   -- exactly one: a single field, no list, no keyword\n  }\n\ndata WorkcellRef\n  = Named Name                    -- a workcell a form above defines\n  | WrittenInPlace Workcell       -- a workcell written in place\n\n{-@ measure reportsOneResult :: Workcell -> Bool @-}\n{-@ measure definedAbove     :: Name -> Bool @-}\n\n-- a workcell reporting one result, written from machines and\n-- workstations a plan module defines\n{-@ type PlannerWorkcell =\n      { w:WorkcellRef | isWorkcell w\n                     && reportsOneResult (resolve w)\n                     && namedIsDefinedAbove w\n                     && all definedAbove (applied (resolve w)) } @-}",
+   "violations": [
+    {
+     "what": "written with no workcell, or with a second",
+     "ui": "UI-2x4b"
+    },
+    {
+     "what": "the planner's position names, or holds written in place, other than a workcell reporting one result (a machine; a workcell with 2 workcell exits)",
+     "ui": "UI-8aj2"
+    },
+    {
+     "what": "the planner's position holds other than a name (42)",
+     "ui": "UI-5bjc"
+    },
+    {
+     "what": "written with a keyword (#:prompt)",
+     "ui": "UI-5tef"
+    },
+    {
+     "what": "names a workcell that no form above it defines",
+     "ui": "UI-vmn4"
+    },
+    {
+     "what": "the planner's workcell applies a workcell that no form above it defines",
+     "ui": "UI-vmn4"
+    }
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260903-z5pf",
+    "UL-20260816-p7yj",
+    "UL-20260816-q74d",
+    "UL-20260816-s6qp"
+   ],
+   "covers": [
+    "F-20261124-fhqm §1",
+    "F-20261124-fhqm §2",
+    "F-20261124-fhqm §3",
+    "F-20261124-fhqm §58",
+    "F-20261124-fhqm §64",
+    "F-20261124-fhqm §65",
+    "F-20261124-fhqm §69"
+   ]
+  },
+  {
+   "id": "DD-A2",
+   "title": "A max revise is the word a resident planner is addressed under and a whole number from 0, declared once for each addressed planner",
+   "haskell": "-- one entry of a production plan's #:max-revise\ndata MaxRevise = MaxRevise\n  { planner :: Word      -- the word a resident planner is addressed under\n  , count   :: Natural   -- a whole number from 0\n  }\n\n{-@ measure words          :: [MaxRevise] -> Set Word @-}\n{-@ measure addressedWords :: [ResidentPlannerAddressing] -> Set Word @-}\n{-@ measure nodups         :: [MaxRevise] -> Bool @-}   -- no word named twice\n\n-- exactly one max revise for each word #:resident-planners addresses a\n-- planner under, and none for any other word\n{-@ type MaxRevises RPS =\n      { ms:[MaxRevise] | nodups ms && words ms == addressedWords RPS } @-}",
+   "violations": [
+    {
+     "what": "a max revise written as other than a whole number from 0",
+     "ui": "UI-01gq"
+    },
+    {
+     "what": "a production plan addresses a resident planner no max revise names (declared 0 times)",
+     "ui": "UI-20ap"
+    },
+    {
+     "what": "two max revises for one word (declared 2 times upward)",
+     "ui": "UI-20ap"
+    },
+    {
+     "what": "a max revise names a word the production plan addresses no resident planner under",
+     "ui": "UI-yx5b"
+    }
+   ],
+   "terms": [
+    "UL-20261020-tst6",
+    "UL-20260816-hs3w",
+    "UL-20260816-g01c"
+   ],
+   "covers": [
+    "F-20261124-fhqm §51",
+    "F-20261124-fhqm §53",
+    "F-20261124-fhqm §55",
+    "F-20261124-fhqm §56",
+    "F-20261124-fhqm §57",
+    "F-20261124-fhqm §59",
+    "F-20261124-fhqm §60",
+    "F-20261124-fhqm §61",
+    "F-20261124-fhqm §62"
+   ]
+  },
+  {
+   "id": "DD-A3",
+   "title": "A resident planner's answer is ok, or a revise carrying modules and a reason",
+   "haskell": "-- the part of the success of the planner's workcell\ndata PlannerAnswer\n  = Ok                          -- decision \"ok\", proposed_revision null\n  | Revise ProposedRevision     -- decision \"revise\"\n\ndata ProposedRevision = ProposedRevision\n  { modules :: [Module]         -- as produced; DD-A4 says which Stone accepts\n  , reason  :: Maybe Text       -- what prompted the revise; Nothing where it is\n                                -- missing or not text: \"a revise with no reason\"\n  }\n\ndata Module = Module\n  { path   :: Text   -- a path within the job's tree\n  , source :: Text   -- the source text that replaces the module there\n  }",
+   "violations": [
+    {
+     "what": "the planner's workcell reports a success whose part is neither ok nor a revise (\"fine\"; a revise whose modules is a single text)",
+     "ui": "UI-129y"
+    },
+    {
+     "what": "a structured LLM machine declaring resident-planner-part answers other than an ok or a revise of this form",
+     "ui": "UI-9bq0"
+    }
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20260816-e7s2",
+    "UL-20260816-g0sx",
+    "UL-20260816-s6qp"
+   ],
+   "covers": [
+    "F-20261124-fhqm §17",
+    "F-20261124-fhqm §20",
+    "F-20261124-fhqm §21"
+   ]
+  },
+  {
+   "id": "DD-A4",
+   "title": "A revise Stone can check further carries a reason, at least one module, and each module once by its plain path within the job's tree",
+   "haskell": "-- stage one of the check: the revise itself\n{-@ measure withinJobTree    :: Text -> Bool @-}\n{-@ measure namesFile        :: Text -> Bool @-}   -- names a file directly\n{-@ measure hasDotSegment    :: Text -> Bool @-}   -- holds \".\" or \"..\"\n{-@ measure hasTrailingSlash :: Text -> Bool @-}\n\n{-@ type PlainPath =\n      { p:Text | withinJobTree p && namesFile p\n              && not (hasDotSegment p) && not (hasTrailingSlash p) } @-}\n\n{-@ data PlainModule = PlainModule { path :: PlainPath, source :: Text } @-}\n\n{-@ measure paths  :: NonEmpty PlainModule -> [Text] @-}\n{-@ measure nodups :: [Text] -> Bool @-}\n\n{-@ data WellFormedRevise = WellFormedRevise\n      { modules :: { ms:NonEmpty PlainModule | nodups (paths ms) }\n      , reason  :: Text    -- present: Just, in DD-A3's terms\n      } @-}",
+   "violations": [
+    {
+     "what": "a revise carries no reason",
+     "ui": "UI-5bsh"
+    },
+    {
+     "what": "a revise replaces no module",
+     "ui": "UI-c7ct"
+    },
+    {
+     "what": "a path lies outside the job's tree (one message for each such path, in the order the paths arrived)",
+     "ui": "UI-z7rx"
+    },
+    {
+     "what": "a path is not written plainly: does not name a file directly, holds . or .., or has a trailing / (one message for each such path, in the order the paths arrived)",
+     "ui": "UI-7t55"
+    },
+    {
+     "what": "a revise names one path more than once (one message for each such path, in the order the paths arrived)",
+     "ui": "UI-qc6f"
+    }
+   ],
+   "terms": [
+    "UL-20260816-e7s2"
+   ],
+   "covers": [
+    "F-20261124-fhqm §26",
+    "F-20261124-fhqm §27",
+    "F-20261124-fhqm §28",
+    "F-20261124-fhqm §29"
+   ]
+  },
+  {
+   "id": "DD-A5",
+   "title": "A machine within a resident planner's workcell may read the goal, the as-built, the running totals and the refused revises of its consultation",
+   "haskell": "-- the four names Stone gives a machine within a planner's workcell\ndata ConsultationRead\n  = StoneGoal             -- stone-goal\n  | StoneAsBuilt          -- stone-as-built\n  | StoneRunningTotals    -- stone-running-totals\n  | StoneRefusedRevises   -- stone-refused-revises\n\ndata ConsultationReads = ConsultationReads\n  { stoneGoal           :: Goal                  -- BR-A6\n  , stoneAsBuilt        :: [ResultEntry]         -- BR-A7, in the order journalled\n  , stoneRunningTotals  :: [RunningTotal]        -- BR-A8\n  , stoneRefusedRevises :: [RefusedReviseEntry]  -- BR-A9, in the order journalled\n  }\n\n{-@ measure withinPlannerWorkcell :: MachineInstance -> Bool @-}\n{-@ measure readsConsultation     :: MachineInstance -> Bool @-}\n\n-- only a machine a resident planner's workcell encloses reads them\n{-@ type ReadsRightly =\n      { m:MachineInstance | readsConsultation m => withinPlannerWorkcell m } @-}",
+   "violations": [
+    {
+     "what": "a machine no resident planner's workcell encloses reads stone-goal, stone-as-built, stone-running-totals or stone-refused-revises",
+     "ui": "UI-c528"
+    }
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20261122-1mae",
+    "UL-20260816-a8r0",
+    "UL-20260816-e02k",
+    "UL-20260816-q74d"
+   ],
+   "covers": [
+    "F-20261124-fhqm §12",
+    "F-20261124-fhqm §13",
+    "F-20261124-fhqm §14",
+    "F-20261124-fhqm §15",
+    "F-20261124-fhqm §16"
+   ]
+  },
+  {
+   "id": "DD-A6",
+   "title": "A resident planner is addressed to a workstation that fills no role, or to a workcell whose routing the process plan writes, outside every map, filter, reduce and loop",
+   "haskell": "-- one entry of a production plan's #:resident-planners, as far as these\n-- features constrain it; Address and the entry's written form are external\ndata ResidentPlannerAddressing = ResidentPlannerAddressing\n  { addressedTo :: PlannerAddressee   -- the workcell the planner is addressed to\n  , planner     :: ResidentPlanner\n  , under       :: Word               -- the word it is addressed under (#:as, or its own)\n  }\n\ndata Addressee\n  = AWorkstation   Workstation        -- a workstation\n  | ARoutedWorkcell Workcell          -- a workcell whose routing the process plan writes\n  -- a structured LLM machine and an LLM inspector have no constructor here\n\n{-@ measure withinCombinator :: ProcessPlan -> Address -> Bool @-}  -- map, filter, reduce or loop\n{-@ measure fillsARole       :: ProcessPlan -> Address -> Bool @-}  -- of another workstation\n\n{-@ type PlannerAddressee P =\n      { a:Address | not (withinCombinator P a) && not (fillsARole P a) } @-}",
+   "violations": [
+    {
+     "what": "addressed to a workcell within a map, filter, reduce or loop (at release); or to a workcell a revised plan runs within one (the revise is refused)",
+     "ui": "UI-pcey"
+    },
+    {
+     "what": "addressed to a structured LLM machine or an LLM inspector",
+     "ui": "UI-8zk3"
+    },
+    {
+     "what": "addressed to a workstation that fills another workstation's role",
+     "ui": "UI-ha0v"
+    }
+   ],
+   "terms": [
+    "UL-20260816-hs3w",
+    "UL-20261113-f6pn",
+    "UL-20260903-z5pf",
+    "UL-20260816-p7yj",
+    "UL-20261113-bebc",
+    "UL-20261016-memw",
+    "UL-20260816-9q9d",
+    "UL-20261103-8qbb",
+    "UL-20260816-g01c"
+   ],
+   "covers": [
+    "F-20261124-fhqm §4",
+    "F-20261124-fhqm §5",
+    "F-20261124-fhqm §70",
+    "F-20261124-04jd §14",
+    "F-20261124-04jd §15"
+   ]
+  },
+  {
+   "id": "DD-A7",
+   "title": "A consultation is named by the planner's task and its workcell's bracket",
+   "haskell": "{-@ type Pos = { n:Natural | n >= 1 } @-}   -- counted from 1\n\n-- one consultation: watcher#1.watching[1]\ndata ConsultationName = ConsultationName\n  { plannerWord  :: Word   -- the word the planner is addressed under\n  , plannerTask  :: Pos    -- the planner's tasks, counted from 1 across the job\n  , workcellWord :: Word   -- the planner's workcell\n  , consultation :: Pos    -- counted from 1 within each task of the workcell\n                           -- the planner is addressed to\n  }\n\n-- one task of the planner's workcell within a consultation:\n-- watcher#1.watching[1]#2, and a machine in it: watcher#1.watching[1]#2.watch\ndata ConsultationTask = ConsultationTask\n  { within       :: ConsultationName\n  , workcellTask :: Pos    -- 1 in each consultation; each rework a further task\n  , below        :: [Word] -- instances within the planner's workcell\n  }",
+   "violations": [],
+   "terms": [
+    "UL-20261122-1mae",
+    "UL-20261101-bsj4",
+    "UL-20261113-w0ap",
+    "UL-20260816-hs3w",
+    "UL-20260816-ym2f"
+   ],
+   "covers": [
+    "F-20261124-fhqm §11",
+    "F-20261124-fhqm §54"
+   ]
+  },
+  {
+   "id": "DD-A8",
+   "title": "A refusal of a revise carries every failure found, in the order of the five stages",
+   "haskell": "-- the five stages of the check, in their order (Ord is that order)\ndata Stage\n  = TheReviseItself                  -- DD-A4\n  | AgainstTheJobsTree               -- BR-A13, BR-A14: the job's tree at the active revision\n  | LoadingTheRevisedPlan            -- BR-A15\n  | ProcessPlanValidator             -- BR-A16\n  | AgainstRevisionProductionPlanAndJournal  -- BR-A17 to BR-A21, DD-A6\n  deriving (Eq, Ord)\n\ndata Failure = Failure { stage :: Stage, message :: Text }   -- one message to a line\n\n{-@ measure sortedByStage :: NonEmpty Failure -> Bool @-}\n\n{-@ data ReviseRefusal = ReviseRefusal\n      { failures :: { fs:NonEmpty Failure | sortedByStage fs } } @-}\n\ndata CheckedRevise = Accepted WellFormedRevise | Refused ReviseRefusal",
+   "violations": [],
+   "terms": [
+    "UL-20260816-e7s2",
+    "UL-20261021-tpkf",
+    "UL-20260816-g01c",
+    "UL-20260816-vafr"
+   ],
+   "covers": [
+    "F-20261124-fhqm §24",
+    "F-20261124-fhqm §38"
+   ]
+  },
+  {
+   "id": "DD-A9",
+   "title": "A resident planner's revisions count is its as-built, its scrap and its WIP",
+   "haskell": "-- the revisions meter in a resident planner's running total\n{-@ data RevisionsCount = RevisionsCount\n      { revisions        :: Natural\n      , revisionsAsBuilt :: Natural   -- its revision entry is appended\n      , revisionsScrap   :: Natural   -- refused, or its consultation is scrap\n      , revisionsWip     :: { w:Natural | revisions == revisionsAsBuilt + revisionsScrap + w }\n                                      -- accepted, its revision entry not yet appended\n      } @-}\n\ndata ReviseStanding = AsBuilt | Scrap | Wip",
+   "violations": [],
+   "terms": [
+    "UL-20260816-tcvz",
+    "UL-20261122-r566",
+    "UL-20261106-wyxn",
+    "UL-20260816-e02k",
+    "UL-20260816-8pxn"
+   ],
+   "covers": [
+    "F-20261124-fhqm §44"
+   ]
+  }
+ ],
+ "io": [
+  {
+   "id": "IO-A1",
+   "title": "define-resident-planner is written as a word and one workcell",
+   "describes": "DD-A1",
+   "format": "(define-resident-planner <word> <workcell>)\n\n<workcell> ::= <name of a workcell defined above> | <a workcell written in place>\nNo keyword.\n\n(define-structured-llm-machine watch-machine\n  #:requires       'strong-reasoning\n  #:reads          (stone-goal stone-as-built stone-running-totals stone-refused-revises)\n  #:prompt         \"Is this converging on {{stone-goal}}? {{stone-as-built}} {{stone-running-totals}} Refused so far: {{stone-refused-revises}}\"\n  #:part-structure resident-planner-part)\n(define-workstation watch-work #:primary watch-machine #:goal \"the work judged\")\n(define-workstation watching #:primary watch-work #:goal \"the work judged\")\n\n(define-resident-planner watcher watching)",
+   "covers": [
+    "F-20261124-fhqm §1"
+   ]
+  },
+  {
+   "id": "IO-A2",
+   "title": "A production plan's #:max-revise is a list of a word and a whole number",
+   "describes": "DD-A2",
+   "format": "#:max-revise [(<word> <whole number from 0>) ...]\n\n#:resident-planners [(triage watcher)]\n#:max-revise        [(watcher 3)]",
+   "covers": [
+    "F-20261124-fhqm §51"
+   ]
+  },
+  {
+   "id": "IO-A3",
+   "title": "A resident planner's answer is one JSON object with decision and proposed_revision",
+   "describes": "DD-A3",
+   "format": "ok:\n{\"decision\": \"ok\", \"proposed_revision\": null}\n\nrevise:\n{\"decision\": \"revise\", \"proposed_revision\": {\"modules\": [{\"path\": text, \"source\": text}], \"reason\": text}}\n\nEach module: a path within the job's tree and the source text that replaces the module there. reason: what prompted the revise. A reason that is missing or not text is read as a revise with no reason.",
+   "covers": [
+    "F-20261124-fhqm §17",
+    "F-20261124-fhqm §20"
+   ]
+  },
+  {
+   "id": "IO-A4",
+   "title": "A deterministic machine's #:fn builds an ok with (ok) and a revise with (revise modules reason)",
+   "describes": "DD-A3",
+   "format": "(ok)\n(revise modules reason)   ; modules maps each path to its source text",
+   "covers": [
+    "F-20261124-fhqm §18"
+   ]
+  },
+  {
+   "id": "IO-A5",
+   "title": "A structured LLM machine declaring resident-planner-part is asked for one object of the answer's form",
+   "describes": "DD-A3",
+   "format": "#:part-structure resident-planner-part\n\nStone asks for one object:\n  decision          : \"ok\" | \"revise\"\n  proposed_revision : null for ok; the revise's object for revise\n\nThe model's answer is taken as the part's structure only where it parses as an ok or a revise of IO-A3's form. Not taken:\n{\"decision\": \"ok\", \"proposed_revision\": {\"modules\": [], \"reason\": \"fine\"}}",
+   "covers": [
+    "F-20261124-fhqm §19",
+    "F-20261124-fhqm §68"
+   ]
+  },
+  {
+   "id": "IO-A6",
+   "title": "A consultation's task address is the planner's word and task, then its workcell's bracket and task",
+   "describes": "DD-A7",
+   "format": "<planner word>#<planner task>.<planner's workcell>[<consultation>]#<workcell task>.<instance>...\n\nwatcher#1.watching[1]#1.watch   ; consultation 1\nwatcher#1.watching[1]#2.watch   ; watching reworked within that consultation\nwatcher#2.watching[2]#1.watch   ; consultation 2\ndigger#2.digging[1]#1           ; consultation 1 of investigation's second task\n\nA fail entry names the consultation: the planner's task and its workcell's bracket, with no # on the workcell's segment:\nwatcher#1.watching[1]",
+   "covers": [
+    "F-20261124-fhqm §11",
+    "F-20261124-fhqm §54"
+   ]
+  },
+  {
+   "id": "IO-A7",
+   "title": "What a planner's machine reads arrives as job log lines and running total events",
+   "describes": "DD-A5",
+   "format": "stone-as-built        : each result entry as its line of the job log holds it, in the order journalled\nstone-refused-revises : each refused-revise entry as its line of the job log holds it, in the order journalled\nstone-running-totals  : each running total as its latest stone-running-total event carries it\nstone-goal            : the goal, as the active revision holds it when the consultation begins\n\nA machine that reads the planner's workcell by its word after a refused revise reads the failed task:\n{\"type\": \"failure\", \"part\": <the refusal's text>}",
+   "covers": [
+    "F-20261124-fhqm §13",
+    "F-20261124-fhqm §14",
+    "F-20261124-fhqm §15",
+    "F-20261124-fhqm §41"
+   ]
+  },
+  {
+   "id": "IO-A8",
+   "title": "A resident planner's running total carries revisions and tokens, each with its as-built, scrap and WIP",
+   "describes": "DD-A9",
+   "format": "(revisions . 2) (revisions-as-built . 1) (revisions-scrap . 1) (revisions-wip . 0)\n\ntokens 900, tokens-wip 900        ; a halted consultation's machine, WIP\ntokens-scrap                       ; beneath watcher, a consultation that failed",
+   "covers": [
+    "F-20261124-fhqm §44",
+    "F-20261124-dr0m §11"
+   ]
+  }
+ ],
+ "ui": [
+  {
+   "id": "UI-2x4b",
+   "title": "A resident planner written without exactly one workcell",
+   "from": "MSG-20261026-2x4b",
+   "text": "define-resident-planner: a resident planner names one workcell, the planner; found: no workcell",
+   "notes": "Paired with: \"define-resident-planner: a resident planner names one workcell, the planner; found: 'b, a second workcell\". The found: field names the second workcell as written.",
+   "covers": [
+    "F-20261124-fhqm §2"
+   ]
+  },
+  {
+   "id": "UI-8aj2",
+   "title": "A slot naming something of the wrong kind",
+   "from": "MSG-20261025-8aj2",
+   "text": "define-resident-planner: a resident planner names a workcell reporting one result; found: 'watch, a machine",
+   "notes": "General form: \"FORM: SLOT names a KIND; found: 'extraction, a workstation\". FORM, SLOT and KIND pair as define-resident-planner with \"a resident planner\" and \"a workcell reporting one result\". A workcell declaring no result, with several workcell exits, is named in the found: field as MSG-20261117-wq2e names it, e.g. \"found: 'investigation, a workcell with 2 workcell exits\".",
+   "covers": [
+    "F-20261124-fhqm §3"
+   ]
+  },
+  {
+   "id": "UI-pcey",
+   "title": "A resident planner addressed to a workcell within a map, filter, reduce or loop",
+   "from": "MSG-20261113-pcey",
+   "text": "production plan validation: a resident planner is addressed to a workcell outside every map, filter, reduce and loop; found: triage.inner-applied, within the map over triage.papers, in triage",
+   "notes": "The found: field names the workcell by its address and the combinator it stands within, by its kind, what it works over and the workcell it stands in. Nested more deeply: \"found: triage.inner-applied.deep, within the map over triage.papers, in triage\". Within the workcell a loop runs: \"found: triage.digging.digging-pass.counter, within the loop running triage.digging.digging-pass, in triage.digging\". The MSG file gives no revise: prefix variant for the refusal of a revise (F-20261124-fhqm §70).",
+   "covers": [
+    "F-20261124-fhqm §4",
+    "F-20261124-fhqm §70"
+   ]
+  },
+  {
+   "id": "UI-8zk3",
+   "title": "A resident planner addressed to a structured LLM machine",
+   "from": "MSG-20261113-8zk3",
+   "text": "production plan validation: a resident planner is addressed to a workstation, or to a workcell whose routing the process plan writes; found: triage.extraction.extract, a structured LLM machine",
+   "notes": "The found: field names the structured LLM machine by its address, then its kind as its form defined it: \"a structured LLM machine\" for define-structured-llm-machine, \"an LLM inspector\" for define-llm-inspector. An LLM inspector reads: \"production plan validation: a resident planner is addressed to a workstation, or to a workcell whose routing the process plan writes; found: triage.screen.check, an LLM inspector\".",
+   "covers": [
+    "F-20261124-fhqm §5",
+    "F-20261124-04jd §15"
+   ]
+  },
+  {
+   "id": "UI-c528",
+   "title": "A machine reading the consultation where no resident planner's workcell encloses it",
+   "from": "MSG-20261025-c528",
+   "text": "define-plan: NAME is read within a resident planner's workcell; found: triage.collect-work.collect",
+   "notes": "NAME pairs with stone-goal, stone-as-built, stone-running-totals and stone-refused-revises. The prefix is define-plan:, the one form that refuses it, and the found: field names the machine by its address from the plan being defined. Example: \"define-plan: stone-goal is read within a resident planner's workcell; found: triage.collect-work.collect\".",
+   "covers": [
+    "F-20261124-fhqm §16"
+   ]
+  },
+  {
+   "id": "UI-129y",
+   "title": "A resident planner's workcell reporting a success that is neither ok nor revise",
+   "from": "MSG-20261025-129y",
+   "text": "consult: cannot be performed, watcher#1.watching[1]#1 reported a success that is neither ok nor revise: '#s(result success \"fine\")",
+   "notes": "The task address is the planner's workcell's task's, written from the planner's word. What arrived is the workcell's result, as Racket prints it. Does not arise where the workcell is a workstation whose primary is a structured LLM machine that declares resident-planner-part.",
+   "covers": [
+    "F-20261124-fhqm §21"
+   ]
+  },
+  {
+   "id": "UI-5bsh",
+   "title": "A revision without what prompted it, or a reason without a revision",
+   "from": "MSG-20261018-5bsh",
+   "text": "revise: a revision says what prompted it; found: no reason",
+   "notes": "The revise: line is the one for a resident planner's revise. For a release: \"release: a release revising its process plan says what prompted it; found: no #:revision-reason\", paired with \"release: a revision reason is given by a release revising its process plan; found: #:revision-reason without #:revise-plan\". Reported beside whatever a later stage finds (F-20261124-fhqm §25).",
+   "covers": [
+    "F-20261124-fhqm §26"
+   ]
+  },
+  {
+   "id": "UI-c7ct",
+   "title": "A revise replacing no module",
+   "from": "MSG-20261026-c7ct",
+   "text": "revise: a revise replaces at least one module; found: no module",
+   "notes": "",
+   "covers": [
+    "F-20261124-fhqm §27"
+   ]
+  },
+  {
+   "id": "UI-z7rx",
+   "title": "A revise naming a path outside the job's tree",
+   "from": "MSG-20261020-z7rx",
+   "text": "revise: a revise replaces modules within the job's tree; found: \"../stone/plan.rkt\"",
+   "notes": "What arrived is the path, as Racket prints it. One message for each such path, in the order the paths arrived.",
+   "covers": [
+    "F-20261124-fhqm §28"
+   ]
+  },
+  {
+   "id": "UI-7t55",
+   "title": "A revise naming a module path not written plainly",
+   "from": "MSG-20261026-7t55",
+   "text": "revise: a revise names each module by its plain path within the job's tree; found: \"./revisable-plan.rkt\"",
+   "notes": "What arrived is the path, as Racket prints it. One message for each such path, in the order the paths arrived.",
+   "covers": [
+    "F-20261124-fhqm §28"
+   ]
+  },
+  {
+   "id": "UI-qc6f",
+   "title": "A revise naming one module twice",
+   "from": "MSG-20261026-qc6f",
+   "text": "revise: a revise names each module once; found: \"plan.rkt\", twice",
+   "notes": "Paired with: \"revise: a revise names each module once; found: \"plan.rkt\", 3 times\". What arrived is the path, as Racket prints it, and how many times the revise named it. One message for each such path, in the order the paths arrived.",
+   "covers": [
+    "F-20261124-fhqm §29"
+   ]
+  },
+  {
+   "id": "UI-g84k",
+   "title": "A revise naming a module where the job's tree holds a directory",
+   "from": "MSG-20261026-g84k",
+   "text": "revise: a revise replaces modules that are files, none where the job's tree holds a directory; found: \"sub\", holding \"sub/x.rkt\"",
+   "notes": "What arrived is the path, and a module of the job's tree beneath it, each as Racket prints it. One message for each such path.",
+   "covers": [
+    "F-20261124-fhqm §30"
+   ]
+  },
+  {
+   "id": "UI-ykr0",
+   "title": "A revise naming a module beneath another module",
+   "from": "MSG-20261026-ykr0",
+   "text": "revise: a revise replaces modules that are files, none beneath another module; found: \"revisable-plan.rkt/inner.rkt\", beneath \"revisable-plan.rkt\"",
+   "notes": "What arrived is the path, and the module it would stand beneath (one the revise names, or one already in the job's tree), each as Racket prints it. One message for each such path.",
+   "covers": [
+    "F-20261124-fhqm §31"
+   ]
+  },
+  {
+   "id": "UI-4k8r",
+   "title": "A resident planner reaching past its own workcell",
+   "from": "MSG-20261029-4k8r",
+   "text": "revise: a revision changes only what is within the resident planner's workcell; found: triage.investigation.pick-lead, inside workcell triage.investigation",
+   "notes": "The prefix is the complaining form. The second field says where the name sits, by address: \"inside workcell triage.investigation\" where that workcell has a planner of its own, \"inside workstation triage.screen\" where that workstation has a planner of its own, \"outside triage.investigate\" where the name is above or beside the planner's workcell, and \"the resident planner's own workcell\" where it is that workcell's name or its goal. The found: field names the thing that changed: an instance by its address; the job's goal as \"the job's goal\"; the goal of the workcell the planner is addressed to as \"the goal of triage.investigation\"; a map, filter or reduce as \"the map over triage.papers, in triage\"; a loop as \"the loop running triage.digging-pass, in triage\"; a routing as \"the routing into triage.discard-step\". One message for each thing changed (F-20261124-fhqm §34). Order (F-20261124-fhqm §66): the messages come in the order the active revision holds what changed, and then in the order the revised plan holds what it adds; e.g. watcher's revise changes pick-lead and summarise-work within investigation, where pick-lead runs first, and pick-lead's message comes before summarise-work's. A change to what an instance's reads are bound to draws that instance's message and none for routing (BR-A18).",
+   "covers": [
+    "F-20261124-fhqm §34",
+    "F-20261124-fhqm §66"
+   ]
+  },
+  {
+   "id": "UI-yx5b",
+   "title": "A production plan addressing a workcell the process plan does not name",
+   "from": "MSG-20261113-yx5b",
+   "text": "define-production-plan: a production plan addresses a workcell the process plan names, or a resident planner it addresses; found: triage.investigation, for an interlock",
+   "notes": "For a max revise: \"define-production-plan: a max revise names a resident planner the production plan addresses; found: watchr, for a max revise\". For a resident planner: \"define-production-plan: a resident planner is addressed to a workcell the process plan names; found: watcher, a resident planner, for a resident planner\". For an allocation: \"define-production-plan: an allocation is addressed to a workcell the process plan names; found: triage.investigaton, for an allocation\". The last term of the found: field says which of the five things a production plan addresses named it: an interlock, an allocation, a max rework, a max revise, or a resident planner. The MSG file gives no revise: prefix variant for the refusal of a revise (F-20261124-fhqm §35).",
+   "covers": [
+    "F-20261124-fhqm §35",
+    "F-20261124-fhqm §55",
+    "F-20261124-fhqm §59"
+   ]
+  },
+  {
+   "id": "UI-vwnx",
+   "title": "A revised plan holding nothing after the work already done",
+   "from": "MSG-20261018-vwnx",
+   "text": "release: a revised process plan holds what follows the work already done; found: nothing after triage.screen, last run by machine triage.screen.screener",
+   "notes": "The prefix is the complaining form: release: for a release revising, revise: for a resident planner's revise. The found: field names the last operation done and the machine that ran it, each by its address, the operation first. Where the work stopped at several operations at once, each is written out, comma-separated with \"and\" before the last.",
+   "covers": [
+    "F-20261124-fhqm §36"
+   ]
+  },
+  {
+   "id": "UI-20ap",
+   "title": "A resident planner's max revise declared other than once",
+   "from": "MSG-20261020-20ap",
+   "text": "define-production-plan: a resident planner the production plan addresses has its max revise declared once; found: max revise, declared 0 times for watcher",
+   "notes": "The found: field carries how many max revises name it: \"declared 0 times\", \"declared 2 times\" upward.",
+   "covers": [
+    "F-20261124-fhqm §53",
+    "F-20261124-fhqm §57",
+    "F-20261124-fhqm §61",
+    "F-20261124-fhqm §62"
+   ]
+  },
+  {
+   "id": "UI-01gq",
+   "title": "A production plan position holding a value it does not take",
+   "from": "MSG-20260823-01gq",
+   "text": "production plan validation: SLOT holds WHAT; found: 'oops at (allocation 'cheap-screening, resources)",
+   "notes": "Where a production plan is refused as its module expands, the prefix is define-production-plan: and no place follows. SLOT and WHAT pair as #:max-revise with \"max revises\", a max revise's name with \"a name\", its count with \"a whole number from 0\".",
+   "covers": [
+    "F-20261124-fhqm §56",
+    "F-20261124-fhqm §60"
+   ]
+  },
+  {
+   "id": "UI-5tef",
+   "title": "A keyword written on a kind that does not take it",
+   "from": "MSG-20261117-5tef",
+   "text": "define-resident-planner: a resident planner is the workcell it names; found: #:prompt",
+   "notes": "Where no other form is the right one, the stem carries the reason the kind does not take the keyword and the field names the keyword alone. The MSG file holds further lines for machines, workstations, workcells, allocations and devices.",
+   "covers": [
+    "F-20261124-fhqm §58"
+   ]
+  },
+  {
+   "id": "UI-bdr0",
+   "title": "A value that is not a process plan",
+   "from": "MSG-20260820-bdr0",
+   "text": "process plan validation: a process plan holds a goal, machines, workstations, containment and routing; found: 42",
+   "notes": "",
+   "covers": [
+    "F-20261124-fhqm §63"
+   ]
+  },
+  {
+   "id": "UI-vmn4",
+   "title": "A name with no definition above it",
+   "from": "MSG-20261025-vmn4",
+   "text": "FORM: WHAT; unknown name: 'extractoin",
+   "notes": "FORM and WHAT pair as define-resident-planner with \"a resident planner names a workcell defined before it\" for its workcell, and with \"a resident planner's workcell applies workcells defined before it\" for a name within that workcell. Where the module does define the name, below the form that refers to it, the second field says which way it went: \"'screen is defined below\".",
+   "covers": [
+    "F-20261124-fhqm §64",
+    "F-20261124-fhqm §65"
+   ]
+  },
+  {
+   "id": "UI-9bq0",
+   "title": "A structured LLM machine's answer that is not its part's structure",
+   "from": "MSG-20261017-9bq0",
+   "text": "run-machine: cannot be read as its part, triage#1.propose-config#1.propose-config#1 answered other than its #:part-structure: \"yes\"",
+   "notes": "What arrived is the answer's text, as Racket prints it. The machine ends its cycle with a user message carrying the message, and asks its model again in the next cycle.",
+   "covers": [
+    "F-20261124-fhqm §68"
+   ]
+  },
+  {
+   "id": "UI-5bjc",
+   "title": "A process plan position holding a value it does not take",
+   "from": "MSG-20261025-5bjc",
+   "text": "process plan validation: SLOT holds WHAT; found: \"https://api.anthropic.com\" at (llm-machine 'extract in triage, requires)",
+   "notes": "A resident planner's workcell pairs with \"a workcell reporting one result, named or written in place\", under \"(resident-planner watcher, …)\", and the workcell it holds pairs as any workcell's. One sentence refuses at both moments: with the complaining form's prefix and a source location where a module is compiled, and from a value path at release, where a facility's declaration of its resident planner is read.",
+   "covers": [
+    "F-20261124-fhqm §69"
+   ]
+  },
+  {
+   "id": "UI-ha0v",
+   "title": "A resident planner addressed to a workstation that fills a role",
+   "from": "MSG-20261029-ha0v",
+   "text": "production plan validation: a resident planner is addressed to a workstation that fills no role of another workstation; found: looked-over.writing-up-looked-over.look-over, filling the inspection role of looked-over.writing-up-looked-over",
+   "notes": "The found: field names the workstation by its address, then the role it fills and the workstation whose role that is, by its address.",
+   "covers": [
+    "F-20261124-04jd §14"
+   ]
+  }
+ ],
+ "uc_changes": [
+  {
+   "use_case": "defrp",
+   "where": "step",
+   "key": "1",
+   "text": "Operator writes define-resident-planner with a word and the one workcell that is the planner, named or written in place (DD-A1, IO-A1).",
+   "cites": [
+    "DD-A1",
+    "IO-A1"
+   ],
+   "covers": [
+    "F-20261124-fhqm §1"
+   ]
+  },
+  {
+   "use_case": "defrp",
+   "where": "step",
+   "key": "2",
+   "text": "Stone validates the resident planner where it is written (DD-A1).",
+   "cites": [
+    "DD-A1"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "defrp",
+   "where": "extension",
+   "key": "2a",
+   "text": "The resident planner is written with no workcell, or with a second :: Stone refuses it (DD-A1, UI-2x4b).",
+   "cites": [
+    "DD-A1",
+    "UI-2x4b"
+   ],
+   "covers": [
+    "F-20261124-fhqm §2"
+   ]
+  },
+  {
+   "use_case": "defrp",
+   "where": "extension",
+   "key": "2b",
+   "text": "The planner's position names, or holds written in place, other than a workcell reporting one result :: Stone refuses the resident planner (DD-A1, UI-8aj2).",
+   "cites": [
+    "DD-A1",
+    "UI-8aj2"
+   ],
+   "covers": [
+    "F-20261124-fhqm §3"
+   ]
+  },
+  {
+   "use_case": "defrp",
+   "where": "extension",
+   "key": "2c",
+   "text": "The planner's position holds other than a name :: Stone refuses the resident planner (DD-A1, UI-5bjc).",
+   "cites": [
+    "DD-A1",
+    "UI-5bjc"
+   ],
+   "covers": [
+    "F-20261124-fhqm §69"
+   ]
+  },
+  {
+   "use_case": "defrp",
+   "where": "extension",
+   "key": "2d",
+   "text": "It is written with a keyword :: the plan language refuses it (DD-A1, UI-5tef).",
+   "cites": [
+    "DD-A1",
+    "UI-5tef"
+   ],
+   "covers": [
+    "F-20261124-fhqm §58"
+   ]
+  },
+  {
+   "use_case": "defrp",
+   "where": "extension",
+   "key": "2e",
+   "text": "It names a workcell, or its workcell applies one, that no form above it defines :: Stone refuses the resident planner (DD-A1, UI-vmn4).",
+   "cites": [
+    "DD-A1",
+    "UI-vmn4"
+   ],
+   "covers": [
+    "F-20261124-fhqm §64",
+    "F-20261124-fhqm §65"
+   ]
+  },
+  {
+   "use_case": "defrp",
+   "where": "variation",
+   "key": "1",
+   "text": "The planner's workcell decides by a deterministic machine, whose #:fn builds its answer (IO-A4), or by a structured LLM machine declaring resident-planner-part (IO-A5).",
+   "cites": [
+    "IO-A4",
+    "IO-A5",
+    "DD-A3"
+   ],
+   "covers": [
+    "F-20261124-fhqm §18",
+    "F-20261124-fhqm §19"
+   ]
+  },
+  {
+   "use_case": "defrp",
+   "where": "variation",
+   "key": "1",
+   "text": "The planner's workcell is a workstation with an inspection and, optionally, a diagnosis (BR-A33).",
+   "cites": [
+    "BR-A33"
+   ],
+   "covers": [
+    "F-20261025-7c4f §1"
+   ]
+  },
+  {
+   "use_case": "defrp",
+   "where": "variation",
+   "key": "1",
+   "text": "A machine within the planner's workcell reads stone-goal, stone-as-built, stone-running-totals or stone-refused-revises (DD-A5).",
+   "cites": [
+    "DD-A5"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "1a",
+   "text": "(as drafted) now names Define a resident planner 2a (DD-A1, UI-2x4b).",
+   "cites": [
+    "DD-A1",
+    "UI-2x4b"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "1b",
+   "text": "(as drafted) now names Define a resident planner 2b (DD-A1, UI-8aj2).",
+   "cites": [
+    "DD-A1",
+    "UI-8aj2"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "1c",
+   "text": "(as drafted) now names Define a resident planner 2c, 2d, 2e (DD-A1, UI-5bjc, UI-5tef, UI-vmn4).",
+   "cites": [
+    "DD-A1",
+    "UI-5bjc",
+    "UI-5tef",
+    "UI-vmn4"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4d",
+   "text": "The workcell is within a map, filter, reduce or loop :: Stone refuses the release (DD-A6, UI-pcey); the Operator addresses the workcell around it.",
+   "cites": [
+    "DD-A6",
+    "UI-pcey"
+   ],
+   "covers": [
+    "F-20261124-fhqm §4"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4e",
+   "text": "The address is a structured LLM machine's or an LLM inspector's :: Stone refuses the release (DD-A6, UI-8zk3).",
+   "cites": [
+    "DD-A6",
+    "UI-8zk3"
+   ],
+   "covers": [
+    "F-20261124-fhqm §5",
+    "F-20261124-04jd §15"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "4f",
+   "text": "The workstation fills another workstation's role :: Stone refuses the release (DD-A6, UI-ha0v).",
+   "cites": [
+    "DD-A6",
+    "UI-ha0v"
+   ],
+   "covers": [
+    "F-20261124-04jd §14"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "step",
+   "key": "5",
+   "text": "Operator declares the max revise for that word (DD-A2, IO-A2).",
+   "cites": [
+    "DD-A2",
+    "IO-A2"
+   ],
+   "covers": [
+    "F-20261124-fhqm §51"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "5a",
+   "text": "The max revise is not written, is written twice for one word, names a word no resident planner is addressed under, or is other than a whole number from 0 :: Stone refuses the production plan where it is written, and the release (DD-A2, UI-20ap, UI-yx5b, UI-01gq).",
+   "cites": [
+    "DD-A2",
+    "UI-20ap",
+    "UI-yx5b",
+    "UI-01gq"
+   ],
+   "covers": [
+    "F-20261124-fhqm §53",
+    "F-20261124-fhqm §55",
+    "F-20261124-fhqm §56",
+    "F-20261124-fhqm §57",
+    "F-20261124-fhqm §59",
+    "F-20261124-fhqm §60",
+    "F-20261124-fhqm §61",
+    "F-20261124-fhqm §62"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "extension",
+   "key": "6a",
+   "text": "No interlock is addressed to the planner's word :: the planner spends on a ledger of its own, which an interlock addressed to a workcell of the work does not read (BR-A28, BR-A30).",
+   "cites": [
+    "BR-A28",
+    "BR-A30"
+   ],
+   "covers": [
+    "F-20261124-fhqm §48"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "variation",
+   "key": "4",
+   "text": "One resident planner is addressed under two words (BR-A29).",
+   "cites": [
+    "BR-A29"
+   ],
+   "covers": [
+    "F-20261124-fhqm §49"
+   ]
+  },
+  {
+   "use_case": "RP",
+   "where": "variation",
+   "key": "4",
+   "text": "Addressed to a workcell whose routing a process plan writes (BR-A1), or to a workstation (BR-A35, BR-A39).",
+   "cites": [
+    "BR-A1",
+    "BR-A35",
+    "BR-A39"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "RP",
+   "where": "variation",
+   "key": "6",
+   "text": "A tokens interlock (BR-A30) or a revisions interlock (BR-A31) is addressed to the planner's word.",
+   "cites": [
+    "BR-A30",
+    "BR-A31"
+   ],
+   "covers": [
+    "F-20261124-fhqm §50"
+   ]
+  },
+  {
+   "use_case": "m8c4",
+   "where": "extension",
+   "key": "2d",
+   "text": "A machine no resident planner's workcell encloses reads stone-goal, stone-as-built, stone-running-totals or stone-refused-revises :: Stone refuses the plan (DD-A5, UI-c528).",
+   "cites": [
+    "DD-A5",
+    "UI-c528"
+   ],
+   "covers": [
+    "F-20261124-fhqm §16"
+   ]
+  },
+  {
+   "use_case": "4cwz",
+   "where": "extension",
+   "key": "5d",
+   "text": "(as drafted) A resident planner's consultation is due :: Stone consults the resident planner (Consult a resident planner); rejoin at 5, or the job fails or is held as that use case ends.",
+   "cites": [],
+   "covers": []
+  },
+  {
+   "use_case": "consult",
+   "where": "trigger",
+   "key": "trigger",
+   "text": "A consultation of a resident planner falls due (BR-A1, BR-A2, BR-A34 to BR-A38).",
+   "cites": [
+    "BR-A1",
+    "BR-A2",
+    "BR-A34",
+    "BR-A35",
+    "BR-A36",
+    "BR-A37",
+    "BR-A38"
+   ],
+   "covers": [
+    "F-20261124-fhqm §6",
+    "F-20261124-fhqm §7",
+    "F-20261124-04jd §1",
+    "F-20261124-04jd §2",
+    "F-20261124-04jd §3",
+    "F-20261124-04jd §4",
+    "F-20261124-04jd §5",
+    "F-20261124-04jd §6"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "step",
+   "key": "1",
+   "text": "Stone starts nothing further within the workcell the planner is addressed to (BR-A3), and starts the planner's workcell on its first task of the consultation (BR-A5, DD-A7).",
+   "cites": [
+    "BR-A3",
+    "BR-A5",
+    "DD-A7",
+    "IO-A6"
+   ],
+   "covers": [
+    "F-20261124-fhqm §8",
+    "F-20261124-fhqm §11"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "1a",
+   "text": "Another planner's consultation is under way :: this one waits, and starts in the order it fell due once that one has ended and any revision entry it made is appended (BR-A4).",
+   "cites": [
+    "BR-A4"
+   ],
+   "covers": [
+    "F-20261124-fhqm §9",
+    "F-20261124-fhqm §10"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "1b",
+   "text": "The job fails or is held as the consultation falls due :: Stone does not start it; it is made at that seam when the job is next released, before anything further in its workcell starts (Recover a job whose process died partway 3e).",
+   "cites": [],
+   "covers": [
+    "F-20261124-dr0m §1"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "step",
+   "key": "2",
+   "text": "Stone gives the machines within the planner's workcell what they read (DD-A5, BR-A6 to BR-A9, IO-A7).",
+   "cites": [
+    "DD-A5",
+    "BR-A6",
+    "BR-A7",
+    "BR-A8",
+    "BR-A9",
+    "IO-A7"
+   ],
+   "covers": [
+    "F-20261124-fhqm §12",
+    "F-20261124-fhqm §13",
+    "F-20261124-fhqm §14",
+    "F-20261124-fhqm §15"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "step",
+   "key": "3",
+   "text": "The planner's workcell produces ok as the part of its success (DD-A3, IO-A3).",
+   "cites": [
+    "DD-A3",
+    "IO-A3"
+   ],
+   "covers": [
+    "F-20261124-fhqm §17"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "step",
+   "key": "4",
+   "text": "Stone ends the consultation and journals an assess entry.",
+   "cites": [],
+   "covers": [
+    "F-20261124-fhqm §42"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "step",
+   "key": "5",
+   "text": "Stone carries on the workcell the planner is addressed to, under the revision the consultation made where it made one.",
+   "cites": [],
+   "covers": [
+    "F-20261124-fhqm §47"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a",
+   "text": "The planner's workcell produces a revise (DD-A3) :: Stone counts it toward revisions (BR-A25) and:",
+   "cites": [
+    "DD-A3",
+    "BR-A25"
+   ],
+   "covers": [
+    "F-20261124-fhqm §44"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a1",
+   "text": "Stone lets the work running beside the planner's workcell finish, starting nothing else (BR-A10).",
+   "cites": [
+    "BR-A10"
+   ],
+   "covers": [
+    "F-20261124-fhqm §23"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a2",
+   "text": "Stone checks the revise in five stages (DD-A8, BR-A11): the revise itself (DD-A4), against the job's tree (BR-A12, BR-A13), loading the revised plan (BR-A14), the process plan validator (BR-A15), and against the active revision, the production plan and the journal (BR-A16 to BR-A20, DD-A6).",
+   "cites": [
+    "DD-A8",
+    "BR-A11",
+    "DD-A4",
+    "BR-A12",
+    "BR-A13",
+    "BR-A14",
+    "BR-A15",
+    "BR-A16",
+    "BR-A17",
+    "BR-A18",
+    "BR-A19",
+    "BR-A20",
+    "DD-A6"
+   ],
+   "covers": [
+    "F-20261124-fhqm §24",
+    "F-20261124-fhqm §25"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a3",
+   "text": "Stone accepts the revise: it ends the consultation, then appends the revision entry, publishes the running totals (BR-A25), and runs the job under the revision it names from then; rejoin at 5.",
+   "cites": [
+    "BR-A25"
+   ],
+   "covers": [
+    "F-20261124-fhqm §43"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a2a",
+   "text": "The revise is refused, and the max revise allows another (BR-A32) :: Stone enters every failure found in one refusal (DD-A8), appends one refused-revise entry (BR-A21) before the refusal reaches the planner, takes the task as scrap (BR-A22), makes the refusal a failure of that task (BR-A23) and reworks the planner's workcell (BR-A24); back to 3.",
+   "cites": [
+    "BR-A32",
+    "DD-A8",
+    "BR-A21",
+    "BR-A22",
+    "BR-A23",
+    "BR-A24"
+   ],
+   "covers": [
+    "F-20261124-fhqm §38",
+    "F-20261124-fhqm §39",
+    "F-20261124-fhqm §40",
+    "F-20261124-fhqm §41",
+    "F-20261025-7c4f §2",
+    "F-20261025-7c4f §3"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3a2b",
+   "text": "The revise is refused once the planner's count has reached its max revise (BR-A32) :: Stone appends the refused-revise entry, ends the consultation with a failure, its part the refusal's text, and fails the job, the fail entry naming the consultation (DD-A7, IO-A6). The use case ends in failure.",
+   "cites": [
+    "BR-A32",
+    "BR-A21",
+    "DD-A7",
+    "IO-A6"
+   ],
+   "covers": [
+    "F-20261124-fhqm §40",
+    "F-20261124-fhqm §54"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3b",
+   "text": "The planner's workcell reports a success whose part is neither ok nor a revise :: Stone ends the release (DD-A3, UI-129y).",
+   "cites": [
+    "DD-A3",
+    "UI-129y"
+   ],
+   "covers": [
+    "F-20261124-fhqm §21"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3c",
+   "text": "The planner's workcell reports a failure :: Stone fails the job. The use case ends in failure.",
+   "cites": [],
+   "covers": [
+    "F-20261124-fhqm §22"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3d",
+   "text": "The planner's workcell is a workstation with an inspection, and the inspection rejects the ok or the revise its primary produces :: Stone reworks the primary; nothing is checked and nothing journalled for the consultation (BR-A33); back to 3.",
+   "cites": [
+    "BR-A33"
+   ],
+   "covers": [
+    "F-20261025-7c4f §1"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "3e",
+   "text": "A structured LLM machine declaring resident-planner-part gets an answer that parses as neither an ok nor a revise :: its conversation gains a user message carrying UI-9bq0, and its next cycle asks its model again (IO-A5).",
+   "cites": [
+    "IO-A5",
+    "UI-9bq0"
+   ],
+   "covers": [
+    "F-20261124-fhqm §68"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "5a",
+   "text": "The planner is addressed to a workstation, its revise was accepted, and every role is defined as before :: the workstation carries on from the seam under the new revision; its attempt carries on, every task within it stands, and its reworks stay as counted (BR-A40).",
+   "cites": [
+    "BR-A40"
+   ],
+   "covers": [
+    "F-20261124-04jd §8"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "5b",
+   "text": "The planner is addressed to a workstation, its revise was accepted, and a role is not defined as before :: Stone takes every attempt's tasks as scrap and starts the workstation over under the next number (BR-A40, BR-A41, BR-A42); at the consultation at the workstation's end, it starts over instead of its result entering the as-built.",
+   "cites": [
+    "BR-A40",
+    "BR-A41",
+    "BR-A42"
+   ],
+   "covers": [
+    "F-20261124-04jd §9",
+    "F-20261124-04jd §10",
+    "F-20261124-04jd §11",
+    "F-20261124-04jd §13"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "*a",
+   "text": "A breach lands at the checkpoint where the planner's workcell produced a revise Stone accepts :: Stone holds the job once the revision entry is appended (BR-A27; Hold the job at a breach).",
+   "cites": [
+    "BR-A27",
+    "BR-A30",
+    "BR-A31"
+   ],
+   "covers": [
+    "F-20261124-fhqm §46"
+   ]
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "*b",
+   "text": "The process dies during the consultation :: on the next release the consultation resumes or is scrap (Recover a job whose process died partway 3f to 3l).",
+   "cites": [
+    "BR-A44",
+    "BR-A46"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "consult",
+   "where": "extension",
+   "key": "*c",
+   "text": "The task of a workcell the planner is addressed to, or stands within, fails while the consultation is under way :: Stone halts each machine running within the planner's workcell at its next checkpoint and journals each halt naming the machine, the same entry whatever halted the machine; the halted consultation is WIP (BR-A49, BR-A50), and scrap once a later task of that workcell reaches its seam, where consultation 1 of that task is made (BR-A51).",
+   "cites": [
+    "BR-A49",
+    "BR-A50",
+    "BR-A51"
+   ],
+   "covers": [
+    "F-20261124-dr0m §10",
+    "F-20261124-dr0m §11",
+    "F-20261124-dr0m §12"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3e",
+   "text": "A consultation fell due as the job failed or was held :: Stone makes it at that seam, before anything further in its workcell starts.",
+   "cites": [],
+   "covers": [
+    "F-20261124-dr0m §1"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3f",
+   "text": "The journal holds a consultation's end, its assess entry or its revision entry :: Stone does not consult the planner again about that seam (BR-A43).",
+   "cites": [
+    "BR-A43"
+   ],
+   "covers": [
+    "F-20261124-dr0m §2"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3g",
+   "text": "The journal shows a consultation begun and not ended, and it can resume (BR-A44) :: Stone resumes it, keeping its number and its refused revises, each machine within the planner's workcell restored from its checkpoint; before the planner's workcell runs, Stone holds its count to the production plan's max revise, and fails the job with the last refused revise where that allows no other (BR-A45).",
+   "cites": [
+    "BR-A44",
+    "BR-A45",
+    "BR-A49"
+   ],
+   "covers": [
+    "F-20261124-dr0m §3",
+    "F-20261124-dr0m §7"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3h",
+   "text": "A planner's last refused revise is journalled and has not reached its workcell :: Stone reworks the planner's workcell with it (BR-A23).",
+   "cites": [
+    "BR-A23"
+   ],
+   "covers": [
+    "F-20261124-dr0m §4"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3i",
+   "text": "A revise was accepted and its revision entry never appended, and nothing its consultation rests on has changed (BR-A44) :: Stone checks that revise again, as the planner's workcell produced it, against the active revision, before anything further in the planner's workcell starts and before the interlocks are checked at that release; where a breach is found, Stone holds the job once the revision entry is appended (BR-A27).",
+   "cites": [
+    "BR-A44",
+    "BR-A27",
+    "DD-A8"
+   ],
+   "covers": [
+    "F-20261124-dr0m §5",
+    "F-20261124-dr0m §6"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3j",
+   "text": "A machine within a planner's workcell faulted when the job was last released :: Stone consults the planner again at that seam.",
+   "cites": [],
+   "covers": [
+    "F-20261124-dr0m §8"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3k",
+   "text": "The journal shows a consultation begun and not ended, and it cannot resume :: it is scrap (BR-A46); when its seam is reached again within the same task, Stone makes a new consultation there, taking the next number, no refused revise counted (BR-A48).",
+   "cites": [
+    "BR-A46",
+    "BR-A48"
+   ],
+   "covers": [
+    "F-20261124-dr0m §13",
+    "F-20261124-dr0m §14",
+    "F-20261124-dr0m §15"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3l",
+   "text": "A consultation was halted when a workcell's task failed, and a later task of that workcell reaches its seam :: Stone makes consultation 1 of that task there, and the halted consultation is scrap (BR-A51).",
+   "cites": [
+    "BR-A51"
+   ],
+   "covers": [
+    "F-20261124-dr0m §12"
+   ]
+  },
+  {
+   "use_case": "p4xb",
+   "where": "extension",
+   "key": "3m",
+   "text": "A consultation's failure at the max revise failed the job :: where the new release's max revise allows a revise beyond those it counted, Stone makes a new consultation at its seam, taking the next number and counting them; where it allows none, Stone makes no consultation and the same failure fails the job again (BR-A47).",
+   "cites": [
+    "BR-A47"
+   ],
+   "covers": [
+    "F-20261124-dr0m §16",
+    "F-20261124-dr0m §17"
+   ]
+  },
+  {
+   "use_case": "v8a9",
+   "where": "extension",
+   "key": "1d",
+   "text": "The job failed at a resident planner's max revise :: the fail entry names the consultation (IO-A6); the Operator raises the max revise for the planner's word, or corrects what the planner's workcell reads, and releases again (BR-A47).",
+   "cites": [
+    "IO-A6",
+    "BR-A47"
+   ],
+   "covers": []
+  },
+  {
+   "use_case": "es68",
+   "where": "extension",
+   "key": "2c",
+   "text": "(extended) The edit changed a role of a workstation a resident planner is addressed to, or what the machine in that role reads :: every attempt's tasks are scrap and the workstation starts over under the next number, its max rework counted afresh (BR-A40).",
+   "cites": [
+    "BR-A40"
+   ],
+   "covers": [
+    "F-20261124-04jd §16"
+   ]
+  },
+  {
+   "use_case": "es68",
+   "where": "extension",
+   "key": "2e",
+   "text": "The edit changed what a consultation begun and not ended rests on :: that consultation is scrap (BR-A46).",
+   "cites": [
+    "BR-A46"
+   ],
+   "covers": [
+    "F-20261124-dr0m §13"
+   ]
+  },
+  {
+   "use_case": "7va0",
+   "where": "extension",
+   "key": "1a",
+   "text": "(extended) A revision diff is asked for against a revised plan that fails loading, the process plan validator, or the check against the active revision, the production plan and the journal :: Stone refuses the revision diff with every failure found, and diffs nothing (BR-A14 to BR-A19).",
+   "cites": [
+    "BR-A14",
+    "BR-A15",
+    "BR-A16",
+    "BR-A18",
+    "BR-A19"
+   ],
+   "covers": [
+    "F-20261124-fhqm §37"
+   ]
+  }
+ ],
+ "new_use_cases": [],
+ "mapping": {
+  "F-20261124-fhqm §1": [
+   "DD-A1",
+   "IO-A1",
+   "uc:defrp 1"
+  ],
+  "F-20261124-fhqm §2": [
+   "DD-A1",
+   "UI-2x4b",
+   "uc:defrp 2a"
+  ],
+  "F-20261124-fhqm §3": [
+   "DD-A1",
+   "UI-8aj2",
+   "uc:defrp 2b"
+  ],
+  "F-20261124-fhqm §4": [
+   "DD-A6",
+   "UI-pcey",
+   "uc:RP 4d"
+  ],
+  "F-20261124-fhqm §5": [
+   "DD-A6",
+   "UI-8zk3",
+   "uc:RP 4e"
+  ],
+  "F-20261124-fhqm §6": [
+   "BR-A1",
+   "uc:consult trigger"
+  ],
+  "F-20261124-fhqm §7": [
+   "BR-A2",
+   "uc:consult trigger"
+  ],
+  "F-20261124-fhqm §8": [
+   "BR-A3",
+   "uc:consult 1"
+  ],
+  "F-20261124-fhqm §9": [
+   "BR-A4",
+   "uc:consult 1a"
+  ],
+  "F-20261124-fhqm §10": [
+   "BR-A4",
+   "uc:consult 1a"
+  ],
+  "F-20261124-fhqm §11": [
+   "BR-A5",
+   "DD-A7",
+   "IO-A6",
+   "uc:consult 1"
+  ],
+  "F-20261124-fhqm §12": [
+   "BR-A6",
+   "DD-A5",
+   "uc:consult 2"
+  ],
+  "F-20261124-fhqm §13": [
+   "BR-A7",
+   "DD-A5",
+   "IO-A7",
+   "uc:consult 2"
+  ],
+  "F-20261124-fhqm §14": [
+   "BR-A8",
+   "DD-A5",
+   "IO-A7",
+   "uc:consult 2"
+  ],
+  "F-20261124-fhqm §15": [
+   "BR-A9",
+   "DD-A5",
+   "IO-A7",
+   "uc:consult 2"
+  ],
+  "F-20261124-fhqm §16": [
+   "DD-A5",
+   "UI-c528",
+   "uc:m8c4 2d"
+  ],
+  "F-20261124-fhqm §17": [
+   "DD-A3",
+   "IO-A3",
+   "uc:consult 3"
+  ],
+  "F-20261124-fhqm §18": [
+   "IO-A4",
+   "uc:defrp 1"
+  ],
+  "F-20261124-fhqm §19": [
+   "IO-A5",
+   "uc:defrp 1"
+  ],
+  "F-20261124-fhqm §20": [
+   "DD-A3",
+   "IO-A3"
+  ],
+  "F-20261124-fhqm §21": [
+   "uc:consult 3b",
+   "DD-A3",
+   "UI-129y"
+  ],
+  "F-20261124-fhqm §22": [
+   "uc:consult 3c"
+  ],
+  "F-20261124-fhqm §23": [
+   "BR-A10",
+   "uc:consult 3a1"
+  ],
+  "F-20261124-fhqm §24": [
+   "uc:consult 3a2",
+   "DD-A8"
+  ],
+  "F-20261124-fhqm §25": [
+   "BR-A11",
+   "uc:consult 3a2"
+  ],
+  "F-20261124-fhqm §26": [
+   "DD-A4",
+   "UI-5bsh"
+  ],
+  "F-20261124-fhqm §27": [
+   "DD-A4",
+   "UI-c7ct"
+  ],
+  "F-20261124-fhqm §28": [
+   "DD-A4",
+   "UI-z7rx",
+   "UI-7t55"
+  ],
+  "F-20261124-fhqm §29": [
+   "DD-A4",
+   "UI-qc6f"
+  ],
+  "F-20261124-fhqm §30": [
+   "BR-A12",
+   "UI-g84k"
+  ],
+  "F-20261124-fhqm §31": [
+   "BR-A13",
+   "UI-ykr0"
+  ],
+  "F-20261124-fhqm §32": [
+   "BR-A14"
+  ],
+  "F-20261124-fhqm §33": [
+   "BR-A15"
+  ],
+  "F-20261124-fhqm §34": [
+   "BR-A16",
+   "UI-4k8r"
+  ],
+  "F-20261124-fhqm §35": [
+   "BR-A18",
+   "UI-yx5b"
+  ],
+  "F-20261124-fhqm §36": [
+   "BR-A19",
+   "UI-vwnx"
+  ],
+  "F-20261124-fhqm §37": [
+   "uc:7va0 1a"
+  ],
+  "F-20261124-fhqm §38": [
+   "DD-A8",
+   "uc:consult 3a2a"
+  ],
+  "F-20261124-fhqm §39": [
+   "BR-A21",
+   "BR-A22",
+   "uc:consult 3a2a"
+  ],
+  "F-20261124-fhqm §40": [
+   "uc:consult 3a2a",
+   "uc:consult 3a2b"
+  ],
+  "F-20261124-fhqm §41": [
+   "BR-A23",
+   "IO-A7",
+   "uc:consult 3a2a"
+  ],
+  "F-20261124-fhqm §42": [
+   "uc:consult 4"
+  ],
+  "F-20261124-fhqm §43": [
+   "uc:consult 3a3"
+  ],
+  "F-20261124-fhqm §44": [
+   "BR-A25",
+   "DD-A9",
+   "IO-A8",
+   "uc:consult 3a"
+  ],
+  "F-20261124-fhqm §45": [
+   "BR-A26"
+  ],
+  "F-20261124-fhqm §46": [
+   "BR-A27",
+   "uc:consult *a"
+  ],
+  "F-20261124-fhqm §47": [
+   "uc:consult 5"
+  ],
+  "F-20261124-fhqm §48": [
+   "BR-A28",
+   "uc:RP 6a"
+  ],
+  "F-20261124-fhqm §49": [
+   "BR-A29",
+   "uc:RP 4"
+  ],
+  "F-20261124-fhqm §50": [
+   "BR-A30",
+   "BR-A31",
+   "uc:RP 6"
+  ],
+  "F-20261124-fhqm §51": [
+   "DD-A2",
+   "IO-A2",
+   "uc:RP 5"
+  ],
+  "F-20261124-fhqm §52": [
+   "BR-A32"
+  ],
+  "F-20261124-fhqm §53": [
+   "DD-A2",
+   "UI-20ap",
+   "uc:RP 5a"
+  ],
+  "F-20261124-fhqm §54": [
+   "uc:consult 3a2b",
+   "DD-A7",
+   "IO-A6"
+  ],
+  "F-20261124-fhqm §55": [
+   "DD-A2",
+   "UI-yx5b",
+   "uc:RP 5a"
+  ],
+  "F-20261124-fhqm §56": [
+   "DD-A2",
+   "UI-01gq",
+   "uc:RP 5a"
+  ],
+  "F-20261124-fhqm §57": [
+   "DD-A2",
+   "UI-20ap",
+   "uc:RP 5a"
+  ],
+  "F-20261124-fhqm §58": [
+   "DD-A1",
+   "UI-5tef",
+   "uc:defrp 2d"
+  ],
+  "F-20261124-fhqm §59": [
+   "DD-A2",
+   "UI-yx5b",
+   "uc:RP 5a"
+  ],
+  "F-20261124-fhqm §60": [
+   "DD-A2",
+   "UI-01gq",
+   "uc:RP 5a"
+  ],
+  "F-20261124-fhqm §61": [
+   "DD-A2",
+   "UI-20ap",
+   "uc:RP 5a"
+  ],
+  "F-20261124-fhqm §62": [
+   "DD-A2",
+   "UI-20ap",
+   "uc:RP 5a"
+  ],
+  "F-20261124-fhqm §63": [
+   "BR-A15",
+   "UI-bdr0"
+  ],
+  "F-20261124-fhqm §64": [
+   "DD-A1",
+   "UI-vmn4",
+   "uc:defrp 2e"
+  ],
+  "F-20261124-fhqm §65": [
+   "DD-A1",
+   "UI-vmn4",
+   "uc:defrp 2e"
+  ],
+  "F-20261124-fhqm §66": [
+   "UI-4k8r"
+  ],
+  "F-20261124-fhqm §67": [
+   "BR-A17"
+  ],
+  "F-20261124-fhqm §68": [
+   "IO-A5",
+   "UI-9bq0",
+   "uc:consult 3e",
+   "leftover"
+  ],
+  "F-20261124-fhqm §69": [
+   "DD-A1",
+   "UI-5bjc",
+   "uc:defrp 2c"
+  ],
+  "F-20261124-fhqm §70": [
+   "DD-A6",
+   "UI-pcey"
+  ],
+  "F-20261124-04jd §1": [
+   "BR-A34",
+   "uc:consult trigger"
+  ],
+  "F-20261124-04jd §2": [
+   "BR-A35",
+   "uc:consult trigger"
+  ],
+  "F-20261124-04jd §3": [
+   "BR-A36",
+   "uc:consult trigger"
+  ],
+  "F-20261124-04jd §4": [
+   "BR-A37",
+   "uc:consult trigger"
+  ],
+  "F-20261124-04jd §5": [
+   "BR-A38",
+   "uc:consult trigger"
+  ],
+  "F-20261124-04jd §6": [
+   "BR-A38",
+   "uc:consult trigger"
+  ],
+  "F-20261124-04jd §7": [
+   "BR-A39"
+  ],
+  "F-20261124-04jd §8": [
+   "BR-A40",
+   "uc:consult 5a"
+  ],
+  "F-20261124-04jd §9": [
+   "BR-A40",
+   "uc:consult 5b"
+  ],
+  "F-20261124-04jd §10": [
+   "BR-A41",
+   "uc:consult 5b"
+  ],
+  "F-20261124-04jd §11": [
+   "BR-A42",
+   "uc:consult 5b"
+  ],
+  "F-20261124-04jd §12": [
+   "BR-A20"
+  ],
+  "F-20261124-04jd §13": [
+   "uc:consult 5b"
+  ],
+  "F-20261124-04jd §14": [
+   "DD-A6",
+   "UI-ha0v",
+   "uc:RP 4f"
+  ],
+  "F-20261124-04jd §15": [
+   "DD-A6",
+   "UI-8zk3",
+   "uc:RP 4e"
+  ],
+  "F-20261124-04jd §16": [
+   "uc:es68 2c"
+  ],
+  "F-20261025-7c4f §1": [
+   "BR-A33",
+   "uc:defrp 1",
+   "uc:consult 3d"
+  ],
+  "F-20261025-7c4f §2": [
+   "BR-A23",
+   "uc:consult 3a2a"
+  ],
+  "F-20261025-7c4f §3": [
+   "BR-A24",
+   "uc:consult 3a2a"
+  ],
+  "F-20261124-dr0m §1": [
+   "uc:consult 1b",
+   "uc:p4xb 3e"
+  ],
+  "F-20261124-dr0m §2": [
+   "BR-A43",
+   "uc:p4xb 3f"
+  ],
+  "F-20261124-dr0m §3": [
+   "BR-A44",
+   "uc:p4xb 3g"
+  ],
+  "F-20261124-dr0m §4": [
+   "uc:p4xb 3h"
+  ],
+  "F-20261124-dr0m §5": [
+   "uc:p4xb 3i"
+  ],
+  "F-20261124-dr0m §6": [
+   "BR-A27",
+   "uc:p4xb 3i"
+  ],
+  "F-20261124-dr0m §7": [
+   "BR-A45",
+   "uc:p4xb 3g"
+  ],
+  "F-20261124-dr0m §8": [
+   "uc:p4xb 3j"
+  ],
+  "F-20261124-dr0m §9": [
+   "BR-A49"
+  ],
+  "F-20261124-dr0m §10": [
+   "uc:consult *c"
+  ],
+  "F-20261124-dr0m §11": [
+   "BR-A50",
+   "IO-A8",
+   "uc:consult *c"
+  ],
+  "F-20261124-dr0m §12": [
+   "BR-A51",
+   "uc:consult *c",
+   "uc:p4xb 3l"
+  ],
+  "F-20261124-dr0m §13": [
+   "BR-A46",
+   "uc:p4xb 3k",
+   "uc:es68 2e"
+  ],
+  "F-20261124-dr0m §14": [
+   "BR-A46",
+   "uc:p4xb 3k"
+  ],
+  "F-20261124-dr0m §15": [
+   "BR-A48",
+   "uc:p4xb 3k"
+  ],
+  "F-20261124-dr0m §16": [
+   "BR-A47",
+   "uc:p4xb 3m"
+  ],
+  "F-20261124-dr0m §17": [
+   "BR-A47",
+   "uc:p4xb 3m"
+  ]
+ },
+ "leftover": [
+  {
+   "covers": "F-20261124-fhqm §68",
+   "why": "Its subject is stone-NAME-structure-output, the second of the two LLM machines ADR-20261116-ajq2 builds a structured LLM machine from. What it requires of the answer fits IO-A5 and UI-9bq0, and is mapped there; the name of the machine that does the parsing is realization and belongs to that architectural decision."
+  },
+  {
+   "covers": "F-20261124-fhqm §47",
+   "why": "Mapped to Consult a resident planner step 5. How the workcell carries on (dig's task reused in triage#1.investigation#2, summarise and tally run there) is ADR-20261123-fkr2's and F-20261125-2v99's, external here; the requirement's one example shows the fold, and has no home in a step."
+  }
+ ],
+ "external_types": [
+  "Word",
+  "Name",
+  "Address",
+  "Workcell",
+  "Workstation",
+  "MachineInstance",
+  "ProcessPlan",
+  "Goal",
+  "ResultEntry",
+  "RunningTotal",
+  "RefusedReviseEntry",
+  "AssessEntry",
+  "RevisionEntry",
+  "FailEntry",
+  "HaltEntry",
+  "Set"
+ ],
+ "candidates": [
+  {
+   "word": "seam",
+   "checked_against": [
+    "UL-20261122-1mae",
+    "UL-20260816-8vjm",
+    "UL-20260816-0fsj"
+   ],
+   "note": "The features' word for the place between operations where a consultation is made (04jd §3, dr0m throughout). No UL record. Used here as the features use it."
+  },
+  {
+   "word": "reach (of a resident planner)",
+   "checked_against": [
+    "UL-20260816-hs3w",
+    "UL-20260816-6kts"
+   ],
+   "note": "fhqm §34 'outside the planner's reach', 04jd §7 'reaching'. No UL record."
+  },
+  {
+   "word": "refused revise / refused-revise entry",
+   "checked_against": [
+    "UL-20260816-e7s2",
+    "UL-20260816-tcvz",
+    "UL-20261121-rsjq"
+   ],
+   "note": "The features' word for a revise Stone did not accept and its journal entry. UL-20260816-e7s2 defines Revise as a verb, 'to replace a job's active revision with a new revision'; the features also use 'a revise' as a noun for the planner's proposal, which that definition does not cover."
+  },
+  {
+   "word": "what a consultation rests on",
+   "checked_against": [
+    "UL-20261122-1mae"
+   ],
+   "note": "Defined inside dr0m §3. No UL record."
+  },
+  {
+   "word": "start over (a workstation)",
+   "checked_against": [
+    "UL-20260816-ym2f",
+    "UL-20261013-3brv"
+   ],
+   "note": "04jd §9 to §13, §16. Differs from Rework: the attempts are scrap and the max rework counts afresh."
+  },
+  {
+   "word": "defined as before",
+   "checked_against": [
+    "UL-20260917-xcq4",
+    "UL-20261114-3krn"
+   ],
+   "note": "F-20261125-v5k1's phrase; external to these features."
+  },
+  {
+   "word": "running total",
+   "checked_against": [
+    "UL-20260816-7rjg",
+    "UL-20260816-8pxn"
+   ],
+   "note": "Used by fhqm §14, §39, §44, §50 and the stone-running-total event. No UL record; Ledger and Meter are the nearest."
+  },
+  {
+   "word": "job's tree",
+   "checked_against": [
+    "UL-20260816-1aac"
+   ],
+   "note": "fhqm §17, §28, §30. No UL record."
+  },
+  {
+   "word": "stage (of the check of a revise)",
+   "checked_against": [],
+   "note": "fhqm §24, §25, §38. No UL record."
+  },
+  {
+   "word": "planner's answer",
+   "checked_against": [
+    "UL-20260816-33fk",
+    "UL-20260816-g0sx"
+   ],
+   "note": "fhqm §17; ok or a revise. 'ok' itself has no UL record; Assess is the nearest."
+  }
+ ],
+ "notes": "Mapped 106 of 106 requirements (fhqm 70, 04jd 16, 7c4f 3, dr0m 17). Two leftover notes, neither a requirement without another home. No new use case: every interaction fitted Define a resident planner, Have a resident planner assess a workcell, Consult a resident planner, or an extension of p4xb, es68, 7va0, v8a9 and m8c4. Judgement calls. (1) Where a consultation falls due (fhqm §6, §7; 04jd §1 to §6) is written as business rules about the seam, and the consult use case's trigger cites them; they read as trigger conditions as much as rules. (2) The five stages: stage one is absorbed by a refined type (DD-A4), stages two to five are business rules because each compares the revise with something outside it (the job's tree, the active revision, the production plan, the journal). DD-A8 carries the order; BR-A11 the gating. (3) fhqm §53/§62, §55/§59, §56/§60, §57/§61 are four pairs stating one constraint at two moments (where written, at release); each pair folds into DD-A2 and one extension, RP 5a. fhqm §5 and 04jd §15 state one refusal; both fold into DD-A6. (4) Merged: 04jd §5+§6, 04jd §8+§9, dr0m §13+§14, dr0m §16+§17, fhqm §46+dr0m §6, fhqm §41+7c4f §2, fhqm §9+§10, fhqm §33+§63. Split: fhqm §39 (one entry; the task is scrap) and fhqm §50 (tokens; revisions). (5) Examples live only in business rules, so a pure behaviour requirement loses its examples when it becomes a step or extension: fhqm §43 (three cycles carry revision 1, the entry names revision 2), §47 (digger adds tally), dr0m §5 (two examples of a revise checked again against revision 2 and appended as revision 3), dr0m §10 (digger's machine halts, the journal holds a halt naming it). Their facts are not carried anywhere in this output. (6) Examples I built, because the requirement had none, are flagged in each record's questions: BR-A3, BR-A11, BR-A21, BR-A26, BR-A27, BR-A28, BR-A38 (second). BR-A12, BR-A13, BR-A15, BR-A19 carry the message catalog's own example. BR-A8, BR-A9, BR-A14, BR-A41, BR-A42, BR-A43 have no example. (7) Words the features use that have no ubiquitous-language record are listed in candidates and used as the features use them, not marked at each use; I coined none. (8) Order requirements that are neither rule nor shape went into step text: fhqm §40 (the entry is appended before the refusal reaches the planner), §43 (end, then append), dr0m §5 (before the interlocks are checked). The message order of fhqm §66 sits in UI-4k8r's notes. (9) UI-pcey, UI-yx5b and UI-bdr0 are cited for the refusal of a revise (fhqm §70, §35, §63), but their MSG files show only the production plan validation, define-production-plan and process plan validation prefixes; whether a revise: prefix applies is not in the catalog. (10) External: the journal's entries (assess, revision, refused-revise, fail, halt), Address, Workcell, Workstation, ProcessPlan, the running total event, and the rework and fallback of the planner's workcell (F-20261124-gevc, F-20261122-r72t) are other agents'."
+}

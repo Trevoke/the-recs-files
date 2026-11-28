@@ -1,0 +1,33 @@
+## MATCH (u:UseCase) OPTIONAL MATCH (u)-[:HAS_STEP]->(s) OPTIONAL MATCH (u)-[:HAS_EXTENSION]->(e) RETURN u.id AS id, u.title AS t, u.goal_level AS lvl, u.scope AS sc, u.primary_actor AS pa, count(DISTINCT s) AS steps, count(DISTINCT e) AS exts ORDER BY id
+['id', 't', 'lvl', 'sc', 'pa', 'steps', 'exts']
+{'id': 'address-an-interlock-to-a-workcell', 't': 'Address an interlock to a workcell', 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 2, 'exts': 1}
+{'id': 'check-the-interlocks-due', 't': 'Check the interlocks due', 'lvl': 'subfunction', 'sc': None, 'pa': 'Operator (absent)', 'steps': 2, 'exts': 2}
+{'id': 'consult-a-resident-planner', 't': 'Consult a resident planner', 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 5, 'exts': 19}
+{'id': 'declare-a-workcells-max-rework', 't': "Declare a workcell's max rework", 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 2, 'exts': 0}
+{'id': 'decompose-a-problem-into-a-process-plan', 't': 'Decompose a problem into a process plan', 'lvl': 'user goal', 'sc': None, 'pa': 'Planner', 'steps': 6, 'exts': 20}
+{'id': 'define-a-machine', 't': 'Define a machine', 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 0, 'exts': 0}
+{'id': 'define-a-resident-planner', 't': 'Define a resident planner', 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 2, 'exts': 5}
+{'id': 'define-a-workcell', 't': 'Define a workcell', 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 0, 'exts': 0}
+{'id': 'define-a-workstation-that-checks-its-own-work', 't': 'Define a workstation that checks its own work', 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 0, 'exts': 0}
+{'id': 'fix-what-stopped-a-job', 't': 'Fix what stopped a job', 'lvl': 'user goal', 'sc': None, 'pa': 'Operator', 'steps': 5, 'exts': 6}
+{'id': 'get-a-long-job-done-without-watching-it', 't': 'Get a long job done without watching it', 'lvl': 'user goal', 'sc': 'Stone (system, black-box).', 'pa': 'Operator.', 'steps': 6, 'exts': 35}
+{'id': 'give-a-machine-equipment', 't': 'Give a machine equipment', 'lvl': 'subfunction', 'sc': None, 'pa': 'Planner', 'steps': 3, 'exts': 9}
+{'id': 'have-a-resident-planner-assess-a-workcell', 't': 'Have a resident planner assess a workcell', 'lvl': 'user goal', 'sc': 'Stone (system, black-box).', 'pa': 'Operator.', 'steps': 7, 'exts': 16}
+{'id': 'hold-the-job-at-a-breach', 't': 'Hold the job at a breach', 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 3, 'exts': 2}
+{'id': 'interrupt-a-release', 't': 'Interrupt a release', 'lvl': 'subfunction', 'sc': None, 'pa': 'Operator', 'steps': 6, 'exts': 2}
+{'id': 'make-the-next-job-better-than-this-one', 't': 'Make the next job better than this one', 'lvl': 'user goal', 'sc': None, 'pa': 'Reviewer', 'steps': 3, 'exts': 2}
+{'id': 'name-an-allocations-fallback', 't': "Name an allocation's fallback", 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 1, 'exts': 0}
+{'id': 'oversee-a-facility', 't': 'Oversee a facility', 'lvl': 'summary', 'sc': None, 'pa': 'Operator', 'steps': 5, 'exts': 3}
+{'id': 'raise-a-limit-on-a-running-job', 't': 'Raise a limit on a running job', 'lvl': 'subfunction', 'sc': None, 'pa': 'Operator', 'steps': 2, 'exts': 0}
+{'id': 'recover-a-job-whose-process-died-partway', 't': 'Recover a job whose process died partway', 'lvl': 'user goal', 'sc': None, 'pa': 'Operator', 'steps': 4, 'exts': 20}
+{'id': 'resume-a-job-under-a-plan-you-have-since-edited', 't': 'Resume a job under a plan you have since edited', 'lvl': 'user goal', 'sc': None, 'pa': 'Operator', 'steps': 4, 'exts': 8}
+{'id': 'rework-a-workcell', 't': 'Rework a workcell', 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 1, 'exts': 3}
+{'id': 'run-the-same-plan-somewhere-else', 't': 'Run the same plan somewhere else', 'lvl': 'user goal', 'sc': None, 'pa': 'Operator', 'steps': 3, 'exts': 5}
+{'id': 'see-the-job-in-your-own-terms', 't': 'See the job in your own terms', 'lvl': 'user goal', 'sc': None, 'pa': 'Planner, then Operator', 'steps': 3, 'exts': 4}
+{'id': 'see-what-a-revision-would-do-before-releasing-it', 't': 'See what a revision would do before releasing it', 'lvl': 'user goal', 'sc': None, 'pa': 'Operator', 'steps': 4, 'exts': 10}
+{'id': 'start-a-workcell-again-under-its-allocations-fallback', 't': "Start a workcell again under its allocation's fallback", 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 4, 'exts': 2}
+{'id': 'steer-a-machine-while-its-job-runs', 't': 'Steer a machine while its job runs', 'lvl': 'user goal', 'sc': None, 'pa': 'Operator', 'steps': 5, 'exts': 11}
+{'id': 'subscribe-to-what-a-job-publishes', 't': 'Subscribe to what a job publishes', 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 2, 'exts': 3}
+{'id': 'take-a-problem-to-a-complete-job', 't': 'Take a problem to a complete job', 'lvl': 'summary', 'sc': 'Stone (system, black-box).', 'pa': 'the User, who takes on the roles Planner, Operator, Guardian and Reviewer in turn.', 'steps': 5, 'exts': 8}
+{'id': 'write-a-production-plan-for-a-process-plan', 't': 'Write a production plan for a process plan', 'lvl': 'user goal', 'sc': 'Stone (system, black-box).', 'pa': 'Operator.', 'steps': 7, 'exts': 15}
+{'id': 'write-a-workcells-routing', 't': "Write a workcell's routing", 'lvl': 'subfunction', 'sc': None, 'pa': None, 'steps': 0, 'exts': 0}

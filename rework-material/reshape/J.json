@@ -1,0 +1,544 @@
+{
+ "types": [
+  {
+   "id": "DD-J1",
+   "title": "The parts every entry shares: stamp, task address, inputs, result",
+   "lean": "-- External types: opaque here, each another record's.\nopaque JobId : Type            -- job id, as the release names it\nopaque TaskId : Type           -- UL Task id: a UUID v4, one task's across the job log\nopaque TaskAddress : Type      -- UL Task address, written as its text: \"triage#1.screen-work[2]#1.screen\"\nopaque Address : Type          -- UL Address of an instance, written as its text: \"triage.investigate\"\nopaque Name : Type             -- a word of the plan or the facility, written as a JSON string\nopaque Json : Type             -- any JSON value (F-20261105-ek9p)\nopaque Timestamp : Type        -- UTC to the second, \"YYYY-MM-DDTHH:MM:SSZ\"\n\n/-- A number Stone counts: an exact integer is written bare; any other real is\n    written as {\"$num\": its text}, e.g. {\"$num\":\"1/3\"}. -/\ninductive Quantity where\n  | whole (n : Int)\n  | exact (text : String)\n\n/-- Every entry but an edge entry opens with the job and the time it was written. -/\nstructure Stamp where\n  job : JobId\n  timestamp : Timestamp\n\n/-- A result: its type (\"success\", \"failure\", or a match-on's word) and its part. -/\nstructure Result where\n  type : Name\n  part : Json\n\n/-- Counted from 1. -/\nabbrev Ordinal := { n : Nat // n ≥ 1 }\n\n/-- One item of a task's inputs (F-20261121-xjer): the task id of a task whose part\n    it read (null where a position reads none), or a place it stands within. -/\ninductive Input where\n  | read (task : Option TaskId)                                  -- \"<task id>\" or null\n  | element (n : Ordinal)                                        -- {\"element\": n}\n  | pass (n : Ordinal)                                           -- {\"pass\": n}\n  | attempt (n : Ordinal) (primary : Option TaskId)              -- {\"attempt\": n, \"primary\": id?}\n  | task (n : Ordinal)                                           -- {\"task\": n}\n  | consultation (n : Ordinal)                                   -- {\"consultation\": n}\n\n/-- Where a task-made entry was made. -/\ninductive MadeAt where\n  /-- \"address\": the task's task address under the active revision. -/\n  | plan (address : TaskAddress)\n  /-- Within a resident planner's workcell: \"address\" is the workcell the planner\n      is addressed to, \"planner\" its name, \"planner-address\" the task address\n      from the planner's word down. -/\n  | planner (address : Address) (planner : Name) (plannerAddress : TaskAddress)\n\n/-- What only a task's first work entry carries: \"inputs\", and \"allocation\":\n    \"fallback\" where it began under its allocation's fallback. Both keys are\n    absent from every later entry of the task. -/\nstructure FirstWork where\n  inputs : List Input\n  underFallback : Bool\n",
+   "reading": "Every entry but an edge entry names its job and the UTC second it was written. An entry a task makes says where: the task's task address, or, within a resident planner's workcell, the workcell the planner is addressed to, the planner's name and a planner address from the planner's word down. A task's first work entry alone carries its inputs: the task id of each task whose part it read, and each element, pass, attempt, task or consultation it stands within, counted from 1. A result is a type and a part; a count of tokens or a reading is an exact integer, or any other real written as its text.",
+   "source": [
+    "stone/journal.rkt:302-366",
+    "stone/journal.rkt:960",
+    "stone/codec.rkt:52",
+    "stone/value.rkt:2582",
+    "stone/workcell-controller/task-id.rkt:210"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §9",
+    "F-20261114-fsw5 §19",
+    "F-20261114-fsw5 §20",
+    "F-20261114-fsw5 §23",
+    "F-20261121-xjer §1",
+    "F-20261121-xjer §2",
+    "F-20261121-xjer §3",
+    "F-20261121-xjer §4",
+    "F-20261121-xjer §5",
+    "F-20261121-xjer §6"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "5"
+    }
+   ]
+  },
+  {
+   "id": "DD-J2",
+   "title": "Release entry: the job, the versions and the production plan a release read",
+   "lean": "/-- \"entry\":\"release\" -/\nstructure ReleaseEntry where\n  stamp : Stamp\n  revision : Nat                        -- the active revision at the release\n  racketVersion : String                -- \"racket-version\"\n  stoneVersion : String                 -- \"stone-version\"\n  /-- \"production-plan\": each form as the production plan writes it, as text. -/\n  allocation : List String              -- \"(triage.screen (capability cheap-screening haiku))\"\n  maxRework : List String               -- \"max-rework\": \"(triage.screen 1)\"\n  interlocks : List String              -- \"(triage tokens 400000)\"\n  residentPlanners : List String        -- \"resident-planners\"\n",
+   "reading": "A release entry is the first thing each release appends. It names the job, the time, the active revision, the Racket and Stone versions, and the production plan the release read: each allocation, max rework, interlock and resident planner written out as text, as the production plan writes it, its workcell's address first.",
+   "source": [
+    "stone/journal.rkt:447",
+    "stone/release.rkt:646"
+   ],
+   "covers": [
+    "F-20261125-9fqg §7",
+    "F-20261114-fsw5 §5"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "3"
+    },
+    {
+     "use_case": "p4xb",
+     "key": "1"
+    }
+   ]
+  },
+  {
+   "id": "DD-J3",
+   "title": "Revision entry: a revision's tree, author, reason, matching and diff",
+   "lean": "/-- Who wrote a revision. -/\ninductive RevisionAuthor where\n  | release                                        -- \"author\":\"release\", no \"address\" key\n  | planner (planner : Name) (address : Address)   -- \"author\": the planner's name; \"address\": its workcell\n\n/-- \"entry\":\"revision\" -/\nstructure RevisionEntry where\n  stamp : Stamp\n  revision : Nat                        -- the job's new revision number\n  tree : String                         -- \"source/<revision + 1>\", in the job's directory\n  planModule : String                   -- \"module\": the process plan's module path\n  binding : String                      -- the process plan's binding\n  author : RevisionAuthor\n  reason : String                       -- the revision reason; \"initial release\" at revision 0\n  modules : List String                 -- the modules it replaced, sorted; [] at revision 0\n  /-- \"tasks-matched-to-instances\": address → task ids; {} at revision 0. -/\n  matching : List (Address × List TaskId)\n  revisionDiff : List String            -- \"revision-diff\": one line per instance\n",
+   "reading": "A revision entry records one revision: its new revision number, the source tree written for it, the process plan's module and binding, its author, its revision reason, the modules it replaced, its matching and its revision diff. The author is the release, or a resident planner's name with the address of the workcell it is addressed to under its own key. Revision 0 has the reason \"initial release\", no module replaced and an empty matching.",
+   "source": [
+    "stone/journal.rkt:555",
+    "stone/release.rkt:1415",
+    "stone/release.rkt:780",
+    "stone/release.rkt:1962",
+    "stone/release.rkt:1079"
+   ],
+   "covers": [
+    "F-20261114-n8xj §1",
+    "F-20261114-n8xj §2",
+    "F-20261114-n8xj §3",
+    "F-20261114-n8xj §4",
+    "F-20261114-n8xj §6",
+    "F-20261114-n8xj §7",
+    "F-20261125-9fqg §11"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "3"
+    },
+    {
+     "use_case": "es68",
+     "key": "3"
+    },
+    {
+     "use_case": "consult",
+     "key": "3a3"
+    },
+    {
+     "use_case": "7va0",
+     "key": "4"
+    }
+   ]
+  },
+  {
+   "id": "DD-J4",
+   "title": "Cost entry: what one call spent, and who served it",
+   "lean": "/-- \"entry\":\"cost\": one call, at the call that spent it. -/\nstructure CostEntry where\n  stamp : Stamp\n  taskId : TaskId                       -- \"task-id\"\n  madeAt : MadeAt\n  machine : Option Name                 -- false (null within a planner) where none\n  device : Option Name                  -- false where the call was a model call\n  llmClient : Option Name               -- \"llm-client\"; false where a device call\n  pool : Option Name                    -- false where none served it\n  tokens : Option Quantity              -- false for an unreported call\n  label : Option String                 -- null where none\n",
+   "reading": "A cost entry is written at each call a machine makes, by the task that made it. It names the machine, the device or the LLM client and pool that served the call, and the tokens it spent; an unreported call writes no number. It carries the task's label, and never its inputs.",
+   "source": [
+    "stone/journal.rkt:455",
+    "stone/journal.rkt:599",
+    "stone/equipment.rkt:223",
+    "stone/equipment.rkt:226"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §10",
+    "F-20261114-fsw5 §20",
+    "F-20261114-fsw5 §23"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "5"
+    }
+   ]
+  },
+  {
+   "id": "DD-J5",
+   "title": "Cycle entry: a machine's checkpoint",
+   "lean": "/-- \"entry\":\"cycle\": a machine's checkpoint. -/\nstructure CycleEntry where\n  stamp : Stamp\n  taskId : TaskId\n  madeAt : MadeAt\n  machine : Option Name                 -- null only within a planner, where none\n  revision : Nat                        -- the revision it ran under\n  number : Ordinal                      -- from 1 at each start-over and rework attempt\n  delta : Json                          -- the machine's state delta\n  label : Option String\n  result : Option Result                -- key present only where the cycle produced one\n  first : Option FirstWork              -- present only on the task's first work entry\n",
+   "reading": "A cycle entry is written at each checkpoint of a machine. It names the task, the machine, the revision it ran under, the cycle's number from 1, the machine's state delta, its label and, where the cycle produced one, its result. The task's first work entry also carries its inputs and, where it began under its allocation's fallback, says so.",
+   "source": [
+    "stone/journal.rkt:467",
+    "stone/journal.rkt:583",
+    "stone/machine.rkt:413",
+    "stone/machine.rkt:416"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §11",
+    "F-20261114-fsw5 §20",
+    "F-20261114-fsw5 §23",
+    "F-20261121-xjer §1"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "5"
+    }
+   ]
+  },
+  {
+   "id": "DD-J6",
+   "title": "Result entry: what a machine or a workcell reported",
+   "lean": "/-- What a result entry reports: one result, or a workcell's list of them. -/\ninductive Reported where\n  | one (r : Result)\n  | several (rs : List Result)\n\n/-- \"entry\":\"result\" -/\nstructure ResultEntry where\n  stamp : Stamp\n  taskId : Option TaskId                -- null where no task made it\n  madeAt : MadeAt\n  inst : Option Name                    -- \"instance\": the word its definition gave it\n  revision : Nat\n  result : Reported\n  inputs : List Input                   -- always written; [] where it read nothing\n  label : Option String\n",
+   "reading": "A result entry records what a machine or a workcell reported: one result, or a workcell's list of them. It names the instance by the word its definition gave it, the revision, the task id of each task whose part it read, and the label.",
+   "source": [
+    "stone/journal.rkt:480",
+    "stone/journal.rkt:641",
+    "stone/workcell-controller/walk.rkt:238",
+    "stone/workcell-controller/walk.rkt:243",
+    "stone/workcell-controller/matched-at.rkt:233",
+    "stone/workcell-controller/matched-at.rkt:239"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §12",
+    "F-20261114-fsw5 §13",
+    "F-20261114-fsw5 §21",
+    "F-20261114-fsw5 §23"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "5"
+    }
+   ]
+  },
+  {
+   "id": "DD-J7",
+   "title": "Fault entry: what a machine raised instead of reporting a result",
+   "lean": "/-- \"entry\":\"fault\": what a machine raised instead of reporting a result. -/\nstructure FaultEntry where\n  stamp : Stamp\n  taskId : TaskId\n  madeAt : MadeAt\n  machine : Option Name\n  revision : Nat\n  raised : String                       -- the machine fault's message\n  label : Option String\n  first : Option FirstWork\n",
+   "reading": "A fault entry records a machine fault: the message of what the machine raised in place of a result, at the machine's task address. It names the task, the machine, the revision and the label, and carries the task's inputs where it is the task's first work entry.",
+   "source": [
+    "stone/journal.rkt:495",
+    "stone/journal.rkt:614",
+    "stone/workcell-controller/performing-role.rkt:196",
+    "stone/workcell-controller/performing-role.rkt:203"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §14",
+    "F-20261114-fsw5 §23"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "5g"
+    },
+    {
+     "use_case": "v8a9",
+     "key": "3"
+    }
+   ]
+  },
+  {
+   "id": "DD-J8",
+   "title": "Halt entry: a machine stopped at a checkpoint without a result",
+   "lean": "/-- \"entry\":\"halt\": a machine stopped at a checkpoint without a result. -/\nstructure HaltEntry where\n  stamp : Stamp\n  taskId : TaskId\n  madeAt : MadeAt\n  machine : Option Name\n  revision : Nat\n  number : Ordinal                      -- the cycle it halted at\n  label : Option String\n  first : Option FirstWork\n",
+   "reading": "A halt entry records a machine stopping at a checkpoint without a result, at a hold or when its planner's workcell is stopped. It names the task, the machine, the revision, the number of the cycle it stopped at, and the label.",
+   "source": [
+    "stone/journal.rkt:545",
+    "stone/journal.rkt:627",
+    "stone/machine.rkt:206",
+    "stone/machine.rkt:210"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §20",
+    "F-20261114-fsw5 §23"
+   ],
+   "cited_by": [
+    {
+     "use_case": "hold",
+     "key": "3"
+    },
+    {
+     "use_case": "consult",
+     "key": "*c"
+    }
+   ]
+  },
+  {
+   "id": "DD-J9",
+   "title": "Fail entry: the failure that failed the job, apart from the as-built",
+   "lean": "/-- \"reported\": the failure the machine that failed reported. -/\nstructure ReportedFailure where\n  address : TaskAddress\n  machine : Option Name\n  result : Result\n  inputs : List Input\n\n/-- Where a fail entry was made. -/\ninductive FailedAt where\n  /-- \"workcell\": the outermost workcell's word; \"address\": the task address where\n      the failure began; \"machine\" and \"label\" present. -/\n  | plan (workcell : Name) (address : TaskAddress) (machine : Option Name) (label : Option String)\n  /-- No \"workcell\", \"machine\" or \"label\" key. -/\n  | planner (address : Address) (planner : Name) (plannerAddress : TaskAddress)\n\n/-- \"entry\":\"fail\" -/\nstructure FailEntry where\n  stamp : Stamp\n  at_ : FailedAt\n  taskId : Option TaskId                -- null where no machine failed\n  revision : Nat\n  failure : Result                      -- \"result\": the failure\n  inputs : List Input                   -- the task ids of the tasks whose parts it read\n  reported : Option ReportedFailure     -- null where no machine failed\n  /-- A task id, a reported failure and, outside a planner, a machine come together. -/\n  oneFailingMachine : taskId.isSome = reported.isSome\n  machineWithIt : ∀ w a m l, at_ = .plan w a m l → m.isSome = reported.isSome\n",
+   "reading": "A fail entry records the failure that failed the job, at the task address where the failure began, with the task ids whose parts it read. Where a machine reported the failure, it carries that task's id, the machine, and what the machine reported; otherwise all three are null. Within a resident planner's workcell it carries the planner's name, its workcell and a planner address, and no workcell word, machine or label.",
+   "source": [
+    "stone/journal.rkt:523",
+    "stone/journal.rkt:659",
+    "stone/workcell-controller/fail-the-job.rkt:47",
+    "stone/workcell-controller/fail-the-job.rkt:86",
+    "stone/workcell-controller/fail-the-job.rkt:139"
+   ],
+   "covers": [
+    "F-20261123-hvf9 §5",
+    "F-20261123-hvf9 §7",
+    "F-20261114-fsw5 §18",
+    "F-20261114-fsw5 §20",
+    "F-20261114-fsw5 §22"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "5f"
+    },
+    {
+     "use_case": "consult",
+     "key": "3c"
+    },
+    {
+     "use_case": "consult",
+     "key": "3a2b"
+    },
+    {
+     "use_case": "v8a9",
+     "key": "3"
+    },
+    {
+     "use_case": "v8a9",
+     "key": "1d"
+    }
+   ]
+  },
+  {
+   "id": "DD-J10",
+   "title": "Breach entry: an interlock that breached, its meter and its reading",
+   "lean": "/-- \"entry\":\"breach\" -/\nstructure BreachEntry where\n  stamp : Stamp\n  workcell : Name                       -- the interlock's workcell as the production plan wrote it\n  meter : Name                          -- \"tokens\" or \"revisions\"\n  reading : Quantity                    -- the meter's reading at the workcell\n  unreported : Nat                      -- the unreported calls counted there\n",
+   "reading": "A breach entry records the first breach of an interlock in a release. It names the interlock's workcell as the production plan wrote it, the meter, the meter's reading there, and the number of unreported calls counted there.",
+   "source": [
+    "stone/journal.rkt:505",
+    "stone/machine.rkt:655"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §15",
+    "F-20261123-b7cc §13",
+    "F-20261123-b7cc §18"
+   ],
+   "cited_by": [
+    {
+     "use_case": "hold",
+     "key": "2"
+    },
+    {
+     "use_case": "v8a9",
+     "key": "3"
+    }
+   ]
+  },
+  {
+   "id": "DD-J11",
+   "title": "Hold entry: the job stopping at a breach",
+   "lean": "/-- \"entry\":\"hold\" -/\nstructure HoldEntry where\n  stamp : Stamp\n  workcell : Name                       -- the word of the process plan's outermost workcell\n",
+   "reading": "A hold entry records the job stopping, once in a release, right after the breach that caused it. It names the process plan's outermost workcell by its word.",
+   "source": [
+    "stone/journal.rkt:518",
+    "stone/machine.rkt:661"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §4",
+    "F-20261114-fsw5 §16",
+    "F-20261123-b7cc §13"
+   ],
+   "cited_by": [
+    {
+     "use_case": "hold",
+     "key": "2"
+    },
+    {
+     "use_case": "v8a9",
+     "key": "3"
+    }
+   ]
+  },
+  {
+   "id": "DD-J12",
+   "title": "Edge entry: a starting task and a task it was put after",
+   "lean": "/-- \"entry\":\"edge\": exactly these two keys. -/\nstructure EdgeEntry where\n  fromTask : TaskId                     -- \"from\": the task that starts\n  toTask : TaskId                       -- \"to\": a task its routing put it after\n",
+   "reading": "An edge entry is written when a task starts, one for each task its routing put it after. It holds the starting task's id as from and the earlier task's id as to, and nothing else: no job, no time.",
+   "source": [
+    "stone/journal.rkt:514",
+    "stone/workcell-controller/task-id.rkt:108"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §27"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "5"
+    }
+   ]
+  },
+  {
+   "id": "DD-J13",
+   "title": "Assess entry: a consultation that ended with no revise",
+   "lean": "/-- \"entry\":\"assess\": a consultation ended with no revise. -/\nstructure AssessEntry where\n  stamp : Stamp\n  address : Address                     -- the workcell the planner is addressed to\n  planner : Name\n  revision : Nat\n",
+   "reading": "An assess entry records a resident planner's consultation ending with no revise. It names the planner, the workcell it is addressed to and the active revision.",
+   "source": [
+    "stone/journal.rkt:681",
+    "stone/workcell-controller/resident-planner.rkt:649"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §19"
+   ],
+   "cited_by": [
+    {
+     "use_case": "consult",
+     "key": "4"
+    }
+   ]
+  },
+  {
+   "id": "DD-J14",
+   "title": "Refused-revise entry: a revise Stone refused, with what it carried",
+   "lean": "/-- One module a revise carried. -/\nstructure CarriedModule where\n  path : String\n  source : String\n\n/-- \"entry\":\"refused-revise\" -/\nstructure RefusedReviseEntry where\n  stamp : Stamp\n  address : Address\n  planner : Name\n  revision : Nat                        -- the active revision it was checked against\n  refusal : String                      -- every failure found, one to a line\n  modules : List CarriedModule\n  reason : Json                         -- the revision reason as it arrived; null where none\n",
+   "reading": "A refused-revise entry records a revise Stone refused. It names the planner and its workcell, the revision the revise was checked against, the refusal's text, each module the revise carried with its path and source, and the revision reason exactly as it arrived, null where it carried none.",
+   "source": [
+    "stone/journal.rkt:690",
+    "stone/release.rkt:1429",
+    "stone/release.rkt:850"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §17",
+    "F-20261114-fsw5 §19"
+   ],
+   "cited_by": [
+    {
+     "use_case": "consult",
+     "key": "3a2a"
+    },
+    {
+     "use_case": "consult",
+     "key": "3a2b"
+    }
+   ]
+  },
+  {
+   "id": "DD-J15",
+   "title": "Guardian-message entry: a guardian message Stone accepted",
+   "lean": "/-- \"entry\":\"guardian-message\" -/\nstructure GuardianMessageEntry where\n  stamp : Stamp\n  identifier : String                   -- a UUID v4\n  address : TaskAddress                 -- the task it reaches, with every mark that exists\n  machine : Name\n  text : String\n  revision : Nat                        -- the active revision\n  taskId : Option TaskId                -- key present only where it was addressed by task id\n",
+   "reading": "A guardian-message entry records a guardian message Stone accepted. It carries the message's identifier, the task address of the task it reaches, the machine, its text and the active revision, and the task id where the guardian addressed it by one.",
+   "source": [
+    "stone/journal.rkt:702",
+    "stone/release.rkt:2045"
+   ],
+   "covers": [
+    "F-20261124-qrmh §7"
+   ],
+   "cited_by": [
+    {
+     "use_case": "whfd",
+     "key": "3"
+    }
+   ]
+  },
+  {
+   "id": "DD-J16",
+   "title": "Guardian-message-delivered entry: a guardian message a cycle held",
+   "lean": "/-- \"entry\":\"guardian-message-delivered\" -/\nstructure GuardianMessageDeliveredEntry where\n  stamp : Stamp\n  identifier : String\n  address : TaskAddress\n  number : Ordinal                      -- the cycle that held it\n  revision : Option Nat\n",
+   "reading": "A guardian-message-delivered entry follows the cycle entry whose cycle held the message. It carries the identifier, the task address, that cycle's number and the active revision.",
+   "source": [
+    "stone/journal.rkt:715",
+    "stone/machine.rkt:492",
+    "stone/guardian-message.rkt:548"
+   ],
+   "covers": [
+    "F-20261124-qrmh §12",
+    "F-20261124-qrmh §14"
+   ],
+   "cited_by": [
+    {
+     "use_case": "whfd",
+     "key": "4"
+    }
+   ]
+  },
+  {
+   "id": "DD-J17",
+   "title": "Guardian-message-not-delivered entry: a guardian message that will not be delivered, and why",
+   "lean": "inductive NotDeliveredReason where\n  | revised | reachedNothing | workcellComplete   -- \"revised\", \"reached-nothing\", \"workcell-complete\"\n\n/-- \"entry\":\"guardian-message-not-delivered\" -/\nstructure GuardianMessageNotDeliveredEntry where\n  stamp : Stamp\n  identifier : String\n  reason : NotDeliveredReason\n  revision : Option Nat\n",
+   "reading": "A guardian-message-not-delivered entry closes a queued guardian message that will never reach its machine. It carries the identifier, the active revision, and why: revised, reached-nothing or workcell-complete.",
+   "source": [
+    "stone/journal.rkt:724",
+    "stone/guardian-message.rkt:1021",
+    "stone/release.rkt:2001"
+   ],
+   "covers": [
+    "F-20261124-qrmh §15",
+    "F-20261124-qrmh §16",
+    "F-20261124-qrmh §17",
+    "F-20261124-qrmh §19"
+   ],
+   "cited_by": [
+    {
+     "use_case": "whfd",
+     "key": "4a"
+    },
+    {
+     "use_case": "whfd",
+     "key": "4c"
+    },
+    {
+     "use_case": "whfd",
+     "key": "4d"
+    },
+    {
+     "use_case": "whfd",
+     "key": "4f"
+    }
+   ]
+  },
+  {
+   "id": "DD-J18",
+   "title": "Entry: one line of a job log, of one of sixteen kinds",
+   "lean": "/-- An entry of a job log: one of sixteen kinds, named by its \"entry\" key. -/\ninductive Entry where\n  | release (e : ReleaseEntry)\n  | revision (e : RevisionEntry)\n  | cost (e : CostEntry)\n  | cycle (e : CycleEntry)\n  | result (e : ResultEntry)\n  | fault (e : FaultEntry)\n  | halt (e : HaltEntry)\n  | fail (e : FailEntry)\n  | breach (e : BreachEntry)\n  | hold (e : HoldEntry)\n  | edge (e : EdgeEntry)\n  | assess (e : AssessEntry)\n  | refusedRevise (e : RefusedReviseEntry)\n  | guardianMessage (e : GuardianMessageEntry)\n  | guardianMessageDelivered (e : GuardianMessageDeliveredEntry)\n  | guardianMessageNotDelivered (e : GuardianMessageNotDeliveredEntry)\n\n/-- The topic Stone publishes an entry on as it journals it, where it does. -/\ndef Entry.topic : Entry → Option String\n  | .cost _ => some \"stone-cost\"\n  | .cycle _ => some \"stone-cycle\"\n  | .result _ => some \"stone-result\"\n  | .fault _ => some \"stone-fault\"\n  | .revision _ => some \"stone-revision\"\n  | .assess _ => some \"stone-assess\"\n  | .refusedRevise _ => some \"stone-refused-revise\"\n  | .guardianMessage _ => some \"stone-guardian-message\"\n  | .guardianMessageDelivered _ => some \"stone-guardian-message-delivered\"\n  | .guardianMessageNotDelivered _ => some \"stone-guardian-message-not-delivered\"\n  | _ => none\n\n/-- A work entry (UL-20261121-rsjq). -/\ndef Entry.isWork : Entry → Bool\n  | .cycle _ | .fault _ | .halt _ | .result _ => true\n  | _ => false\n",
+   "reading": "An entry is exactly one of sixteen kinds, named by its entry key: release, revision, cost, cycle, result, fault, halt, fail, breach, hold, edge, assess, refused-revise, guardian-message, guardian-message-delivered and guardian-message-not-delivered. Ten of them are published as they are journalled, on stone- followed by the kind; release, halt, fail, breach, hold and edge are not. Cycle, fault, halt and result are the work entries.",
+   "source": [
+    "stone/journal.rkt:447-731",
+    "stone/journal.rkt:1131",
+    "stone/equipment.rkt:234",
+    "stone/machine.rkt:419",
+    "stone/workcell-controller/walk.rkt:254",
+    "stone/workcell-controller/performing-role.rkt:217",
+    "stone/release.rkt:1422",
+    "stone/release.rkt:1436",
+    "stone/workcell-controller/resident-planner.rkt:651",
+    "stone/release.rkt:2054",
+    "stone/release.rkt:1978",
+    "stone/guardian-message.rkt:1023"
+   ],
+   "covers": [
+    "F-20261114-fsw5 §9",
+    "F-20261124-71tc §2",
+    "F-20261124-71tc §3",
+    "F-20261114-n8xj §5"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "5"
+    },
+    {
+     "use_case": "subs",
+     "key": "2"
+    }
+   ]
+  }
+ ],
+ "io": [
+  {
+   "id": "IO-J1",
+   "title": "log.jsonl: one entry to a line, keys in code-point order",
+   "format": "File: log.jsonl in the job's directory (journals/<job>-<YYYYMMDDTHHMMSSZ>/), beside source/<n>, the tree of revision n-1.\nLines: JSON Lines. One entry to a line, each one JSON object, written by jsexpr->string with JSON null as null and ended by a newline; the port is flushed after each line. Appended at every release, no line rewritten. Where the last line has no trailing newline, the first append of the next release writes one first.\nKey order: every object, nested ones included, has its keys in ascending code-point order (\"address\" < \"entry\" < \"job\" < ... < \"timestamp\" < \"workcell\"). Stone builds each line as an immutable hasheq and fixes no order itself; the order is what Racket's write-json gives such a table, seen on every line the probe wrote. So \"entry\" is the first key only where no key sorts before it, e.g. hold and edge, but not cost or revision (\"address\", \"author\").\nTimestamps: \"timestamp\" is UTC to the second, \"YYYY-MM-DDTHH:MM:SSZ\", e.g. \"2026-08-21T23:40:12Z\".\nNumbers: \"tokens\" and a breach's \"reading\" are written as an exact integer bare, as any other real {\"$num\":\"<its text>\"} (e.g. {\"$num\":\"1/3\"}, {\"$num\":\"2.5\"}), and as false where there is none (an unreported call). \"revision\", \"number\" and \"unreported\" are bare integers; \"inputs\" positions are {\"element\"|\"pass\"|\"task\"|\"consultation\": n} or {\"attempt\": n, \"primary\": \"<task id>\"}, n from 1.\nAbsent values: a missing name (machine, device, llm-client, pool, the breach workcell or meter) is false where it is written as a plan's name, and null in the resident-planner kinds and the fail entry; \"label\", \"task-id\" where nullable, \"reported\" and a not-delivered \"revision\" are null. Keys left out entirely where they do not apply: a cycle's \"result\"; \"inputs\" and \"allocation\" outside a task's first cycle, fault or halt entry; a revision's \"address\" (author is the release); a guardian message's \"task-id\".\nValues are any JSON value (F-20261105-ek9p) where the entry holds a part, a delta, a raised message or a revision reason as it arrived.\nExample lines, by kind. Each is the line Stone's own serializer (stone/journal.rkt entry->jsexpr, then jsexpr->string) writes for the values shown. The probe built them from test-like values because the tests hold whole literal lines only for hold and edge:\n  release: {\"entry\":\"release\",\"job\":\"triage-1\",\"production-plan\":{\"allocation\":[\"(triage.screen (capability cheap-screening haiku))\"],\"interlocks\":[\"(triage tokens 400000)\"],\"max-rework\":[\"(triage.screen 1)\"],\"resident-planners\":[]},\"racket-version\":\"9.3\",\"revision\":0,\"stone-version\":\"0.1\",\"timestamp\":\"2026-08-21T22:55:08Z\"}\n  revision (revision 0, by the release): {\"author\":\"release\",\"binding\":\"triage\",\"entry\":\"revision\",\"job\":\"triage-1\",\"module\":\"plan.rkt\",\"modules\":[],\"reason\":\"initial release\",\"revision\":0,\"revision-diff\":[\"new work triage: added by the revision\"],\"tasks-matched-to-instances\":{},\"timestamp\":\"2026-08-21T22:55:08Z\",\"tree\":\"plan/1\"}\n  revision (by a resident planner): {\"address\":\"triage.investigate\",\"author\":\"watcher\",\"binding\":\"triage\",\"entry\":\"revision\",\"job\":\"triage-1\",\"module\":\"plan.rkt\",\"modules\":[\"plan.rkt\"],\"reason\":\"drop backup\",\"revision\":2,\"revision-diff\":[\"triage.backup.dig.dig dropped\"],\"tasks-matched-to-instances\":{\"triage.second-opinion\":[\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\"]},\"timestamp\":\"2026-08-21T23:40:12Z\",\"tree\":\"plan/3\"}\n  cost: {\"address\":\"triage#1.screen-work[2]#1.screen\",\"device\":false,\"entry\":\"cost\",\"job\":\"triage-1\",\"label\":\"Smith 2020\",\"llm-client\":\"llama\",\"machine\":\"screen\",\"pool\":\"local\",\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\",\"tokens\":1834}\n  cost (a device call, unreported): {\"address\":\"triage#1.screen-work[2]#1.screen\",\"device\":\"search\",\"entry\":\"cost\",\"job\":\"triage-1\",\"label\":null,\"llm-client\":false,\"machine\":\"screen\",\"pool\":false,\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\",\"tokens\":false}\n  cycle (first work entry, under the fallback): {\"address\":\"triage#1.screen-work[2]#1.screen\",\"allocation\":\"fallback\",\"delta\":{\"verdict\":\"in scope\"},\"entry\":\"cycle\",\"inputs\":[\"5e1d9a40-3b2c-4c7f-8e6a-1f0b2d3c4e5a\",{\"element\":2}],\"job\":\"triage-1\",\"label\":\"Smith 2020\",\"machine\":\"screen\",\"number\":3,\"result\":{\"part\":{\"verdict\":true},\"type\":\"success\"},\"revision\":0,\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  cycle (later): {\"address\":\"triage#1.screen-work[2]#1.screen\",\"delta\":{},\"entry\":\"cycle\",\"job\":\"triage-1\",\"label\":null,\"machine\":\"screen\",\"number\":4,\"revision\":0,\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  result: {\"address\":\"triage.backup\",\"entry\":\"result\",\"inputs\":[\"5e1d9a40-3b2c-4c7f-8e6a-1f0b2d3c4e5a\",{\"attempt\":1,\"primary\":\"5e1d9a40-3b2c-4c7f-8e6a-1f0b2d3c4e5a\"}],\"instance\":\"investigation\",\"job\":\"triage-1\",\"label\":null,\"result\":{\"part\":\"lead confirmed\",\"type\":\"success\"},\"revision\":0,\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  fault: {\"address\":\"triage#1.extract\",\"entry\":\"fault\",\"inputs\":[\"5e1d9a40-3b2c-4c7f-8e6a-1f0b2d3c4e5a\"],\"job\":\"triage-1\",\"label\":null,\"machine\":\"extract\",\"raised\":\"car: contract violation\",\"revision\":0,\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  halt: {\"address\":\"triage#1.extract\",\"entry\":\"halt\",\"job\":\"triage-1\",\"label\":null,\"machine\":\"extract\",\"number\":3,\"revision\":0,\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  fail (a machine failed): {\"address\":\"triage#1.extraction[77]#3.extract-work#1.extract\",\"entry\":\"fail\",\"inputs\":[\"5e1d9a40-3b2c-4c7f-8e6a-1f0b2d3c4e5a\"],\"job\":\"triage-1\",\"label\":null,\"machine\":\"extract\",\"reported\":{\"address\":\"triage#1.extraction[77]#3.extract-work#1.extract\",\"inputs\":[\"5e1d9a40-3b2c-4c7f-8e6a-1f0b2d3c4e5a\"],\"machine\":\"extract\",\"result\":{\"part\":\"paper unreadable\",\"type\":\"failure\"}},\"result\":{\"part\":\"paper unreadable\",\"type\":\"failure\"},\"revision\":0,\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\",\"workcell\":\"triage\"}\n  fail (no machine failed): {\"address\":\"triage#1\",\"entry\":\"fail\",\"inputs\":[\"5e1d9a40-3b2c-4c7f-8e6a-1f0b2d3c4e5a\"],\"job\":\"triage-1\",\"label\":null,\"machine\":null,\"reported\":null,\"result\":{\"part\":\"a list is needed\",\"type\":\"failure\"},\"revision\":0,\"task-id\":null,\"timestamp\":\"2026-08-21T23:40:12Z\",\"workcell\":\"triage\"}\n  breach: {\"entry\":\"breach\",\"job\":\"triage-1\",\"meter\":\"tokens\",\"reading\":400213,\"timestamp\":\"2026-08-21T23:40:12Z\",\"unreported\":0,\"workcell\":\"triage.investigate\"}\n  breach (a reading that is not an integer): {\"entry\":\"breach\",\"job\":\"triage-1\",\"meter\":\"tokens\",\"reading\":{\"$num\":\"2.5\"},\"timestamp\":\"2026-08-21T23:40:12Z\",\"unreported\":3,\"workcell\":\"triage\"}\n  hold: {\"entry\":\"hold\",\"job\":\"triage-1\",\"timestamp\":\"2026-08-21T23:40:12Z\",\"workcell\":\"triage\"}\n  edge: {\"entry\":\"edge\",\"from\":\"t-02\",\"to\":\"t-01\"}\n  cycle within a resident planner's workcell: {\"address\":\"triage.investigate\",\"delta\":{},\"entry\":\"cycle\",\"inputs\":[{\"consultation\":3}],\"job\":\"triage-1\",\"label\":null,\"machine\":\"watch-machine\",\"number\":1,\"planner\":\"watcher\",\"planner-address\":\"watcher#3.watching[3]#1.watch-work#1.watch-machine\",\"revision\":1,\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  cost within a resident planner's workcell: {\"address\":\"triage.investigate\",\"device\":false,\"entry\":\"cost\",\"job\":\"triage-1\",\"label\":null,\"llm-client\":\"llama\",\"machine\":\"watch-machine\",\"planner\":\"watcher\",\"planner-address\":\"watcher#3.watching[3]#1.watch-work#1.watch-machine\",\"pool\":\"local\",\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"timestamp\":\"2026-08-21T23:40:12Z\",\"tokens\":200}\n  fail within a resident planner's workcell: {\"address\":\"triage.investigate\",\"entry\":\"fail\",\"inputs\":[],\"job\":\"triage-1\",\"planner\":\"watcher\",\"planner-address\":\"watcher#1.watching[1]\",\"reported\":null,\"result\":{\"part\":\"max revise 0 reached\",\"type\":\"failure\"},\"revision\":1,\"task-id\":null,\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  assess: {\"address\":\"triage.investigate\",\"entry\":\"assess\",\"job\":\"triage-1\",\"planner\":\"watcher\",\"revision\":1,\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  refused-revise: {\"address\":\"triage.investigate\",\"entry\":\"refused-revise\",\"job\":\"triage-1\",\"modules\":[{\"path\":\"plan.rkt\",\"source\":\"#lang stone ...\"}],\"planner\":\"watcher\",\"reason\":null,\"refusal\":\"a revised plan holding nothing after the work already done\",\"revision\":1,\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  guardian-message (addressed by task id): {\"address\":\"triage#1.screen-work[150].screen\",\"entry\":\"guardian-message\",\"identifier\":\"9f8e7d6c-5b4a-4321-8765-0fedcba98765\",\"job\":\"triage-1\",\"machine\":\"screen\",\"revision\":0,\"task-id\":\"0b6f2c1e-7d3a-4f0e-9a51-2c8e4b7d9f10\",\"text\":\"skip reviews\",\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  guardian-message-delivered: {\"address\":\"triage#1.screen-work[150]#1.screen\",\"entry\":\"guardian-message-delivered\",\"identifier\":\"9f8e7d6c-5b4a-4321-8765-0fedcba98765\",\"job\":\"triage-1\",\"number\":4,\"revision\":0,\"timestamp\":\"2026-08-21T23:40:12Z\"}\n  guardian-message-not-delivered: {\"entry\":\"guardian-message-not-delivered\",\"identifier\":\"9f8e7d6c-5b4a-4321-8765-0fedcba98765\",\"job\":\"triage-1\",\"reason\":\"workcell-complete\",\"revision\":0,\"timestamp\":\"2026-08-21T23:40:12Z\"}",
+   "describes": "DD-J18",
+   "covers": [
+    "F-20261114-fsw5 §4",
+    "F-20261114-fsw5 §5",
+    "F-20261114-fsw5 §6",
+    "F-20261114-fsw5 §9",
+    "F-20261114-fsw5 §27",
+    "F-20261124-71tc §3"
+   ],
+   "cited_by": [
+    {
+     "use_case": "4cwz",
+     "key": "3"
+    },
+    {
+     "use_case": "4cwz",
+     "key": "5"
+    },
+    {
+     "use_case": "p4xb",
+     "key": "2"
+    },
+    {
+     "use_case": "hold",
+     "key": "2"
+    },
+    {
+     "use_case": "subs",
+     "key": "2"
+    }
+   ]
+  }
+ ],
+ "replaces": [
+  "DD-C5",
+  "IO-C4"
+ ],
+ "disagreements": [
+  "F-20261114-fsw5 §26: a breach of an interlock addressed to a resident planner carries no planner key and no address key. Its workcell holds the planner's word as the interlock wrote it, e.g. \"watcher\" (machine.rkt:655; breach-entry has the fields job, timestamp, workcell, meter, reading and unreported only; tests/resident-planner-in-a-job-2-test.rkt:293).",
+  "F-20261114-fsw5 §21 (with §18): a fail entry within a resident planner's workcell has no machine key. The machine appears only inside reported.machine. The process-plan fail entry writes machine at the top level (journal.rkt:659-679 vs :531).",
+  "F-20261123-hvf9 §6: a fail entry for a combinator's failure names no combinator: no key carries its kind or what it works over (\"the map over triage.retrieve\"). The entry carries workcell (the outermost word), address (a task address without a machine, e.g. \"triage#1\"), and task-id, machine and reported each null. The combinator's name reaches only the text of the release-ending message (fail-the-job.rkt:86-118).",
+  "F-20261114-fsw5 §23: a fail entry writes task-id null wherever no machine failed: an inspector's rejection with the max rework spent, a combinator, or a max revise reached. Yet §23 says each fail entry carries the task id of the task that made it (journal.rkt:530, :665; fail-the-job.rkt:139 passes #f).",
+  "F-20261114-n8xj §4: the record writes \"the resident planner and the workcell it is addressed to as its author\". The code writes the planner's name under author and the workcell under a separate address key, and that key is absent when the author is the release (journal.rkt:557-585).",
+  "F-20261114-fsw5 §19: a revision entry a resident planner makes names the planner under author, not under planner, as every other planner-made entry does (assess, refused-revise, cycle, cost, fault, halt, result, fail).",
+  "F-20261124-71tc §2: the list of published kinds leaves out revision. The code publishes it as stone-revision (release.rkt:1422), as F-20261114-n8xj §5 requires. The two records disagree with each other, not with the code.",
+  "F-20261114-fsw5 §10: the record says nothing of an unreported call, but the code writes one. Its tokens is false, and device, llm-client and pool are false where absent, not null. machine is false in a process-plan cost entry but null in a planner one (journal.rkt:461 vs :607).",
+  "Keys the six features never name, though the code writes them: label; revision on cycle, result, fault, halt, fail, assess, refused-revise and the guardian kinds; inputs; allocation (\"fallback\"); result; delta; number; raised; reported; tokens; device; llm-client; pool; task-id; meter; reading; unreported; refusal; modules (as {path, source} objects in refused-revise, as paths in revision); reason; tree; module; binding; author; racket-version; stone-version; production-plan (allocation, max-rework, interlocks, resident-planners); identifier; text. The record keeper owns them, so each needs a requirement."
+ ],
+ "notes": "One sum type (DD-J18) with one constructor per kind, each kind its own structure (DD-J2..J17), and shared parts in DD-J1. A kind made both in the process plan and within a resident planner's workcell is one structure whose MadeAt or FailedAt tells the two apart. The code has two Racket structs for each such kind, but they share one entry value. The Lean is in scratchpad/lean/journal/Journal.lean; the 18 lean fields, joined in order, are that file, and lean 4.36 reports no errors and no warnings. Proof fields hold only what the code enforces by construction: the cycle and halt numbers and the input positions count from 1, and a fail entry's task id, reported failure and (outside a planner) machine are all present or all null (fail-the-job.rkt:47-118). C's questions answered by the code: every entry but edge carries job and timestamp. A breach's reading is the meter's one number, plus unreported, the unreported-call count. A breach addressed to a planner holds the planner's word in workcell. pool is false where no pool served the call. An unreported call writes tokens false. A halt carries task-id, address, machine, revision, number and label. Fault 'raised' is the exn message string. A combinator's fail entry has no combinator key (see disagreements). Lean renames: instance→inst, from/to→fromTask/toTask, module→planModule, at→at_. Example lines came from running stone/journal.rkt's entry->jsexpr under PLTCOMPILEDROOTS pointed at the scratchpad (racket 9.2; the repo's .zo files are 9.3), so nothing was written under the Stone tree. The probe is at scratchpad/journal-probe/probe.rkt. The sorted key order rests on that probe, not on a knowledge-base entry. docs/knowledge-base/racket-values.org establishes sorted keys only for printing a hasheq, not for write-json. No 'work' entry kind exists: work entry is the UL term for cycle, fault, halt and result. No cycle entry carries a guardian message key; F-20261124-qrmh §12's 'journal the guardian message in the cycle's entry' is carried inside the delta."
+}

@@ -1,0 +1,53 @@
+<h3>What the reshaping produced</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Home</th><th>Records</th><th>From the 282 requirements</th></tr></thead>
+<tbody>
+<tr><td>Use cases: steps, extensions, variations</td><td>203 additions across 20 use cases, 2 new use cases (<em>Interrupt a release</em> and <em>Check the interlocks due</em>, both candidates), 4 triggers</td><td>every refusal, at the step that detects it; every "When" that answers an actor; what Stone itself starts on a state, as a trigger</td></tr>
+<tr><td>Business rules (BR), example-mapping form</td><td>116</td><td>what holds across interactions: counting, ordering, failure, resumption, what "due" means, and why some checks wait for release</td></tr>
+<tr><td>Data descriptions (DD), Lean 4</td><td>39: 21 from the features, 18 for the journal's 16 entry kinds read from Stone's code</td><td>the shapes of written forms and journal data; the "form is ill-typed" refusals fold into them. All compile with Lean 4.36, core library only, no <code>sorry</code></td></tr>
+<tr><td>Input/output formats (IO)</td><td>19</td><td>surface syntax of forms, journal lines, bus topics, events, the structured output a planner is asked for</td></tr>
+<tr><td>User interface (UI)</td><td>52</td><td>every message the features cite, exact text, with variants</td></tr>
+<tr><td>Performance (PERF)</td><td>3</td><td>the 5-second allowance for a broken device call, the 2-second wait at the end of a release, the 1024-event queue per subscriber</td></tr>
+<tr><td>Left over</td><td>6 notes</td><td>each still mapped, but reads as an architectural decision: a torn last line, how the plan value is read, the machine that parses a structured answer, among others</td></tr>
+</tbody></table></div>
+<p>All 282 requirements still have a home; one rule, <code>BR-A26</code>, is reached by no use case.</p>
+
+<h3>What the record keeper's decisions changed</h3>
+<ul class="stack" style="padding-left:1.2em;margin:0">
+<li><strong>Refusals sit where the user is told.</strong> Each refusal is now an extension at the step that detects it: steps 7a–7n of <em>Write a production plan</em> and 7a–7i of <em>Write a resident planner</em> where the form is written, and 2c–2r of <em>Get a long job done</em> at release. The type still says what is invalid. <code>BR-B1</code> shrank from 23 sections to 4 and now says only why some checks wait for release.</li>
+<li><strong>Running totals have one closed list.</strong> <code>BR-D1</code> names the four occasions a running total is published, and who gets it: a checkpoint, a result entry, a release, and a revise that is counted. It replaces four rules (<code>BR-C6</code>, <code>BR-C31</code>, <code>BR-C32</code> and <code>BR-C33</code>).</li>
+<li><strong>Timing left the steps.</strong> What Stone starts on a state is now a trigger: on <em>Consult a resident planner</em>, <em>Fall back</em> and <em>Hold the job at a breach</em>, and on the new candidate <em>Check the interlocks due</em>. Each trigger cites the rule that defines "due" (<code>BR-D3</code>). The bounds became rules of their own (<code>BR-D2</code> and <code>BR-D4</code> to <code>BR-D6</code>).</li>
+<li><strong>Durations and capacities are performance requirements.</strong> <code>PERF-1</code> replaces <code>BR-C20</code>, and <code>PERF-3</code> replaces <code>BR-C34</code>. <code>PERF-2</code> is the wait cited from step 6 of <em>Get a long job done</em>.</li>
+<li><strong>One example is owed.</strong> The digger example (F-20261124-fhqm §47) waits on step 5 of <em>Consult a resident planner</em> for the rule that F-20261125-jtxz §1, §12, §15 will yield once that feature is reshaped.</li>
+<li><strong>Still open after the rework:</strong>
+  <ul>
+    <li>no record states <code>BR-B1</code>'s reason;</li>
+    <li>a planner's address is refused only at release in fhqm §4, §5 and 04jd §14, §15, though the workcell belongs to the process plan;</li>
+    <li>about 15 refusals name no occasion;</li>
+    <li>whether checking interlocks should be a sub use case, or extension conditions where the plan is walked;</li>
+    <li>what <code>BR-D5</code> holds back after a refused revise;</li>
+    <li>whether the interlock refusals should move to <em>Write a production plan</em>, as the max rework ones did.</li>
+  </ul>
+</li>
+</ul>
+
+<h3>Where the shape strained</h3>
+<ul class="stack" style="padding-left:1.2em;margin:0">
+<li><strong>A refusal has two halves.</strong> The type absorbs what is wrong with the form; <em>when</em> it is refused (where written, at each release, only at release) is behaviour, and it went to one rule plus an extension per use case.</li>
+<li><strong>Constraints between values.</strong> "A pool the facility declares", "an address that reaches a workcell of this plan", "defined above it": the types need validity propositions over a whole facility or production plan, which Lean can state and Haskell could not.</li>
+<li><strong>Examples without a home pointed at missing records.</strong> Of 229 examples, 213 were carried. Of the 16 that were not: 6 illustrate one of five business rules nobody wrote (for instance "an accepted revise's revision is active only once its consultation has ended"), 7 are refusal or format samples owed to a type or a format, 1 duplicates another, and 2 are undecided. None turned out to be a bare test of a use-case flow.</li>
+<li><strong>Timing is mostly three things at once.</strong> Of 35 rules about timing, 21 are rules, 12 split, 2 are step order and none is a pure trigger. A "when X, Stone does Y" holds an occasion (a trigger or a step, which needs no example), what the occasion covers (a defining rule) and a bound such as "before the next cycle" (an invariant). Of their 68 examples, 47 are needed, 10 only restate the timing, and 11 belong to another rule, with the timing as their "When".</li>
+<li><strong>The journal now has its types.</strong> The features named about a dozen keys; Stone's code writes 16 entry kinds and about 30 more keys. Read from the code, they are DD-J1 to DD-J18 and IO-J1, replacing the placeholders. The code disagrees with the features in seven places, for example a planner's revision names the planner under <code>author</code>, and an unreported call writes <code>tokens</code> as <code>false</code>.</li>
+<li><strong>Compiling the types surfaced 16 disagreements between records</strong> the agents wrote separately, such as two different shapes for a production plan's <code>#:resident-planners</code> entry, and two accounts of what an address reaches.</li>
+</ul>
+
+<h3>What the reshaping found in Stone</h3>
+<ul class="stack" style="padding-left:1.2em;margin:0">
+<li>A max rework "reaches every instance within" its workcell in F-20261113-bj0q §3, §6, but is the addressed workcell's alone in F-20261124-gevc §2, §3.</li>
+<li>F-20261114-fsw5 §23 gives every fail entry a task; F-20261123-hvf9 §6 gives a combinator's fail entry none.</li>
+<li>F-20261011-f3aw §6 journals "nothing of a cycle" that had not reached its checkpoint; its own example journals the finished call's cost.</li>
+<li>F-20261123-b7cc §17 holds the job only "while no interlock has breached", leaving breached-and-cannot-answer with no outcome.</li>
+<li>Three messages show no <code>revise:</code> variant though F-20261124-fhqm refuses a revise with them.</li>
+<li>About thirty words the features rely on have no term: fallback, word, reach, release entry, revision entry, revision reason, running total, reading, topic, seam, stage, start over, among others.</li>
+</ul>
+<p class="note">These are the agents' readings, each recorded as a question on the record it touches; none has been checked against the record keeper's intent.</p>

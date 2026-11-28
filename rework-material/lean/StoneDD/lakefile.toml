@@ -1,0 +1,6 @@
+name = "StoneDD"
+defaultTargets = ["StoneDD"]
+
+[[lean_lib]]
+name = "StoneDD"
+leanOptions = { autoImplicit = false }

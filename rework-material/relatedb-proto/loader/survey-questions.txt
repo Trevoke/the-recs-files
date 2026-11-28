@@ -1,0 +1,255 @@
+29 hubs 47 spokes 65 spoke edges 44 calls
+shared: [(3, 'gevc'), (3, 'fhqm'), (3, 'abnm'), (3, '9fqg'), (3, '77s9'), (3, '1464'), (2, 'yx5b'), (2, 'r72t'), (2, 'fxts'), (2, 'bj0q'), (2, '8d1g'), (2, '7nwh')]
+[BR-A1 q0] The features call the place a consultation is made a seam; no ubiquitous-language term names it.
+
+[BR-A1 q1] Is a fan-out one concurrent region, or does the region end at a fan-in?
+
+[BR-A3 q0] The example applies the rule to fhqm §10's case; §8 has none of its own.
+
+[BR-A4 q0] Where the first consultation's revision changes what the waiting consultation would read, does the waiting one read the new active revision? (BR-A6 says the goal is read as the active revision holds it when the consultation begins.)
+
+[BR-A8 q0] No example in the feature. Does 'stopping at' include the running total of the workcell with a planner of its own, or leave it out?
+
+[BR-A9 q0] No example in the feature. Where a consultation follows one that failed at the max revise (BR-A47), its count carries the earlier refused revises: does stone-refused-revises carry them too?
+
+[BR-A11 q0] Both examples are built from the rule and the message catalog; the feature gives none for §24 or §25.
+
+[BR-A11 q1] Do the other stage-one failures (no module, a path outside the tree, a path not plain, a module twice) stop the later stages as any failed stage does?
+
+[BR-A13 q0] The requirement says 'beneath another module'; that the other module may be one the revise names comes from the message's note.
+
+[BR-A14 q0] No example and no message of its own: the text is whatever loading raised, as F-20261113-9faz gives a validation failure.
+
+[BR-A16 q0] 'Reach' is the feature's word (§34, and 04jd §7 'reaching'); no ubiquitous-language term names it.
+
+[BR-A16 q1] §34 lists what counts as a change outside the reach, but the third example shows a workcell with a planner of its own is also outside: the rule's list reads as kinds of change, not places. Which records say where the reach ends?
+
+[BR-A18 q0] 'The planner edits the plan and the interlock together' is the example's wording: a resident planner's revise replaces modules of the job's tree. Is the production plan among them, and may a resident planner change an interlock?
+
+[BR-A19 q0] The example's facts are the message catalog's, which tells them of a release revising; the feature gives none for a resident planner's revise. The message's revise: line is not written out in the catalog.
+
+[BR-A21 q0] The example is built from the rule; the feature gives none.
+
+[BR-A23 q0] At the max revise the refusal is the consultation's failure and fails the job (consult 3a2b); is that failure also the task's?
+
+[BR-A24 q0] §3 of the inspection feature speaks of a planner whose workcell is a workstation; fhqm §41 gives the rework for a workcell whose routing a process plan writes and does not say which max it counts toward. Does this rule hold there too?
+
+[BR-A25 q0] Is revisions always the sum of the three? DD-A9 assumes so from the one example.
+
+[BR-A26 q0] The example is built from the rule; the feature gives none.
+
+[BR-A27 q0] The example joins fhqm §50's third example to §46; neither §46 nor dr0m §6 has one of its own.
+
+[BR-A28 q0] The example's 1,200 tokens beneath watcher are dr0m §16's; that none count toward triage is the rule applied.
+
+[BR-A28 q1] Revisions do count at the workcell the planner is addressed to and those enclosing it (BR-A25) while tokens do not: is that intended?
+
+[BR-A36 q0] 'Step' here is a step of the workstation (an attempt, an inspection, a diagnosis); the feature does not define it.
+
+[BR-A38 q0] The second example is built from 04jd §6, which has none.
+
+[BR-A40 q0] 'Defined as before' is F-20261125-v5k1's, external here. 'Starts over' has no ubiquitous-language term.
+
+[BR-A40 q1] Where the workstation carries on, its reworks and those of every workcell within it stay as counted (04jd §8); where it starts over they count afresh (BR-A41).
+
+[BR-A41 q0] No example in the feature.
+
+[BR-A42 q0] No example in the feature.
+
+[BR-A43 q0] No example in the feature.
+
+[BR-A43 q1] A consultation that ended in failure at the max revise has an end of a third kind, a fail entry; BR-A47 covers it.
+
+[BR-A44 q0] 'What a consultation rests on' is defined here and has no ubiquitous-language term.
+
+[BR-A46 q0] §13 and §14 are merged: §14 takes the consultation 'as §13 takes it', so the two state one standing, scrap, for two conditions.
+
+[BR-A47 q0] §16 and §17 are merged: §17's example is §16's with the max revise left alone.
+
+[BR-B1 q0] No Stone record states this reason. The split is F-20261113-bj0q §9, §10 and F-20261124-gevc §9, §10; the reason is read from UL-20260816-hs3w ("A workcell declared in the facility") and F-20261105-1464 §1, §7 (the facility, defined below the production plans it holds, declares the planner). Is that the reason?
+
+[BR-B1 q1] F-20261124-fhqm §4, §5 and F-20261124-04jd §14, §15 refuse a resident planner's address only at release, though the workcell addressed is the process plan's. This rule does not explain why they wait.
+
+[BR-B1 q2] Which refusals are made only where the form is written? F-20261105-abnm §3, §6, §7, §8, F-20261113-bj0q §4, F-20261124-gevc §8 and F-20261122-r72t §17 name no occasion, where their neighbours say "where it is written and at each release".
+
+[BR-B1 q3] F-20261125-9fqg §6 cites F-20261117-yp85 and F-20261107-9gxb as part of what a release validates; those are outside these features.
+
+[BR-B1 q4] Do the refusals of F-20261125-9fqg §2 to §5 come before validation, each alone, or among "every failure found"?
+
+[BR-B2 q0] Neither requirement carries an example; both above are constructed from the requirement's own words and the names MSG-20260907-9zhm uses.
+
+[BR-B3 q0] "Within one release": two releases from one facility at once each hold their own count? The requirement says so only by that phrase.
+
+[BR-B3 q1] What happens to the call that must wait is not said: that it waits is read from "never two in flight".
+
+[BR-B4 q0] F-20261113-bj0q §1 says Stone "shall answer" the addresses; what a person or a program calls to be answered is not named.
+
+[BR-B4 q1] "Read off the plan value without running anything" says how the answer is come by; it is listed in leftover.
+
+[BR-B5 q0] F-20261124-gevc §2 has a max rework "reach no other workcell" than the one addressed, where this rule has what is addressed reach "every task of that instance", and BR-B6 has it reach "every instance within the plan". For a max rework, is "reach" only the addressed workcell's own tasks? The two features use the one word differently.
+
+[BR-B6 q0] See the question under BR-B5: this rule names a max rework among what reaches every instance within, and F-20261124-gevc §2 and §3 say a max rework reaches the addressed workcell alone.
+
+[BR-B7 q0] The rule holds "where the production plan addresses a resident planner"; an address from a word no planner is given reaches nothing (DD-B3).
+
+[BR-B9 q0] What counts as "no answer" besides a timeout is not said here (the message cites ADR-20261019-hhtf).
+
+[BR-B10 q0] Does an allocation the production plan addresses to the process plan's outermost workcell ever serve a machine within a resident planner's workcell? §8 reads as no: only the facility's allocations for the planner do.
+
+[BR-B15 q0] The condition of F-20261124-gevc §11, "no revision has taken as new work the instance matched to the task that failed", rests on F-20261125-2v99 §13, outside these features; what happens when a revision has taken it as new work is not said here.
+
+[BR-B15 q1] "Counted afresh from where a revision gave the workcell a new definition" rests on F-20261125-2v99 §8 and §12; none of the examples here shows it.
+
+[BR-B20 q0] Which tasks a max rework "counts together" is F-20261123-7htv §12's to say, outside these features.
+
+[BR-B21 q0] In the second example the fifth task is served by sonnet although (triage.extraction 2) allows three tasks before the fallback and four had run: is the fifth "under the fallback" because the count (4) has passed the new max rework? The rule's arithmetic is only shown, not stated.
+
+[BR-B22 q0] What "moves" a workcell is F-20261125-2v99 §3's to say, outside these features.
+
+[BR-B23 q0] How the first work entry says it (a key, a value) is not given; the work entry is agent C's type.
+
+[BR-B23 q1] The example's first work entry is extract's, a machine's, though the task that began under the fallback is extraction's, a workcell's: is it written in the first work entry of every task within?
+
+[BR-B24 q0] F-20261125-9fqg §8 carries no example.
+
+[BR-B25 q0] A release that began a job, appended its release entry, and was refused or died before revision 0: the next release finds a journal with no revision entry and begins the job again. Is that intended?
+
+[BR-B26 q0] F-20261114-n8xj §4 has Stone append the revision of a resident planner's accepted revise, which is at no release that begins or revises. Does "only at a release that begins its job or revises it" bound the release's own appending alone?
+
+[BR-B26 q1] What "source text" is, and where it is written, is not in these requirements.
+
+[BR-B27 q0] What a resident planner's revision writes as "the modules it replaced" is not said.
+
+[BR-B28 q0] Where two allocations are addressed to one workcell, each for a different capability, and only one names a fallback: is the workcell started again, with the other allocation's calls served as before? §2 speaks of "an allocation" singly.
+
+[BR-B28 q1] F-20261122-r72t §3 says "an allocation the facility writes for the planner": where the facility writes several, does each go under its fallback together?
+
+[BR-B28 q2] In the last example the max rework is not stated; the third task's failing implies a max rework of 2.
+
+[DD-B1 q0] F-20261105-1464 §1 names LLM clients, pools and secrets but not their positions. #:endpoint, #:model, #:protocol, #:pool, #:max-concurrent and #:auth are carried from MSG-20260822-vbab's SLOT list. Which of them a resource must write, and which it may leave out, is not in these requirements (only #:pool is said to be optional, by §2).
+
+[DD-B1 q1] Is "one resource more than once" (§3) judged across kinds? MSG-20260827-nbvz's example is three LLM clients named anthropic; no example has an LLM client and a pool sharing a name.
+
+[DD-B1 q2] What is a secret's source, as a shape? §4 says only what it is not: a credential written as text.
+
+[DD-B1 q3] §7 and §10 refuse a resident planner or production plan defined below the facility, or not defined; no requirement says the same of an LLM client's pool or secret, which §5 and §6 judge by declaration alone.
+
+[DD-B2 q0] F-20261105-abnm §1 lets "each of the last five" be left out, which leaves the allocations out of that list. May #:allocation be left out, or written empty, for a process plan that requires no capability and no device?
+
+[DD-B2 q1] How a resident planner and a max revise are written in a production plan is not in these requirements beyond the word-first rule; PlannerPlacement and MaxRevise are placeholders for agent A's types.
+
+[DD-B2 q2] F-20261105-abnm §3, §6, §7 and §8 say the production plan is refused but, unlike §4 and §5, do not say "where it is written and at each release from it". Are they refused only where written?
+
+[DD-B3 q0] F-20261113-bj0q §4 says "words joined by dots" and its example refuses brackets. MSG-20261113-ps6a's title adds a hash; that message is outside these features, so the type Word names only the dot and the bracket.
+
+[DD-B3 q1] F-20261113-bj0q §9 has an allocation addressed to the resident planner's word refused, where §7 lets a max rework or an interlock reach the planner. May a resident planner be addressed under another planner's word? No requirement here says.
+
+[DD-B4 q0] The device arm is carried from MSG-20261019-0wqb, MSG-20261117-5tef and MSG-20261021-z3yg and from the example (device fetch-pdf anthropic); its own requirements are in F-20261117-yp85, outside these features.
+
+[DD-B4 q1] F-20261122-r72t §17 does not say "where it is written and at each release", where §13 to §16 do.
+
+[DD-B4 q2] May one LLM client be named twice within one allocation, or in both its clients and its fallback? No requirement says.
+
+[DD-B5 q0] F-20261124-gevc §8 does not say where the production plan is refused; MSG-20260823-01gq's notes give both prefixes.
+
+[DD-B5 q1] tasksAllowed is read off the examples of F-20261124-gevc §4 and §13 and F-20261122-r72t §6 ("which allows two tasks in all", "six in all"); no requirement states it as a formula.
+
+[DD-B6 q0] What separates F-20261125-9fqg §3 (a value that is not a facility) from §4 (a facility not written with define-facility)? §4 implies a facility value can exist that define-facility did not write; no requirement here says how.
+
+[DD-B6 q1] May a job id be any text? No requirement here bounds it.
+
+[DD-B7 q0] What does a release that begins its job write as the active revision? F-20261125-9fqg §7 has the release entry appended first, and §11 has revision 0 appended after it.
+
+[DD-B7 q1] F-20261125-9fqg §7 lists allocations, max reworks, interlocks and resident planners. Does the release entry carry the production plan's subscribers and max revises too?
+
+[DD-B7 q2] No requirement here gives the entry's layout in the job log (its keys, or how an allocation is written in it), so there is no IO record for it.
+
+[DD-B8 q0] What is "the tree the revision wrote", as a shape? F-20261114-n8xj §1 names it and no more.
+
+[DD-B8 q1] How is "the release" written as an author, and how are the resident planner and the workcell it is addressed to written (a word and an address, as typed here, or the planner's word alone)?
+
+[DD-B8 q2] F-20261114-n8xj §1 lists six things; §6 and §7 add the revision diff and the matching. Only the matching's key, tasks-matched-to-instances, is given; the other keys are not in these requirements.
+
+[DD-B8 q3] Does "the modules it replaced" hold the file name as written (plan.rkt) or a path?
+
+[IO-B1 q0] The forms that write an LLM client, a pool and a secret inside define-facility are not given by F-20261105-1464; only their keywords appear, in MSG-20260822-vbab.
+
+[IO-B2 q0] The keyword order, and whether the form's name is a position or a keyword, are not given by F-20261105-abnm §1; the layout above is assembled from the keywords the requirements and MSG-20260823-01gq name.
+
+[IO-B3 q0] What release-wait takes, and how it stands to release (what release itself answers), is not in F-20261125-9fqg §14 or §15.
+
+[IO-B4 q0] Only tasks-matched-to-instances is named as a key. The keys of the tree, the module and binding, the revision number, the author, the revision reason, the modules replaced and the revision diff are not in F-20261114-n8xj.
+
+[IO-B4 q1] Is what is published as stone-revision the entry whole, or a part of it?
+
+[BR-C2 q0] The requirement speaks only of a tokens interlock; what a revisions interlock on the outermost workcell counts is settled by BR-C4 alone?
+
+[BR-C7 q0] The reading carries all twelve keys whatever the interlock's meter (the fewer-unreported-than example reads `unreported` under an interlock whose meter can only be tokens or revisions). Is that intended to be stated as a rule?
+
+[BR-C10 q0] F-20261123-b7cc §14 says 'no further operation' and F-20261123-hvf9 §4 says 'no operation'. Is the difference meant (a held job's running machines carry on to their next checkpoint; do a failed job's)?
+
+[BR-C11 q0] Which message is read first is F-20261012-jdcn's to say (most severe first); not restated here.
+
+[BR-C12 q0] No example in the feature. Where one interlock breaches and another's breach check cannot answer at the same check, F-20261123-b7cc §17 (which holds only 'while no interlock has breached') gives no outcome for the second: is UI-1rzz given, and how does the release end?
+
+[BR-C14 q0] Three conditions are held here as one rule because they share one outcome; F-20261123-hvf9 §2 has no example. The operations that 'do not run' are defined by four other features (F-20261120-6pwf, F-20261117-2gp5, F-20261124-231m, F-20261117-w6xv), not reshaped by this agent.
+
+[BR-C17 q0] The rule covers failures of a machine or workcell (F-20261123-hvf9 §5) and within a resident planner's workcell (§7). A combinator's failure (§6) names no task: is anything scrap then?
+
+[BR-C19 q0] The example shows entry and message naming different addresses for one fault; the rule for the message's address is F-20261124-49t4's, outside this agent's features.
+
+[BR-C21 q0] The requirement says 'nothing of a cycle'; the example journals the cost entry of a finished call of that cycle. The rule above follows the example. Is the cost entry not 'of the cycle'?
+
+[BR-C26 q0] No example in the feature. A last line that is an invalid entry is outside this rule (UW-20261116-p4xb 2b, MSG-20261012-cjkx, not among this agent's features).
+
+[BR-C27 q0] The §24 example's addresses (triage.backup.dig.dig) carry no #attempt or [element] marks where §23's do (triage#1.screen-work[2]#1.screen). Are both task addresses?
+
+[BR-C30 q0] The list leaves out breach, hold, fail, halt, edge, release and revision entries. Are those never published, or published by a feature outside this agent's six?
+
+[BR-C35 q0] No example in the feature.
+
+[BR-C38 q0] F-20261114-fsw5 §21 ('names what wrote an entry … as it names what wrote an entry of the process plan's work: the machine, or for a result entry its instance') gives no key for the machine in cycle, cost, fault or halt entries; DD-C5 assumes `machine`.
+
+[BR-C39 q0] In the inspector-rejection example, is the fail entry's machine null ('no machine having failed'), or the inspector, which reported the reject?
+
+[BR-C39 q1] F-20261114-fsw5 §23 gives every fail entry 'the task id of the task that made it'. Which task makes the fail entry when a workcell's inspection rejects, or a revise is refused at the max revise?
+
+[BR-C40 q0] Under which keys does the fail entry carry 'triage' and 'the map over triage.retrieve'? The feature gives none.
+
+[BR-C40 q1] F-20261114-fsw5 §23 requires a task id and task address in each fail entry; a combinator's fail entry has, by this rule, an address and no task. Which holds?
+
+[DD-C1 q0] Is a negative or fractional limit meant to be accepted? The requirement says only 'a number'.
+
+[DD-C1 q1] The workcell position ill-typed, missing, or reaching nothing is agent B's (F-20261113-bj0q, F-20261105-abnm); not repeated here.
+
+[DD-C2 q0] Does each measure equal the sum of its as-built, scrap and WIP? All examples agree (2,200 = 1,000 + 1,200 + 0; 700 = 400 + 300; 400213 = 391000 + 0 + 9213; revisions 2 = 1 + 1), but no requirement of these six features says so.
+
+[DD-C2 q1] 'Each a number': are they whole numbers from 0?
+
+[DD-C3 q0] Within a resident planner's workcell, is `address` always the address of the workcell the planner is addressed to (so a machine's task address appears only as planner-address)? F-20261124-71tc §6 says so for workcells; §7 says a machine's `address` is its task address.
+
+[DD-C3 q1] The total published 'at the planner's name' (F-20261124-71tc §6): is it written with `workcell` the planner's name, or with `planner` alone?
+
+[DD-C4 q0] Where in the job's directory, and under what name, is each revision's tree written? F-20261114-fsw5 §8 says only that it is.
+
+[DD-C4 q1] The last line being an invalid entry is refused at a later release by MSG-20261012-cjkx (UW-20261116-p4xb 2b), which is outside these six features; the type therefore allows it.
+
+[BR-D1 q0] Stone's features name these four occasions (F-20261124-71tc §5, §6, §17, §18; F-20261123-b7cc §9; F-20261124-fhqm §44) and none says "only"; the closed list is the record keeper's decision. F-20261124-dr0m §11, §12 change what a planner's running total counts as WIP and scrap: does either publish one?
+
+[BR-D1 q1] The rule says 'and for the machine', but the example lists totals for watcher and watching only, none for watch-machine. Is a machine's total published here?
+
+[BR-D1 q2] The example of occasion (2) also shows WIP becoming as-built, which is F-20261122-wr4v §6's (no agent here holds it).
+
+[BR-D2 q0] After the added operation runs it is now the last: is the planner consulted again after it?
+
+[BR-D2 q1] No example shows a workstation's result waiting for the consultation at its end (F-20261124-04jd §4).
+
+[BR-D3 q0] The revisions clause and the release clause have their examples under BR-D5 and BR-D6, where their Then is the bound; neither feature gives one about reach alone.
+
+[BR-D5 q0] F-20261123-b7cc §8 also checks as a refused-revise entry is appended, which makes no revised plan: what does the bound hold back then?
+
+[PERF-1 q0] That an ended call's place is not given back is stated only in F-20261011-f3aw §4's example, not in a requirement.
+
+[PERF-2 q0] F-20261124-71tc §14 gives no example: what a subscriber that is not reached within the two seconds misses is not said.
+
+126
