@@ -1,0 +1,122 @@
+defmodule RecsService.Web do
+  import Plug.Conn
+
+  alias RecsService.{Reads, Writer}
+
+  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"])
+
+  def init(opts) do
+    %{
+      writer: Keyword.get(opts, :writer, RecsService.Writer),
+      relate: Keyword.get(opts, :relate, RecsService.Relate)
+    }
+  end
+
+  def call(conn, opts) do
+    conn = conn |> Plug.Parsers.call(@parsers) |> fetch_query_params()
+    route(conn, conn.method, conn.path_info, opts)
+  rescue
+    error in Plug.Parsers.ParseError -> reply(conn, 400, %{"error" => Exception.message(error)})
+  end
+
+  defp route(conn, "POST", ["changes"], o) do
+    case conn.body_params do
+      %{"ops" => ops} = body ->
+        case Writer.apply_change(o.writer, ops, dry_run: body["dry_run"] == true) do
+          {:ok, done} -> reply(conn, 200, done)
+          {:refused, refusals} -> reply(conn, 409, %{"refused" => refusals})
+          {:malformed, problems} -> reply(conn, 400, %{"malformed" => problems})
+          {:error, error} -> reply(conn, 503, %{"error" => inspect(error)})
+        end
+
+      _ ->
+        reply(conn, 400, %{
+          "malformed" => [%{at: "body", problem: "a record change is an object with ops"}]
+        })
+    end
+  end
+
+  defp route(conn, "GET", ["records", id], o) do
+    case Reads.show(o.relate, id, read_opts(conn)) do
+      {:ok, shown} -> reply(conn, 200, shown)
+      :not_found -> reply(conn, 404, %{"error" => "no record #{id}"})
+    end
+  end
+
+  defp route(conn, "GET", ["records", id, "context"], o) do
+    case Reads.context(o.relate, id, read_opts(conn)) do
+      {:ok, ctx} -> reply(conn, 200, ctx)
+      :not_found -> reply(conn, 404, %{"error" => "no record #{id}"})
+    end
+  end
+
+  defp route(conn, "GET", ["records", id, read], o)
+       when read in ~w(cites cited-by uses lineage) do
+    opts = read_opts(conn)
+
+    answer =
+      case read do
+        "cites" -> Reads.cites(o.relate, id, opts)
+        "cited-by" -> Reads.cited_by(o.relate, id, opts)
+        "uses" -> Reads.uses(o.relate, id, opts)
+        "lineage" -> Reads.lineage(o.relate, id, opts)
+      end
+
+    reply(conn, 200, answer)
+  end
+
+  defp route(conn, "GET", ["search"], o) do
+    case conn.query_params["q"] do
+      q when is_binary(q) and q != "" ->
+        limit = String.to_integer(conn.query_params["limit"] || "20")
+        reply(conn, 200, Reads.search(o.relate, q, [limit: limit] ++ read_opts(conn)))
+
+      _ ->
+        reply(conn, 400, %{"error" => "search needs q"})
+    end
+  end
+
+  defp route(conn, "GET", ["checks", "citations"], o),
+    do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
+
+  defp route(conn, "POST", ["read"], o) do
+    case conn.body_params do
+      %{"cypher" => cypher} when is_binary(cypher) ->
+        case Reads.read(o.relate, cypher, Map.get(conn.body_params, "params", %{})) do
+          {:ok, rows} -> reply(conn, 200, %{"rows" => rows})
+          {:error, message} -> reply(conn, 400, %{"error" => message})
+        end
+
+      _ ->
+        reply(conn, 400, %{"error" => "a read is an object with cypher"})
+    end
+  end
+
+  defp route(conn, _, _, _), do: reply(conn, 404, %{"error" => "nothing at #{conn.request_path}"})
+
+  defp read_opts(conn) do
+    [as_of: conn.query_params["as_of"], all: conn.query_params["all"] in ~w(1 true)]
+  end
+
+  defp reply(conn, status, body) do
+    conn
+    |> put_resp_content_type("application/json")
+    |> send_resp(status, JSON.encode!(plain(body)))
+  end
+
+  def plain(%Boltx.Types.DateTimeWithTZOffset{} = t),
+    do: Boltx.Types.DateTimeWithTZOffset.format_param(t) |> elem(1)
+
+  def plain(%Boltx.Types.Node{} = n),
+    do: %{"labels" => n.labels, "properties" => plain(n.properties)}
+
+  def plain(%Boltx.Types.Relationship{} = r),
+    do: %{"type" => r.type, "properties" => plain(r.properties)}
+
+  def plain(%DateTime{} = t), do: DateTime.to_iso8601(t)
+  def plain(%NaiveDateTime{} = t), do: NaiveDateTime.to_iso8601(t)
+  def plain(%{__struct__: _} = s), do: s |> Map.from_struct() |> plain()
+  def plain(map) when is_map(map), do: Map.new(map, fn {k, v} -> {to_string(k), plain(v)} end)
+  def plain(list) when is_list(list), do: Enum.map(list, &plain/1)
+  def plain(other), do: other
+end

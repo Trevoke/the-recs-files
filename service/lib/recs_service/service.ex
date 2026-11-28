@@ -18,7 +18,8 @@ defmodule RecsService.Service do
       [
         {RecsService.Relate, address: address},
         {Task, fn -> :ok = RecsService.Schema.ensure(RecsService.Relate) end},
-        {RecsService.Writer, conn: RecsService.Relate}
+        {RecsService.Writer, conn: RecsService.Relate},
+        {Bandit, plug: RecsService.Web, ip: Config.http_ip(), port: Config.http_port()}
       ]
   end
 end

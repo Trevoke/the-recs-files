@@ -22,6 +22,13 @@ defmodule RecsService.Config do
       ])
   end
 
+  def http_ip do
+    {:ok, ip} =
+      System.get_env("RECS_HOST", "127.0.0.1") |> String.to_charlist() |> :inet.parse_address()
+
+    ip
+  end
+
   def http_port, do: String.to_integer(System.get_env("RECS_PORT", "4790"))
 
   def bolt_port(address), do: URI.parse(address).port
