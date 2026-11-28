@@ -123,6 +123,23 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "propose", "record" => %{"id" => "UL-20261015-jvrn"}}, %{"op" => "propose"}], "dry_run" => false}}
   end
 
+  test "revise sends the records in a file as one record change of revisions" do
+    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
+    File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
+
+    {0, out} = CLI.run(["revise", path], fake([{{:post, "/changes"}, {200, %{"stamp" => "2026-11-28T05:31:12.896550442Z"}}}]))
+    assert out =~ "2026-11-28T05:31:12.896550442Z"
+    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "revise", "record" => %{"id" => "UL-20261015-jvrn"}}], "dry_run" => false}}
+  end
+
+  test "revise --dry-run sends the revision as a dry run" do
+    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
+    File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
+    {0, out} = CLI.run(["revise", path, "--dry-run"], fake([]) |> always(200, %{"stamp" => "s", "dry_run" => true}))
+    assert out =~ "nothing was written"
+    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "revise"}], "dry_run" => true}}
+  end
+
   test "supersede refuses a record that names nothing it supersedes, before sending" do
     path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
     File.write!(path, JSON.encode!(%{"id" => "BR-20261128-aaaa"}))

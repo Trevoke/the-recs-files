@@ -13,6 +13,8 @@ defmodule RecsDb.CLI do
   write (one record change each):
     propose FILE        a JSON record, or a list of records
     supersede FILE      as propose; each record names what it supersedes
+    revise FILE [--dry-run]
+                        as propose, replacing a proposed record wholesale
     accept ID... | reject ID... | withdraw ID...
     retire ID --reason SENTENCE
   check:
@@ -27,7 +29,7 @@ defmodule RecsDb.CLI do
   def run(argv, http) do
     {flags, args, invalid} =
       OptionParser.parse(argv,
-        strict: [as_of: :string, all: :boolean, proposed: :boolean, limit: :integer, reason: :string, json: :boolean, service: :string]
+        strict: [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, json: :boolean, service: :string]
       )
 
     if invalid != [] do
@@ -72,6 +74,7 @@ defmodule RecsDb.CLI do
 
   defp command(["propose", file], f, http), do: send_records(file, f, http, false, false)
   defp command(["supersede", file], f, http), do: send_records(file, f, http, false, true)
+  defp command(["revise", file], f, http), do: send_records(file, f, http, Map.get(f, :dry_run, false), false, "revise")
   defp command(["check", "form", file], f, http), do: send_records(file, f, http, true, false)
 
   defp command([move | ids], f, http) when move in ~w(accept reject withdraw) and ids != [],
@@ -93,14 +96,14 @@ defmodule RecsDb.CLI do
 
   defp command(_, _, _), do: {2, @usage}
 
-  defp send_records(file, f, http, dry_run, superseding) do
+  defp send_records(file, f, http, dry_run, superseding, op \\ "propose") do
     with {:ok, text} <- read_file(file),
          {:ok, decoded} <- decode(text) do
       records = List.wrap(decoded)
       missing = if superseding, do: Enum.filter(records, &(Map.get(&1, "supersedes", []) == [])), else: []
 
       case missing do
-        [] -> change(http, Enum.map(records, &%{"op" => "propose", "record" => &1}), f, dry_run)
+        [] -> change(http, Enum.map(records, &%{"op" => op, "record" => &1}), f, dry_run)
         _ -> {2, "supersede: #{Enum.map_join(missing, ", ", &(&1["id"] || "a record"))} names nothing it supersedes\n"}
       end
     else
