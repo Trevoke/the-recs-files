@@ -147,7 +147,7 @@ defmodule RecsDb.CLITest do
     refute_received {:request, _, _, _}
   end
 
-  test "accept, reject and withdraw send one status change per identifier, in one record change" do
+  test "accept and reject send one status change per identifier, in one record change" do
     {0, _} = CLI.run(["accept", "UL-20261015-jvrn", "UL-20261015-3avc"], fake([]) |> always(200, %{"stamp" => "s"}))
     assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "accept", "id" => "UL-20261015-jvrn"}, %{"op" => "accept", "id" => "UL-20261015-3avc"}]}}
   end

@@ -7,12 +7,24 @@ defmodule RecsService.Rules.StatusMoveTest do
   defp move(w, op, id \\ @id),
     do: Writer.apply_change(w, [%{"op" => op, "id" => id, "reason" => "Reason."}])
 
-  test "a proposed record may be accepted, rejected or withdrawn", %{writer: w} do
-    for {op, n} <- [{"accept", "a"}, {"reject", "b"}, {"withdraw", "c"}] do
+  test "a proposed record may be accepted or abandoned", %{writer: w} do
+    for {op, n} <- [{"accept", "a"}, {"reject", "b"}] do
       id = "UL-20261015-jvr#{n}"
       {:ok, _} = propose(w, record(id))
       assert {:ok, _} = move(w, op, id)
     end
+  end
+
+  test "reject moves a proposed record to Abandoned", %{writer: w, conn: conn} do
+    {:ok, _} = propose(w, record(@id))
+    {:ok, _} = move(w, "reject")
+    rows = rows!(conn, "MATCH (:Record {id: $id})-[:STATUS_CHANGE]->(s:StatusChange) RETURN s.status AS status", %{"id" => @id})
+    assert "Abandoned" in Enum.map(rows, & &1["status"])
+  end
+
+  test "there is no withdraw operation", %{writer: w} do
+    {:ok, _} = propose(w, record(@id))
+    assert {:malformed, _} = move(w, "withdraw")
   end
 
   test "an accepted record may be retired", %{writer: w} do
@@ -38,11 +50,11 @@ defmodule RecsService.Rules.StatusMoveTest do
     assert ["status_move"] == broken_rules(move(w, "retire"))
   end
 
-  test "refuses any move out of a rejected record", %{writer: w} do
+  test "refuses any move out of an abandoned record", %{writer: w} do
     {:ok, _} = propose(w, record(@id))
     {:ok, _} = move(w, "reject")
 
-    for op <- ~w(accept retire reject withdraw),
+    for op <- ~w(accept retire reject),
         do: assert(["status_move"] == broken_rules(move(w, op)), op)
   end
 end

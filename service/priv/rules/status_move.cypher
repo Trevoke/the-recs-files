@@ -10,7 +10,7 @@ CALL (r) {
 WITH r, s, before
 WHERE NOT (
      (before IS NULL AND s.status = 'Proposed')
-  OR (before = 'Proposed' AND s.status IN ['Accepted', 'Rejected', 'Withdrawn'])
+  OR (before = 'Proposed' AND s.status IN ['Accepted', 'Abandoned'])
   OR (before = 'Accepted' AND s.status IN ['Superseded', 'Retired'])
 )
 RETURN r.id AS record, before, s.status AS status

@@ -4,8 +4,7 @@ defmodule RecsService.Change do
   @rels ~w(CITES USES CALLS IMPORTS)
   @moves %{
     "accept" => "Accepted",
-    "reject" => "Rejected",
-    "withdraw" => "Withdrawn",
+    "reject" => "Abandoned",
     "retire" => "Retired"
   }
 
@@ -51,7 +50,7 @@ defmodule RecsService.Change do
        [
          %{
            at: "ops[#{i}]",
-           problem: "an operation is propose, revise, accept, reject, withdraw or retire"
+           problem: "an operation is propose, revise, accept, reject or retire"
          }
        ]}
 
