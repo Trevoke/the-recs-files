@@ -55,10 +55,11 @@ always reaches back to the vision and the stakeholders' interests.
 - Drafts updated: Agree 2a revises; a declined proposal is Abandoned; `zvqv`
   is now `Every change to an accepted record supersedes it`. The rewording
   question (Withdrawn, Rejected or Superseded) and the Withdrawn conflict are
-  settled by Abandoned. Remaining: the command name `reject` (recs-db and the
-  service op) is not renamed, awaiting the record keeper; no UL record
-  defines Abandoned, and `UL-20261015-fdb5: Rejected` is falsified by it;
-  Create's `.md` dry-run section is re-run (2026-11-28, throwaway store
+  settled by Abandoned. Settled (record keeper, 2026-11-28): the command is
+  `abandon`, renamed in recs-db and the service op (`reject` is now
+  malformed). Drafted, awaiting agreement: `UL-20261128-x9mt: Abandoned`,
+  which supersedes `UL-20261015-fdb5: Rejected`, in the Create drafts (the
+  other "rejected" sentences have their replacements listed there). Create's `.md` dry-run section is re-run (2026-11-28, throwaway store
   loaded from `docs/`).
 
 ## Held back
