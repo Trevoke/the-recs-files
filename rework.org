@@ -44,6 +44,9 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - UI is Cockburn's whole interface spoke: screens, layout, flow, controls and their look, wording, style rules, each linked to the steps it presents. Test: would it change if the same steps were presented differently? Within it, screens are UI records and the building blocks that are not screens are style guide records (see "No interface decision records").
 
 ** Actors
+- The stakeholders are the record keepers, plural (record keeper, 2026-11-28): a team, whose actions can be concurrent. A teammate is a record keeper.
+- A use case's scope is the recs files: the skills, recs-db and the service (record keeper, 2026-11-28). Use cases are written black-box: the steps name the recs files, never the agent, a skill or the service.
+- The agent runs inside the recs files and is not a stakeholder (record keeper, 2026-11-28). Working through an LLM agent is a choice of the recs files, kept in architectural decisions with what it enables and makes harder (as the tiered reads manage its context window); what the agent presents at a step is a UI record; where its behaviour is a rule, it is a business rule.
 - The primary actor of a sub use case that a state triggers is the person whose earlier choice it serves — e.g. the Operator who set an interlock — "triggered automatically on an event" (Cockburn's glossary).
 - The facility's behaviour ("given configured so, when…, then…") is a business rule the trigger cites.
 - An LLM is an actor only where it really requests or serves a goal (the resident planner).
