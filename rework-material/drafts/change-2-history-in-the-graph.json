@@ -2,23 +2,23 @@
   {
     "id": "ADR-20261128-zvqv",
     "kind": "ADR",
-    "title": "Every change to a record supersedes it",
-    "text": "** Context\nA record's text is what the record keeper agreed to, and records, code and\nplans cite it. An edit in place changes what each citation meant without\nanyone agreeing to the new meaning, and loses what the record once decided.\nSome changes only bring a record's wording closer to its intent. Nygard's\nrecords are never edited; a superseded one stays, and points at its\nsuccessor.\n** Decision\nWe will make every change to a record, its title and its wording included,\nas a new record that supersedes the old. We will never edit a record once it\nis written.\n** Consequences\nEvery record the project has had stays readable, beside what replaced it,\nand a record's status is the only thing about it that changes. A change that\nonly brings wording closer to its intent is a supersede, and there is no\nclarification.\n",
+    "title": "Every change to an accepted record supersedes it",
+    "text": "** Context\nAn accepted record's text is what the record keeper agreed to, and records,\ncode and plans cite it. An edit in place changes what each citation meant\nwithout anyone agreeing to the new meaning, and loses what the record once\ndecided. Some changes only bring an accepted record's wording closer to its\nintent. Nygard's accepted records are never edited; a superseded one stays,\nand points at its successor. A proposed record is a decision still being\nshaped, and no decision rests on it.\n** Decision\nWe will make every change to an accepted record, its title and its wording\nincluded, as a new record that supersedes the old. We will never edit an\naccepted record.\n** Consequences\nEvery accepted record the project has had stays readable, beside what\nreplaced it, and an accepted record's status is the only thing about it that\nchanges. A change that only brings wording closer to its intent is a\nsupersede, and there is no clarification.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "A record's text is what the record keeper agreed to, and records, code and\nplans cite it. An edit in place changes what each citation meant without\nanyone agreeing to the new meaning, and loses what the record once decided.\nSome changes only bring a record's wording closer to its intent. Nygard's\nrecords are never edited; a superseded one stays, and points at its\nsuccessor.\n"
+        "text": "An accepted record's text is what the record keeper agreed to, and records,\ncode and plans cite it. An edit in place changes what each citation meant\nwithout anyone agreeing to the new meaning, and loses what the record once\ndecided. Some changes only bring an accepted record's wording closer to its\nintent. Nygard's accepted records are never edited; a superseded one stays,\nand points at its successor. A proposed record is a decision still being\nshaped, and no decision rests on it.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will make every change to a record, its title and its wording included,\nas a new record that supersedes the old. We will never edit a record once it\nis written.\n"
+        "text": "We will make every change to an accepted record, its title and its wording\nincluded, as a new record that supersedes the old. We will never edit an\naccepted record.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Every record the project has had stays readable, beside what replaced it,\nand a record's status is the only thing about it that changes. A change that\nonly brings wording closer to its intent is a supersede, and there is no\nclarification.\n"
+        "text": "Every accepted record the project has had stays readable, beside what\nreplaced it, and an accepted record's status is the only thing about it that\nchanges. A change that only brings wording closer to its intent is a\nsupersede, and there is no clarification.\n"
       }
     ],
     "cites": [
@@ -38,7 +38,17 @@
         "from": "Context"
       },
       {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
         "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-x3nr",
         "rel": "USES",
         "from": "Decision"
       },
@@ -66,12 +76,12 @@
     "id": "ADR-20261128-qd7w",
     "kind": "ADR",
     "title": "Write each record change to the records database under one stamp of its own",
-    "text": "** Context\nA record change writes one or more records and the status changes it makes,\noften with successors to the records whose sentences it falsifies. A record\nnever changes once written; only its status does. Git holds no records, so\nno commit marks when the truth changed. Other work, such as code, skill text\nor a plan, goes on in the repository at the same time.\n** Decision\nWe will write each record change to the records database as one change under\none stamp. Every record it writes carries the stamp as =recorded_at=; every\nstatus change it makes is a status-change node of its own, linked from its\nrecord, at the stamp. Edges carry no time. A change is everything recorded\nat its stamp.\n** Consequences\nEvery change to the truth has a single point in time, found by its stamp,\nand the records can be read as they stood at any stamp. Records changed\ntogether share one stamp, so no change node and no second numbering is\nneeded. A record change never rides along with code. The history of the\nrecords is in the records database alone, and is lost with it.\n",
+    "text": "** Context\nA record change writes one or more records and the status changes it makes,\noften with successors to the records whose sentences it falsifies. An\naccepted record never changes once written; only its status does. Git holds no records, so\nno commit marks when the truth changed. Other work, such as code, skill text\nor a plan, goes on in the repository at the same time.\n** Decision\nWe will write each record change to the records database as one change under\none stamp. Every record it writes carries the stamp as =recorded_at=; every\nstatus change it makes is a status-change node of its own, linked from its\nrecord, at the stamp. Edges carry no time. A change is everything recorded\nat its stamp.\n** Consequences\nEvery change to the truth has a single point in time, found by its stamp,\nand the records can be read as they stood at any stamp. Records changed\ntogether share one stamp, so no change node and no second numbering is\nneeded. A record change never rides along with code. The history of the\nrecords is in the records database alone, and is lost with it.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "A record change writes one or more records and the status changes it makes,\noften with successors to the records whose sentences it falsifies. A record\nnever changes once written; only its status does. Git holds no records, so\nno commit marks when the truth changed. Other work, such as code, skill text\nor a plan, goes on in the repository at the same time.\n"
+        "text": "A record change writes one or more records and the status changes it makes,\noften with successors to the records whose sentences it falsifies. An\naccepted record never changes once written; only its status does. Git holds no records, so\nno commit marks when the truth changed. Other work, such as code, skill text\nor a plan, goes on in the repository at the same time.\n"
       },
       {
         "kind": "Section",

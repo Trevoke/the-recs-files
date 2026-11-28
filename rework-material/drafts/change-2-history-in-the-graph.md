@@ -1,14 +1,51 @@
 # Change 2: successor to ADR-20261015-70tz, its companions, and a successor to ADR-20261015-nz3v (draft, not proposed)
 
-Re-checked 2026-11-28 against the record keeper's ruling on the projection (behaviour is not an architectural decision: if describing the record names a verb, an argument or a sequence of events, it is behaviour, which goes to a use case and its spokes). `zvqv`, `qd7w` and `szsy` stay, each cut back to its pattern and its why; each section shows the after, the before and where each cut sentence goes. `hqcr` fails as a whole and is removed from the `.json` (OPEN). This change is three records now.
+Narrowed 2026-11-28: `zvqv` and the Context of `qd7w` speak of accepted records only (every record is immutable except a proposed one). Re-checked 2026-11-28 against the record keeper's ruling on the projection (behaviour is not an architectural decision: if describing the record names a verb, an argument or a sequence of events, it is behaviour, which goes to a use case and its spokes). `zvqv`, `qd7w` and `szsy` stay, each cut back to its pattern and its why; each section shows the after, the before and where each cut sentence goes. `hqcr` fails as a whole and is removed from the `.json` (OPEN). This change is three records now.
 
-## ADR-20261128-zvqv: Every change to a record supersedes it
+## ADR-20261128-zvqv: Every change to an accepted record supersedes it
 
 Supersedes: ADR-20261015-nz3v
 
 Status on proposal: Proposed
 
-After (the ruling's test applied, 2026-11-28):
+Narrowed 2026-11-28 by the record keeper's decision: every record is immutable except a proposed one, which is edited freely; once accepted, any change supersedes it. A proposed record is a decision still being shaped, not yet in the system.
+
+After (narrowed to accepted records, record keeper's decision of 2026-11-28: every record is immutable except a proposed one):
+
+```org
+* ADR-20261128-zvqv Every change to an accepted record supersedes it
+** Context
+An accepted record's text is what the record keeper agreed to, and records,
+code and plans cite it. An edit in place changes what each citation meant
+without anyone agreeing to the new meaning, and loses what the record once
+decided. Some changes only bring an accepted record's wording closer to its
+intent. Nygard's accepted records are never edited; a superseded one stays,
+and points at its successor. A proposed record is a decision still being
+shaped, and no decision rests on it.
+** Decision
+We will make every change to an accepted record, its title and its wording
+included, as a new record that supersedes the old. We will never edit an
+accepted record.
+** Consequences
+Every accepted record the project has had stays readable, beside what
+replaced it, and an accepted record's status is the only thing about it that
+changes. A change that only brings wording closer to its intent is a
+supersede, and there is no clarification.
+```
+
+Edges:
+
+- from §Context: uses UL-20261015-5dhq
+- from §Context: uses UL-20261015-aycy
+- from §Context: uses UL-20261015-5wrg
+- from §Context: uses UL-20261015-qzvs
+- from §Decision: uses UL-20261015-0twc
+- from §Decision: uses UL-20261015-x3nr
+- from §Decision: uses UL-20261028-chtt
+- from §Consequences: uses UL-20261015-5wrg
+- from §Consequences: uses UL-20261015-yr9q
+
+Before this decision (the draft as it stood, 2026-11-28 earlier):
 
 ```org
 * ADR-20261128-zvqv Every change to a record supersedes it
@@ -84,8 +121,8 @@ After (the ruling's test applied, 2026-11-28):
 * ADR-20261128-qd7w Write each record change to the records database under one stamp of its own
 ** Context
 A record change writes one or more records and the status changes it makes,
-often with successors to the records whose sentences it falsifies. A record
-never changes once written; only its status does. Git holds no records, so
+often with successors to the records whose sentences it falsifies. An
+accepted record never changes once written; only its status does. Git holds no records, so
 no commit marks when the truth changed. Other work, such as code, skill text
 or a plan, goes on in the repository at the same time.
 ** Decision
@@ -118,8 +155,8 @@ Before:
 * ADR-20261128-qd7w Write each record change to the records database under one stamp of its own
 ** Context
 A record change writes one or more records and the status changes it makes,
-often with successors to the records whose sentences it falsifies. A record
-never changes once written; only its status does. Git holds no records, so
+often with successors to the records whose sentences it falsifies. An
+accepted record never changes once written; only its status does. Git holds no records, so
 no commit marks when the truth changed. Other work, such as code, skill text
 or a plan, goes on in the repository at the same time.
 ** Decision

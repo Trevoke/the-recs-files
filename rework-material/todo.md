@@ -52,6 +52,12 @@ always reaches back to the vision and the stakeholders' interests.
   wording of a proposal is kept. Open: a revision can drop a part another
   proposal cites.
 
+- Drafts updated for editable proposals: Agree 2a edits in place; `zvqv` is
+  now `Every change to an accepted record supersedes it`. Open: the verb
+  (revise, amend, reshape; drafts say "edit"); Withdrawn means an accepted
+  record that no longer holds, but the service and `BR-…-xzqx` use it for a
+  proposal; Create's `.md` dry-run section predates the fix in 53af099.
+
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
   clarification and retires three records. Take it as a change of its own,

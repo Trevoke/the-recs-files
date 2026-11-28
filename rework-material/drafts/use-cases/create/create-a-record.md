@@ -8,7 +8,7 @@ Files:
 
 Depends on the pending drafts:
 - change 1 (`ADR-20261128-0x9q`, `ADR-20261128-dpfk`): the records live in the store and every write goes through the service, so step 4 proposes to the store and the write rules refuse at 4c; without it, steps 4 and 5 fall back to files and commits.
-- change 2 (`ADR-20261128-zvqv`, `ADR-20261128-qd7w`): every change supersedes, so "write the replacements" becomes "a successor for each record that holds a falsified sentence", accepted in one change under one stamp (`Agree to a record change §4`).
+- change 2 (`ADR-20261128-zvqv`, `ADR-20261128-qd7w`): every change to an accepted record supersedes (a proposed record is edited in place), so "write the replacements" becomes "a successor for each record that holds a falsified sentence", accepted in one change under one stamp (`Agree to a record change §4`).
 - `BR-20261128-wppm` and `BR-20261128-bz1d`'s refusals are the sentences change 2 cut from `qd7w` and sent to a business rule.
 
 ## The change
@@ -108,14 +108,12 @@ The record keeper asks the recs files to record something about the system.
     4b1. The recs files refuse the proposal, as `BR-20261128-bz1d: Only a standing record is superseded` requires, and tell the record keeper which record and which change took it; back to 3.
 4c. The write rules refuse the proposal:
     4c1. The recs files tell the record keeper each rule that refused it and what that rule found (`BR-20261128-2j6n: A citation names a record, and sections of it, that exist`, `BR-20261128-xzqx: A record's status moves from Proposed to Accepted, Rejected or Withdrawn, and from Accepted to Superseded or Retired`, `BR-20261128-wppm: A record takes at most one status change in a change`); back to 3.
-5a. The record keeper rewords the draft (Agree to a record change ends at its 2a):
-    5a1. Back to 3.
-5b. The record keeper declines (Agree to a record change ends at its 2b):
-    5b1. The use case ends in failure.
-5c. Another record keeper's change has taken a record the change supersedes out of standing since step 4 (Agree to a record change ends at its 3a):
-    5c1. Back to 2.
-5d. The write rules refuse the acceptance (Agree to a record change ends at its 4a):
-    5d1. Back to 3.
+5a. The record keeper declines (Agree to a record change ends at its 2b):
+    5a1. The use case ends in failure.
+5b. Another record keeper's change has taken a record the change supersedes out of standing since step 4 (Agree to a record change ends at its 3a):
+    5b1. Back to 2.
+5c. The write rules refuse the acceptance (Agree to a record change ends at its 4a):
+    5c1. Back to 3.
 
 ** Technology and data variations
 var 3. The record is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.
@@ -164,7 +162,7 @@ A use case that has proposed a record change reaches the step that names this on
 
 ** Extensions
 2a. The record keeper rewords the draft:
-    2a1. OPEN: what becomes of the proposed records; the use case ends, and the calling use case redrafts.
+    2a1. The recs files edit the proposed records of the change as the record keeper reworded them; back to 1.
 2b. The record keeper declines:
     2b1. The recs files reject every proposed record of the change; the use case ends in failure.
 3a. A record the change supersedes no longer stands, another record keeper's change having taken it out of standing:
@@ -175,7 +173,7 @@ A use case that has proposed a record change reaches the step that names this on
     4a1. The recs files tell the record keeper each rule that refused it and what that rule found (`BR-20261128-xzqx: A record's status moves from Proposed to Accepted, Rejected or Withdrawn, and from Accepted to Superseded or Retired`, `BR-20261128-wppm: A record takes at most one status change in a change`); the use case ends in failure.
 ```
 
-Edges: trigger uses UL-20261015-4pyj; trigger uses UL-20261015-qzvs; 1 uses UL-20261015-qzvs; 1 uses UL-20261015-wsw6; 1 uses UL-20261015-5dhq; 3 uses UL-20261015-4pyj; 4 uses UL-20261015-x3nr; 4 uses UL-20261015-sc9n; 4 uses UL-20261015-4pyj; 4 cites BR-20261128-4gs6; 4 cites ADR-20261128-qd7w §Decision; 2b1 uses UL-20261015-fdb5; 3a uses UL-20261015-b7wy; 3a1 cites BR-20261128-bz1d; 3b uses UL-20261015-wsw6; 3b1 uses UL-20261015-5wrg; 4a1 cites BR-20261128-xzqx; 4a1 cites BR-20261128-wppm
+Edges: trigger uses UL-20261015-4pyj; trigger uses UL-20261015-qzvs; 1 uses UL-20261015-qzvs; 1 uses UL-20261015-wsw6; 1 uses UL-20261015-5dhq; 2a1 uses UL-20261015-qzvs; 3 uses UL-20261015-4pyj; 4 uses UL-20261015-x3nr; 4 uses UL-20261015-sc9n; 4 uses UL-20261015-4pyj; 4 cites BR-20261128-4gs6; 4 cites ADR-20261128-qd7w §Decision; 2b1 uses UL-20261015-fdb5; 3a uses UL-20261015-b7wy; 3a1 cites BR-20261128-bz1d; 3b uses UL-20261015-wsw6; 3b1 uses UL-20261015-5wrg; 4a1 cites BR-20261128-xzqx; 4a1 cites BR-20261128-wppm
 
 ### `BR-20261128-4gs6: A record change stands only once the record keeper agrees to it` (BR)
 
@@ -437,7 +435,7 @@ Edges: Context uses UL-20261015-5dhq; Context uses UL-20261015-4pyj; Context use
 5. **Naming a sub use case.** The step gives the use case's record name in backticks and carries a CALLS edge to it: `Create §5` to `Agree to a record change`, and `Create §2a1` to `Supersede a record`. Any other citation is a CITES edge from the part. A UL term used is a USES edge from the part.
 6. **Black-box subjects.** The system's steps have "the recs files" as their subject, and the actor's steps have "the record keeper". The agent, a skill and the service are never named.
 7. **Conditions and handling.** A condition is a phrase that ends at the colon. Handling ends with "continue at N", "back to N", "the use case ends" or "the use case ends in failure".
-8. **A failed subfunction rolls up.** Each failure exit of `Agree to a record change` is one extension of the caller's step that names it: `Create §5a`–`§5d` for Agree `2a`, `2b`, `3a` and `4a`. The condition names the exit.
+8. **A failed subfunction rolls up.** Each failure exit of `Agree to a record change` is one extension of the caller's step that names it: `Create §5a`–`§5c` for Agree `2b`, `3a` and `4a`. The condition names the exit. Agree `2a` (rewording) is not an exit: it ends in a loop back to Agree `1`, inside the subfunction, so the caller has no extension for it and never sees it. A reworded proposal is edited in place, so nothing is left to redraft, and Cockburn's form handles a loop by its "back to N" and rolls up only an exit.
 9. **Business rule.** The `Rule:` line opens the text and is also a `rule` field. Each example is an Example part keyed `1`…, written as a Wynne card: "The one where…", Given/And, When, Then/And. An example whose Then is a refusal cites the UI record of the reply, as `rework.org` line 183 has it.
 10. **UI record.** It opens with a "Presents" line that names the keys it presents, and its CITES edge to the use case carries those keys as sections. It holds only the layout.
 11. **Level of the subfunction.** It reads "Subfunction (to confirm)" until you set it.
@@ -464,7 +462,7 @@ The map's Q1 is still open. The write rules let a feature be superseded only onc
 | `F-20261014-pbwk §1: A record change is agreed before it stands` | `BR-20261128-4gs6` |
 | pbwk §2 | `BR-20261128-5hxk` |
 | pbwk §3 | `Agree to a record change §1`; "together" is the layout of `UI-20261128-5qtt` |
-| pbwk §4 | `Agree to a record change §2a` (OPEN, the question below); `Create a record §5a` |
+| pbwk §4 | `Agree to a record change §2a, §2a1` |
 | pbwk §5 | `Agree to a record change §2b, §2b1` |
 | pbwk §6 | `Agree to a record change §3b, §3b1` |
 | `F-20261026-tacr §1: A record is written with its identifier and its line in its projection` | `Create a record §4`; "a file of its own" and "the Proposed heading" fall with change 1 |
@@ -521,7 +519,7 @@ pbwk dissolves here because the subfunction carries §3–§6 for all five calle
    to a record that exists. Nothing stands before they agree. Accepting it, once
    they have, accepts the record and its successors in one change.
    ```
-6. `docs/ubiquitous-language/ul-20261015-agvt-withdrawn.org:5`, "An accepted record that no longer holds." `BR-…-xzqx` (and the service's `withdraw`) moves a record from Proposed to Withdrawn, which this definition falsifies. The replacement turns on the question below.
+6. `docs/ubiquitous-language/ul-20261015-agvt-withdrawn.org:5`, "An accepted record that no longer holds." `BR-…-xzqx` (and the service's `withdraw`) moves a record from Proposed to Withdrawn, which this definition falsifies. The replacement is open (see "Withdrawn, and how it fits" below).
 7. `docs/ubiquitous-language/ul-20261015-es61-placement-tests.org:5-7`, "The two questions that settle a record's category: …". Two questions no longer settle among UC, BR, UI, SG, DD and IO, which `Create a record §2` places by. The replacement waits on the triage (`rework.org` line 41).
 8. `docs/vision.org:4`, "The Recs Files are a set of skills that instruct an agent". The scope is now the skills, recs-db and the service. Candidate: "The Recs Files are a set of skills, with recs-db and the service they work through, that instruct an agent…". The vision is a single file and changes in place at your direction.
 9. `docs/vision.org:6-7`, "each category's records are read through a projection named after it". UI records have no projection of their own. Candidate: "and the records of most categories are read through a projection named after the category."
@@ -531,7 +529,30 @@ pbwk dissolves here because the subfunction carries §3–§6 for all five calle
     - `docs/user-workflows/uw-20261028-838j-answer-a-question-the-agent-raises.org:46` (7a1)
     - In each, the replacement swaps `[[./uw-20261014-8c8f-create-a-record.org][UW-20261014-8c8f: Create a record]]` for `UC-20261128-gbqx: Create a record`.
 
-Checked and still true: `UL-20261015-3h0t: Agent` (the agent sits inside the recs files that draft), `docs/vision.org:14-16`, `UL-20261015-qzvs: Proposed`, `UL-20261015-fdb5: Rejected`, the Consequences of `ADR-20261015-q54w`, and `AGENTS.md:489-490` (`BR-…-a7j8`).
+11. `docs/ubiquitous-language/ul-20261015-yr9q-clarification.org:5-6`, quoted:
+    ```
+    An in-place edit to a record's wording that keeps its intent, as the record
+    keeper decides.
+    ```
+    The record keeper's decision of 2026-11-28 adds a second in-place edit, of a proposed record, with no test of intent, which this definition does not describe; change 2's `zvqv` already abolishes the first. The replacement is open: retire it, or leave it to name the edit of a proposed record (see "Verb for editing a proposal").
+12. `docs/architectural-decisions/adr-20261015-nz3v-a-changed-decision-is-a-new-record-that-supersedes-the-old.org:13-16` (Decision), quoted:
+    ```
+    We will make every change to what a record decides as a new record that
+    supersedes the old, and never reuse a record's identifier. We will edit a
+    record in place only as a clarification, when the record keeper decides
+    that its intent is kept.
+    ```
+    `nz3v` stands until `zvqv` is accepted, and `zvqv` supersedes it. The sentence "every change to what a record decides as a new record that supersedes the old" is false of a proposed record; `zvqv`, narrowed to accepted records, carries the replacement.
+13. `docs/user-workflows/uw-20261014-8c8f-create-a-record.org:31-32`, quoted:
+    ```
+    *** 4a. Record keeper rewords the draft
+    **** 4a1. Agent redrafts; back to 4
+    ```
+    Under the decision, the reworded proposal is edited in place. `UC-20261128-4wsa: Agree to a record change` 2a, 2a1 carries it, so `Create a record` has no extension for it. The superseding of `8c8f` by `Create a record` already covers this line.
+14. The same sentence, "Record keeper rewords the draft ... Agent redrafts", stands at `docs/user-workflows/uw-20261014-wewg-supersede-a-record.org:34-35` (3a, 3a1), `docs/user-workflows/uw-20261014-q1yj-clarify-a-record.org:28-29` (4b, 4b1), `docs/user-workflows/uw-20261014-zb7e-retire-a-record.org:26-27` (3a, 3a1, a reworded reason), `docs/user-workflows/uw-20261014-svb1-rename-a-term.org:29-30` (4a, 4a1), `docs/user-workflows/uw-20261014-c2yr-redefine-a-term.org:29-30` (6a, 6a1) and `docs/user-workflows/uw-20261015-nqdn-start-a-projects-records-from-its-realization.org:29-30` (7a, 7a1). "Agent redrafts" is not false in itself, but where the draft is a proposed record the decision turns it into an edit in place; each is rewritten when its use case is brought into the new shape, and `Agree to a record change §2a1` is the carrier for the ones that call it.
+15. `docs/features/f-20261014-pbwk-a-record-change-is-agreed-before-it-stands.org:10-11`, "If the record keeper rewords a draft, then the agent shall redraft it and show it again." Carried by `Agree to a record change §2a1`, as the table above says.
+
+Checked and still true: `UL-20261015-3h0t: Agent` (the agent sits inside the recs files that draft), `docs/vision.org:14-16`, `UL-20261015-qzvs: Proposed` ("written for the record keeper's agreement, before they have given it" fits a record edited freely), `UL-20261015-fdb5: Rejected`, the Consequences of `ADR-20261015-q54w`, and `AGENTS.md:489-490` (`BR-…-a7j8`).
 
 What falls to changes 1, 2 or 3 and not to this change is left to their lists: the projection lines and files, `:SUPERSEDES:` drawers, commits, and the EARS form.
 
@@ -548,70 +569,64 @@ What falls to changes 1, 2 or 3 and not to this change is left to their lists: t
 
 ## Dry run
 
-The service was started from `service/` with `RECS_STORE=/home/stag/.local/share/recs/store mix run --no-halt`. Each check was run from `recs_db/` with `./recs-db check form <file>`. It was run once, then again after adding `Create §5d`; the output below is from the second run, and the two runs matched.
+Re-run 2026-11-28 after the decision. The service was started from `service/` with `RECS_STORE=/home/stag/.local/share/recs/store mix run --no-halt` (it compiled two changed files and started). Each check was run from `recs_db/` with `./recs-db check form <file>`.
 
 ```
-== 1: create-a-record.json, store alone
+== create-a-record.json, store alone
 The service refused the change:
   referenced_record_exists
     record: UC-20261128-4wsa, referenced: ADR-20261128-qd7w
 exit 1
-== 2: create-a-record.without-change-2-edge.json, store alone
+== create-a-record.without-change-2-edge.json, store alone
 The change would be applied; nothing was written.
 exit 0
-== 3: change 2 records + create-a-record.json
+== change 2 records + create-a-record.json
 The change would be applied; nothing was written.
 exit 0
-== 4: change 1 + change 2 records + create-a-record.json
+== change 1 + change 2 records + create-a-record.json
+The change would be applied; nothing was written.
+exit 0
+== change-2-history-in-the-graph.json, store alone
 The change would be applied; nothing was written.
 exit 0
 ```
 
-Afterwards, `projection UC --proposed` and `projection BR --proposed` gave "No proposed UC records." and "No proposed BR records.", and the store has no Stakeholder nodes. The service was stopped by its pid (2304492; 2298955 for the first run), and its `relate serve` exited with it. `pgrep -af 'relate serve'` lists none.
+The service was stopped by its pid, and no `relate serve` is left.
 
 What the write rules let through or can't check:
 - **A successor of a different kind is not refused.** A UC superseding a UW and BRs superseding Fs pass. That is what `rework.org` line 57 calls for. No rule compares kinds in either direction.
-- **The rules don't refuse an acceptance whose predecessor someone else superseded in the meantime.** This was read from the code, not run, since `check form` sends only proposals.
-  - `supersedes_standing.cypher` reads `$supersedes`, which `Change.build` fills only from records proposed in the same change. An `accept` carries none.
-  - `Writer.supersede/3` then marks only predecessors still Accepted, and skips the rest without a word.
-  - So two successors of one record can both stand. `BR-…-bz1d` example 3 and `Agree to a record change §3a` have no write rule that realizes them.
-- `status_move.cypher` allows Proposed → Withdrawn, against `UL-20261015-agvt: Withdrawn` ("An accepted record that no longer holds").
+- **The rules don't refuse an acceptance whose predecessor someone else superseded in the meantime.** This was read from the code, not run, since `check form` sends only proposals. (Commit 53af099 may have changed this; not rechecked.)
+- `status_move.cypher` allows Proposed -> Withdrawn, against `UL-20261015-agvt: Withdrawn` ("An accepted record that no longer holds"). See "Withdrawn, and how it fits".
+- Editing a proposed record is not a status move and `check form` has no such operation: nothing here checked step `Agree to a record change §2a1` against a rule.
 - No write rule realizes the Lean compile of `Create a record §3b` yet.
 - `check form` can't dry-run accept, reject, withdraw or retire. Nothing checked the steps of `Agree to a record change` against the rules.
 
-## Question (the one the work stops on)
+## Settled: what becomes of a reworded proposal
 
-We are in the extension of `Agree to a record change` where the record keeper rewords the draft (its 2a; the record isn't in the store, so it has no sections to cite), and so in `Create a record`'s extension that goes back to drafting (its 5a). It replaces `UW-20261014-8c8f §4a: Create a record`:
-- §4a: the record keeper rewords the draft; 4a1, the agent redrafts, back to 4
+The question "The one where Ola rewords the proposed rule" (options (a) Withdrawn, (b) Rejected, (c) superseded) is settled by the record keeper's decision of 2026-11-28 (`rework.org`, "Every record is immutable except a proposed one"): a proposed record is a decision still being shaped, not yet in the system, and is edited freely; once accepted, any change supersedes it. None of (a), (b) or (c): a rewording edits the proposal in place, with the same identifier and no status change.
 
-`F-20261014-pbwk §4: A record change is agreed before it stands`
-- §4: if the record keeper rewords a draft, the agent redrafts it and shows it again
+- `Agree to a record change §2a, §2a1` now reads "The record keeper rewords the draft" / "The recs files edit the proposed records of the change as the record keeper reworded them; back to 1."
+- The loop stays inside the subfunction. A rewording is not an exit, and Cockburn's form rolls up only an exit, so `Create a record` loses its old 5a and its extensions 5b, 5c, 5d become 5a, 5b, 5c (declines, a record taken out of standing, the write rules refuse the acceptance).
+- "Edit" is plain words; the verb the records will hold for editing a proposal is not chosen (see "Verb for editing a proposal").
+- It also settles the former follow-on about `Agree to a record change §3a1`: that exit refuses the change and ends in failure; the proposed records stay Proposed and, being editable, can be edited and brought back to `Create a record §5b1` ("Back to 2"). No record says whether they should instead be rejected.
+- No business rule or UI record is falsified: `BR-20261128-bz1d` example 2 (a successor to a record that is only Proposed is refused) still holds, and now is the reason to edit instead; `BR-20261128-wppm` counts status changes, and an edit makes none; `UI-20261128-5qtt` already ends by asking the record keeper to "agree, reword or decline", which `Agree §1` shows again after an edit.
 
-`UL-20261015-agvt: Withdrawn`: an accepted record that no longer holds.
-`UL-20261015-fdb5: Rejected`: the status of a proposed record the record keeper declined; its text stands as written and its identifier stays taken.
-`rework.org` line 67: "records are immutable (any change supersedes)". `status_move.cypher` lets a proposed record go to Accepted, Rejected or Withdrawn. `supersedes_standing.cypher` lets only an Accepted record be superseded.
+## Withdrawn, and how it fits
 
-The situation: a proposed record can't be edited, so rewording it means proposing a new record. No record says what status the reworded proposal takes. The service's word for it, Withdrawn, means something else in the ubiquitous language.
+- `UL-20261015-agvt: Withdrawn` defines the word as the parent of `UL-20261015-t5vd: Retired` and `UL-20261015-sc9n: Superseded` ("The status of a withdrawn record that nothing replaces" and "...that one or more successors replace"): an accepted record that no longer holds.
+- `BR-20261128-xzqx` and the service's `withdraw` use Withdrawn as a status a Proposed record moves to, and give an Accepted record Superseded or Retired and never Withdrawn.
+- With the decision, a Proposed record is edited (wording changes) or Rejected (declined). No step or extension of the drafts moves a Proposed record to Withdrawn, so the Proposed -> Withdrawn move has no use case that calls it, and the UL definition and the rule use one word for two things. Not decided here: keep Proposed -> Withdrawn for a proposal set aside without a decline (the record keeper leaving before they answer, `Also open`), redefine `Withdrawn`, or drop the move from `xzqx`.
 
-```
-The one where Ola rewords the proposed rule
-Rule: A record change stands only once the record keeper agrees to it.
-Given the business rule BR-20261202-k3qa "A loan renews at most twice" is proposed on 2 December at 09:00
-  And the recs files show it to Ola at 09:05
-  And the options are:
-      (a) the reworded rule is proposed as BR-20261202-p8vd, and k3qa is Withdrawn, as the service's withdraw has it
-      (b) the reworded rule is proposed as BR-20261202-p8vd, and k3qa is Rejected
-      (c) the reworded rule is proposed as BR-20261202-p8vd, which supersedes k3qa
-When Ola rewords it at 09:10 to "A loan renews at most twice in a year"
-Then (a) k3qa is Withdrawn and p8vd Proposed, and `Withdrawn` names a set-aside proposal as well as an accepted record that no longer holds, until it is redefined
-   | (b) k3qa is Rejected, read as declined though Ola only reworded it, and p8vd is Proposed
-   | (c) k3qa is Superseded by p8vd, which `status_move` and `supersedes_standing` refuse today
-```
+## Verb for editing a proposal
 
-Question: at the Then, (a), (b) or (c)? The answer also settles `Agree to a record change §3a1`: what the proposal becomes when another record keeper's change takes a record it supersedes out of standing.
+The records hold no verb for it (`Clarification` is the in-place edit of an accepted record that keeps its intent, and abolished by `zvqv`). Candidates, for the record keeper to pick or refuse, checked against the ubiquitous language: "revise" (the service's op in progress is called revise), "reshape", "amend". The drafts use "edit" until one is agreed.
 
 ### Also open
 
+- Whether a business rule states that only a proposed record is edited (candidate title: *Only a proposed record is edited*), beside `BR-20261128-bz1d: Only a standing record is superseded`; the draft states it only in change 2's `zvqv`.
+- Whether the prior wording of an edited proposal is kept, and how an edit is stamped (`ADR-20261128-qd7w`: every record carries the stamp as `recorded_at`; a status change is a node of its own, an edit is neither).
+- Whether a rewording that needs a new term, or a different category, or changes which sentences are falsified, is handled inside `Agree to a record change §2a1` or sent back to `Create a record`; `Agree §3b` catches only a falsified sentence found at validation.
+- Whether `UL-20261015-4pyj: Record change` ("Creating, superseding, retiring or clarifying a record") includes the edit of a proposed record.
 - Whether the citations of `Create a record` in `Realize a change to the system`, `Start a project's records from its realization` and `Answer a question the agent raises` are repointed in this change, which supersedes three user workflows before their own import, or are left citing a superseded record.
 - Map Q1: whether cjkm waits for Rename and Redefine, or all its successors come in this change.
 - Map Q2: 0ymh §1 and tacr §2, §3, §5 rest on standing records that don't change (`Record`, `77gd`, `Rejected`).
