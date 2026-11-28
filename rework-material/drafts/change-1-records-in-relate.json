@@ -2,23 +2,23 @@
   {
     "id": "ADR-20261128-0x9q",
     "kind": "ADR",
-    "title": "Store the records in a Relate database of their own, apart from the repository",
-    "text": "** Context\nA record carries fields beside its prose, parts that citations reach, such\nas a step, an extension or a section, and citations of other records. The\nrecords are for a team: teammates and their agents read them and propose\nrecord changes. In a repository, two branches' record changes meet only when\none is merged into the other, and each checkout holds a copy of the records.\nRelate is a property graph database: its nodes and edges carry properties,\nand Cypher reads and writes them.\n** Decision\nWe will store the records in a Relate database, the records database: each\nrecord a node with its fields as properties, each part a node of its own\nlinked from its record, and each citation an edge that names the sections it\ncites. We will keep the records database apart from the project's repository\nand from any checkout, saved and backed up in its own way, not through git.\nGit holds no records.\n** Consequences\nTwo branches' record changes meet only where both write into the one records\ndatabase. What cites a record, or a section of it, is found by following\nedges, not by searching text. No editor, diff or checkout shows a record; a\nrecord is read from the records database. Nothing backs up the records\ndatabase for now. The skills, the knowledge base and AGENTS.md stay files in\nthe repository. A project that adopts the recs files keeps its records in a\nrecords database too.\n",
+    "title": "Store the graph of the records in a Relate database",
+    "text": "** Context\nRecords cite one another, and a citation can name a section of the record it\ncites, such as a step, an extension or a requirement. A record carries fields\nbeside its prose, such as its status and the records it supersedes. The\nrecords and their citations form a graph. The recs files have kept that graph\nin plain text: each record an org file, each citation a link in its text.\nPlain text opens in any editor and diffs in git; what cites a record, or a\nsection of it, is found there by searching text for its identifier. Relate is\na property graph database: its nodes and edges carry properties, and Cypher\nreads and writes them.\n** Decision\nWe will store the graph of the records in a Relate database, the records\ndatabase: each record a node with its fields as properties, each section a\nnode of its own linked from its record, each citation an edge that names the\nsections it cites, and an edge from each successor to each record it\nsupersedes. Where a project keeps its records database, and how it saves it,\nis the project's to decide; we will recommend keeping it apart from the\nrepository.\n** Consequences\nWhat cites a record, or a section of it, is found by following edges. A\nrecord is read from the records database; no editor or diff shows it. A\nrecords database kept in a repository is copied into each checkout, and git\ncannot merge two copies of it. The skills, the knowledge base and AGENTS.md\nare not records, and are not in the records database. A project that adopts\nthe recs files keeps its records in a records database too.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "A record carries fields beside its prose, parts that citations reach, such\nas a step, an extension or a section, and citations of other records. The\nrecords are for a team: teammates and their agents read them and propose\nrecord changes. In a repository, two branches' record changes meet only when\none is merged into the other, and each checkout holds a copy of the records.\nRelate is a property graph database: its nodes and edges carry properties,\nand Cypher reads and writes them.\n"
+        "text": "Records cite one another, and a citation can name a section of the record it\ncites, such as a step, an extension or a requirement. A record carries fields\nbeside its prose, such as its status and the records it supersedes. The\nrecords and their citations form a graph. The recs files have kept that graph\nin plain text: each record an org file, each citation a link in its text.\nPlain text opens in any editor and diffs in git; what cites a record, or a\nsection of it, is found there by searching text for its identifier. Relate is\na property graph database: its nodes and edges carry properties, and Cypher\nreads and writes them.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will store the records in a Relate database, the records database: each\nrecord a node with its fields as properties, each part a node of its own\nlinked from its record, and each citation an edge that names the sections it\ncites. We will keep the records database apart from the project's repository\nand from any checkout, saved and backed up in its own way, not through git.\nGit holds no records.\n"
+        "text": "We will store the graph of the records in a Relate database, the records\ndatabase: each record a node with its fields as properties, each section a\nnode of its own linked from its record, each citation an edge that names the\nsections it cites, and an edge from each successor to each record it\nsupersedes. Where a project keeps its records database, and how it saves it,\nis the project's to decide; we will recommend keeping it apart from the\nrepository.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Two branches' record changes meet only where both write into the one records\ndatabase. What cites a record, or a section of it, is found by following\nedges, not by searching text. No editor, diff or checkout shows a record; a\nrecord is read from the records database. Nothing backs up the records\ndatabase for now. The skills, the knowledge base and AGENTS.md stay files in\nthe repository. A project that adopts the recs files keeps its records in a\nrecords database too.\n"
+        "text": "What cites a record, or a section of it, is found by following edges. A\nrecord is read from the records database; no editor or diff shows it. A\nrecords database kept in a repository is copied into each checkout, and git\ncannot merge two copies of it. The skills, the knowledge base and AGENTS.md\nare not records, and are not in the records database. A project that adopts\nthe recs files keeps its records in a records database too.\n"
       }
     ],
     "cites": [
@@ -28,11 +28,6 @@
         "from": "Context"
       },
       {
-        "to": "UL-20261015-4pyj",
-        "rel": "USES",
-        "from": "Context"
-      },
-      {
         "to": "UL-20261015-aycy",
         "rel": "USES",
         "from": "Context"
@@ -56,6 +51,21 @@
         "to": "UL-20261027-1z2h",
         "rel": "USES",
         "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261027-1z2h",
+        "rel": "USES",
+        "from": "Consequences"
       }
     ],
     "supersedes": [
@@ -66,22 +76,22 @@
     "id": "ADR-20261128-1kjw",
     "kind": "ADR",
     "title": "Write the knowledge base in org",
-    "text": "** Context\nThe knowledge base holds what the project has established about its subject\nand its tools, each entry under a heading that says what it establishes, and\nis cited by that heading. Its entries stay files in the repository.\n** Decision\nWe will write the knowledge base in org.\n** Consequences\nThe skills stay in markdown, which the skill format requires. Views that\nrender only markdown show org less well. Org ends a heading, a property, a\ntable row and a keyword line at the end of the line, and breaks a link's\ntarget at a line break, so each is written on one line however long it runs.\n",
+    "text": "** Context\nThe knowledge base holds what the project has established about its subject\nand its tools, each entry under a heading that says what it establishes, and\nis cited by that heading. An entry often holds code, or parts of code, that\nshow what it establishes, with the output a run of that code produced. Its\nentries are files in the repository. Org has source blocks, each holding code\nin a named language; org-babel, in Emacs, runs a source block and writes its\nresult into the file under the block. An org file is plain text, which any\neditor opens.\n** Decision\nWe will write the knowledge base in org, with an entry's code in source\nblocks.\n** Consequences\nAn entry's code is run where it stands, and its output is written beside it\nin the same file. Running it takes Emacs; reading it takes any editor. Views\nthat render only markdown show org less well. Org ends a heading, a property,\na table row and a keyword line at the end of the line, and breaks a link's\ntarget at a line break, so each is written on one line however long it runs.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The knowledge base holds what the project has established about its subject\nand its tools, each entry under a heading that says what it establishes, and\nis cited by that heading. Its entries stay files in the repository.\n"
+        "text": "The knowledge base holds what the project has established about its subject\nand its tools, each entry under a heading that says what it establishes, and\nis cited by that heading. An entry often holds code, or parts of code, that\nshow what it establishes, with the output a run of that code produced. Its\nentries are files in the repository. Org has source blocks, each holding code\nin a named language; org-babel, in Emacs, runs a source block and writes its\nresult into the file under the block. An org file is plain text, which any\neditor opens.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will write the knowledge base in org.\n"
+        "text": "We will write the knowledge base in org, with an entry's code in source\nblocks.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "The skills stay in markdown, which the skill format requires. Views that\nrender only markdown show org less well. Org ends a heading, a property, a\ntable row and a keyword line at the end of the line, and breaks a link's\ntarget at a line break, so each is written on one line however long it runs.\n"
+        "text": "An entry's code is run where it stands, and its output is written beside it\nin the same file. Running it takes Emacs; reading it takes any editor. Views\nthat render only markdown show org less well. Org ends a heading, a property,\na table row and a keyword line at the end of the line, and breaks a link's\ntarget at a line break, so each is written on one line however long it runs.\n"
       }
     ],
     "cites": [
@@ -98,23 +108,23 @@
   {
     "id": "ADR-20261128-dpfk",
     "kind": "ADR",
-    "title": "One service owns the records database, and every read and write goes through it",
-    "text": "** Context\nThe records are for a team: teammates and their agents read the records and\npropose record changes at the same time. Relate lets one connection open a\nstore for writing and refuses a second with =storage locked=. =relate serve=\nserves one store over Bolt, MCP and HTTP. Two writers that write one node\nconflict, and one must retry; a long write beside a steady stream of short\nones keeps losing. A rule that every client must remember to apply is one\nsome client forgets.\n** Decision\nWe will run =relate serve --bolt= as the one writer of the records database,\nand put one small service in front of it as its only client. The service\napplies record changes one at a time, and holds the write rules and the\nreads, so every client that sends it a request meets the same ones. recs-db\nis the service's client and reaches the records only through it.\n** Consequences\nRecord changes are applied in order, each tracked, and no writer retries\nagainst another. Every client meets the same write rules and the same reads,\nso no one has to remember them. The service is one more process to run, and\nno one reads or changes the records while it is down. recs-db holds no rule\nof its own, so a rule changes in the service alone.\n",
+    "title": "Concurrent access to the records is managed by a service we ship",
+    "text": "** Context\nThe records are for a team: teammates and their agents read the one graph of\nthe records and propose record changes to it at the same time, and a record\nchange can write several records at once. Relate lets one connection open a\nstore for writing and refuses a second with =storage locked=. =relate serve=\nserves one store over Bolt, MCP and HTTP. Two transactions that write one\nnode conflict, and one must retry; a long write beside a steady stream of\nshort ones keeps losing. A rule that every client must remember to apply is\none some client forgets.\n** Decision\nWe will run =relate serve --bolt= as the one writer of the records database,\nand put a service in front of it as its only client, shipped with the recs\nfiles. The service applies each record change, however many records it\nwrites, as one transaction, and holds the write rules and the reads, so every\nclient that sends it a request meets the same ones. recs-db reaches the\nrecords only through the service.\n** Consequences\nA record change is written whole or not at all. Conflicts between record\nchanges sent at the same time are the service's to manage, and no client\nretries. A record change is checked against the records as they stand when\nthe service applies it. Every client meets the same write rules and the same\nreads, so no one has to remember them. The service is one more process to\nrun, and no one reads or changes the records while it is down. recs-db holds\nno rule of its own, so a rule changes in the service alone.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The records are for a team: teammates and their agents read the records and\npropose record changes at the same time. Relate lets one connection open a\nstore for writing and refuses a second with =storage locked=. =relate serve=\nserves one store over Bolt, MCP and HTTP. Two writers that write one node\nconflict, and one must retry; a long write beside a steady stream of short\nones keeps losing. A rule that every client must remember to apply is one\nsome client forgets.\n"
+        "text": "The records are for a team: teammates and their agents read the one graph of\nthe records and propose record changes to it at the same time, and a record\nchange can write several records at once. Relate lets one connection open a\nstore for writing and refuses a second with =storage locked=. =relate serve=\nserves one store over Bolt, MCP and HTTP. Two transactions that write one\nnode conflict, and one must retry; a long write beside a steady stream of\nshort ones keeps losing. A rule that every client must remember to apply is\none some client forgets.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will run =relate serve --bolt= as the one writer of the records database,\nand put one small service in front of it as its only client. The service\napplies record changes one at a time, and holds the write rules and the\nreads, so every client that sends it a request meets the same ones. recs-db\nis the service's client and reaches the records only through it.\n"
+        "text": "We will run =relate serve --bolt= as the one writer of the records database,\nand put a service in front of it as its only client, shipped with the recs\nfiles. The service applies each record change, however many records it\nwrites, as one transaction, and holds the write rules and the reads, so every\nclient that sends it a request meets the same ones. recs-db reaches the\nrecords only through the service.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Record changes are applied in order, each tracked, and no writer retries\nagainst another. Every client meets the same write rules and the same reads,\nso no one has to remember them. The service is one more process to run, and\nno one reads or changes the records while it is down. recs-db holds no rule\nof its own, so a rule changes in the service alone.\n"
+        "text": "A record change is written whole or not at all. Conflicts between record\nchanges sent at the same time are the service's to manage, and no client\nretries. A record change is checked against the records as they stand when\nthe service applies it. Every client meets the same write rules and the same\nreads, so no one has to remember them. The service is one more process to\nrun, and no one reads or changes the records while it is down. recs-db holds\nno rule of its own, so a rule changes in the service alone.\n"
       }
     ],
     "cites": [
@@ -129,9 +139,37 @@
         "from": "Context"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-0x9q",
+        "rel": "CITES",
+        "from": "Context",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
         "to": "UL-20261015-4pyj",
         "rel": "USES",
         "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Consequences"
       }
     ],
     "supersedes": []
@@ -140,25 +178,30 @@
     "id": "ADR-20261128-2r7w",
     "kind": "ADR",
     "title": "Write the records service in Elixir",
-    "text": "** Context\nThe service in front of the records database queues record changes from\nseveral clients and applies them one at a time, while it answers reads\nbeside them.\n** Decision\nWe will write the service as a small web server in Elixir.\n** Consequences\nThe service queues and applies changes with Elixir's primitives for\nconcurrency and parallelism, and answers reads beside them. Whoever changes\nthe service works in Elixir.\n",
+    "text": "** Context\nThe service manages concurrent access to the records: it applies record\nchanges from several clients, each as one transaction, while it answers\nreads beside them. Concurrency and parallelism are hard to get right. Elixir\nruns on the Erlang virtual machine and uses OTP, which builds them into the\nruntime and its tooling: lightweight processes that share nothing and pass\nmessages, supervisors that restart a failed process, and patterns such as\nthe GenServer.\n** Decision\nWe will write the service as a small web server in Elixir, on OTP.\n** Consequences\nThe service's concurrency and parallelism are built from OTP's processes,\nsupervisors and GenServers. Whoever changes the service works in Elixir.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The service in front of the records database queues record changes from\nseveral clients and applies them one at a time, while it answers reads\nbeside them.\n"
+        "text": "The service manages concurrent access to the records: it applies record\nchanges from several clients, each as one transaction, while it answers\nreads beside them. Concurrency and parallelism are hard to get right. Elixir\nruns on the Erlang virtual machine and uses OTP, which builds them into the\nruntime and its tooling: lightweight processes that share nothing and pass\nmessages, supervisors that restart a failed process, and patterns such as\nthe GenServer.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will write the service as a small web server in Elixir.\n"
+        "text": "We will write the service as a small web server in Elixir, on OTP.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "The service queues and applies changes with Elixir's primitives for\nconcurrency and parallelism, and answers reads beside them. Whoever changes\nthe service works in Elixir.\n"
+        "text": "The service's concurrency and parallelism are built from OTP's processes,\nsupervisors and GenServers. Whoever changes the service works in Elixir.\n"
       }
     ],
     "cites": [
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
       {
         "to": "UL-20261015-4pyj",
         "rel": "USES",
@@ -166,8 +209,11 @@
       },
       {
         "to": "ADR-20261128-dpfk",
+        "rel": "CITES",
         "from": "Context",
-        "sections": []
+        "sections": [
+          "Decision"
+        ]
       }
     ],
     "supersedes": []
