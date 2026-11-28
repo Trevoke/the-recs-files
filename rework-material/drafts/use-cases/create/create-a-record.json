@@ -1096,23 +1096,23 @@
     "id": "ADR-20261128-6w7y",
     "kind": "ADR",
     "title": "Act through an LLM agent that the skills instruct",
-    "text": "** Context\nThe record keeper directs record changes in conversation, in their own words, and agrees to them there.\nA record change needs judgement in prose: placing a record by the placement tests, drafting it in its\ncategory's form, and finding every sentence it falsifies across the records. An LLM agent reads and\nwrites prose, and holds only what fits its context window.\n** Decision\nWe will have the recs files act through an LLM agent: the skills instruct it, recs-db is its way to the\nrecords, and the service holds the write rules.\n** Consequences\nThe record keeper directs and agrees in conversation. What the agent does is checked by evals, and the\nwrite rules check what it writes, whatever it read. The agent reads the records in bounded reads, such\nas the ubiquitous language in two tiers, since the records outgrow its context window. A word it coins\nor drifts to is one no one agreed to, as `ADR-20261015-q54w: The agent speaks in the ubiquitous language`\nanswers, and it draws no identifier itself, as\n`ADR-20261026-77gd: Identify a record by the date it was drafted and four random characters` has it.\n",
+    "text": "** Context\nThe record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it falsifies across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the recs files as the system, and nothing inside them that\ndoes the work.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for falsified sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that the\nskills instruct works in conversation with the record keeper, in the harness\nthey run it in: it reads and writes prose, follows instructions written as\nprose, runs recs-db's commands, and holds only what fits its context window,\nand what it does with one instruction varies from run to run.\n** Decision\nWe will have the recs files act through an LLM agent that the skills\ninstruct.\n** Consequences\nThe record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the falsified sentences that the\nrecord keeper reads before agreeing. The agent sends record changes, and asks\nfor the records, through recs-db's commands, and the write rules refuse what\nit sends that breaks them, whatever it read. A misplaced record, or a\nfalsified sentence it missed, breaks no write rule, and only the record\nkeeper, reading the change, can catch it, a risk we accept.\n\nWhat the agent does changes with the skills' text, and is shown only by\nrunning the agent on it. A project's records can outgrow its context window,\nso it reads them in bounded reads, the ubiquitous language in two tiers among\nthem. A word it coins or drifts to is one no one agreed to, and characters it\nis asked to draw at random repeat; the decision that it speak in the\nubiquitous language answers the first, and the decision that a command draw\neach identifier the second. Every record change takes a harness that runs an\nLLM agent, and the model's time, which we accept.\n",
     "fields": {},
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The record keeper directs record changes in conversation, in their own words, and agrees to them there.\nA record change needs judgement in prose: placing a record by the placement tests, drafting it in its\ncategory's form, and finding every sentence it falsifies across the records. An LLM agent reads and\nwrites prose, and holds only what fits its context window.\n"
+        "text": "The record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it falsifies across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the recs files as the system, and nothing inside them that\ndoes the work.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for falsified sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that the\nskills instruct works in conversation with the record keeper, in the harness\nthey run it in: it reads and writes prose, follows instructions written as\nprose, runs recs-db's commands, and holds only what fits its context window,\nand what it does with one instruction varies from run to run.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will have the recs files act through an LLM agent: the skills instruct it, recs-db is its way to the\nrecords, and the service holds the write rules.\n"
+        "text": "We will have the recs files act through an LLM agent that the skills\ninstruct.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "The record keeper directs and agrees in conversation. What the agent does is checked by evals, and the\nwrite rules check what it writes, whatever it read. The agent reads the records in bounded reads, such\nas the ubiquitous language in two tiers, since the records outgrow its context window. A word it coins\nor drifts to is one no one agreed to, as `ADR-20261015-q54w: The agent speaks in the ubiquitous language`\nanswers, and it draws no identifier itself, as\n`ADR-20261026-77gd: Identify a record by the date it was drafted and four random characters` has it.\n"
+        "text": "The record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the falsified sentences that the\nrecord keeper reads before agreeing. The agent sends record changes, and asks\nfor the records, through recs-db's commands, and the write rules refuse what\nit sends that breaks them, whatever it read. A misplaced record, or a\nfalsified sentence it missed, breaks no write rule, and only the record\nkeeper, reading the change, can catch it, a risk we accept.\n\nWhat the agent does changes with the skills' text, and is shown only by\nrunning the agent on it. A project's records can outgrow its context window,\nso it reads them in bounded reads, the ubiquitous language in two tiers among\nthem. A word it coins or drifts to is one no one agreed to, and characters it\nis asked to draw at random repeat; the decision that it speak in the\nubiquitous language answers the first, and the decision that a command draw\neach identifier the second. Every record change takes a harness that runs an\nLLM agent, and the model's time, which we accept.\n"
       }
     ],
     "cites": [
@@ -1127,12 +1127,27 @@
         "from": "Context"
       },
       {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
         "to": "UL-20261015-es61",
         "rel": "USES",
         "from": "Context"
       },
       {
         "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "Context"
       },
@@ -1146,9 +1161,22 @@
         "from": "Context"
       },
       {
+        "to": "ADR-20261128-dwfj",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
         "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Consequences"
       },
       {
         "to": "UL-20261015-3h0t",
@@ -1156,9 +1184,47 @@
         "from": "Consequences"
       },
       {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-dwfj",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-jkhk",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Consequences"
+      },
+      {
         "to": "ADR-20261015-q54w",
         "rel": "CITES",
-        "sections": [],
+        "sections": [
+          "Decision"
+        ],
         "from": "Consequences"
       },
       {

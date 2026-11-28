@@ -115,8 +115,9 @@ always reaches back to the vision and the stakeholders' interests.
   `docs/knowledge-base/a-copy-of-a-relate-store-is-whole-when-the-writer-takes-it-or-the-store-is-a-directory.org`).
   Also: a UI record for what is presented at that step, and a business rule for
   the service's default store location. None drafted.
-- `ADR-20261128-6w7y` in the Create draft says "the service holds the write
-  rules"; it should get an edge to `ADR-20261128-dwfj` (change 1, now accepted).
+- Done (2026-11-28): `ADR-20261128-6w7y` in the Create draft is redrafted
+  against the published examples, and its Context and Consequences cite
+  `ADR-20261128-dwfj` (change 1, accepted).
 - Placement tests and forms, kind by kind, each a write rule.
 - Reshape use case by use case.
 - Skills and AGENTS.md, then evals.
