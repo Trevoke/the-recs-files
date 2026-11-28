@@ -3,25 +3,35 @@
     "id": "ADR-20261128-zvqv",
     "kind": "ADR",
     "title": "Every change to an accepted record supersedes it",
-    "text": "** Context\nAn accepted record's text is what the record keeper agreed to, and records,\ncode and plans cite it. An edit in place changes what each citation meant\nwithout anyone agreeing to the new meaning, and loses what the record once\ndecided. Some changes only bring an accepted record's wording closer to its\nintent. Nygard's accepted records are never edited; a superseded one stays,\nand points at its successor. A proposed record is a decision still being\nshaped, and no decision rests on it.\n** Decision\nWe will make every change to an accepted record, its title and its wording\nincluded, as a new record that supersedes the old. We will never edit an\naccepted record.\n** Consequences\nEvery accepted record the project has had stays readable, beside what\nreplaced it, and an accepted record's status is the only thing about it that\nchanges. A change that only brings wording closer to its intent is a\nsupersede, and there is no clarification.\n",
+    "text": "** Context\nAn accepted record's text is what the record keeper agreed to, and records,\ncode and plans cite it. The record this one replaces let an accepted record\nbe edited in place as a clarification, where the record keeper decided that\nits intent was kept, and the earlier wording stayed in the git history of\nthe record's file. The records are now in the records database, which no git\nhistory shows, and Relate keeps no history of a store, so an edit in place\nleaves no earlier wording anywhere. Some changes only bring an accepted\nrecord's wording, or its title, closer to its intent. Nygard's records are\nnever edited; a superseded one stays, and points at its successor. A\nproposed record is a decision still being shaped, and no decision rests on\nit.\n\nAn accepted record could still be edited in place where its intent is kept,\nits earlier wording then lost; or every change to it could be a new record\nthat supersedes it, the old one kept beside it.\n** Decision\nWe will make every change to an accepted record, its title and its wording\nincluded, as a new record that supersedes it, and never edit an accepted\nrecord.\n** Consequences\nAn accepted record never changes once written, and its status is the only\nthing about it that changes. Every accepted record the project has had stays\nreadable, beside what replaced it, and a citation of one reads as it did when\nit was written.\n\nThere is no clarification. A change to an accepted record's wording alone, a\ntypo included, takes a new identifier, a cost we accept. A falsified sentence\nor a citation the sweep repoints, held in an accepted record, is replaced by\na successor of that record, so one record change can supersede many records.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "An accepted record's text is what the record keeper agreed to, and records,\ncode and plans cite it. An edit in place changes what each citation meant\nwithout anyone agreeing to the new meaning, and loses what the record once\ndecided. Some changes only bring an accepted record's wording closer to its\nintent. Nygard's accepted records are never edited; a superseded one stays,\nand points at its successor. A proposed record is a decision still being\nshaped, and no decision rests on it.\n"
+        "text": "An accepted record's text is what the record keeper agreed to, and records,\ncode and plans cite it. The record this one replaces let an accepted record\nbe edited in place as a clarification, where the record keeper decided that\nits intent was kept, and the earlier wording stayed in the git history of\nthe record's file. The records are now in the records database, which no git\nhistory shows, and Relate keeps no history of a store, so an edit in place\nleaves no earlier wording anywhere. Some changes only bring an accepted\nrecord's wording, or its title, closer to its intent. Nygard's records are\nnever edited; a superseded one stays, and points at its successor. A\nproposed record is a decision still being shaped, and no decision rests on\nit.\n\nAn accepted record could still be edited in place where its intent is kept,\nits earlier wording then lost; or every change to it could be a new record\nthat supersedes it, the old one kept beside it.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will make every change to an accepted record, its title and its wording\nincluded, as a new record that supersedes the old. We will never edit an\naccepted record.\n"
+        "text": "We will make every change to an accepted record, its title and its wording\nincluded, as a new record that supersedes it, and never edit an accepted\nrecord.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Every accepted record the project has had stays readable, beside what\nreplaced it, and an accepted record's status is the only thing about it that\nchanges. A change that only brings wording closer to its intent is a\nsupersede, and there is no clarification.\n"
+        "text": "An accepted record never changes once written, and its status is the only\nthing about it that changes. Every accepted record the project has had stays\nreadable, beside what replaced it, and a citation of one reads as it did when\nit was written.\n\nThere is no clarification. A change to an accepted record's wording alone, a\ntypo included, takes a new identifier, a cost we accept. A falsified sentence\nor a citation the sweep repoints, held in an accepted record, is replaced by\na successor of that record, so one record change can supersede many records.\n"
       }
     ],
     "cites": [
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
       {
         "to": "UL-20261015-5dhq",
         "rel": "USES",
@@ -29,6 +39,16 @@
       },
       {
         "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-yr9q",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261028-chtt",
         "rel": "USES",
         "from": "Context"
       },
@@ -43,12 +63,12 @@
         "from": "Context"
       },
       {
-        "to": "UL-20261015-0twc",
+        "to": "UL-20261015-x3nr",
         "rel": "USES",
         "from": "Decision"
       },
       {
-        "to": "UL-20261015-x3nr",
+        "to": "UL-20261015-0twc",
         "rel": "USES",
         "from": "Decision"
       },
@@ -58,7 +78,17 @@
         "from": "Decision"
       },
       {
-        "to": "UL-20261015-5wrg",
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-aycy",
         "rel": "USES",
         "from": "Consequences"
       },
@@ -66,6 +96,39 @@
         "to": "UL-20261015-yr9q",
         "rel": "USES",
         "from": "Consequences"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-wsw6",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-hw61",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-0x9q",
+        "from": "Context",
+        "sections": [
+          "Decision",
+          "Consequences"
+        ]
       }
     ],
     "supersedes": [
@@ -73,25 +136,115 @@
     ]
   },
   {
-    "id": "ADR-20261128-qd7w",
+    "id": "ADR-20261128-agq7",
     "kind": "ADR",
-    "title": "Write each record change to the records database under one stamp of its own",
-    "text": "** Context\nA record change writes one or more records and the status changes it makes,\noften with successors to the records whose sentences it falsifies. An\naccepted record never changes once written; only its status does. Git holds no records, so\nno commit marks when the truth changed. Other work, such as code, skill text\nor a plan, goes on in the repository at the same time.\n** Decision\nWe will write each record change to the records database as one change under\none stamp. Every record it writes carries the stamp as =recorded_at=; every\nstatus change it makes is a status-change node of its own, linked from its\nrecord, at the stamp. Edges carry no time. A change is everything recorded\nat its stamp.\n** Consequences\nEvery change to the truth has a single point in time, found by its stamp,\nand the records can be read as they stood at any stamp. Records changed\ntogether share one stamp, so no change node and no second numbering is\nneeded. A record change never rides along with code. The history of the\nrecords is in the records database alone, and is lost with it.\n",
+    "title": "Keep the history of the records as the time each record was written and a node for each status change",
+    "text": "** Context\nRelate keeps no history of a store: it has no read of a store as it stood\nat an earlier point, stamps no node with the commit that wrote it, and ships\nno change feed. The history of the records is kept in the graph or not at\nall. An accepted record never changes once written, and its status is the\nonly thing about it that changes. A record's edges come from its own text,\nso each is written with its record and changes only with it. A proposed\nrecord is revised in place, and no decision rests on it.\n\nFinding what a record change affects needs the records before and after it,\nchecking a realization needs the records as they stood at a point, and\nfinding what brought a situation in needs the change that wrote each record\nand each status.\n\nA graph's history can be kept as a snapshot of the whole graph at each\nchange, which copies every record each time; as the difference each change\nmakes, from which a past state is rebuilt by replaying them; or as a node\nfor each thing and a node for each state it takes, with the time each state\nwas recorded. A time can be when a fact was recorded, when it held in the\nworld, or both.\n** Decision\nWe will keep, on each record's node, the time the record was written, and,\nfor each status it takes, a status-change node linked from its record with\nthe status and the time it was made, added and never changed. Edges carry no\ntime.\n** Consequences\nThe records as they stood at any point are read from the times on records\nand status changes, and an accepted record and its statuses are read back\nexactly as they stood. No snapshot or copy of a record is kept. A record's\nstatus at a point is its latest status change at or before it, which every\nread of the standing records works out. A revised proposed record carries\nthe time of its revision, and its earlier wordings are not kept, a cost we\naccept, since no decision rests on them. Only the time a thing was recorded\nis kept, so the records say nothing of when a decision held in the world\napart from when it was recorded.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "A record change writes one or more records and the status changes it makes,\noften with successors to the records whose sentences it falsifies. An\naccepted record never changes once written; only its status does. Git holds no records, so\nno commit marks when the truth changed. Other work, such as code, skill text\nor a plan, goes on in the repository at the same time.\n"
+        "text": "Relate keeps no history of a store: it has no read of a store as it stood\nat an earlier point, stamps no node with the commit that wrote it, and ships\nno change feed. The history of the records is kept in the graph or not at\nall. An accepted record never changes once written, and its status is the\nonly thing about it that changes. A record's edges come from its own text,\nso each is written with its record and changes only with it. A proposed\nrecord is revised in place, and no decision rests on it.\n\nFinding what a record change affects needs the records before and after it,\nchecking a realization needs the records as they stood at a point, and\nfinding what brought a situation in needs the change that wrote each record\nand each status.\n\nA graph's history can be kept as a snapshot of the whole graph at each\nchange, which copies every record each time; as the difference each change\nmakes, from which a past state is rebuilt by replaying them; or as a node\nfor each thing and a node for each state it takes, with the time each state\nwas recorded. A time can be when a fact was recorded, when it held in the\nworld, or both.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will write each record change to the records database as one change under\none stamp. Every record it writes carries the stamp as =recorded_at=; every\nstatus change it makes is a status-change node of its own, linked from its\nrecord, at the stamp. Edges carry no time. A change is everything recorded\nat its stamp.\n"
+        "text": "We will keep, on each record's node, the time the record was written, and,\nfor each status it takes, a status-change node linked from its record with\nthe status and the time it was made, added and never changed. Edges carry no\ntime.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Every change to the truth has a single point in time, found by its stamp,\nand the records can be read as they stood at any stamp. Records changed\ntogether share one stamp, so no change node and no second numbering is\nneeded. A record change never rides along with code. The history of the\nrecords is in the records database alone, and is lost with it.\n"
+        "text": "The records as they stood at any point are read from the times on records\nand status changes, and an accepted record and its statuses are read back\nexactly as they stood. No snapshot or copy of a record is kept. A record's\nstatus at a point is its latest status change at or before it, which every\nread of the standing records works out. A revised proposed record carries\nthe time of its revision, and its earlier wordings are not kept, a cost we\naccept, since no decision rests on them. Only the time a thing was recorded\nis kept, so the records say nothing of when a decision held in the world\napart from when it was recorded.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-rj8e",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-0x9q",
+        "from": "Context",
+        "sections": [
+          "Consequences"
+        ]
+      },
+      {
+        "to": "ADR-20261128-zvqv",
+        "from": "Context",
+        "sections": [
+          "Consequences"
+        ]
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "ADR-20261128-qd7w",
+    "kind": "ADR",
+    "title": "Write each record change to the records database under one stamp of its own",
+    "text": "** Context\nThe record this one replaces wrote each record change as one commit that\nheld nothing else, so every change to the truth had a single point in time,\nfound in the history by its commit. The records are now in the records\ndatabase, which no git history shows, and the service applies each record\nchange, however many records it writes, as one transaction. A record change\nwrites one or more records and the status changes it makes, often with\nsuccessors to the records that hold the sentences it falsifies. Each record\ncarries the time it was written, and each status change the time it was\nmade. Relate pins one instant for each statement, so two statements of one\ntransaction read two instants.\n\nEach record and status change could carry the instant its own statement\nread, so that one change carries several times and nothing groups them; a\nchange node could be written with each change, numbered and linked to all it\nwrote; or every record and status change of one change could carry one\ntime, the same for all of them.\n** Decision\nWe will write each record change under one stamp of its own, carried as the\ntime of every record it writes and of every status change it makes.\n** Consequences\nNo two record changes share a stamp, and the stamps order the changes, so\neach change needs a stamp no earlier change has. A change is everything\nrecorded at its stamp, and is found by it; the records before it are those\nrecorded before its stamp, and after it, those recorded at it or before. A\nstamp is the version of the records, and the point of the records is a\nstamp. No change node and no second numbering is kept, so a change carries\nnothing of its own beyond its stamp: who sent it, and why, is recorded\nnowhere, which we accept.\n",
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "The record this one replaces wrote each record change as one commit that\nheld nothing else, so every change to the truth had a single point in time,\nfound in the history by its commit. The records are now in the records\ndatabase, which no git history shows, and the service applies each record\nchange, however many records it writes, as one transaction. A record change\nwrites one or more records and the status changes it makes, often with\nsuccessors to the records that hold the sentences it falsifies. Each record\ncarries the time it was written, and each status change the time it was\nmade. Relate pins one instant for each statement, so two statements of one\ntransaction read two instants.\n\nEach record and status change could carry the instant its own statement\nread, so that one change carries several times and nothing groups them; a\nchange node could be written with each change, numbered and linked to all it\nwrote; or every record and status change of one change could carry one\ntime, the same for all of them.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will write each record change under one stamp of its own, carried as the\ntime of every record it writes and of every status change it makes.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "No two record changes share a stamp, and the stamps order the changes, so\neach change needs a stamp no earlier change has. A change is everything\nrecorded at its stamp, and is found by it; the records before it are those\nrecorded before its stamp, and after it, those recorded at it or before. A\nstamp is the version of the records, and the point of the records is a\nstamp. No change node and no second numbering is kept, so a change carries\nnothing of its own beyond its stamp: who sent it, and why, is recorded\nnowhere, which we accept.\n"
       }
     ],
     "cites": [
@@ -126,7 +279,38 @@
         "from": "Decision"
       },
       {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-0x9q",
+        "from": "Context",
+        "sections": [
+          "Consequences"
+        ]
+      },
+      {
+        "to": "ADR-20261128-dpfk",
+        "from": "Context",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
         "to": "ADR-20261128-zvqv",
+        "from": "Context",
+        "sections": [
+          "Consequences"
+        ]
+      },
+      {
+        "to": "ADR-20261128-agq7",
         "from": "Context",
         "sections": [
           "Decision"
@@ -140,23 +324,23 @@
   {
     "id": "ADR-20261128-szsy",
     "kind": "ADR",
-    "title": "Take the point of the records from Relate's clock, to the nanosecond, as a string",
-    "text": "** Context\nA record change needs a stamp that orders it among all the others, and the\nrecords need a point a realization can name. Relate numbers each committed\nwrite =relate:<n>=; the number has gaps, only a committed write returns it,\nno procedure reads it, and a copied store forks it. Relate's\n=datetime.statement()= reads one wall-clock instant, pinned when the\nstatement starts, to the nanosecond. A wall clock can step back. Python's\n=datetime= carries only microseconds.\n** Decision\nWe will take each change's stamp from =datetime.statement()=, through one\nclock node that holds the last stamp: the change takes the clock's reading,\nor the last stamp plus one nanosecond where the reading has not passed it,\nand sets it on the clock node, once per change. That stamp is the point of\nthe records, kept to the nanosecond and passed as a string.\n** Consequences\nStamps strictly increase even when the wall clock steps back. Every change\nwrites the clock node, so two changes written at once conflict, and stamp\norder follows commit order. A point passed through a client that keeps only\nmicroseconds would lose its last three digits, so it is passed as a string.\n",
+    "title": "Take each record change's stamp from Relate's clock, through one clock node",
+    "text": "** Context\nEach record change needs a stamp no earlier change has, and the stamps\norder the changes. Relate numbers each committed write =relate:<n>=; the\nnumber has gaps, only a committed write returns it, so a change cannot carry\nits own, no procedure reads it, and a copied store carries on its source's\nsequence, so one number names a different commit in each copy. Relate's\n=datetime.statement()= reads the host's wall clock, one instant pinned when\nthe statement starts, to the nanosecond. A wall clock can step back, and two\ntransactions can commit in the other order from the one their statements\nstarted in. Two transactions that write one node conflict, and one must be\nretried.\n\nA stamp could be the commit number, which a change cannot write into its own\nrecords; the wall clock read alone, which can go back and need not follow\ncommit order; or the wall clock read through one node that holds the last\nstamp, which every change reads and sets.\n** Decision\nWe will take each record change's stamp from =datetime.statement()= in the\nchange's own transaction, through one clock node that holds the last stamp:\nthe change takes the clock's reading, or the last stamp plus one nanosecond\nwhere the reading has not passed it, and sets the clock node to it.\n** Consequences\nEach stamp is a UTC time to the nanosecond, and two stamps can differ in\ntheir last digit alone. Stamps strictly increase even when the wall clock\nsteps back; while it is behind, each stamp is one nanosecond past the last.\nEvery change writes the clock node, so two changes written at once conflict,\nand stamp order follows commit order. A point of the records reads as a date\nand a time of day. A copy of the store carries the clock node, and its\nstamps go on from the last. A stamp is as close to the time its change was\nmade as the host's clock is to the time, which we accept.\n",
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "A record change needs a stamp that orders it among all the others, and the\nrecords need a point a realization can name. Relate numbers each committed\nwrite =relate:<n>=; the number has gaps, only a committed write returns it,\nno procedure reads it, and a copied store forks it. Relate's\n=datetime.statement()= reads one wall-clock instant, pinned when the\nstatement starts, to the nanosecond. A wall clock can step back. Python's\n=datetime= carries only microseconds.\n"
+        "text": "Each record change needs a stamp no earlier change has, and the stamps\norder the changes. Relate numbers each committed write =relate:<n>=; the\nnumber has gaps, only a committed write returns it, so a change cannot carry\nits own, no procedure reads it, and a copied store carries on its source's\nsequence, so one number names a different commit in each copy. Relate's\n=datetime.statement()= reads the host's wall clock, one instant pinned when\nthe statement starts, to the nanosecond. A wall clock can step back, and two\ntransactions can commit in the other order from the one their statements\nstarted in. Two transactions that write one node conflict, and one must be\nretried.\n\nA stamp could be the commit number, which a change cannot write into its own\nrecords; the wall clock read alone, which can go back and need not follow\ncommit order; or the wall clock read through one node that holds the last\nstamp, which every change reads and sets.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will take each change's stamp from =datetime.statement()=, through one\nclock node that holds the last stamp: the change takes the clock's reading,\nor the last stamp plus one nanosecond where the reading has not passed it,\nand sets it on the clock node, once per change. That stamp is the point of\nthe records, kept to the nanosecond and passed as a string.\n"
+        "text": "We will take each record change's stamp from =datetime.statement()= in the\nchange's own transaction, through one clock node that holds the last stamp:\nthe change takes the clock's reading, or the last stamp plus one nanosecond\nwhere the reading has not passed it, and sets the clock node to it.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "Stamps strictly increase even when the wall clock steps back. Every change\nwrites the clock node, so two changes written at once conflict, and stamp\norder follows commit order. A point passed through a client that keeps only\nmicroseconds would lose its last three digits, so it is passed as a string.\n"
+        "text": "Each stamp is a UTC time to the nanosecond, and two stamps can differ in\ntheir last digit alone. Stamps strictly increase even when the wall clock\nsteps back; while it is behind, each stamp is one nanosecond past the last.\nEvery change writes the clock node, so two changes written at once conflict,\nand stamp order follows commit order. A point of the records reads as a date\nand a time of day. A copy of the store carries the clock node, and its\nstamps go on from the last. A stamp is as close to the time its change was\nmade as the host's clock is to the time, which we accept.\n"
       }
     ],
     "cites": [
@@ -171,15 +355,79 @@
         "from": "Context"
       },
       {
-        "to": "UL-20261015-rj8e",
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-qd7w",
+        "from": "Context",
+        "sections": [
+          "Consequences"
+        ]
+      },
+      {
+        "to": "ADR-20261128-bt47",
+        "from": "Context",
+        "sections": [
+          "Consequences"
+        ]
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "ADR-20261128-4smt",
+    "kind": "ADR",
+    "title": "Pass each stamp between the service and its clients as a string, to the nanosecond",
+    "text": "** Context\nEach stamp is a time to the nanosecond, and two stamps can differ in their\nlast digit alone. A stamp leaves the service in its answers, and comes back\nin a client's request, as the point of the records a read names. The service\nis written in Elixir, and any HTTP client, =curl= included, reaches it.\nElixir's =DateTime= and Python's =datetime= each keep six digits of a\nsecond, and an HTTP request and its answer carry text. Relate's =toString()=\non a datetime drops the trailing zeros of its fraction.\n\nA stamp could be cut to microseconds, which Elixir and Python both hold as a\ntime, and which makes stamps that differ below a microsecond equal; or kept\nto the nanosecond and passed as a string, which every client carries whole\nand neither Elixir nor Python reads as a time.\n** Decision\nWe will keep each stamp to the nanosecond, and pass it between the service\nand its clients as a string.\n** Consequences\nA stamp goes out to a client and back to the service with every digit, and\nstamps that differ below a microsecond stay apart. A client that reads a\nstamp as an Elixir =DateTime= or a Python =datetime= loses its last three\ndigits, so a client compares stamps as strings of one spelling. Relate gives\none stamp more than one spelling, so the service gives every stamp it\nreturns one spelling, and compares stamps as datetimes in Cypher, not as\nstrings.\n",
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "Each stamp is a time to the nanosecond, and two stamps can differ in their\nlast digit alone. A stamp leaves the service in its answers, and comes back\nin a client's request, as the point of the records a read names. The service\nis written in Elixir, and any HTTP client, =curl= included, reaches it.\nElixir's =DateTime= and Python's =datetime= each keep six digits of a\nsecond, and an HTTP request and its answer carry text. Relate's =toString()=\non a datetime drops the trailing zeros of its fraction.\n\nA stamp could be cut to microseconds, which Elixir and Python both hold as a\ntime, and which makes stamps that differ below a microsecond equal; or kept\nto the nanosecond and passed as a string, which every client carries whole\nand neither Elixir nor Python reads as a time.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will keep each stamp to the nanosecond, and pass it between the service\nand its clients as a string.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "A stamp goes out to a client and back to the service with every digit, and\nstamps that differ below a microsecond stay apart. A client that reads a\nstamp as an Elixir =DateTime= or a Python =datetime= loses its last three\ndigits, so a client compares stamps as strings of one spelling. Relate gives\none stamp more than one spelling, so the service gives every stamp it\nreturns one spelling, and compares stamps as datetimes in Cypher, not as\nstrings.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-0twc",
         "rel": "USES",
         "from": "Context"
       },
       {
-        "to": "ADR-20261128-qd7w",
-        "from": "Decision",
+        "to": "ADR-20261128-szsy",
+        "from": "Context",
+        "sections": [
+          "Consequences"
+        ]
+      },
+      {
+        "to": "ADR-20261128-2r7w",
+        "from": "Context",
         "sections": [
           "Decision"
+        ]
+      },
+      {
+        "to": "ADR-20261128-jkhk",
+        "from": "Context",
+        "sections": [
+          "Consequences"
         ]
       }
     ],

@@ -1,0 +1,32 @@
+#+TITLE: Elixir's DateTime keeps six digits of a second, so two stamps a nanosecond apart parse equal
+
+*What it establishes.* Elixir's =DateTime.from_iso8601/1= reads a timestamp
+with nine fractional digits and keeps six: the last three are dropped
+without an error, and two stamps that differ only in them parse to the same
+=DateTime=. A nanosecond stamp passed through an Elixir =DateTime= loses its
+last three digits; kept as a string, it keeps them.
+
+*On the sources.* A run on 2026-11-28 of Elixir 1.17.2 on OTP 27, on Linux,
+with =elixir -e=. What Python's =datetime= keeps is in
+[[./relate-pins-one-wall-clock-instant-per-statement-at-nanosecond-precision.org][Relate pins one wall-clock instant per statement, at nanosecond precision]].
+
+* A nine-digit stamp parses to six digits, and two of them to one value
+
+#+begin_src elixir
+for s <- ~w(2026-11-28T13:43:22.516667361Z 2026-11-28T13:43:22.516667360Z),
+  do: IO.puts("#{s} -> #{inspect(DateTime.from_iso8601(s))}")
+{:ok, a, _} = DateTime.from_iso8601("2026-11-28T13:43:22.516667361Z")
+{:ok, b, _} = DateTime.from_iso8601("2026-11-28T13:43:22.516667362Z")
+IO.puts("equal after parsing: #{DateTime.compare(a, b) == :eq}")
+IO.puts("Elixir #{System.version()}, OTP #{System.otp_release()}")
+#+end_src
+
+#+begin_example
+2026-11-28T13:43:22.516667361Z -> {:ok, ~U[2026-11-28 13:43:22.516667Z], 0}
+2026-11-28T13:43:22.516667360Z -> {:ok, ~U[2026-11-28 13:43:22.516667Z], 0}
+equal after parsing: true
+Elixir 1.17.2, OTP 27
+#+end_example
+
+Both inputs come back as =.516667=, with no error and no warning, and two
+stamps one nanosecond apart compare =:eq= once parsed.

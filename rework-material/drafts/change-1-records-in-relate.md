@@ -907,7 +907,7 @@ The quotes are exact, from the files under `docs/` and from `AGENTS.md` as they 
 
 Attribution: `ADR-20261128-0x9q` no longer decides that git holds no records, so it falsifies only what says a record is a file, an org heading or drawer, or an org link, or is read from disk. What says the store is embedded falls to `ADR-20261128-bt47` (`relate serve` as the one writer); what lists the embedded recs-db's commands, which read the store themselves, falls to `ADR-20261128-jkhk` (recs-db is an HTTP client of the service; `gqnp`, which first held it, is dropped, since reads are not restricted to the service). Both were `dpfk`'s before the split, and `dpfk` itself now falsifies none. What says a record change is a commit falls to change 2, whose `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own` supersedes `ADR-20261015-70tz: A record change is one commit of its own`; those sentences are listed last, under change 2, and are not replaced when this change is accepted.
 
-Counts: `0x9q` 31 items (21 in `AGENTS.md`, 10 records under `docs/`; 39 sentences or examples in all), 3 of them with no replacement yet (items 7, 12, 22); `1kjw` 0; `bt47` 1; `dpfk` 0 (its 2 moved, one to `bt47`, one to `jkhk`); `dwfj` 0; `jkhk` 1; `2r7w` 0; change 2 (`qd7w`) 3, plus one sentence of `qd7w` itself.
+Counts: `0x9q` 31 items (21 in `AGENTS.md`, 10 records under `docs/`; 39 sentences or examples in all), 3 of them with no replacement yet (items 7, 12, 22); `1kjw` 0; `bt47` 1; `dpfk` 0 (its 2 moved, one to `bt47`, one to `jkhk`); `dwfj` 0; `jkhk` 1; `2r7w` 0; change 2: listed in `change-2-history-in-the-graph.md` (`qd7w` 2, `zvqv` 17).
 
 ### `ADR-20261128-0x9q: Store the graph of the records in a Relate database`
 
@@ -1438,47 +1438,11 @@ None. No record or line of `AGENTS.md` names the language of the service. (`bin/
 
 ### Falsified by change 2, not by this change
 
-These are listed so the attribution is checked; they are replaced when change 2's `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own` is accepted, not with this change.
+What says a record change is a commit is `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own`'s, and what says a record is clarified, or that a replacement is written into an accepted record, is `ADR-20261128-zvqv: Every change to an accepted record supersedes it`'s. Both lists, with their quotes and replacements, are in `change-2-history-in-the-graph.md`, "Sentences each record of this change falsifies"; they are replaced when change 2 is accepted, not with this change.
 
-1. `AGENTS.md`, lines 165-166 and 169-170 (after this change's item 13 and the projection feature's list):
+The sentence found in change 2 itself, `qd7w` §Context's "Git holds no records, so no commit marks when the truth changed", is gone from the redraft of 2026-11-28: `qd7w`'s Context now rests on this change's `0x9q` §Consequences ("no editor, diff or git history shows it") and `dpfk` §Decision. The candidate wording that stood here is not used (`change-2-history-in-the-graph.md`, "Dropped").
 
-```
-`* Proposed`, committed alone, and then shown to the record keeper with every
-```
-
-```
-marks it Accepted, moves its line out from under `* Proposed` and writes the
-replacements, in a commit of its own.
-```
-
-Replacement: "committed alone" goes, and "in a commit of its own" becomes "as a record change of its own".
-
-2. `AGENTS.md`, lines 172-174:
-
-```
-A record change is committed on its own, and a proposal in a commit before the
-one that accepts or rejects it (`ADR-20261015-70tz: A record change is one commit of its
-own`).
-```
-
-Replacement:
-
-```
-A record change is written to the records database under one stamp of its own (`ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own`).
-```
-
-The order, a proposal before the change that accepts it, goes to the business rule `qd7w`'s cut sends it to (change 2).
-
-3. `ADR-20261015-70tz: A record change is one commit of its own` is the record `qd7w` supersedes; nothing further.
-
-Found in change 2 itself: `qd7w` §Context reads "Git holds no records, so no commit marks when the truth changed." That sentence rested on the earlier `0x9q`, which no longer decides it. Candidate wording for the record keeper, not written into the change 2 drafts:
-
-```
-The records are in the records database, so no commit marks when the truth
-changed.
-```
-
-`rework.org` lines 71 ("Git holds no records.") and 73 ("The records database is a thing of its own, apart from the project's repository and any checkout: saved and backed up in its own way, not through git.") say what the record keeper's reading of 2026-11-28 now says otherwise; `rework.org` is left for the record keeper.
+`rework.org` line 71 ("Git holds no records.") stands beside line 73, which narrows it: where a project keeps its records database, and how it saves and backs it up, is the project's to decide. `rework.org` is left for the record keeper.
 
 ## Dry run
 
@@ -1497,37 +1461,4 @@ A control, change 1 with a cite of the dropped `ADR-20261128-gqnp` added to `2r7
 
 ## Open: a record change and the point of the records it is based on
 
-Not decided; no record of this change says it (record keeper, 2026-11-28: "maybe").
-
-We are in `UW-20261014-8c8f §5, §6: Create a record`.
-- §5: the record keeper agrees
-- §6: the agent marks the record accepted, moves its line out from under the projection's Proposed heading, and writes the replacements
-
-`ADR-20261128-dpfk: Manage concurrent access to the records through a service we ship` is not yet in the records database, so its sections are given by what they say: the service applies each record change as one transaction, and a record change is checked against the records as they stand when the service applies it.
-
-What the service does today: each change takes its stamp from the clock node in its own transaction (`service/lib/recs_service/writer.ex`, the `@stamp` statement, lines 6-12: `datetime.statement()`, or the clock's `last` plus one nanosecond), and the write rules run against the records at that stamp. `service/priv/rules/supersedes_standing.cypher` refuses accepting a successor whose predecessor is no longer Accepted at the stamp. No rule looks at a record the change only cites, and no change says which point it was written against.
-
-The situation: the record keeper agrees to a record change written against the records as they stood at one point, and by the time it reaches the records database another teammate's change has altered a record it rests on.
-
-The one where Mara redefines Projection while Ola's successor waits
-Ola has a proposed successor of `Create a record` whose step 3 uses `UL-20261015-xjgm: Projection`, written at 2026-12-01T09:10:04.118204551Z; she drafted it from the records as of that point. The clock node's `last` is 2026-12-01T09:10:04.118204551Z.
-
-Under (a), a record change names no point:
-1. Mara writes a successor of `Projection` that redefines it, and it is accepted at 2026-12-01T09:20:31.902114007Z.
-2. Ola agrees to her successor of `Create a record` at 2026-12-01T09:45:12.330571240Z, and the acceptance is sent.
-3. The service stamps the acceptance 2026-12-01T09:45:12.330571240Z and runs the write rules; `Create a record` is still Accepted, so `supersedes_standing` passes, and nothing looks at `Projection`.
-4. Ola's successor stands, its step 3 using the `Projection` that Mara's successor replaced; `check citations` lists it later, and no one is told at step 3.
-
-Under (b), a record change names the point it is based on, and the service flags it when the clock has moved past that point:
-1. Mara writes a successor of `Projection` that redefines it, and it is accepted at 2026-12-01T09:20:31.902114007Z.
-2. Ola agrees to her successor of `Create a record` at 2026-12-01T09:45:12.330571240Z, and the acceptance is sent naming 2026-12-01T09:10:04.118204551Z as the point it is based on.
-3. The service reads the clock node's `last`, 2026-12-01T09:20:31.902114007Z, which is past 2026-12-01T09:10:04.118204551Z.
-4. The service flags Ola's acceptance as possibly no longer appropriate, and it must be looked at before it stands.
-
-Question: at step 3, does a record change name the point of the records it is based on, with the service flagging it when the clock has moved past that point (b), or is it checked against the records as they stand when the service applies it, as today (a)?
-
-Also open:
-- Under (b), whether any change since the point flags it, or only a change to a record the change rests on: in a team, the clock moves with every teammate's change.
-- Under (b), what a flagged change becomes: refused, held for a look, or written and marked.
-- Under (b), which point an acceptance names, when the proposal and the acceptance are two record changes.
-
+Moved on 2026-11-28 to `change-2-history-in-the-graph.md`, "Open: a record change and the point of the records it is based on", since it bears on change 2 (a point of the records is a stamp). Still open, not decided.
