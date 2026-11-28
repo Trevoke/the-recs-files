@@ -115,6 +115,37 @@ defmodule RecsService.ReadsTest do
     assert :not_found = Reads.show(c, @new, as_of: before)
   end
 
+  test "projection gives a kind's standing records by record name, in identifier order", %{
+    writer: w,
+    conn: c
+  } do
+    :ok = standing!(w, record(@new, %{"title" => "Newer"}))
+    :ok = standing!(w, record(@old, %{"title" => "Older"}))
+    :ok = standing!(w, record(@uc))
+    {:ok, _} = propose(w, record("F-20261128-aaaa", %{"title" => "Not yet"}))
+
+    assert [%{"id" => @old, "title" => "Older"}, %{"id" => @new, "title" => "Newer"}] ==
+             Reads.projection(c, "F")
+  end
+
+  test "projection gives the proposed records of a kind when asked", %{writer: w, conn: c} do
+    :ok = standing!(w, record(@old, %{"title" => "Older"}))
+    {:ok, _} = propose(w, record("F-20261128-aaaa", %{"title" => "Not yet"}))
+
+    assert [%{"id" => "F-20261128-aaaa", "title" => "Not yet"}] ==
+             Reads.projection(c, "F", proposed: true)
+  end
+
+  test "projection as of a stamp gives the records as they stood then", %{writer: w, conn: c} do
+    :ok = standing!(w, record(@old))
+    {:ok, shown} = Reads.show(c, @old)
+    before = List.last(shown.history)["at"]
+    :ok = standing!(w, record(@new, %{"supersedes" => [@old]}))
+
+    assert [@old] == Enum.map(Reads.projection(c, "F", as_of: before), & &1["id"])
+    assert [@new] == Enum.map(Reads.projection(c, "F"), & &1["id"])
+  end
+
   test "check_citations finds standing records that cite a record no longer standing", %{
     writer: w,
     conn: c

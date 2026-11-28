@@ -114,6 +114,24 @@ defmodule RecsService.WebTest do
     assert is_binary(t)
   end
 
+  test "a projection answers by kind, standing or proposed", ctx do
+    :ok = standing!(ctx.writer, record("UL-20261015-jvrn", %{"title" => "Term"}))
+    {:ok, _} = propose(ctx.writer, record("UL-20261015-3avc", %{"title" => "Category"}))
+
+    assert {200, [%{"id" => "UL-20261015-jvrn", "title" => "Term"}]} =
+             call(ctx, :get, "/projections/UL")
+
+    assert {200, [%{"id" => "UL-20261015-3avc", "title" => "Category"}]} =
+             call(ctx, :get, "/projections/UL?proposed=true")
+
+    assert {200, []} = call(ctx, :get, "/projections/UL?as_of=2000-01-01T00:00:00Z")
+  end
+
+  test "a projection of an unknown kind is not found, naming the kind", ctx do
+    assert {404, %{"error" => error}} = call(ctx, :get, "/projections/XYZ")
+    assert error =~ "XYZ"
+  end
+
   test "an unknown path is not found", ctx do
     assert {404, %{"error" => _}} = call(ctx, :get, "/nowhere")
   end

@@ -76,6 +76,15 @@ defmodule RecsService.Web do
     end
   end
 
+  defp route(conn, "GET", ["projections", kind], o) do
+    if kind in RecsService.Change.kinds() do
+      proposed = conn.query_params["proposed"] in ~w(1 true)
+      reply(conn, 200, Reads.projection(o.relate, kind, [proposed: proposed] ++ read_opts(conn)))
+    else
+      reply(conn, 404, %{"error" => "no projection of kind #{kind}"})
+    end
+  end
+
   defp route(conn, "GET", ["checks", "citations"], o),
     do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
 

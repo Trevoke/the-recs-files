@@ -103,6 +103,21 @@ defmodule RecsService.Reads do
     )
   end
 
+  def projection(conn, kind, opts \\ []) do
+    wanted = if Keyword.get(opts, :proposed, false), do: "Proposed", else: "Accepted"
+
+    rows(
+      conn,
+      """
+      MATCH (r:Record {kind: $kind}) WHERE r.recorded_at <= datetime($p)
+      #{status_of("r", "status")}
+      WITH r, status WHERE status = $wanted
+      RETURN r.id AS id, r.title AS title ORDER BY id
+      """,
+      %{kind: kind, p: p(opts), wanted: wanted}
+    )
+  end
+
   def cited_by(conn, id, opts \\ []),
     do: citing(conn, id, Keyword.get(opts, :rels, @citing), opts)
 
