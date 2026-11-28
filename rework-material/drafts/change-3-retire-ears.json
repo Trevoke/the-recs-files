@@ -1,0 +1,7 @@
+[
+  {
+    "op": "retire",
+    "id": "ADR-20261015-p3cx",
+    "reason": "Feature records are no longer drafted, and each standing one dissolves into the records of other kinds that carry it, so no record is written in EARS."
+  }
+]
