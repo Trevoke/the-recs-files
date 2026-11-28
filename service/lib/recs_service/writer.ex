@@ -37,8 +37,9 @@ defmodule RecsService.Writer do
         [%{"t" => t}] = Relate.query!(tx, @stamp)
         stamp = RecsService.Stamp.nine(t)
         write(tx, change, stamp)
+        params = change.params |> Map.put("stamp", stamp) |> accepted_supersedes(tx)
 
-        case Rules.check(tx, state.rules, Map.put(change.params, "stamp", stamp)) do
+        case Rules.check(tx, state.rules, params) do
           [] when dry_run -> Relate.rollback(tx, {:dry_run, stamp})
           [] -> %{stamp: stamp}
           refusals -> Relate.rollback(tx, {:refused, refusals})
@@ -63,6 +64,23 @@ defmodule RecsService.Writer do
 
     accepted = for %{"status" => "Accepted", "id" => id} <- change.status, do: id
     if accepted != [], do: supersede(tx, accepted, stamp)
+  end
+
+  defp accepted_supersedes(params, tx) do
+    ids = for %{"status" => "Accepted", "id" => id} <- params["status"], do: id
+
+    stored =
+      Relate.query!(
+        tx,
+        """
+        UNWIND $ids AS id
+        MATCH (n:Record {id: id})-[:SUPERSEDES]->(o:Record)
+        RETURN DISTINCT n.id AS new, o.id AS old
+        """,
+        %{ids: ids}
+      )
+
+    Map.update!(params, "supersedes", &Enum.uniq(&1 ++ stored))
   end
 
   defp propose(tx, record, stamp) do
