@@ -27,13 +27,12 @@ Depends on the pending drafts:
 | `BR-20261128-45v1: A candidate for a new term is never a word the ubiquitous language already defines` | BR | `F-20261015-d7hq` |
 | `BR-20261128-a7j8: A new term enters a record only once the record keeper agrees to it` | BR | `F-20261015-d7hq` |
 | `BR-20261128-qmrt: Each concept has one term and no synonym` | BR | `F-20261015-d7hq` |
-| `UL-20261128-x9mt: Abandoned` | UL | `UL-20261015-fdb5` |
 | `UI-20261128-5qtt: The reply that shows a proposed record change` | UI | none |
 | `UI-20261128-ekje: The reply that tells the record keeper why the recs files refused a change` | UI | none |
 | `ADR-20261128-6w7y: Act through an LLM agent that the skills instruct` | ADR | none |
 
 No SG, DD, IO or PERF record is drafted:
-- UL: one record, `UL-20261128-x9mt: Abandoned`, which supersedes `UL-20261015-fdb5: Rejected` (record keeper, 2026-11-28); the standing UL records the steps use are cited by `USES` edges. `UL-20261015-fdb5` has no edges of its own to carry over. The three `USES` edges to it (`Agree to a record change §2b1`, `BR-20261128-h8h7`, `BR-20261128-xzqx`) point at `UL-20261128-x9mt` instead.
+- UL: none drafted. `UL-20261128-x9mt: Abandoned` was accepted into the records database on 2026-11-28 (stamp 2026-11-28T18:19:06.693174722Z) and supersedes `UL-20261015-fdb5: Rejected`; the steps and rules cite it by `USES` edges, and the three `USES` edges to `UL-20261015-fdb5` (`Agree to a record change §2b1`, `BR-20261128-h8h7`, `BR-20261128-xzqx`) point at it.
 - SG: the UI records cite `F-20261028-1mkt: The agent cites a record`, which stands; its dissolution into SG records belongs to `Answer a question the agent raises`.
 - DD: the form of each category (step 3, var 3) is the map's Q3, still open.
 - IO: the service's answer to recs-db crosses no boundary of the scope (both are inside the recs files), and the record keeper reads the UI record's reply, not the wire format.
@@ -379,14 +378,6 @@ Then it says "record keeper", and no other word for them
 
 Edges: (record) uses UL-20261015-jvrn; (record) uses UL-20261015-5dhq
 
-### `UL-20261128-x9mt: Abandoned` (UL)
-
-Supersedes: UL-20261015-fdb5
-
-Text: The status of a proposed record that was not accepted. Its text stands as written and its identifier stays taken.
-
-Edges: none. `UL-20261015-fdb5: Rejected` carries none, and the sentence names no other term.
-
 ### `UI-20261128-5qtt: The reply that shows a proposed record change` (UI)
 
 ```
@@ -582,7 +573,7 @@ What falls to changes 1, 2 or 3 and not to this change is left to their lists: t
 
 ## Dry run
 
-Re-run 2026-11-28 after the Abandoned record was added. A throwaway store was loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` (79 records, no refusals). The service ran against it with `RECS_STORE=<scratch>/store RECS_PORT=4791 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17688 mix run --no-halt`, and each check was run from `recs_db/` with `./recs-db --service http://127.0.0.1:4791 check form <file>`. The standing store was not used.
+Re-run 2026-11-28 after `UL-20261128-x9mt: Abandoned` was accepted into the standing store. The throwaway store, loaded from `docs/`, took that record by `propose` and `accept` before the checks, so the edges to it resolve (it is not a record of this draft). A throwaway store was loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` (79 records, no refusals). The service ran against it with `RECS_STORE=<scratch>/store RECS_PORT=4791 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17688 mix run --no-halt`, and each check was run from `recs_db/` with `./recs-db --service http://127.0.0.1:4791 check form <file>`. The standing store was not used.
 
 ```
 == create-a-record.json, store alone

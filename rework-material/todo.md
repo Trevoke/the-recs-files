@@ -57,9 +57,11 @@ always reaches back to the vision and the stakeholders' interests.
   question (Withdrawn, Rejected or Superseded) and the Withdrawn conflict are
   settled by Abandoned. Settled (record keeper, 2026-11-28): the command is
   `abandon`, renamed in recs-db and the service op (`reject` is now
-  malformed). Drafted, awaiting agreement: `UL-20261128-x9mt: Abandoned`,
-  which supersedes `UL-20261015-fdb5: Rejected`, in the Create drafts (the
-  other "rejected" sentences have their replacements listed there). Create's `.md` dry-run section is re-run (2026-11-28, throwaway store
+  malformed). Accepted (record keeper, 2026-11-28), written into the records
+  database at stamp 2026-11-28T18:19:06.693174722Z: `UL-20261128-x9mt: Abandoned`,
+  which supersedes `UL-20261015-fdb5: Rejected`; the change file is
+  `rework-material/drafts/ul-abandoned.json`, and the Create drafts no longer
+  carry it (the other "rejected" sentences have their replacements listed there). Create's `.md` dry-run section is re-run (2026-11-28, throwaway store
   loaded from `docs/`).
 
 ## Held back

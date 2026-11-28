@@ -1171,17 +1171,5 @@
       }
     ],
     "supersedes": []
-  },
-  {
-    "id": "UL-20261128-x9mt",
-    "kind": "UL",
-    "title": "Abandoned",
-    "text": "The status of a proposed record that was not accepted. Its text stands as written and its identifier stays taken.",
-    "fields": {},
-    "parts": [],
-    "cites": [],
-    "supersedes": [
-      "UL-20261015-fdb5"
-    ]
   }
 ]
