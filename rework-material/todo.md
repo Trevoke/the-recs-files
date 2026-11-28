@@ -42,8 +42,8 @@ always reaches back to the vision and the stakeholders' interests.
   through an LLM agent). Waiting on the record keeper: the form choices, the
   rewording question (Withdrawn, Rejected or Superseded), and the open list in
   its `.md`.
-- Service: acceptance is not refused when another change has superseded the
-  predecessor since the proposal; `Writer.supersede/3` skips it silently.
+- Service: fixed (53af099). Accepting a successor whose predecessor is no
+  longer Accepted is refused by `supersedes_standing`.
 - Service: `status_move` allows Proposed to Withdrawn, against
   `UL-20261015-agvt: Withdrawn`; waits on the rewording question.
 
