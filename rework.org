@@ -56,6 +56,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - Every record is immutable except a proposed one (record keeper, 2026-11-28). A proposed record is a decision still being shaped, not yet in the system, and is edited freely; once accepted, any change supersedes it.
 - Editing a proposed record is revising it (record keeper, 2026-11-28). A revised record's =recorded_at= becomes the stamp of the revision, and no earlier wording of it is kept.
 - A proposed record that is not accepted is Abandoned (record keeper, 2026-11-28). A proposed record moves to Accepted or to Abandoned, never to Withdrawn.
+- The command that moves a proposed record to Abandoned is =abandon= (record keeper, 2026-11-28).
 - Citation keys: =UC-… §2c: title= uses Cockburn's keys as written (§3, §2c, §*a, §var 4); a business rule example is cited by number (=BR-… §3: title=); a DD violation as §v2. A successor numbers its own items, and the sweep repoints, as with features.
 - A dissolved feature is superseded, not retired, by the records of other kinds that carry it (rules, steps, extensions, DD, UI…). Each successor's =:SUPERSEDES:= names it, and the sweep repoints =F-… §n= citations to the successor's sections (=F-20261027-jtb9= §4, §5; =F-20261015-wxwj= §3).
 - Any text an LLM produces for the user, recs-db output included, names a record by its title or record name, never by its identifier alone.
@@ -107,7 +108,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - recs-db ships with the skills, as part of the recs files, and the skills may name its commands. It runs from wherever the skills are installed. =CONTRIBUTING.md='s rule against tool commands in skills is narrowed to allow recs-db's. A project's =AGENTS.md= says only where its service is (2026-11-27).
 - recs-db follows the service's platforms: Linux first, macOS second, Windows not needed for now (2026-11-27).
 - Small, specific commands (e.g. find the uses of a UL term), and at most one composite command; =blast-radius= is not the one command for everything.
-- The command set is a starting point: read (=show=, =search=, =uses=, =cites=, =cited-by=, =lineage=), write (=propose=, =accept=, =reject=, =supersede=, =retire=, each refusing a record that does not fit its category's form), check (=check form=, =check compile=, =check citations=), and the one composite, =context <use case>=. No =clarify= (2026-11-27): every record is immutable, so every change supersedes.
+- The command set is a starting point: read (=show=, =search=, =uses=, =cites=, =cited-by=, =lineage=), write (=propose=, =accept=, =abandon=, =supersede=, =retire=, each refusing a record that does not fit its category's form), check (=check form=, =check compile=, =check citations=), and the one composite, =context <use case>=. No =clarify= (2026-11-27): every record is immutable, so every change supersedes.
 - The queries must enable two kinds of work:
   - root conditions: given several issues or questions, find whether they all lead back to one record;
   - second-order effects: given a change, find what changes because of it, and what changes because of that.
