@@ -1,0 +1,85 @@
+[
+  {
+    "id": "ADR-20261128-dpfk",
+    "kind": "ADR",
+    "title": "Manage concurrent access to the records through a service we ship",
+    "text": "** Context\nThe record keeper may be a team: teammates and their agents read the one graph\nof the records and propose record changes to it at the same time, and a record\nchange can write several records and status changes at once. =relate serve= is\nthe one writer of the records database, and two transactions that write one\nnode conflict, one failing and having to be retried. A long transaction beside\na steady stream of short writes kept losing the conflict, and committed only\nonce they stopped, 31 seconds in the longest run.\n\nEach client of =relate serve= could send its own record changes, each as a\ntransaction, and retry its own conflicts; a long record change then retries\nfor as long as short ones keep committing, and every client carries its own\nretry. A service in front of =relate serve= as its only client receives every\nrecord change, and decides the order between those sent at the same time.\n** Decision\nWe will put a service, shipped with the recs files, in front of the writing\n=relate serve= as its only client, and have it apply each record change,\nhowever many records it writes, as one transaction.\n** Consequences\nA record change is written whole or not at all. Conflicts between record\nchanges sent at the same time are the service's to manage, and no client\nretries. A record change is checked against the records as they stand when the\nservice applies it. Every record change passes through the service.\n\nThe service is one more process to run, and no one changes the records while\nit is down, a cost we accept for one service a team shares. Every project that\nadopts the recs files runs the service.\n",
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "The record keeper may be a team: teammates and their agents read the one graph\nof the records and propose record changes to it at the same time, and a record\nchange can write several records and status changes at once. =relate serve= is\nthe one writer of the records database, and two transactions that write one\nnode conflict, one failing and having to be retried. A long transaction beside\na steady stream of short writes kept losing the conflict, and committed only\nonce they stopped, 31 seconds in the longest run.\n\nEach client of =relate serve= could send its own record changes, each as a\ntransaction, and retry its own conflicts; a long record change then retries\nfor as long as short ones keep committing, and every client carries its own\nretry. A service in front of =relate serve= as its only client receives every\nrecord change, and decides the order between those sent at the same time.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will put a service, shipped with the recs files, in front of the writing\n=relate serve= as its only client, and have it apply each record change,\nhowever many records it writes, as one transaction.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "A record change is written whole or not at all. Conflicts between record\nchanges sent at the same time are the service's to manage, and no client\nretries. A record change is checked against the records as they stand when the\nservice applies it. Every record change passes through the service.\n\nThe service is one more process to run, and no one changes the records while\nit is down, a cost we accept for one service a team shares. Every project that\nadopts the recs files runs the service.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-0x9q",
+        "rel": "CITES",
+        "from": "Context",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "ADR-20261128-bt47",
+        "rel": "CITES",
+        "from": "Context",
+        "sections": [
+          "Decision",
+          "Consequences"
+        ]
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-4pyj",
+        "rel": "USES",
+        "from": "Consequences"
+      }
+    ],
+    "supersedes": []
+  }
+]

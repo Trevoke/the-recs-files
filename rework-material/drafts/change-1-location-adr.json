@@ -1,0 +1,36 @@
+[
+  {
+    "id": "ADR-20261128-81jq",
+    "kind": "ADR",
+    "title": "Recommend that a project keep its records database apart from its repository",
+    "text": "** Context\nThe records database is a Relate store, which is a single =.rl= file or a\ndirectory. A store kept inside a project's repository is copied into every\ncheckout and worktree of it, and git, which merges text line by line, cannot\nmerge two copies of a store. A byte copy of a =.rl= file taken by another\nprocess while the writer commits failed to open 36 times in 40; copies of a\ndirectory store taken the same way opened 30 times in 30. This project's\nearlier store, =.relate_recs.rl=, sits in the root of its checkout, and\n=.gitignore= holds it.\n\nProjects differ in where they run: one person may run everything on one\nmachine, and a team may run the store on a host of its own. Nothing in the\nrecs files saves or backs up the records database for now.\n\nThe recs files could fix one place for every project, apart from its\nrepository, and say how it is saved and backed up; they could say nothing of\nwhere it is kept; or they could leave the place to each project and say where\nthey would keep it.\n** Decision\nWe will leave where a project keeps its records database, and how it saves and\nbacks it up, to the project, and recommend keeping it apart from the project's\nrepository.\n** Consequences\nA project may keep its records database in its repository, and then holds a\ncopy of it in each checkout that git cannot merge, by its own choice. Each\nproject arranges how its records database is saved and backed up, and the recs\nfiles ship nothing that does it, a cost we accept for now. The recommendation\nis advice: no write rule checks where a records database is kept.\n",
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "The records database is a Relate store, which is a single =.rl= file or a\ndirectory. A store kept inside a project's repository is copied into every\ncheckout and worktree of it, and git, which merges text line by line, cannot\nmerge two copies of a store. A byte copy of a =.rl= file taken by another\nprocess while the writer commits failed to open 36 times in 40; copies of a\ndirectory store taken the same way opened 30 times in 30. This project's\nearlier store, =.relate_recs.rl=, sits in the root of its checkout, and\n=.gitignore= holds it.\n\nProjects differ in where they run: one person may run everything on one\nmachine, and a team may run the store on a host of its own. Nothing in the\nrecs files saves or backs up the records database for now.\n\nThe recs files could fix one place for every project, apart from its\nrepository, and say how it is saved and backed up; they could say nothing of\nwhere it is kept; or they could leave the place to each project and say where\nthey would keep it.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will leave where a project keeps its records database, and how it saves and\nbacks it up, to the project, and recommend keeping it apart from the project's\nrepository.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "A project may keep its records database in its repository, and then holds a\ncopy of it in each checkout that git cannot merge, by its own choice. Each\nproject arranges how its records database is saved and backed up, and the recs\nfiles ship nothing that does it, a cost we accept for now. The recommendation\nis advice: no write rule checks where a records database is kept.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "ADR-20261128-0x9q",
+        "rel": "CITES",
+        "from": "Context",
+        "sections": [
+          "Decision"
+        ]
+      }
+    ],
+    "supersedes": []
+  }
+]
