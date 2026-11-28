@@ -1,0 +1,48 @@
+#+TITLE: Relate's toString on a datetime drops trailing zeros of the fraction, so a nanosecond stamp does not always have nine digits
+
+*What it establishes.* Relate 1.2.0's =toString()= on a =datetime= drops the
+trailing zeros of the fractional seconds, and drops the fraction entirely
+when it is zero, so a nanosecond stamp comes back with nine digits only when
+its last digit is not 0. The service pads each stamp it returns to nine
+digits (=service/lib/recs_service/stamp.ex=, =RecsService.Stamp.nine/1=).
+Tests compare stamps as datetimes in Cypher (=s.at = datetime($stamp)=), not
+as strings.
+
+*On the sources.* A run on 2026-11-28 of Relate 1.2.0 =relate serve --bolt=,
+reached from Elixir with boltx 0.0.6, on Linux. It was found when a service
+test asserting nine digits failed now and then: a stamp ending in 0 came
+back as =2026-11-28T13:43:22.51666736Z=. The script was re-run the same day
+and gave the output shown.
+
+* A stamp comes back without its trailing zeros
+
+The script, run from =service/= with =MIX_ENV=test mix run --no-start=:
+
+#+begin_src elixir
+Application.ensure_all_started(:boltx)
+dir = Path.join(System.tmp_dir!(), "recs-kb-#{Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)}")
+File.mkdir_p!(dir)
+port = 17911
+{:ok, r} = RecsService.RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: Path.join(dir, "store"), port: port, name: nil)
+{:ok, sup} = Supervisor.start_link([{RecsService.Relate, address: "bolt://127.0.0.1:#{port}", name: :kb}], strategy: :one_for_one)
+c = :kb
+for s <- ~w(2026-11-28T13:43:22.516667361Z 2026-11-28T13:43:22.516667360Z 2026-11-28T13:43:22.500000000Z 2026-11-28T13:43:22.000000000Z) do
+  {:ok, [%{"t" => t}]} = RecsService.Relate.query(c, "RETURN toString(datetime($s)) AS t", %{s: s})
+  IO.puts("#{s} -> #{t}")
+end
+GenServer.stop(r)
+File.rm_rf!(dir)
+#+end_src
+
+#+begin_example
+2026-11-28T13:43:22.516667361Z -> 2026-11-28T13:43:22.516667361Z
+2026-11-28T13:43:22.516667360Z -> 2026-11-28T13:43:22.51666736Z
+2026-11-28T13:43:22.500000000Z -> 2026-11-28T13:43:22.5Z
+2026-11-28T13:43:22.000000000Z -> 2026-11-28T13:43:22Z
+#+end_example
+
+Each input has nine fractional digits. The output keeps the digits up to the
+last one that is not 0, and with a zero fraction keeps no point at all. The
+value is the same instant in each pair; only its text differs, so a
+comparison as datetimes holds where a comparison of strings fails once in
+ten stamps.
