@@ -126,6 +126,11 @@ neutral consequences, and that all of them affect the team and the project
 in the future. The Consequences of one record are therefore likely to become
 the Context of a later one.
 
+What later guidance says each of the three sections is for is in
+[[./adr-guidance-gives-the-context-the-forces-the-decision-one-active-choice-and-the-consequences-all-that-follows.org][ADR guidance gives the context the forces, the decision one active choice, and the consequences all that follows]];
+published records worked through section by section are in
+[[./published-adrs-state-the-forces-a-decision-answers-the-one-choice-made-and-what-that-choice-brings.org][Published ADRs state the forces a decision answers, the one choice made, and what that choice brings]].
+
 * A record is one or two pages, written for a future developer
 #+begin_quote
 The whole document should be one or two pages long.

@@ -1,0 +1,1069 @@
+#+TITLE: Published ADRs state the forces a decision answers, the one choice made, and what that choice brings
+#+STARTUP: overview
+
+*What it establishes.* Fourteen published architecture decision records,
+from seven sources, show the three sections at work on the kinds of
+decision this project faces: a store for structured data, a language or
+runtime, a file format, where data is kept, and a service boundary. In the
+records that work, the context names the needs the choice must meet, often
+as a list, and the facts that pull against each other, and says nothing
+for the option chosen; where options were weighed, it states each one and
+what rules it out by the needs already listed. The decision is one
+sentence or a short list in the active voice, and the records that put
+their argument in it are the ones whose context is thin. The consequences
+are each traceable to the decision: a dependency taken on, a platform or a
+convenience lost, work created, a risk accepted and said to be accepted,
+and the facts the next record will start from. The records that fail do so
+in the ways the guidance names: a context that concludes, consequences that
+are hopes or only good news, a specification in a record's clothing. The
+last section measures this project's four change-1 drafts against them.
+What the guidance says each section is for is in
+[[./adr-guidance-gives-the-context-the-forces-the-decision-one-active-choice-and-the-consequences-all-that-follows.org][ADR guidance gives the context the forces, the decision one active choice, and the consequences all that follows]].
+
+*On the sources.* A web retrieval of 2026-11-28. Every record quoted here
+was fetched with =curl= from its repository's raw file, or from the
+published page's HTML for Nygard's post and the Sourcegraph records, and
+is quoted from the saved text, exactly; lines that org would read as
+headings are escaped with a leading comma, as org requires inside a block.
+Where a record's licence permits and the record is short, it is quoted
+whole; otherwise the sections are excerpted, and an excerpt says what it
+leaves out. The date given is the record's own where it has one, else the
+first commit of its file. The analysis under each record is this entry's,
+measured against the guidance entry.
+
+* Nygard's own post is a record whose consequences say what the practice changes for the team
+
+Nygard's 2011 post is written as an ADR (CC0; excerpted for length). Its
+Context is the problem of lost motivation, ending in the newcomer's two bad
+choices; its Decision opens:
+
+#+begin_quote
+We will keep a collection of records for "architecturally significant"
+decisions: those that affect the structure, non-functional
+characteristics, dependencies, interfaces, or construction techniques.
+#+end_quote
+
+and its Consequences read, whole:
+
+#+begin_quote
+One ADR describes one significant decision for a specific project. It
+should be something that has an effect on how the rest of the project
+will run.
+
+The consequences of one ADR are very likely to become the context for
+subsequent ADRs. This is also similar to Alexander's idea of a pattern
+language: the large-scale responses create spaces for the smaller
+scale to fit into.
+
+Developers and project stakeholders can see the ADRs, even as the team
+composition changes over time.
+
+The motivation behind previous decisions is visible for everyone,
+present and future. Nobody is left scratching their heads to
+understand, "What were they thinking?" and the time to change old
+decisions will be clear from changes in the project's context.
+#+end_quote
+
+- Context: one force, stated as what happens without the decision (a
+  newcomer must "Blindly accept the decision" or "Blindly change it"),
+  with the cost of each.
+- Decision: "We will …" throughout; each sentence is one rule of the
+  practice.
+- Consequences: each is what the practice makes true that was not true
+  before; the first two are scope the decision now imposes, the last two
+  answer the context's force one for one.
+
+* adr-tools: a runtime choice whose context is two needs and whose consequences give up a platform
+
+Nat Pryce, adr-tools, =doc/adr/0002-implement-as-shell-scripts.md=, GPL-3.0
+or later, whole:
+
+#+begin_example
+# 2. Implement as shell scripts
+
+Date: 2016-02-12
+
+## Status
+
+Accepted
+
+## Context
+
+ADRs are plain text files stored in a subdirectory of the project.
+
+The tool needs to create new files and apply small edits to
+the Status section of existing files.
+
+## Decision
+
+The tool is implemented as shell scripts that use standard Unix
+tools -- grep, sed, awk, etc.
+
+## Consequences
+
+The tool won't support Windows. Being plain text files, ADRs can
+be created by hand and edited in any text editor.  This tool just
+makes the process more convenient.
+
+Development will have to cope with differences between Unix
+variants, particularly Linux and MacOS X.
+#+end_example
+
+- Context: two facts, one about the data (plain text files in a
+  directory), one about what the tool must do to it (create files, edit a
+  section). Nothing says shell is good.
+- Decision: one sentence, naming the runtime and the tools it uses.
+- Consequences: a platform lost (Windows), a fact that still holds and
+  limits the tool's role (the files can be edited by hand, so the tool is
+  a convenience), and a cost (Unix variants differ). Each would be false
+  had the tool been written in, say, Python.
+
+* adr-tools: a file-format choice whose context lists what the format must do
+
+=doc/adr/0004-markdown-format.md=, whole:
+
+#+begin_example
+# 4. Markdown format
+
+Date: 2016-02-12
+
+## Status
+
+Accepted
+
+## Context
+
+The decision records must be stored in a plain text format:
+
+,* This works well with version control systems.
+
+,* It allows the tool to modify the status of records and insert
+  hyperlinks when one decision supercedes another.
+
+,* Decisions can be read in the terminal, IDE, version control
+  browser, etc.
+
+People will want to use some formatting: lists, code examples,
+and so on.
+
+People will want to view the decision records in a more readable
+format than plain text, and maybe print them out.
+
+
+## Decision
+
+Record architecture decisions in [Markdown format](https://daringfireball.net/projects/markdown/).
+
+## Consequences
+
+Decisions can be read in the terminal.
+
+Decisions will be formatted nicely and hyperlinked by the
+browsers of project hosting sites like GitHub and Bitbucket.
+
+Tools like [Pandoc](http://pandoc.org/) can be used to convert
+the decision records into HTML or PDF.
+#+end_example
+
+- Context: the needs first, as a list (version control, a tool that edits
+  status and inserts links, reading in a terminal), then two wants that
+  pull against plain text (formatting, a readable rendered view). The
+  tension the decision resolves is in the context: plain text, and yet
+  formatted.
+- Decision: one imperative sentence.
+- Consequences: each answers one need of the context: read in the
+  terminal, rendered by hosting sites, converted by Pandoc. No negative is
+  listed, which Nygard's rule would ask for.
+
+* Arachne: a store choice whose context opens on the record before it and sets the criteria the options fail
+
+Arachne framework (copyright Luke VanderHart), =adr-003-config-implementation.md=,
+"Datomic-based Configuration", first committed May 2016, Apache-2.0. The
+Context runs to some two thousand words; quoted are its opening, its
+criteria, and how it eliminates two options; left out are the "Configuration
+as Ontology" use cases and the benefits and trade-offs of each remaining
+option, written as lists with mitigations.
+
+#+begin_example
+# Architecture Decision Record: Datomic-based Configuration
+
+## Context
+
+[ADR-002](adr-002-configuration.md) indicates that we will store the
+entire application config in a single rich data structure with a schema.
+
+### Config as Database
+
+This implies that it should be possible to easily search, query and
+update the configuration value. It also implies that the configuration
+value is general enough to store arbitrary data; we don't know what
+kinds of things users or module authors will need to include.
+
+If what we need is a system that allows you to define, query, and
+update arbitrary data with a schema, then we are looking for a
+database.
+
+Required data store characteristics:
+
+1. It must be available under a permissive open source
+   license. Anything else will impose unwanted restrictions on who can
+   use Arachne.
+2. It can operate embedded in a JVM process. We do not want to force
+   users to install anything else or run multiple processes just to
+   get Arachne to work.
+3. The database must be serializable. It must be possible to write the
+   entire configuration to disk, and then reconstitute it in the same
+   exact state in a separate process.
+4. Because modules build up the schema progressively, the schema must
+   be inherently extensible. It should be possible for modules to
+   progressively add both new entity types and new attributes to
+   existing entity types.
+5. It should be usable from Clojure without a painful impedance mismatch.
+[...]
+
+
+### Implementation Options
+
+There are instances of four broad categories of data stores that match
+the first three of the data store characteristics defined above.
+
+- Relational (Derby, HSQLDB, etc)
+- Key/value (BerkelyDB, hashtables, etc)
+- RDF/RDFs/OWL stores (Jena)
+- Datomic-style (Datascript)
+
+We can eliminate relational solutions fairly quickly; SQL schemas are
+not generally extensible or flexible, failing condition #4. In
+addition, they do not fare well on #5 -- using SQL for queries and updates
+is not particularly fluent in Clojure.
+
+Similarly, we can eliminate key/value style data stores. In general,
+these do not have schemas at all (or at least, not the type of rich
+schema that provides a meaningful data contract or ontology, which is the point
+for Arachne.)
+
+This leaves solutions based on the RDF stack, and Datomic-style data
+stores. Both are viable options which would provide unique benefits
+for Arachne, and both have different drawbacks.
+[...]
+## Decision
+
+The steering group decided the RDF/OWL approach is too high-risk to
+wrap in Clojure and implement at this time, while the rewards are
+mostly intangible "openness" and "interoperability" rather than
+something that will help move Arachne forward in the short term.
+
+Therefore, we will use a Datomic style schema for Arachne's configuration.
+
+Users may use either Datomic Pro, Datomic Free or Datascript at
+runtime in their applications. We will provide a "multiplexer"
+configuration implementation that utilizes both, and asserts that the
+results are equal: this can be used by module authors to ensure they
+stay within the subset of features supported by both platforms.
+
+Before Arachne leaves "alpha" status (that is, before it is declared
+ready for experimental production use or for the release of
+third-party modules), we will revisit the question of whether OWL
+would be more appropriate, and whether we have encountered issues that
+OWL would have made easier. If so, and if time allows, we reserve the
+option to either refactor the configuration layer to use Jena as a
+primary store (porting existing modules), or provide an OWL
+view/rendering of an ontology stored in Datomic.
+
+## Status
+
+Proposed
+
+## Consequences
+
+- It will be possible to write schemas that precisely define the
+  configuration data that modules consume.
+- The configuration system will be open and extensible to additional
+  modules by adding additional attributes and meta-attributes.
+- The system will not provide an ontologically oriented view of the
+  system's data without additional work.
+- Additional work will be required to validate configuration with
+  respect to requirements that Datomic does not support natively (e.g,
+  required attributes.)
+- Every Arachne application must include either Datomic Free, Datomic
+  Pro or Datascript as a dependency.
+- We will need to keep our eyes open to look for situations where a
+  more formal ontology system might be a better choice.
+#+end_example
+
+- Context: opens on the earlier record's decision, as Nygard's
+  rule that consequences become the context of later records predicts, and draws the need from it ("we
+  are looking for a database"). The criteria are numbered, each with the
+  reason it is a criterion. The options are named by category, and two are
+  eliminated by the criterion numbers they fail. The surviving two get
+  benefits and trade-offs side by side.
+- Decision: names who decided and why in one sentence, then "Therefore, we
+  will use …". It also fixes a revisit point ("Before Arachne leaves
+  "alpha" status"), which is the record's confidence stated as an action.
+- Consequences: two gains, two costs ("will not provide … without
+  additional work", "Additional work will be required"), a dependency now
+  imposed on every user, and a watch kept. Each would be false had RDF/OWL
+  been chosen.
+
+* GOV.UK: a managed-database choice whose context says what the option takes away
+
+Government Digital Service, =alphagov/govuk-aws=,
+=docs/architecture/decisions/0018-use-rds-instead-of-provisioned-ec2-databases.md=,
+MIT, whole:
+
+#+begin_example
+# 18. Use RDS instead of provisioned EC2 databases
+
+Date: 2017-08-01
+
+## Status
+
+Accepted
+
+## Context
+
+We use both MySQL and PostgreSQL in our stack for different applications. These
+have been traditionally provisioned as VM instances and managed with Puppet.
+
+Puppet manages every aspect of these instances:
+
+ - Server configuration and tuning
+ - CRUD actions on databases
+ - Users and permissions
+ - Replication/clustering
+ - Backups
+
+AWS offers the [Relational Database Service](https://aws.amazon.com/rds/) (RDS).
+
+Using RDS would remove the following away from being managed by Puppet:
+
+ - Server configuration and tuning
+ - Replication/clustering
+ - Backups
+
+Terraform code would be required to ensure the above is configured correctly.
+
+## Decision
+
+We are going to use RDS to remove a significant portion of our Puppet code that
+traditionally managed both PostgreSQL and MySQL.
+
+To manage databases, users, data loading and long-term offsite backups, we will
+create a new type of node class named "db_admin". This will be able to connect
+and configure each RDS instance in a stack.
+
+## Consequences
+
+New code will need to be written to create the "db_admin" class, and some
+rewriting of our logic will be required in Puppet.
+
+We will need to understand and create relevant monitoring for RDS instances.
+
+We will eventually be able to remove the large amount of Puppet code related
+to the management and provisioning of both MySQL and PostgreSQL servers.
+#+end_example
+
+- Context: what is done today and by what (Puppet manages five things),
+  what the option on offer is, and what it would take off Puppet's hands
+  and what it would require instead (Terraform). The option is described
+  by its effect on the forces, not by its features.
+- Decision: the choice and its aim in one sentence, then the one piece of
+  new structure the choice requires (a "db_admin" node class).
+- Consequences: new code, new monitoring, and the eventual removal of old
+  code: work created and work saved.
+
+* GOV.UK: where sensitive data is kept is a record of its own
+
+=0023-use-separate-data-repository.md=, MIT, whole:
+
+#+begin_example
+# 23. Use separate data repository
+
+Date: 2017-08-18
+
+## Status
+
+Accepted
+
+## Context
+
+We have a large amount of data which is needed to run the Terraform projects.
+
+Some of the data we need to use is sensitive (e.g. RDS passwords). It is considered best practice to keep sensitive information encrypted in private repositories. This means that access can be controlled and the that the data will remain secure, even if it is accidentally published.
+
+## Decision
+
+The `terraform/data` directory will be split out into its own repository that will be kept private and all sensitive data within it will be encrypted using [sops](https://github.com/mozilla/sops).
+
+## Consequences
+
+Sensitive data will not be publicly available. Should it leak it will still be cryptographically protected.
+
+The terraform build tool will need to be extended to deal with an external data directory.
+
+Building the terraform project will require access to both the terraform and the data repositories.
+#+end_example
+
+- Context: two facts (much data is needed; some is sensitive) and the
+  practice that bears on them.
+- Decision: one sentence, the place (its own private repository) and the
+  protection (sops).
+- Consequences: the gain (not public, and protected if leaked), the work
+  created (the build tool must handle an external directory), and the
+  cost every build now bears (access to two repositories).
+- Where the data lives is decided here, apart from the records that chose
+  the data's tools; the location carries consequences of its own.
+
+* GOV.UK: a service-boundary choice that names its options in the decision and accepts its risk aloud
+
+=0019-centralise-mysql-databases.md=, MIT, whole:
+
+#+begin_example
+# 19. Centralise MySQL Databases
+
+Date: 2017-08-02
+
+## Status
+
+Accepted
+
+## Context
+
+We currently have a number of MySQL primaries, secondaries and backup machines
+managed via Puppet agents that run on the database nodes themselves. While we are currently moving the
+data stores to the managed RDS service there are some supporting functions,
+such as adding databases and users, that still need to be conducted by a config management
+running host.
+
+An additional piece of context is that once the 'lift and shift'
+is done we will convert the signon application and database to PostgreSQL.
+
+This ADR is to document where they will run in the future.
+
+## Decision
+
+We discussed three options:
+
+ 1. have one admin instance per MySQL database and keep the databases separate
+ 2. manage the users and databases in terraform itself
+ 3. centralise the MySQL databases and have one admin machine manage them all
+
+The first option is the simplest, has the most moving parts and the highest expense while also
+providing the greatest level of isolation. Due to the low amount of traffic most of the 
+MySQL databases receive we decided against this due to cost and the number of
+instances it would require.
+
+Option 2 was discounted as we do not want to manage individual aspects of databases and their users
+using Terraform providers at this date as we have a large, existing, investment in using puppet 
+for these tasks. We would also need a way to pass secrets back and forth between the two code 
+bases; a complexity we'd like to defer.
+
+The final option, and the one we've chosen for now, is to have a single instance with a dedicated "db admin"
+puppet role that will manage these tasks for all of our databases while also centralising the
+databases themselves in to a single RDS instance in order to simplify our connectivity code,
+connection strings and secret management. This is also a much cheaper approach.
+
+## Consequences
+
+At this time our traffic is low enough that we can group all the databases together
+with some sense of capacity safety. We do acknowledge however that a performance issue with one
+of the databases would impact all of the applications.
+
+We're also placing all our database eggs in a single basket. If we lost the RDS cluster
+multiple applications would be impacted. This is considered an acceptable risk for our
+current experiments.
+
+The changes to our puppet code will all be additions, which reduces the risk of impacting
+our currently managed systems.
+#+end_example
+
+- Context: what runs today, what is already changing, and what will change
+  after; then the record's own scope ("This ADR is to document where they
+  will run in the future").
+- Decision: three options, numbered, each with what it gives and what
+  rules it out (cost; an existing investment in Puppet; secrets passed
+  between two code bases), then the one chosen and why. In Nygard's form,
+  this is where options go when the context does not hold them.
+- Consequences: one condition the choice rests on (traffic low enough),
+  two risks stated plainly ("a performance issue with one of the
+  databases would impact all of the applications"; "all our database eggs
+  in a single basket") with the judgement on them ("an acceptable risk for
+  our current experiments"), and one reduced risk.
+
+* GOV.UK: a migration record whose consequences are the constraints the new store brings
+
+=0038-mongo_replacement_by_documentdb.md=, MIT, excerpted: the Context
+whole, the Decision whole, and the first four of five consequences.
+
+#+begin_example
+# 38. Mongo Replacement by DocumentDB
+
+Date: 2019-10-17
+
+## Status
+
+Approved
+
+## Context
+
+GOV.UK uses MongoDB as the backing database for a number of apps. In a generic
+GOV.UK environment, there are 5 MongoDB clusters: one for Licensify (a legacy
+service), one for performance monitoring, one for router and another per cloud
+provider (i.e. AWS and Carrenza) for all other apps (e.g. assets, imminence,
+maslow, content, publisher and short url manager).
+
+One architectural strategy principle of TechOps is to make use as much as
+possible AWS managed services in order to reduce the burden on GOV.UK teams to
+manage Commercial off-the-shelf (COTS) functionality/services.
+
+## Decision
+
+The approaches taken for migrating from MongoDB to AWS DocumentDB are:
+
+1. new apps that are being migrated from legacy cloud providers (e.g UKCloud and
+   Carrenza) to AWS and use MongoDB should be evaluated for compatibility with
+   AWS DocumentDB during the migration phase. Based on this evaluation, a
+   decision should be made based on cost benefit whether a particular migrating
+   app should be using DocumentDB or MongoDB.
+
+2. there are some apps (e.g. content store and imminence) that have already been
+   migrated to AWS and uses the MongoDB cluster there. These apps should be
+   evaluated for compatibility with AWS DocumentDB and prioritised accordingly
+   for migration to AWS DocumentDB.
+
+## Consequences
+
+While migrating to AWS DocumentDB, there are a few facts to be aware of:
+
+1. AWS DocumentDB has been developed to be [compatible](https://docs.aws.amazon.com/documentdb/latest/developerguide/mongo-apis.html)
+   with the open source MongoDB API 3.6. The version of MongoDB that GOV.UK uses
+   is 3.2.7 for Licensify and 2.4.9 for the other apps.
+
+   In addition, we are aware that AWS DocumentDB does not support the null
+   character in any string and you should amend any records that contain
+   these before migrating to AWS DocumentDB.
+
+2. AWS DocumentDB requires authentication using username and password. This is
+   in contrast with the current GOV.UK MongoDB clusters that are protected based
+   on IP only. Hence, the relevant GOV.UK apps should have the ability to
+   retrieve authentication credentials from GOV.UK credential management system
+   and authenticate with AWS DocumentDB. This may require some code changes in
+   some instances.
+
+3. AWS DocumentDB supports multiple users but with the important caveat that
+   all users are effectively super users and have access to all databases of
+   their DocumentDB cluster. More information is available
+   [here](https://docs.aws.amazon.com/documentdb/latest/developerguide/security.managing-users.html).
+
+4. If TLS is activated on the AWS DocumentDB cluster, the connecting GOV.UK app
+   will have to include the AWS DocumentDB certificates in its TLS certificates
+   store. It should be noted that these certificates are AWS ones and cannot be
+   customised by the user. This means that no custom GOV.UK CNAME can be
+   generated for the AWS DocumentDB cluster and GOV.UK apps will have to use the
+   Fully Qualified Domain Name (FQDN) that AWS has allocated to the DocumentDB
+   cluster. If the DocumentDB has to be re-created, a new FQDN will be provided
+   by AWS and will have to be propagated in GOV.UK infrastructure.
+#+end_example
+
+- Context: an inventory of what exists, then a principle of the
+  organisation that pulls towards managed services.
+- Decision: a procedure ("should be evaluated … a decision should be
+  made"), not a choice; Zimmermann's "Blueprint or Policy in Disguise".
+- Consequences: specific, checkable constraints the new store brings
+  (version compatibility, authentication now required, every user a super
+  user, certificates and names fixed by the provider). Each follows from
+  the store chosen, and each is something a team must act on.
+
+* Backstage: a library choice whose decision carries its own argument
+
+Backstage, =docs/architecture-decisions/adr010-luxon-date-library.md=,
+first committed January 2021, Apache-2.0, whole:
+
+#+begin_example
+---
+id: adrs-adr010
+title: 'ADR010: Use the Luxon Date Library'
+description: Architecture Decision Record (ADR) for Luxon Date Library
+---
+
+## Context
+
+Date formatting (e.g. `a day ago`) and calculations are common within Backstage.
+Some of these useful features are not supported by the standard JavaScript
+`Date` object. The popular [Moment.js](https://momentjs.com/) library has been
+commonly used to fill this gap but is affected by large bundle sizes and mutable
+state issues. On top of this, `momentjs` is
+[being sunset](https://momentjs.com/docs/#/-project-status/) and the project
+recommends using one of the more modern alternative libraries.
+
+See
+[[RFC] Standardized Date & Time Library](https://github.com/backstage/backstage/issues/3401).
+
+## Decision
+
+We will use [Luxon](https://moment.github.io/luxon/index.html) as the standard
+date library within Backstage.
+
+`Luxon` provides a similar feature set and API to `Moment.js`, but improves on
+its design through immutability and the usage of modern JavaScript APIs (e.g.
+`Intl`). This results in smaller bundle sizes while providing a full feature set
+and avoids the need for using additional libraries for common date & time tasks.
+
+## Consequences
+
+- All core packages and plugins within Backstage should use `Luxon` for any date
+  manipulation or formatting that cannot be easily accomplished with the native
+  JavaScript `Date` object.
+- Using a single date library avoids having to learn multiple library APIs
+- Having a single date library will reduce bundle sizes
+#+end_example
+
+- Context: the need (date formatting and arithmetic), the gap (the
+  standard =Date=), the incumbent's problems (bundle size, mutable state)
+  and the fact that ends it (sunset).
+- Decision: "We will use …", then a paragraph on why Luxon is better.
+  Reed's test applies: the justification belongs in the context, as facts
+  about Luxon set beside the needs.
+- Consequences: the rule now binding on every package, one API to learn,
+  smaller bundles. No cost is listed.
+
+* Backstage: a successor record whose context says what changed since the record it replaces
+
+=adr014-use-fetch.md=, first committed November 2024, Apache-2.0, whole:
+
+#+begin_example
+---
+id: adrs-adr014
+title: 'ADR014: Proper use of HTTP fetching libraries'
+description: Architecture Decision Record (ADR) for the proper use of fetchApiRef, native fetch, and cross-fetch for data fetching.
+---
+
+## Context
+
+Until now we have been recommending the use of `node-fetch` in Node.js contexts
+through [ADR013](./adr013-use-node-fetch.md). Since then, Backstage has had its
+minimum requirements upgraded to Node.js 20 or newer. The Node.js platform has
+established a stable, reliable `undici` based native `fetch` in these versions.
+Additionally, there are [some issues](https://github.com/backstage/backstage/issues/24590)
+with using third party libraries that only appeared in newer versions of
+Node.js.
+
+## Decision
+
+All code that is executed in Node.js (including backend and CLIs) should use the
+native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type
+in code where a `fetch` implementation can be injected or is referred to.
+Example:
+
+```ts
+import { ResponseError } from '@backstage/errors';
+
+// this is implicitly global.fetch
+const response = await fetch('https://example.com/api/v1/users.json');
+if (!response.ok) {
+  throw await ResponseError.fromResponse(response);
+}
+const users = await response.json();
+```
+
+Frontend plugins and packages should prefer to use the
+[`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html).
+
+```ts
+import { useApi } from '@backstage/core-plugin-api';
+
+// Inside some React component...
+const { fetch } = useApi(fetchApiRef);
+
+const response = await fetch('https://example.com/api/v1/users.json');
+if (!response.ok) {
+  throw await ResponseError.fromResponse(response);
+}
+const users = await response.json();
+```
+
+Isomorphic packages should have a dependency on the `cross-fetch` package for
+mocking and type definitions. Preferably, classes and functions in isomorphic
+packages should accept an argument of type `typeof fetch` to let callers supply
+their preferred implementation of `fetch`. This lets them adorn the calls with
+auth or other information, and track metrics etc, in a cross-platform way.
+Example:
+
+```ts
+import crossFetch from 'cross-fetch';
+
+export class MyClient {
+  private readonly fetch: typeof crossFetch;
+
+  constructor(options: { fetch?: typeof crossFetch }) {
+    this.fetch = options.fetch || crossFetch;
+  }
+
+  async users() {
+    return await this.fetch('https://example.com/api/v1/users.json');
+  }
+}
+```
+
+## Consequences
+
+We will gradually transition away from third party `fetch` replacement packages
+such as `node-fetch` and others on the Node.js platform.
+
+The `@mswjs/interceptors` library as used by `msw` version 1.x [does not support native fetch properly](https://github.com/mswjs/msw/issues/1563#issuecomment-1694249010) and likely never will. When you switch to using native fetch, you may see `msw` based tests start to fail to both capture and block traffic. Certain tests may need to be rewritten to use `msw` 2.x or newer instead, which uses a newer version of the interceptors.
+#+end_example
+
+- Context: opens on the record it replaces and the facts that have changed
+  since (Node.js 20 and its native =fetch=; issues with third-party
+  libraries).
+- Decision: one rule for each kind of code (Node.js, frontend, isomorphic),
+  with examples. The code examples make the rules concrete; they also push
+  the record towards a guide.
+- Consequences: the transition it starts, and a concrete break it causes
+  (=msw= 1.x tests stop intercepting), with what to do about it.
+
+* MADR: a file-format choice made by drivers and options, its context ending in a question
+
+MADR, =docs/decisions/0013-use-yaml-front-matter-for-meta-data.md=, first
+committed May 2022, MIT or CC0-1.0, whole (it embeds an image not
+reproduced here):
+
+#+begin_example
+---
+parent: Decisions
+nav_order: 13
+---
+# Use YAML front matter for metadata
+
+## Context and Problem Statement
+
+MADR offers the fields "Status", "Decision Maker(s)", and "Date".
+These are a kind of metadata fields.
+Should this data be included in the ADR directly, or should it be separated somehow?
+
+## Decision Drivers
+
+,* Easy to read
+,* Easy to write
+
+## Considered Options
+
+,* Use YAML front matter
+,* Use plain Markdown everywhere
+
+## Decision Outcome
+
+Chosen option: "Use YAML front matter", because comes out best (see below).
+
+## Pros and Cons of the Options
+
+### Use YAML front matter
+
+Example:
+
+```markdown
+---
+status: accepted
+decision-makers:
+date:
+---
+
+### Context and problem statement
+
+We want to record architectural decisions made in this project.
+Which format and structure should these records follow?
+```
+
+Rendered output:
+
+![adr-013 rendered output](0013-example.png)
+
+,* Good, because it shortens the body (essence of the ADR)
+,* Good, because tools can handle it more easily
+,* Good, because indicates the lower importance of the data
+,* Bad, because pretends to be more accurate than it can be (e.g., possible status values)
+,* Bad, because rendering not standardized
+,* Bad, because not all Markdown parsers can parse it
+
+### Use plain Markdown everywhere
+
+,* Good, because all parsers can handle it
+,* Bad, because special markdown parsing tooling is needed
+,* Bad, because metadata is handled the same way as the content
+
+## More Information
+
+[ADR-0008](0008-add-status-field.md) reasons on adding metadata (such as status).
+#+end_example
+
+- Context and problem statement: three short sentences, the last the
+  question the decision answers.
+- Drivers and options: the forces as a list, the options as a list; the
+  good and bad of each option sit with the option, not in the context.
+- Decision outcome: the option chosen, "because comes out best (see
+  below)". The weighing has moved out of prose into the pros and cons.
+
+* Sourcegraph: a language choice whose context concludes and whose consequences are hopes
+
+Sourcegraph, "2. Use Go for scripting purposes", 13 May 2022, from the
+published docs at =4.2.sourcegraph.com/dev/adr=; no licence stated on the
+page, so excerpted: the Context's first and last two paragraphs, the
+Decision and the Consequences. The HTML extraction dropped the list
+markers; list items stand one to a line.
+
+#+begin_example
+2. Use Go for scripting purposes
+Date: 2022-05-13
+Context
+We have always been using bash (colloquially also referred to as shell) to write scripts, which is a very logical decision, especially in the early days of Sourcegraph, since for simple scenarios they can be quick and easy to write. But it’s hard to maintain them over time, and basic operations like conditions and iteration are hard to get right. Additionally, the tools that are often used within scripts sometimes require separate installation or have inconsistencies across platforms, causing unexpected breakages when a script that works on an engineer’s MacOS machine fails to work correctly in Linux-based CI agents.
+[...]
+After discussing the topic, it became clear that using Go to write those scripts is beneficial, including things like portable execution, strong types, testing primitives, packaging capabilities, and integration with existing code. However, Go also includes some tedium, especially when it comes to composing and executing commands and operating on their output.
+We have explored using an existing library in the preprod restore state script which surfaced incovenience at the API level, that we can address we a custom package of our own.
+Decision
+Create our own package for wrapping Go scripts, focused at this stage on providing an opionated API for running commands: github.com/sourcegraph/run.
+Use the above mentioned package to create new scripts going forward, and replace existing shell scripts opportunistically.
+Consequences
+Improve the maintainability of our scripts in time.
+Lower the entry barrier to contributions on those scripts for all team mates.
+Possible adoption from the Cloud DevOps team of this solution in the context of building a CLI for managed instances.
+#+end_example
+
+- Context: its first paragraph is specific and factual (scripts that work
+  on macOS fail on Linux CI agents), and the left-out list adds more (GNU
+  against BSD tools, "close to zero tests"). Its last paragraphs conclude:
+  "it became clear that using Go to write those scripts is beneficial",
+  then lists Go's merits. That is the argument Nygard keeps out of the
+  context.
+- Decision: two imperative lines, building a package and using it.
+- Consequences: three hopes ("Improve the maintainability", "Lower the
+  entry barrier", "Possible adoption"), all positive, none a cost:
+  Zimmermann's "Free Lunch Coupon". The context's own "tedium" of Go is
+  not carried into them.
+
+* Sourcegraph: a consolidation whose context mixes a judgement into its facts
+
+"6. Consolidate redis-store and redis-cache in a single instance", 8 July
+2022, same source, excerpted the same way (whole, list markers lost):
+
+#+begin_example
+6. Consolidate redis-store and redis-cache in a single instance
+Date: 2022-07-08
+Context
+Along with a Postgresql database, the Sourcegraph application requires having two redis instances, redis-cache and redis-store to operate. The former is an ephemeral cache and the latter only stores user sessions.
+They are separate instances because one is configured to evict data as a cache, and the other to act as a store which would persist to disk and not evict.
+It has been observed that upgrade/restoration of instances have been made difficult specifically because of malformed Redis data that’s hard to track down.
+The only thing we’re storing in the store one are sessions and therefore it’s simply better to flush those than performing a bad upgrade.
+On cloud instances, they are almost unused from a resources POV.
+Decision
+Consolidate the two redis intances into a single one.
+Consequences
+Consolidate the two instances in single one:
+Tracking Issue
+One less datastore to provision accross all environments.
+#+end_example
+
+- Context: facts (two instances, why they differ, upgrades made difficult
+  by malformed data, little load) with a judgement among them ("it's
+  simply better to flush those"), which a dissenter could dispute.
+- Decision: one imperative line.
+- Consequences: a link to a tracking issue, which is not a consequence,
+  and one saving. That sessions are now lost on a flush, which the
+  context implies, is not said.
+
+* Backstage: a format specification filed as a record has no decision or consequences to read
+
+Backstage's =adr002-default-catalog-file-format.md= (Apache-2.0) runs to
+some 1,300 words under the headings Background, Inspiration, Core
+Concepts, Format, Envelope, Metadata (with a subsection for each field)
+and Component. It has no Decision and no Consequences section; its one
+statement of choice is "Descriptor files use the
+[YAML](https://yaml.org/spec/1.2/spec.html) format.", under Format. It is a specification: Zimmermann's "Blueprint or Policy in
+Disguise" and "Mega-ADR". What it decided, and what that brought, must be
+inferred.
+
+* What the records share, section by section
+
+The context:
+- Starts from what makes a decision necessary now: an earlier record's
+  decision (Arachne 003, Backstage 014), a gap or an end (Backstage 010),
+  or what the current arrangement costs (GOV.UK 0018, Sourcegraph 2).
+- States the needs the choice must meet, often as a list, before any
+  option (adr-tools 0004, Arachne 003, MADR 0013).
+- Describes an option, if at all, by what it would do to the forces
+  (GOV.UK 0018), and rules options out by the needs (Arachne 003).
+- Fails when it concludes (Sourcegraph 2), judges (Sourcegraph 6), or
+  inventories without naming what pulls against what (GOV.UK 0038).
+
+The decision:
+- Is one sentence or a short list, imperative or "We will" (adr-tools,
+  GOV.UK 0018, 0023, Arachne 003).
+- Names the options where the context does not, each with what ruled it
+  out (GOV.UK 0019).
+- Fails when it carries its own argument (Backstage 010), turns into a
+  procedure (GOV.UK 0038), or is missing (Backstage 002).
+
+The consequences:
+- Each would be false had another option been taken: a platform lost
+  (adr-tools 0002), a dependency imposed (Arachne 003), work created
+  (GOV.UK 0018, 0023), a constraint taken on (GOV.UK 0038), a test broken
+  (Backstage 014).
+- Admit the cost and say whether it is accepted (GOV.UK 0019).
+- Answer the context's needs one for one (adr-tools 0004, Nygard).
+- Fail when they are hopes, only gains, or a link (Sourcegraph 2 and 6).
+
+* The change-1 drafts measured against the examples
+
+The four drafts of
+=rework-material/drafts/change-1-records-in-relate.md=, as they stood on
+2026-11-28, each section set beside what the records above do. The drafts
+are not changed by this entry; what follows is a reading for the record
+keeper.
+
+** The draft that stores the graph of the records in Relate states the graph but not the forces it pulls between
+
+Context. It establishes that the records and their citations form a graph,
+how plain text holds it, what plain text gives (any editor, a diff) and how
+a citation is found there (searching text), and what Relate is. The
+examples would add what that search costs, as the need the choice must
+meet, the way adr-tools 0004 and Arachne 003 list their needs: following
+citations to a section, and the supersedes chain, are work a text search
+does by hand. They would also set beside plain text and Relate the other
+ways of storing a graph that were open (another graph store, a relational
+store, files plus an index), stated as facts and ruled out by the needs,
+as Arachne 003 does; with Relate alone, the context reads as Zimmermann's
+"Sprint". The last sentence, on what Relate is, describes the option by
+its features; GOV.UK 0018 describes its option by what it would change.
+
+Decision. Two choices: the store and its shape (nodes, sections, edges),
+and where a project keeps the store, with a recommendation. GOV.UK keeps
+where its sensitive data lives in a record of its own (0023), with its own
+context and consequences; the second choice would go to one. What the
+store is shaped as (which node is which) is the kind of detail Arachne 003
+and GOV.UK 0018 keep in the decision, one structure the choice requires.
+
+Consequences. "What cites a record, or a section of it, is found by
+following edges" and "no editor or diff shows it" follow from the choice,
+a gain and a cost. "A records database kept in a repository is copied into
+each checkout, and git cannot merge two copies of it" is the reason for the
+recommendation, so it is context of the location decision. "The skills,
+the knowledge base and AGENTS.md are not records" held before the
+decision and would hold after any other; it is scope, the kind of sentence
+the record keeper already cut from the knowledge-base draft. "A project
+that adopts the recs files keeps its records in a records database too" is
+a consequence of the Backstage 010 kind (the rule now binding on all). The
+examples would add the dependency now imposed on every adopter (Arachne
+003: "Every Arachne application must include …"), that every read goes
+through a tool, and the fact the next record starts from: Relate admits
+one writer to a store. That fact opens the concurrency draft's context;
+Nygard's "The consequences of one ADR are very likely to become the
+context for subsequent ADRs" puts it here first.
+
+** The draft that writes the knowledge base in org lists org's features where the tension should be
+
+Context. It establishes what an entry holds (code and its output) and what
+org offers (source blocks that run and write their result). It names no
+force against org, so the decision answers no tension. adr-tools 0004,
+deciding the same kind of question, sets the needs (version control, a
+tool that edits, the terminal) against the wants (formatting, a rendered
+view). The examples would state the need (an entry's code and the output a
+run produced kept together, and rerun) and what pulls against org: where
+entries are read (hosting sites that render markdown), what the skills are
+written in, which editors contributors use, and the other formats open for
+code with its output (markdown with fenced blocks, a notebook), ruled out
+by the need. As it stands, the last three sentences describe the chosen
+option's merits: Reed's "Avoid bias".
+
+Decision. One choice, in the active voice; it matches adr-tools 0004.
+
+Consequences. Each sentence follows from org: code run where it stands,
+Emacs to run it, markdown-only views rendering it less well, and the
+one-line rule for headings, properties, table rows, keyword lines and
+links. This is the adr-tools 0002 pattern (a gain, a platform need, a
+cost). The examples would add nothing here beyond answering each force
+the context would name.
+
+** The draft whose service manages concurrent access names its forces, then decides several things
+
+Title. It states what is managed, in the passive ("is managed by"); Reed
+asks for the actor to be named, and the published titles are imperative or
+noun phrases ("Use RDS instead of …", "Centralise MySQL Databases").
+
+Context. The nearest of the four to the examples: a team and its agents
+writing one graph at once, a record change that writes several records,
+Relate's one writer and its refusal, =relate serve=, conflicting
+transactions and a long write starved by short ones. These are facts in
+tension. "A rule that every client must remember to apply is one some
+client forgets" is an aphorism, an opinion stated as fact; Reed's test
+("impossible to disagree with") would have it stated as what was seen, or
+named as the team's view. No option other than a service is stated (each
+client opening the store in turn, a lock, Relate's own server alone), so
+the decision answers a context of one option.
+
+Decision. Several choices in one: =relate serve= as the one writer, a
+service as its only client, the service shipped with the recs files, each
+record change as one transaction, the write rules held in the service, and
+recs-db reaching the records only through it. GOV.UK 0018 keeps one choice
+and the one new structure it requires; the examples, and the guidance's
+"one decision", would ask which of these is the decision and which are
+records of their own. "so every client that sends it a request meets the
+same ones" is argument inside the decision, Reed's sign of a context short
+of a force.
+
+Consequences. The closest to GOV.UK 0019: what follows (a change whole or
+not at all; conflicts the service's to manage; checking against the
+records as they stand) and a cost stated plainly (one more process, and
+no access while it is down). "Every client meets the same write rules and
+the same reads, so no one has to remember them" restates the decision's
+argument. The examples would add whether the cost is accepted, and on
+what condition, as GOV.UK 0019 does.
+
+** The draft that writes the service in Elixir makes the case for Elixir where its forces should be
+
+Context. Its first sentence is the earlier draft's decision, as Arachne
+003 opens on ADR-002. "Concurrency and parallelism are hard to get right"
+is a general truth, Reed's "General pros and cons do not help". The rest
+lists what Elixir and OTP give: the chosen option's merits in the context,
+which is what Sourcegraph 2 does and Nygard's value-neutral context does
+not. The examples would put here the forces specific to this project that
+any language must meet or that pull against Elixir: what the service must
+do at once (apply transactions, answer reads), how it reaches Relate (the
+=relate= package is Python; Bolt from Elixir), what the project already
+runs in Elixir (the embedding work in this knowledge base), who maintains
+it and what they know, and what an adopter must install to run it; and the
+options open (Python beside the =relate= package, Relate's own server
+alone), ruled out by those forces.
+
+Decision. One choice, which matches adr-tools 0002. "as a small web
+server" adds a second choice, the service's interface, that the context
+does not prepare.
+
+Consequences. "The service's concurrency and parallelism are built from
+OTP's processes, supervisors and GenServers" restates the decision.
+"Whoever changes the service works in Elixir" follows, and is the kind of
+cost adr-tools 0002 lists. The examples would add what every adopter now
+needs to run the service (the Erlang runtime, or a release bundling it),
+the platform question adr-tools 0002 answers with "won't support Windows",
+and how the service reaches Relate from Elixir.
+
+* Sources
+- Michael Nygard, "Documenting Architecture Decisions", Cognitect blog, 15
+  November 2011, CC0.
+  https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+- Nat Pryce, adr-tools, =doc/adr/0002-implement-as-shell-scripts.md= and
+  =doc/adr/0004-markdown-format.md=, both dated 2016-02-12, GPL-3.0 or
+  later. https://github.com/npryce/adr-tools/tree/master/doc/adr
+- Arachne framework architecture repository, copyright Luke VanderHart,
+  =adr-003-config-implementation.md=, Apache-2.0.
+  https://github.com/arachne-framework/architecture
+- Government Digital Service, =alphagov/govuk-aws=, ADRs 0018 (2017-08-01),
+  0019 (2017-08-02), 0023 (2017-08-18) and 0038 (2019-10-17), MIT.
+  https://github.com/alphagov/govuk-aws/tree/main/docs/architecture/decisions
+- Backstage, =docs/architecture-decisions/= ADR002, ADR010 and ADR014,
+  Apache-2.0.
+  https://github.com/backstage/backstage/tree/master/docs/architecture-decisions
+- MADR, =docs/decisions/0013-use-yaml-front-matter-for-meta-data.md=, MIT
+  or CC0-1.0. https://github.com/adr/madr/tree/develop/docs/decisions
+- Sourcegraph, ADRs "Use Go for scripting purposes" and "Consolidate
+  redis-store and redis-cache in a single instance".
+  https://4.2.sourcegraph.com/dev/adr/1652433602-use-go-for-scripting and
+  https://4.2.sourcegraph.com/dev/adr/1657287546-consolidate-redis-store-and-redis-cache-in-a-single-instance

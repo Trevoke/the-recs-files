@@ -1,0 +1,283 @@
+#+TITLE: ADR guidance gives the context the forces, the decision one active choice, and the consequences all that follows
+#+STARTUP: overview
+
+*What it establishes.* The published guidance on writing an architecture
+decision record agrees on what each of Nygard's three sections does. The
+context states the forces that make a decision necessary, as facts, and
+calls out where they pull against each other; it does not argue for the
+outcome. The decision is one choice, stated in full sentences in the active
+voice ("We will …"), and leaves no argument in it: if the decision needs
+justifying, the context is short of a force. The consequences are the
+resulting context once the decision is applied: every effect that follows
+from it, positive, negative and neutral, and they become the context of
+later records. The sources part on one point: whether the context weighs
+the options. Nygard's form has no options section; MADR, Microsoft, Fowler
+and the Cosmos SDK template ask for the options considered, and Joel Parker
+Henderson's collection puts pros and cons in the context, which Joe Reed's
+tips advise against. Worked examples from published records, and a
+measurement of this project's drafts against them, are in
+[[./published-adrs-state-the-forces-a-decision-answers-the-one-choice-made-and-what-that-choice-brings.org][Published ADRs state the forces a decision answers, the one choice made, and what that choice brings]].
+What Nygard's form is, and how its variants differ, is in
+[[./nygard-architecture-decision-records.org][Nygard Architecture Decision Records — Reference]];
+this entry does not repeat it.
+
+*On the sources.* A web retrieval of 2026-11-28. Fetched whole with
+=curl= and read from the saved text, so their quotes are checked against
+it: Nygard's post [Nygard], the Cosmos SDK ADR template [Cosmos], Joe
+Reed's ADR tips [Reed], Joel Parker Henderson's collection [JPH], the MADR
+4 template [MADR], and the AWS Architecture Blog post on ADR practice [AWS
+blog]. Read through a summarising fetch, so their quotes are the fetch's
+verbatim quotes and not checked against a saved copy: Microsoft's
+Well-Architected page [Microsoft], AWS Prescriptive Guidance on the ADR
+process [AWS PG], Olaf Zimmermann's "How to create ADRs — and how not to"
+[Zimmermann], Martin Fowler's bliki entry [Fowler], and the UK
+government's ADR framework [GDS framework]. Spotify's "When Should I Write
+an Architecture Decision Record" was found but not fetched; its content is
+not used.
+
+* The context names the forces in tension, as facts a dissenter would accept
+
+Nygard defines the section by its forces and their tension [Nygard]:
+
+#+begin_quote
+This section describes the forces at play, including
+technological, political, social, and project local. These forces are
+probably in tension, and should be called out as such. The language in
+this section is value-neutral. It is simply describing facts.
+#+end_quote
+
+The Cosmos SDK template copies that paragraph and adds what the forces are
+for [Cosmos]:
+
+#+begin_quote
+It should clearly explain the problem and motivation that the
+proposal aims to resolve.
+#+end_quote
+
+Reed sets the test a context sentence must pass [Reed]:
+
+#+begin_quote
+Every piece of context should be written so that it is impossible to disagree with, even by someone who disagrees with the decision.
+#+end_quote
+
+and gives the aim of the whole record as reproducibility of the conclusion
+[Reed]:
+
+#+begin_quote
+The goal of an ADR is to clearly depict the situation at the time a decision was made so that someone in the same situation with the same context would draw the same conclusions.
+#+end_quote
+
+A force is specific to this project, not a general merit of an option. Reed
+[Reed]:
+
+#+begin_quote
+General pros and cons do not help future readers understand why you chose a particular option for your situation.
+#+end_quote
+
+with the pair "❌ "X is the most popular database provider"" and "✅ "The
+team has concerns around finding new developers with experience in Y"",
+and, on opinion presented as fact, "❌ "The developer experience of
+language X is better"" against "✅ "Having worked in both language X and
+language Y, it is the team's opinion that language X was more enjoyable to
+work with"". He asks for a vague force to be broken into the facts behind
+it, one to a bullet, and for each to answer "so what?" [Reed].
+
+MADR's template asks for the context in "two to three sentences or in the
+form of an illustrative story", suggests stating the problem as a question,
+and asks that the scope of the decision be made explicit [MADR]. Fowler
+says the rationale "should summarize the problem that led to this decision
+being needed and the trade-offs that were taken into account" [Fowler].
+Zimmermann asks that the problem statement "make readers curious and
+communicate a sense of urgency", and names its failure as one of his "Magic
+Tricks": "Non-existing or misleading context information to create a false
+sense of urgency", and "A solution seeks a problem to be solved"
+[Zimmermann].
+
+* Sources disagree on whether the context weighs the options
+
+Nygard's form has Title, Context, Decision, Status and Consequences, and no
+section for options [Nygard]. Reed prefers it for its "tendency to push me
+towards being unbiased by avoiding pros and cons", and asks that the
+context list facts and leave their valuation to the reader [Reed]:
+
+#+begin_quote
+Negatives in the current context could be positives in a different one. List facts and allow readers to decide if they are pros or cons.
+#+end_quote
+
+Henderson's collection asks the opposite of a good context section [JPH]:
+
+#+begin_quote
+Include pros and cons that are relevant, and describe them in terms that align with your needs and goals.
+#+end_quote
+
+The later templates give the options a section of their own. MADR has
+"Considered Options" and "Pros and Cons of the Options" [MADR]; Microsoft
+lists "Options considered" among a record's elements [Microsoft]; Fowler
+finds it "valuable to explicitly list all the serious alternatives that
+were considered, together with their pros and cons" [Fowler]. The Cosmos
+SDK template makes it a test of the record [Cosmos]:
+
+#+begin_quote
+This section is important and if an adr does not have any alternatives then it should be
+considered that the ADR was not thought through.
+#+end_quote
+
+Zimmermann names the failures: "Sprint" ("Only one option is considered")
+and "Dummy Alternative" ("A solution is made up and presented as an
+option, but does not work at all in the given context") [Zimmermann]. In
+Nygard's own form, then, the options are facts of the context, stated
+without valuation, or the Decision names them with the reason each was not
+chosen; the worked examples show both.
+
+* The decision is one choice, in full sentences and the active voice, with no argument left in it
+
+Nygard [Nygard]:
+
+#+begin_quote
+This section describes our response to these forces. It
+is stated in full sentences, with active voice. "We will …"
+#+end_quote
+
+and, of the record as a whole [Nygard]:
+
+#+begin_quote
+Each record describes a set of forces and a single
+decision in response to those forces.
+#+end_quote
+
+Reed puts the boundary between decision and context [Reed]:
+
+#+begin_quote
+Try to keep your Decision section a brief list of what you will do. If you feel the need to justify your decision further in this section, your context may need expanding.
+#+end_quote
+
+and asks for the actor to be named: "Things don't happen by themselves -
+they're decisions made by a person or team, so list them as such and be
+clear" [Reed].
+
+One record holds one decision. The AWS post [AWS blog]:
+
+#+begin_quote
+Keep ADRs concise by focusing on a single decision. Don’t hesitate to split up decisions if necessary.
+#+end_quote
+
+Henderson: "Each ADR should be about one AD, not multiple ADs" [JPH].
+Microsoft splits a decision made in phases: "Log each phase as its own
+decision record" [Microsoft]. Reed: "If you find yourself answering a
+whole other question in the context of your ADR, it could be time for a
+separate ADR" [Reed]. Zimmermann's "Maze" is the failure: "The ADR topic
+does not match its content; the discussion derails" [Zimmermann].
+
+The decision is not a design document. Microsoft: "Avoid making decision
+records design guides", with design material linked and "the decision
+must be clear and stand alone without that material" [Microsoft]; the AWS
+post: "Use a separate design document mechanism to explore alternative
+options thoroughly" [AWS blog]. Zimmermann's "Blueprint or Policy in
+Disguise" is a record whose "writing style is not that of a journal
+reporting activities and their outcome", and "Mega-ADR" one into which "A
+lot of detailed information about the architecture is stuffed"
+[Zimmermann].
+
+* The consequences are everything that follows from the decision, good, bad and neutral
+
+Nygard [Nygard]:
+
+#+begin_quote
+This section describes the resulting context, after
+applying the decision.  All consequences should be listed here, not
+just the "positive" ones. A particular decision may have positive,
+negative, and neutral consequences, but all of them affect the team
+and project in the future.
+#+end_quote
+
+The Cosmos SDK template splits the section into Positive, Negative and
+Neutral, and requires a backwards-compatibility section for any record
+that breaks compatibility [Cosmos]. Reed: "your Consequences section
+should be concise, factual, and a mixture of positive, negative and
+neutral consequences that will have any impact on the team going
+forwards" [Reed]. Henderson's first characteristic of the section is
+"Explain what follows from making the decision" [JPH]. Microsoft: "Avoid
+hiding consequences of decisions intentionally or accidentally"
+[Microsoft].
+
+A consequence is what the decision brings about, so a sentence that would
+hold had the other option been taken is no consequence of it (this entry's
+reading of "what follows", not a source's words). Zimmermann's failures
+on this section are "Free Lunch Coupon" ("No consequences are documented,
+or only consequences that seem to be harmless") and "Fairy Tale" ("A
+shallow justification is given, for instance only pros but no cons")
+[Zimmermann]. He also asks the writer to "Disclose your confidence level",
+which Microsoft repeats ("Record the confidence level of the decision")
+[Zimmermann] [Microsoft].
+
+Consequences feed later records. Nygard, in the post's own Consequences
+[Nygard]:
+
+#+begin_quote
+The consequences of one ADR are very likely to become the context for
+subsequent ADRs.
+#+end_quote
+
+Henderson: "It's relatively common for one ADR to trigger the need for more
+ADRs, such as when one ADR makes a big overarching choice, which in turn
+creates needs for more smaller decisions" [JPH]. Fowler allows the section
+to be short where the rationale already shows it: "Sometimes these are
+clearly implied from the rationale, but sometimes it's worth clearly
+stating them in a explicit section" [Fowler].
+
+* The record is short and puts what matters first
+
+Nygard asks for one or two pages, "full sentences organized into
+paragraphs", and bullets "only for visual style, not as an excuse for
+writing sentence fragments" [Nygard]. Fowler recommends the "inverted
+pyramid": "put the most important material at the start, and push details
+to later in the record", and says "The most important thing to bear in
+mind here is brevity" [Fowler]. Microsoft: "Keep records pithy, assertive,
+on-topic, and factual" [Microsoft]. Reed: "short and to-the-point ADRs with
+only a couple of bullet points are fine (as long as you're
+comprehensive!)" [Reed]. AWS Prescriptive Guidance puts the value of the
+form in its reasons [AWS PG]: "One of the most powerful aspects of the ADR
+structure is that it focuses on the reason for the decision rather than
+how the team implemented it."
+
+The UK government's framework (November 2025) lists Title, Date, Status,
+Context, Decision, Consequences, Stakeholders consulted and Links to
+supporting documents, and gives no guidance on what each section holds
+[GDS framework].
+
+* Sources
+- [Nygard] Michael Nygard, "Documenting Architecture Decisions", Cognitect
+  blog, 15 November 2011. The page states that Cognitect "has waived all
+  copyright and related or neighboring rights" to it (CC0).
+  https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+- [Cosmos] Cosmos SDK, ADR template, =docs/architecture/adr-template.md=,
+  branch =main=; repository licensed Apache-2.0.
+  https://github.com/cosmos/cosmos-sdk/blob/main/docs/architecture/adr-template.md
+- [Reed] Joe Reed, "ADR Tips", GitHub repository =joe-reed/adr-tips=,
+  created 4 December 2022; no licence stated, so excerpted.
+  https://github.com/joe-reed/adr-tips
+- [JPH] Joel Parker Henderson, "Architecture decision record (ADR)",
+  README, section "Suggestions for writing good ADRs"; no licence stated by
+  the GitHub API, so excerpted.
+  https://github.com/joelparkerhenderson/architecture-decision-record
+- [MADR] MADR template, =template/adr-template.md=, branch =develop=;
+  licensed MIT or CC0-1.0. https://github.com/adr/madr
+- [AWS blog] Christoph Kappey, Dominik Goby and Darius Kunce, "Master
+  architecture decision records (ADRs): Best practices for effective
+  decision-making", AWS Architecture Blog, 20 March 2025.
+  https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/
+- [AWS PG] AWS Prescriptive Guidance, "Architectural decision record
+  process".
+  https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html
+- [Microsoft] Microsoft Learn, Azure Well-Architected Framework, "Maintain
+  an architecture decision record (ADR)", ms.date 10 April 2026.
+  https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record
+- [Zimmermann] Olaf Zimmermann, "How to create Architectural Decision
+  Records (ADRs) — and how not to", 3 April 2023, updated 3 September 2026.
+  https://ozimmer.ch/practices/2023/04/03/ADRCreation.html
+- [Fowler] Martin Fowler, "Architecture Decision Record", bliki, 24 March
+  2026. https://martinfowler.com/bliki/ArchitectureDecisionRecord.html
+- [GDS framework] Department for Science, Innovation & Technology and
+  Government Digital Service, "Architectural decision record framework", 4
+  November 2025, Open Government Licence v3.0.
+  https://www.gov.uk/government/publications/architectural-decision-record-framework/architectural-decision-record-framework
