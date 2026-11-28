@@ -1,0 +1,27 @@
+defmodule RecsDb.HTTP do
+  def request(service, method, path, body) do
+    {:ok, _} = Application.ensure_all_started(:inets)
+    url = String.to_charlist(String.trim_trailing(service, "/") <> path)
+    opts = [timeout: 120_000, connect_timeout: 5_000]
+
+    request =
+      case body do
+        nil -> {url, []}
+        body -> {url, [], ~c"application/json", JSON.encode!(body)}
+      end
+
+    case :httpc.request(method, request, opts, body_format: :binary) do
+      {:ok, {{_, status, _}, _headers, answer}} ->
+        case JSON.decode(answer) do
+          {:ok, decoded} -> {:ok, status, decoded}
+          {:error, _} -> {:ok, status, %{"error" => answer}}
+        end
+
+      {:error, {:failed_connect, [_, {_, _, reason} | _]}} ->
+        {:error, {service, reason}}
+
+      {:error, reason} ->
+        {:error, {service, reason}}
+    end
+  end
+end

@@ -1,0 +1,65 @@
+diff --git a/service/lib/recs_service/relate_process.ex b/service/lib/recs_service/relate_process.ex
+index 1849a91..b3d9af2 100644
+--- a/service/lib/recs_service/relate_process.ex
++++ b/service/lib/recs_service/relate_process.ex
+@@ -9,6 +9,10 @@ defmodule RecsService.RelateProcess do
+     end
+   end
+ 
++  def command(bin, store, port) do
++    {bin, ["serve", "--database", store, "--bolt", Integer.to_string(port), "--auth", "none"]}
++  end
++
+   def os_pid(server), do: GenServer.call(server, :os_pid)
+ 
+   @impl true
+@@ -21,13 +25,8 @@ defmodule RecsService.RelateProcess do
+ 
+     unless File.exists?(bin), do: raise(ArgumentError, "relate binary not found: #{bin}")
+ 
+-    os_port =
+-      Port.open({:spawn_executable, bin}, [
+-        :binary,
+-        :exit_status,
+-        :stderr_to_stdout,
+-        args: ["serve", "--database", store, "--bolt", Integer.to_string(port), "--auth", "none"]
+-      ])
++    {exe, args} = command(bin, store, port)
++    os_port = Port.open({:spawn_executable, exe}, [:binary, :exit_status, :stderr_to_stdout, args: args])
+ 
+     {:os_pid, os_pid} = Port.info(os_port, :os_pid)
+     state = %{port: os_port, os_pid: os_pid, tcp: port, output: ""}
+diff --git a/service/test/recs_service/relate_process_test.exs b/service/test/recs_service/relate_process_test.exs
+index 2416cec..3e11d26 100644
+--- a/service/test/recs_service/relate_process_test.exs
++++ b/service/test/recs_service/relate_process_test.exs
+@@ -23,4 +23,29 @@ defmodule RecsService.RelateProcessTest do
+     Process.sleep(300)
+     assert {_, 1} = System.cmd("kill", ["-0", Integer.to_string(os_pid)], stderr_to_stdout: true)
+   end
++
++  test "relate serve stops when the service dies however it dies, since its stdin closes" do
++    store = Path.join(System.tmp_dir!(), "recs-orphan-#{System.unique_integer([:positive])}")
++    port = free_port()
++    {exe, args} = RecsService.RelateProcess.command(RecsService.Config.relate_bin(), store, port)
++    os_port = Port.open({:spawn_executable, exe}, [:binary, :exit_status, args: args])
++    wait_listening(port, 100)
++
++    {pids, 0} = System.cmd("pgrep", ["-f", store <> " --bolt"])
++    [relate_pid] = String.split(pids)
++    Port.close(os_port)
++    Process.sleep(1_000)
++
++    assert {_, 1} = System.cmd("kill", ["-0", relate_pid], stderr_to_stdout: true)
++    File.rm_rf(store)
++  end
++
++  defp wait_listening(_port, 0), do: flunk("relate serve did not start")
++
++  defp wait_listening(port, tries) do
++    case :gen_tcp.connect(~c"127.0.0.1", port, [], 100) do
++      {:ok, s} -> :gen_tcp.close(s)
++      _ -> Process.sleep(50) && wait_listening(port, tries - 1)
++    end
++  end
+ end

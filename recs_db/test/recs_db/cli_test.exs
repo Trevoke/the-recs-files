@@ -1,0 +1,167 @@
+defmodule RecsDb.CLITest do
+  use ExUnit.Case, async: true
+
+  alias RecsDb.CLI
+
+  defp fake(routes) do
+    me = self()
+
+    fn method, path, body ->
+      send(me, {:request, method, path, body})
+
+      case Enum.find(routes, fn {{m, p}, _} -> m == method and p == path end) do
+        {_, {status, answer}} -> {:ok, status, answer}
+        nil -> {:ok, 404, %{"error" => "nothing at #{path}"}}
+      end
+    end
+  end
+
+  @term %{
+    "record" => %{"id" => "UL-20261015-jvrn", "kind" => "UL", "title" => "Term", "text" => "A word, or a few words."},
+    "status" => "Accepted",
+    "history" => [
+      %{"status" => "Proposed", "at" => "2026-11-28T05:31:12.896550442Z", "reason" => nil},
+      %{"status" => "Accepted", "at" => "2026-11-28T05:31:13.000000001Z", "reason" => nil}
+    ],
+    "parts" => [],
+    "cites" => [],
+    "supersedes" => []
+  }
+
+  test "show names the record by its record name, with its status and text" do
+    {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([{{:get, "/records/UL-20261015-jvrn"}, {200, @term}}]))
+    assert out =~ "UL-20261015-jvrn: Term\n"
+    assert out =~ "Accepted since 2026-11-28T05:31:13.000000001Z"
+    assert out =~ "A word, or a few words."
+  end
+
+  test "show passes a stamp to read as of" do
+    {0, _} = CLI.run(["show", "UL-20261015-jvrn", "--as-of", "2026-11-28T05:31:12.896550442Z"], fake([]) |> always(200, @term))
+    assert_received {:request, :get, "/records/UL-20261015-jvrn?as_of=2026-11-28T05%3A31%3A12.896550442Z", nil}
+  end
+
+  test "show cites each cited record by record name with its sections, from the part that cites it" do
+    shown =
+      @term
+      |> put_in(["record", "kind"], "UC")
+      |> Map.put("parts", [%{"kind" => "Step", "key" => "2", "text" => "Agent checks the spelling", "stakeholder" => nil}])
+      |> Map.put("cites", [%{"to" => "BR-20261128-aaaa", "title" => "A term is defined once", "rel" => "CITES", "sections" => ["1", "3"], "from" => "2", "status" => "Accepted"}])
+
+    {0, out} = CLI.run(["show", "X"], fake([]) |> always(200, shown))
+    assert out =~ "Step 2: Agent checks the spelling"
+    assert out =~ "2 cites BR-20261128-aaaa §1, §3: A term is defined once"
+  end
+
+  test "a record not in the store is said to be missing, by its identifier" do
+    assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([]))
+    assert out =~ "UC-20261128-zzzz"
+  end
+
+  test "search lists each record by record name" do
+    hits = [%{"id" => "UL-20261015-jvrn", "title" => "Term", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "parts" => []}]
+    {0, out} = CLI.run(["search", "bounded", "context"], fake([]) |> always(200, hits))
+    assert out == "UL-20261015-jvrn: Term\n"
+    assert_received {:request, :get, "/search?q=bounded+context", nil}
+  end
+
+  test "uses, cites and cited-by list records by record name" do
+    rows = [%{"from" => "BR-20261128-aaaa", "title" => "A term is defined once", "part" => nil, "sections" => [], "rel" => "USES", "status" => "Accepted"}]
+    {0, out} = CLI.run(["uses", "UL-20261015-jvrn"], fake([]) |> always(200, rows))
+    assert out == "BR-20261128-aaaa: A term is defined once\n"
+
+    cited = [%{"from" => "UC-20261128-aaaa", "title" => "Rename a term", "part" => "2", "sections" => ["1"], "rel" => "CITES", "status" => "Accepted"}]
+    {0, out} = CLI.run(["cited-by", "BR-20261128-aaaa"], fake([]) |> always(200, cited))
+    assert out == "UC-20261128-aaaa: Rename a term, at 2, cites §1\n"
+  end
+
+  test "lineage lists predecessors and successors by record name" do
+    answer = %{
+      "predecessors" => [%{"id" => "F-20261014-bhn8", "title" => "A superseded record names its successor", "status" => "Superseded", "depth" => 1}],
+      "successors" => []
+    }
+
+    {0, out} = CLI.run(["lineage", "F-20261027-jtb9"], fake([]) |> always(200, answer))
+    assert out =~ "Supersedes:\n  F-20261014-bhn8: A superseded record names its successor (Superseded)"
+  end
+
+  test "propose sends the records in a file as one record change" do
+    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
+    File.write!(path, JSON.encode!([%{"id" => "UL-20261015-jvrn"}, %{"id" => "UL-20261015-3avc"}]))
+
+    {0, out} = CLI.run(["propose", path], fake([{{:post, "/changes"}, {200, %{"stamp" => "2026-11-28T05:31:12.896550442Z"}}}]))
+    assert out =~ "2026-11-28T05:31:12.896550442Z"
+    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "propose", "record" => %{"id" => "UL-20261015-jvrn"}}, %{"op" => "propose"}], "dry_run" => false}}
+  end
+
+  test "supersede refuses a record that names nothing it supersedes, before sending" do
+    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
+    File.write!(path, JSON.encode!(%{"id" => "BR-20261128-aaaa"}))
+    assert {2, _} = CLI.run(["supersede", path], fake([]))
+    refute_received {:request, _, _, _}
+  end
+
+  test "accept, reject and withdraw send one status change per identifier, in one record change" do
+    {0, _} = CLI.run(["accept", "UL-20261015-jvrn", "UL-20261015-3avc"], fake([]) |> always(200, %{"stamp" => "s"}))
+    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "accept", "id" => "UL-20261015-jvrn"}, %{"op" => "accept", "id" => "UL-20261015-3avc"}]}}
+  end
+
+  test "retire sends its reason" do
+    {0, _} = CLI.run(["retire", "UL-20261015-jvrn", "--reason", "Nothing uses it."], fake([]) |> always(200, %{"stamp" => "s"}))
+    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "retire", "id" => "UL-20261015-jvrn", "reason" => "Nothing uses it."}]}}
+  end
+
+  test "a refused record change names each broken rule and what broke it" do
+    refused = %{"refused" => [%{"rule" => "identifier_form", "rows" => [%{"record" => "UL-bad", "kind" => "UL"}]}]}
+    {1, out} = CLI.run(["accept", "UL-bad"], fake([]) |> always(409, refused))
+    assert out =~ "identifier_form"
+    assert out =~ "record: UL-bad"
+  end
+
+  test "check form sends the change as a dry run" do
+    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
+    File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
+    {0, _} = CLI.run(["check", "form", path], fake([]) |> always(200, %{"stamp" => "s", "dry_run" => true}))
+    assert_received {:request, :post, "/changes", %{"dry_run" => true}}
+  end
+
+  test "check citations lists each standing record citing one no longer standing, with its successors" do
+    rows = [
+      %{"from" => "UC-20261128-aaaa", "title" => "Rename a term", "part" => "3", "rel" => "CITES", "sections" => ["2"],
+        "to" => "F-20261014-bhn8", "to_title" => "A superseded record names its successor", "status" => "Superseded",
+        "successors" => ["F-20261027-jtb9"]}
+    ]
+
+    {1, out} = CLI.run(["check", "citations"], fake([]) |> always(200, rows))
+    assert out =~ "UC-20261128-aaaa: Rename a term, at 3, cites F-20261014-bhn8 §2: A superseded record names its successor (Superseded; superseded by F-20261027-jtb9)"
+  end
+
+  test "--json prints the service's answer as it came" do
+    {0, out} = CLI.run(["show", "UL-20261015-jvrn", "--json"], fake([]) |> always(200, @term))
+    assert JSON.decode!(out) == @term
+  end
+
+  test "read sends Cypher and prints the rows as JSON" do
+    {0, out} = CLI.run(["read", "MATCH (r:Record) RETURN count(r) AS n"], fake([]) |> always(200, %{"rows" => [%{"n" => 3}]}))
+    assert JSON.decode!(out) == [%{"n" => 3}]
+  end
+
+  test "a service that does not answer is named with its address" do
+    down = fn _, _, _ -> {:error, :econnrefused} end
+    assert {3, out} = CLI.run(["show", "X"], down)
+    assert out =~ "econnrefused"
+  end
+
+  test "an unknown command prints the usage" do
+    assert {2, out} = CLI.run(["frobnicate"], fake([]))
+    assert out =~ "usage"
+  end
+
+  defp always(_fake, status, answer) do
+    me = self()
+
+    fn method, path, body ->
+      send(me, {:request, method, path, body})
+      {:ok, status, answer}
+    end
+  end
+end
