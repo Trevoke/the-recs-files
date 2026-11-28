@@ -15,6 +15,11 @@ always reaches back to the vision and the stakeholders' interests.
   record; import order Create, Answer, Supersede, Retire, Clarify, Rename,
   Redefine, Realize, Start. Open: review Q1-Q4 (Q2, agent as system or actor,
   bears on every step).
+- Start with Create a record, the fundamental action (record keeper,
+  2026-11-28). Supersede a record is the likely core, where teams spend their
+  time; it comes next. The two shared fragments (Agree to a record change,
+  Choose a word for a new concept) look like subfunctions by Cockburn's
+  coffee-break test; level to confirm with the record keeper.
 - Retire `ADR-20261015-p3cx: Feature records are written in EARS` as early as
   possible, without waiting for the new placement tests (record keeper,
   2026-11-28).
