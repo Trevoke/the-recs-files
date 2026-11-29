@@ -158,6 +158,51 @@ defmodule RecsService.ReadsTest do
              Reads.check_citations(c)
   end
 
+  describe "check_citations follows a term's lineage" do
+    @t1 "UL-20261101-aaaa"
+    @t2 "UL-20261102-aaaa"
+    @t3 "UL-20261103-aaaa"
+
+    test "a use of a superseded term with a standing successor is not stale", %{writer: w, conn: c} do
+      :ok = standing!(w, record(@t1))
+      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
+      :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
+      assert [] = Reads.check_citations(c)
+    end
+
+    test "a use follows the lineage through two hops", %{writer: w, conn: c} do
+      :ok = standing!(w, record(@t1))
+      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
+      :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
+      :ok = standing!(w, record(@t3, %{"supersedes" => [@t2]}))
+      assert [] = Reads.check_citations(c)
+    end
+
+    test "a use of a term whose lineage ends in a retired term is stale", %{writer: w, conn: c} do
+      :ok = standing!(w, record(@t1))
+      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
+      :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
+
+      {:ok, _} =
+        Writer.apply_change(w, [%{"op" => "retire", "id" => @t2, "reason" => "no longer needed"}])
+
+      assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
+    end
+
+    test "a citation of a superseded term is still stale", %{writer: w, conn: c} do
+      :ok = standing!(w, record(@t1))
+      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "CITES"}]}))
+      :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
+      assert [%{"from" => @rule, "to" => @t1, "rel" => "CITES"}] = Reads.check_citations(c)
+    end
+
+    test "a use of a proposed term is stale as before", %{writer: w, conn: c} do
+      {:ok, _} = propose(w, record(@t1))
+      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
+      assert [%{"to" => @t1, "status" => "Proposed"}] = Reads.check_citations(c)
+    end
+  end
+
   test "context gives a use case, its parts, and the records they cite with the sections cited",
        %{writer: w, conn: c} do
     seed(w)
