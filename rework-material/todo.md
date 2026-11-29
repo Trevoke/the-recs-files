@@ -65,6 +65,14 @@ always reaches back to the vision and the stakeholders' interests.
   Supersede and Retire are called as the old user workflows until their
   successors exist. Waiting on the record keeper: the form choices and the
   open list in its `.md`.
+  Revised (2026-11-28, the record keeper's decisions in `rework.org`
+  "Actors", 774faac): 24 records. Validate only reports and every change goes
+  through Revise; Review can end by calling Agree, or deferred; retiring goes
+  through a proposal; `Proposal` reworded; `UL-20261128-s1m6: Record change`
+  supersedes `UL-20261015-4pyj`. Passes `check form`, accepted into a
+  throwaway store. Superseding `4pyj` leaves 16 USES edges from nine accepted
+  ADRs of changes 1 and 2 on the old term: their successors are a sweep still
+  to do.
 - Service: fixed (53af099). Accepting a successor whose predecessor is no
   longer Accepted is refused by `supersedes_standing`.
 - Service: `status_move` allows Proposed to Accepted or Abandoned only; the
@@ -111,6 +119,13 @@ always reaches back to the vision and the stakeholders' interests.
   checked against text; code as a second realization modality.
 
 ## Later
+- Service: hold a pending retirement in a proposal. Retiring goes through a
+  proposal, reviewed and agreed like any other (record keeper, 2026-11-28);
+  today `retire` moves the record to Retired at once. Needed before `Retire an
+  accepted record` can end at the proposal (Add a standing record `.md`, Open).
+- Service and recs-db: `recs-db show` of a superseded record does not name its
+  successor (seen on `UL-20261015-4pyj` in the Add a standing record dry run);
+  only `lineage` of the successor gives the link.
 - Setup use case: set up a project's recs files, with the step where the
   record keeper chooses where the records database is kept (record keeper,
   2026-11-28: the recommendation to keep it apart from the repository is not an

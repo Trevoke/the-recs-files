@@ -3,7 +3,7 @@
     "id": "UC-20261128-r2ff",
     "kind": "UC",
     "title": "Add a standing record",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSummary\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record stands, with a successor standing for each record that held a sentence it invalidates.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold what they agreed to, and nothing that contradicts it.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper _creates a proposal_.\n2. The record keeper _reviews the proposal_.\n3. The record keeper _agrees to the proposal_.\n\n** Extensions\n1a. A standing record already decides what is to be recorded: the record keeper _supersedes an accepted record_; continue at 2.\n1b. What is to be recorded is that a standing record no longer holds: the record keeper _retires an accepted record_; the use case ends.\n2a. The record keeper rewords the proposal: the record keeper _revises the proposal_; back to 2.\n2b. The record keeper declines the proposal: the record keeper _abandons the proposal_; the use case fails.\n3a. The proposal is abandoned: the use case fails.\n3b. The proposal does not hold against the standing records: back to 2.\n\n** Business rules\n- Minimal guarantee: `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSummary\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record stands, with a successor standing for each record that held a sentence it invalidates.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold what they agreed to, and nothing that contradicts it.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper _creates a proposal_.\n2. The record keeper _reviews the proposal_.\n\n** Extensions\n1a. A standing record already decides what is to be recorded: the record keeper _supersedes an accepted record_; continue at 2.\n1b. What is to be recorded is that a standing record no longer holds: the record keeper _retires an accepted record_; continue at 2.\n2a. The proposal is abandoned: the use case fails.\n2b. The proposal is deferred:\n    2b1. The record keeper _agrees to the proposal_ in a sitting of its own.\n    2b1a. The proposal is abandoned: the use case fails.\n    2b1b. The proposal is deferred again: back to 2b1.\n\n** Business rules\n- Minimal guarantee: `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -35,11 +35,6 @@
         "text": "The record keeper _reviews the proposal_."
       },
       {
-        "kind": "Step",
-        "key": "3",
-        "text": "The record keeper _agrees to the proposal_."
-      },
-      {
         "kind": "Extension",
         "key": "1a",
         "text": "A standing record already decides what is to be recorded: the record keeper _supersedes an accepted record_; continue at 2."
@@ -47,27 +42,32 @@
       {
         "kind": "Extension",
         "key": "1b",
-        "text": "What is to be recorded is that a standing record no longer holds: the record keeper _retires an accepted record_; the use case ends."
+        "text": "What is to be recorded is that a standing record no longer holds: the record keeper _retires an accepted record_; continue at 2."
       },
       {
         "kind": "Extension",
         "key": "2a",
-        "text": "The record keeper rewords the proposal: the record keeper _revises the proposal_; back to 2."
-      },
-      {
-        "kind": "Extension",
-        "key": "2b",
-        "text": "The record keeper declines the proposal: the record keeper _abandons the proposal_; the use case fails."
-      },
-      {
-        "kind": "Extension",
-        "key": "3a",
         "text": "The proposal is abandoned: the use case fails."
       },
       {
         "kind": "Extension",
-        "key": "3b",
-        "text": "The proposal does not hold against the standing records: back to 2."
+        "key": "2b",
+        "text": "The proposal is deferred"
+      },
+      {
+        "kind": "Step",
+        "key": "2b1",
+        "text": "The record keeper _agrees to the proposal_ in a sitting of its own."
+      },
+      {
+        "kind": "Extension",
+        "key": "2b1a",
+        "text": "The proposal is abandoned: the use case fails."
+      },
+      {
+        "kind": "Extension",
+        "key": "2b1b",
+        "text": "The proposal is deferred again: back to 2b1."
       }
     ],
     "cites": [
@@ -104,17 +104,6 @@
         "from": "2"
       },
       {
-        "to": "UC-20261128-4wsa",
-        "rel": "CALLS",
-        "sections": [],
-        "from": "3"
-      },
-      {
-        "to": "UL-20261128-2rd1",
-        "rel": "USES",
-        "from": "3"
-      },
-      {
         "to": "UW-20261014-wewg",
         "rel": "CALLS",
         "sections": [],
@@ -147,46 +136,45 @@
         "from": "1b"
       },
       {
-        "to": "UC-20261128-pswg",
-        "rel": "CALLS",
-        "sections": [],
-        "from": "2a"
-      },
-      {
         "to": "UL-20261128-2rd1",
         "rel": "USES",
         "from": "2a"
-      },
-      {
-        "to": "UC-20261128-va65",
-        "rel": "CALLS",
-        "sections": [],
-        "from": "2b"
-      },
-      {
-        "to": "UL-20261128-2rd1",
-        "rel": "USES",
-        "from": "2b"
-      },
-      {
-        "to": "UL-20261128-2rd1",
-        "rel": "USES",
-        "from": "3a"
       },
       {
         "to": "UL-20261128-x9mt",
         "rel": "USES",
-        "from": "3a"
+        "from": "2a"
       },
       {
         "to": "UL-20261128-2rd1",
         "rel": "USES",
-        "from": "3b"
+        "from": "2b"
       },
       {
-        "to": "UL-20261015-b7wy",
+        "to": "UC-20261128-4wsa",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "2b1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
         "rel": "USES",
-        "from": "3b"
+        "from": "2b1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2b1a"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES",
+        "from": "2b1a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2b1b"
       },
       {
         "to": "UL-20261128-h0vf",
@@ -477,13 +465,13 @@
     "id": "UC-20261128-d79g",
     "kind": "UC",
     "title": "Review a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal.\n2. The recs files _validate the proposal against the standing records_.\n3. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper decides to agree to it, revise it or abandon it.\n\n** Extensions\n2a. The proposal does not hold against the standing records: continue at 3.\n3a. The record keeper asks for a record's second-order effects: the recs files show what changes because of it, and what changes because of that; continue at 4.\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal.\n2. The recs files _validate the proposal against the standing records_.\n3. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper _agrees to the proposal_.\n\n** Extensions\n2a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n3a. The record keeper asks for a record's second-order effects: the recs files show what changes because of it, and what changes because of that; continue at 4.\n4a. The record keeper chooses to revise: the record keeper _revises the proposal_; back to 2.\n4b. The record keeper chooses to abandon: the record keeper _abandons the proposal_; the use case ends.\n4c. The record keeper defers: the use case ends; the proposal stays proposed.\n\n** Business rules\n- Minimal guarantee: `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
       "level": "User goal",
       "precondition": "Every record of the proposal is proposed.",
-      "minimal_guarantee": "The standing records are as they were.",
+      "minimal_guarantee": "Whatever the outcome, the standing records are exactly those the record keepers agreed to.",
       "success_guarantee": "The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand."
     },
     "parts": [
@@ -517,20 +505,40 @@
       {
         "kind": "Step",
         "key": "4",
-        "text": "The record keeper decides to agree to it, revise it or abandon it."
+        "text": "The record keeper _agrees to the proposal_."
       },
       {
         "kind": "Extension",
         "key": "2a",
-        "text": "The proposal does not hold against the standing records: continue at 3."
+        "text": "The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2."
       },
       {
         "kind": "Extension",
         "key": "3a",
         "text": "The record keeper asks for a record's second-order effects: the recs files show what changes because of it, and what changes because of that; continue at 4."
+      },
+      {
+        "kind": "Extension",
+        "key": "4a",
+        "text": "The record keeper chooses to revise: the record keeper _revises the proposal_; back to 2."
+      },
+      {
+        "kind": "Extension",
+        "key": "4b",
+        "text": "The record keeper chooses to abandon: the record keeper _abandons the proposal_; the use case ends."
+      },
+      {
+        "kind": "Extension",
+        "key": "4c",
+        "text": "The record keeper defers: the use case ends; the proposal stays proposed."
       }
     ],
     "cites": [
+      {
+        "to": "BR-20261128-4gs6",
+        "rel": "CITES",
+        "sections": []
+      },
       {
         "to": "UL-20261015-5dhq",
         "rel": "USES",
@@ -563,7 +571,29 @@
         "from": "3"
       },
       {
+        "to": "UC-20261128-4wsa",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UC-20261128-pswg",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "2a"
+      },
+      {
         "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
         "rel": "USES",
         "from": "2a"
       },
@@ -571,6 +601,38 @@
         "to": "UL-20261015-0twc",
         "rel": "USES",
         "from": "3a"
+      },
+      {
+        "to": "UC-20261128-pswg",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4a"
+      },
+      {
+        "to": "UC-20261128-va65",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4b"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4b"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4c"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "4c"
       },
       {
         "to": "UL-20261128-h0vf",
@@ -585,7 +647,7 @@
     "id": "UC-20261128-pswg",
     "kind": "UC",
     "title": "Revise a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal holds the revised records, with a successor proposed for each record that holds a sentence they invalidate.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.\n\n** Main success scenario\n1. The record keeper tells the recs files what to change in the proposal.\n2. The recs files redraft each record the record keeper changes, in its category's form.\n3. The recs files find each sentence the proposal now invalidates, with the wording that replaces it.\n4. The recs files revise the proposal, with a successor for each record that holds an invalidated sentence.\n\n** Extensions\n4a. A record the proposal supersedes no longer stands: the recs files _validate the proposal against the standing records_; the use case fails.\n4b. A write rule refuses the revision:\n    4b1. The recs files tell the record keeper each rule that refused it and what it found; back to 2.\n\n** Business rules\n- 3: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 4a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 4b1: `BR-20261128-2j6n: No citation joins a missing record or section`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal holds the revised records, with a successor proposed for each record that holds a sentence they invalidate.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.\n\n** Main success scenario\n1. The record keeper tells the recs files what to change in the proposal.\n2. The recs files redraft each record the record keeper changes, in its category's form.\n3. The recs files find each sentence the proposal now invalidates, with the wording that replaces it.\n4. The recs files revise the proposal, with a successor for each record that holds an invalidated sentence.\n\n** Extensions\n4a. A record the proposal supersedes no longer stands: the recs files _validate the proposal against the standing records_; back to 1.\n4b. A write rule refuses the revision:\n    4b1. The recs files tell the record keeper each rule that refused it and what it found; back to 2.\n\n** Business rules\n- 3: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 4a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 4b1: `BR-20261128-2j6n: No citation joins a missing record or section`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -624,7 +686,7 @@
       {
         "kind": "Extension",
         "key": "4a",
-        "text": "A record the proposal supersedes no longer stands: the recs files _validate the proposal against the standing records_; the use case fails."
+        "text": "A record the proposal supersedes no longer stands: the recs files _validate the proposal against the standing records_; back to 1."
       },
       {
         "kind": "Extension",
@@ -720,7 +782,7 @@
     "id": "UC-20261128-4wsa",
     "kind": "UC",
     "title": "Agree to a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nEvery record of the proposal stands, and every record it supersedes is superseded, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal to agree to.\n2. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The recs files _validate the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n\n** Extensions\n3a. The record keeper rewords: the record keeper _revises the proposal_; back to 2.\n3b. The record keeper declines: the record keeper _abandons the proposal_; the use case fails.\n4a. The proposal gains a successor: back to 2.\n4b. The proposal does not hold against the standing records: the use case fails.\n5a. A record the proposal supersedes no longer stands: back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The recs files tell the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n\n** Business rules\n- 5: `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand`\n- 5a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 5b1: `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nEvery record of the proposal stands, and every record it supersedes is superseded, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal to agree to.\n2. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The recs files _validate the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper chooses to revise: the record keeper _revises the proposal_; back to 2.\n3b. The record keeper chooses to abandon: the record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case ends; the proposal stays proposed.\n4a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n5a. A record the proposal supersedes no longer stands: back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The recs files tell the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n\n** Business rules\n- 5: `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand`\n- 5a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 5b1: `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -769,23 +831,28 @@
       },
       {
         "kind": "Extension",
+        "key": "1a",
+        "text": "A review has just shown the proposal: continue at 3."
+      },
+      {
+        "kind": "Extension",
         "key": "3a",
-        "text": "The record keeper rewords: the record keeper _revises the proposal_; back to 2."
+        "text": "The record keeper chooses to revise: the record keeper _revises the proposal_; back to 2."
       },
       {
         "kind": "Extension",
         "key": "3b",
-        "text": "The record keeper declines: the record keeper _abandons the proposal_; the use case fails."
+        "text": "The record keeper chooses to abandon: the record keeper _abandons the proposal_; the use case fails."
+      },
+      {
+        "kind": "Extension",
+        "key": "3c",
+        "text": "The record keeper defers: the use case ends; the proposal stays proposed."
       },
       {
         "kind": "Extension",
         "key": "4a",
-        "text": "The proposal gains a successor: back to 2."
-      },
-      {
-        "kind": "Extension",
-        "key": "4b",
-        "text": "The proposal does not hold against the standing records: the use case fails."
+        "text": "The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2."
       },
       {
         "kind": "Extension",
@@ -883,9 +950,27 @@
         "from": "5"
       },
       {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1a"
+      },
+      {
+        "to": "UC-20261128-d79g",
+        "rel": "CITES",
+        "sections": [
+          "4"
+        ],
+        "from": "1a"
+      },
+      {
         "to": "UC-20261128-pswg",
         "rel": "CALLS",
         "sections": [],
+        "from": "3a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
         "from": "3a"
       },
       {
@@ -895,14 +980,35 @@
         "from": "3b"
       },
       {
-        "to": "UL-20261015-5wrg",
+        "to": "UL-20261128-2rd1",
         "rel": "USES",
+        "from": "3b"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "3c"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "3c"
+      },
+      {
+        "to": "UC-20261128-pswg",
+        "rel": "CALLS",
+        "sections": [],
         "from": "4a"
       },
       {
         "to": "UL-20261015-b7wy",
         "rel": "USES",
-        "from": "4b"
+        "from": "4a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4a"
       },
       {
         "to": "UL-20261015-b7wy",
@@ -1007,7 +1113,7 @@
     "id": "UC-20261128-e9d1",
     "kind": "UC",
     "title": "Validate a proposal against the standing records",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Used by\n`UC-20261128-d79g §2: Review a proposal`; `UC-20261128-pswg §4a: Revise a proposal`; `UC-20261128-4wsa §4: Agree to a proposal`\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Main success scenario\n1. The recs files validate that each record the proposal supersedes still stands.\n2. The recs files validate that the proposal holds a successor for each record that holds a sentence it invalidates.\n\n** Extensions\n1a. A record the proposal supersedes no longer stands:\n    1a1. The recs files name the record and the change that took it out of standing.\n    1a2. The recs files validate that no standing record already decides what the proposal records; the use case fails.\n2a. A sentence the proposal invalidates has no successor in it:\n    2a1. The recs files add to the proposal a successor that holds its replacement; continue at 2.\n\n** Business rules\n- 2: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 1a1: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 1a2: `BR-20261128-5hxk: Only standing records count in a decision`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Used by\n`UC-20261128-d79g §2: Review a proposal`; `UC-20261128-pswg §4a: Revise a proposal`; `UC-20261128-4wsa §4: Agree to a proposal`\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Main success scenario\n1. The recs files validate that each record the proposal supersedes still stands.\n2. The recs files validate that the proposal holds a successor for each record that holds a sentence it invalidates.\n\n** Extensions\n1a. A record the proposal supersedes no longer stands:\n    1a1. The recs files name the record and the change that took it out of standing.\n    1a2. The recs files validate that no standing record already decides what the proposal records; the use case fails.\n2a. A sentence the proposal invalidates has no successor in it:\n    2a1. The recs files name the invalidated sentence and the record that holds it; the use case fails.\n\n** Business rules\n- 2: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 1a1: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 1a2: `BR-20261128-5hxk: Only standing records count in a decision`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -1049,7 +1155,7 @@
       {
         "kind": "Step",
         "key": "2a1",
-        "text": "The recs files add to the proposal a successor that holds its replacement; continue at 2."
+        "text": "The recs files name the invalidated sentence and the record that holds it; the use case fails."
       }
     ],
     "cites": [
@@ -1112,12 +1218,12 @@
         "from": "2a"
       },
       {
-        "to": "UL-20261015-5wrg",
+        "to": "UL-20261128-yyb8",
         "rel": "USES",
         "from": "2a1"
       },
       {
-        "to": "UL-20261128-2rd1",
+        "to": "UL-20261015-0twc",
         "rel": "USES",
         "from": "2a1"
       },
@@ -1273,7 +1379,7 @@
         "sections": []
       },
       {
-        "to": "UL-20261015-4pyj",
+        "to": "UL-20261128-s1m6",
         "rel": "USES",
         "sections": []
       },
@@ -1513,7 +1619,7 @@
     ],
     "cites": [
       {
-        "to": "UL-20261015-4pyj",
+        "to": "UL-20261128-s1m6",
         "rel": "USES",
         "sections": []
       },
@@ -1626,7 +1732,7 @@
     "id": "UI-20261128-5qtt",
     "kind": "UI",
     "title": "The reply that shows a proposal",
-    "text": "Presents `UC-20261128-d79g §3: Review a proposal`, `UC-20261128-4wsa §2: Agree to a proposal` and `UC-20261128-e9d1 §2a1: Validate a proposal against the standing records`:\n- `Review a proposal §3`: the proposal is shown for review\n- `Agree to a proposal §2`: the proposal is shown for the record keeper's agreement\n- `Validate a proposal against the standing records §2a1`: a successor is added for an invalidated sentence that was not shown, and the proposal is shown again\n\nWhen the proposal is shown (`Review a proposal §3`, `Agree to a proposal §2`), the reply:\n- opens by saying what the change proposes. Say 'This change proposes [number of records].'\n- gives each proposed record by its record name, then its text exactly as the records database holds it, in a code block;\n- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;\n- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records'\n- marks a title or a word not yet agreed by '(candidate)' after it;\n- ends by asking for the record keeper's answer. Say 'Agree, reword or decline?'\n\nWhen the proposal is shown again with a successor added (`Validate a proposal against the standing records §2a1`), the reply opens instead by naming the sentence that was not shown and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Agree to a proposal §2`, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n    ```\n    Rule: A record is retired only with the reason it no longer holds.\n    ```\n\n    This change does not invalidate standing records\n\n    Agree, reword or decline?\n",
+    "text": "Presents `UC-20261128-d79g §3: Review a proposal` and `UC-20261128-4wsa §2: Agree to a proposal`:\n- `Review a proposal §3`: the proposal is shown for review\n- `Agree to a proposal §2`: the proposal is shown for the record keeper's agreement\n\nWhen the proposal is shown, the reply:\n- opens by saying what the change proposes. Say 'This change proposes [number of records].'\n- gives each proposed record by its record name, then its text exactly as the records database holds it, in a code block;\n- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;\n- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records'\n- marks a title or a word not yet agreed by '(candidate)' after it;\n- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'\n\nWhen the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Agree to a proposal §2`, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n    ```\n    Rule: A record is retired only with the reason it no longer holds.\n    ```\n\n    This change does not invalidate standing records\n\n    Agree, revise, defer or abandon?\n",
     "fields": {},
     "parts": [],
     "cites": [
@@ -1642,13 +1748,6 @@
         "rel": "CITES",
         "sections": [
           "2"
-        ]
-      },
-      {
-        "to": "UC-20261128-e9d1",
-        "rel": "CITES",
-        "sections": [
-          "2a1"
         ]
       },
       {
@@ -1742,7 +1841,7 @@
     "id": "UI-20261128-63jj",
     "kind": "UI",
     "title": "The reply that tells the record keeper a record no longer stands",
-    "text": "Presents `UC-20261128-gbqx §6a1: Create a proposal` and `UC-20261128-e9d1 §1a1: Validate a proposal against the standing records`:\n- `Create a proposal §6a1`: a record the proposal supersedes no longer stands when the record is proposed\n- `Validate a proposal against the standing records §1a1`: a record the proposal supersedes no longer stands once it is proposed\n\nThe reply names the record that no longer stands, by its record name, and the change that took it out of standing, by its stamp, with the record name of each record that change wrote in its place, or the word retired. It makes plain that the cause is that other change, and what became of the record keeper's own. Say '[record name] was superseded by [record name of each successor] in the change of [stamp].' or, for a retired record, '[record name] was retired in the change of [stamp].' At `Create a proposal §6a1`, then say 'The records are as they were.' At `Validate a proposal against the standing records §1a1`, then say 'Your change is left as it was proposed.'\n\nBoth end with the step the work goes back to, by its citation; at `Validate a proposal against the standing records §1a1` that step is the calling use case's. Say 'Back to [citation of the step].'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Create a proposal §6a1`:\n\n    `ADR-20261128-jkhk: Serve the records service over HTTP` was superseded by `ADR-20261203-m3vt: Serve the records service over HTTP and MCP` in the change of 2026-12-03T09:58:01.204117350Z. The records are as they were.\n\n    Back to `UC-20261128-gbqx §3: Create a proposal`.\n",
+    "text": "Presents `UC-20261128-gbqx §6a1: Create a proposal` and `UC-20261128-e9d1 §1a1: Validate a proposal against the standing records`:\n- `Create a proposal §6a1`: a record the proposal supersedes no longer stands when the record is proposed\n- `Validate a proposal against the standing records §1a1`: a record the proposal supersedes no longer stands once it is proposed\n\nThe reply names the record that no longer stands, by its record name, and the change that took it out of standing, by its stamp, with the record name of each record that change wrote in its place, or the word retired. It makes plain that the cause is that other change, and what became of the record keeper's own. Say '[record name] was superseded by [record name of each successor] in the change of [stamp].' or, for a retired record, '[record name] was retired in the change of [stamp].' At `Create a proposal §6a1`, then say 'The records are as they were.' At `Validate a proposal against the standing records §1a1`, then say 'Your change is left as it was proposed.'\n\nBoth end with the step the work goes back to, by its citation; at `Validate a proposal against the standing records §1a1` that step is the first of `Revise a proposal`. Say 'Back to [citation of the step].'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Create a proposal §6a1`:\n\n    `ADR-20261128-jkhk: Serve the records service over HTTP` was superseded by `ADR-20261203-m3vt: Serve the records service over HTTP and MCP` in the change of 2026-12-03T09:58:01.204117350Z. The records are as they were.\n\n    Back to `UC-20261128-gbqx §3: Create a proposal`.\n",
     "fields": {},
     "parts": [],
     "cites": [
@@ -1759,6 +1858,13 @@
         "rel": "CITES",
         "sections": [
           "1a1"
+        ]
+      },
+      {
+        "to": "UC-20261128-pswg",
+        "rel": "CITES",
+        "sections": [
+          "1"
         ]
       },
       {
@@ -1807,16 +1913,12 @@
     "id": "UL-20261128-2rd1",
     "kind": "UL",
     "title": "Proposal",
-    "text": "One or more proposed records submitted together for the record keeper's agreement.\n",
+    "text": "One or more record changes submitted together for the record keeper's agreement.\n",
     "fields": {},
     "parts": [],
     "cites": [
       {
-        "to": "UL-20261015-qzvs",
-        "rel": "USES"
-      },
-      {
-        "to": "UL-20261015-0twc",
+        "to": "UL-20261128-s1m6",
         "rel": "USES"
       },
       {
@@ -1825,6 +1927,43 @@
       }
     ],
     "supersedes": []
+  },
+  {
+    "id": "UL-20261128-s1m6",
+    "kind": "UL",
+    "title": "Record change",
+    "text": "Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one stamp.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "UL-20261015-4pyj"
+    ]
   },
   {
     "id": "UL-20261128-h0vf",
@@ -1872,7 +2011,7 @@
         "from": "Context"
       },
       {
-        "to": "UL-20261015-4pyj",
+        "to": "UL-20261128-s1m6",
         "rel": "USES",
         "from": "Context"
       },
@@ -1935,7 +2074,7 @@
         "from": "Consequences"
       },
       {
-        "to": "UL-20261015-4pyj",
+        "to": "UL-20261128-s1m6",
         "rel": "USES",
         "from": "Consequences"
       },
