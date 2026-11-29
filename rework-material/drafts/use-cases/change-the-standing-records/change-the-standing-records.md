@@ -1,12 +1,14 @@
 # Change the standing records, brought into the new shape (drafts for the record keeper)
 
-Nothing here is a record change. Nothing is proposed, nothing under `docs/` is edited. Titles of new records are candidates, and so is every wording a record keeper reads, except what is marked agreed: the seven use case titles under "Actors" in `rework.org` (line 55), the summary's title `Change the standing records` and its success guarantee "The standing records hold what the record keepers agreed to." (`rework.org` line 56), the definitions of `Proposal` and `Record change`, the minimal guarantee "Whatever the outcome, the standing records are exactly those the record keepers agreed to.", `Review a proposal §4` and its deferral extension ("The record keeper defers: the use case ends; the proposal stays proposed."), and every "Say '…'" in the five UI records, `UI-20261128-5qtt`'s closing "Agree, revise, defer or abandon?" among them (record keeper, 2026-11-28); and, since the decisions of the later 2026-11-28, `Change the standing records §var 1` as it reads, the title `Validate a proposal against the standing records`, and the closings "The record keeper _revises the proposal_; back to N." and "The record keeper _abandons the proposal_; …" at `Review a proposal §4a, §4b` and `Agree to a proposal §3a, §3b`. Identifiers were drawn at random from `[0-9a-hjkmnp-tv-z]` and checked against `docs/`, `rework-material/` and `rework.org`: none is used.
+Nothing here is a record change. Nothing is proposed, nothing under `docs/` is edited. Titles of new records are candidates, and so is every wording a record keeper reads, except what is marked agreed: the seven use case titles under "Actors" in `rework.org` (line 55), the summary's title `Change the standing records` and its success guarantee "The standing records hold what the record keepers agreed to." (`rework.org` line 56), the definitions of `Proposal` and `Record change`, the minimal guarantee "Whatever the outcome, the standing records are exactly those the record keepers agreed to.", `Review a proposal §4` and its deferral extension (agreed as "The record keeper defers: the use case ends; the proposal stays proposed.", now "The record keeper defers: the use case succeeds; the proposal stays proposed." at the record keeper's decision of 2026-11-29 on endings), and every "Say '…'" in the five UI records, `UI-20261128-5qtt`'s closing "Agree, revise, defer or abandon?" among them (record keeper, 2026-11-28); and, since the decisions of the later 2026-11-28, `Change the standing records §var 1` as it reads, the title `Validate a proposal against the standing records`, and the closings "The record keeper _revises the proposal_; back to N." and "The record keeper _abandons the proposal_; …" at `Review a proposal §4a, §4b` and `Agree to a proposal §3a, §3b`. Identifiers were drawn at random from `[0-9a-hjkmnp-tv-z]` and checked against `docs/`, `rework-material/` and `rework.org`: none is used.
 
 Redrafted 2026-11-28, at the record keeper's decisions in `rework.org` "Actors" (lines 54-55): agreeing to and reviewing a proposal are user goals of their own, what only serves a record change is a subfunction, and the record keeper's user goals on a record are Create a proposal, Review a proposal, Revise a proposal, Agree to a proposal, Abandon a proposal, Supersede an accepted record and Retire an accepted record, under the summary, then titled Add a standing record. The record keeper is not assumed to be one person, and no use case says who of a team agrees. The draft was `rework-material/drafts/use-cases/create/create-a-record.{md,json}` (17 records, `Create a record` calling `Agree to a record change`); it is moved here and renamed.
 
 Revised 2026-11-28, at the record keeper's further decisions in `rework.org` "Actors" (line 55, commit 774faac): validating a proposal only reports, and every change to a proposal goes through `Revise a proposal`; `Review a proposal` can end by calling `Agree to a proposal`, or deferred, and leaves no trace; retiring goes through a proposal; `Proposal` is "One or more record changes submitted together for the record keeper's agreement."; and `Record change` is "Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one stamp.", drafted here as a successor of `UL-20261015-4pyj: Record change`. The change held 24 records, then 26. See "What this revision changed" and "What the latest decisions changed".
 
-Revised 2026-11-29, at the record keeper's decision in `rework.org` "Actors" (line 51): the agent is not part of the recs files; the record keeper operates and configures it, the skills instruct it, and what it does, the record keeper does. `ADR-20261128-6w7y` is restated as `Instruct the record keeper's LLM agent through skills`, and `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand` is dropped. The change holds 25 records. See "What the 2026-11-29 decisions changed".
+Revised 2026-11-29, at the record keeper's decision in `rework.org` "Actors" (line 51): the agent is not part of the recs files; the record keeper operates and configures it, the skills instruct it, and what it does, the record keeper does. `ADR-20261128-6w7y` is restated as `Instruct the record keeper's LLM agent through skills`, and `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand` is dropped. The change held 25 records. See "What the 2026-11-29 decisions changed".
+
+Revised again 2026-11-29, at the record keeper's later decisions of that day (`rework.org` "Actors", the line on endings): a shared subfunction, `UC-20261128-ezb8: Draft a record in its category's form` (title a candidate), holds the drafting that `Create a proposal §4` and `Revise a proposal §2` both do, with the two extensions Create §4 had; and every extension that ends its use case now says "the use case succeeds" or "the use case fails". The change holds 26 records. See "What the later 2026-11-29 decisions changed".
 
 Retitled 2026-11-28, at the record keeper's decision in `rework.org` "Actors" (line 56): the summary `UC-20261128-r2ff` is `Change the standing records` (over "Add a standing record"), covering adding, superseding and retiring a record; the kind of change is a variation of its first step; its success guarantee is "The standing records hold what the record keepers agreed to." (agreed). The folder and files were `rework-material/drafts/use-cases/add-a-standing-record/add-a-standing-record.{md,json}`. See "What the retitling changed".
 
@@ -17,9 +19,9 @@ The forms are those already applied, against the knowledge base:
 - UI records: `Published UI specifications tie each presentation to the situation it serves and give its words as a template with an example`
 
 Files:
-- `change-the-standing-records.json`: the 25 records as one change, in the form `service/lib/recs_service/change.ex` accepts. It passes `check form` against the records database as it now stands, and was proposed and accepted into a throwaway store (see "Dry run").
+- `change-the-standing-records.json`: the 26 records as one change, in the form `service/lib/recs_service/change.ex` accepts. It passes `check form` against the records database as it now stands, and was proposed and accepted into a throwaway store (see "Dry run").
 
-How to read this file, top to bottom: the change; what the 2026-11-29 decisions changed; what the latest decisions of 2026-11-28 changed; what the retitling changed; what the revision before it changed; what the redraft before it changed (the use cases, the subfunction, the minimal guarantee, where each business rule and UI record went, where "record change" became "proposal", `Proposal` against the glossary entry); vision reach; the records in full; the ADR; the choices of form; findings; what the change dissolves; the invalidated sentences; the dry run; what is settled; what is open.
+How to read this file, top to bottom: the change; what the later 2026-11-29 decisions changed; what the 2026-11-29 decisions changed; what the latest decisions of 2026-11-28 changed; what the retitling changed; what the revision before it changed; what the redraft before it changed (the use cases, the subfunction, the minimal guarantee, where each business rule and UI record went, where "record change" became "proposal", `Proposal` against the glossary entry); vision reach; the records in full; the ADR; the choices of form; findings; what the change dissolves; the invalidated sentences; the dry run; what is settled; what is open.
 
 Rests on the accepted changes:
 - Change 1, accepted 2026-11-28 at stamp 2026-11-28T20:28:52.794120530Z (`rework-material/drafts/change-1-records-in-relate.json`): `ADR-20261128-0x9q: Store the graph of the records in a Relate database` (the records live in the records database, so `Create a proposal §6` proposes to it), `ADR-20261128-dpfk: Manage concurrent access to the records through a service we ship` (every record change a client sends passes through the service, as one transaction, checked against the records as they stand when it is applied) and `ADR-20261128-dwfj: Hold the write rules in the records service` (the write rules refuse at `Create a proposal §6b`, `Revise a proposal §4b`, `Agree to a proposal §5b` and `Abandon a proposal §2a`).
@@ -33,12 +35,13 @@ Rests on the accepted changes:
 | Record | Kind | Level | Supersedes |
 |---|---|---|---|
 | `UC-20261128-r2ff: Change the standing records` (new; was "Add a standing record") | UC | Summary | none |
-| `UC-20261128-gbqx: Create a proposal` (was `Create a record`) | UC | User goal | `UW-20261014-8c8f`, `F-20261014-0ymh`, `F-20261015-d7hq`, `F-20261026-tacr` |
+| `UC-20261128-gbqx: Create a proposal` (was `Create a record`) | UC | User goal | `UW-20261014-8c8f`, `F-20261014-0ymh`, `F-20261026-tacr` |
 | `UC-20261128-d79g: Review a proposal` (new) | UC | User goal | `F-20261014-pbwk` |
 | `UC-20261128-pswg: Revise a proposal` (new) | UC | User goal | `F-20261014-pbwk` |
 | `UC-20261128-4wsa: Agree to a proposal` (was `Agree to a record change`) | UC | User goal | `F-20261014-pbwk`, `F-20261026-tacr` |
 | `UC-20261128-va65: Abandon a proposal` (new) | UC | User goal | `F-20261014-pbwk` |
 | `UC-20261128-e9d1: Validate a proposal against the standing records` (new; title agreed) | UC | Subfunction | `F-20261014-pbwk` |
+| `UC-20261128-ezb8: Draft a record in its category's form` (new; title a candidate) | UC | Subfunction | `F-20261015-d7hq` |
 | `BR-20261128-5hxk: Only standing records count in a decision` | BR | | `F-20261014-pbwk` |
 | `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence` | BR | | none (`F-20261014-cjkm` held back) |
 | `BR-20261128-bz1d: A successor replaces only a standing record` | BR | | none (`supersedes_standing.cypher`) |
@@ -62,6 +65,32 @@ Rests on the accepted changes:
 
 No SG, DD, IO or PERF record is drafted, for the reasons the last draft gave: the UI records cite `F-20261028-1mkt: The agent cites a record`, which stands; the form of each category (`Create a proposal §4`, var 4) is the map's Q3; the service's answers cross no boundary of the scope; no target is given.
 
+## What the later 2026-11-29 decisions changed
+
+At the record keeper's later decisions of 2026-11-29. `check form` passes; see "Dry run". The change now holds 26 records.
+
+1. **`UC-20261128-ezb8: Draft a record in its category's form`** (title a candidate; level Subfunction) is new. It holds the drafting that `Create a proposal §4` and `Revise a proposal §2` both do: its step 1, "The recs files draft the record in its category's form.", is Create's old step 4. Create's old 4a and 4b are its 1a and 1b, word for word except the step they return to: 4a3's "continue at 4" is 1a3's "continue at 1", and 4b's "back to 4" is 1b's "back to 1", the same drafting step under its new key. Its Business rules field carries what moved: `1a1: BR-20261128-45v1, BR-20261128-qmrt` and `1a2: BR-20261128-a7j8`. Its Used by line names both callers. The edges that left Create's 4a, 4a1, 4a2 and 4a3 leave its 1a, 1a1, 1a2 and 1a3 (CITES `45v1`, `qmrt`, `a7j8`; USES `Term`, `Proposal`), it draws USES edges from step 1 to `Record` and `Category`, as Create §4 does, and record-level CITES edges to `Create a proposal §4` and `Revise a proposal §2`, as `Validate a proposal against the standing records` does to its callers. The identifier was drawn from `[0-9a-hjkmnp-tv-z]` and checked against `docs/`, `rework-material/` and `rework.org`: unused.
+2. **`Create a proposal §4`** now reads "The recs files _draft the record in its category's form_.", with a CALLS edge to the subfunction; its 4a and 4b, their edges and the two Business rules lines for 4a1 and 4a2 are gone. `var 4` stays on Create, keyed to step 4 (Open). `6b1`'s "back to 4" now goes back to the step that names the subfunction.
+3. **`Revise a proposal §2`** now reads "The recs files _draft a record in its category's form_ for each record the record keeper changes." (it was "The recs files redraft each record the record keeper changes, in its category's form."; the wording is a candidate), with a CALLS edge to the subfunction. So a revision now has the new-term and Lean extensions too (the old Open item). `4b1`'s "back to 2" goes back to it.
+4. **`F-20261015-d7hq` moves** from `Create a proposal`'s `supersedes` to the subfunction's: `d7hq §1` and §2 are now `Draft a record in its category's form §1a, §1a1, §1a2, §1a3`, and Create carries no section of it (by the rule in `rework.org` "Change, supersession, citation" that each successor carrying a dissolved feature names it, as for `pbwk`). `lineage F-20261015-d7hq` in the dry run gives the subfunction and the three business rules.
+5. **No UI record or edge pointed at Create §4a or §4b**, so nothing is re-keyed. `UI-20261128-ekje` cites `Create a proposal §4` (the step 6b goes back to), which stands. `ADR-20261128-6w7y §Context` cites `Create a proposal §2, §4, §5`; §4 still names the drafting, so it is kept. Three knowledge-base lines name `UC-20261128-gbqx §4b1, §4c1: Create a record`, keys of the old draft, and are left as written.
+6. **Every extension that ends its use case says "the use case succeeds" or "the use case fails"** (record keeper, 2026-11-29; `rework.org` "Actors"). "back to N" and "continue at N" are unchanged. Each ending, with its use case's goal (the success guarantee) and the verdict:
+
+   | Ending | The use case's goal | Verdict |
+   |---|---|---|
+   | `Review a proposal §4b`, abandon: "…; the use case ends." | "The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand." | **succeeds**: the proposal was seen and weighed before it was abandoned (record keeper's own example). Now "The record keeper _abandons the proposal_; the use case succeeds." |
+   | `Review a proposal §4c`, defer: "…: the use case ends; …" | as above | **succeeds**: seen and weighed (record keeper's own example). Now "The record keeper defers: the use case succeeds; the proposal stays proposed." This is the agreed deferral wording, changed as the decision says. |
+   | `Agree to a proposal §3c`, defer: "…: the use case ends; …" | "Every record of the proposal stands, and every record it supersedes is superseded, in one record change." | **fails**: nothing stands. Now "The record keeper defers: the use case fails; the proposal stays proposed." This differs from the agreed deferral wording, which it copied from `Review a proposal §4c`; check it. |
+   | `Change the standing records §2a`, §2b1a, abandoned: "the use case fails" (unchanged) | "The standing records hold what the record keepers agreed to." | **fails**, kept: the change the record keeper set out to make is not made. |
+   | `Create a proposal §3a`: "the use case fails" (unchanged) | "The proposal is made: …" | **fails**, kept: no proposal is made. |
+   | `Agree to a proposal §3b`, abandon: "the use case fails" (unchanged) | as for §3c | **fails**, kept (record keeper's own example). |
+   | `Abandon a proposal §2a`, a write rule refuses: "the use case fails" (unchanged) | "Every record of the proposal is Abandoned." | **fails**, kept. |
+   | `Validate a proposal against the standing records §1a2`, §2a1: "the use case fails" (unchanged) | a subfunction, no guarantee: that the proposal holds against the standing records | **fails**, kept. |
+
+   `Revise a proposal` and the new subfunction have no extension that ends the use case. No "the use case ends" is left in the use cases. Choice of form 7 is now settled.
+7. **`rework.org`** gains the line under "Actors", after the use-case lines: "An extension that ends its use case says 'the use case succeeds' where the primary actor's goal is delivered and 'the use case fails' where it is not (record keeper, 2026-11-29; Cockburn: a use case shows how the goal 'might be delivered or might fail')."
+8. **Invalidated sentences** re-checked against the 26 records: the subfunction carries text Create already had, and the endings name no sentence outside this change, so no item is added.
+
 ## What the 2026-11-29 decisions changed
 
 At the record keeper's decision of 2026-11-29 (`rework.org` "Actors", line 51): the agent is not part of the recs files; the record keeper operates it and configures it as they choose (harness, model, their own instructions), and the skills instruct it; what the agent does, the record keeper does; the recs files recommend against a record change unbidden but cannot prevent one. `check form` passes; see "Dry run". The change now holds 25 records.
@@ -78,7 +107,7 @@ At the record keeper's decisions of 2026-11-28, after the retitling. `check form
 1. **`var 1` is agreed** as drafted: "The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_.".
 2. **`UI-20261128-6q7r: The reply that tells the record keeper an invalidated sentence has no successor`** is new, and presents `Validate a proposal against the standing records §2a1`. Its wording is agreed. It cites that step, and `Revise a proposal §1`, where the reply sends the record keeper.
 3. **`UI-20261128-7qsn: The reply that tells the record keeper a record of the proposal is already accepted or abandoned`** is new, and presents `Abandon a proposal §2a`. Its wording is agreed. It cites that step and `BR-20261128-xzqx: Only a proposed or an accepted record changes status`, on which the refusal rests.
-4. **The four extensions that chose.** `Review a proposal §4a` and `§4b` and `Agree to a proposal §3a` and `§3b` no longer say "chooses to revise" or "chooses to abandon": each is the action, ending as it did ("back to 2", "the use case ends", "the use case fails"). The CALLS edges are kept. The conditions are no longer candidates.
+4. **The four extensions that chose.** `Review a proposal §4a` and `§4b` and `Agree to a proposal §3a` and `§3b` no longer say "chooses to revise" or "chooses to abandon": each is the action, ending as it did ("back to 2", "the use case ends", "the use case fails"). The CALLS edges are kept. The conditions are no longer candidates. Now: `Review a proposal §4b` and §4c end "the use case succeeds", and `Agree to a proposal §3c` "the use case fails" ("What the later 2026-11-29 decisions changed", item 6).
 5. **The title `Validate a proposal against the standing records` is agreed.**
 6. **The USES edges of the superseded `UL-20261015-4pyj` and `UL-20261015-wsw6`** are no longer an Open item: `check citations` follows a term's lineage (`rework.org`, "A use of a term follows the term's lineage"; commit b4211e6). What stays invalidated is the text of `ADR-20261128-zvqv` and `ADR-20261128-qd7w`, which use the old word "falsified" (item 19), to be superseded in the todo item for changes 1 and 2 (`rework-material/todo.md`).
 
@@ -100,8 +129,8 @@ At the record keeper's decisions of 2026-11-28 (`rework.org` line 55, commit 774
 
 1. **`Validate a proposal against the standing records` only validates and reports.** Its 2a1 no longer adds a successor: "The recs files name the invalidated sentence and the record that holds it; the use case fails." Its 1a already failed. Each caller now sends the record keeper to `Revise a proposal` when it fails: `Review a proposal §2a` ("the record keeper _revises the proposal_; back to 2", where it was "continue at 3"), `Agree to a proposal §4a` (the old 4b, which failed; the old 4a, "The proposal gains a successor: back to 2.", is gone), and `Revise a proposal §4a`, which calls it and now goes "back to 1" (where it failed): the record keeper says what to change, in the same use case. `UI-20261128-63jj`'s prose now says the step it ends with at `Validate a proposal against the standing records §1a1` is the first of `Revise a proposal` (it said "the calling use case's"), with a CITES edge to `Revise a proposal §1`; its agreed lines are unchanged.
 2. **The "(added)" line of `UI-20261128-5qtt`.** No step adds a successor on its own now: a successor for a sentence that was not shown comes in by `Revise a proposal §4`, after the subfunction names the sentence. The agreed wording is kept, word for word, and now has its place where the proposal is next shown, at `Review a proposal §3` (the caller goes back to 2, then 3) or `Agree to a proposal §2` (back to 2): "When the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name". `5qtt` no longer presents, or cites, `Validate a proposal against the standing records §2a1`. What the subfunction's 2a1 says to the record keeper has no UI record (Open).
-3. **`Review a proposal` can end by calling `Agree to a proposal`.** Its step 4 is "The record keeper _agrees to the proposal_." (agreed), with 4a (chooses to revise: _revises the proposal_; back to 2), 4b (chooses to abandon: _abandons the proposal_; the use case ends) and 4c "The record keeper defers: the use case ends; the proposal stays proposed." (agreed). Its minimal guarantee becomes the agreed one, "Whatever the outcome, the standing records are exactly those the record keepers agreed to.", since one of its exits now makes records stand, and it cited `BR-20261128-4gs6` for it, as the summary did (now dropped, with the Business rules line; see "What the 2026-11-29 decisions changed"). Its success guarantee is unchanged: a review leaves no trace, so it holds only what the record keeper has seen.
-4. **How `Agree to a proposal` is entered from a review.** Chosen: Agree keeps its steps 1 and 2, for the sitting of its own, and gains "1a. A review has just shown the proposal: continue at 3." Cockburn's extensions include alternative success paths, keyed to the step where the condition is detected, and "continue" rejoins the scenario (knowledge base, `Cockburn Use Cases — Reference`, "Extensions are numbered by the step at which the condition is detected"); so a reader of Agree sees both entries and its step 3 is the agreement that `Review a proposal §4` names. 1a draws a CITES edge to `Review a proposal §4`. The other option, Agree starting at "The record keeper agrees" with Review as the caller that shows it, would leave the sitting of its own with no step that shows the proposal. A user goal named inside another user goal is Cockburn's rare case ("the only time I can recall seeing a blue use case inside a blue use case", Set up a Membership inside Rent a Video; knowledge base, `Cockburn gives shared behaviour a use case of its own and leaves a shared screen to design`). Agree's own 3a and 3b now read "chooses to revise" and "chooses to abandon" (they read "rewords" and "declines", the words of the old closing question), and it gains "3c. The record keeper defers: the use case ends; the proposal stays proposed.", the agreed deferral, since `5qtt` asks the same question there.
+3. **`Review a proposal` can end by calling `Agree to a proposal`.** Its step 4 is "The record keeper _agrees to the proposal_." (agreed), with 4a (chooses to revise: _revises the proposal_; back to 2), 4b (chooses to abandon: _abandons the proposal_; the use case ends) and 4c "The record keeper defers: the use case ends; the proposal stays proposed." (agreed). Its minimal guarantee becomes the agreed one, "Whatever the outcome, the standing records are exactly those the record keepers agreed to.", since one of its exits now makes records stand, and it cited `BR-20261128-4gs6` for it, as the summary did (now dropped, with the Business rules line; see "What the 2026-11-29 decisions changed"). Its success guarantee is unchanged: a review leaves no trace, so it holds only what the record keeper has seen. Now: `Review a proposal §4b` and §4c end "the use case succeeds", and `Agree to a proposal §3c` "the use case fails" ("What the later 2026-11-29 decisions changed", item 6).
+4. **How `Agree to a proposal` is entered from a review.** Chosen: Agree keeps its steps 1 and 2, for the sitting of its own, and gains "1a. A review has just shown the proposal: continue at 3." Cockburn's extensions include alternative success paths, keyed to the step where the condition is detected, and "continue" rejoins the scenario (knowledge base, `Cockburn Use Cases — Reference`, "Extensions are numbered by the step at which the condition is detected"); so a reader of Agree sees both entries and its step 3 is the agreement that `Review a proposal §4` names. 1a draws a CITES edge to `Review a proposal §4`. The other option, Agree starting at "The record keeper agrees" with Review as the caller that shows it, would leave the sitting of its own with no step that shows the proposal. A user goal named inside another user goal is Cockburn's rare case ("the only time I can recall seeing a blue use case inside a blue use case", Set up a Membership inside Rent a Video; knowledge base, `Cockburn gives shared behaviour a use case of its own and leaves a shared screen to design`). Agree's own 3a and 3b now read "chooses to revise" and "chooses to abandon" (they read "rewords" and "declines", the words of the old closing question), and it gains "3c. The record keeper defers: the use case ends; the proposal stays proposed.", the agreed deferral, since `5qtt` asks the same question there. Now: `Review a proposal §4b` and §4c end "the use case succeeds", and `Agree to a proposal §3c` "the use case fails" ("What the later 2026-11-29 decisions changed", item 6).
 5. **The summary.** `Change the standing records` now has two steps, _creates a proposal_ and _reviews the proposal_, the review ending in the agreement. 1a and 1b both "continue at 2": superseding and retiring each produce a proposal, reviewed and agreed like any other; they still call `UW-20261014-wewg: Supersede a record` and `UW-20261014-zb7e: Retire a record` until their successors exist. Its old 2a and 2b (revise, abandon) are now `Review a proposal §4a, §4b`, inside the review; the summary rolls up the review's outcomes instead: 2a, the proposal is abandoned (fails); 2b, the proposal is deferred, handled by 2b1 "The record keeper _agrees to the proposal_ in a sitting of its own.", with 2b1a (abandoned there: fails) and 2b1b (deferred again: back to 2b1). The old 3a and 3b, `Agree to a proposal`'s two failures, are gone: it now fails only by abandonment (2b1a), since a proposal that does not hold goes to `Revise a proposal` inside it. Two steps is fewer than Cockburn's three to nine (finding 12). Now: 1a and 1b are `var 1`, and findings 12 and 13 are settled (see "What the retitling changed").
 6. **`Proposal`** reads "One or more record changes submitted together for the record keeper's agreement." (agreed). Its USES edges are now `Record change` (the successor, `UL-20261128-s1m6`) and `Record keeper`; the edges to `Proposed` and `Record` are dropped, since it no longer uses either.
 7. **`UL-20261128-s1m6: Record change`** is new, a successor of `UL-20261015-4pyj: Record change` ("Creating, superseding, retiring or clarifying a record."): "Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one stamp." (agreed). It draws USES edges to `UL-20261015-qzvs: Proposed`, `UL-20261015-x3nr: Accepted`, `UL-20261128-x9mt: Abandoned`, `UL-20261015-sc9n: Superseded`, `UL-20261015-t5vd: Retired` and `UL-20261015-0twc: Record`. "Revising" and "stamp" have no UL record, so no edge. No CITES edge to `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own`, though "written under one stamp" is its decision: `AGENTS.md` lets a ubiquitous language record refer only to other ubiquitous language records. Every edge in the change that used `4pyj` now uses `s1m6`: `BR-20261128-h8h7`, `BR-20261128-wppm`, and `ADR-20261128-6w7y` §Context and §Consequences. The identifier was drawn from `[0-9a-hjkmnp-tv-z]` and checked against `docs/`, `rework-material/` and `rework.org`: unused.
@@ -132,8 +161,8 @@ It carries the decided re-run in one place: when a record the proposal supersede
 
 Not made a subfunction, each because nothing shares it now:
 - Asking for a record's second-order effects (`rework.org` line 54 names it subfunction-level): only `Review a proposal §3a` names it, so it is a clause there (Open).
-- Choosing a word for a new concept: only `Create a proposal §4a` carries it; `Revise a proposal` has no extension for it (Open).
-- Drafting records and finding what they invalidate, which `Create a proposal §4, §5` and `Revise a proposal §2, §3` both do: each says it in one step of its own (Open).
+- Choosing a word for a new concept: only `Create a proposal §4a` carries it; `Revise a proposal` has no extension for it (Open). Now: it is `Draft a record in its category's form §1a`, which both name ("What the later 2026-11-29 decisions changed").
+- Drafting records and finding what they invalidate, which `Create a proposal §4, §5` and `Revise a proposal §2, §3` both do: each says it in one step of its own (Open). Now: the drafting is `Draft a record in its category's form`; finding what they invalidate is still said at `Create a proposal §5` and `Revise a proposal §3` (Open).
 - The check that no standing record already decides it: `Create a proposal §3` runs it before anything is drafted, so before there is a proposal to validate, and the subfunction runs it again at 1a2. The step is said twice (finding 1; re-checked, item 8 above).
 
 ### Where the minimal guarantee went
@@ -153,8 +182,8 @@ None was dropped until 2026-11-29; `BR-20261128-4gs6` is dropped now (see "What 
 | `BR-20261128-2j6n` | Create §6b1 | `Create a proposal §6b1`; `Revise a proposal §4b1` |
 | `BR-20261128-xzqx` | Create §6b1; Agree §4a1 | `Create a proposal §6b1`; `Agree to a proposal §5b1`; `Abandon a proposal §2a` |
 | `BR-20261128-wppm` | Create §6b1; Agree §4a1 | `Create a proposal §6b1`; `Agree to a proposal §5b1`; `Abandon a proposal §2a` |
-| `BR-20261128-45v1`, `BR-20261128-qmrt` | Create §4a1 | `Create a proposal §4a1` |
-| `BR-20261128-a7j8` | Create §4a2 | `Create a proposal §4a2` |
+| `BR-20261128-45v1`, `BR-20261128-qmrt` | Create §4a1 | `Draft a record in its category's form §1a1` (was `Create a proposal §4a1`) |
+| `BR-20261128-a7j8` | Create §4a2 | `Draft a record in its category's form §1a2` (was `Create a proposal §4a2`) |
 | `UI-20261128-5qtt` | Agree §1, §3b1 | `Review a proposal §3`; `Agree to a proposal §2`, each also when the proposal is shown again after a revision added a successor (the "(added)" line) |
 | `UI-20261128-ekje` | Create §6b1; Agree §4a1 | `Create a proposal §6b1`; `Revise a proposal §4b1`; `Agree to a proposal §5b1` |
 | `UI-20261128-63jj` | Create §6a1; Agree §3a1 | `Create a proposal §6a1`; `Validate a proposal against the standing records §1a1`, which ends with the first step of `Revise a proposal` |
@@ -166,7 +195,7 @@ Every agreed "Say '…'" line is kept word for word; only what each UI record pr
 ### Where "record change" became "proposal"
 
 A record change is what the service writes under one stamp (`qd7w`); this change supersedes `UL-20261015-4pyj: Record change` ("Creating, superseding, retiring or clarifying a record.") by `UL-20261128-s1m6: Record change` ("Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one stamp."), so a proposal is now one or more record changes. "Proposal" replaces it only where the thing agreed to, revised or abandoned as a whole is meant. The judgement calls:
-1. `Create a proposal §4a3`: "into the record change" became "into the proposal" (the UL record joins what is agreed as a whole).
+1. `Create a proposal §4a3` (now `Draft a record in its category's form §1a3`): "into the record change" became "into the proposal" (the UL record joins what is agreed as a whole).
 2. `Create a proposal §6a`: "A record the change supersedes" became "A record the proposal supersedes".
 3. Every precondition: "Every record of the change is proposed." became "Every record of the proposal is proposed."
 4. `BR-20261128-4gs6` (now dropped): title, rule ("A proposal stands only once the record keeper agrees to it.") and both examples. Example 2 now has Ola abandon the proposal, where it had her decline the change: a decline now leads to `Abandon a proposal` or to `Revise a proposal`, so declining alone abandons nothing. Its USES edge to `Record change` became one to `Proposal`.
@@ -195,7 +224,7 @@ A record change is what the service writes under one stamp (`qd7w`); this change
 | `Agree to a proposal` i2 | `docs/vision.org:14` "the person or team"; `:20-21` "The records are the truth for the system" |
 | `Abandon a proposal` i1 | `docs/vision.org:15-16` "Records change only at the record keeper's direction." |
 
-`Validate a proposal against the standing records` has no interests (a subfunction); it reaches the vision through the three steps that name it. Every business rule and UI record reaches an interest through a step or extension that cites it (table above); `ADR-20261128-6w7y` through `Create a proposal §2, §4, §5`, which it cites; `Proposal` through every use case step that uses it; `Record change` through `Proposal`, `BR-20261128-h8h7`, `BR-20261128-wppm` and `6w7y`, and directly through `docs/vision.org:24-25`, the bounded context of record changes (invalidated sentence 12); `Recs files` through the scope of all seven use cases. Re-checked after the retitling: both of the summary's interests fit a retirement, and its agreed success guarantee reaches `:15-16` as its minimal guarantee does. Re-checked after the revision before: each interest's line is unchanged, `Review a proposal`'s minimal guarantee (now the agreed one) reaches `:15-16` as `Agree to a proposal`'s does, and no interest is left without a step that serves it.
+`Validate a proposal against the standing records` has no interests (a subfunction); it reaches the vision through the three steps that name it. `Draft a record in its category's form` has none either, and reaches it through `Create a proposal §4` (i1, "drafted as a record in its category's form") and `Revise a proposal §2` (i1). Every business rule and UI record reaches an interest through a step or extension that cites it (table above); `ADR-20261128-6w7y` through `Create a proposal §2, §4, §5`, which it cites; `Proposal` through every use case step that uses it; `Record change` through `Proposal`, `BR-20261128-h8h7`, `BR-20261128-wppm` and `6w7y`, and directly through `docs/vision.org:24-25`, the bounded context of record changes (invalidated sentence 12); `Recs files` through the scope of all seven use cases. Re-checked after the retitling: both of the summary's interests fit a retirement, and its agreed success guarantee reaches `:15-16` as its minimal guarantee does. Re-checked after the revision before: each interest's line is unchanged, `Review a proposal`'s minimal guarantee (now the agreed one) reaches `:15-16` as `Agree to a proposal`'s does, and no interest is left without a step that serves it.
 
 ## The records, in full
 
@@ -240,7 +269,7 @@ Edges: 1 calls UC-20261128-gbqx; 1 uses UL-20261015-5dhq; 1 uses UL-20261128-2rd
 
 ### `UC-20261128-gbqx: Create a proposal` (UC)
 
-Supersedes: UW-20261014-8c8f, F-20261014-0ymh, F-20261015-d7hq, F-20261026-tacr
+Supersedes: UW-20261014-8c8f, F-20261014-0ymh, F-20261026-tacr
 
 ```
 ** Primary actor
@@ -266,7 +295,7 @@ The proposal is made: the record proposed, with a successor proposed for each re
 1. The record keeper tells the recs files what is to be recorded.
 2. The recs files place it in a category by the placement tests.
 3. The recs files validate that no standing record already decides it.
-4. The recs files draft the record in its category's form.
+4. The recs files _draft the record in its category's form_.
 5. The recs files find each sentence it invalidates, with the wording that replaces it.
 6. The recs files propose the record, with a successor for each record that holds an invalidated sentence.
 
@@ -275,11 +304,6 @@ The proposal is made: the record proposed, with a successor proposed for each re
     2a1. The recs files show the record keeper what each test found.
     2a2. The record keeper picks the category; continue at 3.
 3a. A standing record already decides it: the recs files show the record keeper that record; the use case fails.
-4a. The record needs a term the ubiquitous language does not define:
-    4a1. The recs files offer candidate words, built from terms the ubiquitous language already defines.
-    4a2. The record keeper agrees to one.
-    4a3. The recs files draft its ubiquitous language record into the proposal; continue at 4.
-4b. The record is a data description whose Lean does not compile: the recs files show the record keeper each record that does not compile; back to 4.
 6a. A record the proposal supersedes no longer stands:
     6a1. The recs files refuse the proposal, naming the record and the change that took it out of standing; back to 3.
 6b. A write rule refuses the proposal:
@@ -291,13 +315,11 @@ var 4. The record is a use case, a business rule, a data description with its Le
 ** Business rules
 - 3: `BR-20261128-5hxk: Only standing records count in a decision`
 - 5: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`
-- 4a1: `BR-20261128-45v1: Defined words are not offered as candidates`; `BR-20261128-qmrt: A concept goes by one term`
-- 4a2: `BR-20261128-a7j8: New terms wait for the record keeper's agreement`
 - 6a1: `BR-20261128-bz1d: A successor replaces only a standing record`
 - 6b1: `BR-20261128-2j6n: No citation joins a missing record or section`; `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`
 ```
 
-Edges: 3 cites BR-20261128-5hxk; 5 cites BR-20261128-h8h7; 4a1 cites BR-20261128-45v1; 4a1 cites BR-20261128-qmrt; 4a2 cites BR-20261128-a7j8; 6a1 cites BR-20261128-bz1d; 6b1 cites BR-20261128-2j6n; 6b1 cites BR-20261128-xzqx; 6b1 cites BR-20261128-wppm; 1 uses UL-20261015-5dhq; 2 uses UL-20261015-3avc; 2 uses UL-20261015-es61; 3 uses UL-20261015-b7wy; 4 uses UL-20261015-0twc; 4 uses UL-20261015-3avc; 5 uses UL-20261128-yyb8; 6 uses UL-20261015-qzvs; 6 uses UL-20261015-5wrg; 6 uses UL-20261128-yyb8; 2a uses UL-20261015-es61; 2a2 uses UL-20261015-3avc; 3a uses UL-20261015-b7wy; 4a uses UL-20261015-jvrn; 4a3 uses UL-20261128-2rd1; 6a uses UL-20261015-b7wy; 6a uses UL-20261128-2rd1; (record) uses UL-20261128-h0vf
+Edges: 3 cites BR-20261128-5hxk; 5 cites BR-20261128-h8h7; 6a1 cites BR-20261128-bz1d; 6b1 cites BR-20261128-2j6n; 6b1 cites BR-20261128-xzqx; 6b1 cites BR-20261128-wppm; 1 uses UL-20261015-5dhq; 2 uses UL-20261015-3avc; 2 uses UL-20261015-es61; 3 uses UL-20261015-b7wy; 4 calls UC-20261128-ezb8; 4 uses UL-20261015-0twc; 4 uses UL-20261015-3avc; 5 uses UL-20261128-yyb8; 6 uses UL-20261015-qzvs; 6 uses UL-20261015-5wrg; 6 uses UL-20261128-yyb8; 2a uses UL-20261015-es61; 2a2 uses UL-20261015-3avc; 3a uses UL-20261015-b7wy; 6a uses UL-20261015-b7wy; 6a uses UL-20261128-2rd1; (record) uses UL-20261128-h0vf
 
 ### `UC-20261128-d79g: Review a proposal` (UC)
 
@@ -336,8 +358,8 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 2a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.
 3a. The record keeper asks for a record's second-order effects: the recs files show what changes because of it, and what changes because of that; continue at 4.
 4a. The record keeper _revises the proposal_; back to 2.
-4b. The record keeper _abandons the proposal_; the use case ends.
-4c. The record keeper defers: the use case ends; the proposal stays proposed.
+4b. The record keeper _abandons the proposal_; the use case succeeds.
+4c. The record keeper defers: the use case succeeds; the proposal stays proposed.
 ```
 
 Edges: 1 uses UL-20261015-5dhq; 1 uses UL-20261128-2rd1; 2 calls UC-20261128-e9d1; 2 uses UL-20261015-b7wy; 3 uses UL-20261128-yyb8; 3 uses UL-20261128-2rd1; 4 calls UC-20261128-4wsa; 4 uses UL-20261128-2rd1; 2a calls UC-20261128-pswg; 2a uses UL-20261015-b7wy; 2a uses UL-20261128-2rd1; 3a uses UL-20261015-0twc; 4a calls UC-20261128-pswg; 4a uses UL-20261128-2rd1; 4b calls UC-20261128-va65; 4b uses UL-20261128-2rd1; 4c uses UL-20261128-2rd1; 4c uses UL-20261015-qzvs; (record) uses UL-20261128-h0vf
@@ -370,7 +392,7 @@ The proposal holds the revised records, with a successor proposed for each recor
 
 ** Main success scenario
 1. The record keeper tells the recs files what to change in the proposal.
-2. The recs files redraft each record the record keeper changes, in its category's form.
+2. The recs files _draft a record in its category's form_ for each record the record keeper changes.
 3. The recs files find each sentence the proposal now invalidates, with the wording that replaces it.
 4. The recs files revise the proposal, with a successor for each record that holds an invalidated sentence.
 
@@ -385,7 +407,7 @@ The proposal holds the revised records, with a successor proposed for each recor
 - 4b1: `BR-20261128-2j6n: No citation joins a missing record or section`
 ```
 
-Edges: 3 cites BR-20261128-h8h7; 4a cites BR-20261128-bz1d; 4b1 cites BR-20261128-2j6n; 1 uses UL-20261015-5dhq; 1 uses UL-20261128-2rd1; 2 uses UL-20261015-0twc; 2 uses UL-20261015-3avc; 3 uses UL-20261128-yyb8; 4 uses UL-20261128-2rd1; 4 uses UL-20261015-5wrg; 4 uses UL-20261128-yyb8; 4a calls UC-20261128-e9d1; 4a uses UL-20261015-b7wy; (record) uses UL-20261128-h0vf
+Edges: 3 cites BR-20261128-h8h7; 4a cites BR-20261128-bz1d; 4b1 cites BR-20261128-2j6n; 1 uses UL-20261015-5dhq; 1 uses UL-20261128-2rd1; 2 calls UC-20261128-ezb8; 2 uses UL-20261015-0twc; 2 uses UL-20261015-3avc; 3 uses UL-20261128-yyb8; 4 uses UL-20261128-2rd1; 4 uses UL-20261015-5wrg; 4 uses UL-20261128-yyb8; 4a calls UC-20261128-e9d1; 4a uses UL-20261015-b7wy; (record) uses UL-20261128-h0vf
 
 ### `UC-20261128-4wsa: Agree to a proposal` (UC)
 
@@ -425,7 +447,7 @@ Every record of the proposal stands, and every record it supersedes is supersede
 1a. A review has just shown the proposal: continue at 3.
 3a. The record keeper _revises the proposal_; back to 2.
 3b. The record keeper _abandons the proposal_; the use case fails.
-3c. The record keeper defers: the use case ends; the proposal stays proposed.
+3c. The record keeper defers: the use case fails; the proposal stays proposed.
 4a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.
 5a. A record the proposal supersedes no longer stands: back to 4.
 5b. A write rule refuses the acceptance:
@@ -516,6 +538,40 @@ Every record of the proposal is proposed.
 ```
 
 Edges: 2 cites BR-20261128-h8h7; 1a1 cites BR-20261128-bz1d; 1a2 cites BR-20261128-5hxk; 1 uses UL-20261128-2rd1; 1 uses UL-20261015-b7wy; 2 uses UL-20261015-5wrg; 2 uses UL-20261128-yyb8; 2 uses UL-20261128-2rd1; 1a uses UL-20261015-b7wy; 1a2 uses UL-20261015-b7wy; 2a uses UL-20261128-yyb8; 2a1 uses UL-20261128-yyb8; 2a1 uses UL-20261015-0twc; (record) cites UC-20261128-d79g §2; (record) cites UC-20261128-pswg §4a; (record) cites UC-20261128-4wsa §4; (record) uses UL-20261128-h0vf
+
+### `UC-20261128-ezb8: Draft a record in its category's form` (UC)
+
+Supersedes: F-20261015-d7hq
+
+```
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Used by
+`UC-20261128-gbqx §4: Create a proposal`; `UC-20261128-pswg §2: Revise a proposal`
+
+** Main success scenario
+1. The recs files draft the record in its category's form.
+
+** Extensions
+1a. The record needs a term the ubiquitous language does not define:
+    1a1. The recs files offer candidate words, built from terms the ubiquitous language already defines.
+    1a2. The record keeper agrees to one.
+    1a3. The recs files draft its ubiquitous language record into the proposal; continue at 1.
+1b. The record is a data description whose Lean does not compile: the recs files show the record keeper each record that does not compile; back to 1.
+
+** Business rules
+- 1a1: `BR-20261128-45v1: Defined words are not offered as candidates`; `BR-20261128-qmrt: A concept goes by one term`
+- 1a2: `BR-20261128-a7j8: New terms wait for the record keeper's agreement`
+```
+
+Edges: 1a1 cites BR-20261128-45v1; 1a1 cites BR-20261128-qmrt; 1a2 cites BR-20261128-a7j8; 1 uses UL-20261015-0twc; 1 uses UL-20261015-3avc; 1a uses UL-20261015-jvrn; 1a3 uses UL-20261128-2rd1; (record) cites UC-20261128-gbqx §4; (record) cites UC-20261128-pswg §2; (record) uses UL-20261128-h0vf
 
 ### `BR-20261128-5hxk: Only standing records count in a decision` (BR)
 
@@ -994,17 +1050,17 @@ Each is marked **Settled** where a decision of yours (in `rework.org`) or an acc
 2. **Text and parts.** Open. The text is the whole use case; the parts repeat the pieces a citation reaches. What markup a record's text takes in the store is open (`rework-material/todo.md`).
 3. **Keys, as Cockburn writes them.** Partly settled (`rework.org` line 63). Open: the handling steps as keys of their own (`6a1`), and a one-line extension as one part (`3a`), from which its CALLS edge leaves.
 4. **Interests and variations.** Settled: each interest a part tied to the one Stakeholder node, `Record keeper`; a variation keyed by the step it varies (`var 4`; the summary's `var 1`). Now every user goal and the summary has interests; the subfunction has none.
-5. **Naming a sub use case.** Open (`todo.md`, "CALLS against CITES"). The step makes the called use case's title its verb phrase, underlined, with no record name in the text; a CALLS edge carries the link. Now sixteen CALLS edges: the summary's five (`Change the standing records §1, §2, §2b1`, and two from `§var 1`), `Review a proposal §2, §4, §2a, §4a, §4b`, `Revise a proposal §4a`, and `Agree to a proposal §3a, §3b, §4, §4a, §5b2`. `Agree to a proposal §1a` reaches `Review a proposal §4` by a CITES edge, not a CALLS edge: it names the step it is entered from, and calls nothing.
+5. **Naming a sub use case.** Open (`todo.md`, "CALLS against CITES"). The step makes the called use case's title its verb phrase, underlined, with no record name in the text; a CALLS edge carries the link. Now eighteen CALLS edges: the summary's five (`Change the standing records §1, §2, §2b1`, and two from `§var 1`), `Create a proposal §4`, `Review a proposal §2, §4, §2a, §4a, §4b`, `Revise a proposal §2, §4a`, and `Agree to a proposal §3a, §3b, §4, §4a, §5b2`. `Revise a proposal §2` names the subfunction with words after the underlined phrase ("_draft a record in its category's form_ for each record the record keeper changes"), as Use Case 13 does ("_applies a lock conversion policy_ (Use Case 14) to the request"; knowledge base, `Published use cases name the scope in a word, write a step as one clause, and keep rules out of the steps`). `Agree to a proposal §1a` reaches `Review a proposal §4` by a CITES edge, not a CALLS edge: it names the step it is entered from, and calls nothing.
 6. **Black-box subjects.** Settled (`rework.org` lines 48-49): "the recs files" and "the record keeper" are the only subjects.
-7. **Conditions and handling.** Open, as before. Endings: "continue at N", "back to N", "the use case ends", "the use case fails".
+7. **Conditions and handling.** Endings now settled (record keeper, 2026-11-29; `rework.org` "Actors"): "continue at N", "back to N", "the use case succeeds" (the primary actor's goal delivered) and "the use case fails" (not delivered); "the use case ends" is gone. The rest is Open, as before.
 8. **A failed sub use case rolls up.** Partly settled. Now: the summary rolls the review's outcomes into two conditions at its step 2 (abandoned; deferred), and the agreement in a sitting of its own into two more under 2b1 (abandoned; deferred again); `Review a proposal §2a`, `Agree to a proposal §4a` and `Revise a proposal §4a` roll up the subfunction's two failures into one condition each, and each sends the record keeper to `Revise a proposal`.
 9. **Business rule.** Partly settled (`rework.org` lines 33, 37). Open, as before: no `rule` field; a headline title in other words than the `Rule:` line; examples as Example parts, allowed case first; `qmrt` with none.
 10. **UI record.** Partly settled (a list of keys; the agent's reply at a step has a UI record). Open, as before: the condition beside each key, "Say '…'" templates, one filled-in example.
 11. **Level.** Now settled (`rework.org` lines 54-55): the summary is `Summary`, the seven goals the record keeper named are `User goal`, and what only serves them is `Subfunction`.
 12. **Scope.** Settled (`rework.org` line 49): "The recs files", defined by `UL-20261128-h0vf: Recs files`.
 13. **Trigger only where step 1 is not it.** Open. No use case has one: each user goal's step 1 is the record keeper asking, and the subfunction is called.
-14. **Business rules field.** Open, as before. Now `Change the standing records` and `Review a proposal` have none, since `4gs6`, the only rule each named, is dropped; every other use case has one.
-15. **Used by.** Open, as before (finding 6). Now only the subfunction has the line, naming three steps. `Agree to a proposal`, a user goal now also named at `Review a proposal §4` and `Change the standing records §2b1`, has none, as no published user goal does.
+14. **Business rules field.** Open, as before. Now `Change the standing records` and `Review a proposal` have none, since `4gs6`, the only rule each named, is dropped; every other use case has one, `Draft a record in its category's form` among them, carrying the three rules that left `Create a proposal`.
+15. **Used by.** Open, as before (finding 6). Now the two subfunctions have the line: `Validate a proposal against the standing records`, naming three steps, and `Draft a record in its category's form`, naming two. `Agree to a proposal`, a user goal now also named at `Review a proposal §4` and `Change the standing records §2b1`, has none, as no published user goal does.
 
 ## Findings (for you to decide)
 
@@ -1013,7 +1069,7 @@ Each is marked **Settled** where a decision of yours (in `rework.org`) or an acc
 3. `Agree to a proposal §5` cites `qd7w` §Decision (one stamp); "whole" is `dpfk` §Consequences, which no edge reaches. Whether a use case cites an architectural decision is open.
 4. The service also refuses by `identifier_form`, `identifier_unique` and `revise_only_proposed`, and no business rule carries any of them, so `UI-20261128-ekje` has no record name to give for them. `revise_only_proposed` now bears on `Revise a proposal §4b` (a record another record keeper accepted or abandoned meanwhile).
 5. `Revise a proposal §4a` and `Agree to a proposal §5a` reach the subfunction after a refused write; the subfunction then names the record (1a1) that the refusal found. Nothing else tells the record keeper the write was refused, so the reply at 1a1 (`63jj`, "Your change is left as it was proposed.") carries both.
-6. The subfunction's Used by line restates the reverse of three CALLS edges, and must change whenever a caller is added (old finding 9).
+6. Each subfunction's Used by line restates the reverse of its CALLS edges (three for `Validate a proposal against the standing records`, two for `Draft a record in its category's form`), and must change whenever a caller is added (old finding 9).
 7. Settled by this revision: `Revise a proposal §4a` now goes back to 1 instead of failing, so `Revise a proposal` has no failure exit for `Agree to a proposal §3a, §4a, §5b2` or `Review a proposal §2a, §4a` to catch.
 8. The service being down: no use case has an extension for it (`dpfk` §Consequences).
 9. Examples name records of this project by their titles in quotes, in states those records are not in, and draw no edge to them (old finding 11).
@@ -1034,8 +1090,8 @@ The map's Q1 is still open. The write rules let a feature be superseded only onc
 | 0ymh §3 | `Create a proposal §2a, §2a1, §2a2` |
 | 0ymh §4 | `Create a proposal §3` |
 | 0ymh §5 | `Create a proposal §3a`, and `Change the standing records §var 1`, which names Supersede |
-| `F-20261015-d7hq §1: A new term is proposed as candidates before it is written` | `Create a proposal §4a, §4a1, §4a2, §4a3` |
-| d7hq §2 | `Create a proposal §4a1` |
+| `F-20261015-d7hq §1: A new term is proposed as candidates before it is written` | `Draft a record in its category's form §1a, §1a1, §1a2, §1a3` (was `Create a proposal §4a, §4a1, §4a2, §4a3`) |
+| d7hq §2 | `Draft a record in its category's form §1a1` (was `Create a proposal §4a1`) |
 | d7hq §3, §4, §5 | `BR-20261128-45v1`, `BR-20261128-a7j8`, `BR-20261128-qmrt` |
 | `F-20261014-pbwk §1: A record change is agreed before it stands` | `Agree to a proposal §3, §5` (the record keeper agrees before the recs files accept), with the definitions `UL-20261015-qzvs: Proposed`, `UL-20261015-x3nr: Accepted` and `UL-20261015-b7wy: Standing record`, which don't change; it was `BR-20261128-4gs6`, now dropped |
 | pbwk §2 | `BR-20261128-5hxk` |
@@ -1052,7 +1108,7 @@ The map's Q1 is still open. The write rules let a feature be superseded only onc
 
 ## Invalidated sentences
 
-Standing records, `docs/vision.org` and `AGENTS.md` only, quoted exactly from the files as they stand, each re-checked against these 25 records on 2026-11-29; superseded records, plans and knowledge-base entries are left as written (`BR-20261128-h8h7`). Each item names the record that invalidates it. None is written before you agree.
+Standing records, `docs/vision.org` and `AGENTS.md` only, quoted exactly from the files as they stand, each re-checked against these 26 records on 2026-11-29; superseded records, plans and knowledge-base entries are left as written (`BR-20261128-h8h7`). Each item names the record that invalidates it. None is written before you agree.
 
 Count: 20 items. 13 are invalidated by the records of this change: 5 in `AGENTS.md` (items 1-5), 5 under `docs/` (item 6; item 9, four citing sites in three user workflows; item 10, the sentence of one of those sites; item 11, the own agreeing of `Supersede a record` and, now, `Retire a record`; item 20, two minimal guarantees, invalidated by `UL-20261128-s1m6: Record change`) and 3 in `docs/vision.org` (items 7, 8, 12). 3 are invalidated by the accepted `UL-20261128-x9mt: Abandoned` (items 13-15) and 4 by the accepted `UL-20261128-yyb8: Invalidated sentence` (items 16-19), listed here because no other list carries them. Against the last list (17 items): items 10, 11 and 12 are new; old items 10-14 are 13-17; old items 15 and 16 (`AGENTS.md:167` and the skills) are one item, 18; old item 17 is 19; none is dropped. Items 1-9 are re-attributed to the new records where the old ones named `Create a record` or `Agree to a record change`, and item 9's replacement changes. This revision: item 20 is new; item 11 now holds `Retire a record` too; item 12 is also invalidated by `UL-20261128-s1m6`, and its candidate changes; `UL-20261015-4pyj` and `nkb5:11` leave "Checked and still true".
 
@@ -1252,7 +1308,7 @@ The successor of `UL-20261015-4pyj: Record change` makes a record change an act 
 
 ## Dry run
 
-Re-run 2026-11-29 after the decisions of that day (25 records), on a fresh throwaway store in the session's scratchpad; the standing store (`~/.local/share/recs/store`) was not used. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` ("no refusals"). The service ran against it with `RECS_STORE=<scratch>/store RECS_PORT=4791 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17688 mix run --no-halt`, and each command ran from `recs_db/` with `./recs-db --service http://127.0.0.1:4791`. Into the throwaway store, in order, each exit 0: `ul-abandoned.json` proposed and `UL-20261128-x9mt` accepted; `change-1-records-in-relate.json` proposed and its seven records accepted; `change-2-history-in-the-graph.json` proposed and its five records accepted; `ADR-20261015-p3cx` retired with the reason in `change-3-retire-ears.json`; `ul-invalidated-sentence.json` proposed and `UL-20261128-yyb8` accepted.
+Re-run 2026-11-29 after the later decisions of that day (26 records), on a fresh throwaway store in the session's scratchpad; the standing store (`~/.local/share/recs/store`) was not used. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` ("no refusals"). The service ran against it with `RECS_STORE=<scratch>/store RECS_PORT=4793 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17693 mix run --no-halt`, and each command ran from `recs_db/` with `RECS_SERVICE=http://127.0.0.1:4793 ./recs-db`. Into the throwaway store, in order, each exit 0: `ul-abandoned.json` proposed and `UL-20261128-x9mt` accepted; `change-1-records-in-relate.json` proposed and its seven records accepted; `change-2-history-in-the-graph.json` proposed and its five records accepted; `ADR-20261015-p3cx` retired with the reason in `change-3-retire-ears.json`; `ul-invalidated-sentence.json` proposed and `UL-20261128-yyb8` accepted.
 
 ```
 == check form change-the-standing-records.json
@@ -1262,10 +1318,10 @@ exit 0
 ADR-20261015-dytn: Each term is a record of its own, at Context, cites ADR-20261015-nz3v: A changed decision is a new record that supersedes the old (Superseded; superseded by ADR-20261128-zvqv)
 ADR-20261026-y9zt: A record refers to another record by an org link to its file, at Decision, cites ADR-20261015-nz3v: A changed decision is a new record that supersedes the old (Superseded; superseded by ADR-20261128-zvqv)
 exit 1
-== propose change-the-standing-records.json, then accept its 25 records (throwaway store only)
-Applied at 2026-11-29T06:26:43.905200088Z
+== propose change-the-standing-records.json, then accept its 26 records (throwaway store only)
+Applied at 2026-11-29T13:57:00.930458859Z
 exit 0
-Applied at 2026-11-29T06:26:44.159365523Z
+Applied at 2026-11-29T13:57:01.323581802Z
 exit 0
 == check citations, after this change
 (the two lines above, and:)
@@ -1274,54 +1330,54 @@ UW-20261015-nkb5: Realize a change to the system, at 5b, cites UW-20261014-8c8f:
 UW-20261015-nqdn: Start a project's records from its realization, at 5, cites UW-20261014-8c8f: Create a record (Superseded; superseded by UC-20261128-gbqx)
 UW-20261028-838j: Answer a question the agent raises, at 7a, cites UW-20261014-8c8f: Create a record (Superseded; superseded by UC-20261128-gbqx)
 exit 1
-== show ADR-20261128-6w7y (title and edges)
-ADR-20261128-6w7y: Instruct the record keeper's LLM agent through skills
-Consequences cites ADR-20261015-q54w §Decision: The agent speaks in the ubiquitous language
-Consequences cites ADR-20261026-77gd §Decision: Identify a record by the date it was drafted and four random characters
-Consequences cites ADR-20261128-dwfj §Consequences: Hold the write rules in the records service
-Consequences cites ADR-20261128-jkhk §Consequences: Serve the records service over HTTP
-Context cites ADR-20261128-dwfj §Decision: Hold the write rules in the records service
-Context cites UC-20261128-gbqx §2, §4, §5: Create a proposal
-Decision uses UL-20261015-3h0t: Agent
-Decision uses UL-20261015-5dhq: Record keeper
-Decision uses UL-20261128-h0vf: Recs files
-(and the USES edges of Context and Consequences, as listed under the record)
-== cited-by BR-20261128-4gs6
-(nothing)
-exit 0
-== lineage F-20261014-pbwk
-Superseded by:
-  BR-20261128-5hxk: Only standing records count in a decision (Accepted)
-  UC-20261128-4wsa: Agree to a proposal (Accepted)
-  UC-20261128-d79g: Review a proposal (Accepted)
-  UC-20261128-e9d1: Validate a proposal against the standing records (Accepted)
-  UC-20261128-pswg: Revise a proposal (Accepted)
-  UC-20261128-va65: Abandon a proposal (Accepted)
-exit 0
-== show UC-20261128-r2ff (the edges)
-1 calls UC-20261128-gbqx: Create a proposal
-2 calls UC-20261128-d79g: Review a proposal
-2b1 calls UC-20261128-4wsa: Agree to a proposal
-var 1 calls UW-20261014-wewg: Supersede a record
-var 1 calls UW-20261014-zb7e: Retire a record
+== show UC-20261128-ezb8 (header and edges)
+UC-20261128-ezb8: Draft a record in its category's form
+Accepted since 2026-11-29T13:57:01.323581802Z
+actor: Record keeper
+level: Subfunction
+scope: The recs files
+used_by: UC-20261128-gbqx §4: Create a proposal; UC-20261128-pswg §2: Revise a proposal
+Supersedes F-20261015-d7hq: A new term is proposed as candidates before it is written
+(the text, as under the record)
+1 uses UL-20261015-0twc: Record
+1 uses UL-20261015-3avc: Category
+1a uses UL-20261015-jvrn: Term
+1a1 cites BR-20261128-45v1: Defined words are not offered as candidates
+1a1 cites BR-20261128-qmrt: A concept goes by one term
+1a2 cites BR-20261128-a7j8: New terms wait for the record keeper's agreement
+1a3 uses UL-20261128-2rd1: Proposal
+cites UC-20261128-gbqx §4: Create a proposal
+cites UC-20261128-pswg §2: Revise a proposal
 uses UL-20261128-h0vf: Recs files
-(and the USES edges of 1, 2, 2a, 2b, 2b1, 2b1a, 2b1b, var 1, as listed under the record; no CITES edge)
+exit 0
+== cited-by UC-20261128-ezb8
+UC-20261128-gbqx: Create a proposal, at 4
+UC-20261128-pswg: Revise a proposal, at 2
+exit 0
+== lineage F-20261015-d7hq
+Superseded by:
+  BR-20261128-45v1: Defined words are not offered as candidates (Accepted)
+  BR-20261128-a7j8: New terms wait for the record keeper's agreement (Accepted)
+  BR-20261128-qmrt: A concept goes by one term (Accepted)
+  UC-20261128-ezb8: Draft a record in its category's form (Accepted)
+exit 0
 ```
 
 The stamps are the throwaway store's. What it shows:
-- `check citations` reports what it reported before this revision: the two `nz3v` lines, and the four citations of `UW-20261014-8c8f` (invalidated sentence 9). No record of this change cites a record that no longer stands.
-- No record cites `BR-20261128-4gs6`, which is in neither the change nor the store; `F-20261014-pbwk` is superseded by the six records that carry its sections.
-- The restated `6w7y` takes its new title and its edges, the three new USES edges to `Recs files` and `Record keeper` among them.
+- `check citations` reports what it reported before: the two `nz3v` lines, and the four citations of `UW-20261014-8c8f` (invalidated sentence 9). No record of this change cites a record that no longer stands.
+- The subfunction is called from `Create a proposal §4` and `Revise a proposal §2` (`cited-by` lists CALLS edges with CITES ones), and `F-20261015-d7hq` is superseded by it and the three business rules, no longer by `Create a proposal`.
 - `check citations` reads only the records; the evals' citations of `pbwk` and `tacr` are not checked by it.
 
-The run of 2026-11-28 (26 records, `4gs6` among them) gave the same `check form` and `check citations` results; its `show UC-20261128-r2ff` also listed "cites BR-20261128-4gs6".
+The run earlier on 2026-11-29 (25 records) gave the same `check form` and `check citations` results; it also showed the restated `6w7y` with its edges, no record citing `BR-20261128-4gs6`, `F-20261014-pbwk` superseded by its six records, and the summary's CALLS edges, none of which this revision touches.
 
-The service was stopped by its pid, and `relate serve` stopped with it; no `relate serve` or `mix run` was left.
+The service was stopped by its pid, and `relate serve` by its own; no `relate serve` or `mix run` was left.
 
-What the write rules let through or can't check, as before: a successor of a different kind is not refused; an acceptance whose predecessor someone else superseded meanwhile is refused (`BR-20261128-bz1d` example 3); revising a record that is not Proposed is refused (`revise_only_proposed`) with no business rule stating it; no write rule realizes the Lean compile of `Create a proposal §4b`; no write rule checks that a record's text and its edges agree (the Business rules field, the Used by line); `check form` can't dry-run accept, abandon or retire. No step of `Review a proposal`, `Revise a proposal`, `Abandon a proposal` or the subfunction was dry-run: only the records were written.
+What the write rules let through or can't check, as before: a successor of a different kind is not refused; an acceptance whose predecessor someone else superseded meanwhile is refused (`BR-20261128-bz1d` example 3); revising a record that is not Proposed is refused (`revise_only_proposed`) with no business rule stating it; no write rule realizes the Lean compile of `Draft a record in its category's form §1b`; no write rule checks that a record's text and its edges agree (the Business rules field, the Used by line); `check form` can't dry-run accept, abandon or retire. No step of `Review a proposal`, `Revise a proposal`, `Abandon a proposal` or either subfunction was dry-run: only the records were written.
 
 ## Settled since the first draft
 
+- **A shared subfunction holds the drafting** (record keeper, 2026-11-29): `UC-20261128-ezb8: Draft a record in its category's form` (title a candidate), named at `Create a proposal §4` and `Revise a proposal §2`, with the new-term and Lean extensions that were `Create a proposal §4a, §4b` and the three business rules they cited. Settles the Open items on a revision that needs a new term or whose Lean does not compile, and on pulling choosing a word, and drafting, out as shared subfunctions (finding what a proposal invalidates stays Open).
+- **An extension that ends its use case says "the use case succeeds" or "the use case fails"** (record keeper, 2026-11-29; `rework.org` "Actors"): succeeds where the primary actor's goal is delivered, fails where it is not. `Review a proposal §4b` (abandon) and §4c (defer) succeed; `Agree to a proposal §3c` (defer) fails. Settles the Open item on whether a review that abandons ends or fails, and choice of form 7's endings. The agreed deferral at `Review a proposal §4c` now reads "The record keeper defers: the use case succeeds; the proposal stays proposed."
 - **The agent is not part of the recs files** (record keeper, 2026-11-29; `rework.org` line 51): the record keeper operates and configures it, the skills instruct it, and what it does, the record keeper does; the recs files recommend against a record change unbidden but cannot prevent one. `ADR-20261128-6w7y` is restated as `Instruct the record keeper's LLM agent through skills`, option (a).
 - **`BR-20261128-4gs6: The record keeper's agreement makes a proposal stand` is dropped** (record keeper, 2026-11-29): the definitions of `UL-20261015-qzvs: Proposed`, `UL-20261015-x3nr: Accepted` and `UL-20261015-b7wy: Standing record` already say it, and no record can say who may accept, since the agent is the record keeper's. `pbwk §1` is now carried by `Agree to a proposal §3, §5` and those definitions. Settles the old Open item that `4gs6` may restate `Proposed`, and the one on its example 2.
 - **Agreeing to and reviewing a proposal are user goals of their own**, and what only serves a record change is a subfunction (record keeper, 2026-11-28; `rework.org` line 54). So `Create a proposal` ends at the proposal and calls no agreement, and `Agree to a proposal` is a user goal (it was a subfunction; old Open, its level).
@@ -1350,8 +1406,11 @@ What the write rules let through or can't check, as before: a successor of a dif
 - For a retirement, only a write rule guards against overwriting another record keeper's change (finding 14).
 - The service applies `retire` at once; a retirement that goes through a proposal needs the service to hold a pending retirement in a proposal until it is agreed. A service card (`rework-material/todo.md`), not done here.
 - Whether `Validate a proposal against the standing records` should also run, after proposing, at the end of `Create a proposal` (finding 1).
-- Whether a review that abandons "ends" (as drafted, `Review a proposal §4b`) or fails.
 - Asking for a record's second-order effects is subfunction-level (`rework.org` line 54), but only `Review a proposal §3a` names it, so it is not a use case of its own.
-- A revision that needs a new term, or a data description whose Lean does not compile: `Revise a proposal` has neither extension. Pulling "Choose a word for a new concept", and drafting with its invalidated sentences, out of `Create a proposal` and `Revise a proposal` as shared subfunctions (no title drawn).
+- Finding what a proposal invalidates is still said at `Create a proposal §5` and `Revise a proposal §3`, each in a step of its own, not a shared subfunction (no title drawn).
+- `Draft a record in its category's form` has one step in its main success scenario. Cockburn warns that some subfunctions "should never be written" (the clam); this one has extensions of its own, two callers and three business rules, which is his test ("because many other goals use them"), but you have not said whether one step is enough.
+- `Create a proposal §var 4` (the record is a use case, a business rule, … each drafted in its own form) stays on Create, keyed to step 4, which now names the subfunction; the drafting it varies is the subfunction's step 1, and `Revise a proposal §2` drafts any category too. Whether it moves into the subfunction is not decided.
+- `Agree to a proposal §3c` (defer) now fails, as the goal is not delivered, where the agreed deferral wording at `Review a proposal §4c` succeeds; the two deferrals now read differently. Check the verdict.
+- `Review a proposal §4` calls `Agree to a proposal`, whose 3b (abandon) and 3c (defer) now fail; `Review a proposal` has no extension at 4 for the agreement failing, and its own goal is delivered by then. Whether it needs one is not decided.
 - Whether the use case steps keep "the recs files" as their subject now that the agent, which does the work, is outside them (`rework.org` line 48, the black-box rule; line 51). The foreman's view: yes, black-box, since the recs files are what instruct the work. You have not decided.
 - Carried from the last draft, unchanged: your agreement to `Recs files` with the genus "set"; `h8h7`'s exclusion; `2j6n`'s rule line; `qmrt` with no examples; edges from examples to the records they name; the Used by line and the Business rules field against the edges; finding 2 (narrow i2, or settle change 2's open question as (b)); a business rule for `revise_only_proposed`, `identifier_form` and `identifier_unique`; the candidate split from `6w7y`, *Check what the skills make the agent do by evals*; repointing the four citations of `UW-20261014-8c8f` in this change or later (item 9); map Q1, Q2, Q3, Q4, Q7; review Q3; a proposal left Proposed when its record keeper leaves; a record accepted meanwhile that decides the same thing; the service being down; whether a use case may cite an architectural decision; whether `Create a proposal §2a` names `Answer a question the agent raises`; `Recs files` naming parts a change of realization would retire; the successor of `Placement tests`; `docs/vision.org:4`, `:6-7` and `:24-25` (items 7, 8, 12).
