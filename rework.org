@@ -122,6 +122,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 ** Ubiquitous language
 - No fixed rule places a word like "due" (2026-11-26). It is situation dependent, so the agent raises it with the record keeper: as soon as a word takes a second meaning in the same bounded context, it shows every way the word is used there and asks whether that is fine or something should be done about it.
 - =UL-20261015-jvrn: Term= is renamed — a clarification of its title, through =UW-20261014-svb1: Rename a term= — to "Ubiquitous language term", with "UL term" as its short form in prose. Each occurrence of "term" (97 in =docs/=, 58 in =skills/= and =AGENTS.md=) gets a verdict in the sweep.
+- "Falsified sentence" is renamed "Invalidated sentence"; the verb is "invalidate" (record keeper, 2026-11-28). Accepted as =UL-20261128-yyb8: Invalidated sentence=, which supersedes =UL-20261015-wsw6: Falsified sentence=.
 
 ** The user interface in the skills
 - "Cataloged text" goes. The rule reads: NO FAILING TEST ABOUT THE USER INTERFACE WITHOUT THE UI RECORD IT ASSERTS. It reaches everything a UI record holds; "character for character" applies to wording, and a test about layout or style asserts the UI record by its own means.

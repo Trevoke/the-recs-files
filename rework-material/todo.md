@@ -41,18 +41,19 @@ always reaches back to the vision and the stakeholders' interests.
   `jkhk`, `2r7w`; `ADR-20261015-0v6s` Superseded). The change file is
   `rework-material/drafts/change-1-records-in-relate.json`. The replacements
   are held: the old records in `docs/` are replaced use case by use case, and
-  `AGENTS.md` in the skills phase; the falsified-sentence lists stay in
+  `AGENTS.md` in the skills phase; the invalidated-sentence lists stay in
   `drafts/change-1-records-in-relate.md`. Change 3 (retiring `p3cx`) is done, below.
 - Change 2 accepted (record keeper, 2026-11-28) into the records database:
   proposed at stamp 2026-11-28T21:03:16.397111051Z, accepted at stamp 2026-11-28T21:03:21.902715029Z (`zvqv`, `agq7`, `qd7w`, `szsy`,
   `4smt`; `ADR-20261015-nz3v` and `ADR-20261015-70tz` Superseded). The change
   file is `rework-material/drafts/change-2-history-in-the-graph.json`. The
   replacements are held: the old records in `docs/` are replaced use case by
-  use case, and `AGENTS.md` in the skills phase; the falsified-sentence lists
+  use case, and `AGENTS.md` in the skills phase; the invalidated-sentence lists
   stay in `drafts/change-2-history-in-the-graph.md`. The open questions it
   carried remain open (the cut `Name the point of the records on the commit...`
   record; a revision that drops a part another proposal cites; `hqcr`).
 
+- Renamed (record keeper, 2026-11-28): "Falsified sentence" is "Invalidated sentence", and the verb is "invalidate". Proposed at stamp 2026-11-28T23:54:46.291938097Z and accepted at stamp 2026-11-28T23:54:50.121237362Z, written into the records database: `UL-20261128-yyb8: Invalidated sentence`, which supersedes `UL-20261015-wsw6: Falsified sentence`; the change file is `rework-material/drafts/ul-invalidated-sentence.json`. The sweep of the word is done in the drafts; the old records in `docs/`, `AGENTS.md`, the skills and the two accepted records of change 2 that cite `wsw6` (`zvqv`, `qd7w`) hold the old word, listed in the Create `.md`.
 - Create a record drafted: 15 records in
   `rework-material/drafts/use-cases/create/` (the use case, the subfunction
   Agree to a record change, 10 business rules, 2 UI records, an ADR for acting

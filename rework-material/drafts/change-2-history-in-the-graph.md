@@ -2,7 +2,7 @@
 
 Accepted (record keeper, 2026-11-28) into the records database: proposed at stamp 2026-11-28T21:03:16.397111051Z, accepted at stamp 2026-11-28T21:03:21.902715029Z, the five records in one change (`change-2-history-in-the-graph.json`; both splits stand). `ADR-20261015-nz3v` and `ADR-20261015-70tz` are Superseded at the accepting stamp.
 
-The replacements are NOT written. The sentences each record falsifies stay listed in this file, with their wording, and the old records in `docs/` and `AGENTS.md` are replaced use case by use case (the old records) and in the skills phase (`AGENTS.md`), as `rework-material/todo.md` holds. Nothing in `docs/` or `AGENTS.md` changed with this acceptance.
+The replacements are NOT written. The sentences each record invalidates stay listed in this file, with their wording, and the old records in `docs/` and `AGENTS.md` are replaced use case by use case (the old records) and in the skills phase (`AGENTS.md`), as `rework-material/todo.md` holds. Nothing in `docs/` or `AGENTS.md` changed with this acceptance.
 
 Five records, for the record keeper to read: `ADR-20261128-zvqv` (supersedes `ADR-20261015-nz3v: A changed decision is a new record that supersedes the old`), `ADR-20261128-qd7w` (supersedes `ADR-20261015-70tz: A record change is one commit of its own`), `ADR-20261128-szsy`, and two candidate splits, `ADR-20261128-agq7` (from `qd7w`) and `ADR-20261128-4smt` (from `szsy`). The record keeper decides which splits stand.
 
@@ -36,7 +36,7 @@ New identifiers drawn for the splits: `agq7`, `4smt`, each checked unused under 
 From `rework.org`:
 - Line 56, every record is immutable except a proposed one: `zvqv` is narrowed to accepted records; its Context says why a proposed record is not.
 - Line 57, editing a proposed record is revising it, its `recorded_at` becoming the stamp of the revision and no earlier wording kept: `agq7` §Consequences, as a cost accepted. The revising itself is behaviour (below).
-- Line 58, a proposed record that is not accepted is Abandoned: no draft names a status; `agq7`'s "each status it takes" covers it, and the falsified-sentence lists use the word.
+- Line 58, a proposed record that is not accepted is Abandoned: no draft names a status; `agq7`'s "each status it takes" covers it, and the invalidated-sentence lists use the word.
 - Line 152, records changed together share one stamp, and that stamp is the version; no change node and no second numbering: `qd7w`.
 - Line 99, the point of the records is a stamp from Relate's clock, to the nanosecond, carried as a string: `szsy` and `4smt`, and `qd7w` §Consequences ("the point of the records is a stamp").
 - Lines 97-99, the time sits on records and status changes, not on edges: `agq7`.
@@ -65,7 +65,7 @@ Kept, not split:
 - Kept from the earlier cuts (unchanged):
   - `zvqv` (from the first draft), "and never reuse a record's identifier": a rule with no actor and no occasion, already said in `ADR-20261026-77gd: Identify a record by the date it was drafted and four random characters` §Consequences ("keeps his rule that a record's identity is never reused") and in `UL-20261128-x9mt: Abandoned` ("its identifier stays taken"). Whether "never reuse" is a business rule rather than an ADR consequence is open (`rework-material/todo.md`).
   - `zvqv`, "A supersede sweeps the old record's citations to its successors": step 5 of `UW-20261014-wewg: Supersede a record`, to its use case successor.
-  - `zvqv`, "The record keeper no longer decides whether an edit keeps a record's intent, and the agent no longer assesses it": actors and what they do. It is the falsified-sentence list of `zvqv` (below), not its text.
+  - `zvqv`, "The record keeper no longer decides whether an edit keeps a record's intent, and the agent no longer assesses it": actors and what they do. It is the invalidated-sentence list of `zvqv` (below), not its text.
   - `qd7w`, "We will write a proposal in a change of its own, before the change that accepts or rejects it": a sequence. The order is the steps of the use case successors of `UW-20261014-8c8f: Create a record` and `Supersede a record`; the constraint is `BR-20261128-wppm: A record takes at most one status change in a change` in the Create draft, realized by `service/priv/rules/one_status_change_per_change.cypher`, with `BR-20261128-xzqx: A record's status moves from Proposed to Accepted or Abandoned, and from Accepted to Superseded or Retired` as the rule it rests on.
   - `szsy`, "The records as of a point P are the records recorded by P whose latest status change at or before P is Accepted, with their edges to records recorded by P": a business rule, candidate title *The records as of a point are those Accepted at it*. Not drafted.
   - `szsy`, the example "as =2026-11-26T10:14:07.512309826Z=": the spelling of a point where it crosses the boundary, an input/output format, candidate title *A point of the records is written as a UTC timestamp to the nanosecond*. Not drafted. `4smt` keeps the choice to keep nanoseconds and pass a string; the nine digits the service pads to (knowledge base, `Relate's toString on a datetime drops trailing zeros of the fraction, so a nanosecond stamp does not always have nine digits`) are that format's.
@@ -130,7 +130,7 @@ Edges:
 - from §Consequences: uses UL-20261015-aycy (Citation)
 - from §Consequences: uses UL-20261015-yr9q (Clarification)
 - from §Consequences: uses UL-20261026-3m08 (Identifier)
-- from §Consequences: uses UL-20261015-wsw6 (Falsified sentence)
+- from §Consequences: uses UL-20261015-wsw6 (Invalidated sentence)
 - from §Consequences: uses UL-20261015-hw61 (Sweep)
 - from §Consequences: uses UL-20261015-5wrg (Successor)
 - from §Consequences: uses UL-20261015-4pyj (Record change)
@@ -255,7 +255,7 @@ Edges:
 - from §Context: uses UL-20261015-4pyj (Record change)
 - from §Context: uses UL-20261015-0twc (Record)
 - from §Context: uses UL-20261015-5wrg (Successor)
-- from §Context: uses UL-20261015-wsw6 (Falsified sentence)
+- from §Context: uses UL-20261015-wsw6 (Invalidated sentence)
 - from §Decision: uses UL-20261015-4pyj (Record change)
 - from §Decision: uses UL-20261015-0twc (Record)
 - from §Consequences: uses UL-20261015-4pyj (Record change)
@@ -382,7 +382,7 @@ What it carries:
 
 Status: not proposed; removed from this change (OPEN). Every sentence of it is behaviour or an input/output format (where each goes is in `git show 526376a:rework-material/drafts/change-2-history-in-the-graph.md`, unchanged: a step and a variation of the use case successor of `UW-20261015-nkb5: Realize a change to the system`, a business rule or part of that step, and an input/output format for the commit line). Whether any architectural decision remains is open (`rework-material/todo.md`, "How a commit names the point of the records", "Whether naming the point covers skill text in git").
 
-## Sentences each record of this change falsifies, with their replacements
+## Sentences each record of this change invalidates, with their replacements
 
 The quotes are exact, from the files under `docs/` and from `AGENTS.md` as they stand, with their lines. Standing records only: superseded records, plans under `docs/plans/` and knowledge-base entries are left as written. Under `zvqv` itself, a replacement in an accepted record is carried by a successor of that record, so each replacement below is what that successor says; where a use case or feature is being brought into the new shape (`rework-material/drafts/use-cases/`, `dissolve/map.md`), its successor there carries it. None is written before the change is accepted. Where change 1's list (`change-1-records-in-relate.md`) or the Create draft's list already replaces part of a sentence, the replacement here starts from that wording and says so.
 
@@ -443,7 +443,7 @@ marks it Accepted, moves its line out from under `* Proposed` and writes the
 replacements, in a commit of its own.
 ```
 
-"writes the replacements" is what `zvqv` falsifies: a replacement in an accepted record is a successor of it. Replacement: the Create draft's item 5, "accepts the record and its successors in one change", with "a successor for each record that holds a sentence it falsifies" in its first sentence.
+"writes the replacements" is what `zvqv` invalidates: a replacement in an accepted record is a successor of it. Replacement: the Create draft's item 5, "accepts the record and its successors in one change", with "a successor for each record that holds a sentence it invalidates" in its first sentence.
 
 5. `docs/ubiquitous-language/ul-20261015-4pyj-record-change.org`, line 5 (`UL-20261015-4pyj: Record change`):
 
@@ -494,7 +494,7 @@ Replacement: none; the record is retired. A wording that falls short of its inte
    not.
 ```
 
-Replacement: none for §1, §3, §4, §5 and §6; `dissolve/map.md` (the situation framed under `jgec`) keeps §2, naming each citation that would read wrong, as the falsified sentences that `Supersede a record` step 2 finds. Its line in `docs/features.org` (line 9) goes with it.
+Replacement: none for §1, §3, §4, §5 and §6; `dissolve/map.md` (the situation framed under `jgec`) keeps §2, naming each citation that would read wrong, as the invalidated sentences that `Supersede a record` step 2 finds. Its line in `docs/features.org` (line 9) goes with it.
 
 9. `docs/user-workflows/uw-20261014-wewg-supersede-a-record.org` (`UW-20261014-wewg: Supersede a record`), lines 13-15, the success guarantee:
 
@@ -540,7 +540,7 @@ Replacement: none; the extension goes.
 **** 1a1. Clarify a record ([[./uw-20261014-q1yj-clarify-a-record.org][UW-20261014-q1yj: Clarify a record]]); the use case ends
 ```
 
-Replacement: step 8 becomes "Agent supersedes the term's record, and each record that holds a falsified sentence, in one change, and counts again"; extension 1a goes (a definition whose wording falls short is superseded like any other, from step 2).
+Replacement: step 8 becomes "Agent supersedes the term's record, and each record that holds an invalidated sentence, in one change, and counts again"; extension 1a goes (a definition whose wording falls short is superseded like any other, from step 2).
 
 11. `docs/user-workflows/uw-20261014-svb1-rename-a-term.org` (`UW-20261014-svb1: Rename a term`), line 22:
 
@@ -637,9 +637,9 @@ Replacement: the citation of `Clarify a record` goes (the Create draft's item 10
 *** 6. Agent marks the record accepted, moves its line out from under the projection's Proposed heading, and writes the replacements
 ```
 
-"writes the replacements" is `zvqv`'s, as in item 4. Replacement: the Create draft's `UC-20261128-4wsa: Agree to a record change` §4, which accepts every proposed record of the change and supersedes every record it supersedes, the successors of the records that hold a falsified sentence included, in one change.
+"writes the replacements" is `zvqv`'s, as in item 4. Replacement: the Create draft's `UC-20261128-4wsa: Agree to a record change` §4, which accepts every proposed record of the change and supersedes every record it supersedes, the successors of the records that hold an invalidated sentence included, in one change.
 
-Checked and not falsified: `UL-20261015-hw61: Sweep` ("One pass … that carries an agreed change … into every sentence it reaches": a sweep now writes successors, and is still one pass); `UL-20261015-sc9n: Superseded` ("Its text stands as written"); `UL-20261015-qzvs: Proposed` (a proposed record is revised, and is still written for the record keeper's agreement); `ADR-20261026-77gd` §Consequences (an identity never reused, which `zvqv` keeps); `UW-20261014-c2yr` and `UW-20261014-svb1` success guarantees (superseded records stay as written, which they already except); `docs/vision.org` (no word on how a record changes).
+Checked and not invalidated: `UL-20261015-hw61: Sweep` ("One pass … that carries an agreed change … into every sentence it reaches": a sweep now writes successors, and is still one pass); `UL-20261015-sc9n: Superseded` ("Its text stands as written"); `UL-20261015-qzvs: Proposed` (a proposed record is revised, and is still written for the record keeper's agreement); `ADR-20261026-77gd` §Consequences (an identity never reused, which `zvqv` keeps); `UW-20261014-c2yr` and `UW-20261014-svb1` success guarantees (superseded records stay as written, which they already except); `docs/vision.org` (no word on how a record changes).
 
 ### `ADR-20261128-agq7: Keep the history of the records as the time each record was written and a node for each status change`
 
@@ -647,7 +647,7 @@ None. Nothing under `docs/` or in `AGENTS.md` says how a record's status or its 
 
 ### `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own`
 
-These were listed in change 1's `.md` under "Falsified by change 2"; they are `qd7w`'s.
+These were listed in change 1's `.md` under "Invalidated by change 2"; they are `qd7w`'s.
 
 1. `AGENTS.md`, lines 165-166 and 169-170 (after change 1's item 13 and the projection feature's list; the Create draft's item 5 replaces lines 165-170 whole):
 
@@ -678,7 +678,7 @@ A record change is written to the records database under one stamp of its own (`
 
 The order, a proposal before the change that accepts it, is `BR-20261128-wppm: A record takes at most one status change in a change` in the Create draft. "or rejects it" goes with the sentence; "rejects" is `UL-20261128-x9mt: Abandoned`'s to replace, as the Create draft's item 6c does in `ADR-20261015-70tz`.
 
-Checked and not falsified: `ADR-20261026-77gd` §Consequences, lines 24-25 ("each dated by the commit that first added its file": what was done to the numbered records); `ADR-20261015-v56a`, `ADR-20261029-cfj8`, `ADR-20261019-71m6` (commits of the realization and the evals); `AGENTS.md` lines 538-560 (the git index, for the realization); `UW-20261014-c2yr` step 8 and `UW-20261014-svb1` step 6, "in one pass" (one record change under one stamp is one pass; `dissolve/map.md` sends "In one pass" to `qd7w`).
+Checked and not invalidated: `ADR-20261026-77gd` §Consequences, lines 24-25 ("each dated by the commit that first added its file": what was done to the numbered records); `ADR-20261015-v56a`, `ADR-20261029-cfj8`, `ADR-20261019-71m6` (commits of the realization and the evals); `AGENTS.md` lines 538-560 (the git index, for the realization); `UW-20261014-c2yr` step 8 and `UW-20261014-svb1` step 6, "in one pass" (one record change under one stamp is one pass; `dissolve/map.md` sends "In one pass" to `qd7w`).
 
 ### `ADR-20261128-szsy: Take each record change's stamp from Relate's clock, through one clock node`
 

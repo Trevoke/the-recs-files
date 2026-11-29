@@ -2,13 +2,13 @@
 
 Accepted (record keeper, 2026-11-28) into the records database: proposed at stamp 2026-11-28T20:28:50.030331386Z, accepted at stamp 2026-11-28T20:28:52.794120530Z, the seven records in one change (`change-1-records-in-relate.json`). `ADR-20261015-0v6s` is Superseded at the accepting stamp.
 
-The replacements below are NOT written. The sentences each record falsifies stay listed here, with their wording, and the old records in `docs/` and `AGENTS.md` are replaced use case by use case (the old records) and in the skills phase (`AGENTS.md`), as `rework-material/todo.md` holds. Nothing in `docs/` or `AGENTS.md` changed with this acceptance.
+The replacements below are NOT written. The sentences each record invalidates stay listed here, with their wording, and the old records in `docs/` and `AGENTS.md` are replaced use case by use case (the old records) and in the skills phase (`AGENTS.md`), as `rework-material/todo.md` holds. Nothing in `docs/` or `AGENTS.md` changed with this acceptance.
 
 One change: both successors of 0v6s must be written in the same change, since the service refuses a successor to a record no longer Accepted.
 
 The projection question is settled (record keeper, 2026-11-28, option (a)): a projection is a read the service answers and no projection is kept as a file. `ADR-20261128-1kjw` carries the knowledge base alone.
 
-The projection is not an architectural decision (record keeper, 2026-11-28): it is a feature of the system, and the architectural decision is that the records are stored in the graph (`ADR-20261128-0x9q`). The draft `ADR-20261128-vmdx: Answer a projection as a read of the service, and keep none as a file` is removed from this change, in this file and in the `.json`. Its behaviour lands in the use case and spokes outlined in the report (a use case for reading a category's records, and its UI record); nothing of that is drafted yet, since the form of a use case is not agreed. The sentences the projection decision falsifies are kept further down this file, and now fall to that projection feature, not to any record of this change.
+The projection is not an architectural decision (record keeper, 2026-11-28): it is a feature of the system, and the architectural decision is that the records are stored in the graph (`ADR-20261128-0x9q`). The draft `ADR-20261128-vmdx: Answer a projection as a read of the service, and keep none as a file` is removed from this change, in this file and in the `.json`. Its behaviour lands in the use case and spokes outlined in the report (a use case for reading a category's records, and its UI record); nothing of that is drafted yet, since the form of a use case is not agreed. The sentences the projection decision invalidates are kept further down this file, and now fall to that projection feature, not to any record of this change.
 
 Revised 2026-11-28 after the record keeper read the change (kept in this redraft):
 - `0x9q`'s context is that the records form a graph, and the trade-offs of where and how to store it: Relate, as opposed to plain text, the previous version having been a graph stored in plain text. Where a project keeps its records database is the project's to decide; the recs files only recommend keeping it apart (`rework.org`).
@@ -473,9 +473,9 @@ What changed from the last draft:
 - Consequences: "The service's concurrency and parallelism are built from OTP's processes, supervisors and GenServers" restated the decision, and is gone. Added: `relate serve` started under a supervisor that restarts it (which Relate ships nothing to do); the Erlang runtime on every host that runs the service; boltx at 0.0.6, a risk accepted; the embedding model in the service's process through Bumblebee with Nx on EXLA, which compiles with g++ on first install and runs natively on Linux and macOS only, so no Windows, accepted for now. "Whoever changes the service works in Elixir" is kept.
 - Edges: §Context uses UL-20261015-5dhq (Record keeper) for "the record keeper's view". The cite of `dpfk` §Decision is kept; the cite of `gqnp` is gone with it (record keeper, 2026-11-28), and "answers every read" is "answers the reads its clients send it".
 
-## Sentences the projection feature falsifies, with their replacements
+## Sentences the projection feature invalidates, with their replacements
 
-These fall to the projection feature, not to this change. They were listed for the removed `ADR-20261128-vmdx`; no record of this change falsifies them now, and none is replaced when this change is accepted. Each is replaced in the change that brings in the projection feature's records (the read use case and its spokes), or in the successor that dissolves the feature or user workflow that holds it (see `dissolve/map.md`). The wording below stands as the candidate replacement, unchanged except where the two-tier UL read (record keeper, 2026-11-28) changes it.
+These fall to the projection feature, not to this change. They were listed for the removed `ADR-20261128-vmdx`; no record of this change invalidates them now, and none is replaced when this change is accepted. Each is replaced in the change that brings in the projection feature's records (the read use case and its spokes), or in the successor that dissolves the feature or user workflow that holds it (see `dissolve/map.md`). The wording below stands as the candidate replacement, unchanged except where the two-tier UL read (record keeper, 2026-11-28) changes it.
 
 Decision (record keeper, 2026-11-28, option (a)): a projection is a read the service answers, the record names of one category's standing records, or of its proposed records when asked for them; no projection is kept as a file. The quotes are exact, from the files under `docs/` and from `AGENTS.md` as they stand. A record that changes a requirement or a step is superseded (see change 2); the replacement wording below is what its successor carries, and the old file keeps its text. The replacements for the wording about a record being "a file" are the other items of this change's list (`ADR-20261128-0x9q`), not this one: they are left as the old text has them.
 
@@ -551,7 +551,7 @@ Replacement:
 
 ```
 ** Success guarantee
-The record is written in a file of its own, and every sentence it falsifies
+The record is written in a file of its own, and every sentence it invalidates
 is replaced.
 ```
 
@@ -564,7 +564,7 @@ Line 19, §3:
 Replacement §3:
 
 ```
-*** 3. Agent drafts the record in its category's form and writes it as proposed, and finds every sentence the record falsifies, with the wording that replaces it
+*** 3. Agent drafts the record in its category's form and writes it as proposed, and finds every sentence the record invalidates, with the wording that replaces it
 ```
 
 Line 22, §6:
@@ -579,7 +579,7 @@ Replacement §6:
 *** 6. Agent marks the record accepted and writes the replacements
 ```
 
-Line 34, 4b1 (beyond the two sections named in the question; the decision falsifies it too):
+Line 34, 4b1 (beyond the two sections named in the question; the decision invalidates it too):
 
 ```
 **** 4b1. Agent marks the record rejected and removes its line from the projection; the use case ends
@@ -593,7 +593,7 @@ Replacement 4b1:
 
 ### `UW-20261014-wewg: Supersede a record`
 
-`docs/user-workflows/uw-20261014-wewg-supersede-a-record.org`, lines 12-15, success guarantee (also falsified):
+`docs/user-workflows/uw-20261014-wewg-supersede-a-record.org`, lines 12-15, success guarantee (also invalidated):
 
 ```
 ** Success guarantee
@@ -620,7 +620,7 @@ Line 18, §2:
 Replacement §2:
 
 ```
-*** 2. Agent drafts the successor and writes it as proposed, and finds every sentence the change falsifies, with the wording that replaces it
+*** 2. Agent drafts the successor and writes it as proposed, and finds every sentence the change invalidates, with the wording that replaces it
 ```
 
 Line 21, §5:
@@ -635,7 +635,7 @@ Replacement §5:
 *** 5. Agent marks the successor accepted, sets the old record's status, and sweeps the old record's citations
 ```
 
-Line 37, 3b1 (also falsified):
+Line 37, 3b1 (also invalidated):
 
 ```
 **** 3b1. Agent marks the successor rejected and removes its line from the projection; the use case ends
@@ -649,7 +649,7 @@ Replacement 3b1:
 
 ### `UW-20261014-zb7e: Retire a record`
 
-`docs/user-workflows/uw-20261014-zb7e-retire-a-record.org`, lines 13-16, success guarantee (also falsified):
+`docs/user-workflows/uw-20261014-zb7e-retire-a-record.org`, lines 13-16, success guarantee (also invalidated):
 
 ```
 ** Success guarantee
@@ -825,7 +825,7 @@ Replacement (the "committed alone" wording belongs to change 2's list, left as i
 ```
 A new record is written to its file with `:STATUS: Proposed`, committed alone,
 and then shown to the record keeper with every
-sentence it falsifies and the wording that replaces each: they agree to a file
+sentence it invalidates and the wording that replaces each: they agree to a file
 that exists. Nothing stands before they agree. Accepting it, once they have,
 marks it Accepted and writes the
 replacements, in a commit of its own.
@@ -845,7 +845,7 @@ record you are about to open, or have just opened, is cited the same way, by
 the record name its projection gives.
 ```
 
-### Other sentences the decision falsifies
+### Other sentences the decision invalidates
 
 `docs/vision.org`, lines 5-7:
 
@@ -901,11 +901,11 @@ Replacement: none; both hold under (a), since AGENTS.md still names the projecti
 
 Plans under `docs/plans/` are left as written (`ADR-20261015-engp`).
 
-## Sentences each record of this change falsifies, with their replacements
+## Sentences each record of this change invalidates, with their replacements
 
 The quotes are exact, from the files under `docs/` and from `AGENTS.md` as they stand, with their lines. Standing records only: superseded records, plans under `docs/plans/` (`ADR-20261015-engp`) and knowledge-base entries (sources and analysis) are left as written. A replacement in an accepted record is carried by its successor (see change 2); the old file keeps its text. Where the projection feature's list above already replaces part of a sentence, the replacement here starts from that wording and says so.
 
-Attribution: `ADR-20261128-0x9q` no longer decides that git holds no records, so it falsifies only what says a record is a file, an org heading or drawer, or an org link, or is read from disk. What says the store is embedded falls to `ADR-20261128-bt47` (`relate serve` as the one writer); what lists the embedded recs-db's commands, which read the store themselves, falls to `ADR-20261128-jkhk` (recs-db is an HTTP client of the service; `gqnp`, which first held it, is dropped, since reads are not restricted to the service). Both were `dpfk`'s before the split, and `dpfk` itself now falsifies none. What says a record change is a commit falls to change 2, whose `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own` supersedes `ADR-20261015-70tz: A record change is one commit of its own`; those sentences are listed last, under change 2, and are not replaced when this change is accepted.
+Attribution: `ADR-20261128-0x9q` no longer decides that git holds no records, so it invalidates only what says a record is a file, an org heading or drawer, or an org link, or is read from disk. What says the store is embedded falls to `ADR-20261128-bt47` (`relate serve` as the one writer); what lists the embedded recs-db's commands, which read the store themselves, falls to `ADR-20261128-jkhk` (recs-db is an HTTP client of the service; `gqnp`, which first held it, is dropped, since reads are not restricted to the service). Both were `dpfk`'s before the split, and `dpfk` itself now invalidates none. What says a record change is a commit falls to change 2, whose `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own` supersedes `ADR-20261015-70tz: A record change is one commit of its own`; those sentences are listed last, under change 2, and are not replaced when this change is accepted.
 
 Counts: `0x9q` 31 items (21 in `AGENTS.md`, 10 records under `docs/`; 39 sentences or examples in all), 3 of them with no replacement yet (items 7, 12, 22); `1kjw` 0; `bt47` 1; `dpfk` 0 (its 2 moved, one to `bt47`, one to `jkhk`); `dwfj` 0; `jkhk` 1; `2r7w` 0; change 2: listed in `change-2-history-in-the-graph.md` (`qd7w` 2, `zvqv` 17).
 
@@ -1021,7 +1021,7 @@ Replacement (this list's words only; "committed alone" left for change 2):
 
 ```
 A new record is written to the records database as Proposed, committed alone,
-and then shown to the record keeper with every sentence it falsifies and the
+and then shown to the record keeper with every sentence it invalidates and the
 wording that replaces each: they agree to a record that exists.
 ```
 
@@ -1158,7 +1158,7 @@ sweep of a withdrawn record's identifier finds the links to it as it finds
 its citations. A projection keeps its own line form.
 ```
 
-Replacement: none yet. A record has no file, a citation is an edge, and a successor has an edge to each record it supersedes, so the decision is falsified whole; whether it is retired or superseded by a record on how a record's text writes a reference is open (item 7).
+Replacement: none yet. A record has no file, a citation is an edge, and a successor has an edge to each record it supersedes, so the decision is invalidated whole; whether it is retired or superseded by a record on how a record's text writes a reference is open (item 7).
 
 23. `ADR-20261026-77gd: Identify a record by the date it was drafted and four random characters`, `docs/architectural-decisions/adr-20261026-77gd-identify-a-record-by-the-date-it-was-drafted-and-four-random-characters.org`, lines 17-18, §Decision:
 
@@ -1348,7 +1348,7 @@ Replacement §10:
     refers to what it quotes, set in a code block.
 ```
 
-29. `UW-20261014-8c8f: Create a record`, `docs/user-workflows/uw-20261014-8c8f-create-a-record.org`, lines 14-15, success guarantee (after the projection feature's list: "The record is written in a file of its own, and every sentence it falsifies is replaced."):
+29. `UW-20261014-8c8f: Create a record`, `docs/user-workflows/uw-20261014-8c8f-create-a-record.org`, lines 14-15, success guarantee (after the projection feature's list: "The record is written in a file of its own, and every sentence it invalidates is replaced."):
 
 ```
 The record is written in a file of its own and listed in its category's
@@ -1359,7 +1359,7 @@ Replacement:
 
 ```
 The record is written in the records database, and every sentence it
-falsifies is replaced.
+invalidates is replaced.
 ```
 
 30. `UL-20261026-3m08: Identifier`, `docs/ubiquitous-language/ul-20261026-3m08-identifier.org`, lines 6-7 (after the projection feature's list: "A record's file, heading and every citation of it carry it."):
@@ -1392,7 +1392,7 @@ after its identifier.
 
 In `docs/`, the 10 records hold 18 places: `y9zt` 2, `77gd` 2, `dytn` 2, `bwyc` 1, `tacr` 3, `jtb9` 2, `1mkt` 3, `Create a record` 1, `Identifier` 1, `Title` 1.
 
-Checked and not falsified: `docs/vision.org` (no word on how records are stored); `ADR-20261015-v56a`, `ADR-20261029-cfj8` and `ADR-20261019-71m6` (repositories and commits of the realization and the evals, not of records); `F-20261014-cjkm §3`, `F-20261015-gj2j`, `F-20261027-v2mt §6` and `F-20261014-0ymh §4` (searching records and code, which the records database also allows); `UL-20261015-aycy: Citation` ("a heading of the knowledge base", which stays org); `AGENTS.md` lines 495-535 (the knowledge base and comments) and 538-560 (the git index and worktrees, which are about the realization).
+Checked and not invalidated: `docs/vision.org` (no word on how records are stored); `ADR-20261015-v56a`, `ADR-20261029-cfj8` and `ADR-20261019-71m6` (repositories and commits of the realization and the evals, not of records); `F-20261014-cjkm §3`, `F-20261015-gj2j`, `F-20261027-v2mt §6` and `F-20261014-0ymh §4` (searching records and code, which the records database also allows); `UL-20261015-aycy: Citation` ("a heading of the knowledge base", which stays org); `AGENTS.md` lines 495-535 (the knowledge base and comments) and 538-560 (the git index and worktrees, which are about the realization).
 
 ### `ADR-20261128-1kjw: Write the knowledge base in org`
 
@@ -1406,7 +1406,7 @@ None. The knowledge base was written in org under `ADR-20261015-0v6s` and still 
 This project uses an embedded property-graph database powered by Relate (`.relate_recs.rl`) for fast queriability, native Lucene full-text search, and local vector embeddings.
 ```
 
-"Embedded" is what `relate serve` as the one writer falsifies: the store is opened by a process of its own, not inside recs-db. Replacement (`rework.org`: a project's `AGENTS.md` says only where its service is; the address is recs-db's default; "served by the records service" rests on `dpfk` and the HTTP address on `jkhk`; "only through the service" is dropped with `gqnp`, since a project may read the records by other means):
+"Embedded" is what `relate serve` as the one writer invalidates: the store is opened by a process of its own, not inside recs-db. Replacement (`rework.org`: a project's `AGENTS.md` says only where its service is; the address is recs-db's default; "served by the records service" rests on `dpfk` and the HTTP address on `jkhk`; "only through the service" is dropped with `gqnp`, since a project may read the records by other means):
 
 ```
 This project's records are in a records database served by the records service at `http://127.0.0.1:4790`.
@@ -1414,7 +1414,7 @@ This project's records are in a records database served by the records service a
 
 ### `ADR-20261128-dpfk: Manage concurrent access to the records through a service we ship`
 
-None since the split: its two items moved to `bt47` (item 1) and `jkhk` (item 1). Checked and not falsified: nothing under `docs/` names how the records are reached, or by how many writers.
+None since the split: its two items moved to `bt47` (item 1) and `jkhk` (item 1). Checked and not invalidated: nothing under `docs/` names how the records are reached, or by how many writers.
 
 ### `ADR-20261128-dwfj: Hold the write rules in the records service`
 
@@ -1436,9 +1436,9 @@ The `http://` address in `bt47`'s replacement rests on this record.
 
 None. No record or line of `AGENTS.md` names the language of the service. (`bin/recs-db` is the Python tool `jkhk`'s item 1 covers; `2r7w` decides the service, not recs-db.)
 
-### Falsified by change 2, not by this change
+### Invalidated by change 2, not by this change
 
-What says a record change is a commit is `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own`'s, and what says a record is clarified, or that a replacement is written into an accepted record, is `ADR-20261128-zvqv: Every change to an accepted record supersedes it`'s. Both lists, with their quotes and replacements, are in `change-2-history-in-the-graph.md`, "Sentences each record of this change falsifies"; they are replaced when change 2 is accepted, not with this change.
+What says a record change is a commit is `ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own`'s, and what says a record is clarified, or that a replacement is written into an accepted record, is `ADR-20261128-zvqv: Every change to an accepted record supersedes it`'s. Both lists, with their quotes and replacements, are in `change-2-history-in-the-graph.md`, "Sentences each record of this change invalidates"; they are replaced when change 2 is accepted, not with this change.
 
 The sentence found in change 2 itself, `qd7w` §Context's "Git holds no records, so no commit marks when the truth changed", is gone from the redraft of 2026-11-28: `qd7w`'s Context now rests on this change's `0x9q` §Consequences ("no editor, diff or git history shows it") and `dpfk` §Decision. The candidate wording that stood here is not used (`change-2-history-in-the-graph.md`, "Dropped").
 
