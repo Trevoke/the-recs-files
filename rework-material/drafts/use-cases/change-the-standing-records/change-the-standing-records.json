@@ -172,7 +172,7 @@
     "id": "UC-20261128-gbqx",
     "kind": "UC",
     "title": "Create a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the record proposed, with a successor proposed for each record that holds a sentence it invalidates.\n\n** Stakeholders and interests\n- i1. Record keeper – wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the recs files what is to be recorded.\n2. The recs files place it in a category by the placement tests.\n3. The recs files validate that no standing record already decides it.\n4. The recs files _draft the record in its category's form_.\n5. The recs files find each sentence it invalidates, with the wording that replaces it.\n6. The recs files propose the record, with a successor for each record that holds an invalidated sentence.\n\n** Extensions\n2a. The placement tests do not settle the category:\n    2a1. The recs files show the record keeper what each test found.\n    2a2. The record keeper picks the category; continue at 3.\n3a. A standing record already decides it: the recs files show the record keeper that record; the use case fails.\n6a. A record the proposal supersedes no longer stands:\n    6a1. The recs files refuse the proposal, naming the record and the change that took it out of standing; back to 3.\n6b. A write rule refuses the proposal:\n    6b1. The recs files tell the record keeper each rule that refused it and what it found; back to 4.\n\n** Technology and data variations\nvar 4. The record is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.\n\n** Business rules\n- 3: `BR-20261128-5hxk: Only standing records count in a decision`\n- 5: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 6a1: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 6b1: `BR-20261128-2j6n: No citation joins a missing record or section`; `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the record proposed, with a successor proposed for each record that holds a sentence it invalidates.\n\n** Stakeholders and interests\n- i1. Record keeper – wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the agent what is to be recorded.\n2. The agent places it in a category by the placement tests.\n3. The agent validates that no standing record already decides it.\n4. The agent _drafts the record in its category's form_.\n5. The agent finds each sentence it invalidates, with the wording that replaces it.\n6. The agent proposes the record, with a successor for each record that holds an invalidated sentence.\n\n** Extensions\n2a. The placement tests do not settle the category:\n    2a1. The agent shows the record keeper what each test found.\n    2a2. The record keeper picks the category; continue at 3.\n3a. A standing record already decides it: the agent shows the record keeper that record; the use case fails.\n6a. A record the proposal supersedes no longer stands:\n    6a1. The recs files refuse the proposal.\n    6a2. The agent names the record and the change that took it out of standing; back to 3.\n6b. A write rule refuses the proposal:\n    6b1. The agent tells the record keeper each rule that refused it and what it found; back to 4.\n\n** Technology and data variations\nvar 4. The record is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.\n\n** Business rules\n- 3: `BR-20261128-5hxk: Only standing records count in a decision`\n- 5: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 6a1: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 6b1: `BR-20261128-2j6n: No citation joins a missing record or section`; `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -196,32 +196,32 @@
       {
         "kind": "Step",
         "key": "1",
-        "text": "The record keeper tells the recs files what is to be recorded."
+        "text": "The record keeper tells the agent what is to be recorded."
       },
       {
         "kind": "Step",
         "key": "2",
-        "text": "The recs files place it in a category by the placement tests."
+        "text": "The agent places it in a category by the placement tests."
       },
       {
         "kind": "Step",
         "key": "3",
-        "text": "The recs files validate that no standing record already decides it."
+        "text": "The agent validates that no standing record already decides it."
       },
       {
         "kind": "Step",
         "key": "4",
-        "text": "The recs files _draft the record in its category's form_."
+        "text": "The agent _drafts the record in its category's form_."
       },
       {
         "kind": "Step",
         "key": "5",
-        "text": "The recs files find each sentence it invalidates, with the wording that replaces it."
+        "text": "The agent finds each sentence it invalidates, with the wording that replaces it."
       },
       {
         "kind": "Step",
         "key": "6",
-        "text": "The recs files propose the record, with a successor for each record that holds an invalidated sentence."
+        "text": "The agent proposes the record, with a successor for each record that holds an invalidated sentence."
       },
       {
         "kind": "Extension",
@@ -231,7 +231,7 @@
       {
         "kind": "Step",
         "key": "2a1",
-        "text": "The recs files show the record keeper what each test found."
+        "text": "The agent shows the record keeper what each test found."
       },
       {
         "kind": "Step",
@@ -241,7 +241,7 @@
       {
         "kind": "Extension",
         "key": "3a",
-        "text": "A standing record already decides it: the recs files show the record keeper that record; the use case fails."
+        "text": "A standing record already decides it: the agent shows the record keeper that record; the use case fails."
       },
       {
         "kind": "Extension",
@@ -251,7 +251,12 @@
       {
         "kind": "Step",
         "key": "6a1",
-        "text": "The recs files refuse the proposal, naming the record and the change that took it out of standing; back to 3."
+        "text": "The recs files refuse the proposal."
+      },
+      {
+        "kind": "Step",
+        "key": "6a2",
+        "text": "The agent names the record and the change that took it out of standing; back to 3."
       },
       {
         "kind": "Extension",
@@ -261,7 +266,7 @@
       {
         "kind": "Step",
         "key": "6b1",
-        "text": "The recs files tell the record keeper each rule that refused it and what it found; back to 4."
+        "text": "The agent tells the record keeper each rule that refused it and what it found; back to 4."
       },
       {
         "kind": "Variation",
@@ -307,7 +312,17 @@
         "from": "6b1"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "6b1"
+      },
+      {
         "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "1"
       },
@@ -322,7 +337,17 @@
         "from": "2"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
         "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "3"
       },
@@ -343,7 +368,17 @@
         "from": "4"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
         "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "5"
       },
@@ -363,6 +398,11 @@
         "from": "6"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
         "to": "UL-20261015-es61",
         "rel": "USES",
         "from": "2a"
@@ -378,6 +418,11 @@
         "from": "3a"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "3a"
+      },
+      {
         "to": "UL-20261015-b7wy",
         "rel": "USES",
         "from": "6a"
@@ -386,6 +431,16 @@
         "to": "UL-20261128-2rd1",
         "rel": "USES",
         "from": "6a"
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "2a1"
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "6a2"
       },
       {
         "to": "UL-20261128-h0vf",
@@ -402,7 +457,7 @@
     "id": "UC-20261128-d79g",
     "kind": "UC",
     "title": "Review a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal.\n2. The recs files _validate the proposal against the standing records_.\n3. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper _agrees to the proposal_.\n\n** Extensions\n2a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n3a. The record keeper asks for a record's second-order effects: the recs files show what changes because of it, and what changes because of that; continue at 4.\n4a. The record keeper _revises the proposal_; back to 2.\n4b. The record keeper _abandons the proposal_; the use case succeeds.\n4c. The record keeper defers: the use case succeeds; the proposal stays proposed.\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal.\n2. The recs files _validate the proposal against the standing records_.\n3. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper _agrees to the proposal_.\n\n** Extensions\n2a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n3a. The record keeper asks for a record's second-order effects: the agent shows what changes because of it, and what changes because of that; continue at 4.\n4a. The record keeper _revises the proposal_; back to 2.\n4b. The record keeper _abandons the proposal_; the use case succeeds.\n4c. The record keeper defers: the use case succeeds; the proposal stays proposed.\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -427,7 +482,7 @@
       {
         "kind": "Step",
         "key": "1",
-        "text": "The record keeper asks the recs files for a proposal."
+        "text": "The record keeper asks the agent for a proposal."
       },
       {
         "kind": "Step",
@@ -437,7 +492,7 @@
       {
         "kind": "Step",
         "key": "3",
-        "text": "The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement."
+        "text": "The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement."
       },
       {
         "kind": "Step",
@@ -452,7 +507,7 @@
       {
         "kind": "Extension",
         "key": "3a",
-        "text": "The record keeper asks for a record's second-order effects: the recs files show what changes because of it, and what changes because of that; continue at 4."
+        "text": "The record keeper asks for a record's second-order effects: the agent shows what changes because of it, and what changes because of that; continue at 4."
       },
       {
         "kind": "Extension",
@@ -482,6 +537,11 @@
         "from": "1"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
         "to": "UC-20261128-e9d1",
         "rel": "CALLS",
         "sections": [],
@@ -499,6 +559,11 @@
       },
       {
         "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "3"
       },
@@ -531,6 +596,11 @@
       },
       {
         "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "3a"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "3a"
       },
@@ -579,7 +649,7 @@
     "id": "UC-20261128-pswg",
     "kind": "UC",
     "title": "Revise a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal holds the revised records, with a successor proposed for each record that holds a sentence they invalidate.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.\n\n** Main success scenario\n1. The record keeper tells the recs files what to change in the proposal.\n2. The recs files _draft a record in its category's form_ for each record the record keeper changes.\n3. The recs files find each sentence the proposal now invalidates, with the wording that replaces it.\n4. The recs files revise the proposal, with a successor for each record that holds an invalidated sentence.\n\n** Extensions\n4a. A record the proposal supersedes no longer stands: the recs files _validate the proposal against the standing records_; back to 1.\n4b. A write rule refuses the revision:\n    4b1. The recs files tell the record keeper each rule that refused it and what it found; back to 2.\n\n** Business rules\n- 3: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 4a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 4b1: `BR-20261128-2j6n: No citation joins a missing record or section`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal holds the revised records, with a successor proposed for each record that holds a sentence they invalidate.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.\n\n** Main success scenario\n1. The record keeper tells the agent what to change in the proposal.\n2. The agent _drafts a record in its category's form_ for each record the record keeper changes.\n3. The agent finds each sentence the proposal now invalidates, with the wording that replaces it.\n4. The agent revises the proposal, with a successor for each record that holds an invalidated sentence.\n\n** Extensions\n4a. A record the proposal supersedes no longer stands: the recs files _validate the proposal against the standing records_; back to 1.\n4b. A write rule refuses the revision:\n    4b1. The agent tells the record keeper each rule that refused it and what it found; back to 2.\n\n** Business rules\n- 3: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 4a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 4b1: `BR-20261128-2j6n: No citation joins a missing record or section`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -598,22 +668,22 @@
       {
         "kind": "Step",
         "key": "1",
-        "text": "The record keeper tells the recs files what to change in the proposal."
+        "text": "The record keeper tells the agent what to change in the proposal."
       },
       {
         "kind": "Step",
         "key": "2",
-        "text": "The recs files _draft a record in its category's form_ for each record the record keeper changes."
+        "text": "The agent _drafts a record in its category's form_ for each record the record keeper changes."
       },
       {
         "kind": "Step",
         "key": "3",
-        "text": "The recs files find each sentence the proposal now invalidates, with the wording that replaces it."
+        "text": "The agent finds each sentence the proposal now invalidates, with the wording that replaces it."
       },
       {
         "kind": "Step",
         "key": "4",
-        "text": "The recs files revise the proposal, with a successor for each record that holds an invalidated sentence."
+        "text": "The agent revises the proposal, with a successor for each record that holds an invalidated sentence."
       },
       {
         "kind": "Extension",
@@ -628,7 +698,7 @@
       {
         "kind": "Step",
         "key": "4b1",
-        "text": "The recs files tell the record keeper each rule that refused it and what it found; back to 2."
+        "text": "The agent tells the record keeper each rule that refused it and what it found; back to 2."
       }
     ],
     "cites": [
@@ -651,12 +721,22 @@
         "from": "4b1"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "4b1"
+      },
+      {
         "to": "UL-20261015-5dhq",
         "rel": "USES",
         "from": "1"
       },
       {
         "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "1"
       },
@@ -677,7 +757,17 @@
         "from": "2"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
         "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "3"
       },
@@ -693,6 +783,11 @@
       },
       {
         "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "4"
       },
@@ -720,7 +815,7 @@
     "id": "UC-20261128-4wsa",
     "kind": "UC",
     "title": "Agree to a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nEvery record of the proposal stands, and every record it supersedes is superseded, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal to agree to.\n2. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The recs files _validate the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper _revises the proposal_; back to 2.\n3b. The record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case fails; the proposal stays proposed.\n4a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n5a. A record the proposal supersedes no longer stands: back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The recs files tell the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n\n** Business rules\n- 5a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 5b1: `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nEvery record of the proposal stands, and every record it supersedes is superseded, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal to agree to.\n2. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The recs files _validate the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper _revises the proposal_; back to 2.\n3b. The record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case fails; the proposal stays proposed.\n4a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n5a. A record the proposal supersedes no longer stands: back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The agent tells the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n\n** Business rules\n- 5a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 5b1: `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -745,12 +840,12 @@
       {
         "kind": "Step",
         "key": "1",
-        "text": "The record keeper asks the recs files for a proposal to agree to."
+        "text": "The record keeper asks the agent for a proposal to agree to."
       },
       {
         "kind": "Step",
         "key": "2",
-        "text": "The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement."
+        "text": "The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement."
       },
       {
         "kind": "Step",
@@ -805,7 +900,7 @@
       {
         "kind": "Step",
         "key": "5b1",
-        "text": "The recs files tell the record keeper each rule that refused it and what it found."
+        "text": "The agent tells the record keeper each rule that refused it and what it found."
       },
       {
         "kind": "Step",
@@ -833,6 +928,11 @@
         "from": "5b1"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "5b1"
+      },
+      {
         "to": "UL-20261015-5dhq",
         "rel": "USES",
         "from": "1"
@@ -843,12 +943,22 @@
         "from": "1"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
         "to": "UL-20261128-yyb8",
         "rel": "USES",
         "from": "2"
       },
       {
         "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "2"
       },
@@ -967,7 +1077,7 @@
     "id": "UC-20261128-va65",
     "kind": "UC",
     "title": "Abandon a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nEvery record of the proposal is Abandoned.\n\n** Stakeholders and interests\n- i1. Record keeper – wants a proposal they will not agree to closed, so that it never stands.\n\n** Main success scenario\n1. The record keeper tells the recs files which proposal to abandon.\n2. The recs files mark every record of the proposal Abandoned.\n\n** Extensions\n2a. A write rule refuses it: the recs files tell the record keeper each rule that refused it and what it found; the use case fails.\n\n** Business rules\n- 2a: `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nEvery record of the proposal is Abandoned.\n\n** Stakeholders and interests\n- i1. Record keeper – wants a proposal they will not agree to closed, so that it never stands.\n\n** Main success scenario\n1. The record keeper tells the agent which proposal to abandon.\n2. The recs files mark every record of the proposal Abandoned.\n\n** Extensions\n2a. A write rule refuses it: the agent tells the record keeper each rule that refused it and what it found; the use case fails.\n\n** Business rules\n- 2a: `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -986,7 +1096,7 @@
       {
         "kind": "Step",
         "key": "1",
-        "text": "The record keeper tells the recs files which proposal to abandon."
+        "text": "The record keeper tells the agent which proposal to abandon."
       },
       {
         "kind": "Step",
@@ -996,7 +1106,7 @@
       {
         "kind": "Extension",
         "key": "2a",
-        "text": "A write rule refuses it: the recs files tell the record keeper each rule that refused it and what it found; the use case fails."
+        "text": "A write rule refuses it: the agent tells the record keeper each rule that refused it and what it found; the use case fails."
       }
     ],
     "cites": [
@@ -1013,12 +1123,22 @@
         "from": "2a"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
         "to": "UL-20261015-5dhq",
         "rel": "USES",
         "from": "1"
       },
       {
         "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "1"
       },
@@ -1045,7 +1165,7 @@
     "id": "UC-20261128-e9d1",
     "kind": "UC",
     "title": "Validate a proposal against the standing records",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Used by\n`UC-20261128-d79g §2: Review a proposal`; `UC-20261128-pswg §4a: Revise a proposal`; `UC-20261128-4wsa §4: Agree to a proposal`\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Main success scenario\n1. The recs files validate that each record the proposal supersedes still stands.\n2. The recs files validate that the proposal holds a successor for each record that holds a sentence it invalidates.\n\n** Extensions\n1a. A record the proposal supersedes no longer stands:\n    1a1. The recs files name the record and the change that took it out of standing.\n    1a2. The recs files validate that no standing record already decides what the proposal records; the use case fails.\n2a. A sentence the proposal invalidates has no successor in it:\n    2a1. The recs files name the invalidated sentence and the record that holds it; the use case fails.\n\n** Business rules\n- 2: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 1a1: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 1a2: `BR-20261128-5hxk: Only standing records count in a decision`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Used by\n`UC-20261128-d79g §2: Review a proposal`; `UC-20261128-pswg §4a: Revise a proposal`; `UC-20261128-4wsa §4: Agree to a proposal`\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Main success scenario\n1. The recs files validate that each record the proposal supersedes still stands.\n2. The agent validates that the proposal holds a successor for each record that holds a sentence it invalidates.\n\n** Extensions\n1a. A record the proposal supersedes no longer stands:\n    1a1. The agent names the record and the change that took it out of standing.\n    1a2. The agent validates that no standing record already decides what the proposal records; the use case fails.\n2a. A sentence the proposal invalidates has no successor in it:\n    2a1. The agent names the invalidated sentence and the record that holds it; the use case fails.\n\n** Business rules\n- 2: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n- 1a1: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 1a2: `BR-20261128-5hxk: Only standing records count in a decision`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -1062,7 +1182,7 @@
       {
         "kind": "Step",
         "key": "2",
-        "text": "The recs files validate that the proposal holds a successor for each record that holds a sentence it invalidates."
+        "text": "The agent validates that the proposal holds a successor for each record that holds a sentence it invalidates."
       },
       {
         "kind": "Extension",
@@ -1072,12 +1192,12 @@
       {
         "kind": "Step",
         "key": "1a1",
-        "text": "The recs files name the record and the change that took it out of standing."
+        "text": "The agent names the record and the change that took it out of standing."
       },
       {
         "kind": "Step",
         "key": "1a2",
-        "text": "The recs files validate that no standing record already decides what the proposal records; the use case fails."
+        "text": "The agent validates that no standing record already decides what the proposal records; the use case fails."
       },
       {
         "kind": "Extension",
@@ -1087,7 +1207,7 @@
       {
         "kind": "Step",
         "key": "2a1",
-        "text": "The recs files name the invalidated sentence and the record that holds it; the use case fails."
+        "text": "The agent names the invalidated sentence and the record that holds it; the use case fails."
       }
     ],
     "cites": [
@@ -1101,6 +1221,11 @@
         "to": "BR-20261128-bz1d",
         "rel": "CITES",
         "sections": [],
+        "from": "1a1"
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
         "from": "1a1"
       },
       {
@@ -1135,12 +1260,22 @@
         "from": "2"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
         "to": "UL-20261015-b7wy",
         "rel": "USES",
         "from": "1a"
       },
       {
         "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "1a2"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "1a2"
       },
@@ -1156,6 +1291,11 @@
       },
       {
         "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "2a1"
+      },
+      {
+        "to": "UL-20261015-3h0t",
         "rel": "USES",
         "from": "2a1"
       },
@@ -1193,7 +1333,7 @@
     "id": "UC-20261128-ezb8",
     "kind": "UC",
     "title": "Draft a record in its category's form",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Used by\n`UC-20261128-gbqx §4: Create a proposal`; `UC-20261128-pswg §2: Revise a proposal`\n\n** Main success scenario\n1. The recs files draft the record in its category's form.\n\n** Extensions\n1a. The record needs a term the ubiquitous language does not define:\n    1a1. The recs files offer candidate words, built from terms the ubiquitous language already defines.\n    1a2. The record keeper agrees to one.\n    1a3. The recs files draft its ubiquitous language record into the proposal; continue at 1.\n1b. The record is a data description whose Lean does not compile: the recs files show the record keeper each record that does not compile; back to 1.\n\n** Business rules\n- 1a1: `BR-20261128-45v1: Defined words are not offered as candidates`; `BR-20261128-qmrt: A concept goes by one term`\n- 1a2: `BR-20261128-a7j8: New terms wait for the record keeper's agreement`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Used by\n`UC-20261128-gbqx §4: Create a proposal`; `UC-20261128-pswg §2: Revise a proposal`\n\n** Main success scenario\n1. The agent drafts the record in its category's form.\n\n** Extensions\n1a. The record needs a term the ubiquitous language does not define:\n    1a1. The agent offers candidate words, built from terms the ubiquitous language already defines.\n    1a2. The record keeper agrees to one.\n    1a3. The agent drafts its ubiquitous language record into the proposal; continue at 1.\n1b. The record is a data description whose Lean does not compile:\n    1b1. The recs files refuse the draft.\n    1b2. The agent shows the record keeper each record that does not compile; back to 1.\n\n** Business rules\n- 1a1: `BR-20261128-45v1: Defined words are not offered as candidates`; `BR-20261128-qmrt: A concept goes by one term`\n- 1a2: `BR-20261128-a7j8: New terms wait for the record keeper's agreement`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -1204,7 +1344,7 @@
       {
         "kind": "Step",
         "key": "1",
-        "text": "The recs files draft the record in its category's form."
+        "text": "The agent drafts the record in its category's form."
       },
       {
         "kind": "Extension",
@@ -1214,7 +1354,7 @@
       {
         "kind": "Step",
         "key": "1a1",
-        "text": "The recs files offer candidate words, built from terms the ubiquitous language already defines."
+        "text": "The agent offers candidate words, built from terms the ubiquitous language already defines."
       },
       {
         "kind": "Step",
@@ -1224,12 +1364,22 @@
       {
         "kind": "Step",
         "key": "1a3",
-        "text": "The recs files draft its ubiquitous language record into the proposal; continue at 1."
+        "text": "The agent drafts its ubiquitous language record into the proposal; continue at 1."
       },
       {
         "kind": "Extension",
         "key": "1b",
-        "text": "The record is a data description whose Lean does not compile: the recs files show the record keeper each record that does not compile; back to 1."
+        "text": "The record is a data description whose Lean does not compile"
+      },
+      {
+        "kind": "Step",
+        "key": "1b1",
+        "text": "The recs files refuse the draft."
+      },
+      {
+        "kind": "Step",
+        "key": "1b2",
+        "text": "The agent shows the record keeper each record that does not compile; back to 1."
       }
     ],
     "cites": [
@@ -1243,6 +1393,11 @@
         "to": "BR-20261128-qmrt",
         "rel": "CITES",
         "sections": [],
+        "from": "1a1"
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
         "from": "1a1"
       },
       {
@@ -1262,6 +1417,11 @@
         "from": "1"
       },
       {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
         "to": "UL-20261015-jvrn",
         "rel": "USES",
         "from": "1a"
@@ -1270,6 +1430,16 @@
         "to": "UL-20261128-2rd1",
         "rel": "USES",
         "from": "1a3"
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "1a3"
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "1b2"
       },
       {
         "to": "UC-20261128-gbqx",
@@ -1640,18 +1810,18 @@
     "id": "BR-20261128-45v1",
     "kind": "BR",
     "title": "Defined words are not offered as candidates",
-    "text": "Rule: A candidate for a new term is a word the ubiquitous language does not yet define.\n\n1. The one where the word is not yet defined\nGiven the ubiquitous language defines \"Record\" and not \"record history\"\n  And Ola's record needs a word for the history of one record's status\nWhen the recs files offer candidate words\nThen \"record history\" can be among them\n\n2. The one where the word is already defined\nGiven the ubiquitous language defines \"Projection\"\n  And Ola's record needs a word for the history of one record's status\nWhen the recs files offer candidate words\nThen \"projection\" is not among them\n",
+    "text": "Rule: A candidate for a new term is a word the ubiquitous language does not yet define.\n\n1. The one where the word is not yet defined\nGiven the ubiquitous language defines \"Record\" and not \"record history\"\n  And Ola's record needs a word for the history of one record's status\nWhen the agent offers candidate words\nThen \"record history\" can be among them\n\n2. The one where the word is already defined\nGiven the ubiquitous language defines \"Projection\"\n  And Ola's record needs a word for the history of one record's status\nWhen the agent offers candidate words\nThen \"projection\" is not among them\n",
     "fields": {},
     "parts": [
       {
         "kind": "Example",
         "key": "1",
-        "text": "The one where the word is not yet defined\nGiven the ubiquitous language defines \"Record\" and not \"record history\"\n  And Ola's record needs a word for the history of one record's status\nWhen the recs files offer candidate words\nThen \"record history\" can be among them"
+        "text": "The one where the word is not yet defined\nGiven the ubiquitous language defines \"Record\" and not \"record history\"\n  And Ola's record needs a word for the history of one record's status\nWhen the agent offers candidate words\nThen \"record history\" can be among them"
       },
       {
         "kind": "Example",
         "key": "2",
-        "text": "The one where the word is already defined\nGiven the ubiquitous language defines \"Projection\"\n  And Ola's record needs a word for the history of one record's status\nWhen the recs files offer candidate words\nThen \"projection\" is not among them"
+        "text": "The one where the word is already defined\nGiven the ubiquitous language defines \"Projection\"\n  And Ola's record needs a word for the history of one record's status\nWhen the agent offers candidate words\nThen \"projection\" is not among them"
       }
     ],
     "cites": [
@@ -1659,6 +1829,10 @@
         "to": "UL-20261015-jvrn",
         "rel": "USES",
         "sections": []
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES"
       }
     ],
     "supersedes": [
@@ -1669,18 +1843,18 @@
     "id": "BR-20261128-a7j8",
     "kind": "BR",
     "title": "New terms wait for the record keeper's agreement",
-    "text": "Rule: A new term enters a record only once the record keeper agrees to it.\n\n1. The one where Ola agrees to a word\nGiven the recs files offered \"record history\" and \"status log\" for the history of one record's status\n  And Ola agreed to \"record history\"\nWhen the recs files draft the record\nThen \"record history\" enters the record\n\n2. The one where Ola has not answered\nGiven the recs files offered \"record history\" and \"status log\" for the history of one record's status\n  And Ola has not answered\nWhen the recs files draft the record\nThen neither word enters the record\n",
+    "text": "Rule: A new term enters a record only once the record keeper agrees to it.\n\n1. The one where Ola agrees to a word\nGiven the agent offered \"record history\" and \"status log\" for the history of one record's status\n  And Ola agreed to \"record history\"\nWhen the agent drafts the record\nThen \"record history\" enters the record\n\n2. The one where Ola has not answered\nGiven the agent offered \"record history\" and \"status log\" for the history of one record's status\n  And Ola has not answered\nWhen the agent drafts the record\nThen neither word enters the record\n",
     "fields": {},
     "parts": [
       {
         "kind": "Example",
         "key": "1",
-        "text": "The one where Ola agrees to a word\nGiven the recs files offered \"record history\" and \"status log\" for the history of one record's status\n  And Ola agreed to \"record history\"\nWhen the recs files draft the record\nThen \"record history\" enters the record"
+        "text": "The one where Ola agrees to a word\nGiven the agent offered \"record history\" and \"status log\" for the history of one record's status\n  And Ola agreed to \"record history\"\nWhen the agent drafts the record\nThen \"record history\" enters the record"
       },
       {
         "kind": "Example",
         "key": "2",
-        "text": "The one where Ola has not answered\nGiven the recs files offered \"record history\" and \"status log\" for the history of one record's status\n  And Ola has not answered\nWhen the recs files draft the record\nThen neither word enters the record"
+        "text": "The one where Ola has not answered\nGiven the agent offered \"record history\" and \"status log\" for the history of one record's status\n  And Ola has not answered\nWhen the agent drafts the record\nThen neither word enters the record"
       }
     ],
     "cites": [
@@ -1698,6 +1872,10 @@
         "to": "UL-20261015-0twc",
         "rel": "USES",
         "sections": []
+      },
+      {
+        "to": "UL-20261015-3h0t",
+        "rel": "USES"
       }
     ],
     "supersedes": [
@@ -1835,7 +2013,7 @@
     "id": "UI-20261128-63jj",
     "kind": "UI",
     "title": "The reply that tells the record keeper a record no longer stands",
-    "text": "Presents `UC-20261128-gbqx §6a1: Create a proposal` and `UC-20261128-e9d1 §1a1: Validate a proposal against the standing records`:\n- `Create a proposal §6a1`: a record the proposal supersedes no longer stands when the record is proposed\n- `Validate a proposal against the standing records §1a1`: a record the proposal supersedes no longer stands once it is proposed\n\nThe reply names the record that no longer stands, by its record name, and the change that took it out of standing, by its stamp, with the record name of each record that change wrote in its place, or the word retired. It makes plain that the cause is that other change, and what became of the record keeper's own. Say '[record name] was superseded by [record name of each successor] in the change of [stamp].' or, for a retired record, '[record name] was retired in the change of [stamp].' At `Create a proposal §6a1`, then say 'The records are as they were.' At `Validate a proposal against the standing records §1a1`, then say 'Your change is left as it was proposed.'\n\nBoth end with the step the work goes back to, by its citation; at `Validate a proposal against the standing records §1a1` that step is the first of `Revise a proposal`. Say 'Back to [citation of the step].'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Create a proposal §6a1`:\n\n    `ADR-20261128-jkhk: Serve the records service over HTTP` was superseded by `ADR-20261203-m3vt: Serve the records service over HTTP and MCP` in the change of 2026-12-03T09:58:01.204117350Z. The records are as they were.\n\n    Back to `UC-20261128-gbqx §3: Create a proposal`.\n",
+    "text": "Presents `UC-20261128-gbqx §6a2: Create a proposal` and `UC-20261128-e9d1 §1a1: Validate a proposal against the standing records`:\n- `Create a proposal §6a2`: a record the proposal supersedes no longer stands when the record is proposed\n- `Validate a proposal against the standing records §1a1`: a record the proposal supersedes no longer stands once it is proposed\n\nThe reply names the record that no longer stands, by its record name, and the change that took it out of standing, by its stamp, with the record name of each record that change wrote in its place, or the word retired. It makes plain that the cause is that other change, and what became of the record keeper's own. Say '[record name] was superseded by [record name of each successor] in the change of [stamp].' or, for a retired record, '[record name] was retired in the change of [stamp].' At `Create a proposal §6a2`, then say 'The records are as they were.' At `Validate a proposal against the standing records §1a1`, then say 'Your change is left as it was proposed.'\n\nBoth end with the step the work goes back to, by its citation; at `Validate a proposal against the standing records §1a1` that step is the first of `Revise a proposal`. Say 'Back to [citation of the step].'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Create a proposal §6a2`:\n\n    `ADR-20261128-jkhk: Serve the records service over HTTP` was superseded by `ADR-20261203-m3vt: Serve the records service over HTTP and MCP` in the change of 2026-12-03T09:58:01.204117350Z. The records are as they were.\n\n    Back to `UC-20261128-gbqx §3: Create a proposal`.\n",
     "fields": {},
     "parts": [],
     "cites": [
@@ -1844,7 +2022,7 @@
         "rel": "CITES",
         "sections": [
           "3",
-          "6a1"
+          "6a2"
         ]
       },
       {
@@ -1979,13 +2157,13 @@
     "id": "ADR-20261128-6w7y",
     "kind": "ADR",
     "title": "Instruct the record keeper's LLM agent through skills",
-    "text": "** Context\nThe record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the recs files as the system and the record keeper as its\nprimary actor, and nothing that does the work.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that\nskills instruct works in conversation with the record keeper, in the harness\nand on the model they run it with, beside instructions of their own: it reads\nand writes prose, follows instructions written as prose, runs recs-db's\ncommands, and holds only what fits its context window, and what it does with\none instruction varies from run to run.\n** Decision\nWe will ship what the recs files do as skills that instruct the LLM agent\nthe record keeper runs, with recs-db as that agent's way to the records.\n** Consequences\nThe record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the invalidated sentences that the\nrecord keeper reads before agreeing. We choose none of the harness, the model\nor the record keeper's own instructions, and what the agent does changes with\neach of them and with the skills' text, and is shown only by running it. The\nskills recommend, and only the write rules bind: the agent sends record\nchanges, and asks for the records, through recs-db's commands, and the write\nrules refuse what it sends that breaks them, whatever it read. The skills\nrecommend against a record change the record keeper has not asked for, and\ncannot prevent one; a record change the agent sends is the record keeper's.\nA misplaced record, or an invalidated sentence the agent missed, breaks no\nwrite rule, and only the record keeper, reading the change, can catch it, a\nrisk we accept.\n\nA project's records can outgrow the agent's context window, so the skills\nhave it read them in bounded reads, the ubiquitous language in two tiers\namong them. A word it coins or drifts to is one no one agreed to, and\ncharacters it is asked to draw at random repeat; the decision that it speak\nin the ubiquitous language answers the first, and the decision that a command\ndraw each identifier the second. Each record change made through the skills\ntakes a harness that runs an LLM agent, and the model's time, which we\naccept.\n",
+    "text": "** Context\nThe record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the record keeper as their primary actor, the agent for the\nwork the skills instruct, and the recs files for what the write rules\nenforce.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that\nskills instruct works in conversation with the record keeper, in the harness\nand on the model they run it with, beside instructions of their own: it reads\nand writes prose, follows instructions written as prose, runs recs-db's\ncommands, and holds only what fits its context window, and what it does with\none instruction varies from run to run.\n** Decision\nWe will ship what the recs files do as skills that instruct the LLM agent\nthe record keeper runs, with recs-db as that agent's way to the records.\n** Consequences\nThe record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the invalidated sentences that the\nrecord keeper reads before agreeing. We choose none of the harness, the model\nor the record keeper's own instructions, and what the agent does changes with\neach of them and with the skills' text, and is shown only by running it. The\nskills recommend, and only the write rules bind: the agent sends record\nchanges, and asks for the records, through recs-db's commands, and the write\nrules refuse what it sends that breaks them, whatever it read. The skills\nrecommend against a record change the record keeper has not asked for, and\ncannot prevent one; a record change the agent sends is the record keeper's.\nA misplaced record, or an invalidated sentence the agent missed, breaks no\nwrite rule, and only the record keeper, reading the change, can catch it, a\nrisk we accept.\n\nA project's records can outgrow the agent's context window, so the skills\nhave it read them in bounded reads, the ubiquitous language in two tiers\namong them. A word it coins or drifts to is one no one agreed to, and\ncharacters it is asked to draw at random repeat; the decision that it speak\nin the ubiquitous language answers the first, and the decision that a command\ndraw each identifier the second. Each record change made through the skills\ntakes a harness that runs an LLM agent, and the model's time, which we\naccept.\n",
     "fields": {},
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the recs files as the system and the record keeper as its\nprimary actor, and nothing that does the work.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that\nskills instruct works in conversation with the record keeper, in the harness\nand on the model they run it with, beside instructions of their own: it reads\nand writes prose, follows instructions written as prose, runs recs-db's\ncommands, and holds only what fits its context window, and what it does with\none instruction varies from run to run.\n"
+        "text": "The record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the record keeper as their primary actor, the agent for the\nwork the skills instruct, and the recs files for what the write rules\nenforce.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that\nskills instruct works in conversation with the record keeper, in the harness\nand on the model they run it with, beside instructions of their own: it reads\nand writes prose, follows instructions written as prose, runs recs-db's\ncommands, and holds only what fits its context window, and what it does with\none instruction varies from run to run.\n"
       },
       {
         "kind": "Section",
