@@ -1,30 +1,20 @@
 #+TITLE: Vision
 
-* What The Recs Files are for
-The Recs Files are a set of skills that instruct an agent to keep the truth
-of a system in records that stay congruent: no standing record contradicts
-another, and every record change replaces each sentence it makes untrue. The
-recs files realize the system from those records. Each record
-belongs to a category, and each category's records are read through a
-projection named after it. A realization may be code, skill text, or other
-work. The recs files are reused across projects; each project's own facts
-live in its AGENTS.md.
+* Vision
+Every record keeper holds the whole truth of their system in records that
+never contradict one another, each one short enough to read, and the system
+they get back says what the records say.
 
-The Recs Files also serve a purpose for the record keeper: they provide clear, concise, readable and understandable units of text, at the record keeper's desired level of granularity and detail.
-
-* Who they serve
+* Who it serves
 The record keeper: the person or team whose job is to manage a project's
-records, whether a developer or a product owner. Records change only at the
-record keeper's direction. The agent is what the skills instruct.
+records, whether a developer or a product owner, working with an LLM agent.
 
-* The domain
-A project's records: short statements, each with an identifier, of what its
-system does and why. The records are the truth for the system; the record keeper is the
-truth for the records.
-
-* Bounded contexts
-- Record management :: making record changes (creating, superseding,
-  retiring a record) and sweeping a word through the project.
-- Record realization :: taking a project from brainstorming to a
-  realization of its records, in code, skill text or other work, reading
-  and citing its records along the way.
+* The needs it meets
+- Knowing what is true of their system, where a decision lives in a ticket,
+  a chat, a document and the code, and these disagree.
+- Changing their mind safely, where a change leaves an older sentence untrue
+  and nobody sees it until it breaks something.
+- Reading the truth at their own grain, where long documents bury the one
+  sentence they need.
+- Getting from their agent the system they described, where the agent works
+  from whatever it is given, contradictions and gaps included.
