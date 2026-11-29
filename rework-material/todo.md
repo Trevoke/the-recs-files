@@ -95,6 +95,9 @@ always reaches back to the vision and the stakeholders' interests.
   carry it (the other "rejected" sentences have their replacements listed there). Create's `.md` dry-run section is re-run (2026-11-28, throwaway store
   loaded from `docs/`).
 
+- Service: a USES edge to a superseded UL record counts as a use of its standing successor (rework.org, "A use of a term follows the term's lineage"): `check citations` and the write rules follow SUPERSEDES from a used UL record to its standing successor, and stop listing such uses as stale. Card for an agent, test-first.
+- Supersede the accepted records of changes 1 and 2 so they point at the new UL records (`Recs files`, `Proposal`, `Invalidated sentence`, `Record change`) where their text names them, and replace their "falsify" wording (`zvqv`, `qd7w`). Record keeper, 2026-11-28: needed anyway, whatever the lineage rule saves.
+
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
   clarification and retires three records. Take it as a change of its own,
