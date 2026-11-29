@@ -2,7 +2,9 @@
 
 * What The Recs Files are for
 The Recs Files are a set of skills that instruct an agent to keep the truth
-of a system in records, and to realize the system from them. Each record
+of a system in records that stay congruent: no standing record contradicts
+another, and every record change replaces each sentence it makes untrue. The
+recs files realize the system from those records. Each record
 belongs to a category, and each category's records are read through a
 projection named after it. A realization may be code, skill text, or other
 work. The recs files are reused across projects; each project's own facts
