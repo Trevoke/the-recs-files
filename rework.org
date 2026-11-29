@@ -52,7 +52,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - The facility's behaviour ("given configured so, when…, then…") is a business rule the trigger cites.
 - An LLM is an actor only where it really requests or serves a goal (the resident planner).
 - Agreeing to a record change is a user goal, and so is reviewing one (record keeper, 2026-11-28): a team explores, often through agents, then submits a proposal; the proposal is discussed, perhaps in a meeting, and agreed in a sitting of its own, perhaps by the team together. What is done only to serve a record change, such as validating that a change can be accepted, or asking for a record's second-order effects, is a subfunction.
-- The record keeper's user goals on a record are, as candidates (record keeper, 2026-11-28): create a proposal, review a proposal, revise a proposal, agree to a proposal, abandon a proposal, and supersede an accepted record; a summary use case above them adds a standing record (its title open). The record keeper is not assumed to be one person: no use case says who of a team agrees.
+- The record keeper's user goals on a record are (record keeper, 2026-11-28): Create a proposal, Review a proposal, Revise a proposal, Agree to a proposal, Abandon a proposal, Supersede an accepted record and Retire an accepted record; the summary use case above them is Add a standing record. A proposal is one or more proposed records submitted together for the record keeper's agreement, a term of the ubiquitous language. The record keeper is not assumed to be one person: no use case says who of a team agrees.
 
 ** Change, supersession, citation
 - Any change to a use case or a rule supersedes it.
