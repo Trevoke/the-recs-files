@@ -146,5 +146,8 @@ always reaches back to the vision and the stakeholders' interests.
 - Placement tests and forms, kind by kind, each a write rule.
 - Reshape use case by use case.
 - Skills and AGENTS.md, then evals.
+  - The vision template (rework.org, "The vision, 2026-11-29") goes into the skills as reference advice, with its sources' examples; recs-kickstart drafts a vision to it.
+  - Find a home for the domain and bounded contexts, or drop them, in the AGENTS.md rewrite.
+  - Stale citations after Change the standing records: two ADRs cite superseded `nz3v` (with the change 1–2 successors); three UWs cite superseded `8c8f` (with the UW reshape).
 - Lean compile, embeddings, binaries.
 - Parked: `rework-material/parked/` (relate serve outlives a killed service).
