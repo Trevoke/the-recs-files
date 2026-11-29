@@ -1,0 +1,230 @@
+#+TITLE: Product vision guidance states the change the product brings about for its customers, years ahead and apart from the strategy that reaches it
+#+STARTUP: overview
+
+*What it establishes.* The published guidance on writing a product vision
+agrees on four things. A vision states the change the product brings
+about for the people it serves, the future they will have, rather than
+the product's features or how it works. It looks years ahead: two to five
+for software, says Cagan. It is kept apart from the strategy, the path to
+it, so the path can change while the vision holds. And it is written to
+be shared and to persuade: everyone who works on the product heads for
+the same future. Detail that can be stated says how much the vision may
+carry: Cagan asks that it give "a real sense of how you will make their
+lives better", and warns against one so detailed that teams mistake it
+for a specification. The sources part on the form. Pichler asks for a
+slogan, "short and sweet", at the top of a board whose other sections
+hold the strategy. Cagan rejects any board or fill-in-the-blanks form and
+asks for a story, at best a visiontype, a prototype of the future. The
+Amazon practice writes the press release for the day of launch, which
+states the customer, their problem and what the product does for them as
+if it had already happened. Published visions, quoted and measured
+against this guidance, are in
+[[./published-product-visions-say-in-one-sentence-who-is-served-and-the-world-they-will-have-and-leave-the-mechanism-to-what-follows.org][Published product visions say in one sentence who is served and the world they will have, and leave the mechanism to what follows]].
+
+*On the sources.* A web retrieval of 2026-11-29. Fetched whole with
+=curl=, converted to text and read from the saved text, so every quote is
+checked against it: Roman Pichler's two articles [Pichler board] [Pichler
+tips], Marty Cagan's two SVPG articles [Cagan vision] [Cagan FAQ], Werner
+Vogels's post on Working Backwards [Vogels], Colin Bryar and Bill Carr's
+PR/FAQ instructions [Bryar Carr], Melissa Perri's post on product strategy
+[Perri], and GitLab's handbook page on its vision [GitLab vision]. Geoffrey
+Moore's positioning template from /Crossing the Chasm/ was sought and not
+quoted: no copy of the book's text could be read, and the secondary pages
+that reprint the template disagree on its wording, so this entry neither
+quotes nor paraphrases it. No writing of Jeff Patton's on product vision
+was found; he is not used.
+
+* A vision states the change the product brings about, not the product
+
+Pichler's Product Vision Board defines the vision section by the change
+[Pichler board]:
+
+#+begin_quote
+Vision states your overarching goal, the ultimate reason for creating the product, and the positive change you want to bring about. Make your vision big and inspiring; use a brief statement or slogan; and ensure that the stakeholders and development team(s) support it, that it is shared.
+#+end_quote
+
+and his tips draw the line between the vision and the product
+[Pichler tips]:
+
+#+begin_quote
+Be clear on the difference between the product vision and the product and don’t confuse the two. The former is the motivation for developing the product; the latter is a means to achieve the overarching goal.
+#+end_quote
+
+#+begin_quote
+An effective product vision goes beyond the product and captures the change the product should instigate. A vision for the game would be “Help children enjoy music and dancing”.
+#+end_quote
+
+His worked example: a game in which children "choose and interact with
+characters, select different music tracks and worlds, choreograph their
+own dances" is "a nice idea, but it is not the actual vision" [Pichler
+tips]. He asks the writer what "positive change the product should bring
+about, and how it will shape the future" [Pichler tips].
+
+Cagan puts the same in terms of the customer's life [Cagan vision]:
+
+#+begin_quote
+A good product vision shows us why this work is meaningful. A list of features on a roadmap is not meaningful. How you can positively impact the lives of users and customers is meaningful.
+#+end_quote
+
+and lists, first among what a vision does, "A good product vision keeps
+us focused on the customer" [Cagan vision]. Perri, defining the vision as
+the first layer of a product strategy: "your high level, ultimate view of
+where the company or business line is going", to be kept "long term" and
+"qualitative" [Perri].
+
+* A vision looks years ahead and describes the end state
+
+Cagan gives the horizon [Cagan FAQ]:
+
+#+begin_quote
+The product vision should describe the desired end state 2-5 years out for software companies, and 5-10 years out for device companies.  The common mistake is to describe only a year or so out, which is more likely a roadmap.
+#+end_quote
+
+GitLab sets its statements on cadences of their own: "Our Mission is on a
+30-year cadence. It is the inspiration for this company vision, which is
+on a 10-year cadence", and the vision "is reflected in our company
+strategy, which is on a 3-year cadence" [GitLab vision]. Its vision
+"captures what we want to deliver to customers in the next 10 years"
+[GitLab vision].
+
+* A vision is kept apart from the strategy that reaches it
+
+Pichler [Pichler tips]:
+
+#+begin_quote
+Your product vision should not be a plan that shows how to reach your goal. Instead, you should keep the product vision and the product strategy – the path towards the goal – separate. This enables to change your strategy while staying grounded in your vision.
+#+end_quote
+
+His board holds the strategy in the four sections beneath the vision:
+target group, needs, product (three to five features, "Don’t make the
+mistake of listing lots of features"), and business goals [Pichler
+board]. The vision is to be broad enough to survive a change of strategy:
+"Help children enjoy music and dancing" "does not refer to the actual
+product idea or a specific target group", so that if the game fails "there
+are still alternatives to make the vision come true" [Pichler tips].
+Business goals stay out of the vision too: "Diversify and grow the
+business" is "not inspirational and motivating enough" [Pichler tips].
+
+Cagan, on detail [Cagan vision]:
+
+#+begin_quote
+However, it’s also important to not be too detailed or prescriptive, which runs the risk of product teams confusing the vision with a specification.
+#+end_quote
+
+* A vision states a future concrete enough to see, without hedging on whether it is reachable
+
+Cagan names the failure of the vague vision, and what the vision owes its
+reader in its place [Cagan FAQ]:
+
+#+begin_quote
+The common problem is just declaring something like: “We will make customers’ lives better through automation.”  This is nice but not helpful.  You need to give the audience a real sense of how you will make their lives better.
+#+end_quote
+
+#+begin_quote
+It is understood that you don’t have the details, and that you are not even sure you’ll be able to figure how out to solve the problems that you’ll need to solve, but you need to inspire the audience that it’s worth solving these problems, and that you have the skills and enabling technologies to have a real shot at delivering on the vision.
+#+end_quote
+
+The vision, then, is stated as the end state, and the uncertainty about
+reaching it is understood rather than written into it. Pichler, under
+the heading "Think Big": "Make your product vision broad and ambitious so
+that it engages people" [Pichler tips].
+
+* A vision is shared, and it is the filter for what gets built
+
+Pichler [Pichler tips]: "the product vision must be shared – everyone must
+have the same vision. Without a shared vision, people follow their own
+goals making it much harder to achieve product success", and
+
+#+begin_quote
+While the vision alone is certainly not enough, it is a first filter for new ideas and change requests: Anything that helps you move closer to your vision—be it a new feature, a change of direction, or a new technology— is helpful and should be considered; anything that doesn’t, is not beneficial and should probably be discarded.
+#+end_quote
+
+Cagan: the vision serves "as the North Star for the product organization
+so that we have a common understanding of what we are hoping to
+accomplish together", and one vision spans as much of the organization
+as it can: "it’s rarely a single product team as that misses the point of
+the common north star" [Cagan vision] [Cagan FAQ]. He counts among its
+indirect uses that it "provides the engineering organization with enough
+clarity about what’s coming in the next several years so they can ensure
+they have in place an architecture that can serve the need" [Cagan
+vision].
+
+* The sources part on the form: a slogan, a story, or a press release from the future
+
+Pichler asks for a slogan [Pichler tips]:
+
+#+begin_quote
+Your vision should be short and sweet, it should be easy to memorise and recite. I like to employ a simple slogan to capture the vision.
+#+end_quote
+
+His favourite example is Toys R Us's, to "put joy in kids’ hearts and a
+smile on parents’ faces", which "concisely captures the intention behind
+the company’s products and services and describes the change the users
+and customers should experience" [Pichler tips].
+
+Cagan calls that a mission, not a vision [Cagan vision]:
+
+#+begin_quote
+Most people I meet, when they show me their “product vision,” what they are really showing me is their “mission statement.”  They are confusing a slogan about their purpose, with a product vision.
+#+end_quote
+
+and rejects the board form by name: "Have you ever been inspired by a
+canvas or board?  I know I haven’t" [Cagan vision]. A vision is "the
+result of a creative process,  much like crafting a story", for which
+"don’t expect to find a simple fill-in-the-blanks, paint-by-numbers,
+canvas or board approach" [Cagan FAQ]. His preferred medium shows the
+customer's life once the vision holds [Cagan vision]:
+
+#+begin_quote
+Increasingly that’s a video of a visiontype, which is a special form of prototype.  They dramatize the user experience.  They show how our customer’s lives demonstrably and emotionally improve.  They make it visceral.
+#+end_quote
+
+Amazon's Working Backwards writes the future as already arrived. Vogels
+[Vogels]:
+
+#+begin_quote
+Start by writing the Press Release. Nail it. The press release describes in a simple way what the product does and why it exists - what are the features and benefits. It needs to be very clear and to the point. Writing a press release up front clarifies how the world will see the product - not just how we think about it internally.
+#+end_quote
+
+Bryar and Carr give its parts: a heading that names the product "so the
+reader (i.e., your target customers) will understand"; a subheading that
+describes "the customer for the product and what benefits they will gain
+from using it—one sentence"; a problem paragraph written "from the
+customer’s point of view"; and solution paragraphs that say how the
+product "simply and easily solves the customer’s problem", with "both
+clarity and brevity" [Bryar Carr]. On the customer they are blunt [Bryar
+Carr]:
+
+#+begin_quote
+Describing the customers precisely here is critical. If you think your product is for everyone, you are mistaken.
+#+end_quote
+
+The press release keeps the writer off the mechanism: "You aren’t focused
+on your competitors, current capabilities, P&L, business partners, or
+other considerations" [Bryar Carr]. Vogels ends on what the whole set of
+documents gives: "the whole team has a shared vision on what product we
+are going the build" [Vogels].
+
+* Sources
+- [Pichler board] Roman Pichler, "The Product Vision Board",
+  romanpichler.com. Excerpted.
+  https://www.romanpichler.com/blog/the-product-vision-board/
+- [Pichler tips] Roman Pichler, "8 Tips for Creating A Compelling Product
+  Vision", romanpichler.com, 8 October 2014, updated 15 February 2023.
+  Excerpted.
+  https://www.romanpichler.com/blog/tips-for-writing-compelling-product-vision/
+- [Cagan vision] Marty Cagan, "Product Vision vs. Mission", SVPG, 4 August
+  2020. Excerpted. https://www.svpg.com/product-vision-vs-mission/
+- [Cagan FAQ] Marty Cagan, "Product Vision FAQ", SVPG, 10 August 2020.
+  Excerpted. https://www.svpg.com/product-vision-faq/
+- [Vogels] Werner Vogels, "Working Backwards", All Things Distributed, 1
+  November 2006. Excerpted.
+  https://www.allthingsdistributed.com/2006/11/working_backwards.html
+- [Bryar Carr] Colin Bryar and Bill Carr, "Working Backwards PR/FAQ
+  Instructions & Template", workingbackwards.com. Excerpted.
+  https://workingbackwards.com/resources/working-backwards-pr-faq/
+- [Perri] Melissa Perri, "What is Good Product Strategy?",
+  melissaperri.com, 14 July 2016. Excerpted.
+  https://melissaperri.com/blog/2016/07/14/what-is-good-product-strategy
+- [GitLab vision] GitLab Handbook, "GitLab Vision". Excerpted.
+  https://handbook.gitlab.com/handbook/company/vision/

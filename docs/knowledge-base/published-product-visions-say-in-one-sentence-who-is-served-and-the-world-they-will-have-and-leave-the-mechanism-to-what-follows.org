@@ -1,0 +1,252 @@
+#+TITLE: Published product visions say in one sentence who is served and the world they will have, and leave the mechanism to what follows
+#+STARTUP: overview
+
+*What it establishes.* Nine published statements of vision or mission,
+from software companies, developer tools and an open-source foundation,
+show what the guidance asks for at work. The ones that work are one
+sentence. Each names who is served, usually by an "every" or an
+"everyone" ("every single human being", "every member of the global
+workforce", "every team", "everyone"), and the state they will be in or
+the thing they will be able to do. None names how it is built: the
+mechanism, where it appears, follows in a paragraph, a list of beliefs or
+a section of its own. None hedges: each states the future as the thing
+that will hold, with no clause on what the product cannot control. The
+longer form, Ink & Switch's essay on local-first software, keeps the same
+order at a larger scale: seven ideals, each titled as what the user has,
+before the technology that might deliver them. The statements that read
+least like a vision are the ones that describe what an organisation does
+(the PSF) or what a tool is (Org mode), rather than whose world changes.
+What the guidance says a vision is for is in
+[[./product-vision-guidance-states-the-change-the-product-brings-about-for-its-customers-years-ahead-and-apart-from-the-strategy-that-reaches-it.org][Product vision guidance states the change the product brings about for its customers, years ahead and apart from the strategy that reaches it]].
+
+*On the sources.* A web retrieval of 2026-11-29. Every statement quoted
+here was fetched with =curl= from the page given, converted to text, and
+is quoted from the saved text, exactly; each is excerpted. Where a page
+labels its statement "vision" or "mission", the label is given, since
+Cagan holds that the two differ and most published statements are
+missions. The analysis under each is this entry's, measured against the
+guidance entry. Asana's vision page, which SVPG lists among its examples,
+now serves product marketing and no vision statement; the other SVPG
+examples are videos and are not quoted.
+
+* Wikimedia: the future stated as a world to imagine, its reach total
+
+Wikimedia Foundation, labelled "Wikimedia vision":
+
+#+begin_example
+Imagine a world in which every single human being can freely share in the sum of all knowledge. That’s our commitment.
+#+end_example
+
+- Who: "every single human being".
+- The future: a world in which they "freely share in the sum of all
+  knowledge"; the reader is asked to see it ("Imagine a world").
+- Mechanism: none; no encyclopedia, no wiki, no volunteers.
+- Hedging: none. Whether it can be reached is not discussed; the second
+  sentence commits to it.
+
+* LinkedIn: a vision and a mission side by side, the one the outcome, the other the means
+
+LinkedIn, labelled "Vision" and "Mission":
+
+#+begin_example
+ Vision
+
+ Create economic opportunity for every member of the global workforce.
+
+ Mission
+
+ The mission of LinkedIn is simple: connect the world’s professionals to make them more productive and successful.
+#+end_example
+
+- Who: "every member of the global workforce".
+- The future: economic opportunity for each of them.
+- The split: the vision is the outcome in the world; the mission names
+  the means ("connect the world’s professionals") and the benefit it
+  brings. The mechanism of the product, a network, appears only in the
+  mission, and only as a verb.
+
+* GitLab: a developer tool's mission, with its beliefs and bets kept below it
+
+GitLab Handbook, "GitLab Mission", closing its Act 2 statement:
+
+#+begin_example
+Everyone could contribute. Now everyone can ship.
+GitLab’s mission Unlock every team to ship trusted software at the speed of imagination.
+#+end_example
+
+The page introduces the first sentence as the history: "Our original
+mission was “everyone can contribute.” It was a claim about access — the
+people closest to the work should be able to shape the software they
+depend on." Above the mission it sets the problem in one line ("Our job
+is to free everyone from the drag, so every team can ship software with
+both speed and control"), then "Five beliefs guide everything we build"
+and "five architectural bets", each a paragraph.
+
+- Who: "every team".
+- The future: they ship "trusted software at the speed of imagination".
+- Mechanism: kept out of the sentence; the bets ("Machine-scale
+  infrastructure", "Orchestration across the full lifecycle", "Context
+  as the moat", "Governance in the core", "One platform, three modes")
+  carry it, each under its own heading.
+- The vision proper, on a ten-year cadence, is internal; see the
+  guidance entry.
+
+* Mozilla: a mission that states the world it wants, then the people in it
+
+Mozilla, "Our Mission":
+
+#+begin_example
+Our mission is to ensure the Internet is a global public resource, open and accessible to all. An Internet that truly puts people first, where individuals can shape their own experience and are empowered, safe and independent.
+#+end_example
+
+- Who: "all"; then "individuals".
+- The future: an Internet that is "a global public resource", described
+  in the second sentence by what holds for each person in it.
+- Mechanism: none; Firefox is not named.
+
+* Rust: a developer tool's statement, the product named only by its category
+
+rust-lang.org, the headline of the home page:
+
+#+begin_example
+ A language empowering everyone
+ to build reliable and efficient software.
+#+end_example
+
+- Who: "everyone".
+- The future: they "build reliable and efficient software".
+- Mechanism: below it, under "Why Rust?", the ownership model, the type
+  system and the absence of a garbage collector, each as the reason for
+  one benefit: "Rust’s rich type system and ownership model guarantee
+  memory-safety and thread-safety — enabling you to eliminate many
+  classes of bugs at compile-time."
+
+* Microsoft: a mission whose reach is everyone and whose outcome is open
+
+Microsoft, "Our Mission and Values":
+
+#+begin_example
+ Microsoft’s mission is to empower every person and every organization on the planet to achieve more.
+#+end_example
+
+- Who: "every person and every organization on the planet".
+- The future: they "achieve more". The outcome is unbounded, which is
+  the vagueness Cagan's FAQ warns of ("nice but not helpful"); it reads
+  as the mission he distinguishes from a vision.
+
+* Ink & Switch: a long-form vision for developer tooling, each ideal titled as what the user has
+
+Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark McGranaghan,
+"Local-first software: You own your data, in spite of the cloud", Ink &
+Switch, April 2019. The essay opens on the problem ("cloud apps also take
+away ownership and agency from users. If a service shuts down, the
+software stops functioning, and data created with that software is
+lost"), then states its belief:
+
+#+begin_example
+We believe that data ownership and real-time collaboration are not at odds with each other. It is possible to create software that has all the advantages of cloud apps, while also allowing you to retain full ownership of the data, documents and files you create.
+#+end_example
+
+and lists "seven ideals we would like to strive for in local-first
+software", titled:
+
+#+begin_example
+1. No spinners: your work at your fingertips
+2. Your work is not trapped on one device
+3. The network is optional
+4. Seamless collaboration with your colleagues
+5. The Long Now
+6. Security and privacy by default
+7. You retain ultimate ownership and control
+#+end_example
+
+- Who: "you", the user of an app for documents or personal data; the
+  essay bounds its scope by naming what it is not about ("banking
+  services, e-commerce, social networking").
+- The future: each ideal is a state the user is in, mostly in the second
+  person ("your work", "You retain").
+- Mechanism: CRDTs, Automerge and the comparison of storage technologies
+  come after the ideals, in sections of their own, and are offered as
+  "promising foundations", not as the vision.
+- Hedging: the ideals are stated flat; the doubt is confined to the
+  mechanism ("We do not claim that these libraries fully realize
+  local-first ideals — more work is still required").
+
+* The PSF: a mission that states what the organisation does, not whose world changes
+
+Python Software Foundation, "Mission":
+
+#+begin_example
+The mission of the Python Software Foundation is to promote,
+protect, and advance the Python programming language, and to
+support and facilitate the growth of a
+diverse
+and international community of Python programmers.
+#+end_example
+
+- Who: the language, then "a diverse and international community of
+  Python programmers".
+- The future: none stated; the sentence lists the organisation's
+  activities ("promote, protect, and advance", "support and
+  facilitate"). It is a charter, and shows by contrast what the
+  statements above do.
+
+* Org mode: a tool's description, with the vision compressed into its tagline
+
+orgmode.org, the home page:
+
+#+begin_example
+Your life in plain text
+ A GNU Emacs
+ major mode for keeping notes, authoring documents,
+ computational notebooks, literate programming, maintaining to-do lists, planning
+ projects, and more — in a fast and effective plain text
+ system.
+#+end_example
+
+- The tagline is the future in four words, addressed to the user ("Your
+  life").
+- The sentence under it is what the tool is: its category ("A GNU Emacs
+  major mode"), a list of uses, and its mechanism ("plain text system").
+  It describes the product, which Pichler's tips distinguish from the
+  vision.
+
+* What the visions share
+
+- Length: the statement is one sentence, or two where the second
+  describes the world of the first (Wikimedia, Mozilla). Everything
+  else follows it under headings of its own.
+- Who: named in the sentence, almost always as a whole population
+  ("every", "everyone", "all"), or as "you".
+- The future: a state of the world or of the person, or a thing they can
+  now do ("share in the sum of all knowledge", "ship trusted software",
+  "build reliable and efficient software"). Written in the present or as
+  an infinitive, never conditionally.
+- Mechanism: absent from the sentence. Where a page gives one, it comes
+  after, as beliefs, bets, ideals or "why" sections, and the
+  statement survives a change to it.
+- Hedging: absent. No statement says what the product cannot control.
+  Where doubt is stated at all (Ink & Switch), it is about the means.
+- Vision and mission: where a page has both (LinkedIn), the vision is the
+  outcome and the mission the means. The statements labelled "mission"
+  that name an outcome (Mozilla, GitLab) read as visions; those that name
+  an activity (the PSF) or an unbounded benefit (Microsoft) do not.
+
+* Sources
+- Wikimedia Foundation, "Wikimedia vision".
+  https://wikimediafoundation.org/about/vision/
+- LinkedIn, "About LinkedIn". https://about.linkedin.com/
+- GitLab Handbook, "GitLab Mission".
+  https://handbook.gitlab.com/handbook/company/mission/
+- Mozilla, "Mozilla's Mission". https://www.mozilla.org/en-US/mission/
+- Rust, home page. https://www.rust-lang.org/
+- Microsoft, "Our Mission and Values". https://www.microsoft.com/en-us/about
+- Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark
+  McGranaghan, "Local-first software: You own your data, in spite of the
+  cloud", Ink & Switch, April 2019; also in the proceedings of Onward!
+  2019. https://www.inkandswitch.com/essay/local-first/
+- Python Software Foundation, "Mission".
+  https://www.python.org/psf/mission/
+- Org mode for GNU Emacs, home page. https://orgmode.org/
+- SVPG, "Examples", for the list of vision examples it names.
+  https://www.svpg.com/examples/
