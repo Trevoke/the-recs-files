@@ -1,4 +1,6 @@
-# Change the standing records, brought into the new shape (drafts for the record keeper)
+# Change the standing records, brought into the new shape (accepted)
+
+Accepted (record keeper, 2026-11-29) into the records database: proposed at stamp 2026-11-29T18:41:50.711125230Z, accepted at stamp 2026-11-29T18:41:56.165574518Z, the 28 records in one change (`change-the-standing-records.json`).
 
 ## Reading guide
 
