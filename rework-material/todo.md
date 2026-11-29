@@ -53,13 +53,18 @@ always reaches back to the vision and the stakeholders' interests.
   carried remain open (the cut `Name the point of the records on the commit...`
   record; a revision that drops a part another proposal cites; `hqcr`).
 
-- Renamed (record keeper, 2026-11-28): "Falsified sentence" is "Invalidated sentence", and the verb is "invalidate". Proposed at stamp 2026-11-28T23:54:46.291938097Z and accepted at stamp 2026-11-28T23:54:50.121237362Z, written into the records database: `UL-20261128-yyb8: Invalidated sentence`, which supersedes `UL-20261015-wsw6: Falsified sentence`; the change file is `rework-material/drafts/ul-invalidated-sentence.json`. The sweep of the word is done in the drafts; the old records in `docs/`, `AGENTS.md`, the skills and the two accepted records of change 2 that cite `wsw6` (`zvqv`, `qd7w`) hold the old word, listed in the Create `.md`.
-- Create a record drafted: 15 records in
-  `rework-material/drafts/use-cases/create/` (the use case, the subfunction
-  Agree to a record change, 10 business rules, 2 UI records, an ADR for acting
-  through an LLM agent). Waiting on the record keeper: the form choices, the
-  rewording question (Withdrawn, Rejected or Superseded), and the open list in
-  its `.md`.
+- Renamed (record keeper, 2026-11-28): "Falsified sentence" is "Invalidated sentence", and the verb is "invalidate". Proposed at stamp 2026-11-28T23:54:46.291938097Z and accepted at stamp 2026-11-28T23:54:50.121237362Z, written into the records database: `UL-20261128-yyb8: Invalidated sentence`, which supersedes `UL-20261015-wsw6: Falsified sentence`; the change file is `rework-material/drafts/ul-invalidated-sentence.json`. The sweep of the word is done in the drafts; the old records in `docs/`, `AGENTS.md`, the skills and the two accepted records of change 2 that cite `wsw6` (`zvqv`, `qd7w`) hold the old word, listed in the Add a standing record `.md` (`drafts/use-cases/add-a-standing-record/`).
+- Add a standing record drafted (2026-11-28, redrafted from Create a record at
+  the record keeper's user goals, `rework.org` "Actors"): 23 records in
+  `rework-material/drafts/use-cases/add-a-standing-record/` (the summary Add a
+  standing record; the user goals Create a proposal, Review a proposal, Revise
+  a proposal, Agree to a proposal, Abandon a proposal; the subfunction Validate
+  a proposal against the standing records; 10 business rules, 3 UI records,
+  the UL records Proposal and Recs files, an ADR for acting through an LLM
+  agent). It passes `check form` and was accepted into a throwaway store.
+  Supersede and Retire are called as the old user workflows until their
+  successors exist. Waiting on the record keeper: the form choices and the
+  open list in its `.md`.
 - Service: fixed (53af099). Accepting a successor whose predecessor is no
   longer Accepted is refused by `supersedes_standing`.
 - Service: `status_move` allows Proposed to Accepted or Abandoned only; the
