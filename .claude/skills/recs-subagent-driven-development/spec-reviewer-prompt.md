@@ -12,6 +12,8 @@ checking the task itself did not drift from the records it cites.
 Task tool (general-purpose):
   description: "Review spec compliance for Task N"
   prompt: |
+    Records are read with `recs-db`, not from `docs/`: see "Temporary: where the records are" in .claude/skills/recs-subagent-driven-development/SKILL.md (read a record with `recs-db show <ID>` from inside `recs_db/`); never propose, accept, abandon, revise, supersede or retire a record.
+
     You are reviewing whether an implementation matches its specification.
 
     ## You Are Read-Only

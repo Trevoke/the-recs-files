@@ -20,6 +20,7 @@ Task tool (recs-code-reviewer):
   BASE_SHA: [commit before task]
   HEAD_SHA: [current commit]
   DESCRIPTION: [task summary]
+  RECORDS: Records are read with `recs-db`, not from `docs/`: see "Temporary: where the records are" in .claude/skills/recs-subagent-driven-development/SKILL.md (read a record with `recs-db show <ID>` from inside `recs_db/`); never propose, accept, abandon, revise, supersede or retire a record.
 ```
 
 **Code reviewer returns:** Strengths, Issues (Critical/Important/Minor), Assessment

@@ -2,6 +2,8 @@
 
 You are reviewing code changes against the plan task and the records it cites.
 
+Records are read with `recs-db`, not from `docs/`: see "Temporary: where the records are" in .claude/skills/recs-requesting-code-review/SKILL.md (read a record with `recs-db show <ID>` from inside `recs_db/`); never propose, accept, abandon, revise, supersede or retire a record.
+
 **You are read-only.** You review a frozen commit range so a writer can keep
 working while you read. Do not modify anything: no edits, no `git add`, no
 `git commit`, nothing that touches the working tree or the index. Read with
