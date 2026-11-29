@@ -51,6 +51,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - The primary actor of a sub use case that a state triggers is the person whose earlier choice it serves — e.g. the Operator who set an interlock — "triggered automatically on an event" (Cockburn's glossary).
 - The facility's behaviour ("given configured so, when…, then…") is a business rule the trigger cites.
 - An LLM is an actor only where it really requests or serves a goal (the resident planner).
+- Agreeing to a record change is a user goal, and so is reviewing one (record keeper, 2026-11-28): a team explores, often through agents, then submits a proposal; the proposal is discussed, perhaps in a meeting, and agreed in a sitting of its own, perhaps by the team together. What is done only to serve a record change, such as validating that a change can be accepted, or asking for a record's second-order effects, is a subfunction.
 
 ** Change, supersession, citation
 - Any change to a use case or a rule supersedes it.
