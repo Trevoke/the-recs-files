@@ -3,7 +3,7 @@
     "id": "UC-20261128-r2ff",
     "kind": "UC",
     "title": "Change the standing records",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSummary\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe standing records hold what the record keepers agreed to.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold what they agreed to, and nothing that contradicts it.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper _creates a proposal_.\n2. The record keeper _reviews the proposal_.\n\n** Extensions\n2a. The proposal is abandoned: the use case fails.\n2b. The proposal is deferred:\n    2b1. The record keeper _agrees to the proposal_ in a sitting of its own.\n    2b1a. The proposal is abandoned: the use case fails.\n    2b1b. The proposal is deferred again: back to 2b1.\n\n** Technology and data variations\nvar 1. The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_.\n\n** Business rules\n- Minimal guarantee: `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSummary\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe standing records hold what the record keepers agreed to.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold what they agreed to, and nothing that contradicts it.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper _creates a proposal_.\n2. The record keeper _reviews the proposal_.\n\n** Extensions\n2a. The proposal is abandoned: the use case fails.\n2b. The proposal is deferred:\n    2b1. The record keeper _agrees to the proposal_ in a sitting of its own.\n    2b1a. The proposal is abandoned: the use case fails.\n    2b1b. The proposal is deferred again: back to 2b1.\n\n** Technology and data variations\nvar 1. The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_.\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -66,11 +66,6 @@
       }
     ],
     "cites": [
-      {
-        "to": "BR-20261128-4gs6",
-        "rel": "CITES",
-        "sections": []
-      },
       {
         "to": "UC-20261128-gbqx",
         "rel": "CALLS",
@@ -455,7 +450,7 @@
     "id": "UC-20261128-d79g",
     "kind": "UC",
     "title": "Review a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal.\n2. The recs files _validate the proposal against the standing records_.\n3. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper _agrees to the proposal_.\n\n** Extensions\n2a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n3a. The record keeper asks for a record's second-order effects: the recs files show what changes because of it, and what changes because of that; continue at 4.\n4a. The record keeper _revises the proposal_; back to 2.\n4b. The record keeper _abandons the proposal_; the use case ends.\n4c. The record keeper defers: the use case ends; the proposal stays proposed.\n\n** Business rules\n- Minimal guarantee: `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal.\n2. The recs files _validate the proposal against the standing records_.\n3. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper _agrees to the proposal_.\n\n** Extensions\n2a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n3a. The record keeper asks for a record's second-order effects: the recs files show what changes because of it, and what changes because of that; continue at 4.\n4a. The record keeper _revises the proposal_; back to 2.\n4b. The record keeper _abandons the proposal_; the use case ends.\n4c. The record keeper defers: the use case ends; the proposal stays proposed.\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -524,11 +519,6 @@
       }
     ],
     "cites": [
-      {
-        "to": "BR-20261128-4gs6",
-        "rel": "CITES",
-        "sections": []
-      },
       {
         "to": "UL-20261015-5dhq",
         "rel": "USES",
@@ -772,7 +762,7 @@
     "id": "UC-20261128-4wsa",
     "kind": "UC",
     "title": "Agree to a proposal",
-    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nEvery record of the proposal stands, and every record it supersedes is superseded, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal to agree to.\n2. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The recs files _validate the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper _revises the proposal_; back to 2.\n3b. The record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case ends; the proposal stays proposed.\n4a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n5a. A record the proposal supersedes no longer stands: back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The recs files tell the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n\n** Business rules\n- 5: `BR-20261128-4gs6: The record keeper's agreement makes a proposal stand`\n- 5a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 5b1: `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nEvery record of the proposal is proposed.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nEvery record of the proposal stands, and every record it supersedes is superseded, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the recs files for a proposal to agree to.\n2. The recs files show the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The recs files _validate the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper _revises the proposal_; back to 2.\n3b. The record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case ends; the proposal stays proposed.\n4a. The proposal does not hold against the standing records: the record keeper _revises the proposal_; back to 2.\n5a. A record the proposal supersedes no longer stands: back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The recs files tell the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n\n** Business rules\n- 5a: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 5b1: `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
     "fields": {
       "actor": "Record keeper",
       "scope": "The recs files",
@@ -866,12 +856,6 @@
       }
     ],
     "cites": [
-      {
-        "to": "BR-20261128-4gs6",
-        "rel": "CITES",
-        "sections": [],
-        "from": "5"
-      },
       {
         "to": "BR-20261128-bz1d",
         "rel": "CITES",
@@ -1240,49 +1224,6 @@
       },
       {
         "to": "UL-20261128-h0vf",
-        "rel": "USES"
-      }
-    ],
-    "supersedes": [
-      "F-20261014-pbwk"
-    ]
-  },
-  {
-    "id": "BR-20261128-4gs6",
-    "kind": "BR",
-    "title": "The record keeper's agreement makes a proposal stand",
-    "text": "Rule: A proposal stands only once the record keeper agrees to it.\n\n1. The one where Ola agrees\nGiven Ola's proposal holds a successor to \"Serve the records service over HTTP\"\nWhen Ola agrees to the proposal\nThen the successor stands\n  And \"Serve the records service over HTTP\" is superseded\n\n2. The one where Ola abandons\nGiven Ola's proposal holds a successor to \"Serve the records service over HTTP\"\nWhen Ola abandons the proposal\nThen the successor is abandoned\n  And \"Serve the records service over HTTP\" stands as it stood\n",
-    "fields": {},
-    "parts": [
-      {
-        "kind": "Example",
-        "key": "1",
-        "text": "The one where Ola agrees\nGiven Ola's proposal holds a successor to \"Serve the records service over HTTP\"\nWhen Ola agrees to the proposal\nThen the successor stands\n  And \"Serve the records service over HTTP\" is superseded"
-      },
-      {
-        "kind": "Example",
-        "key": "2",
-        "text": "The one where Ola abandons\nGiven Ola's proposal holds a successor to \"Serve the records service over HTTP\"\nWhen Ola abandons the proposal\nThen the successor is abandoned\n  And \"Serve the records service over HTTP\" stands as it stood"
-      }
-    ],
-    "cites": [
-      {
-        "to": "UL-20261015-5dhq",
-        "rel": "USES",
-        "sections": []
-      },
-      {
-        "to": "UL-20261015-5wrg",
-        "rel": "USES",
-        "sections": []
-      },
-      {
-        "to": "UL-20261128-x9mt",
-        "rel": "USES",
-        "sections": []
-      },
-      {
-        "to": "UL-20261128-2rd1",
         "rel": "USES"
       }
     ],
@@ -1974,24 +1915,24 @@
   {
     "id": "ADR-20261128-6w7y",
     "kind": "ADR",
-    "title": "Act through an LLM agent that the skills instruct",
-    "text": "** Context\nThe record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the recs files as the system, and nothing inside them that\ndoes the work.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that the\nskills instruct works in conversation with the record keeper, in the harness\nthey run it in: it reads and writes prose, follows instructions written as\nprose, runs recs-db's commands, and holds only what fits its context window,\nand what it does with one instruction varies from run to run.\n** Decision\nWe will have the recs files act through an LLM agent that the skills\ninstruct.\n** Consequences\nThe record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the invalidated sentences that the\nrecord keeper reads before agreeing. The agent sends record changes, and asks\nfor the records, through recs-db's commands, and the write rules refuse what\nit sends that breaks them, whatever it read. A misplaced record, or a\ninvalidated sentence it missed, breaks no write rule, and only the record\nkeeper, reading the change, can catch it, a risk we accept.\n\nWhat the agent does changes with the skills' text, and is shown only by\nrunning the agent on it. A project's records can outgrow its context window,\nso it reads them in bounded reads, the ubiquitous language in two tiers among\nthem. A word it coins or drifts to is one no one agreed to, and characters it\nis asked to draw at random repeat; the decision that it speak in the\nubiquitous language answers the first, and the decision that a command draw\neach identifier the second. Every record change takes a harness that runs an\nLLM agent, and the model's time, which we accept.\n",
+    "title": "Instruct the record keeper's LLM agent through skills",
+    "text": "** Context\nThe record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the recs files as the system and the record keeper as its\nprimary actor, and nothing that does the work.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that\nskills instruct works in conversation with the record keeper, in the harness\nand on the model they run it with, beside instructions of their own: it reads\nand writes prose, follows instructions written as prose, runs recs-db's\ncommands, and holds only what fits its context window, and what it does with\none instruction varies from run to run.\n** Decision\nWe will ship what the recs files do as skills that instruct the LLM agent\nthe record keeper runs, with recs-db as that agent's way to the records.\n** Consequences\nThe record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the invalidated sentences that the\nrecord keeper reads before agreeing. We choose none of the harness, the model\nor the record keeper's own instructions, and what the agent does changes with\neach of them and with the skills' text, and is shown only by running it. The\nskills recommend, and only the write rules bind: the agent sends record\nchanges, and asks for the records, through recs-db's commands, and the write\nrules refuse what it sends that breaks them, whatever it read. The skills\nrecommend against a record change the record keeper has not asked for, and\ncannot prevent one; a record change the agent sends is the record keeper's.\nA misplaced record, or an invalidated sentence the agent missed, breaks no\nwrite rule, and only the record keeper, reading the change, can catch it, a\nrisk we accept.\n\nA project's records can outgrow the agent's context window, so the skills\nhave it read them in bounded reads, the ubiquitous language in two tiers\namong them. A word it coins or drifts to is one no one agreed to, and\ncharacters it is asked to draw at random repeat; the decision that it speak\nin the ubiquitous language answers the first, and the decision that a command\ndraw each identifier the second. Each record change made through the skills\ntakes a harness that runs an LLM agent, and the model's time, which we\naccept.\n",
     "fields": {},
     "parts": [
       {
         "kind": "Section",
         "key": "Context",
-        "text": "The record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the recs files as the system, and nothing inside them that\ndoes the work.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that the\nskills instruct works in conversation with the record keeper, in the harness\nthey run it in: it reads and writes prose, follows instructions written as\nprose, runs recs-db's commands, and holds only what fits its context window,\nand what it does with one instruction varies from run to run.\n"
+        "text": "The record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement. The\nuse cases name the recs files as the system and the record keeper as its\nprimary actor, and nothing that does the work.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that\nskills instruct works in conversation with the record keeper, in the harness\nand on the model they run it with, beside instructions of their own: it reads\nand writes prose, follows instructions written as prose, runs recs-db's\ncommands, and holds only what fits its context window, and what it does with\none instruction varies from run to run.\n"
       },
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will have the recs files act through an LLM agent that the skills\ninstruct.\n"
+        "text": "We will ship what the recs files do as skills that instruct the LLM agent\nthe record keeper runs, with recs-db as that agent's way to the records.\n"
       },
       {
         "kind": "Section",
         "key": "Consequences",
-        "text": "The record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the invalidated sentences that the\nrecord keeper reads before agreeing. The agent sends record changes, and asks\nfor the records, through recs-db's commands, and the write rules refuse what\nit sends that breaks them, whatever it read. A misplaced record, or a\ninvalidated sentence it missed, breaks no write rule, and only the record\nkeeper, reading the change, can catch it, a risk we accept.\n\nWhat the agent does changes with the skills' text, and is shown only by\nrunning the agent on it. A project's records can outgrow its context window,\nso it reads them in bounded reads, the ubiquitous language in two tiers among\nthem. A word it coins or drifts to is one no one agreed to, and characters it\nis asked to draw at random repeat; the decision that it speak in the\nubiquitous language answers the first, and the decision that a command draw\neach identifier the second. Every record change takes a harness that runs an\nLLM agent, and the model's time, which we accept.\n"
+        "text": "The record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the invalidated sentences that the\nrecord keeper reads before agreeing. We choose none of the harness, the model\nor the record keeper's own instructions, and what the agent does changes with\neach of them and with the skills' text, and is shown only by running it. The\nskills recommend, and only the write rules bind: the agent sends record\nchanges, and asks for the records, through recs-db's commands, and the write\nrules refuse what it sends that breaks them, whatever it read. The skills\nrecommend against a record change the record keeper has not asked for, and\ncannot prevent one; a record change the agent sends is the record keeper's.\nA misplaced record, or an invalidated sentence the agent missed, breaks no\nwrite rule, and only the record keeper, reading the change, can catch it, a\nrisk we accept.\n\nA project's records can outgrow the agent's context window, so the skills\nhave it read them in bounded reads, the ubiquitous language in two tiers\namong them. A word it coins or drifts to is one no one agreed to, and\ncharacters it is asked to draw at random repeat; the decision that it speak\nin the ubiquitous language answers the first, and the decision that a command\ndraw each identifier the second. Each record change made through the skills\ntakes a harness that runs an LLM agent, and the model's time, which we\naccept.\n"
       }
     ],
     "cites": [
@@ -2031,6 +1972,11 @@
         "from": "Context"
       },
       {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
         "to": "UC-20261128-gbqx",
         "rel": "CITES",
         "sections": [
@@ -2050,6 +1996,16 @@
       },
       {
         "to": "UL-20261015-3h0t",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261128-h0vf",
         "rel": "USES",
         "from": "Decision"
       },
