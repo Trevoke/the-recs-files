@@ -53,11 +53,12 @@ always reaches back to the vision and the stakeholders' interests.
   carried remain open (the cut `Name the point of the records on the commit...`
   record; a revision that drops a part another proposal cites; `hqcr`).
 
-- Renamed (record keeper, 2026-11-28): "Falsified sentence" is "Invalidated sentence", and the verb is "invalidate". Proposed at stamp 2026-11-28T23:54:46.291938097Z and accepted at stamp 2026-11-28T23:54:50.121237362Z, written into the records database: `UL-20261128-yyb8: Invalidated sentence`, which supersedes `UL-20261015-wsw6: Falsified sentence`; the change file is `rework-material/drafts/ul-invalidated-sentence.json`. The sweep of the word is done in the drafts; the old records in `docs/`, `AGENTS.md`, the skills and the two accepted records of change 2 that cite `wsw6` (`zvqv`, `qd7w`) hold the old word, listed in the Add a standing record `.md` (`drafts/use-cases/add-a-standing-record/`).
-- Add a standing record drafted (2026-11-28, redrafted from Create a record at
-  the record keeper's user goals, `rework.org` "Actors"): 23 records in
-  `rework-material/drafts/use-cases/add-a-standing-record/` (the summary Add a
-  standing record; the user goals Create a proposal, Review a proposal, Revise
+- Renamed (record keeper, 2026-11-28): "Falsified sentence" is "Invalidated sentence", and the verb is "invalidate". Proposed at stamp 2026-11-28T23:54:46.291938097Z and accepted at stamp 2026-11-28T23:54:50.121237362Z, written into the records database: `UL-20261128-yyb8: Invalidated sentence`, which supersedes `UL-20261015-wsw6: Falsified sentence`; the change file is `rework-material/drafts/ul-invalidated-sentence.json`. The sweep of the word is done in the drafts; the old records in `docs/`, `AGENTS.md`, the skills and the two accepted records of change 2 that cite `wsw6` (`zvqv`, `qd7w`) hold the old word, listed in the Change the standing records `.md` (`drafts/use-cases/change-the-standing-records/`).
+- Change the standing records drafted (2026-11-28, redrafted from Create a record at
+  the record keeper's user goals, `rework.org` "Actors"; retitled from Add a
+  standing record the same day): 23 records in
+  `rework-material/drafts/use-cases/change-the-standing-records/` (the summary
+  Change the standing records; the user goals Create a proposal, Review a proposal, Revise
   a proposal, Agree to a proposal, Abandon a proposal; the subfunction Validate
   a proposal against the standing records; 10 business rules, 3 UI records,
   the UL records Proposal and Recs files, an ADR for acting through an LLM
@@ -125,7 +126,7 @@ always reaches back to the vision and the stakeholders' interests.
 - Service: hold a pending retirement in a proposal. Retiring goes through a
   proposal, reviewed and agreed like any other (record keeper, 2026-11-28);
   today `retire` moves the record to Retired at once. Needed before `Retire an
-  accepted record` can end at the proposal (Add a standing record `.md`, Open).
+  accepted record` can end at the proposal (Change the standing records `.md`, Open).
 - Service and recs-db: `recs-db show` of a superseded record does not name its
   successor (seen on `UL-20261015-4pyj` in the Add a standing record dry run);
   only `lineage` of the successor gives the link.
