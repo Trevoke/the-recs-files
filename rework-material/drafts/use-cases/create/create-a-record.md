@@ -1,6 +1,6 @@
 # Create a record, brought into the new shape (drafts for the record keeper)
 
-Nothing here is a record change. Nothing is proposed, nothing under `docs/` is edited. Titles of new records are candidates, and so is every wording a record keeper reads (each "Say '…'" in `UI-20261128-ekje` and `UI-20261128-63jj`; those of `UI-20261128-5qtt` are agreed, 2026-11-28). Identifiers were drawn at random and checked against `docs/`, `rework-material/` and `rework.org`: none is used.
+Nothing here is a record change. Nothing is proposed, nothing under `docs/` is edited. Titles of new records are candidates, and so is every wording a record keeper reads (each "Say '…'" in the UI records is agreed, 2026-11-28). Identifiers were drawn at random and checked against `docs/`, `rework-material/` and `rework.org`: none is used.
 
 Redrafted 2026-11-28, at the record keeper's word that the use case format was "too verbose, not hitting the correct mix of concision and expressiveness", against the published examples in the knowledge base:
 - use cases: `Published use cases name the scope in a word, write a step as one clause, and keep rules out of the steps`
@@ -108,7 +108,7 @@ The Business rules field is new: it carries, by full record name, the rules the 
 ### UI records, against the UI entry
 
 - Each presents a list of keys with the condition each key is, in words, beside it.
-- Each gives its wording as a template with slots, "Say '…'", and ends with one filled-in example. Every template is a candidate wording for your agreement.
+- Each gives its wording as a template with slots, "Say '…'", and ends with one filled-in example. Every template is agreed (record keeper, 2026-11-28).
 - `UI-20261128-5qtt: The reply that shows a proposed record change` now opens by saying what the change proposes and no more (it no longer cites `BR-20261128-4gs6: The record keeper's agreement makes a record change stand`, which rested on the sentence "Nothing of it stands until you agree.", dropped at your word), gives the mark for a candidate ('(candidate)'), says what shows where the change invalidates no sentence, and says what differs when the change is shown again at `Agree to a record change §3b1`.
 - The old `ekje` merged two situations. It is split: `UI-20261128-ekje: The reply that tells the record keeper why a write rule refused a change` keeps the write rules (`Create a record §6b1`, `Agree to a record change §4a1`); `UI-20261128-63jj: The reply that tells the record keeper a record no longer stands` is new, for another record keeper's change that took a record out of standing (`Create a record §6a1`, `Agree to a record change §3a1`). Both say where the work goes back to when Agree ends in failure: the calling use case's step.
 
@@ -537,7 +537,7 @@ Presents `UC-20261128-gbqx §6b1: Create a record` and `UC-20261128-4wsa §4a1: 
 
 The reply gives, for each rule that refused, the rule by the record name of the business rule it holds, then each thing it found, one to a line, each record by its record name and each section by its citation. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
 
-It then says what became of the change, and ends with the step the work goes back to, by its citation; at `Agree to a record change §4a1` that step is the calling use case's. At `Create a record §6b1`, say 'Nothing of the change is written. Back to [citation of the step].' At `Agree to a record change §4a1`, say 'The change is not accepted. Back to [citation of the step].'
+It then says what became of the change, and ends with the step the work goes back to, by its citation; at `Agree to a record change §4a1` that step is the calling use case's. At `Create a record §6b1`, say 'The records are as they were. Back to [citation of the step].' At `Agree to a record change §4a1`, say 'The change is left as it was proposed. Back to [citation of the step].'
 
 Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.
 
@@ -546,12 +546,12 @@ Example, at `Create a record §6b1`, for one rule and one finding:
     `BR-20261128-2j6n: No citation joins a missing record or section` refuses this change:
     - `UI-20261203-r7tw: The reply that lists a term's uses` cites `UW-20261014-svb1 §7: Rename a term`, which has no step 7.
 
-    Nothing of the change is written. Back to `UC-20261128-gbqx §4: Create a record`.
+    The records are as they were. Back to `UC-20261128-gbqx §4: Create a record`.
 ```
 
 Edges: (record) cites UC-20261128-gbqx §4, §6b1; (record) cites UC-20261128-4wsa §4a1; (record) cites F-20261028-1mkt; (record) uses UL-20261028-wm45; (record) uses UL-20261015-aycy
 
-Candidate wordings, for your agreement: every "Say '…'" line above, and the marks it names.
+Agreed (record keeper, 2026-11-28): every "Say '…'" line above.
 
 ### `UI-20261128-63jj: The reply that tells the record keeper a record no longer stands` (UI)
 
@@ -560,22 +560,22 @@ Presents `UC-20261128-gbqx §6a1: Create a record` and `UC-20261128-4wsa §3a1: 
 - `Create a record §6a1`: a record the proposal supersedes no longer stands
 - `Agree to a record change §3a1`: a record the change supersedes no longer stands when the record keeper has agreed
 
-The reply names the record that no longer stands, by its record name, and the change that took it out of standing, by its stamp, with the record name of each record that change wrote in its place, or the word retired. It makes plain that the cause is that other change, and what became of the record keeper's own. Say '[record name] no longer stands: the change of [stamp] [superseded it with [record name of each successor] | retired it].' At `Create a record §6a1`, then say 'Nothing of your proposal is written.' At `Agree to a record change §3a1`, then say 'Your change is not accepted.'
+The reply names the record that no longer stands, by its record name, and the change that took it out of standing, by its stamp, with the record name of each record that change wrote in its place, or the word retired. It makes plain that the cause is that other change, and what became of the record keeper's own. Say '[record name] was superseded by [record name of each successor] in the change of [stamp].' or, for a retired record, '[record name] was retired in the change of [stamp].' At `Create a record §6a1`, then say 'The records are as they were.' At `Agree to a record change §3a1`, then say 'Your change is left as it was proposed.'
 
-It ends with the step the work goes back to, by its citation; at `Agree to a record change §3a1` that step is the calling use case's. Say 'Back to [citation of the step].'
+Both end with the step the work goes back to, by its citation; at `Agree to a record change §3a1` that step is the calling use case's. Say 'Back to [citation of the step].'
 
 Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.
 
 Example, at `Create a record §6a1`:
 
-    `ADR-20261128-jkhk: Serve the records service over HTTP` no longer stands: the change of 2026-12-03T09:58:01.204117350Z superseded it with `ADR-20261203-m3vt: Serve the records service over HTTP and MCP`. Nothing of your proposal is written.
+    `ADR-20261128-jkhk: Serve the records service over HTTP` was superseded by `ADR-20261203-m3vt: Serve the records service over HTTP and MCP` in the change of 2026-12-03T09:58:01.204117350Z. The records are as they were.
 
     Back to `UC-20261128-gbqx §4: Create a record`.
 ```
 
 Edges: (record) cites UC-20261128-gbqx §4, §6a1; (record) cites UC-20261128-4wsa §3a1; (record) cites BR-20261128-bz1d; (record) cites F-20261028-1mkt; (record) uses UL-20261028-wm45; (record) uses UL-20261015-aycy; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-t5vd
 
-Candidate wordings, for your agreement: every "Say '…'" line above, and the marks it names.
+Agreed (record keeper, 2026-11-28): every "Say '…'" line above.
 
 ### `UL-20261128-h0vf: Recs files` (UL)
 
@@ -991,6 +991,7 @@ What the write rules let through or can't check:
 
 - **"Falsified sentence" is renamed `Invalidated sentence`; the verb is "invalidate"** (record keeper, 2026-11-28), accepted as `UL-20261128-yyb8: Invalidated sentence`, which supersedes `UL-20261015-wsw6: Falsified sentence`; `rework-material/drafts/ul-invalidated-sentence.json`. This file's own text and the JSON use the new word, and the USES edges to `wsw6` point to `yyb8`. What still holds the old word is listed under "Invalidated by the accepted `UL-20261128-yyb8: Invalidated sentence` (replacements held)".
 - **The wording of `UI-20261128-5qtt` is agreed** (record keeper, 2026-11-28): it opens `This change proposes [number of records].`, says `This change does not invalidate standing records` where the change invalidates no sentence, and ends `Agree, reword or decline?`; the line at §3b1 is unchanged.
+- **The wording of `UI-20261128-ekje` and `UI-20261128-63jj` is agreed** (record keeper, 2026-11-28): the refusal ends `The records are as they were. Back to [citation of the step].` at Create §6b1 and `The change is left as it was proposed. Back to [citation of the step].` at Agree §4a1; a record that no longer stands is told as `[record name] was superseded by [record name of each successor] in the change of [stamp].` or `[record name] was retired in the change of [stamp].`, then `The records are as they were.` at Create §6a1 or `Your change is left as it was proposed.` at Agree §3a1, then `Back to [citation of the step].`
 - **The minimal guarantee of `Create a record` is agreed** (record keeper, 2026-11-28): "Whatever the outcome, the standing records are exactly those the record keepers agreed to." Its Business rules line keeps `4gs6`, which bears; `5hxk` is dropped from the line and from the edges, since the guarantee no longer says a decision rests on anything (open, above).
 - **A use case's scope line reads `The recs files`** (`rework.org` line 49), defined by `UL-20261128-h0vf: Recs files`; the black-box rule stays a rule of how steps are written.
 - **A reworded proposal is revised** (`rework.org` lines 57-58, "Every record is immutable except a proposed one"; "Editing a proposed record is revising it"). `Agree to a record change §2a` reads "The record keeper rewords the draft: the recs files revise the proposed records as reworded; back to 1." The loop stays inside the subfunction, so `Create a record` has no extension for it (choice of form 8). A revised record's `recorded_at` becomes the stamp of the revision, and no earlier wording is kept (`ADR-20261128-agq7` §Consequences).
@@ -1000,7 +1001,7 @@ What the write rules let through or can't check:
 
 ## Open
 
-- Your agreement to every wording a record keeper reads in `UI-20261128-ekje` and `UI-20261128-63jj` (each "Say '…'" template; those of `UI-20261128-5qtt` and its marks '(candidate)' and '(added)' are agreed, 2026-11-28); and to the definition of `UL-20261128-h0vf: Recs files` with the genus "set" added.
+- Your agreement to the definition of `UL-20261128-h0vf: Recs files` with the genus "set" added.
 - The level of `Agree to a record change`: it reads "Subfunction"; whether it is one, or a user goal of its own (the record keeper's goal of agreeing, reached from five callers), is for you.
 - `Create a record §7b` goes back to 4 for both causes of a refused change. Before the roll-up, a record the change supersedes that no longer stood sent the work back to 2 (placing it again, and validating that no standing record decides it, which the other record keeper's successor may now do), and a write rule's refusal back to 3. Rolled up, the first loses the validation at step 3; `Create §6a`, for the same condition at proposal, already went back to drafting. Keep 4, or go back to 2 (or 3) for both.
 - `BR-20261128-4gs6: The record keeper's agreement makes a record change stand` may be phrased redundantly, since `UL-20261015-qzvs: Proposed` already says a proposed record waits for the record keeper's agreement (record keeper's remark, 2026-11-28).
