@@ -1,0 +1,1032 @@
+[
+ {
+  "id": "UC-20261201-crpq",
+  "kind": "UC",
+  "title": "Supersede an accepted record",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the successor proposed, with a successor proposed for each record that holds a sentence it invalidates.\n\n** Stakeholders and interests\n- i1. Record keeper – wants what has changed in a standing record drafted as its successor, with every sentence the change invalidates found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the agent which standing record to supersede, and what has changed in what it decides.\n2. The agent validates that the record still stands.\n3. The agent _drafts the successor in its category's form_.\n4. The agent _finds the sentences the proposal invalidates_.\n5. The agent proposes the successor, with a successor for each record that holds an invalidated sentence.\n\n** Extensions\n2a. The record no longer stands:\n    2a1. The agent names the record and the change that took it out of standing; back to 1.\n3a. Only part of what the record decides has changed:\n    3a1. The agent _drafts a record in its category's form_ for the part that still holds, in its own words; continue at 4.\n4a. The agent cannot tell which sections of the successor carry what a citation rests on:\n    4a1. The agent shows the record keeper the citation.\n    4a2. The record keeper names the sections; continue at 5.\n5a. A record the proposal supersedes no longer stands:\n    5a1. The recs files refuse the proposal.\n    5a2. The agent names the record and the change that took it out of standing; back to 2.\n5b. A write rule refuses the proposal:\n    5b1. The agent tells the record keeper each rule that refused it and what it found; back to 3.\n\n** Technology and data variations\nvar 3. The successor replaces one record, or several at once.\n\n** Business rules\n- 2: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 4: `BR-20261201-agt1: A citation follows what it rests on into the successor`\n- 5a1: `BR-20261128-bz1d: A successor replaces only a standing record`\n- 5b1: `BR-20261128-2j6n: No citation joins a missing record or section`; `BR-20261128-xzqx: Only a proposed or an accepted record changes status`; `BR-20261128-wppm: One status change per record per record change`\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "User goal",
+   "minimal_guarantee": "The standing records are as they were.",
+   "success_guarantee": "The proposal is made: the successor proposed, with a successor proposed for each record that holds a sentence it invalidates."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants what has changed in a standing record drafted as its successor, with every sentence the change invalidates found.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants no other record keeper's change lost or overwritten.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper tells the agent which standing record to supersede, and what has changed in what it decides."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The agent validates that the record still stands."
+   },
+   {
+    "kind": "Step",
+    "key": "3",
+    "text": "The agent _drafts the successor in its category's form_."
+   },
+   {
+    "kind": "Step",
+    "key": "4",
+    "text": "The agent _finds the sentences the proposal invalidates_."
+   },
+   {
+    "kind": "Step",
+    "key": "5",
+    "text": "The agent proposes the successor, with a successor for each record that holds an invalidated sentence."
+   },
+   {
+    "kind": "Extension",
+    "key": "2a",
+    "text": "The record no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "2a1",
+    "text": "The agent names the record and the change that took it out of standing; back to 1."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a",
+    "text": "Only part of what the record decides has changed"
+   },
+   {
+    "kind": "Step",
+    "key": "3a1",
+    "text": "The agent _drafts a record in its category's form_ for the part that still holds, in its own words; continue at 4."
+   },
+   {
+    "kind": "Extension",
+    "key": "4a",
+    "text": "The agent cannot tell which sections of the successor carry what a citation rests on"
+   },
+   {
+    "kind": "Step",
+    "key": "4a1",
+    "text": "The agent shows the record keeper the citation."
+   },
+   {
+    "kind": "Step",
+    "key": "4a2",
+    "text": "The record keeper names the sections; continue at 5."
+   },
+   {
+    "kind": "Extension",
+    "key": "5a",
+    "text": "A record the proposal supersedes no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "5a1",
+    "text": "The recs files refuse the proposal."
+   },
+   {
+    "kind": "Step",
+    "key": "5a2",
+    "text": "The agent names the record and the change that took it out of standing; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "5b",
+    "text": "A write rule refuses the proposal"
+   },
+   {
+    "kind": "Step",
+    "key": "5b1",
+    "text": "The agent tells the record keeper each rule that refused it and what it found; back to 3."
+   },
+   {
+    "kind": "Variation",
+    "key": "var 3",
+    "text": "The successor replaces one record, or several at once."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "from": "1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "1"
+   },
+   {
+    "to": "BR-20261128-bz1d",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "from": "2"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "2"
+   },
+   {
+    "to": "UC-20261128-ezb8",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "from": "3"
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "from": "3"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "3"
+   },
+   {
+    "to": "UC-20261128-6gta",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "BR-20261201-agt1",
+    "rel": "CITES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "4"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "from": "4"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "4"
+   },
+   {
+    "to": "UL-20261015-qzvs",
+    "rel": "USES",
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "from": "5"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "from": "5"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "from": "3a"
+   },
+   {
+    "to": "UC-20261128-ezb8",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES",
+    "from": "4a"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "from": "4a"
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "from": "4a"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "4a"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "4a1"
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "from": "4a1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "4a1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "4a2"
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES",
+    "from": "4a2"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "5a"
+   },
+   {
+    "to": "BR-20261128-bz1d",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "5a2"
+   },
+   {
+    "to": "BR-20261128-2j6n",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261128-xzqx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261128-wppm",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "from": "var 3"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "from": "var 3"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES"
+   }
+  ],
+  "supersedes": [
+   "UW-20261014-wewg",
+   "F-20261027-jtb9",
+   "F-20261027-v2mt"
+  ]
+ },
+ {
+  "id": "UC-20261201-pgm5",
+  "kind": "UC",
+  "title": "Retire an accepted record",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record that holds a sentence it invalidates.\n\n** Stakeholders and interests\n- i1. Record keeper – wants a record that no longer holds taken out of the standing records with the reason why, and every sentence that rests on it found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the agent which standing record no longer holds, and why.\n2. The agent validates that the record still stands.\n3. The agent validates that nothing replaces the record.\n4. The agent _finds the sentences the proposal invalidates_.\n5. The agent proposes the record's retirement with its reason, and a successor for each record that holds an invalidated sentence.\n\n** Extensions\n1a. The record keeper gives no reason:\n    1a1. The agent asks the record keeper why the record no longer holds; continue at 2.\n2a. The record no longer stands:\n    2a1. The agent names the record and the change that took it out of standing; back to 1.\n3a. Something replaces the record:\n    3a1. The agent shows the record keeper what replaces it.\n    3a2. The record keeper _supersedes the accepted record_; the use case fails.\n    3a2a. The record keeper keeps the retirement: continue at 4.\n5a. A record the proposal supersedes or retires no longer stands:\n    5a1. The recs files refuse the proposal.\n    5a2. The agent names the record and the change that took it out of standing; back to 2.\n5b. A write rule refuses the proposal:\n    5b1. The agent tells the record keeper each rule that refused it and what it found; back to 4.\n\n** Business rules\n- 1a1: `BR-20261201-12m5: A record is retired with the reason it no longer holds`\n- 2: `BR-20261128-xzqx: Only a proposed or an accepted record changes status`\n- 5a1: `BR-20261128-bz1d: A successor replaces only a standing record`; `BR-20261128-xzqx: Only a proposed or an accepted record changes status`\n- 5b1: `BR-20261201-12m5: A record is retired with the reason it no longer holds`; `BR-20261128-2j6n: No citation joins a missing record or section`; `BR-20261128-wppm: One status change per record per record change`\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "User goal",
+   "minimal_guarantee": "The standing records are as they were.",
+   "success_guarantee": "The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record that holds a sentence it invalidates."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants a record that no longer holds taken out of the standing records with the reason why, and every sentence that rests on it found.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants no other record keeper's change lost or overwritten.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper tells the agent which standing record no longer holds, and why."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The agent validates that the record still stands."
+   },
+   {
+    "kind": "Step",
+    "key": "3",
+    "text": "The agent validates that nothing replaces the record."
+   },
+   {
+    "kind": "Step",
+    "key": "4",
+    "text": "The agent _finds the sentences the proposal invalidates_."
+   },
+   {
+    "kind": "Step",
+    "key": "5",
+    "text": "The agent proposes the record's retirement with its reason, and a successor for each record that holds an invalidated sentence."
+   },
+   {
+    "kind": "Extension",
+    "key": "1a",
+    "text": "The record keeper gives no reason"
+   },
+   {
+    "kind": "Step",
+    "key": "1a1",
+    "text": "The agent asks the record keeper why the record no longer holds; continue at 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "2a",
+    "text": "The record no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "2a1",
+    "text": "The agent names the record and the change that took it out of standing; back to 1."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a",
+    "text": "Something replaces the record"
+   },
+   {
+    "kind": "Step",
+    "key": "3a1",
+    "text": "The agent shows the record keeper what replaces it."
+   },
+   {
+    "kind": "Step",
+    "key": "3a2",
+    "text": "The record keeper _supersedes the accepted record_; the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a2a",
+    "text": "The record keeper keeps the retirement: continue at 4."
+   },
+   {
+    "kind": "Extension",
+    "key": "5a",
+    "text": "A record the proposal supersedes or retires no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "5a1",
+    "text": "The recs files refuse the proposal."
+   },
+   {
+    "kind": "Step",
+    "key": "5a2",
+    "text": "The agent names the record and the change that took it out of standing; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "5b",
+    "text": "A write rule refuses the proposal"
+   },
+   {
+    "kind": "Step",
+    "key": "5b1",
+    "text": "The agent tells the record keeper each rule that refused it and what it found; back to 4."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "from": "1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "from": "2"
+   },
+   {
+    "to": "BR-20261128-xzqx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "from": "3"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "3"
+   },
+   {
+    "to": "UC-20261128-6gta",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "4"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "from": "4"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "4"
+   },
+   {
+    "to": "UL-20261015-qzvs",
+    "rel": "USES",
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "from": "5"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "from": "5"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "1a"
+   },
+   {
+    "to": "BR-20261201-12m5",
+    "rel": "CITES",
+    "sections": [],
+    "from": "1a1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "1a1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "1a1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "from": "3a"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "3a1"
+   },
+   {
+    "to": "UC-20261201-crpq",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "3a2a"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "5a"
+   },
+   {
+    "to": "BR-20261128-bz1d",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "BR-20261128-xzqx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "5a2"
+   },
+   {
+    "to": "BR-20261201-12m5",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261128-2j6n",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261128-wppm",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261128-xstz",
+    "rel": "USES",
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES"
+   }
+  ],
+  "supersedes": [
+   "UW-20261014-zb7e",
+   "F-20261015-wxwj",
+   "F-20261027-v2mt"
+  ]
+ },
+ {
+  "id": "UC-20261201-aq10",
+  "kind": "UC",
+  "title": "Change the standing records",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSummary\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe standing records hold what the record keepers agreed to.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold what they agreed to, and nothing that contradicts it.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper _creates a proposal_.\n2. The record keeper _reviews the proposal_.\n\n** Extensions\n2a. The proposal is abandoned: the use case fails.\n2b. The proposal is deferred:\n    2b1. The record keeper _agrees to the proposal_ in a sitting of its own.\n    2b1a. The proposal is abandoned: the use case fails.\n    2b1b. The proposal is deferred again: back to 2b1.\n\n** Technology and data variations\nvar 1. The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_.\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "Summary",
+   "minimal_guarantee": "Whatever the outcome, the standing records are exactly those the record keepers agreed to.",
+   "success_guarantee": "The standing records hold what the record keepers agreed to."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants the records to hold what they agreed to, and nothing that contradicts it.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper _creates a proposal_."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The record keeper _reviews the proposal_."
+   },
+   {
+    "kind": "Extension",
+    "key": "2a",
+    "text": "The proposal is abandoned: the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "2b",
+    "text": "The proposal is deferred"
+   },
+   {
+    "kind": "Step",
+    "key": "2b1",
+    "text": "The record keeper _agrees to the proposal_ in a sitting of its own."
+   },
+   {
+    "kind": "Extension",
+    "key": "2b1a",
+    "text": "The proposal is abandoned: the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "2b1b",
+    "text": "The proposal is deferred again: back to 2b1."
+   },
+   {
+    "kind": "Variation",
+    "key": "var 1",
+    "text": "The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UC-20261128-gbqx",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "from": "1"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "1"
+   },
+   {
+    "to": "UC-20261128-d79g",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "2"
+   },
+   {
+    "to": "UC-20261201-crpq",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "var 1"
+   },
+   {
+    "to": "UC-20261201-pgm5",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261128-x9mt",
+    "rel": "USES",
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "2b"
+   },
+   {
+    "to": "UC-20261128-4wsa",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "2b1"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "2b1"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "2b1a"
+   },
+   {
+    "to": "UL-20261128-x9mt",
+    "rel": "USES",
+    "from": "2b1a"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES",
+    "from": "2b1b"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES"
+   }
+  ],
+  "supersedes": [
+   "UC-20261128-r2ff"
+  ]
+ },
+ {
+  "id": "BR-20261201-12m5",
+  "kind": "BR",
+  "title": "A record is retired with the reason it no longer holds",
+  "text": "Rule: A record is retired only with a sentence that says why it no longer holds.\n\n1. The one where Ola gives the reason\nGiven the architectural decision \"Back up the records database every night\" stands\nWhen Ola proposes its retirement with the reason \"The service does no backup.\"\nThen the recs files propose its retirement with that reason\n\n2. The one where Ola gives no reason\nGiven the architectural decision \"Back up the records database every night\" stands\nWhen Ola proposes its retirement with no reason\nThen the recs files refuse the proposal\n",
+  "fields": {},
+  "parts": [
+   {
+    "kind": "Example",
+    "key": "1",
+    "text": "The one where Ola gives the reason\nGiven the architectural decision \"Back up the records database every night\" stands\nWhen Ola proposes its retirement with the reason \"The service does no backup.\"\nThen the recs files propose its retirement with that reason"
+   },
+   {
+    "kind": "Example",
+    "key": "2",
+    "text": "The one where Ola gives no reason\nGiven the architectural decision \"Back up the records database every night\" stands\nWhen Ola proposes its retirement with no reason\nThen the recs files refuse the proposal"
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES"
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES"
+   },
+   {
+    "to": "UI-20261128-ekje",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2"
+   }
+  ],
+  "supersedes": [
+   "F-20261015-wxwj"
+  ]
+ },
+ {
+  "id": "BR-20261201-agt1",
+  "kind": "BR",
+  "title": "A citation follows what it rests on into the successor",
+  "text": "Rule: A citation of a superseded record is repointed to the successor's sections that carry what the citing sentence rests on.\n\n1. The one where the step is renumbered\nGiven the UI record \"The reply that lists a term's uses\" cites step 5 of the use case \"Rename a term\"\n  And the successor of \"Rename a term\" says what step 5 said as its step 4\nWhen Ola proposes that successor\nThen the successor of \"The reply that lists a term's uses\" cites step 4 of it\n\n2. The one where the record is split in two\nGiven the use case \"Agree to a proposal\" cites example 2 of the business rule \"A proposal is agreed in one sitting\"\n  And Ola splits that rule into two successors, the second saying what example 2 said as its example 1\nWhen Ola proposes the two successors\nThen the successor of \"Agree to a proposal\" cites example 1 of the second successor\n\n3. The one where a record only uses the term\nGiven the business rule \"Defined words are not offered as candidates\" uses the term \"Term\"\nWhen Ola proposes a successor of \"Term\" that keeps its spelling\nThen \"Defined words are not offered as candidates\" keeps its use of \"Term\", which follows the term to its successor\n",
+  "fields": {},
+  "parts": [
+   {
+    "kind": "Example",
+    "key": "1",
+    "text": "The one where the step is renumbered\nGiven the UI record \"The reply that lists a term's uses\" cites step 5 of the use case \"Rename a term\"\n  And the successor of \"Rename a term\" says what step 5 said as its step 4\nWhen Ola proposes that successor\nThen the successor of \"The reply that lists a term's uses\" cites step 4 of it"
+   },
+   {
+    "kind": "Example",
+    "key": "2",
+    "text": "The one where the record is split in two\nGiven the use case \"Agree to a proposal\" cites example 2 of the business rule \"A proposal is agreed in one sitting\"\n  And Ola splits that rule into two successors, the second saying what example 2 said as its example 1\nWhen Ola proposes the two successors\nThen the successor of \"Agree to a proposal\" cites example 1 of the second successor"
+   },
+   {
+    "kind": "Example",
+    "key": "3",
+    "text": "The one where a record only uses the term\nGiven the business rule \"Defined words are not offered as candidates\" uses the term \"Term\"\nWhen Ola proposes a successor of \"Term\" that keeps its spelling\nThen \"Defined words are not offered as candidates\" keeps its use of \"Term\", which follows the term to its successor"
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES"
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES"
+   },
+   {
+    "to": "UL-20261015-jvrn",
+    "rel": "USES",
+    "from": "3"
+   }
+  ],
+  "supersedes": [
+   "F-20261027-v2mt"
+  ]
+ },
+ {
+  "id": "UI-20261201-r9dj",
+  "kind": "UI",
+  "title": "The reply that shows a proposal",
+  "text": "Presents `UC-20261128-d79g §3: Review a proposal` and `UC-20261128-4wsa §2: Agree to a proposal`:\n- `Review a proposal §3`: the proposal is shown for review\n- `Agree to a proposal §2`: the proposal is shown for the record keeper's agreement\n\nWhen the proposal is shown, the reply:\n- opens by saying what the change proposes. Say 'This change proposes [number of records].' Where it also retires records, say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'\n- gives each proposed record by its record name, then its text exactly as the records database holds it, in a code block;\n- after a successor, names each record it supersedes, by its record name. Say 'Supersedes [record name of each record it supersedes].'\n- gives each record the change retires, by its record name, then its reason in a code block. Say 'Retires [record name]:'\n- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;\n- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records'\n- marks a title or a word not yet agreed by '(candidate)' after it;\n- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'\n\nWhen the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Agree to a proposal §2`, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n    ```\n    Rule: A record is retired only with the reason it no longer holds.\n    ```\n\n    This change does not invalidate standing records\n\n    Agree, revise, defer or abandon?\n\nExample, at `Review a proposal §3`, for a proposal that retires one record and invalidates no sentence:\n\n    This change retires one record.\n\n    Retires `ADR-20261203-b4kn: Back up the records database every night`:\n    ```\n    The service does no backup.\n    ```\n\n    This change does not invalidate standing records\n\n    Agree, revise, defer or abandon?\n\nExample, at `Agree to a proposal §2`, for a proposal of one successor that invalidates no sentence:\n\n    This change proposes one record.\n\n    `BR-20261203-w2fn: A retired record names why it no longer holds, in one sentence` (candidate)\n    ```\n    Rule: A record is retired only with one sentence that says why it no longer holds.\n    ```\n    Supersedes `BR-20261203-k7qd: A retired record names why it no longer holds`.\n\n    This change does not invalidate standing records\n\n    Agree, revise, defer or abandon?\n",
+  "fields": {},
+  "parts": [],
+  "cites": [
+   {
+    "to": "UC-20261128-d79g",
+    "rel": "CITES",
+    "sections": [
+     "3"
+    ]
+   },
+   {
+    "to": "UC-20261128-4wsa",
+    "rel": "CITES",
+    "sections": [
+     "2"
+    ]
+   },
+   {
+    "to": "F-20261028-1mkt",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261028-wm45",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-qzvs",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261128-2rd1",
+    "rel": "USES"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES"
+   }
+  ],
+  "supersedes": [
+   "UI-20261128-5qtt"
+  ]
+ }
+]
