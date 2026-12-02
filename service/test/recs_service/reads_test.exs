@@ -158,27 +158,30 @@ defmodule RecsService.ReadsTest do
              Reads.check_citations(c)
   end
 
-  describe "check_citations follows a term's lineage" do
+  describe "check_citations on a use of a term" do
     @t1 "UL-20261101-aaaa"
     @t2 "UL-20261102-aaaa"
     @t3 "UL-20261103-aaaa"
 
-    test "a use of a superseded term with a standing successor is not stale", %{writer: w, conn: c} do
+    test "a use of a superseded term with a standing successor is stale", %{writer: w, conn: c} do
       :ok = standing!(w, record(@t1))
       :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
       :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
-      assert [] = Reads.check_citations(c)
+
+      assert [%{"from" => @rule, "to" => @t1, "rel" => "USES", "status" => "Superseded"}] =
+               Reads.check_citations(c)
     end
 
-    test "a use follows the lineage through two hops", %{writer: w, conn: c} do
+    test "a use of a term superseded twice is stale", %{writer: w, conn: c} do
       :ok = standing!(w, record(@t1))
       :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
       :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
       :ok = standing!(w, record(@t3, %{"supersedes" => [@t2]}))
-      assert [] = Reads.check_citations(c)
+
+      assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
     end
 
-    test "a use of a term whose lineage ends in a retired term is stale", %{writer: w, conn: c} do
+    test "a use of a term whose successor is retired is stale", %{writer: w, conn: c} do
       :ok = standing!(w, record(@t1))
       :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
       :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))

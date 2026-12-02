@@ -218,34 +218,7 @@ defmodule RecsService.Reads do
     %{predecessors: predecessors, successors: successors}
   end
 
-  def check_citations(conn, opts \\ []) do
-    rows = stale_edges(conn, opts)
-    followed = lineage_standing(conn, rows, opts)
-
-    Enum.reject(rows, &(&1["rel"] == "USES" and MapSet.member?(followed, &1["to"])))
-  end
-
-  defp lineage_standing(conn, rows, opts) do
-    terms =
-      for(%{"rel" => "USES", "to" => "UL-" <> _ = to} <- rows, uniq: true, do: to)
-
-    if terms == [] do
-      MapSet.new()
-    else
-      rows(
-        conn,
-        """
-        MATCH (n:Record)-[:SUPERSEDES*1..]->(t:Record)
-        WHERE t.id IN $terms AND n.id STARTS WITH 'UL-' AND n.recorded_at <= datetime($p)
-        #{status_of("n", "status")}
-        WITH t, n, status WHERE status = 'Accepted'
-        RETURN DISTINCT t.id AS id
-        """,
-        %{p: p(opts), terms: terms}
-      )
-      |> MapSet.new(& &1["id"])
-    end
-  end
+  def check_citations(conn, opts \\ []), do: stale_edges(conn, opts)
 
   defp stale_edges(conn, opts) do
     rows(
