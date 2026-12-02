@@ -6,7 +6,7 @@ These are the records the service change will be built from. They are drawn in t
 
 ## Reading guide
 
-The 39 records of this change, in reading order. Each is in full under "The records, in full", with its edges.
+The 45 records of this change, in reading order. Each is in full under "The records, in full", with its edges.
 
 The architectural decisions this change makes:
 1. `ADR-20261202-00dr: Number each kind of record, and proposals, from a sequence of its own that the service draws` (successor of `ADR-20261026-77gd: Identify a record by the date it was drafted and four random characters`)
@@ -21,69 +21,79 @@ The architectural decisions re-issued, in the version's words or for an invalida
 8. `ADR-20261202-3yct: Pass each version between the service and its clients as a string, to the nanosecond` (successor of `ADR-20261128-4smt: Pass each stamp between the service and its clients as a string, to the nanosecond`)
 9. `ADR-20261202-3j3g: Ship the recs files as skills` (successor of `ADR-20261128-6w7y: Instruct the record keeper's LLM agent through skills`)
 
-The bounded contexts, a record kind of its own (BC):
+The bounded contexts, a record kind of their own (BC):
 10. `BC-20261202-rngh: Record management` (successor of `UL-20261015-kw4q: Record management`)
 11. `BC-20261202-s3d6: Record reification` (successor of `UL-20261015-1phg: Record realization`)
 12. `BC-20261202-rjt8: Proposal context`
 
-The ubiquitous language:
+The ubiquitous language, new:
 13. `UL-20261202-6rs9: Accepted` (in the proposal context)
 14. `UL-20261202-71v4: Abandoned` (in the proposal context)
 15. `UL-20261202-vjda: Version` (in Record management)
 
+The ubiquitous language re-issued, `Record change` for "version" and the two for their uses of it:
+16. `UL-20261202-x1rd: Record change` (successor of `UL-20261128-s1m6`, in Record management)
+17. `UL-20261202-za86: Proposal` (successor of `UL-20261128-2rd1`, text word for word; in the proposal context, pending Q16)
+18. `UL-20261202-zd85: Agent` (successor of `UL-20261128-xstz`, text word for word; in Record management)
+
 The business rules, new:
-16. `BR-20261202-74at: A proposal retires only a standing record`
-17. `BR-20261202-f4mf: A proposal is accepted or abandoned once`
-18. `BR-20261202-fkdw: A record a revision removes from its proposal is abandoned`
-19. `BR-20261202-g84g: A proposed record belongs to one proposal`
-20. `BR-20261202-w20k: A proposal has a title`
-21. `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`
+19. `BR-20261202-74at: A proposal retires only a standing record`
+20. `BR-20261202-f4mf: A proposal is accepted or abandoned once`
+21. `BR-20261202-fkdw: A record a revision removes from its proposal is abandoned`
+22. `BR-20261202-g84g: A proposed record belongs to one proposal`
+23. `BR-20261202-w20k: A proposal has a title`
+24. `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`
 
 The business rules re-issued:
-22. `BR-20261202-73pr: A successor replaces only a standing record` (successor of `BR-20261128-bz1d`, one example added)
-23. `BR-20261202-ar64: No citation joins a missing record or section` (successor of `BR-20261128-2j6n`, text word for word)
-24. `BR-20261202-dewm: Only a proposed or an accepted record changes status` (successor of `BR-20261128-xzqx`, text word for word)
-25. `BR-20261202-ew84: One status change per record per record change` (successor of `BR-20261128-wppm`, text word for word)
+25. `BR-20261202-73pr: A successor replaces only a standing record` (successor of `BR-20261128-bz1d`, one example added)
+26. `BR-20261202-ar64: No citation joins a missing record or section` (successor of `BR-20261128-2j6n`, text word for word)
+27. `BR-20261202-dewm: Only a proposed or an accepted record changes status` (successor of `BR-20261128-xzqx`, text word for word)
+28. `BR-20261202-ew84: One status change per record per record change` (successor of `BR-20261128-wppm`, text word for word)
+29. `BR-20261202-zjpd: Withdrawn records, abandoned records and plans hold no invalidated sentence` (successor of `BR-20261128-h8h7`, text word for word)
+30. `BR-20261202-04tp: Defined words are not offered as candidates` (successor of `BR-20261128-45v1`, text word for word)
+31. `BR-20261202-fmxy: New terms wait for the record keeper's agreement` (successor of `BR-20261128-a7j8`, text word for word)
 
 The use cases, each the successor of the one of the same title:
-26. `UC-20261202-gpn4: Change the standing records` (text word for word)
-27. `UC-20261202-gwsw: Create a proposal` (text word for word but its Business rules field)
-28. `UC-20261202-h0xd: Review a proposal`
-29. `UC-20261202-htdx: Revise a proposal`
-30. `UC-20261202-kcn4: Agree to a proposal`
-31. `UC-20261202-n0rm: Abandon a proposal`
-32. `UC-20261202-n46e: Validate a proposal against the standing records`
-33. `UC-20261202-n4ej: Draft a record in its category's form` (text word for word but its Used by line)
-34. `UC-20261202-n5w2: Find the sentences a proposal invalidates` (text word for word but its Used by line)
+32. `UC-20261202-gpn4: Change the standing records` (text word for word)
+33. `UC-20261202-gwsw: Create a proposal` (text word for word but its Business rules field)
+34. `UC-20261202-h0xd: Review a proposal`
+35. `UC-20261202-htdx: Revise a proposal`
+36. `UC-20261202-kcn4: Agree to a proposal`
+37. `UC-20261202-n0rm: Abandon a proposal`
+38. `UC-20261202-n46e: Validate a proposal against the standing records`
+39. `UC-20261202-n4ej: Draft a record in its category's form` (text word for word but its Used by line)
+40. `UC-20261202-n5w2: Find the sentences a proposal invalidates` (text word for word but its Used by line)
 
 The UI records, each the successor of the one of the same title, but the fourth:
-35. `UI-20261202-nw1z: The reply that shows a proposal`
-36. `UI-20261202-nw6q: The reply that tells the record keeper a record no longer stands`
-37. `UI-20261202-q1rx: The reply that tells the record keeper an invalidated sentence has no successor` (text word for word)
-38. `UI-20261202-q8av: The reply that tells the record keeper the proposal is already accepted or abandoned` (successor of `UI-20261128-7qsn: The reply that tells the record keeper a record of the proposal is already accepted or abandoned`)
-39. `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change` (text word for word)
+41. `UI-20261202-nw1z: The reply that shows a proposal`
+42. `UI-20261202-nw6q: The reply that tells the record keeper a record no longer stands`
+43. `UI-20261202-q1rx: The reply that tells the record keeper an invalidated sentence has no successor` (text word for word)
+44. `UI-20261202-q8av: The reply that tells the record keeper the proposal is already accepted or abandoned` (successor of `UI-20261128-7qsn: The reply that tells the record keeper a record of the proposal is already accepted or abandoned`)
+45. `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change` (text word for word)
+Count by kind: 9 ADR, 3 BC, 6 UL, 13 BR, 9 UC, 5 UI. 32 are successors, 13 are new. Of the 32, 13 change only their citations or uses, which point at records this change supersedes. The successor of `Record change` brought 5 records in by the cascade (see "How it was drafted", item 2).
 
-Count by kind: 9 ADR, 3 BC, 3 UL, 10 BR, 9 UC, 5 UI. 26 are successors, 13 are new. Of the 26, 8 change only their citations, which point at records this change supersedes.
-
-Then, in this order: open; what the corrections of 2026-12-02 changed; the change; how it was drafted; the words it moves; the records, in full; invalidated sentences; checked and still true; found, not this change's; dry run; Q15, framed; candidate words.
+Then, in this order: open; what the corrections of 2026-12-02 changed; what the later decisions of 2026-12-02 changed; the change; how it was drafted; the words it moves; the records, in full; invalidated sentences; checked and still true; found, not this change's; dry run; Q15, answered; Q16, framed; candidate words.
 
 ### Open
 
-Blocking agreement, framed at the end ("Q15, framed"):
-- Q15. How the standing terms come to be linked to their bounded contexts. Linking each by a successor reaches 54 of the 95 standing records, so this change links only its own three terms, and defers the rest. Recommended: the migration writes each standing term's edge in place, from the grouping `docs/` held.
+Blocking agreement, framed at the end ("Q16, framed"):
+- Q16. Which bounded context holds each term written after `docs/` was last kept, so that no grouping of it exists to restore: `Proposal`, `Record change` and `Agent` in this change, and the standing `UL-20261128-x9mt: Abandoned`, `UL-20261128-yyb8: Invalidated sentence` and `UL-20261128-h0vf: Recs files`. Drafted under (b), my recommendation: each term in the bounded context of the term it superseded, `Proposal` in the proposal context; `Proposal`'s edge is marked "pending Q16".
+
+Settled since the last draft (record keeper, 2026-12-02; `rework.org` commits 862f7da and 757c9e1):
+- Q15 is answered (a): the migration writes each standing term's edge to its bounded context in place, from the grouping `docs/` held. `ADR-20261202-2ay3` names it as a departure ("Q15, answered").
+- A word may mean one thing in each bounded context. "Version" is a record change's version in Record management, which `UL-20261202-vjda: Version` defines, and a software release in Record reification. `ADR-20261128-dwfj: Hold the write rules in the records service` ("at whatever version that teammate installed", "the rule its version holds") and `ADR-20261128-2r7w: Write the records service in Elixir` ("a library at version 0.0.6") use it in the Record reification sense, and stand. No record of this change uses that sense, so no Record reification `Version` is drafted.
+- `Record change` says "written under one version": its successor, `UL-20261202-x1rd`, is in this change, with the cascade it brings.
+- The migration's departures from `ADR-20261128-zvqv: Every change to an accepted record supersedes it`, `ADR-20261128-agq7: Keep the history of the records as the time each record was written and a node for each status change` and the clock decision stand as departures named in `ADR-20261202-2ay3`, with no successors ("Invalidated sentences", items 16-18).
 
 Also open (one line each; the record keeper picks which to frame next):
-- "Version" takes a second meaning: `ADR-20261128-dwfj: Hold the write rules in the records service` ("at whatever version that teammate installed", "the rule its version holds") and `ADR-20261128-2r7w: Write the records service in Elixir` ("a library at version 0.0.6") use it for a release of software. Neither ADR sits in a bounded context, but a reader meets both senses.
-- `UL-20261128-s1m6: Record change` ("written under one stamp") still says "stamp". A successor makes every use of it stale, so its replacement waits with Q15's cascade (see "Invalidated sentences", item 19).
 - `BC-20261202-s3d6: Record reification` uses "reification" before the sweep from realization to reification (`rework.org`, "Improvements") supersedes `UL-20261015-rj8e: Realization` and the terms built on it.
 - The service takes neither the BC kind nor the edge from a term to its bounded context (service card; "Dry run").
-- The form of the proposal a record keeper's agent writes, and of the review file, is a feature built under `ADR-20261202-0v53`: an input/output format record, to draft with the service card.
+- The form of the proposal file and of the review file is an I/O format spoke (record keeper, 2026-12-02), drafted with the service card; it is not drafted here.
 - The conversation about `UI-20261128-5qtt: The reply that shows a proposal` is still to have (`rework.org`, "to start with").
 - No UI record presents `Agree to a proposal §5c2, §6, §7` or `Revise a proposal §4c` (the successors' keys). The use case changes first and the UI follows.
 - A word for a proposal's identifier and title together, as `UL-20261028-wm45: Record name` is for a record; `UI-20261202-q8av` says "identifier and title of the proposal" until there is one.
 
 To confirm at the reading (agreeing to the records as drafted confirms them):
-- The migration's departures stand as departures, recorded in `ADR-20261202-2ay3`, not as successors of the records they depart from: `ADR-20261128-zvqv: Every change to an accepted record supersedes it`, `ADR-20261128-agq7: Keep the history of the records as the time each record was written and a node for each status change` and the clock decision ("Invalidated sentences", items 16-18).
 - "A proposal cites only standing records or its own" and "an agreement stops on an obsolete citation, uses of terms included" are one rule, `BR-20261202-g8p7`, with an example at proposing, revising and agreeing.
 - "An agreement returns what needs attention" is two steps, `Agree to a proposal §6, §7`, with `§6a` where nothing needs it, not a business rule.
 - "First agreed wins" for retirements is a rule of its own, `BR-20261202-74at`, the twin of `A successor replaces only a standing record`, which gains an example for a retirement agreed before a successor.
@@ -109,6 +119,16 @@ From the record keeper's reading of the first draft (commit 792bc43), recorded i
 6. **`ADR-20261202-3j3g: Ship the recs files as skills`** is about skills only. Its Context states, as a fact, that the record keeper works through an LLM agent of their own; its Decision is "We will ship what the recs files do as skills."
 7. **A step says what an actor does, not how.** `Create a proposal §6` reads as it did, "The agent proposes the record, with a successor for each record that holds an invalidated sentence."; the proposal's title is held by `BR-20261202-w20k: A proposal has a title`, cited at its §6b1. The other successors were checked for the same fault: `Agree to a proposal §5c1` named what the refusal names; it is now "The recs files refuse the acceptance.", with §5c2, "The agent tells the record keeper each citation that refused it and what the records now say of the record it names.", and §5c3 for the revision; what is named is in `BR-20261202-g8p7 §4, §5, §6`. No other step said how.
 
+## What the later decisions of 2026-12-02 changed
+
+Recorded in `rework.org` at commits 862f7da and 757c9e1:
+
+1. **Q15 (a).** `ADR-20261202-2ay3 §Decision` now ends "and links each standing term in place to the bounded context that projection grouped it under"; its Context says the records database kept no grouping, and its Consequences name the departure: the migration changes accepted records without superseding them "when it renumbers them and when it links each term to its bounded context". It cites `ADR-20261202-tce7 §Decision, §Consequences`.
+2. **"Version" in each bounded context.** `Version` stays in Record management; the dwfj and 2r7w item is closed (Open, "Settled").
+3. **`Record change` joins the change.** `UL-20261202-x1rd: Record change` reads "Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one version." The cascade it brings: `UL-20261128-2rd1: Proposal`, `UL-20261128-xstz: Agent` and `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence` use it; `BR-20261128-45v1: Defined words are not offered as candidates` and `BR-20261128-a7j8: New terms wait for the record keeper's agreement` use `Agent`. Five records, each re-issued word for word with its uses repointed; every other record that uses or cites one of them is already in the change, and is repointed. The three new term successors carry an edge to their bounded context, as `ADR-20261202-tce7` decides for every term; where each goes is Q16.
+4. **The departures are settled** (items 16-18 of "Invalidated sentences").
+5. **The I/O format spoke** for the proposal file and the review file is in Open, drafted with the service card.
+
 ## The change
 
 | Record | Kind | Supersedes |
@@ -128,11 +148,17 @@ From the record keeper's reading of the first draft (commit 792bc43), recorded i
 | `UL-20261202-6rs9: Accepted` | UL | |
 | `UL-20261202-71v4: Abandoned` | UL | |
 | `UL-20261202-vjda: Version` | UL | |
+| `UL-20261202-x1rd: Record change` | UL | `UL-20261128-s1m6` |
+| `UL-20261202-za86: Proposal` | UL | `UL-20261128-2rd1` |
+| `UL-20261202-zd85: Agent` | UL | `UL-20261128-xstz` |
 | `BR-20261202-73pr: A successor replaces only a standing record` | BR | `BR-20261128-bz1d` |
 | `BR-20261202-74at: A proposal retires only a standing record` | BR | |
 | `BR-20261202-ar64: No citation joins a missing record or section` | BR | `BR-20261128-2j6n` |
 | `BR-20261202-dewm: Only a proposed or an accepted record changes status` | BR | `BR-20261128-xzqx` |
 | `BR-20261202-ew84: One status change per record per record change` | BR | `BR-20261128-wppm` |
+| `BR-20261202-zjpd: Withdrawn records, abandoned records and plans hold no invalidated sentence` | BR | `BR-20261128-h8h7` |
+| `BR-20261202-04tp: Defined words are not offered as candidates` | BR | `BR-20261128-45v1` |
+| `BR-20261202-fmxy: New terms wait for the record keeper's agreement` | BR | `BR-20261128-a7j8` |
 | `BR-20261202-f4mf: A proposal is accepted or abandoned once` | BR | |
 | `BR-20261202-fkdw: A record a revision removes from its proposal is abandoned` | BR | |
 | `BR-20261202-g84g: A proposed record belongs to one proposal` | BR | |
@@ -155,7 +181,7 @@ From the record keeper's reading of the first draft (commit 792bc43), recorded i
 
 Identifiers were drawn with the command `recs-writing-records` gives and checked against the records database, `docs/`, `rework-material/`, `rework.org`, `evals/` and `skills/`: none is used. Two drawn for the first draft are no longer used (`UL-20261202-43mc`, `UL-20261202-6ajb`); they were never written to the records.
 
-Rests on the accepted records: changes 1 and 2, the retirement of EARS, `UL-20261128-x9mt: Abandoned`, `UL-20261128-yyb8: Invalidated sentence` and the 28 of `Change the standing records`. In particular `ADR-20261128-zvqv: Every change to an accepted record supersedes it`: a citation the sweep repoints, held in an accepted record, is replaced by a successor of that record. With `rework.org`'s line of 2026-12-02 (a use of a superseded term is stale, as a citation of a superseded record is), that is why 8 records are here only for their citations.
+Rests on the accepted records: changes 1 and 2, the retirement of EARS, `UL-20261128-x9mt: Abandoned`, `UL-20261128-yyb8: Invalidated sentence` and the 28 of `Change the standing records`. In particular `ADR-20261128-zvqv: Every change to an accepted record supersedes it`: a citation the sweep repoints, held in an accepted record, is replaced by a successor of that record. With `rework.org`'s line of 2026-12-02 (a use of a superseded term is stale, as a citation of a superseded record is), that is why 13 records are here only for their citations or uses.
 
 ## How it was drafted
 
@@ -165,7 +191,8 @@ Rests on the accepted records: changes 1 and 2, the retirement of EARS, `UL-2026
    - the use cases ← `Change the standing records`, `Draft a record in its category's form`, `Find the sentences a proposal invalidates` (Used by, CALLS) and all five UI records.
    - `UI-20261128-ekje` and `UI-20261128-63jj` ← `BR-20261128-bz1d`, `2j6n`, `xzqx`, `wppm` ← the use cases (already in).
    - `dytn`, `kw4q` and `1phg`: nothing cites or uses them.
-   - `BR-20261128-5hxk`, `h8h7`, `45v1`, `a7j8` and `qmrt` cite nothing superseded here, and stay.
+   - `UL-20261128-s1m6: Record change` ← `UL-20261128-2rd1: Proposal`, `UL-20261128-xstz: Agent`, `BR-20261128-h8h7` (uses); `Agent` ← `BR-20261128-45v1`, `BR-20261128-a7j8` (uses); `Proposal` and `Agent` are used by 46 and 49 records, every one of them already in the change. The cascade added 5 records; afterwards `uses` of `s1m6`, `2rd1` and `xstz` reads nothing standing outside the change (dry run).
+   - `BR-20261128-5hxk` and `qmrt` cite and use nothing superseded here, and stay.
 3. **Word for word except what changes.** Each successor was built from the record as the store holds it (identical to `change-the-standing-records.json` for the 28; read with `recs-db --json show` for `qd7w`, `szsy`, `4smt`, `dytn`, `kw4q`, `1phg`), by named substitutions only, then "stamp" made "version" across the change. The builder refuses to write the file if a substitution misses, or if any record of the change still names, in its text, fields or edges, a record the change supersedes. "What differs" under each record says what changed.
 4. **Step keys kept.** No successor renumbers a step or an extension, so every citation of a section repoints to the same key. New parts take new keys (`Agree to a proposal §6, §7, §5c, §5c1-§5c3, §6a`; `Revise a proposal §4c`).
 5. **Where each decision lands.**
@@ -191,7 +218,8 @@ Rests on the accepted records: changes 1 and 2, the retirement of EARS, `UL-2026
    | Q13: an agreement stops on an obsolete citation, uses included, naming what the records now say | `BR-20261202-g8p7 §4, §5, §6`; `Agree to a proposal §5c` |
    | Q13: an agreement returns what needs attention | `Agree to a proposal §6, §7, §6a` |
    | A use of a superseded term is stale | the cascade, item 2 |
-   | The word is "version" | `UL-20261202-vjda`; every record of the change |
+   | The word is "version" | `UL-20261202-vjda`; `UL-20261202-x1rd`; every record of the change |
+   | Q15 (a): the migration links the standing terms | `ADR-20261202-2ay3 §Decision, §Consequences` |
    | The skills ADR is about skills | `ADR-20261202-3j3g` |
 
 6. **Matched to the accepted records.** ADRs: Context gives the forces and the options as facts, Decision is one "We will…", Consequences say what follows and which costs are accepted (knowledge base, `published-adrs-*`, `adr-guidance-*`); the ADRs cite by edge and describe in prose, as `ADR-20261128-6w7y` does. Business rules: a `Rule:` line, then "The one where…" examples in Given/When/Then, the actors Ola and Mara, titles in quotes; a refusal example cites the UI record that holds what the person sees, where one exists. UL and BC: genus then difference, one sentence. Use cases: the fields, keys, endings and step subjects of the 28.
@@ -205,7 +233,7 @@ Each word whose meaning this change alters, and the verdict on every hit (the hi
 - **Accepted, Abandoned**: in Record management they keep their meaning; the proposal context gains its own. Rule: a sentence that says Accepted or Abandoned of a proposal is now about the proposal context's word; one that says it of a record stands. Hits: `Abandon a proposal` (item 9), `UI-20261128-7qsn` (item 14), `xzqx`, `wppm`, `h8h7`, `s1m6`, `x9mt` (stand: about records).
 - **Proposed**: said of a proposal at `Review a proposal §4c` and `Agree to a proposal §3c` ("the proposal stays proposed"), and in five preconditions ("Every record of the proposal is proposed", which a proposal that retires an accepted record breaks). Items 6, 7, 8.
 - **Retire**: retiring now waits for an agreement. Rule: a sentence is false where it says a retirement is written at once, or names only what a proposal supersedes where a retirement is in the same position. Hits: items 6, 7, 10, 11; `xzqx §3` "When Ola retires it / Then its status moves to Retired" (stands: retiring is the user goal, which ends Retired).
-- **Stamp → version**: a rename with the meaning kept. Every hit is replaced: in the records of this change, and in `qd7w`, `szsy`, `4smt`, `63jj` and `7qsn` (superseded here); `s1m6` is held (item 19); `agq7 §Context` "stamps no node with the commit" is the verb "to mark", and stands.
+- **Stamp → version**: a rename with the meaning kept. Every hit is replaced: in the records of this change, and in `qd7w`, `szsy`, `4smt`, `63jj` and `7qsn` (superseded here); `s1m6` is replaced (item 19); `agq7 §Context` "stamps no node with the commit" is the verb "to mark", and stands.
 - **Record change**: unchanged in meaning; a proposal is made, revised, agreed to or abandoned in record changes.
 
 ## The records, in full
@@ -253,7 +281,7 @@ already carry one clock on, which we accept. The identifier keeps Nygard's
 sequential numbering, and his rule that an identity is never reused.
 ```
 
-Edges: (Context) uses UL-20261026-3m08; (Context) uses UL-20261015-3avc; (Context) uses UL-20261015-0twc; (Context) uses UL-20261128-2rd1; (Context) uses UL-20261128-s1m6; (Context) uses UL-20261015-5dhq; (Context) cites ADR-20261128-dpfk §Decision; (Context) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261026-3m08; (Decision) uses UL-20261015-3avc; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261128-2rd1; (Consequences) uses UL-20261026-3m08; (Consequences) uses UL-20261128-2rd1; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261015-5wrg; (Consequences) uses UL-20261015-3avc; (Consequences) uses UL-20261015-xjgm; (Consequences) uses UL-20261128-s1m6; (Consequences) uses UL-20261128-x9mt; (Consequences) cites ADR-20261202-0v53 §Decision; (Consequences) cites ADR-20261202-3v8t §Consequences; (Consequences) uses UL-20261202-vjda
+Edges: (Context) uses UL-20261026-3m08; (Context) uses UL-20261015-3avc; (Context) uses UL-20261015-0twc; (Context) uses UL-20261202-za86; (Context) uses UL-20261202-x1rd; (Context) uses UL-20261015-5dhq; (Context) cites ADR-20261128-dpfk §Decision; (Context) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261026-3m08; (Decision) uses UL-20261015-3avc; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261202-za86; (Consequences) uses UL-20261026-3m08; (Consequences) uses UL-20261202-za86; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261015-5wrg; (Consequences) uses UL-20261015-3avc; (Consequences) uses UL-20261015-xjgm; (Consequences) uses UL-20261202-x1rd; (Consequences) uses UL-20261128-x9mt; (Consequences) cites ADR-20261202-0v53 §Decision; (Consequences) cites ADR-20261202-3v8t §Consequences; (Consequences) uses UL-20261202-vjda
 
 ### `ADR-20261202-09ta: Hold each proposal as a node that links the records it proposes and the accepted records it would retire` (ADR)
 
@@ -304,7 +332,7 @@ Each proposal is one more node, and each of its moves one more write rule,
 which we accept.
 ```
 
-Edges: (Context) uses UL-20261128-2rd1; (Context) uses UL-20261128-s1m6; (Context) uses UL-20261015-5dhq; (Context) uses UL-20261015-0twc; (Context) uses UL-20261015-t5vd; (Context) uses UL-20261015-x3nr; (Context) cites ADR-20261128-agq7 §Decision; (Decision) uses UL-20261128-2rd1; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261015-x3nr; (Consequences) uses UL-20261128-2rd1; (Consequences) uses UL-20261202-6rs9; (Consequences) uses UL-20261202-71v4; (Consequences) uses UL-20261015-x3nr; (Consequences) uses UL-20261128-x9mt; (Consequences) uses UL-20261015-sc9n; (Consequences) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-b7wy; (Consequences) uses UL-20261015-qzvs; (Consequences) uses BC-20261202-rjt8; (Consequences) uses UL-20261015-aycy; (Consequences) cites ADR-20261202-0hh9 §Decision; (Consequences) cites ADR-20261128-agq7 §Consequences; (Context) uses UL-20261202-vjda; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
+Edges: (Context) uses UL-20261202-za86; (Context) uses UL-20261202-x1rd; (Context) uses UL-20261015-5dhq; (Context) uses UL-20261015-0twc; (Context) uses UL-20261015-t5vd; (Context) uses UL-20261015-x3nr; (Context) cites ADR-20261128-agq7 §Decision; (Decision) uses UL-20261202-za86; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261015-x3nr; (Consequences) uses UL-20261202-za86; (Consequences) uses UL-20261202-6rs9; (Consequences) uses UL-20261202-71v4; (Consequences) uses UL-20261015-x3nr; (Consequences) uses UL-20261128-x9mt; (Consequences) uses UL-20261015-sc9n; (Consequences) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-b7wy; (Consequences) uses UL-20261015-qzvs; (Consequences) uses BC-20261202-rjt8; (Consequences) uses UL-20261015-aycy; (Consequences) cites ADR-20261202-0hh9 §Decision; (Consequences) cites ADR-20261128-agq7 §Consequences; (Context) uses UL-20261202-vjda; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
 
 ### `ADR-20261202-0hh9: Write each record change to the records database under a version of its own` (ADR)
 
@@ -349,7 +377,7 @@ or abandoned, as they name a pull request, and a proposal's title and its
 reasons for retiring are what the records say of why.
 ```
 
-Edges: (Context) uses UL-20261015-0twc; (Context) uses UL-20261128-s1m6; (Context) uses UL-20261015-5wrg; (Context) uses UL-20261128-yyb8; (Context) cites ADR-20261128-0x9q §Consequences; (Context) cites ADR-20261128-agq7 §Decision; (Context) cites ADR-20261128-dpfk §Decision; (Context) cites ADR-20261128-zvqv §Consequences; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261128-s1m6; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261128-s1m6; (Consequences) uses UL-20261128-2rd1; (Consequences) uses UL-20261015-t5vd; (Consequences) cites ADR-20261202-00dr §Decision; (Consequences) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
+Edges: (Context) uses UL-20261015-0twc; (Context) uses UL-20261202-x1rd; (Context) uses UL-20261015-5wrg; (Context) uses UL-20261128-yyb8; (Context) cites ADR-20261128-0x9q §Consequences; (Context) cites ADR-20261128-agq7 §Decision; (Context) cites ADR-20261128-dpfk §Decision; (Context) cites ADR-20261128-zvqv §Consequences; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261202-x1rd; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261202-x1rd; (Consequences) uses UL-20261202-za86; (Consequences) uses UL-20261015-t5vd; (Consequences) cites ADR-20261202-00dr §Decision; (Consequences) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
 
 ### `ADR-20261202-0v53: Send each record change as its smallest unique representation` (ADR)
 
@@ -392,7 +420,7 @@ representation spares it. This decision rests on the record keeper working
 through an LLM agent; without one, there would be no tokens to save.
 ```
 
-Edges: (Context) uses UL-20261015-5dhq; (Context) uses UL-20261128-xstz; (Context) uses UL-20261128-2rd1; (Context) uses UL-20261015-0twc; (Context) uses UL-20261128-s1m6; (Context) uses UL-20261015-t5vd; (Context) uses UL-20261026-3m08; (Context) cites ADR-20261202-3j3g §Consequences; (Context) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261128-s1m6; (Consequences) uses UL-20261128-s1m6; (Consequences) uses UL-20261128-2rd1; (Consequences) uses UL-20261128-xstz; (Consequences) uses UL-20261026-3m08; (Consequences) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-5dhq; (Consequences) uses UL-20261128-yyb8; (Consequences) uses UL-20261128-h0vf; (Consequences) uses UL-20261202-vjda
+Edges: (Context) uses UL-20261015-5dhq; (Context) uses UL-20261202-zd85; (Context) uses UL-20261202-za86; (Context) uses UL-20261015-0twc; (Context) uses UL-20261202-x1rd; (Context) uses UL-20261015-t5vd; (Context) uses UL-20261026-3m08; (Context) cites ADR-20261202-3j3g §Consequences; (Context) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261202-x1rd; (Consequences) uses UL-20261202-x1rd; (Consequences) uses UL-20261202-za86; (Consequences) uses UL-20261202-zd85; (Consequences) uses UL-20261026-3m08; (Consequences) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-5dhq; (Consequences) uses UL-20261128-yyb8; (Consequences) uses UL-20261128-h0vf; (Consequences) uses UL-20261202-vjda
 
 ### `ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions` (ADR)
 
@@ -404,8 +432,10 @@ proposal node. Each of 82 groups of records proposed at one version had been
 accepted whole at one later version, and one record had been retired directly,
 its reason on its status change. Old identifiers stood in the text of 36
 records, in 54 parts of 24 records and in the fields of 3; edges join nodes,
-and carry none. Every change to an accepted record supersedes it, and every
-version comes through the clock node.
+and carry none. No term was linked to its bounded context: the projection
+the records were kept in before grouped the terms under their bounded
+contexts, and the records database kept no grouping. Every change to an
+accepted record supersedes it, and every version comes through the clock node.
 
 The dated identifiers could be kept beside the new ones, each record keeping
 the identifier it was written with; every record could be superseded by a
@@ -415,14 +445,17 @@ proposal as a node at the versions it was made and agreed to at.
 ** Decision
 We will run one migration that writes a proposal node for each past
 proposal, and one for the direct retirement, at their original versions and
-outside the clock node, and renumbers every record in place, replacing each
-old identifier in the records' text and fields with its new one.
+outside the clock node, renumbers every record in place, replacing each old
+identifier in the records' text and fields with its new one, and links each
+standing term in place to the bounded context that projection grouped it
+under.
 ** Consequences
-The migration is the one change made to accepted records without superseding
-them, and the one change whose versions do not come through the clock node.
-After it, every change to an accepted record supersedes it and every version
-comes through the clock node, as before, and the migration is no precedent
-for either.
+The migration departs from two decisions, once. It changes accepted records
+without superseding them, when it renumbers them and when it links each term
+to its bounded context; and it writes versions that do not come through the
+clock node. After it, every change to an accepted record supersedes it and
+every version comes through the clock node, as before, and the migration is no
+precedent for either.
 
 Proposals are numbered TRF-1 onwards in the order of their versions, and
 records within each category in the order of their old identifiers, so each
@@ -437,7 +470,7 @@ identifiers outside the records are left to sweeps, at the record keeper's
 direction.
 ```
 
-Edges: (Context) uses UL-20261015-0twc; (Context) uses UL-20261026-3m08; (Context) uses UL-20261128-2rd1; (Context) uses UL-20261015-t5vd; (Context) uses UL-20261015-x3nr; (Context) uses UL-20261015-5wrg; (Context) cites ADR-20261128-zvqv §Decision; (Context) cites ADR-20261202-3v8t §Decision; (Context) cites ADR-20261202-00dr §Decision; (Context) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261128-2rd1; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261026-3m08; (Decision) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261015-x3nr; (Consequences) uses UL-20261026-3m08; (Consequences) uses UL-20261128-2rd1; (Consequences) uses UL-20261015-3avc; (Consequences) uses UL-20261015-xjgm; (Consequences) uses UL-20261015-sc9n; (Consequences) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-aycy; (Consequences) uses UL-20261015-hw61; (Consequences) uses UL-20261015-5dhq; (Consequences) cites ADR-20261128-zvqv §Decision; (Consequences) cites ADR-20261202-3v8t §Decision; (Consequences) cites ADR-20261128-agq7 §Consequences; (Context) uses UL-20261202-vjda; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
+Edges: (Context) uses UL-20261015-0twc; (Context) uses UL-20261026-3m08; (Context) uses UL-20261202-za86; (Context) uses UL-20261015-t5vd; (Context) uses UL-20261015-x3nr; (Context) uses UL-20261015-5wrg; (Context) cites ADR-20261128-zvqv §Decision; (Context) cites ADR-20261202-3v8t §Decision; (Context) cites ADR-20261202-00dr §Decision; (Context) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261202-za86; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261026-3m08; (Decision) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261015-x3nr; (Consequences) uses UL-20261026-3m08; (Consequences) uses UL-20261202-za86; (Consequences) uses UL-20261015-3avc; (Consequences) uses UL-20261015-xjgm; (Consequences) uses UL-20261015-sc9n; (Consequences) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-aycy; (Consequences) uses UL-20261015-hw61; (Consequences) uses UL-20261015-5dhq; (Consequences) cites ADR-20261128-zvqv §Decision; (Consequences) cites ADR-20261202-3v8t §Decision; (Consequences) cites ADR-20261128-agq7 §Consequences; (Context) uses UL-20261015-jvrn; (Decision) uses UL-20261015-jvrn; (Context) uses UL-20261015-xjgm; (Decision) cites ADR-20261202-tce7 §Decision, §Consequences; (Consequences) uses UL-20261015-jvrn; (Context) uses UL-20261202-vjda; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
 
 ### `ADR-20261202-3j3g: Ship the recs files as skills` (ADR)
 
@@ -497,7 +530,7 @@ the second. Each record change made through the skills takes a harness that
 runs an LLM agent, and the model's time, which we accept.
 ```
 
-Edges: (Context) uses UL-20261015-5dhq; (Context) uses UL-20261128-s1m6; (Context) uses UL-20261015-0twc; (Context) uses UL-20261015-3avc; (Context) uses UL-20261015-es61; (Context) uses UL-20261128-yyb8; (Context) uses UL-20261128-xstz; (Context) cites UC-20261202-gwsw §2, §4, §5; (Context) cites ADR-20261128-dwfj §Decision; (Consequences) uses UL-20261015-5dhq; (Consequences) uses UL-20261128-xstz; (Consequences) uses UL-20261128-s1m6; (Consequences) uses UL-20261128-yyb8; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261026-3m08; (Consequences) cites ADR-20261128-dwfj §Consequences; (Consequences) cites ADR-20261128-jkhk §Consequences; (Consequences) cites ADR-20261015-q54w §Decision; (Consequences) cites ADR-20261202-00dr §Decision; (Consequences) uses UL-20261015-3avc; (Consequences) uses UL-20261128-h0vf; (Decision) uses UL-20261128-h0vf
+Edges: (Context) uses UL-20261015-5dhq; (Context) uses UL-20261202-x1rd; (Context) uses UL-20261015-0twc; (Context) uses UL-20261015-3avc; (Context) uses UL-20261015-es61; (Context) uses UL-20261128-yyb8; (Context) uses UL-20261202-zd85; (Context) cites UC-20261202-gwsw §2, §4, §5; (Context) cites ADR-20261128-dwfj §Decision; (Consequences) uses UL-20261015-5dhq; (Consequences) uses UL-20261202-zd85; (Consequences) uses UL-20261202-x1rd; (Consequences) uses UL-20261128-yyb8; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261026-3m08; (Consequences) cites ADR-20261128-dwfj §Consequences; (Consequences) cites ADR-20261128-jkhk §Consequences; (Consequences) cites ADR-20261015-q54w §Decision; (Consequences) cites ADR-20261202-00dr §Decision; (Consequences) uses UL-20261015-3avc; (Consequences) uses UL-20261128-h0vf; (Decision) uses UL-20261128-h0vf
 
 ### `ADR-20261202-3v8t: Take each record change's version from Relate's clock, through one clock node` (ADR)
 
@@ -538,7 +571,7 @@ versions go on from the last. A version is as close to the time its change was
 made as the host's clock is to the time, which we accept.
 ```
 
-Edges: (Consequences) uses UL-20261015-0twc; (Context) cites ADR-20261128-bt47 §Consequences; (Context) cites ADR-20261202-0hh9 §Consequences; (Context) uses UL-20261015-0twc; (Context) uses UL-20261128-s1m6; (Decision) uses UL-20261128-s1m6; (Context) uses UL-20261202-vjda; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
+Edges: (Consequences) uses UL-20261015-0twc; (Context) cites ADR-20261128-bt47 §Consequences; (Context) cites ADR-20261202-0hh9 §Consequences; (Context) uses UL-20261015-0twc; (Context) uses UL-20261202-x1rd; (Decision) uses UL-20261202-x1rd; (Context) uses UL-20261202-vjda; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
 
 ### `ADR-20261202-3yct: Pass each version between the service and its clients as a string, to the nanosecond` (ADR)
 
@@ -622,7 +655,7 @@ What differs: A successor of another kind: the definition of `UL-20261015-kw4q` 
 The bounded context of record changes and of sweeping words through a project.
 ```
 
-Edges: (record) uses UL-20261128-s1m6; (record) uses UL-20261015-hw61
+Edges: (record) uses UL-20261202-x1rd; (record) uses UL-20261015-hw61
 
 ### `BC-20261202-s3d6: Record reification` (BC)
 
@@ -642,23 +675,27 @@ Edges: (record) uses UL-20261015-0twc
 The bounded context of making, revising, agreeing to and abandoning proposals.
 ```
 
-Edges: (record) uses UL-20261128-2rd1
+Edges: (record) uses UL-20261202-za86
 
 ### `UL-20261202-6rs9: Accepted` (UL)
+
+What differs: New; BELONGS_TO the proposal context.
 
 ```
 The status of a proposal the record keeper has agreed to, every record it proposes accepted with it.
 ```
 
-Edges: (record) uses UL-20261128-2rd1; (record) uses UL-20261015-5dhq; (record) uses UL-20261015-x3nr; (record) belongs_to BC-20261202-rjt8
+Edges: (record) uses UL-20261202-za86; (record) uses UL-20261015-5dhq; (record) uses UL-20261015-x3nr; (record) belongs_to BC-20261202-rjt8
 
 ### `UL-20261202-71v4: Abandoned` (UL)
+
+What differs: New; BELONGS_TO the proposal context.
 
 ```
 The status of a proposal that was not agreed to, every record it proposes abandoned with it.
 ```
 
-Edges: (record) uses UL-20261128-2rd1; (record) uses UL-20261128-x9mt; (record) belongs_to BC-20261202-rjt8
+Edges: (record) uses UL-20261202-za86; (record) uses UL-20261128-x9mt; (record) belongs_to BC-20261202-rjt8
 
 ### `UL-20261202-vjda: Version` (UL)
 
@@ -666,7 +703,123 @@ Edges: (record) uses UL-20261128-2rd1; (record) uses UL-20261128-x9mt; (record) 
 The time a record change is written, shared by every record and status change in it.
 ```
 
-Edges: (record) uses UL-20261128-s1m6; (record) uses UL-20261015-0twc; (record) belongs_to BC-20261202-rngh
+Edges: (record) uses UL-20261202-x1rd; (record) uses UL-20261015-0twc; (record) belongs_to BC-20261202-rngh
+
+### `UL-20261202-x1rd: Record change` (UL)
+
+Supersedes: UL-20261128-s1m6
+
+What differs: "written under one stamp" reads "written under one version". Edges: USES Version; BELONGS_TO Record management (its predecessor's context, by lineage).
+
+```
+Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one version.
+```
+
+Edges: (record) uses UL-20261015-0twc; (record) uses UL-20261015-qzvs; (record) uses UL-20261015-sc9n; (record) uses UL-20261015-t5vd; (record) uses UL-20261015-x3nr; (record) uses UL-20261128-x9mt; (record) belongs_to BC-20261202-rngh; (record) uses UL-20261202-vjda
+
+### `UL-20261202-za86: Proposal` (UL)
+
+Supersedes: UL-20261128-2rd1
+
+What differs: Text word for word; USES `Record change`'s successor. BELONGS_TO the proposal context, pending Q16.
+
+```
+One or more record changes submitted together for the record keeper's agreement.
+```
+
+Edges: (record) uses UL-20261202-x1rd; (record) uses UL-20261015-5dhq; (record) belongs_to BC-20261202-rjt8
+
+### `UL-20261202-zd85: Agent` (UL)
+
+Supersedes: UL-20261128-xstz
+
+What differs: Text word for word; USES `Record change`'s successor. BELONGS_TO Record management (its predecessor's context, by lineage).
+
+```
+The LLM agent that the record keeper runs and the recs files instruct, which drafts record changes and sends them at the record keeper's direction.
+```
+
+Edges: (record) uses UL-20261015-5dhq; (record) uses UL-20261128-h0vf; (record) uses UL-20261202-x1rd; (record) belongs_to BC-20261202-rngh
+
+### `BR-20261202-zjpd: Withdrawn records, abandoned records and plans hold no invalidated sentence` (BR)
+
+Supersedes: BR-20261128-h8h7
+
+What differs: Text word for word; USES `Record change`'s successor.
+
+```
+Rule: No sentence in a withdrawn or abandoned record, or in a plan, is invalidated by a record change.
+
+1. The one where a standing record says rejected
+Given the standing user workflow "Supersede a record" reads "Agent marks the successor rejected"
+When Ola proposes the term "Abandoned" for a proposed record that is not accepted
+Then the sentence of "Supersede a record" is invalidated by the record change
+
+2. The one where a withdrawn record says rejected
+Given the withdrawn architectural decision "A record change is one commit of its own" reads "before the one that accepts or rejects it"
+When Ola proposes the term "Abandoned" for a proposed record that is not accepted
+Then its sentence is not invalidated by the record change
+
+3. The one where an abandoned record says rejected
+Given an abandoned business rule reads "A declined proposal is rejected"
+When Ola proposes the term "Abandoned" for a proposed record that is not accepted
+Then its sentence is not invalidated by the record change
+
+4. The one where a plan says rejected
+Given a plan reads "mark the declined proposal rejected"
+When Ola proposes the term "Abandoned" for a proposed record that is not accepted
+Then the plan's sentence is not invalidated by the record change
+```
+
+Edges: (record) uses UL-20261128-yyb8; (record) uses UL-20261015-agvt; (record) uses UL-20261128-x9mt; (record) uses UL-20261202-x1rd; (record) uses UL-20261015-b7wy
+
+### `BR-20261202-04tp: Defined words are not offered as candidates` (BR)
+
+Supersedes: BR-20261128-45v1
+
+What differs: Text word for word; USES `Agent`'s successor.
+
+```
+Rule: A candidate for a new term is a word the ubiquitous language does not yet define.
+
+1. The one where the word is not yet defined
+Given the ubiquitous language defines "Record" and not "record history"
+  And Ola's record needs a word for the history of one record's status
+When the agent offers candidate words
+Then "record history" can be among them
+
+2. The one where the word is already defined
+Given the ubiquitous language defines "Projection"
+  And Ola's record needs a word for the history of one record's status
+When the agent offers candidate words
+Then "projection" is not among them
+```
+
+Edges: (record) uses UL-20261015-jvrn; (record) uses UL-20261202-zd85
+
+### `BR-20261202-fmxy: New terms wait for the record keeper's agreement` (BR)
+
+Supersedes: BR-20261128-a7j8
+
+What differs: Text word for word; USES `Agent`'s successor.
+
+```
+Rule: A new term enters a record only once the record keeper agrees to it.
+
+1. The one where Ola agrees to a word
+Given the agent offered "record history" and "status log" for the history of one record's status
+  And Ola agreed to "record history"
+When the agent drafts the record
+Then "record history" enters the record
+
+2. The one where Ola has not answered
+Given the agent offered "record history" and "status log" for the history of one record's status
+  And Ola has not answered
+When the agent drafts the record
+Then neither word enters the record
+```
+
+Edges: (record) uses UL-20261015-jvrn; (record) uses UL-20261015-5dhq; (record) uses UL-20261015-0twc; (record) uses UL-20261202-zd85
 
 ### `BR-20261202-73pr: A successor replaces only a standing record` (BR)
 
@@ -706,7 +859,7 @@ When Ola agrees to her proposal
 Then the recs files refuse to accept it, naming Mara's retirement and its reason
 ```
 
-Edges: (record) uses UL-20261015-b7wy; (record) uses UL-20261015-sc9n; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-qzvs; (2) cites UI-20261202-nw6q; (3) cites UI-20261202-nw6q; (4) cites UI-20261202-rce8; (record) uses UL-20261128-2rd1; (5) cites UI-20261202-nw6q; (record) uses UL-20261015-t5vd
+Edges: (record) uses UL-20261015-b7wy; (record) uses UL-20261015-sc9n; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-qzvs; (2) cites UI-20261202-nw6q; (3) cites UI-20261202-nw6q; (4) cites UI-20261202-rce8; (record) uses UL-20261202-za86; (5) cites UI-20261202-nw6q; (record) uses UL-20261015-t5vd
 
 ### `BR-20261202-74at: A proposal retires only a standing record` (BR)
 
@@ -737,7 +890,7 @@ When Ola proposes to retire it
 Then the recs files refuse the proposal
 ```
 
-Edges: (2) cites UI-20261202-nw6q; (3) cites UI-20261202-nw6q; (4) cites UI-20261202-rce8; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-t5vd; (record) uses UL-20261128-2rd1; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-qzvs
+Edges: (2) cites UI-20261202-nw6q; (3) cites UI-20261202-nw6q; (4) cites UI-20261202-rce8; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-t5vd; (record) uses UL-20261202-za86; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-qzvs
 
 ### `BR-20261202-ar64: No citation joins a missing record or section` (BR)
 
@@ -823,7 +976,7 @@ When Ola proposes it and accepts it in one record change
 Then the recs files refuse the record change
 ```
 
-Edges: (record) uses UL-20261128-s1m6; (record) uses UL-20261015-qzvs; (record) uses UL-20261015-x3nr; (2) cites UI-20261202-rce8
+Edges: (record) uses UL-20261202-x1rd; (record) uses UL-20261015-qzvs; (record) uses UL-20261015-x3nr; (2) cites UI-20261202-rce8
 
 ### `BR-20261202-f4mf: A proposal is accepted or abandoned once` (BR)
 
@@ -851,7 +1004,7 @@ When Mara revises it
 Then the recs files refuse the revision
 ```
 
-Edges: (2) cites UI-20261202-q8av; (3) cites UI-20261202-q8av; (4) cites UI-20261202-rce8; (record) uses UL-20261128-2rd1; (record) uses UL-20261202-6rs9; (record) uses UL-20261202-71v4; (record) uses UL-20261128-s1m6
+Edges: (2) cites UI-20261202-q8av; (3) cites UI-20261202-q8av; (4) cites UI-20261202-rce8; (record) uses UL-20261202-za86; (record) uses UL-20261202-6rs9; (record) uses UL-20261202-71v4; (record) uses UL-20261202-x1rd
 
 ### `BR-20261202-fkdw: A record a revision removes from its proposal is abandoned` (BR)
 
@@ -874,7 +1027,7 @@ When Ola revises the proposal, removing that retirement
 Then "Serve the records service over HTTP" still stands
 ```
 
-Edges: (record) uses UL-20261128-2rd1; (record) uses UL-20261128-x9mt; (record) uses UL-20261026-3m08; (record) uses UL-20261015-qzvs; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-jvrn
+Edges: (record) uses UL-20261202-za86; (record) uses UL-20261128-x9mt; (record) uses UL-20261026-3m08; (record) uses UL-20261015-qzvs; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-jvrn
 
 ### `BR-20261202-g84g: A proposed record belongs to one proposal` (BR)
 
@@ -892,7 +1045,7 @@ When Ola revises her own proposal to add "Quote"
 Then the recs files refuse the revision, naming Mara's proposal
 ```
 
-Edges: (2) cites UI-20261202-rce8; (record) uses UL-20261015-qzvs; (record) uses UL-20261128-2rd1; (record) uses UL-20261015-jvrn
+Edges: (2) cites UI-20261202-rce8; (record) uses UL-20261015-qzvs; (record) uses UL-20261202-za86; (record) uses UL-20261015-jvrn
 
 ### `BR-20261202-w20k: A proposal has a title` (BR)
 
@@ -910,7 +1063,7 @@ When Ola proposes to retire it, under no title
 Then the recs files refuse the proposal
 ```
 
-Edges: (2) cites UI-20261202-rce8; (record) uses UL-20261128-2rd1; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-t5vd; (record) uses UL-20261026-3m08
+Edges: (2) cites UI-20261202-rce8; (record) uses UL-20261202-za86; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-t5vd; (record) uses UL-20261026-3m08
 
 ### `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another` (BR)
 
@@ -951,7 +1104,7 @@ When Mara agrees to her proposal
 Then the recs files refuse to accept it, naming the citation at step 3 and the reason the rule was retired
 ```
 
-Edges: (2) cites UI-20261202-rce8; (3) cites UI-20261202-rce8; (record) uses UL-20261128-2rd1; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-aycy; (record) uses UL-20261015-sc9n; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-t5vd; (record) uses UL-20261015-jvrn
+Edges: (2) cites UI-20261202-rce8; (3) cites UI-20261202-rce8; (record) uses UL-20261202-za86; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-aycy; (record) uses UL-20261015-sc9n; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-t5vd; (record) uses UL-20261015-jvrn
 
 ### `UC-20261202-gpn4: Change the standing records` (UC)
 
@@ -994,7 +1147,7 @@ The standing records hold what the record keepers agreed to.
 var 1. The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_.
 ```
 
-Edges: (1) calls UC-20261202-gwsw; (1) uses UL-20261015-5dhq; (1) uses UL-20261128-2rd1; (2) calls UC-20261202-h0xd; (2) uses UL-20261128-2rd1; (var 1) calls UW-20261014-wewg; (var 1) calls UW-20261014-zb7e; (var 1) uses UL-20261128-2rd1; (var 1) uses UL-20261015-0twc; (var 1) uses UL-20261015-x3nr; (2a) uses UL-20261128-2rd1; (2a) uses UL-20261128-x9mt; (2b) uses UL-20261128-2rd1; (2b1) calls UC-20261202-kcn4; (2b1) uses UL-20261128-2rd1; (2b1a) uses UL-20261128-2rd1; (2b1a) uses UL-20261128-x9mt; (2b1b) uses UL-20261128-2rd1; (record) uses UL-20261128-h0vf
+Edges: (1) calls UC-20261202-gwsw; (1) uses UL-20261015-5dhq; (1) uses UL-20261202-za86; (2) calls UC-20261202-h0xd; (2) uses UL-20261202-za86; (var 1) calls UW-20261014-wewg; (var 1) calls UW-20261014-zb7e; (var 1) uses UL-20261202-za86; (var 1) uses UL-20261015-0twc; (var 1) uses UL-20261015-x3nr; (2a) uses UL-20261202-za86; (2a) uses UL-20261128-x9mt; (2b) uses UL-20261202-za86; (2b1) calls UC-20261202-kcn4; (2b1) uses UL-20261202-za86; (2b1a) uses UL-20261202-za86; (2b1a) uses UL-20261128-x9mt; (2b1b) uses UL-20261202-za86; (record) uses UL-20261128-h0vf
 
 ### `UC-20261202-gwsw: Create a proposal` (UC)
 
@@ -1047,7 +1200,7 @@ The proposal is made: the record proposed, with a successor proposed for each re
 - 6b1: `BR-20261202-ar64: No citation joins a missing record or section`; `BR-20261202-dewm: Only a proposed or an accepted record changes status`; `BR-20261202-ew84: One status change per record per record change`; `BR-20261202-g84g: A proposed record belongs to one proposal`; `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`; `BR-20261202-w20k: A proposal has a title`
 ```
 
-Edges: (3) cites BR-20261128-5hxk; (6a1) cites BR-20261202-73pr; (6b1) cites BR-20261202-ar64; (6b1) cites BR-20261202-dewm; (6b1) cites BR-20261202-ew84; (6b1) uses UL-20261128-xstz; (1) uses UL-20261015-5dhq; (1) uses UL-20261128-xstz; (2) uses UL-20261015-3avc; (2) uses UL-20261015-es61; (2) uses UL-20261128-xstz; (3) uses UL-20261015-b7wy; (3) uses UL-20261128-xstz; (4) calls UC-20261202-n4ej; (4) uses UL-20261015-0twc; (4) uses UL-20261015-3avc; (4) uses UL-20261128-xstz; (5) uses UL-20261128-yyb8; (5) uses UL-20261128-xstz; (6) uses UL-20261015-qzvs; (6) uses UL-20261015-5wrg; (6) uses UL-20261128-yyb8; (6) uses UL-20261128-xstz; (2a) uses UL-20261015-es61; (2a2) uses UL-20261015-3avc; (3a) uses UL-20261015-b7wy; (3a) uses UL-20261128-xstz; (6a) uses UL-20261015-b7wy; (6a) uses UL-20261128-2rd1; (2a1) uses UL-20261128-xstz; (6a2) uses UL-20261128-xstz; (record) uses UL-20261128-h0vf; (5) calls UC-20261202-n5w2; (5) uses UL-20261128-2rd1; (6b1) cites BR-20261202-g84g; (6b1) cites BR-20261202-g8p7; (6b1) cites BR-20261202-w20k
+Edges: (3) cites BR-20261128-5hxk; (6a1) cites BR-20261202-73pr; (6b1) cites BR-20261202-ar64; (6b1) cites BR-20261202-dewm; (6b1) cites BR-20261202-ew84; (6b1) uses UL-20261202-zd85; (1) uses UL-20261015-5dhq; (1) uses UL-20261202-zd85; (2) uses UL-20261015-3avc; (2) uses UL-20261015-es61; (2) uses UL-20261202-zd85; (3) uses UL-20261015-b7wy; (3) uses UL-20261202-zd85; (4) calls UC-20261202-n4ej; (4) uses UL-20261015-0twc; (4) uses UL-20261015-3avc; (4) uses UL-20261202-zd85; (5) uses UL-20261128-yyb8; (5) uses UL-20261202-zd85; (6) uses UL-20261015-qzvs; (6) uses UL-20261015-5wrg; (6) uses UL-20261128-yyb8; (6) uses UL-20261202-zd85; (2a) uses UL-20261015-es61; (2a2) uses UL-20261015-3avc; (3a) uses UL-20261015-b7wy; (3a) uses UL-20261202-zd85; (6a) uses UL-20261015-b7wy; (6a) uses UL-20261202-za86; (2a1) uses UL-20261202-zd85; (6a2) uses UL-20261202-zd85; (record) uses UL-20261128-h0vf; (5) calls UC-20261202-n5w2; (5) uses UL-20261202-za86; (6b1) cites BR-20261202-g84g; (6b1) cites BR-20261202-g8p7; (6b1) cites BR-20261202-w20k
 
 ### `UC-20261202-h0xd: Review a proposal` (UC)
 
@@ -1095,7 +1248,7 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 4d. The proposal does not stand: the use case succeeds.
 ```
 
-Edges: (1) uses UL-20261015-5dhq; (1) uses UL-20261128-2rd1; (1) uses UL-20261128-xstz; (2) calls UC-20261202-n46e; (2) uses UL-20261015-b7wy; (3) uses UL-20261128-yyb8; (3) uses UL-20261128-2rd1; (3) uses UL-20261128-xstz; (4) calls UC-20261202-kcn4; (4) uses UL-20261128-2rd1; (2a) uses UL-20261015-b7wy; (2a) uses UL-20261128-2rd1; (3a) uses UL-20261015-0twc; (3a2) uses UL-20261128-xstz; (4a) calls UC-20261202-htdx; (4a) uses UL-20261128-2rd1; (4b) calls UC-20261202-n0rm; (4b) uses UL-20261128-2rd1; (4c) uses UL-20261128-2rd1; (record) uses UL-20261128-h0vf; (2) uses UL-20261128-xstz; (3a1) uses UL-20261015-0twc; (3a1) uses UL-20261015-aycy; (3a1) uses UL-20261128-xstz; (4d) uses UL-20261128-2rd1; (4d) uses UL-20261015-b7wy; (2a) uses UL-20261128-xstz
+Edges: (1) uses UL-20261015-5dhq; (1) uses UL-20261202-za86; (1) uses UL-20261202-zd85; (2) calls UC-20261202-n46e; (2) uses UL-20261015-b7wy; (3) uses UL-20261128-yyb8; (3) uses UL-20261202-za86; (3) uses UL-20261202-zd85; (4) calls UC-20261202-kcn4; (4) uses UL-20261202-za86; (2a) uses UL-20261015-b7wy; (2a) uses UL-20261202-za86; (3a) uses UL-20261015-0twc; (3a2) uses UL-20261202-zd85; (4a) calls UC-20261202-htdx; (4a) uses UL-20261202-za86; (4b) calls UC-20261202-n0rm; (4b) uses UL-20261202-za86; (4c) uses UL-20261202-za86; (record) uses UL-20261128-h0vf; (2) uses UL-20261202-zd85; (3a1) uses UL-20261015-0twc; (3a1) uses UL-20261015-aycy; (3a1) uses UL-20261202-zd85; (4d) uses UL-20261202-za86; (4d) uses UL-20261015-b7wy; (2a) uses UL-20261202-zd85
 
 ### `UC-20261202-htdx: Revise a proposal` (UC)
 
@@ -1145,7 +1298,7 @@ The proposal holds the revised records, with a successor proposed for each recor
 - 4c: `BR-20261202-fkdw: A record a revision removes from its proposal is abandoned`
 ```
 
-Edges: (4a1) cites BR-20261202-73pr; (4b1) cites BR-20261202-ar64; (4b1) uses UL-20261128-xstz; (1) uses UL-20261015-5dhq; (1) uses UL-20261128-2rd1; (1) uses UL-20261128-xstz; (2) calls UC-20261202-n4ej; (2) uses UL-20261015-0twc; (2) uses UL-20261015-3avc; (2) uses UL-20261128-xstz; (3) uses UL-20261128-yyb8; (3) uses UL-20261128-xstz; (4) uses UL-20261128-2rd1; (4) uses UL-20261015-5wrg; (4) uses UL-20261128-yyb8; (4) uses UL-20261128-xstz; (4a2) calls UC-20261202-n46e; (4a) uses UL-20261015-b7wy; (record) uses UL-20261128-h0vf; (3) calls UC-20261202-n5w2; (3) uses UL-20261128-2rd1; (4a2) uses UL-20261128-xstz; (4a1) cites BR-20261202-74at; (4b1) cites BR-20261202-g84g; (4b1) cites BR-20261202-g8p7; (4c) cites BR-20261202-fkdw; (4c) uses UL-20261128-2rd1; (4c) uses UL-20261015-0twc; (4c) uses UL-20261128-x9mt; (4a) uses UL-20261015-t5vd
+Edges: (4a1) cites BR-20261202-73pr; (4b1) cites BR-20261202-ar64; (4b1) uses UL-20261202-zd85; (1) uses UL-20261015-5dhq; (1) uses UL-20261202-za86; (1) uses UL-20261202-zd85; (2) calls UC-20261202-n4ej; (2) uses UL-20261015-0twc; (2) uses UL-20261015-3avc; (2) uses UL-20261202-zd85; (3) uses UL-20261128-yyb8; (3) uses UL-20261202-zd85; (4) uses UL-20261202-za86; (4) uses UL-20261015-5wrg; (4) uses UL-20261128-yyb8; (4) uses UL-20261202-zd85; (4a2) calls UC-20261202-n46e; (4a) uses UL-20261015-b7wy; (record) uses UL-20261128-h0vf; (3) calls UC-20261202-n5w2; (3) uses UL-20261202-za86; (4a2) uses UL-20261202-zd85; (4a1) cites BR-20261202-74at; (4b1) cites BR-20261202-g84g; (4b1) cites BR-20261202-g8p7; (4c) cites BR-20261202-fkdw; (4c) uses UL-20261202-za86; (4c) uses UL-20261015-0twc; (4c) uses UL-20261128-x9mt; (4a) uses UL-20261015-t5vd
 
 ### `UC-20261202-kcn4: Agree to a proposal` (UC)
 
@@ -1210,7 +1363,7 @@ The proposal is Accepted: every record it proposes stands, every record it super
 - 5c1: `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`
 ```
 
-Edges: (5a1) cites BR-20261202-73pr; (5b1) cites BR-20261202-dewm; (5b1) cites BR-20261202-ew84; (5b1) uses UL-20261128-xstz; (1) uses UL-20261015-5dhq; (1) uses UL-20261128-2rd1; (1) uses UL-20261128-xstz; (2) uses UL-20261128-yyb8; (2) uses UL-20261128-2rd1; (2) uses UL-20261128-xstz; (4) calls UC-20261202-n46e; (4) uses UL-20261015-b7wy; (5) uses UL-20261015-x3nr; (5) uses UL-20261128-2rd1; (5) cites ADR-20261202-0hh9 §Decision; (1a) uses UL-20261128-2rd1; (1a) cites UC-20261202-h0xd §4; (3a) calls UC-20261202-htdx; (3a) uses UL-20261128-2rd1; (3b) calls UC-20261202-n0rm; (3b) uses UL-20261128-2rd1; (3c) uses UL-20261128-2rd1; (4a1) calls UC-20261202-htdx; (4a) uses UL-20261015-b7wy; (4a) uses UL-20261128-2rd1; (5a) uses UL-20261015-b7wy; (5b2) calls UC-20261202-htdx; (record) uses UL-20261128-h0vf; (4) uses UL-20261128-xstz; (4a1) uses UL-20261128-2rd1; (4a2) uses UL-20261128-2rd1; (4a2) uses UL-20261015-x3nr; (6) uses UL-20261015-b7wy; (6) uses UL-20261128-2rd1; (6) uses UL-20261128-xstz; (6) uses UL-20261015-aycy; (6) uses UL-20261015-sc9n; (6) uses UL-20261015-t5vd; (7) uses UL-20261128-xstz; (7) uses UL-20261015-5dhq; (5a) uses UL-20261015-t5vd; (5a1) cites BR-20261202-74at; (5b1) cites BR-20261202-f4mf; (5c) uses UL-20261015-0twc; (5c) uses UL-20261128-2rd1; (5c) uses UL-20261015-b7wy; (5c1) cites BR-20261202-g8p7; (5c2) uses UL-20261128-xstz; (5c2) uses UL-20261015-5dhq; (5c2) uses UL-20261015-aycy; (5c2) uses UL-20261015-0twc; (5c3) calls UC-20261202-htdx; (5c3) uses UL-20261128-2rd1; (6a) uses UL-20261015-sc9n; (6a) uses UL-20261015-t5vd; (6a) uses UL-20261128-2rd1; (record) uses UL-20261202-6rs9; (record) uses UL-20261015-sc9n; (record) uses UL-20261015-t5vd
+Edges: (5a1) cites BR-20261202-73pr; (5b1) cites BR-20261202-dewm; (5b1) cites BR-20261202-ew84; (5b1) uses UL-20261202-zd85; (1) uses UL-20261015-5dhq; (1) uses UL-20261202-za86; (1) uses UL-20261202-zd85; (2) uses UL-20261128-yyb8; (2) uses UL-20261202-za86; (2) uses UL-20261202-zd85; (4) calls UC-20261202-n46e; (4) uses UL-20261015-b7wy; (5) uses UL-20261015-x3nr; (5) uses UL-20261202-za86; (5) cites ADR-20261202-0hh9 §Decision; (1a) uses UL-20261202-za86; (1a) cites UC-20261202-h0xd §4; (3a) calls UC-20261202-htdx; (3a) uses UL-20261202-za86; (3b) calls UC-20261202-n0rm; (3b) uses UL-20261202-za86; (3c) uses UL-20261202-za86; (4a1) calls UC-20261202-htdx; (4a) uses UL-20261015-b7wy; (4a) uses UL-20261202-za86; (5a) uses UL-20261015-b7wy; (5b2) calls UC-20261202-htdx; (record) uses UL-20261128-h0vf; (4) uses UL-20261202-zd85; (4a1) uses UL-20261202-za86; (4a2) uses UL-20261202-za86; (4a2) uses UL-20261015-x3nr; (6) uses UL-20261015-b7wy; (6) uses UL-20261202-za86; (6) uses UL-20261202-zd85; (6) uses UL-20261015-aycy; (6) uses UL-20261015-sc9n; (6) uses UL-20261015-t5vd; (7) uses UL-20261202-zd85; (7) uses UL-20261015-5dhq; (5a) uses UL-20261015-t5vd; (5a1) cites BR-20261202-74at; (5b1) cites BR-20261202-f4mf; (5c) uses UL-20261015-0twc; (5c) uses UL-20261202-za86; (5c) uses UL-20261015-b7wy; (5c1) cites BR-20261202-g8p7; (5c2) uses UL-20261202-zd85; (5c2) uses UL-20261015-5dhq; (5c2) uses UL-20261015-aycy; (5c2) uses UL-20261015-0twc; (5c3) calls UC-20261202-htdx; (5c3) uses UL-20261202-za86; (6a) uses UL-20261015-sc9n; (6a) uses UL-20261015-t5vd; (6a) uses UL-20261202-za86; (record) uses UL-20261202-6rs9; (record) uses UL-20261015-sc9n; (record) uses UL-20261015-t5vd
 
 ### `UC-20261202-n0rm: Abandon a proposal` (UC)
 
@@ -1251,7 +1404,7 @@ The proposal and every record it proposes are Abandoned; every record it would r
 - 2a: `BR-20261202-dewm: Only a proposed or an accepted record changes status`; `BR-20261202-ew84: One status change per record per record change`; `BR-20261202-f4mf: A proposal is accepted or abandoned once`
 ```
 
-Edges: (2a) cites BR-20261202-dewm; (2a) cites BR-20261202-ew84; (2a) uses UL-20261128-xstz; (1) uses UL-20261015-5dhq; (1) uses UL-20261128-2rd1; (1) uses UL-20261128-xstz; (2) uses UL-20261128-2rd1; (2) uses UL-20261128-x9mt; (record) uses UL-20261128-h0vf; (2) uses UL-20261202-71v4; (2a) cites BR-20261202-f4mf; (record) uses UL-20261202-71v4; (record) uses UL-20261128-x9mt; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-t5vd
+Edges: (2a) cites BR-20261202-dewm; (2a) cites BR-20261202-ew84; (2a) uses UL-20261202-zd85; (1) uses UL-20261015-5dhq; (1) uses UL-20261202-za86; (1) uses UL-20261202-zd85; (2) uses UL-20261202-za86; (2) uses UL-20261128-x9mt; (record) uses UL-20261128-h0vf; (2) uses UL-20261202-71v4; (2a) cites BR-20261202-f4mf; (record) uses UL-20261202-71v4; (record) uses UL-20261128-x9mt; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-t5vd
 
 ### `UC-20261202-n46e: Validate a proposal against the standing records` (UC)
 
@@ -1291,7 +1444,7 @@ The proposal is open.
 - 1a2: `BR-20261128-5hxk: Only standing records count in a decision`
 ```
 
-Edges: (1a1) cites BR-20261202-73pr; (1a1) uses UL-20261128-xstz; (1a2) cites BR-20261128-5hxk; (1) uses UL-20261128-2rd1; (1) uses UL-20261015-b7wy; (2) calls UC-20261202-n5w2; (2) uses UL-20261015-5wrg; (2) uses UL-20261128-yyb8; (2) uses UL-20261128-2rd1; (2) uses UL-20261128-xstz; (1a) uses UL-20261015-b7wy; (1a2) uses UL-20261015-b7wy; (1a2) uses UL-20261128-xstz; (2a) uses UL-20261128-yyb8; (2a1) uses UL-20261128-yyb8; (2a1) uses UL-20261015-0twc; (2a1) uses UL-20261128-xstz; (record) cites UC-20261202-h0xd §2; (record) cites UC-20261202-htdx §4a2; (record) cites UC-20261202-kcn4 §4; (record) uses UL-20261128-h0vf; (1) uses UL-20261128-xstz; (1) uses UL-20261015-t5vd; (1a) uses UL-20261015-t5vd; (1a1) cites BR-20261202-74at
+Edges: (1a1) cites BR-20261202-73pr; (1a1) uses UL-20261202-zd85; (1a2) cites BR-20261128-5hxk; (1) uses UL-20261202-za86; (1) uses UL-20261015-b7wy; (2) calls UC-20261202-n5w2; (2) uses UL-20261015-5wrg; (2) uses UL-20261128-yyb8; (2) uses UL-20261202-za86; (2) uses UL-20261202-zd85; (1a) uses UL-20261015-b7wy; (1a2) uses UL-20261015-b7wy; (1a2) uses UL-20261202-zd85; (2a) uses UL-20261128-yyb8; (2a1) uses UL-20261128-yyb8; (2a1) uses UL-20261015-0twc; (2a1) uses UL-20261202-zd85; (record) cites UC-20261202-h0xd §2; (record) cites UC-20261202-htdx §4a2; (record) cites UC-20261202-kcn4 §4; (record) uses UL-20261128-h0vf; (1) uses UL-20261202-zd85; (1) uses UL-20261015-t5vd; (1a) uses UL-20261015-t5vd; (1a1) cites BR-20261202-74at
 
 ### `UC-20261202-n4ej: Draft a record in its category's form` (UC)
 
@@ -1330,11 +1483,11 @@ var 2'. The record is a use case, a business rule, a data description with its L
 var 2b. The recs files compile the Lean, or the record keeper compiles it on their side, the agent helping.
 
 ** Business rules
-- 2a1: `BR-20261128-45v1: Defined words are not offered as candidates`; `BR-20261128-qmrt: A concept goes by one term`
-- 2a2: `BR-20261128-a7j8: New terms wait for the record keeper's agreement`
+- 2a1: `BR-20261202-04tp: Defined words are not offered as candidates`; `BR-20261128-qmrt: A concept goes by one term`
+- 2a2: `BR-20261202-fmxy: New terms wait for the record keeper's agreement`
 ```
 
-Edges: (1) uses UL-20261015-3avc; (1) uses UL-20261128-xstz; (2) uses UL-20261015-0twc; (2) uses UL-20261015-3avc; (2) uses UL-20261128-xstz; (2a) uses UL-20261015-jvrn; (2a1) cites BR-20261128-45v1; (2a1) cites BR-20261128-qmrt; (2a1) uses UL-20261128-xstz; (2a2) cites BR-20261128-a7j8; (2a3) uses UL-20261128-2rd1; (2a3) uses UL-20261128-xstz; (2b1) uses UL-20261128-xstz; (var 2) uses UL-20261015-5dhq; (var 2) uses UL-20261015-0twc; (var 2b) uses UL-20261015-5dhq; (var 2b) uses UL-20261128-xstz; (record) cites UC-20261202-gwsw §4; (record) cites UC-20261202-htdx §2; (record) uses UL-20261128-h0vf
+Edges: (1) uses UL-20261015-3avc; (1) uses UL-20261202-zd85; (2) uses UL-20261015-0twc; (2) uses UL-20261015-3avc; (2) uses UL-20261202-zd85; (2a) uses UL-20261015-jvrn; (2a1) cites BR-20261202-04tp; (2a1) cites BR-20261128-qmrt; (2a1) uses UL-20261202-zd85; (2a2) cites BR-20261202-fmxy; (2a3) uses UL-20261202-za86; (2a3) uses UL-20261202-zd85; (2b1) uses UL-20261202-zd85; (var 2) uses UL-20261015-5dhq; (var 2) uses UL-20261015-0twc; (var 2b) uses UL-20261015-5dhq; (var 2b) uses UL-20261202-zd85; (record) cites UC-20261202-gwsw §4; (record) cites UC-20261202-htdx §2; (record) uses UL-20261128-h0vf
 
 ### `UC-20261202-n5w2: Find the sentences a proposal invalidates` (UC)
 
@@ -1366,10 +1519,10 @@ Subfunction
 4a. The proposal invalidates no sentence: the use case succeeds.
 
 ** Business rules
-- 4: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`
+- 4: `BR-20261202-zjpd: Withdrawn records, abandoned records and plans hold no invalidated sentence`
 ```
 
-Edges: (1) uses UL-20261015-0twc; (1) uses UL-20261015-aycy; (1) uses UL-20261128-2rd1; (1) uses UL-20261015-sc9n; (1) uses UL-20261015-t5vd; (1) uses UL-20261128-xstz; (2) uses UL-20261128-2rd1; (2) uses UL-20261128-xstz; (3) uses UL-20261015-0twc; (3) uses UL-20261128-2rd1; (3) uses UL-20261128-xstz; (4) uses UL-20261015-0twc; (4) cites BR-20261128-h8h7; (4) uses UL-20261128-yyb8; (4) uses UL-20261128-2rd1; (4) uses UL-20261128-xstz; (5) uses UL-20261128-yyb8; (5) uses UL-20261128-xstz; (4a) uses UL-20261128-2rd1; (4a) uses UL-20261128-yyb8; (record) cites UC-20261202-gwsw §5; (record) cites UC-20261202-htdx §3; (record) cites UC-20261202-n46e §2; (record) uses UL-20261128-h0vf; (2) uses UL-20261015-b7wy
+Edges: (1) uses UL-20261015-0twc; (1) uses UL-20261015-aycy; (1) uses UL-20261202-za86; (1) uses UL-20261015-sc9n; (1) uses UL-20261015-t5vd; (1) uses UL-20261202-zd85; (2) uses UL-20261202-za86; (2) uses UL-20261202-zd85; (3) uses UL-20261015-0twc; (3) uses UL-20261202-za86; (3) uses UL-20261202-zd85; (4) uses UL-20261015-0twc; (4) cites BR-20261202-zjpd; (4) uses UL-20261128-yyb8; (4) uses UL-20261202-za86; (4) uses UL-20261202-zd85; (5) uses UL-20261128-yyb8; (5) uses UL-20261202-zd85; (4a) uses UL-20261202-za86; (4a) uses UL-20261128-yyb8; (record) cites UC-20261202-gwsw §5; (record) cites UC-20261202-htdx §3; (record) cites UC-20261202-n46e §2; (record) uses UL-20261128-h0vf; (2) uses UL-20261015-b7wy
 
 ### `UI-20261202-nw1z: The reply that shows a proposal` (UI)
 
@@ -1408,7 +1561,7 @@ Example, at `Agree to a proposal §2`, for a proposal of one record that invalid
     Agree, revise, defer or abandon?
 ```
 
-Edges: (record) cites UC-20261202-h0xd §3; (record) cites UC-20261202-kcn4 §2; (record) cites F-20261028-1mkt; (record) uses UL-20261028-wm45; (record) uses UL-20261128-yyb8; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-aycy; (record) uses UL-20261015-qzvs; (record) uses UL-20261128-2rd1
+Edges: (record) cites UC-20261202-h0xd §3; (record) cites UC-20261202-kcn4 §2; (record) cites F-20261028-1mkt; (record) uses UL-20261028-wm45; (record) uses UL-20261128-yyb8; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-aycy; (record) uses UL-20261015-qzvs; (record) uses UL-20261202-za86
 
 ### `UI-20261202-nw6q: The reply that tells the record keeper a record no longer stands` (UI)
 
@@ -1434,7 +1587,7 @@ Example, at `Create a proposal §6a2`:
     Back to `UC-20261202-gwsw §3: Create a proposal`.
 ```
 
-Edges: (record) cites UC-20261202-gwsw §3, §6a2; (record) cites UC-20261202-n46e §1a1; (record) cites UC-20261202-htdx §1; (record) cites BR-20261202-73pr; (record) cites F-20261028-1mkt; (record) uses UL-20261028-wm45; (record) uses UL-20261015-aycy; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-t5vd; (record) uses UL-20261128-2rd1; (record) uses UL-20261202-vjda
+Edges: (record) cites UC-20261202-gwsw §3, §6a2; (record) cites UC-20261202-n46e §1a1; (record) cites UC-20261202-htdx §1; (record) cites BR-20261202-73pr; (record) cites F-20261028-1mkt; (record) uses UL-20261028-wm45; (record) uses UL-20261015-aycy; (record) uses UL-20261015-b7wy; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-t5vd; (record) uses UL-20261202-za86; (record) uses UL-20261202-vjda
 
 ### `UI-20261202-q1rx: The reply that tells the record keeper an invalidated sentence has no successor` (UI)
 
@@ -1459,7 +1612,7 @@ Example, at `Validate a proposal against the standing records §2a1`:
     Revise the proposal to add its replacement.
 ```
 
-Edges: (record) cites UC-20261202-n46e §2a1; (record) cites UC-20261202-htdx §1; (record) cites F-20261028-1mkt; (record) uses UL-20261028-wm45; (record) uses UL-20261015-aycy; (record) uses UL-20261128-yyb8; (record) uses UL-20261128-2rd1
+Edges: (record) cites UC-20261202-n46e §2a1; (record) cites UC-20261202-htdx §1; (record) cites F-20261028-1mkt; (record) uses UL-20261028-wm45; (record) uses UL-20261015-aycy; (record) uses UL-20261128-yyb8; (record) uses UL-20261202-za86
 
 ### `UI-20261202-q8av: The reply that tells the record keeper the proposal is already accepted or abandoned` (UI)
 
@@ -1481,7 +1634,7 @@ Example, at `Abandon a proposal §2a`:
     The records are as they were.
 ```
 
-Edges: (record) cites UC-20261202-n0rm §2a; (record) cites F-20261028-1mkt; (record) uses UL-20261128-2rd1; (record) cites BR-20261202-f4mf; (record) uses UL-20261202-6rs9; (record) uses UL-20261202-71v4; (record) uses UL-20261202-vjda
+Edges: (record) cites UC-20261202-n0rm §2a; (record) cites F-20261028-1mkt; (record) uses UL-20261202-za86; (record) cites BR-20261202-f4mf; (record) uses UL-20261202-6rs9; (record) uses UL-20261202-71v4; (record) uses UL-20261202-vjda
 
 ### `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change` (UI)
 
@@ -1515,7 +1668,7 @@ Edges: (record) cites UC-20261202-gwsw §4, §6b1; (record) cites UC-20261202-ht
 
 Standing records only, quoted exactly as the records database holds them (read 2026-12-02); withdrawn records, plans and knowledge-base entries are left as written (`BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`). Each item names the record of this change that invalidates it and the successor that holds the replacement. None is written before the record keeper agrees.
 
-Count: 19 items. Items 1-15 are replaced by successors in this change; items 16-18 are the migration's departures, which stand as written (to confirm); item 19 is held (Q15). Eight more records are superseded for their citations alone (listed after the items).
+Count: 19 items. Items 1-15 and 19 are replaced by successors in this change; items 16-18 are the migration's departures, which stand as written (settled, record keeper, 2026-12-02). Thirteen more records are superseded for their citations or uses alone (listed after the items).
 
 1. `ADR-20261026-77gd §Decision: Identify a record by the date it was drafted and four random characters`, invalidated by `ADR-20261202-00dr: Number each kind of record, and proposals, from a sequence of its own that the service draws`:
    ```
@@ -1636,7 +1789,7 @@ Count: 19 items. Items 1-15 are replaced by successors in this change; items 16-
     readable, beside what replaced it, and a citation of one reads as it did when
     it was written.
     ```
-    Verdict: stands as written; the migration ADR names the one departure and says it is no precedent (to confirm).
+    Verdict: stands as written; the migration ADR names the departure and says it is no precedent (settled, record keeper, 2026-12-02).
 17. `ADR-20261128-agq7 §Context, §Consequences: Keep the history of the records as the time each record was written and a node for each status change`, departed from by the same migration:
     ```
     An accepted record never changes once written, and its status is the
@@ -1646,20 +1799,20 @@ Count: 19 items. Items 1-15 are replaced by successors in this change; items 16-
     an accepted record and its statuses are read back
     exactly as they stood.
     ```
-    Verdict: stands as written, as item 16.
+    Verdict: stands as written, as item 16 (settled).
 18. `ADR-20261202-3v8t §Decision: Take each record change's version from Relate's clock, through one clock node` (the decision of `szsy`, carried over), departed from by the migration's past versions:
     ```
     We will take each record change's version from =datetime.statement()= in the
     change's own transaction, through one clock node that holds the last version:
     ```
-    Verdict: stands as written, as item 16.
+    Verdict: stands as written, as item 16 (settled).
 19. `UL-20261128-s1m6: Record change`, invalidated by `UL-20261202-vjda: Version`:
     ```
     Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one stamp.
     ```
-    Replacement, held: `Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one version.` A successor of `Record change` makes every use of it stale, which reaches most of the standing records; it waits for Q15's answer, which settles the same cascade.
+    Replacement, in `UL-20261202-x1rd: Record change`: `Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one version.` Its cascade adds five records (below).
 
-Superseded for their citations alone, text word for word (each cites or uses a record this change supersedes; `ADR-20261128-zvqv §Consequences`, and `rework.org`'s line of 2026-12-02 for uses of terms): `UC-20261128-r2ff: Change the standing records` (CALLS from 1, 2, 2b1); `UC-20261128-ezb8: Draft a record in its category's form` and `UC-20261128-6gta: Find the sentences a proposal invalidates` (Used by); `UI-20261128-6q7r: The reply that tells the record keeper an invalidated sentence has no successor`, `UI-20261128-ekje: The reply that tells the record keeper why a write rule refused a change`; `BR-20261128-2j6n: No citation joins a missing record or section`, `BR-20261128-xzqx: Only a proposed or an accepted record changes status`, `BR-20261128-wppm: One status change per record per record change`. `BR-20261128-bz1d: A successor replaces only a standing record` is superseded for its citations and gains example 5.
+Superseded for their citations alone, text word for word (each cites or uses a record this change supersedes; `ADR-20261128-zvqv §Consequences`, and `rework.org`'s line of 2026-12-02 for uses of terms): `UC-20261128-r2ff: Change the standing records` (CALLS from 1, 2, 2b1); `UC-20261128-ezb8: Draft a record in its category's form` and `UC-20261128-6gta: Find the sentences a proposal invalidates` (Used by); `UI-20261128-6q7r: The reply that tells the record keeper an invalidated sentence has no successor`, `UI-20261128-ekje: The reply that tells the record keeper why a write rule refused a change`; `BR-20261128-2j6n: No citation joins a missing record or section`, `BR-20261128-xzqx: Only a proposed or an accepted record changes status`, `BR-20261128-wppm: One status change per record per record change`; for their uses of `Record change` or `Agent`, `UL-20261128-2rd1: Proposal`, `UL-20261128-xstz: Agent`, `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`, `BR-20261128-45v1: Defined words are not offered as candidates` and `BR-20261128-a7j8: New terms wait for the record keeper's agreement`. `BR-20261128-bz1d: A successor replaces only a standing record` is superseded for its citations and gains example 5.
 
 ## Checked and still true
 
@@ -1676,13 +1829,13 @@ Each hit of the stems `identif`, `random`, `retir`, `abandon`, `stamp`, `version
 - `BR-20261128-qmrt: A concept goes by one term`: the two Accepted and the two Abandoned are two concepts each, one term in each bounded context.
 - `ADR-20261128-dwfj §Context` ("an identifier has its category's form and is unique"), `ADR-20261128-zvqv §Consequences` ("takes a new identifier"), `ADR-20261128-0x9q §Context` (the org files of the past, as history), `ADR-20261015-engp`: true.
 - `ADR-20261128-agq7 §Context` ("stamps no node with the commit that wrote it"): the verb, of Relate; no record change's version is meant.
-- `ADR-20261128-dwfj`, `ADR-20261128-2r7w` ("version" of software): true, and a second sense of the word (Open).
+- `ADR-20261128-dwfj`, `ADR-20261128-2r7w` ("version" of software): the Record reification sense (record keeper, 2026-12-02), and true.
 - `F-20261015-wxwj`, `F-20261027-v2mt`, `UW-20261014-zb7e` ("When a retirement is agreed…"): consistent with a retirement that takes effect at agreement; they are the supersede-and-retire draft's to replace.
 
 ## Found, not this change's
 
 - `UL-20261026-3m08: Identifier` and `UL-20261028-chtt: Title` still speak of a record's file, heading and projection line, stale since records live in the store (change 1).
-- The store holds no bounded context of any standing term: `mix recs.load_org` loaded the UL records without the projection headings `docs/` grouped them under (`Record management` and `Record realization`). Q15.
+- The store holds no bounded context of any standing term: `mix recs.load_org` loaded the UL records without the projection headings `docs/` grouped them under (`Record management` and `Record realization`). The migration restores it (Q15 (a)); Q16 is the terms it never held.
 - `check citations` reports 21 lines after this change, all outside it: the `nz3v` citation of `ADR-20261026-y9zt`, the citations of `UW-20261014-8c8f`, and USES edges to `UL-20261015-4pyj` and `UL-20261015-3h0t` from `0x9q`, `2r7w`, `agq7`, `bt47`, `dpfk`, `dwfj`, `jkhk` and `zvqv`. With the term-lineage rule withdrawn, each needs a successor.
 - `skills/recs-writing-records/SKILL.md` and the installed seed still tell the agent to draw an identifier by a command, and AGENTS.md shows dated identifiers and puts the bounded contexts in the vision. Left behind, as the reification is, for the skill change after the service change.
 
@@ -1690,12 +1843,12 @@ Each hit of the stems `identif`, `random`, `retir`, `abandon`, `stamp`, `version
 
 Run 2026-12-02 on a fresh throwaway store in the session's scratchpad; the standing store (served on port 4790) was not written, and afterwards still held no record dated 20261202. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` ("no refusals"). The service ran against it with `RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_STORE=<scratch>/store RECS_PORT=4797 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17697 mix run --no-halt`, and each command ran from `recs_db/` with `RECS_SERVICE=http://127.0.0.1:4797 ./recs-db`. Replayed in order, each exit 0: `ul-abandoned.json` proposed and accepted; `change-1-records-in-relate.json` proposed and its seven records accepted; `change-2-history-in-the-graph.json` proposed and its five accepted; `ADR-20261015-p3cx` retired with change 3's reason; `ul-invalidated-sentence.json` proposed and accepted; `change-the-standing-records.json` proposed and its 28 accepted. The replayed store's projections and `check citations` matched the standing store's line for line.
 
-The service refuses the bounded context records and their edges, so the change was checked whole, then proposed and accepted without them: the 36 other records, with every edge to a BC record and every BELONGS_TO edge taken out (a copy in the scratchpad; `proposal-node.json` keeps them).
+The service still refuses the bounded context records and their edges, so the change was checked whole, then proposed and accepted without them: the 42 other records, with every edge to a BC record and every BELONGS_TO edge taken out (a copy in the scratchpad; `proposal-node.json` keeps them).
 
 ```
-== check citations, before this change
-exit 1 (28 lines, identical to the standing store's)
-== check form proposal-node.json (all 39)
+== check citations, before: exit 1 (28 lines)
+identical to the standing store's
+== check form proposal-node.json (all 45)
 The change is malformed:
   ops[9].record.kind: one of UC, BR, DD, IO, UI, PERF, SG, UL, ADR, F, UW, MSG
   ops[10].record.kind: one of UC, BR, DD, IO, UI, PERF, SG, UL, ADR, F, UW, MSG
@@ -1703,17 +1856,19 @@ The change is malformed:
   ops[12].record.cites[3].rel: one of CITES, USES, CALLS, IMPORTS
   ops[13].record.cites[2].rel: one of CITES, USES, CALLS, IMPORTS
   ops[14].record.cites[2].rel: one of CITES, USES, CALLS, IMPORTS
+  ops[15].record.cites[6].rel: one of CITES, USES, CALLS, IMPORTS
+  ops[16].record.cites[2].rel: one of CITES, USES, CALLS, IMPORTS
+  ops[17].record.cites[3].rel: one of CITES, USES, CALLS, IMPORTS
 exit 1
-== check form, the 36 without BC records and BELONGS_TO edges
+== check form, the 42 without BC records and BELONGS_TO edges
 The change would be applied; nothing was written.
 exit 0
-== propose, then accept the 36 (throwaway store only)
-Applied at 2026-12-02T19:58:15.680357760Z
+== propose, then accept the 42
+Applied at 2026-12-02T20:16:58.746725868Z
 exit 0
-Applied at 2026-12-02T19:58:15.961102815Z
+Applied at 2026-12-02T20:16:59.076892238Z
 exit 0
-== check citations, after this change
-exit 1 (21 lines)
+== check citations, after: exit 1 (21 lines)
 -- gone:
 ADR-20261015-dytn: Each term is a record of its own, at Context, cites ADR-20261015-nz3v: A changed decision is a new record that supersedes the old (Superseded; superseded by ADR-20261128-zvqv)
 ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own, at Consequences, cites UL-20261015-4pyj: Record change (Superseded; superseded by UL-20261128-s1m6)
@@ -1722,71 +1877,69 @@ ADR-20261128-qd7w: Write each record change to the records database under one st
 ADR-20261128-qd7w: Write each record change to the records database under one stamp of its own, at Decision, cites UL-20261015-4pyj: Record change (Superseded; superseded by UL-20261128-s1m6)
 ADR-20261128-szsy: Take each record change's stamp from Relate's clock, through one clock node, at Context, cites UL-20261015-4pyj: Record change (Superseded; superseded by UL-20261128-s1m6)
 ADR-20261128-szsy: Take each record change's stamp from Relate's clock, through one clock node, at Decision, cites UL-20261015-4pyj: Record change (Superseded; superseded by UL-20261128-s1m6)
--- added: none
-== lineage ADR-20261015-dytn
+-- added:
+== lineage UL-20261128-s1m6
+Supersedes:
+  UL-20261015-4pyj: Record change (Superseded)
 Superseded by:
-  ADR-20261202-tce7: Each term and each bounded context is a record of its own (Accepted)
-== lineage ADR-20261128-szsy
+  UL-20261202-x1rd: Record change (Accepted)
+== lineage UL-20261128-2rd1
 Superseded by:
-  ADR-20261202-3v8t: Take each record change's version from Relate's clock, through one clock node (Accepted)
-== cited-by BR-20261202-w20k
-UC-20261202-gwsw: Create a proposal, at 6b1
-== cited-by BR-20261202-g8p7
-UC-20261202-gwsw: Create a proposal, at 6b1
-UC-20261202-htdx: Revise a proposal, at 4b1
-UC-20261202-kcn4: Agree to a proposal, at 5c1
-== cited-by BR-20261202-f4mf
-UC-20261202-kcn4: Agree to a proposal, at 5b1
-UC-20261202-n0rm: Abandon a proposal, at 2a
-UI-20261202-q8av: The reply that tells the record keeper the proposal is already accepted or abandoned
+  UL-20261202-za86: Proposal (Accepted)
+== lineage UL-20261128-xstz
+Supersedes:
+  UL-20261015-3h0t: Agent (Superseded)
+Superseded by:
+  UL-20261202-zd85: Agent (Accepted)
+== uses UL-20261128-s1m6
+== uses UL-20261128-2rd1
+== uses UL-20261128-xstz
 ```
 
 The versions are the throwaway store's. What it shows:
-- **Service card.** The service takes no BC record (`change.ex` `@kinds` lists no BC) and no edge but CITES, USES, CALLS and IMPORTS (`@rels`). `identifier_form` reads the prefix from the record's kind, so BC passes it once the kind is listed. The three bounded contexts, and the edges from `Accepted`, `Abandoned` and `Version`, wait for the card.
-- No record of the 36 cites or uses a record that does not stand once it is accepted: `check citations` adds no line. The seven lines it drops are the stale citation of `dytn` and the stale uses of `qd7w` and `szsy`, whose successors use the standing words. Under `BR-20261202-g8p7` as it will be enforced, this change would itself be accepted.
-- Every new key is a part the service accepts an edge from, and every repointed section citation a part it accepts an edge to.
+- **Service card.** The service takes no BC record (`change.ex` `@kinds` lists no BC) and no edge but CITES, USES, CALLS and IMPORTS (`@rels`): ops 9-11 are the three bounded contexts, ops 12-17 the BELONGS_TO edges of `Accepted`, `Abandoned`, `Version`, `Record change`, `Proposal` and `Agent`. `identifier_form` reads the prefix from the record's kind, so BC passes it once the kind is listed.
+- No record of the 42 cites or uses a record that does not stand once it is accepted: `check citations` adds no line, and nothing standing uses `Record change`, `Proposal` or `Agent` as they were. The seven lines it drops are the stale citation of `dytn` and the stale uses of `qd7w` and `szsy`. Under `BR-20261202-g8p7` as it will be enforced, this change would itself be accepted.
 - The service run was today's: proposal nodes, sequences, handles and the new write rules do not exist yet, so the dry run shows the records are well formed and well joined, not that the service enforces them.
 
 The service was stopped by its pid; no `relate serve` or `mix run` on the throwaway store was left.
 
-## Q15, framed
+## Q15, answered
 
-We are in `UC-20261202-gpn4 var 1: Change the standing records`, where a proposal supersedes accepted records.
-- var 1: the proposal adds a record, supersedes an accepted record or retires an accepted record
+The record keeper chose (a) (2026-12-02): the migration writes each standing term's edge to its bounded context in place, from the grouping `docs/` held, a departure `ADR-20261202-2ay3` names. Linking them by successors would have reached 54 of the 95 standing records.
 
-`ADR-20261202-tce7 §Decision, §Consequences: Each term and each bounded context is a record of its own`
-- §Decision: each term is linked to its bounded context by an edge, and the projection groups the terms under their bounded contexts
-- §Consequences: the terms written before this decision have no edge, and the projection cannot group them until they are linked
+## Q16, framed
 
-`ADR-20261128-zvqv §Decision: Every change to an accepted record supersedes it`
-- §Decision: every change to an accepted record, its title and its wording included, is a new record that supersedes it
+We are in `UC-20261202-n4ej §2a: Draft a record in its category's form`, where the agent drafts a term into a proposal.
+- §2a: the record needs a term the ubiquitous language does not define
+
+`ADR-20261202-tce7 §Decision: Each term and each bounded context is a record of its own`
+- §Decision: each term is linked to its bounded context by an edge
 
 `ADR-20261202-2ay3 §Decision: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions`
-- §Decision: one migration renumbers every record in place, outside the rule above
+- §Decision: the migration links each standing term to the bounded context the old projection grouped it under
 
-`rework.org` "Change, supersession, citation" (2026-12-02): a use of a superseded term is stale; when a ubiquitous language record is superseded, every record that uses the term needs a successor.
+`rework.org` "Actors" (2026-12-01): which other words move into the proposal context (Proposal, Record change, Invalidated sentence, revise, defer, agree…) is settled word by word.
 
-The situation: 31 terms stand today (29 once `Record management` and `Record realization` become BC records), and none is linked to a bounded context. `docs/` grouped them under `Record management` and `Record realization`; the load into the store dropped that grouping. Linking a term is a change to an accepted record. Superseding every standing term, then every record that uses one, then every record that cites those, reaches 54 of the 95 standing records (measured on the store, 2026-12-02). This change links only the three terms it writes.
+The situation: six terms were written after `docs/` was last kept, so the grouping the migration restores holds none of them. Four supersede terms `docs/` grouped under Record management: `Record change` (after `UL-20261015-4pyj`), `Agent` (after `UL-20261015-3h0t`), `UL-20261128-x9mt: Abandoned` (after `UL-20261015-fdb5: Rejected`) and `UL-20261128-yyb8: Invalidated sentence` (after `UL-20261015-wsw6: Falsified sentence`). `Proposal` and `UL-20261128-h0vf: Recs files` supersede nothing. `Record change`, `Agent` and `Proposal` are re-issued in this change, so each needs its edge now.
 
 ```
-The one where Mara reads Record management after this change
-Rule: The projection lists the terms grouped under their bounded contexts.
-Given "Proposal context", "Record management" and "Record reification" are bounded context records
-  And "Version" is linked to "Record management", and "Accepted" and "Abandoned" of a proposal to "Proposal context"
-  And "Standing record" is linked to no bounded context
+The one where Mara reads the proposal context after the migration
+Rule: Each term is linked to its bounded context by an edge.
+Given "Accepted" and "Abandoned" of a proposal are linked to "Proposal context"
+  And "Proposal", "Record change", "Agent", "Abandoned" of a record, "Invalidated sentence" and "Recs files" were written after docs/ was last kept
   And the options are:
-      (a) the migration writes each standing term's edge in place, from the grouping docs/ held, a second departure it records beside the renumbering
-      (b) a change of its own supersedes every standing term with a successor linked to its bounded context, and every record the cascade reaches
-      (c) a term's edge to its bounded context is not part of what the record keeper agreed to, so writing it changes no accepted record
-When Mara asks the ubiquitous language projection for "Record management"
-Then (a) after the migration, she reads "Version", "Standing record" and the rest of the 29 under it; before it, "Version" alone
-   | (b) after that change is agreed, she reads the same; it holds 54 successors, word for word but their edges, each read and agreed
-   | (c) she reads the same as soon as the edges are written; a later read as of a point before them shows them too
+      (a) each is linked to the bounded context of the term it superseded; "Proposal" and "Recs files", which supersede none, to "Record management"
+      (b) as (a), but "Proposal" is linked to "Proposal context"
+      (c) none is linked until the record keeper places it, word by word; this change carries no edge for its three
+When Mara asks the ubiquitous language projection for "Proposal context"
+Then (a) she reads "Accepted" and "Abandoned"; "Proposal" is under "Record management", with the other five
+   | (b) she reads "Accepted", "Abandoned" and "Proposal"; the other five are under "Record management"
+   | (c) she reads "Accepted" and "Abandoned"; the six are under no bounded context, and the projection cannot list them, until each is placed
 ```
 
 Question: at the Then, (a), (b) or (c)?
 
-Recommendation: (a). The grouping is not a new decision: `docs/` held it before the load dropped it, so writing it back restores what the record keeper had agreed to, and the migration is already the one change that edits accepted records in place, with its departure recorded. (b) puts 54 records before the record keeper again with nothing to decide in them. (c) makes a kind of edge that is outside the record, a precedent the records do not have. Under (a), `ADR-20261202-2ay3 §Decision` gains "and links each standing term to the bounded context `docs/` grouped it under", and its Consequences the departure; it is not drafted until the answer.
+Recommendation: (b). A term's bounded context is part of what it means, and a successor carries its predecessor's meaning unless it says otherwise, so the four with a predecessor go where it was. `Proposal` is the thing the proposal context exists for: its own `Accepted` and `Abandoned` are statuses of a proposal, and a proposal context without `Proposal` defines its statuses but not what has them. `Recs files` names the whole of what keeps the records, and sits with the record changes it serves. (c) leaves six terms the projection cannot list. The draft is written under (b): `UL-20261202-za86: Proposal` carries its edge to the proposal context, marked "pending Q16"; `Record change` and `Agent` carry theirs to Record management. Under (a) or (b), `ADR-20261202-2ay3 §Decision` gains "and each term written since by the bounded context of the term it superseded, or Record management where it superseded none" (with (b)'s exception for `Proposal` already written here); it is not drafted until the answer.
 
 ## Candidate words awaiting agreement
 
@@ -1794,7 +1947,7 @@ None is written into a standing record before the record keeper agrees to it. Ev
 
 - `Version`'s definition, "The time a record change is written, shared by every record and status change in it." (the record keeper's sentence, made a definition).
 - The definitions of `BC-20261202-rjt8: Proposal context` ("The bounded context of making, revising, agreeing to and abandoning proposals.") and `BC-20261202-s3d6: Record reification`, and the definitions of the proposal context's `Accepted` and `Abandoned`.
-- BELONGS_TO, the name of the edge from a term to its bounded context.
+- BELONGS_TO, the name of the edge from a term to its bounded context; `Proposal`'s edge to the proposal context (pending Q16).
 - The titles in the version's words: `Write each record change to the records database under a version of its own`, `Take each record change's version from Relate's clock, through one clock node`, `Pass each version between the service and its clients as a string, to the nanosecond`; and `Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions`.
 - `Send each record change as its smallest unique representation` (the constraint's wording is the record keeper's).
 - `Each term and each bounded context is a record of its own`.
