@@ -1314,8 +1314,8 @@
   {
     "id": "BC-20261202-s3d6",
     "kind": "BC",
-    "title": "Record reification",
-    "text": "The bounded context of taking a project from brainstorming to a reification of its records, and of checking that reification against them.\n",
+    "title": "Record realization",
+    "text": "The bounded context of taking a project from brainstorming to a realization of its records, and of checking that realization against them.\n",
     "fields": {},
     "parts": [],
     "cites": [
@@ -2155,13 +2155,13 @@
     "id": "BR-20261202-w20k",
     "kind": "BR",
     "title": "A proposal has a title",
-    "text": "Rule: Every proposal has a title.\n\n1. The one where Ola proposes with a title\nGiven the architectural decision \"Serve the records service over HTTP\" stands\nWhen Ola proposes to retire it, under the title \"Stop serving the records over HTTP\"\nThen the recs files make the proposal, and it is named by its identifier and \"Stop serving the records over HTTP\"\n\n2. The one where Ola proposes with no title\nGiven the architectural decision \"Serve the records service over HTTP\" stands\nWhen Ola proposes to retire it, under no title\nThen the recs files refuse the proposal\n",
+    "text": "Rule: Every proposal has a title.\n\n1. The one where Ola proposes with a title\nGiven the architectural decision \"Serve the records service over HTTP\" stands\nWhen Ola proposes to retire it, under the title \"Stop serving the records over HTTP\"\nThen the recs files make the proposal, and its name carries \"Stop serving the records over HTTP\"\n\n2. The one where Ola proposes with no title\nGiven the architectural decision \"Serve the records service over HTTP\" stands\nWhen Ola proposes to retire it, under no title\nThen the recs files refuse the proposal\n",
     "fields": {},
     "parts": [
       {
         "kind": "Example",
         "key": "1",
-        "text": "The one where Ola proposes with a title\nGiven the architectural decision \"Serve the records service over HTTP\" stands\nWhen Ola proposes to retire it, under the title \"Stop serving the records over HTTP\"\nThen the recs files make the proposal, and it is named by its identifier and \"Stop serving the records over HTTP\""
+        "text": "The one where Ola proposes with a title\nGiven the architectural decision \"Serve the records service over HTTP\" stands\nWhen Ola proposes to retire it, under the title \"Stop serving the records over HTTP\"\nThen the recs files make the proposal, and its name carries \"Stop serving the records over HTTP\""
       },
       {
         "kind": "Example",
@@ -4534,7 +4534,7 @@
     "id": "UI-20261202-q8av",
     "kind": "UI",
     "title": "The reply that tells the record keeper the proposal is already accepted or abandoned",
-    "text": "Presents `UC-20261202-n0rm §2a: Abandon a proposal`:\n- `Abandon a proposal §2a`: a write rule refuses the abandonment because the proposal is already accepted or abandoned\n\nThe reply names the proposal by its identifier and its title, says which of the two it is, and names the change that made it so, by its version, then says what became of the records. Say '[identifier and title of the proposal] was [accepted | abandoned] in the change of [version].' and 'The records are as they were.'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Abandon a proposal §2a`:\n\n    `TRF-14: Define a quote` was accepted in the change of 2026-12-03T09:58:01.204117350Z.\n    The records are as they were.\n",
+    "text": "Presents `UC-20261202-n0rm §2a: Abandon a proposal`:\n- `Abandon a proposal §2a`: a write rule refuses the abandonment because the proposal is already accepted or abandoned\n\nThe reply names the proposal by its name, says which of the two it is, and names the change that made it so, by its version, then says what became of the records. Say '[name of the proposal] was [accepted | abandoned] in the change of [version].' and 'The records are as they were.'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Abandon a proposal §2a`:\n\n    `TRF-14: Define a quote` was accepted in the change of 2026-12-03T09:58:01.204117350Z.\n    The records are as they were.\n",
     "fields": {},
     "parts": [],
     "cites": [

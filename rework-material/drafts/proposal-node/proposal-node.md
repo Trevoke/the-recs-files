@@ -23,7 +23,7 @@ The architectural decisions re-issued, in the version's words or for an invalida
 
 The bounded contexts, a record kind of their own (BC):
 10. `BC-20261202-rngh: Record management` (successor of `UL-20261015-kw4q: Record management`)
-11. `BC-20261202-s3d6: Record reification` (successor of `UL-20261015-1phg: Record realization`)
+11. `BC-20261202-s3d6: Record realization` (successor of `UL-20261015-1phg: Record realization`)
 12. `BC-20261202-rjt8: Proposal context`
 
 The ubiquitous language, new:
@@ -78,20 +78,20 @@ Then, in this order: open; what the corrections of 2026-12-02 changed; what the 
 
 Blocking agreement: nothing.
 
-Settled since the last draft (record keeper, 2026-12-02; `rework.org` commits 862f7da, 757c9e1 and a05c8b5):
+Settled since the last draft (record keeper, 2026-12-02; `rework.org` commits 862f7da, 757c9e1, a05c8b5 and 01c97fc):
+- A proposal's identifier and title together are its name, e.g. "TRF-1: Stop promising nightly backups". `UI-20261202-q8av` names the proposal "by its name" and says "[name of the proposal]"; `BR-20261202-w20k §1` says the proposal's "name carries" its title.
 - Q16 is answered: the six terms `docs/` never grouped are placed by the record keeper. `Proposal` and `UL-20261128-yyb8: Invalidated sentence` are in the proposal context; `Record change`, `Agent`, `UL-20261128-x9mt: Abandoned` (a record's) and `UL-20261128-h0vf: Recs files` are in Record management. `ADR-20261202-2ay3 §Decision` names the placement; `Proposal`'s edge goes to `BC-20261202-rjt8`, `Record change`'s and `Agent`'s to `BC-20261202-rngh` ("Q15 and Q16, answered").
 - Q15 is answered (a): the migration writes each standing term's edge to its bounded context in place, from the grouping `docs/` held. `ADR-20261202-2ay3` names it as a departure ("Q15, answered").
-- A word may mean one thing in each bounded context. "Version" is a record change's version in Record management, which `UL-20261202-vjda: Version` defines, and a software release in Record reification. `ADR-20261128-dwfj: Hold the write rules in the records service` ("at whatever version that teammate installed", "the rule its version holds") and `ADR-20261128-2r7w: Write the records service in Elixir` ("a library at version 0.0.6") use it in the Record reification sense, and stand. No record of this change uses that sense, so no Record reification `Version` is drafted.
+- A word may mean one thing in each bounded context. "Version" is a record change's version in Record management, which `UL-20261202-vjda: Version` defines, and a software release in Record realization. `ADR-20261128-dwfj: Hold the write rules in the records service` ("at whatever version that teammate installed", "the rule its version holds") and `ADR-20261128-2r7w: Write the records service in Elixir` ("a library at version 0.0.6") use it in the Record realization sense, and stand. No record of this change uses that sense, so no Record realization `Version` is drafted.
 - `Record change` says "written under one version": its successor, `UL-20261202-x1rd`, is in this change, with the cascade it brings.
 - The migration's departures from `ADR-20261128-zvqv: Every change to an accepted record supersedes it`, `ADR-20261128-agq7: Keep the history of the records as the time each record was written and a node for each status change` and the clock decision stand as departures named in `ADR-20261202-2ay3`, with no successors ("Invalidated sentences", items 16-18).
 
 Also open (one line each; the record keeper picks which to frame next):
-- `BC-20261202-s3d6: Record reification` uses "reification" before the sweep from realization to reification (`rework.org`, "Improvements") supersedes `UL-20261015-rj8e: Realization` and the terms built on it.
+- The rename of realization to reification comes with its own item (`rework.org`, "Improvements"); this change keeps "realization" (record keeper, 2026-12-02).
 - The service takes neither the BC kind nor the edge from a term to its bounded context (service card; "Dry run").
 - The form of the proposal file and of the review file is an I/O format spoke (record keeper, 2026-12-02), drafted with the service card; it is not drafted here.
 - The conversation about `UI-20261128-5qtt: The reply that shows a proposal` is still to have (`rework.org`, "to start with").
 - No UI record presents `Agree to a proposal §5c2, §6, §7` or `Revise a proposal §4c` (the successors' keys). The use case changes first and the UI follows.
-- A word for a proposal's identifier and title together, as `UL-20261028-wm45: Record name` is for a record; `UI-20261202-q8av` says "identifier and title of the proposal" until there is one.
 
 To confirm at the reading (agreeing to the records as drafted confirms them):
 - "A proposal cites only standing records or its own" and "an agreement stops on an obsolete citation, uses of terms included" are one rule, `BR-20261202-g8p7`, with an example at proposing, revising and agreeing.
@@ -111,7 +111,7 @@ Held (not blocking agreement):
 
 From the record keeper's reading of the first draft (commit 792bc43), recorded in `rework.org` at commits 5cc6d9d and f573dec:
 
-1. **Bounded contexts are a record kind of their own, prefix BC, and a term is linked to its bounded context by an edge.** `ADR-20261202-tce7` supersedes `ADR-20261015-dytn` for it. `UL-20261015-kw4q: Record management` and `UL-20261015-1phg: Record realization` are superseded by `BC-20261202-rngh: Record management` and `BC-20261202-s3d6: Record reification` (renamed with realization to reification). `Proposal context` is `BC-20261202-rjt8`, not a UL record. The `context` field is gone; `Accepted`, `Abandoned` and `Version` each carry a BELONGS_TO edge (candidate name) to their bounded context. Linking the other standing terms is Q15.
+1. **Bounded contexts are a record kind of their own, prefix BC, and a term is linked to its bounded context by an edge.** `ADR-20261202-tce7` supersedes `ADR-20261015-dytn` for it. `UL-20261015-kw4q: Record management` and `UL-20261015-1phg: Record realization` are superseded by `BC-20261202-rngh: Record management` and `BC-20261202-s3d6: Record realization`, word for word. `Proposal context` is `BC-20261202-rjt8`, not a UL record. The `context` field is gone; `Accepted`, `Abandoned` and `Version` each carry a BELONGS_TO edge (candidate name) to their bounded context. Linking the other standing terms is Q15.
 2. **Q14 is answered (a): the record context is Record management.** Its frame is gone; no record context record is written.
 3. **Supersede and Retire stay out**, redrafted after this change is accepted. The overlap item is gone.
 4. **The fewest-tokens ADR is the constraint, not the file.** `ADR-20261202-0v53: Send each record change as its smallest unique representation` (title a candidate) decides that recs-db sends "the smallest unique representation" of a change, the record keeper's wording. The proposal file and the review file are features built under it, and leave the ADR; `ADR-20261202-00dr` no longer says the handles are in "a proposal's file".
@@ -143,7 +143,7 @@ Recorded in `rework.org` at commits 862f7da and 757c9e1:
 | `ADR-20261202-3yct: Pass each version between the service and its clients as a string, to the nanosecond` | ADR | `ADR-20261128-4smt` |
 | `ADR-20261202-tce7: Each term and each bounded context is a record of its own` | ADR | `ADR-20261015-dytn` |
 | `BC-20261202-rngh: Record management` | BC | `UL-20261015-kw4q` |
-| `BC-20261202-s3d6: Record reification` | BC | `UL-20261015-1phg` |
+| `BC-20261202-s3d6: Record realization` | BC | `UL-20261015-1phg` |
 | `BC-20261202-rjt8: Proposal context` | BC | |
 | `UL-20261202-6rs9: Accepted` | UL | |
 | `UL-20261202-71v4: Abandoned` | UL | |
@@ -659,14 +659,14 @@ The bounded context of record changes and of sweeping words through a project.
 
 Edges: (record) uses UL-20261202-x1rd; (record) uses UL-20261015-hw61
 
-### `BC-20261202-s3d6: Record reification` (BC)
+### `BC-20261202-s3d6: Record realization` (BC)
 
 Supersedes: UL-20261015-1phg
 
-What differs: A successor of another kind, renamed (record keeper, 2026-12-02): the definition of `UL-20261015-1phg` with "realization" as "reification".
+What differs: A successor of another kind: the definition of `UL-20261015-1phg` word for word, now a bounded context record.
 
 ```
-The bounded context of taking a project from brainstorming to a reification of its records, and of checking that reification against them.
+The bounded context of taking a project from brainstorming to a realization of its records, and of checking that realization against them.
 ```
 
 Edges: (record) uses UL-20261015-0twc
@@ -1057,7 +1057,7 @@ Rule: Every proposal has a title.
 1. The one where Ola proposes with a title
 Given the architectural decision "Serve the records service over HTTP" stands
 When Ola proposes to retire it, under the title "Stop serving the records over HTTP"
-Then the recs files make the proposal, and it is named by its identifier and "Stop serving the records over HTTP"
+Then the recs files make the proposal, and its name carries "Stop serving the records over HTTP"
 
 2. The one where Ola proposes with no title
 Given the architectural decision "Serve the records service over HTTP" stands
@@ -1620,13 +1620,13 @@ Edges: (record) cites UC-20261202-n46e §2a1; (record) cites UC-20261202-htdx §
 
 Supersedes: UI-20261128-7qsn
 
-What differs: Title, Presents line, body and example name the proposal, not a record of it (candidate wording); "stamp" is "version". Edges: CITES the proposal-moves rule in place of `BR-20261128-xzqx`; USES the proposal context's Accepted and Abandoned in place of the record's, Version, and no longer `UL-20261028-wm45: Record name`.
+What differs: Title, Presents line, body and example name the proposal, not a record of it, by its name (candidate wording); "stamp" is "version". Edges: CITES the proposal-moves rule in place of `BR-20261128-xzqx`; USES the proposal context's Accepted and Abandoned in place of the record's, Version, and no longer `UL-20261028-wm45: Record name`.
 
 ```
 Presents `UC-20261202-n0rm §2a: Abandon a proposal`:
 - `Abandon a proposal §2a`: a write rule refuses the abandonment because the proposal is already accepted or abandoned
 
-The reply names the proposal by its identifier and its title, says which of the two it is, and names the change that made it so, by its version, then says what became of the records. Say '[identifier and title of the proposal] was [accepted | abandoned] in the change of [version].' and 'The records are as they were.'
+The reply names the proposal by its name, says which of the two it is, and names the change that made it so, by its version, then says what became of the records. Say '[name of the proposal] was [accepted | abandoned] in the change of [version].' and 'The records are as they were.'
 
 Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.
 
@@ -1721,7 +1721,7 @@ Count: 19 items. Items 1-15 and 19 are replaced by successors in this change; it
    terms grouped under their bounded contexts.
    ```
    Its stale sentences go with it ("in a file of its own", "The ubiquitous language takes as many files as it has terms.", "A rename that keeps a term's meaning is a clarification of its title.", and its citations of the superseded `ADR-20261015-nz3v`).
-5. `UL-20261015-kw4q: Record management` and `UL-20261015-1phg: Record realization`, bounded contexts held as UL records, invalidated by item 4's successor; the second also by the rename of realization to reification:
+5. `UL-20261015-kw4q: Record management` and `UL-20261015-1phg: Record realization`, bounded contexts held as UL records, invalidated by item 4's successor:
    ```
    The bounded context of record changes and of sweeping words through a
    project.
@@ -1730,7 +1730,7 @@ Count: 19 items. Items 1-15 and 19 are replaced by successors in this change; it
    The bounded context of taking a project from brainstorming to a realization
    of its records, and of checking that realization against them.
    ```
-   Replacement: `BC-20261202-rngh: Record management`, word for word, and `BC-20261202-s3d6: Record reification`, "realization" read "reification".
+   Replacement: `BC-20261202-rngh: Record management`, word for word, and `BC-20261202-s3d6: Record realization`, word for word.
 6. The precondition of `UC-20261128-d79g: Review a proposal`, `UC-20261128-pswg: Revise a proposal`, `UC-20261128-4wsa: Agree to a proposal`, `UC-20261128-va65: Abandon a proposal` and `UC-20261128-e9d1: Validate a proposal against the standing records`, invalidated by the proposal-node ADR (a proposal that retires an accepted record holds a record that is not proposed):
    ```
    Every record of the proposal is proposed.
@@ -1776,7 +1776,7 @@ Count: 19 items. Items 1-15 and 19 are replaced by successors in this change; it
     ```
     - `Abandon a proposal §2a`: a write rule refuses the abandonment because the proposal is already accepted or abandoned
 
-    The reply names the proposal by its identifier and its title, says which of the two it is, and names the change that made it so, by its version, then says what became of the records. Say '[identifier and title of the proposal] was [accepted | abandoned] in the change of [version].' and 'The records are as they were.'
+    The reply names the proposal by its name, says which of the two it is, and names the change that made it so, by its version, then says what became of the records. Say '[name of the proposal] was [accepted | abandoned] in the change of [version].' and 'The records are as they were.'
     ```
 15. "Stamp" in `ADR-20261128-szsy`, `ADR-20261128-4smt` and `UI-20261128-63jj: The reply that tells the record keeper a record no longer stands`, invalidated by `UL-20261202-vjda: Version` (the word is "version"). Replacement: "version" for every "stamp", "versions" for every "stamps", in `ADR-20261202-3v8t: Take each record change's version from Relate's clock, through one clock node`, `ADR-20261202-3yct: Pass each version between the service and its clients as a string, to the nanosecond` and `UI-20261202-nw6q`, titles included.
 16. `ADR-20261128-zvqv: Every change to an accepted record supersedes it`, which the migration departs from once (`ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions`):
@@ -1831,7 +1831,7 @@ Each hit of the stems `identif`, `random`, `retir`, `abandon`, `stamp`, `version
 - `BR-20261128-qmrt: A concept goes by one term`: the two Accepted and the two Abandoned are two concepts each, one term in each bounded context.
 - `ADR-20261128-dwfj §Context` ("an identifier has its category's form and is unique"), `ADR-20261128-zvqv §Consequences` ("takes a new identifier"), `ADR-20261128-0x9q §Context` (the org files of the past, as history), `ADR-20261015-engp`: true.
 - `ADR-20261128-agq7 §Context` ("stamps no node with the commit that wrote it"): the verb, of Relate; no record change's version is meant.
-- `ADR-20261128-dwfj`, `ADR-20261128-2r7w` ("version" of software): the Record reification sense (record keeper, 2026-12-02), and true.
+- `ADR-20261128-dwfj`, `ADR-20261128-2r7w` ("version" of software): the Record realization sense (record keeper, 2026-12-02), and true.
 - `F-20261015-wxwj`, `F-20261027-v2mt`, `UW-20261014-zb7e` ("When a retirement is agreed…"): consistent with a retirement that takes effect at agreement; they are the supersede-and-retire draft's to replace.
 
 ## Found, not this change's
@@ -1839,9 +1839,11 @@ Each hit of the stems `identif`, `random`, `retir`, `abandon`, `stamp`, `version
 - `UL-20261026-3m08: Identifier` and `UL-20261028-chtt: Title` still speak of a record's file, heading and projection line, stale since records live in the store (change 1).
 - The store holds no bounded context of any standing term: `mix recs.load_org` loaded the UL records without the projection headings `docs/` grouped them under (`Record management` and `Record realization`). The migration restores it (Q15 (a)), and places the six terms it never held as the record keeper did (Q16).
 - `check citations` reports 21 lines after this change, all outside it: the `nz3v` citation of `ADR-20261026-y9zt`, the citations of `UW-20261014-8c8f`, and USES edges to `UL-20261015-4pyj` and `UL-20261015-3h0t` from `0x9q`, `2r7w`, `agq7`, `bt47`, `dpfk`, `dwfj`, `jkhk` and `zvqv`. With the term-lineage rule withdrawn, each needs a successor.
-- `skills/recs-writing-records/SKILL.md` and the installed seed still tell the agent to draw an identifier by a command, and AGENTS.md shows dated identifiers and puts the bounded contexts in the vision. Left behind, as the reification is, for the skill change after the service change.
+- `skills/recs-writing-records/SKILL.md` and the installed seed still tell the agent to draw an identifier by a command, and AGENTS.md shows dated identifiers and puts the bounded contexts in the vision. Left behind, as the realization is, for the skill change after the service change.
 
 ## Dry run
+
+Re-run after the record keeper's agreement of 2026-12-02 (`rework.org` 01c97fc: "Record realization", and a proposal's name), on a fresh throwaway store, the same way. `service/` then held uncommitted work from the service card, which lists BC in `@kinds` and BELONGS_TO in `@rels`, and `mix run` compiled it: `check form` of all 45 records read "The change would be applied; nothing was written." The 42 without the bounded context records and their edges were proposed and accepted as before (exit 0, at 2026-12-02T23:13:59.733284397Z and 2026-12-02T23:14:00.018756225Z); `check citations` went from 28 lines to 21, none added. The block below is the earlier run, against the committed service, which refuses the BC kind and the edge.
 
 Run 2026-12-02 on a fresh throwaway store in the session's scratchpad; the standing store (served on port 4790) was not written, and afterwards still held no record dated 20261202. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` ("no refusals"). The service ran against it with `RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_STORE=<scratch>/store RECS_PORT=4797 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17697 mix run --no-halt`, and each command ran from `recs_db/` with `RECS_SERVICE=http://127.0.0.1:4797 ./recs-db`. Replayed in order, each exit 0: `ul-abandoned.json` proposed and accepted; `change-1-records-in-relate.json` proposed and its seven records accepted; `change-2-history-in-the-graph.json` proposed and its five accepted; `ADR-20261015-p3cx` retired with change 3's reason; `ul-invalidated-sentence.json` proposed and accepted; `change-the-standing-records.json` proposed and its 28 accepted. The replayed store's projections and `check citations` matched the standing store's line for line.
 
@@ -1916,14 +1918,13 @@ Q16 (record keeper, 2026-12-02): the six terms written after `docs/` was last ke
 None is written into a standing record before the record keeper agrees to it. Every title of this change is a candidate, except "Ship the recs files as skills" (agreed) and the titles carried over word for word by the successors that keep them.
 
 - `Version`'s definition, "The time a record change is written, shared by every record and status change in it." (the record keeper's sentence, made a definition).
-- The definitions of `BC-20261202-rjt8: Proposal context` ("The bounded context of making, revising, agreeing to and abandoning proposals.") and `BC-20261202-s3d6: Record reification`, and the definitions of the proposal context's `Accepted` and `Abandoned`.
+- The definitions of `BC-20261202-rjt8: Proposal context` ("The bounded context of making, revising, agreeing to and abandoning proposals.") and the definitions of the proposal context's `Accepted` and `Abandoned`.
 - BELONGS_TO, the name of the edge from a term to its bounded context; `Proposal`'s edge to the proposal context.
 - The titles in the version's words: `Write each record change to the records database under a version of its own`, `Take each record change's version from Relate's clock, through one clock node`, `Pass each version between the service and its clients as a string, to the nanosecond`; and `Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions`.
 - `Send each record change as its smallest unique representation` (the constraint's wording is the record keeper's).
 - `Each term and each bounded context is a record of its own`.
 - "open", of a proposal with no status yet (from `rework.org`'s "open proposals"; not a UL record).
 - "handle", for the name a draft gives a new record before the service draws its number (`ADR-20261202-00dr §Consequences`).
-- "identifier and title of the proposal", until a word for a proposal's identifier and title together is agreed (`UI-20261202-q8av`).
 - "what now needs attention" (`Agree to a proposal §7`; the record keeper's phrase in `rework.org`).
 - The new Say line of `UI-20261202-nw1z`, "The proposal, with each record's text, is in [path].", and the new title, Presents line and Say line of `UI-20261202-q8av`.
 - The titles of the new business rules, `A proposal has a title` among them.
