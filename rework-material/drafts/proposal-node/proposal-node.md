@@ -33,7 +33,7 @@ The ubiquitous language, new:
 
 The ubiquitous language re-issued, `Record change` for "version" and the two for their uses of it:
 16. `UL-20261202-x1rd: Record change` (successor of `UL-20261128-s1m6`, in Record management)
-17. `UL-20261202-za86: Proposal` (successor of `UL-20261128-2rd1`, text word for word; in the proposal context, pending Q16)
+17. `UL-20261202-za86: Proposal` (successor of `UL-20261128-2rd1`, text word for word; in the proposal context)
 18. `UL-20261202-zd85: Agent` (successor of `UL-20261128-xstz`, text word for word; in Record management)
 
 The business rules, new:
@@ -72,14 +72,14 @@ The UI records, each the successor of the one of the same title, but the fourth:
 45. `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change` (text word for word)
 Count by kind: 9 ADR, 3 BC, 6 UL, 13 BR, 9 UC, 5 UI. 32 are successors, 13 are new. Of the 32, 13 change only their citations or uses, which point at records this change supersedes. The successor of `Record change` brought 5 records in by the cascade (see "How it was drafted", item 2).
 
-Then, in this order: open; what the corrections of 2026-12-02 changed; what the later decisions of 2026-12-02 changed; the change; how it was drafted; the words it moves; the records, in full; invalidated sentences; checked and still true; found, not this change's; dry run; Q15, answered; Q16, framed; candidate words.
+Then, in this order: open; what the corrections of 2026-12-02 changed; what the later decisions of 2026-12-02 changed; the change; how it was drafted; the words it moves; the records, in full; invalidated sentences; checked and still true; found, not this change's; dry run; Q15 and Q16, answered; candidate words.
 
 ### Open
 
-Blocking agreement, framed at the end ("Q16, framed"):
-- Q16. Which bounded context holds each term written after `docs/` was last kept, so that no grouping of it exists to restore: `Proposal`, `Record change` and `Agent` in this change, and the standing `UL-20261128-x9mt: Abandoned`, `UL-20261128-yyb8: Invalidated sentence` and `UL-20261128-h0vf: Recs files`. Drafted under (b), my recommendation: each term in the bounded context of the term it superseded, `Proposal` in the proposal context; `Proposal`'s edge is marked "pending Q16".
+Blocking agreement: nothing.
 
-Settled since the last draft (record keeper, 2026-12-02; `rework.org` commits 862f7da and 757c9e1):
+Settled since the last draft (record keeper, 2026-12-02; `rework.org` commits 862f7da, 757c9e1 and a05c8b5):
+- Q16 is answered: the six terms `docs/` never grouped are placed by the record keeper. `Proposal` and `UL-20261128-yyb8: Invalidated sentence` are in the proposal context; `Record change`, `Agent`, `UL-20261128-x9mt: Abandoned` (a record's) and `UL-20261128-h0vf: Recs files` are in Record management. `ADR-20261202-2ay3 §Decision` names the placement; `Proposal`'s edge goes to `BC-20261202-rjt8`, `Record change`'s and `Agent`'s to `BC-20261202-rngh` ("Q15 and Q16, answered").
 - Q15 is answered (a): the migration writes each standing term's edge to its bounded context in place, from the grouping `docs/` held. `ADR-20261202-2ay3` names it as a departure ("Q15, answered").
 - A word may mean one thing in each bounded context. "Version" is a record change's version in Record management, which `UL-20261202-vjda: Version` defines, and a software release in Record reification. `ADR-20261128-dwfj: Hold the write rules in the records service` ("at whatever version that teammate installed", "the rule its version holds") and `ADR-20261128-2r7w: Write the records service in Elixir` ("a library at version 0.0.6") use it in the Record reification sense, and stand. No record of this change uses that sense, so no Record reification `Version` is drafted.
 - `Record change` says "written under one version": its successor, `UL-20261202-x1rd`, is in this change, with the cascade it brings.
@@ -125,7 +125,7 @@ Recorded in `rework.org` at commits 862f7da and 757c9e1:
 
 1. **Q15 (a).** `ADR-20261202-2ay3 §Decision` now ends "and links each standing term in place to the bounded context that projection grouped it under"; its Context says the records database kept no grouping, and its Consequences name the departure: the migration changes accepted records without superseding them "when it renumbers them and when it links each term to its bounded context". It cites `ADR-20261202-tce7 §Decision, §Consequences`.
 2. **"Version" in each bounded context.** `Version` stays in Record management; the dwfj and 2r7w item is closed (Open, "Settled").
-3. **`Record change` joins the change.** `UL-20261202-x1rd: Record change` reads "Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one version." The cascade it brings: `UL-20261128-2rd1: Proposal`, `UL-20261128-xstz: Agent` and `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence` use it; `BR-20261128-45v1: Defined words are not offered as candidates` and `BR-20261128-a7j8: New terms wait for the record keeper's agreement` use `Agent`. Five records, each re-issued word for word with its uses repointed; every other record that uses or cites one of them is already in the change, and is repointed. The three new term successors carry an edge to their bounded context, as `ADR-20261202-tce7` decides for every term; where each goes is Q16.
+3. **`Record change` joins the change.** `UL-20261202-x1rd: Record change` reads "Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one version." The cascade it brings: `UL-20261128-2rd1: Proposal`, `UL-20261128-xstz: Agent` and `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence` use it; `BR-20261128-45v1: Defined words are not offered as candidates` and `BR-20261128-a7j8: New terms wait for the record keeper's agreement` use `Agent`. Five records, each re-issued word for word with its uses repointed; every other record that uses or cites one of them is already in the change, and is repointed. The three new term successors carry an edge to their bounded context, as `ADR-20261202-tce7` decides for every term, where Q16's answer places them.
 4. **The departures are settled** (items 16-18 of "Invalidated sentences").
 5. **The I/O format spoke** for the proposal file and the review file is in Open, drafted with the service card.
 
@@ -446,9 +446,11 @@ proposal as a node at the versions it was made and agreed to at.
 We will run one migration that writes a proposal node for each past
 proposal, and one for the direct retirement, at their original versions and
 outside the clock node, renumbers every record in place, replacing each old
-identifier in the records' text and fields with its new one, and links each
+identifier in the records' text and fields with its new one, links each
 standing term in place to the bounded context that projection grouped it
-under.
+under, and links the six terms written since, as the record keeper placed
+them: Proposal and Invalidated sentence to the proposal context, and Record
+change, Agent, Abandoned (a record's) and Recs files to Record management.
 ** Consequences
 The migration departs from two decisions, once. It changes accepted records
 without superseding them, when it renumbers them and when it links each term
@@ -470,7 +472,7 @@ identifiers outside the records are left to sweeps, at the record keeper's
 direction.
 ```
 
-Edges: (Context) uses UL-20261015-0twc; (Context) uses UL-20261026-3m08; (Context) uses UL-20261202-za86; (Context) uses UL-20261015-t5vd; (Context) uses UL-20261015-x3nr; (Context) uses UL-20261015-5wrg; (Context) cites ADR-20261128-zvqv §Decision; (Context) cites ADR-20261202-3v8t §Decision; (Context) cites ADR-20261202-00dr §Decision; (Context) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261202-za86; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261026-3m08; (Decision) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261015-x3nr; (Consequences) uses UL-20261026-3m08; (Consequences) uses UL-20261202-za86; (Consequences) uses UL-20261015-3avc; (Consequences) uses UL-20261015-xjgm; (Consequences) uses UL-20261015-sc9n; (Consequences) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-aycy; (Consequences) uses UL-20261015-hw61; (Consequences) uses UL-20261015-5dhq; (Consequences) cites ADR-20261128-zvqv §Decision; (Consequences) cites ADR-20261202-3v8t §Decision; (Consequences) cites ADR-20261128-agq7 §Consequences; (Context) uses UL-20261015-jvrn; (Decision) uses UL-20261015-jvrn; (Context) uses UL-20261015-xjgm; (Decision) cites ADR-20261202-tce7 §Decision, §Consequences; (Consequences) uses UL-20261015-jvrn; (Context) uses UL-20261202-vjda; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
+Edges: (Context) uses UL-20261015-0twc; (Context) uses UL-20261026-3m08; (Context) uses UL-20261202-za86; (Context) uses UL-20261015-t5vd; (Context) uses UL-20261015-x3nr; (Context) uses UL-20261015-5wrg; (Context) cites ADR-20261128-zvqv §Decision; (Context) cites ADR-20261202-3v8t §Decision; (Context) cites ADR-20261202-00dr §Decision; (Context) cites ADR-20261202-09ta §Decision; (Decision) uses UL-20261202-za86; (Decision) uses UL-20261015-0twc; (Decision) uses UL-20261026-3m08; (Decision) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-0twc; (Consequences) uses UL-20261015-x3nr; (Consequences) uses UL-20261026-3m08; (Consequences) uses UL-20261202-za86; (Consequences) uses UL-20261015-3avc; (Consequences) uses UL-20261015-xjgm; (Consequences) uses UL-20261015-sc9n; (Consequences) uses UL-20261015-t5vd; (Consequences) uses UL-20261015-aycy; (Consequences) uses UL-20261015-hw61; (Consequences) uses UL-20261015-5dhq; (Consequences) cites ADR-20261128-zvqv §Decision; (Consequences) cites ADR-20261202-3v8t §Decision; (Consequences) cites ADR-20261128-agq7 §Consequences; (Context) uses UL-20261015-jvrn; (Decision) uses UL-20261015-jvrn; (Context) uses UL-20261015-xjgm; (Decision) cites ADR-20261202-tce7 §Decision, §Consequences; (Consequences) uses UL-20261015-jvrn; (Decision) uses UL-20261128-yyb8; (Decision) uses UL-20261202-x1rd; (Decision) uses UL-20261202-zd85; (Decision) uses UL-20261128-x9mt; (Decision) uses UL-20261128-h0vf; (Decision) uses BC-20261202-rjt8; (Decision) uses BC-20261202-rngh; (Context) uses UL-20261202-vjda; (Decision) uses UL-20261202-vjda; (Consequences) uses UL-20261202-vjda
 
 ### `ADR-20261202-3j3g: Ship the recs files as skills` (ADR)
 
@@ -709,7 +711,7 @@ Edges: (record) uses UL-20261202-x1rd; (record) uses UL-20261015-0twc; (record) 
 
 Supersedes: UL-20261128-s1m6
 
-What differs: "written under one stamp" reads "written under one version". Edges: USES Version; BELONGS_TO Record management (its predecessor's context, by lineage).
+What differs: "written under one stamp" reads "written under one version". Edges: USES Version; BELONGS_TO Record management (Q16).
 
 ```
 Proposing, revising, accepting, abandoning, superseding or retiring a record, written under one version.
@@ -721,7 +723,7 @@ Edges: (record) uses UL-20261015-0twc; (record) uses UL-20261015-qzvs; (record) 
 
 Supersedes: UL-20261128-2rd1
 
-What differs: Text word for word; USES `Record change`'s successor. BELONGS_TO the proposal context, pending Q16.
+What differs: Text word for word; USES `Record change`'s successor. BELONGS_TO the proposal context (Q16).
 
 ```
 One or more record changes submitted together for the record keeper's agreement.
@@ -733,7 +735,7 @@ Edges: (record) uses UL-20261202-x1rd; (record) uses UL-20261015-5dhq; (record) 
 
 Supersedes: UL-20261128-xstz
 
-What differs: Text word for word; USES `Record change`'s successor. BELONGS_TO Record management (its predecessor's context, by lineage).
+What differs: Text word for word; USES `Record change`'s successor. BELONGS_TO Record management (Q16).
 
 ```
 The LLM agent that the record keeper runs and the recs files instruct, which drafts record changes and sends them at the record keeper's direction.
@@ -1835,7 +1837,7 @@ Each hit of the stems `identif`, `random`, `retir`, `abandon`, `stamp`, `version
 ## Found, not this change's
 
 - `UL-20261026-3m08: Identifier` and `UL-20261028-chtt: Title` still speak of a record's file, heading and projection line, stale since records live in the store (change 1).
-- The store holds no bounded context of any standing term: `mix recs.load_org` loaded the UL records without the projection headings `docs/` grouped them under (`Record management` and `Record realization`). The migration restores it (Q15 (a)); Q16 is the terms it never held.
+- The store holds no bounded context of any standing term: `mix recs.load_org` loaded the UL records without the projection headings `docs/` grouped them under (`Record management` and `Record realization`). The migration restores it (Q15 (a)), and places the six terms it never held as the record keeper did (Q16).
 - `check citations` reports 21 lines after this change, all outside it: the `nz3v` citation of `ADR-20261026-y9zt`, the citations of `UW-20261014-8c8f`, and USES edges to `UL-20261015-4pyj` and `UL-20261015-3h0t` from `0x9q`, `2r7w`, `agq7`, `bt47`, `dpfk`, `dwfj`, `jkhk` and `zvqv`. With the term-lineage rule withdrawn, each needs a successor.
 - `skills/recs-writing-records/SKILL.md` and the installed seed still tell the agent to draw an identifier by a command, and AGENTS.md shows dated identifiers and puts the bounded contexts in the vision. Left behind, as the reification is, for the skill change after the service change.
 
@@ -1864,9 +1866,9 @@ exit 1
 The change would be applied; nothing was written.
 exit 0
 == propose, then accept the 42
-Applied at 2026-12-02T20:16:58.746725868Z
+Applied at 2026-12-02T22:27:58.476034712Z
 exit 0
-Applied at 2026-12-02T20:16:59.076892238Z
+Applied at 2026-12-02T22:27:58.755951150Z
 exit 0
 == check citations, after: exit 1 (21 lines)
 -- gone:
@@ -1903,43 +1905,11 @@ The versions are the throwaway store's. What it shows:
 
 The service was stopped by its pid; no `relate serve` or `mix run` on the throwaway store was left.
 
-## Q15, answered
+## Q15 and Q16, answered
 
-The record keeper chose (a) (2026-12-02): the migration writes each standing term's edge to its bounded context in place, from the grouping `docs/` held, a departure `ADR-20261202-2ay3` names. Linking them by successors would have reached 54 of the 95 standing records.
+Q15 (record keeper, 2026-12-02, option (a)): the migration writes each standing term's edge to its bounded context in place, from the grouping `docs/` held, a departure `ADR-20261202-2ay3` names. Linking them by successors would have reached 54 of the 95 standing records.
 
-## Q16, framed
-
-We are in `UC-20261202-n4ej §2a: Draft a record in its category's form`, where the agent drafts a term into a proposal.
-- §2a: the record needs a term the ubiquitous language does not define
-
-`ADR-20261202-tce7 §Decision: Each term and each bounded context is a record of its own`
-- §Decision: each term is linked to its bounded context by an edge
-
-`ADR-20261202-2ay3 §Decision: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions`
-- §Decision: the migration links each standing term to the bounded context the old projection grouped it under
-
-`rework.org` "Actors" (2026-12-01): which other words move into the proposal context (Proposal, Record change, Invalidated sentence, revise, defer, agree…) is settled word by word.
-
-The situation: six terms were written after `docs/` was last kept, so the grouping the migration restores holds none of them. Four supersede terms `docs/` grouped under Record management: `Record change` (after `UL-20261015-4pyj`), `Agent` (after `UL-20261015-3h0t`), `UL-20261128-x9mt: Abandoned` (after `UL-20261015-fdb5: Rejected`) and `UL-20261128-yyb8: Invalidated sentence` (after `UL-20261015-wsw6: Falsified sentence`). `Proposal` and `UL-20261128-h0vf: Recs files` supersede nothing. `Record change`, `Agent` and `Proposal` are re-issued in this change, so each needs its edge now.
-
-```
-The one where Mara reads the proposal context after the migration
-Rule: Each term is linked to its bounded context by an edge.
-Given "Accepted" and "Abandoned" of a proposal are linked to "Proposal context"
-  And "Proposal", "Record change", "Agent", "Abandoned" of a record, "Invalidated sentence" and "Recs files" were written after docs/ was last kept
-  And the options are:
-      (a) each is linked to the bounded context of the term it superseded; "Proposal" and "Recs files", which supersede none, to "Record management"
-      (b) as (a), but "Proposal" is linked to "Proposal context"
-      (c) none is linked until the record keeper places it, word by word; this change carries no edge for its three
-When Mara asks the ubiquitous language projection for "Proposal context"
-Then (a) she reads "Accepted" and "Abandoned"; "Proposal" is under "Record management", with the other five
-   | (b) she reads "Accepted", "Abandoned" and "Proposal"; the other five are under "Record management"
-   | (c) she reads "Accepted" and "Abandoned"; the six are under no bounded context, and the projection cannot list them, until each is placed
-```
-
-Question: at the Then, (a), (b) or (c)?
-
-Recommendation: (b). A term's bounded context is part of what it means, and a successor carries its predecessor's meaning unless it says otherwise, so the four with a predecessor go where it was. `Proposal` is the thing the proposal context exists for: its own `Accepted` and `Abandoned` are statuses of a proposal, and a proposal context without `Proposal` defines its statuses but not what has them. `Recs files` names the whole of what keeps the records, and sits with the record changes it serves. (c) leaves six terms the projection cannot list. The draft is written under (b): `UL-20261202-za86: Proposal` carries its edge to the proposal context, marked "pending Q16"; `Record change` and `Agent` carry theirs to Record management. Under (a) or (b), `ADR-20261202-2ay3 §Decision` gains "and each term written since by the bounded context of the term it superseded, or Record management where it superseded none" (with (b)'s exception for `Proposal` already written here); it is not drafted until the answer.
+Q16 (record keeper, 2026-12-02): the six terms written after `docs/` was last kept, which that grouping cannot place, are placed by the record keeper: `Proposal` and `Invalidated sentence` in the proposal context; `Record change`, `Agent`, `Abandoned` (a record's) and `Recs files` in Record management. This differs from the recommended (b) in one term: `Invalidated sentence`, whose predecessor `docs/` grouped under Record management, goes to the proposal context. `ADR-20261202-2ay3 §Decision` names all six; the three re-issued in this change carry their edges, and the migration writes the edges of the other three in place.
 
 ## Candidate words awaiting agreement
 
@@ -1947,7 +1917,7 @@ None is written into a standing record before the record keeper agrees to it. Ev
 
 - `Version`'s definition, "The time a record change is written, shared by every record and status change in it." (the record keeper's sentence, made a definition).
 - The definitions of `BC-20261202-rjt8: Proposal context` ("The bounded context of making, revising, agreeing to and abandoning proposals.") and `BC-20261202-s3d6: Record reification`, and the definitions of the proposal context's `Accepted` and `Abandoned`.
-- BELONGS_TO, the name of the edge from a term to its bounded context; `Proposal`'s edge to the proposal context (pending Q16).
+- BELONGS_TO, the name of the edge from a term to its bounded context; `Proposal`'s edge to the proposal context.
 - The titles in the version's words: `Write each record change to the records database under a version of its own`, `Take each record change's version from Relate's clock, through one clock node`, `Pass each version between the service and its clients as a string, to the nanosecond`; and `Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions`.
 - `Send each record change as its smallest unique representation` (the constraint's wording is the record keeper's).
 - `Each term and each bounded context is a record of its own`.

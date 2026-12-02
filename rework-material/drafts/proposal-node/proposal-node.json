@@ -590,7 +590,7 @@
     "id": "ADR-20261202-2ay3",
     "kind": "ADR",
     "title": "Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions",
-    "text": "** Context\nMeasured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one version had been\naccepted whole at one later version, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. No term was linked to its bounded context: the projection\nthe records were kept in before grouped the terms under their bounded\ncontexts, and the records database kept no grouping. Every change to an\naccepted record supersedes it, and every version comes through the clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the versions it was made and agreed to at.\n** Decision\nWe will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, and links each\nstanding term in place to the bounded context that projection grouped it\nunder.\n** Consequences\nThe migration departs from two decisions, once. It changes accepted records\nwithout superseding them, when it renumbers them and when it links each term\nto its bounded context; and it writes versions that do not come through the\nclock node. After it, every change to an accepted record supersedes it and\nevery version comes through the clock node, as before, and the migration is no\nprecedent for either.\n\nProposals are numbered TRF-1 onwards in the order of their versions, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers is not kept, which we accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection.\n",
+    "text": "** Context\nMeasured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one version had been\naccepted whole at one later version, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. No term was linked to its bounded context: the projection\nthe records were kept in before grouped the terms under their bounded\ncontexts, and the records database kept no grouping. Every change to an\naccepted record supersedes it, and every version comes through the clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the versions it was made and agreed to at.\n** Decision\nWe will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, links each\nstanding term in place to the bounded context that projection grouped it\nunder, and links the six terms written since, as the record keeper placed\nthem: Proposal and Invalidated sentence to the proposal context, and Record\nchange, Agent, Abandoned (a record's) and Recs files to Record management.\n** Consequences\nThe migration departs from two decisions, once. It changes accepted records\nwithout superseding them, when it renumbers them and when it links each term\nto its bounded context; and it writes versions that do not come through the\nclock node. After it, every change to an accepted record supersedes it and\nevery version comes through the clock node, as before, and the migration is no\nprecedent for either.\n\nProposals are numbered TRF-1 onwards in the order of their versions, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers is not kept, which we accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection.\n",
     "fields": {},
     "parts": [
       {
@@ -601,7 +601,7 @@
       {
         "kind": "Section",
         "key": "Decision",
-        "text": "We will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, and links each\nstanding term in place to the bounded context that projection grouped it\nunder.\n"
+        "text": "We will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, links each\nstanding term in place to the bounded context that projection grouped it\nunder, and links the six terms written since, as the record keeper placed\nthem: Proposal and Invalidated sentence to the proposal context, and Record\nchange, Agent, Abandoned (a record's) and Recs files to Record management.\n"
       },
       {
         "kind": "Section",
@@ -799,6 +799,41 @@
         "to": "UL-20261015-jvrn",
         "rel": "USES",
         "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261202-x1rd",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261202-zd85",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "BC-20261202-rjt8",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "BC-20261202-rngh",
+        "rel": "USES",
+        "from": "Decision"
       },
       {
         "to": "UL-20261202-vjda",
