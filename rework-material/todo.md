@@ -145,6 +145,7 @@ always reaches back to the vision and the stakeholders' interests.
   `ADR-20261128-dwfj` (change 1, accepted).
 - Placement tests and forms, kind by kind, each a write rule.
 - Reshape use case by use case.
+- The conversation about `UI-20261128-5qtt: The reply that shows a proposal`, now that review shows the proposal from a file (rework.org, 2026-12-01).
 - Skills and AGENTS.md, then evals.
   - The vision template (rework.org, "The vision, 2026-11-29") goes into the skills as reference advice, with its sources' examples; recs-kickstart drafts a vision to it.
   - Find a home for the domain and bounded contexts, or drop them, in the AGENTS.md rewrite.
