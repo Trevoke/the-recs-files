@@ -1,0 +1,4027 @@
+[
+  {
+    "id": "ADR-20261202-00dr",
+    "kind": "ADR",
+    "title": "Number each kind of record, and proposals, from a sequence of its own that the service draws",
+    "text": "** Context\nThe identifier of the record this one replaces, a category's prefix, the\ndate a record was drafted and four random characters, answered records\ndrafted apart: two branches drafting at once took the same next number,\nwhich only someone who sees every record of a category can know. Records are\nnow written only through the service, the one writer, which applies each\nrecord change in turn. A proposal is now a node of its own, and needs an\nidentifier. Record keepers talk about records and proposals, and type their\nidentifiers, as people talk about a pull request by its number; a dated\nidentifier runs to sixteen characters or more.\n\nAn identifier could stay dated and random, a proposal taking the same form;\none sequence could number every record and proposal together; or each\ncategory, and the proposals, could have a sequence of its own, from which\nthe service draws the next number.\n** Decision\nWe will identify each record by its category's prefix and the next number of\nthat category's own sequence, and each proposal by the prefix TRF and the\nnext number of the proposals' sequence, the service drawing each number when\nit writes the record or the proposal, and never drawing it again.\n** Consequences\nAn identifier is short to say and to type: UC-1, BR-12, TRF-13. Only the\nservice knows the next number, so a draft cannot know its records' numbers:\na proposal's file names each new record by a handle, which the service\nreplaces, in the records' text and edges, with the number it draws. A\nsuccessor of another category takes its own category's next number. A\nprojection in identifier order lists its records in the order they were\nproposed.\n\nA refused change draws no number, and an abandoned record keeps its number,\nso a sequence has a gap for each abandoned record. The identifier no longer\nsays when a record was drafted; its stamp does. A copy of the store carries\nits sequences on, so two copies written apart draw the same numbers, as they\nalready carry one clock on, which we accept. The identifier keeps Nygard's\nsequential numbering, and his rule that an identity is never reused.\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "The identifier of the record this one replaces, a category's prefix, the\ndate a record was drafted and four random characters, answered records\ndrafted apart: two branches drafting at once took the same next number,\nwhich only someone who sees every record of a category can know. Records are\nnow written only through the service, the one writer, which applies each\nrecord change in turn. A proposal is now a node of its own, and needs an\nidentifier. Record keepers talk about records and proposals, and type their\nidentifiers, as people talk about a pull request by its number; a dated\nidentifier runs to sixteen characters or more.\n\nAn identifier could stay dated and random, a proposal taking the same form;\none sequence could number every record and proposal together; or each\ncategory, and the proposals, could have a sequence of its own, from which\nthe service draws the next number.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will identify each record by its category's prefix and the next number of\nthat category's own sequence, and each proposal by the prefix TRF and the\nnext number of the proposals' sequence, the service drawing each number when\nit writes the record or the proposal, and never drawing it again.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "An identifier is short to say and to type: UC-1, BR-12, TRF-13. Only the\nservice knows the next number, so a draft cannot know its records' numbers:\na proposal's file names each new record by a handle, which the service\nreplaces, in the records' text and edges, with the number it draws. A\nsuccessor of another category takes its own category's next number. A\nprojection in identifier order lists its records in the order they were\nproposed.\n\nA refused change draws no number, and an abandoned record keeps its number,\nso a sequence has a gap for each abandoned record. The identifier no longer\nsays when a record was drafted; its stamp does. A copy of the store carries\nits sequences on, so two copies written apart draw the same numbers, as they\nalready carry one clock on, which we accept. The identifier keeps Nygard's\nsequential numbering, and his rule that an identity is never reused.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-dpfk",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261202-09ta",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-xjgm",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261202-0v53",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261202-3v8t",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Consequences"
+      }
+    ],
+    "supersedes": [
+      "ADR-20261026-77gd"
+    ]
+  },
+  {
+    "id": "ADR-20261202-09ta",
+    "kind": "ADR",
+    "title": "Hold each proposal as a node that links the records it proposes and the accepted records it would retire",
+    "text": "** Context\nA proposal is one or more record changes submitted together for the record\nkeeper's agreement, and agreeing to it accepts it whole. The records\ndatabase held nothing that grouped the records of one proposal but the stamp\nthey were proposed at, and an acceptance or an abandonment named any set of\nrecords, so it could take part of one proposal, or parts of two. A\nretirement proposes no new record, and was written at once, so it could not\nwait for the record keeper's agreement. The record keepers are a team, and\ntwo of them can have proposals open at once.\n\nA retirement could wait as a pending status change on the record it retires;\nas a record of its own that, once accepted, retires the record it names; or\na proposal could be a node of its own, with an edge to each record it\nproposes and an edge, carrying the reason, to each accepted record it would\nretire.\n** Decision\nWe will hold each proposal as a node, with an edge to each record it\nproposes and an edge, carrying the reason, to each accepted record it would\nretire, and agree to it or abandon it whole, under one stamp.\n** Consequences\nAt an agreement's stamp the proposal is Accepted, every record it proposes\nis accepted, every record those supersede is superseded, and every record it\nretires is retired. Abandoning a proposal marks it Abandoned and every\nrecord it proposes abandoned, and leaves each record it would retire\nstanding. A retirement takes effect only when its proposal is agreed to;\nuntil then the record stands, and no read of the standing records changes. A\nproposal's Accepted and Abandoned are its own, in the proposal context,\nbeside a record's.\n\nProposals are independent: each proposed record belongs to one proposal, and\na proposal's records cite and use only standing records and one another, so\nabandoning or revising one proposal never touches a record another needs. A\nchange that needs another proposal's proposed record is a proposal that\nholds that record itself. Two open proposals may act on one accepted record;\nthe first agreed to wins, and the other is refused at its agreement. A\nrevision replaces a proposed record whole and keeps no earlier wording, and\na record it removes from the proposal is abandoned.\n\nAn Accepted or Abandoned proposal keeps its edges and its reasons, so which\nproposal accepted a record, and when, stays readable. Proposals are read\nonly as they are now: a read of proposals as of an earlier point is refused,\nsince a revision has replaced their wording and no decision rests on them.\nEach proposal is one more node, and each of its moves one more write rule,\nwhich we accept.\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "A proposal is one or more record changes submitted together for the record\nkeeper's agreement, and agreeing to it accepts it whole. The records\ndatabase held nothing that grouped the records of one proposal but the stamp\nthey were proposed at, and an acceptance or an abandonment named any set of\nrecords, so it could take part of one proposal, or parts of two. A\nretirement proposes no new record, and was written at once, so it could not\nwait for the record keeper's agreement. The record keepers are a team, and\ntwo of them can have proposals open at once.\n\nA retirement could wait as a pending status change on the record it retires;\nas a record of its own that, once accepted, retires the record it names; or\na proposal could be a node of its own, with an edge to each record it\nproposes and an edge, carrying the reason, to each accepted record it would\nretire.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will hold each proposal as a node, with an edge to each record it\nproposes and an edge, carrying the reason, to each accepted record it would\nretire, and agree to it or abandon it whole, under one stamp.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "At an agreement's stamp the proposal is Accepted, every record it proposes\nis accepted, every record those supersede is superseded, and every record it\nretires is retired. Abandoning a proposal marks it Abandoned and every\nrecord it proposes abandoned, and leaves each record it would retire\nstanding. A retirement takes effect only when its proposal is agreed to;\nuntil then the record stands, and no read of the standing records changes. A\nproposal's Accepted and Abandoned are its own, in the proposal context,\nbeside a record's.\n\nProposals are independent: each proposed record belongs to one proposal, and\na proposal's records cite and use only standing records and one another, so\nabandoning or revising one proposal never touches a record another needs. A\nchange that needs another proposal's proposed record is a proposal that\nholds that record itself. Two open proposals may act on one accepted record;\nthe first agreed to wins, and the other is refused at its agreement. A\nrevision replaces a proposed record whole and keeps no earlier wording, and\na record it removes from the proposal is abandoned.\n\nAn Accepted or Abandoned proposal keeps its edges and its reasons, so which\nproposal accepted a record, and when, stays readable. Proposals are read\nonly as they are now: a read of proposals as of an earlier point is refused,\nsince a revision has replaced their wording and no decision rests on them.\nEach proposal is one more node, and each of its moves one more write rule,\nwhich we accept.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-agq7",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261202-6rs9",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261202-71v4",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261202-43mc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261202-0hh9",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-agq7",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Consequences"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "ADR-20261202-0hh9",
+    "kind": "ADR",
+    "title": "Write each record change to the records database under one stamp of its own",
+    "text": "** Context\nEach record change was once written as one commit that held nothing else, so\nevery change to the truth had a single point in time, found in the history\nby its commit. The records are now in the records database, which no git\nhistory shows, and the service applies each record change, however many\nrecords it writes, as one transaction. A record change writes one or more\nrecords and the status changes it makes, often with successors to the\nrecords that hold the sentences it invalidates. Each record carries the time\nit was written, and each status change the time it was made. Relate pins one\ninstant for each statement, so two statements of one transaction read two\ninstants.\n\nEach record and status change could carry the instant its own statement\nread, so that one change carries several times and nothing groups them; a\nchange node could be written with each change, numbered and linked to all it\nwrote; or every record and status change of one change could carry one time,\nthe same for all of them.\n** Decision\nWe will write each record change under one stamp of its own, carried as the\ntime of every record it writes and of every status change it makes.\n** Consequences\nNo two record changes share a stamp, and the stamps order the changes, so\neach change needs a stamp no earlier change has. A change is everything\nrecorded at its stamp, and is found by it; the records before it are those\nrecorded before its stamp, and after it, those recorded at it or before. A\nstamp is the version of the records, and the point of the records is a\nstamp. No change node is kept, so a change carries nothing of its own beyond\nits stamp, and who sent it is recorded nowhere, which we accept.\n\nRecords and proposals are numbered beside the stamps, each from a sequence\nof its own. People name a change by the proposal it made, revised, agreed to\nor abandoned, as they name a pull request, and a proposal's title and its\nreasons for retiring are what the records say of why.\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "Each record change was once written as one commit that held nothing else, so\nevery change to the truth had a single point in time, found in the history\nby its commit. The records are now in the records database, which no git\nhistory shows, and the service applies each record change, however many\nrecords it writes, as one transaction. A record change writes one or more\nrecords and the status changes it makes, often with successors to the\nrecords that hold the sentences it invalidates. Each record carries the time\nit was written, and each status change the time it was made. Relate pins one\ninstant for each statement, so two statements of one transaction read two\ninstants.\n\nEach record and status change could carry the instant its own statement\nread, so that one change carries several times and nothing groups them; a\nchange node could be written with each change, numbered and linked to all it\nwrote; or every record and status change of one change could carry one time,\nthe same for all of them.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will write each record change under one stamp of its own, carried as the\ntime of every record it writes and of every status change it makes.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "No two record changes share a stamp, and the stamps order the changes, so\neach change needs a stamp no earlier change has. A change is everything\nrecorded at its stamp, and is found by it; the records before it are those\nrecorded before its stamp, and after it, those recorded at it or before. A\nstamp is the version of the records, and the point of the records is a\nstamp. No change node is kept, so a change carries nothing of its own beyond\nits stamp, and who sent it is recorded nowhere, which we accept.\n\nRecords and proposals are numbered beside the stamps, each from a sequence\nof its own. People name a change by the proposal it made, revised, agreed to\nor abandoned, as they name a pull request, and a proposal's title and its\nreasons for retiring are what the records say of why.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-0x9q",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-agq7",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-dpfk",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-zvqv",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261202-00dr",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261202-09ta",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      }
+    ],
+    "supersedes": [
+      "ADR-20261128-qd7w"
+    ]
+  },
+  {
+    "id": "ADR-20261202-0v53",
+    "kind": "ADR",
+    "title": "Send a record change as the least that makes it, from a file recs-db reads and writes",
+    "text": "** Context\nThe agent holds only what fits its context window, and every word it reads\nor writes takes the model's time. A proposal's text runs long: the 28\nrecords of one accepted proposal ran to 2,769 lines in the file sent to the\nservice. Sent through the agent, a proposal's text passes through its\ncontext window when the agent drafts it, again when it sends it and again\nwhen it shows it to the record keeper, and a revision that resends the whole\nproposal passes it through once more. recs-db runs where the agent runs,\nreads and writes files, and sends the service what it reads. At review the\nrecord keeper reads every record of the proposal in full.\n\nThe agent could send each record change with the proposal's text written\ninto the command; recs-db could read the proposal from a file and send it\nwhole, a revision included; or recs-db could read the file and send only\nwhat makes the change: for a revision, the records replaced or added, each\nretirement added or reworded, and each record or retirement removed. At\nreview the records' text could be written into the agent's reply, or written\nby recs-db to a file the record keeper opens.\n** Decision\nWe will keep each proposal in a file that recs-db reads, send for each\nrecord change only what makes it, and have recs-db write a proposal, with\nits records' text, to a file the record keeper opens at review.\n** Consequences\nA proposal's text need not pass through the agent once it is drafted: what\npasses is identifiers, titles, stamps, paths and refusals. A revision sends\nonly what it changes, and the retirement of one record is one command with\nits reason, which makes a proposal of that one retirement. recs-db writes\ninto the file the numbers the service drew for its new records. At review\nthe agent's reply gives the record names, the invalidated sentences with\ntheir replacements, and the file's path, and the record keeper reads the\nrecords' text outside the conversation.\n\nA proposal is one more file to keep beside the conversation. The agent still\nreads the records it needs to find what a proposal invalidates, which no\nfile spares it. This decision rests on the record keeper working through an\nLLM agent; without one, the files would save nothing.\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "The agent holds only what fits its context window, and every word it reads\nor writes takes the model's time. A proposal's text runs long: the 28\nrecords of one accepted proposal ran to 2,769 lines in the file sent to the\nservice. Sent through the agent, a proposal's text passes through its\ncontext window when the agent drafts it, again when it sends it and again\nwhen it shows it to the record keeper, and a revision that resends the whole\nproposal passes it through once more. recs-db runs where the agent runs,\nreads and writes files, and sends the service what it reads. At review the\nrecord keeper reads every record of the proposal in full.\n\nThe agent could send each record change with the proposal's text written\ninto the command; recs-db could read the proposal from a file and send it\nwhole, a revision included; or recs-db could read the file and send only\nwhat makes the change: for a revision, the records replaced or added, each\nretirement added or reworded, and each record or retirement removed. At\nreview the records' text could be written into the agent's reply, or written\nby recs-db to a file the record keeper opens.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will keep each proposal in a file that recs-db reads, send for each\nrecord change only what makes it, and have recs-db write a proposal, with\nits records' text, to a file the record keeper opens at review.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "A proposal's text need not pass through the agent once it is drafted: what\npasses is identifiers, titles, stamps, paths and refusals. A revision sends\nonly what it changes, and the retirement of one record is one command with\nits reason, which makes a proposal of that one retirement. recs-db writes\ninto the file the numbers the service drew for its new records. At review\nthe agent's reply gives the record names, the invalidated sentences with\ntheir replacements, and the file's path, and the record keeper reads the\nrecords' text outside the conversation.\n\nA proposal is one more file to keep beside the conversation. The agent still\nreads the records it needs to find what a proposal invalidates, which no\nfile spares it. This decision rests on the record keeper working through an\nLLM agent; without one, the files would save nothing.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261202-3j3g",
+        "rel": "CITES",
+        "sections": [
+          "Decision",
+          "Consequences"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261202-00dr",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261202-09ta",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "ADR-20261202-2ay3",
+    "kind": "ADR",
+    "title": "Migrate the records once: renumber each record in place, and write a node for each past proposal at its own stamps",
+    "text": "** Context\nMeasured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one stamp had been\naccepted whole at one later stamp, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. Every change to an accepted record supersedes it, and every\nstamp comes through the clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the stamps it was made and agreed to at.\n** Decision\nWe will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original stamps and\noutside the clock node, and renumbers every record in place, replacing each\nold identifier in the records' text and fields with its new one.\n** Consequences\nThe migration is the one change made to accepted records without superseding\nthem, and the one change whose stamps do not come through the clock node.\nAfter it, every change to an accepted record supersedes it and every stamp\ncomes through the clock node, as before, and the migration is no precedent\nfor either.\n\nProposals are numbered TRF-1 onwards in the order of their stamps, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers is not kept, which we accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection.\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "Measured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one stamp had been\naccepted whole at one later stamp, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. Every change to an accepted record supersedes it, and every\nstamp comes through the clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the stamps it was made and agreed to at.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original stamps and\noutside the clock node, and renumbers every record in place, replacing each\nold identifier in the records' text and fields with its new one.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "The migration is the one change made to accepted records without superseding\nthem, and the one change whose stamps do not come through the clock node.\nAfter it, every change to an accepted record supersedes it and every stamp\ncomes through the clock node, as before, and the migration is no precedent\nfor either.\n\nProposals are numbered TRF-1 onwards in the order of their stamps, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers is not kept, which we accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-zvqv",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261202-3v8t",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261202-00dr",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261202-09ta",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-xjgm",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-hw61",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-zvqv",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261202-3v8t",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-agq7",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Consequences"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "ADR-20261202-3j3g",
+    "kind": "ADR",
+    "title": "Instruct the record keeper's LLM agent through skills",
+    "text": "** Context\nThe record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that\nskills instruct works in conversation with the record keeper, in the harness\nand on the model they run it with, beside instructions of their own: it reads\nand writes prose, follows instructions written as prose, runs recs-db's\ncommands, and holds only what fits its context window, and what it does with\none instruction varies from run to run.\n** Decision\nWe will ship what the recs files do as skills that instruct the LLM agent\nthe record keeper runs, with recs-db as that agent's way to the records.\n** Consequences\nThe record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the invalidated sentences that the\nrecord keeper reads before agreeing. The use cases name the record keeper as\ntheir primary actor, the agent for the work the skills instruct, and the\nrecs files for what the write rules enforce and the reads they answer. We\nchoose none of the harness, the model or the record keeper's own\ninstructions, and what the agent does changes with each of them and with the\nskills' text, and is shown only by running it. The skills recommend, and\nonly the write rules bind: the agent sends record changes, and asks for the\nrecords, through recs-db's commands, and the write rules refuse what it\nsends that breaks them, whatever it read. The skills recommend against a\nrecord change the record keeper has not asked for, and cannot prevent one; a\nrecord change the agent sends is the record keeper's. A misplaced record, or\nan invalidated sentence the agent missed, breaks no write rule, and only the\nrecord keeper, reading the change, can catch it, a risk we accept.\n\nA project's records can outgrow the agent's context window, so the skills\nhave it read them in bounded reads, the ubiquitous language in two tiers\namong them. Each category's template ships in a skill's =assets/= and its\nexamples in that skill's =references/=, loaded when needed. A word it coins\nor drifts to is one no one agreed to, and characters it is asked to draw at\nrandom repeat; the decision that it speak in the ubiquitous language answers\nthe first, and the decision that the service draw each identifier's number the second.\nEach record change made through the skills takes a harness that runs an LLM\nagent, and the model's time, which we accept.\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "The record keeper directs record changes in their own words and agrees to\neach before it stands, and may reword a draft, ask a question back, or\ndecline. A record change needs judgement over prose: placing a record in its\ncategory by the placement tests, drafting it in its category's form, and\nfinding every sentence it invalidates across the records. The write rules,\nheld in the service, check a record change's form, not that judgement.\n\nThe record keeper could write each record change by hand and send it to the\nservice: every placement, draft and search for invalidated sentences is then\ntheirs, done by reading the records. A program could send a language model\nprompts fixed in its code, one step after another: it asks the record keeper\nwhat its steps ask, in their order, has no step for a reply its steps did not\nforesee, and changes only with a change to the program. An LLM agent that\nskills instruct works in conversation with the record keeper, in the harness\nand on the model they run it with, beside instructions of their own: it reads\nand writes prose, follows instructions written as prose, runs recs-db's\ncommands, and holds only what fits its context window, and what it does with\none instruction varies from run to run.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will ship what the recs files do as skills that instruct the LLM agent\nthe record keeper runs, with recs-db as that agent's way to the records.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "The record keeper directs and agrees in conversation, in their own words,\nand the agent places, drafts and finds the invalidated sentences that the\nrecord keeper reads before agreeing. The use cases name the record keeper as\ntheir primary actor, the agent for the work the skills instruct, and the\nrecs files for what the write rules enforce and the reads they answer. We\nchoose none of the harness, the model or the record keeper's own\ninstructions, and what the agent does changes with each of them and with the\nskills' text, and is shown only by running it. The skills recommend, and\nonly the write rules bind: the agent sends record changes, and asks for the\nrecords, through recs-db's commands, and the write rules refuse what it\nsends that breaks them, whatever it read. The skills recommend against a\nrecord change the record keeper has not asked for, and cannot prevent one; a\nrecord change the agent sends is the record keeper's. A misplaced record, or\nan invalidated sentence the agent missed, breaks no write rule, and only the\nrecord keeper, reading the change, can catch it, a risk we accept.\n\nA project's records can outgrow the agent's context window, so the skills\nhave it read them in bounded reads, the ubiquitous language in two tiers\namong them. Each category's template ships in a skill's =assets/= and its\nexamples in that skill's =references/=, loaded when needed. A word it coins\nor drifts to is one no one agreed to, and characters it is asked to draw at\nrandom repeat; the decision that it speak in the ubiquitous language answers\nthe first, and the decision that the service draw each identifier's number the second.\nEach record change made through the skills takes a harness that runs an LLM\nagent, and the model's time, which we accept.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-es61",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UC-20261202-gwsw",
+        "rel": "CITES",
+        "sections": [
+          "2",
+          "4",
+          "5"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-dwfj",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES",
+        "from": "Decision"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-dwfj",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-jkhk",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261015-q54w",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261202-00dr",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES",
+        "from": "Consequences"
+      }
+    ],
+    "supersedes": [
+      "ADR-20261128-6w7y"
+    ]
+  },
+  {
+    "id": "ADR-20261202-3v8t",
+    "kind": "ADR",
+    "title": "Take each record change's stamp from Relate's clock, through one clock node",
+    "text": "** Context\nEach record change needs a stamp no earlier change has, and the stamps\norder the changes. Relate numbers each committed write =relate:<n>=; the\nnumber has gaps, only a committed write returns it, so a change cannot carry\nits own, no procedure reads it, and a copied store carries on its source's\nsequence, so one number names a different commit in each copy. Relate's\n=datetime.statement()= reads the host's wall clock, one instant pinned when\nthe statement starts, to the nanosecond. A wall clock can step back, and two\ntransactions can commit in the other order from the one their statements\nstarted in. Two transactions that write one node conflict, and one must be\nretried.\n\nA stamp could be the commit number, which a change cannot write into its own\nrecords; the wall clock read alone, which can go back and need not follow\ncommit order; or the wall clock read through one node that holds the last\nstamp, which every change reads and sets.\n** Decision\nWe will take each record change's stamp from =datetime.statement()= in the\nchange's own transaction, through one clock node that holds the last stamp:\nthe change takes the clock's reading, or the last stamp plus one nanosecond\nwhere the reading has not passed it, and sets the clock node to it.\n** Consequences\nEach stamp is a UTC time to the nanosecond, and two stamps can differ in\ntheir last digit alone. Stamps strictly increase even when the wall clock\nsteps back; while it is behind, each stamp is one nanosecond past the last.\nEvery change writes the clock node, so two changes written at once conflict,\nand stamp order follows commit order. A point of the records reads as a date\nand a time of day. A copy of the store carries the clock node, and its\nstamps go on from the last. A stamp is as close to the time its change was\nmade as the host's clock is to the time, which we accept.\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "Each record change needs a stamp no earlier change has, and the stamps\norder the changes. Relate numbers each committed write =relate:<n>=; the\nnumber has gaps, only a committed write returns it, so a change cannot carry\nits own, no procedure reads it, and a copied store carries on its source's\nsequence, so one number names a different commit in each copy. Relate's\n=datetime.statement()= reads the host's wall clock, one instant pinned when\nthe statement starts, to the nanosecond. A wall clock can step back, and two\ntransactions can commit in the other order from the one their statements\nstarted in. Two transactions that write one node conflict, and one must be\nretried.\n\nA stamp could be the commit number, which a change cannot write into its own\nrecords; the wall clock read alone, which can go back and need not follow\ncommit order; or the wall clock read through one node that holds the last\nstamp, which every change reads and sets.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will take each record change's stamp from =datetime.statement()= in the\nchange's own transaction, through one clock node that holds the last stamp:\nthe change takes the clock's reading, or the last stamp plus one nanosecond\nwhere the reading has not passed it, and sets the clock node to it.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "Each stamp is a UTC time to the nanosecond, and two stamps can differ in\ntheir last digit alone. Stamps strictly increase even when the wall clock\nsteps back; while it is behind, each stamp is one nanosecond past the last.\nEvery change writes the clock node, so two changes written at once conflict,\nand stamp order follows commit order. A point of the records reads as a date\nand a time of day. A copy of the store carries the clock node, and its\nstamps go on from the last. A stamp is as close to the time its change was\nmade as the host's clock is to the time, which we accept.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Consequences"
+      },
+      {
+        "to": "ADR-20261128-bt47",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261202-0hh9",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "from": "Decision"
+      }
+    ],
+    "supersedes": [
+      "ADR-20261128-szsy"
+    ]
+  },
+  {
+    "id": "ADR-20261202-3yct",
+    "kind": "ADR",
+    "title": "Pass each stamp between the service and its clients as a string, to the nanosecond",
+    "text": "** Context\nEach stamp is a time to the nanosecond, and two stamps can differ in their\nlast digit alone. A stamp leaves the service in its answers, and comes back\nin a client's request, as the point of the records a read names. The service\nis written in Elixir, and any HTTP client, =curl= included, reaches it.\nElixir's =DateTime= and Python's =datetime= each keep six digits of a\nsecond, and an HTTP request and its answer carry text. Relate's =toString()=\non a datetime drops the trailing zeros of its fraction.\n\nA stamp could be cut to microseconds, which Elixir and Python both hold as a\ntime, and which makes stamps that differ below a microsecond equal; or kept\nto the nanosecond and passed as a string, which every client carries whole\nand neither Elixir nor Python reads as a time.\n** Decision\nWe will keep each stamp to the nanosecond, and pass it between the service\nand its clients as a string.\n** Consequences\nA stamp goes out to a client and back to the service with every digit, and\nstamps that differ below a microsecond stay apart. A client that reads a\nstamp as an Elixir =DateTime= or a Python =datetime= loses its last three\ndigits, so a client compares stamps as strings of one spelling. Relate gives\none stamp more than one spelling, so the service gives every stamp it\nreturns one spelling, and compares stamps as datetimes in Cypher, not as\nstrings.\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Section",
+        "key": "Context",
+        "text": "Each stamp is a time to the nanosecond, and two stamps can differ in their\nlast digit alone. A stamp leaves the service in its answers, and comes back\nin a client's request, as the point of the records a read names. The service\nis written in Elixir, and any HTTP client, =curl= included, reaches it.\nElixir's =DateTime= and Python's =datetime= each keep six digits of a\nsecond, and an HTTP request and its answer carry text. Relate's =toString()=\non a datetime drops the trailing zeros of its fraction.\n\nA stamp could be cut to microseconds, which Elixir and Python both hold as a\ntime, and which makes stamps that differ below a microsecond equal; or kept\nto the nanosecond and passed as a string, which every client carries whole\nand neither Elixir nor Python reads as a time.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Decision",
+        "text": "We will keep each stamp to the nanosecond, and pass it between the service\nand its clients as a string.\n"
+      },
+      {
+        "kind": "Section",
+        "key": "Consequences",
+        "text": "A stamp goes out to a client and back to the service with every digit, and\nstamps that differ below a microsecond stay apart. A client that reads a\nstamp as an Elixir =DateTime= or a Python =datetime= loses its last three\ndigits, so a client compares stamps as strings of one spelling. Relate gives\none stamp more than one spelling, so the service gives every stamp it\nreturns one spelling, and compares stamps as datetimes in Cypher, not as\nstrings.\n"
+      }
+    ],
+    "cites": [
+      {
+        "to": "ADR-20261128-2r7w",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261128-jkhk",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "ADR-20261202-3v8t",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ],
+        "from": "Context"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "Context"
+      }
+    ],
+    "supersedes": [
+      "ADR-20261128-4smt"
+    ]
+  },
+  {
+    "id": "UL-20261202-43mc",
+    "kind": "UL",
+    "title": "Proposal context",
+    "text": "The bounded context of making, revising, agreeing to and abandoning proposals.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "UL-20261202-6rs9",
+    "kind": "UL",
+    "title": "Accepted",
+    "text": "The status of a proposal the record keeper has agreed to, every record it proposes accepted with it.\n",
+    "fields": {
+      "context": "UL-20261202-43mc"
+    },
+    "parts": [],
+    "cites": [
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-43mc",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "UL-20261202-71v4",
+    "kind": "UL",
+    "title": "Abandoned",
+    "text": "The status of a proposal that was not agreed to, every record it proposes abandoned with it.\n",
+    "fields": {
+      "context": "UL-20261202-43mc"
+    },
+    "parts": [],
+    "cites": [
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-43mc",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261202-73pr",
+    "kind": "BR",
+    "title": "A successor replaces only a standing record",
+    "text": "Rule: Only a standing record is superseded.\n\n1. The one where the record stands\nGiven the architectural decision \"Serve the records service over HTTP\" stands\n  And Ola has proposed a successor to it\nWhen Ola agrees to her proposal\nThen \"Serve the records service over HTTP\" is superseded\n\n2. The one where Mara's successor is accepted first\nGiven \"Serve the records service over HTTP\" is superseded by Mara's successor\nWhen Ola proposes her own successor to it\nThen the recs files refuse the proposal, naming Mara's successor\n\n3. The one where Mara's successor is accepted before Ola agrees\nGiven Ola has proposed a successor to \"Serve the records service over HTTP\"\n  And Mara's successor to it has since been accepted\nWhen Ola agrees to her proposal\nThen the recs files refuse to accept it, naming Mara's successor\n\n4. The one where the record is only proposed\nGiven the architectural decision \"Serve the records service over MCP\" is proposed\nWhen Ola proposes a successor to it\nThen the recs files refuse the proposal\n\n5. The one where Mara's retirement is agreed to before Ola agrees\nGiven Ola has proposed a successor to \"Serve the records service over HTTP\"\n  And Mara's proposal to retire it has since been agreed to\nWhen Ola agrees to her proposal\nThen the recs files refuse to accept it, naming Mara's retirement and its reason\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where the record stands\nGiven the architectural decision \"Serve the records service over HTTP\" stands\n  And Ola has proposed a successor to it\nWhen Ola agrees to her proposal\nThen \"Serve the records service over HTTP\" is superseded"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where Mara's successor is accepted first\nGiven \"Serve the records service over HTTP\" is superseded by Mara's successor\nWhen Ola proposes her own successor to it\nThen the recs files refuse the proposal, naming Mara's successor"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where Mara's successor is accepted before Ola agrees\nGiven Ola has proposed a successor to \"Serve the records service over HTTP\"\n  And Mara's successor to it has since been accepted\nWhen Ola agrees to her proposal\nThen the recs files refuse to accept it, naming Mara's successor"
+      },
+      {
+        "kind": "Example",
+        "key": "4",
+        "text": "The one where the record is only proposed\nGiven the architectural decision \"Serve the records service over MCP\" is proposed\nWhen Ola proposes a successor to it\nThen the recs files refuse the proposal"
+      },
+      {
+        "kind": "Example",
+        "key": "5",
+        "text": "The one where Mara's retirement is agreed to before Ola agrees\nGiven Ola has proposed a successor to \"Serve the records service over HTTP\"\n  And Mara's proposal to retire it has since been agreed to\nWhen Ola agrees to her proposal\nThen the recs files refuse to accept it, naming Mara's retirement and its reason"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UI-20261202-nw6q",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UI-20261202-nw6q",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      },
+      {
+        "to": "UI-20261202-nw6q",
+        "rel": "CITES",
+        "sections": [],
+        "from": "5"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "BR-20261128-bz1d"
+    ]
+  },
+  {
+    "id": "BR-20261202-74at",
+    "kind": "BR",
+    "title": "A proposal retires only a standing record",
+    "text": "Rule: Only a standing record is retired.\n\n1. The one where the record stands\nGiven the architectural decision \"Serve the records service over HTTP\" stands\n  And Ola has proposed to retire it\nWhen Ola agrees to her proposal\nThen \"Serve the records service over HTTP\" is retired\n\n2. The one where Mara's retirement is agreed to first\nGiven Ola and Mara have each proposed to retire \"Serve the records service over HTTP\"\n  And Mara's proposal has since been agreed to\nWhen Ola agrees to her proposal\nThen the recs files refuse to accept it, naming Mara's retirement\n\n3. The one where Mara's successor is accepted before Ola agrees\nGiven Ola has proposed to retire \"Serve the records service over HTTP\"\n  And Mara's successor to it has since been accepted\nWhen Ola agrees to her proposal\nThen the recs files refuse to accept it, naming Mara's successor\n\n4. The one where the record is only proposed\nGiven the architectural decision \"Serve the records service over MCP\" is proposed\nWhen Ola proposes to retire it\nThen the recs files refuse the proposal\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where the record stands\nGiven the architectural decision \"Serve the records service over HTTP\" stands\n  And Ola has proposed to retire it\nWhen Ola agrees to her proposal\nThen \"Serve the records service over HTTP\" is retired"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where Mara's retirement is agreed to first\nGiven Ola and Mara have each proposed to retire \"Serve the records service over HTTP\"\n  And Mara's proposal has since been agreed to\nWhen Ola agrees to her proposal\nThen the recs files refuse to accept it, naming Mara's retirement"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where Mara's successor is accepted before Ola agrees\nGiven Ola has proposed to retire \"Serve the records service over HTTP\"\n  And Mara's successor to it has since been accepted\nWhen Ola agrees to her proposal\nThen the recs files refuse to accept it, naming Mara's successor"
+      },
+      {
+        "kind": "Example",
+        "key": "4",
+        "text": "The one where the record is only proposed\nGiven the architectural decision \"Serve the records service over MCP\" is proposed\nWhen Ola proposes to retire it\nThen the recs files refuse the proposal"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UI-20261202-nw6q",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UI-20261202-nw6q",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261202-ar64",
+    "kind": "BR",
+    "title": "No citation joins a missing record or section",
+    "text": "Rule: A citation joins only sections and records that exist.\n\n1. The one where the cited step exists\nGiven the user workflow \"Rename a term\" has steps 1 to 6\nWhen Ola proposes a UI record that cites its step 5\nThen the recs files propose it\n\n2. The one where the cited step does not exist\nGiven the user workflow \"Rename a term\" has steps 1 to 6\nWhen Ola proposes a UI record that cites its step 7\nThen the recs files refuse the proposal, naming step 7\n\n3. The one where the cited record was never written\nGiven no record BR-20261202-zz9q exists\nWhen Ola proposes a use case that cites BR-20261202-zz9q\nThen the recs files refuse the proposal, naming BR-20261202-zz9q\n\n4. The one where the citing step does not exist\nGiven Ola's use case has steps 1 to 5\nWhen Ola proposes it with a citation from its step 7\nThen the recs files refuse the proposal, naming step 7\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where the cited step exists\nGiven the user workflow \"Rename a term\" has steps 1 to 6\nWhen Ola proposes a UI record that cites its step 5\nThen the recs files propose it"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where the cited step does not exist\nGiven the user workflow \"Rename a term\" has steps 1 to 6\nWhen Ola proposes a UI record that cites its step 7\nThen the recs files refuse the proposal, naming step 7"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where the cited record was never written\nGiven no record BR-20261202-zz9q exists\nWhen Ola proposes a use case that cites BR-20261202-zz9q\nThen the recs files refuse the proposal, naming BR-20261202-zz9q"
+      },
+      {
+        "kind": "Example",
+        "key": "4",
+        "text": "The one where the citing step does not exist\nGiven Ola's use case has steps 1 to 5\nWhen Ola proposes it with a citation from its step 7\nThen the recs files refuse the proposal, naming step 7"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261027-1z2h",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4"
+      }
+    ],
+    "supersedes": [
+      "BR-20261128-2j6n"
+    ]
+  },
+  {
+    "id": "BR-20261202-dewm",
+    "kind": "BR",
+    "title": "Only a proposed or an accepted record changes status",
+    "text": "Rule: A record's status moves from Proposed to Accepted or Abandoned, and from Accepted to Superseded or Retired.\n\n1. The one where a proposed record is accepted\nGiven the architectural decision \"Serve the records service over MCP\" is Proposed\nWhen Ola accepts it\nThen its status moves to Accepted\n\n2. The one where an abandoned record is accepted\nGiven \"Serve the records service over MCP\" is Abandoned\nWhen Ola accepts it\nThen the recs files refuse the move\n\n3. The one where an accepted record is retired\nGiven the architectural decision \"Serve the records service over HTTP\" is Accepted\nWhen Ola retires it\nThen its status moves to Retired\n\n4. The one where a proposed record is retired\nGiven \"Serve the records service over MCP\" is Proposed\nWhen Ola retires it\nThen the recs files refuse the move\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where a proposed record is accepted\nGiven the architectural decision \"Serve the records service over MCP\" is Proposed\nWhen Ola accepts it\nThen its status moves to Accepted"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where an abandoned record is accepted\nGiven \"Serve the records service over MCP\" is Abandoned\nWhen Ola accepts it\nThen the recs files refuse the move"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where an accepted record is retired\nGiven the architectural decision \"Serve the records service over HTTP\" is Accepted\nWhen Ola retires it\nThen its status moves to Retired"
+      },
+      {
+        "kind": "Example",
+        "key": "4",
+        "text": "The one where a proposed record is retired\nGiven \"Serve the records service over MCP\" is Proposed\nWhen Ola retires it\nThen the recs files refuse the move"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4"
+      }
+    ],
+    "supersedes": [
+      "BR-20261128-xzqx"
+    ]
+  },
+  {
+    "id": "BR-20261202-ew84",
+    "kind": "BR",
+    "title": "One status change per record per record change",
+    "text": "Rule: A record takes at most one status change in a record change.\n\n1. The one where Ola accepts in a later record change\nGiven Ola proposed \"Serve the records service over MCP\" in one record change\nWhen Ola accepts it in a later record change\nThen it takes its status change to Accepted\n\n2. The one where Ola proposes and accepts at once\nGiven no record \"Serve the records service over MCP\" exists\nWhen Ola proposes it and accepts it in one record change\nThen the recs files refuse the record change\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where Ola accepts in a later record change\nGiven Ola proposed \"Serve the records service over MCP\" in one record change\nWhen Ola accepts it in a later record change\nThen it takes its status change to Accepted"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where Ola proposes and accepts at once\nGiven no record \"Serve the records service over MCP\" exists\nWhen Ola proposes it and accepts it in one record change\nThen the recs files refuse the record change"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      }
+    ],
+    "supersedes": [
+      "BR-20261128-wppm"
+    ]
+  },
+  {
+    "id": "BR-20261202-f4mf",
+    "kind": "BR",
+    "title": "A proposal is accepted or abandoned once",
+    "text": "Rule: A proposal takes one status, Accepted or Abandoned, and keeps it.\n\n1. The one where an open proposal is agreed to\nGiven Ola's proposal \"Serve the records service over MCP\" is open\nWhen Ola agrees to it\nThen the proposal is Accepted\n\n2. The one where an accepted proposal is abandoned\nGiven Ola's proposal \"Serve the records service over MCP\" is Accepted\nWhen Mara abandons it\nThen the recs files refuse, naming the change that accepted it\n\n3. The one where an abandoned proposal is agreed to\nGiven Ola's proposal \"Serve the records service over MCP\" is Abandoned\nWhen Mara agrees to it\nThen the recs files refuse, naming the change that abandoned it\n\n4. The one where an accepted proposal is revised\nGiven Ola's proposal \"Serve the records service over MCP\" is Accepted\nWhen Mara revises it\nThen the recs files refuse the revision\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where an open proposal is agreed to\nGiven Ola's proposal \"Serve the records service over MCP\" is open\nWhen Ola agrees to it\nThen the proposal is Accepted"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where an accepted proposal is abandoned\nGiven Ola's proposal \"Serve the records service over MCP\" is Accepted\nWhen Mara abandons it\nThen the recs files refuse, naming the change that accepted it"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where an abandoned proposal is agreed to\nGiven Ola's proposal \"Serve the records service over MCP\" is Abandoned\nWhen Mara agrees to it\nThen the recs files refuse, naming the change that abandoned it"
+      },
+      {
+        "kind": "Example",
+        "key": "4",
+        "text": "The one where an accepted proposal is revised\nGiven Ola's proposal \"Serve the records service over MCP\" is Accepted\nWhen Mara revises it\nThen the recs files refuse the revision"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UI-20261202-q8av",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UI-20261202-q8av",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-6rs9",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-71v4",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-s1m6",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261202-fkdw",
+    "kind": "BR",
+    "title": "A record a revision removes from its proposal is abandoned",
+    "text": "Rule: A revision that removes a record from its proposal abandons that record.\n\n1. The one where Ola removes a record\nGiven Ola's open proposal proposes the business rule \"A quote expires after thirty days\" and the term \"Quote\"\nWhen Ola revises the proposal, removing \"A quote expires after thirty days\"\nThen \"A quote expires after thirty days\" is Abandoned, and its identifier stays taken\n\n2. The one where Ola rewords a record\nGiven Ola's open proposal proposes the term \"Quote\"\nWhen Ola revises the proposal, rewording \"Quote\"\nThen \"Quote\" stays proposed, in its new wording\n\n3. The one where Ola removes a retirement\nGiven Ola's open proposal would retire \"Serve the records service over HTTP\"\nWhen Ola revises the proposal, removing that retirement\nThen \"Serve the records service over HTTP\" still stands\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where Ola removes a record\nGiven Ola's open proposal proposes the business rule \"A quote expires after thirty days\" and the term \"Quote\"\nWhen Ola revises the proposal, removing \"A quote expires after thirty days\"\nThen \"A quote expires after thirty days\" is Abandoned, and its identifier stays taken"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where Ola rewords a record\nGiven Ola's open proposal proposes the term \"Quote\"\nWhen Ola revises the proposal, rewording \"Quote\"\nThen \"Quote\" stays proposed, in its new wording"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where Ola removes a retirement\nGiven Ola's open proposal would retire \"Serve the records service over HTTP\"\nWhen Ola revises the proposal, removing that retirement\nThen \"Serve the records service over HTTP\" still stands"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261202-g84g",
+    "kind": "BR",
+    "title": "A proposed record belongs to one proposal",
+    "text": "Rule: Each proposed record is proposed by one proposal only.\n\n1. The one where Ola proposes her own record\nGiven no record \"Quote\" exists\nWhen Ola proposes the term \"Quote\" in her proposal\nThen \"Quote\" is proposed by Ola's proposal\n\n2. The one where Ola adds Mara's proposed record\nGiven Mara's open proposal proposes the term \"Quote\"\nWhen Ola revises her own proposal to add \"Quote\"\nThen the recs files refuse the revision, naming Mara's proposal\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where Ola proposes her own record\nGiven no record \"Quote\" exists\nWhen Ola proposes the term \"Quote\" in her proposal\nThen \"Quote\" is proposed by Ola's proposal"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where Ola adds Mara's proposed record\nGiven Mara's open proposal proposes the term \"Quote\"\nWhen Ola revises her own proposal to add \"Quote\"\nThen the recs files refuse the revision, naming Mara's proposal"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "BR-20261202-g8p7",
+    "kind": "BR",
+    "title": "A proposal's records rest only on standing records and on one another",
+    "text": "Rule: A record of a proposal cites and uses only standing records and records of its own proposal.\n\n1. The one where the cited record stands\nGiven the business rule \"Only standing records count in a decision\" stands\nWhen Mara proposes a use case whose step 3 cites it\nThen the recs files propose it\n\n2. The one where the cited record is in another proposal\nGiven Ola's open proposal proposes the business rule \"A quote expires after thirty days\"\nWhen Mara proposes a use case whose step 3 cites it\nThen the recs files refuse the proposal, naming Ola's proposal\n\n3. The one where the cited record was superseded before Mara proposed\nGiven \"Only standing records count in a decision\" is superseded by \"Only accepted records count in a decision\"\nWhen Mara proposes a use case whose step 3 cites \"Only standing records count in a decision\"\nThen the recs files refuse the proposal, naming \"Only accepted records count in a decision\"\n\n4. The one where Ola's successor is agreed to before Mara's use case\nGiven Mara's open proposal holds a use case whose step 3 cites \"Only standing records count in a decision\"\n  And Ola's proposal of its successor \"Only accepted records count in a decision\" has since been agreed to\nWhen Mara agrees to her proposal\nThen the recs files refuse to accept it, naming the citation at step 3 and \"Only accepted records count in a decision\"\n\n5. The one where a term Mara's use case uses is superseded first\nGiven Mara's open proposal holds a use case whose step 2 uses the term \"Proposal\"\n  And Ola's successor to \"Proposal\" has since been accepted\nWhen Mara agrees to her proposal\nThen the recs files refuse to accept it, naming the use of \"Proposal\" at step 2 and Ola's successor\n\n6. The one where the cited record is retired first\nGiven Mara's open proposal holds a use case whose step 3 cites \"Only standing records count in a decision\"\n  And Ola's proposal to retire that rule, because \"Every decision rests on the standing records by their definition\", has since been agreed to\nWhen Mara agrees to her proposal\nThen the recs files refuse to accept it, naming the citation at step 3 and the reason the rule was retired\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where the cited record stands\nGiven the business rule \"Only standing records count in a decision\" stands\nWhen Mara proposes a use case whose step 3 cites it\nThen the recs files propose it"
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where the cited record is in another proposal\nGiven Ola's open proposal proposes the business rule \"A quote expires after thirty days\"\nWhen Mara proposes a use case whose step 3 cites it\nThen the recs files refuse the proposal, naming Ola's proposal"
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where the cited record was superseded before Mara proposed\nGiven \"Only standing records count in a decision\" is superseded by \"Only accepted records count in a decision\"\nWhen Mara proposes a use case whose step 3 cites \"Only standing records count in a decision\"\nThen the recs files refuse the proposal, naming \"Only accepted records count in a decision\""
+      },
+      {
+        "kind": "Example",
+        "key": "4",
+        "text": "The one where Ola's successor is agreed to before Mara's use case\nGiven Mara's open proposal holds a use case whose step 3 cites \"Only standing records count in a decision\"\n  And Ola's proposal of its successor \"Only accepted records count in a decision\" has since been agreed to\nWhen Mara agrees to her proposal\nThen the recs files refuse to accept it, naming the citation at step 3 and \"Only accepted records count in a decision\""
+      },
+      {
+        "kind": "Example",
+        "key": "5",
+        "text": "The one where a term Mara's use case uses is superseded first\nGiven Mara's open proposal holds a use case whose step 2 uses the term \"Proposal\"\n  And Ola's successor to \"Proposal\" has since been accepted\nWhen Mara agrees to her proposal\nThen the recs files refuse to accept it, naming the use of \"Proposal\" at step 2 and Ola's successor"
+      },
+      {
+        "kind": "Example",
+        "key": "6",
+        "text": "The one where the cited record is retired first\nGiven Mara's open proposal holds a use case whose step 3 cites \"Only standing records count in a decision\"\n  And Ola's proposal to retire that rule, because \"Every decision rests on the standing records by their definition\", has since been agreed to\nWhen Mara agrees to her proposal\nThen the recs files refuse to accept it, naming the citation at step 3 and the reason the rule was retired"
+      }
+    ],
+    "cites": [
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "UC-20261202-gpn4",
+    "kind": "UC",
+    "title": "Change the standing records",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSummary\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe standing records hold what the record keepers agreed to.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold what they agreed to, and nothing that contradicts it.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper _creates a proposal_.\n2. The record keeper _reviews the proposal_.\n\n** Extensions\n2a. The proposal is abandoned: the use case fails.\n2b. The proposal is deferred:\n    2b1. The record keeper _agrees to the proposal_ in a sitting of its own.\n    2b1a. The proposal is abandoned: the use case fails.\n    2b1b. The proposal is deferred again: back to 2b1.\n\n** Technology and data variations\nvar 1. The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_.\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files",
+      "level": "Summary",
+      "minimal_guarantee": "Whatever the outcome, the standing records are exactly those the record keepers agreed to.",
+      "success_guarantee": "The standing records hold what the record keepers agreed to."
+    },
+    "parts": [
+      {
+        "kind": "Interest",
+        "key": "i1",
+        "text": "wants the records to hold what they agreed to, and nothing that contradicts it.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i2",
+        "text": "wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The record keeper _creates a proposal_."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The record keeper _reviews the proposal_."
+      },
+      {
+        "kind": "Extension",
+        "key": "2a",
+        "text": "The proposal is abandoned: the use case fails."
+      },
+      {
+        "kind": "Extension",
+        "key": "2b",
+        "text": "The proposal is deferred"
+      },
+      {
+        "kind": "Step",
+        "key": "2b1",
+        "text": "The record keeper _agrees to the proposal_ in a sitting of its own."
+      },
+      {
+        "kind": "Extension",
+        "key": "2b1a",
+        "text": "The proposal is abandoned: the use case fails."
+      },
+      {
+        "kind": "Extension",
+        "key": "2b1b",
+        "text": "The proposal is deferred again: back to 2b1."
+      },
+      {
+        "kind": "Variation",
+        "key": "var 1",
+        "text": "The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_."
+      }
+    ],
+    "cites": [
+      {
+        "to": "UC-20261202-gwsw",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UC-20261202-h0xd",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UW-20261014-wewg",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "var 1"
+      },
+      {
+        "to": "UW-20261014-zb7e",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "var 1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "var 1"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "var 1"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "var 1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2b"
+      },
+      {
+        "to": "UC-20261202-kcn4",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "2b1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2b1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2b1a"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES",
+        "from": "2b1a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2b1b"
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "UC-20261128-r2ff"
+    ]
+  },
+  {
+    "id": "UC-20261202-gwsw",
+    "kind": "UC",
+    "title": "Create a proposal",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the record proposed, with a successor proposed for each record that holds a sentence it invalidates.\n\n** Stakeholders and interests\n- i1. Record keeper – wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the agent what is to be recorded.\n2. The agent places it in a category by the placement tests.\n3. The agent validates that no standing record already decides it.\n4. The agent _drafts the record in its category's form_.\n5. The agent _finds the sentences the proposal invalidates_.\n6. The agent proposes the record under a title that states what the proposal changes, with a successor for each record that holds an invalidated sentence.\n\n** Extensions\n2a. The placement tests do not settle the category:\n    2a1. The agent shows the record keeper what each test found.\n    2a2. The record keeper picks the category; continue at 3.\n3a. A standing record already decides it: the agent shows the record keeper that record; the use case fails.\n6a. A record the proposal supersedes no longer stands:\n    6a1. The recs files refuse the proposal.\n    6a2. The agent names the record and the change that took it out of standing; back to 3.\n6b. A write rule refuses the proposal:\n    6b1. The agent tells the record keeper each rule that refused it and what it found; back to 4.\n\n** Business rules\n- 3: `BR-20261128-5hxk: Only standing records count in a decision`\n- 6a1: `BR-20261202-73pr: A successor replaces only a standing record`\n- 6b1: `BR-20261202-ar64: No citation joins a missing record or section`; `BR-20261202-dewm: Only a proposed or an accepted record changes status`; `BR-20261202-ew84: One status change per record per record change`; `BR-20261202-g84g: A proposed record belongs to one proposal`; `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files",
+      "level": "User goal",
+      "minimal_guarantee": "The standing records are as they were.",
+      "success_guarantee": "The proposal is made: the record proposed, with a successor proposed for each record that holds a sentence it invalidates."
+    },
+    "parts": [
+      {
+        "kind": "Interest",
+        "key": "i1",
+        "text": "wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i2",
+        "text": "wants no other record keeper's change lost or overwritten.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The record keeper tells the agent what is to be recorded."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The agent places it in a category by the placement tests."
+      },
+      {
+        "kind": "Step",
+        "key": "3",
+        "text": "The agent validates that no standing record already decides it."
+      },
+      {
+        "kind": "Step",
+        "key": "4",
+        "text": "The agent _drafts the record in its category's form_."
+      },
+      {
+        "kind": "Step",
+        "key": "5",
+        "text": "The agent _finds the sentences the proposal invalidates_."
+      },
+      {
+        "kind": "Step",
+        "key": "6",
+        "text": "The agent proposes the record under a title that states what the proposal changes, with a successor for each record that holds an invalidated sentence."
+      },
+      {
+        "kind": "Extension",
+        "key": "2a",
+        "text": "The placement tests do not settle the category"
+      },
+      {
+        "kind": "Step",
+        "key": "2a1",
+        "text": "The agent shows the record keeper what each test found."
+      },
+      {
+        "kind": "Step",
+        "key": "2a2",
+        "text": "The record keeper picks the category; continue at 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "3a",
+        "text": "A standing record already decides it: the agent shows the record keeper that record; the use case fails."
+      },
+      {
+        "kind": "Extension",
+        "key": "6a",
+        "text": "A record the proposal supersedes no longer stands"
+      },
+      {
+        "kind": "Step",
+        "key": "6a1",
+        "text": "The recs files refuse the proposal."
+      },
+      {
+        "kind": "Step",
+        "key": "6a2",
+        "text": "The agent names the record and the change that took it out of standing; back to 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "6b",
+        "text": "A write rule refuses the proposal"
+      },
+      {
+        "kind": "Step",
+        "key": "6b1",
+        "text": "The agent tells the record keeper each rule that refused it and what it found; back to 4."
+      }
+    ],
+    "cites": [
+      {
+        "to": "BR-20261128-5hxk",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      },
+      {
+        "to": "BR-20261202-73pr",
+        "rel": "CITES",
+        "sections": [],
+        "from": "6a1"
+      },
+      {
+        "to": "BR-20261202-ar64",
+        "rel": "CITES",
+        "sections": [],
+        "from": "6b1"
+      },
+      {
+        "to": "BR-20261202-dewm",
+        "rel": "CITES",
+        "sections": [],
+        "from": "6b1"
+      },
+      {
+        "to": "BR-20261202-ew84",
+        "rel": "CITES",
+        "sections": [],
+        "from": "6b1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "6b1"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-es61",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UC-20261202-n4ej",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261015-es61",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "2a2"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "3a"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "3a"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "6a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "6a"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2a1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "6a2"
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES"
+      },
+      {
+        "to": "UC-20261202-n5w2",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "5"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "BR-20261202-g84g",
+        "rel": "CITES",
+        "sections": [],
+        "from": "6b1"
+      },
+      {
+        "to": "BR-20261202-g8p7",
+        "rel": "CITES",
+        "sections": [],
+        "from": "6b1"
+      }
+    ],
+    "supersedes": [
+      "UC-20261128-gbqx"
+    ]
+  },
+  {
+    "id": "UC-20261202-h0xd",
+    "kind": "UC",
+    "title": "Review a proposal",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal.\n2. The agent _validates the proposal against the standing records_.\n3. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper _agrees to the proposal_.\n\n** Extensions\n2a. The proposal does not hold against the standing records: the agent shows the record keeper what it found; continue at 3.\n3a. The record keeper asks for a record's second-order effects:\n    3a1. The recs files give the agent each record that cites or uses it, and each record that cites or uses those.\n    3a2. The agent shows the record keeper what changes because of it, and what changes because of that; continue at 4.\n4a. The record keeper _revises the proposal_; back to 2.\n4b. The record keeper _abandons the proposal_; the use case succeeds.\n4c. The record keeper defers: the use case succeeds; the proposal stays open.\n4d. The proposal does not stand: the use case succeeds.\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files",
+      "level": "User goal",
+      "precondition": "The proposal is open.",
+      "minimal_guarantee": "Whatever the outcome, the standing records are exactly those the record keepers agreed to.",
+      "success_guarantee": "The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand."
+    },
+    "parts": [
+      {
+        "kind": "Interest",
+        "key": "i1",
+        "text": "wants to weigh the proposal against the records as they now stand before anyone agrees to it.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i2",
+        "text": "wants to read the proposal at the level of detail they choose.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The record keeper asks the agent for a proposal."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The agent _validates the proposal against the standing records_."
+      },
+      {
+        "kind": "Step",
+        "key": "3",
+        "text": "The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement."
+      },
+      {
+        "kind": "Step",
+        "key": "4",
+        "text": "The record keeper _agrees to the proposal_."
+      },
+      {
+        "kind": "Extension",
+        "key": "2a",
+        "text": "The proposal does not hold against the standing records: the agent shows the record keeper what it found; continue at 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "3a",
+        "text": "The record keeper asks for a record's second-order effects"
+      },
+      {
+        "kind": "Step",
+        "key": "3a1",
+        "text": "The recs files give the agent each record that cites or uses it, and each record that cites or uses those."
+      },
+      {
+        "kind": "Step",
+        "key": "3a2",
+        "text": "The agent shows the record keeper what changes because of it, and what changes because of that; continue at 4."
+      },
+      {
+        "kind": "Extension",
+        "key": "4a",
+        "text": "The record keeper _revises the proposal_; back to 2."
+      },
+      {
+        "kind": "Extension",
+        "key": "4b",
+        "text": "The record keeper _abandons the proposal_; the use case succeeds."
+      },
+      {
+        "kind": "Extension",
+        "key": "4c",
+        "text": "The record keeper defers: the use case succeeds; the proposal stays open."
+      },
+      {
+        "kind": "Extension",
+        "key": "4d",
+        "text": "The proposal does not stand: the use case succeeds."
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UC-20261202-n46e",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UC-20261202-kcn4",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "3a"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "3a2"
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4a"
+      },
+      {
+        "to": "UC-20261202-n0rm",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4b"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4b"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4c"
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "3a1"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "from": "3a1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "3a1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4d"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "4d"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2a"
+      }
+    ],
+    "supersedes": [
+      "UC-20261128-d79g"
+    ]
+  },
+  {
+    "id": "UC-20261202-htdx",
+    "kind": "UC",
+    "title": "Revise a proposal",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal holds the revised records, with a successor proposed for each record that holds a sentence they invalidate.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.\n\n** Main success scenario\n1. The record keeper tells the agent what to change in the proposal.\n2. The agent _drafts a record in its category's form_ for each record the record keeper changes.\n3. The agent _finds the sentences the proposal now invalidates_.\n4. The agent revises the proposal, with a successor for each record that holds an invalidated sentence.\n\n** Extensions\n4a. A record the proposal supersedes or retires no longer stands:\n    4a1. The recs files refuse the revision.\n    4a2. The agent _validates the proposal against the standing records_; back to 1.\n4b. A write rule refuses the revision:\n    4b1. The agent tells the record keeper each rule that refused it and what it found; back to 2.\n4c. The revision removes a record from the proposal: the recs files mark that record Abandoned; the use case succeeds.\n\n** Business rules\n- 4a1: `BR-20261202-73pr: A successor replaces only a standing record`; `BR-20261202-74at: A proposal retires only a standing record`\n- 4b1: `BR-20261202-ar64: No citation joins a missing record or section`; `BR-20261202-g84g: A proposed record belongs to one proposal`; `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`\n- 4c: `BR-20261202-fkdw: A record a revision removes from its proposal is abandoned`\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files",
+      "level": "User goal",
+      "precondition": "The proposal is open.",
+      "minimal_guarantee": "The standing records are as they were.",
+      "success_guarantee": "The proposal holds the revised records, with a successor proposed for each record that holds a sentence they invalidate."
+    },
+    "parts": [
+      {
+        "kind": "Interest",
+        "key": "i1",
+        "text": "wants the proposal to say what they now mean before anyone agrees to it.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The record keeper tells the agent what to change in the proposal."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The agent _drafts a record in its category's form_ for each record the record keeper changes."
+      },
+      {
+        "kind": "Step",
+        "key": "3",
+        "text": "The agent _finds the sentences the proposal now invalidates_."
+      },
+      {
+        "kind": "Step",
+        "key": "4",
+        "text": "The agent revises the proposal, with a successor for each record that holds an invalidated sentence."
+      },
+      {
+        "kind": "Extension",
+        "key": "4a",
+        "text": "A record the proposal supersedes or retires no longer stands"
+      },
+      {
+        "kind": "Step",
+        "key": "4a1",
+        "text": "The recs files refuse the revision."
+      },
+      {
+        "kind": "Step",
+        "key": "4a2",
+        "text": "The agent _validates the proposal against the standing records_; back to 1."
+      },
+      {
+        "kind": "Extension",
+        "key": "4b",
+        "text": "A write rule refuses the revision"
+      },
+      {
+        "kind": "Step",
+        "key": "4b1",
+        "text": "The agent tells the record keeper each rule that refused it and what it found; back to 2."
+      },
+      {
+        "kind": "Extension",
+        "key": "4c",
+        "text": "The revision removes a record from the proposal: the recs files mark that record Abandoned; the use case succeeds."
+      }
+    ],
+    "cites": [
+      {
+        "to": "BR-20261202-73pr",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4a1"
+      },
+      {
+        "to": "BR-20261202-ar64",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4b1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "4b1"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UC-20261202-n4ej",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UC-20261202-n46e",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4a2"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "4a"
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES"
+      },
+      {
+        "to": "UC-20261202-n5w2",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "4a2"
+      },
+      {
+        "to": "BR-20261202-74at",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4a1"
+      },
+      {
+        "to": "BR-20261202-g84g",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4b1"
+      },
+      {
+        "to": "BR-20261202-g8p7",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4b1"
+      },
+      {
+        "to": "BR-20261202-fkdw",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4c"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4c"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "4c"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES",
+        "from": "4c"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "4a"
+      }
+    ],
+    "supersedes": [
+      "UC-20261128-pswg"
+    ]
+  },
+  {
+    "id": "UC-20261202-kcn4",
+    "kind": "UC",
+    "title": "Agree to a proposal",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe proposal is Accepted: every record it proposes stands, every record it supersedes is superseded and every record it retires is retired, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal to agree to.\n2. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The agent _validates the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n6. The recs files give the agent each standing record and each open proposal that cites, uses, supersedes or retires a record the proposal superseded or retired.\n7. The agent shows the record keeper what now needs attention.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper _revises the proposal_; back to 2.\n3b. The record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case fails; the proposal stays open.\n4a. The proposal does not hold against the standing records:\n    4a1. The record keeper _revises the proposal_; back to 2.\n    4a2. The record keeper agrees to accept the proposal; continue at 5.\n5a. A record the proposal supersedes or retires no longer stands:\n    5a1. The recs files refuse the acceptance; back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The agent tells the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n5c. A record of the proposal cites or uses a record that no longer stands:\n    5c1. The recs files refuse the acceptance, naming each such citation and what the records now say of the record it names: its successor, or the reason it was retired.\n    5c2. The record keeper _revises the proposal_; back to 2.\n6a. Nothing cites, uses, supersedes or retires a record the proposal superseded or retired: the use case succeeds.\n\n** Business rules\n- 5a1: `BR-20261202-73pr: A successor replaces only a standing record`; `BR-20261202-74at: A proposal retires only a standing record`\n- 5b1: `BR-20261202-dewm: Only a proposed or an accepted record changes status`; `BR-20261202-ew84: One status change per record per record change`; `BR-20261202-f4mf: A proposal is accepted or abandoned once`\n- 5c1: `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files",
+      "level": "User goal",
+      "precondition": "The proposal is open.",
+      "minimal_guarantee": "Whatever the outcome, the standing records are exactly those the record keepers agreed to.",
+      "success_guarantee": "The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded and every record it retires is retired, in one record change."
+    },
+    "parts": [
+      {
+        "kind": "Interest",
+        "key": "i1",
+        "text": "wants the proposal to stand whole, as they agreed to it, or not at all.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Interest",
+        "key": "i2",
+        "text": "wants nothing to stand that was agreed against records that no longer stand.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The record keeper asks the agent for a proposal to agree to."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement."
+      },
+      {
+        "kind": "Step",
+        "key": "3",
+        "text": "The record keeper agrees."
+      },
+      {
+        "kind": "Step",
+        "key": "4",
+        "text": "The agent _validates the proposal against the standing records_."
+      },
+      {
+        "kind": "Step",
+        "key": "5",
+        "text": "The recs files accept the proposal whole."
+      },
+      {
+        "kind": "Step",
+        "key": "6",
+        "text": "The recs files give the agent each standing record and each open proposal that cites, uses, supersedes or retires a record the proposal superseded or retired."
+      },
+      {
+        "kind": "Step",
+        "key": "7",
+        "text": "The agent shows the record keeper what now needs attention."
+      },
+      {
+        "kind": "Extension",
+        "key": "1a",
+        "text": "A review has just shown the proposal: continue at 3."
+      },
+      {
+        "kind": "Extension",
+        "key": "3a",
+        "text": "The record keeper _revises the proposal_; back to 2."
+      },
+      {
+        "kind": "Extension",
+        "key": "3b",
+        "text": "The record keeper _abandons the proposal_; the use case fails."
+      },
+      {
+        "kind": "Extension",
+        "key": "3c",
+        "text": "The record keeper defers: the use case fails; the proposal stays open."
+      },
+      {
+        "kind": "Extension",
+        "key": "4a",
+        "text": "The proposal does not hold against the standing records"
+      },
+      {
+        "kind": "Step",
+        "key": "4a1",
+        "text": "The record keeper _revises the proposal_; back to 2."
+      },
+      {
+        "kind": "Step",
+        "key": "4a2",
+        "text": "The record keeper agrees to accept the proposal; continue at 5."
+      },
+      {
+        "kind": "Extension",
+        "key": "5a",
+        "text": "A record the proposal supersedes or retires no longer stands"
+      },
+      {
+        "kind": "Step",
+        "key": "5a1",
+        "text": "The recs files refuse the acceptance; back to 4."
+      },
+      {
+        "kind": "Extension",
+        "key": "5b",
+        "text": "A write rule refuses the acceptance"
+      },
+      {
+        "kind": "Step",
+        "key": "5b1",
+        "text": "The agent tells the record keeper each rule that refused it and what it found."
+      },
+      {
+        "kind": "Step",
+        "key": "5b2",
+        "text": "The record keeper _revises the proposal_; back to 2."
+      },
+      {
+        "kind": "Extension",
+        "key": "5c",
+        "text": "A record of the proposal cites or uses a record that no longer stands"
+      },
+      {
+        "kind": "Step",
+        "key": "5c1",
+        "text": "The recs files refuse the acceptance, naming each such citation and what the records now say of the record it names: its successor, or the reason it was retired."
+      },
+      {
+        "kind": "Step",
+        "key": "5c2",
+        "text": "The record keeper _revises the proposal_; back to 2."
+      },
+      {
+        "kind": "Extension",
+        "key": "6a",
+        "text": "Nothing cites, uses, supersedes or retires a record the proposal superseded or retired: the use case succeeds."
+      }
+    ],
+    "cites": [
+      {
+        "to": "BR-20261202-73pr",
+        "rel": "CITES",
+        "sections": [],
+        "from": "5a1"
+      },
+      {
+        "to": "BR-20261202-dewm",
+        "rel": "CITES",
+        "sections": [],
+        "from": "5b1"
+      },
+      {
+        "to": "BR-20261202-ew84",
+        "rel": "CITES",
+        "sections": [],
+        "from": "5b1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "5b1"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UC-20261202-n46e",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "ADR-20261202-0hh9",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "5"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1a"
+      },
+      {
+        "to": "UC-20261202-h0xd",
+        "rel": "CITES",
+        "sections": [
+          "4"
+        ],
+        "from": "1a"
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "3a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "3a"
+      },
+      {
+        "to": "UC-20261202-n0rm",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "3b"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "3b"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "3c"
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "4a1"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "4a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4a"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "5a"
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "5b2"
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4a1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4a2"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES",
+        "from": "4a2"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "6"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "7"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "7"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "5a"
+      },
+      {
+        "to": "BR-20261202-74at",
+        "rel": "CITES",
+        "sections": [],
+        "from": "5a1"
+      },
+      {
+        "to": "BR-20261202-f4mf",
+        "rel": "CITES",
+        "sections": [],
+        "from": "5b1"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "5c"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "5c"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "5c"
+      },
+      {
+        "to": "BR-20261202-g8p7",
+        "rel": "CITES",
+        "sections": [],
+        "from": "5c1"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "from": "5c1"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "5c1"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "5c1"
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "5c2"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "5c2"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "from": "6a"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "6a"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "6a"
+      },
+      {
+        "to": "UL-20261202-6rs9",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "UC-20261128-4wsa"
+    ]
+  },
+  {
+    "id": "UC-20261202-n0rm",
+    "kind": "UC",
+    "title": "Abandon a proposal",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal and every record it proposes are Abandoned; every record it would retire still stands.\n\n** Stakeholders and interests\n- i1. Record keeper – wants a proposal they will not agree to closed, so that it never stands.\n\n** Main success scenario\n1. The record keeper tells the agent which proposal to abandon.\n2. The recs files mark the proposal and every record it proposes Abandoned.\n\n** Extensions\n2a. A write rule refuses it: the agent tells the record keeper each rule that refused it and what it found; the use case fails.\n\n** Business rules\n- 2a: `BR-20261202-dewm: Only a proposed or an accepted record changes status`; `BR-20261202-ew84: One status change per record per record change`; `BR-20261202-f4mf: A proposal is accepted or abandoned once`\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files",
+      "level": "User goal",
+      "precondition": "The proposal is open.",
+      "minimal_guarantee": "The standing records are as they were.",
+      "success_guarantee": "The proposal and every record it proposes are Abandoned; every record it would retire still stands."
+    },
+    "parts": [
+      {
+        "kind": "Interest",
+        "key": "i1",
+        "text": "wants a proposal they will not agree to closed, so that it never stands.",
+        "stakeholder": "Record keeper"
+      },
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The record keeper tells the agent which proposal to abandon."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The recs files mark the proposal and every record it proposes Abandoned."
+      },
+      {
+        "kind": "Extension",
+        "key": "2a",
+        "text": "A write rule refuses it: the agent tells the record keeper each rule that refused it and what it found; the use case fails."
+      }
+    ],
+    "cites": [
+      {
+        "to": "BR-20261202-dewm",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2a"
+      },
+      {
+        "to": "BR-20261202-ew84",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-71v4",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "BR-20261202-f4mf",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261202-71v4",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-x9mt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "UC-20261128-va65"
+    ]
+  },
+  {
+    "id": "UC-20261202-n46e",
+    "kind": "UC",
+    "title": "Validate a proposal against the standing records",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Used by\n`UC-20261202-h0xd §2: Review a proposal`; `UC-20261202-htdx §4a2: Revise a proposal`; `UC-20261202-kcn4 §4: Agree to a proposal`\n\n** Precondition\nThe proposal is open.\n\n** Main success scenario\n1. The agent validates that each record the proposal supersedes or retires still stands.\n2. The agent _finds the sentences the proposal invalidates_, validating that the proposal holds a successor for each record that holds one.\n\n** Extensions\n1a. A record the proposal supersedes or retires no longer stands:\n    1a1. The agent names the record and the change that took it out of standing.\n    1a2. The agent validates that no standing record already decides what the proposal records; the use case fails.\n2a. A sentence the proposal invalidates has no successor in it:\n    2a1. The agent names the invalidated sentence and the record that holds it; the use case fails.\n\n** Business rules\n- 1a1: `BR-20261202-73pr: A successor replaces only a standing record`; `BR-20261202-74at: A proposal retires only a standing record`\n- 1a2: `BR-20261128-5hxk: Only standing records count in a decision`\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files",
+      "level": "Subfunction",
+      "used_by": "UC-20261202-h0xd §2: Review a proposal; UC-20261202-htdx §4a2: Revise a proposal; UC-20261202-kcn4 §4: Agree to a proposal",
+      "precondition": "The proposal is open."
+    },
+    "parts": [
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The agent validates that each record the proposal supersedes or retires still stands."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The agent _finds the sentences the proposal invalidates_, validating that the proposal holds a successor for each record that holds one."
+      },
+      {
+        "kind": "Extension",
+        "key": "1a",
+        "text": "A record the proposal supersedes or retires no longer stands"
+      },
+      {
+        "kind": "Step",
+        "key": "1a1",
+        "text": "The agent names the record and the change that took it out of standing."
+      },
+      {
+        "kind": "Step",
+        "key": "1a2",
+        "text": "The agent validates that no standing record already decides what the proposal records; the use case fails."
+      },
+      {
+        "kind": "Extension",
+        "key": "2a",
+        "text": "A sentence the proposal invalidates has no successor in it"
+      },
+      {
+        "kind": "Step",
+        "key": "2a1",
+        "text": "The agent names the invalidated sentence and the record that holds it; the use case fails."
+      }
+    ],
+    "cites": [
+      {
+        "to": "BR-20261202-73pr",
+        "rel": "CITES",
+        "sections": [],
+        "from": "1a1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1a1"
+      },
+      {
+        "to": "BR-20261128-5hxk",
+        "rel": "CITES",
+        "sections": [],
+        "from": "1a2"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UC-20261202-n5w2",
+        "rel": "CALLS",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "1a"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "1a2"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1a2"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "2a1"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "2a1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2a1"
+      },
+      {
+        "to": "UC-20261202-h0xd",
+        "rel": "CITES",
+        "sections": [
+          "2"
+        ]
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CITES",
+        "sections": [
+          "4a2"
+        ]
+      },
+      {
+        "to": "UC-20261202-kcn4",
+        "rel": "CITES",
+        "sections": [
+          "4"
+        ]
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "1a"
+      },
+      {
+        "to": "BR-20261202-74at",
+        "rel": "CITES",
+        "sections": [],
+        "from": "1a1"
+      }
+    ],
+    "supersedes": [
+      "UC-20261128-e9d1"
+    ]
+  },
+  {
+    "id": "UC-20261202-n4ej",
+    "kind": "UC",
+    "title": "Draft a record in its category's form",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Used by\n`UC-20261202-gwsw §4: Create a proposal`; `UC-20261202-htdx §2: Revise a proposal`\n\n** Main success scenario\n1. The recs files give the agent the template and the examples for the record's category.\n2. The agent drafts the record in its category's form from them.\n\n** Extensions\n2a. The record needs a term the ubiquitous language does not define:\n    2a1. The agent offers candidate words, built from terms the ubiquitous language already defines.\n    2a2. The record keeper agrees to one.\n    2a3. The agent drafts its ubiquitous language record into the proposal; continue at 2.\n2b. The record is a data description whose Lean does not compile:\n    2b1. The agent shows the record keeper each record that does not compile; back to 2.\n\n** Technology and data variations\nvar 2. The record keeper drafts the record by hand, from the same template and examples.\nvar 2'. The record is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.\nvar 2b. The recs files compile the Lean, or the record keeper compiles it on their side, the agent helping.\n\n** Business rules\n- 2a1: `BR-20261128-45v1: Defined words are not offered as candidates`; `BR-20261128-qmrt: A concept goes by one term`\n- 2a2: `BR-20261128-a7j8: New terms wait for the record keeper's agreement`\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files",
+      "level": "Subfunction",
+      "used_by": "UC-20261202-gwsw §4: Create a proposal; UC-20261202-htdx §2: Revise a proposal"
+    },
+    "parts": [
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The recs files give the agent the template and the examples for the record's category."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The agent drafts the record in its category's form from them."
+      },
+      {
+        "kind": "Extension",
+        "key": "2a",
+        "text": "The record needs a term the ubiquitous language does not define"
+      },
+      {
+        "kind": "Step",
+        "key": "2a1",
+        "text": "The agent offers candidate words, built from terms the ubiquitous language already defines."
+      },
+      {
+        "kind": "Step",
+        "key": "2a2",
+        "text": "The record keeper agrees to one."
+      },
+      {
+        "kind": "Step",
+        "key": "2a3",
+        "text": "The agent drafts its ubiquitous language record into the proposal; continue at 2."
+      },
+      {
+        "kind": "Extension",
+        "key": "2b",
+        "text": "The record is a data description whose Lean does not compile"
+      },
+      {
+        "kind": "Step",
+        "key": "2b1",
+        "text": "The agent shows the record keeper each record that does not compile; back to 2."
+      },
+      {
+        "kind": "Variation",
+        "key": "var 2",
+        "text": "The record keeper drafts the record by hand, from the same template and examples."
+      },
+      {
+        "kind": "Variation",
+        "key": "var 2'",
+        "text": "The record is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form."
+      },
+      {
+        "kind": "Variation",
+        "key": "var 2b",
+        "text": "The recs files compile the Lean, or the record keeper compiles it on their side, the agent helping."
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES",
+        "from": "2a"
+      },
+      {
+        "to": "BR-20261128-45v1",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2a1"
+      },
+      {
+        "to": "BR-20261128-qmrt",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2a1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2a1"
+      },
+      {
+        "to": "BR-20261128-a7j8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2a2"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2a3"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2a3"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2b1"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "var 2"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "var 2"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES",
+        "from": "var 2b"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "var 2b"
+      },
+      {
+        "to": "UC-20261202-gwsw",
+        "rel": "CITES",
+        "sections": [
+          "4"
+        ]
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CITES",
+        "sections": [
+          "2"
+        ]
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "UC-20261128-ezb8"
+    ]
+  },
+  {
+    "id": "UC-20261202-n5w2",
+    "kind": "UC",
+    "title": "Find the sentences a proposal invalidates",
+    "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Used by\n`UC-20261202-gwsw §5: Create a proposal`; `UC-20261202-htdx §3: Revise a proposal`; `UC-20261202-n46e §2: Validate a proposal against the standing records`\n\n** Main success scenario\n1. The recs files give the agent each record that cites or uses a record the proposal supersedes or retires, and each record that cites or uses those.\n2. The recs files give the agent a list of standing records found to be related to the proposal.\n3. The agent vets that list, keeping each record that bears on the proposal.\n4. The agent finds each sentence in the records given and kept that the proposal invalidates.\n5. The agent drafts the wording that replaces each invalidated sentence.\n\n** Extensions\n4a. The proposal invalidates no sentence: the use case succeeds.\n\n** Business rules\n- 4: `BR-20261128-h8h7: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n",
+    "fields": {
+      "actor": "Record keeper",
+      "scope": "The recs files",
+      "level": "Subfunction",
+      "used_by": "UC-20261202-gwsw §5: Create a proposal; UC-20261202-htdx §3: Revise a proposal; UC-20261202-n46e §2: Validate a proposal against the standing records"
+    },
+    "parts": [
+      {
+        "kind": "Step",
+        "key": "1",
+        "text": "The recs files give the agent each record that cites or uses a record the proposal supersedes or retires, and each record that cites or uses those."
+      },
+      {
+        "kind": "Step",
+        "key": "2",
+        "text": "The recs files give the agent a list of standing records found to be related to the proposal."
+      },
+      {
+        "kind": "Step",
+        "key": "3",
+        "text": "The agent vets that list, keeping each record that bears on the proposal."
+      },
+      {
+        "kind": "Step",
+        "key": "4",
+        "text": "The agent finds each sentence in the records given and kept that the proposal invalidates."
+      },
+      {
+        "kind": "Step",
+        "key": "5",
+        "text": "The agent drafts the wording that replaces each invalidated sentence."
+      },
+      {
+        "kind": "Extension",
+        "key": "4a",
+        "text": "The proposal invalidates no sentence: the use case succeeds."
+      }
+    ],
+    "cites": [
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "1"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "2"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "3"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "BR-20261128-h8h7",
+        "rel": "CITES",
+        "sections": [],
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "4"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "UL-20261128-xstz",
+        "rel": "USES",
+        "from": "5"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES",
+        "from": "4a"
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "from": "4a"
+      },
+      {
+        "to": "UC-20261202-gwsw",
+        "rel": "CITES",
+        "sections": [
+          "5"
+        ]
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CITES",
+        "sections": [
+          "3"
+        ]
+      },
+      {
+        "to": "UC-20261202-n46e",
+        "rel": "CITES",
+        "sections": [
+          "2"
+        ]
+      },
+      {
+        "to": "UL-20261128-h0vf",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "from": "2"
+      }
+    ],
+    "supersedes": [
+      "UC-20261128-6gta"
+    ]
+  },
+  {
+    "id": "UI-20261202-nw1z",
+    "kind": "UI",
+    "title": "The reply that shows a proposal",
+    "text": "Presents `UC-20261202-h0xd §3: Review a proposal` and `UC-20261202-kcn4 §2: Agree to a proposal`:\n- `Review a proposal §3`: the proposal is shown for review\n- `Agree to a proposal §2`: the proposal is shown for the record keeper's agreement\n\nWhen the proposal is shown, the reply:\n- opens by saying what the change proposes. Say 'This change proposes [number of records].'\n- gives each proposed record by its record name;\n- then gives the path of the file recs-db wrote with the proposal and each record's text. Say 'The proposal, with each record's text, is in [path].'\n- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;\n- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records'\n- marks a title or a word not yet agreed by '(candidate)' after it;\n- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'\n\nWhen the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Agree to a proposal §2`, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n\n    The proposal, with each record's text, is in proposals/trf-14.json.\n\n    This change does not invalidate standing records\n\n    Agree, revise, defer or abandon?\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UC-20261202-h0xd",
+        "rel": "CITES",
+        "sections": [
+          "3"
+        ]
+      },
+      {
+        "to": "UC-20261202-kcn4",
+        "rel": "CITES",
+        "sections": [
+          "2"
+        ]
+      },
+      {
+        "to": "F-20261028-1mkt",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "UI-20261128-5qtt"
+    ]
+  },
+  {
+    "id": "UI-20261202-nw6q",
+    "kind": "UI",
+    "title": "The reply that tells the record keeper a record no longer stands",
+    "text": "Presents `UC-20261202-gwsw §6a2: Create a proposal` and `UC-20261202-n46e §1a1: Validate a proposal against the standing records`:\n- `Create a proposal §6a2`: a record the proposal supersedes no longer stands when the record is proposed\n- `Validate a proposal against the standing records §1a1`: a record the proposal supersedes or retires no longer stands once it is proposed\n\nThe reply names the record that no longer stands, by its record name, and the change that took it out of standing, by its stamp, with the record name of each record that change wrote in its place, or the word retired. It makes plain that the cause is that other change, and what became of the record keeper's own. Say '[record name] was superseded by [record name of each successor] in the change of [stamp].' or, for a retired record, '[record name] was retired in the change of [stamp].' At `Create a proposal §6a2`, then say 'The records are as they were.' At `Validate a proposal against the standing records §1a1`, then say 'Your change is left as it was proposed.'\n\nBoth end with the step the work goes back to, by its citation; at `Validate a proposal against the standing records §1a1` that step is the first of `Revise a proposal`. Say 'Back to [citation of the step].'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Create a proposal §6a2`:\n\n    `ADR-20261128-jkhk: Serve the records service over HTTP` was superseded by `ADR-20261203-m3vt: Serve the records service over HTTP and MCP` in the change of 2026-12-03T09:58:01.204117350Z. The records are as they were.\n\n    Back to `UC-20261202-gwsw §3: Create a proposal`.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UC-20261202-gwsw",
+        "rel": "CITES",
+        "sections": [
+          "3",
+          "6a2"
+        ]
+      },
+      {
+        "to": "UC-20261202-n46e",
+        "rel": "CITES",
+        "sections": [
+          "1a1"
+        ]
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CITES",
+        "sections": [
+          "1"
+        ]
+      },
+      {
+        "to": "BR-20261202-73pr",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "F-20261028-1mkt",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-b7wy",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "UI-20261128-63jj"
+    ]
+  },
+  {
+    "id": "UI-20261202-q1rx",
+    "kind": "UI",
+    "title": "The reply that tells the record keeper an invalidated sentence has no successor",
+    "text": "Presents `UC-20261202-n46e §2a1: Validate a proposal against the standing records`:\n- `Validate a proposal against the standing records §2a1`: a sentence the proposal invalidates has no successor in it\n\nThe reply names the record that holds the invalidated sentence, by the citation of its record, and quotes the sentence exactly in a code block. It ends with the step the work goes on at, which is the first of `Revise a proposal`. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Validate a proposal against the standing records §2a1`:\n\n    This proposal invalidates a sentence of `ADR-20261015-q54w §Context: The agent speaks in the ubiquitous language`, and holds no successor for it:\n    ```\n    The record keeper and the system meet through the agent.\n    ```\n    Revise the proposal to add its replacement.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UC-20261202-n46e",
+        "rel": "CITES",
+        "sections": [
+          "2a1"
+        ]
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CITES",
+        "sections": [
+          "1"
+        ]
+      },
+      {
+        "to": "F-20261028-1mkt",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "UI-20261128-6q7r"
+    ]
+  },
+  {
+    "id": "UI-20261202-q8av",
+    "kind": "UI",
+    "title": "The reply that tells the record keeper the proposal is already accepted or abandoned",
+    "text": "Presents `UC-20261202-n0rm §2a: Abandon a proposal`:\n- `Abandon a proposal §2a`: a write rule refuses the abandonment because the proposal is already accepted or abandoned\n\nThe reply names the proposal by its identifier and its title, says which of the two it is, and names the change that made it so, by its stamp, then says what became of the records. Say '[identifier and title of the proposal] was [accepted | abandoned] in the change of [stamp].' and 'The records are as they were.'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Abandon a proposal §2a`:\n\n    `TRF-14: Define a quote` was accepted in the change of 2026-12-03T09:58:01.204117350Z.\n    The records are as they were.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UC-20261202-n0rm",
+        "rel": "CITES",
+        "sections": [
+          "2a"
+        ]
+      },
+      {
+        "to": "BR-20261202-dewm",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "F-20261028-1mkt",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261128-2rd1",
+        "rel": "USES"
+      },
+      {
+        "to": "BR-20261202-f4mf",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261202-6rs9",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-71v4",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "UI-20261128-7qsn"
+    ]
+  },
+  {
+    "id": "UI-20261202-rce8",
+    "kind": "UI",
+    "title": "The reply that tells the record keeper why a write rule refused a change",
+    "text": "Presents `UC-20261202-gwsw §6b1: Create a proposal`, `UC-20261202-htdx §4b1: Revise a proposal` and `UC-20261202-kcn4 §5b1: Agree to a proposal`:\n- `Create a proposal §6b1`: a write rule refuses the proposal\n- `Revise a proposal §4b1`: a write rule refuses the revision\n- `Agree to a proposal §5b1`: a write rule refuses the acceptance\n\nThe reply gives, for each rule that refused, the rule by the record name of the business rule it holds, then each thing it found, one to a line, each record by its record name and each section by its citation. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.\n\nIt then says what became of the change, and ends with the step the work goes back to, by its citation; at `Agree to a proposal §5b1` that step is the first of `Revise a proposal`. At `Create a proposal §6b1`, say 'The records are as they were. Back to [citation of the step].' At `Revise a proposal §4b1` and `Agree to a proposal §5b1`, say 'The change is left as it was proposed. Back to [citation of the step].'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Create a proposal §6b1`, for one rule and one finding:\n\n    `BR-20261202-ar64: No citation joins a missing record or section` refuses this change:\n    - `UI-20261203-r7tw: The reply that lists a term's uses` cites `UW-20261014-svb1 §7: Rename a term`, which has no step 7.\n\n    The records are as they were. Back to `UC-20261202-gwsw §4: Create a proposal`.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UC-20261202-gwsw",
+        "rel": "CITES",
+        "sections": [
+          "4",
+          "6b1"
+        ]
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CITES",
+        "sections": [
+          "1",
+          "2",
+          "4b1"
+        ]
+      },
+      {
+        "to": "UC-20261202-kcn4",
+        "rel": "CITES",
+        "sections": [
+          "5b1"
+        ]
+      },
+      {
+        "to": "F-20261028-1mkt",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "sections": []
+      }
+    ],
+    "supersedes": [
+      "UI-20261128-ekje"
+    ]
+  }
+]
