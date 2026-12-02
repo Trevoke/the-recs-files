@@ -146,6 +146,7 @@ always reaches back to the vision and the stakeholders' interests.
 - Placement tests and forms, kind by kind, each a write rule.
 - Reshape use case by use case.
 - The conversation about `UI-20261128-5qtt: The reply that shows a proposal`, now that review shows the proposal from a file (rework.org, 2026-12-01).
+- Undo the term-lineage rule (rework.org 2026-12-02): `check citations` reports a USES edge to a superseded UL record as stale again (reverses b4211e6). Then every standing record that uses a superseded term (e.g. `wsw6` Falsified sentence, `4pyj` Record change) needs a successor. The supersede-and-retire draft (`BR-20261201-agt1` example 3, `aq10`) leans on the old rule and is redrafted with its Q1.
 - Skills and AGENTS.md, then evals.
   - The vision template (rework.org, "The vision, 2026-11-29") goes into the skills as reference advice, with its sources' examples; recs-kickstart drafts a vision to it.
   - Find a home for the domain and bounded contexts, or drop them, in the AGENTS.md rewrite.
