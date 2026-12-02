@@ -2,7 +2,7 @@ defmodule RecsService.Reads do
   alias RecsService.{Relate, Stamp}
 
   @end_of_time "9999-12-31T23:59:59.999999999Z"
-  @citing ~w(CITES USES CALLS IMPORTS)
+  @citing ~w(CITES USES CALLS IMPORTS BELONGS_TO)
 
   defp p(opts), do: Keyword.get(opts, :as_of) || @end_of_time
 

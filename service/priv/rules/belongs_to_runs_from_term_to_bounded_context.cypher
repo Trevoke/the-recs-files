@@ -1,0 +1,7 @@
+UNWIND $cites AS c
+WITH c WHERE c.rel = 'BELONGS_TO'
+MATCH (f:Record {id: c.from})
+MATCH (t:Record {id: c.to})
+WITH c, f, t WHERE f.kind <> 'UL' OR t.kind <> 'BC'
+RETURN c.from AS record, f.kind AS from_kind, c.to AS belongs_to, t.kind AS to_kind
+ORDER BY record, belongs_to

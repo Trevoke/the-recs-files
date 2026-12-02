@@ -1,7 +1,7 @@
 defmodule RecsService.Change do
-  @kinds ~w(UC BR DD IO UI PERF SG UL ADR F UW MSG)
+  @kinds ~w(UC BR DD IO UI PERF SG UL ADR F UW MSG BC)
   @part_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
-  @rels ~w(CITES USES CALLS IMPORTS)
+  @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
   @moves %{
     "accept" => "Accepted",
     "abandon" => "Abandoned",

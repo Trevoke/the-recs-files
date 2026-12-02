@@ -14,7 +14,7 @@ defmodule Mix.Tasks.Recs.LoadOrg do
   RETURN r.kind AS kind, status, count(r) AS n ORDER BY kind, status
   """
 
-  @edges "MATCH ()-[e]->(:Record) WHERE type(e) IN ['CITES', 'USES', 'CALLS', 'IMPORTS'] RETURN count(e) AS n"
+  @edges "MATCH ()-[e]->(:Record) WHERE type(e) IN ['CITES', 'USES', 'CALLS', 'IMPORTS', 'BELONGS_TO'] RETURN count(e) AS n"
 
   @impl true
   def run(args) do
