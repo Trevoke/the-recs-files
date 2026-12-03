@@ -1,4 +1,6 @@
-# The bounded-context business rule (draft)
+# The bounded-context business rule (accepted)
+
+Accepted (record keeper, 2026-12-03) into the records database: proposed at version 2026-12-03T14:24:27.579711995Z, accepted at version 2026-12-03T14:24:27.770434836Z (`bc-business-rule.json`). Its words and choices were agreed with it. `check citations` stayed at 21 lines. What follows is the draft as it was agreed.
 
 Draft, 2026-12-03 (UTC), for Task 2 of `rework-material/plans/proposal-node-service.md` (Gate B), from the record keeper's decisions in `rework.org` ("Actors", the paragraph after "Retiring goes through a proposal", its 2026-12-02 end: "A term is never linked to two bounded contexts: a word used in two bounded contexts is two terms, each its own record linked to its own bounded context", "A term that belongs to no bounded context is refused", and "The agent places each term, never the service") and the standing records, read through `recs-db` against the service on port 4790. Nothing here is a record change. It was proposed and accepted into a throwaway store only (see "Dry run"). The record is in `bc-business-rule.json` beside this file.
 

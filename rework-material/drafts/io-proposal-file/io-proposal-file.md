@@ -1,4 +1,6 @@
-# The I/O format spoke: the proposal file, the revision file and the review file (draft, fifth)
+# The I/O format spoke: the proposal file, the revision file and the review file (accepted)
+
+Accepted (record keeper, 2026-12-03) into the records database: proposed at version 2026-12-03T14:24:27.171941374Z, accepted at version 2026-12-03T14:24:27.385900392Z, the 8 records in one change (`io-proposal-file.json`); `UI-20261203-483q` supersedes `UI-20261202-nw1z`. The candidate words and the "To confirm" choices below were agreed with it. `check citations` stayed at 21 lines. What follows is the draft as it was agreed.
 
 Fifth draft, 2026-12-03 (UTC), for Task 1 of `rework-material/plans/proposal-node-service.md` (Gate A). It redrafts the earlier four (57ac15a, 5c323b8, b1ef0f1, 5b3ca5f) on the record keeper's answers in `rework.org` ("Actors", the end of the paragraph after "Retiring goes through a proposal"; commits d2248df, b1cfa4c, c87a53e, and 9850df6 to a0ecbde):
 - the proposal file, the revision file and the review file are written and read in org mode; there is no Markdown and no format setting (c87a53e, replacing the same day's decisions on org or Markdown, the record keeper's format setting, and converting Markdown at recs-db's edges);
