@@ -1,4 +1,6 @@
-# Bring the standing records into the direction rules, in place, in the migration
+# Bring the standing records into the direction rules, in place, in the migration (accepted)
+
+Accepted (record keeper, 2026-12-03) into the records database: proposed at version 2026-12-03T20:41:16.021939424Z, accepted at version 2026-12-03T20:41:16.236515130Z, the 3 records of `edge-direction-repair.json`, with the candidate words and "To confirm" choices below. The edit list (`edge-edits.json`, drawn by `edge-edits-generator.py`) is applied in place by the migration and drawn again at the plan's Task 39. `check citations` stayed at 21 lines. What follows is the draft as it was agreed.
 
 Third draft, 2026-12-03 (UTC), of the first of three proposals (`rework.org`, e7fa076, a8e5f4c), revised under the record keeper's answers of the same day (a8723b1, f52063e, 61fc9c3, 7813e0c, c3a7def): bring the standing records into the direction table, before the block record and the four terms. It states the record keeper's decisions in `rework.org`: "Every record is a hub, and edges flow in one direction, outwards from the use case"; the table (as revised in e7fa076 and 61fc9c3); "A record of any category may also cite records of its own category"; "No edges form a loop anywhere in the graph"; and "The repair is done in place, in the one-time migration, as the renumbering is".
 
