@@ -57,7 +57,7 @@ Read before executing any task, in this order, with `cd recs_db && ./recs-db sho
 8. `ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions` — the migration.
 9. The business rules the write rules hold: `BR-20261202-73pr: A successor replaces only a standing record`, `BR-20261202-74at: A proposal retires only a standing record`, `BR-20261202-f4mf: A proposal is accepted or abandoned once`, `BR-20261202-fkdw: A record a revision removes from its proposal is abandoned`, `BR-20261202-g84g: A proposed record belongs to one proposal`, `BR-20261202-w20k: A proposal has a title`, `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`, `BR-20261202-ar64: No citation joins a missing record or section`, `BR-20261202-dewm: Only a proposed or an accepted record changes status`, `BR-20261202-ew84: One status change per record per record change`.
 10. The UI records whose replies the refusal rows must be able to fill: `UI-20261202-nw6q: The reply that tells the record keeper a record no longer stands`, `UI-20261202-q8av: The reply that tells the record keeper the proposal is already accepted or abandoned`, `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change`, `UI-20261202-nw1z: The reply that shows a proposal`.
-11. `rework.org`, "Actors", the paragraph after "Retiring goes through a proposal", to its end (the 2026-12-02 additions: one bounded context per term, a term with none refused, Core domain).
+11. `rework.org`, "Actors", the paragraph after "Retiring goes through a proposal", to its end (the 2026-12-02 additions: one bounded context per term, a term with none refused, Core domain, and the answers to this plan's two questions, commits c3e3a99 and da4a4a6).
 12. The design, `rework-material/drafts/service/proposal-node-design.md`, for the implementation-level choices; where it and `rework.org` disagree, `rework.org` wins.
 
 ## Cataloged-Text Ordering
@@ -69,79 +69,20 @@ No task writes text a UI record holds. The UI records above hold the agent's rep
 Some tasks wait on the record keeper. Each gated task says so in its heading; do not start it until the gate is open.
 
 - **Gate A — the I/O format spoke.** The form of the proposal file recs-db reads and writes, and of the review file it writes, is an I/O format spoke (`rework.org`, 2026-12-02), not yet drafted. Task 1 drafts it and brings it to the record keeper. Tasks 32, 33 and 34 wait on its acceptance.
-- **Gate B — the bounded-context rules in the records.** "A term is never linked to two bounded contexts", "a term that belongs to no bounded context is refused" and "the recs files ship with a bounded context named Core domain" are decided in `rework.org` (2026-12-02) and held by no record; `a_term_belongs_to_one_bounded_context.cypher` (43a620b) was built without one. Task 2 drafts the record. Tasks 41 and 42 wait on it, and on Questions 1 and 2.
+- **Gate B — the bounded-context rules in the records.** "A term is never linked to two bounded contexts" and "a term that belongs to no bounded context is refused" are decided in `rework.org` (2026-12-02) and held by no record; `a_term_belongs_to_one_bounded_context.cypher` (43a620b) was built without one. Task 2 drafts the record. Task 41 waits on it.
 - **Gate C — the titles of the migrated proposals.** `A proposal has a title` holds for the 84 proposals the migration writes; no record gives their titles. Task 38 brings candidate titles to the record keeper; Task 40 waits on their agreement.
 - **Gate D — the record keeper's go for the real migration** (Task 40), after the dry run (Task 39) is shown to them.
 
-Order: Parts 1–4 in sequence; Tasks 28–31 after Task 27; Tasks 35–37 after Task 27; Tasks 38–40 after Task 37. Tasks 32–34 may land before or after Task 40, whenever Gate A opens; until then recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Tasks 41–42 come after Task 40, in a worktree of their own.
+Order: Parts 1–4 in sequence; Tasks 28–31 after Task 27; Tasks 35–37 after Task 27; Tasks 38–40 after Task 37. Tasks 32–34 may land before or after Task 40, whenever Gate A opens; until then recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Task 41 comes after Task 40, in a worktree of its own.
 
-## Questions for the record keeper (not decided here)
+## Settled by the record keeper
 
-Brought back to the foreman; neither is decided by this plan. Tasks 41 and 42 wait on them.
+The plan's two questions are answered in `rework.org` (2026-12-02, commits c3e3a99 and da4a4a6):
 
-### Question 1. Does the service write Core domain into an empty store, or does setting up the recs files propose it?
+- **Question 1, (b).** Setting up the recs files proposes Core domain as a new project's first proposal, and the record keeper agrees to it. The service writes no record of its own accord.
+- **Question 2, closest to (b).** The agent places each term, never the service. Drafting a term, the agent asks the record keeper whether it is a new term and, if so, whether it goes into Core domain or needs a new bounded context, and writes the term's edge into the proposal file as answered. While the bounded context is still called Core domain, the agent reminds the record keeper to give it a better name.
 
-No use case holds it: setting up a project's recs files has no use case yet (`rework-material/todo.md`, "Later": "Setup use case").
-
-`ADR-20261202-tce7 §Decision: Each term and each bounded context is a record of its own`
-- §Decision: each bounded context is a record of its own kind, prefix BC; each term is linked to its bounded context by an edge
-
-`ADR-20261202-09ta §Decision: Hold each proposal as a node that links the records it proposes and the accepted records it would retire`
-- §Decision: a proposal links the records it proposes, and is agreed to or abandoned whole, under one version
-
-`UC-20261202-gpn4: Change the standing records`, its minimal guarantee:
-```
-Whatever the outcome, the standing records are exactly those the record keepers agreed to.
-```
-
-`rework.org` (2026-12-02): "To bootstrap, the recs files ship with a bounded context named Core domain, and terms go into it by default while the record keeper does not yet know their bounded contexts."
-
-The situation: a term with no bounded context is refused, so an empty store needs a bounded context before its first term. No record says whether Core domain enters a new store as a record the service writes when it opens an empty store, or as a proposal that setting up the recs files makes and the record keeper agrees to.
-
-```
-The one where Ola starts the records of a new project
-Rule: A term that belongs to no bounded context is refused.
-Given Ola's new project has an empty records database
-  And the options are:
-      (a) the service writes BC-1 "Core domain", Accepted, the first time it opens an empty records database, with no proposal the record keeper agreed to
-      (b) setting up the recs files proposes BC-1 "Core domain" as TRF-1, and Ola agrees to it
-When Ola proposes her first term, "Quote", as TRF-2 on 3 December
-Then (a) "Quote" joins BC-1; Core domain stands though no record keeper agreed to it
-   | (b) "Quote" joins BC-1; Core domain stands since Ola agreed to TRF-1
-```
-
-Question: at the Given, (a) or (b)?
-
-### Question 2. Does a term go into Core domain by default in the service, or does the agent write its edge?
-
-We are in `UC-20261202-gwsw §6: Create a proposal`, and `UC-20261202-n4ej §2a3: Draft a record in its category's form`.
-- §6: the agent proposes the record, with a successor for each record that holds an invalidated sentence
-- §2a3: the agent drafts the term's ubiquitous language record into the proposal
-
-`ADR-20261202-0v53 §Decision: Send each record change as its smallest unique representation`
-- §Decision: recs-db sends each record change to the service as the smallest unique representation of that change
-
-`ADR-20261202-3j3g §Consequences: Ship the recs files as skills`
-- §Consequences: the skills recommend, and only the write rules bind
-
-`rework.org` (2026-12-02): "A term that belongs to no bounded context is refused"; "terms go into it [Core domain] by default while the record keeper does not yet know their bounded contexts".
-
-The situation: the default placement and the refusal meet on the same term. If the service places a term with no edge, the refusal reaches only a store with no Core domain; if the agent writes the edge, the refusal reaches every term sent without one.
-
-```
-The one where Ola's term names no bounded context
-Rule: A term that belongs to no bounded context is refused.
-Given BC-1 "Core domain" stands
-  And Ola asks for the term "Quote" without saying where it belongs
-  And the options are:
-      (a) the service links a term sent with no BELONGS_TO edge to Core domain
-      (b) the agent writes the term's edge to Core domain into the proposal file
-When the agent proposes "Quote" in TRF-5
-Then (a) the service links "Quote" to BC-1; a file with no edge is never refused while Core domain exists
-   | (b) "Quote" is sent with its edge to BC-1; a file the record keeper wrote by hand with no edge is refused
-```
-
-Question: at the Given, (a) or (b)?
+So the service only refuses a term with no bounded context (Task 41), switched on once the migration has linked every standing term. It never links a term to a bounded context and never writes Core domain.
 
 ## Also open (one line each; not framed)
 
@@ -156,6 +97,8 @@ Question: at the Given, (a) or (b)?
 - The sweep of "stamp" to "version" in the existing code (`RecsService.Stamp`, `$stamp` in the existing rule files, "stamp" in test names) goes through `recs-writing-records` at the record keeper's direction. This plan adds `version` beside it and passes both `stamp` and `version` to the rules.
 - Sweeps of old identifiers outside the store (`ADR-20261202-2ay3 §Consequences`).
 - Redrafting Supersede and Retire, the skills, and AGENTS.md.
+- Core domain's proposal when the recs files are set up: the setup use case (`rework-material/todo.md`, "Later") and the skills.
+- The agent's question of where a new term goes, and its reminder to rename Core domain: the skills, and a successor of `UC-20261202-n4ej §2a3: Draft a record in its category's form`.
 
 ## Conventions for every task
 
@@ -197,11 +140,11 @@ The service side of this plan takes the payload of Task 5 whatever the file's fo
 
 **Step 3:** Bring it to the record keeper with its invalidated sentences. On agreement, propose and accept it through the current service (before Task 40), or through the migrated one (after), as the foreman judges with the record keeper. Gate A opens when it stands.
 
-### Task 2: Draft the bounded-context business rule (foreman; opens Gate B with Questions 1 and 2)
+### Task 2: Draft the bounded-context business rule (foreman; opens Gate B)
 
 **Records:** `ADR-20261202-tce7: Each term and each bounded context is a record of its own`; `rework.org` (2026-12-02).
 
-Not an executor's task. After the record keeper answers Questions 1 and 2, the foreman drafts with `recs-writing-records` the business rule(s) for: a term belongs to exactly one bounded context; a term with none is refused; Core domain, as the answers place it. Gate B opens when they stand.
+Not an executor's task. The foreman drafts with `recs-writing-records` the business rule(s) for: a term belongs to exactly one bounded context; a term with none is refused. The rule binds what the service is sent; it places no term and writes no bounded context (see "Settled by the record keeper"). Gate B opens when it stands.
 
 ---
 
@@ -3576,7 +3519,7 @@ EOF
 
 ## Part 7 — After the migration
 
-### Task 41: Refuse a term with no bounded context (waits on Gate B, Questions 1 and 2)
+### Task 41: Refuse a term with no bounded context (waits on Gate B and Task 40)
 
 **Records:** the business rule of Task 2 (cite it by its record name once it stands); `ADR-20261202-tce7 §Decision`; `rework.org` (2026-12-02: "A term that belongs to no bounded context is refused"; switched on once the migration has linked every standing term, which Task 40 did).
 
@@ -3584,7 +3527,7 @@ EOF
 - Create: `service/priv/rules/<snake case of the business rule's title>.cypher`
 - Create: its test under `service/test/rules/`
 - Modify: `service/test/rules/a_term_belongs_to_one_bounded_context_test.exs` ("takes a term with no bounded context" becomes its refusal)
-- Modify: every test that proposes a `UL` draft with no `BELONGS_TO`, as the answers to Questions 1 and 2 shape the fixture (a bounded context proposed in the same proposal, or Core domain present).
+- Modify: every test that proposes a `UL` draft with no `BELONGS_TO`: give the draft a `BELONGS_TO` edge to a `BC` draft proposed by handle in the same proposal, or to a `BC` record already standing in the test's store. No test relies on the service placing a term.
 
 **Step 1: Write the failing tests**
 
@@ -3612,17 +3555,11 @@ RETURN t.id AS record
 ORDER BY record
 ```
 
-If Question 2 is answered (a), the default placement is written by the service before the rules run, and the rule fires only where no Core domain stands; the test of the refusal then runs on a store with no Core domain.
+The service writes no `BELONGS_TO` edge of its own; the rule refuses every term sent without one, whether or not a Core domain stands.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 182 tests, 0 failures (180 + 2).
 
 **Step 5: Commit** with a message citing the business rule's record name and `ADR-20261202-tce7`.
-
-### Task 42: Core domain (waits on Gate B, Questions 1 and 2)
-
-**Records:** the business rule of Task 2; the answers to Questions 1 and 2.
-
-Planned once they are answered: under Question 1 (a), `RecsService.Schema.ensure/1` writes Core domain into an empty store, with its test on a fresh store; under (b), the setting-up of the recs files proposes it, and this task is the skills' (not this plan's). Under Question 2 (a), `RecsService.Proposals.write/3` links each `UL` record that carries no `BELONGS_TO` to the standing Core domain before the rules run; under (b), nothing in the service changes and the agent writes the edge.
 
 ---
 
