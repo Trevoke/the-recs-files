@@ -109,6 +109,8 @@ always reaches back to the vision and the stakeholders' interests.
 
 - A record's files (rework.org, 2026-12-03): the service keeps raster images in a directory beside the store, named by content hash; recs-db sends a file with its proposal. Needs its IO record (how a proposal file and a record name a file) and a service card; backup and clone copy the directory as a step of their own, including the plan's Task 40 backup.
 
+- Next after the I/O change: the data description of a proposal, its JSON's I/O record, and the data description text form drawn from it (rework.org, 2026-12-03).
+
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
   clarification and retires three records. Take it as a change of its own,
