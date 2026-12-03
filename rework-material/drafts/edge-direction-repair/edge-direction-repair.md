@@ -1,6 +1,6 @@
 # Bring the standing records into the direction rules, in place, in the migration
 
-Second draft, 2026-12-03 (UTC), of the first of three proposals (`rework.org`, e7fa076, a8e5f4c), revised under the record keeper's answers of the same day (a8723b1, f52063e, 61fc9c3): bring the standing records into the direction table, before the block record and the four terms. It states the record keeper's decisions in `rework.org`: "Every record is a hub, and edges flow in one direction, outwards from the use case"; the table (as revised in e7fa076 and 61fc9c3); "A record of any category may also cite records of its own category"; "No edges form a loop anywhere in the graph"; and "The repair is done in place, in the one-time migration, as the renumbering is".
+Third draft, 2026-12-03 (UTC), of the first of three proposals (`rework.org`, e7fa076, a8e5f4c), revised under the record keeper's answers of the same day (a8723b1, f52063e, 61fc9c3, 7813e0c, c3a7def): bring the standing records into the direction table, before the block record and the four terms. It states the record keeper's decisions in `rework.org`: "Every record is a hub, and edges flow in one direction, outwards from the use case"; the table (as revised in e7fa076 and 61fc9c3); "A record of any category may also cite records of its own category"; "No edges form a loop anywhere in the graph"; and "The repair is done in place, in the one-time migration, as the renumbering is".
 
 Nothing here is a record change. It was proposed and accepted into a throwaway store only (see "Dry run"). Beside this file:
 - `edge-direction-repair.json`: the three records of the proposal.
@@ -18,37 +18,7 @@ Count: 2 BR, 1 ADR; 2 new, 1 successor.
 
 ## Open
 
-### The question: does a bounded context's text use the terms that belong to it?
-
-We are in `UC-20261202-n4ej §2: Draft a record in its category's form`.
-- §2: the agent drafts the record in its category's form
-
-`BC-20261202-rngh: Record management` reads:
-```
-The bounded context of record changes and of sweeping words through a project.
-```
-It uses `UL-20261202-x1rd: Record change` and `UL-20261015-hw61: Sweep`, and `UL-20261202-x1rd: Record change` belongs to it. Likewise, `BC-20261202-rjt8: Proposal context` uses `UL-20261202-za86: Proposal`, which belongs to it, and `BC-20261202-s3d6: Record realization` uses `UL-20261015-0twc: Record`.
-
-`rework.org`: the table gives a bounded context no category to point to ("UL → BC"; 61fc9c3), no edges form a loop (50821a3), and "A record whose text uses a term has a USES edge to it" (602519a).
-
-The situation: a bounded context's text says what it is about in the words of the terms that belong to it. 602519a gives it a USES edge to each, while the table gives it none. Together with each term's link to its bounded context, the USES edges make two loops: Record management, Record change and Version; and Proposal context and Proposal. These 4 USES edges are all that is left of the repair outside features and user workflows.
-
-The one where Mara redefines Record change after the migration
-Before the migration, `BC-20261202-rngh` uses `Record change` and `Sweep`, and `Record change` belongs to `BC-20261202-rngh`.
-
-Under a bounded context that uses no term:
-1. The migration drops the four USES edges, and each bounded context keeps its text.
-2. On 4 December Mara proposes a successor of `Record change`.
-3. `recs-db cited-by` on `Record change` does not list Record management. Its text still says "record changes", and no edge leads the agent to read it.
-
-Under a bounded context whose text names no term:
-1. The migration rewrites each bounded context's text in words no term defines, e.g. Record management as "The bounded context of how a project's records are written and kept", and drops the four USES edges.
-2. On 4 December Mara proposes a successor of `Record change`.
-3. Nothing in Record management's text speaks of record changes, so nothing there can go stale. Record management is still found from `Record change` by its BELONGS_TO edge.
-
-Question: at step 1, does a bounded context keep its text and lose its USES edges, or is its text reworded so it uses no term?
-
-Recommendation: reword the text. Then 602519a and the table both hold, and the term's BELONGS_TO edge is the one link between them.
+No question stops this draft. Each decision the repair needed is in `rework.org`, the last of them c3a7def: a bounded context is described by its purpose, in words no term defines, and the record keeper agreed the three wordings.
 
 Also open (one line each; not framed):
 - For proposal (2): its successor of `IO-20261203-gkx5` drops the "Used by" section name and the used_by field (a8723b1). If proposal (2) stands before the migration, the wfrx and Used by entries of the edit list apply to records it has superseded, and Task 39 draws them against its successors instead.
@@ -61,7 +31,7 @@ Also open (one line each; not framed):
 - **The rule's own edges.** The rules cite nothing but terms, and their examples name only made-up records (7813e0c).
 - **Features and user workflows** stand outside the rule: they keep the citations it forbids until records of other categories replace them (listed under "Left as they are").
 - **The ADR successor** names neither business rule, since an architectural decision points only to architectural decisions and terms. It drops its two USES of bounded contexts and keeps the text that names them. It keeps its three citations from §Consequences (`ADR-20261128-zvqv`, `ADR-20261128-agq7`, `ADR-20261202-3v8t`): it rests on those decisions, which it names as the ones it departs from.
-- **Text changes go in the edit list, in place,** with the edges: every sentence that changes with a dropped citation, the "Used by" sections, the user interfaces' served steps and citation sentences, and the definition of `UL-20261202-vjda: Version`. None takes a successor. `Version` is a term whose definition changes in place ("The time a record change is written, shared by every record and status change in it." becomes "The time a set of record and status changes is written together."), as f52063e words it.
+- **Text changes go in the edit list, in place,** with the edges: every sentence that changes with a dropped citation, the "Used by" sections, the user interfaces' served steps, citation sentences and sample output, the definition of `UL-20261202-vjda: Version`, and the three bounded contexts' descriptions. None takes a successor. `Version` is a term whose definition changes in place ("The time a record change is written, shared by every record and status change in it." becomes "The time a set of record and status changes is written together."), as f52063e words it.
 - **The user interface rewrites.** Each one removes the "Presents" paragraph and every sentence and example line that names a use case step. The cases a step told apart are kept by what happened instead:
   - `UI-20261202-nw6q`: "Where the record keeper's change was being proposed" / "Where it was already proposed";
   - `UI-20261202-rce8`: "Where the change was a proposal being made" / "Where it was a revision or an acceptance".
@@ -82,6 +52,7 @@ Also open (one line each; not framed):
   - a user interface's "Presents" line.
   It drops a citation with no allowed reverse, or whose reverse already stands.
 - **Edges dropped with their text kept.** `UC-20261202-gpn4` var 1 keeps its text, which names the use cases still to be drafted. `ADR-20261202-09ta` keeps "in the proposal context". `UC-20261202-kcn4 §1a` keeps "A review has just shown the proposal: continue at 3" (f52063e).
+- **The bounded contexts.** Each of the three takes the record keeper's wording verbatim (c3a7def), in place, and drops its USES of terms, so a bounded context cites nothing. `BR-20261203-f00j` needs no change for it: its rule line already ends "a bounded context to no other category", and its examples name no bounded context. The citations of the bounded contexts by terms (BELONGS_TO) and by `ADR-20261202-09ta`'s text stay as they are.
 - **wfrx.** `IO-20261203-wfrx` drops its citation of `IO-20261203-7jmf` with three sentences. Until proposal (2)'s block record stands, it no longer says where a block and a name are defined.
 - **Which records the list covers.** The edit list is drawn against the standing records of 2026-12-03, and Task 39 draws it again against the store it migrates.
 
@@ -194,7 +165,7 @@ the categories forbid until records of other categories replace it.
 
 ## The edit list (`edge-edits.json`)
 
-Drawn from the standing store of 2026-12-03, under the table as revised in 61fc9c3 and the answers of a8723b1 and f52063e. `ADR-20261202-2ay3`'s own two forbidden citations go with its successor and are not in the list. In all: 55 citations dropped, 28 added, 3 fields removed, and 36 text changes, each given exactly in the file.
+Drawn from the standing store of 2026-12-03, under the table as revised in 61fc9c3 and the answers of a8723b1 and f52063e. `ADR-20261202-2ay3`'s own two forbidden citations go with its successor and are not in the list. In all: 59 citations dropped, 28 added, 3 fields removed, and 39 text changes, each given exactly in the file.
 
 **Reversed** (the table; 15 forbidden citations dropped, 18 written the other way):
 - I/O format → use case step becomes the step citing the I/O format:
@@ -250,16 +221,22 @@ Drawn from the standing store of 2026-12-03, under the table as revised in 61fc9
   - "; name as IO-20261203-7jmf gives it" becomes "; name the handle or identifier of a data description";
   - ", as IO-20261203-7jmf gives;" becomes ";".
 
+**A bounded context is described by its purpose and uses no term** (c3a7def; 4 USES dropped, 3 texts replaced with the record keeper's wordings, verbatim):
+- `BC-20261202-rjt8: Proposal context`: "The bounded context of making, revising, agreeing to and abandoning proposals." becomes "Gives the people who decide what a project holds true one place to put forward a set of changes to it, rework that set, and approve or drop it whole."; its USES of `UL-20261202-za86: Proposal` goes.
+- `BC-20261202-rngh: Record management`: "The bounded context of record changes and of sweeping words through a project." becomes "Keeps what a project has decided, defined and required written down and current, and carries a changed word into every place that uses it."; its USES of `UL-20261202-x1rd: Record change` and `UL-20261015-hw61: Sweep` go.
+- `BC-20261202-s3d6: Record realization`: "The bounded context of taking a project from brainstorming to a realization of its records, and of checking that realization against them." becomes "Takes a project from first ideas to working software, and checks that the software does what the project has written down."; its USES of `UL-20261015-0twc: Record` goes.
+
 **Dropped, no reverse needed** (the table; 6):
 - `IO-20261203-gt7r` → `UI-20261203-wc6q`, which cites it already.
 - `UI-20261202-nw6q` → `BR-20261202-73pr` and `UI-20261202-q8av` → `BR-20261202-f4mf`: each rule cites its user interface already.
 - `ADR-20261202-09ta` → `BC-20261202-rjt8`.
 - `UC-20261202-gpn4` var 1 → `UW-20261014-wewg` and `UW-20261014-zb7e`.
 
-**What the list leaves**, by its simulation on the standing graph (every drop names a standing edge):
-- 16 forbidden citations: the 4 USES of the bounded contexts (the question), and 12 from features and user workflows.
-- 3 loops: Record management with Record change and Version, and Proposal context with Proposal (both the question); and the two user workflows.
-- None of the five user interfaces' new texts names a use case step or a feature.
+**What the list leaves**, by its simulation on the standing graph (every drop names a standing edge, every old text is found exactly once in its record):
+- 12 forbidden citations, all from features and user workflows: 11 from user workflows, 1 from a feature.
+- 1 loop: the two user workflows.
+- Nothing else: every record of the categories still drafted holds the table and lies on no loop.
+- No example in the five user interfaces names a real identifier or prefix, a use case step or a feature.
 
 ## Left as they are: features and user workflows
 
@@ -284,10 +261,10 @@ Run 2026-12-03 (UTC) on a fresh throwaway store in the session's scratchpad; the
 The change would be applied; nothing was written.
 exit 0
 == propose
-Applied at 2026-12-03T20:33:11.775124589Z
+Applied at 2026-12-03T20:37:36.216724656Z
 exit 0
 == accept
-Applied at 2026-12-03T20:33:11.952174294Z
+Applied at 2026-12-03T20:37:36.393997301Z
 exit 0
 == check citations after: exit 1 (21 lines)
 identical
@@ -315,4 +292,5 @@ None is written into a standing record before the record keeper agrees to it.
 - "Edit list", for the migration's input beside the pairs file.
 - In the rewritten user interfaces: "Where the record keeper's change was being proposed", "Where it was already proposed", "Where the change was a proposal being made", "Where it was a revision or an acceptance".
 - The made-up prefix EX, used for every record the user interfaces' examples name (EX-1 to EX-14), and their library titles ("Renew a loan", "A loan is renewed at most twice", "Serve the catalogue over HTTP", …). No category uses EX.
+- Not candidates: the three bounded contexts' descriptions, which the record keeper agreed word for word (c3a7def).
 - `Version`'s new definition: "The time a set of record and status changes is written together" (f52063e's words).

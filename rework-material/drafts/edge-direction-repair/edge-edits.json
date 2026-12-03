@@ -1106,5 +1106,63 @@
   ],
   "why": "no text form cites the record-in-a-file record, which cites it",
   "decision": "rework.org d923dba (the record-in-a-file record cites each text form, and no text form cites it back)"
+ },
+ {
+  "record": "BC-20261202-rjt8",
+  "action": "drop",
+  "rel": "USES",
+  "to": "UL-20261202-za86",
+  "sections": [],
+  "from": null,
+  "text": [
+   {
+    "old": "The bounded context of making, revising, agreeing to and abandoning proposals.",
+    "new": "Gives the people who decide what a project holds true one place to put forward a set of changes to it, rework that set, and approve or drop it whole."
+   }
+  ],
+  "why": "a bounded context points to nothing; its text is reworded by its purpose and uses no term",
+  "decision": "rework.org c3a7def (a bounded context is described by its purpose and uses no term)"
+ },
+ {
+  "record": "BC-20261202-rngh",
+  "action": "drop",
+  "rel": "USES",
+  "to": "UL-20261015-hw61",
+  "sections": [],
+  "from": null,
+  "text": [
+   {
+    "old": "The bounded context of record changes and of sweeping words through a project.",
+    "new": "Keeps what a project has decided, defined and required written down and current, and carries a changed word into every place that uses it."
+   }
+  ],
+  "why": "a bounded context points to nothing; its text is reworded by its purpose and uses no term",
+  "decision": "rework.org c3a7def (a bounded context is described by its purpose and uses no term)"
+ },
+ {
+  "record": "BC-20261202-rngh",
+  "action": "drop",
+  "rel": "USES",
+  "to": "UL-20261202-x1rd",
+  "sections": [],
+  "from": null,
+  "why": "a bounded context points to nothing; its text is reworded by its purpose and uses no term",
+  "decision": "rework.org c3a7def (a bounded context is described by its purpose and uses no term)"
+ },
+ {
+  "record": "BC-20261202-s3d6",
+  "action": "drop",
+  "rel": "USES",
+  "to": "UL-20261015-0twc",
+  "sections": [],
+  "from": null,
+  "text": [
+   {
+    "old": "The bounded context of taking a project from brainstorming to a realization of its records, and of checking that realization against them.",
+    "new": "Takes a project from first ideas to working software, and checks that the software does what the project has written down."
+   }
+  ],
+  "why": "a bounded context points to nothing; its text is reworded by its purpose and uses no term",
+  "decision": "rework.org c3a7def (a bounded context is described by its purpose and uses no term)"
  }
 ]
