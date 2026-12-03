@@ -103,6 +103,8 @@ always reaches back to the vision and the stakeholders' interests.
 - Service: a term linked to a second bounded context is refused (43a620b).
 - A term with no bounded context is refused (rework.org, 2026-12-02): a write rule switched on by the migration, once every standing term is linked. A new project's store starts with the bounded context Core domain, terms going into it by default. The agent asks, for each term it drafts, whether it is new and whether it goes into Core domain or a new bounded context, and reminds the record keeper to rename Core domain while it keeps that name (rework.org, plan question 2): a successor of `UC-20261202-n4ej: Draft a record in its category's form` §2a3, and the skills.
 
+- recs-db's printed output needs a UI record (knowledge base, `published-cli-output-guidance-*`): refusals go to stdout, exit 1 has several meanings, diagnostics lack a `recs-db:` prefix, `--json` failures are plain text, empty results are uneven, and a refusal names no next step.
+
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
   clarification and retires three records. Take it as a change of its own,

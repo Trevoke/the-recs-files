@@ -1,0 +1,489 @@
+#+TITLE: Published CLI output guidance puts the result on stdout and each diagnostic on stderr, gives each failure its exit status, and keeps a stable format for scripts apart from the one for people
+#+STARTUP: overview
+
+*What it establishes.* Seven published sources on what a command-line
+tool prints, from clig.dev, the GNU Coding Standards, POSIX.1-2024, Git,
+GitHub's =gh=, =kubectl= and Cargo, agree on the structure of a command's
+output. A command has three channels, and each source says what goes on
+which: the result on standard output, every diagnostic on standard error,
+and the outcome in the exit status. POSIX describes each utility's output
+under the headings STDOUT, STDERR, EXIT STATUS and CONSEQUENCES OF ERRORS,
+and gives a line's form as a =printf=-style template with named slots
+(="%d %d %d %s\n", <newlines>, <words>, <bytes>, <file>=). GNU gives a
+diagnostic's form, =program: message=, lowercase after the prefix and with
+no final period. The exit status is a list of values, each with the
+situation it reports, and a "nothing found" result can have a value of its
+own (POSIX =grep=: 0 selected, 1 none, >1 an error). The same result is
+given twice, once for people and once for scripts: the human form may
+change from release to release, and the machine form (Git's porcelain and
+plumbing, =gh --json=, =kubectl -o json=, Cargo's JSON messages) is
+promised stable, is selected by a flag, and is described field by field.
+clig.dev adds what the human form says: what a change of state did, and
+what to run next. The last section writes three UI records in this
+project's shape for an invented library CLI. How a format is specified
+field by field is in
+[[./published-format-specifications-give-the-grammar-what-each-field-means-what-a-reader-must-do-with-it-and-examples.org][Published format specifications give the grammar, what each field means, what a reader must do with it, and examples]],
+and how a presentation is tied to its situation and its words given as a
+template with an example is in
+[[./published-ui-specifications-tie-each-presentation-to-the-situation-it-serves-and-give-its-words-as-a-template-with-an-example.org][Published UI specifications tie each presentation to the situation it serves and give its words as a template with an example]].
+
+*On the sources.* A web retrieval of 2026-12-02. Every page was fetched
+with =curl= and quoted from the saved copy, exactly: HTML through a =w3m=
+text dump, Git's manual pages as their AsciiDoc source. clig.dev is
+CC BY-SA 4.0 (the licence of its repository, =cli-guidelines/cli-guidelines=;
+the page itself states none); the GNU Coding Standards (last updated
+April 27, 2026) are under the GNU Free Documentation License 1.3; POSIX.1-2024
+is © The IEEE and The Open Group and is excerpted; Git's documentation is
+GPL-2.0; Kubernetes documentation is CC BY 4.0; the Cargo Book is MIT or
+Apache-2.0; the =gh= manual is © GitHub and is excerpted. A first
+attempt at the Cargo page's Markdown source, at its old repository path,
+returned 404; the published HTML page was used. The analysis under each
+item is this entry's.
+
+* clig.dev: the result to stdout, messages to stderr, and a non-zero exit status for each important failure
+
+Prasad, Firshman, Tashian and Parish, "Command Line Interface Guidelines",
+clig.dev, "The Basics":
+
+#+begin_quote
+Return zero exit code on success, non-zero on failure. Exit codes are how scripts determine whether a program succeeded or failed, so you should report this correctly. Map the non-zero exit codes to the most important failure modes.
+
+Send output to stdout. The primary output for your command should go to stdout. Anything that is machine readable should also go to stdout—this is where piping sends things by default.
+
+Send messaging to stderr. Log messages, errors, and so on should all be sent to stderr. This means that when commands are piped together, these messages are displayed to the user and not fed into the next command.
+#+end_quote
+
+- Three channels, each with one job: the result (stdout), what the
+  program says about the run (stderr), and whether it succeeded (the exit
+  status).
+- The exit codes are mapped to "the most important failure modes", so a
+  script can tell them apart without reading any text.
+
+* clig.dev: the human form first, a machine form on a flag, and the human form free to change
+
+clig.dev, "Output":
+
+#+begin_quote
+Human-readable output is paramount. Humans come first, machines second. The most simple and straightforward heuristic for whether a particular output stream (stdout or stderr) is being read by a human is whether or not it’s a TTY.
+#+end_quote
+
+#+begin_quote
+Display output as formatted JSON if --json is passed. JSON allows for more structure than plain text, so it makes it much easier to output and handle complex data structures.
+#+end_quote
+
+#+begin_quote
+If human-readable output breaks machine-readable output, use --plain to display output in plain, tabular text format for integration with tools like grep or awk.
+#+end_quote
+
+and "Future-proofing":
+
+#+begin_quote
+Changing output for humans is usually OK. The only way to make an interface easy to use is to iterate on it, and if the output is considered an interface, then you can’t iterate on it. Encourage your users to use --plain or --json in scripts to keep output stable (see Output).
+#+end_quote
+
+- One result, two forms: the default for a person, and =--json= (or
+  =--plain=, one record per line) for a script.
+- The two carry different promises: the human form may change, the
+  machine form is the interface a script depends on.
+
+* clig.dev: on success, say briefly what changed; on an error, what happened and what to do
+
+clig.dev, "Output":
+
+#+begin_quote
+Display output on success, but keep it brief.
+#+end_quote
+
+#+begin_quote
+If you change state, tell the user. When a command changes the state of a system, it’s especially valuable to explain what has just happened, so the user can model the state of the system in their head—particularly if the result doesn’t directly map to what the user requested.
+#+end_quote
+
+#+begin_quote
+Suggest commands the user should run. When several commands form a workflow, suggesting to the user commands they can run next helps them learn how to use your program and discover new functionality.
+#+end_quote
+
+#+begin_quote
+By default, don’t output information that’s only understandable by the creators of the software.
+#+end_quote
+
+and "Errors":
+
+#+begin_quote
+Catch errors and rewrite them for humans. If you’re expecting an error to happen, catch it and rewrite the error message to be useful. Think of it like a conversation, where the user has done something wrong and the program is guiding them in the right direction. Example: “Can’t write to file.txt. You might need to make it writable by running ‘chmod +w file.txt’.”
+#+end_quote
+
+#+begin_quote
+Consider where the user will look first. Put the most important information at the end of the output.
+#+end_quote
+
+- A state change is reported by the state it left: what is now true, not
+  only that it worked.
+- An error names what happened and the way on, as GOV.UK's "Describe what
+  has happened and tell them how to fix it" does for a web form.
+- What only the authors can read (a raw response, a traceback) is left
+  out by default.
+
+* GNU Coding Standards: a diagnostic is "program: message", lowercase, with no final period
+
+GNU Coding Standards, §4.4 "Formatting Error Messages":
+
+#+begin_quote
+Error messages from other noninteractive programs should look like this:
+
+program:sourcefile:lineno: message
+
+when there is an appropriate source file, or like this:
+
+program: message
+
+when there is no relevant source file.
+#+end_quote
+
+#+begin_quote
+The string message should not begin with a capital letter when it follows a program name and/or file name, because that isn’t the beginning of a sentence. (The sentence conceptually starts at the beginning of the line.) Also, it should not end with a period.
+#+end_quote
+
+and §4.8, "Standards for Command Line Interfaces":
+
+#+begin_quote
+All programs should support two standard options: ‘--version’ and ‘--help’.
+#+end_quote
+
+- The diagnostic's form is a template with slots, and its leading slots
+  say where the problem is (the program, then the file and line), so a
+  reader of a mixed stream of messages, or an editor, can tell whose it is
+  and jump to it.
+- The case and punctuation of the message are rules, stated once for every
+  message, as a style guide entry would.
+
+* POSIX: a utility's output described under STDOUT, STDERR, EXIT STATUS and CONSEQUENCES OF ERRORS
+
+POSIX.1-2024, XCU §1.4 "Utility Description Defaults":
+
+#+begin_quote
+The STDOUT section completely describes the standard output of the utility.
+#+end_quote
+
+#+begin_quote
+Default Behavior: When this section is listed as "The standard error shall be used only for diagnostic messages.", it means that, unless otherwise stated, the diagnostic messages shall be sent to the standard error only when the exit status indicates that an error occurred and the utility is used as described by this volume of POSIX.1-2024.
+#+end_quote
+
+#+begin_quote
+The EXIT STATUS section describes the values the utility shall return to the calling program, or shell, and the conditions that cause these values to be returned.
+#+end_quote
+
+#+begin_quote
+The CONSEQUENCES OF ERRORS section describes the effects on the environment, file systems, process state, and so on, when error conditions occur. It does not describe error messages produced or exit status values used.
+#+end_quote
+
+and, among the defaults for that section:
+
+#+begin_quote
+A diagnostic message shall be written to standard error whenever an error condition occurs.
+#+end_quote
+
+- Every utility's manual page has the same four headings, so the result,
+  the diagnostics, the outcome and what an error leaves behind are each
+  stated, and each in one place.
+- CONSEQUENCES OF ERRORS is apart from the message: what a failure leaves
+  as it was is stated whether or not a message says it.
+
+* POSIX: a line's form as a printf template with named slots, and an exit status for "none found"
+
+POSIX.1-2024, XBD §5 "File Format Notation":
+
+#+begin_quote
+The description of an individual record is as follows:
+
+"<format>", [<arg1>, <arg2>,..., <argn>]
+#+end_quote
+
+=wc=, STDOUT:
+
+#+begin_quote
+By default, the standard output shall contain an entry for each input file of the form:
+
+"%d %d %d %s\n", <newlines>, <words>, <bytes>, <file>
+#+end_quote
+
+#+begin_quote
+If more than one input file operand is specified, an additional line shall be written, of the same format as the other lines, except that the word total (in the POSIX locale) shall be written instead of a pathname and the total of each column shall be written as appropriate.
+#+end_quote
+
+=grep=, EXIT STATUS:
+
+#+begin_example
+     0  One or more lines were selected and the output specified in STDOUT was successfully written to standard output.
+     1  No lines were selected.
+    >1  An error occurred.
+#+end_example
+
+- The output line is a template: fixed characters and named slots, one
+  entry for each thing reported, then the variations of it (a total line,
+  an option that drops a column) each in a sentence.
+- A search that finds nothing is not an error: =grep= gives it a status of
+  its own (1) apart from the errors (>1), so a script can ask "any?"
+  without parsing.
+
+* Git: porcelain for people, subject to change; plumbing and --porcelain for scripts, stable
+
+Git, =Documentation/git.adoc=, "Low-level commands (plumbing)":
+
+#+begin_quote
+The interface (input, output, set of options and the semantics)
+to these low-level commands are meant to be a lot more stable
+than Porcelain level commands, because these commands are
+primarily for scripted use.  The interface to Porcelain commands
+on the other hand are subject to change in order to improve the
+end user experience.
+#+end_quote
+
+=Documentation/git-status.adoc=:
+
+#+begin_example
+`--porcelain[=<version>]`::
+	Give the output in an easy-to-parse format for scripts.
+	This is similar to the short output, but will remain stable
+	across Git versions and regardless of user configuration. See
+	below for details.
+#+end_example
+
+#+begin_example
+`-z`::
+	Terminate entries with _NUL_, instead of _LF_.  This implies
+	the `--porcelain=v1` output format if no other format is given.
+#+end_example
+
+- The same split as clig.dev's, older and in one tool: the human form
+  changes "to improve the end user experience", the scripted form is
+  versioned (=--porcelain=v2=) and promised stable.
+- The machine form says how an entry ends (LF, or NUL with =-z=), so a
+  path with a newline in it cannot break a reader.
+- The short format's template line and field rules are quoted in the
+  format specifications entry.
+
+* gh: plain lines by default, JSON on --json with the fields named, and an exit status per kind of failure
+
+GitHub CLI manual, "gh formatting":
+
+#+begin_quote
+By default, the result of gh commands are output in line-based plain text format. Some commands support passing the --json flag, which converts the output to JSON format.
+#+end_quote
+
+#+begin_quote
+The --json flag requires a comma separated list of fields to fetch. To view the possible JSON field names for a command omit the string argument to the --json flag when you run the command.
+#+end_quote
+
+its first example:
+
+#+begin_example
+# Default output format
+$ gh pr list
+Showing 23 of 23 open pull requests in cli/cli
+
+#123  A helpful contribution          contribution-branch              about 1 day ago
+#124  Improve the docs                docs-branch                      about 2 days ago
+#125  An exciting new feature         feature-branch                   about 2 days ago
+#+end_example
+
+and "gh exit-codes":
+
+#+begin_example
+  • If a command completes successfully, the exit code will be 0
+
+  • If a command fails for any reason, the exit code will be 1
+
+  • If a command is running but gets cancelled, the exit code will be 2
+
+  • If a command requires authentication, the exit code will be 4
+#+end_example
+
+- The human list opens with a line that says what it is and how much of
+  it is shown ("Showing 23 of 23"), then one entry to a line.
+- The JSON form names its fields, and the command lists the names it
+  offers: the fields are the machine interface, not the human columns.
+- Exit codes are stated once for the whole tool, each value a situation,
+  with a note that a command may add its own.
+
+* kubectl: one default human form and named machine forms chosen by -o
+
+Kubernetes documentation, "kubectl", "Formatting output":
+
+#+begin_quote
+The default output format for all kubectl commands is the human readable plain-text format. To output details to your terminal window in a specific format, you can add either the -o or --output flags to a supported kubectl command.
+#+end_quote
+
+four rows of its table:
+
+#+begin_example
+-o json                               Output a JSON formatted API object.
+-o name                               Print only the resource name and nothing else.
+-o wide                               Output in the plain-text format with any additional information. For pods, the node name is included.
+-o yaml                               Output a YAML formatted API object. KYAML is a Kubernetes-specific dialect of YAML, and can be parsed as YAML.
+#+end_example
+
+and "Server-side columns":
+
+#+begin_quote
+This means that for any given resource, the server will return columns and rows relevant to that resource, for the client to print. This allows for consistent human-readable output across clients used against the same cluster, by having the server encapsulate the details of printing.
+#+end_quote
+
+- Each output form has a name and one line saying what it holds; the
+  JSON and YAML forms are the server's own object, so their fields are
+  documented once, in the API.
+- =-o name= is a form for the shell: the identifiers alone, one to a line.
+- Where a client prints what a server answers, the human columns can be
+  decided once, by the server, so two clients print the same thing.
+
+* Cargo: JSON messages one object to a line, a field that says each message's kind, and a message that says the stream has ended
+
+The Cargo Book, "External tools", "JSON messages":
+
+#+begin_quote
+The output goes to stdout in the JSON object per line format. The reason field distinguishes different kinds of messages.
+#+end_quote
+
+and "Information about package structure":
+
+#+begin_quote
+The format is stable and versioned. When calling cargo metadata, you should pass --format-version flag explicitly to avoid forward incompatibility hazard.
+#+end_quote
+
+and "Build finished", with its message:
+
+#+begin_example
+{
+    /* The "reason" indicates the kind of message. */
+    "reason": "build-finished",
+    /* Whether or not the build finished successfully. */
+    "success": true,
+}
+#+end_example
+
+#+begin_quote
+This message can be helpful for tools to know when to stop reading JSON messages.
+#+end_quote
+
+- Each kind of message has a name in one field (=reason=), and each is
+  specified with a commented example: the field-by-field form of the format
+  specifications entry, applied to a CLI's output.
+- The format is versioned and the reader asks for a version, so the tool
+  can change it without breaking a reader that asked for the old one.
+
+* What the sources share
+
+- *Three channels, each stated.* The result on stdout, every diagnostic on
+  stderr, the outcome in the exit status (clig.dev, POSIX). A specification
+  of a command's output says what it prints on each, as POSIX's STDOUT,
+  STDERR and EXIT STATUS headings do.
+- *One exit status to each situation a script must tell apart.* Success,
+  each important failure, and "found nothing" where a search can find
+  nothing (=grep= 1, =gh= 4 for authentication). The values are listed,
+  each with its situation, once for the tool.
+- *A line's form as a template with named slots, then its variations.*
+  POSIX's ="%d %d %d %s\n", <newlines>, ...=, GNU's =program: message=,
+  Git's =<xy> <path>=; then one sentence for each variation (a total line,
+  a column left out) and for what an empty result prints.
+- *Two forms of one result, with two promises.* The human form, for a
+  terminal, free to change; the machine form, on a flag (=--json=,
+  =--porcelain=, =-o json=, =--message-format=json=), stable or versioned,
+  and described field by field. Neither is derived by parsing the other.
+- *What the human form says.* On a change of state, what is now so; on an
+  error, what happened and how to go on; next commands where a workflow
+  continues; nothing only the authors can read.
+- *Rules every message follows, stated once.* GNU's lowercase and no
+  final period; the =program:= prefix; NUL or LF endings. Each message
+  then states only its own words.
+- *What an error leaves behind, stated apart from its message.* POSIX's
+  CONSEQUENCES OF ERRORS.
+
+* Three UI records for an invented library CLI
+
+These are written in this project's shape for a UI record, for =shelf=,
+an invented command-line client of a lending library; their identifiers,
+the use cases they cite and every value are invented. Each presents steps
+and extensions of a use case, gives what is printed on each channel and
+the exit status, gives the words as a template, and ends with an example.
+
+** UI-1 The output of shelf loans, which lists a borrower's loans
+
+#+begin_example
+Presents `UC-3 §2, §2a: See what I have on loan`:
+- `See what I have on loan §2`: the library lists the borrower's loans
+- `See what I have on loan §2a`: the borrower has no loans
+
+On stdout, the output opens by saying whose loans these are and how many. Say '[borrower name] has [number] loans:' Then one loan to a line, soonest due first: its due date, its book's shelf mark and its title, separated by two spaces. Say '[due date]  [shelf mark]  [title]', with an overdue loan's line ending '  (overdue)'.
+At `See what I have on loan §2a`, say '[borrower name] has nothing on loan.' in place of both.
+The exit status is 0 at both.
+
+Under --json, stdout holds one JSON array, one object to a loan, with the members `due`, `shelf_mark`, `title` and `overdue`; at §2a the array is empty. The members are stable from release to release; the human form is not.
+
+Example, at `See what I have on loan §2`:
+
+    Ola Nordmann has 2 loans:
+    2026-12-05  QA76.9 .H85  The Humane Interface  (overdue)
+    2026-12-19  Z678.9 .K45  Information Ecologies
+#+end_example
+
+** UI-2 The output of shelf renew, which tells the borrower the loan's new due date
+
+#+begin_example
+Presents `UC-4 §3: Renew a loan`:
+- `Renew a loan §3`: the library renews the loan
+
+On stdout, the output says what is now so: the loan and its new due date. Say 'Renewed [title]: due [new due date] (was [old due date]).' Where the borrower may renew it again, it then says how many renewals are left. Say '[number] renewals left.'
+The exit status is 0.
+
+Under --json, stdout holds one object with the members `shelf_mark`, `due`, `was_due` and `renewals_left`.
+
+Example, at `Renew a loan §3`:
+
+    Renewed The Humane Interface: due 2026-12-19 (was 2026-12-05).
+    2 renewals left.
+#+end_example
+
+** UI-3 The diagnostic of shelf renew when the library refuses the renewal
+
+#+begin_example
+Presents `UC-4 §3a, §3b: Renew a loan`:
+- `Renew a loan §3a`: the book is reserved by another borrower
+- `Renew a loan §3b`: the loan has reached its renewal limit
+
+Nothing is written on stdout. On stderr, one line names the program, the book and what stands in the way, then the way on. It begins in lowercase after the prefix and ends with no period.
+At `Renew a loan §3a`, say 'shelf: [title] is reserved by another borrower; return it by [due date]'
+At `Renew a loan §3b`, say 'shelf: [title] has been renewed [limit] times, the most allowed; return it by [due date]'
+The loan is left as it was. The exit status is 1 at both; 2 is kept for a command shelf cannot read, and 3 for a library it cannot reach.
+
+Under --json, stdout holds one object with the members `refused` (`reserved` or `renewal_limit`) and `shelf_mark`, and stderr holds the same line as without it.
+
+Example, at `Renew a loan §3a`:
+
+    shelf: The Humane Interface is reserved by another borrower; return it by 2026-12-05
+#+end_example
+
+* Sources
+
+- Prasad, Aanand; Firshman, Ben; Tashian, Carl; Parish, Eva. "Command
+  Line Interface Guidelines", CC BY-SA 4.0. https://clig.dev/
+- Free Software Foundation. "GNU Coding Standards", §4.4 "Formatting
+  Error Messages" and §4.8 "Standards for Command Line Interfaces", last
+  updated April 27, 2026, GFDL 1.3.
+  https://www.gnu.org/prep/standards/html_node/Errors.html ,
+  https://www.gnu.org/prep/standards/html_node/Command_002dLine-Interfaces.html
+- IEEE and The Open Group. POSIX.1-2024 (The Open Group Base
+  Specifications Issue 8): XCU §1.4 "Utility Description Defaults", XBD
+  §5 "File Format Notation", and the =wc= and =grep= utilities.
+  https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap01.html ,
+  https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap05.html ,
+  https://pubs.opengroup.org/onlinepubs/9799919799/utilities/wc.html ,
+  https://pubs.opengroup.org/onlinepubs/9799919799/utilities/grep.html
+- Git, =Documentation/git.adoc= and =Documentation/git-status.adoc=,
+  GPL-2.0. https://github.com/git/git/blob/master/Documentation/git.adoc ,
+  https://github.com/git/git/blob/master/Documentation/git-status.adoc
+- GitHub. "gh formatting" and "gh exit-codes", GitHub CLI manual.
+  https://cli.github.com/manual/gh_help_formatting ,
+  https://cli.github.com/manual/gh_help_exit-codes
+- The Kubernetes Authors. "kubectl", "Output options", CC BY 4.0.
+  https://kubernetes.io/docs/reference/kubectl/
+- The Cargo Book, "External tools", MIT or Apache-2.0.
+  https://doc.rust-lang.org/cargo/reference/external-tools.html
