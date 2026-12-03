@@ -12,7 +12,7 @@
 
 ## How to Speak
 
-The ubiquitous language is in the records database, read with `cd recs_db && ./recs-db show ID`. This plan's work touches these defined terms (definitions as the store holds them on 2026-12-02):
+The ubiquitous language is in the records database, read with `cd recs_db && ./recs-db show ID`. This plan's work touches these defined terms (definitions as the store holds them on 2026-12-02; Handle, Edge, Retirement and Invariant as it holds them on 2026-12-03):
 
 - **Proposal** (`UL-20261202-za86: Proposal`, in the proposal context) — one or more record changes submitted together for the record keeper's agreement.
 - **Record change** (`UL-20261202-x1rd: Record change`) — proposing, revising, accepting, abandoning, superseding or retiring a record, written under one version.
@@ -30,18 +30,23 @@ The ubiquitous language is in the records database, read with `cd recs_db && ./r
 - **Citation** (`UL-20261015-aycy: Citation`), **Section** (`UL-20261027-1z2h: Section`).
 - **Term** (`UL-20261015-jvrn: Term`) — a word the ubiquitous language defines within one bounded context.
 - **Bounded context** — a record of its own kind, prefix BC (`ADR-20261202-tce7: Each term and each bounded context is a record of its own`); a term is linked to its bounded context by a `BELONGS_TO` edge.
-- Words agreed with the proposal-node draft (`rework.org`, 2026-12-02: "The proposal-node draft is agreed, its candidate words with it"): **handle** (the name a draft gives a new record before the service draws its number), **open** (a proposal with no status yet; a plain word, not a term), **what now needs attention**, **TRF** (the proposal's reserved prefix), `BELONGS_TO`.
+- **Handle** (`UL-20261203-f8qy: Handle`, in the proposal context) — the name a proposal gives a record it proposes, until the record has an identifier.
+- **Edge** (`UL-20261203-40yg: Edge`) — a link the records database holds from one thing to another: from a record to a record it supersedes, cites, uses, calls or imports; from a term to the bounded context it belongs to; or from a proposal to each record it proposes and each record it would retire. An edge may name sections of the record it links to.
+- **Retirement** (`UL-20261203-ecyy: Retirement`, in the proposal context) — an accepted record a proposal would retire, with the reason the proposal gives.
+- **Invariant** (`UL-20261203-s9e9: Invariant`) — a condition that every value of the type a data description defines meets, each one a section of that data description. No rule of this plan is an invariant.
+- Words agreed with the proposal-node draft (`rework.org`, 2026-12-02: "The proposal-node draft is agreed, its candidate words with it"): **open** (a proposal with no status yet; a plain word, not a term), **what now needs attention**, **TRF** (the proposal's reserved prefix), `BELONGS_TO`.
+- Words agreed with the direction repair (`rework-material/drafts/edge-direction-repair/edge-direction-repair.md`, accepted 2026-12-03 "with the candidate words"): **edit list** (the migration's input beside the pairs file: each entry one edge of one standing record dropped or added, or one field removed, with the text of the record that changes with it), **points to** (what a category may cite), **chain** (a run of edges), **loop**.
 - Names in code this plan introduces, from the design (`rework-material/drafts/service/proposal-node-design.md`), each an implementation name and no term: the label `Proposal`, the edges `PROPOSES` and `RETIRES {reason}`, the label `Sequence {prefix, last}`, the record property `former_id`, the operation names `propose`, `revise`, `agree`, `abandon`. Rule files are named after the business rule they hold, in snake case, as `a_term_belongs_to_one_bounded_context.cypher` is.
 
 Use them exactly, in code, tests and commit messages. Coin nothing; where a task seems to need a word not listed here, stop and ask.
 
 ## Do Not Modify
 
-- The records database at `/home/stag/.local/share/recs/store`, and the service running on port 4790 against it, until Task 40, which the foreman runs with the record keeper's go. No task before Task 40 restarts that service on this plan's code, and no record change is written to that store between the start of this plan and Task 40: a proposal written by the new code would create `Sequence` nodes, and the migration refuses a store that has them.
+- The records database at `/home/stag/.local/share/recs/store`, and the service running on port 4790 against it, until Task 42, which the foreman runs with the record keeper's go. No task before Task 42 restarts that service on this plan's code, and no record change is written to that store between the start of this plan and Task 42: a proposal written by the new code would create `Sequence` nodes, and the migration refuses a store that has them.
 - `rework.org`, `docs/`, `AGENTS.md`, `CONTRIBUTING.md`, `skills/`, `.claude/skills/`, `evals/`.
 - `rework-material/drafts/proposal-node/` and `rework-material/drafts/service/proposal-node-design.md`.
 
-No record is written by an executor. Tasks 1, 2 and 38 are the foreman's, through `recs-writing-records`, at the record keeper's direction. If any task seems to require changing a record, STOP and raise it with the record keeper. The plan does not proceed around it.
+No record is written by an executor. Tasks 1, 2 and 40 are the foreman's, through `recs-writing-records`, at the record keeper's direction. If any task seems to require changing a record, STOP and raise it with the record keeper. The plan does not proceed around it.
 
 ## Reading List
 
@@ -54,8 +59,8 @@ Read before executing any task, in this order, with `cd recs_db && ./recs-db sho
 5. `ADR-20261202-0hh9: Write each record change to the records database under a version of its own`; `ADR-20261202-3v8t: Take each record change's version from Relate's clock, through one clock node`; `ADR-20261202-3yct: Pass each version between the service and its clients as a string, to the nanosecond`.
 6. `ADR-20261202-0v53: Send each record change as its smallest unique representation` — what recs-db sends.
 7. `ADR-20261202-tce7: Each term and each bounded context is a record of its own` — the BC kind and the edge.
-8. `ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions` — the migration.
-9. The business rules the write rules hold: `BR-20261202-73pr: A successor replaces only a standing record`, `BR-20261202-74at: A proposal retires only a standing record`, `BR-20261202-f4mf: A proposal is accepted or abandoned once`, `BR-20261202-fkdw: A record a revision removes from its proposal is abandoned`, `BR-20261202-g84g: A proposed record belongs to one proposal`, `BR-20261202-w20k: A proposal has a title`, `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`, `BR-20261202-ar64: No citation joins a missing record or section`, `BR-20261202-dewm: Only a proposed or an accepted record changes status`, `BR-20261202-ew84: One status change per record per record change`.
+8. `ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions` — the migration. Its successors since end in `ADR-20261203-2nmq: Migrate the records once: renumber each record and bring its citations into the categories each category points to in place, and write a node for each past proposal at its own versions`, which adds the edit list; the tasks below that predate it keep their citations of the first.
+9. The business rules the write rules hold: `BR-20261202-73pr: A successor replaces only a standing record`, `BR-20261202-74at: A proposal retires only a standing record`, `BR-20261202-f4mf: A proposal is accepted or abandoned once`, `BR-20261202-fkdw: A record a revision removes from its proposal is abandoned`, `BR-20261202-g84g: A proposed record belongs to one proposal`, `BR-20261202-w20k: A proposal has a title`, `BR-20261202-g8p7: A proposal's records rest only on standing records and on one another`, `BR-20261202-ar64: No citation joins a missing record or section`, `BR-20261202-dewm: Only a proposed or an accepted record changes status`, `BR-20261202-ew84: One status change per record per record change`, `BR-20261203-f00j: A record cites only its own category and the categories its category points to`, `BR-20261203-0zhs: No chain of citations leads back to the record it starts from`.
 10. The UI records whose replies the refusal rows must be able to fill: `UI-20261202-nw6q: The reply that tells the record keeper a record no longer stands`, `UI-20261202-q8av: The reply that tells the record keeper the proposal is already accepted or abandoned`, `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change`, `UI-20261202-nw1z: The reply that shows a proposal`.
 11. `rework.org`, "Actors", the paragraph after "Retiring goes through a proposal", to its end (the 2026-12-02 additions: one bounded context per term, a term with none refused, Core domain, and the answers to this plan's two questions, commits c3e3a99 and da4a4a6).
 12. The design, `rework-material/drafts/service/proposal-node-design.md`, for the implementation-level choices; where it and `rework.org` disagree, `rework.org` wins.
@@ -68,12 +73,12 @@ No task writes text a UI record holds. The UI records above hold the agent's rep
 
 Some tasks wait on the record keeper. Each gated task says so in its heading; do not start it until the gate is open.
 
-- **Gate A — the I/O format spoke.** The form of the proposal file recs-db reads and writes, and of the review file it writes, is an I/O format spoke (`rework.org`, 2026-12-02), not yet drafted. Task 1 drafts it and brings it to the record keeper. Tasks 32, 33 and 34 wait on its acceptance.
-- **Gate B — the bounded-context rules in the records.** "A term is never linked to two bounded contexts" and "a term that belongs to no bounded context is refused" are decided in `rework.org` (2026-12-02) and held by no record; `a_term_belongs_to_one_bounded_context.cypher` (43a620b) was built without one. Task 2 drafts the record. Task 41 waits on it.
-- **Gate C — the titles of the migrated proposals.** `A proposal has a title` holds for the 84 proposals the migration writes; no record gives their titles. Task 38 brings candidate titles to the record keeper; Task 40 waits on their agreement.
-- **Gate D — the record keeper's go for the real migration** (Task 40), after the dry run (Task 39) is shown to them.
+- **Gate A — the I/O format spoke.** The form of the proposal file recs-db reads and writes, and of the review file it writes, is an I/O format spoke (`rework.org`, 2026-12-02), not yet drafted. Task 1 drafts it and brings it to the record keeper. Tasks 34, 35 and 36 wait on its acceptance.
+- **Gate B — the bounded-context rules in the records.** "A term is never linked to two bounded contexts" and "a term that belongs to no bounded context is refused" are decided in `rework.org` (2026-12-02) and held by no record; `a_term_belongs_to_one_bounded_context.cypher` (43a620b) was built without one. Task 2 drafts the record. Task 43 waits on it.
+- **Gate C — the titles of the migrated proposals.** `A proposal has a title` holds for the 84 proposals the migration writes; no record gives their titles. Task 40 brings candidate titles to the record keeper; Task 42 waits on their agreement.
+- **Gate D — the record keeper's go for the real migration** (Task 42), after the dry run (Task 41) is shown to them.
 
-Order: Parts 1–4 in sequence; Tasks 28–31 after Task 27; Tasks 35–37 after Task 27; Tasks 38–40 after Task 37. Tasks 32–34 may land before or after Task 40, whenever Gate A opens; until then recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Task 41 comes after Task 40, in a worktree of its own.
+Order: Parts 1–4 in sequence, but for Tasks 23 and 24; Tasks 30–33 after Task 29; Tasks 37–39 after Task 29; Tasks 40–42 after Task 39. Tasks 34–36 may land before or after Task 42, whenever Gate A opens; until then recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Task 43 comes after Task 42, in a worktree of its own. Tasks 23 and 24 are written in Part 3 with the other write rules and land after Task 43, in its worktree: the standing records break both rules until the migration's edit list is applied, and features and user workflows break them after it (Part 3, "What breaks the two rules").
 
 ## Settled by the record keeper
 
@@ -82,15 +87,18 @@ The plan's two questions are answered in `rework.org` (2026-12-02, commits c3e3a
 - **Question 1, (b).** Setting up the recs files proposes Core domain as a new project's first proposal, and the record keeper agrees to it. The service writes no record of its own accord.
 - **Question 2, closest to (b).** The agent places each term, never the service. Drafting a term, the agent asks the record keeper whether it is a new term and, if so, whether it goes into Core domain or needs a new bounded context, and writes the term's edge into the proposal file as answered. While the bounded context is still called Core domain, the agent reminds the record keeper to give it a better name.
 
-So the service only refuses a term with no bounded context (Task 41), switched on once the migration has linked every standing term. It never links a term to a bounded context and never writes Core domain.
+So the service only refuses a term with no bounded context (Task 43), switched on once the migration has linked every standing term. It never links a term to a bounded context and never writes Core domain.
 
 ## Also open (one line each; not framed)
 
-- `Agree to a proposal §6` read as written lists the agreed proposal's own successors among the standing records that supersede what it superseded; Task 23 builds it as written.
+- `Agree to a proposal §6` read as written lists the agreed proposal's own successors among the standing records that supersede what it superseded; Task 25 builds it as written.
 - recs-db's printed lines have no UI record, though `rework.org` ("Placement between UI and SG") makes a CLI command's output a screen; the plan keeps them to identifiers, titles, versions and rule rows.
 - `retire` takes `--title` and refuses to send without one, as `A proposal has a title §2` refuses a proposal under no title; the design's default title ("Retire " and the record's title) is not built.
 - The org loader (`mix recs.load_org`) writes the identifiers drafted in `docs/`, which `ADR-20261202-00dr §Decision` rules out; Task 16 removes it.
-- The design's invariant rules `accepted_whole`, `abandoned_whole`, `removed_record_abandoned` and `number_drawn` check only what the writer itself writes; this plan tests that behaviour in the writer instead and builds no rule for them.
+- No record says the recs files refuse a proposal that breaks `A record cites only its own category and the categories its category points to` or `No chain of citations leads back to the record it starts from` (the direction repair draft, "To confirm": "no write rule is decided"); Tasks 23 and 24 build them as write rules at `rework-material/todo.md`'s direction (2026-12-03).
+- Whether the two rules hold the standing records too, store-wide, or only the records of the proposal being written: no record says. Tasks 23 and 24 check only the proposal's records, as every write rule here does; held store-wide they would refuse every change while the features and user workflows `ADR-20261203-2nmq §Consequences` leaves in place stand.
+- `BR-20261203-f00j` and `BR-20261203-0zhs` say "cites, uses, calls, imports or belongs to" where the term is now `Edge`; rewording them is a change of its own (`rework-material/todo.md`). The plan says "edge".
+- The design's rules `accepted_whole`, `abandoned_whole`, `removed_record_abandoned` and `number_drawn` check only what the writer itself writes; this plan tests that behaviour in the writer instead and builds no rule for them.
 
 ## Left out
 
@@ -138,7 +146,7 @@ The service side of this plan takes the payload of Task 5 whatever the file's fo
 
 **Step 2:** `check form` it against a throwaway store, as the proposal-node draft's "Dry run" did.
 
-**Step 3:** Bring it to the record keeper with its invalidated sentences. On agreement, propose and accept it through the current service (before Task 40), or through the migrated one (after), as the foreman judges with the record keeper. Gate A opens when it stands.
+**Step 3:** Bring it to the record keeper with its invalidated sentences. On agreement, propose and accept it through the current service (before Task 42), or through the migrated one (after), as the foreman judges with the record keeper. Gate A opens when it stands.
 
 ### Task 2: Draft the bounded-context business rule (foreman; opens Gate B)
 
@@ -1585,6 +1593,14 @@ EOF
 
 Each rule is a Cypher file in `service/priv/rules/` with its test in `service/test/rules/`, as now. New rule files read `$version` (Task 8 passes it beside `$stamp`).
 
+A rule is in force once its file is in `service/priv/rules/` (`RecsService.Rules.load/1` reads every file there). Tasks 23 and 24 are written here and land after Task 43 (see "Order").
+
+**What breaks the two rules.** Measured on the standing store on 2026-12-03 (after the four-term proposal), over the edges of standing records:
+- `BR-20261203-f00j: A record cites only its own category and the categories its category points to`: 16 edges break it. 4 are the bounded contexts' USES of terms (`BC-20261202-rjt8` → `UL-20261202-za86`; `BC-20261202-rngh` → `UL-20261015-hw61`, `UL-20261202-x1rd`; `BC-20261202-s3d6` → `UL-20261015-0twc`), which the migration's edit list drops (entries 86–89). 12 are from features and user workflows and stay: `UW-20261028-838j` cites `F-20261028-1mkt` (from 3) and `F-20261114-18sq` nine times (from 1, 1a, 1b, 2, 4, 4b, 5, 6, 7b); `UW-20261015-nqdn` cites `F-20261015-38qf` (from 3); `F-20261114-18sq` cites `UW-20261014-q1yj` (from 1).
+- `BR-20261203-0zhs: No chain of citations leads back to the record it starts from`: 3 loops. Two run through the bounded contexts (`UL-20261202-vjda`, `UL-20261202-x1rd`, `BC-20261202-rngh`; `UL-20261202-za86`, `BC-20261202-rjt8`), which the edit list breaks (entries 83, 86–89). One stays: `UW-20261014-q1yj` and `UW-20261014-wewg` cite each other (from 4a and 1a).
+
+The features and user workflows keep these edges until records of other categories replace them (`ADR-20261203-2nmq §Consequences`). recs-db refuses a proposal file that proposes a feature or a user workflow (`rework.org`, 2026-12-03), so neither rule meets them: each checks only the records of the proposal being written. Before the migration, a successor of a record on the bounded contexts' loops would be refused for edges the edit list removes, which is why both rules land after it.
+
 ### Task 17: Numbered identifiers only, proposals included
 
 **Records:** `ADR-20261202-00dr §Decision`.
@@ -1982,7 +1998,7 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
 end
 ```
 
-If the two bounded-context rules (Task 41, later) are in force when this runs, give each `UL` draft its `BELONGS_TO` edge.
+If the two bounded-context rules (Task 43, later) are in force when this runs, give each `UL` draft its `BELONGS_TO` edge.
 
 **Step 2:** Run the file — Expected: FAIL.
 
@@ -2092,11 +2108,198 @@ refused when the retirement is proposed or reworded.
 EOF
 ```
 
+### Task 23: A record cites only its own category and the categories its category points to (lands after Task 43)
+
+**Records:** `BR-20261203-f00j §1, §2, §3: A record cites only its own category and the categories its category points to` (the table is its rule line; `rework.org`, 2026-12-03, gives the same table); `UI-20261203-0r5b: The reply that tells the record keeper why a write rule refused a change` (each finding names the record, the record it cites, and from which part).
+
+**Files:**
+- Create: `service/priv/rules/a_record_cites_only_its_own_category_and_the_categories_its_category_points_to.cypher`
+- Create: `service/test/rules/a_record_cites_only_its_own_category_and_the_categories_its_category_points_to_test.exs`
+
+**Step 1: Write the failing tests** — one per example of the rule, with its name:
+
+```elixir
+defmodule RecsService.Rules.ARecordCitesOnlyItsOwnCategoryAndTheCategoriesItsCategoryPointsToTest do
+  use RecsService.RelateCase, async: false
+
+  @rule "a_record_cites_only_its_own_category_and_the_categories_its_category_points_to"
+
+  defp rule_rows_of(result), do: Enum.find(elem(result, 1), &(&1.rule == @rule)).rows
+
+  defp renew_a_loan,
+    do: draft("UC", "?renew", %{"title" => "Renew a loan", "parts" => [%{"kind" => "Step", "key" => "3", "text" => "The borrower renews."}]})
+
+  setup %{writer: w} do
+    _ = standing!(w, renew_a_loan())
+    _ = standing!(w, draft("UI", "?screen", %{"title" => "The renewal screen"}))
+    :ok
+  end
+
+  test "the one where a use case step cites the screen it shows", %{writer: w} do
+    successor = Map.merge(renew_a_loan(), %{"handle" => "?renew2", "supersedes" => ["UC-1"],
+                                             "cites" => [%{"from" => "3", "to" => "UI-1", "rel" => "CITES", "sections" => []}]})
+    assert {:ok, _} = propose(w, successor)
+  end
+
+  test "the one where a user interface cites the step it serves", %{writer: w} do
+    successor = draft("UI", "?screen2", %{"title" => "The renewal screen", "supersedes" => ["UI-1"],
+                                         "cites" => [%{"from" => nil, "to" => "UC-1", "rel" => "CITES", "sections" => ["3"]}]})
+    assert [%{"record" => "UI-2", "part" => nil, "rel" => "CITES", "cited" => "UC-1", "kind" => "UI", "cited_kind" => "UC"}] =
+             rule_rows_of(propose(w, successor))
+  end
+
+  test "the one where an architectural decision cites another", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?http", %{"title" => "Serve the catalogue over HTTP"}))
+    assert {:ok, _} = propose(w, draft("ADR", "?next", %{"cites" => [%{"from" => nil, "to" => "ADR-1", "rel" => "CITES", "sections" => []}]}))
+  end
+end
+```
+
+**Step 2:** Run the file — Expected: FAIL (the user interface's citation of the step goes through).
+
+**Step 3:** The rule, over the edges of the proposal's proposed records, the table written into it as the rule line gives it (a category not in the table, a feature's or a user workflow's, points to no other category):
+
+```cypher
+MATCH (p:Proposal {id: $proposal})-[:PROPOSES]->(r:Record)
+CALL (r) {
+  OPTIONAL MATCH (r)-[:STATUS_CHANGE]->(x:StatusChange)
+  WHERE x.at <= datetime($version)
+  RETURN x.status AS now
+  ORDER BY x.at DESC
+  LIMIT 1
+}
+WITH r WHERE now = 'Proposed'
+MATCH (r)-[:HAS_PART*0..1]->(src)-[e]->(t:Record)
+WHERE type(e) IN ['CITES', 'USES', 'CALLS', 'IMPORTS', 'BELONGS_TO']
+WITH r, src, e, t,
+     {UC: ['UI', 'BR', 'PERF', 'IO', 'DD', 'ADR', 'UL'],
+      UI: ['SG', 'IO', 'DD', 'ADR', 'UL'],
+      BR: ['UI', 'IO', 'DD', 'ADR', 'UL'],
+      IO: ['DD', 'ADR', 'UL'],
+      DD: ['ADR', 'UL'],
+      SG: ['UL'], PERF: ['UL'], ADR: ['UL'],
+      UL: ['BC'],
+      BC: []} AS points_to
+WHERE t.kind <> r.kind AND NOT t.kind IN coalesce(points_to[r.kind], [])
+RETURN r.id AS record, CASE WHEN src:Part THEN src.key ELSE null END AS part, type(e) AS rel,
+       t.id AS cited, r.kind AS kind, t.kind AS cited_kind
+ORDER BY record, part, cited
+```
+
+If Relate refuses the map read by a key (`points_to[r.kind]`), write the table as one list of allowed pairs (`['UC>UI', 'UC>BR', …]`) and test `r.kind + '>' + t.kind IN pairs`; record which form ran in the commit body.
+
+Citation line at the top: `BR-20261203-f00j: A record cites only its own category and the categories its category points to`.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 190 tests, 0 failures. A test elsewhere that now fails because its draft has an edge to a category its category does not point to is a test the rule rightly refuses: change the draft's kind or its edge, and say so in the commit body.
+
+**Step 5: Commit**
+
+```bash
+git add service/priv/rules/a_record_cites_only_its_own_category_and_the_categories_its_category_points_to.cypher service/test/rules/a_record_cites_only_its_own_category_and_the_categories_its_category_points_to_test.exs
+git commit -F - <<'EOF'
+Refuse an edge to a category the record's category does not point to
+
+BR-20261203-f00j: A record cites only its own category and the
+categories its category points to, at proposing and revising. A
+refusal names the record, the part the edge is from, the record it
+links to, and the two categories.
+EOF
+```
+
+### Task 24: No chain of citations leads back to the record it starts from (lands after Task 23)
+
+**Records:** `BR-20261203-0zhs §1, §2, §3: No chain of citations leads back to the record it starts from` (§1 and §2: a chain that reaches the record the proposed successor supersedes leads back to the successor); `UI-20261203-0r5b: The reply that tells the record keeper why a write rule refused a change`.
+
+**Files:**
+- Create: `service/priv/rules/no_chain_of_citations_leads_back_to_the_record_it_starts_from.cypher`
+- Create: `service/test/rules/no_chain_of_citations_leads_back_to_the_record_it_starts_from_test.exs`
+
+**Step 1: Write the failing tests** — one per example of the rule, with its name:
+
+```elixir
+defmodule RecsService.Rules.NoChainOfCitationsLeadsBackToTheRecordItStartsFromTest do
+  use RecsService.RelateCase, async: false
+
+  @rule "no_chain_of_citations_leads_back_to_the_record_it_starts_from"
+
+  defp rule_rows_of(result), do: Enum.find(elem(result, 1), &(&1.rule == @rule)).rows
+  defp citing(ids), do: %{"cites" => Enum.map(ids, &%{"from" => nil, "to" => &1, "rel" => "CITES", "sections" => []})}
+
+  test "the one where an I/O format cites the one that cites it", %{writer: w} do
+    _ = standing!(w, draft("IO", "?date", %{"title" => "The date format"}))
+    _ = standing!(w, draft("IO", "?export", Map.put(citing(["IO-1"]), "title", "The loan export")))
+    successor = draft("IO", "?date2", Map.merge(citing(["IO-2"]), %{"title" => "The date format", "supersedes" => ["IO-1"]}))
+    assert [%{"record" => "IO-3", "chain" => ["IO-3", "IO-2", "IO-1"]}] = rule_rows_of(propose(w, successor))
+  end
+
+  test "the one where three decisions close a loop", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?db", %{"title" => "Run one database"}))
+    _ = standing!(w, draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres")))
+    _ = standing!(w, draft("ADR", "?retry", Map.put(citing(["ADR-2"]), "title", "Retry from one queue")))
+    successor = draft("ADR", "?db2", Map.merge(citing(["ADR-3"]), %{"title" => "Run one database", "supersedes" => ["ADR-1"]}))
+    assert [%{"record" => "ADR-4", "chain" => ["ADR-4", "ADR-3", "ADR-2", "ADR-1"]}] = rule_rows_of(propose(w, successor))
+  end
+
+  test "the one where two decisions cite a third", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?db", %{"title" => "Run one database"}))
+    _ = standing!(w, draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres")))
+    _ = standing!(w, draft("ADR", "?retry", Map.put(citing(["ADR-1"]), "title", "Retry from one queue")))
+    assert {:ok, _} = propose(w, draft("ADR", "?both", citing(["ADR-2", "ADR-3"])))
+  end
+end
+```
+
+**Step 2:** Run the file — Expected: FAIL (both loops go through).
+
+**Step 3:** The rule. A chain runs over the edges of standing records and of the proposal's own records, part by part; it leads back where it reaches the proposed record or a record that record supersedes:
+
+```cypher
+MATCH (s:Record)-[:STATUS_CHANGE]->(x:StatusChange)
+WHERE x.at <= datetime($version)
+WITH s, x ORDER BY x.at DESC
+WITH s, head(collect(x.status)) AS now
+WITH collect(CASE WHEN now = 'Accepted' THEN s.id END) AS standing,
+     collect(CASE WHEN now = 'Proposed' THEN s.id END) AS proposed
+MATCH (p:Proposal {id: $proposal})-[:PROPOSES]->(r:Record)
+WHERE r.id IN proposed OR (r.id IN standing AND $op = 'agree')
+WITH standing, collect(r) AS rs
+WITH standing, rs, [y IN rs | y.id] AS own
+UNWIND rs AS r
+MATCH path = (r)-[:HAS_PART|CITES|USES|CALLS|IMPORTS|BELONGS_TO*1..]->(back:Record)
+WHERE (back = r OR (r)-[:SUPERSEDES]->(back))
+  AND all(n IN nodes(path)[1..-1] WHERE n:Part OR n.id IN standing OR n.id IN own)
+WITH r, [n IN nodes(path) WHERE n:Record | n.id] AS chain
+ORDER BY size(chain)
+WITH r, head(collect(chain)) AS chain
+RETURN r.id AS record, chain
+ORDER BY record
+```
+
+If Relate refuses the path over mixed edge types or the negative slice, walk one record to the next with `(a:Record)-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(b:Record)` in a `CALL` that collects reachable records breadth first; record which form ran in the commit body.
+
+Citation line at the top: `BR-20261203-0zhs: No chain of citations leads back to the record it starts from`.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 193 tests, 0 failures. A test elsewhere that now fails because its records form a loop is a test the rule rightly refuses: change its set-up, and say so in the commit body.
+
+**Step 5: Commit**
+
+```bash
+git add service/priv/rules/no_chain_of_citations_leads_back_to_the_record_it_starts_from.cypher service/test/rules/no_chain_of_citations_leads_back_to_the_record_it_starts_from_test.exs
+git commit -F - <<'EOF'
+Refuse a proposed record whose edges lead back to it
+
+BR-20261203-0zhs: No chain of citations leads back to the record it
+starts from, at proposing, revising and agreeing. A chain that
+reaches a record the proposed record supersedes leads back to it. A
+refusal names the record and the shortest chain, record by record.
+EOF
+```
+
 ---
 
 ## Part 4 — Reads
 
-### Task 23: An agreement answers what now needs attention
+### Task 25: An agreement answers what now needs attention
 
 **Records:** `UC-20261202-kcn4 §6, §6a: Agree to a proposal`; `rework.org` (2026-12-02: "Agreeing to a proposal returns the records and open proposals that link to each record it supersedes or retires: what now needs attention").
 
@@ -2218,7 +2421,7 @@ record the proposal superseded or retired.
 EOF
 ```
 
-### Task 24: Read proposals only as they are now
+### Task 26: Read proposals only as they are now
 
 **Records:** `ADR-20261202-09ta §Consequences` (proposals are read only as they are now; a read of proposals as of an earlier point is refused; which proposal accepted a record, and when, stays readable); `UC-20261202-h0xd §1: Review a proposal`.
 
@@ -2371,7 +2574,7 @@ version is refused.
 EOF
 ```
 
-### Task 25: show names the proposals a record belongs to
+### Task 27: show names the proposals a record belongs to
 
 **Records:** `ADR-20261202-09ta §Consequences` (which proposal accepted a record, and when, stays readable); `UC-20261202-n46e §1a1: Validate a proposal against the standing records` (the agent names the change that took a record out of standing).
 
@@ -2433,7 +2636,7 @@ they are now.
 EOF
 ```
 
-### Task 26: A renumbered record is found by its old identifier
+### Task 28: A renumbered record is found by its old identifier
 
 **Records:** `ADR-20261202-2ay3 §Consequences` (its old identifier stays findable).
 
@@ -2520,13 +2723,13 @@ record, show says so, and search matches it.
 EOF
 ```
 
-### Task 27: The web answers carry the new keys
+### Task 29: The web answers carry the new keys
 
 **Records:** `ADR-20261202-3yct §Decision` (versions passed as strings).
 
 **Files:** Modify `service/test/recs_service/web_test.exs`.
 
-**Step 1: Write the tests** (append; they may pass at once, being the HTTP view of Tasks 23 and 25)
+**Step 1: Write the tests** (append; they may pass at once, being the HTTP view of Tasks 25 and 27)
 
 ```elixir
   test "an agreement's answer carries what now needs attention", ctx do
@@ -2565,7 +2768,7 @@ EOF
 
 recs-db's tests use a fake HTTP function and need no service. Commands: `cd $W/recs_db && mix test`.
 
-### Task 28: accept and abandon a proposal
+### Task 30: accept and abandon a proposal
 
 **Records:** `UC-20261202-kcn4 §5, §6: Agree to a proposal`; `UC-20261202-n0rm §2: Abandon a proposal`; `ADR-20261202-0v53 §Consequences` (an agreement or an abandonment is the proposal's identifier); `rework.org` ("Any text an LLM produces for the user, recs-db output included, names a record by its title or record name").
 
@@ -2668,7 +2871,7 @@ attention.
 EOF
 ```
 
-### Task 29: retire is a proposal of one retirement
+### Task 31: retire is a proposal of one retirement
 
 **Records:** `rework.org` ("`retire ID --reason SENTENCE` stays, making a proposal of that one retirement"); `BR-20261202-w20k §1, §2: A proposal has a title`; `ADR-20261202-0v53 §Consequences`.
 
@@ -2726,7 +2929,7 @@ send without a title.
 EOF
 ```
 
-### Task 30: proposals and proposal
+### Task 32: proposals and proposal
 
 **Records:** `UC-20261202-h0xd §1: Review a proposal`; `ADR-20261202-09ta §Consequences`.
 
@@ -2803,7 +3006,7 @@ retirement by record name; no record text passes through the agent.
 EOF
 ```
 
-### Task 31: A renumbered record, and a read the service refuses
+### Task 33: A renumbered record, and a read the service refuses
 
 **Records:** `ADR-20261202-2ay3 §Consequences`; `ADR-20261202-09ta §Consequences`.
 
@@ -2843,7 +3046,7 @@ ADR-20261202-09ta says, and recs-db prints the service's reason.
 EOF
 ```
 
-### Task 32: propose, supersede and check form from a proposal file (waits on Gate A)
+### Task 34: propose, supersede and check form from a proposal file (waits on Gate A)
 
 **Records:** the I/O format spoke of Task 1 (cite it by its record name once it stands); `ADR-20261202-0v53 §Decision`; `ADR-20261202-00dr §Consequences`; `UC-20261202-gwsw §6: Create a proposal`.
 
@@ -2905,7 +3108,7 @@ agent, and only the pairs come back into the file.
 EOF
 ```
 
-### Task 33: revise a proposal from a revision file (waits on Gate A)
+### Task 35: revise a proposal from a revision file (waits on Gate A)
 
 **Records:** the I/O format spoke; `UC-20261202-htdx §4, §4c: Revise a proposal`; `ADR-20261202-0v53 §Consequences` (a revision sends only what it changes).
 
@@ -2932,7 +3135,7 @@ removed, and names each record the revision abandoned.
 EOF
 ```
 
-### Task 34: Write the review file (waits on Gate A)
+### Task 36: Write the review file (waits on Gate A)
 
 **Records:** the I/O format spoke; `UI-20261202-nw1z: The reply that shows a proposal` (the path of the file recs-db wrote with the proposal and each record's text); `UC-20261202-h0xd §3: Review a proposal`.
 
@@ -2979,9 +3182,11 @@ EOF
 
 `ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions`. Measured on the standing store on 2026-12-02 (after the proposal-node change was accepted): 166 records (ADR 36, BC 3, BR 22, F 27, UC 18, UI 10, UL 41, UW 9); 83 groups proposed at one version each; one retirement written directly (`ADR-20261015-p3cx`, at 2026-11-28T21:08:24.606156560Z, with its reason); no `Proposal` or `Sequence` node; 32 standing terms, 6 linked to a bounded context (`Accepted` and `Abandoned` of the proposal context, `Proposal`, `Version`, `Record change`, `Agent`), 26 not; the clock at 2026-12-02T23:16:44.565801554Z; `check citations` 21 lines. So the migration writes 84 proposals, TRF-1 to TRF-84.
 
-### Task 35: Plan the migration from the store's rows
+`ADR-20261203-2nmq: Migrate the records once: renumber each record and bring its citations into the categories each category points to in place, and write a node for each past proposal at its own versions`, the last of its successors (it supersedes `ADR-20261203-s2t3`, which superseded the decision above, in the same words), adds the edit list: each standing record's edges are brought, in place, into the categories its category points to, with no loop, as `rework-material/drafts/edge-direction-repair/edge-edits.json` lists them (made by `edge-edits-generator.py` beside it; accepted with `edge-direction-repair.md`, 2026-12-03). Each entry is one edge of one record dropped or added, or one field removed, with the text of the record that changes with it (old and new, exactly). The list was drawn on the store of 2026-12-03, before two accepted proposals superseded records it names (`rework-material/drafts/io-block/io-block.md`, `rework-material/drafts/ul-four-terms/ul-four-terms.md`), whose successors carry those entries. The migration does not take a hand list of them: it reads the store's `SUPERSEDES` edges and statuses and, entry by entry, leaves out an entry whose record no longer stands, and points an add whose record stands, at a record that no longer does, at that record's one standing successor. Measured on the standing store on 2026-12-03 (after the four-term proposal), of the 90 entries (indexed from 0, as the two drafts do): 85 are left out, the 17 `io-block.md` lists and the 68 `ul-four-terms.md` lists, the same entries; none is retargeted, since the 14 adds `io-block.md` gives for retargeting all sit on records the four-term proposal has superseded since; 5 are applied, entry 83 (`UL-20261202-vjda: Version` drops its USES of `UL-20261202-x1rd: Record change`, with its definition) and entries 86–89 (the three bounded contexts drop their USES of terms, with their descriptions).
 
-**Records:** `ADR-20261202-2ay3 §Decision, §Consequences`; `ADR-20261202-tce7 §Decision`; `rework.org` (2026-12-02, Q16's placement: `Proposal` and `Invalidated sentence` in the proposal context; `Record change`, `Agent`, `Abandoned` (a record's) and `Recs files` in Record management).
+### Task 37: Plan the migration from the store's rows
+
+**Records:** `ADR-20261202-2ay3 §Decision, §Consequences`; `ADR-20261203-2nmq §Decision, §Consequences` (the edit list); `ADR-20261202-tce7 §Decision`; `rework.org` (2026-12-02, Q16's placement: `Proposal` and `Invalidated sentence` in the proposal context; `Record change`, `Agent`, `Abandoned` (a record's) and `Recs files` in Record management).
 
 **Files:** Create `service/lib/recs_service/migration.ex`, `service/test/recs_service/migration_plan_test.exs`.
 
@@ -3056,6 +3261,38 @@ defmodule RecsService.MigrationPlanTest do
   test "repointing replaces each mapped old identifier and leaves any other" do
     assert "UL-1 and BR-20261202-zz9q" == Migration.repoint("UL-20261015-aaaa and BR-20261202-zz9q", %{"UL-20261015-aaaa" => "UL-1"})
   end
+
+  @edit_rows %{
+    records: [%{"id" => "UL-20261015-aaaa", "kind" => "UL"}, %{"id" => "UL-20261015-bbbb", "kind" => "UL"}, %{"id" => "UL-20261015-cccc", "kind" => "UL"}],
+    statuses: [
+      %{"id" => "UL-20261015-aaaa", "status" => "Accepted", "at" => "2026-11-28T01:00:00.000000000Z", "reason" => nil},
+      %{"id" => "UL-20261015-aaaa", "status" => "Superseded", "at" => "2026-11-28T02:00:00.000000000Z", "reason" => nil},
+      %{"id" => "UL-20261015-bbbb", "status" => "Accepted", "at" => "2026-11-28T02:00:00.000000000Z", "reason" => nil},
+      %{"id" => "UL-20261015-cccc", "status" => "Accepted", "at" => "2026-11-28T01:00:00.000000000Z", "reason" => nil}
+    ],
+    supersedes: [%{"new" => "UL-20261015-bbbb", "old" => "UL-20261015-aaaa"}]
+  }
+  @edit_numbers %{"UL-20261015-aaaa" => "UL-1", "UL-20261015-bbbb" => "UL-2", "UL-20261015-cccc" => "UL-3"}
+
+  test "an edit-list entry whose record no longer stands is left out, naming the record's standing successors" do
+    e = %{"record" => "UL-20261015-aaaa", "action" => "drop", "rel" => "USES", "to" => "UL-20261015-cccc", "sections" => [], "from" => nil}
+    assert %{edits: [], left_out: [%{entry: 0, record: "UL-1", status: "Superseded", successors: ["UL-2"]}], retargeted: [], problems: []} =
+             Migration.edit_list([e], @edit_rows, @edit_numbers)
+  end
+
+  test "an add from a standing record to one superseded since points at its standing successor, renumbered, its text repointed" do
+    e = %{"record" => "UL-20261015-cccc", "action" => "add", "rel" => "USES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil,
+          "text" => [%{"old" => "A UL-20261015-aaaa.", "new" => "A UL-20261015-bbbb."}]}
+    assert %{edits: [%{"entry" => 0, "record" => "UL-3", "to" => "UL-2", "text" => [%{"old" => "A UL-1.", "new" => "A UL-2."}]}],
+             retargeted: [%{entry: 0, record: "UL-3", from: "UL-1", to: "UL-2"}], left_out: [], problems: []} =
+             Migration.edit_list([e], @edit_rows, @edit_numbers)
+  end
+
+  test "an add that points at a record with no one standing successor stops the plan" do
+    rows = %{@edit_rows | supersedes: []}
+    e = %{"record" => "UL-20261015-cccc", "action" => "add", "rel" => "USES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil}
+    assert %{problems: [%{problem: :no_single_successor, entry: 0, to: "UL-1", successors: []}]} = Migration.edit_list([e], rows, @edit_numbers)
+  end
 end
 ```
 
@@ -3081,7 +3318,7 @@ defmodule RecsService.Migration do
   def repoint(list, numbers) when is_list(list), do: Enum.map(list, &repoint(&1, numbers))
   def repoint(other, _numbers), do: other
 
-  def plan(rows, grouping, titles, placed) do
+  def plan(rows, grouping, titles, placed, edits \\ []) do
     numbers = numbers(rows.records)
     by_record = Enum.group_by(rows.statuses, & &1["id"])
     latest = Map.new(by_record, fn {id, ss} -> {id, List.last(Enum.sort_by(ss, & &1["at"]))["status"]} end)
@@ -3108,10 +3345,61 @@ defmodule RecsService.Migration do
       |> Enum.frequencies_by(& &1["kind"])
       |> Map.put("TRF", length(proposals))
 
-    case group_problems ++ title_problems ++ link_problems do
-      [] -> {:ok, %{numbers: numbers, proposals: proposals, links: links, sequences: sequences}}
-      problems -> {:stop, problems}
+    edit_list = edit_list(edits, rows, numbers)
+
+    case group_problems ++ title_problems ++ link_problems ++ edit_list.problems do
+      [] ->
+        {:ok, %{numbers: numbers, proposals: proposals, links: links, sequences: sequences,
+                edits: edit_list.edits, left_out: edit_list.left_out, retargeted: edit_list.retargeted}}
+
+      problems ->
+        {:stop, problems}
     end
+  end
+
+  def edit_list(edits, rows, numbers) do
+    latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, & &1["at"]))["status"]} end)
+    successors = Enum.group_by(Map.get(rows, :supersedes, []), & &1["old"], & &1["new"])
+
+    edits
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {e, i} -> edit(e, i, &standing(&1, successors, latest), numbers, latest) end)
+    |> Enum.reduce(%{edits: [], left_out: [], retargeted: [], problems: []}, fn {key, x}, acc -> Map.update!(acc, key, &(&1 ++ [x])) end)
+  end
+
+  defp edit(e, i, standing, numbers, latest) do
+    cond do
+      not Map.has_key?(numbers, e["record"]) or (e["to"] != nil and not Map.has_key?(numbers, e["to"])) ->
+        [problems: %{problem: :unknown_record, entry: i}]
+
+      latest[e["record"]] != "Accepted" ->
+        [left_out: %{entry: i, record: numbers[e["record"]], status: latest[e["record"]], successors: Enum.map(standing.(e["record"]), &numbers[&1])}]
+
+      e["action"] == "add" and latest[e["to"]] != "Accepted" ->
+        case standing.(e["to"]) do
+          [to] -> [retargeted: %{entry: i, record: numbers[e["record"]], from: numbers[e["to"]], to: numbers[to]}, edits: renumber(%{e | "to" => to}, i, numbers)]
+          many -> [problems: %{problem: :no_single_successor, entry: i, to: numbers[e["to"]], successors: Enum.map(many, &numbers[&1])}]
+        end
+
+      true ->
+        [edits: renumber(e, i, numbers)]
+    end
+  end
+
+  defp standing(id, successors, latest) do
+    case latest[id] do
+      "Accepted" -> [id]
+      "Superseded" -> successors |> Map.get(id, []) |> Enum.flat_map(&standing(&1, successors, latest)) |> Enum.uniq()
+      _ -> []
+    end
+  end
+
+  defp renumber(e, i, numbers) do
+    e
+    |> Map.put("entry", i)
+    |> Map.update!("record", &numbers[&1])
+    |> Map.update("to", nil, &(&1 && numbers[&1]))
+    |> Map.update("text", [], fn ts -> Enum.map(ts, &%{"old" => repoint(&1["old"], numbers), "new" => repoint(&1["new"], numbers)}) end)
   end
 
   defp numbers(records) do
@@ -3163,9 +3451,11 @@ defmodule RecsService.Migration do
 end
 ```
 
-(The test's records carry `"title"` only where a bounded context needs one; `read/1` in Task 36 gives every record its title.) Citation lines: `ADR-20261202-2ay3 §Decision` above `plan/4`; `ADR-20261202-2ay3 §Consequences` above `numbers/1`.
+(The test's records carry `"title"` only where a bounded context needs one; `read/1` in Task 38 gives every record its title.) Citation lines: `ADR-20261202-2ay3 §Decision` above `plan/5`; `ADR-20261202-2ay3 §Consequences` above `numbers/1`; `ADR-20261203-2nmq §Decision, §Consequences` above `edit_list/3`.
 
-**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 173 tests, 0 failures (167 + 6).
+`edit_list/3` reads the store's rows, not a list of the entries the two later proposals carry: an entry is left out where its record no longer stands, whatever superseded it, and an add is pointed at a successor only where its record stands and the record it adds an edge to does not. Every identifier in an entry, its texts included, is renumbered, since the migration applies the list after it repoints the records' text.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 176 tests, 0 failures (167 + 9).
 
 **Step 5: Commit**
 
@@ -3179,12 +3469,16 @@ each kind in the order of their old identifiers; each past proposal
 and the direct retirement numbered TRF in the order of their
 versions; each standing term linked as docs/ grouped it or as the
 record keeper placed it.
+
+ADR-20261203-2nmq: the edit list is planned from the store's rows:
+an entry whose record no longer stands is left out, and an add that
+points at a superseded record points at its one standing successor.
 EOF
 ```
 
-### Task 36: Write the migration in one transaction
+### Task 38: Write the migration in one transaction
 
-**Records:** `ADR-20261202-2ay3 §Decision, §Consequences` (in place; versions outside the clock node; no status change of a record written; the clock node stays where it was; the old identifier kept).
+**Records:** `ADR-20261202-2ay3 §Decision, §Consequences` (in place; versions outside the clock node; no status change of a record written; the clock node stays where it was; the old identifier kept); `ADR-20261203-2nmq §Decision, §Consequences` (each edge the edit list names dropped or written, in place, with the text that changes with it; a feature's and a user workflow's left as they are); `BR-20261203-f00j: A record cites only its own category and the categories its category points to` and `BR-20261203-0zhs: No chain of citations leads back to the record it starts from` (what the store holds after it, but for the features and user workflows).
 
 **Files:** Modify `service/lib/recs_service/migration.ex`; create `service/test/recs_service/migration_run_test.exs`.
 
@@ -3254,6 +3548,43 @@ defmodule RecsService.MigrationRunTest do
     {:ok, _} = Migration.run(c, plan)
     assert {:stop, :already_migrated} = Migration.run(c, plan)
   end
+
+  test "the edit list is applied in place, after the renumbering; an entry whose record no longer stands is left out", %{conn: c} do
+    seed!(c)
+    rows!(c, """
+    MATCH (bc:Record {id: 'BC-20261202-rngh'}), (t:Record {id: 'UL-20261015-aaaa'})
+    CREATE (bc)-[:USES {sections: []}]->(t)
+    CREATE (u:Record:UL {id: 'UL-20261015-dddd', kind: 'UL', title: 'Word', text: 'A unit of speech.', used_by: 'UL-20261015-aaaa', recorded_at: datetime('2026-11-28T01:00:00.000000000Z')})
+    CREATE (u)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T01:00:00.000000000Z')})
+    CREATE (u)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T02:00:00.000000000Z')})
+    """)
+
+    edits = [
+      %{"record" => "BC-20261202-rngh", "action" => "drop", "rel" => "USES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil,
+        "text" => [%{"old" => "The bounded context of record changes.", "new" => "Keeps what a project has decided written down."}]},
+      %{"record" => "UL-20261015-aaaa", "action" => "add", "rel" => "USES", "to" => "UL-20261015-dddd", "sections" => [], "from" => nil},
+      %{"record" => "UL-20261015-dddd", "action" => "remove-field", "field" => "used_by"},
+      %{"record" => "ADR-20261015-cccc", "action" => "drop", "rel" => "USES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil}
+    ]
+
+    {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @titles, %{"UL-20261015-dddd" => "Record management"}, edits)
+    assert [%{entry: 3, record: "ADR-1", status: "Retired"}] = plan.left_out
+    assert {:ok, _} = Migration.run(c, plan)
+    assert [] = rows!(c, "MATCH (:Record {id: 'BC-1'})-[e:USES]->() RETURN type(e) AS t")
+    assert [%{"text" => "Keeps what a project has decided written down."}] = rows!(c, "MATCH (b:Record {id: 'BC-1'}) RETURN b.text AS text")
+    assert [%{"t" => "UL-2"}] = rows!(c, "MATCH (:Record {id: 'UL-1'})-[:USES]->(t) RETURN t.id AS t")
+    assert [%{"f" => nil}] = rows!(c, "MATCH (u:Record {id: 'UL-2'}) RETURN u.used_by AS f")
+    assert [%{"n" => 1}] = rows!(c, "MATCH (:Record {id: 'ADR-1'})-[e:USES]->() RETURN count(e) AS n")
+  end
+
+  test "an edit-list entry naming an edge that does not stand stops the migration, and nothing is written", %{conn: c} do
+    seed!(c)
+    edits = [%{"record" => "BC-20261202-rngh", "action" => "drop", "rel" => "USES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil}]
+    {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @titles, %{}, edits)
+    assert {:stop, {:edit_list, 0, :edge_not_found}} = Migration.run(c, plan)
+    assert [%{"n" => 0}] = rows!(c, "MATCH (p:Proposal) RETURN count(p) AS n")
+    assert [%{"id" => "BC-20261202-rngh"}] = rows!(c, "MATCH (b:Record:BC) RETURN b.id AS id")
+  end
 end
 ```
 
@@ -3274,7 +3605,8 @@ end
       statuses:
         q.("MATCH (r:Record)-[:STATUS_CHANGE]->(s:StatusChange) RETURN r.id AS id, s.status AS status, toString(s.at) AS at, s.reason AS reason ORDER BY s.at")
         |> Enum.map(&Map.update!(&1, "at", fn at -> Stamp.nine(at) end)),
-      belongs: q.("MATCH (t:Record)-[:BELONGS_TO]->(b:Record) RETURN t.id AS term, b.id AS bc")
+      belongs: q.("MATCH (t:Record)-[:BELONGS_TO]->(b:Record) RETURN t.id AS term, b.id AS bc"),
+      supersedes: q.("MATCH (n:Record)-[:SUPERSEDES]->(o:Record) RETURN n.id AS new, o.id AS old")
     }
   end
 
@@ -3290,6 +3622,7 @@ end
       repoint_records(tx, plan.numbers)
       repoint_parts(tx, plan.numbers)
       repoint_reasons(tx, plan.numbers)
+      apply_edits(tx, plan.edits)
 
       Relate.query!(tx, """
       UNWIND $ps AS p
@@ -3335,18 +3668,26 @@ end
 
 `repoint_records/2` reads every record's properties (`MATCH (r:Record) RETURN r.id AS id, properties(r) AS props`), computes `repoint/2` over every string or list-of-strings property except `id` and `former_id`, and writes back only the changed ones with `MATCH (r:Record {id: $id}) SET r += $changed`. `repoint_parts/2` does the same for each part (`MATCH (r:Record)-[:HAS_PART]->(p:Part) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text`, written back by `MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {kind: $kind, key: $key, order: $ord}) SET p.text = $text`). `repoint_reasons/2` does it for each status change reason (`MATCH (r:Record)-[:STATUS_CHANGE]->(s:StatusChange) WHERE s.reason IS NOT NULL RETURN r.id AS id, toString(s.at) AS at, s.reason AS reason`, written back by `MATCH (:Record {id: $id})-[:STATUS_CHANGE]->(s:StatusChange) WHERE s.at = datetime($at) SET s.reason = $reason`, matching on the new identifier, since the renumbering runs first).
 
+`apply_edits/2` applies each entry of `plan.edits` in the list's order, after the repointing, so every identifier in it is already the new one. An entry that does not apply exactly rolls the transaction back with `{:edit_list, entry, reason}`, and nothing is written:
+- `drop`: the one edge of type `rel` from the record (or from its part of key `from`) to `to` whose `sections` equal the entry's is deleted: `MATCH (r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e]->(:Record {id: $to}) WHERE type(e) = $rel AND coalesce(e.sections, []) = $sections AND ((src:Part AND src.key = $from) OR (src = r AND $from IS NULL))`; no such edge, or more than one, is `:edge_not_found`.
+- `add`: an edge of type `rel` with `sections` is written from the record, or from its part of key `from`, to `to`, the type checked against `CITES`, `USES`, `CALLS`, `IMPORTS`, `BELONGS_TO` before it is written into the statement, as the writer writes an edge; a missing part is `:part_not_found`.
+- `remove-field`: the record's property `field` is removed, the name checked against `^[a-z_]+$` before it is written into the statement; a record without it is `:field_not_found`.
+- `text`, on any entry: each `old` must occur exactly once in the record's text, else `:text_not_found_once`; it is replaced by `new` there and in each of the record's parts whose text holds it.
+
 `problems_after/3` returns a problem for each of:
 - a record whose `id` still matches the dated form;
 - a record with no incoming `PROPOSES`, or more than one;
 - a standing term with no `BELONGS_TO`, or more than one;
 - a record or part text still holding an old identifier the plan maps;
-- the clock's `last` other than before.
+- the clock's `last` other than before;
+- an edge of a standing record other than a feature or a user workflow to a category its category does not point to (the table of Task 23, held in `RecsService.Migration` as a map of each kind to the kinds it points to);
+- a loop among standing records that holds a record other than a feature or a user workflow, found over the standing records' edges (`MATCH (a:Record)-[:HAS_PART*0..1]->()-[e:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(b:Record)`, both standing) with `:digraph` and `:digraph_utils.cyclic_strong_components/1`.
 
-`counts/1` returns the counts Task 39 checks: records by kind, proposals, `PROPOSES`, `RETIRES`, `BELONGS_TO`, sequences.
+`counts/1` returns the counts Task 41 checks: records by kind, proposals, `PROPOSES`, `RETIRES`, `BELONGS_TO`, sequences, the edit-list entries applied, and the edges and loops the features and user workflows keep that break the two rules.
 
-Citation lines: `ADR-20261202-2ay3 §Decision` above `run/2`; `ADR-20261202-2ay3 §Consequences` above `problems_after/3`.
+Citation lines: `ADR-20261202-2ay3 §Decision` above `run/2`; `ADR-20261202-2ay3 §Consequences` above `problems_after/3`; `ADR-20261203-2nmq §Decision` above `apply_edits/2`; `BR-20261203-f00j: A record cites only its own category and the categories its category points to` above the table; `BR-20261203-0zhs: No chain of citations leads back to the record it starts from` above the loop check.
 
-**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 177 tests, 0 failures.
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 182 tests, 0 failures.
 
 **Step 5: Commit**
 
@@ -3359,12 +3700,17 @@ ADR-20261202-2ay3: Migrate the records once: renumber each record in
 place, and write a node for each past proposal at its own versions.
 The clock node stays where it was, no record's status changes, every
 standing term is linked, and a store already migrated is refused.
+
+ADR-20261203-2nmq: the edit list is applied in place in the same
+transaction, entry by entry, each exactly or not at all; afterwards
+only features and user workflows keep edges that break
+BR-20261203-f00j or BR-20261203-0zhs.
 EOF
 ```
 
-### Task 37: mix recs.migrate, the pairs file and the candidate titles
+### Task 39: mix recs.migrate, the pairs file and the candidate titles
 
-**Records:** `ADR-20261202-2ay3 §Consequences` (the pairs of old and new identifiers are written to a file, so that a sweep outside the records reads them without the service).
+**Records:** `ADR-20261202-2ay3 §Consequences` (the pairs of old and new identifiers are written to a file, so that a sweep outside the records reads them without the service); `ADR-20261203-2nmq §Consequences` (the edit list the migration reads, as it reads the titles of the past proposals).
 
 **Files:** Create `service/lib/mix/tasks/recs.migrate.ex`, `service/test/mix/tasks/recs.migrate_test.exs`.
 
@@ -3372,7 +3718,7 @@ The task:
 
 ```
 mix recs.migrate --store PATH --docs DOCS_DIR --draft-titles OUT
-mix recs.migrate --store PATH --docs DOCS_DIR --titles TITLES --pairs OUT
+mix recs.migrate --store PATH --docs DOCS_DIR --titles TITLES --edits EDITS --pairs OUT
 ```
 
 - It starts its own `relate serve` on `--store` (as the removed `recs.load_org` did: `RecsService.RelateProcess.start_link`, a free port, `RecsService.Relate` and `RecsService.Schema.ensure`). A store a running service holds refuses it with `storage locked`; the task names that and stops.
@@ -3380,15 +3726,16 @@ mix recs.migrate --store PATH --docs DOCS_DIR --titles TITLES --pairs OUT
 - The grouping is read from `DOCS_DIR/ubiquitous-language.org`: each `* HEADING` line, then each `- UL-… ::` line under it gives `%{"heading" => HEADING, "term" => ID}`.
 - `--draft-titles OUT` writes a TSV, one line per proposal the plan finds, `version<TAB>candidate title<TAB>record names`: the candidate is the record's title for a group of one record, `Retire ` and the record's title for a retirement, and empty for a group of several; it writes nothing to the store. (It plans with an empty titles map and reports `:no_title` problems as the lines to fill, not as a stop.)
 - `--titles TITLES` reads that TSV back (first two columns); `--pairs OUT` writes `old<TAB>new`, one pair to a line, sorted by old, after the migration commits. The pairs file is written only on success.
+- `--edits EDITS` reads the edit list (JSON, a list of entries, with `JSON.decode!/1`); the migration takes it whole, and `--draft-titles` ignores it. Before it migrates, the task prints one line for each entry the plan leaves out, `left out <entry> <record> <action> <rel> <to>: <status>, carried by <successors>`, and one for each add it points at a successor, `retargeted <entry> <record> add <rel> <old to> → <new to>`, every identifier the new one, then `applying <n> entries`. A plan that stops on the edit list prints each problem with its entry and writes nothing.
 - It prints the counts `Migration.run/2` returns.
 
-**Step 1: Write the failing tests** — `recs.migrate_test.exs`: a store inside the repository is refused; `--draft-titles` on a seeded throwaway store (Task 36's seed, written through a `relate serve` the test starts and stops) writes three lines (the bounded context's proposal, the two-record proposal with an empty candidate, the retirement) and leaves the store with no `Proposal`; `--titles` and `--pairs` migrate it and write three pairs (the seed's bounded context, term and decision).
+**Step 1: Write the failing tests** — `recs.migrate_test.exs`: a store inside the repository is refused; `--draft-titles` on a seeded throwaway store (Task 38's seed, written through a `relate serve` the test starts and stops) writes three lines (the bounded context's proposal, the two-record proposal with an empty candidate, the retirement) and leaves the store with no `Proposal`; `--titles`, `--edits` and `--pairs` migrate it with an edit list of one entry on the seed's retired decision, print that entry as left out, and write three pairs (the seed's bounded context, term and decision).
 
 **Step 2:** Run — Expected: FAIL.
 
 **Step 3:** Write the task as above.
 
-**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 180 tests, 0 failures.
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 185 tests, 0 failures.
 
 **Step 5: Commit**
 
@@ -3401,10 +3748,13 @@ ADR-20261202-2ay3: Migrate the records once. The task drafts
 candidate titles for the record keeper, migrates a stopped store
 once, and writes the pairs of old and new identifiers for the sweeps
 outside the records.
+
+ADR-20261203-2nmq: the task reads the edit list and prints each entry
+it leaves out or points at a successor before it migrates.
 EOF
 ```
 
-### Task 38: Bring the candidate titles to the record keeper (foreman; opens Gate C)
+### Task 40: Bring the candidate titles to the record keeper (foreman; opens Gate C)
 
 **Records:** `BR-20261202-w20k: A proposal has a title`; `ADR-20261202-2ay3 §Consequences`.
 
@@ -3434,9 +3784,9 @@ past proposal under the title the record keeper agreed.
 EOF
 ```
 
-### Task 39: Dry run on a throwaway clone (foreman shows the result; opens Gate D)
+### Task 41: Dry run on a throwaway clone (foreman shows the result; opens Gate D)
 
-**Records:** `ADR-20261202-2ay3`.
+**Records:** `ADR-20261202-2ay3`; `ADR-20261203-2nmq` (the edit list); `BR-20261203-f00j: A record cites only its own category and the categories its category points to`; `BR-20261203-0zhs: No chain of citations leads back to the record it starts from`.
 
 **Step 1:** A fresh clone, then the migration:
 
@@ -3444,8 +3794,10 @@ EOF
 S=/tmp/claude-1000/<scratchpad>/migration-dry-run
 rm -rf $S && mkdir -p $S
 /home/stag/src/workbench/recs-files-relatedb/.relate/bin/relate clone /home/stag/.local/share/recs/store $S/store
-cd $W/service && RECS_RELATE_BIN=$RB mix recs.migrate --store $S/store --docs ../docs --titles ../rework-material/migration/proposal-titles.tsv --pairs $S/renumbering.tsv
+cd $W/service && RECS_RELATE_BIN=$RB mix recs.migrate --store $S/store --docs ../docs --titles ../rework-material/migration/proposal-titles.tsv --edits ../rework-material/drafts/edge-direction-repair/edge-edits.json --pairs $S/renumbering.tsv | tee $S/migrate.txt
 ```
+
+Expected edit list lines, as measured on 2026-12-03 (Part 6): 85 `left out` lines, each `Superseded, carried by` the successor that carries it: entries 0, 2, 4, 6, 9, 11, 13, 15, 17, 19, 21, 56–59, 84 and 85 by the successors `rework-material/drafts/io-block/io-block.md` lists, and the 68 entries `rework-material/drafts/ul-four-terms/ul-four-terms.md` lists by the successors it gives; no `retargeted` line; `applying 5 entries` (83, 86, 87, 88, 89). Check each `left out` line against the draft that lists its entry, by the pairs file; an entry left out that neither draft lists, a `retargeted` line, or a count other than these stops the dry run and goes to the record keeper with the line. Expected after the edit list: 12 edges that break `A record cites only its own category and the categories its category points to`, all from features and user workflows, and 1 loop, `UW-20261014-q1yj` and `UW-20261014-wewg` (by their new identifiers), as Part 3 lists them.
 
 Expected counts: records ADR 36, BC 3, BR 22, F 27, UC 18, UI 10, UL 41, UW 9 (166); proposals 84; `PROPOSES` 166; `RETIRES` 1; `BELONGS_TO` 32; sequences ADR 36, BC 3, BR 22, F 27, UC 18, UI 10, UL 41, UW 9, TRF 84. `wc -l $S/renumbering.tsv` gives 166.
 
@@ -3462,7 +3814,9 @@ $R show ADR-20261202-00dr | head -2  # "ADR-20261202-00dr was renumbered ADR-…
 $R lineage ADR-20261026-77gd         # superseded by the renumbered 00dr
 $R proposals                          # No open proposals.
 $R proposal TRF-84                    # the proposal-node change: Accepted at 2026-12-02T23:16:44.565801554Z, 45 records
-$R check citations | wc -l            # 21, as before the migration
+$R check citations | wc -l            # as before the migration: 5 lines on 2026-12-03
+$R show BC-20261202-rngh             # "Keeps what a project has decided, defined and required written down and current, …", no uses
+$R show UL-20261202-vjda             # "The time a set of record and status changes is written together.", no use of Record change
 $R read "MATCH (r:Record) WHERE r.text =~ '(?s).*[A-Z]+-2026[0-9]{4}-[0-9a-z]{4}.*' RETURN r.id AS id, r.title AS t"
 ```
 
@@ -3470,11 +3824,11 @@ The last read lists only records whose text holds a dated identifier the plan do
 
 **Step 3:** Stop the service by its pid and its `relate serve` (it outlives a killed service: `rework-material/parked/`): `kill $(cat $S/service.pid)`; `pgrep -af "relate serve --database $S/store"` and kill that pid. Nothing is left running on the clone.
 
-**Step 4:** The foreman shows the record keeper the counts, the reads and the pairs file, and asks for the go (Gate D). Nothing is committed in this task.
+**Step 4:** The foreman shows the record keeper the counts, the edit list lines of `$S/migrate.txt` (each entry left out with the successor that carries it, each retargeted with its old and new record, the entries applied), the reads and the pairs file, and asks for the go (Gate D). Nothing is committed in this task.
 
-### Task 40: Back up the store, then migrate it (foreman; waits on Gates C and D)
+### Task 42: Back up the store, then migrate it (foreman; waits on Gates C and D)
 
-**Records:** `ADR-20261202-2ay3`.
+**Records:** `ADR-20261202-2ay3`; `ADR-20261203-2nmq`.
 
 **Step 1:** Stop the standing service (port 4790) by its pid, and its `relate serve` on `/home/stag/.local/share/recs/store`:
 
@@ -3495,12 +3849,12 @@ Serve `$B` on port 4798 from the main tree's `service/`, which still holds the c
 **Step 3:** Migrate the store:
 
 ```bash
-cd $W/service && RECS_RELATE_BIN=$RB mix recs.migrate --store /home/stag/.local/share/recs/store --docs ../docs --titles ../rework-material/migration/proposal-titles.tsv --pairs ../rework-material/renumbering.tsv
+cd $W/service && RECS_RELATE_BIN=$RB mix recs.migrate --store /home/stag/.local/share/recs/store --docs ../docs --titles ../rework-material/migration/proposal-titles.tsv --edits ../rework-material/drafts/edge-direction-repair/edge-edits.json --pairs ../rework-material/renumbering.tsv
 ```
 
-Expected: the counts of Task 39.
+Expected: the edit list lines and the counts of Task 41.
 
-**Step 4:** Merge the branch (`recs-finishing-a-development-branch`), restart the service from the main tree's `service/` on the merged code, rebuild `recs_db/recs-db`, and repeat Task 39's reads against port 4790.
+**Step 4:** Merge the branch (`recs-finishing-a-development-branch`), restart the service from the main tree's `service/` on the merged code, rebuild `recs_db/recs-db`, and repeat Task 41's reads against port 4790.
 
 **Step 5:** Commit the pairs file alone:
 
@@ -3519,9 +3873,11 @@ EOF
 
 ## Part 7 — After the migration
 
-### Task 41: Refuse a term with no bounded context (waits on Gate B and Task 40)
+Task 43, then Tasks 23 and 24 (written in Part 3), in Task 43's worktree.
 
-**Records:** the business rule of Task 2 (cite it by its record name once it stands); `ADR-20261202-tce7 §Decision`; `rework.org` (2026-12-02: "A term that belongs to no bounded context is refused"; switched on once the migration has linked every standing term, which Task 40 did).
+### Task 43: Refuse a term with no bounded context (waits on Gate B and Task 42)
+
+**Records:** the business rule of Task 2 (cite it by its record name once it stands); `ADR-20261202-tce7 §Decision`; `rework.org` (2026-12-02: "A term that belongs to no bounded context is refused"; switched on once the migration has linked every standing term, which Task 42 did).
 
 **Files:**
 - Create: `service/priv/rules/<snake case of the business rule's title>.cypher`
@@ -3557,7 +3913,7 @@ ORDER BY record
 
 The service writes no `BELONGS_TO` edge of its own; the rule refuses every term sent without one, whether or not a Core domain stands.
 
-**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 182 tests, 0 failures (180 + 2).
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 187 tests, 0 failures (185 + 2).
 
 **Step 5: Commit** with a message citing the business rule's record name and `ADR-20261202-tce7`.
 
@@ -3568,8 +3924,8 @@ The service writes no `BELONGS_TO` edge of its own; the rule refuses every term 
 Before saying this plan is done (`recs-verification-before-completion`):
 
 ```bash
-cd $W/service && RECS_RELATE_BIN=$RB mix test     # 180 (182 with Task 41), 0 failures
+cd $W/service && RECS_RELATE_BIN=$RB mix test     # 185 (193 with Tasks 43, 23 and 24), 0 failures
 cd $W/recs_db && mix test                          # 36, 0 failures
-cd /home/stag/src/workbench/recs-files-relatedb/recs_db && ./recs-db check citations | wc -l   # 21 after Task 40
+cd /home/stag/src/workbench/recs-files-relatedb/recs_db && ./recs-db check citations | wc -l   # 5 after Task 42, as on 2026-12-03
 ./recs-db proposals                                # No open proposals.
 ```
