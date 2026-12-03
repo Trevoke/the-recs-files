@@ -1,4 +1,6 @@
-# The first data description: a proposal, its JSON, and the data description text form
+# The first data description: a proposal, its JSON, and the data description text form (accepted)
+
+Accepted (record keeper, 2026-12-03) into the records database: proposed at version 2026-12-03T15:10:46.356616244Z, accepted at version 2026-12-03T15:10:46.572916497Z, the 15 records in one change (`dd-proposal.json`), with successors for the records citing the superseded ones (rework.org, 1788a84). Its candidate words and "To confirm" choices were agreed with it. `check citations` stayed at 21 lines. What follows is the draft as it was agreed.
 
 First draft, 2026-12-03 (UTC), from the record keeper's decision in `rework.org` (commit db504b9; the end of the paragraph after "Retiring goes through a proposal"): "The first data description is what a proposal consists of, drawn from the payload recs-db sends the service (its title; each record with its handle, kind, title, text and edges; each retirement with its identifier and reason); its JSON spelling is an I/O record. The data description text form is drawn from it, in a change of its own straight after the I/O change." It follows the I/O change (`io-proposal-file/`) and the bounded-context business rule (`bc-business-rule/`), both accepted today.
 
