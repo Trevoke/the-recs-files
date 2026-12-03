@@ -1,10 +1,10 @@
 # Bring the standing records into the direction rules, in place, in the migration
 
-First draft, 2026-12-03 (UTC), of the first of three proposals (`rework.org`, e7fa076, a8e5f4c): bring the standing records into the direction table, before the block record and the four terms. It states the record keeper's decisions in `rework.org`: "Every record is a hub, and edges flow in one direction, outwards from the use case"; the table (as revised in e7fa076); "A record of any category may also cite records of its own category"; "No edges form a loop anywhere in the graph"; and "The repair is done in place, in the one-time migration, as the renumbering is".
+Second draft, 2026-12-03 (UTC), of the first of three proposals (`rework.org`, e7fa076, a8e5f4c), revised under the record keeper's answers of the same day (a8723b1, f52063e, 61fc9c3): bring the standing records into the direction table, before the block record and the four terms. It states the record keeper's decisions in `rework.org`: "Every record is a hub, and edges flow in one direction, outwards from the use case"; the table (as revised in e7fa076 and 61fc9c3); "A record of any category may also cite records of its own category"; "No edges form a loop anywhere in the graph"; and "The repair is done in place, in the one-time migration, as the renumbering is".
 
 Nothing here is a record change. It was proposed and accepted into a throwaway store only (see "Dry run"). Beside this file:
 - `edge-direction-repair.json`: the three records of the proposal.
-- `edge-edits.json`: the edit list, the migration's input (plan `rework-material/plans/proposal-node-service.md`, Tasks 39-40), not records. Each entry is one edge of one standing record, dropped or added, with why, and the sentence of the record's text that changes with it.
+- `edge-edits.json`: the edit list, the migration's input (plan `rework-material/plans/proposal-node-service.md`, Tasks 39-40), not records. Each entry is one edge of one standing record, dropped or added, or one field removed, with why, the decision in `rework.org` it applies, and the text of the record that changes with it (old and new, exactly).
 
 ## Reading guide
 
@@ -18,80 +18,81 @@ Count: 2 BR, 1 ADR; 2 new, 1 successor.
 
 ## Open
 
-### The question: does a use case keep naming the use cases that call it?
+### The question: does a bounded context's text use the terms that belong to it?
 
 We are in `UC-20261202-n4ej §2: Draft a record in its category's form`.
 - §2: the agent drafts the record in its category's form
 
-`IO-20261203-gkx5: A use case's text gives its fields and parts by its section headings and the keys of its lines`, its section names and its field:
+`BC-20261202-rngh: Record management` reads:
 ```
-    section-name  = "Primary actor" / "Scope" / "Level" / "Used by" / "Precondition"
+The bounded context of record changes and of sweeping words through a project.
 ```
-```
-- used_by: "Used by". Absent, the use case is used by none.
-```
+It uses `UL-20261202-x1rd: Record change` and `UL-20261015-hw61: Sweep`, and `UL-20261202-x1rd: Record change` belongs to it. Likewise, `BC-20261202-rjt8: Proposal context` uses `UL-20261202-za86: Proposal`, which belongs to it, and `BC-20261202-s3d6: Record realization` uses `UL-20261015-0twc: Record`.
 
-`UC-20261202-n4ej: Draft a record in its category's form`, its "Used by" section:
-```
-** Used by
-`UC-20261202-gwsw §4: Create a proposal`; `UC-20261202-htdx §2: Revise a proposal`
-```
+`rework.org`: the table gives a bounded context no category to point to ("UL → BC"; 61fc9c3), no edges form a loop (50821a3), and "A record whose text uses a term has a USES edge to it" (602519a).
 
-`rework.org` (50821a3): "No edges form a loop anywhere in the graph, and the way back is `cited-by`, never a written edge." This proposal states the loop rule as `No chain of citations leads back to the record it starts from` (proposed).
+The situation: a bounded context's text says what it is about in the words of the terms that belong to it. 602519a gives it a USES edge to each, while the table gives it none. Together with each term's link to its bounded context, the USES edges make two loops: Record management, Record change and Version; and Proposal context and Proposal. These 4 USES edges are all that is left of the repair outside features and user workflows.
 
-The situation: a use case that others call names its callers in its "Used by" section, and each name is a citation of the caller. The caller calls it from a step, so every call makes a loop. Three standing use cases do this: `UC-20261202-n4ej`, `UC-20261202-n46e: Validate a proposal against the standing records` and `UC-20261202-n5w2: Find the sentences a proposal invalidates`, eight citations in all. With the user interfaces' citations of use cases (the next question), they are what keeps the proposal use cases in one loop after the settled edits.
+The one where Mara redefines Record change after the migration
+Before the migration, `BC-20261202-rngh` uses `Record change` and `Sweep`, and `Record change` belongs to `BC-20261202-rngh`.
 
-The one where Ola reads "Draft a record in its category's form" after the migration
-Before the migration, `UC-20261202-n4ej` holds the "Used by" section above, and `UC-20261202-gwsw §4` and `UC-20261202-htdx §2` each call it.
+Under a bounded context that uses no term:
+1. The migration drops the four USES edges, and each bounded context keeps its text.
+2. On 4 December Mara proposes a successor of `Record change`.
+3. `recs-db cited-by` on `Record change` does not list Record management. Its text still says "record changes", and no edge leads the agent to read it.
 
-Under no "Used by" section:
-1. The migration removes the "Used by" section and its two citations from `UC-20261202-n4ej`, and from the other two use cases.
-2. Proposal (2) supersedes `IO-20261203-gkx5` without the "Used by" section or the used_by field.
-3. Ola asks `recs-db cited-by UC-20261202-n4ej` and reads `Create a proposal` and `Revise a proposal`.
+Under a bounded context whose text names no term:
+1. The migration rewrites each bounded context's text in words no term defines, e.g. Record management as "The bounded context of how a project's records are written and kept", and drops the four USES edges.
+2. On 4 December Mara proposes a successor of `Record change`.
+3. Nothing in Record management's text speaks of record changes, so nothing there can go stale. Record management is still found from `Record change` by its BELONGS_TO edge.
 
-Under a "Used by" section kept as text, with no citation:
-1. The migration drops the two citations and keeps the section's text.
-2. recs-db reads the section as the used_by field, and writes no citation from it.
-3. Ola reads the section in the record. When `Revise a proposal` is superseded on 4 December, nothing points at the section, and it still names `UC-20261202-htdx`.
+Question: at step 1, does a bounded context keep its text and lose its USES edges, or is its text reworded so it uses no term?
 
-Question: at step 1, does the migration remove the "Used by" section, or keep its text with no citation?
-
-Recommendation: remove it. `rework.org` makes `cited-by` the way back, and a section that cites nothing goes stale with no check to find it.
+Recommendation: reword the text. Then 602519a and the table both hold, and the term's BELONGS_TO edge is the one link between them.
 
 Also open (one line each; not framed):
-- A user interface names the use case steps it serves, in its "Presents" line, in its body ("At `Create a proposal §6a2`, then say…", "that step is the first of `Revise a proposal`") and in its examples ("Back to `UC-20261202-gwsw §3: Create a proposal`"). The "Presents" lines are reversed in the edit list, but no record settles how a user interface tells its cases apart without naming the steps. This covers 11 citations from 5 user interfaces.
-- `F-20261028-1mkt: The agent cites a record` gives the form of every citation in the five user interfaces ("Each citation in it is written as … has it"). A user interface may not cite a feature, and a feature takes no successor, so where that form goes is not settled (5 citations).
-- A bounded context's text uses terms ("of record changes and of sweeping words") and holds a USES edge to each (4 edges, 2 loops with the terms that belong to it). The table gives a bounded context no category to point to, while `rework.org` (602519a) gives every record whose text uses a term a USES edge to it.
-- `UC-20261202-kcn4 §1a: Agree to a proposal` ("A review has just shown the proposal: continue at 3") cites `UC-20261202-h0xd §4: Review a proposal`, which calls it: an extension that names its caller.
-- Six architectural decisions cite one another in a loop (ADR-00dr, 09ta, 0hh9, 0v53, 3j3g, 3v8t; 10 citations). Which way each goes is a reading of their arguments.
-- `UL-20261202-vjda: Version` and `UL-20261202-x1rd: Record change` each use the other.
-- `IO-20261203-as63` (the proposal's JSON) and `IO-20261203-x0p7` (the service's answer) cite each other.
-- `IO-20261203-wfrx` cites `IO-20261203-7jmf` for what a block is and how a record is named, and `IO-20261203-7jmf` cites it back. `rework.org` settles the direction (no text form cites the record in a file), and proposal (2) supersedes both. Whether the migration still drops that citation, with its three sentences, depends on proposal (2) standing first.
+- The examples of `UI-20261202-rce8`, `UI-20261202-q1rx`, `UI-20261202-nw6q` and `UI-20261203-wc6q` still name real records in their sample output (e.g. `BR-20261202-ar64`, `UW-20261014-svb1 §7`, `ADR-20261015-q54w §Context`, `UI-20261202-nw6q`), with no edge. a8723b1 decides made-up records only where a UI shows how a citation is written.
+- The made-up records the rewrite uses (`BR-1 §2: A loan is renewed at most twice`, `UC-1 §3: Renew a loan`) follow the record keeper's "BR-1". After the migration renumbers, BR-1 and UC-1 are also real identifiers; a made-up prefix would not be.
+- For proposal (2): its successor of `IO-20261203-gkx5` drops the "Used by" section name and the used_by field (a8723b1). If proposal (2) stands before the migration, the wfrx and Used by entries of the edit list apply to records it has superseded, and Task 39 draws them against its successors instead.
 
 ## To confirm at the reading (agreeing to the records as drafted confirms them)
 
 - **Placement.** The two rules are business rules: each constrains what the records may hold, whatever realizes the recs files, as `BR-20261203-rqpt: A term belongs to one bounded context` does. They are two records because the record keeper decided them apart (5604ecf and 88ed545 for the table, 50821a3 for loops).
 - **Wording.** They say "cites, uses, calls, imports or belongs to" in place of "edge", which proposal (3) defines. Once it stands, they use the word.
 - **Examples.** The examples say the citation breaks the rule. No record says the recs files refuse such a proposal: no write rule is decided.
-- **What the rules cite.** The rules cite nothing but terms, so nothing points back at them from another category.
-- **Features and user workflows** stand outside the rule: they keep the citations it forbids until records of other categories replace them. Their 12 forbidden citations and their one loop are listed under "Left as they are".
-- **The ADR successor** names neither business rule, since an architectural decision points only to architectural decisions and terms. It says what the migration does in its own words. It drops its two USES of the bounded contexts, as an architectural decision points to none, and keeps the text that names them ("to the proposal context", "to Record management").
+- **The rule's own edges.** The rules cite nothing but terms.
+- **Features and user workflows** stand outside the rule: they keep the citations it forbids until records of other categories replace them (listed under "Left as they are").
+- **The ADR successor** names neither business rule, since an architectural decision points only to architectural decisions and terms. It drops its two USES of bounded contexts and keeps the text that names them. It keeps its three citations from §Consequences (`ADR-20261128-zvqv`, `ADR-20261128-agq7`, `ADR-20261202-3v8t`): it rests on those decisions, which it names as the ones it departs from.
+- **Text changes go in the edit list, in place,** with the edges: every sentence that changes with a dropped citation, the "Used by" sections, the user interfaces' served steps and citation sentences, and the definition of `UL-20261202-vjda: Version`. None takes a successor. `Version` is a term whose definition changes in place ("The time a record change is written, shared by every record and status change in it." becomes "The time a set of record and status changes is written together."), as f52063e words it.
+- **The user interface rewrites.** Each one removes the "Presents" paragraph and every sentence and example line that names a use case step. The cases a step told apart are kept by what happened instead:
+  - `UI-20261202-nw6q`: "Where the record keeper's change was being proposed" / "Where it was already proposed";
+  - `UI-20261202-rce8`: "Where the change was a proposal being made" / "Where it was a revision or an acceptance".
+  A "Back to" line in an example names a made-up use case.
+- **Architectural decisions that cite what follows from them.** The six §Consequences citations dropped (f52063e) each leave their sentence true:
+  - `ADR-20261202-00dr` "as they already carry one clock on" (was → `3v8t`), and its handle sentence (was → `0v53`);
+  - `ADR-20261202-09ta`'s first paragraph (was → `0hh9`);
+  - `ADR-20261202-0hh9` "Records and proposals are numbered beside the versions, each from a sequence of its own" (was → `00dr` and `09ta`);
+  - `ADR-20261202-3j3g` "the decision that the service draw each identifier's number [answers] the second" (was → `00dr`). It still names, by description, a decision that follows from it. Rewording it to drop that clause is the alternative.
+- **The rest of the architectural decisions, checked for the same pattern.** Each other §Consequences citation names a decision it rests on, so each stays:
+  - `ADR-20261202-3j3g` → `ADR-20261015-q54w` (the ubiquitous language decision it relies on), `ADR-20261128-dwfj` and `ADR-20261128-jkhk` (both earlier);
+  - `ADR-20261202-09ta` → `ADR-20261128-agq7` (earlier);
+  - `ADR-20261019-bwyc` → `ADR-20261019-71m6` (rendering, which the skill flow relies on; `71m6` says nothing of the skill flow).
 - **What the edit list reverses.** Where a forbidden citation means the same written the other way, the edit list writes it from the record the table lets cite:
-  - an I/O format's citation of the step it serves becomes the step's citation of the I/O format;
-  - a data description invariant's citation of the rule it restates becomes the rule's citation of that invariant (`BR-20261202-w20k` cites `DD-20261203-fzpa §v1`);
-  - `ADR-20261202-3j3g §Context`'s citation of `Create a proposal §2, §4, §5` becomes those three steps' citation of the decision.
-- **What the edit list drops.** It drops a citation with no allowed reverse, or whose reverse already stands (a user interface's citation of the business rule that cites it).
-- **gpn4.** `UC-20261202-gpn4` var 1 drops its calls of two user workflows and keeps its text, which names the use cases still to be drafted ("_supersedes an accepted record_", "_retires an accepted record_").
-- **09ta.** `ADR-20261202-09ta` drops its USES of the proposal context and keeps "in the proposal context" in its text.
-- **Presents lines.** The use case side of each "Presents" line is added now, though the user interface side waits on the open question; the migration applies the whole list at once.
-- **Which records the list covers.** The edit list is drawn against the standing records of 2026-12-03. Task 39 draws it again against the store it migrates. A record superseded by then (proposal (2) supersedes `IO-20261203-gkx5`, `8r65`, `5jnz`, `wfrx` and `7jmf`) is covered by its successor, which must already hold the rules.
+  - an I/O format's citation of the step it serves, or of the business rule it holds for;
+  - a data description invariant's citation of the rule it restates;
+  - `ADR-20261202-3j3g §Context`'s citation of `Create a proposal §2, §4, §5`;
+  - a user interface's "Presents" line.
+  It drops a citation with no allowed reverse, or whose reverse already stands.
+- **Edges dropped with their text kept.** `UC-20261202-gpn4` var 1 keeps its text, which names the use cases still to be drafted. `ADR-20261202-09ta` keeps "in the proposal context". `UC-20261202-kcn4 §1a` keeps "A review has just shown the proposal: continue at 3" (f52063e).
+- **wfrx.** `IO-20261203-wfrx` drops its citation of `IO-20261203-7jmf` with three sentences. Until proposal (2)'s block record stands, it no longer says where a block and a name are defined.
+- **Which records the list covers.** The edit list is drawn against the standing records of 2026-12-03, and Task 39 draws it again against the store it migrates.
 
 ## The records, in full
 
 ### `BR-20261203-f00j: A record cites only its own category and the categories its category points to` (BR)
 
 ```
-Rule: A record cites, uses, calls, imports or belongs to only a record of its own category or of a category its category points to: a use case points to user interfaces, business rules, performance requirements, I/O formats, data descriptions, architectural decisions and terms; a user interface to style guides, I/O formats, data descriptions, architectural decisions and terms; a business rule to user interfaces, data descriptions, architectural decisions and terms; an I/O format to data descriptions, architectural decisions and terms; a data description to architectural decisions and terms; a style guide, a performance requirement and an architectural decision to terms; a term to bounded contexts; a bounded context to no other category.
+Rule: A record cites, uses, calls, imports or belongs to only a record of its own category or of a category its category points to: a use case points to user interfaces, business rules, performance requirements, I/O formats, data descriptions, architectural decisions and terms; a user interface to style guides, I/O formats, data descriptions, architectural decisions and terms; a business rule to user interfaces, I/O formats, data descriptions, architectural decisions and terms; an I/O format to data descriptions, architectural decisions and terms; a data description to architectural decisions and terms; a style guide, a performance requirement and an architectural decision to terms; a term to bounded contexts; a bounded context to no other category.
 
 1. The one where a use case step cites the screen it shows
 Given the use case "Renew a loan" and the user interface "The renewal screen" stand
@@ -195,47 +196,64 @@ the categories forbid until records of other categories replace it.
 
 ## The edit list (`edge-edits.json`)
 
-Drawn from the standing store of 2026-12-03 under the table as revised in e7fa076. `ADR-20261202-2ay3`'s own two forbidden citations go with its successor and are not in the list. 21 drops and 24 additions, all settled; the open groups are not in the list.
+Drawn from the standing store of 2026-12-03, under the table as revised in 61fc9c3 and the answers of a8723b1 and f52063e. `ADR-20261202-2ay3`'s own two forbidden citations go with its successor and are not in the list. In all: 55 citations dropped, 28 added, 3 fields removed, and 32 text changes, each given exactly in the file.
 
-Reversed (12 forbidden citations dropped, 24 written the other way):
-- An I/O format's citation of a use case step becomes the step's citation of the I/O format:
-  - `IO-20261203-gkx5`, `IO-20261203-5jnz` and `IO-20261203-8r65` cite `UC-20261202-n4ej §1`; `UC-20261202-n4ej` cites each from 1.
-  - `IO-20261203-wfrx` cites `UC-20261202-n4ej §1, §2b`; `UC-20261202-n4ej` cites it from 1 and from 2b. Its sentence changes:
-    ```
-    Whether the Lean compiles is not read from the text; compiling it tells, as UC-20261202-n4ej §2b gives.
-    ```
-    becomes
-    ```
-    Whether the Lean compiles is not read from the text; compiling it tells.
-    ```
-  - `IO-20261203-as63` and `IO-20261203-8x1n` cite `UC-20261202-gwsw §6`; the step cites each from 6.
-  - `IO-20261203-ee61` cites `UC-20261202-htdx §4`; the step cites it from 4.
-  - `IO-20261203-gt7r` cites `UC-20261202-h0xd §3`; the step cites it from 3.
-- A data description invariant's citation of a business rule becomes the rule's citation of the invariant:
-  - `DD-20261203-fzpa` §v1 cites `BR-20261202-w20k`; the rule cites `DD-20261203-fzpa §v1`.
-  - `DD-20261203-fzpa` §v4 cites `BR-20261202-ew84`; the rule cites `DD-20261203-fzpa §v4`.
-  - `DD-20261203-rqsw` §v4 cites `BR-20261203-rqpt`; the rule cites `DD-20261203-rqsw §v4`.
-- `ADR-20261202-3j3g` §Context cites `UC-20261202-gwsw §2, §4, §5`; steps 2, 4 and 5 each cite `ADR-20261202-3j3g §Context`.
-- The "Presents" line of each user interface (its own side waits on the open question; see "Open"):
-  - `UC-20261202-gwsw` cites `UI-20261202-nw6q` from 6a2.
-  - `UC-20261202-n46e` cites `UI-20261202-nw6q` from 1a1, and `UI-20261202-q1rx` from 2a1.
-  - `UC-20261202-n0rm` cites `UI-20261202-q8av` from 2a.
-  - `UI-20261202-rce8` is cited from `UC-20261202-gwsw` 6b1, `UC-20261202-htdx` 4b1 and `UC-20261202-kcn4` 5b1.
-  - `UI-20261203-wc6q` is cited from `UC-20261202-h0xd` 3 and `UC-20261202-kcn4` 2.
+**Reversed** (the table; 15 forbidden citations dropped, 18 written the other way):
+- I/O format → use case step becomes the step citing the I/O format:
+  - `IO-20261203-gkx5`, `5jnz` and `8r65` → `UC-20261202-n4ej §1`;
+  - `IO-20261203-wfrx` → `UC-20261202-n4ej §1, §2b`, with its sentence "compiling it tells, as UC-20261202-n4ej §2b gives." cut to "compiling it tells.";
+  - `IO-20261203-as63` and `8x1n` → `UC-20261202-gwsw §6`;
+  - `IO-20261203-ee61` → `UC-20261202-htdx §4`;
+  - `IO-20261203-gt7r` → `UC-20261202-h0xd §3`.
+- I/O format → business rule becomes the rule citing the I/O format (BR → IO, 61fc9c3): `IO-20261203-8x1n` and `gt7r` → `BR-20261202-w20k`; `IO-20261203-ee61` → `BR-20261202-fkdw`.
+- Data description invariant → business rule becomes the rule citing the invariant: `DD-20261203-fzpa` §v1 → `BR-20261202-w20k`, §v4 → `BR-20261202-ew84`; `DD-20261203-rqsw` §v4 → `BR-20261203-rqpt`.
+- `ADR-20261202-3j3g` §Context → `UC-20261202-gwsw §2, §4, §5` becomes steps 2, 4 and 5 citing it.
 
-Dropped (9; no allowed reverse, or its reverse already stands; no text changes):
-- I/O format to business rule: `IO-20261203-8x1n` → `BR-20261202-w20k`, `IO-20261203-ee61` → `BR-20261202-fkdw`, `IO-20261203-gt7r` → `BR-20261202-w20k`.
-- I/O format to user interface: `IO-20261203-gt7r` → `UI-20261203-wc6q` (which cites it already).
-- User interface to business rule: `UI-20261202-nw6q` → `BR-20261202-73pr`, `UI-20261202-q8av` → `BR-20261202-f4mf` (each rule cites its user interface already, from its examples).
-- Architectural decision to bounded context: `ADR-20261202-09ta` §Consequences USES `BC-20261202-rjt8`.
-- Use case to user workflow: `UC-20261202-gpn4` var 1 CALLS `UW-20261014-wewg` and `UW-20261014-zb7e`.
+**User interfaces name no step they serve** (a8723b1; 11 citations of use cases dropped, 9 "Presents" lines written from the use case):
+- The steps' new citations:
+  - `UC-20261202-gwsw` 6a2 → `UI-20261202-nw6q`; 6b1 → `UI-20261202-rce8`;
+  - `UC-20261202-n46e` 1a1 → `UI-20261202-nw6q`; 2a1 → `UI-20261202-q1rx`;
+  - `UC-20261202-n0rm` 2a → `UI-20261202-q8av`;
+  - `UC-20261202-htdx` 4b1 → `UI-20261202-rce8`;
+  - `UC-20261202-kcn4` 5b1 → `UI-20261202-rce8`; 2 → `UI-20261203-wc6q`;
+  - `UC-20261202-h0xd` 3 → `UI-20261203-wc6q`.
+- In each of the five user interfaces, the text changes:
+  - the "Presents" paragraph goes;
+  - each sentence naming a step is reworded by what happened, or goes where the step was all it said;
+  - each example heading "Example, at `…`" loses the step;
+  - each "Back to" line in an example names a made-up use case.
 
-What the list leaves, by its simulation on the standing graph: 20 forbidden citations outside features and user workflows, and 7 loops, one of them the two user workflows'. All of them are in the question and the "Also open" items:
-- the "Used by" sections;
-- the user interfaces' citations of use cases and of `F-20261028-1mkt`;
-- the bounded contexts' USES;
-- the architectural decision loop, Version and Record change, `IO-20261203-as63` and `IO-20261203-x0p7`, `IO-20261203-wfrx` and `IO-20261203-7jmf`;
-- the user workflow loop.
+**A citation example cites a made-up record** (a8723b1; 5 citations of `F-20261028-1mkt: The agent cites a record` dropped):
+- In each of the five, "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it." becomes "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+- `UI-20261202-q8av` gains a USES edge to `UL-20261015-aycy: Citation`, which the other four have.
+
+**A use case has no "Used by" section** (a8723b1; 8 citations dropped, 3 fields removed):
+- The section and the used_by field go from `UC-20261202-n4ej` (→ gwsw §4, htdx §2), `UC-20261202-n46e` (→ h0xd §2, htdx §4a2, kcn4 §4) and `UC-20261202-n5w2` (→ gwsw §5, htdx §3, n46e §2).
+
+**The loops** (f52063e):
+- `UC-20261202-kcn4` 1a → `UC-20261202-h0xd §4` is dropped; the text stays.
+- Six §Consequences citations of decisions that follow are dropped; no text changes:
+  - `ADR-20261202-00dr` → `0v53`, `3v8t`;
+  - `ADR-20261202-09ta` → `0hh9`;
+  - `ADR-20261202-0hh9` → `00dr`, `09ta`;
+  - `ADR-20261202-3j3g` → `00dr`.
+- `UL-20261202-vjda: Version` drops its USES of `Record change`, and its text becomes "The time a set of record and status changes is written together."
+- `IO-20261203-as63` drops its citation of `IO-20261203-x0p7`, with "; it answers as IO-20261203-x0p7 gives." in its text.
+- `IO-20261203-wfrx` drops its citation of `IO-20261203-7jmf` (d923dba). Its three sentences lose the citation:
+  - "A block is as IO-20261203-7jmf gives it." goes;
+  - "; name as IO-20261203-7jmf gives it" becomes "; name the handle or identifier of a data description";
+  - ", as IO-20261203-7jmf gives;" becomes ";".
+
+**Dropped, no reverse needed** (the table; 6):
+- `IO-20261203-gt7r` → `UI-20261203-wc6q`, which cites it already.
+- `UI-20261202-nw6q` → `BR-20261202-73pr` and `UI-20261202-q8av` → `BR-20261202-f4mf`: each rule cites its user interface already.
+- `ADR-20261202-09ta` → `BC-20261202-rjt8`.
+- `UC-20261202-gpn4` var 1 → `UW-20261014-wewg` and `UW-20261014-zb7e`.
+
+**What the list leaves**, by its simulation on the standing graph (every drop names a standing edge):
+- 16 forbidden citations: the 4 USES of the bounded contexts (the question), and 12 from features and user workflows.
+- 3 loops: Record management with Record change and Version, and Proposal context with Proposal (both the question); and the two user workflows.
+- None of the five user interfaces' new texts names a use case step or a feature.
 
 ## Left as they are: features and user workflows
 
@@ -260,10 +278,10 @@ Run 2026-12-03 (UTC) on a fresh throwaway store in the session's scratchpad; the
 The change would be applied; nothing was written.
 exit 0
 == propose
-Applied at 2026-12-03T19:43:18.005595473Z
+Applied at 2026-12-03T20:26:53.826554173Z
 exit 0
 == accept
-Applied at 2026-12-03T19:43:18.197641801Z
+Applied at 2026-12-03T20:26:54.001540124Z
 exit 0
 == check citations after: exit 1 (21 lines)
 identical
@@ -277,9 +295,10 @@ Superseded by:
 
 The service read each business rule's three examples as its parts. It was stopped by its pid, and nothing was left on the scratch store.
 
-The edit list was not applied: the migration that reads it is the plan's (Tasks 35-40). It was checked by simulation against the standing graph instead:
+The edit list was not applied: the migration that reads it is the plan's (Tasks 35-40). It was checked against the standing store instead:
+- every old text is found in its record exactly;
 - every drop names an edge that stands;
-- after it, the forbidden citations and loops that remain are exactly the open ones above.
+- after it, the forbidden citations and loops that remain are the ones under "What the list leaves".
 
 ## Candidate words awaiting agreement
 
@@ -288,3 +307,5 @@ None is written into a standing record before the record keeper agrees to it.
 - "Points to", for what a category may cite; "chain", for a run of citations; "belongings", for a term's links to its bounded context; "loop".
 - The category names in the rule: "user interface", "performance requirement", "style guide", "I/O format", "data description", "business rule", "architectural decision", "bounded context", "term", "use case".
 - "Edit list", for the migration's input beside the pairs file.
+- In the rewritten user interfaces: "Where the record keeper's change was being proposed", "Where it was already proposed", "Where the change was a proposal being made", "Where it was a revision or an acceptance"; the made-up `BR-1 §2: A loan is renewed at most twice` and `UC-1 §3: Renew a loan`.
+- `Version`'s new definition: "The time a set of record and status changes is written together" (f52063e's words).

@@ -8,8 +8,8 @@
    "1"
   ],
   "from": null,
-  "why": "reversed: an I/O format points to no use case; the step cites the text form it drafts in",
-  "status": "settled"
+  "why": "reversed: an I/O format points to no use case",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-n4ej",
@@ -18,8 +18,8 @@
   "to": "IO-20261203-gkx5",
   "sections": [],
   "from": "1",
-  "why": "reverses IO-20261203-gkx5 CITES UC-20261202-n4ej §1",
-  "status": "settled"
+  "why": "reverses IO-20261203-gkx5 CITES UC-20261202-n4ej §1: the step cites the text form it drafts in",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "IO-20261203-5jnz",
@@ -30,8 +30,8 @@
    "1"
   ],
   "from": null,
-  "why": "reversed: an I/O format points to no use case; the step cites the text form it drafts in",
-  "status": "settled"
+  "why": "reversed: an I/O format points to no use case",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-n4ej",
@@ -40,8 +40,8 @@
   "to": "IO-20261203-5jnz",
   "sections": [],
   "from": "1",
-  "why": "reverses IO-20261203-5jnz CITES UC-20261202-n4ej §1",
-  "status": "settled"
+  "why": "reverses IO-20261203-5jnz CITES UC-20261202-n4ej §1: the step cites the text form it drafts in",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "IO-20261203-8r65",
@@ -52,8 +52,8 @@
    "1"
   ],
   "from": null,
-  "why": "reversed: an I/O format points to no use case; the step cites the text form it drafts in",
-  "status": "settled"
+  "why": "reversed: an I/O format points to no use case",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-n4ej",
@@ -62,8 +62,8 @@
   "to": "IO-20261203-8r65",
   "sections": [],
   "from": "1",
-  "why": "reverses IO-20261203-8r65 CITES UC-20261202-n4ej §1",
-  "status": "settled"
+  "why": "reverses IO-20261203-8r65 CITES UC-20261202-n4ej §1: the step cites the text form it drafts in",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "IO-20261203-wfrx",
@@ -75,14 +75,14 @@
    "2b"
   ],
   "from": null,
-  "why": "reversed: an I/O format points to no use case",
-  "status": "settled",
   "text": [
    {
     "old": "Whether the Lean compiles is not read from the text; compiling it tells, as UC-20261202-n4ej §2b gives.",
     "new": "Whether the Lean compiles is not read from the text; compiling it tells."
    }
-  ]
+  ],
+  "why": "reversed: an I/O format points to no use case",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-n4ej",
@@ -92,7 +92,7 @@
   "sections": [],
   "from": "1",
   "why": "reverses IO-20261203-wfrx CITES UC-20261202-n4ej §1",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-n4ej",
@@ -102,7 +102,7 @@
   "sections": [],
   "from": "2b",
   "why": "reverses IO-20261203-wfrx CITES UC-20261202-n4ej §2b",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "IO-20261203-as63",
@@ -114,7 +114,7 @@
   ],
   "from": null,
   "why": "reversed: an I/O format points to no use case",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-gwsw",
@@ -124,7 +124,7 @@
   "sections": [],
   "from": "6",
   "why": "reverses IO-20261203-as63 CITES UC-20261202-gwsw §6",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "IO-20261203-8x1n",
@@ -136,7 +136,7 @@
   ],
   "from": null,
   "why": "reversed: an I/O format points to no use case",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-gwsw",
@@ -146,7 +146,7 @@
   "sections": [],
   "from": "6",
   "why": "reverses IO-20261203-8x1n CITES UC-20261202-gwsw §6",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "IO-20261203-ee61",
@@ -158,7 +158,7 @@
   ],
   "from": null,
   "why": "reversed: an I/O format points to no use case",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-htdx",
@@ -168,7 +168,7 @@
   "sections": [],
   "from": "4",
   "why": "reverses IO-20261203-ee61 CITES UC-20261202-htdx §4",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "IO-20261203-gt7r",
@@ -180,7 +180,7 @@
   ],
   "from": null,
   "why": "reversed: an I/O format points to no use case",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-h0xd",
@@ -190,7 +190,67 @@
   "sections": [],
   "from": "3",
   "why": "reverses IO-20261203-gt7r CITES UC-20261202-h0xd §3",
-  "status": "settled"
+  "decision": "rework.org 61fc9c3 (the table)"
+ },
+ {
+  "record": "IO-20261203-8x1n",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-w20k",
+  "sections": [],
+  "from": null,
+  "why": "reversed: an I/O format points to no business rule",
+  "decision": "rework.org 61fc9c3 (the table)"
+ },
+ {
+  "record": "BR-20261202-w20k",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-8x1n",
+  "sections": [],
+  "from": null,
+  "why": "reverses IO-20261203-8x1n CITES BR-20261202-w20k: the rule cites the format it holds for",
+  "decision": "rework.org 61fc9c3 (the table)"
+ },
+ {
+  "record": "IO-20261203-ee61",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-fkdw",
+  "sections": [],
+  "from": null,
+  "why": "reversed: an I/O format points to no business rule",
+  "decision": "rework.org 61fc9c3 (the table)"
+ },
+ {
+  "record": "BR-20261202-fkdw",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-ee61",
+  "sections": [],
+  "from": null,
+  "why": "reverses IO-20261203-ee61 CITES BR-20261202-fkdw: the rule cites the format it holds for",
+  "decision": "rework.org 61fc9c3 (the table)"
+ },
+ {
+  "record": "IO-20261203-gt7r",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-w20k",
+  "sections": [],
+  "from": null,
+  "why": "reversed: an I/O format points to no business rule",
+  "decision": "rework.org 61fc9c3 (the table)"
+ },
+ {
+  "record": "BR-20261202-w20k",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-gt7r",
+  "sections": [],
+  "from": null,
+  "why": "reverses IO-20261203-gt7r CITES BR-20261202-w20k: the rule cites the format it holds for",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "DD-20261203-fzpa",
@@ -199,8 +259,8 @@
   "to": "BR-20261202-w20k",
   "sections": [],
   "from": "v1",
-  "why": "reversed: a data description points to no business rule; the rule cites the invariant that states it",
-  "status": "settled"
+  "why": "reversed: a data description points to no business rule",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "BR-20261202-w20k",
@@ -211,8 +271,8 @@
    "v1"
   ],
   "from": null,
-  "why": "reverses DD-20261203-fzpa §v1 CITES BR-20261202-w20k",
-  "status": "settled"
+  "why": "reverses DD-20261203-fzpa §v1 CITES BR-20261202-w20k: the rule cites the invariant that states it",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "DD-20261203-fzpa",
@@ -221,8 +281,8 @@
   "to": "BR-20261202-ew84",
   "sections": [],
   "from": "v4",
-  "why": "reversed: a data description points to no business rule; the rule cites the invariant that states it",
-  "status": "settled"
+  "why": "reversed: a data description points to no business rule",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "BR-20261202-ew84",
@@ -233,8 +293,8 @@
    "v4"
   ],
   "from": null,
-  "why": "reverses DD-20261203-fzpa §v4 CITES BR-20261202-ew84",
-  "status": "settled"
+  "why": "reverses DD-20261203-fzpa §v4 CITES BR-20261202-ew84: the rule cites the invariant that states it",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "DD-20261203-rqsw",
@@ -243,8 +303,8 @@
   "to": "BR-20261203-rqpt",
   "sections": [],
   "from": "v4",
-  "why": "reversed: a data description points to no business rule; the rule cites the invariant that states it",
-  "status": "settled"
+  "why": "reversed: a data description points to no business rule",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "BR-20261203-rqpt",
@@ -255,8 +315,8 @@
    "v4"
   ],
   "from": null,
-  "why": "reverses DD-20261203-rqsw §v4 CITES BR-20261203-rqpt",
-  "status": "settled"
+  "why": "reverses DD-20261203-rqsw §v4 CITES BR-20261203-rqpt: the rule cites the invariant that states it",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "ADR-20261202-3j3g",
@@ -269,8 +329,8 @@
    "5"
   ],
   "from": "Context",
-  "why": "reversed: an architectural decision points to no use case; each step cites the decision that has the agent do it through skills",
-  "status": "settled"
+  "why": "reversed: an architectural decision points to no use case",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-gwsw",
@@ -281,8 +341,8 @@
    "Context"
   ],
   "from": "2",
-  "why": "reverses ADR-20261202-3j3g §Context CITES UC-20261202-gwsw §2",
-  "status": "settled"
+  "why": "reverses ADR-20261202-3j3g §Context CITES UC-20261202-gwsw §2: the step cites the decision that has the agent do it through skills",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-gwsw",
@@ -293,8 +353,8 @@
    "Context"
   ],
   "from": "4",
-  "why": "reverses ADR-20261202-3j3g §Context CITES UC-20261202-gwsw §4",
-  "status": "settled"
+  "why": "reverses ADR-20261202-3j3g §Context CITES UC-20261202-gwsw §4: the step cites the decision that has the agent do it through skills",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-gwsw",
@@ -305,8 +365,8 @@
    "Context"
   ],
   "from": "5",
-  "why": "reverses ADR-20261202-3j3g §Context CITES UC-20261202-gwsw §5",
-  "status": "settled"
+  "why": "reverses ADR-20261202-3j3g §Context CITES UC-20261202-gwsw §5: the step cites the decision that has the agent do it through skills",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-gwsw",
@@ -316,7 +376,7 @@
   "sections": [],
   "from": "6a2",
   "why": "reverses the \"Presents\" line of UI-20261202-nw6q: the step cites the user interface that presents it",
-  "status": "settled"
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
   "record": "UC-20261202-n46e",
@@ -326,7 +386,7 @@
   "sections": [],
   "from": "1a1",
   "why": "reverses the \"Presents\" line of UI-20261202-nw6q: the step cites the user interface that presents it",
-  "status": "settled"
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
   "record": "UC-20261202-n46e",
@@ -336,7 +396,7 @@
   "sections": [],
   "from": "2a1",
   "why": "reverses the \"Presents\" line of UI-20261202-q1rx: the step cites the user interface that presents it",
-  "status": "settled"
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
   "record": "UC-20261202-n0rm",
@@ -346,7 +406,7 @@
   "sections": [],
   "from": "2a",
   "why": "reverses the \"Presents\" line of UI-20261202-q8av: the step cites the user interface that presents it",
-  "status": "settled"
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
   "record": "UC-20261202-gwsw",
@@ -356,7 +416,7 @@
   "sections": [],
   "from": "6b1",
   "why": "reverses the \"Presents\" line of UI-20261202-rce8: the step cites the user interface that presents it",
-  "status": "settled"
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
   "record": "UC-20261202-htdx",
@@ -366,7 +426,7 @@
   "sections": [],
   "from": "4b1",
   "why": "reverses the \"Presents\" line of UI-20261202-rce8: the step cites the user interface that presents it",
-  "status": "settled"
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
   "record": "UC-20261202-kcn4",
@@ -376,7 +436,7 @@
   "sections": [],
   "from": "5b1",
   "why": "reverses the \"Presents\" line of UI-20261202-rce8: the step cites the user interface that presents it",
-  "status": "settled"
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
   "record": "UC-20261202-h0xd",
@@ -386,7 +446,7 @@
   "sections": [],
   "from": "3",
   "why": "reverses the \"Presents\" line of UI-20261203-wc6q: the step cites the user interface that presents it",
-  "status": "settled"
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
   "record": "UC-20261202-kcn4",
@@ -396,37 +456,305 @@
   "sections": [],
   "from": "2",
   "why": "reverses the \"Presents\" line of UI-20261203-wc6q: the step cites the user interface that presents it",
-  "status": "settled"
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
-  "record": "IO-20261203-8x1n",
+  "record": "UI-20261202-nw6q",
   "action": "drop",
   "rel": "CITES",
-  "to": "BR-20261202-w20k",
+  "to": "F-20261028-1mkt",
   "sections": [],
   "from": null,
-  "why": "dropped: an I/O format points to no business rule, and a business rule to no I/O format",
-  "status": "settled"
+  "text": [
+   {
+    "old": "Presents `UC-20261202-gwsw §6a2: Create a proposal` and `UC-20261202-n46e §1a1: Validate a proposal against the standing records`:\n- `Create a proposal §6a2`: a record the proposal supersedes no longer stands when the record is proposed\n- `Validate a proposal against the standing records §1a1`: a record the proposal supersedes or retires no longer stands once it is proposed\n\n",
+    "new": ""
+   },
+   {
+    "old": "At `Create a proposal §6a2`, then say 'The records are as they were.' At `Validate a proposal against the standing records §1a1`, then say 'Your change is left as it was proposed.'",
+    "new": "Where the record keeper's change was being proposed, then say 'The records are as they were.' Where it was already proposed, then say 'Your change is left as it was proposed.'"
+   },
+   {
+    "old": "Both end with the step the work goes back to, by its citation; at `Validate a proposal against the standing records §1a1` that step is the first of `Revise a proposal`. Say 'Back to [citation of the step].'",
+    "new": "Both end with the step the work goes back to, by its citation. Say 'Back to [citation of the step].'"
+   },
+   {
+    "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
+    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+   },
+   {
+    "old": "Example, at `Create a proposal §6a2`:",
+    "new": "Example, where the change was being proposed:"
+   },
+   {
+    "old": "    Back to `UC-20261202-gwsw §3: Create a proposal`.",
+    "new": "    Back to `UC-1 §3: Renew a loan`."
+   }
+  ],
+  "why": "a citation example cites a made-up record, never a feature",
+  "decision": "rework.org a8723b1 (a citation example cites a made-up record, never a feature)"
  },
  {
-  "record": "IO-20261203-ee61",
+  "record": "UI-20261202-nw6q",
   "action": "drop",
   "rel": "CITES",
-  "to": "BR-20261202-fkdw",
-  "sections": [],
+  "to": "UC-20261202-htdx",
+  "sections": [
+   "1"
+  ],
   "from": null,
-  "why": "dropped: an I/O format points to no business rule, and a business rule to no I/O format",
-  "status": "settled"
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
-  "record": "IO-20261203-gt7r",
+  "record": "UI-20261202-nw6q",
   "action": "drop",
   "rel": "CITES",
-  "to": "BR-20261202-w20k",
+  "to": "UC-20261202-n46e",
+  "sections": [
+   "1a1"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
+ },
+ {
+  "record": "UI-20261202-nw6q",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-gwsw",
+  "sections": [
+   "3",
+   "6a2"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
+ },
+ {
+  "record": "UI-20261202-q1rx",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "F-20261028-1mkt",
   "sections": [],
   "from": null,
-  "why": "dropped: an I/O format points to no business rule, and a business rule to no I/O format",
-  "status": "settled"
+  "text": [
+   {
+    "old": "Presents `UC-20261202-n46e §2a1: Validate a proposal against the standing records`:\n- `Validate a proposal against the standing records §2a1`: a sentence the proposal invalidates has no successor in it\n\n",
+    "new": ""
+   },
+   {
+    "old": " It ends with the step the work goes on at, which is the first of `Revise a proposal`.",
+    "new": ""
+   },
+   {
+    "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
+    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+   },
+   {
+    "old": "Example, at `Validate a proposal against the standing records §2a1`:",
+    "new": "Example:"
+   }
+  ],
+  "why": "a citation example cites a made-up record, never a feature",
+  "decision": "rework.org a8723b1 (a citation example cites a made-up record, never a feature)"
+ },
+ {
+  "record": "UI-20261202-q1rx",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-htdx",
+  "sections": [
+   "1"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
+ },
+ {
+  "record": "UI-20261202-q1rx",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-n46e",
+  "sections": [
+   "2a1"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
+ },
+ {
+  "record": "UI-20261202-q8av",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "F-20261028-1mkt",
+  "sections": [],
+  "from": null,
+  "text": [
+   {
+    "old": "Presents `UC-20261202-n0rm §2a: Abandon a proposal`:\n- `Abandon a proposal §2a`: a write rule refuses the abandonment because the proposal is already accepted or abandoned\n\n",
+    "new": ""
+   },
+   {
+    "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
+    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+   },
+   {
+    "old": "Example, at `Abandon a proposal §2a`:",
+    "new": "Example:"
+   }
+  ],
+  "why": "a citation example cites a made-up record, never a feature",
+  "decision": "rework.org a8723b1 (a citation example cites a made-up record, never a feature)"
+ },
+ {
+  "record": "UI-20261202-q8av",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-n0rm",
+  "sections": [
+   "2a"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
+ },
+ {
+  "record": "UI-20261202-q8av",
+  "action": "add",
+  "rel": "USES",
+  "to": "UL-20261015-aycy",
+  "sections": [],
+  "from": null,
+  "why": "its citation sentence uses the term",
+  "decision": "rework.org a8723b1 (a citation example cites a made-up record, never a feature)"
+ },
+ {
+  "record": "UI-20261202-rce8",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "F-20261028-1mkt",
+  "sections": [],
+  "from": null,
+  "text": [
+   {
+    "old": "Presents `UC-20261202-gwsw §6b1: Create a proposal`, `UC-20261202-htdx §4b1: Revise a proposal` and `UC-20261202-kcn4 §5b1: Agree to a proposal`:\n- `Create a proposal §6b1`: a write rule refuses the proposal\n- `Revise a proposal §4b1`: a write rule refuses the revision\n- `Agree to a proposal §5b1`: a write rule refuses the acceptance\n\n",
+    "new": ""
+   },
+   {
+    "old": "It then says what became of the change, and ends with the step the work goes back to, by its citation; at `Agree to a proposal §5b1` that step is the first of `Revise a proposal`. At `Create a proposal §6b1`, say 'The records are as they were. Back to [citation of the step].' At `Revise a proposal §4b1` and `Agree to a proposal §5b1`, say 'The change is left as it was proposed. Back to [citation of the step].'",
+    "new": "It then says what became of the change, and ends with the step the work goes back to, by its citation. Where the change was a proposal being made, say 'The records are as they were. Back to [citation of the step].' Where it was a revision or an acceptance, say 'The change is left as it was proposed. Back to [citation of the step].'"
+   },
+   {
+    "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
+    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+   },
+   {
+    "old": "Example, at `Create a proposal §6b1`, for one rule and one finding:",
+    "new": "Example, for a proposal being made, one rule and one finding:"
+   },
+   {
+    "old": "    The records are as they were. Back to `UC-20261202-gwsw §4: Create a proposal`.",
+    "new": "    The records are as they were. Back to `UC-1 §4: Renew a loan`."
+   }
+  ],
+  "why": "a citation example cites a made-up record, never a feature",
+  "decision": "rework.org a8723b1 (a citation example cites a made-up record, never a feature)"
+ },
+ {
+  "record": "UI-20261202-rce8",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-kcn4",
+  "sections": [
+   "5b1"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
+ },
+ {
+  "record": "UI-20261202-rce8",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-htdx",
+  "sections": [
+   "1",
+   "2",
+   "4b1"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
+ },
+ {
+  "record": "UI-20261202-rce8",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-gwsw",
+  "sections": [
+   "4",
+   "6b1"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
+ },
+ {
+  "record": "UI-20261203-wc6q",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "F-20261028-1mkt",
+  "sections": [],
+  "from": null,
+  "text": [
+   {
+    "old": "Presents `UC-20261202-h0xd §3: Review a proposal` and `UC-20261202-kcn4 §2: Agree to a proposal`:\n- `Review a proposal §3`: the proposal is shown for review\n- `Agree to a proposal §2`: the proposal is shown for the record keeper's agreement\n\n",
+    "new": ""
+   },
+   {
+    "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
+    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+   },
+   {
+    "old": "Example, at `Review a proposal §3`, for a proposal of two records, one of them a successor for an invalidated sentence:",
+    "new": "Example, for a proposal of two records, one of them a successor for an invalidated sentence:"
+   },
+   {
+    "old": "Example, at `Agree to a proposal §2`, for a proposal of one record that invalidates no sentence:",
+    "new": "Example, for a proposal of one record that invalidates no sentence:"
+   },
+   {
+    "old": "Example, at `Review a proposal §3`, shown again after a revision added a successor:",
+    "new": "Example, shown again after a revision added a successor:"
+   }
+  ],
+  "why": "a citation example cites a made-up record, never a feature",
+  "decision": "rework.org a8723b1 (a citation example cites a made-up record, never a feature)"
+ },
+ {
+  "record": "UI-20261203-wc6q",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-kcn4",
+  "sections": [
+   "2"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
+ },
+ {
+  "record": "UI-20261203-wc6q",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-h0xd",
+  "sections": [
+   "3"
+  ],
+  "from": null,
+  "why": "a user interface names no use case step it serves",
+  "decision": "rework.org a8723b1 (a UI record names no use case step it serves)"
  },
  {
   "record": "IO-20261203-gt7r",
@@ -435,8 +763,8 @@
   "to": "UI-20261203-wc6q",
   "sections": [],
   "from": null,
-  "why": "dropped: an I/O format points to no user interface; UI-20261203-wc6q already cites IO-20261203-gt7r",
-  "status": "settled"
+  "why": "an I/O format points to no user interface; UI-20261203-wc6q already cites IO-20261203-gt7r",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UI-20261202-nw6q",
@@ -445,8 +773,8 @@
   "to": "BR-20261202-73pr",
   "sections": [],
   "from": null,
-  "why": "dropped: a user interface points to no business rule; BR-20261202-73pr already cites it from examples 2, 3, 5",
-  "status": "settled"
+  "why": "a user interface points to no business rule; BR-20261202-73pr already cites it from examples 2, 3, 5",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UI-20261202-q8av",
@@ -455,8 +783,8 @@
   "to": "BR-20261202-f4mf",
   "sections": [],
   "from": null,
-  "why": "dropped: a user interface points to no business rule; BR-20261202-f4mf already cites it from examples 2, 3",
-  "status": "settled"
+  "why": "a user interface points to no business rule; BR-20261202-f4mf already cites it from examples 2, 3",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "ADR-20261202-09ta",
@@ -465,8 +793,8 @@
   "to": "BC-20261202-rjt8",
   "sections": [],
   "from": "Consequences",
-  "why": "dropped: an architectural decision points to no bounded context; its text keeps \"the proposal context\"",
-  "status": "settled"
+  "why": "an architectural decision points to no bounded context; its text keeps \"in the proposal context\"",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-gpn4",
@@ -475,8 +803,8 @@
   "to": "UW-20261014-wewg",
   "sections": [],
   "from": "var 1",
-  "why": "dropped: a use case points to no user workflow, and a user workflow takes no successor; the variation's text names the use cases still to be drafted",
-  "status": "settled"
+  "why": "a use case points to no user workflow; the variation's text names the use cases still to be drafted",
+  "decision": "rework.org 61fc9c3 (the table)"
  },
  {
   "record": "UC-20261202-gpn4",
@@ -485,7 +813,282 @@
   "to": "UW-20261014-zb7e",
   "sections": [],
   "from": "var 1",
-  "why": "dropped: a use case points to no user workflow, and a user workflow takes no successor; the variation's text names the use cases still to be drafted",
-  "status": "settled"
+  "why": "a use case points to no user workflow; the variation's text names the use cases still to be drafted",
+  "decision": "rework.org 61fc9c3 (the table)"
+ },
+ {
+  "record": "UC-20261202-n4ej",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-gwsw",
+  "sections": [
+   "4"
+  ],
+  "from": null,
+  "text": [
+   {
+    "old": "** Used by\n`UC-20261202-gwsw §4: Create a proposal`; `UC-20261202-htdx §2: Revise a proposal`\n\n",
+    "new": ""
+   }
+  ],
+  "why": "a use case has no \"Used by\" section; cited-by gives its callers",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n4ej",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-htdx",
+  "sections": [
+   "2"
+  ],
+  "from": null,
+  "why": "a use case has no \"Used by\" section; cited-by gives its callers",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n4ej",
+  "action": "remove-field",
+  "field": "used_by",
+  "why": "the used_by field goes with the section",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n46e",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-h0xd",
+  "sections": [
+   "2"
+  ],
+  "from": null,
+  "text": [
+   {
+    "old": "** Used by\n`UC-20261202-h0xd §2: Review a proposal`; `UC-20261202-htdx §4a2: Revise a proposal`; `UC-20261202-kcn4 §4: Agree to a proposal`\n\n",
+    "new": ""
+   }
+  ],
+  "why": "a use case has no \"Used by\" section; cited-by gives its callers",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n46e",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-htdx",
+  "sections": [
+   "4a2"
+  ],
+  "from": null,
+  "why": "a use case has no \"Used by\" section; cited-by gives its callers",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n46e",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-kcn4",
+  "sections": [
+   "4"
+  ],
+  "from": null,
+  "why": "a use case has no \"Used by\" section; cited-by gives its callers",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n46e",
+  "action": "remove-field",
+  "field": "used_by",
+  "why": "the used_by field goes with the section",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n5w2",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-gwsw",
+  "sections": [
+   "5"
+  ],
+  "from": null,
+  "text": [
+   {
+    "old": "** Used by\n`UC-20261202-gwsw §5: Create a proposal`; `UC-20261202-htdx §3: Revise a proposal`; `UC-20261202-n46e §2: Validate a proposal against the standing records`\n\n",
+    "new": ""
+   }
+  ],
+  "why": "a use case has no \"Used by\" section; cited-by gives its callers",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n5w2",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-htdx",
+  "sections": [
+   "3"
+  ],
+  "from": null,
+  "why": "a use case has no \"Used by\" section; cited-by gives its callers",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n5w2",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-n46e",
+  "sections": [
+   "2"
+  ],
+  "from": null,
+  "why": "a use case has no \"Used by\" section; cited-by gives its callers",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-n5w2",
+  "action": "remove-field",
+  "field": "used_by",
+  "why": "the used_by field goes with the section",
+  "decision": "rework.org a8723b1 (a use case has no \"Used by\" section)"
+ },
+ {
+  "record": "UC-20261202-kcn4",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-h0xd",
+  "sections": [
+   "4"
+  ],
+  "from": "1a",
+  "why": "a use case extension names no caller by an edge; its text stays",
+  "decision": "rework.org f52063e (an extension names no caller by an edge)"
+ },
+ {
+  "record": "ADR-20261202-00dr",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "ADR-20261202-0v53",
+  "sections": [
+   "Decision"
+  ],
+  "from": "Consequences",
+  "why": "its Consequences cite a decision that follows from it; the sentence reads true without the citation",
+  "decision": "rework.org f52063e (an architectural decision cites the decisions it rests on, never those that follow from it)"
+ },
+ {
+  "record": "ADR-20261202-00dr",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "ADR-20261202-3v8t",
+  "sections": [
+   "Consequences"
+  ],
+  "from": "Consequences",
+  "why": "its Consequences cite a decision that follows from it; the sentence reads true without the citation",
+  "decision": "rework.org f52063e (an architectural decision cites the decisions it rests on, never those that follow from it)"
+ },
+ {
+  "record": "ADR-20261202-09ta",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "ADR-20261202-0hh9",
+  "sections": [
+   "Decision"
+  ],
+  "from": "Consequences",
+  "why": "its Consequences cite a decision that follows from it; the sentence reads true without the citation",
+  "decision": "rework.org f52063e (an architectural decision cites the decisions it rests on, never those that follow from it)"
+ },
+ {
+  "record": "ADR-20261202-0hh9",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "ADR-20261202-00dr",
+  "sections": [
+   "Decision"
+  ],
+  "from": "Consequences",
+  "why": "its Consequences cite a decision that follows from it; the sentence reads true without the citation",
+  "decision": "rework.org f52063e (an architectural decision cites the decisions it rests on, never those that follow from it)"
+ },
+ {
+  "record": "ADR-20261202-0hh9",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "ADR-20261202-09ta",
+  "sections": [
+   "Decision"
+  ],
+  "from": "Consequences",
+  "why": "its Consequences cite a decision that follows from it; the sentence reads true without the citation",
+  "decision": "rework.org f52063e (an architectural decision cites the decisions it rests on, never those that follow from it)"
+ },
+ {
+  "record": "ADR-20261202-3j3g",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "ADR-20261202-00dr",
+  "sections": [
+   "Decision"
+  ],
+  "from": "Consequences",
+  "why": "its Consequences cite a decision that follows from it; the sentence reads true without the citation",
+  "decision": "rework.org f52063e (an architectural decision cites the decisions it rests on, never those that follow from it)"
+ },
+ {
+  "record": "UL-20261202-vjda",
+  "action": "drop",
+  "rel": "USES",
+  "to": "UL-20261202-x1rd",
+  "sections": [],
+  "from": null,
+  "text": [
+   {
+    "old": "The time a record change is written, shared by every record and status change in it.",
+    "new": "The time a set of record and status changes is written together."
+   }
+  ],
+  "why": "Version is defined without Record change",
+  "decision": "rework.org f52063e (Version defined without Record change)"
+ },
+ {
+  "record": "IO-20261203-as63",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "IO-20261203-x0p7",
+  "sections": [],
+  "from": null,
+  "text": [
+   {
+    "old": "or DD-20261203-kf90; it answers as IO-20261203-x0p7 gives.",
+    "new": "or DD-20261203-kf90."
+   }
+  ],
+  "why": "an I/O record for a request names no answer; IO-20261203-x0p7 cites the request",
+  "decision": "rework.org f52063e (a request names no answer)"
+ },
+ {
+  "record": "IO-20261203-wfrx",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "IO-20261203-7jmf",
+  "sections": [],
+  "from": null,
+  "text": [
+   {
+    "old": "Grammar (ABNF, RFC 5234), for the text of a record whose KIND is DD. A block is as IO-20261203-7jmf gives it.",
+    "new": "Grammar (ABNF, RFC 5234), for the text of a record whose KIND is DD."
+   },
+   {
+    "old": "; name as IO-20261203-7jmf gives it",
+    "new": "; name the handle or identifier of a data description"
+   },
+   {
+    "old": "and writes an IMPORTS edge to each, as IO-20261203-7jmf gives;",
+    "new": "and writes an IMPORTS edge to each;"
+   }
+  ],
+  "why": "no text form cites the record-in-a-file record, which cites it",
+  "decision": "rework.org d923dba (the record-in-a-file record cites each text form, and no text form cites it back)"
  }
 ]
