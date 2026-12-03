@@ -105,6 +105,8 @@ always reaches back to the vision and the stakeholders' interests.
 
 - recs-db's printed output needs a UI record (knowledge base, `published-cli-output-guidance-*`): refusals go to stdout, exit 1 has several meanings, diagnostics lack a `recs-db:` prefix, `--json` failures are plain text, empty results are uneven, and a refusal names no next step.
 
+- Service org reader (`service/lib/recs_service/org.ex`, knowledge base `one-org-text-carries-a-ui-records-*`): a column-0 "2. …" inside a src block is read as requirement 2, and a `:Status:` property key crashes it with a MatchError. Fix test-first.
+
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
   clarification and retires three records. Take it as a change of its own,

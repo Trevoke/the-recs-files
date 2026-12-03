@@ -1,0 +1,280 @@
+#+TITLE: One org text carries a UI record's prose, CSS, HTML, diagram source and example data, and an image only as base64 that org neither shows nor exports
+
+Established 2026-12-02 with GNU Emacs 30.2 and its bundled Org 9.7.11,
+pandoc 3.10, Graphviz =dot=, and the Org manual, the Org source, Worg and
+GitHub's documentation, quoted below. Every run was made in =emacs -Q
+--batch= or a shell, in a scratch directory; PlantUML, ditaa and the
+Mermaid CLI were not installed, so no block of theirs was rendered.
+
+* The sample
+One org file, =ui.org= (68 lines, 2,692 bytes), holds: prose with a macro;
+a 322-byte PNG as a =data:= link and again as a base64 =example= block;
+=#+HTML_HEAD= with a =<style>=; =src= blocks in css, html, dot, emacs-lisp,
+plantuml, mermaid and ditaa; an =export html= block of HTML and one of SVG; a
+named table =records=; and a dynamic block =record-count=. Its parts, as
+=org-element-parse-buffer= reads them:
+#+begin_example
+keyword TITLE
+keyword HTML_HEAD
+keyword MACRO
+keyword PROPERTY
+macro status
+link (:type fuzzy :path-length 454)
+example-block tiny-png
+src-block css
+src-block html
+export-block HTML
+export-block HTML
+table records
+src-block dot
+src-block emacs-lisp
+src-block plantuml
+src-block mermaid
+src-block ditaa
+dynamic-block record
+#+end_example
+Org has no =data= link type: =[[data:image/png;base64,...]]= parses as a
+=fuzzy= link, an internal search for a heading of that name. (The dynamic
+block's =:block-name= reads as =record=, cut at the hyphen, while
+=org-update-all-dblocks= below calls the writer =record-count= whole.)
+
+* An image inline: org reads it as text, and neither shows nor exports it
+** A =data:= link aborts HTML export
+=org-html-export-to-html= on the sample stops at the link:
+#+begin_example
+Error: user-error ("Org export aborted.  Unable to resolve link: \"data:image/png;base64,iVBORw0KGgo...\"
+See ‘org-export-with-broken-links’")
+#+end_example
+The HTML exporter inlines an image only for the link types its rule list
+names, read from =ox-html.el= in Org 9.7.11:
+#+begin_src elisp
+(defcustom org-html-inline-image-rules
+  `(("file" . ,(regexp-opt '(".jpeg" ".jpg" ".png" ".gif" ".svg" ".webp" ".avif")))
+    ("http" . ,(regexp-opt '(".jpeg" ".jpg" ".png" ".gif" ".svg" ".webp" ".avif")))
+    ("https" . ,(regexp-opt '(".jpeg" ".jpg" ".png" ".gif" ".svg" ".webp" ".avif"))))
+#+end_src
+The manual (https://orgmode.org/manual/Images.html): "An image is a link to
+an image file that does not have a description part".
+
+** Six lines of Lisp give the link an exporter
+#+begin_src elisp
+(org-link-set-parameters "data"
+  :export (lambda (path _desc backend _info)
+            (when (org-export-derived-backend-p backend 'html)
+              (format "<img src=\"data:%s\" alt=\"\"/>" path))))
+#+end_src
+With it the link parses as =link type now: data= and the export writes one
+=<img src="data:image/png;base64,...">=. Every reader of the file needs the
+same code; it is no part of Org.
+
+** Emacs shows inline only =file:= and =attachment:= images
+=org-display-inline-images= in =org.el= (Org 9.7.11) searches for
+#+begin_src elisp
+(format "\\[\\[\\(?:file%s:\\|attachment:\\|[./~]\\)\\|\\]\\[\\(<?\\(?:file\\|attachment\\):\\)" ...)
+#+end_src
+and its docstring requires 'an explicit \"file\" or \"attachment\" type'.
+Org 9.8 adds a =:preview= link parameter (https://orgmode.org/Changes.html):
+"Org links support a new parameter =:preview= that can be used to preview
+arbitrary link types", and "The new preview system does not bring any
+brand-new link previews": a =data= preview is code someone writes.
+
+** A base64 block is text and exports as text
+The =example= block holding the PNG's base64 exports as a =<pre>= of its
+characters. Nothing in Org decodes it.
+
+** An attachment is a file outside the org text
+https://orgmode.org/manual/Attachments.html: attachments are "files located
+in a directory belonging to heading/subtree", and "Org uses directories named
+either by the ‘ID’ property of a heading or by a ‘DIR’ property." The
+=attachment:= link points at that file; the org text does not hold it.
+
+** Markdown has inline images, and the trip through org loses them
+#+begin_src sh
+printf '![wire](data:image/png;base64,%s)\n' "$(base64 -w0 tiny.png)" > img.md
+pandoc -f gfm -t html img.md          # <p><img src="data:image/png;base64,iVBORw0K..." alt="wire" /></p>
+pandoc -f gfm -t org img.md           # [[data:image/png;base64,iVBORw0KGgo...]]
+pandoc -f gfm -t org img.md | pandoc -f org -t gfm   # <data:image/png;base64,iVBORw0KGgo...>
+#+end_src
+Markdown's =![alt](data:...)= is an image. Converted to org it becomes a
+=data:= link with no description, which pandoc's org reader reads back as a
+plain =Link=, not an =Image=:
+#+begin_src sh
+printf '[[file:x.png]]\n\n[[data:image/png;base64,AAAA]]\n\n[[https://e.x/y.png]]\n' | pandoc -f org -t native
+#+end_src
+#+begin_example
+[ Para [ Image ( "" , [] , [] ) [] ( "x.png" , "" ) ]
+, Para [ Link ( "" , [] , [] ) [ Str "data:image/png;base64,AAAA" ] ( "data:image/png;base64,AAAA" , "" ) ]
+, Para [ Image ( "" , [] , [] ) [] ( "https://e.x/y.png" , "" ) ]
+]
+#+end_example
+Markdown to org to Markdown turns the image into an autolink and drops its
+alt text.
+
+* CSS and HTML: org carries both, and only the HTML exporter keeps them live
+- =#+HTML_HEAD:= puts its line in the exported =<head>=; the run's output
+  holds =<style>.status{color:#2a4d8f}</style>=. The manual
+  (https://orgmode.org/manual/CSS-support.html): "use several ‘HTML_HEAD’ and
+  ‘HTML_HEAD_EXTRA’ keywords, or use =<style> ... </style>= blocks around
+  them." pandoc keeps it only with =-s= (standalone).
+- =#+begin_export html= is passed through:
+  https://orgmode.org/manual/Quoting-HTML-tags.html, "All lines between
+  these markers are exported literally". Both export blocks, the table and
+  the =<svg>=, came out in Emacs's HTML and in pandoc's HTML and GFM.
+- =#+begin_src css= and =#+begin_src html= export as code to read
+  (=class="src src-css"=, =class="src src-html"=); nothing applies them.
+- A macro wraps inline HTML: =#+MACRO: status @@html:<span class="status">$1</span>@@=
+  exports =<span class="status">Accepted</span>=. The manual
+  (https://orgmode.org/manual/Macro-Replacement.html): "Org expands macros at
+  the very beginning of the export process."
+
+* Diagrams and wireframes as text: Babel renders those whose tool is installed
+Org 9.7.11 ships =ob-dot=, =ob-plantuml=, =ob-ditaa= and =ob-css=; there is no
+=ob-mermaid= and no =ob-svg= in it. Each renderer is an outside program: for
+PlantUML, Worg
+(https://orgmode.org/worg/org-contrib/babel/languages/ob-doc-plantuml.html)
+asks for "a working Java installation and access to the =plantuml.jar=
+component" or the =plantuml= executable, and "If you wish to export the
+=PlantUML= code block to a file, you must specify a =:file= header argument."
+
+** =:file= writes the picture beside the org text
+=#+begin_src dot :file flow.svg :results file graphics= wrote =flow.svg=
+(1,408 bytes) and exported =<img src="flow.svg" alt="flow.svg" class="org-svg" />=.
+The manual (https://orgmode.org/manual/Results-of-Evaluation.html): ":results
+file" will "Save the results of execution of the code block to that file,
+then insert a link to it."
+
+** =:results html= writes the picture into the org text
+#+begin_src org
+,#+begin_src shell :results html :exports results
+dot -Tsvg <<'DOT' | sed -n '/<svg/,$p'
+digraph { rankdir=LR; Proposed -> Accepted; Proposed -> Abandoned; }
+DOT
+,#+end_src
+#+end_src
+=org-babel-execute-src-block= appended =#+RESULTS:= and a =#+begin_export html=
+block holding the =<svg>=: the file grew from 5 lines (171 bytes) to 45
+lines (1,994 bytes). The result is text in the same file, and HTML export
+passes it through. ":results html" gives "Results enclosed in a ‘BEGIN_EXPORT
+html’ block."
+
+** Unrendered, a block is its source
+With =:exports code=, plantuml, mermaid and ditaa blocks exported as code
+(=class="src src-plantuml"= and the like). pandoc writes them as =<pre
+class="mermaid">= in HTML and as a fenced =``` mermaid= block in GFM; that
+fence is the form GitHub draws
+(https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams:
+"mermaid, geoJSON, topoJSON, and ASCII STL", "in GitHub Issues, GitHub
+Discussions, pull requests, wikis, and Markdown files").
+
+* Dynamic blocks, Babel and macros render from data in the same file
+- A dynamic block is extended by one function, =org-dblock-write:NAME=
+  (https://orgmode.org/manual/Dynamic-Blocks.html): "Org removes content
+  between the ‘BEGIN’ and ‘END’ markers" and passes the =#+BEGIN:= line's
+  parameters "as a plist". This writer read the named table:
+  #+begin_src elisp
+  (defun org-dblock-write:record-count (params)
+    (let* ((name (plist-get params :table)) (tbl (org-babel-ref-resolve name)))
+      (insert (format "%d records in %s" (1- (length (remq 'hline tbl))) name))))
+  #+end_src
+  =org-update-all-dblocks= rewrote the block in the file as
+  #+begin_example
+  ,#+BEGIN: record-count :table "records"
+  2 records in records
+  ,#+END:
+  #+end_example
+  =org-babel-ref-resolve= returns the header row and an =hline= with the rows,
+  so the writer drops them.
+- A src block takes a named table as a variable
+  (https://orgmode.org/manual/Environment-of-a-Code-Block.html: "the reference
+  is searched in the current file"). =#+begin_src emacs-lisp :var rows=records :results html=
+  exported =<li>UC-1 is Accepted</li>= and =<li>UC-2 is Proposed</li>=.
+- Only Emacs runs any of this. pandoc kept the named table, but wrote the
+  dynamic block as an empty =<div class="record-count" data-table="records">=,
+  left the elisp block as code, and evaluated nothing.
+
+* The cost of an image inline
+** Size: four thirds of the PNG, in one line or a thousand
+A 1280×800 PNG of a list screen, drawn with Pillow: 62,312 bytes.
+#+begin_example
+$ base64 -w0 shot.png | wc -c        # 83084
+$ base64 -w76 shot.png | wc -l       # 1094 lines, inside an example block
+#+end_example
+As a =data:= link it is one line of 83,084 characters; as a block, 1,094 lines
+of 76 that no editor or pager makes sense of. A noisy 1280×800 image drawn by
+ImageMagick was 5,241,098 bytes, 6,988,132 in base64: the ratio is 1.333
+whatever the picture.
+
+** Diff: a one-character change to the picture rewrites every line
+=shot2.png= changes one character of the screen's title (62,206 bytes).
+Committed as a base64 block, then replaced:
+#+begin_example
+$ git diff --numstat
+1092	1094	rec.org
+#+end_example
+The base64 texts differ from byte 48 on, because PNG compresses the whole
+image as one stream. As a one-line =data:= link the diff is =1 1= and 166,197
+bytes long.
+
+** Readers outside Emacs
+- pandoc (run above): keeps prose, export blocks, src blocks and tables;
+  reads a =data:= link as a link, not an image; drops dynamic block content
+  and evaluates nothing.
+- GitHub renders =.org= with org-ruby (https://github.com/github/markup,
+  "[.org](http://orgmode.org/) -- =gem install org-ruby="), whose README says
+  "Not all of the Org mode features are implemented yet." The output passes
+  GitHub's sanitizer, which strips "=script= tags, inline-styles, and =class=
+  or =id= attributes". The open-source html-pipeline sanitizer
+  (https://raw.githubusercontent.com/gjtorikian/html-pipeline/v2.14.3/lib/html/pipeline/sanitization_filter.rb)
+  allows ='src' => ['http', 'https', :relative]= on =img= and has no =svg= or
+  =style= among its elements, so neither a =data:= image, an inline =<svg>=
+  nor a =<style>= survives it. Not run: org-ruby is not installed here.
+- An LLM agent reading the file gets the base64 as characters. In this
+  harness, the Read tool presents a PNG /file/ as an image; a base64 string
+  inside a text file reaches the agent as text, to be decoded by code.
+
+* What the project's org reader handles
+=service/lib/recs_service/org.ex= reads, line by line with regular
+expressions:
+- the first line as a level-1 heading, its identifier then its title;
+- a =:PROPERTIES:= drawer directly under it, each line matching
+  =^:([A-Z_]+):\s*(.*)$=;
+- =:STATUS:= and =:SUPERSEDES:=;
+- parts by kind: a numbered list item at column 0 for F, a level-2 heading
+  for ADR, a level-3 heading numbered =N.= or =Na.= for UW; every other kind,
+  a UI kind included, is one body;
+- links of the form =[[target][description]]= whose file name is a record's.
+
+The record's =text= is the body joined whole, so an 83,084-character line
+passes through untouched. It knows no block, keyword, table or link without a
+description. Two runs:
+#+begin_example
+1. When the record keeper opens a proposal, the review screen shall list its records.
+,#+begin_src html
+<ol>
+2. not a requirement
+</ol>
+,#+end_src
+#+end_example
+read as two requirements, the second keyed ="2"= with text ="not a
+requirement\n</ol>\n#+end_src\n..."=. And a drawer line =:Status: Proposed=
+raised =(MatchError)=; Org reads property keys without regard to case.
+
+A fuller reader would need, at least: blocks (=#+begin_NAME= to =#+end_NAME=,
+case-insensitive) read as opaque, with the comma escape the manual requires
+(https://orgmode.org/manual/Literal-Examples.html: "You must insert a comma
+right before lines starting with either ‘*’, ‘,*’, ‘#+’ or ‘,#+’"); keywords
+=#+KEY:=; dynamic blocks; tables; links with no description and their type;
+property keys in any case; and part rules for a UI kind. Running Babel, a
+dynamic block's writer or a macro's =(eval ...)= takes Emacs or a
+reimplementation of each.
+
+* By artifact kind
+| Artifact             | Inline in org                                                                  | As a text block rendered                                                       | As a file pointed to                                         | The same in Markdown                                                                          |
+|----------------------+--------------------------------------------------------------------------------+--------------------------------------------------------------------------------+--------------------------------------------------------------+-----------------------------------------------------------------------------------------------|
+| Prose                | Yes                                                                            | Not needed                                                                     | Not needed                                                   | Yes                                                                                           |
+| CSS                  | Yes: =src css= is shown; =HTML_HEAD= =<style>= is applied by HTML export only  | Applied only through =HTML_HEAD= or an export block                            | =HTML_HEAD= =<link href=...>=                                 | A =```css= fence is shown; a =<style>= is raw HTML, stripped on GitHub                         |
+| HTML                 | Yes: =export html= passes through, =src html= is shown                         | Passes through HTML export and pandoc; stripped of =class=, =style= on GitHub  | A link                                                       | Raw HTML passes through pandoc; GitHub sanitizes it                                           |
+| PNG screenshot       | Only as base64: 4/3 size, unreadable, every line changes on any edit; org neither shows nor exports a =data:= link without added code | No                                                                             | Yes: =file:= or =attachment:= is shown in Emacs and exported | =![alt](data:...)= renders in pandoc; GitHub strips =data:=; turned to org it stops being an image |
+| Wireframe            | As text: PlantUML salt, ditaa, ASCII, or SVG in an export block                | Needs PlantUML or ditaa installed; =:results html= keeps SVG in the file       | Babel's =:file= result                                       | Fenced text; GitHub draws none of salt or ditaa                                               |
+| Diagram              | As text: dot, PlantUML, Mermaid source                                         | dot ran here; =:results html= kept the SVG inline; no Mermaid Babel in Org 9.7 | Babel's =:file= result                                       | A =```mermaid= fence is drawn on GitHub                                                       |
+| Example data         | Yes: a named table, read by Babel and dynamic blocks                           | Dynamic block or Babel, in Emacs only                                          | Not needed                                                   | A pipe table; nothing reads it as data                                                        |
