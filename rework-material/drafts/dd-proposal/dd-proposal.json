@@ -1,0 +1,957 @@
+[
+  {
+    "id": "DD-20261203-e875",
+    "kind": "DD",
+    "title": "A category is one of the kinds of record, named by its prefix",
+    "text": "#+begin_src lean\n/-- A category is the kind a record is, named by the prefix its identifier opens with. -/\ninductive Category where\n  /-- A use case, prefix UC. -/\n  | uc\n  /-- A business rule, prefix BR. -/\n  | br\n  /-- A data description, prefix DD. -/\n  | dd\n  /-- An input/output format, prefix IO. -/\n  | io\n  /-- A user interface record, prefix UI. -/\n  | ui\n  /-- A performance record, prefix PERF. -/\n  | perf\n  /-- A style guide record, prefix SG. -/\n  | sg\n  /-- A ubiquitous language record, prefix UL. -/\n  | ul\n  /-- An architectural decision, prefix ADR. -/\n  | adr\n  /-- A bounded context, prefix BC. -/\n  | bc\n  /-- A feature, prefix F. -/\n  | f\n  /-- A user workflow, prefix UW. -/\n  | uw\n  /-- A message catalog record, prefix MSG. -/\n  | msg\n#+end_src\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "DD-20261203-bkh9",
+    "kind": "DD",
+    "title": "A handle is a name of lowercase letters, digits and hyphens for a record a proposal proposes",
+    "text": "#+begin_src lean\n/-- A handle is the name a proposal gives a record it proposes, until the service draws the record's identifier. -/\nstructure Handle where\n  /-- The handle's name, as it is written after its question mark. -/\n  name : String\n  /-- The name is not empty, and holds only lowercase letters, digits and hyphens. -/\n  v1 : name ≠ \"\" ∧ ∀ c ∈ name.toList, (c.isLower || c.isDigit || c == '-') = true\n#+end_src\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Violation",
+        "key": "v1",
+        "text": "The name is not empty, and holds only lowercase letters, digits and hyphens."
+      }
+    ],
+    "cites": [
+      {
+        "to": "ADR-20261202-00dr",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ]
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "DD-20261203-kf90",
+    "kind": "DD",
+    "title": "An identifier is a record's category and a number from that category's own sequence",
+    "text": "#+begin_src lean\nimport «DD-20261203-e875»\n\n/-- An identifier is what tells one record from every other: its category and a number from that category's own sequence. -/\nstructure Identifier where\n  /-- The record's category, whose prefix the identifier opens with. -/\n  category : Category\n  /-- The number the service drew from the category's sequence. -/\n  number : Nat\n  /-- The number is 1 or more. -/\n  v1 : 0 < number\n#+end_src\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Violation",
+        "key": "v1",
+        "text": "The number is 1 or more."
+      }
+    ],
+    "cites": [
+      {
+        "to": "DD-20261203-e875",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "ADR-20261202-00dr",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ],
+        "from": "v1"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "DD-20261203-1j3f",
+    "kind": "DD",
+    "title": "An edge links a proposed record to a record it supersedes, belongs to, cites, uses, calls or imports",
+    "text": "#+begin_src lean\nimport «DD-20261203-bkh9»\nimport «DD-20261203-kf90»\n\n/-- An edge links a proposed record to a record it names: a record of the same proposal, by its handle, or a record the records database holds, by its identifier. -/\ninductive Edge where\n  /-- The proposed record supersedes the record it names. -/\n  | supersedes (record : Identifier)\n  /-- The proposed term belongs to the bounded context it names. -/\n  | belongsTo (context : Handle ⊕ Identifier)\n  /-- The proposed record cites the record it names, at the sections listed, from the part of its own whose key is given. -/\n  | cites (record : Handle ⊕ Identifier) (sections : List String) (part : Option String)\n  /-- The proposed record uses the term it names, at the sections listed, from the part of its own whose key is given. -/\n  | uses (term : Handle ⊕ Identifier) (sections : List String) (part : Option String)\n  /-- The proposed use case calls the use case it names, at the sections listed, from the part of its own whose key is given. -/\n  | calls (useCase : Handle ⊕ Identifier) (sections : List String) (part : Option String)\n  /-- The proposed data description imports the data description it names, at the sections listed, from the part of its own whose key is given. -/\n  | imports (description : Handle ⊕ Identifier) (sections : List String) (part : Option String)\n\n/-- The record an edge names. -/\ndef Edge.target : Edge → Handle ⊕ Identifier\n  | .supersedes r => .inr r\n  | .belongsTo c => c\n  | .cites r _ _ => r\n  | .uses t _ _ => t\n  | .calls u _ _ => u\n  | .imports d _ _ => d\n\n/-- Whether an edge is a term's link to its bounded context. -/\ndef Edge.isBelongsTo : Edge → Bool\n  | .belongsTo _ => true\n  | _ => false\n#+end_src\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "DD-20261203-bkh9",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-kf90",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "ADR-20261202-tce7",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261027-1z2h",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "DD-20261203-rqsw",
+    "kind": "DD",
+    "title": "A proposed record is a handle, a category other than a feature or a user workflow, a title, a text and edges",
+    "text": "#+begin_src lean\nimport «DD-20261203-e875»\nimport «DD-20261203-bkh9»\nimport «DD-20261203-1j3f»\n\n/-- A proposed record is a record as a proposal proposes it: its handle, category, title, text and edges. -/\nstructure ProposedRecord where\n  /-- The handle the proposal names the record by. -/\n  handle : Handle\n  /-- The record's category. -/\n  category : Category\n  /-- The record's title. -/\n  title : String\n  /-- The record in its category's form. -/\n  text : String\n  /-- The record's edges, in the order they were written. -/\n  edges : List Edge\n  /-- The title is not empty. -/\n  v1 : title ≠ \"\"\n  /-- The text is not empty. -/\n  v2 : text ≠ \"\"\n  /-- The record is neither a feature nor a user workflow. -/\n  v3 : category ≠ .f ∧ category ≠ .uw\n  /-- A term belongs to exactly one bounded context. -/\n  v4 : category = .ul → (edges.filter Edge.isBelongsTo).length = 1\n#+end_src\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Violation",
+        "key": "v1",
+        "text": "The title is not empty."
+      },
+      {
+        "kind": "Violation",
+        "key": "v2",
+        "text": "The text is not empty."
+      },
+      {
+        "kind": "Violation",
+        "key": "v3",
+        "text": "The record is neither a feature nor a user workflow."
+      },
+      {
+        "kind": "Violation",
+        "key": "v4",
+        "text": "A term belongs to exactly one bounded context."
+      }
+    ],
+    "cites": [
+      {
+        "to": "DD-20261203-e875",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-bkh9",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-1j3f",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "BR-20261203-rqpt",
+        "rel": "CITES",
+        "sections": [],
+        "from": "v4"
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261028-chtt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "DD-20261203-mz1c",
+    "kind": "DD",
+    "title": "A retirement is the identifier of a record a proposal would retire, and the reason",
+    "text": "#+begin_src lean\nimport «DD-20261203-kf90»\n\n/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\nstructure Retirement where\n  /-- The identifier of the record to retire. -/\n  record : Identifier\n  /-- Why the proposal retires the record. -/\n  reason : String\n  /-- The reason is not empty. -/\n  v1 : reason ≠ \"\"\n#+end_src\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Violation",
+        "key": "v1",
+        "text": "The reason is not empty."
+      }
+    ],
+    "cites": [
+      {
+        "to": "DD-20261203-kf90",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "ADR-20261202-09ta",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "DD-20261203-fzpa",
+    "kind": "DD",
+    "title": "A proposal is its title, the records it proposes and the records it would retire",
+    "text": "#+begin_src lean\nimport «DD-20261203-bkh9»\nimport «DD-20261203-1j3f»\nimport «DD-20261203-rqsw»\nimport «DD-20261203-mz1c»\n\n/-- A proposal is its title, the records it proposes and the records it would retire. -/\nstructure Proposal where\n  /-- The proposal's title. -/\n  title : String\n  /-- Each record the proposal proposes, in the order it was written. -/\n  records : List ProposedRecord\n  /-- Each record the proposal would retire, in the order it was written. -/\n  retirements : List Retirement\n  /-- The title is not empty. -/\n  v1 : title ≠ \"\"\n  /-- The proposal proposes or retires at least one record. -/\n  v2 : records ≠ [] ∨ retirements ≠ []\n  /-- No two of its records have one handle. -/\n  v3 : (records.map ProposedRecord.handle).Nodup\n  /-- No record is retired twice. -/\n  v4 : (retirements.map Retirement.record).Nodup\n  /-- Each handle an edge names is the handle of one of its records. -/\n  v5 : ∀ r ∈ records, ∀ e ∈ r.edges, ∀ h : Handle, e.target = .inl h → ∃ s ∈ records, s.handle = h\n#+end_src\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Violation",
+        "key": "v1",
+        "text": "The title is not empty."
+      },
+      {
+        "kind": "Violation",
+        "key": "v2",
+        "text": "The proposal proposes or retires at least one record."
+      },
+      {
+        "kind": "Violation",
+        "key": "v3",
+        "text": "No two of its records have one handle."
+      },
+      {
+        "kind": "Violation",
+        "key": "v4",
+        "text": "No record is retired twice."
+      },
+      {
+        "kind": "Violation",
+        "key": "v5",
+        "text": "Each handle an edge names is the handle of one of its records."
+      }
+    ],
+    "cites": [
+      {
+        "to": "DD-20261203-bkh9",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-1j3f",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-rqsw",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-mz1c",
+        "rel": "IMPORTS",
+        "sections": []
+      },
+      {
+        "to": "BR-20261202-w20k",
+        "rel": "CITES",
+        "sections": [],
+        "from": "v1"
+      },
+      {
+        "to": "BR-20261202-ew84",
+        "rel": "CITES",
+        "sections": [],
+        "from": "v4"
+      },
+      {
+        "to": "ADR-20261202-09ta",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261028-chtt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "IO-20261203-as63",
+    "kind": "IO",
+    "title": "A proposal is sent to the service as one JSON object of its title, its records and its retirements",
+    "text": "Format: JSON (RFC 8259): one object, the body of recs-db's POST to the service's /changes, of content type application/json.\n\n    {\"op\": \"propose\",\n     \"title\": string,\n     \"records\": [record, ...],\n     \"retires\": [retirement, ...],\n     \"dry_run\": true or false}\n\n    record     = {\"handle\": handle, \"kind\": prefix, \"title\": string, \"text\": string,\n                  \"fields\": {name: string or [string, ...], ...},\n                  \"parts\": [{\"kind\": string, \"key\": string, \"text\": string, \"stakeholder\": string}, ...],\n                  \"cites\": [{\"to\": handle or identifier, \"rel\": rel, \"sections\": [string, ...], \"from\": string}, ...],\n                  \"supersedes\": [identifier, ...]}\n    retirement = {\"id\": identifier, \"reason\": string}\n    rel        = \"CITES\" / \"USES\" / \"CALLS\" / \"IMPORTS\" / \"BELONGS_TO\"\n\nA handle is written \"?\" and its name, an identifier its category's prefix, \"-\" and its number, a prefix in capitals, as IO-20261203-7jmf gives them.\n\nEach member, and what it spells of the proposal, DD-20261203-fzpa:\n- op: \"propose\". It has no default.\n- title: the proposal's title. It has no default.\n- records: each proposed record, DD-20261203-rqsw, in the proposal's order. Absent, none.\n- retires: each retirement, DD-20261203-mz1c: id, the identifier of the record to retire, and reason, the reason. Absent, none.\n- dry_run: true has the service check the proposal and write nothing. Absent, false. It is no part of the proposal.\n\nEach member of a record:\n- handle, kind, title, text: the record's handle, its category's prefix, its title, and its text, in org, each handle in it written as above. None has a default.\n- cites: each of the record's edges, DD-20261203-1j3f, but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own part that holds the edge, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.\n- supersedes: the identifier each supersession edge names. Absent, none.\n- fields and parts: what recs-db reads out of the text by the record's category, as IO-20261203-7jmf gives; a part with its kind (Interest, Step, Extension, Variation, Example, Section or Violation), its key, its text, and an interest's stakeholder. They are no part of the proposal: the text holds them. Absent, none.\n\nrecs-db writes the records and retirements in the order the proposal file holds them, and no member that is not listed here.\n\nThe service reads the members in any order. It refuses an object with a member it does not read, a member of another type than this record gives, or a value that breaks an invariant of DD-20261203-fzpa, DD-20261203-rqsw, DD-20261203-mz1c, DD-20261203-1j3f, DD-20261203-bkh9 or DD-20261203-kf90; it answers as IO-20261203-x0p7 gives.\n\nExample, the proposal of IO-20261203-8x1n's example, as recs-db sends it:\n\n    {\"op\": \"propose\", \"title\": \"Define a quote\",\n     \"records\": [{\"handle\": \"?quote\", \"kind\": \"UL\", \"title\": \"Quote\",\n                  \"text\": \"The price offered for a set of line items, valid until its expiry date.\\n\",\n                  \"fields\": {}, \"parts\": [],\n                  \"cites\": [{\"to\": \"BC-2\", \"rel\": \"BELONGS_TO\"}],\n                  \"supersedes\": []}],\n     \"retires\": [{\"id\": \"ADR-4\", \"reason\": \"Job notifications are sent by email,\\nand no broker carries them.\\n\"}],\n     \"dry_run\": false}\n\nThe proposal Define a quote proposes the term drafted as ?quote, in the bounded context BC-2, and retires ADR-4 for a reason of two lines.\n\nExample, a successor whose step cites two examples:\n\n    {\"op\": \"propose\", \"title\": \"Renew loans for a fixed period\",\n     \"records\": [{\"handle\": \"?renew\", \"kind\": \"UC\", \"title\": \"Renew a loan\",\n                  \"text\": \"** Primary actor\\nBorrower\\n...\",\n                  \"fields\": {\"actor\": \"Borrower\", ...},\n                  \"parts\": [..., {\"kind\": \"Step\", \"key\": \"3a1\", \"text\": \"The library refuses the renewal.\"}],\n                  \"cites\": [{\"to\": \"BR-12\", \"sections\": [\"1\", \"3\"], \"from\": \"3a1\"},\n                            {\"to\": \"UL-7\", \"rel\": \"USES\"}],\n                  \"supersedes\": [\"UC-4\"]}]}\n\n?renew supersedes UC-4; its step 3a1 cites examples 1 and 3 of BR-12, the first edge's rel being CITES by default, and the use case as a whole uses UL-7. With no retires and no dry_run, it retires nothing and the service writes it. The rest of its text, fields and parts is left out here.\n\nExample, refused:\n\n    {\"op\": \"propose\", \"title\": \"Define a quote\",\n     \"records\": [{\"handle\": \"?quote\", \"kind\": \"UL\", \"title\": \"Quote\", \"text\": \"A price offered.\\n\",\n                  \"cites\": [{\"to\": \"BC-2\", \"rel\": \"BELONGS_TO\"}, {\"to\": \"?expiry\", \"rel\": \"USES\"}]}]}\n\n?expiry heads no record of the proposal, which breaks v5 of DD-20261203-fzpa; the service refuses the proposal and writes nothing.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "DD-20261203-fzpa",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-rqsw",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-mz1c",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-1j3f",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-bkh9",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "DD-20261203-kf90",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "IO-20261203-7jmf",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "IO-20261203-8x1n",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "IO-20261203-x0p7",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "ADR-20261202-0v53",
+        "rel": "CITES",
+        "sections": [
+          "Decision",
+          "Consequences"
+        ]
+      },
+      {
+        "to": "ADR-20261128-jkhk",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "UC-20261202-gwsw",
+        "rel": "CITES",
+        "sections": [
+          "6"
+        ]
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261028-chtt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261027-1z2h",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "IO-20261203-x0p7",
+    "kind": "IO",
+    "title": "The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle",
+    "text": "Format: JSON (RFC 8259): one object, the body of the service's answer to IO-20261203-as63, of content type application/json. The HTTP status tells which object it is:\n\n    200  {\"version\": version, \"proposal\": identifier, \"title\": string, \"ids\": {handle: identifier, ...}}\n    200  {\"version\": version, \"dry_run\": true}\n    400  {\"malformed\": [{\"at\": string, \"problem\": string}, ...]}\n    409  {\"refused\": [{\"rule\": string, \"rows\": [{column: value, ...}, ...]}, ...]}\n    503  {\"error\": string}\n\nEach member:\n- version: the version of the record change, as ADR-20261202-3yct gives it: a time in UTC, RFC 3339, to the nanosecond, e.g. \"2026-12-03T14:24:27.171941374Z\".\n- proposal: the identifier the service drew for the proposal, TRF, \"-\" and a number, e.g. \"TRF-7\".\n- title: the proposal's title, as it was sent.\n- ids: each handle of the proposal, with the identifier the service drew for its record.\n- dry_run: true: the service checked the proposal and wrote nothing; version is the one the change would have taken.\n- malformed: each place where the object does not hold the form of IO-20261203-as63: at, the member's path from \"change\", e.g. \"change.records[0].handle\"; problem, what is wrong there.\n- refused: each write rule that refused the proposal: rule, its name; rows, what it found, each row an object of the rule's own columns.\n- error: why the service could not apply the change.\nOnly a 200 without dry_run makes a proposal; every other answer writes nothing.\n\nrecs-db, reading: on a 200 without dry_run, writes the proposal's identifier and each record's identifier into the proposal file, as IO-20261203-8x1n gives; on any other answer, changes nothing in the file.\n\nExample, made:\n\n    {\"version\": \"2026-12-03T14:24:27.171941374Z\", \"proposal\": \"TRF-7\", \"title\": \"Define a quote\", \"ids\": {\"?quote\": \"UL-36\"}}\n\nThe service made the proposal TRF-7, Define a quote, under that version, and drew UL-36 for the record drafted as ?quote.\n\nExample, checked only:\n\n    {\"version\": \"2026-12-03T14:24:27.171941374Z\", \"dry_run\": true}\n\nThe proposal would be made under that version; nothing was written, and no identifier was drawn.\n\nExample, refused:\n\n    {\"refused\": [{\"rule\": \"a_proposal_retires_only_a_standing_record\",\n                  \"rows\": [{\"proposal\": \"TRF-7\", \"retired\": \"ADR-4\", \"status\": \"Retired\", \"version\": \"2026-11-30T09:12:00.000000000Z\", \"reason\": \"Job notifications are sent by email.\"}]}]}\n\nThe proposal would retire ADR-4, which another change retired under that version, for that reason; nothing was written.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "IO-20261203-as63",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "IO-20261203-8x1n",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "ADR-20261202-3yct",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "ADR-20261202-00dr",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "ADR-20261128-dwfj",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "UL-20261202-vjda",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261028-chtt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "IO-20261203-wfrx",
+    "kind": "IO",
+    "title": "A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered",
+    "text": "Grammar (ABNF, RFC 5234), for the text of a record whose KIND is DD. A block is as IO-20261203-7jmf gives it.\n\n    dd-text    = \"#+begin_src lean\" LF *import lean \"#+end_src\" LF\n    import     = \"import «\" name \"»\" LF   ; name as IO-20261203-7jmf gives it\n    lean       = 1*line                   ; Lean 4 source, as Lean's grammar gives it\n    invariant  = docstring 2SP \"v\" key \" : \" 1*(VCHAR / SP) LF\n    key        = 1*DIGIT\n    docstring  = 2SP \"/-- \" 1*(VCHAR / SP) \" -/\" LF\n\nEach part:\n- Violation: each invariant of the type, a field of its structure named v and a number: its key that name (v1, v2…), its text the invariant's docstring, between \"/-- \" and \" -/\". A citation names it as a section, §v2.\nA data description has no fields; one with no invariant has no parts.\n\nThe writer:\n- writes the Lean in one block of language lean, and nothing outside it;\n- opens the block with an import of each data description the type is built from, naming it by its handle or identifier, and writes an IMPORTS edge to each, as IO-20261203-7jmf gives;\n- defines one type: a structure, a thing made of named fields, or an inductive, a thing that is one of several cases;\n- opens the type's docstring with what the type is, in the indicative (\"A retirement is …\"), and gives each field and each case a docstring of one sentence that says what it is;\n- writes each invariant of the type as a field named v and its number, numbered from 1 in order, its type the proposition that holds, its docstring the invariant in one sentence;\n- may define, after the type, a function on it that an invariant or another data description names, with a docstring of one sentence;\n- writes no comment but a docstring.\n\nrecs-db, reading:\n- reads the block's import lines and invariants, and nothing else of the Lean;\n- refuses a data description whose text holds anything outside its one lean block, whose imports and IMPORTS edges do not name the same records, or whose invariants are not numbered 1, 2, 3… in order; pointing at the line.\n\nWhether the Lean compiles is not read from the text; compiling it tells, as UC-20261202-n4ej §2b gives.\n\nExample:\n\n    #+begin_src lean\n    import «?identifier»\n\n    /-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\n    structure Retirement where\n      /-- The identifier of the record to retire. -/\n      record : Identifier\n      /-- Why the proposal retires the record. -/\n      reason : String\n      /-- The reason is not empty. -/\n      v1 : reason ≠ \"\"\n    #+end_src\n\nOne type, Retirement, built from the data description drafted as ?identifier, which the record's IMPORTS edge names too; one Violation, key v1, \"The reason is not empty.\", cited as §v1.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "IO-20261203-7jmf",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UC-20261202-n4ej",
+        "rel": "CITES",
+        "sections": [
+          "1",
+          "2b"
+        ]
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261027-1z2h",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  },
+  {
+    "id": "IO-20261203-7jmf",
+    "kind": "IO",
+    "title": "A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text",
+    "text": "Grammar (ABNF, RFC 5234), for a record in a file written in org mode.\n\n    record       = heading edges text\n    heading      = h1 name SP title LF\n    name         = handle / identifier\n    handle       = \"?\" 1*(%x61-7A / DIGIT / \"-\")\n    identifier   = prefix \"-\" 1*DIGIT / prefix \"-\" 8DIGIT \"-\" 4(%x61-7A / DIGIT)\n    prefix       = 1*4(%x41-5A)\n    title        = 1*(VCHAR / SP)\n    edge         = edge-name \":\" SP value\n    edge-name    = \"KIND\" / \"SUPERSEDES\" / \"BELONGS_TO\" / \"CITES\" / \"USES\"\n                   / \"CALLS\" / \"IMPORTS\" / \"IDENTIFIER\"\n    citation     = name [SP section *(\", \" section)] [SP \"from\" SP part-key]\n    section      = \"§\" 1*(VCHAR except \",\")\n    part-key     = 1*VCHAR\n    text         = 1*(line / block)  ; up to the next h1 line outside a block, or the end of the file\n    h1           = \"* \"\n    edges        = \":PROPERTIES:\" LF 1*(\":\" edge-name \":\" SP value LF) \":END:\" LF\n    block        = \"#+begin_\" block-name *(SP / VCHAR) LF *line \"#+end_\" block-name LF\n    block-name   = \"src\" / \"example\" / \"export\" / \"quote\" / \"verse\" / \"center\" / \"comment\"\n\nVCHAR, here and in the grammars that build on this one, is any character but a line break and a space. Keywords, property keys and block names are read in any case, as org reads them: =#+title:=, =:Kind:= and =#+BEGIN_SRC= are =#+TITLE:=, =:KIND:= and =#+begin_src=.\n\nThe value each edge takes:\n\n    KIND         = prefix\n    SUPERSEDES   = identifier *(\", \" identifier)\n    BELONGS_TO   = name\n    CITES, USES, CALLS, IMPORTS = citation *(\"; \" citation)\n    IDENTIFIER   = identifier\n\nEach part of a record:\n- name: a handle or an identifier. A handle names a record the file proposes, until the service draws its identifier; an identifier names a record the records database holds. It has no default.\n- title: the record's title, the rest of the heading line. It has no default.\n- KIND: the prefix of the record's category. It has no default.\n- SUPERSEDES: each record the record supersedes. Absent, it supersedes none.\n- BELONGS_TO: the bounded context a term belongs to. Absent, the record belongs to none.\n- CITES, USES, CALLS, IMPORTS: the record's edges of that kind, each a citation. Absent, the record has none of that kind.\n- citation: the record cited, then each section of it the edge means, then, where one part of the citing record holds the edge, \"from\" and that part's key. Without sections it means the whole record; without \"from\" the whole citing record holds it.\n- IDENTIFIER: the identifier the service drew for the record's handle. Absent, the service has not yet answered.\n- text: the record in its category's form. A use case's fields and parts are read from it as IO-20261203-gkx5 gives, a business rule's parts as IO-20261203-5jnz gives, an architectural decision's as IO-20261203-8r65 gives, a data description's as IO-20261203-wfrx gives; a record of any other category has no fields and no parts. It has no default.\n\nThe writer:\n- writes each heading and each edge on one line, however long it runs;\n- writes each edge name once in a record, and KIND in every record;\n- names another record of the same file by its handle, in its text and its edges, and any other record by its identifier;\n- writes no IDENTIFIER: recs-db writes it;\n- writes a text artifact of the record (CSS, HTML, SVG, the source of a diagram, a data description's Lean) in a block, and, inside a block, puts a comma before each line that begins with \"*\", \",*\", \"#+\" or \",#+\", as org requires.\n\nrecs-db, reading:\n- reads edge names in any case, and handles and identifiers as written, case and all;\n- reads the edges in any order, and keeps the records in the order the file holds them when it sends them;\n- reads a block whole and reads nothing inside it but a data description's Lean, as IO-20261203-wfrx gives: no line of a block is a heading, an edge, or a part of IO-20261203-gkx5, IO-20261203-5jnz or IO-20261203-8r65, whatever it begins with;\n- sends the text as the file holds it, blocks and all, with the fields and parts it reads out of it;\n- refuses the whole file, and sends nothing, where a record has an edge name it does not read, no KIND, a KIND that is no category's prefix, an edge name twice, or a line in its edges that is no edge; where two records are headed by one handle; where a handle in an edge or a text heads no record of the file; or where a record has KIND F or UW, since features and user workflows are no longer drafted, pointing at its :KIND: line;\n- points each refusal at its place: the file's path, a colon and the number of the line, counted from 1.\n\nExample, a new term:\n\n    * ?expiry Expiry date\n    :PROPERTIES:\n    :KIND: UL\n    :BELONGS_TO: BC-2\n    :USES: ?quote\n    :END:\n    The last day on which a ?quote can be accepted.\n\nA new term, Expiry date, in the bounded context BC-2. Its text and its USES name the term its file heads ?quote; the service replaces both with the identifier it draws for ?quote.\n\nExample, a successor whose step cites two sections:\n\n    * ?renew Renew a loan\n    :PROPERTIES:\n    :KIND: UC\n    :SUPERSEDES: UC-4\n    :CITES: BR-12 §1, §3 from 3a1\n    :USES: UL-7\n    :END:\n\nUC-4 is superseded by the use case drafted as ?renew; its step 3a1 cites examples 1 and 3 of BR-12, and the use case as a whole uses UL-7. Its text is left out here.\n\nExample, refused:\n\n    * ?expiry Expiry date\n    :PROPERTIES:\n    :KIND: UL\n    :USE: ?quote\n    :END:\n\nUSE is no edge name recs-db reads, so it refuses the file, pointing at the line of :USE:, rather than send a term with no edge to ?quote.\n\nExample, a feature, refused:\n\n    * ?export Export takes a saved filter\n    :PROPERTIES:\n    :KIND: F\n    :END:\n\nrecs-db refuses the file, pointing at the line of :KIND: F: a feature is no longer drafted, and what it would say goes into records of other kinds.\n\nExample, a UI record whose text holds HTML in a block:\n\n    * ?review-screen The review screen\n    :PROPERTIES:\n    :Kind: UI\n    :END:\n    The review screen lists the proposal's records:\n    #+begin_src html\n    <ol>\n    2. not a step\n    </ol>\n    #+end_src\n\n:Kind: is read as KIND. The line \"2. not a step\" is inside a block, so recs-db reads it as part of the text and as nothing else; the record is sent with the block in its text.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "IO-20261203-gkx5",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "IO-20261203-5jnz",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "IO-20261203-8r65",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "ADR-20261202-00dr",
+        "rel": "CITES",
+        "sections": [
+          "Consequences"
+        ]
+      },
+      {
+        "to": "ADR-20261202-tce7",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "ADR-20261202-0v53",
+        "rel": "CITES",
+        "sections": [
+          "Decision"
+        ]
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261028-chtt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-3avc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261027-1z2h",
+        "rel": "USES"
+      },
+      {
+        "to": "IO-20261203-wfrx",
+        "rel": "CITES",
+        "sections": []
+      }
+    ],
+    "supersedes": [
+      "IO-20261203-8wg2"
+    ]
+  },
+  {
+    "id": "IO-20261203-8x1n",
+    "kind": "IO",
+    "title": "A proposal file holds the proposal's title, each record it proposes under a handle, and each retirement with its reason",
+    "text": "Grammar (ABNF, RFC 5234). record and h1 are as IO-20261203-7jmf gives them.\n\n    proposal-file = keywords 1*(record / retirement)\n    retirement    = h1 \"Retire\" SP identifier SP title LF reason\n    reason        = 1*line           ; every line up to the next h1 line or the end of the file\n    keywords      = \"#+TITLE: \" title LF [\"#+PROPOSAL: \" identifier LF]\n\nEach part:\n- title: the proposal's title. It has no default.\n- proposal: the proposal's identifier, which the service drew. Absent, the proposal has not been sent.\n- record: each record the proposal proposes, headed by its handle.\n- retirement: each accepted record the proposal would retire: its identifier, its title, and the reason, on one line or more. Neither has a default.\n\nThe proposal file is read by recs-db, and written by the agent or the record keeper. It carries no version of its form: its form is this record's, and a change to it is this record's successor.\n\nThe writer:\n- writes the title, and heads each record by a handle;\n- writes the retired record's title as the records database holds it, for the person who reads the file;\n- writes no proposal keyword: recs-db writes it.\n\nrecs-db, reading:\n- reads keyword names in any case, as IO-20261203-7jmf gives, and the word Retire as written;\n- sends the title, each record, and each retirement's identifier and reason, in the order the file holds them;\n- refuses the whole file, and sends nothing, where it has no title, a keyword it does not read, a proposal keyword already, a record headed by an identifier, a retirement with no reason, or a retirement whose title is not the one the records database holds for its identifier; pointing at the line;\n- once the service answers, writes the proposal keyword under the title, and into each record's edges an IDENTIFIER, the identifier drawn for its handle, and changes nothing else in the file.\n\nA refusal of the service that names a handle, or a retired record's identifier, recs-db points at the line of that record's heading.\n\nExample, once the service has answered:\n\n    #+TITLE: Define a quote\n    #+PROPOSAL: TRF-7\n\n    * ?quote Quote\n    :PROPERTIES:\n    :KIND: UL\n    :BELONGS_TO: BC-2\n    :IDENTIFIER: UL-36\n    :END:\n    The price offered for a set of line items, valid until its expiry date.\n\n    * Retire ADR-4 Use pub/sub for job notifications\n    Job notifications are sent by email,\n    and no broker carries them.\n\nThe proposal TRF-7, Define a quote, proposes the term UL-36, Quote, drafted as ?quote, and retires ADR-4 for a reason written over two lines.\n\nExample, a file sent twice, refused:\n\n    #+TITLE: Renew loans for a fixed period\n    #+PROPOSAL: TRF-9\n\n    * ?renew Renew a loan\n    :PROPERTIES:\n    :KIND: UC\n    :SUPERSEDES: UC-4\n    :END:\n\nThe file carries a proposal keyword, so it was sent once already, as TRF-9; recs-db refuses to send it again, pointing at line 2. A change to TRF-9 goes in a revision file.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "IO-20261203-7jmf",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "ADR-20261202-0v53",
+        "rel": "CITES",
+        "sections": [
+          "Decision",
+          "Consequences"
+        ]
+      },
+      {
+        "to": "ADR-20261202-00dr",
+        "rel": "CITES",
+        "sections": [
+          "Decision",
+          "Consequences"
+        ]
+      },
+      {
+        "to": "BR-20261202-w20k",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UC-20261202-gwsw",
+        "rel": "CITES",
+        "sections": [
+          "6"
+        ]
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261028-chtt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-sc9n",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-x3nr",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-zd85",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "IO-20261203-z7x3"
+    ]
+  },
+  {
+    "id": "IO-20261203-ee61",
+    "kind": "IO",
+    "title": "A revision file names its proposal and holds only the records and retirements it replaces, adds or removes",
+    "text": "Grammar (ABNF, RFC 5234). record and h1 are as IO-20261203-7jmf gives them, retirement as IO-20261203-8x1n gives it.\n\n    revision-file = keywords 1*(record / retirement / removal)\n    removal       = h1 \"Remove\" SP identifier [SP title] LF\n    keywords      = \"#+REVISES: \" identifier LF [\"#+TITLE: \" title LF]\n\nEach part:\n- revises: the identifier of the open proposal the file revises. It has no default.\n- title: the proposal's new title. Absent, the title stays.\n- record headed by an identifier: replaces that record of the proposal whole.\n- record headed by a handle: added to the proposal.\n- retirement: added to the proposal, or, where the proposal already retires that record, its reason reworded.\n- removal: removes that record from the proposal, or, where the proposal retires that record, that retirement.\nWhat the file does not name stays as the proposal holds it.\n\nThe revision file is read by recs-db, and written by the agent or the record keeper. Like the proposal file, it carries no version of its form.\n\nThe writer writes a removal with no text under it, and names a record once in the file.\n\nrecs-db, reading:\n- reads keyword names in any case, and the words Retire and Remove as written;\n- sends revises, the title where there is one, and each record, retirement and removal, in the order the file holds them;\n- refuses the whole file, and sends nothing, where it has no revises, a keyword it does not read, a removal with text under it, one identifier named twice, or any of the faults IO-20261203-7jmf and IO-20261203-8x1n refuse; pointing at the line;\n- once the service answers, writes into each added record's edges an IDENTIFIER, as in a proposal file, and changes nothing else.\n\nExample:\n\n    #+REVISES: TRF-7\n\n    * UL-36 Quote\n    :PROPERTIES:\n    :KIND: UL\n    :BELONGS_TO: BC-2\n    :END:\n    The price offered for a set of line items, valid for thirty days.\n\n    * Remove ADR-4 Use pub/sub for job notifications\n\nTRF-7 keeps its title, UL-36 takes the new wording, and the proposal no longer retires ADR-4.\n\nExample, a new title and a reworded reason:\n\n    #+REVISES: TRF-7\n    #+TITLE: Define a quote and stop the broker\n\n    * Retire ADR-4 Use pub/sub for job notifications\n    Job notifications are sent by email.\n    The broker is switched off on 1 March.\n\nTRF-7 takes the new title, and its retirement of ADR-4 the new reason, over two lines; its records stay as they were.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "IO-20261203-7jmf",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "IO-20261203-8x1n",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "ADR-20261202-0v53",
+        "rel": "CITES",
+        "sections": [
+          "Context",
+          "Consequences"
+        ]
+      },
+      {
+        "to": "UC-20261202-htdx",
+        "rel": "CITES",
+        "sections": [
+          "4"
+        ]
+      },
+      {
+        "to": "BR-20261202-fkdw",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261028-chtt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-zd85",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-5dhq",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "IO-20261203-v6d1"
+    ]
+  },
+  {
+    "id": "IO-20261203-gt7r",
+    "kind": "IO",
+    "title": "A review file holds the proposal's name and status, each record's text and each retirement's reason",
+    "text": "Grammar (ABNF, RFC 5234). h1 is as IO-20261203-7jmf gives it.\n\n    review-file  = keywords *entry *retired\n    entry        = h1 identifier SP title LF text\n    retired      = h1 \"Retire\" SP identifier SP title LF reason\n    keywords     = \"#+TITLE: \" name LF \"#+STATUS: \" status LF\n    status       = \"open\" / \"Accepted\" / \"Abandoned\"\n\nEach part:\n- name: the proposal's name, its identifier and its title.\n- status: \"open\" while the proposal is neither accepted nor abandoned, and its status once it is.\n- entry: each record the proposal proposes, by its record name, in identifier order, with its text as the records database holds it.\n- retired: each record the proposal retires, by its record name, in identifier order, with the reason.\nA proposal that proposes no record has no entry, and one that retires none has no retired.\n\nThe review file is written by recs-db, in org mode, for a person to read, and recs-db never reads it. Its form may change from one release of recs-db to the next, and it carries no version of its form.\n\nrecs-db writes the file whole, at the path it is asked to write it to.\n\nExample, an open proposal:\n\n    #+TITLE: TRF-7: Define a quote\n    #+STATUS: open\n\n    * UL-36 Quote\n    The price offered for a set of line items, valid until its expiry date.\n\n    * Retire ADR-4 Use pub/sub for job notifications\n    Job notifications are sent by email,\n    and no broker carries them.\n\nThe open proposal TRF-7 proposes UL-36 and retires ADR-4.\n\nExample, an accepted proposal that only retires:\n\n    #+TITLE: TRF-8: Stop promising nightly backups\n    #+STATUS: Accepted\n\n    * Retire ADR-9 Back up the records every night\n    The records database is copied on every write.\n\nTRF-8 was accepted; it proposed no record and retired ADR-9.\n\nExample, an abandoned proposal:\n\n    #+TITLE: TRF-10: Renew loans for a fixed period\n    #+STATUS: Abandoned\n\n    * UC-12 Renew a loan\n    ** Primary actor\n    Borrower\n\nThe record keeper abandoned TRF-10, and UC-12 with it; the file still shows what it proposed.\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "IO-20261203-7jmf",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UC-20261202-h0xd",
+        "rel": "CITES",
+        "sections": [
+          "3"
+        ]
+      },
+      {
+        "to": "UI-20261203-wc6q",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "BR-20261202-w20k",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261026-3m08",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261028-chtt",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-t5vd",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-6rs9",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-71v4",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261015-0twc",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": [
+      "IO-20261203-ezpt"
+    ]
+  },
+  {
+    "id": "UI-20261203-wc6q",
+    "kind": "UI",
+    "title": "The reply that shows a proposal",
+    "text": "Presents `UC-20261202-h0xd §3: Review a proposal` and `UC-20261202-kcn4 §2: Agree to a proposal`:\n- `Review a proposal §3`: the proposal is shown for review\n- `Agree to a proposal §2`: the proposal is shown for the record keeper's agreement\n\nWhen the proposal is shown, the reply:\n- opens by saying what the change proposes. Say 'This change proposes [number of records].'\n- gives each proposed record by its record name;\n- then gives the path of the file recs-db wrote with the proposal and each record's text. Say 'The proposal, with each record's text, is in [path].'\n- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;\n- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records.'\n- marks a title or a word not yet agreed by '(candidate)' after it;\n- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'\n\nWhen the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'\n\nEach citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.\n\nExample, at `Review a proposal §3`, for a proposal of two records, one of them a successor for an invalidated sentence:\n\n    This change proposes two records.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n    `UI-20261203-r9md: The reply that tells the record keeper a record was retired` (candidate)\n\n    The proposal, with each record's text, is in proposals/trf-14.org.\n\n    Invalidated sentences\n\n    `UI-20261202-nw6q: The reply that tells the record keeper a record no longer stands` says:\n\n        '[record name] was retired in the change of [version].'\n\n    It becomes, in `UI-20261203-r9md: The reply that tells the record keeper a record was retired`:\n\n        '[record name] was retired in the change of [version], because [reason].'\n\n    Agree, revise, defer or abandon?\n\nExample, at `Agree to a proposal §2`, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n\n    The proposal, with each record's text, is in proposals/trf-14.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, at `Review a proposal §3`, shown again after a revision added a successor:\n\n    This change also invalidates a sentence of `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change`, which was not shown before. `UI-20261203-r9nx: The reply that tells the record keeper why a write rule refused a change` is added to hold its replacement.\n\n    This change proposes three records.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n    `UI-20261203-r9md: The reply that tells the record keeper a record was retired` (candidate)\n    `UI-20261203-r9nx: The reply that tells the record keeper why a write rule refused a change` (added)\n\n    The proposal, with each record's text, is in proposals/trf-14.org.\n\n    Invalidated sentences\n\n    `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change` says:\n\n        'The records are as they were. Back to [citation of the step].'\n\n    It becomes, in `UI-20261203-r9nx: The reply that tells the record keeper why a write rule refused a change`:\n\n        'The records are as they were, and the retirement is not written. Back to [citation of the step].'\n\n    Agree, revise, defer or abandon?\n",
+    "fields": {},
+    "parts": [],
+    "cites": [
+      {
+        "to": "UC-20261202-h0xd",
+        "rel": "CITES",
+        "sections": [
+          "3"
+        ]
+      },
+      {
+        "to": "UC-20261202-kcn4",
+        "rel": "CITES",
+        "sections": [
+          "2"
+        ]
+      },
+      {
+        "to": "F-20261028-1mkt",
+        "rel": "CITES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261028-wm45",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261128-yyb8",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-5wrg",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-aycy",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261015-qzvs",
+        "rel": "USES",
+        "sections": []
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      },
+      {
+        "to": "IO-20261203-gt7r",
+        "rel": "CITES",
+        "sections": []
+      }
+    ],
+    "supersedes": [
+      "UI-20261203-483q"
+    ]
+  }
+]
