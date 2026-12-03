@@ -1,0 +1,316 @@
+#+TITLE: Published bounded context descriptions state the part of the business a context serves, and hold its language inside the context
+#+STARTUP: overview
+
+*What it establishes.* Five published sources (Evans's /Domain-Driven
+Design Reference/, Vernon's /Implementing Domain-Driven Design/, the
+ddd-crew Bounded Context Canvas with its two worked examples, Context
+Mapper's CML with its insurance example, and Microsoft's .NET
+microservices guide) describe a bounded context in the same way. A
+context has a name, and a sentence or two of purpose: what part of the
+business it serves, why, and for whom, "in business language". Its
+boundary is drawn by a team, a part of the application, or a code base.
+Its language, the terms and what they mean, is one section of the
+context's own description, or is nested inside the context's
+definition: in every source the context holds its terms, and no source
+keeps a glossary apart that points back at a context. No source states
+a direction for a link between a term and its context; the structure
+each uses is the whole holding its parts. Evans adds one link the other
+way: a context's name is itself a word of the ubiquitous language. The
+worked purposes are mostly written without the context's own glossary
+terms, but no source asks for that; Context Mapper's examples name the
+concepts the context holds. The last section measures this project's
+bounded contexts against them. What Evans says the ubiquitous language
+is, is in
+[[./evans-ubiquitous-language.org][Evans's Ubiquitous Language — Reference]];
+how published glossaries word a term, in
+[[./published-glossary-entries-name-the-kind-a-term-is-and-what-sets-it-apart-and-keep-usage-and-behaviour-out.org][Published glossary entries name the kind a term is and what sets it apart, and keep usage and behaviour out]].
+
+*On the sources.* A web retrieval of 2026-12-03. Every quote was
+fetched with =curl= (Microsoft's page with a web fetch) and is quoted
+from that copy: GitHub sources from their raw files, the Reference and
+Vernon's sample pages from the text =pdftotext= drew out of the saved
+PDFs (line breaks rejoined), the canvas's worked example from its
+published image. The analysis under each item is this entry's.
+
+*Not retrieved.* Evans's /Domain-Driven Design/ (2003), chapter 14, and
+its cargo contexts were not read; the 2015 /Reference/ stands in for
+them. Vernon's chapter 2 of /Implementing Domain-Driven Design/ (the
+Collaboration, Identity and Access, and Agile Project Management
+contexts) and chapter 2 of /Domain-Driven Design Distilled/ are not in
+the publisher's sample pages; only Vernon's own definition, in the
+first book's "Guide to This Book", was read.
+
+* Evans defines a bounded context as a description of a boundary
+The Reference's definitions (p. vi):
+
+#+begin_quote
+context: The setting in which a word or statement appears that
+determines its meaning. Statements about a model can only be understood
+in a context.
+
+bounded context: A description of a boundary (typically a subsystem, or
+the work of a particular team) within which a particular model is
+defined and applicable.
+#+end_quote
+
+The pattern says what the boundary is drawn in (Bounded Context, p. 2):
+
+#+begin_quote
+Explicitly define the context within which a model applies. Explicitly
+set boundaries in terms of team organization, usage within specific
+parts of the application, and physical manifestations such as code
+bases and database schemas.
+#+end_quote
+
+And the context map names each one (Context Map, p. 29):
+
+#+begin_quote
+Identify each model in play on the project and define its bounded
+context. This includes the implicit models of non-object-oriented
+subsystems. Name each bounded context, and make the names part of the
+ubiquitous language.
+#+end_quote
+
+The ubiquitous language itself is "used by all team members within a
+bounded context" (p. vi). Evans's one form for a written statement of
+purpose is the Domain Vision Statement (p. 42), "a short description
+(about one page) of the core domain and the value it will bring, the
+'value proposition.' Ignore those aspects that do not distinguish this
+domain model from others. Show how the domain model serves and balances
+diverse interests. Keep it narrow."
+
+/Analysis./ Evans describes a context by what bounds it (a team, a part
+of the application, a code base), never by listing what is inside. The
+language is "within" the context. The one link that runs from the
+context into the language is its name, which joins the language as a
+word.
+
+* Vernon: the context provides a context for the language
+/Implementing Domain-Driven Design/, "Guide to This Book", "Strategic
+Modeling" (front matter):
+
+#+begin_quote
+A Bounded Context is a conceptual boundary where a domain model is
+applicable. It provides a context for the Ubiquitous Language that is
+spoken by the team and expressed in its carefully designed software
+model, as shown in Figure G.1.
+#+end_quote
+
+Figure G.1 draws the "Equities Context" as an "Explicit boundary around
+model" with the "Ubiquitous Language (1) modeled inside". The book's
+contexts are named for the part of the business they serve
+("Collaboration Context", "Identity and Access Context", "Agile Project
+Management Context", from its table of contents).
+
+* The Bounded Context Canvas opens on a name and a purpose in business language
+The canvas's sections are Name, Purpose, Strategic Classification,
+Domain Roles, Inbound Communication, Outbound Communication, Ubiquitous
+Language, Business Decisions, Assumptions, Verification Metrics and Open
+Questions. Its README:
+
+#+begin_quote
+Start with the name and description of the canvas to clarify its reason
+for existing and key responsibilities in a sentence or two.
+#+end_quote
+
+#+begin_quote
+Purpose: A few sentences describing the why and what of the context in
+business language. No technical details here. [...] Describe the purpose
+from a business perspective, you may also name key actors for whom the
+bounded context provides value.
+#+end_quote
+
+#+begin_quote
+Ubiquitous Language: What are the key domain terms that exist within
+this context, and what do they mean?
+#+end_quote
+
+The YAML version's comment on the purpose field: "What benefits does
+this context provide, and how does it provide them? Describe the purpose
+from a business perspective." Its comment on the language field:
+"Context-specific domain terminology."
+
+** The Scoring example
+The README's filled-in canvas (=resources/BCCanvasExample.jpg=):
+
+#+begin_quote
+Name: Scoring
+
+Purpose: Provide a fully automated, highly trustable and reliable
+assessment of the approvability of a credit application for retail
+mortgage loans.
+#+end_quote
+
+Its Ubiquitous Language section, on the same canvas, holds "Rule
+Cluster: Grouping of scoring rules (ko criteria & point based) into
+clusters that can be independently scored" and "Scoring Result: the
+scoring result is either green or red". The purpose uses neither.
+
+** The Payments example
+=tools/yaml-version/examples/payments.yaml=:
+
+#+begin_src yaml
+name: Payments
+purpose: >
+  Collect money from customers for their orders using the payment method they prefer,
+  and make sure every successful payment is reliably recorded so orders can be fulfilled
+  and finance can reconcile with payment providers.
+#+end_src
+
+#+begin_src yaml
+ubiquitous_language:
+  - term: Payment Intent
+    definition: The intention to collect a specific amount for one order, before the customer has authorized it.
+  - term: Authorization
+    definition: Funds reserved on the customer's payment method but not yet transferred.
+  - term: Capture
+    definition: Transfer of previously authorized funds to the merchant.
+  - term: Chargeback
+    definition: A payment reversed by the customer's bank after a dispute.
+#+end_src
+
+/Analysis./ Both purposes state an outcome for the business and who
+receives it ("customers", "finance") in everyday words; neither uses a
+term from its own Ubiquitous Language section. The canvas does not
+ask for that: it asks for "business language" and "no technical
+details". The terms are a section of the context's canvas, so the
+canvas holds the context's language as part of the context.
+
+* Context Mapper nests a context's model inside it and gives it a vision statement
+Context Mapper's language reference, "Bounded Context": a
+=BoundedContext= takes optional =type= (FEATURE, APPLICATION, SYSTEM or
+TEAM), =domainVisionStatement=, =implementationTechnology=,
+=responsibilities= and =knowledgeLevel=, and holds its Aggregates and
+Entities in its own block. "With the domainVisionStatement keyword you
+can describe the vision statement of your bounded context, according to
+the DDD Domain Vision Statement pattern." A FEATURE context "represents
+a boundary around a set of functional features (user stories / use
+cases)"; a TEAM context "reflects a team".
+
+The insurance example (=Insurance-Example-Stage-4.cml=):
+
+#+begin_src
+BoundedContext CustomerManagementContext implements CustomerManagementDomain {
+	type = FEATURE
+	domainVisionStatement = "The customer management context is responsible for managing all the data of the insurance companies customers."
+	implementationTechnology = "Java, JEE Application"
+	responsibilities = "Customers, Addresses"
+#+end_src
+
+#+begin_src
+BoundedContext PrintingContext implements PrintingDomain {
+	type = SYSTEM
+	responsibilities = "Document Printing"
+	domainVisionStatement = "An external system which provides printing services to the other Bounded Contexts."
+#+end_src
+
+#+begin_src
+BoundedContext RiskManagementContext implements RiskManagementDomain {
+	type = FEATURE
+	domainVisionStatement = "Uses data from PolicyManagement context to calculate risks."
+	responsibilities = "Customer Risk Calculation"
+#+end_src
+
+#+begin_src
+BoundedContext DebtCollection implements DebtsDomain {
+	type = FEATURE
+	domainVisionStatement = "The debt collection context is responsible for the financial income of the insurance company (the debts) which depend on the corresponding contracts and policies."
+	responsibilities = "Debts, Dunning"
+#+end_src
+
+/Analysis./ CML's statements are of responsibility ("is responsible
+for", "provides", "manages", "calculate"), and some name the concepts
+the context holds ("customers", "contracts and policies", "debts"); its
+=responsibilities= list names its Aggregates. The model, terms included,
+is written inside the =BoundedContext= block: the context contains its
+terms, and a term has no attribute that names its context. A context
+names the subdomain it serves with =implements=.
+
+* Microsoft: a context includes its entities and implements a capability
+/.NET Microservices Architecture for Containerized .NET Applications/,
+"Identifying domain-model boundaries for each microservice":
+
+#+begin_quote
+The emphasis isn't on the size, but instead on business capabilities.
+#+end_quote
+
+#+begin_quote
+A BC is autonomous and includes the details of a single domain -details
+like the domain entities- and defines integration contracts with other
+BCs. This is similar to the definition of a microservice: it's
+autonomous, it implements certain domain capability, and it must provide
+interfaces.
+#+end_quote
+
+* What the examples share
+- A context is described by its name and a purpose of one to three
+  sentences: an outcome for the business, who gets it, in everyday words
+  (canvas), or what it is responsible for (CML). Its boundary is a team,
+  a part of the application, or a code base (Evans, Context Mapper's
+  types).
+- The language is part of the context: a section of its canvas, the
+  model nested in its CML block, the entities it "includes", the
+  language "modeled inside" it. No source keeps a glossary apart from
+  the context that points back to it.
+- No source names a direction for a link between a term and its
+  context. Each uses containment, the context holding its terms. The one
+  link from the context into the language is the context's name, which
+  Evans makes a word of the language.
+- No source forbids a purpose from using the context's terms. The
+  canvas's two worked purposes happen not to; Context Mapper's
+  statements do.
+
+* This project's bounded contexts measured against them
+In the store on 2026-12-03:
+
+#+begin_src
+BC-20261202-rjt8: Proposal context
+The bounded context of making, revising, agreeing to and abandoning proposals.
+uses UL-20261202-za86: Proposal
+
+BC-20261202-rngh: Record management
+The bounded context of record changes and of sweeping words through a project.
+uses UL-20261015-hw61: Sweep
+uses UL-20261202-x1rd: Record change
+
+BC-20261202-s3d6: Record realization
+The bounded context of taking a project from brainstorming to a realization of its records, and of checking that realization against them.
+uses UL-20261015-0twc: Record
+#+end_src
+
+/Analysis./ Each record has the CML shape: the context named by the
+concepts it holds. The canvas's shape, a purpose that says what the
+business gets and for whom, would carry no term, and so no edge from the
+context to a term. The containment the sources use runs from the
+context to its terms; this project writes the same membership as an
+edge from each term to its context, so a context that also uses a term
+in its text closes a loop. Evans's naming rule makes the context's name
+a word of the language; a name is the context's own, so it adds no edge
+to another record.
+
+* Sources
+- Eric Evans, /Domain-Driven Design Reference: Definitions and Pattern
+  Summaries/, March 2015, CC BY 4.0. Definitions p. vi; Bounded Context
+  p. 2; Context Map p. 29; Domain Vision Statement p. 42.
+  https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf
+- Vaughn Vernon, /Implementing Domain-Driven Design/, Addison-Wesley,
+  2013, "Guide to This Book", publisher's sample pages.
+  https://ptgmedia.pearsoncmg.com/images/9780321834577/samplepages/0321834577.pdf
+- ddd-crew, "The Bounded Context Canvas", README, =BCCanvasExample.jpg=,
+  =tools/yaml-version/bounded-context-canvas.yaml= and
+  =tools/yaml-version/examples/payments.yaml=, CC BY 4.0.
+  https://github.com/ddd-crew/bounded-context-canvas
+- Context Mapper, language reference, "Bounded Context".
+  https://contextmapper.org/docs/bounded-context/
+- Context Mapper, =context-mapper-examples=,
+  =src/main/cml/insurance-example/Insurance-Example-Stage-4.cml=.
+  https://github.com/ContextMapper/context-mapper-examples
+- Microsoft, /.NET Microservices Architecture for Containerized .NET
+  Applications/, "Identifying domain-model boundaries for each
+  microservice".
+  https://learn.microsoft.com/en-us/dotnet/architecture/microservices/architect-microservice-container-applications/identify-microservice-domain-model-boundaries
+- Martin Fowler, "BoundedContext", bliki, 15 January 2014 (consulted;
+  "Usually the dominant one is human culture, since models act as
+  Ubiquitous Language, you need a different model when the language
+  changes").
+  https://martinfowler.com/bliki/BoundedContext.html
