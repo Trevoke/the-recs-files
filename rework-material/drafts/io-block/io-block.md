@@ -5,44 +5,13 @@ Draft, 2026-12-03 (UTC), of the second of three proposals (`rework.org`, d923dba
 ## Reading guide
 
 - `io-block.json`: the 13 records, two new and eleven successors, with their edges.
-- This file: the question that stops the draft, what to confirm, each record in full, the walk, what the edit list of proposal (1) loses and must retarget, the dry run, and the candidate words.
+- This file: the answered questions, what to confirm, each record in full, the walk, what the edit list of proposal (1) loses and must retarget, the dry run, and the candidate words.
 
 ## Open
 
-We are in `UC-20261202-n4ej §1: Draft a record in its category's form`.
-- §1: the recs files give the agent the template and the examples for the record's category.
-
-`ADR-20261202-00dr §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws`
-- §Decision: the service identifies each record by its category's prefix and the next number of that category's sequence, and each proposal by TRF and the next number of the proposals' sequence.
-
-`DD-20261203-kf90: An identifier is a record's category and a number from that category's own sequence`
-
-The situation: the rule that sample output and examples name only made-up records, by a made-up prefix no category uses (7813e0c), meets an example of an I/O format in which the service draws an identifier. The identifier the service draws opens with the prefix of the record's category, so a drawn identifier with prefix EX is one the service never draws. The draft writes EX for every record an example names, drawn identifiers included, and keeps TRF for the proposals the examples name, since a proposal is no record and TRF is no category's prefix.
-
-The one where the service answers a proposal for the term Quote
-The proposal file holds one record, headed `* ?quote Quote`, with `:KIND: UL`, in the proposal TRF-7.
-1. recs-db sends the proposal to the service.
-2. The service draws the identifier for ?quote and answers `{"proposal": "TRF-7", "ids": {"?quote": …}}`.
-3. recs-db writes `:IDENTIFIER: …` into the record's edges.
-
-Under the draft (made-up prefix everywhere):
-2. The service answers `"ids": {"?quote": "EX-36"}`.
-3. recs-db writes `:IDENTIFIER: EX-36`.
-
-Under a made-up number with the category's own prefix for a drawn identifier:
-2. The service answers `"ids": {"?quote": "UL-36"}`.
-3. recs-db writes `:IDENTIFIER: UL-36`.
-
-Question: at step 2, does an example show the identifier the service draws with the made-up prefix EX, or with the prefix of the record's category and a made-up number? The answer reaches the examples of the successors of six records, and whether TRF stays for a proposal:
-- `IO-20261203-7jmf: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text`
-- `IO-20261203-8x1n: A proposal file holds the proposal's title, each record it proposes under a handle, and each retirement with its reason`
-- `IO-20261203-ee61: A revision file names its proposal and holds only the records and retirements it replaces, adds or removes`
-- `IO-20261203-gt7r: A review file holds the proposal's name and status, each record's text and each retirement's reason`
-- `IO-20261203-as63: A proposal is sent to the service as one JSON object of its title, its records and its retirements`
-- `IO-20261203-x0p7: The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle`
-
-Also open:
-- No record says what recs-db does with a block that has a begin line and no end line.
+No question stops this draft. The record keeper answered both (rework.org bfdd977):
+- an identifier a format makes, such as one the service draws in an example of its answer, takes the real category prefix and a made-up number (UL-36), and TRF-7 stays; every other record an example names is an EX record;
+- recs-db refuses a block with a begin line and no end line: the block record now says so, with an example.
 
 ## To confirm at the reading (agreeing to the records as drafted confirms them)
 
@@ -53,7 +22,9 @@ Also open:
 - **Every text form cites the block record**, the business rule text form included: it gains "A block is as [the block record] gives it, and no line inside one is read by this grammar", as the use case and architectural decision text forms already say. Those two fill their `{REC}` placeholder with it.
 - **The use case text form loses "Used by"** from its section names and the used_by field (a8723b1).
 - **The proposal, revision and review file formats and the proposal's JSON** cite the name record for `identifier`, which their grammars use and which no longer lives in the record-in-a-file record.
-- **The I/O formats' examples name made-up EX records** (7813e0c): BC-2 → EX-2, UC-4 → EX-3, ADR-4 → EX-4, UL-7 → EX-7, ADR-9 → EX-9, BR-12 → EX-12, UC-12 → EX-13, UL-36 → EX-36. A `:KIND:` line and a JSON `"kind"` keep the category's prefix, which they spell. TRF-7, TRF-8 and TRF-10 stay (see Open).
+- **The I/O formats' examples name made-up EX records** (7813e0c): BC-2 → EX-2, UC-4 → EX-3, ADR-4 → EX-4, UL-7 → EX-7, ADR-9 → EX-9, BR-12 → EX-12, UC-12 → EX-13, UL-36 → EX-36. A `:KIND:` line and a JSON `"kind"` keep the category's prefix, which they spell, and TRF-7, TRF-8 and TRF-10 stay (bfdd977).
+- **The identifiers a format makes keep UL-36** (bfdd977): the service's answer draws UL-36 for ?quote, and the proposal file's example, once the service has answered, writes `:IDENTIFIER: UL-36` and says it proposes the term UL-36, since recs-db writes that identifier from the answer. Where the revision and review files' examples name the same term as an existing record, it is EX-36.
+- **The block record refuses an unclosed block**: "refuses the whole file, and sends nothing, where a block has a begin line and no end line; pointing at its begin line", with a refused example.
 - **The successors carry the edit list's changes for their own records** (17 entries, listed below), so each obeys the direction table now. The reply that shows a proposal takes them all, and its only change of its own is the review file it cites.
 - **The service's answer** changes only its citations and its examples' identifiers.
 
@@ -76,7 +47,8 @@ The writer:
 recs-db, reading:
 - reads a block whole, from its begin line to its end line;
 - reads no line of a block as a heading, an edge or a part of the record, whatever it begins with, but where the text form of the record's category reads inside a block;
-- sends the block in the record's text as the file holds it.
+- sends the block in the record's text as the file holds it;
+- refuses the whole file, and sends nothing, where a block has a begin line and no end line; pointing at its begin line.
 
 Example:
 
@@ -88,6 +60,15 @@ Example:
     #+end_src
 
 One block, of name src. The line "2. not a step" is inside it, so recs-db reads it as a line of the block and as no step.
+
+Example, refused:
+
+    The review screen lists the proposal's records:
+    #+begin_src html
+    <ol>
+    </ol>
+
+The block has a begin line and no end line, so recs-db refuses the file, pointing at the line of =#+begin_src html=.
 ```
 
 - USES UL-20261015-0twc
@@ -488,7 +469,7 @@ Example, once the service has answered:
     :PROPERTIES:
     :KIND: UL
     :BELONGS_TO: EX-2
-    :IDENTIFIER: EX-36
+    :IDENTIFIER: UL-36
     :END:
     The price offered for a set of line items, valid until its expiry date.
 
@@ -496,7 +477,7 @@ Example, once the service has answered:
     Job notifications are sent by email,
     and no broker carries them.
 
-The proposal TRF-7, Define a quote, proposes the term EX-36, Quote, drafted as ?quote, and retires EX-4 for a reason written over two lines.
+The proposal TRF-7, Define a quote, proposes the term UL-36, Quote, drafted as ?quote, and retires EX-4 for a reason written over two lines.
 
 Example, a file sent twice, refused:
 
@@ -781,9 +762,9 @@ recs-db, reading: on a 200 without dry_run, writes the proposal's identifier and
 
 Example, made:
 
-    {"version": "2026-12-03T14:24:27.171941374Z", "proposal": "TRF-7", "title": "Define a quote", "ids": {"?quote": "EX-36"}}
+    {"version": "2026-12-03T14:24:27.171941374Z", "proposal": "TRF-7", "title": "Define a quote", "ids": {"?quote": "UL-36"}}
 
-The service made the proposal TRF-7, Define a quote, under that version, and drew EX-36 for the record drafted as ?quote.
+The service made the proposal TRF-7, Define a quote, under that version, and drew UL-36 for the record drafted as ?quote.
 
 Example, checked only:
 
@@ -905,7 +886,7 @@ Beyond repointing, the walk found:
 - VCHAR is defined in the record-in-a-file record, which no text form may cite (To confirm);
 - the proposal, revision and review file formats and the proposal's JSON use `identifier`, which leaves the record-in-a-file record;
 - the business rule text form said nothing of blocks;
-- six I/O formats name records by real prefixes in their examples, and one question remains about drawn identifiers (Open);
+- six I/O formats name records by real prefixes in their examples; the identifiers a format makes keep their category prefix (bfdd977);
 - nine of the eleven still held citations the direction table forbids, and two pairs formed loops (the proposal's JSON and the service's answer; the review file and the reply that shows a proposal); the successors carry proposal (1)'s edits for them.
 
 ## Proposal (1)'s edit list: entries the successors absorb (Task 39 drops them)
@@ -960,10 +941,10 @@ Run 2026-12-03 (UTC) on a fresh throwaway store in the session's scratchpad; the
 The change would be applied; nothing was written.
 exit 0
 == propose
-Applied at 2026-12-03T20:46:28.570697845Z
+Applied at 2026-12-03T21:09:29.959524631Z
 exit 0
 == accept
-Applied at 2026-12-03T20:46:28.758688971Z
+Applied at 2026-12-03T21:09:30.152727021Z
 exit 0
 == check citations after: exit 1 (21 lines)
 identical
@@ -976,5 +957,5 @@ Afterwards the I/O projection lists the eleven I/O records, `lineage` shows each
 None is written into a standing record before the record keeper agrees to it.
 - The two new titles: "A block is read whole, from its begin line to its end line"; "A record is named in a file by its handle or its identifier".
 - "Begin line" and "end line", for a block's first and last lines.
-- The EX records the I/O formats' examples name (EX-2, EX-3, EX-4, EX-7, EX-9, EX-12, EX-13, EX-36).
+- The EX records the I/O formats' examples name (EX-2, EX-3, EX-4, EX-7, EX-9, EX-12, EX-13, EX-36), and UL-36 as the identifier the service draws.
 - "Handle" stays as the records already use it; proposal (3) defines it.

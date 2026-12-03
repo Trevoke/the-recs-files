@@ -77,7 +77,8 @@ The writer:
 recs-db, reading:
 - reads a block whole, from its begin line to its end line;
 - reads no line of a block as a heading, an edge or a part of the record, whatever it begins with, but where the text form of the record's category reads inside a block;
-- sends the block in the record's text as the file holds it.
+- sends the block in the record's text as the file holds it;
+- refuses the whole file, and sends nothing, where a block has a begin line and no end line; pointing at its begin line.
 
 Example:
 
@@ -89,6 +90,15 @@ Example:
     #+end_src
 
 One block, of name src. The line "2. not a step" is inside it, so recs-db reads it as a line of the block and as no step.
+
+Example, refused:
+
+    The review screen lists the proposal's records:
+    #+begin_src html
+    <ol>
+    </ol>
+
+The block has a begin line and no end line, so recs-db refuses the file, pointing at the line of =#+begin_src html=.
 '''
 emit(BLK, {'kind': 'IO', 'title': 'A block is read whole, from its begin line to its end line', 'text': blk_text,
            'cites': [{'to': 'UL-20261015-0twc', 'rel': 'USES', 'sections': []},
@@ -186,6 +196,8 @@ emit(SUCC[rid], r, [rid])
 rid = 'IO-20261203-8x1n'; r = load(rid); apply_edit_list(rid, r); t = r['text']
 t = once(t, 'record and h1 are as IO-20261203-7jmf gives them.', f'record and h1 are as IO-20261203-7jmf gives them, identifier as {NAM} gives it.', rid)
 r['text'] = t; ex(r, rid); repoint(r, rid); add(r, NAM)
+r['text'] = once(r['text'], ':IDENTIFIER: EX-36', ':IDENTIFIER: UL-36', rid)
+r['text'] = once(r['text'], 'proposes the term EX-36, Quote', 'proposes the term UL-36, Quote', rid)
 emit(SUCC[rid], r, [rid])
 
 # ---- ee61
@@ -209,6 +221,8 @@ emit(SUCC[rid], r, [rid])
 
 # ---- x0p7
 rid = 'IO-20261203-x0p7'; r = load(rid); apply_edit_list(rid, r); ex(r, rid); repoint(r, rid)
+r['text'] = once(r['text'], '"ids": {"?quote": "EX-36"}', '"ids": {"?quote": "UL-36"}', rid)
+r['text'] = once(r['text'], 'drew EX-36 for the record', 'drew UL-36 for the record', rid)
 emit(SUCC[rid], r, [rid])
 
 # ---- wc6q
@@ -221,8 +235,10 @@ for x in records:
     for o in SUCC:
         assert o not in x['text'], (x['id'], o)
     assert '{REC}' not in x['text'], x['id']
+    if x['id'] in ('IO-20261203-kjgh', 'IO-20261203-jjx2'): x_text = x['text'].replace('UL-36', '')
+    else: x_text = x['text']
     for p in ['BC-', 'UC-', 'ADR-', 'UL-', 'BR-', 'F-', 'UW-', 'UI-', 'IO-', 'DD-']:
-        for m in re.finditer(r'(?<![A-Za-z0-9])' + re.escape(p) + r'\d+(?![0-9-])', x['text']):
+        for m in re.finditer(r'(?<![A-Za-z0-9])' + re.escape(p) + r'\d+(?![0-9-])', x_text):
             raise AssertionError((x['id'], m.group(0)))
     keys = [(c['to'], c['rel'], c.get('from')) for c in x['cites']]
     assert len(keys) == len(set(keys)), (x['id'], keys)
