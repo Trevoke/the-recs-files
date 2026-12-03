@@ -101,7 +101,7 @@ always reaches back to the vision and the stakeholders' interests.
 
 - Proposal-node change accepted (record keeper, 2026-12-02) into the records database: 45 records proposed at version 2026-12-02T23:16:24.075559855Z and accepted at version 2026-12-02T23:16:44.565801554Z (`rework-material/drafts/proposal-node/`). The service takes the BC kind and the BELONGS_TO edge (be3e9db). `check citations` went from 28 lines to 21. Next: the proposal-node service change and migration, with the I/O format spoke; then redraft Supersede and Retire.
 - Service: a term linked to a second bounded context is refused (43a620b).
-- A term with no bounded context is refused (rework.org, 2026-12-02): a write rule switched on by the migration, once every standing term is linked. A new project's store starts with the bounded context Core domain, terms going into it by default. Later: how the recs files nudge the record keeper to name the core domain and add bounded contexts.
+- A term with no bounded context is refused (rework.org, 2026-12-02): a write rule switched on by the migration, once every standing term is linked. A new project's store starts with the bounded context Core domain, terms going into it by default. The agent asks, for each term it drafts, whether it is new and whether it goes into Core domain or a new bounded context, and reminds the record keeper to rename Core domain while it keeps that name (rework.org, plan question 2): a successor of `UC-20261202-n4ej: Draft a record in its category's form` §2a3, and the skills.
 
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
