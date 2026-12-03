@@ -480,7 +480,7 @@
    },
    {
     "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
-    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+    "new": "Each citation in it is written as `EX-1 §2: A loan is renewed at most twice` is."
    },
    {
     "old": "Example, at `Create a proposal §6a2`:",
@@ -488,7 +488,11 @@
    },
    {
     "old": "    Back to `UC-20261202-gwsw §3: Create a proposal`.",
-    "new": "    Back to `UC-1 §3: Renew a loan`."
+    "new": "    Back to `EX-4 §3: Renew a loan`."
+   },
+   {
+    "old": "`ADR-20261128-jkhk: Serve the records service over HTTP` was superseded by `ADR-20261203-m3vt: Serve the records service over HTTP and MCP`",
+    "new": "`EX-2: Serve the catalogue over HTTP` was superseded by `EX-3: Serve the catalogue over HTTP and gRPC`"
    }
   ],
   "why": "a citation example cites a made-up record, never a feature",
@@ -549,11 +553,19 @@
    },
    {
     "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
-    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+    "new": "Each citation in it is written as `EX-1 §2: A loan is renewed at most twice` is."
    },
    {
     "old": "Example, at `Validate a proposal against the standing records §2a1`:",
     "new": "Example:"
+   },
+   {
+    "old": "`ADR-20261015-q54w §Context: The agent speaks in the ubiquitous language`",
+    "new": "`EX-5 §Context: Speak the library's language`"
+   },
+   {
+    "old": "    The record keeper and the system meet through the agent.\n",
+    "new": "    Librarians and readers meet at the front desk.\n"
    }
   ],
   "why": "a citation example cites a made-up record, never a feature",
@@ -597,11 +609,15 @@
    },
    {
     "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
-    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+    "new": "Each citation in it is written as `EX-1 §2: A loan is renewed at most twice` is."
    },
    {
     "old": "Example, at `Abandon a proposal §2a`:",
     "new": "Example:"
+   },
+   {
+    "old": "`TRF-14: Define a quote`",
+    "new": "`EX-6: Define a due date`"
    }
   ],
   "why": "a citation example cites a made-up record, never a feature",
@@ -647,7 +663,7 @@
    },
    {
     "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
-    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+    "new": "Each citation in it is written as `EX-1 §2: A loan is renewed at most twice` is."
    },
    {
     "old": "Example, at `Create a proposal §6b1`, for one rule and one finding:",
@@ -655,7 +671,15 @@
    },
    {
     "old": "    The records are as they were. Back to `UC-20261202-gwsw §4: Create a proposal`.",
-    "new": "    The records are as they were. Back to `UC-1 §4: Renew a loan`."
+    "new": "    The records are as they were. Back to `EX-4 §4: Renew a loan`."
+   },
+   {
+    "old": "`BR-20261202-ar64: No citation joins a missing record or section` refuses this change:",
+    "new": "`EX-7: A citation names a step that exists` refuses this change:"
+   },
+   {
+    "old": "`UI-20261203-r7tw: The reply that lists a term's uses` cites `UW-20261014-svb1 §7: Rename a term`, which has no step 7.",
+    "new": "`EX-8: The loan screen` cites `EX-9 §7: Lend a book`, which has no step 7."
    }
   ],
   "why": "a citation example cites a made-up record, never a feature",
@@ -714,19 +738,11 @@
    },
    {
     "old": "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it.",
-    "new": "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+    "new": "Each citation in it is written as `EX-1 §2: A loan is renewed at most twice` is."
    },
    {
-    "old": "Example, at `Review a proposal §3`, for a proposal of two records, one of them a successor for an invalidated sentence:",
-    "new": "Example, for a proposal of two records, one of them a successor for an invalidated sentence:"
-   },
-   {
-    "old": "Example, at `Agree to a proposal §2`, for a proposal of one record that invalidates no sentence:",
-    "new": "Example, for a proposal of one record that invalidates no sentence:"
-   },
-   {
-    "old": "Example, at `Review a proposal §3`, shown again after a revision added a successor:",
-    "new": "Example, shown again after a revision added a successor:"
+    "old": "Example, at `Review a proposal §3`, for a proposal of two records, one of them a successor for an invalidated sentence:\n\n    This change proposes two records.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n    `UI-20261203-r9md: The reply that tells the record keeper a record was retired` (candidate)\n\n    The proposal, with each record's text, is in proposals/trf-14.org.\n\n    Invalidated sentences\n\n    `UI-20261202-nw6q: The reply that tells the record keeper a record no longer stands` says:\n\n        '[record name] was retired in the change of [version].'\n\n    It becomes, in `UI-20261203-r9md: The reply that tells the record keeper a record was retired`:\n\n        '[record name] was retired in the change of [version], because [reason].'\n\n    Agree, revise, defer or abandon?\n\nExample, at `Agree to a proposal §2`, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n\n    The proposal, with each record's text, is in proposals/trf-14.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, at `Review a proposal §3`, shown again after a revision added a successor:\n\n    This change also invalidates a sentence of `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change`, which was not shown before. `UI-20261203-r9nx: The reply that tells the record keeper why a write rule refused a change` is added to hold its replacement.\n\n    This change proposes three records.\n\n    `BR-20261203-k7qd: A retired record names why it no longer holds` (candidate)\n    `UI-20261203-r9md: The reply that tells the record keeper a record was retired` (candidate)\n    `UI-20261203-r9nx: The reply that tells the record keeper why a write rule refused a change` (added)\n\n    The proposal, with each record's text, is in proposals/trf-14.org.\n\n    Invalidated sentences\n\n    `UI-20261202-rce8: The reply that tells the record keeper why a write rule refused a change` says:\n\n        'The records are as they were. Back to [citation of the step].'\n\n    It becomes, in `UI-20261203-r9nx: The reply that tells the record keeper why a write rule refused a change`:\n\n        'The records are as they were, and the retirement is not written. Back to [citation of the step].'\n\n    Agree, revise, defer or abandon?\n",
+    "new": "Example, for a proposal of two records, one of them a successor for an invalidated sentence:\n\n    This change proposes two records.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-12: The reply that tells a librarian a book is no longer on the shelf` says:\n\n        '[title] was withdrawn on [date].'\n\n    It becomes, in `EX-11: The reply that tells a librarian a book was withdrawn`:\n\n        '[title] was withdrawn on [date], because [reason].'\n\n    Agree, revise, defer or abandon?\n\nExample, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, shown again after a revision added a successor:\n\n    This change also invalidates a sentence of `EX-13: The reply that tells a librarian why a loan was refused`, which was not shown before. `EX-14: The reply that tells a librarian why a loan was refused` is added to hold its replacement.\n\n    This change proposes three records.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n    `EX-14: The reply that tells a librarian why a loan was refused` (added)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-13: The reply that tells a librarian why a loan was refused` says:\n\n        'The loan was not made. Back to [citation of the step].'\n\n    It becomes, in `EX-14: The reply that tells a librarian why a loan was refused`:\n\n        'The loan was not made, and the book stays on the shelf. Back to [citation of the step].'\n\n    Agree, revise, defer or abandon?\n"
    }
   ],
   "why": "a citation example cites a made-up record, never a feature",

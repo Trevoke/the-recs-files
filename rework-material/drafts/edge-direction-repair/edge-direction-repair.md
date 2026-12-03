@@ -51,8 +51,6 @@ Question: at step 1, does a bounded context keep its text and lose its USES edge
 Recommendation: reword the text. Then 602519a and the table both hold, and the term's BELONGS_TO edge is the one link between them.
 
 Also open (one line each; not framed):
-- The examples of `UI-20261202-rce8`, `UI-20261202-q1rx`, `UI-20261202-nw6q` and `UI-20261203-wc6q` still name real records in their sample output (e.g. `BR-20261202-ar64`, `UW-20261014-svb1 §7`, `ADR-20261015-q54w §Context`, `UI-20261202-nw6q`), with no edge. a8723b1 decides made-up records only where a UI shows how a citation is written.
-- The made-up records the rewrite uses (`BR-1 §2: A loan is renewed at most twice`, `UC-1 §3: Renew a loan`) follow the record keeper's "BR-1". After the migration renumbers, BR-1 and UC-1 are also real identifiers; a made-up prefix would not be.
 - For proposal (2): its successor of `IO-20261203-gkx5` drops the "Used by" section name and the used_by field (a8723b1). If proposal (2) stands before the migration, the wfrx and Used by entries of the edit list apply to records it has superseded, and Task 39 draws them against its successors instead.
 
 ## To confirm at the reading (agreeing to the records as drafted confirms them)
@@ -60,14 +58,14 @@ Also open (one line each; not framed):
 - **Placement.** The two rules are business rules: each constrains what the records may hold, whatever realizes the recs files, as `BR-20261203-rqpt: A term belongs to one bounded context` does. They are two records because the record keeper decided them apart (5604ecf and 88ed545 for the table, 50821a3 for loops).
 - **Wording.** They say "cites, uses, calls, imports or belongs to" in place of "edge", which proposal (3) defines. Once it stands, they use the word.
 - **Examples.** The examples say the citation breaks the rule. No record says the recs files refuse such a proposal: no write rule is decided.
-- **The rule's own edges.** The rules cite nothing but terms.
+- **The rule's own edges.** The rules cite nothing but terms, and their examples name only made-up records (7813e0c).
 - **Features and user workflows** stand outside the rule: they keep the citations it forbids until records of other categories replace them (listed under "Left as they are").
 - **The ADR successor** names neither business rule, since an architectural decision points only to architectural decisions and terms. It drops its two USES of bounded contexts and keeps the text that names them. It keeps its three citations from §Consequences (`ADR-20261128-zvqv`, `ADR-20261128-agq7`, `ADR-20261202-3v8t`): it rests on those decisions, which it names as the ones it departs from.
 - **Text changes go in the edit list, in place,** with the edges: every sentence that changes with a dropped citation, the "Used by" sections, the user interfaces' served steps and citation sentences, and the definition of `UL-20261202-vjda: Version`. None takes a successor. `Version` is a term whose definition changes in place ("The time a record change is written, shared by every record and status change in it." becomes "The time a set of record and status changes is written together."), as f52063e words it.
 - **The user interface rewrites.** Each one removes the "Presents" paragraph and every sentence and example line that names a use case step. The cases a step told apart are kept by what happened instead:
   - `UI-20261202-nw6q`: "Where the record keeper's change was being proposed" / "Where it was already proposed";
   - `UI-20261202-rce8`: "Where the change was a proposal being made" / "Where it was a revision or an acceptance".
-  A "Back to" line in an example names a made-up use case.
+  Every record an example names, the "Back to" lines included, is a made-up EX record (7813e0c).
 - **Architectural decisions that cite what follows from them.** The six §Consequences citations dropped (f52063e) each leave their sentence true:
   - `ADR-20261202-00dr` "as they already carry one clock on" (was → `3v8t`), and its handle sentence (was → `0v53`);
   - `ADR-20261202-09ta`'s first paragraph (was → `0hh9`);
@@ -105,8 +103,8 @@ When Ola proposes a successor of "The renewal screen" that cites step 3 of "Rene
 Then the citation breaks the rule, as a user interface points to no use case; step 3 of "Renew a loan" cites "The renewal screen" instead
 
 3. The one where an architectural decision cites another
-Given the architectural decision "Serve the records service over HTTP" stands
-When Ola proposes an architectural decision whose context cites "Serve the records service over HTTP"
+Given the architectural decision "Serve the catalogue over HTTP" stands
+When Ola proposes an architectural decision whose context cites "Serve the catalogue over HTTP"
 Then the citation holds, as a record may cite its own category
 ```
 
@@ -118,9 +116,9 @@ Edges: uses `UL-20261015-0twc: Record`, `UL-20261015-3avc: Category`, `UL-202610
 Rule: No record cites, uses, calls, imports or belongs to a record from which a chain of citations, uses, calls, imports and belongings leads back to it.
 
 1. The one where an I/O format cites the one that cites it
-Given the I/O format "A record in a file" cites the I/O format "A use case's text", and both stand
-When Ola proposes a successor of "A use case's text" that cites "A record in a file"
-Then the citation breaks the rule, as "A use case's text" would lead back to itself
+Given the I/O format "The loan export" cites the I/O format "The date format", and both stand
+When Ola proposes a successor of "The date format" that cites "The loan export"
+Then the citation breaks the rule, as "The date format" would lead back to itself
 
 2. The one where three decisions close a loop
 Given the architectural decision "Retry from one queue" cites "Queue jobs in Postgres", which cites "Run one database", and all three stand
@@ -196,7 +194,7 @@ the categories forbid until records of other categories replace it.
 
 ## The edit list (`edge-edits.json`)
 
-Drawn from the standing store of 2026-12-03, under the table as revised in 61fc9c3 and the answers of a8723b1 and f52063e. `ADR-20261202-2ay3`'s own two forbidden citations go with its successor and are not in the list. In all: 55 citations dropped, 28 added, 3 fields removed, and 32 text changes, each given exactly in the file.
+Drawn from the standing store of 2026-12-03, under the table as revised in 61fc9c3 and the answers of a8723b1 and f52063e. `ADR-20261202-2ay3`'s own two forbidden citations go with its successor and are not in the list. In all: 55 citations dropped, 28 added, 3 fields removed, and 36 text changes, each given exactly in the file.
 
 **Reversed** (the table; 15 forbidden citations dropped, 18 written the other way):
 - I/O format → use case step becomes the step citing the I/O format:
@@ -223,8 +221,16 @@ Drawn from the standing store of 2026-12-03, under the table as revised in 61fc9
   - each example heading "Example, at `…`" loses the step;
   - each "Back to" line in an example names a made-up use case.
 
+**Sample output names only made-up records** (7813e0c: a made-up prefix no category uses, never a real record or prefix). Every record a user interface's example names takes the prefix EX, numbered EX-1 to EX-14 across the five, with titles from a lending library:
+- `UI-20261202-nw6q`: `ADR-20261128-jkhk` and `ADR-20261203-m3vt` become `EX-2: Serve the catalogue over HTTP` and `EX-3: Serve the catalogue over HTTP and gRPC`; its "Back to" line names `EX-4 §3: Renew a loan`.
+- `UI-20261202-q1rx`: `ADR-20261015-q54w §Context` becomes `EX-5 §Context: Speak the library's language`, and the quoted sentence becomes "Librarians and readers meet at the front desk."
+- `UI-20261202-q8av`: `TRF-14: Define a quote` becomes `EX-6: Define a due date`.
+- `UI-20261202-rce8`: `BR-20261202-ar64` becomes `EX-7: A citation names a step that exists`, its finding `EX-8: The loan screen` cites `EX-9 §7: Lend a book`, and its "Back to" line names `EX-4 §4: Renew a loan`.
+- `UI-20261203-wc6q`: its three examples are rewritten whole. `BR-20261203-k7qd`, `UI-20261203-r9md`, `UI-20261202-nw6q`, `UI-20261202-rce8` and `UI-20261203-r9nx` become EX-10 to EX-14, the quoted replies become a library's, and `proposals/trf-14.org` becomes `proposals/withdrawn-books.org`.
+- After the edits, no example in the five names a real identifier or prefix.
+
 **A citation example cites a made-up record** (a8723b1; 5 citations of `F-20261028-1mkt: The agent cites a record` dropped):
-- In each of the five, "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it." becomes "Each citation in it is written as `BR-1 §2: A loan is renewed at most twice` is."
+- In each of the five, "Each citation in it is written as `F-20261028-1mkt: The agent cites a record` has it." becomes "Each citation in it is written as `EX-1 §2: A loan is renewed at most twice` is."
 - `UI-20261202-q8av` gains a USES edge to `UL-20261015-aycy: Citation`, which the other four have.
 
 **A use case has no "Used by" section** (a8723b1; 8 citations dropped, 3 fields removed):
@@ -278,10 +284,10 @@ Run 2026-12-03 (UTC) on a fresh throwaway store in the session's scratchpad; the
 The change would be applied; nothing was written.
 exit 0
 == propose
-Applied at 2026-12-03T20:26:53.826554173Z
+Applied at 2026-12-03T20:33:11.775124589Z
 exit 0
 == accept
-Applied at 2026-12-03T20:26:54.001540124Z
+Applied at 2026-12-03T20:33:11.952174294Z
 exit 0
 == check citations after: exit 1 (21 lines)
 identical
@@ -307,5 +313,6 @@ None is written into a standing record before the record keeper agrees to it.
 - "Points to", for what a category may cite; "chain", for a run of citations; "belongings", for a term's links to its bounded context; "loop".
 - The category names in the rule: "user interface", "performance requirement", "style guide", "I/O format", "data description", "business rule", "architectural decision", "bounded context", "term", "use case".
 - "Edit list", for the migration's input beside the pairs file.
-- In the rewritten user interfaces: "Where the record keeper's change was being proposed", "Where it was already proposed", "Where the change was a proposal being made", "Where it was a revision or an acceptance"; the made-up `BR-1 §2: A loan is renewed at most twice` and `UC-1 §3: Renew a loan`.
+- In the rewritten user interfaces: "Where the record keeper's change was being proposed", "Where it was already proposed", "Where the change was a proposal being made", "Where it was a revision or an acceptance".
+- The made-up prefix EX, used for every record the user interfaces' examples name (EX-1 to EX-14), and their library titles ("Renew a loan", "A loan is renewed at most twice", "Serve the catalogue over HTTP", …). No category uses EX.
 - `Version`'s new definition: "The time a set of record and status changes is written together" (f52063e's words).
