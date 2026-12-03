@@ -1,8 +1,9 @@
-# The I/O format spoke: the proposal file, the revision file and the review file (draft, second)
+# The I/O format spoke: the proposal file, the revision file and the review file (draft, third)
 
-Second draft, 2026-12-03 (UTC), for Task 1 of `rework-material/plans/proposal-node-service.md` (Gate A). It redrafts the first (57ac15a) on the record keeper's answers in `rework.org` (093c24c and d2248df, "Actors", the end of the paragraph after "Retiring goes through a proposal"):
-- the three files are written in org or in Markdown, a setting of the project, org by default; the agent writes either and recs-db reads either;
-- a record's fields and parts are written once, in its text; recs-db reads them out by its kind's form, and only the kind and the edges are written beside the text.
+Third draft, 2026-12-03 (UTC), for Task 1 of `rework-material/plans/proposal-node-service.md` (Gate A). It redrafts the first (57ac15a) and the second (5c323b8) on the record keeper's answers in `rework.org` (093c24c, d2248df, dc994be and d040a6e; "Actors", the end of the paragraph after "Retiring goes through a proposal"):
+- the three files are written in org or in Markdown, the record keeper's format setting, org where nothing is set; on one project Ola may write and read org while Mara writes and reads Markdown, and recs-db reads either;
+- a record's fields and parts are written once, in its text; recs-db reads them out by its kind's form, and only the kind and the edges are written beside the text;
+- the records database holds every record's text in org; recs-db turns a Markdown file's text into org before it sends it, and writes a review file in the reader's format, converting only at its edges.
 
 It is measured against three knowledge base entries: `Published format specifications give the grammar, what each field means, what a reader must do with it, and examples`, `Published UI specifications tie each presentation to the situation it serves and give its words as a template with an example`, and `Published CLI output guidance puts the result on stdout and each diagnostic on stderr, ...` (see "Measured against the knowledge base").
 
@@ -10,7 +11,7 @@ Nothing here is a record change: nothing is proposed or accepted in the records 
 
 ## Reading guide
 
-The 8 records of this change, in reading order. Each is in full under "The records, in full", with its edges.
+The 9 records of this change, in reading order. Each is in full under "The records, in full", with its edges.
 
 The block every file the agent writes is built of:
 1. `IO-20261203-8wg2: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text`
@@ -20,64 +21,74 @@ The text form of each category whose fields or parts recs-db reads out of its te
 3. `IO-20261203-5jnz: A business rule's text opens with its rule and numbers its examples`
 4. `IO-20261203-8r65: An architectural decision's text holds its context, decision and consequences, in that order`
 
+The turning of Markdown into org and back, at recs-db's edges:
+5. `IO-20261203-fgng: recs-db turns a Markdown text into org before it sends it, and org into Markdown for a Markdown reader's review file`
+
 The files recs-db reads:
-5. `IO-20261203-z7x3: A proposal file holds the proposal's title, each record it proposes under a handle, and each retirement with its reason`
-6. `IO-20261203-v6d1: A revision file names its proposal and holds only the records and retirements it replaces, adds or removes`
+6. `IO-20261203-z7x3: A proposal file holds the proposal's title, each record it proposes under a handle, and each retirement with its reason`
+7. `IO-20261203-v6d1: A revision file names its proposal and holds only the records and retirements it replaces, adds or removes`
 
 The file a person reads:
-7. `IO-20261203-ezpt: A review file holds the proposal's name and status, each record's text and each retirement's reason`
+8. `IO-20261203-ezpt: A review file holds the proposal's name and status, each record's text and each retirement's reason`
 
 The UI record re-issued:
-8. `UI-20261203-483q: The reply that shows a proposal` (successor of `UI-20261202-nw1z: The reply that shows a proposal`): the example's path is `proposals/trf-14.org`; the Say line for no invalidated sentence ends with a period, as the others do; and each of its three conditions has a filled-in example.
+9. `UI-20261203-483q: The reply that shows a proposal` (successor of `UI-20261202-nw1z: The reply that shows a proposal`): the example's path is `proposals/trf-14.org`; the Say line for no invalidated sentence ends with a period, as the others do; and each of its three conditions has a filled-in example.
 
-Count by kind: 7 IO, 1 UI. 1 successor, 7 new.
+Count by kind: 8 IO, 1 UI. 1 successor, 8 new.
 
-Then, in this order: open; the change; measured against the knowledge base; the words it moves; the records, in full; invalidated sentences; checked and still true; dry run; candidate words.
+Then, in this order: open; settled; the change; measured against the knowledge base; the words it moves; the records, in full; invalidated sentences; checked and still true; dry run; candidate words.
 
 ## Open
 
-Blocking agreement: questions 1 and 2.
+Blocking agreement: questions 3 and 4 (questions 1 and 2 are settled, below).
 
-### Question 1: where the format setting is kept, and what it is called
+### Question 3: what recs-db does with Markdown that has no org counterpart
 
-We are in `UC-20261202-gwsw §6: Create a proposal`, `UC-20261202-htdx §4: Revise a proposal` and `UC-20261202-h0xd §3: Review a proposal`.
+We are in `UC-20261202-gwsw §6: Create a proposal` and `UC-20261202-htdx §4: Revise a proposal`.
 - `Create a proposal §6`: the agent proposes the record, with a successor for each record that holds an invalidated sentence
 - `Revise a proposal §4`: the agent revises the proposal, with a successor for each record that holds an invalidated sentence
-- `Review a proposal §3`: the agent shows the record keeper the proposal, with each sentence it invalidates and its replacement
 
-`IO-20261203-8wg2: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text` (draft) says "The format is the project's setting, org or Markdown"; `IO-20261203-ezpt: A review file holds the proposal's name and status, each record's text and each retirement's reason` (draft) has recs-db write the review file "in the project's format".
+`IO-20261203-fgng: recs-db turns a Markdown text into org before it sends it, and org into Markdown for a Markdown reader's review file` (draft) gives a row for each Markdown construct it turns, and refuses the rest.
 
-The situation: the record keeper decided the files are org or Markdown by a setting of the project, org by default (`rework.org`, 2026-12-03); no record says where the setting is kept, what it is called, or who reads it.
+The situation: the records database holds every text in org (`rework.org`, 2026-12-03), and some Markdown has no org counterpart: raw HTML and HTML comments, an image (its alternative text), a backslash escape, a heading underlined by `=` or `-`. No record and no line of `rework.org` says what recs-db does with them.
 
-The one where Mara's project writes Markdown
-Mara's project has set its files to Markdown; Ola's has set nothing.
-1. Mara's agent writes `proposals/define-a-quote.md` and has recs-db send it.
-2. Mara asks for the review file of TRF-7; recs-db writes it.
-3. Ola asks for the review file of a proposal of her project; recs-db writes it in org, the default.
+The one where Mara writes HTML into an architectural decision
+Mara's format setting is Markdown. Her proposal file holds ADR drafted as ?queue, whose context reads `The queue <b>must</b> not block.`
 
-Question: at step 2, where does recs-db find that Mara's project writes Markdown (a file in the project, an environment variable, a setting the service holds for the records database, or another), and what is the setting called?
+Refused (as drafted):
+1. Mara has recs-db send the file.
+2. recs-db refuses it, pointing at the line of `<b>`, and sends nothing.
 
-### Question 2: whether a record's text is held as written, in its file's format
+Kept as text:
+1. Mara has recs-db send the file.
+2. recs-db sends the line as written; the records database holds `<b>must</b>` as org text, and Ola, who reads org, sees the tags in her review file.
 
-Same use cases as question 1, and `ADR-20261202-0v53 §Decision: Send each record change as its smallest unique representation`.
-- §Decision: recs-db sends each record change as the smallest unique representation of that change
+Dropped:
+1. Mara has recs-db send the file.
+2. recs-db sends `The queue must not block.`, the tags taken out.
 
-The situation: a use case's and an architectural decision's sections are headed `** ` in org and `## ` in Markdown, and the records database holds the text it is sent. No record says whether recs-db sends a record's text as the file holds it, so that the records database holds some texts in org and some in Markdown, or turns it to one form first. `IO-20261203-8wg2` as drafted sends it as written.
+Only the option changes, and with it step 2.
 
-The one where Ola's project changes its setting
-Ola's project writes org, and holds ADR-4, whose text has `** Context`.
-1. On 1 March, the record keepers set the project's files to Markdown.
-2. On 2 March, Mara proposes ADR-5, whose text in her proposal file has `## Context`.
+Question: at step 2, does recs-db refuse such Markdown, keep it as text, or drop it, and is the answer the same for each construct listed?
 
-Sent as written (as drafted):
-3. The records database holds `** Context` in ADR-4 and `## Context` in ADR-5; `recs-db show` gives each as it was written, and a Markdown review file holds ADR-4's `** Context` as a line of text.
+### Question 4: whether backquotes and underscores are kept as written, or turned as Markdown markup
 
-Turned to one form:
-3. recs-db turns ADR-5's `## Context` into one form before it sends it, and into the project's format when it writes a review file; the records database holds one form.
+Same use cases, and `F-20261028-1mkt: The agent cites a record`, whose citations the records write in backquotes; the use cases underline a call of another use case (`Create a proposal §4`: "The agent _drafts the record in its category's form_.").
 
-Only the option changes, and with it step 3.
+The situation: in Markdown, a backquoted span is code and an underscored span is emphasis; in the org the records database holds, `=x=` is code, `/x/` is emphasis, `_x_` is underline, and the records use backquotes as their own mark of a citation, which org reads as plain text. Thirteen standing records use `=x=`, fourteen use backquotes, six use underscores. No record says which way recs-db turns them. `IO-20261203-fgng` as drafted keeps backquotes and underscores as written, both ways, and turns org's `=x=` into a backquoted span for a Markdown reader.
 
-Question: at step 2, does recs-db send the text as the file holds it, or turn it to one form, and if so which?
+The one where Mara cites a record in a step
+Mara's format setting is Markdown. Her use case's step reads ``2. The agent _validates the proposal_, as `BR-20261128-5hxk: Only standing records count in a decision` has it.``
+
+Kept as written (as drafted):
+1. recs-db sends the step unchanged; Ola's org review file shows it as Ola's own steps read.
+
+Turned as markup:
+1. recs-db sends ``2. The agent /validates the proposal/, as =BR-20261128-5hxk: Only standing records count in a decision= has it.``; Ola's review file shows the call in italics, not underlined, and the citation as code, unlike every citation written in org.
+
+Only the option changes, and with it step 1.
+
+Question: at step 1, does recs-db keep backquotes and underscores as written, or turn them as Markdown markup?
 
 ### Also open (one line each; not framed)
 
@@ -95,9 +106,16 @@ To confirm at the reading (agreeing to the records as drafted confirms them):
 - recs-db refuses a proposal file that already carries the proposal's identifier, so a file is sent once.
 - Neither file recs-db reads carries a version of its form: the form is these records', and a change to it is their successor. The review file's form may change from release to release.
 - A refusal points at a place in a file as its path, a colon and a line number counted from 1; the words around it are the UI record's still to draft.
+- Org's constructs with no Markdown counterpart are written into a Markdown review file as the records database holds them.
 - Markdown's keywords are a front matter of `key: value` lines between two `---` lines, read as such and not as YAML; a record's edges in Markdown are a list of `- KEY: value` lines directly under its heading.
-- Eight IO records rather than four: one to each file, one for the record block, and one for each category whose text recs-db reads fields or parts out of.
+- Eight IO records rather than four: one to each file, one for the record block, one for the conversion, and one for each category whose text recs-db reads fields or parts out of.
 - The examples use numbered identifiers (`UL-36`, `BC-2`, `TRF-7`), the form `ADR-20261202-00dr` decides; the fictitious records in the UI successor's examples keep the dated form, as in the proposal-node change.
+
+## Settled
+
+Question 1 of the second draft, where the format setting is kept: the format is a setting of each record keeper, not of the project; on one project Ola may write and read org while Mara writes and reads Markdown, and recs-db reads either; org is the default where nothing is set (record keeper, 2026-12-03, `rework.org` dc994be). Where the setting lives, and its name, are not decided; the records say "the record keeper's format setting", and a name is a candidate word.
+
+Question 2 of the second draft, whether a text is held as written: (b), in org. The records database holds every record's text in org; recs-db turns a Markdown file's text into org before it sends it, and writes a review file in the reader's format, so it converts only at its edges, and a Markdown review file shows every record in Markdown, whoever wrote it (record keeper, 2026-12-03, `rework.org` d040a6e). `IO-20261203-fgng` gives what the conversion maps; the text forms of use cases and architectural decisions read org only.
 
 ## The change
 
@@ -106,6 +124,7 @@ The record keeper decided that a proposal lives in a file that recs-db reads and
 - a proposal file maps to `propose`: its title, each record with its handle, kind, edges, text, and the fields and parts read from the text, and each retirement;
 - a revision file maps to `revise`;
 - the service's answer is written back into the file that was sent: the proposal's identifier, and the identifier drawn for each handle;
+- a Markdown text is turned into org before it is sent, and org into Markdown for a reader whose format setting is Markdown;
 - the review file is what recs-db writes from a proposal as the records database holds it, for a person to read and for recs-db never to read.
 
 ## Measured against the knowledge base
@@ -114,16 +133,17 @@ What the first draft lacked, and where this one gives it:
 - The form first, as a grammar in one notation (ABNF), for org and for Markdown: each IO record opens with its grammar; the text forms are records of their own (2-4).
 - One entry to each field, with its type, its meaning and its default when absent: "Each part" in each record.
 - What the writer does and what recs-db does, apart: "The writer" and "recs-db, reading" in each record recs-db reads.
-- Unexpected input: an unknown edge or keyword, a missing KIND, a repeated handle, a handle used and never defined, and a retirement whose title is not the record's are each refused, pointing at the line (1, 5, 6).
-- The files recs-db reads, apart from the file a person reads, each saying what may change in it and that it carries no version of its form (5, 6 against 7).
-- A refusal's place in a file: path, colon, line (1, 5).
-- Case and order: edge and keyword names in any case, handles and identifiers as written; edges and sections in any order; records sent in the file's order (1, 2, 5).
-- Edge-case examples, each read: a supersession and a citation with sections (1), a handle used in another record's text (1), a reason over several lines (5, 6, 7), a file sent twice (5), a misspelt edge (1), an accepted and an abandoned review file (7), and the same files in Markdown.
+- Unexpected input: an unknown edge or keyword, a missing KIND, a repeated handle, a handle used and never defined, and a retirement whose title is not the record's are each refused, pointing at the line (1, 6, 7).
+- What the conversion between Markdown and org maps, construct by construct, and what it refuses (5).
+- The files recs-db reads, apart from the file a person reads, each saying what may change in it and that it carries no version of its form (6, 7 against 8).
+- A refusal's place in a file: path, colon, line (1, 6).
+- Case and order: edge and keyword names in any case, handles and identifiers as written; edges and sections in any order; records sent in the file's order (1, 2, 6).
+- Edge-case examples, each read: a supersession and a citation with sections (1), a handle used in another record's text (1), a reason over several lines (6, 7, 8), a file sent twice (6), a misspelt edge (1), an accepted and an abandoned review file (8), a record written in org shown to a Markdown reader (8), and a Markdown step and an HTML tag turned or refused (5), and the same files in Markdown.
 - The UI successor: a filled-in example at each of its three conditions, and its Say lines ending alike.
 
 ## The words this change moves
 
-No defined word changes its meaning. "Handle" and "open" are agreed (`rework.org`, 2026-12-02); "proposal file", "revision file" and "review file" are the record keeper's words (`rework.org`, 2026-12-03). Stems swept in the standing records: `file`, `json`, `org`, `markdown`, `handle`, `review`, `revis`, `field`, `part`; verdicts under "Invalidated sentences" and "Checked and still true".
+No defined word changes its meaning. "Handle" and "open" are agreed (`rework.org`, 2026-12-02); "proposal file", "revision file" and "review file" are the record keeper's words (`rework.org`, 2026-12-03), and so is "the record keeper's format setting". Stems swept in the standing records: `file`, `json`, `org`, `markdown`, `handle`, `review`, `revis`, `field`, `part`; verdicts under "Invalidated sentences" and "Checked and still true".
 
 ## The records, in full
 
@@ -132,7 +152,7 @@ Each record as `io-proposal-file.json` holds it, with its edges.
 ### `IO-20261203-8wg2: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text` (IO)
 
 ```
-Grammar (ABNF, RFC 5234). The format is the project's setting, org or Markdown; the rules marked org or md hold in that format only.
+Grammar (ABNF, RFC 5234). A file is written in org or in Markdown, as the record keeper's format setting says, org where nothing is set; the rules marked org or md hold in that format only.
 
     record       = heading edges text
     heading      = h1 name SP title LF
@@ -185,7 +205,7 @@ The writer:
 recs-db, reading:
 - reads edge names in any case, and handles and identifiers as written, case and all;
 - reads the edges in any order, and keeps the records in the order the file holds them when it sends them;
-- sends the text as the file holds it, with the fields and parts it reads out of it;
+- turns a Markdown text into org, as IO-20261203-fgng gives, and sends the text in org, with the fields and parts it reads out of it;
 - refuses the whole file, and sends nothing, where a record has an edge name it does not read, no KIND, a KIND that is no category's prefix, an edge name twice, or a line in its edges that is no edge; where two records are headed by one handle; or where a handle in an edge or a text heads no record of the file;
 - points each refusal at its place: the file's path, a colon and the number of the line, counted from 1.
 
@@ -234,12 +254,64 @@ Example, refused:
 USE is no edge name recs-db reads, so it refuses the file, pointing at the line of :USE:, rather than send a term with no edge to ?quote.
 ```
 
-Edges: (record) cites IO-20261203-gkx5; (record) cites IO-20261203-5jnz; (record) cites IO-20261203-8r65; (record) cites ADR-20261202-00dr §Consequences; (record) cites ADR-20261202-tce7 §Decision; (record) cites ADR-20261202-0v53 §Decision; (record) uses UL-20261015-0twc; (record) uses UL-20261026-3m08; (record) uses UL-20261028-chtt; (record) uses UL-20261015-3avc; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-sc9n; (record) uses UL-20261015-jvrn; (record) uses UL-20261015-aycy; (record) uses UL-20261027-1z2h
+Edges: (record) cites IO-20261203-gkx5; (record) cites IO-20261203-5jnz; (record) cites IO-20261203-8r65; (record) cites IO-20261203-fgng; (record) cites ADR-20261202-00dr §Consequences; (record) cites ADR-20261202-tce7 §Decision; (record) cites ADR-20261202-0v53 §Decision; (record) uses UL-20261015-0twc; (record) uses UL-20261026-3m08; (record) uses UL-20261028-chtt; (record) uses UL-20261015-3avc; (record) uses UL-20261015-5wrg; (record) uses UL-20261015-sc9n; (record) uses UL-20261015-jvrn; (record) uses UL-20261015-aycy; (record) uses UL-20261027-1z2h
+
+### `IO-20261203-fgng: recs-db turns a Markdown text into org before it sends it, and org into Markdown for a Markdown reader's review file` (IO)
+
+```
+The records database holds every record's text in org. recs-db turns a record's text written in Markdown into org before it sends it, and a text the records database holds into Markdown when it writes a review file for a reader whose format setting is Markdown; it turns nothing anywhere else.
+
+Markdown to org, construct by construct (n is the number of marks, from 2 inside a record's text):
+
+    Markdown                              org
+    n "#" SP heading                      n "*" SP heading
+    "- " / "* " / "+ " item               "- " item
+    "1. " / "1) " item                    "1. " item
+    "- [ ] " / "- [x] " item              "- [ ] " / "- [X] " item
+    "[" text "](" target ")"              "[[" target "][" text "]]"
+    "<" target ">"                        "[[" target "]]"
+    "[" text "][" label "]"               "[[" target "][" text "]]", target from the label's definition
+    "**" text "**" / "__" text "__"       "*" text "*"
+    "*" text "*"                          "/" text "/"
+    "_" text "_"                          "_" text "_"
+    "~~" text "~~"                        "+" text "+"
+    "`" code "`"                          "`" code "`"
+    "```" lang LF lines "```"             "#+begin_src " lang LF lines "#+end_src"
+    "```" LF lines "```"                  "#+begin_example" LF lines "#+end_example"
+    lines indented four spaces            the same lines, indented four spaces
+    "> " line ...                         "#+begin_quote" LF line ... "#+end_quote"
+    "|" cell "|" ... with "|---|" rows    "|" cell "|" ... with "|---+---|" rows
+    "[^" label "]" and its definition     "[fn:" label "]" and its definition
+    a paragraph, its lines as written     the same lines
+
+- A backquoted span stays backquoted, and an underscored span underscored, in both directions: the records write a citation in backquotes and a use case's call of another underlined, and these marks are kept as written.
+- Org to Markdown, for a review file, each row is read from right to left; "=" text "=" and "~" text "~" become "`" text "`", and what has no row is written as the records database holds it.
+- recs-db refuses a Markdown text holding what has no row: raw HTML or an HTML comment, an image, a backslash escape, or a heading written as a line underlined by "=" or "-"; pointing at the line.
+
+Example, a step of a use case written in Markdown:
+
+    ## Main success scenario
+    1. The agent _drafts the record in its category's form_, as `UC-20261202-n4ej: Draft a record in its category's form` gives it, with the [template](templates/uc.md).
+
+Sent as:
+
+    ** Main success scenario
+    1. The agent _drafts the record in its category's form_, as `UC-20261202-n4ej: Draft a record in its category's form` gives it, with the [[templates/uc.md][template]].
+
+Example, refused:
+
+    ## Context
+    The queue <b>must</b> not block.
+
+recs-db refuses the text, pointing at the line of <b>, rather than send HTML the records database would hold as org.
+```
+
+Edges: (record) cites IO-20261203-8wg2; (record) cites IO-20261203-ezpt; (record) cites UC-20261202-gwsw §6; (record) cites UC-20261202-h0xd §3; (record) uses UL-20261015-0twc; (record) uses UL-20261015-5dhq; (record) uses UL-20261015-aycy
 
 ### `IO-20261203-gkx5: A use case's text gives its fields and parts by its section headings and the keys of its lines` (IO)
 
 ```
-Grammar (ABNF, RFC 5234), for the text of a record whose KIND is UC. h2 is "** " in org and "## " in Markdown.
+Grammar (ABNF, RFC 5234), for the text of a record whose KIND is UC, in org: recs-db reads a Markdown text once it has turned it into org. h2 is "** ".
 
     uc-text       = 1*section
     section       = h2 section-name LF body
@@ -337,7 +409,7 @@ Edges: (record) cites UC-20261202-n4ej §1; (record) uses UL-20261015-0twc
 ### `IO-20261203-8r65: An architectural decision's text holds its context, decision and consequences, in that order` (IO)
 
 ```
-Grammar (ABNF, RFC 5234), for the text of a record whose KIND is ADR. h2 is "** " in org and "## " in Markdown.
+Grammar (ABNF, RFC 5234), for the text of a record whose KIND is ADR, in org: recs-db reads a Markdown text once it has turned it into org. h2 is "** ".
 
     adr-text     = h2 "Context" LF body h2 "Decision" LF body h2 "Consequences" LF body
     body         = 1*line           ; every line up to the next h2 line or the end of the text
@@ -350,14 +422,16 @@ The writer writes the three sections in this order, each once.
 
 recs-db refuses an architectural decision with a section missing, out of order, written twice, or of another name; pointing at the line.
 
-Example, Markdown:
+Example:
 
-    ## Context
+    ** Context
     One shared queue lets one provider's outage hold up every other provider's retries.
-    ## Decision
+    ** Decision
     We will retry each provider's failed jobs from one queue of its own.
-    ## Consequences
+    ** Consequences
     A provider's outage holds up only its own retries.
+
+Written in Markdown, the headings are "## Context", "## Decision" and "## Consequences", which recs-db turns into these.
 
 Three Sections, Context, Decision and Consequences, as a citation's §Context, §Decision and §Consequences name them.
 ```
@@ -531,7 +605,7 @@ Each part:
 - retired: each record the proposal retires, by its record name, in identifier order, with the reason.
 A proposal that proposes no record has no entry, and one that retires none has no retired.
 
-The review file is written by recs-db, in the project's format, for a person to read, and recs-db never reads it. Its form may change from one release of recs-db to the next, and it carries no version of its form.
+The review file is written by recs-db for a person to read, in that reader's format setting, org where nothing is set, and recs-db never reads it. The records database holds every text in org, so a Markdown review file gives every record in Markdown, turned as IO-20261203-fgng gives, whoever wrote it. Its form may change from one release of recs-db to the next, and it carries no version of its form.
 
 recs-db writes the file whole, at the path it is asked to write it to.
 
@@ -562,19 +636,22 @@ Example, Markdown, an accepted proposal that only retires:
 
 TRF-8 was accepted; it proposed no record and retired ADR-9.
 
-Example, org, an abandoned proposal:
+Example, Markdown, an abandoned proposal:
 
-    #+TITLE: TRF-10: Renew loans for a fixed period
-    #+STATUS: Abandoned
+    ---
+    title: TRF-10: Renew loans for a fixed period
+    status: Abandoned
+    ---
 
-    * UC-12 Renew a loan
-    ** Primary actor
+    # UC-12 Renew a loan
+
+    ## Primary actor
     Borrower
 
-The record keeper abandoned TRF-10, and UC-12 with it; the file still shows what it proposed.
+The record keeper abandoned TRF-10, and UC-12 with it; the file still shows what it proposed. UC-12 was written in org, as "** Primary actor", and this reader reads Markdown.
 ```
 
-Edges: (record) cites IO-20261203-8wg2; (record) cites UC-20261202-h0xd §3; (record) cites UI-20261203-483q; (record) cites BR-20261202-w20k; (record) uses UL-20261202-za86; (record) uses UL-20261028-wm45; (record) uses UL-20261026-3m08; (record) uses UL-20261028-chtt; (record) uses UL-20261015-t5vd; (record) uses UL-20261202-6rs9; (record) uses UL-20261202-71v4; (record) uses UL-20261015-0twc
+Edges: (record) cites IO-20261203-8wg2; (record) cites IO-20261203-fgng; (record) cites UC-20261202-h0xd §3; (record) cites UI-20261203-483q; (record) cites BR-20261202-w20k; (record) uses UL-20261202-za86; (record) uses UL-20261028-wm45; (record) uses UL-20261026-3m08; (record) uses UL-20261028-chtt; (record) uses UL-20261015-t5vd; (record) uses UL-20261202-6rs9; (record) uses UL-20261202-71v4; (record) uses UL-20261015-0twc
 
 ### `UI-20261203-483q: The reply that shows a proposal` (UI)
 
@@ -664,7 +741,7 @@ Standing records only, quoted exactly as the records database holds them (read 2
 
 Count: 2 items, both in `UI-20261202-nw1z: The reply that shows a proposal`, both held by `UI-20261203-483q: The reply that shows a proposal`.
 
-1. Its example's path, invalidated by `IO-20261203-ezpt: A review file holds the proposal's name and status, each record's text and each retirement's reason` (the review file is org or Markdown):
+1. Its example's path, invalidated by `IO-20261203-ezpt: A review file holds the proposal's name and status, each record's text and each retirement's reason` (the review file is in the reader's format, org where nothing is set):
    ```
        The proposal, with each record's text, is in proposals/trf-14.json.
    ```
@@ -684,6 +761,8 @@ Count: 2 items, both in `UI-20261202-nw1z: The reply that shows a proposal`, bot
 
 ## Checked and still true
 
+- `F-20261028-1mkt: The agent cites a record`: its citations in backquotes are kept as written in both directions, as drafted (question 4).
+
 - `ADR-20261202-0v53: Send each record change as its smallest unique representation`: the files are features built under it, as its §Consequences says; reading fields and parts from the text writes them once.
 - `ADR-20261202-00dr §Consequences: Number each kind of record, and proposals, from a sequence of its own that the service draws` ("names each new record by a handle of its own, which the service replaces, in the records' text and edges"): the service replaces handles in what it writes; the file keeps them and gains the identifiers beside them.
 - `ADR-20261202-tce7 §Decision: Each term and each bounded context is a record of its own`: BELONGS_TO is the edge it decides.
@@ -696,17 +775,17 @@ Count: 2 items, both in `UI-20261202-nw1z: The reply that shows a proposal`, bot
 
 ## Dry run
 
-Re-run 2026-12-03 (UTC) for this draft on a fresh throwaway store in the session's scratchpad; the standing store (served on port 4790) was not written, and afterwards still held no IO record. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` ("no refusals"). The service ran against it with `RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_STORE=<scratch>/store RECS_PORT=4797 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17697 mix run --no-halt`, started three seconds after the load so that the loader's writer lock was released, and each command ran from `recs_db/` with `RECS_SERVICE=http://127.0.0.1:4797 ./recs-db`. Replayed in order, each exit 0: `ul-abandoned.json`, change 1, change 2, each proposed and accepted; `ADR-20261015-p3cx` retired with change 3's reason; `ul-invalidated-sentence.json` and `change-the-standing-records.json`, each proposed and accepted; then `proposal-node.json` proposed and its 45 records accepted. Every projection and `check citations` (21 lines) then matched the standing store's line for line.
+Re-run 2026-12-03 (UTC) for the third draft on a fresh throwaway store in the session's scratchpad; the standing store (served on port 4790) was not written, and afterwards still held no IO record. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` ("no refusals"). The service ran against it with `RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_STORE=<scratch>/store RECS_PORT=4797 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17697 mix run --no-halt`, started three seconds after the load so that the loader's writer lock was released, and each command ran from `recs_db/` with `RECS_SERVICE=http://127.0.0.1:4797 ./recs-db`. Replayed in order, each exit 0: `ul-abandoned.json`, change 1, change 2, each proposed and accepted; `ADR-20261015-p3cx` retired with change 3's reason; `ul-invalidated-sentence.json` and `change-the-standing-records.json`, each proposed and accepted; then `proposal-node.json` proposed and its 45 records accepted. Every projection and `check citations` (21 lines) then matched the standing store's line for line.
 
 ```
 == check form io-proposal-file.json
 The change would be applied; nothing was written.
 exit 0
 == propose io-proposal-file.json
-Applied at 2026-12-03T01:50:52.271653247Z
+Applied at 2026-12-03T02:29:22.996423863Z
 exit 0
-== accept its 8
-Applied at 2026-12-03T01:50:52.481350802Z
+== accept its 9
+Applied at 2026-12-03T02:29:23.205888509Z
 exit 0
 == check citations, after
 exit 1 (21 lines)
@@ -716,6 +795,7 @@ IO-20261203-5jnz: A business rule's text opens with its rule and numbers its exa
 IO-20261203-8r65: An architectural decision's text holds its context, decision and consequences, in that order
 IO-20261203-8wg2: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
 IO-20261203-ezpt: A review file holds the proposal's name and status, each record's text and each retirement's reason
+IO-20261203-fgng: recs-db turns a Markdown text into org before it sends it, and org into Markdown for a Markdown reader's review file
 IO-20261203-gkx5: A use case's text gives its fields and parts by its section headings and the keys of its lines
 IO-20261203-v6d1: A revision file names its proposal and holds only the records and retirements it replaces, adds or removes
 IO-20261203-z7x3: A proposal file holds the proposal's title, each record it proposes under a handle, and each retirement with its reason
@@ -729,13 +809,14 @@ The change would be applied; nothing was written.
 exit 0
 ```
 
-The versions are the throwaway store's. What it shows: the eight records are well formed and well joined against the standing records with the proposal-node change in them, and add no line to `check citations`; the bounded-context business rule draft still passes `check form` beside them. The service run was today's, so it shows nothing of the proposal operations, handles or the files' mapping, none of which exists yet. The service was stopped by its pid.
+The versions are the throwaway store's. What it shows: the nine records are well formed and well joined against the standing records with the proposal-node change in them, and add no line to `check citations`; the bounded-context business rule draft still passes `check form` beside them. The service run was today's, so it shows nothing of the proposal operations, handles or the files' mapping, none of which exists yet. The service was stopped by its pid.
 
 ## Candidate words awaiting agreement
 
 None is written into a standing record before the record keeper agrees to it.
 
-- The seven IO titles.
+- The eight IO titles.
+- A name for the record keeper's format setting, such as `format`, with the values `org` and `markdown`; where it lives is not decided.
 - The file's keywords: `#+TITLE:`, `#+PROPOSAL:`, `#+REVISES:`, `#+STATUS:` in org, and `title`, `proposal`, `revises`, `status` in Markdown's front matter.
 - The edge names: `KIND`, `SUPERSEDES`, `CITES`, `USES`, `CALLS`, `IMPORTS` (the edges' own names), `IDENTIFIER` (over org's `ID`, which org-id reads as a link target); `BELONGS_TO` is agreed.
 - The headings `Retire` and `Remove`; `from`, for the part that holds an edge.
