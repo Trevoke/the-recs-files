@@ -1,0 +1,138 @@
+#+TITLE: Cockburn links from the use case to the spoke and leaves the link back to a tool
+#+STARTUP: overview
+
+*What it establishes.* Cockburn gives the hub-and-spoke link one written
+direction: the use case names a need, and the use case links to the spoke
+that details it. He never has a spoke link to a use case, nor a spoke to
+another spoke. The link back, from a spoke or a sub use case to the use
+cases that reach it, he wants from a tool, as "automated back links", and
+he warns that back links written by hand "become out of date very
+quickly". Between use cases his template carries both directions, the
+higher use case by its name and the lower ones as links. He keeps a link
+working by keeping the target's name: "Just don't change the file's name!"
+He states no rule forbidding any direction; the direction is what every
+example and every tool passage of his shows. The hub and its spokes
+themselves are in
+[[./cockburn-use-cases.org][Cockburn Use Cases — Reference]]
+and not repeated here.
+
+*On the sources.* Quoted from the 1999 draft of /Writing Effective Use
+Cases/ [d99 p.N], draft #3 of 2000-02-21 [d3 p.N] and the Basic Use Case
+Template, TR.96.03a v2 of 1998-10-26 [TR96 p.N], each checked against a
+text extraction of its source on 2026-12-03. d99 page numbers are its "Page
+N of 204" footers, which close each page; d3 page numbers are its running
+headers, which open each page; TR96 page numbers are its "Page -N-"
+footers. A search of alistair.cockburn.us and the web on 2026-12-03 found
+no text of his on the hub and spokes beyond the book; the published book
+(2001) was not read.
+
+* The use case names the need, and the use case links to the spoke
+
+#+begin_quote
+The third way in which use cases help with the other information, is that
+they act as a sort of "hub" that links together different sorts of
+information. I/O data formats are not part of the use case, but the use
+case names the need for the data, and so we can hyperlink from the use case
+to the data description (see more on Data Descriptions, below). Complex
+business rules do not fit neatly into the use case narrative, but again, we
+can link to a page containing the business rule. [d99 p.89]
+#+end_quote
+
+Data descriptions are linked the same way, from every use case that names
+the data:
+
+#+begin_quote
+It is also likely that many use cases will reference the same information
+nicknames. Therefore, it is better to break the details out of the use
+case, and simply link to those descriptions from all of the use cases that
+reference it. [d99 p.90]
+#+end_quote
+
+#+begin_quote
+The use case is not the place to do that expansion. The use case should
+link to that expansion. [d99 p.91]
+#+end_quote
+
+Draft #3's figure caption says what the hub does without a direction: "Use
+cases connect many other requirements details. The use cases provide a
+scaffolding that connects information in different parts of requirements.
+they help crosslink user profile information, business rules and data format
+requirements" [d3 p.28]. "Spokes leading in different directions" [d3 p.28;
+d99 p.20] is the wheel's picture, not a link direction.
+
+Neither draft has a spoke link to a use case or to another spoke, and
+neither says one may not.
+
+* The link back is a tool's, and a hand-kept one goes stale
+
+Every passage on the way back from a linked page to what links to it is in
+his account of tools, and each asks for it to be automated:
+
+#+begin_quote
+However, renumbering the steps and extensions as you edit the use case soon
+becomes a nuisance, and the links eventually become out of date. Manually
+inserted backlinks become out of date very quickly. There are no automated
+backlinks on the hyperlinks, so you can't tell which higher-level use cases
+invoke the use case you are looking at. [d99 p.108, on Lotus Notes]
+#+end_quote
+
+#+begin_quote
+With the advent of hyperlinking, it is practical to put each use case into
+its own file. It is then practical and effective to hyperlink from a
+higher-level use case to the sub-use case. Of course, there is no automated
+reverse traversal of the link. [d99 p.108, on word processors]
+#+end_quote
+
+#+begin_quote
+There are no automated back links, so that while naming and linking to a
+sub-use case is easy, there is no good way to get from the sub-use case to
+the list of calling use cases. Links, being manually maintained, eventually
+get out of date. [d99 p.142]
+#+end_quote
+
+What he credits the heavier tools with is the same service: CASE tools'
+"cross-referencing facility is complete, providing for automated back
+links" [d99 p.109]; requirements tools such as DOORS "promise to provide
+automated forward and backward hyperlinks" [d99 p.109] and "track
+requirements bidirectionaly and have an internal metamodel and hence
+bi-directional hyperlinks where they support links" [d99 p.142]. In each
+case he judges the tool too hard to use for the text of a use case.
+
+* Between use cases the template carries both directions
+
+The Basic Use Case Template's optional Related Information names both
+neighbours [TR96 p.2]:
+
+#+begin_example
+Superordinate Use Case: <optional, name of use case that includes this one>
+Subordinate Use Cases: <optional, depending on tools, links to sub.use cases>
+#+end_example
+
+The higher use case is given by name, the lower ones by link, "depending on
+tools". This is the only place he has a link written in both directions,
+and it is between use cases, not between a use case and a spoke.
+
+* A link holds while its target keeps its name
+
+#+begin_quote
+Put each use case into its own file, and it becomes easy to create a link
+to the use case. Just don't change the file's name! [d99 p.142]
+#+end_quote
+
+Draft #3 sets the reader an exercise on the same matter: "Design another
+plausible requirements file outline, suited to be put on an HTML-linked
+intranet. Pay attention to your subdirectory structure and date-stamping
+conventions (why will you need date-stamping conventions?)" [d3 p.28]. He
+does not answer it in the draft.
+
+* Sources
+
+- Cockburn, Alistair. /Writing Effective Use Cases/, draft ©1999, 204 pp.
+  Cited [d99].
+  https://people.inf.elte.hu/molnarba/Informaciorendszerek_ELTE/Writing_effective_Use_cases_Cockburn.pdf
+- Cockburn, Alistair. /Writing Effective Use Cases/, pre-publication draft #3,
+  2000-02-21. Cited [d3].
+  https://kurzy.kpi.fei.tuke.sk/zsi/resources/CockburnBookDraft.pdf
+- Cockburn, Alistair. "Basic Use Case Template", Humans and Technology
+  TR.96.03a, version 2, 1998-10-26. Cited [TR96].
+  https://cis.bentley.edu/lwaguespack/CS360_Site/Downloads_files/Use%20Case%20Template%20(Cockburn).pdf
