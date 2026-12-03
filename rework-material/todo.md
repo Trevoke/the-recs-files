@@ -100,7 +100,8 @@ always reaches back to the vision and the stakeholders' interests.
 - Supersede the accepted records of changes 1 and 2 so they point at the new UL records (`Recs files`, `Proposal`, `Invalidated sentence`, `Record change`) where their text names them, and replace their "falsify" wording (`zvqv`, `qd7w`). Record keeper, 2026-11-28: needed anyway, whatever the lineage rule saves.
 
 - Proposal-node change accepted (record keeper, 2026-12-02) into the records database: 45 records proposed at version 2026-12-02T23:16:24.075559855Z and accepted at version 2026-12-02T23:16:44.565801554Z (`rework-material/drafts/proposal-node/`). The service takes the BC kind and the BELONGS_TO edge (be3e9db). `check citations` went from 28 lines to 21. Next: the proposal-node service change and migration, with the I/O format spoke; then redraft Supersede and Retire.
-- Open from the BC service card: whether a term may belong to more than one bounded context, and whether a term with none is refused once the migration has linked the standing terms.
+- Service: refuse a term linked to a second bounded context (rework.org, 2026-12-02). Card for an agent, test-first.
+- Open from the BC service card: whether a term with none is refused once the migration has linked the standing terms.
 
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
