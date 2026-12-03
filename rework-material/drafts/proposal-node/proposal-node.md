@@ -1,4 +1,6 @@
-# The proposal node, numbered identifiers, bounded contexts and the migration (draft)
+# The proposal node, numbered identifiers, bounded contexts and the migration (accepted)
+
+Accepted (record keeper, 2026-12-02) into the records database: proposed at version 2026-12-02T23:16:24.075559855Z, accepted at version 2026-12-02T23:16:44.565801554Z, the 45 records in one change (`proposal-node.json`), once the service took the BC kind and the BELONGS_TO edge (be3e9db). `check citations` went from 28 lines to 21. What follows is the draft as it was agreed; where it says the service refuses the bounded context records, that held until be3e9db.
 
 Draft, 2026-12-02, from `rework-material/drafts/service/proposal-node-design.md` at 60aa431 and the record keeper's decisions in `rework.org` ("Actors", the paragraph after "Retiring goes through a proposal", with the corrections of commits 5cc6d9d and f573dec; "Change, supersession, citation", the line on a use of a superseded term). Nothing here is a record change: nothing is proposed, nothing under `docs/` is edited. It was proposed and accepted into a throwaway store only, without its bounded context records, which the service does not yet take (see "Dry run"). The records were read through `recs-db` against the running service.
 
