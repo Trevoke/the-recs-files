@@ -1,4 +1,6 @@
-# Proposal (3): the four terms Handle, Edge, Retirement and Invariant
+# Proposal (3): the four terms Handle, Edge, Retirement and Invariant (accepted)
+
+Accepted (record keeper, 2026-12-03) into the records database: proposed at version 2026-12-03T23:41:42.583530090Z, accepted at version 2026-12-03T23:41:42.945753988Z, the 65 records of `ul-four-terms.json`. Task 39 drops or retargets the 68 edit-list entries the successors carry. `check citations` went from 21 lines to 5. What follows is the draft as it was agreed.
 
 Draft, 2026-12-03 (UTC), of the third of three proposals (`rework.org`, through bfdd977). It holds one decision, the four terms, with the successors it requires: every standing record whose text uses one of the four words takes a USES edge to it (602519a), and every record that cites a record this change supersedes takes a successor (94f22a8). Nothing here stands: the records are in `ul-four-terms.json`, proposed and accepted only on a throwaway store. `ul-four-terms-generator.py` (with `parts.py`) wrote them from the standing store of 2026-12-03, after proposal (2).
 
