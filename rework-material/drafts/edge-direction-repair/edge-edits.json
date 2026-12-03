@@ -1,0 +1,491 @@
+[
+ {
+  "record": "IO-20261203-gkx5",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-n4ej",
+  "sections": [
+   "1"
+  ],
+  "from": null,
+  "why": "reversed: an I/O format points to no use case; the step cites the text form it drafts in",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-n4ej",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-gkx5",
+  "sections": [],
+  "from": "1",
+  "why": "reverses IO-20261203-gkx5 CITES UC-20261202-n4ej §1",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-5jnz",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-n4ej",
+  "sections": [
+   "1"
+  ],
+  "from": null,
+  "why": "reversed: an I/O format points to no use case; the step cites the text form it drafts in",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-n4ej",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-5jnz",
+  "sections": [],
+  "from": "1",
+  "why": "reverses IO-20261203-5jnz CITES UC-20261202-n4ej §1",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-8r65",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-n4ej",
+  "sections": [
+   "1"
+  ],
+  "from": null,
+  "why": "reversed: an I/O format points to no use case; the step cites the text form it drafts in",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-n4ej",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-8r65",
+  "sections": [],
+  "from": "1",
+  "why": "reverses IO-20261203-8r65 CITES UC-20261202-n4ej §1",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-wfrx",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-n4ej",
+  "sections": [
+   "1",
+   "2b"
+  ],
+  "from": null,
+  "why": "reversed: an I/O format points to no use case",
+  "status": "settled",
+  "text": [
+   {
+    "old": "Whether the Lean compiles is not read from the text; compiling it tells, as UC-20261202-n4ej §2b gives.",
+    "new": "Whether the Lean compiles is not read from the text; compiling it tells."
+   }
+  ]
+ },
+ {
+  "record": "UC-20261202-n4ej",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-wfrx",
+  "sections": [],
+  "from": "1",
+  "why": "reverses IO-20261203-wfrx CITES UC-20261202-n4ej §1",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-n4ej",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-wfrx",
+  "sections": [],
+  "from": "2b",
+  "why": "reverses IO-20261203-wfrx CITES UC-20261202-n4ej §2b",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-as63",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-gwsw",
+  "sections": [
+   "6"
+  ],
+  "from": null,
+  "why": "reversed: an I/O format points to no use case",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-gwsw",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-as63",
+  "sections": [],
+  "from": "6",
+  "why": "reverses IO-20261203-as63 CITES UC-20261202-gwsw §6",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-8x1n",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-gwsw",
+  "sections": [
+   "6"
+  ],
+  "from": null,
+  "why": "reversed: an I/O format points to no use case",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-gwsw",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-8x1n",
+  "sections": [],
+  "from": "6",
+  "why": "reverses IO-20261203-8x1n CITES UC-20261202-gwsw §6",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-ee61",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-htdx",
+  "sections": [
+   "4"
+  ],
+  "from": null,
+  "why": "reversed: an I/O format points to no use case",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-htdx",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-ee61",
+  "sections": [],
+  "from": "4",
+  "why": "reverses IO-20261203-ee61 CITES UC-20261202-htdx §4",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-gt7r",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-h0xd",
+  "sections": [
+   "3"
+  ],
+  "from": null,
+  "why": "reversed: an I/O format points to no use case",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-h0xd",
+  "action": "add",
+  "rel": "CITES",
+  "to": "IO-20261203-gt7r",
+  "sections": [],
+  "from": "3",
+  "why": "reverses IO-20261203-gt7r CITES UC-20261202-h0xd §3",
+  "status": "settled"
+ },
+ {
+  "record": "DD-20261203-fzpa",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-w20k",
+  "sections": [],
+  "from": "v1",
+  "why": "reversed: a data description points to no business rule; the rule cites the invariant that states it",
+  "status": "settled"
+ },
+ {
+  "record": "BR-20261202-w20k",
+  "action": "add",
+  "rel": "CITES",
+  "to": "DD-20261203-fzpa",
+  "sections": [
+   "v1"
+  ],
+  "from": null,
+  "why": "reverses DD-20261203-fzpa §v1 CITES BR-20261202-w20k",
+  "status": "settled"
+ },
+ {
+  "record": "DD-20261203-fzpa",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-ew84",
+  "sections": [],
+  "from": "v4",
+  "why": "reversed: a data description points to no business rule; the rule cites the invariant that states it",
+  "status": "settled"
+ },
+ {
+  "record": "BR-20261202-ew84",
+  "action": "add",
+  "rel": "CITES",
+  "to": "DD-20261203-fzpa",
+  "sections": [
+   "v4"
+  ],
+  "from": null,
+  "why": "reverses DD-20261203-fzpa §v4 CITES BR-20261202-ew84",
+  "status": "settled"
+ },
+ {
+  "record": "DD-20261203-rqsw",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261203-rqpt",
+  "sections": [],
+  "from": "v4",
+  "why": "reversed: a data description points to no business rule; the rule cites the invariant that states it",
+  "status": "settled"
+ },
+ {
+  "record": "BR-20261203-rqpt",
+  "action": "add",
+  "rel": "CITES",
+  "to": "DD-20261203-rqsw",
+  "sections": [
+   "v4"
+  ],
+  "from": null,
+  "why": "reverses DD-20261203-rqsw §v4 CITES BR-20261203-rqpt",
+  "status": "settled"
+ },
+ {
+  "record": "ADR-20261202-3j3g",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UC-20261202-gwsw",
+  "sections": [
+   "2",
+   "4",
+   "5"
+  ],
+  "from": "Context",
+  "why": "reversed: an architectural decision points to no use case; each step cites the decision that has the agent do it through skills",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-gwsw",
+  "action": "add",
+  "rel": "CITES",
+  "to": "ADR-20261202-3j3g",
+  "sections": [
+   "Context"
+  ],
+  "from": "2",
+  "why": "reverses ADR-20261202-3j3g §Context CITES UC-20261202-gwsw §2",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-gwsw",
+  "action": "add",
+  "rel": "CITES",
+  "to": "ADR-20261202-3j3g",
+  "sections": [
+   "Context"
+  ],
+  "from": "4",
+  "why": "reverses ADR-20261202-3j3g §Context CITES UC-20261202-gwsw §4",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-gwsw",
+  "action": "add",
+  "rel": "CITES",
+  "to": "ADR-20261202-3j3g",
+  "sections": [
+   "Context"
+  ],
+  "from": "5",
+  "why": "reverses ADR-20261202-3j3g §Context CITES UC-20261202-gwsw §5",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-gwsw",
+  "action": "add",
+  "rel": "CITES",
+  "to": "UI-20261202-nw6q",
+  "sections": [],
+  "from": "6a2",
+  "why": "reverses the \"Presents\" line of UI-20261202-nw6q: the step cites the user interface that presents it",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-n46e",
+  "action": "add",
+  "rel": "CITES",
+  "to": "UI-20261202-nw6q",
+  "sections": [],
+  "from": "1a1",
+  "why": "reverses the \"Presents\" line of UI-20261202-nw6q: the step cites the user interface that presents it",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-n46e",
+  "action": "add",
+  "rel": "CITES",
+  "to": "UI-20261202-q1rx",
+  "sections": [],
+  "from": "2a1",
+  "why": "reverses the \"Presents\" line of UI-20261202-q1rx: the step cites the user interface that presents it",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-n0rm",
+  "action": "add",
+  "rel": "CITES",
+  "to": "UI-20261202-q8av",
+  "sections": [],
+  "from": "2a",
+  "why": "reverses the \"Presents\" line of UI-20261202-q8av: the step cites the user interface that presents it",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-gwsw",
+  "action": "add",
+  "rel": "CITES",
+  "to": "UI-20261202-rce8",
+  "sections": [],
+  "from": "6b1",
+  "why": "reverses the \"Presents\" line of UI-20261202-rce8: the step cites the user interface that presents it",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-htdx",
+  "action": "add",
+  "rel": "CITES",
+  "to": "UI-20261202-rce8",
+  "sections": [],
+  "from": "4b1",
+  "why": "reverses the \"Presents\" line of UI-20261202-rce8: the step cites the user interface that presents it",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-kcn4",
+  "action": "add",
+  "rel": "CITES",
+  "to": "UI-20261202-rce8",
+  "sections": [],
+  "from": "5b1",
+  "why": "reverses the \"Presents\" line of UI-20261202-rce8: the step cites the user interface that presents it",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-h0xd",
+  "action": "add",
+  "rel": "CITES",
+  "to": "UI-20261203-wc6q",
+  "sections": [],
+  "from": "3",
+  "why": "reverses the \"Presents\" line of UI-20261203-wc6q: the step cites the user interface that presents it",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-kcn4",
+  "action": "add",
+  "rel": "CITES",
+  "to": "UI-20261203-wc6q",
+  "sections": [],
+  "from": "2",
+  "why": "reverses the \"Presents\" line of UI-20261203-wc6q: the step cites the user interface that presents it",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-8x1n",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-w20k",
+  "sections": [],
+  "from": null,
+  "why": "dropped: an I/O format points to no business rule, and a business rule to no I/O format",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-ee61",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-fkdw",
+  "sections": [],
+  "from": null,
+  "why": "dropped: an I/O format points to no business rule, and a business rule to no I/O format",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-gt7r",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-w20k",
+  "sections": [],
+  "from": null,
+  "why": "dropped: an I/O format points to no business rule, and a business rule to no I/O format",
+  "status": "settled"
+ },
+ {
+  "record": "IO-20261203-gt7r",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "UI-20261203-wc6q",
+  "sections": [],
+  "from": null,
+  "why": "dropped: an I/O format points to no user interface; UI-20261203-wc6q already cites IO-20261203-gt7r",
+  "status": "settled"
+ },
+ {
+  "record": "UI-20261202-nw6q",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-73pr",
+  "sections": [],
+  "from": null,
+  "why": "dropped: a user interface points to no business rule; BR-20261202-73pr already cites it from examples 2, 3, 5",
+  "status": "settled"
+ },
+ {
+  "record": "UI-20261202-q8av",
+  "action": "drop",
+  "rel": "CITES",
+  "to": "BR-20261202-f4mf",
+  "sections": [],
+  "from": null,
+  "why": "dropped: a user interface points to no business rule; BR-20261202-f4mf already cites it from examples 2, 3",
+  "status": "settled"
+ },
+ {
+  "record": "ADR-20261202-09ta",
+  "action": "drop",
+  "rel": "USES",
+  "to": "BC-20261202-rjt8",
+  "sections": [],
+  "from": "Consequences",
+  "why": "dropped: an architectural decision points to no bounded context; its text keeps \"the proposal context\"",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-gpn4",
+  "action": "drop",
+  "rel": "CALLS",
+  "to": "UW-20261014-wewg",
+  "sections": [],
+  "from": "var 1",
+  "why": "dropped: a use case points to no user workflow, and a user workflow takes no successor; the variation's text names the use cases still to be drafted",
+  "status": "settled"
+ },
+ {
+  "record": "UC-20261202-gpn4",
+  "action": "drop",
+  "rel": "CALLS",
+  "to": "UW-20261014-zb7e",
+  "sections": [],
+  "from": "var 1",
+  "why": "dropped: a use case points to no user workflow, and a user workflow takes no successor; the variation's text names the use cases still to be drafted",
+  "status": "settled"
+ }
+]

@@ -1,0 +1,378 @@
+[
+ {
+  "id": "BR-20261203-f00j",
+  "kind": "BR",
+  "title": "A record cites only its own category and the categories its category points to",
+  "text": "Rule: A record cites, uses, calls, imports or belongs to only a record of its own category or of a category its category points to: a use case points to user interfaces, business rules, performance requirements, I/O formats, data descriptions, architectural decisions and terms; a user interface to style guides, I/O formats, data descriptions, architectural decisions and terms; a business rule to user interfaces, data descriptions, architectural decisions and terms; an I/O format to data descriptions, architectural decisions and terms; a data description to architectural decisions and terms; a style guide, a performance requirement and an architectural decision to terms; a term to bounded contexts; a bounded context to no other category.\n\n1. The one where a use case step cites the screen it shows\nGiven the use case \"Renew a loan\" and the user interface \"The renewal screen\" stand\nWhen Ola proposes a successor of \"Renew a loan\" whose step 3 cites \"The renewal screen\"\nThen step 3 cites \"The renewal screen\", as a use case points to user interfaces\n\n2. The one where a user interface cites the step it serves\nGiven the use case \"Renew a loan\" and the user interface \"The renewal screen\" stand\nWhen Ola proposes a successor of \"The renewal screen\" that cites step 3 of \"Renew a loan\"\nThen the citation breaks the rule, as a user interface points to no use case; step 3 of \"Renew a loan\" cites \"The renewal screen\" instead\n\n3. The one where an architectural decision cites another\nGiven the architectural decision \"Serve the records service over HTTP\" stands\nWhen Ola proposes an architectural decision whose context cites \"Serve the records service over HTTP\"\nThen the citation holds, as a record may cite its own category\n",
+  "fields": {},
+  "parts": [
+   {
+    "kind": "Example",
+    "key": "1",
+    "text": "The one where a use case step cites the screen it shows\nGiven the use case \"Renew a loan\" and the user interface \"The renewal screen\" stand\nWhen Ola proposes a successor of \"Renew a loan\" whose step 3 cites \"The renewal screen\"\nThen step 3 cites \"The renewal screen\", as a use case points to user interfaces"
+   },
+   {
+    "kind": "Example",
+    "key": "2",
+    "text": "The one where a user interface cites the step it serves\nGiven the use case \"Renew a loan\" and the user interface \"The renewal screen\" stand\nWhen Ola proposes a successor of \"The renewal screen\" that cites step 3 of \"Renew a loan\"\nThen the citation breaks the rule, as a user interface points to no use case; step 3 of \"Renew a loan\" cites \"The renewal screen\" instead"
+   },
+   {
+    "kind": "Example",
+    "key": "3",
+    "text": "The one where an architectural decision cites another\nGiven the architectural decision \"Serve the records service over HTTP\" stands\nWhen Ola proposes an architectural decision whose context cites \"Serve the records service over HTTP\"\nThen the citation holds, as a record may cite its own category"
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-jvrn",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": []
+ },
+ {
+  "id": "BR-20261203-0zhs",
+  "kind": "BR",
+  "title": "No chain of citations leads back to the record it starts from",
+  "text": "Rule: No record cites, uses, calls, imports or belongs to a record from which a chain of citations, uses, calls, imports and belongings leads back to it.\n\n1. The one where an I/O format cites the one that cites it\nGiven the I/O format \"A record in a file\" cites the I/O format \"A use case's text\", and both stand\nWhen Ola proposes a successor of \"A use case's text\" that cites \"A record in a file\"\nThen the citation breaks the rule, as \"A use case's text\" would lead back to itself\n\n2. The one where three decisions close a loop\nGiven the architectural decision \"Retry from one queue\" cites \"Queue jobs in Postgres\", which cites \"Run one database\", and all three stand\nWhen Ola proposes a successor of \"Run one database\" whose context cites \"Retry from one queue\"\nThen the citation breaks the rule, as \"Run one database\" would lead back to itself through the other two\n\n3. The one where two decisions cite a third\nGiven the architectural decisions \"Retry from one queue\" and \"Queue jobs in Postgres\" each cite \"Run one database\", and all three stand\nWhen Ola proposes a decision that cites both \"Retry from one queue\" and \"Queue jobs in Postgres\"\nThen the citations hold, as no chain leads back to the new decision\n",
+  "fields": {},
+  "parts": [
+   {
+    "kind": "Example",
+    "key": "1",
+    "text": "The one where an I/O format cites the one that cites it\nGiven the I/O format \"A record in a file\" cites the I/O format \"A use case's text\", and both stand\nWhen Ola proposes a successor of \"A use case's text\" that cites \"A record in a file\"\nThen the citation breaks the rule, as \"A use case's text\" would lead back to itself"
+   },
+   {
+    "kind": "Example",
+    "key": "2",
+    "text": "The one where three decisions close a loop\nGiven the architectural decision \"Retry from one queue\" cites \"Queue jobs in Postgres\", which cites \"Run one database\", and all three stand\nWhen Ola proposes a successor of \"Run one database\" whose context cites \"Retry from one queue\"\nThen the citation breaks the rule, as \"Run one database\" would lead back to itself through the other two"
+   },
+   {
+    "kind": "Example",
+    "key": "3",
+    "text": "The one where two decisions cite a third\nGiven the architectural decisions \"Retry from one queue\" and \"Queue jobs in Postgres\" each cite \"Run one database\", and all three stand\nWhen Ola proposes a decision that cites both \"Retry from one queue\" and \"Queue jobs in Postgres\"\nThen the citations hold, as no chain leads back to the new decision"
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": []
+ },
+ {
+  "id": "ADR-20261203-s2t3",
+  "kind": "ADR",
+  "title": "Migrate the records once: renumber each record and bring its citations into the categories each category points to in place, and write a node for each past proposal at its own versions",
+  "text": "** Context\nMeasured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one version had been\naccepted whole at one later version, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. No term was linked to its bounded context: the projection\nthe records were kept in before grouped the terms under their bounded\ncontexts, and the records database kept no grouping. Every change to an\naccepted record supersedes it, and every version comes through the clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the versions it was made and agreed to at.\n\nMeasured on 2026-12-03, 834 citations, uses, calls, imports and belongings\njoined standing records. 55 joined a record to a category its category does\nnot point to: 43 from records of the categories still drafted, and 12 from\nfeatures and user workflows. Seven groups of records cited one another in a\nloop, one of them two user workflows. A record holding such a citation could\ntake a successor, and with it every record that cites it, which supersedes\nmost of the standing records again; or the migration could bring each\ncitation into the categories each category points to where it stands, as it\nrenumbers.\n** Decision\nWe will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, links each\nstanding term in place to the bounded context that projection grouped it\nunder, links the six terms written since, as the record keeper placed\nthem: Proposal and Invalidated sentence to the proposal context, and Record\nchange, Agent, Abandoned (a record's) and Recs files to Record management,\nand brings each standing record's citations, uses, calls, imports and\nbelongings into the categories its category points to, with no loop, in\nplace: one the categories forbid is written the other way, from the record\nthey let cite, where it means the same written that way, and dropped where it\ndoes not, each with the sentence of the record's text that names it. A\nfeature's and a user workflow's are left as they are.\n** Consequences\nThe migration departs from two decisions, once. It changes accepted records\nwithout superseding them, when it renumbers them, when it links each term\nto its bounded context, and when it writes a citation the other way or drops\nit; and it writes versions that do not come through the clock node. After it, every change to an accepted record supersedes it and\nevery version comes through the clock node, as before, and the migration is no\nprecedent for either.\n\nProposals are numbered TRF-1 onwards in the order of their versions, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers is not kept, which we accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Each citation written\nthe other way or dropped, and each sentence that changes with it, is listed\nrecord by record in an edit list the migration reads, as it reads the\ntitles of the past proposals. A feature or a user workflow keeps citations\nthe categories forbid until records of other categories replace it. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection.\n",
+  "fields": {},
+  "parts": [
+   {
+    "kind": "Section",
+    "key": "Context",
+    "text": "Measured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one version had been\naccepted whole at one later version, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. No term was linked to its bounded context: the projection\nthe records were kept in before grouped the terms under their bounded\ncontexts, and the records database kept no grouping. Every change to an\naccepted record supersedes it, and every version comes through the clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the versions it was made and agreed to at.\n\nMeasured on 2026-12-03, 834 citations, uses, calls, imports and belongings\njoined standing records. 55 joined a record to a category its category does\nnot point to: 43 from records of the categories still drafted, and 12 from\nfeatures and user workflows. Seven groups of records cited one another in a\nloop, one of them two user workflows. A record holding such a citation could\ntake a successor, and with it every record that cites it, which supersedes\nmost of the standing records again; or the migration could bring each\ncitation into the categories each category points to where it stands, as it\nrenumbers."
+   },
+   {
+    "kind": "Section",
+    "key": "Decision",
+    "text": "We will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, links each\nstanding term in place to the bounded context that projection grouped it\nunder, links the six terms written since, as the record keeper placed\nthem: Proposal and Invalidated sentence to the proposal context, and Record\nchange, Agent, Abandoned (a record's) and Recs files to Record management,\nand brings each standing record's citations, uses, calls, imports and\nbelongings into the categories its category points to, with no loop, in\nplace: one the categories forbid is written the other way, from the record\nthey let cite, where it means the same written that way, and dropped where it\ndoes not, each with the sentence of the record's text that names it. A\nfeature's and a user workflow's are left as they are."
+   },
+   {
+    "kind": "Section",
+    "key": "Consequences",
+    "text": "The migration departs from two decisions, once. It changes accepted records\nwithout superseding them, when it renumbers them, when it links each term\nto its bounded context, and when it writes a citation the other way or drops\nit; and it writes versions that do not come through the clock node. After it, every change to an accepted record supersedes it and\nevery version comes through the clock node, as before, and the migration is no\nprecedent for either.\n\nProposals are numbered TRF-1 onwards in the order of their versions, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers is not kept, which we accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Each citation written\nthe other way or dropped, and each sentence that changes with it, is listed\nrecord by record in an edit list the migration reads, as it reads the\ntitles of the past proposals. A feature or a user workflow keeps citations\nthe categories forbid until records of other categories replace it. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection."
+   }
+  ],
+  "cites": [
+   {
+    "to": "ADR-20261128-agq7",
+    "rel": "CITES",
+    "sections": [
+     "Consequences"
+    ],
+    "from": "Consequences"
+   },
+   {
+    "to": "ADR-20261128-zvqv",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "Consequences"
+   },
+   {
+    "to": "ADR-20261202-3v8t",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-hw61",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-jvrn",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261015-xjgm",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261026-3m08",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261202-vjda",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "Consequences"
+   },
+   {
+    "to": "ADR-20261128-zvqv",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "Context"
+   },
+   {
+    "to": "ADR-20261202-00dr",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "Context"
+   },
+   {
+    "to": "ADR-20261202-09ta",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "Context"
+   },
+   {
+    "to": "ADR-20261202-3v8t",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261015-jvrn",
+    "rel": "USES",
+    "sections": [],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": [],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261015-xjgm",
+    "rel": "USES",
+    "sections": [],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261026-3m08",
+    "rel": "USES",
+    "sections": [],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261202-vjda",
+    "rel": "USES",
+    "sections": [],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "Context"
+   },
+   {
+    "to": "ADR-20261202-tce7",
+    "rel": "CITES",
+    "sections": [
+     "Decision",
+     "Consequences"
+    ],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261015-jvrn",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261026-3m08",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261128-x9mt",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261202-vjda",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261202-x1rd",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "Decision"
+   }
+  ],
+  "supersedes": [
+   "ADR-20261202-2ay3"
+  ]
+ }
+]
