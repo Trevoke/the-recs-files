@@ -1,0 +1,65 @@
+[
+  {
+    "id": "BR-20261203-rqpt",
+    "kind": "BR",
+    "title": "A term belongs to one bounded context",
+    "text": "Rule: Each term belongs to exactly one bounded context.\n\n1. The one where Ola proposes a term in one bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in \"Sales\"\nThen the recs files make the proposal, and \"Quote\" belongs to \"Sales\"\n\n2. The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\"\n\n3. The one where Ola proposes a term in two bounded contexts\nGiven the bounded contexts \"Sales\" and \"Shipping\" stand\nWhen Ola proposes the term \"Quote\" in both \"Sales\" and \"Shipping\"\nThen the recs files refuse the proposal, naming \"Quote\"\n\n4. The one where Mara proposes the same word in another bounded context\nGiven the term \"Quote\" belongs to \"Sales\", and the bounded context \"Shipping\" stands\nWhen Mara proposes a term \"Quote\" in \"Shipping\"\nThen the recs files make the proposal, and the two terms \"Quote\" each belong to their own bounded context\n\n5. The one where Ola revises a term out of its bounded context\nGiven Ola's open proposal proposes the term \"Quote\" in \"Sales\"\nWhen Ola revises the proposal so that \"Quote\" is in no bounded context\nThen the recs files refuse the revision, naming \"Quote\"\n",
+    "fields": {},
+    "parts": [
+      {
+        "kind": "Example",
+        "key": "1",
+        "text": "The one where Ola proposes a term in one bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in \"Sales\"\nThen the recs files make the proposal, and \"Quote\" belongs to \"Sales\""
+      },
+      {
+        "kind": "Example",
+        "key": "2",
+        "text": "The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\""
+      },
+      {
+        "kind": "Example",
+        "key": "3",
+        "text": "The one where Ola proposes a term in two bounded contexts\nGiven the bounded contexts \"Sales\" and \"Shipping\" stand\nWhen Ola proposes the term \"Quote\" in both \"Sales\" and \"Shipping\"\nThen the recs files refuse the proposal, naming \"Quote\""
+      },
+      {
+        "kind": "Example",
+        "key": "4",
+        "text": "The one where Mara proposes the same word in another bounded context\nGiven the term \"Quote\" belongs to \"Sales\", and the bounded context \"Shipping\" stands\nWhen Mara proposes a term \"Quote\" in \"Shipping\"\nThen the recs files make the proposal, and the two terms \"Quote\" each belong to their own bounded context"
+      },
+      {
+        "kind": "Example",
+        "key": "5",
+        "text": "The one where Ola revises a term out of its bounded context\nGiven Ola's open proposal proposes the term \"Quote\" in \"Sales\"\nWhen Ola revises the proposal so that \"Quote\" is in no bounded context\nThen the recs files refuse the revision, naming \"Quote\""
+      }
+    ],
+    "cites": [
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "2"
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "3"
+      },
+      {
+        "to": "UI-20261202-rce8",
+        "rel": "CITES",
+        "sections": [],
+        "from": "5"
+      },
+      {
+        "to": "UL-20261015-jvrn",
+        "rel": "USES"
+      },
+      {
+        "to": "UL-20261202-za86",
+        "rel": "USES"
+      }
+    ],
+    "supersedes": []
+  }
+]
