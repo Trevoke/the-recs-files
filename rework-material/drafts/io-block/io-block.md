@@ -1,4 +1,6 @@
-#+TITLE: Proposal (2): what a block is, in an I/O record of its own
+#+TITLE: Proposal (2): what a block is, in an I/O record of its own (accepted)
+
+Accepted (record keeper, 2026-12-03) into the records database: proposed at version 2026-12-03T21:13:53.754275085Z, accepted at version 2026-12-03T21:13:53.960069997Z, the 13 records of `io-block.json`, with the candidate words and "To confirm" choices below. The 17 edit-list entries these successors carry are dropped at the plan's Task 39. `check citations` stayed at 21 lines. What follows is the draft as it was agreed.
 
 Draft, 2026-12-03 (UTC), of the second of three proposals (`rework.org`, d923dba and everything after it). It holds one decision, "What a block is lives in an I/O record of its own, which each category's text form and the record-in-a-file record cite; the record-in-a-file record cites each text form, and no text form cites it back", with its consequences. Nothing here stands: the records are in `io-block.json`, proposed and accepted only on a throwaway store.
 
