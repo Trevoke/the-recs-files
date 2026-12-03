@@ -1,12 +1,12 @@
-# The I/O format spoke: the proposal file, the revision file and the review file (draft, fourth)
+# The I/O format spoke: the proposal file, the revision file and the review file (draft, fifth)
 
-Fourth draft, 2026-12-03 (UTC), for Task 1 of `rework-material/plans/proposal-node-service.md` (Gate A). It redrafts the earlier three (57ac15a, 5c323b8, b1ef0f1) on the record keeper's answers in `rework.org` ("Actors", the end of the paragraph after "Retiring goes through a proposal"; commits d2248df, b1cfa4c and c87a53e):
+Fifth draft, 2026-12-03 (UTC), for Task 1 of `rework-material/plans/proposal-node-service.md` (Gate A). It redrafts the earlier four (57ac15a, 5c323b8, b1ef0f1, 5b3ca5f) on the record keeper's answers in `rework.org` ("Actors", the end of the paragraph after "Retiring goes through a proposal"; commits d2248df, b1cfa4c, c87a53e, and 9850df6 to a0ecbde):
 - the proposal file, the revision file and the review file are written and read in org mode; there is no Markdown and no format setting (c87a53e, replacing the same day's decisions on org or Markdown, the record keeper's format setting, and converting Markdown at recs-db's edges);
 - a record's fields and parts are written once, in its text; recs-db reads them out by its kind's form, and only the kind and the edges are written beside the text (d2248df);
 - a handle is `?` followed by lowercase letters, digits and hyphens (b1cfa4c);
 - a record's text artifacts, CSS, HTML, SVG and diagram source among them, sit in its org text; a raster image is a file the record points to (c87a53e).
 
-It is measured against four knowledge base entries: `Published format specifications give the grammar, what each field means, what a reader must do with it, and examples`, `Published UI specifications tie each presentation to the situation it serves and give its words as a template with an example`, and `Published CLI output guidance puts the result on stdout and each diagnostic on stderr, ...`, and against `One org text carries a UI record's prose, CSS, HTML, diagram source and example data, and an image only as base64 that org neither shows nor exports`, whose "What the project's org reader handles" found the reader taking a numbered line inside a src block for a requirement, and failing on the property key =:Status:= (see "Measured against the knowledge base").
+It is measured against three knowledge base entries: `Published format specifications give the grammar, what each field means, what a reader must do with it, and examples`, `Published UI specifications tie each presentation to the situation it serves and give its words as a template with an example`, and `Published CLI output guidance puts the result on stdout and each diagnostic on stderr, ...`, and against `One org text carries a UI record's prose, CSS, HTML, diagram source and example data, and an image only as base64 that org neither shows nor exports`, whose "What the project's org reader handles" found the reader taking a numbered line inside a src block for a requirement, and failing on the property key =:Status:= (see "Measured against the knowledge base").
 
 Nothing here is a record change: nothing is proposed or accepted in the records database. It was proposed and accepted into a throwaway store only (see "Dry run"). The records are in `io-proposal-file.json` beside this file.
 
@@ -38,21 +38,12 @@ Then, in this order: open; settled; the change; measured against the knowledge b
 
 ## Open
 
-Blocking agreement: question 5.
+Blocking agreement: nothing.
 
-### Question 5: whether blocks and property keys are read as org reads them
-
-`IO-20261203-8wg2: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text` (draft) has recs-db read a src, example, export, quote, verse, center or comment block whole, reading no line inside it as a heading, an edge or a part, and read keywords, property keys and block names in any case. No record says so; `rework.org` (c87a53e) says the files are "written and read in org mode", and Org reads both this way (the Org manual, "Literal Examples"; the knowledge base entry above, which found `service/lib/recs_service/org.ex` doing neither). The draft takes "read in org mode" to settle it. Question: does it, or is this a decision of its own?
-
-### Also open (one line each; not framed)
-
-- How a record points to a raster image (`rework.org`, c87a53e: "a raster image is a file the record points to"); not drafted.
-- Whether the review file shows a record a revision removed from the proposal, now Abandoned (`BR-20261202-fkdw: A record a revision removes from its proposal is abandoned`); drafted: only the records the proposal proposes.
-- Whether recs-db writes the review file over a file already at its path; drafted: it writes the file whole.
-- No standing use case has a trigger, and the use case text form gives none; the service takes a Trigger part.
-- No standing data description, and so no text form for one, its Lean or its Violation parts.
-- Feature records and user workflows are drafted no more (`rework.org`, "Categories and identifiers"); the record block does not refuse KIND F or UW.
-- No UI record presents recs-db's printed lines, the words of its refusals among them (a separate item).
+Left to changes of their own (one line each):
+- How a proposal file names a record's raster image, which recs-db sends with the proposal and the service keeps by content hash beside the store (`rework.org`, 9850df6), has an I/O record of its own, later.
+- The data description text form waits for its own change, straight after this one, drawn from the first data description, what a proposal consists of (`rework.org`, db504b9).
+- The UI record for recs-db's printed lines, the words of its refusals among them, is a separate item.
 
 To confirm at the reading (agreeing to the records as drafted confirms them):
 - recs-db refuses a file with an edge name or a keyword it does not read, rather than pass over it, so a misspelt edge is never dropped unseen.
@@ -61,15 +52,20 @@ To confirm at the reading (agreeing to the records as drafted confirms them):
 - Neither file recs-db reads carries a version of its form: the form is these records', and a change to it is their successor. The review file's form may change from release to release.
 - A refusal points at a place in a file as its path, a colon and a line number counted from 1; the words around it are the UI record's still to draft.
 - A record's text artifacts sit in blocks, each line beginning "*", ",*", "#+" or ",#+" inside a block escaped by a comma, as org requires.
-- Seven IO records rather than four: one to each file, one for the record block, and one for each category whose text recs-db reads fields or parts out of.
+- Eight IO records rather than four: one to each file, one for the record block, and one for each category whose text recs-db reads fields or parts out of.
 - The examples use numbered identifiers (`UL-36`, `BC-2`, `TRF-7`), the form `ADR-20261202-00dr` decides; the fictitious records in the UI successor's examples keep the dated form, as in the proposal-node change.
 
 ## Settled
 
-- The format (questions 1 and 2 of the second draft, questions 3 and 4 of the third): org mode only, for the proposal file, the revision file and the review file; no Markdown, no format setting and no conversion (record keeper, 2026-12-03, `rework.org` c87a53e). The records database holds every text in org, as it is written. `IO-20261203-fgng` and every Markdown rule and example are gone.
+- The format: org mode only, for the proposal file, the revision file and the review file; no Markdown, no format setting and no conversion (record keeper, 2026-12-03, `rework.org` c87a53e). `IO-20261203-fgng` and every Markdown rule and example are gone.
+- Question 5 of the fourth draft: org mode only settles it. recs-db reads org as Org reads it, so blocks are read whole and keywords, property keys and block names in any case (record keeper, 2026-12-03).
 - Fields and parts: written once, in the text (d2248df).
-- The handle's form: `?` followed by lowercase letters, digits and hyphens, e.g. `?quote`, so recs-db finds each one in a record's text (b1cfa4c).
-- Text artifacts: CSS, HTML, SVG and diagram source sit in the record's org text, in blocks; a raster image is a file the record points to, how it points is open (c87a53e).
+- The handle's form: `?` followed by lowercase letters, digits and hyphens, e.g. `?quote` (b1cfa4c).
+- Text artifacts: CSS, HTML, SVG and diagram source sit in the record's org text, in blocks; a raster image is a file the record points to, which the service keeps in a directory of its own beside the store, named by its content hash, and recs-db sends with the proposal (c87a53e, 9850df6).
+- The review file shows only what the proposal now proposes and retires; a record a revision removed is not in it, and stays readable as Abandoned through `show` and `lineage` (b1dc115). As drafted.
+- recs-db writes a review file whole, over any file at its path: a review file is a reading copy, never a place to keep anything (8ab8c57). As drafted.
+- A use case's text may hold a `** Trigger` section, the event that starts it, read as the field `trigger` (767946e). `IO-20261203-gkx5` gives it, with an example.
+- recs-db refuses a record of KIND F or UW in a proposal or revision file, pointing at its `:KIND:` line; standing features and user workflows stay readable until successors of other kinds replace them (a0ecbde). `IO-20261203-8wg2` gives it, with an example.
 
 ## The change
 
@@ -87,7 +83,7 @@ What the first draft lacked, and where this one gives it:
 - One entry to each field, with its type, its meaning and its default when absent: "Each part" in each record.
 - What the writer does and what recs-db does, apart: "The writer" and "recs-db, reading" in each record recs-db reads.
 - Unexpected input: an unknown edge or keyword, a missing KIND, a repeated handle, a handle used and never defined, and a retirement whose title is not the record's are each refused, pointing at the line (1, 5, 6).
-- Blocks read whole and property keys read in any case, the two faults the org text entry found in the project's org reader (1, 2, 4).
+- Blocks read whole and property keys read in any case, the two faults the org text entry found in the project's org reader (1, 2, 4); a feature or user workflow refused at its `:KIND:` line (1); a use case's trigger (2).
 - The files recs-db reads, apart from the file a person reads, each saying what may change in it and that it carries no version of its form (5, 6 against 7).
 - A refusal's place in a file: path, colon, line (1, 5).
 - Case and order: edge and keyword names in any case, handles and identifiers as written; edges and sections in any order; records sent in the file's order (1, 2, 5).
@@ -159,7 +155,7 @@ recs-db, reading:
 - reads the edges in any order, and keeps the records in the order the file holds them when it sends them;
 - reads a block whole and reads nothing inside it: no line of a block is a heading, an edge, or a part of IO-20261203-gkx5, IO-20261203-5jnz or IO-20261203-8r65, whatever it begins with;
 - sends the text as the file holds it, blocks and all, with the fields and parts it reads out of the text outside its blocks;
-- refuses the whole file, and sends nothing, where a record has an edge name it does not read, no KIND, a KIND that is no category's prefix, an edge name twice, or a line in its edges that is no edge; where two records are headed by one handle; or where a handle in an edge or a text heads no record of the file;
+- refuses the whole file, and sends nothing, where a record has an edge name it does not read, no KIND, a KIND that is no category's prefix, an edge name twice, or a line in its edges that is no edge; where two records are headed by one handle; where a handle in an edge or a text heads no record of the file; or where a record has KIND F or UW, since features and user workflows are no longer drafted, pointing at its :KIND: line;
 - points each refusal at its place: the file's path, a colon and the number of the line, counted from 1.
 
 Example, a new term:
@@ -196,6 +192,15 @@ Example, refused:
 
 USE is no edge name recs-db reads, so it refuses the file, pointing at the line of :USE:, rather than send a term with no edge to ?quote.
 
+Example, a feature, refused:
+
+    * ?export Export takes a saved filter
+    :PROPERTIES:
+    :KIND: F
+    :END:
+
+recs-db refuses the file, pointing at the line of :KIND: F: a feature is no longer drafted, and what it would say goes into records of other kinds.
+
 Example, a UI record whose text holds HTML in a block:
 
     * ?review-screen The review screen
@@ -222,7 +227,7 @@ Grammar (ABNF, RFC 5234), for the text of a record whose KIND is UC. h2 is "** "
     uc-text       = 1*section
     section       = h2 section-name LF body
     section-name  = "Primary actor" / "Scope" / "Level" / "Used by" / "Precondition"
-                    / "Minimal guarantee" / "Success guarantee"
+                    / "Trigger" / "Minimal guarantee" / "Success guarantee"
                     / "Stakeholders and interests" / "Main success scenario"
                     / "Extensions" / "Technology and data variations" / "Business rules"
     body          = *line           ; every line up to the next h2 line or the end of the text
@@ -241,6 +246,7 @@ Each field, the body of its section with its lines joined by a space and its bac
 - level: "Level". It has no default.
 - used_by: "Used by". Absent, the use case is used by none.
 - precondition: "Precondition". Absent, the use case has none.
+- trigger: "Trigger", the event that starts the use case. Absent, the use case has none.
 - minimal_guarantee: "Minimal guarantee". Absent, none.
 - success_guarantee: "Success guarantee". Absent, none.
 
@@ -266,6 +272,9 @@ Example, org:
     ** Level
     User goal
 
+    ** Trigger
+    A record keeper sends a proposal for review.
+
     ** Main success scenario
     1. The record keeper asks the agent for a proposal.
     2. The agent shows the record keeper the proposal.
@@ -274,7 +283,7 @@ Example, org:
     2a. The proposal does not stand:
         2a1. The agent says so; the use case fails.
 
-The fields actor, scope and level; Step 1, Step 2, the Extension 2a, "The proposal does not stand", and Step 2a1.
+The fields actor, scope, level and trigger, "A record keeper sends a proposal for review."; Step 1, Step 2, the Extension 2a, "The proposal does not stand", and Step 2a1.
 ```
 
 Edges: (record) cites UC-20261202-n4ej §1; (record) uses UL-20261015-0twc; (record) uses UL-20261015-aycy
@@ -647,17 +656,17 @@ Count: 2 items, both in `UI-20261202-nw1z: The reply that shows a proposal`, bot
 
 ## Dry run
 
-Re-run 2026-12-03 (UTC) for the fourth draft on a fresh throwaway store in the session's scratchpad; the standing store (served on port 4790) was not written, and afterwards still held no IO record. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` ("no refusals"). The service ran against it with `RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_STORE=<scratch>/store RECS_PORT=4797 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17697 mix run --no-halt`, started three seconds after the load so that the loader's writer lock was released, and each command ran from `recs_db/` with `RECS_SERVICE=http://127.0.0.1:4797 ./recs-db`. Replayed in order, each exit 0: `ul-abandoned.json`, change 1, change 2, each proposed and accepted; `ADR-20261015-p3cx` retired with change 3's reason; `ul-invalidated-sentence.json` and `change-the-standing-records.json`, each proposed and accepted; then `proposal-node.json` proposed and its 45 records accepted. Every projection and `check citations` (21 lines) then matched the standing store's line for line.
+Re-run 2026-12-03 (UTC) for the fifth draft on a fresh throwaway store in the session's scratchpad; the standing store (served on port 4790) was not written, and afterwards still held no IO record. Loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` ("no refusals"). The service ran against it with `RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_STORE=<scratch>/store RECS_PORT=4797 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17697 mix run --no-halt`, started three seconds after the load so that the loader's writer lock was released, and each command ran from `recs_db/` with `RECS_SERVICE=http://127.0.0.1:4797 ./recs-db`. Replayed in order, each exit 0: `ul-abandoned.json`, change 1, change 2, each proposed and accepted; `ADR-20261015-p3cx` retired with change 3's reason; `ul-invalidated-sentence.json` and `change-the-standing-records.json`, each proposed and accepted; then `proposal-node.json` proposed and its 45 records accepted. Every projection and `check citations` (21 lines) then matched the standing store's line for line.
 
 ```
 == check form io-proposal-file.json
 The change would be applied; nothing was written.
 exit 0
 == propose io-proposal-file.json
-Applied at 2026-12-03T04:38:57.395919382Z
+Applied at 2026-12-03T05:41:12.112671583Z
 exit 0
 == accept its 8
-Applied at 2026-12-03T04:38:57.596237347Z
+Applied at 2026-12-03T05:41:12.309648711Z
 exit 0
 == check citations, after
 exit 1 (21 lines)
@@ -680,7 +689,7 @@ The change would be applied; nothing was written.
 exit 0
 ```
 
-The versions are the throwaway store's. What it shows: the eight records are well formed and well joined against the standing records with the proposal-node change in them, and add no line to `check citations`; the bounded-context business rule draft still passes `check form` beside them. The service run was today's, so it shows nothing of the proposal operations, handles or the files' mapping, none of which exists yet. The service was stopped by its pid.
+The versions are the throwaway store's. The `projection IO` and `lineage` lines are the fourth draft's run; this run did not repeat them, and no title or supersession changed between the two. What it shows: the eight records are well formed and well joined against the standing records with the proposal-node change in them, and add no line to `check citations`; the bounded-context business rule draft still passes `check form` beside them. The service run was today's, so it shows nothing of the proposal operations, handles or the files' mapping, none of which exists yet. The service was stopped by its pid.
 
 ## Candidate words awaiting agreement
 
@@ -690,4 +699,4 @@ None is written into a standing record before the record keeper agrees to it.
 - The file's keywords: `#+TITLE:`, `#+PROPOSAL:`, `#+REVISES:`, `#+STATUS:`.
 - The edge names: `KIND`, `SUPERSEDES`, `CITES`, `USES`, `CALLS`, `IMPORTS` (the edges' own names), `IDENTIFIER` (over org's `ID`, which org-id reads as a link target); `BELONGS_TO` is agreed.
 - The headings `Retire` and `Remove`; `from`, for the part that holds an edge.
-- The use case's field names as the text form maps them: `actor`, `scope`, `level`, `used_by`, `precondition`, `minimal_guarantee`, `success_guarantee` (the names the records database already holds).
+- The use case's field names as the text form maps them: `actor`, `scope`, `level`, `used_by`, `precondition`, `minimal_guarantee`, `success_guarantee` (the names the records database already holds), and `trigger` (new).
