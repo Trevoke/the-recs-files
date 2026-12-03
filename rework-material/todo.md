@@ -107,6 +107,8 @@ always reaches back to the vision and the stakeholders' interests.
 
 - Service org reader (`service/lib/recs_service/org.ex`, knowledge base `one-org-text-carries-a-ui-records-*`): a column-0 "2. …" inside a src block is read as requirement 2, and a `:Status:` property key crashes it with a MatchError. Fix test-first.
 
+- A record's files (rework.org, 2026-12-03): the service keeps raster images in a directory beside the store, named by content hash; recs-db sends a file with its proposal. Needs its IO record (how a proposal file and a record name a file) and a service card; backup and clone copy the directory as a step of their own, including the plan's Task 40 backup.
+
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
   clarification and retires three records. Take it as a change of its own,
