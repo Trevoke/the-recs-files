@@ -1,0 +1,267 @@
+#+TITLE: Relate 1.2.0 stores no byte property, and relate clone copies only the store's own files
+
+*What it establishes.* Relate 1.2.0 has no byte, blob or file property type
+and no feature for files or attachments. A byte array exists only inside a
+statement: over Bolt a =bytes= parameter is returned as bytes, and storing
+it as a property is refused with =Neo.ClientError.Statement.TypeError=. The
+embedded Python client turns =bytes= into a list of integers 0-255, which
+is stored as =LIST<INTEGER>= and costs some 3.4 bytes on disk per byte. A
+file can be held as a string, base64 for instance: a 5 MiB file (6,990,508
+base64 characters) writes in 0.01 s, reads back whole, and survives
+=relate clone=. A full-text index over such a property indexes every token
+of the base64, so random fragments of it become search hits. One commit is
+capped at 64 MiB of WAL payload; a 70 MiB string is refused. Relate keeps
+the latest value of a property and no older one: each overwrite adds the
+whole value to the WAL until the store is closed or checkpointed, after
+which only the latest value is on disk. Cypher has no hash function. A
+directory store holds =manifest.json=, =nodes/= (and =relationships/=)
+Parquet shards, =wal/= and =.relate/schema/=; a directory a person adds
+inside it is left alone by writes and checkpoints, and =relate clone=
+copies none of it, to a directory or a =.rl= bundle alike.
+
+*On the sources.* Runs of Relate v1.2.0 on Linux on 2026-12-02: the =relate=
+binary of the project's =.relate/bin/=, the =relate= Python package 1.2.0
+of the project's =.venv=, and the Neo4j Python driver 6.4.1 over Bolt
+against =relate serve=, each on a throwaway store. Relate's design records
+and guides, read from https://github.com/relatedb/relate on 2026-12-02:
+ADR-0327 "The engine gains a statement-scoped byte-array value" (status
+proposed), ADR-0086 "Bounded decoding of persisted WAL, bundles, and
+Parquet", =docs/limitations.md= and =docs/guides/storage-engine.md=. The
+agent skill bundle =relate skill install= writes, read the same day. That
+Relate keeps no older versions of a store is also in
+[[./relate-numbers-each-committed-write-and-keeps-no-history-of-a-store.org][Relate numbers each committed write and keeps no history of a store]].
+What a byte copy of a store holds is in
+[[./a-copy-of-a-relate-store-is-whole-when-the-writer-takes-it-or-the-store-is-a-directory.org][A copy of a Relate store is whole when the writer takes it or the store is a directory]].
+
+* Relate's design record: a byte array lives only inside a statement
+
+ADR-0327, Decision §3:
+
+#+begin_quote
+Storing a byte array (or a list holding one) as a node or relationship
+property fails before any write with the typed `Error::TypeError` (Display
+`type error: TypeError: byte array values cannot be stored as node or
+relationship properties; they live only inside a statement (parameter to
+result)`).
+#+end_quote
+
+Its Context names persisting byte arrays as a follow-up not yet done. The
+bundled =client-wasm.md= and =client-javascript.md= say the same: a byte
+array "can never be stored as a property". =relate pull= fails on a Neo4j
+byte-array property (=pull.md=).
+
+* Over Bolt a byte array round-trips and is refused as a property
+
+#+begin_src python
+from neo4j import GraphDatabase
+import sys
+d = GraphDatabase.driver(f"bolt://127.0.0.1:{sys.argv[1]}", auth=None)
+png = bytes([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A])
+with d.session() as s:
+    r = s.run("RETURN $b AS b", b=png).single()
+    print("returned:", type(r["b"]).__name__, r["b"])
+    try:
+        s.run("CREATE (:A {b: $b})", b=png).consume(); print("stored")
+    except Exception as e: print("CREATE refused:", getattr(e, "code", type(e).__name__), "|", e.message if hasattr(e,"message") else e)
+d.close()
+#+end_src
+
+Run against =relate serve --database t2 --bolt 17611 --auth none= on a new
+directory:
+
+#+begin_example
+returned: bytes b'\x89PNG\r\n\x1a\n'
+CREATE refused: Neo.ClientError.Statement.TypeError | type error: TypeError: byte array values cannot be stored as node or relationship properties; they live only inside a statement (parameter to result)
+#+end_example
+
+* The Python client stores bytes as a list of integers, and Cypher has no byte literal
+
+#+begin_src python
+import relate, sys
+c = relate.connect(sys.argv[1])
+png = bytes([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0x00,0xFF])
+cur = c.execute("CREATE (a:A {b: $b}) RETURN valueType(a.b) AS t, size(a.b) AS n", {"b": png})
+print("bytes param stored as:", cur.fetchall()[0].to_dict())
+print("read back:", c.execute("MATCH (a:A) RETURN a.b AS b").single().b)
+for lit in ["X'89504E47'", "0x89504E47", "bytes('abc')"]:
+    try:
+        c.execute(f"RETURN {lit} AS v").fetchall(); print(lit, "-> accepted")
+    except Exception as e: print(lit, "->", type(e).__name__, str(e)[:110])
+c.close()
+#+end_src
+
+#+begin_example
+bytes param stored as: {'t': 'LIST<INTEGER NOT NULL> NOT NULL', 'n': 10}
+read back: [137, 80, 78, 71, 13, 10, 26, 10, 0, 255]
+X'89504E47' -> ProgrammingError syntax error: parse error: unexpected token "89504E47"
+  RETURN X'89504E47' AS v
+          ^
+0x89504E47 -> accepted
+bytes('abc') -> ProgrammingError syntax error: UnknownFunction: unknown function bytes()
+#+end_example
+
+=0x89504E47= is a hexadecimal integer literal, not bytes. The same holds
+for =sha256()=, =md5()= and =hash()=: each is =UnknownFunction=.
+
+* A multi-megabyte string writes, reads, searches and clones; a commit over 64 MiB is refused
+
+A 5 MiB random file, base64 encoded, on a node under a full-text index;
+then 1 MiB as a list of integers; then three overwrites of the 5 MiB
+property; then a 70 MiB string; then =relate clone=.
+
+#+begin_src python
+import relate, os, sys, time, base64, hashlib, subprocess
+RELATE = "/home/stag/src/workbench/recs-files-relatedb/.relate/bin/relate"
+os.chdir(sys.argv[1])
+def du(p): return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
+def w(c, q, p=None):
+    t = time.time(); cur = c.execute(q, p); cur.fetchall(); return cur.consume().bookmark, round(time.time() - t, 2)
+c = relate.connect("db")
+c.execute("CREATE FULLTEXT INDEX ft FOR (n:Shot) ON EACH [n.text, n.png64]").fetchall()
+raw = os.urandom(5 * 1024 * 1024)
+b64 = base64.b64encode(raw).decode()
+print("png64 chars:", len(b64))
+print("CREATE 5 MiB as base64 string ->", w(c, "CREATE (:Shot {id: 'S-1', text: 'login screen wireframe', png64: $p})", {"p": b64}), "store bytes:", du("db"))
+r = c.execute("MATCH (s:Shot {id:'S-1'}) RETURN s.png64 AS p").single().p
+print("read back equal:", hashlib.sha256(base64.b64decode(r)).hexdigest() == hashlib.sha256(raw).hexdigest())
+for term in ["wireframe", b64[100:108]]:
+    t = time.time()
+    rows = c.execute("MATCH (s:Shot) SEARCH s IN (FULLTEXT INDEX ft FOR $q LIMIT 5) RETURN s.id AS id", {"q": term}).fetchall()
+    print(f"fulltext {term!r}:", [x.id for x in rows], round(time.time() - t, 2), "s")
+t = time.time()
+try:
+    rows = c.execute("CREATE (:Bytes {b: $b})", {"b": raw[:1024*1024]}).fetchall(); print("1 MiB as list of ints ->", round(time.time()-t,2), "s")
+except Exception as e: print("1 MiB as list of ints ->", type(e).__name__, str(e)[:160])
+for i in range(3):
+    print(f"overwrite {i+1} ->", w(c, "MATCH (s:Shot {id:'S-1'}) SET s.png64 = $p", {"p": base64.b64encode(os.urandom(5*1024*1024)).decode()}), "store bytes:", du("db"))
+big = "x" * (70 * 1024 * 1024)
+try: print("70 MiB string ->", w(c, "CREATE (:Shot {id:'S-2', png64: $p})", {"p": big}))
+except Exception as e: print("70 MiB string ->", type(e).__name__, str(e)[:200])
+c.close()
+print("after close, store bytes:", du("db"))
+for root, dirs, files in os.walk("db"): print("  ", root, sorted(files)[:6])
+t = time.time(); out = subprocess.run([RELATE, "clone", "db", "db-clone"], capture_output=True, text=True)
+print("clone exit", out.returncode, round(time.time()-t,2), "s, clone bytes:", du("db-clone"), out.stderr.strip()[:200])
+c = relate.connect("db-clone", read_only=True)
+print("clone holds S-1 png64 of", c.execute("MATCH (s:Shot {id:'S-1'}) RETURN size(s.png64) AS n").single().n, "chars;", c.execute("MATCH (n) RETURN count(n) AS n").single().n, "nodes")
+c.close()
+#+end_src
+
+#+begin_example
+png64 chars: 6990508
+CREATE 5 MiB as base64 string -> ('relate:2', 0.01) store bytes: 6991219
+read back equal: True
+fulltext 'wireframe': ['S-1'] 0.07 s
+fulltext 'r4ltraMb': [] 0.07 s
+1 MiB as list of ints -> 0.14 s
+overwrite 1 -> ('relate:4', 0.02) store bytes: 34502279
+overwrite 2 -> ('relate:5', 0.01) store bytes: 41492898
+overwrite 3 -> ('relate:6', 0.01) store bytes: 48483517
+70 MiB string -> DataError This statement tried to commit a single WAL record of at least 70 MiB. This is a safety limit protecting against memory exhaustion — the per-commit WAL payload cap is 64 MiB (ADR-0086); commit the dat
+after close, store bytes: 10379075
+   db ['.cypherlite.lock', '.cypherlite.writer', 'manifest.json']
+   db/.relate []
+   db/.relate/schema ['schema.cypher']
+   db/nodes ['0-262144-3dab9f6c8b56072a73ecbe68f43b229f.parquet']
+   db/wal ['.cypherlite.lock', '.cypherlite.writer', '00000002.log']
+clone exit 0 0.62 s, clone bytes: 10379075
+clone holds S-1 png64 of 6990508 chars; 2 nodes
+#+end_example
+
+The 64 MiB cap is ADR-0086 §1, on one WAL frame; a node's row in a Parquet
+shard is capped at 384 MiB. The 4 MiB cap of =docs/limitations.md= is on
+query text, which a parameter does not count against. The whole graph is
+held in memory (=docs/limitations.md=, "The working set must fit in
+memory").
+
+* A full-text index splits base64 into tokens and finds each whole token
+
+The search for =r4ltraMb= above took eight characters from the middle of a
+token and found nothing. A whole token, cut out at the characters that are
+not letters or digits, is found:
+
+#+begin_src python
+import relate, os, sys, time, base64, re
+os.chdir(sys.argv[1])
+def du(p): return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
+c = relate.connect("db")
+c.execute("CREATE FULLTEXT INDEX ft FOR (n:Shot) ON EACH [n.text, n.png64]").fetchall()
+b64 = base64.b64encode(os.urandom(5 * 1024 * 1024)).decode()
+c.execute("CREATE (:Shot {id: 'S-1', text: 'login screen wireframe', png64: $p})", {"p": b64}).fetchall()
+tok = next(t for t in re.split(r"[^A-Za-z0-9]+", b64)[1:] if 6 <= len(t) <= 12)
+t = time.time()
+rows = c.execute("MATCH (s:Shot) SEARCH s IN (FULLTEXT INDEX ft FOR $q LIMIT 5) RETURN s.id AS id", {"q": tok}).fetchall()
+print(f"fulltext on a whole base64 token {tok!r}:", [x.id for x in rows], round(time.time()-t, 2), "s")
+c.close(); print("one 5 MiB base64 node, closed:", du("db"), "bytes")
+c = relate.connect("db")
+c.execute("CREATE (:Bytes {b: $b})", {"b": os.urandom(1024 * 1024)}).fetchall()
+c.close(); print("plus 1 MiB as a list of ints, closed:", du("db"), "bytes")
+c = relate.connect("db")
+for i in range(3):
+    c.execute("MATCH (s:Shot {id:'S-1'}) SET s.png64 = $p", {"p": base64.b64encode(os.urandom(5*1024*1024)).decode()}).fetchall()
+    print(f"  overwrite {i+1}, open: wal bytes", du("db/wal"), "store bytes", du("db"))
+c.close(); print("after 3 overwrites, closed:", du("db"), "bytes")
+t = time.time(); c = relate.connect("db"); n = c.execute("MATCH (n) RETURN count(n) AS n").single().n; print("reopen", round(time.time()-t, 2), "s,", n, "nodes"); c.close()
+#+end_src
+
+#+begin_example
+fulltext on a whole base64 token 'ioQtVDVjdPm': ['S-1'] 0.09 s
+one 5 MiB base64 node, closed: 6994294 bytes
+plus 1 MiB as a list of ints, closed: 10380380 bytes
+  overwrite 1, open: wal bytes 6990650 store bytes 17370999
+  overwrite 2, open: wal bytes 13981269 store bytes 24361618
+  overwrite 3, open: wal bytes 20971888 store bytes 31352237
+after 3 overwrites, closed: 10380386 bytes
+reopen 0.53 s, 2 nodes
+#+end_example
+
+1 MiB as a list of integers adds 3,386,086 bytes. Each overwrite adds the
+whole new value to the WAL; at close the checkpoint keeps the latest value
+only, and the store is the size it was before the overwrites.
+
+* relate clone copies a store's own files and nothing a person put in it
+
+A file put in a directory inside a directory store, and one in a directory
+beside it; the node holds the file's path and hash as strings.
+
+#+begin_src sh
+R=/home/stag/src/workbench/recs-files-relatedb/.relate/bin/relate
+$R --database store -c "CREATE (:Shot {id:'S-1', sha256:'ab12', path:'files/ab12.png'})" >/dev/null
+mkdir -p store/files beside-files && head -c 1000 /dev/urandom > store/files/ab12.png && head -c 1000 /dev/urandom > beside-files/ab12.png
+echo "== store tree"; find store -type f | sort
+$R clone store clone-dir; $R clone store clone.rl
+echo "== clone-dir tree"; find clone-dir -type f | sort
+ls -la clone.rl; $R --database clone.rl --read-only -c "MATCH (n:Shot) RETURN n.id AS id, n.path AS path"
+for i in 1 2 3; do $R --database store --checkpoint-interval-secs 1 -c "CREATE (:Shot {id:'S-$i$i'})" >/dev/null; done; find store/files -type f
+#+end_src
+
+#+begin_example
+== store tree
+store/.cypherlite.lock
+store/.cypherlite.writer
+store/files/ab12.png
+store/manifest.json
+store/nodes/0-262144-402cdc783d358a7a4af26f2b89d5c7bf.parquet
+store/.relate/schema/schema.cypher
+store/wal/00000002.log
+store/wal/.cypherlite.lock
+store/wal/.cypherlite.writer
+== clone-dir tree
+clone-dir/.cypherlite.lock
+clone-dir/.cypherlite.writer
+clone-dir/manifest.json
+clone-dir/nodes/0-262144-322085a5792c4124406836da67ea8603.parquet
+clone-dir/.relate/schema/schema.cypher
+clone-dir/wal/00000001.log
+clone-dir/wal/.cypherlite.lock
+clone-dir/wal/.cypherlite.writer
+-rw------- 1 stag users 28672 Dec  2 23:00 clone.rl
+rows[1]{id,path}:
+  S-1,files/ab12.png
+store/files/ab12.png
+#+end_example
+
+The store opens and writes with =files/= inside it, and three writes with
+checkpoints leave it in place. Neither clone holds =files/ab12.png=; the
+=.rl= clone holds the node and its path. Timing lines of the CLI output are
+left out above.
