@@ -89,14 +89,14 @@ The plan's two questions are answered in `rework.org` (2026-12-02, commits c3e3a
 
 So the service only refuses a term with no bounded context (Task 43), switched on once the migration has linked every standing term. It never links a term to a bounded context and never writes Core domain.
 
+The service refuses a proposal whose records break `A record cites only its own category and the categories its category points to` or `No chain of citations leads back to the record it starts from`, naming the rule and the edge, and checks only the proposal's records, never the whole store (`rework.org`, record keeper, 2026-12-03, over reporting the break at review). Tasks 23 and 24 build them so.
+
 ## Also open (one line each; not framed)
 
 - `Agree to a proposal §6` read as written lists the agreed proposal's own successors among the standing records that supersede what it superseded; Task 25 builds it as written.
 - recs-db's printed lines have no UI record, though `rework.org` ("Placement between UI and SG") makes a CLI command's output a screen; the plan keeps them to identifiers, titles, versions and rule rows.
 - `retire` takes `--title` and refuses to send without one, as `A proposal has a title §2` refuses a proposal under no title; the design's default title ("Retire " and the record's title) is not built.
 - The org loader (`mix recs.load_org`) writes the identifiers drafted in `docs/`, which `ADR-20261202-00dr §Decision` rules out; Task 16 removes it.
-- No record says the recs files refuse a proposal that breaks `A record cites only its own category and the categories its category points to` or `No chain of citations leads back to the record it starts from` (the direction repair draft, "To confirm": "no write rule is decided"); Tasks 23 and 24 build them as write rules at `rework-material/todo.md`'s direction (2026-12-03).
-- Whether the two rules hold the standing records too, store-wide, or only the records of the proposal being written: no record says. Tasks 23 and 24 check only the proposal's records, as every write rule here does; held store-wide they would refuse every change while the features and user workflows `ADR-20261203-2nmq §Consequences` leaves in place stand.
 - `BR-20261203-f00j` and `BR-20261203-0zhs` say "cites, uses, calls, imports or belongs to" where the term is now `Edge`; rewording them is a change of its own (`rework-material/todo.md`). The plan says "edge".
 - The design's rules `accepted_whole`, `abandoned_whole`, `removed_record_abandoned` and `number_drawn` check only what the writer itself writes; this plan tests that behaviour in the writer instead and builds no rule for them.
 
