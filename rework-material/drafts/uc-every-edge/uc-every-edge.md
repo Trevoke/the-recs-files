@@ -5,12 +5,13 @@ Draft, 2026-12-04, of one decision (record keeper, 2026-12-04, `rework.org`, com
 Two further agreements shape this draft:
 - **A successor for every record with an edge (2026-12-04).** Each such record takes a successor even where the proposal invalidates no sentence in it. The record keeper's words: "if you supersede a use case B that is being used by another use case A, then you have to have a successor to use case A, if only to update the link. What you do have to do absolutely is examine use case A to determine whether it needs to be changed more substantially or not (this should be done as part of the proposal when we explore the potential impact of the update)". This is a consequence of the decision, so it belongs in this proposal.
 - **The operation lives once, in the subfunction (2026-12-04).** The record keeper agreed that `UC-20261203-zmam: Find the sentences a proposal invalidates` takes a successor titled "Find what a proposal changes" (level Subfunction), carrying the whole operation: the walk over every edge but supersede, the examination, the invalidated sentences and their replacements, and the successors. The use cases that call it say only that they call it.
+- **No successor for a retired record, and the replies (2026-12-04, `rework.org`, commit 5c3888a).** "A record the proposal retires takes no successor: `Find what a proposal changes` drafts none for it. The two replies that show a missing successor and a proposal cover a successor whose only change is its edge, in the same proposal."
 
 Nothing here stands: the records are in `uc-every-edge.json`, proposed and accepted only on a throwaway store. `uc-every-edge-generator.py` wrote them from the standing store of 2026-12-04 (`recs-db --json show` of each use case), with the form reader `parts.py` from `../ul-four-terms/`. `recs-db check form` of the JSON against the standing store (port 4790) passes: "The change would be applied; nothing was written."
 
 ## Reading guide
 
-- `uc-every-edge.json`: 7 records, all use cases, each the successor of one standing use case: the subfunction, five use cases reworded around it, and one repointed.
+- `uc-every-edge.json`: 9 records, each the successor of one standing record. Seven are use cases: the subfunction, five use cases reworded around it, and one repointed. Two are user interface records: the reply for a missing successor and the reply that shows a proposal.
 - This file: what is open, the successors and why, the invalidated sentences with their replacements, the candidate words, where the plan reads cites and uses only, and the dry run.
 
 ## Open
@@ -19,15 +20,13 @@ Nothing stops this draft. The wording below under Candidate words awaits agreeme
 
 How the decision is carried, in the records' own terms:
 - **The examination:** `Find what a proposal changes` §4 examines each record given at §1 and kept at §3. Following the record keeper's line on the effect graph (`rework.org`, 2026-12-03), it "follows on past a record that needs no change of its own".
-- **The update of the edge:** §7 says it ("updating that edge at the least"). `BR-20261203-5x6q §4, §5, §6: A proposal's records rest only on standing records and on one another` already refuses to accept a proposal whose record keeps an edge to a record that no longer stands.
+- **The update of the edge, and the retired record:** §7 says it, and leaves out each record the proposal retires ("updating that edge at the least"). `BR-20261203-5x6q §4, §5, §6: A proposal's records rest only on standing records and on one another` already refuses to accept a proposal whose record keeps an edge to a record that no longer stands.
 
 Also open (one line each; not framed):
-- `ADR-20261203-y5p4 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire` says "a proposal's records cite and use only standing records and one another". It is still true, but narrower than `A proposal's records rest only on standing records and on one another`. It was already open from br-proposal-edges, and is not about what rests on a superseded record.
+- `ADR-20261203-y5p4 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire` says "a proposal's records cite and use only standing records and one another". The record keeper has decided (2026-12-04) that it takes a successor saying "have edges only to", in a proposal of its own after this one.
 - `UW-20261014-wewg: Supersede a record` (success guarantee, §5), `UW-20261014-zb7e: Retire a record` (success guarantee, §2, §5) and `F-20261027-v2mt §1, §3, §6: A sweep repoints or removes citations, and leaves plans as written` say "every citation of" the record. They are still true of the file-based records they were written for, which hold no calls or imports, and narrower than the decision.
+- The paragraph of `The reply that shows a proposal` for a proposal shown again after a revision names only a successor added for an invalidated sentence, not one added only to update an edge. It stays true, and is narrower.
 - `Agree to a proposal §6` read as written lists the agreed proposal's own successors among the standing records with an edge to what it superseded (a supersede edge). The successor keeps that, as the old wording did ("supersedes"); the plan's Also open already notes it.
-- `UI-20261203-kqgc: The reply that tells the record keeper an invalidated sentence has no successor` presents `Validate a proposal against the standing records` 2a1 where a sentence is invalidated. It says nothing of a missing successor for a record whose only change is its edge. The UI catches up after the use case (`rework.org`, 2026-11-27).
-- `UI-20261203-2qxr: The reply that shows a proposal` lists the invalidated sentences and their successors. It does not say how a successor that only updates an edge is shown. It stays true, and is narrower.
-- A proposal that retires two records, one with an edge to the other, is handed a successor for the first by §7, which a retired record cannot take. The old step 5 had the same gap for a retired record holding an invalidated sentence.
 
 ## The successors
 
@@ -36,12 +35,14 @@ Also open (one line each; not framed):
 | UC-20261203-zmam Find the sentences a proposal invalidates | UC-20261204-bmvj Find what a proposal changes | The decision and the agreed shape. New title. 1 walks every edge but supersede (USES `Edge` in place of `Citation`). New 4 examines and follows on (USES `Agent`, `Record`, `Edge`). Old 4 and 5 become 5 and 6, and 4a becomes 5a, which now continues at 7. New 7 drafts the successors (USES `Agent`, `Successor`, `Record`, `Edge`, `Proposal`, `Superseded`, `Retired`, `Invalidated sentence`). The Business rules line moves from 4 to 5. |
 | UC-20261203-sk57 Create a proposal | UC-20261204-9g0x | 5 calls the subfunction by its new title. 6 proposes "each successor drafted at 5" (drops its USES `Invalidated sentence`). The success guarantee says "each record it changes". |
 | UC-20261203-g2mb Revise a proposal | UC-20261204-xg7w | As Create: 3 calls the subfunction by its new title; 4 revises "with each successor drafted at 3" (drops its USES `Invalidated sentence`); the success guarantee says "each record they change". Repointed: 4a2 calls `Validate a proposal against the standing records`' successor. |
-| UC-20261203-ym03 Validate a proposal against the standing records | UC-20261204-hwtm | 2 calls the subfunction by its new title and validates that the proposal holds each successor drafted (drops its USES `Invalidated sentence`). One extension: 2a, a drafted successor missing from the proposal (USES `Successor`, `Proposal` in place of `Invalidated sentence`); 2a1 names the record and each sentence invalidated in it, and keeps its CITES edge to `UI-20261203-kqgc`. |
-| UC-20261203-k2yq Review a proposal | UC-20261204-esee | The decision: 3a1 calls the subfunction in place of describing the walk (CALLS it, USES `Agent`, `Proposal`; drops `Record`, `Citation`). 3a2 stays. Repointed: 2 calls `Validate a proposal against the standing records`' successor, 4 `Agree to a proposal`'s, 4a `Revise a proposal`'s. |
-| UC-20261203-1g6y Agree to a proposal | UC-20261204-fbfk | The decision: 6 and 6a say "has, or holds a record that has, an edge to", a report after agreement, not a call. 6 trades its USES edge to `UL-20261015-aycy: Citation` for one to `UL-20261203-40yg: Edge`; 6a adds one to `Edge`. Repointed: 4 calls `Validate a proposal against the standing records`' successor; 3a, 4a1, 5b2 and 5c3 call `Revise a proposal`'s. |
+| UC-20261203-ym03 Validate a proposal against the standing records | UC-20261204-hwtm | 2 calls the subfunction by its new title and validates that the proposal holds each successor drafted (drops its USES `Invalidated sentence`). One extension: 2a, a drafted successor missing from the proposal (USES `Successor`, `Proposal` in place of `Invalidated sentence`); 2a1 names the record and each sentence invalidated in it, and cites `UI-20261204-2fg0`, the successor of `UI-20261203-kqgc`. |
+| UC-20261203-k2yq Review a proposal | UC-20261204-esee | The decision: 3a1 calls the subfunction in place of describing the walk (CALLS it, USES `Agent`, `Proposal`; drops `Record`, `Citation`). 3a2 stays. Repointed: 2 calls `Validate a proposal against the standing records`' successor, 4 `Agree to a proposal`'s, 4a `Revise a proposal`'s; 3 cites `The reply that shows a proposal`'s. |
+| UC-20261203-1g6y Agree to a proposal | UC-20261204-fbfk | The decision: 6 and 6a say "has, or holds a record that has, an edge to", a report after agreement, not a call. 6 trades its USES edge to `UL-20261015-aycy: Citation` for one to `UL-20261203-40yg: Edge`; 6a adds one to `Edge`. Repointed: 4 calls `Validate a proposal against the standing records`' successor; 3a, 4a1, 5b2 and 5c3 call `Revise a proposal`'s; 2 cites `The reply that shows a proposal`'s. |
+| UI-20261203-kqgc The reply that tells the record keeper an invalidated sentence has no successor | UI-20261204-2fg0 The reply that tells the record keeper a record the proposal changes has no successor (candidate) | The decision: a second case, a record the proposal changes only through its edge, with its wording and an example; the first case and its example stay. New title. USES `Edge` and `Successor` added. |
+| UI-20261203-2qxr The reply that shows a proposal | UI-20261204-p45q | The decision: one line gives each successor whose only change is its edge; the first example becomes three records, with such a successor. USES `Edge` added. |
 | UC-20261203-hf59 Change the standing records | UC-20261204-pabt | Repointed: 1, 2 and 2b1 call the successors of `Create a proposal`, `Review a proposal` and `Agree to a proposal`. Its text is unchanged: the one record here that takes a successor "if only to update the edge". |
 
-Each keeps its title (but the subfunction), its fields (but the two success guarantees), its parts and every other edge of the record it supersedes.
+Each keeps its title (but the subfunction and the missing-successor reply), its fields (but the two success guarantees), its parts and every other edge of the record it supersedes.
 
 Validate keeps one extension: once 2 validates against the subfunction's successors, a missing successor is one case, whether or not its record holds an invalidated sentence. 2a1 names the sentences where there are any.
 
@@ -52,10 +53,14 @@ The walk of the effect graph, 2026-12-04, on the standing store, with `recs-db c
 - `Agree to a proposal` is called by `Review a proposal` (4) and `Change the standing records` (2b1).
 - `Review a proposal` and `Create a proposal` are called by `Change the standing records` (2, 1).
 - `Change the standing records` is a summary use case nothing calls; the walk ends there.
-- No record of another kind has an edge to any of the seven. No proposed record is open (`projection UC --proposed`, `BR`, `UL`: none).
+- `UI-20261203-kqgc` is cited by `Validate a proposal against the standing records` (2a1) alone; `UI-20261203-2qxr` by `Agree to a proposal` (2) and `Review a proposal` (3) alone. All are in the set, so the two replies add no record to the walk.
+- No other record has an edge to any of the nine. No proposed record is open (`projection UC --proposed`, `BR`, `UL`: none).
 - A search of every standing record's text (134 records, Cypher over each record's latest status) for "cites or uses", "cite and use", "cites, uses", "supersedes or retires", "superseded or retired", "rests on", "second-order", "needs attention", "cited by", "records that cite" and "successor … invalidat" finds, besides these records, only the records under Also open and sentences about other matters.
 
-Direction and loops (queried on the throwaway store after acceptance): the seven successors' edges go to UC (CALLS, SUPERSEDES), ADR, BR, IO, UI (CITES) and UL (USES), all categories a use case points to. No chain of edges from any of the seven leads back to it.
+Direction and loops (queried on the throwaway store after acceptance):
+- The use cases' edges go to UC (CALLS, SUPERSEDES), ADR, BR, IO, UI (CITES) and UL (USES), all categories a use case points to.
+- The two replies' edges go to IO (CITES), UL (USES) and UI (SUPERSEDES), all categories a user interface record points to.
+- No chain of edges from any of the nine leads back to it.
 
 ## Invalidated sentences
 
@@ -86,7 +91,7 @@ becomes
 4. The agent examines each record given and kept, and follows the edges on past a record that needs no change of its own.
 5. The agent finds each sentence in the records examined that the proposal invalidates.
 6. The agent drafts the wording that replaces each invalidated sentence.
-7. Leaving out each edge from a record to a record it supersedes, the agent drafts a successor for each record that has an edge to a record the proposal supersedes or retires, updating that edge at the least, and for each record that holds an invalidated sentence.
+7. Leaving out each edge from a record to a record it supersedes, and each record the proposal retires, the agent drafts a successor for each record that has an edge to a record the proposal supersedes or retires, updating that edge at the least, and for each record that holds an invalidated sentence.
 ```
 (2, 3 and the replacement wording, now 6, are unchanged.)
 
@@ -199,6 +204,61 @@ becomes
 ```
 ("has an edge" keeps the supersede edge in 6 and 6a, as "supersedes" did, and a proposal's edge to a record it would retire, as "retires" did. "holds a record that has" carries what an open proposal's records cite, use, call, import or supersede.)
 
+### `UI-20261204-2fg0` (The reply that tells the record keeper a record the proposal changes has no successor; was The reply that tells the record keeper an invalidated sentence has no successor)
+
+The title:
+```
+The reply that tells the record keeper an invalidated sentence has no successor
+```
+becomes
+```
+The reply that tells the record keeper a record the proposal changes has no successor
+```
+
+After the first paragraph, which stays, a new paragraph:
+```
+Where the proposal changes the record only through its edge, the reply names the record the proposal supersedes or retires and the record whose edge links to it, each by its record name, and the edge by its kind. Say 'This proposal [supersedes or retires] [record name of the record it supersedes or retires], and holds no successor for [record name of the record whose edge links to it], which [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add a successor that updates the edge.'
+```
+and, after the example, which stays, a second example:
+```
+Example, where the proposal changes the record only through its edge:
+
+    This proposal supersedes `EX-7: Pay a fine`, and holds no successor for `EX-6: Renew a loan`, which calls it.
+    Revise the proposal to add a successor that updates the edge.
+```
+
+### `UI-20261204-p45q` (The reply that shows a proposal)
+
+After the line for a change that invalidates no sentence, a new line:
+```
+- then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'
+```
+
+The first example:
+```
+Example, for a proposal of two records, one of them a successor for an invalidated sentence:
+
+    This change proposes two records.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)
+```
+becomes
+```
+Example, for a proposal of three records, one of them a successor for an invalidated sentence and one a successor whose only change is its edge:
+
+    This change proposes three records.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)
+    `EX-15: Withdraw a book`
+```
+and, after its invalidated sentence and before "Agree, revise, defer or abandon?", a new line:
+```
+    `EX-15: Withdraw a book` changes only its edge to `EX-12: The reply that tells a librarian a book is no longer on the shelf`.
+```
+(`EX-15: Withdraw a book` keeps its title, so it carries no "(candidate)".)
+
 No other sentence is invalidated. `Change the standing records` changes no sentence.
 
 ## Candidate words awaiting agreement
@@ -207,11 +267,13 @@ None is written into a standing record before the record keeper agrees to it. "E
 - **"Leaving out each edge from a record to a record it supersedes"**, opening Find 1 and 7. It is the phrase `BR-20261203-5x6q` and `BR-20261203-6c5x: No chain of edges leads back to the record it starts from` stand with.
 - **Find 4:** "examines each record given and kept, and follows the edges on past a record that needs no change of its own". The last words are from `rework.org`'s effect-graph line.
 - **Find 5:** "in the records examined", over "given and kept".
-- **Find 7:** "drafts a successor for each record that has an edge to …, updating that edge at the least, and for each record that holds an invalidated sentence". "at the least" stands for the record keeper's "if only to update the link".
+- **Find 7:** "Leaving out … each record the proposal retires", covering both halves, over "other than one the proposal retires" after "each record", which would read on the first half alone; and "drafts a successor for each record that has an edge to …, updating that edge at the least, and for each record that holds an invalidated sentence". "at the least" stands for the record keeper's "if only to update the link".
 - **Find 5a:** "continue at 7". The alternative leaves 5a out, since 6 has nothing to draft where nothing is invalidated.
 - **Callers:** "each successor drafted at 5" (Create 6), "at 3" (Revise 4), "each successor drafted" (Validate 2), and "A successor drafted at 2 is not in the proposal" (Validate 2a). These cite the step that calls the subfunction, as `continue at 3` does elsewhere.
 - **The success guarantees:** "each record it changes" (Create) and "each record they change" (Revise), read from the agreed title "what a proposal changes". The alternative restates the two kinds of record, which the record keeper asked to keep in the subfunction alone.
 - **Validate 2a1:** "names the record it would succeed, and each sentence the proposal invalidates in that record".
+- **The missing-successor reply:** its title "The reply that tells the record keeper a record the proposal changes has no successor"; the edge-only case's wording ("This proposal [supersedes or retires] …, and holds no successor for …, which [cites, uses, calls, imports or belongs to] it.", "Revise the proposal to add a successor that updates the edge."); its example's records `EX-6: Renew a loan` and `EX-7: Pay a fine`.
+- **The reply that shows a proposal:** "[record name of the successor] changes only its edge to [record name …]"; the example's `EX-15: Withdraw a book`.
 - **Agree 6 and 6a:** "has, or holds a record that has, an edge to". The alternative, "each record of an open proposal", gives the agent records rather than the proposals the plan's Task 25 answers.
 
 ## Where the plan reads cites and uses only (not edited)
@@ -236,6 +298,7 @@ None is written into a standing record before the record keeper agrees to it. "E
   - `Review a proposal`: 2446, 2954, 3024, 3160;
   - `Validate a proposal against the standing records §1a1`: 2599.
 - The plan names `Find the sentences a proposal invalidates` nowhere.
+- The two replies: the plan names `UI-20261203-kqgc` nowhere. It cites `UI-20261203-2qxr: The reply that shows a proposal` at line 64 (the UI records the refusal rows must fill), line 135 and lines 3160 and 3194 (the path of the review file). Each is repointed to `UI-20261204-p45q` once this is accepted. No task builds the reply's new line for a successor whose only change is its edge.
 - Also open line 96 (the agreed proposal's own successors in §6) stays true of the successor.
 
 ## Dry run
@@ -248,7 +311,7 @@ Run 2026-12-04, after the redraw, on a fresh throwaway store in the session's sc
   - `ul-invalidated-sentence.json`, `change-the-standing-records.json`, `proposal-node.json`, `io-proposal-file.json`, `bc-business-rule.json`, `dd-proposal.json`, `edge-direction-repair.json`, `io-block.json`, `ul-four-terms.json`, `br-edge-wording.json`, `uc-write-rules.json`, `br-proposal-edges.json`.
 
   Every projection (UC, UI, BR, IO, DD, ADR, UL, BC, F, UW, MSG) and `check citations` (5 lines, byte for byte) then matched the standing store's.
-- **This draft:** `check form` against the standing store (4790) exit 0; on the throwaway store, `check form` exit 0, propose exit 0, accept exit 0.
+- **This draft (9 records):** `check form` against the standing store (4790) exit 0; on the throwaway store, `check form` exit 0, propose exit 0, accept exit 0.
 
 ```
 == check citations before: exit 1 (5 lines), as on 4790
@@ -293,9 +356,20 @@ UC-20261204-fbfk: Agree to a proposal, at 5c3
 -- UC-20261204-9g0x
 UC-20261204-pabt: Change the standing records, at 1
 -- UC-20261204-pabt
-== each superseded use case: no standing record cites, uses or calls it
-== loops from the seven: []
-== kinds pointed to: UC (CALLS, SUPERSEDES), ADR, BR, IO, UI (CITES), UL (USES)
+-- UI-20261204-2fg0
+UC-20261204-hwtm: Validate a proposal against the standing records, at 2a1
+-- UI-20261204-p45q
+UC-20261204-esee: Review a proposal, at 3
+UC-20261204-fbfk: Agree to a proposal, at 2
+== projection UI
+UI-20261203-0r5b: The reply that tells the record keeper why a write rule refused a change
+UI-20261203-4prr: The reply that tells the record keeper a record no longer stands
+UI-20261203-nv78: The reply that tells the record keeper the proposal is already accepted or abandoned
+UI-20261204-2fg0: The reply that tells the record keeper a record the proposal changes has no successor
+UI-20261204-p45q: The reply that shows a proposal
+== each superseded record: no standing record cites, uses or calls it
+== loops from the nine: []
+== kinds pointed to: from UC, UC (CALLS, SUPERSEDES), ADR, BR, IO, UI (CITES), UL (USES); from UI, IO (CITES), UL (USES), UI (SUPERSEDES)
 ```
 
 The service and its Relate server were stopped by pid; nothing listened on 4797 or 17697 afterwards.

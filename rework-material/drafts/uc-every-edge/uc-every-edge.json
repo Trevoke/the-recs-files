@@ -172,7 +172,7 @@
     "from": "1a"
    },
    {
-    "to": "UI-20261203-2qxr",
+    "to": "UI-20261204-p45q",
     "rel": "CITES",
     "sections": [],
     "from": "2"
@@ -671,7 +671,7 @@
     "from": "3"
    },
    {
-    "to": "UI-20261203-2qxr",
+    "to": "UI-20261204-p45q",
     "rel": "CITES",
     "sections": [],
     "from": "3"
@@ -792,7 +792,7 @@
   "id": "UC-20261204-bmvj",
   "kind": "UC",
   "title": "Find what a proposal changes",
-  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Main success scenario\n1. Leaving out each edge from a record to a record it supersedes, the recs files give the agent each record that has an edge to a record the proposal supersedes or retires, and each record that has an edge to those.\n2. The recs files give the agent a list of standing records found to be related to the proposal.\n3. The agent vets that list, keeping each record that bears on the proposal.\n4. The agent examines each record given and kept, and follows the edges on past a record that needs no change of its own.\n5. The agent finds each sentence in the records examined that the proposal invalidates.\n6. The agent drafts the wording that replaces each invalidated sentence.\n7. Leaving out each edge from a record to a record it supersedes, the agent drafts a successor for each record that has an edge to a record the proposal supersedes or retires, updating that edge at the least, and for each record that holds an invalidated sentence.\n\n** Extensions\n5a. The proposal invalidates no sentence: continue at 7.\n\n** Business rules\n- 5: `BR-20261202-zjpd: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Main success scenario\n1. Leaving out each edge from a record to a record it supersedes, the recs files give the agent each record that has an edge to a record the proposal supersedes or retires, and each record that has an edge to those.\n2. The recs files give the agent a list of standing records found to be related to the proposal.\n3. The agent vets that list, keeping each record that bears on the proposal.\n4. The agent examines each record given and kept, and follows the edges on past a record that needs no change of its own.\n5. The agent finds each sentence in the records examined that the proposal invalidates.\n6. The agent drafts the wording that replaces each invalidated sentence.\n7. Leaving out each edge from a record to a record it supersedes, and each record the proposal retires, the agent drafts a successor for each record that has an edge to a record the proposal supersedes or retires, updating that edge at the least, and for each record that holds an invalidated sentence.\n\n** Extensions\n5a. The proposal invalidates no sentence: continue at 7.\n\n** Business rules\n- 5: `BR-20261202-zjpd: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n",
   "fields": {
    "actor": "Record keeper",
    "scope": "The recs files",
@@ -832,7 +832,7 @@
    {
     "kind": "Step",
     "key": "7",
-    "text": "Leaving out each edge from a record to a record it supersedes, the agent drafts a successor for each record that has an edge to a record the proposal supersedes or retires, updating that edge at the least, and for each record that holds an invalidated sentence."
+    "text": "Leaving out each edge from a record to a record it supersedes, and each record the proposal retires, the agent drafts a successor for each record that has an edge to a record the proposal supersedes or retires, updating that edge at the least, and for each record that holds an invalidated sentence."
    },
    {
     "kind": "Extension",
@@ -1195,7 +1195,7 @@
     "from": "2"
    },
    {
-    "to": "UI-20261203-kqgc",
+    "to": "UI-20261204-2fg0",
     "rel": "CITES",
     "sections": [],
     "from": "2a1"
@@ -2067,6 +2067,102 @@
   ],
   "supersedes": [
    "UC-20261203-hf59"
+  ]
+ },
+ {
+  "id": "UI-20261204-2fg0",
+  "kind": "UI",
+  "title": "The reply that tells the record keeper a record the proposal changes has no successor",
+  "text": "The reply names the record that holds the invalidated sentence, by the citation of its record, and quotes the sentence exactly in a code block. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'\n\nWhere the proposal changes the record only through its edge, the reply names the record the proposal supersedes or retires and the record whose edge links to it, each by its record name, and the edge by its kind. Say 'This proposal [supersedes or retires] [record name of the record it supersedes or retires], and holds no successor for [record name of the record whose edge links to it], which [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add a successor that updates the edge.'\n\nEach citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.\n\nExample:\n\n    This proposal invalidates a sentence of `EX-5 §Context: Speak the library's language`, and holds no successor for it:\n    ```\n    Librarians and readers meet at the front desk.\n    ```\n    Revise the proposal to add its replacement.\n\nExample, where the proposal changes the record only through its edge:\n\n    This proposal supersedes `EX-7: Pay a fine`, and holds no successor for `EX-6: Renew a loan`, which calls it.\n    Revise the proposal to add a successor that updates the edge.\n",
+  "fields": {},
+  "parts": [],
+  "cites": [
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261028-wm45",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "UI-20261203-kqgc"
+  ]
+ },
+ {
+  "id": "UI-20261204-p45q",
+  "kind": "UI",
+  "title": "The reply that shows a proposal",
+  "text": "When the proposal is shown, the reply:\n- opens by saying what the change proposes. Say 'This change proposes [number of records].'\n- gives each proposed record by its record name;\n- then gives the path of the file recs-db wrote with the proposal and each record's text. Say 'The proposal, with each record's text, is in [path].'\n- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;\n- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records.'\n- then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'\n- marks a title or a word not yet agreed by '(candidate)' after it;\n- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'\n\nWhen the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'\n\nEach citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.\n\nExample, for a proposal of three records, one of them a successor for an invalidated sentence and one a successor whose only change is its edge:\n\n    This change proposes three records.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n    `EX-15: Withdraw a book`\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-12: The reply that tells a librarian a book is no longer on the shelf` says:\n\n        '[title] was withdrawn on [date].'\n\n    It becomes, in `EX-11: The reply that tells a librarian a book was withdrawn`:\n\n        '[title] was withdrawn on [date], because [reason].'\n\n    `EX-15: Withdraw a book` changes only its edge to `EX-12: The reply that tells a librarian a book is no longer on the shelf`.\n\n    Agree, revise, defer or abandon?\n\nExample, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, shown again after a revision added a successor:\n\n    This change also invalidates a sentence of `EX-13: The reply that tells a librarian why a loan was refused`, which was not shown before. `EX-14: The reply that tells a librarian why a loan was refused` is added to hold its replacement.\n\n    This change proposes three records.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n    `EX-14: The reply that tells a librarian why a loan was refused` (added)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-13: The reply that tells a librarian why a loan was refused` says:\n\n        'The loan was not made. Back to [citation of the step].'\n\n    It becomes, in `EX-14: The reply that tells a librarian why a loan was refused`:\n\n        'The loan was not made, and the book stays on the shelf. Back to [citation of the step].'\n\n    Agree, revise, defer or abandon?\n",
+  "fields": {},
+  "parts": [],
+  "cites": [
+   {
+    "to": "IO-20261203-7f22",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-qzvs",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261028-wm45",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "UI-20261203-2qxr"
   ]
  }
 ]
