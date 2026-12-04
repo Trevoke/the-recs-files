@@ -1,0 +1,110 @@
+[
+ {
+  "id": "BR-20261203-5ybq",
+  "kind": "BR",
+  "title": "A record has edges only to its own category and the categories its category points to",
+  "text": "Rule: A record has an edge only to a record it supersedes, a record of its own category, or a record of a category its category points to: a use case points to user interfaces, business rules, performance requirements, I/O formats, data descriptions, architectural decisions and terms; a user interface to style guides, I/O formats, data descriptions, architectural decisions and terms; a business rule to user interfaces, I/O formats, data descriptions, architectural decisions and terms; an I/O format to data descriptions, architectural decisions and terms; a data description to architectural decisions and terms; a style guide, a performance requirement and an architectural decision to terms; a term to bounded contexts; a bounded context to no other category.\n\n1. The one where a use case step cites the screen it shows\nGiven the use case \"Renew a loan\" and the user interface \"The renewal screen\" stand\nWhen Ola proposes a successor of \"Renew a loan\" whose step 3 cites \"The renewal screen\"\nThen step 3 cites \"The renewal screen\", as a use case points to user interfaces\n\n2. The one where a user interface cites the step it serves\nGiven the use case \"Renew a loan\" and the user interface \"The renewal screen\" stand\nWhen Ola proposes a successor of \"The renewal screen\" that cites step 3 of \"Renew a loan\"\nThen the citation breaks the rule, as a user interface points to no use case; step 3 of \"Renew a loan\" cites \"The renewal screen\" instead\n\n3. The one where an architectural decision cites another\nGiven the architectural decision \"Serve the catalogue over HTTP\" stands\nWhen Ola proposes an architectural decision whose context cites \"Serve the catalogue over HTTP\"\nThen the citation holds, as a record may cite its own category\n",
+  "cites": [
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-jvrn",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "fields": {},
+  "parts": [
+   {
+    "kind": "Example",
+    "key": "1",
+    "text": "The one where a use case step cites the screen it shows\nGiven the use case \"Renew a loan\" and the user interface \"The renewal screen\" stand\nWhen Ola proposes a successor of \"Renew a loan\" whose step 3 cites \"The renewal screen\"\nThen step 3 cites \"The renewal screen\", as a use case points to user interfaces"
+   },
+   {
+    "kind": "Example",
+    "key": "2",
+    "text": "The one where a user interface cites the step it serves\nGiven the use case \"Renew a loan\" and the user interface \"The renewal screen\" stand\nWhen Ola proposes a successor of \"The renewal screen\" that cites step 3 of \"Renew a loan\"\nThen the citation breaks the rule, as a user interface points to no use case; step 3 of \"Renew a loan\" cites \"The renewal screen\" instead"
+   },
+   {
+    "kind": "Example",
+    "key": "3",
+    "text": "The one where an architectural decision cites another\nGiven the architectural decision \"Serve the catalogue over HTTP\" stands\nWhen Ola proposes an architectural decision whose context cites \"Serve the catalogue over HTTP\"\nThen the citation holds, as a record may cite its own category"
+   }
+  ],
+  "supersedes": [
+   "BR-20261203-f00j"
+  ]
+ },
+ {
+  "id": "BR-20261203-6c5x",
+  "kind": "BR",
+  "title": "No chain of edges leads back to the record it starts from",
+  "text": "Rule: Leaving out each edge from a record to a record it supersedes, no record has an edge to a record from which a chain of edges leads back to it.\n\n1. The one where an I/O format cites the one that cites it\nGiven the I/O format \"The loan export\" cites the I/O format \"The date format\", and both stand\nWhen Ola proposes a successor of \"The date format\" that cites \"The loan export\"\nThen the citation breaks the rule, as \"The date format\" would lead back to itself\n\n2. The one where three decisions close a loop\nGiven the architectural decision \"Retry from one queue\" cites \"Queue jobs in Postgres\", which cites \"Run one database\", and all three stand\nWhen Ola proposes a successor of \"Run one database\" whose context cites \"Retry from one queue\"\nThen the citation breaks the rule, as \"Run one database\" would lead back to itself through the other two\n\n3. The one where two decisions cite a third\nGiven the architectural decisions \"Retry from one queue\" and \"Queue jobs in Postgres\" each cite \"Run one database\", and all three stand\nWhen Ola proposes a decision that cites both \"Retry from one queue\" and \"Queue jobs in Postgres\"\nThen the citations hold, as no chain leads back to the new decision\n",
+  "cites": [
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "fields": {},
+  "parts": [
+   {
+    "kind": "Example",
+    "key": "1",
+    "text": "The one where an I/O format cites the one that cites it\nGiven the I/O format \"The loan export\" cites the I/O format \"The date format\", and both stand\nWhen Ola proposes a successor of \"The date format\" that cites \"The loan export\"\nThen the citation breaks the rule, as \"The date format\" would lead back to itself"
+   },
+   {
+    "kind": "Example",
+    "key": "2",
+    "text": "The one where three decisions close a loop\nGiven the architectural decision \"Retry from one queue\" cites \"Queue jobs in Postgres\", which cites \"Run one database\", and all three stand\nWhen Ola proposes a successor of \"Run one database\" whose context cites \"Retry from one queue\"\nThen the citation breaks the rule, as \"Run one database\" would lead back to itself through the other two"
+   },
+   {
+    "kind": "Example",
+    "key": "3",
+    "text": "The one where two decisions cite a third\nGiven the architectural decisions \"Retry from one queue\" and \"Queue jobs in Postgres\" each cite \"Run one database\", and all three stand\nWhen Ola proposes a decision that cites both \"Retry from one queue\" and \"Queue jobs in Postgres\"\nThen the citations hold, as no chain leads back to the new decision"
+   }
+  ],
+  "supersedes": [
+   "BR-20261203-0zhs"
+  ]
+ }
+]
