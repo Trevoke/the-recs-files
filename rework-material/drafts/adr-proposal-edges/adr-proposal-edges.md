@@ -1,4 +1,6 @@
-# Proposal: a proposal's records have edges only to standing records and one another
+# Proposal: a proposal's records have edges only to standing records and one another (accepted)
+
+Accepted (record keeper, 2026-12-04) into the records database: proposed at version 2026-12-04T23:17:58.882226781Z, accepted at version 2026-12-04T23:17:59.202020323Z, the 29 records of `adr-proposal-edges.json`. `check citations` stayed at 8 lines. What follows is the draft as it was agreed.
 
 Draft, 2026-12-04, of one decision (record keeper, 2026-12-04, `rework.org` line 60): "`ADR-20261203-y5p4 §Consequences` takes a successor saying a proposal's records "have edges only to" standing records and one another, in a proposal of its own after it (record keeper, 2026-12-04, over leaving it true but narrower)", read with the decision of 2026-12-03 in the same paragraph: "A record of a proposal has edges, every kind but supersede, only to standing records and records of its own proposal", and with `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`, whose rule reads "Leaving out each edge from a record to a record it supersedes, a record of a proposal has edges only to standing records and records of its own proposal."
 
