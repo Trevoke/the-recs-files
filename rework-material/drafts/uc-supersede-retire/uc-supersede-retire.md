@@ -11,7 +11,9 @@ Nothing here stands: the records are in `uc-supersede-retire.json`, proposed and
 
 ## Open
 
-### Blocking agreement: three standing user workflows cite `Supersede a record`, and none can take a successor
+### Settled: three standing user workflows cite `Supersede a record`, and none can take a successor
+
+Settled (record keeper, 2026-12-04, `rework.org`): (a), the three citations are left stale until use cases replace those user workflows; `check citations` goes from 5 lines to 8. The question as it was put follows.
 
 We are in `UC-20261204-bmvj §7: Find what a proposal changes`, called from the draft `Supersede an accepted record` §4.
 - §7: the agent drafts a successor for each record that has an edge to a record the proposal supersedes, updating that edge at the least.
