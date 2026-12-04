@@ -1,4 +1,6 @@
-# Proposal: the direction and no-loop rules say "edge"
+# Proposal: the direction and no-loop rules say "edge" (accepted)
+
+Accepted (record keeper, 2026-12-03) into the records database, option (a) with the candidate titles: proposed at version 2026-12-04T01:18:19.412564155Z, accepted at version 2026-12-04T01:18:19.612406925Z, `BR-20261203-5ybq` and `BR-20261203-6c5x`. `check citations` stayed at 5 lines. What follows is the draft as it was agreed.
 
 Draft, 2026-12-03, of one decision: `BR-20261203-f00j: A record cites only its own category and the categories its category points to` and `BR-20261203-0zhs: No chain of citations leads back to the record it starts from` say "cites, uses, calls, imports or belongs to" (and "citations, uses, calls, imports and belongings"), and now that `UL-20261203-40yg: Edge` stands, each takes a successor that says "edge" in place of that list, with a USES edge to `Edge`. Nothing here stands: the records are in `br-edge-wording.json`, proposed and accepted only on a throwaway store. `br-edge-wording-generator.py` wrote them from the standing store of 2026-12-03 (it reads both rules with `recs-db --json show` and takes the form reader `parts.py` from `../ul-four-terms/`).
 
