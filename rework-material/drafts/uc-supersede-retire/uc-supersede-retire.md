@@ -1,4 +1,6 @@
-# Proposal: the user goals Supersede an accepted record and Retire an accepted record supersede the two user workflows (draft)
+# Proposal: the user goals Supersede an accepted record and Retire an accepted record supersede the two user workflows (accepted)
+
+Accepted (record keeper, 2026-12-04) into the records database: proposed at version 2026-12-04T20:30:27.429217472Z, accepted at version 2026-12-04T20:30:27.694989029Z, the 7 records of `uc-supersede-retire.json`. `check citations` went from 5 lines to 8, the three user workflows citing `Supersede a record`, as agreed. What follows is the draft as it was agreed.
 
 Draft, 2026-12-04, of the first half of one decision (record keeper, 2026-12-04, `rework.org` line 60, commit 462f1c8): "`UW-20261014-wewg: Supersede a record`, `UW-20261014-zb7e: Retire a record` and `F-20261027-v2mt: A sweep repoints or removes citations, and leaves plans as written` ... stay standing until records carry them, and are then superseded, not retired: the user goals `Supersede an accepted record` and `Retire an accepted record` supersede the two user workflows, and `Find what a proposal changes` with whatever carries section repointing and code citations supersedes the sweep feature."
 
