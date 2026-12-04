@@ -1,4 +1,6 @@
-# Proposal: `Find what a proposal changes` and a business rule supersede the sweep feature (draft)
+# Proposal: `Find what a proposal changes` and a business rule supersede the sweep feature (accepted)
+
+Accepted (record keeper, 2026-12-04) into the records database: proposed at version 2026-12-04T23:05:34.012625321Z, accepted at version 2026-12-04T23:05:34.283782757Z, the 10 records of `uc-find-repoints.json`. `check citations` stayed at 8 lines. What follows is the draft as it was agreed.
 
 Draft, 2026-12-04, of the second half of one decision (record keeper, 2026-12-04, `rework.org` line 60, commits 959ed3d and 8c531a4): "the user goals `Supersede an accepted record` and `Retire an accepted record` supersede the two user workflows, and `Find what a proposal changes` with whatever carries section repointing and code citations supersedes the sweep feature", narrowed by 8c531a4: "A proposal neither finds nor changes the realization ... So the sweep feature's citations outside the records (`F-20261027-v2mt §1, §3, §5, §6`) are not carried by `Find what a proposal changes`". The first half is `uc-supersede-retire/`, accepted.
 
