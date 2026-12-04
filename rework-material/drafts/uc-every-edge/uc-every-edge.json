@@ -526,7 +526,7 @@
   "id": "UC-20261204-esee",
   "kind": "UC",
   "title": "Review a proposal",
-  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal.\n2. The agent _validates the proposal against the standing records_.\n3. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper _agrees to the proposal_.\n\n** Extensions\n2a. The proposal does not hold against the standing records: the agent shows the record keeper what it found; continue at 3.\n3a. The record keeper asks for a record's second-order effects:\n    3a1. Leaving out each edge from a record to a record it supersedes, the recs files give the agent each record that has an edge to it, and each record that has an edge to those.\n    3a2. The agent shows the record keeper what changes because of it, and what changes because of that; continue at 4.\n4a. The record keeper _revises the proposal_; back to 2.\n4b. The record keeper _abandons the proposal_; the use case succeeds.\n4c. The record keeper defers: the use case succeeds; the proposal stays open.\n4d. The proposal does not stand: the use case succeeds.\n",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal.\n2. The agent _validates the proposal against the standing records_.\n3. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper _agrees to the proposal_.\n\n** Extensions\n2a. The proposal does not hold against the standing records: the agent shows the record keeper what it found; continue at 3.\n3a. The record keeper asks for a record's second-order effects:\n    3a1. The agent _finds what the proposal changes_.\n    3a2. The agent shows the record keeper what changes because of it, and what changes because of that; continue at 4.\n4a. The record keeper _revises the proposal_; back to 2.\n4b. The record keeper _abandons the proposal_; the use case succeeds.\n4c. The record keeper defers: the use case succeeds; the proposal stays open.\n4d. The proposal does not stand: the use case succeeds.\n",
   "fields": {
    "actor": "Record keeper",
    "scope": "The recs files",
@@ -581,7 +581,7 @@
    {
     "kind": "Step",
     "key": "3a1",
-    "text": "Leaving out each edge from a record to a record it supersedes, the recs files give the agent each record that has an edge to it, and each record that has an edge to those."
+    "text": "The agent _finds what the proposal changes_."
    },
    {
     "kind": "Step",
@@ -701,12 +701,6 @@
     "from": "3a"
    },
    {
-    "to": "UL-20261015-0twc",
-    "rel": "USES",
-    "sections": [],
-    "from": "3a1"
-   },
-   {
     "to": "UL-20261202-zd85",
     "rel": "USES",
     "sections": [],
@@ -778,7 +772,13 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UC-20261204-bmvj",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261202-za86",
     "rel": "USES",
     "sections": [],
     "from": "3a1"
@@ -791,8 +791,8 @@
  {
   "id": "UC-20261204-bmvj",
   "kind": "UC",
-  "title": "Find the sentences a proposal invalidates",
-  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Main success scenario\n1. Leaving out each edge from a record to a record it supersedes, the recs files give the agent each record that has an edge to a record the proposal supersedes or retires, and each record that has an edge to those.\n2. The recs files give the agent a list of standing records found to be related to the proposal.\n3. The agent vets that list, keeping each record that bears on the proposal.\n4. The agent finds each sentence in the records given and kept that the proposal invalidates.\n5. The agent drafts the wording that replaces each invalidated sentence.\n\n** Extensions\n4a. The proposal invalidates no sentence: the use case succeeds.\n\n** Business rules\n- 4: `BR-20261202-zjpd: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n",
+  "title": "Find what a proposal changes",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Main success scenario\n1. Leaving out each edge from a record to a record it supersedes, the recs files give the agent each record that has an edge to a record the proposal supersedes or retires, and each record that has an edge to those.\n2. The recs files give the agent a list of standing records found to be related to the proposal.\n3. The agent vets that list, keeping each record that bears on the proposal.\n4. The agent examines each record given and kept, and follows the edges on past a record that needs no change of its own.\n5. The agent finds each sentence in the records examined that the proposal invalidates.\n6. The agent drafts the wording that replaces each invalidated sentence.\n7. Leaving out each edge from a record to a record it supersedes, the agent drafts a successor for each record that has an edge to a record the proposal supersedes or retires, updating that edge at the least, and for each record that holds an invalidated sentence.\n\n** Extensions\n5a. The proposal invalidates no sentence: continue at 7.\n\n** Business rules\n- 5: `BR-20261202-zjpd: Withdrawn records, abandoned records and plans hold no invalidated sentence`\n",
   "fields": {
    "actor": "Record keeper",
    "scope": "The recs files",
@@ -817,17 +817,27 @@
    {
     "kind": "Step",
     "key": "4",
-    "text": "The agent finds each sentence in the records given and kept that the proposal invalidates."
+    "text": "The agent examines each record given and kept, and follows the edges on past a record that needs no change of its own."
    },
    {
     "kind": "Step",
     "key": "5",
+    "text": "The agent finds each sentence in the records examined that the proposal invalidates."
+   },
+   {
+    "kind": "Step",
+    "key": "6",
     "text": "The agent drafts the wording that replaces each invalidated sentence."
    },
    {
+    "kind": "Step",
+    "key": "7",
+    "text": "Leaving out each edge from a record to a record it supersedes, the agent drafts a successor for each record that has an edge to a record the proposal supersedes or retires, updating that edge at the least, and for each record that holds an invalidated sentence."
+   },
+   {
     "kind": "Extension",
-    "key": "4a",
-    "text": "The proposal invalidates no sentence: the use case succeeds."
+    "key": "5a",
+    "text": "The proposal invalidates no sentence: continue at 7."
    }
   ],
   "cites": [
@@ -901,46 +911,22 @@
     "to": "BR-20261202-zjpd",
     "rel": "CITES",
     "sections": [],
-    "from": "4"
+    "from": "5"
    },
    {
     "to": "UL-20261015-0twc",
     "rel": "USES",
     "sections": [],
-    "from": "4"
+    "from": "5"
    },
    {
     "to": "UL-20261128-yyb8",
     "rel": "USES",
     "sections": [],
-    "from": "4"
+    "from": "5"
    },
    {
     "to": "UL-20261202-za86",
-    "rel": "USES",
-    "sections": [],
-    "from": "4"
-   },
-   {
-    "to": "UL-20261202-zd85",
-    "rel": "USES",
-    "sections": [],
-    "from": "4"
-   },
-   {
-    "to": "UL-20261128-yyb8",
-    "rel": "USES",
-    "sections": [],
-    "from": "4a"
-   },
-   {
-    "to": "UL-20261202-za86",
-    "rel": "USES",
-    "sections": [],
-    "from": "4a"
-   },
-   {
-    "to": "UL-20261128-yyb8",
     "rel": "USES",
     "sections": [],
     "from": "5"
@@ -950,6 +936,30 @@
     "rel": "USES",
     "sections": [],
     "from": "5"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
    },
    {
     "to": "UL-20261128-h0vf",
@@ -961,6 +971,72 @@
     "rel": "USES",
     "sections": [],
     "from": "1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
    }
   ],
   "supersedes": [
@@ -971,7 +1047,7 @@
   "id": "UC-20261204-hwtm",
   "kind": "UC",
   "title": "Validate a proposal against the standing records",
-  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Precondition\nThe proposal is open.\n\n** Main success scenario\n1. The agent validates that each record the proposal supersedes or retires still stands.\n2. The agent _finds the sentences the proposal invalidates_, validating that the proposal holds a successor for each record that holds one and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires.\n\n** Extensions\n1a. A record the proposal supersedes or retires no longer stands:\n    1a1. The agent names the record and the change that took it out of standing.\n    1a2. The agent validates that no standing record already decides what the proposal records; the use case fails.\n2a. A sentence the proposal invalidates has no successor in it:\n    2a1. The agent names the invalidated sentence and the record that holds it; the use case fails.\n2b. Leaving out each edge from a record to a record it supersedes, a record that has an edge to a record the proposal supersedes or retires has no successor in it:\n    2b1. The agent names the record and the edge; the use case fails.\n\n** Business rules\n- 1a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 1a2: `BR-20261128-5hxk: Only standing records count in a decision`\n",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Precondition\nThe proposal is open.\n\n** Main success scenario\n1. The agent validates that each record the proposal supersedes or retires still stands.\n2. The agent _finds what the proposal changes_, validating that the proposal holds each successor drafted.\n\n** Extensions\n1a. A record the proposal supersedes or retires no longer stands:\n    1a1. The agent names the record and the change that took it out of standing.\n    1a2. The agent validates that no standing record already decides what the proposal records; the use case fails.\n2a. A successor drafted at 2 is not in the proposal:\n    2a1. The agent names the record it would succeed, and each sentence the proposal invalidates in that record; the use case fails.\n\n** Business rules\n- 1a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 1a2: `BR-20261128-5hxk: Only standing records count in a decision`\n",
   "fields": {
    "actor": "Record keeper",
    "scope": "The recs files",
@@ -987,7 +1063,7 @@
    {
     "kind": "Step",
     "key": "2",
-    "text": "The agent _finds the sentences the proposal invalidates_, validating that the proposal holds a successor for each record that holds one and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires."
+    "text": "The agent _finds what the proposal changes_, validating that the proposal holds each successor drafted."
    },
    {
     "kind": "Extension",
@@ -1007,22 +1083,12 @@
    {
     "kind": "Extension",
     "key": "2a",
-    "text": "A sentence the proposal invalidates has no successor in it"
+    "text": "A successor drafted at 2 is not in the proposal"
    },
    {
     "kind": "Step",
     "key": "2a1",
-    "text": "The agent names the invalidated sentence and the record that holds it; the use case fails."
-   },
-   {
-    "kind": "Extension",
-    "key": "2b",
-    "text": "Leaving out each edge from a record to a record it supersedes, a record that has an edge to a record the proposal supersedes or retires has no successor in it"
-   },
-   {
-    "kind": "Step",
-    "key": "2b1",
-    "text": "The agent names the record and the edge; the use case fails."
+    "text": "The agent names the record it would succeed, and each sentence the proposal invalidates in that record; the use case fails."
    }
   ],
   "cites": [
@@ -1117,12 +1183,6 @@
     "from": "2"
    },
    {
-    "to": "UL-20261128-yyb8",
-    "rel": "USES",
-    "sections": [],
-    "from": "2"
-   },
-   {
     "to": "UL-20261202-za86",
     "rel": "USES",
     "sections": [],
@@ -1133,12 +1193,6 @@
     "rel": "USES",
     "sections": [],
     "from": "2"
-   },
-   {
-    "to": "UL-20261128-yyb8",
-    "rel": "USES",
-    "sections": [],
-    "from": "2a"
    },
    {
     "to": "UI-20261203-kqgc",
@@ -1170,52 +1224,16 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261015-5wrg",
     "rel": "USES",
     "sections": [],
-    "from": "2"
-   },
-   {
-    "to": "UL-20261015-0twc",
-    "rel": "USES",
-    "sections": [],
-    "from": "2b"
-   },
-   {
-    "to": "UL-20261203-40yg",
-    "rel": "USES",
-    "sections": [],
-    "from": "2b"
+    "from": "2a"
    },
    {
     "to": "UL-20261202-za86",
     "rel": "USES",
     "sections": [],
-    "from": "2b"
-   },
-   {
-    "to": "UL-20261015-5wrg",
-    "rel": "USES",
-    "sections": [],
-    "from": "2b"
-   },
-   {
-    "to": "UL-20261202-zd85",
-    "rel": "USES",
-    "sections": [],
-    "from": "2b1"
-   },
-   {
-    "to": "UL-20261015-0twc",
-    "rel": "USES",
-    "sections": [],
-    "from": "2b1"
-   },
-   {
-    "to": "UL-20261203-40yg",
-    "rel": "USES",
-    "sections": [],
-    "from": "2b1"
+    "from": "2a"
    }
   ],
   "supersedes": [
@@ -1226,14 +1244,14 @@
   "id": "UC-20261204-xg7w",
   "kind": "UC",
   "title": "Revise a proposal",
-  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal holds the revised records, with a successor proposed for each record that holds a sentence they invalidate and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.\n\n** Main success scenario\n1. The record keeper tells the agent what to change in the proposal.\n2. The agent _drafts a record in its category's form_ for each record the record keeper changes.\n3. The agent _finds the sentences the proposal now invalidates_.\n4. The agent revises the proposal, with a successor for each record that holds an invalidated sentence and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires.\n\n** Extensions\n4a. A record the proposal supersedes or retires no longer stands:\n    4a1. The recs files refuse the revision.\n    4a2. The agent _validates the proposal against the standing records_; back to 1.\n4b. A write rule refuses the revision:\n    4b1. The agent tells the record keeper each rule that refused it and what it found; back to 2.\n4c. The revision removes a record from the proposal: the recs files mark that record Abandoned; the use case succeeds.\n\n** Business rules\n- 4a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 4b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n- 4c: `BR-20261203-phz1: A record a revision removes from its proposal is abandoned`\n",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal holds the revised records, with a successor proposed for each record they change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.\n\n** Main success scenario\n1. The record keeper tells the agent what to change in the proposal.\n2. The agent _drafts a record in its category's form_ for each record the record keeper changes.\n3. The agent _finds what the proposal now changes_.\n4. The agent revises the proposal, with each successor drafted at 3.\n\n** Extensions\n4a. A record the proposal supersedes or retires no longer stands:\n    4a1. The recs files refuse the revision.\n    4a2. The agent _validates the proposal against the standing records_; back to 1.\n4b. A write rule refuses the revision:\n    4b1. The agent tells the record keeper each rule that refused it and what it found; back to 2.\n4c. The revision removes a record from the proposal: the recs files mark that record Abandoned; the use case succeeds.\n\n** Business rules\n- 4a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 4b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n- 4c: `BR-20261203-phz1: A record a revision removes from its proposal is abandoned`\n",
   "fields": {
    "actor": "Record keeper",
    "scope": "The recs files",
    "level": "User goal",
    "precondition": "The proposal is open.",
    "minimal_guarantee": "The standing records are as they were.",
-   "success_guarantee": "The proposal holds the revised records, with a successor proposed for each record that holds a sentence they invalidate and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires."
+   "success_guarantee": "The proposal holds the revised records, with a successor proposed for each record they change."
   },
   "parts": [
    {
@@ -1255,12 +1273,12 @@
    {
     "kind": "Step",
     "key": "3",
-    "text": "The agent _finds the sentences the proposal now invalidates_."
+    "text": "The agent _finds what the proposal now changes_."
    },
    {
     "kind": "Step",
     "key": "4",
-    "text": "The agent revises the proposal, with a successor for each record that holds an invalidated sentence and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires."
+    "text": "The agent revises the proposal, with each successor drafted at 3."
    },
    {
     "kind": "Extension",
@@ -1368,12 +1386,6 @@
    },
    {
     "to": "UL-20261015-5wrg",
-    "rel": "USES",
-    "sections": [],
-    "from": "4"
-   },
-   {
-    "to": "UL-20261128-yyb8",
     "rel": "USES",
     "sections": [],
     "from": "4"
@@ -1496,17 +1508,6 @@
     "to": "UL-20261128-h0vf",
     "rel": "USES",
     "sections": []
-   },
-   {
-    "to": "UL-20261203-40yg",
-    "rel": "USES",
-    "sections": [],
-    "from": "4"
-   },
-   {
-    "to": "UL-20261203-40yg",
-    "rel": "USES",
-    "sections": []
    }
   ],
   "supersedes": [
@@ -1517,13 +1518,13 @@
   "id": "UC-20261204-9g0x",
   "kind": "UC",
   "title": "Create a proposal",
-  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the record proposed, with a successor proposed for each record that holds a sentence it invalidates and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires.\n\n** Stakeholders and interests\n- i1. Record keeper – wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the agent what is to be recorded.\n2. The agent places it in a category by the placement tests.\n3. The agent validates that no standing record already decides it.\n4. The agent _drafts the record in its category's form_.\n5. The agent _finds the sentences the proposal invalidates_.\n6. The agent proposes the record, with a successor for each record that holds an invalidated sentence and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires.\n\n** Extensions\n2a. The placement tests do not settle the category:\n    2a1. The agent shows the record keeper what each test found.\n    2a2. The record keeper picks the category; continue at 3.\n3a. A standing record already decides it: the agent shows the record keeper that record; the use case fails.\n6a. A record the proposal supersedes no longer stands:\n    6a1. The recs files refuse the proposal.\n    6a2. The agent names the record and the change that took it out of standing; back to 3.\n6b. A write rule refuses the proposal:\n    6b1. The agent tells the record keeper each rule that refused it and what it found; back to 4.\n\n** Business rules\n- 3: `BR-20261128-5hxk: Only standing records count in a decision`\n- 6a1: `BR-20261203-8rrx: A successor replaces only a standing record`\n- 6b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-qbmq: A proposal has a title`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the record proposed, with a successor proposed for each record it changes.\n\n** Stakeholders and interests\n- i1. Record keeper – wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the agent what is to be recorded.\n2. The agent places it in a category by the placement tests.\n3. The agent validates that no standing record already decides it.\n4. The agent _drafts the record in its category's form_.\n5. The agent _finds what the proposal changes_.\n6. The agent proposes the record, with each successor drafted at 5.\n\n** Extensions\n2a. The placement tests do not settle the category:\n    2a1. The agent shows the record keeper what each test found.\n    2a2. The record keeper picks the category; continue at 3.\n3a. A standing record already decides it: the agent shows the record keeper that record; the use case fails.\n6a. A record the proposal supersedes no longer stands:\n    6a1. The recs files refuse the proposal.\n    6a2. The agent names the record and the change that took it out of standing; back to 3.\n6b. A write rule refuses the proposal:\n    6b1. The agent tells the record keeper each rule that refused it and what it found; back to 4.\n\n** Business rules\n- 3: `BR-20261128-5hxk: Only standing records count in a decision`\n- 6a1: `BR-20261203-8rrx: A successor replaces only a standing record`\n- 6b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-qbmq: A proposal has a title`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n",
   "fields": {
    "actor": "Record keeper",
    "scope": "The recs files",
    "level": "User goal",
    "minimal_guarantee": "The standing records are as they were.",
-   "success_guarantee": "The proposal is made: the record proposed, with a successor proposed for each record that holds a sentence it invalidates and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires."
+   "success_guarantee": "The proposal is made: the record proposed, with a successor proposed for each record it changes."
   },
   "parts": [
    {
@@ -1561,12 +1562,12 @@
    {
     "kind": "Step",
     "key": "5",
-    "text": "The agent _finds the sentences the proposal invalidates_."
+    "text": "The agent _finds what the proposal changes_."
    },
    {
     "kind": "Step",
     "key": "6",
-    "text": "The agent proposes the record, with a successor for each record that holds an invalidated sentence and, leaving out each edge from a record to a record it supersedes, for each record that has an edge to a record the proposal supersedes or retires."
+    "text": "The agent proposes the record, with each successor drafted at 5."
    },
    {
     "kind": "Extension",
@@ -1790,12 +1791,6 @@
     "from": "6"
    },
    {
-    "to": "UL-20261128-yyb8",
-    "rel": "USES",
-    "sections": [],
-    "from": "6"
-   },
-   {
     "to": "UL-20261202-zd85",
     "rel": "USES",
     "sections": [],
@@ -1893,17 +1888,6 @@
    },
    {
     "to": "UL-20261128-h0vf",
-    "rel": "USES",
-    "sections": []
-   },
-   {
-    "to": "UL-20261203-40yg",
-    "rel": "USES",
-    "sections": [],
-    "from": "6"
-   },
-   {
-    "to": "UL-20261203-40yg",
     "rel": "USES",
     "sections": []
    }
