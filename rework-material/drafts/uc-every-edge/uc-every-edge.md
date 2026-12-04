@@ -1,4 +1,6 @@
-# Proposal: what rests on a superseded or retired record is every record with an edge to it but a supersede edge
+# Proposal: what rests on a superseded or retired record is every record with an edge to it but a supersede edge (accepted)
+
+Accepted (record keeper, 2026-12-04) into the records database: proposed at version 2026-12-04T17:44:06.343165439Z, accepted at version 2026-12-04T17:44:06.600929768Z, the 9 records of `uc-every-edge.json`. `check citations` stayed at 5 lines. What follows is the draft as it was agreed.
 
 Draft, 2026-12-04, of one decision (record keeper, 2026-12-04, `rework.org`, commit e0b930a): "What rests on a superseded or retired record is every record with an edge to it but a supersede edge: a call, an import or a term's bounded context counts as a citation or a use does. Each such record is examined while the proposal's effects are explored, and takes a successor, if only to update the edge; `Agree to a proposal` §6, `Review a proposal` §3a1 and `Find the sentences a proposal invalidates` §1 take successors saying so."
 
