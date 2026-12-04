@@ -1,4 +1,6 @@
-# Proposal: a proposal's records have edges, every kind but supersede, only to standing records and their own proposal's
+# Proposal: a proposal's records have edges, every kind but supersede, only to standing records and their own proposal's (accepted)
+
+Accepted (record keeper, 2026-12-04) into the records database, with the rule line, example 7 and the 5c and 5c2 rewording: proposed at version 2026-12-04T05:03:12.855579566Z, accepted at version 2026-12-04T05:03:13.111736021Z, the 6 records of `br-proposal-edges.json`. `check citations` stayed at 5 lines. What follows is the draft as it was agreed.
 
 **This draft depends on `rework-material/drafts/uc-write-rules/` being accepted first.** Its five use cases supersede that draft's successors (`UC-20261203-p6hr`, `UC-20261203-4fse`, `UC-20261203-8nmh`, `UC-20261203-mbjd`, `UC-20261203-23zk`), not the standing records those supersede. On the standing store of today `check form` refuses it for that reason alone (below); were uc-write-rules abandoned or revised, this draft is drawn again.
 
