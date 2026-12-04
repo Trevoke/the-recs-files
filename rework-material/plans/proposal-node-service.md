@@ -52,16 +52,16 @@ No record is written by an executor. Tasks 1, 2 and 40 are the foreman's, throug
 
 Read before executing any task, in this order, with `cd recs_db && ./recs-db show ID` (the reading copy, identical in text, is `rework-material/drafts/proposal-node/proposal-node.md`):
 
-1. `UC-20261204-j8yx: Change the standing records` — the summary use case this plan serves.
-2. `UC-20261204-y8p5: Create a proposal`, `UC-20261204-ky5x: Revise a proposal`, `UC-20261204-jz3w: Agree to a proposal`, `UC-20261203-fhv3: Abandon a proposal`, `UC-20261204-j6j5: Review a proposal` — the user goals whose "the recs files" steps the service realizes.
-3. `ADR-20261203-y5p4: Hold each proposal as a node that links the records it proposes and the accepted records it would retire` — the node, agreement whole, retirement only at agreement, proposals independent, read only as they are now.
-4. `ADR-20261203-j74y: Number each kind of record, and proposals, from a sequence of its own that the service draws` — sequences, TRF, handles.
+1. `UC-20261204-hdbh: Change the standing records` — the summary use case this plan serves.
+2. `UC-20261204-j5a3: Create a proposal`, `UC-20261204-j36c: Revise a proposal`, `UC-20261204-hq4t: Agree to a proposal`, `UC-20261204-h6dt: Abandon a proposal`, `UC-20261204-h940: Review a proposal` — the user goals whose "the recs files" steps the service realizes.
+3. `ADR-20261204-15qf: Hold each proposal as a node that links the records it proposes and the accepted records it would retire` — the node, agreement whole, retirement only at agreement, proposals independent, read only as they are now.
+4. `ADR-20261204-2p6t: Number each kind of record, and proposals, from a sequence of its own that the service draws` — sequences, TRF, handles.
 5. `ADR-20261203-t91j: Write each record change to the records database under a version of its own`; `ADR-20261203-f2k0: Take each record change's version from Relate's clock, through one clock node`; `ADR-20261203-462c: Pass each version between the service and its clients as a string, to the nanosecond`.
-6. `ADR-20261203-vt72: Send each record change as its smallest unique representation` — what recs-db sends.
+6. `ADR-20261204-3ayh: Send each record change as its smallest unique representation` — what recs-db sends.
 7. `ADR-20261203-tjg9: Each term and each bounded context is a record of its own` — the BC kind and the edge.
-8. `ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions` — the migration. Its successors since end in `ADR-20261203-2nmq: Migrate the records once: renumber each record and bring its citations into the categories each category points to in place, and write a node for each past proposal at its own versions`, which adds the edit list; the tasks below that predate it keep their citations of the first.
-9. The business rules the write rules hold: `BR-20261203-8rrx: A successor replaces only a standing record`, `BR-20261203-r6hv: A proposal retires only a standing record`, `BR-20261203-3nxp: A proposal is accepted or abandoned once`, `BR-20261203-phz1: A record a revision removes from its proposal is abandoned`, `BR-20261203-31qg: A proposed record belongs to one proposal`, `BR-20261203-qbmq: A proposal has a title`, `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`, `BR-20261203-fkvg: No citation joins a missing record or section`, `BR-20261203-kn0t: Only a proposed or an accepted record changes status`, `BR-20261203-m1r8: One status change per record per record change`, `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`, `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`.
-10. The UI records whose replies the refusal rows must be able to fill: `UI-20261203-4prr: The reply that tells the record keeper a record no longer stands`, `UI-20261203-nv78: The reply that tells the record keeper the proposal is already accepted or abandoned`, `UI-20261203-0r5b: The reply that tells the record keeper why a write rule refused a change`, `UI-20261204-e8m4: The reply that shows a proposal`.
+8. `ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions` — the migration. Its successors since end in `ADR-20261204-19gr: Migrate the records once: renumber each record and bring its citations into the categories each category points to in place, and write a node for each past proposal at its own versions`, which adds the edit list; the tasks below that predate it keep their citations of the first.
+9. The business rules the write rules hold: `BR-20261203-8rrx: A successor replaces only a standing record`, `BR-20261203-r6hv: A proposal retires only a standing record`, `BR-20261203-3nxp: A proposal is accepted or abandoned once`, `BR-20261204-66qx: A record a revision removes from its proposal is abandoned`, `BR-20261203-31qg: A proposed record belongs to one proposal`, `BR-20261204-69jk: A proposal has a title`, `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`, `BR-20261203-fkvg: No citation joins a missing record or section`, `BR-20261203-kn0t: Only a proposed or an accepted record changes status`, `BR-20261204-425a: One status change per record per record change`, `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`, `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`.
+10. The UI records whose replies the refusal rows must be able to fill: `UI-20261203-4prr: The reply that tells the record keeper a record no longer stands`, `UI-20261203-nv78: The reply that tells the record keeper the proposal is already accepted or abandoned`, `UI-20261203-0r5b: The reply that tells the record keeper why a write rule refused a change`, `UI-20261204-jcbd: The reply that shows a proposal`.
 11. `rework.org`, "Actors", the paragraph after "Retiring goes through a proposal", to its end (the 2026-12-02 additions: one bounded context per term, a term with none refused, Core domain, and the answers to this plan's two questions, commits c3e3a99 and da4a4a6).
 12. The design, `rework-material/drafts/service/proposal-node-design.md`, for the implementation-level choices; where it and `rework.org` disagree, `rework.org` wins.
 
@@ -96,7 +96,7 @@ The service refuses a proposal whose records break `A record has edges only to i
 - `Agree to a proposal §6` read as written lists the agreed proposal's own successors among the standing records that supersede what it superseded; Task 25 builds it as written.
 - recs-db's printed lines have no UI record, though `rework.org` ("Placement between UI and SG") makes a CLI command's output a screen; the plan keeps them to identifiers, titles, versions and rule rows.
 - `retire` takes `--title` and refuses to send without one, as `A proposal has a title §2` refuses a proposal under no title; the design's default title ("Retire " and the record's title) is not built.
-- The org loader (`mix recs.load_org`) writes the identifiers drafted in `docs/`, which `ADR-20261203-j74y §Decision` rules out; Task 16 removes it.
+- The org loader (`mix recs.load_org`) writes the identifiers drafted in `docs/`, which `ADR-20261204-2p6t §Decision` rules out; Task 16 removes it.
 - The design's rules `accepted_whole`, `abandoned_whole`, `removed_record_abandoned` and `number_drawn` check only what the writer itself writes; this plan tests that behaviour in the writer instead and builds no rule for them.
 
 ## Left out
@@ -132,7 +132,7 @@ Service: 126 at the start. recs-db: 27 at the start. Each task gives the count i
 
 ### Task 1: Draft the I/O format spoke for the proposal file and the review file (foreman; opens Gate A)
 
-**Records:** `ADR-20261203-vt72: Send each record change as its smallest unique representation`; `ADR-20261203-j74y §Consequences: Number each kind of record, and proposals, from a sequence of its own that the service draws`; `UI-20261204-e8m4: The reply that shows a proposal`; `BR-20261203-qbmq: A proposal has a title`.
+**Records:** `ADR-20261204-3ayh: Send each record change as its smallest unique representation`; `ADR-20261204-2p6t §Consequences: Number each kind of record, and proposals, from a sequence of its own that the service draws`; `UI-20261204-jcbd: The reply that shows a proposal`; `BR-20261204-69jk: A proposal has a title`.
 
 Not an executor's task. The foreman runs `recs-writing-records` with the record keeper.
 
@@ -161,7 +161,7 @@ The record-level operations (`propose`/`revise` of a record by identifier, `acce
 
 ### Task 3: Draw numbers from a sequence of each kind
 
-**Records:** `ADR-20261203-j74y §Decision, §Consequences: Number each kind of record, and proposals, from a sequence of its own that the service draws`.
+**Records:** `ADR-20261204-2p6t §Decision, §Consequences: Number each kind of record, and proposals, from a sequence of its own that the service draws`.
 
 **Files:**
 - Create: `service/lib/recs_service/sequence.ex`
@@ -232,7 +232,7 @@ defmodule RecsService.Sequence do
 end
 ```
 
-The executor adds the citation line of `ADR-20261203-j74y §Decision` above `draw/2`.
+The executor adds the citation line of `ADR-20261204-2p6t §Decision` above `draw/2`.
 
 **Step 4: Run the tests**
 
@@ -246,7 +246,7 @@ git add service/lib/recs_service/sequence.ex service/test/recs_service/sequence_
 git commit -F - <<'EOF'
 Draw each record's and proposal's number from a sequence
 
-ADR-20261203-j74y: Number each kind of record, and proposals, from a
+ADR-20261204-2p6t: Number each kind of record, and proposals, from a
 sequence of its own that the service draws. One Sequence node per
 prefix, read and set in the change's own transaction, so a refused
 change draws nothing.
@@ -255,7 +255,7 @@ EOF
 
 ### Task 4: Take a numbered identifier beside the dated one
 
-**Records:** `ADR-20261203-j74y §Decision`. Transitional: Task 17 drops the dated form.
+**Records:** `ADR-20261204-2p6t §Decision`. Transitional: Task 17 drops the dated form.
 
 **Files:**
 - Modify: `service/priv/rules/identifier_form.cypher`
@@ -310,7 +310,7 @@ git add service/priv/rules/identifier_form.cypher service/test/rules/identifier_
 git commit -F - <<'EOF'
 Take a numbered identifier beside the dated one
 
-ADR-20261203-j74y: Number each kind of record, and proposals, from a
+ADR-20261204-2p6t: Number each kind of record, and proposals, from a
 sequence of its own that the service draws. The dated form stays
 until every test sends proposals; a later change drops it.
 EOF
@@ -318,7 +318,7 @@ EOF
 
 ### Task 5: Parse a record change as one proposal operation
 
-**Records:** `ADR-20261203-vt72 §Decision, §Consequences: Send each record change as its smallest unique representation`; `ADR-20261203-y5p4 §Decision`; `BR-20261203-qbmq §1, §2: A proposal has a title`; `UL-20261202-za86: Proposal` (one or more record changes).
+**Records:** `ADR-20261204-3ayh §Decision, §Consequences: Send each record change as its smallest unique representation`; `ADR-20261204-15qf §Decision`; `BR-20261204-69jk §1, §2: A proposal has a title`; `UL-20261202-za86: Proposal` (one or more record changes).
 
 The payload, which Task 1's spoke maps a file onto (a JSON object, one per record change):
 
@@ -559,7 +559,7 @@ Then make the existing `record/3` use them, so both paths share one check:
   end
 ```
 
-The executor adds the citation lines: `ADR-20261203-vt72 §Decision` above `parse_op/1`; `BR-20261203-qbmq: A proposal has a title` above the title check.
+The executor adds the citation lines: `ADR-20261204-3ayh §Decision` above `parse_op/1`; `BR-20261204-69jk: A proposal has a title` above the title check.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 137 tests, 0 failures.
 
@@ -570,16 +570,16 @@ git add service/lib/recs_service/change.ex service/test/recs_service/change_test
 git commit -F - <<'EOF'
 Parse a record change as one proposal operation
 
-ADR-20261203-vt72: Send each record change as its smallest unique
+ADR-20261204-3ayh: Send each record change as its smallest unique
 representation. A change makes, revises, agrees to or abandons one
 proposal; new records are named by handles. A proposal under no
-title is refused, as BR-20261203-qbmq: A proposal has a title says.
+title is refused, as BR-20261204-69jk: A proposal has a title says.
 EOF
 ```
 
 ### Task 6: Replace a draft's handles with the drawn identifiers
 
-**Records:** `ADR-20261203-j74y §Consequences` (a draft names each new record by a handle of its own, which the service replaces, in the records' text and edges, with the number it draws).
+**Records:** `ADR-20261204-2p6t §Consequences` (a draft names each new record by a handle of its own, which the service replaces, in the records' text and edges, with the number it draws).
 
 **Files:**
 - Create: `service/lib/recs_service/handles.ex`
@@ -660,7 +660,7 @@ defmodule RecsService.Handles do
 end
 ```
 
-The executor adds the citation line of `ADR-20261203-j74y §Consequences` above `bind/2`.
+The executor adds the citation line of `ADR-20261204-2p6t §Consequences` above `bind/2`.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 140 tests, 0 failures.
 
@@ -671,7 +671,7 @@ git add service/lib/recs_service/handles.ex service/test/recs_service/handles_te
 git commit -F - <<'EOF'
 Replace a draft's handles with the identifiers drawn for them
 
-ADR-20261203-j74y: Number each kind of record, and proposals, from a
+ADR-20261204-2p6t: Number each kind of record, and proposals, from a
 sequence of its own that the service draws. A handle is replaced in a
 record's title, text, fields, parts, citations and supersessions.
 EOF
@@ -703,7 +703,7 @@ EOF
 
 ### Task 8: Make a proposal
 
-**Records:** `ADR-20261203-y5p4 §Decision, §Consequences`; `ADR-20261203-j74y §Decision`; `ADR-20261203-t91j §Decision`; `UC-20261204-y8p5 §6: Create a proposal`; `ADR-20261203-y5p4 §Consequences` (a retirement takes effect only when its proposal is agreed to).
+**Records:** `ADR-20261204-15qf §Decision, §Consequences`; `ADR-20261204-2p6t §Decision`; `ADR-20261203-t91j §Decision`; `UC-20261204-j5a3 §6: Create a proposal`; `ADR-20261204-15qf §Consequences` (a retirement takes effect only when its proposal is agreed to).
 
 **Files:**
 - Create: `service/lib/recs_service/proposals.ex`
@@ -933,7 +933,7 @@ RETURN record, referenced
 ORDER BY record, referenced
 ```
 
-Citation lines the executor writes: `ADR-20261203-y5p4 §Decision` above `Proposals.write/3`; `ADR-20261203-j74y §Decision` above `draw/2`; `ADR-20261203-y5p4 §Consequences` above `set_retires/3`.
+Citation lines the executor writes: `ADR-20261204-15qf §Decision` above `Proposals.write/3`; `ADR-20261204-2p6t §Decision` above `draw/2`; `ADR-20261204-15qf §Consequences` above `set_retires/3`.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 145 tests, 0 failures.
 
@@ -944,7 +944,7 @@ git add service/lib/recs_service/proposals.ex service/lib/recs_service/writer.ex
 git commit -F - <<'EOF'
 Make a proposal as a node with its records and retirements
 
-ADR-20261203-y5p4: Hold each proposal as a node that links the
+ADR-20261204-15qf: Hold each proposal as a node that links the
 records it proposes and the accepted records it would retire. The
 service draws TRF-n and each record's number, replaces the handles,
 and writes each retirement as an edge with its reason; the retired
@@ -954,7 +954,7 @@ EOF
 
 ### Task 9: Agree to a proposal, whole, under one version
 
-**Records:** `ADR-20261203-y5p4 §Decision, §Consequences`; `UC-20261204-jz3w §5: Agree to a proposal` and its success guarantee; `UL-20261202-6rs9: Accepted`.
+**Records:** `ADR-20261204-15qf §Decision, §Consequences`; `UC-20261204-hq4t §5: Agree to a proposal` and its success guarantee; `UL-20261202-6rs9: Accepted`.
 
 **Files:**
 - Modify: `service/lib/recs_service/proposals.ex`
@@ -1082,7 +1082,7 @@ EOF
 
 If Relate refuses `FOREACH`, write the retirement as two statements: one `MATCH ... WITH r, e, before WHERE before = 'Accepted' CREATE ...`, one `MATCH ... RETURN r.id, e.reason` for the params. Record which one worked in the commit body.
 
-The executor adds the citation lines `ADR-20261203-y5p4 §Consequences` above the `:agree` clause and `UC-20261204-jz3w §5: Agree to a proposal` beside it.
+The executor adds the citation lines `ADR-20261204-15qf §Consequences` above the `:agree` clause and `UC-20261204-hq4t §5: Agree to a proposal` beside it.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 149 tests, 0 failures.
 
@@ -1093,7 +1093,7 @@ git add service/lib/recs_service/proposals.ex service/test/recs_service/proposal
 git commit -F - <<'EOF'
 Agree to a proposal whole, under one version
 
-ADR-20261203-y5p4: Hold each proposal as a node that links the
+ADR-20261204-15qf: Hold each proposal as a node that links the
 records it proposes and the accepted records it would retire. At the
 agreement's version the proposal is Accepted, every record it
 proposes is accepted, what they supersede is superseded, and what it
@@ -1103,7 +1103,7 @@ EOF
 
 ### Task 10: Abandon a proposal
 
-**Records:** `UC-20261203-fhv3 §2: Abandon a proposal` and its success guarantee; `UL-20261202-71v4: Abandoned`; `UL-20261128-x9mt: Abandoned` (its identifier stays taken).
+**Records:** `UC-20261204-h6dt §2: Abandon a proposal` and its success guarantee; `UL-20261202-71v4: Abandoned`; `UL-20261128-x9mt: Abandoned` (its identifier stays taken).
 
 **Files:** Modify `service/lib/recs_service/proposals.ex`, `service/test/recs_service/proposals_test.exs`.
 
@@ -1160,7 +1160,7 @@ EOF
   end
 ```
 
-Citation line: `UC-20261203-fhv3 §2: Abandon a proposal` above the `:abandon` clause.
+Citation line: `UC-20261204-h6dt §2: Abandon a proposal` above the `:abandon` clause.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 151 tests, 0 failures.
 
@@ -1171,14 +1171,14 @@ git add service/lib/recs_service/proposals.ex service/test/recs_service/proposal
 git commit -F - <<'EOF'
 Abandon a proposal whole
 
-UC-20261203-fhv3: Abandon a proposal. The proposal and every record
+UC-20261204-h6dt: Abandon a proposal. The proposal and every record
 it proposes are Abandoned; every record it would retire still stands.
 EOF
 ```
 
 ### Task 11: Revise a proposal by what changes
 
-**Records:** `UC-20261204-ky5x §4, §4c: Revise a proposal`; `BR-20261203-phz1 §1, §2, §3: A record a revision removes from its proposal is abandoned`; `ADR-20261203-vt72 §Consequences` (a revision sends only what it changes); `ADR-20261203-y5p4 §Consequences` (a revision replaces a proposed record whole and keeps no earlier wording).
+**Records:** `UC-20261204-j36c §4, §4c: Revise a proposal`; `BR-20261204-66qx §1, §2, §3: A record a revision removes from its proposal is abandoned`; `ADR-20261204-3ayh §Consequences` (a revision sends only what it changes); `ADR-20261204-15qf §Consequences` (a revision replaces a proposed record whole and keeps no earlier wording).
 
 **Files:** Modify `service/lib/recs_service/proposals.ex`, `service/test/recs_service/proposals_test.exs`.
 
@@ -1282,7 +1282,7 @@ EOF
   end
 ```
 
-Citation lines: `UC-20261204-ky5x §4: Revise a proposal` above the clause; `BR-20261203-phz1: A record a revision removes from its proposal is abandoned` above the `abandon_records` call.
+Citation lines: `UC-20261204-j36c §4: Revise a proposal` above the clause; `BR-20261204-66qx: A record a revision removes from its proposal is abandoned` above the `abandon_records` call.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 157 tests, 0 failures.
 
@@ -1293,17 +1293,17 @@ git add service/lib/recs_service/proposals.ex service/test/recs_service/proposal
 git commit -F - <<'EOF'
 Revise a proposal by what changes
 
-UC-20261204-ky5x: Revise a proposal. A revision replaces records by
+UC-20261204-j36c: Revise a proposal. A revision replaces records by
 identifier, adds them by handle, adds, rewords or removes a
 retirement, and may retitle the proposal. A record it removes is
-Abandoned, as BR-20261203-phz1: A record a revision removes from its
+Abandoned, as BR-20261204-66qx: A record a revision removes from its
 proposal is abandoned says.
 EOF
 ```
 
 ### Task 12: Take a proposal operation at POST /changes
 
-**Records:** `ADR-20261203-vt72 §Decision`; `ADR-20261203-462c §Decision` (the version passed as a string).
+**Records:** `ADR-20261204-3ayh §Decision`; `ADR-20261203-462c §Decision` (the version passed as a string).
 
 **Files:** Modify `service/lib/recs_service/web.ex`, `service/test/recs_service/web_test.exs`.
 
@@ -1351,7 +1351,7 @@ git add service/lib/recs_service/web.ex service/test/recs_service/web_test.exs
 git commit -F - <<'EOF'
 Take a proposal operation at POST /changes
 
-ADR-20261203-vt72: Send each record change as its smallest unique
+ADR-20261204-3ayh: Send each record change as its smallest unique
 representation. The body is the one operation; the answer carries the
 version, the proposal and the identifiers drawn for each handle.
 EOF
@@ -1363,7 +1363,7 @@ EOF
 
 ### Task 13: Test helpers for proposals; port the writer and revise tests
 
-**Records:** `ADR-20261203-j74y §Decision` (no client names a new record's identifier); `ADR-20261203-y5p4 §Decision`.
+**Records:** `ADR-20261204-2p6t §Decision` (no client names a new record's identifier); `ADR-20261204-15qf §Decision`.
 
 **Files:**
 - Modify: `service/test/support/relate_case.ex`
@@ -1480,7 +1480,7 @@ git add service/test/support/relate_case.ex service/test/recs_service/writer_tes
 git commit -F - <<'EOF'
 Send the writer's and revision's tests through proposals
 
-ADR-20261203-j74y: Number each kind of record, and proposals, from a
+ADR-20261204-2p6t: Number each kind of record, and proposals, from a
 sequence of its own that the service draws. Tests name new records
 by handles and assert the numbers drawn.
 EOF
@@ -1510,7 +1510,7 @@ git add service/test/recs_service/reads_test.exs service/test/recs_service/web_t
 git commit -F - <<'EOF'
 Send the reads' and web tests through proposals
 
-ADR-20261203-y5p4: Hold each proposal as a node that links the
+ADR-20261204-15qf: Hold each proposal as a node that links the
 records it proposes and the accepted records it would retire.
 EOF
 ```
@@ -1555,7 +1555,7 @@ EOF
 
 ### Task 16: Remove the record-level operations and the org loader
 
-**Records:** `ADR-20261203-y5p4 §Context` (an acceptance or an abandonment named any set of records); `ADR-20261203-j74y §Decision` (the service draws each number; the org loader writes the identifiers drafted in `docs/`).
+**Records:** `ADR-20261204-15qf §Context` (an acceptance or an abandonment named any set of records); `ADR-20261204-2p6t §Decision` (the service draws each number; the org loader writes the identifiers drafted in `docs/`).
 
 **Files:**
 - Modify: `service/lib/recs_service/change.ex` (remove `parse/1`, `op/2`, `record/3`, `@moves`, `build/1`)
@@ -1586,11 +1586,11 @@ git add -A service/lib service/test
 git commit -F - <<'EOF'
 Remove the record-level operations and the org loader
 
-ADR-20261203-y5p4: Hold each proposal as a node that links the
+ADR-20261204-15qf: Hold each proposal as a node that links the
 records it proposes and the accepted records it would retire. A
 record change is one proposal operation; accept, abandon and retire
 by record identifier are gone. The org loader wrote the identifiers
-drafted in docs/, which ADR-20261203-j74y: Number each kind of
+drafted in docs/, which ADR-20261204-2p6t: Number each kind of
 record, and proposals, from a sequence of its own that the service
 draws rules out.
 EOF
@@ -1608,11 +1608,11 @@ A rule is in force once its file is in `service/priv/rules/` (`RecsService.Rules
 - `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`: 16 edges break it. 4 are the bounded contexts' USES of terms (`BC-20261202-rjt8` → `UL-20261202-za86`; `BC-20261202-rngh` → `UL-20261015-hw61`, `UL-20261202-x1rd`; `BC-20261202-s3d6` → `UL-20261015-0twc`), which the migration's edit list drops (entries 86–89). 12 are from features and user workflows and stay: `UW-20261028-838j` cites `F-20261028-1mkt` (from 3) and `F-20261114-18sq` nine times (from 1, 1a, 1b, 2, 4, 4b, 5, 6, 7b); `UW-20261015-nqdn` cites `F-20261015-38qf` (from 3); `F-20261114-18sq` cites `UW-20261014-q1yj` (from 1).
 - `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`: 3 loops. Two run through the bounded contexts (`UL-20261202-vjda`, `UL-20261202-x1rd`, `BC-20261202-rngh`; `UL-20261202-za86`, `BC-20261202-rjt8`), which the edit list breaks (entries 83, 86–89). One stays: `UW-20261014-q1yj` and `UW-20261014-wewg` cite each other (from 4a and 1a).
 
-The features and user workflows keep these edges until records of other categories replace them (`ADR-20261203-2nmq §Consequences`). recs-db refuses a proposal file that proposes a feature or a user workflow (`rework.org`, 2026-12-03), so neither rule meets them: each checks only the records of the proposal being written. Before the migration, a successor of a record on the bounded contexts' loops would be refused for edges the edit list removes, which is why both rules land after it.
+The features and user workflows keep these edges until records of other categories replace them (`ADR-20261204-19gr §Consequences`). recs-db refuses a proposal file that proposes a feature or a user workflow (`rework.org`, 2026-12-03), so neither rule meets them: each checks only the records of the proposal being written. Before the migration, a successor of a record on the bounded contexts' loops would be refused for edges the edit list removes, which is why both rules land after it.
 
 ### Task 17: Numbered identifiers only, proposals included
 
-**Records:** `ADR-20261203-j74y §Decision`.
+**Records:** `ADR-20261204-2p6t §Decision`.
 
 **Files:** Modify `service/priv/rules/identifier_form.cypher`, `service/priv/rules/identifier_unique.cypher`, `service/test/rules/identifier_form_test.exs`, `service/test/rules/identifier_unique_test.exs`.
 
@@ -1658,7 +1658,7 @@ git add service/priv/rules/identifier_form.cypher service/priv/rules/identifier_
 git commit -F - <<'EOF'
 Hold every identifier to its prefix and a number
 
-ADR-20261203-j74y: Number each kind of record, and proposals, from a
+ADR-20261204-2p6t: Number each kind of record, and proposals, from a
 sequence of its own that the service draws. The dated form is no
 longer taken, and a proposal's identifier is TRF and a number.
 EOF
@@ -1875,7 +1875,7 @@ EOF
 
 ### Task 20: A proposed record belongs to one proposal
 
-**Records:** `BR-20261203-31qg §1, §2: A proposed record belongs to one proposal`; `UC-20261204-ky5x §4b1: Revise a proposal`.
+**Records:** `BR-20261203-31qg §1, §2: A proposed record belongs to one proposal`; `UC-20261204-j36c §4b1: Revise a proposal`.
 
 **Files:**
 - Create: `service/priv/rules/a_proposed_record_belongs_to_one_proposal.cypher`
@@ -1946,7 +1946,7 @@ EOF
 
 ### Task 21: A proposal's records rest only on standing records and on one another
 
-**Records:** `BR-20261203-5x6q §1, §2, §3, §4, §5, §6, §7: A proposal's records rest only on standing records and on one another`; `UC-20261204-jz3w §5c, §5c1, §5c2: Agree to a proposal`; `ADR-20261203-y5p4 §Consequences` (proposals are independent).
+**Records:** `BR-20261203-5x6q §1, §2, §3, §4, §5, §6, §7: A proposal's records rest only on standing records and on one another`; `UC-20261204-hq4t §5c, §5c1, §5c2: Agree to a proposal`; `ADR-20261204-15qf §Consequences` (proposals are independent).
 
 **Files:**
 - Create: `service/priv/rules/a_proposals_records_rest_only_on_standing_records_and_on_one_another.cypher`
@@ -2085,7 +2085,7 @@ EOF
 
 ### Task 22: A retirement gives its reason, on its edge
 
-**Records:** `ADR-20261203-y5p4 §Decision` (an edge, carrying the reason, to each accepted record it would retire); `BR-20261203-kn0t §3: Only a proposed or an accepted record changes status`.
+**Records:** `ADR-20261204-15qf §Decision` (an edge, carrying the reason, to each accepted record it would retire); `BR-20261203-kn0t §3: Only a proposed or an accepted record changes status`.
 
 **Files:** Modify `service/priv/rules/retirement_gives_reason.cypher`, `service/test/rules/retirement_gives_reason_test.exs`.
 
@@ -2119,7 +2119,7 @@ git add service/priv/rules/retirement_gives_reason.cypher service/test/rules/ret
 git commit -F - <<'EOF'
 Read a retirement's reason from its edge
 
-ADR-20261203-y5p4: Hold each proposal as a node that links the
+ADR-20261204-15qf: Hold each proposal as a node that links the
 records it proposes and the accepted records it would retire. The
 reason is on the RETIRES edge from the proposal; a blank one is
 refused when the retirement is proposed or reworded.
@@ -2321,7 +2321,7 @@ EOF
 
 ### Task 25: An agreement answers what now needs attention
 
-**Records:** `UC-20261204-jz3w §6, §6a: Agree to a proposal`; `rework.org` (2026-12-02: "Agreeing to a proposal returns the records and open proposals that link to each record it supersedes or retires: what now needs attention").
+**Records:** `UC-20261204-hq4t §6, §6a: Agree to a proposal`; `rework.org` (2026-12-02: "Agreeing to a proposal returns the records and open proposals that link to each record it supersedes or retires: what now needs attention").
 
 **Files:** Modify `service/lib/recs_service/reads.ex`, `service/lib/recs_service/writer.ex`, `service/test/recs_service/proposals_test.exs`.
 
@@ -2452,7 +2452,7 @@ In `Writer.handle_call({:apply_op, ...})`, after a committed agreement:
 
 (placed before the general `{:ok, done}` clause; a dry-run agreement committed nothing, so its list is empty).
 
-Citation line above `attention/2`: `UC-20261204-jz3w §6: Agree to a proposal`.
+Citation line above `attention/2`: `UC-20261204-hq4t §6: Agree to a proposal`.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 159 tests, 0 failures.
 
@@ -2463,7 +2463,7 @@ git add service/lib/recs_service/reads.ex service/lib/recs_service/writer.ex ser
 git commit -F - <<'EOF'
 Answer an agreement with what now needs attention
 
-UC-20261204-jz3w: Agree to a proposal, step 6: each standing record
+UC-20261204-hq4t: Agree to a proposal, step 6: each standing record
 and each open proposal that has, or holds a record that has, an edge
 to a record the proposal superseded or retired.
 EOF
@@ -2471,7 +2471,7 @@ EOF
 
 ### Task 26: Read proposals only as they are now
 
-**Records:** `ADR-20261203-y5p4 §Consequences` (proposals are read only as they are now; a read of proposals as of an earlier point is refused; which proposal accepted a record, and when, stays readable); `UC-20261204-j6j5 §1: Review a proposal`.
+**Records:** `ADR-20261204-15qf §Consequences` (proposals are read only as they are now; a read of proposals as of an earlier point is refused; which proposal accepted a record, and when, stays readable); `UC-20261204-h940 §1: Review a proposal`.
 
 **Files:** Modify `service/lib/recs_service/reads.ex`, `service/lib/recs_service/web.ex`; create `service/test/recs_service/proposal_reads_test.exs`.
 
@@ -2603,7 +2603,7 @@ In `RecsService.Web`:
 
 and in the projections route, before answering: `if proposed and conn.query_params["as_of"], do: reply(conn, 400, @now_only)`.
 
-Citation line above `proposals/1` and the routes: `ADR-20261203-y5p4 §Consequences`.
+Citation line above `proposals/1` and the routes: `ADR-20261204-15qf §Consequences`.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 163 tests, 0 failures.
 
@@ -2614,7 +2614,7 @@ git add service/lib/recs_service/reads.ex service/lib/recs_service/web.ex servic
 git commit -F - <<'EOF'
 Read proposals only as they are now
 
-ADR-20261203-y5p4: Hold each proposal as a node that links the
+ADR-20261204-15qf: Hold each proposal as a node that links the
 records it proposes and the accepted records it would retire. The
 open proposals, and one proposal with its records and retirements,
 with each record's text for review; a read of proposals as of a
@@ -2624,7 +2624,7 @@ EOF
 
 ### Task 27: show names the proposals a record belongs to
 
-**Records:** `ADR-20261203-y5p4 §Consequences` (which proposal accepted a record, and when, stays readable); `UC-20261204-14yg §1a1: Validate a proposal against the standing records` (the agent names the change that took a record out of standing).
+**Records:** `ADR-20261204-15qf §Consequences` (which proposal accepted a record, and when, stays readable); `UC-20261204-14yg §1a1: Validate a proposal against the standing records` (the agent names the change that took a record out of standing).
 
 **Files:** Modify `service/lib/recs_service/reads.ex`, `service/test/recs_service/reads_test.exs`.
 
@@ -2677,7 +2677,7 @@ git add service/lib/recs_service/reads.ex service/test/recs_service/reads_test.e
 git commit -F - <<'EOF'
 Name in show the proposals a record belongs to
 
-ADR-20261203-y5p4: Hold each proposal as a node that links the
+ADR-20261204-15qf: Hold each proposal as a node that links the
 records it proposes and the accepted records it would retire. Which
 proposal accepted a record, and an open one that would retire it, as
 they are now.
@@ -2805,7 +2805,7 @@ git add service/test/recs_service/web_test.exs
 git commit -F - <<'EOF'
 Check the web answers to agreeing, abandoning and showing
 
-UC-20261204-jz3w: Agree to a proposal, step 6, over HTTP; the
+UC-20261204-hq4t: Agree to a proposal, step 6, over HTTP; the
 abandoned records and a record's proposals likewise.
 EOF
 ```
@@ -2818,7 +2818,7 @@ recs-db's tests use a fake HTTP function and need no service. Commands: `cd $W/r
 
 ### Task 30: accept and abandon a proposal
 
-**Records:** `UC-20261204-jz3w §5, §6: Agree to a proposal`; `UC-20261203-fhv3 §2: Abandon a proposal`; `ADR-20261203-vt72 §Consequences` (an agreement or an abandonment is the proposal's identifier); `rework.org` ("Any text an LLM produces for the user, recs-db output included, names a record by its title or record name").
+**Records:** `UC-20261204-hq4t §5, §6: Agree to a proposal`; `UC-20261204-h6dt §2: Abandon a proposal`; `ADR-20261204-3ayh §Consequences` (an agreement or an abandonment is the proposal's identifier); `rework.org` ("Any text an LLM produces for the user, recs-db output included, names a record by its title or record name").
 
 **Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
 
@@ -2924,7 +2924,7 @@ git add recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/cli_test.exs
 git commit -F - <<'EOF'
 Accept or abandon a proposal from recs-db
 
-UC-20261204-jz3w: Agree to a proposal and UC-20261203-fhv3: Abandon a
+UC-20261204-hq4t: Agree to a proposal and UC-20261204-h6dt: Abandon a
 proposal. recs-db sends the proposal's identifier and prints its
 name, the version, the records abandoned and what now needs
 attention.
@@ -2933,7 +2933,7 @@ EOF
 
 ### Task 31: retire is a proposal of one retirement
 
-**Records:** `rework.org` ("`retire ID --reason SENTENCE` stays, making a proposal of that one retirement"); `BR-20261203-qbmq §1, §2: A proposal has a title`; `ADR-20261203-vt72 §Consequences`.
+**Records:** `rework.org` ("`retire ID --reason SENTENCE` stays, making a proposal of that one retirement"); `BR-20261204-69jk §1, §2: A proposal has a title`; `ADR-20261204-3ayh §Consequences`.
 
 **Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
 
@@ -2983,7 +2983,7 @@ git add recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/cli_test.exs
 git commit -F - <<'EOF'
 Retire a record by proposing its retirement
 
-BR-20261203-qbmq: A proposal has a title. recs-db retire sends a
+BR-20261204-69jk: A proposal has a title. recs-db retire sends a
 proposal of one retirement, with its reason and title, and refuses to
 send without a title.
 EOF
@@ -2991,7 +2991,7 @@ EOF
 
 ### Task 32: proposals and proposal
 
-**Records:** `UC-20261204-j6j5 §1: Review a proposal`; `ADR-20261203-y5p4 §Consequences`.
+**Records:** `UC-20261204-h940 §1: Review a proposal`; `ADR-20261204-15qf §Consequences`.
 
 **Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
 
@@ -3061,14 +3061,14 @@ git add recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/cli_test.exs
 git commit -F - <<'EOF'
 List the open proposals and show one by name
 
-UC-20261204-j6j5: Review a proposal, step 1. Each record and
+UC-20261204-h940: Review a proposal, step 1. Each record and
 retirement by record name; no record text passes through the agent.
 EOF
 ```
 
 ### Task 33: A renumbered record, and a read the service refuses
 
-**Records:** `ADR-20261202-2ay3 §Consequences`; `ADR-20261203-y5p4 §Consequences`.
+**Records:** `ADR-20261202-2ay3 §Consequences`; `ADR-20261204-15qf §Consequences`.
 
 **Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
 
@@ -3102,13 +3102,13 @@ Say when a record was renumbered, and why a read was refused
 
 ADR-20261202-2ay3: Migrate the records once; the old identifier
 stays findable. A read of proposals as of a version is refused, as
-ADR-20261203-y5p4 says, and recs-db prints the service's reason.
+ADR-20261204-15qf says, and recs-db prints the service's reason.
 EOF
 ```
 
 ### Task 34: propose, supersede and check form from a proposal file (waits on Gate A)
 
-**Records:** the I/O format spoke of Task 1 (cite it by its record name once it stands); `ADR-20261203-vt72 §Decision`; `ADR-20261203-j74y §Consequences`; `UC-20261204-y8p5 §6: Create a proposal`.
+**Records:** the I/O format spoke of Task 1 (cite it by its record name once it stands); `ADR-20261204-3ayh §Decision`; `ADR-20261204-2p6t §Consequences`; `UC-20261204-j5a3 §6: Create a proposal`.
 
 **Files:** Create `recs_db/lib/recs_db/proposal_file.ex`; modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`; create `recs_db/test/fixtures/` files in the spoke's form.
 
@@ -3161,7 +3161,7 @@ git add recs_db/lib/recs_db/proposal_file.ex recs_db/lib/recs_db/cli.ex recs_db/
 git commit -F - <<'EOF'
 Propose from a proposal file and write the drawn identifiers back
 
-ADR-20261203-vt72: Send each record change as its smallest unique
+ADR-20261204-3ayh: Send each record change as its smallest unique
 representation; the file's form is the I/O format spoke's. The
 proposal's text passes from the file to the service without the
 agent, and only the pairs come back into the file.
@@ -3170,7 +3170,7 @@ EOF
 
 ### Task 35: revise a proposal from a revision file (waits on Gate A)
 
-**Records:** the I/O format spoke; `UC-20261204-ky5x §4, §4c: Revise a proposal`; `ADR-20261203-vt72 §Consequences` (a revision sends only what it changes).
+**Records:** the I/O format spoke; `UC-20261204-j36c §4, §4c: Revise a proposal`; `ADR-20261204-3ayh §Consequences` (a revision sends only what it changes).
 
 **Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
 
@@ -3189,7 +3189,7 @@ git add recs_db/lib/recs_db/proposal_file.ex recs_db/lib/recs_db/cli.ex recs_db/
 git commit -F - <<'EOF'
 Revise a proposal from a file of what changes
 
-UC-20261204-ky5x: Revise a proposal. recs-db sends only the records
+UC-20261204-j36c: Revise a proposal. recs-db sends only the records
 replaced or added, the retirements added or reworded, and what is
 removed, and names each record the revision abandoned.
 EOF
@@ -3197,7 +3197,7 @@ EOF
 
 ### Task 36: Write the review file (waits on Gate A)
 
-**Records:** the I/O format spoke; `UI-20261204-e8m4: The reply that shows a proposal` (the path of the file recs-db wrote with the proposal and each record's text); `UC-20261204-j6j5 §3: Review a proposal`.
+**Records:** the I/O format spoke; `UI-20261204-jcbd: The reply that shows a proposal` (the path of the file recs-db wrote with the proposal and each record's text); `UC-20261204-h940 §3: Review a proposal`.
 
 **Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
 
@@ -3231,7 +3231,7 @@ git add recs_db/lib/recs_db/proposal_file.ex recs_db/lib/recs_db/cli.ex recs_db/
 git commit -F - <<'EOF'
 Write a proposal to the review file the record keeper opens
 
-UI-20261204-e8m4: The reply that shows a proposal gives the path of
+UI-20261204-jcbd: The reply that shows a proposal gives the path of
 the file recs-db wrote with the proposal and each record's text.
 EOF
 ```
@@ -3242,11 +3242,11 @@ EOF
 
 `ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions`. Measured on the standing store on 2026-12-02 (after the proposal-node change was accepted): 166 records (ADR 36, BC 3, BR 22, F 27, UC 18, UI 10, UL 41, UW 9); 83 groups proposed at one version each; one retirement written directly (`ADR-20261015-p3cx`, at 2026-11-28T21:08:24.606156560Z, with its reason); no `Proposal` or `Sequence` node; 32 standing terms, 6 linked to a bounded context (`Accepted` and `Abandoned` of the proposal context, `Proposal`, `Version`, `Record change`, `Agent`), 26 not; the clock at 2026-12-02T23:16:44.565801554Z; `check citations` 21 lines. So the migration writes 84 proposals, TRF-1 to TRF-84.
 
-`ADR-20261203-2nmq: Migrate the records once: renumber each record and bring its citations into the categories each category points to in place, and write a node for each past proposal at its own versions`, the last of its successors (it supersedes `ADR-20261203-s2t3`, which superseded the decision above, in the same words), adds the edit list: each standing record's edges are brought, in place, into the categories its category points to, with no loop, as `rework-material/drafts/edge-direction-repair/edge-edits.json` lists them (made by `edge-edits-generator.py` beside it; accepted with `edge-direction-repair.md`, 2026-12-03). Each entry is one edge of one record dropped or added, or one field removed, with the text of the record that changes with it (old and new, exactly). The list was drawn on the store of 2026-12-03, before two accepted proposals superseded records it names (`rework-material/drafts/io-block/io-block.md`, `rework-material/drafts/ul-four-terms/ul-four-terms.md`), whose successors carry those entries. The migration does not take a hand list of them: it reads the store's `SUPERSEDES` edges and statuses and, entry by entry, leaves out an entry whose record no longer stands, and points an add whose record stands, at a record that no longer does, at that record's one standing successor. Measured on the standing store on 2026-12-03 (after the four-term proposal), of the 90 entries (indexed from 0, as the two drafts do): 85 are left out, the 17 `io-block.md` lists and the 68 `ul-four-terms.md` lists, the same entries; none is retargeted, since the 14 adds `io-block.md` gives for retargeting all sit on records the four-term proposal has superseded since; 5 are applied, entry 83 (`UL-20261202-vjda: Version` drops its USES of `UL-20261202-x1rd: Record change`, with its definition) and entries 86–89 (the three bounded contexts drop their USES of terms, with their descriptions).
+`ADR-20261204-19gr: Migrate the records once: renumber each record and bring its citations into the categories each category points to in place, and write a node for each past proposal at its own versions`, the last of its successors (it supersedes `ADR-20261203-s2t3`, which superseded the decision above, in the same words), adds the edit list: each standing record's edges are brought, in place, into the categories its category points to, with no loop, as `rework-material/drafts/edge-direction-repair/edge-edits.json` lists them (made by `edge-edits-generator.py` beside it; accepted with `edge-direction-repair.md`, 2026-12-03). Each entry is one edge of one record dropped or added, or one field removed, with the text of the record that changes with it (old and new, exactly). The list was drawn on the store of 2026-12-03, before two accepted proposals superseded records it names (`rework-material/drafts/io-block/io-block.md`, `rework-material/drafts/ul-four-terms/ul-four-terms.md`), whose successors carry those entries. The migration does not take a hand list of them: it reads the store's `SUPERSEDES` edges and statuses and, entry by entry, leaves out an entry whose record no longer stands, and points an add whose record stands, at a record that no longer does, at that record's one standing successor. Measured on the standing store on 2026-12-03 (after the four-term proposal), of the 90 entries (indexed from 0, as the two drafts do): 85 are left out, the 17 `io-block.md` lists and the 68 `ul-four-terms.md` lists, the same entries; none is retargeted, since the 14 adds `io-block.md` gives for retargeting all sit on records the four-term proposal has superseded since; 5 are applied, entry 83 (`UL-20261202-vjda: Version` drops its USES of `UL-20261202-x1rd: Record change`, with its definition) and entries 86–89 (the three bounded contexts drop their USES of terms, with their descriptions).
 
 ### Task 37: Plan the migration from the store's rows
 
-**Records:** `ADR-20261202-2ay3 §Decision, §Consequences`; `ADR-20261203-2nmq §Decision, §Consequences` (the edit list); `ADR-20261203-tjg9 §Decision`; `rework.org` (2026-12-02, Q16's placement: `Proposal` and `Invalidated sentence` in the proposal context; `Record change`, `Agent`, `Abandoned` (a record's) and `Recs files` in Record management).
+**Records:** `ADR-20261202-2ay3 §Decision, §Consequences`; `ADR-20261204-19gr §Decision, §Consequences` (the edit list); `ADR-20261203-tjg9 §Decision`; `rework.org` (2026-12-02, Q16's placement: `Proposal` and `Invalidated sentence` in the proposal context; `Record change`, `Agent`, `Abandoned` (a record's) and `Recs files` in Record management).
 
 **Files:** Create `service/lib/recs_service/migration.ex`, `service/test/recs_service/migration_plan_test.exs`.
 
@@ -3511,7 +3511,7 @@ defmodule RecsService.Migration do
 end
 ```
 
-(The test's records carry `"title"` only where a bounded context needs one; `read/1` in Task 38 gives every record its title.) Citation lines: `ADR-20261202-2ay3 §Decision` above `plan/5`; `ADR-20261202-2ay3 §Consequences` above `numbers/1`; `ADR-20261203-2nmq §Decision, §Consequences` above `edit_list/3`.
+(The test's records carry `"title"` only where a bounded context needs one; `read/1` in Task 38 gives every record its title.) Citation lines: `ADR-20261202-2ay3 §Decision` above `plan/5`; `ADR-20261202-2ay3 §Consequences` above `numbers/1`; `ADR-20261204-19gr §Decision, §Consequences` above `edit_list/3`.
 
 `edit_list/3` reads the store's rows, not a list of the entries the two later proposals carry: an entry is left out where its record no longer stands, whatever superseded it, and an add is pointed at a successor only where its record stands and the record it adds an edge to does not. Every identifier in an entry, its texts included, is renumbered, since the migration applies the list after it repoints the records' text.
 
@@ -3530,7 +3530,7 @@ and the direct retirement numbered TRF in the order of their
 versions; each standing term linked as docs/ grouped it or as the
 record keeper placed it.
 
-ADR-20261203-2nmq: the edit list is planned from the store's rows:
+ADR-20261204-19gr: the edit list is planned from the store's rows:
 an entry whose record no longer stands is left out, and an add that
 points at a superseded record points at its one standing successor.
 EOF
@@ -3538,7 +3538,7 @@ EOF
 
 ### Task 38: Write the migration in one transaction
 
-**Records:** `ADR-20261202-2ay3 §Decision, §Consequences` (in place; versions outside the clock node; no status change of a record written; the clock node stays where it was; the old identifier kept); `ADR-20261203-2nmq §Decision, §Consequences` (each edge the edit list names dropped or written, in place, with the text that changes with it; a feature's and a user workflow's left as they are); `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to` and `BR-20261203-6c5x: No chain of edges leads back to the record it starts from` (what the store holds after it, but for the features and user workflows).
+**Records:** `ADR-20261202-2ay3 §Decision, §Consequences` (in place; versions outside the clock node; no status change of a record written; the clock node stays where it was; the old identifier kept); `ADR-20261204-19gr §Decision, §Consequences` (each edge the edit list names dropped or written, in place, with the text that changes with it; a feature's and a user workflow's left as they are); `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to` and `BR-20261203-6c5x: No chain of edges leads back to the record it starts from` (what the store holds after it, but for the features and user workflows).
 
 **Files:** Modify `service/lib/recs_service/migration.ex`; create `service/test/recs_service/migration_run_test.exs`.
 
@@ -3745,7 +3745,7 @@ end
 
 `counts/1` returns the counts Task 41 checks: records by kind, proposals, `PROPOSES`, `RETIRES`, `BELONGS_TO`, sequences, the edit-list entries applied, and the edges and loops the features and user workflows keep that break the two rules.
 
-Citation lines: `ADR-20261202-2ay3 §Decision` above `run/2`; `ADR-20261202-2ay3 §Consequences` above `problems_after/3`; `ADR-20261203-2nmq §Decision` above `apply_edits/2`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to` above the table; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from` above the loop check.
+Citation lines: `ADR-20261202-2ay3 §Decision` above `run/2`; `ADR-20261202-2ay3 §Consequences` above `problems_after/3`; `ADR-20261204-19gr §Decision` above `apply_edits/2`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to` above the table; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from` above the loop check.
 
 **Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 186 tests, 0 failures.
 
@@ -3761,7 +3761,7 @@ place, and write a node for each past proposal at its own versions.
 The clock node stays where it was, no record's status changes, every
 standing term is linked, and a store already migrated is refused.
 
-ADR-20261203-2nmq: the edit list is applied in place in the same
+ADR-20261204-19gr: the edit list is applied in place in the same
 transaction, entry by entry, each exactly or not at all; afterwards
 only features and user workflows keep edges that break
 BR-20261203-5ybq or BR-20261203-6c5x.
@@ -3770,7 +3770,7 @@ EOF
 
 ### Task 39: mix recs.migrate, the pairs file and the candidate titles
 
-**Records:** `ADR-20261202-2ay3 §Consequences` (the pairs of old and new identifiers are written to a file, so that a sweep outside the records reads them without the service); `ADR-20261203-2nmq §Consequences` (the edit list the migration reads, as it reads the titles of the past proposals).
+**Records:** `ADR-20261202-2ay3 §Consequences` (the pairs of old and new identifiers are written to a file, so that a sweep outside the records reads them without the service); `ADR-20261204-19gr §Consequences` (the edit list the migration reads, as it reads the titles of the past proposals).
 
 **Files:** Create `service/lib/mix/tasks/recs.migrate.ex`, `service/test/mix/tasks/recs.migrate_test.exs`.
 
@@ -3809,14 +3809,14 @@ candidate titles for the record keeper, migrates a stopped store
 once, and writes the pairs of old and new identifiers for the sweeps
 outside the records.
 
-ADR-20261203-2nmq: the task reads the edit list and prints each entry
+ADR-20261204-19gr: the task reads the edit list and prints each entry
 it leaves out or points at a successor before it migrates.
 EOF
 ```
 
 ### Task 40: Bring the candidate titles to the record keeper (foreman; opens Gate C)
 
-**Records:** `BR-20261203-qbmq: A proposal has a title`; `ADR-20261202-2ay3 §Consequences`.
+**Records:** `BR-20261204-69jk: A proposal has a title`; `ADR-20261202-2ay3 §Consequences`.
 
 **Step 1:** Clone the standing store to the scratchpad (cloning while the service writes holds one committed state: knowledge base, `relate-clone-taken-while-relate-serve-writes-holds-one-committed-state.org`):
 
@@ -3839,14 +3839,14 @@ git add rework-material/migration/proposal-titles.tsv
 git commit -F - <<'EOF'
 Record the titles of the 84 past proposals, as agreed
 
-BR-20261203-qbmq: A proposal has a title. The migration writes each
+BR-20261204-69jk: A proposal has a title. The migration writes each
 past proposal under the title the record keeper agreed.
 EOF
 ```
 
 ### Task 41: Dry run on a throwaway clone (foreman shows the result; opens Gate D)
 
-**Records:** `ADR-20261202-2ay3`; `ADR-20261203-2nmq` (the edit list); `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`.
+**Records:** `ADR-20261202-2ay3`; `ADR-20261204-19gr` (the edit list); `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`.
 
 **Step 1:** A fresh clone, then the migration:
 
@@ -3888,7 +3888,7 @@ The last read lists only records whose text holds a dated identifier the plan do
 
 ### Task 42: Back up the store, then migrate it (foreman; waits on Gates C and D)
 
-**Records:** `ADR-20261202-2ay3`; `ADR-20261203-2nmq`.
+**Records:** `ADR-20261202-2ay3`; `ADR-20261204-19gr`.
 
 **Step 1:** Stop the standing service (port 4790) by its pid, and its `relate serve` on `/home/stag/.local/share/recs/store`:
 
