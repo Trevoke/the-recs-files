@@ -1,0 +1,2410 @@
+[
+ {
+  "id": "UC-20261204-az8b",
+  "kind": "UC",
+  "title": "Supersede an accepted record",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the successor proposed, with a successor proposed for each record it changes.\n\n** Stakeholders and interests\n- i1. Record keeper – wants what has changed in what a standing record decides drafted as its successor, with every sentence it invalidates found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the agent which standing record to supersede, and what has changed in what it decides.\n2. The agent validates that the record still stands.\n3. The agent _drafts the successor in its category's form_.\n4. The agent _finds what the proposal changes_.\n5. The agent proposes the successor, with each successor drafted at 4.\n\n** Extensions\n2a. The record no longer stands:\n    2a1. The agent names the record and the change that took it out of standing; the use case fails.\n3a. Only part of what the record decides has changed:\n    3a1. The agent _drafts a successor in its category's form_ for the part that still holds, carried over in its own words; continue at 4.\n5a. A record the proposal supersedes no longer stands:\n    5a1. The recs files refuse the proposal.\n    5a2. The agent names the record and the change that took it out of standing; back to 2.\n5b. A write rule refuses the proposal:\n    5b1. The agent tells the record keeper each rule that refused it and what it found; back to 3.\n\n** Technology and data variations\nvar 1. The record keeper names one standing record, or several that one successor replaces.\n\n** Business rules\n- 2: `BR-20261203-8rrx: A successor replaces only a standing record`\n- 5a1: `BR-20261203-8rrx: A successor replaces only a standing record`\n- 5b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-qbmq: A proposal has a title`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "User goal",
+   "minimal_guarantee": "The standing records are as they were.",
+   "success_guarantee": "The proposal is made: the successor proposed, with a successor proposed for each record it changes."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants what has changed in what a standing record decides drafted as its successor, with every sentence it invalidates found.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants no other record keeper's change lost or overwritten.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper tells the agent which standing record to supersede, and what has changed in what it decides."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The agent validates that the record still stands."
+   },
+   {
+    "kind": "Step",
+    "key": "3",
+    "text": "The agent _drafts the successor in its category's form_."
+   },
+   {
+    "kind": "Step",
+    "key": "4",
+    "text": "The agent _finds what the proposal changes_."
+   },
+   {
+    "kind": "Step",
+    "key": "5",
+    "text": "The agent proposes the successor, with each successor drafted at 4."
+   },
+   {
+    "kind": "Extension",
+    "key": "2a",
+    "text": "The record no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "2a1",
+    "text": "The agent names the record and the change that took it out of standing; the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a",
+    "text": "Only part of what the record decides has changed"
+   },
+   {
+    "kind": "Step",
+    "key": "3a1",
+    "text": "The agent _drafts a successor in its category's form_ for the part that still holds, carried over in its own words; continue at 4."
+   },
+   {
+    "kind": "Extension",
+    "key": "5a",
+    "text": "A record the proposal supersedes no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "5a1",
+    "text": "The recs files refuse the proposal."
+   },
+   {
+    "kind": "Step",
+    "key": "5a2",
+    "text": "The agent names the record and the change that took it out of standing; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "5b",
+    "text": "A write rule refuses the proposal"
+   },
+   {
+    "kind": "Step",
+    "key": "5b1",
+    "text": "The agent tells the record keeper each rule that refused it and what it found; back to 3."
+   },
+   {
+    "kind": "Variation",
+    "key": "var 1",
+    "text": "The record keeper names one standing record, or several that one successor replaces."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "BR-20261203-8rrx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UC-20261203-4y25",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "ADR-20261203-2rnh",
+    "rel": "CITES",
+    "sections": [
+     "Context"
+    ],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UC-20261204-bmvj",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "ADR-20261203-2rnh",
+    "rel": "CITES",
+    "sections": [
+     "Context"
+    ],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "IO-20261203-cv30",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "IO-20261203-y7ak",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-qzvs",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UI-20261203-4prr",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a"
+   },
+   {
+    "to": "UC-20261203-4y25",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "BR-20261203-8rrx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "UI-20261203-4prr",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a2"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a2"
+   },
+   {
+    "to": "BR-20261203-fkvg",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-kn0t",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-m1r8",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-31qg",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-5x6q",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-qbmq",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-5ybq",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-6c5x",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UI-20261203-0r5b",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "UW-20261014-wewg"
+  ]
+ },
+ {
+  "id": "UC-20261204-q7kk",
+  "kind": "UC",
+  "title": "Retire an accepted record",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes.\n\n** Stakeholders and interests\n- i1. Record keeper – wants a standing record that no longer holds taken out of the standing records with the reason why, with every sentence its retirement invalidates found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the agent which standing record no longer holds, and why.\n2. The agent validates that the record still stands.\n3. The agent validates that nothing replaces the record.\n4. The agent _finds what the proposal changes_.\n5. The agent proposes the record's retirement with its reason, with each successor drafted at 4.\n\n** Extensions\n1a. The record keeper gives no reason:\n    1a1. The agent asks the record keeper why the record no longer holds; continue at 2.\n2a. The record no longer stands:\n    2a1. The agent names the record and the change that took it out of standing; the use case fails.\n3a. Something replaces the record:\n    3a1. The agent shows the record keeper what replaces it.\n    3a2. The record keeper _supersedes the accepted record_; the use case fails.\n5a. A record the proposal supersedes or retires no longer stands:\n    5a1. The recs files refuse the proposal.\n    5a2. The agent names the record and the change that took it out of standing; back to 2.\n5b. A write rule refuses the proposal:\n    5b1. The agent tells the record keeper each rule that refused it and what it found; back to 4.\n\n** Business rules\n- 2: `BR-20261203-r6hv: A proposal retires only a standing record`\n- 5a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 5b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-qbmq: A proposal has a title`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "User goal",
+   "minimal_guarantee": "The standing records are as they were.",
+   "success_guarantee": "The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants a standing record that no longer holds taken out of the standing records with the reason why, with every sentence its retirement invalidates found.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants no other record keeper's change lost or overwritten.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper tells the agent which standing record no longer holds, and why."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The agent validates that the record still stands."
+   },
+   {
+    "kind": "Step",
+    "key": "3",
+    "text": "The agent validates that nothing replaces the record."
+   },
+   {
+    "kind": "Step",
+    "key": "4",
+    "text": "The agent _finds what the proposal changes_."
+   },
+   {
+    "kind": "Step",
+    "key": "5",
+    "text": "The agent proposes the record's retirement with its reason, with each successor drafted at 4."
+   },
+   {
+    "kind": "Extension",
+    "key": "1a",
+    "text": "The record keeper gives no reason"
+   },
+   {
+    "kind": "Step",
+    "key": "1a1",
+    "text": "The agent asks the record keeper why the record no longer holds; continue at 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "2a",
+    "text": "The record no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "2a1",
+    "text": "The agent names the record and the change that took it out of standing; the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a",
+    "text": "Something replaces the record"
+   },
+   {
+    "kind": "Step",
+    "key": "3a1",
+    "text": "The agent shows the record keeper what replaces it."
+   },
+   {
+    "kind": "Step",
+    "key": "3a2",
+    "text": "The record keeper _supersedes the accepted record_; the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "5a",
+    "text": "A record the proposal supersedes or retires no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "5a1",
+    "text": "The recs files refuse the proposal."
+   },
+   {
+    "kind": "Step",
+    "key": "5a2",
+    "text": "The agent names the record and the change that took it out of standing; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "5b",
+    "text": "A write rule refuses the proposal"
+   },
+   {
+    "kind": "Step",
+    "key": "5b1",
+    "text": "The agent tells the record keeper each rule that refused it and what it found; back to 4."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "BR-20261203-r6hv",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UC-20261204-bmvj",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "ADR-20261203-2rnh",
+    "rel": "CITES",
+    "sections": [
+     "Context"
+    ],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "IO-20261203-cv30",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "IO-20261203-y7ak",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261203-ecyy",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-qzvs",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a"
+   },
+   {
+    "to": "DD-20261203-5ndw",
+    "rel": "CITES",
+    "sections": [
+     "v1"
+    ],
+    "from": "1a1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UI-20261203-4prr",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UC-20261204-az8b",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "BR-20261203-8rrx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "BR-20261203-r6hv",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "UI-20261203-4prr",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a2"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a2"
+   },
+   {
+    "to": "BR-20261203-fkvg",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-kn0t",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-m1r8",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-31qg",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-5x6q",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-qbmq",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-5ybq",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-6c5x",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UI-20261203-0r5b",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "UW-20261014-zb7e"
+  ]
+ },
+ {
+  "id": "UC-20261204-w6ms",
+  "kind": "UC",
+  "title": "Create a proposal",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Minimal guarantee\nThe standing records are as they were.\n\n** Success guarantee\nThe proposal is made: the record proposed, with a successor proposed for each record it changes.\n\n** Stakeholders and interests\n- i1. Record keeper – wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten.\n\n** Main success scenario\n1. The record keeper tells the agent what is to be recorded.\n2. The agent places it in a category by the placement tests.\n3. The agent validates that no standing record already decides it.\n4. The agent _drafts the record in its category's form_.\n5. The agent _finds what the proposal changes_.\n6. The agent proposes the record, with each successor drafted at 5.\n\n** Extensions\n2a. The placement tests do not settle the category:\n    2a1. The agent shows the record keeper what each test found.\n    2a2. The record keeper picks the category; continue at 3.\n3a. A standing record already decides it:\n    3a1. The agent shows the record keeper that record.\n    3a2. The record keeper _supersedes the accepted record_; the use case succeeds.\n    3a2a. The record keeper leaves that record as it is: the use case fails.\n6a. A record the proposal supersedes no longer stands:\n    6a1. The recs files refuse the proposal.\n    6a2. The agent names the record and the change that took it out of standing; back to 3.\n6b. A write rule refuses the proposal:\n    6b1. The agent tells the record keeper each rule that refused it and what it found; back to 4.\n\n** Business rules\n- 3: `BR-20261128-5hxk: Only standing records count in a decision`\n- 6a1: `BR-20261203-8rrx: A successor replaces only a standing record`\n- 6b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-qbmq: A proposal has a title`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "User goal",
+   "minimal_guarantee": "The standing records are as they were.",
+   "success_guarantee": "The proposal is made: the record proposed, with a successor proposed for each record it changes."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants no other record keeper's change lost or overwritten.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper tells the agent what is to be recorded."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The agent places it in a category by the placement tests."
+   },
+   {
+    "kind": "Step",
+    "key": "3",
+    "text": "The agent validates that no standing record already decides it."
+   },
+   {
+    "kind": "Step",
+    "key": "4",
+    "text": "The agent _drafts the record in its category's form_."
+   },
+   {
+    "kind": "Step",
+    "key": "5",
+    "text": "The agent _finds what the proposal changes_."
+   },
+   {
+    "kind": "Step",
+    "key": "6",
+    "text": "The agent proposes the record, with each successor drafted at 5."
+   },
+   {
+    "kind": "Extension",
+    "key": "2a",
+    "text": "The placement tests do not settle the category"
+   },
+   {
+    "kind": "Step",
+    "key": "2a1",
+    "text": "The agent shows the record keeper what each test found."
+   },
+   {
+    "kind": "Step",
+    "key": "2a2",
+    "text": "The record keeper picks the category; continue at 3."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a",
+    "text": "A standing record already decides it"
+   },
+   {
+    "kind": "Step",
+    "key": "3a1",
+    "text": "The agent shows the record keeper that record."
+   },
+   {
+    "kind": "Step",
+    "key": "3a2",
+    "text": "The record keeper _supersedes the accepted record_; the use case succeeds."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a2a",
+    "text": "The record keeper leaves that record as it is: the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "6a",
+    "text": "A record the proposal supersedes no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "6a1",
+    "text": "The recs files refuse the proposal."
+   },
+   {
+    "kind": "Step",
+    "key": "6a2",
+    "text": "The agent names the record and the change that took it out of standing; back to 3."
+   },
+   {
+    "kind": "Extension",
+    "key": "6b",
+    "text": "A write rule refuses the proposal"
+   },
+   {
+    "kind": "Step",
+    "key": "6b1",
+    "text": "The agent tells the record keeper each rule that refused it and what it found; back to 4."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "ADR-20261203-2rnh",
+    "rel": "CITES",
+    "sections": [
+     "Context"
+    ],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-es61",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-es61",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a2"
+   },
+   {
+    "to": "BR-20261128-5hxk",
+    "rel": "CITES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a"
+   },
+   {
+    "to": "ADR-20261203-2rnh",
+    "rel": "CITES",
+    "sections": [
+     "Context"
+    ],
+    "from": "4"
+   },
+   {
+    "to": "UC-20261203-4y25",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "ADR-20261203-2rnh",
+    "rel": "CITES",
+    "sections": [
+     "Context"
+    ],
+    "from": "5"
+   },
+   {
+    "to": "UC-20261204-bmvj",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "IO-20261203-cv30",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "IO-20261203-y7ak",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261015-qzvs",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "BR-20261203-8rrx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6a1"
+   },
+   {
+    "to": "UI-20261203-4prr",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6a2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a2"
+   },
+   {
+    "to": "BR-20261203-31qg",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "BR-20261203-5x6q",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "BR-20261203-5ybq",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "BR-20261203-6c5x",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "BR-20261203-fkvg",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "BR-20261203-kn0t",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "BR-20261203-m1r8",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "BR-20261203-qbmq",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "UI-20261203-0r5b",
+    "rel": "CITES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "6b1"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UC-20261204-az8b",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a2a"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a2a"
+   }
+  ],
+  "supersedes": [
+   "UC-20261204-9g0x"
+  ]
+ },
+ {
+  "id": "UC-20261204-9c74",
+  "kind": "UC",
+  "title": "Review a proposal",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.\n\n** Stakeholders and interests\n- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.\n- i2. Record keeper – wants to read the proposal at the level of detail they choose.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal.\n2. The agent _validates the proposal against the standing records_.\n3. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n4. The record keeper _agrees to the proposal_.\n\n** Extensions\n2a. The proposal does not hold against the standing records: the agent shows the record keeper what it found; continue at 3.\n3a. The record keeper asks for a record's second-order effects:\n    3a1. The agent _finds what the proposal changes_.\n    3a2. The agent shows the record keeper what changes because of it, and what changes because of that; continue at 4.\n4a. The record keeper _revises the proposal_; back to 2.\n4b. The record keeper _abandons the proposal_; the use case succeeds.\n4c. The record keeper defers: the use case succeeds; the proposal stays open.\n4d. The proposal does not stand: the use case succeeds.\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "User goal",
+   "precondition": "The proposal is open.",
+   "minimal_guarantee": "Whatever the outcome, the standing records are exactly those the record keepers agreed to.",
+   "success_guarantee": "The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants to weigh the proposal against the records as they now stand before anyone agrees to it.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants to read the proposal at the level of detail they choose.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper asks the agent for a proposal."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The agent _validates the proposal against the standing records_."
+   },
+   {
+    "kind": "Step",
+    "key": "3",
+    "text": "The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement."
+   },
+   {
+    "kind": "Step",
+    "key": "4",
+    "text": "The record keeper _agrees to the proposal_."
+   },
+   {
+    "kind": "Extension",
+    "key": "2a",
+    "text": "The proposal does not hold against the standing records: the agent shows the record keeper what it found; continue at 3."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a",
+    "text": "The record keeper asks for a record's second-order effects"
+   },
+   {
+    "kind": "Step",
+    "key": "3a1",
+    "text": "The agent _finds what the proposal changes_."
+   },
+   {
+    "kind": "Step",
+    "key": "3a2",
+    "text": "The agent shows the record keeper what changes because of it, and what changes because of that; continue at 4."
+   },
+   {
+    "kind": "Extension",
+    "key": "4a",
+    "text": "The record keeper _revises the proposal_; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "4b",
+    "text": "The record keeper _abandons the proposal_; the use case succeeds."
+   },
+   {
+    "kind": "Extension",
+    "key": "4c",
+    "text": "The record keeper defers: the use case succeeds; the proposal stays open."
+   },
+   {
+    "kind": "Extension",
+    "key": "4d",
+    "text": "The proposal does not stand: the use case succeeds."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UC-20261204-hwtm",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "IO-20261203-7f22",
+    "rel": "CITES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UI-20261204-e8m4",
+    "rel": "CITES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "3"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a"
+   },
+   {
+    "to": "UC-20261204-bmvj",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a2"
+   },
+   {
+    "to": "UC-20261204-rhyh",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UC-20261204-xg7w",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a"
+   },
+   {
+    "to": "UC-20261203-fhv3",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4b"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4b"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4c"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "4d"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4d"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "UC-20261204-esee"
+  ]
+ },
+ {
+  "id": "UC-20261204-rhyh",
+  "kind": "UC",
+  "title": "Agree to a proposal",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe proposal is Accepted: every record it proposes stands, every record it supersedes is superseded and every record it retires is retired, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal to agree to.\n2. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The agent _validates the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n6. The recs files give the agent each standing record and each open proposal that has, or holds a record that has, an edge to a record the proposal superseded or retired.\n7. The agent shows the record keeper what now needs attention.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper _revises the proposal_; back to 2.\n3b. The record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case fails; the proposal stays open.\n4a. The proposal does not hold against the standing records:\n    4a1. The record keeper _revises the proposal_; back to 2.\n    4a2. The record keeper agrees to accept the proposal; continue at 5.\n5a. A record the proposal supersedes or retires no longer stands:\n    5a1. The recs files refuse the acceptance; back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The agent tells the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n5c. A record of the proposal has an edge to a record that no longer stands and that it does not supersede:\n    5c1. The recs files refuse the acceptance.\n    5c2. The agent tells the record keeper each edge that refused it and what the records now say of the record it links to.\n    5c3. The record keeper _revises the proposal_; back to 2.\n6a. No standing record and no open proposal has, or holds a record that has, an edge to a record the proposal superseded or retired: the use case succeeds.\n\n** Business rules\n- 5a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 5b1: `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-3nxp: A proposal is accepted or abandoned once`\n- 5c1: `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "User goal",
+   "precondition": "The proposal is open.",
+   "minimal_guarantee": "Whatever the outcome, the standing records are exactly those the record keepers agreed to.",
+   "success_guarantee": "The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded and every record it retires is retired, in one record change."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants the proposal to stand whole, as they agreed to it, or not at all.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants nothing to stand that was agreed against records that no longer stand.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper asks the agent for a proposal to agree to."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement."
+   },
+   {
+    "kind": "Step",
+    "key": "3",
+    "text": "The record keeper agrees."
+   },
+   {
+    "kind": "Step",
+    "key": "4",
+    "text": "The agent _validates the proposal against the standing records_."
+   },
+   {
+    "kind": "Step",
+    "key": "5",
+    "text": "The recs files accept the proposal whole."
+   },
+   {
+    "kind": "Step",
+    "key": "6",
+    "text": "The recs files give the agent each standing record and each open proposal that has, or holds a record that has, an edge to a record the proposal superseded or retired."
+   },
+   {
+    "kind": "Step",
+    "key": "7",
+    "text": "The agent shows the record keeper what now needs attention."
+   },
+   {
+    "kind": "Extension",
+    "key": "1a",
+    "text": "A review has just shown the proposal: continue at 3."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a",
+    "text": "The record keeper _revises the proposal_; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "3b",
+    "text": "The record keeper _abandons the proposal_; the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "3c",
+    "text": "The record keeper defers: the use case fails; the proposal stays open."
+   },
+   {
+    "kind": "Extension",
+    "key": "4a",
+    "text": "The proposal does not hold against the standing records"
+   },
+   {
+    "kind": "Step",
+    "key": "4a1",
+    "text": "The record keeper _revises the proposal_; back to 2."
+   },
+   {
+    "kind": "Step",
+    "key": "4a2",
+    "text": "The record keeper agrees to accept the proposal; continue at 5."
+   },
+   {
+    "kind": "Extension",
+    "key": "5a",
+    "text": "A record the proposal supersedes or retires no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "5a1",
+    "text": "The recs files refuse the acceptance; back to 4."
+   },
+   {
+    "kind": "Extension",
+    "key": "5b",
+    "text": "A write rule refuses the acceptance"
+   },
+   {
+    "kind": "Step",
+    "key": "5b1",
+    "text": "The agent tells the record keeper each rule that refused it and what it found."
+   },
+   {
+    "kind": "Step",
+    "key": "5b2",
+    "text": "The record keeper _revises the proposal_; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "5c",
+    "text": "A record of the proposal has an edge to a record that no longer stands and that it does not supersede"
+   },
+   {
+    "kind": "Step",
+    "key": "5c1",
+    "text": "The recs files refuse the acceptance."
+   },
+   {
+    "kind": "Step",
+    "key": "5c2",
+    "text": "The agent tells the record keeper each edge that refused it and what the records now say of the record it links to."
+   },
+   {
+    "kind": "Step",
+    "key": "5c3",
+    "text": "The record keeper _revises the proposal_; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "6a",
+    "text": "No standing record and no open proposal has, or holds a record that has, an edge to a record the proposal superseded or retired: the use case succeeds."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a"
+   },
+   {
+    "to": "UI-20261204-e8m4",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UC-20261204-xg7w",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a"
+   },
+   {
+    "to": "UC-20261203-fhv3",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3b"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "3b"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "3c"
+   },
+   {
+    "to": "UC-20261204-hwtm",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a"
+   },
+   {
+    "to": "UC-20261204-xg7w",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4a1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a1"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a2"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a2"
+   },
+   {
+    "to": "ADR-20261203-t91j",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "BR-20261203-8rrx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "BR-20261203-r6hv",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "BR-20261203-3nxp",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-kn0t",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-m1r8",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UI-20261203-0r5b",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UC-20261204-xg7w",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "5b2"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c"
+   },
+   {
+    "to": "BR-20261203-5x6q",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5c1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c2"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c2"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c2"
+   },
+   {
+    "to": "UC-20261204-xg7w",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "5c3"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c3"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-6rs9",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "UC-20261204-fbfk"
+  ]
+ },
+ {
+  "id": "UC-20261204-grnt",
+  "kind": "UC",
+  "title": "Change the standing records",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSummary\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe standing records hold what the record keepers agreed to.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold what they agreed to, and nothing that contradicts it.\n- i2. Record keeper – wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper _creates a proposal_.\n2. The record keeper _reviews the proposal_.\n\n** Extensions\n2a. The proposal is abandoned: the use case fails.\n2b. The proposal is deferred:\n    2b1. The record keeper _agrees to the proposal_ in a sitting of its own.\n    2b1a. The proposal is abandoned: the use case fails.\n    2b1b. The proposal is deferred again: back to 2b1.\n\n** Technology and data variations\nvar 1. The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_.\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "Summary",
+   "minimal_guarantee": "Whatever the outcome, the standing records are exactly those the record keepers agreed to.",
+   "success_guarantee": "The standing records hold what the record keepers agreed to."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants the records to hold what they agreed to, and nothing that contradicts it.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants no other record keeper's change lost or overwritten, and nothing to stand that was agreed against records that no longer stand.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper _creates a proposal_."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The record keeper _reviews the proposal_."
+   },
+   {
+    "kind": "Extension",
+    "key": "2a",
+    "text": "The proposal is abandoned: the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "2b",
+    "text": "The proposal is deferred"
+   },
+   {
+    "kind": "Step",
+    "key": "2b1",
+    "text": "The record keeper _agrees to the proposal_ in a sitting of its own."
+   },
+   {
+    "kind": "Extension",
+    "key": "2b1a",
+    "text": "The proposal is abandoned: the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "2b1b",
+    "text": "The proposal is deferred again: back to 2b1."
+   },
+   {
+    "kind": "Variation",
+    "key": "var 1",
+    "text": "The proposal adds a record, _supersedes an accepted record_ or _retires an accepted record_."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UC-20261204-w6ms",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UC-20261204-9c74",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261128-x9mt",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b"
+   },
+   {
+    "to": "UC-20261204-rhyh",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "2b1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b1"
+   },
+   {
+    "to": "UL-20261128-x9mt",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b1a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b1a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b1b"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": [],
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "var 1"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UC-20261204-az8b",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "var 1"
+   },
+   {
+    "to": "UC-20261204-q7kk",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "var 1"
+   }
+  ],
+  "supersedes": [
+   "UC-20261204-pabt"
+  ]
+ },
+ {
+  "id": "UI-20261204-e8m4",
+  "kind": "UI",
+  "title": "The reply that shows a proposal",
+  "text": "When the proposal is shown, the reply:\n- opens by saying what the change proposes and retires. Say 'This change proposes [number of records].' Where it also retires records, say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'\n- gives each proposed record by its record name;\n- then gives each retirement: the record name of the record it retires, then its reason quoted exactly in a code block. Say 'Retires [record name of the record it retires]:'\n- then gives the path of the file recs-db wrote with the proposal and each record's text. Say 'The proposal, with each record's text, is in [path].'\n- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;\n- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records.'\n- then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'\n- marks a title or a word not yet agreed by '(candidate)' after it;\n- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'\n\nWhen the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'\n\nEach citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.\n\nExample, for a proposal of three records, one of them a successor for an invalidated sentence and one a successor whose only change is its edge:\n\n    This change proposes three records.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n    `EX-15: Withdraw a book`\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-12: The reply that tells a librarian a book is no longer on the shelf` says:\n\n        '[title] was withdrawn on [date].'\n\n    It becomes, in `EX-11: The reply that tells a librarian a book was withdrawn`:\n\n        '[title] was withdrawn on [date], because [reason].'\n\n    `EX-15: Withdraw a book` changes only its edge to `EX-12: The reply that tells a librarian a book is no longer on the shelf`.\n\n    Agree, revise, defer or abandon?\n\nExample, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, for a proposal that retires one record and invalidates no sentence:\n\n    This change retires one record.\n\n    Retires `EX-16: Print a receipt for every loan`:\n\n        The library emails each borrower the details of every loan.\n\n    The proposal, with each record's text, is in proposals/loan-receipts.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, shown again after a revision added a successor:\n\n    This change also invalidates a sentence of `EX-13: The reply that tells a librarian why a loan was refused`, which was not shown before. `EX-14: The reply that tells a librarian why a loan was refused` is added to hold its replacement.\n\n    This change proposes three records.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n    `EX-14: The reply that tells a librarian why a loan was refused` (added)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-13: The reply that tells a librarian why a loan was refused` says:\n\n        'The loan was not made. Back to [citation of the step].'\n\n    It becomes, in `EX-14: The reply that tells a librarian why a loan was refused`:\n\n        'The loan was not made, and the book stays on the shelf. Back to [citation of the step].'\n\n    Agree, revise, defer or abandon?\n",
+  "fields": {},
+  "parts": [],
+  "cites": [
+   {
+    "to": "IO-20261203-7f22",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-qzvs",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261028-wm45",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-ecyy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "UI-20261204-p45q"
+  ]
+ }
+]
