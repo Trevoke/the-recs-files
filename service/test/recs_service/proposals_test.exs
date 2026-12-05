@@ -100,4 +100,21 @@ defmodule RecsService.ProposalsTest do
   test "agreeing to a proposal that does not exist names it", %{writer: w} do
     assert {:refused, [%{rule: "referenced_record_exists", rows: [%{"referenced" => "TRF-9"}]}]} = agree(w, "TRF-9")
   end
+
+  defp abandon(w, p), do: Writer.apply_change(w, %{"op" => "abandon", "proposal" => p})
+
+  test "abandoning marks the proposal and every record it proposes Abandoned, and a retired record still stands", %{writer: w, conn: c} do
+    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    {:ok, _} = make(w, [draft("UL", "?a")], [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
+    assert {:ok, %{proposal: "TRF-1", abandoned: ["UL-1"]}} = abandon(w, "TRF-1")
+    assert %{"status" => "Abandoned"} = List.last(statuses(c, "TRF-1"))
+    assert {:ok, %{status: "Abandoned"}} = Reads.show(c, "UL-1")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
+  end
+
+  test "an abandoned record keeps its number", %{writer: w} do
+    {:ok, _} = make(w, [draft("UL", "?a")])
+    {:ok, _} = abandon(w, "TRF-1")
+    assert {:ok, %{ids: %{"?b" => "UL-2"}}} = make(w, [draft("UL", "?b")])
+  end
 end

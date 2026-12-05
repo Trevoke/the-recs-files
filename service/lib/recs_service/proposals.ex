@@ -86,6 +86,33 @@ defmodule RecsService.Proposals do
     }
   end
 
+  # UC-20261204-h6dt §2: Abandon a proposal
+  def write(tx, %{op: :abandon, proposal: id}, version) do
+    title = close(tx, id, "Abandoned", version)
+    abandoned = abandon_records(tx, id, nil, version)
+
+    %{
+      answer: %{proposal: id, title: title, ids: %{}, abandoned: abandoned},
+      params: params(id, "abandon", [], [], [], [], [])
+    }
+  end
+
+  defp abandon_records(tx, id, only, version) do
+    Relate.query!(
+      tx,
+      """
+      MATCH (:Proposal {id: $id})-[:PROPOSES]->(r:Record)
+      WHERE $only IS NULL OR r.id IN $only
+      #{@before}
+      WITH r, before WHERE before = 'Proposed'
+      CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Abandoned', at: datetime($t)})
+      RETURN r.id AS id ORDER BY id
+      """,
+      %{id: id, only: only, t: version}
+    )
+    |> Enum.map(& &1["id"])
+  end
+
   defp close(tx, id, status, version) do
     case Relate.query!(
            tx,
