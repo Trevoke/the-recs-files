@@ -65,16 +65,38 @@ defmodule RecsService.Reads do
             params
           )
 
-        {:ok,
-         %{
-           record: record,
-           status: status,
-           history: history,
-           parts: parts,
-           cites: cites(conn, id, opts),
-           supersedes: supersedes(conn, id, opts)
-         }}
+        shown = %{
+          record: record,
+          status: status,
+          history: history,
+          parts: parts,
+          cites: cites(conn, id, opts),
+          supersedes: supersedes(conn, id, opts)
+        }
+
+        if opts[:as_of] do
+          {:ok, shown}
+        else
+          {:ok, Map.put(shown, :proposals, proposals(conn, id))}
+        end
     end
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  defp proposals(conn, id) do
+    rows(
+      conn,
+      """
+      MATCH (q:Proposal)-[e:PROPOSES|RETIRES]->(:Record {id: $id})
+      CALL (q) {
+        OPTIONAL MATCH (q)-[:STATUS_CHANGE]->(s:StatusChange)
+        RETURN s.status AS status ORDER BY s.at DESC LIMIT 1
+      }
+      RETURN q.id AS id, q.title AS title, type(e) AS rel, status
+      ORDER BY #{Ordering.cypher("q.id")}
+      """,
+      %{id: id}
+    )
   end
 
   def cites(conn, id, opts \\ []) do

@@ -258,4 +258,20 @@ defmodule RecsService.ReadsTest do
     assert [%{"n" => 3}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
     assert {:error, _} = Reads.read(c, "THIS IS NOT CYPHER")
   end
+
+  test "show names the proposal that proposed a record, and its status", %{writer: w, conn: c} do
+    _ = standing!(w, draft("UL", "?a"), title: "Define a quote")
+
+    assert {:ok, %{proposals: [%{"id" => "TRF-1", "title" => "Define a quote", "rel" => "PROPOSES", "status" => "Accepted"}]}} =
+             Reads.show(c, "UL-1")
+  end
+
+  test "show names an open proposal that would retire a record, and gives none as of a version", %{writer: w, conn: c} do
+    _ = standing!(w, draft("ADR", "?a"))
+    {:ok, %{version: v}} = propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Retire it")
+
+    assert {:ok, %{proposals: [_, %{"id" => "TRF-2", "rel" => "RETIRES", "status" => nil}]}} = Reads.show(c, "ADR-1")
+    assert {:ok, shown} = Reads.show(c, "ADR-1", as_of: v)
+    refute Map.has_key?(shown, :proposals)
+  end
 end
