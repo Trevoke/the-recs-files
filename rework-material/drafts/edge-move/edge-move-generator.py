@@ -45,10 +45,9 @@ NEW = {
 }
 ADR_MOVE = 'ADR-20261205-rpn5'
 IO_LINK = 'IO-20261205-azj6'
-BR_LINKS = 'BR-20261205-0f6c'
 DD_MOVE = 'DD-20261205-sm8f'
 UC_SEND = 'UC-20261205-yjez'
-for n in list(NEW.values()) + [ADR_MOVE, IO_LINK, BR_LINKS, DD_MOVE, UC_SEND]:
+for n in list(NEW.values()) + [ADR_MOVE, IO_LINK, DD_MOVE, UC_SEND]:
     assert not exists(n), n
 
 # a word of the text, and the term it uses
@@ -100,8 +99,8 @@ edge to a superseded record took a successor of its own, if only to point
 that edge at the record that replaced it: one changed sentence of one
 decision superseded 29 records, 28 of them only for an edge. A record rests
 on what the records it cites, uses, calls or imports say, and a term on the
-bounded context it belongs to; each citation in a record's text is a link
-with an edge beside it. The records are read as they stand far more often
+bounded context it belongs to; each citation in a record's text is a link,
+and a link is one of the record's edges. The records are read as they stand far more often
 than as they stood at an earlier version.
 
 An edge could keep naming the record it was written to, the record that
@@ -145,8 +144,9 @@ stands; the proposal is revised against the successor.
 ADR_LINK_TEXT = """** Context
 A record refers to other records in its text: a use case's step to the
 business rule it follows, a decision to the decisions it rests on. Each such
-citation has an edge beside it. A citation written with its record name
-holds the title the cited record had when it was written. Written as plain
+citation is a link, and a link is one of the record's edges. A citation
+written with its record name holds the title the cited record had when it
+was written. Written as plain
 text, a record name wrapped across two lines is found by no search for it,
 and a title holds commas. An org link ends where its brackets close.
 
@@ -157,12 +157,12 @@ record the link names wherever the text is shown.
 We will write each citation in a record's text as an org link that holds the
 identifier of the record it names and the sections it means, and no title,
 and recs-db will fill in the record name of that record wherever it shows
-the text. A record's text links only to a record it has an edge to.
+the text. A link in a record's text is one of the record's edges.
 ** Consequences
 The text a reader is shown names each record it cites by its record name. A
 search of the stored text for a record's title finds no citation of it; a
-search for its identifier finds each citation of it. A link with no edge
-beside it is refused, so the text and the edges cannot part.
+search for its identifier finds each citation of it. Having a link in its
+text is having the edge, so the text and the edges cannot part.
 """
 
 IO_LINK_TEXT = """Grammar (ABNF, RFC 5234), for a link in a record's text, written in org mode. name is as IO-20261203-c0yv gives it.
@@ -177,7 +177,7 @@ Each part of a link:
 - section: each section of that record the link means. Without sections it means the whole record.
 
 The writer:
-- writes each citation in a record's text as a link, on one line;
+- writes each citation in a record's text as a link, on one line; a link is one of the record's edges;
 - writes no record name, title or description in a link.
 
 recs-db:
@@ -205,18 +205,6 @@ Example, in a proposal file, a link to a record of the same file:
     A loan lasts as long as [[?loan-period]] says.
 """
 
-BR_LINKS_TEXT = """Rule: A record's text links only to a record it has an edge to.
-
-1. The one where the linked record has an edge
-Given the business rule `EX-3: A reserved book is not renewed` stands
-When Ola proposes a use case whose step 2 links to `EX-3: A reserved book is not renewed` and cites it from step 2
-Then the recs files propose it
-
-2. The one where the linked record has no edge
-Given the business rule `EX-3: A reserved book is not renewed` stands
-When Ola proposes a use case whose step 2 links to `EX-3: A reserved book is not renewed`, with no edge to it
-Then the recs files refuse the proposal, naming the link at step 2
-"""
 
 
 DD_MOVE_TEXT = """#+begin_src lean
@@ -743,8 +731,6 @@ for pp in ps:
         c += uses_of(pp['text'], pp['key'])
 record(UC_SEND, 'UC', 'Send a proposal', UC_SEND_TEXT, c, [])
 
-record(BR_LINKS, 'BR', "A record's text links only to a record it has an edge to", BR_LINKS_TEXT,
-       [edge('UI-20261203-0r5b', frm='2')] + uses_of(BR_LINKS_TEXT), [])
 
 # the successors
 for old, new in NEW.items():
@@ -807,7 +793,7 @@ for old, new in NEW.items():
             assert fields == want, old
     record(new, r['kind'], title, text, uniq, [old])
 
-assert {o['id'] for o in out} == set(NEW.values()) | {ADR_MOVE, IO_LINK, BR_LINKS, DD_MOVE, UC_SEND}
+assert {o['id'] for o in out} == set(NEW.values()) | {ADR_MOVE, IO_LINK, DD_MOVE, UC_SEND}
 
 # Find's step 8 cites the business rule as step 7 does
 for o in out:

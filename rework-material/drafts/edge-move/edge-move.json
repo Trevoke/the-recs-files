@@ -3,13 +3,13 @@
   "id": "ADR-20261205-rpn5",
   "kind": "ADR",
   "title": "Move each edge that says what a record rests on to the successor of the record it names, in place",
-  "text": "** Context\nEvery change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is a link\nwith an edge beside it. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n** Decision\nWhen a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, as the proposal holds them, and rewrite the link its edge carries\nin the record's text, in place, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text of each link it rewrites. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n** Consequences\nAn edge names what stands, and a read of the standing records follows it\nwith no calculation; a read as of an earlier version looks up each move of\nan edge made after it, and only such a read pays for it. A record's text\nnames what its edges name, as of any version. A withdrawn record's edges are\nas they were at the version that withdrew it.\n\nA record with an edge to a record that a proposal supersedes with two or\nmore successors, or with a successor of a category the record's category\ndoes not point to, or with a successor none of whose sections carries what\nthe record rests on, takes a successor in that proposal, with the edges the\nrecord keeper or their agent says it has: none, one or several. A record\nwith an edge to a record a proposal retires takes a successor without that\nedge. A record whose edges only move takes no successor.\n\nA proposal holds each edge it moves, with the successor and sections the\nagent found for it, so the record keeper reads each move of an edge before\nit stands, and a proposal that lacks one is refused at its validation.\n\nA record of an open proposal keeps each edge it was written with, and\nagreeing to the proposal is refused while one names a record that no longer\nstands; the proposal is revised against the successor.\n",
+  "text": "** Context\nEvery change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is a link,\nand a link is one of the record's edges. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n** Decision\nWhen a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, as the proposal holds them, and rewrite the link its edge carries\nin the record's text, in place, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text of each link it rewrites. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n** Consequences\nAn edge names what stands, and a read of the standing records follows it\nwith no calculation; a read as of an earlier version looks up each move of\nan edge made after it, and only such a read pays for it. A record's text\nnames what its edges name, as of any version. A withdrawn record's edges are\nas they were at the version that withdrew it.\n\nA record with an edge to a record that a proposal supersedes with two or\nmore successors, or with a successor of a category the record's category\ndoes not point to, or with a successor none of whose sections carries what\nthe record rests on, takes a successor in that proposal, with the edges the\nrecord keeper or their agent says it has: none, one or several. A record\nwith an edge to a record a proposal retires takes a successor without that\nedge. A record whose edges only move takes no successor.\n\nA proposal holds each edge it moves, with the successor and sections the\nagent found for it, so the record keeper reads each move of an edge before\nit stands, and a proposal that lacks one is refused at its validation.\n\nA record of an open proposal keeps each edge it was written with, and\nagreeing to the proposal is refused while one names a record that no longer\nstands; the proposal is revised against the successor.\n",
   "fields": {},
   "parts": [
    {
     "kind": "Section",
     "key": "Context",
-    "text": "Every change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is a link\nwith an edge beside it. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n"
+    "text": "Every change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is a link,\nand a link is one of the record's edges. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n"
    },
    {
     "kind": "Section",
@@ -266,23 +266,23 @@
   "id": "ADR-20261205-fpbt",
   "kind": "ADR",
   "title": "A record cites another record in its text by a link without its record name",
-  "text": "** Context\nA record refers to other records in its text: a use case's step to the\nbusiness rule it follows, a decision to the decisions it rests on. Each such\ncitation has an edge beside it. A citation written with its record name\nholds the title the cited record had when it was written. Written as plain\ntext, a record name wrapped across two lines is found by no search for it,\nand a title holds commas. An org link ends where its brackets close.\n\nThe text could hold each citation's record name as it was written; or it\ncould hold a link without a record name, the record name filled in from the\nrecord the link names wherever the text is shown.\n** Decision\nWe will write each citation in a record's text as an org link that holds the\nidentifier of the record it names and the sections it means, and no title,\nand recs-db will fill in the record name of that record wherever it shows\nthe text. A record's text links only to a record it has an edge to.\n** Consequences\nThe text a reader is shown names each record it cites by its record name. A\nsearch of the stored text for a record's title finds no citation of it; a\nsearch for its identifier finds each citation of it. A link with no edge\nbeside it is refused, so the text and the edges cannot part.\n",
+  "text": "** Context\nA record refers to other records in its text: a use case's step to the\nbusiness rule it follows, a decision to the decisions it rests on. Each such\ncitation is a link, and a link is one of the record's edges. A citation\nwritten with its record name holds the title the cited record had when it\nwas written. Written as plain\ntext, a record name wrapped across two lines is found by no search for it,\nand a title holds commas. An org link ends where its brackets close.\n\nThe text could hold each citation's record name as it was written; or it\ncould hold a link without a record name, the record name filled in from the\nrecord the link names wherever the text is shown.\n** Decision\nWe will write each citation in a record's text as an org link that holds the\nidentifier of the record it names and the sections it means, and no title,\nand recs-db will fill in the record name of that record wherever it shows\nthe text. A link in a record's text is one of the record's edges.\n** Consequences\nThe text a reader is shown names each record it cites by its record name. A\nsearch of the stored text for a record's title finds no citation of it; a\nsearch for its identifier finds each citation of it. Having a link in its\ntext is having the edge, so the text and the edges cannot part.\n",
   "fields": {},
   "parts": [
    {
     "kind": "Section",
     "key": "Context",
-    "text": "A record refers to other records in its text: a use case's step to the\nbusiness rule it follows, a decision to the decisions it rests on. Each such\ncitation has an edge beside it. A citation written with its record name\nholds the title the cited record had when it was written. Written as plain\ntext, a record name wrapped across two lines is found by no search for it,\nand a title holds commas. An org link ends where its brackets close.\n\nThe text could hold each citation's record name as it was written; or it\ncould hold a link without a record name, the record name filled in from the\nrecord the link names wherever the text is shown.\n"
+    "text": "A record refers to other records in its text: a use case's step to the\nbusiness rule it follows, a decision to the decisions it rests on. Each such\ncitation is a link, and a link is one of the record's edges. A citation\nwritten with its record name holds the title the cited record had when it\nwas written. Written as plain\ntext, a record name wrapped across two lines is found by no search for it,\nand a title holds commas. An org link ends where its brackets close.\n\nThe text could hold each citation's record name as it was written; or it\ncould hold a link without a record name, the record name filled in from the\nrecord the link names wherever the text is shown.\n"
    },
    {
     "kind": "Section",
     "key": "Decision",
-    "text": "We will write each citation in a record's text as an org link that holds the\nidentifier of the record it names and the sections it means, and no title,\nand recs-db will fill in the record name of that record wherever it shows\nthe text. A record's text links only to a record it has an edge to.\n"
+    "text": "We will write each citation in a record's text as an org link that holds the\nidentifier of the record it names and the sections it means, and no title,\nand recs-db will fill in the record name of that record wherever it shows\nthe text. A link in a record's text is one of the record's edges.\n"
    },
    {
     "kind": "Section",
     "key": "Consequences",
-    "text": "The text a reader is shown names each record it cites by its record name. A\nsearch of the stored text for a record's title finds no citation of it; a\nsearch for its identifier finds each citation of it. A link with no edge\nbeside it is refused, so the text and the edges cannot part.\n"
+    "text": "The text a reader is shown names each record it cites by its record name. A\nsearch of the stored text for a record's title finds no citation of it; a\nsearch for its identifier finds each citation of it. Having a link in its\ntext is having the edge, so the text and the edges cannot part.\n"
    }
   ],
   "cites": [
@@ -403,7 +403,7 @@
   "id": "IO-20261205-azj6",
   "kind": "IO",
   "title": "A link in a record's text is the handle or identifier of the record it cites and the sections it means, in double brackets",
-  "text": "Grammar (ABNF, RFC 5234), for a link in a record's text, written in org mode. name is as IO-20261203-c0yv gives it.\n\n    link         = \"[[\" name [SP section *(\", \" section)] \"]]\"\n    section      = \"§\" 1*(VCHAR except \",\" and \"]\")\n\nVCHAR is as IO-20261203-tjhx gives it.\n\nEach part of a link:\n- name: the record the link cites: a record of the same proposal by its handle, any other by its identifier. It has no default.\n- section: each section of that record the link means. Without sections it means the whole record.\n\nThe writer:\n- writes each citation in a record's text as a link, on one line;\n- writes no record name, title or description in a link.\n\nrecs-db:\n- sends a link as the text holds it; the service replaces a handle in it with the identifier it draws for that handle;\n- wherever it shows a record's text, in show, the review file and context, writes each link with the citation of the record it names as its description, the text as it stood at the version read;\n- reads no link inside a block, as IO-20261203-tjhx gives it.\n\nThe service:\n- where it moves the edge a link carries, rewrites the link's name and sections to the record and sections the edge moves to, as ADR-20261205-rpn5 gives.\n\nExample, as the text holds it:\n\n    A reserved book is refused, as [[EX-12 §2]] says.\n\nShown:\n\n    A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.\n\nShown after `EX-12: Renew a loan` is superseded by `EX-15: Renew a loan`, which refuses a reserved book at its §3, and the edge is moved:\n\n    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan]] says.\n\nExample, in a proposal file, a link to a record of the same file:\n\n    A loan lasts as long as [[?loan-period]] says.\n",
+  "text": "Grammar (ABNF, RFC 5234), for a link in a record's text, written in org mode. name is as IO-20261203-c0yv gives it.\n\n    link         = \"[[\" name [SP section *(\", \" section)] \"]]\"\n    section      = \"§\" 1*(VCHAR except \",\" and \"]\")\n\nVCHAR is as IO-20261203-tjhx gives it.\n\nEach part of a link:\n- name: the record the link cites: a record of the same proposal by its handle, any other by its identifier. It has no default.\n- section: each section of that record the link means. Without sections it means the whole record.\n\nThe writer:\n- writes each citation in a record's text as a link, on one line; a link is one of the record's edges;\n- writes no record name, title or description in a link.\n\nrecs-db:\n- sends a link as the text holds it; the service replaces a handle in it with the identifier it draws for that handle;\n- wherever it shows a record's text, in show, the review file and context, writes each link with the citation of the record it names as its description, the text as it stood at the version read;\n- reads no link inside a block, as IO-20261203-tjhx gives it.\n\nThe service:\n- where it moves the edge a link carries, rewrites the link's name and sections to the record and sections the edge moves to, as ADR-20261205-rpn5 gives.\n\nExample, as the text holds it:\n\n    A reserved book is refused, as [[EX-12 §2]] says.\n\nShown:\n\n    A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.\n\nShown after `EX-12: Renew a loan` is superseded by `EX-15: Renew a loan`, which refuses a reserved book at its §3, and the edge is moved:\n\n    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan]] says.\n\nExample, in a proposal file, a link to a record of the same file:\n\n    A loan lasts as long as [[?loan-period]] says.\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -847,59 +847,6 @@
     "rel": "USES",
     "sections": [],
     "from": "2b1"
-   }
-  ],
-  "supersedes": []
- },
- {
-  "id": "BR-20261205-0f6c",
-  "kind": "BR",
-  "title": "A record's text links only to a record it has an edge to",
-  "text": "Rule: A record's text links only to a record it has an edge to.\n\n1. The one where the linked record has an edge\nGiven the business rule `EX-3: A reserved book is not renewed` stands\nWhen Ola proposes a use case whose step 2 links to `EX-3: A reserved book is not renewed` and cites it from step 2\nThen the recs files propose it\n\n2. The one where the linked record has no edge\nGiven the business rule `EX-3: A reserved book is not renewed` stands\nWhen Ola proposes a use case whose step 2 links to `EX-3: A reserved book is not renewed`, with no edge to it\nThen the recs files refuse the proposal, naming the link at step 2\n",
-  "fields": {},
-  "parts": [
-   {
-    "kind": "Example",
-    "key": "1",
-    "text": "The one where the linked record has an edge\nGiven the business rule `EX-3: A reserved book is not renewed` stands\nWhen Ola proposes a use case whose step 2 links to `EX-3: A reserved book is not renewed` and cites it from step 2\nThen the recs files propose it"
-   },
-   {
-    "kind": "Example",
-    "key": "2",
-    "text": "The one where the linked record has no edge\nGiven the business rule `EX-3: A reserved book is not renewed` stands\nWhen Ola proposes a use case whose step 2 links to `EX-3: A reserved book is not renewed`, with no edge to it\nThen the recs files refuse the proposal, naming the link at step 2"
-   }
-  ],
-  "cites": [
-   {
-    "to": "UI-20261203-0r5b",
-    "rel": "CITES",
-    "sections": [],
-    "from": "2"
-   },
-   {
-    "to": "UL-20261015-0twc",
-    "rel": "USES",
-    "sections": []
-   },
-   {
-    "to": "UL-20261015-aycy",
-    "rel": "USES",
-    "sections": []
-   },
-   {
-    "to": "UL-20261015-b7wy",
-    "rel": "USES",
-    "sections": []
-   },
-   {
-    "to": "UL-20261202-za86",
-    "rel": "USES",
-    "sections": []
-   },
-   {
-    "to": "UL-20261203-40yg",
-    "rel": "USES",
-    "sections": []
    }
   ],
   "supersedes": []
