@@ -119,8 +119,10 @@ defmodule RecsService.ReadsTest do
     writer: w,
     conn: c
   } do
-    standing!(w, draft("F", "?old", %{"title" => "Older"}))
-    standing!(w, draft("F", "?new", %{"title" => "Newer"}))
+    {:ok, %{proposal: first}} = propose(w, draft("F", "?old", %{"title" => "Older"}))
+    {:ok, %{proposal: second}} = propose(w, draft("F", "?new", %{"title" => "Newer"}))
+    {:ok, _} = agree(w, second)
+    {:ok, _} = agree(w, first)
     standing!(w, draft("UC", "?uc"))
     {:ok, _} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))
 
