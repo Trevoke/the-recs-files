@@ -147,14 +147,49 @@ defmodule RecsDb.CLITest do
     refute_received {:request, _, _, _}
   end
 
-  test "accept and abandon send one status change per identifier, in one record change" do
-    {0, _} = CLI.run(["accept", "UL-20261015-jvrn", "UL-20261015-3avc"], fake([]) |> always(200, %{"stamp" => "s"}))
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "accept", "id" => "UL-20261015-jvrn"}, %{"op" => "accept", "id" => "UL-20261015-3avc"}]}}
+  # UC-20261205-h9yd §5: Agree to a proposal
+  test "accept sends the agreement of one proposal and prints its name and version" do
+    answer = %{"version" => "2026-12-03T09:58:01.204117350Z", "proposal" => "TRF-14", "title" => "Define a quote", "attention" => []}
+    {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert_received {:request, :post, "/changes", %{"op" => "agree", "proposal" => "TRF-14", "dry_run" => false}}
+    assert out == "TRF-14: Define a quote accepted at 2026-12-03T09:58:01.204117350Z\n"
   end
 
-  test "abandon sends one abandon operation per identifier" do
-    {0, _} = CLI.run(["abandon", "UL-20261015-jvrn"], fake([]) |> always(200, %{"stamp" => "s"}))
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "abandon", "id" => "UL-20261015-jvrn"}]}}
+  # UC-20261205-h9yd §6: Agree to a proposal
+  test "accept prints what now needs attention, by record name" do
+    answer = %{
+      "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
+      "attention" => [%{"id" => "BR-3", "title" => "Old rule", "status" => "Superseded",
+                        "records" => [%{"id" => "UC-2", "title" => "Agree", "rel" => "CITES", "part" => "5"}],
+                        "proposals" => [%{"id" => "TRF-15", "title" => "Other"}]}]
+    }
+
+    {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert out =~ "Now needs attention:\n"
+    assert out =~ "  BR-3: Old rule (Superseded)\n"
+    assert out =~ "    UC-2: Agree, at 5, cites it\n"
+    assert out =~ "    TRF-15: Other\n"
+  end
+
+  # UC-20261205-h9yd §6: Agree to a proposal
+  test "accept prints a term's bounded context edge as belongs to it" do
+    answer = %{
+      "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
+      "attention" => [%{"id" => "BC-1", "title" => "Core domain", "status" => "Superseded",
+                        "records" => [%{"id" => "UL-4", "title" => "Quote", "rel" => "BELONGS_TO", "part" => nil}],
+                        "proposals" => []}]
+    }
+
+    {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert out =~ "    UL-4: Quote, belongs to it\n"
+  end
+
+  # UC-20261204-h6dt §2: Abandon a proposal
+  test "abandon sends the abandonment of one proposal and names each record abandoned" do
+    answer = %{"version" => "V", "proposal" => "TRF-14", "title" => "Define a quote", "abandoned" => ["UL-36"]}
+    {0, out} = CLI.run(["abandon", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert_received {:request, :post, "/changes", %{"op" => "abandon", "proposal" => "TRF-14", "dry_run" => false}}
+    assert out == "TRF-14: Define a quote abandoned at V\nAbandoned: UL-36\n"
   end
 
   test "reject is not a command" do

@@ -15,7 +15,7 @@ defmodule RecsDb.CLI do
     supersede FILE      as propose; each record names what it supersedes
     revise FILE [--dry-run]
                         as propose, replacing a proposed record wholesale
-    accept ID... | abandon ID...
+    accept TRF-N | abandon TRF-N
     retire ID --reason SENTENCE
   check:
     check form FILE     the change propose would send, as a dry run
@@ -77,8 +77,17 @@ defmodule RecsDb.CLI do
   defp command(["revise", file], f, http), do: send_records(file, f, http, Map.get(f, :dry_run, false), false, "revise")
   defp command(["check", "form", file], f, http), do: send_records(file, f, http, true, false)
 
-  defp command([move | ids], f, http) when move in ~w(accept abandon) and ids != [],
-    do: change(http, Enum.map(ids, &%{"op" => move, "id" => &1}), f, false)
+  # UC-20261205-h9yd §5, §6: Agree to a proposal
+  # UC-20261204-h6dt §2: Abandon a proposal
+  # ADR-20261204-3ayh §Consequences: Send each record change as its smallest unique representation
+  defp command([move, trf], f, http) when move in ~w(accept abandon) do
+    op = if move == "accept", do: "agree", else: "abandon"
+    said = if move == "accept", do: "accepted", else: "abandoned"
+
+    send_op(http, %{"op" => op, "proposal" => trf}, f, false, fn a ->
+      name(a["proposal"], a["title"]) <> " #{said} at #{a["version"]}\n" <> abandoned(a["abandoned"]) <> attention(a["attention"])
+    end)
+  end
 
   defp command(["retire", id], %{reason: reason} = f, http),
     do: change(http, [%{"op" => "retire", "id" => id, "reason" => reason}], f, false)
@@ -136,6 +145,37 @@ defmodule RecsDb.CLI do
       {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
       other -> failed(other)
     end
+  end
+
+  defp send_op(http, op, f, dry_run, render) do
+    case http.(:post, "/changes", Map.put(op, "dry_run", dry_run)) do
+      {:ok, 200, answer} when is_map_key(f, :json) -> {0, JSON.encode!(answer) <> "\n"}
+      {:ok, 200, %{"dry_run" => true}} -> {0, "The change would be applied; nothing was written.\n"}
+      {:ok, 200, answer} -> {0, render.(answer)}
+      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals)}
+      {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
+      other -> failed(other)
+    end
+  end
+
+  defp abandoned(nil), do: ""
+  defp abandoned([]), do: ""
+  defp abandoned(ids), do: "Abandoned: " <> Enum.join(ids, ", ") <> "\n"
+
+  defp attention(nil), do: ""
+  defp attention([]), do: ""
+
+  defp attention(items) do
+    "Now needs attention:\n" <>
+      Enum.map_join(items, "", fn o ->
+        "  " <> name(o["id"], o["title"]) <> " (#{o["status"]})\n" <>
+          Enum.map_join(o["records"], "", fn r ->
+            at = if r["part"], do: ", at #{r["part"]}", else: ""
+            rel = if r["rel"] == "BELONGS_TO", do: "belongs to", else: String.downcase(r["rel"])
+            "    " <> name(r["id"], r["title"]) <> at <> ", #{rel} it\n"
+          end) <>
+          Enum.map_join(o["proposals"], "", &("    " <> name(&1["id"], &1["title"]) <> "\n"))
+      end)
   end
 
   defp get(http, base, f, q, render) do
