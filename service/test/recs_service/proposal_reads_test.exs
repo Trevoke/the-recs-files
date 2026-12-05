@@ -39,7 +39,7 @@ defmodule RecsService.ProposalReadsTest do
     assert {404, %{"error" => "no proposal TRF-99"}} = get(ctx, "/proposals/TRF-99")
   end
 
-  # ADR-20261204-15qf §Consequences: An accepted proposal keeps its edges and its reasons
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "an agreed proposal leaves the open proposals and stays readable, Accepted, with its history", %{writer: w, conn: c} do
     {:ok, _} = propose(w, draft("UL", "?a", %{"title" => "Quote"}), title: "Define a quote")
     {:ok, _} = agree(w, "TRF-1")
