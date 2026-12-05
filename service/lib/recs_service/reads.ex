@@ -272,6 +272,62 @@ defmodule RecsService.Reads do
     end
   end
 
+  # UC-20261205-h9yd §6: Agree to a proposal
+  def attention(conn, proposal) do
+    withdrawn =
+      rows(
+        conn,
+        """
+        MATCH (:Proposal {id: $id})-[:STATUS_CHANGE]->(a:StatusChange {status: 'Accepted'})
+        MATCH (o:Record)-[:STATUS_CHANGE]->(s:StatusChange)
+        WHERE s.at = a.at AND s.status IN ['Superseded', 'Retired']
+        RETURN o.id AS id, o.title AS title, s.status AS status, toString(a.at) AS version
+        ORDER BY #{Ordering.cypher("id")}
+        """,
+        %{id: proposal}
+      )
+
+    Enum.map(withdrawn, fn o ->
+      records =
+        cited_by(conn, o["id"])
+        |> Enum.map(&%{"id" => &1["from"], "title" => &1["title"], "rel" => &1["rel"], "part" => &1["part"]})
+
+      successors =
+        rows(
+          conn,
+          """
+          MATCH (n:Record)-[:SUPERSEDES]->(:Record {id: $id})
+          WHERE EXISTS {
+            MATCH (n)-[:STATUS_CHANGE]->(y:StatusChange {status: 'Accepted'})
+            WHERE y.at < datetime($version)
+          }
+          RETURN n.id AS id, n.title AS title, 'SUPERSEDES' AS rel, null AS part
+          ORDER BY #{Ordering.cypher("id")}
+          """,
+          %{id: o["id"], version: o["version"]}
+        )
+
+      proposals =
+        rows(
+          conn,
+          """
+          MATCH (q:Proposal)
+          CALL (q) { OPTIONAL MATCH (q)-[:STATUS_CHANGE]->(s:StatusChange) RETURN count(s) AS closed }
+          WITH q WHERE closed = 0
+          OPTIONAL MATCH (q)-[ret:RETIRES]->(:Record {id: $id})
+          OPTIONAL MATCH (q)-[:PROPOSES]->(:Record)-[:HAS_PART*0..1]->()-[e]->(:Record {id: $id})
+          WHERE type(e) IN $rels OR type(e) = 'SUPERSEDES'
+          WITH q, count(ret) + count(e) AS links WHERE links > 0
+          RETURN q.id AS id, q.title AS title
+          ORDER BY #{Ordering.cypher("q.id")}
+          """,
+          %{id: o["id"], rels: @citing}
+        )
+
+      Map.merge(Map.delete(o, "version"), %{"records" => records ++ successors, "proposals" => proposals})
+    end)
+  end
+
   def read(conn, cypher, params \\ %{}) do
     case Relate.transaction(conn, fn tx ->
            Relate.rollback(tx, {:rows, Relate.query!(tx, cypher, params)})

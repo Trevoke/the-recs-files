@@ -48,6 +48,9 @@ defmodule RecsService.Writer do
 
     reply =
       case result do
+        {:ok, %{} = done} when change.op == :agree ->
+          {:ok, Map.put(done, :attention, RecsService.Reads.attention(state.conn, change.proposal))}
+
         {:ok, done} -> {:ok, done}
         {:error, {:dry_run, version}} -> {:ok, %{version: version, dry_run: true}}
         {:error, {:refused, refusals}} -> {:refused, refusals}

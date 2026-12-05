@@ -164,4 +164,57 @@ defmodule RecsService.ProposalsTest do
     {:ok, _} = revise(w, "TRF-1", %{"title" => "Define a price"})
     assert [%{"t" => "Define a price"}] = rows!(c, "MATCH (p:Proposal {id: 'TRF-1'}) RETURN p.title AS t")
   end
+
+  test "an agreement answers each standing record and open proposal that rests on what it superseded", %{writer: w} do
+    _ = standing!(w, draft("BR", "?old"))
+    _ = standing!(w, draft("UC", "?uc", %{"parts" => [%{"kind" => "Step", "key" => "3", "text" => "x"}],
+                                          "cites" => [%{"to" => "BR-1", "from" => "3"}]}))
+    {:ok, %{proposal: other}} = propose(w, draft("UI", "?ui", %{"cites" => [%{"to" => "BR-1"}]}), title: "Other")
+    {:ok, %{proposal: p}} = propose(w, draft("BR", "?new", %{"supersedes" => ["BR-1"]}))
+
+    assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Superseded", "records" => records, "proposals" => [%{"id" => ^other, "title" => "Other"}]}]}} =
+             agree(w, p)
+
+    assert %{"id" => "UC-1", "part" => "3", "rel" => "CITES"} in Enum.map(records, &Map.take(&1, ["id", "part", "rel"]))
+  end
+
+  test "an agreement answers each use case that calls what it superseded", %{writer: w} do
+    _ = standing!(w, draft("UC", "?old"))
+    _ = standing!(w, draft("UC", "?caller", %{"parts" => [%{"kind" => "Step", "key" => "2", "text" => "x"}],
+                                              "cites" => [%{"to" => "UC-1", "from" => "2", "rel" => "CALLS"}]}))
+    {:ok, %{proposal: p}} = propose(w, draft("UC", "?new", %{"supersedes" => ["UC-1"]}))
+
+    assert {:ok, %{attention: [%{"id" => "UC-1", "status" => "Superseded", "records" => [%{"id" => "UC-2", "part" => "2", "rel" => "CALLS"}]}]}} =
+             agree(w, p)
+  end
+
+  test "an agreement answers each I/O format that imports what it superseded", %{writer: w} do
+    _ = standing!(w, draft("IO", "?old"))
+    _ = standing!(w, draft("IO", "?importer", %{"cites" => [%{"to" => "IO-1", "rel" => "IMPORTS"}]}))
+    {:ok, %{proposal: p}} = propose(w, draft("IO", "?new", %{"supersedes" => ["IO-1"]}))
+
+    assert {:ok, %{attention: [%{"id" => "IO-1", "status" => "Superseded", "records" => [%{"id" => "IO-2", "rel" => "IMPORTS"}]}]}} =
+             agree(w, p)
+  end
+
+  test "an agreement answers each term that belongs to a bounded context it superseded", %{writer: w} do
+    _ = standing!(w, draft("BC", "?old"))
+    _ = standing!(w, draft("UL", "?term", %{"cites" => [%{"to" => "BC-1", "rel" => "BELONGS_TO"}]}))
+    {:ok, %{proposal: p}} = propose(w, draft("BC", "?new", %{"supersedes" => ["BC-1"]}))
+
+    assert {:ok, %{attention: [%{"id" => "BC-1", "status" => "Superseded", "records" => [%{"id" => "UL-1", "rel" => "BELONGS_TO"}]}]}} =
+             agree(w, p)
+  end
+
+  test "an agreement that supersedes and retires nothing answers nothing to attend to", %{writer: w} do
+    {:ok, %{proposal: p}} = propose(w, draft("UL", "?a"))
+    assert {:ok, %{attention: []}} = agree(w, p)
+  end
+
+  test "an agreement answers what rests on a record it retired", %{writer: w} do
+    _ = standing!(w, draft("BR", "?old"))
+    _ = standing!(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1"}]}))
+    {:ok, %{proposal: p}} = propose(w, [], retires: [%{"id" => "BR-1", "reason" => "Gone."}], title: "Retire")
+    assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Retired", "records" => [%{"id" => "UC-1"}]}]}} = agree(w, p)
+  end
 end
