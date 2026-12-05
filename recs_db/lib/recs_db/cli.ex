@@ -160,7 +160,7 @@ defmodule RecsDb.CLI do
 
   defp abandoned(nil), do: ""
   defp abandoned([]), do: ""
-  defp abandoned(ids), do: "Abandoned: " <> Enum.join(ids, ", ") <> "\n"
+  defp abandoned(records), do: "Abandoned:\n" <> Enum.map_join(records, "", &("  " <> name(&1["id"], &1["title"]) <> "\n"))
 
   defp attention(nil), do: ""
   defp attention([]), do: ""

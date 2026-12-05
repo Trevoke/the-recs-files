@@ -184,12 +184,18 @@ defmodule RecsDb.CLITest do
     assert out =~ "    UL-4: Quote, belongs to it\n"
   end
 
+  # UC-20261205-h9yd §5: Agree to a proposal
+  test "a dry-run accept prints that the change would be applied" do
+    {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, %{"dry_run" => true}}}]))
+    assert out == "The change would be applied; nothing was written.\n"
+  end
+
   # UC-20261204-h6dt §2: Abandon a proposal
   test "abandon sends the abandonment of one proposal and names each record abandoned" do
-    answer = %{"version" => "V", "proposal" => "TRF-14", "title" => "Define a quote", "abandoned" => ["UL-36"]}
+    answer = %{"version" => "V", "proposal" => "TRF-14", "title" => "Define a quote", "abandoned" => [%{"id" => "UL-36", "title" => "Quote"}, %{"id" => "UL-37", "title" => "Offer"}]}
     {0, out} = CLI.run(["abandon", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
     assert_received {:request, :post, "/changes", %{"op" => "abandon", "proposal" => "TRF-14", "dry_run" => false}}
-    assert out == "TRF-14: Define a quote abandoned at V\nAbandoned: UL-36\n"
+    assert out == "TRF-14: Define a quote abandoned at V\nAbandoned:\n  UL-36: Quote\n  UL-37: Offer\n"
   end
 
   test "reject is not a command" do

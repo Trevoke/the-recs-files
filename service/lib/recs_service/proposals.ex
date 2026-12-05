@@ -152,11 +152,10 @@ defmodule RecsService.Proposals do
       #{@before}
       WITH r, before WHERE before = 'Proposed'
       CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Abandoned', at: datetime($t)})
-      RETURN r.id AS id ORDER BY #{RecsService.Ordering.cypher("r.id")}
+      RETURN r.id AS id, r.title AS title ORDER BY #{RecsService.Ordering.cypher("r.id")}
       """,
       %{id: id, only: only, t: version}
     )
-    |> Enum.map(& &1["id"])
   end
 
   defp close(tx, id, status, version) do
