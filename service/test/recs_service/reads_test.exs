@@ -136,6 +136,25 @@ defmodule RecsService.ReadsTest do
     assert Enum.map(1..10, &"F-#{&1}") == Enum.map(Reads.projection(c, "F"), & &1["id"])
   end
 
+  test "context orders the records a workflow cites by the number of the identifier", %{
+    writer: w,
+    conn: c
+  } do
+    for n <- 1..10, do: standing!(w, draft("F", "?f#{n}", %{"title" => "Feature #{n}"}))
+
+    standing!(
+      w,
+      draft("UC", "?uc", %{
+        "title" => "Cite features",
+        "parts" => [%{"kind" => "Step", "key" => "1", "text" => "Cite"}],
+        "cites" => for(n <- [10, 2], do: %{"to" => "F-#{n}", "from" => "1"})
+      })
+    )
+
+    assert {:ok, %{cited: cited}} = Reads.context(c, "UC-1")
+    assert ["F-2", "F-10"] == Enum.map(cited, & &1["id"])
+  end
+
   test "projection gives the proposed records of a kind when asked", %{writer: w, conn: c} do
     standing!(w, draft("F", "?old", %{"title" => "Older"}))
     {:ok, _} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))
