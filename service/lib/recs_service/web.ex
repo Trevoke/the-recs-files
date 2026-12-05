@@ -33,17 +33,9 @@ defmodule RecsService.Web do
           {:error, error} -> reply(conn, 503, %{"error" => inspect(error)})
         end
 
-      %{"ops" => ops} = body ->
-        case Writer.apply_change(o.writer, ops, dry_run: body["dry_run"] == true) do
-          {:ok, done} -> reply(conn, 200, done)
-          {:refused, refusals} -> reply(conn, 409, %{"refused" => refusals})
-          {:malformed, problems} -> reply(conn, 400, %{"malformed" => problems})
-          {:error, error} -> reply(conn, 503, %{"error" => inspect(error)})
-        end
-
       _ ->
         reply(conn, 400, %{
-          "malformed" => [%{at: "body", problem: "a record change is an object with ops"}]
+          "malformed" => [%{at: "body", problem: "a record change is an object with op"}]
         })
     end
   end

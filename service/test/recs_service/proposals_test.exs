@@ -42,7 +42,7 @@ defmodule RecsService.ProposalsTest do
   end
 
   test "a retirement is an edge with its reason, and the record still stands", %{writer: w, conn: c} do
-    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    standing_adr!(c)
 
     assert {:ok, %{proposal: "TRF-1"}} =
              propose(w, [], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "No longer holds."}], title: "Stop serving over HTTP")
@@ -60,6 +60,11 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{proposal: "TRF-1", ids: %{"?b" => "UL-1"}}} = propose(w, [draft("UL", "?b")])
   end
 
+  defp standing_adr!(c) do
+    seed_record(c, "ADR-20261015-aaaa", "ADR", 1)
+    seed_status(c, "ADR-20261015-aaaa", "Accepted", 2)
+  end
+
   defp statuses(c, id),
     do: rows!(c, "MATCH (n {id: $id})-[:STATUS_CHANGE]->(s) RETURN s.status AS status, toString(s.at) AS at ORDER BY s.at", %{"id" => id})
 
@@ -74,7 +79,7 @@ defmodule RecsService.ProposalsTest do
   end
 
   test "agreeing supersedes what the proposal's records supersede", %{writer: w, conn: c} do
-    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    standing_adr!(c)
     {:ok, _} = propose(w, [draft("ADR", "?n", %{"supersedes" => ["ADR-20261015-aaaa"]})])
     {:ok, %{version: v}} = agree(w, "TRF-1")
     assert %{"status" => "Superseded", "at" => at} = List.last(statuses(c, "ADR-20261015-aaaa"))
@@ -82,7 +87,7 @@ defmodule RecsService.ProposalsTest do
   end
 
   test "agreeing retires what the proposal retires, with the reason", %{writer: w, conn: c} do
-    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    standing_adr!(c)
     {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "No longer holds."}], title: "Stop it")
     {:ok, _} = agree(w, "TRF-1")
     assert {:ok, %{status: "Retired", history: history}} = Reads.show(c, "ADR-20261015-aaaa")
@@ -94,7 +99,7 @@ defmodule RecsService.ProposalsTest do
   end
 
   test "abandoning marks the proposal and every record it proposes Abandoned, and a retired record still stands", %{writer: w, conn: c} do
-    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    standing_adr!(c)
     {:ok, _} = propose(w, [draft("UL", "?a")], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
     assert {:ok, %{proposal: "TRF-1", abandoned: ["UL-1"]}} = abandon(w, "TRF-1")
     assert %{"status" => "Abandoned"} = List.last(statuses(c, "TRF-1"))
@@ -138,7 +143,7 @@ defmodule RecsService.ProposalsTest do
   end
 
   test "a revision adds or rewords a retirement, on one edge", %{writer: w, conn: c} do
-    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    standing_adr!(c)
     {:ok, _} = propose(w, [draft("UL", "?a")])
     {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-20261015-aaaa", "reason" => "First."}]})
     {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-20261015-aaaa", "reason" => "Second."}]})
@@ -146,7 +151,7 @@ defmodule RecsService.ProposalsTest do
   end
 
   test "a retirement a revision removes leaves the record standing, with no edge", %{writer: w, conn: c} do
-    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    standing_adr!(c)
     {:ok, _} = propose(w, [draft("UL", "?a")], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
     {:ok, _} = revise(w, "TRF-1", %{"remove" => ["ADR-20261015-aaaa"]})
     assert [] == rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->() RETURN e")

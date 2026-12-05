@@ -96,7 +96,7 @@ defmodule RecsService.WriterTest do
   end
 
   test "a malformed change is refused before it reaches the store", %{writer: w} do
-    assert {:malformed, [_ | _]} = Writer.apply_change(w, [%{"op" => "frobnicate"}])
+    assert {:malformed, [_ | _]} = Writer.apply_change(w, %{"op" => "frobnicate"})
     assert {:malformed, [_ | _]} = propose(w, draft("UL", "?term", %{"kind" => "Nope"}))
     assert {:malformed, [_ | _]} = Writer.apply_change(w, [])
   end

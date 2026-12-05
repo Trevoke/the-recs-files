@@ -1,6 +1,0 @@
-* F-20261015-dddd A buyer orders a widget
-:PROPERTIES:
-:STATUS: Superseded by [[./f-20261020-eeee-a-buyer-orders-widgets.org][F-20261020-eeee: A buyer orders widgets]]
-:END:
-1. When a buyer orders a widget, the shop shall reserve it.
-2. If the widget is sold out, then the shop shall refuse the order.

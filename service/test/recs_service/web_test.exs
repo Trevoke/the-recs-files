@@ -35,10 +35,15 @@ defmodule RecsService.WebTest do
   end
 
   test "a malformed record change says where", ctx do
-    assert {400, %{"malformed" => [%{"at" => "ops[0]"} | _]}} =
-             call(ctx, :post, "/changes", %{"ops" => [%{"op" => "x"}]})
+    assert {400, %{"malformed" => [%{"at" => "change.op"} | _]}} =
+             call(ctx, :post, "/changes", %{"op" => "x"})
 
     assert {400, %{"malformed" => _}} = call(ctx, :post, "/changes", %{"nope" => 1})
+  end
+
+  test "a list of record-level operations is no record change", ctx do
+    assert {400, %{"malformed" => [%{"at" => "body"}]}} =
+             call(ctx, :post, "/changes", %{"ops" => [%{"op" => "accept", "id" => "UL-1"}]})
   end
 
   test "a dry run is answered and writes nothing", ctx do

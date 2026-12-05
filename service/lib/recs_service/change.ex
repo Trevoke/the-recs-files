@@ -2,31 +2,10 @@ defmodule RecsService.Change do
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR F UW MSG BC)
   @part_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
   @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
-  @moves %{
-    "accept" => "Accepted",
-    "abandon" => "Abandoned",
-    "retire" => "Retired"
-  }
 
   def kinds, do: @kinds
   def part_kinds, do: @part_kinds
   def rels, do: @rels
-
-  def parse(ops) when is_list(ops) and ops != [] do
-    {parsed, errors} =
-      ops
-      |> Enum.with_index()
-      |> Enum.map(fn {op, i} -> op(op, i) end)
-      |> Enum.split_with(&match?({:ok, _}, &1))
-
-    case errors do
-      [] -> {:ok, build(Enum.map(parsed, fn {:ok, op} -> op end))}
-      _ -> {:malformed, Enum.flat_map(errors, fn {:error, e} -> e end)}
-    end
-  end
-
-  def parse(_),
-    do: {:malformed, [%{at: "ops", problem: "a change is a non-empty list of operations"}]}
 
   # ADR-20261204-3ayh §Decision: Send each record change as its smallest unique representation
   def parse_op(%{"op" => "propose"} = op), do: proposal_op(op, :propose)
@@ -161,41 +140,6 @@ defmodule RecsService.Change do
       "supersedes" => Map.get(record, "supersedes", [])
     }
   end
-
-  defp op(%{"op" => "propose", "record" => record}, i),
-    do: record(record, "ops[#{i}].record", :propose)
-
-  defp op(%{"op" => "revise", "record" => record}, i),
-    do: record(record, "ops[#{i}].record", :revise)
-
-  defp op(%{"op" => move, "id" => id} = op, i) when is_map_key(@moves, move) and is_binary(id) do
-    case Map.get(op, "reason") do
-      reason when is_nil(reason) or is_binary(reason) ->
-        {:ok, {:status, %{"id" => id, "status" => @moves[move], "reason" => reason}}}
-
-      _ ->
-        {:error, [%{at: "ops[#{i}].reason", problem: "a reason is a string"}]}
-    end
-  end
-
-  defp op(_, i),
-    do:
-      {:error,
-       [
-         %{
-           at: "ops[#{i}]",
-           problem: "an operation is propose, revise, accept, abandon or retire"
-         }
-       ]}
-
-  defp record(record, at, tag) when is_map(record) do
-    case need_string([], record, "id", at) |> Enum.reverse() |> Kernel.++(body_errors(record, at)) do
-      [] -> {:ok, {tag, normalize(record)}}
-      errors -> {:error, errors}
-    end
-  end
-
-  defp record(_, at, _tag), do: {:error, [%{at: at, problem: "a record is an object"}]}
 
   defp normalize_part(part, i) do
     %{
@@ -370,33 +314,5 @@ defmodule RecsService.Change do
       _ ->
         [%{at: "#{at}.supersedes", problem: "supersedes is a list of identifiers"} | errors]
     end
-  end
-
-  defp build(ops) do
-    proposed = for {:propose, r} <- ops, do: r
-    revised = for {:revise, r} <- ops, do: r
-    records = proposed ++ revised
-    status = for {:status, s} <- ops, do: s
-    cites = Enum.flat_map(records, & &1["cites"])
-    supersedes = for r <- records, old <- r["supersedes"], do: %{"new" => r["id"], "old" => old}
-
-    references =
-      Enum.map(cites, &%{"record" => &1["from"], "referenced" => &1["to"]}) ++
-        Enum.map(supersedes, &%{"record" => &1["new"], "referenced" => &1["old"]}) ++
-        Enum.map(status, &%{"record" => &1["id"], "referenced" => &1["id"]})
-
-    %{
-      records: proposed,
-      revisions: revised,
-      status: status,
-      params: %{
-        "ids" => Enum.map(records, & &1["id"]),
-        "revised" => Enum.map(revised, & &1["id"]),
-        "cites" => cites,
-        "supersedes" => supersedes,
-        "status" => status,
-        "references" => references
-      }
-    }
   end
 end

@@ -39,15 +39,6 @@ defmodule RecsService.RelateCase do
     port
   end
 
-  def record(id, overrides \\ %{}) do
-    kind = id |> String.split("-") |> hd()
-
-    Map.merge(
-      %{"id" => id, "kind" => kind, "title" => "Title of #{id}", "text" => "Text of #{id}"},
-      overrides
-    )
-  end
-
   def draft(kind, handle, overrides \\ %{}) do
     Map.merge(
       %{"handle" => handle, "kind" => kind, "title" => "Title of #{handle}", "text" => "Text of #{handle}"},
@@ -55,59 +46,29 @@ defmodule RecsService.RelateCase do
     )
   end
 
-  defp handled?(records), do: Enum.all?(List.wrap(records), &Map.has_key?(&1, "handle"))
-
   def propose(writer, records, opts \\ []) do
-    if handled?(records) and List.wrap(records) != [] or Keyword.has_key?(opts, :retires) do
-      RecsService.Writer.apply_change(
-        writer,
-        %{
-          "op" => "propose",
-          "title" => Keyword.get(opts, :title, "A proposal"),
-          "records" => List.wrap(records),
-          "retires" => Keyword.get(opts, :retires, [])
-        },
-        Keyword.take(opts, [:dry_run])
-      )
-    else
-      RecsService.Writer.apply_change(
-        writer,
-        Enum.map(List.wrap(records), &%{"op" => "propose", "record" => &1}),
-        opts
-      )
-    end
-  end
-
-  def revise(writer, proposal, changes, opts) when is_binary(proposal),
-    do: RecsService.Writer.apply_change(writer, Map.merge(%{"op" => "revise", "proposal" => proposal}, changes), opts)
-
-  def revise(writer, proposal, changes) when is_binary(proposal), do: revise(writer, proposal, changes, [])
-
-  def revise(writer, records, opts),
-    do: RecsService.Writer.apply_change(writer, Enum.map(List.wrap(records), &%{"op" => "revise", "record" => &1}), opts)
-
-  def revise(writer, records), do: revise(writer, records, [])
-
-  def accept(writer, ids) do
     RecsService.Writer.apply_change(
       writer,
-      Enum.map(List.wrap(ids), &%{"op" => "accept", "id" => &1})
+      %{
+        "op" => "propose",
+        "title" => Keyword.get(opts, :title, "A proposal"),
+        "records" => List.wrap(records),
+        "retires" => Keyword.get(opts, :retires, [])
+      },
+      Keyword.take(opts, [:dry_run])
     )
   end
+
+  def revise(writer, proposal, changes, opts \\ []) when is_binary(proposal),
+    do: RecsService.Writer.apply_change(writer, Map.merge(%{"op" => "revise", "proposal" => proposal}, changes), opts)
 
   def agree(writer, proposal), do: RecsService.Writer.apply_change(writer, %{"op" => "agree", "proposal" => proposal})
   def abandon(writer, proposal), do: RecsService.Writer.apply_change(writer, %{"op" => "abandon", "proposal" => proposal})
 
   def standing!(writer, records, opts \\ []) do
-    if handled?(records) and List.wrap(records) != [] or Keyword.has_key?(opts, :retires) do
-      {:ok, %{proposal: p, ids: ids}} = propose(writer, records, opts)
-      {:ok, _} = agree(writer, p)
-      ids
-    else
-      {:ok, _} = propose(writer, records)
-      {:ok, _} = accept(writer, Enum.map(List.wrap(records), & &1["id"]))
-      :ok
-    end
+    {:ok, %{proposal: p, ids: ids}} = propose(writer, records, opts)
+    {:ok, _} = agree(writer, p)
+    ids
   end
 
   def retire!(writer, id, reason) do
