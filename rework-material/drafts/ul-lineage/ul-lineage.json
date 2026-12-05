@@ -1,0 +1,28 @@
+[
+ {
+  "id": "UL-20261204-ftxh",
+  "kind": "UL",
+  "title": "Lineage",
+  "text": "A record, each successor that replaces it, and each successor of those in turn.\n",
+  "fields": {},
+  "parts": [],
+  "cites": [
+   {
+    "to": "BC-20261202-rngh",
+    "rel": "BELONGS_TO",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": []
+ }
+]
