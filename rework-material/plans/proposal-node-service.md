@@ -78,9 +78,9 @@ Some tasks wait on the record keeper. Each gated task says so in its heading; do
 - **Gate B — the bounded-context rules in the records.** "A term is never linked to two bounded contexts" and "a term that belongs to no bounded context is refused" are decided in `rework.org` (2026-12-02) and held by no record; `a_term_belongs_to_one_bounded_context.cypher` (43a620b) was built without one. Task 2 drafts the record. Task 43 waits on it.
 - **Gate C — the titles of the migrated proposals.** `A proposal has a title` holds for the 84 proposals the migration writes; no record gives their titles. Task 40 brings candidate titles to the record keeper; Task 42 waits on their agreement.
 - **Gate D — the record keeper's go for the real migration** (Task 42), after the dry run (Task 41) is shown to them.
-- **Gates E and G** — the text of an imports edge that moves (Task 56), and a place in a record's text that names a record it has no edge to (Task 61); see "The move of an edge (extension of 2026-12-05)". Gate A is open.
+- **Gate E** — the text of an imports edge that moves (Task 56); see "The move of an edge (extension of 2026-12-05)". Gate A is open.
 
-Order: Parts 1–4 in sequence, but for Tasks 23 and 24; Tasks 30–33 after Task 29; Tasks 37–39 after Task 29; Tasks 40–42 after Task 39. Tasks 34–36 may land before or after Task 42, whenever Gate A opens; until then recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Task 43 comes after Task 42, in a worktree of its own. Tasks 23 and 24 are written in Part 3 with the other write rules and land after Task 43, in its worktree: the standing records break both rules until the migration's edit list is applied, and features and user workflows break them after it (Part 3, "What breaks the two rules"). Part 5b (Tasks 44–55) after Task 36 and before Task 37, in order but for Task 56, which waits on Gate E; Tasks 59, 60 and 57, in that order, after Task 39; Task 61 when Gate G opens, before Task 41; Task 58 runs inside Tasks 41 and 42, and comes last.
+Order: Parts 1–4 in sequence, but for Tasks 23 and 24; Tasks 30–33 after Task 29; Tasks 37–39 after Task 29; Tasks 40–42 after Task 39. Tasks 34–36 may land before or after Task 42, whenever Gate A opens; until then recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Task 43 comes after Task 42, in a worktree of its own. Tasks 23 and 24 are written in Part 3 with the other write rules and land after Task 43, in its worktree: the standing records break both rules until the migration's edit list is applied, and features and user workflows break them after it (Part 3, "What breaks the two rules"). Part 5b (Tasks 44–55) after Task 36 and before Task 37, in order but for Task 56, which waits on Gate E; Tasks 59, 60, 61 and 57, in that order, after Task 39; Task 58 runs inside Tasks 41 and 42, and comes last.
 
 ## Settled by the record keeper
 
@@ -143,7 +143,7 @@ Each is a property node joined by a relationship, as `StatusChange` is, and no `
 ### Gates of this extension
 
 - **Gate E — the text of an imports edge.** Task 56 waits on the record keeper's answer (see "Also open").
-- **Gate G — a place in a record's text that names a record it has no edge to.** Task 61 waits on the record keeper's answer to the question the report of 2026-12-05 framed.
+A place in a standing record's text that names a record it has no edge to is settled by the record keeper (`rework.org` line 60, 2026-12-05, commit 3cc3c1b): the edge to the successor that stands, as if the edge had been there and moved; the record keeper asked where a split or a successor that no longer carries what the record rested on leaves it unclear; a made-up identifier stays as text. Task 61.
 
 A move of an edge of a record that no longer stands at the agreement is settled by `ADR-20261204-15qf §Consequences` (the first agreed to wins; a move of an edge acts on the accepted record that holds it): the acceptance is refused (`UC-20261205-h9yd §5a`, back to 4), Task 50.
 
@@ -153,8 +153,8 @@ Gate A is open: the I/O format spoke Task 1 was to draft stands as `IO-20261205-
 
 - A move of an imports edge: whether the service rewrites `import «…»` inside a data description's Lean block, a block in which no edge is read (`IO-20261205-azj6`, `IO-20261203-tjhx`), as it rewrites an edge in double brackets (Gate E, Task 56).
 - `UC-20261205-h9yd §5a: Agree to a proposal` names only a record the proposal supersedes or retires, so its wording does not name the refusal Task 50 builds from `ADR-20261204-15qf §Consequences`, and no business rule holds it; a later record change, not this plan's to make.
-- A place in a record's text that names a record the record has no edge to (Gate G, Task 61): 163 places outside blocks on 2026-12-05, 51 of them in 9 standing records (`IO-20261205-1dbe` names `DD-20261203-v66m`, which none of its edges names). Inside blocks, `DD-20261205-4a3p`'s Lean imports name `DD-20261203-hfmb` and `DD-20261203-18ke`, its imports edges `DD-20261204-6wqv` and four others: Gate E's.
-- Tasks 1–43 were repointed on 2026-12-05 from the records the edge-move proposal superseded to their successors, and Part 6 gained `ADR-20261205-w0s5`'s rewrite of citations as edges in double brackets (Tasks 59–61).
+- A place in a withdrawn record's text that names a record it has no edge to (109 outside blocks on 2026-12-05): the record keeper's answer of 2026-12-05 speaks of standing records only, so Task 61 leaves them unchanged and listed. Inside blocks, `DD-20261205-4a3p`'s Lean imports name `DD-20261203-hfmb` and `DD-20261203-18ke`, its imports edges `DD-20261204-6wqv` and four others: Gate E's.
+- Tasks 1–43 were repointed on 2026-12-05 from the records the edge-move proposal superseded to their successors, and Part 6 gained `ADR-20261205-w0s5`'s rewrite of citations as edges in double brackets (Tasks 59, 60) and the edge a standing record's unedged citation takes (Task 61).
 - `search --as-of` matches the text as it stands, not as of the version.
 - A proposal accepted on the standing store before Task 42, on the code from before this plan, moves no edge; its edges are not in `moves.json`, and Task 58's count changes with it.
 
@@ -191,7 +191,7 @@ Gate A is open: the I/O format spoke Task 1 was to draft stands as `IO-20261205-
 
 ## Test counts
 
-Service: 126 at the start. recs-db: 27 at the start. Each task gives the count it ends at. With Part 5b and Tasks 59, 60 and 57 in, every service Expected below already counts them: Part 5b adds 54 before Task 37, Tasks 59, 60 and 57 add 17 after Task 39; Tasks 56 and 61 add 2 each wherever they land. recs-db: 37 after Task 36, 51 after Part 5b.
+Service: 126 at the start. recs-db: 27 at the start. Each task gives the count it ends at. With Part 5b and Tasks 59, 60 and 57 in, every service Expected below already counts them: Part 5b adds 54 before Task 37, Tasks 59, 60, 61 and 57 add 25 after Task 39; Task 56 adds 2 wherever it lands. recs-db: 37 after Task 36, 51 after Part 5b.
 
 ---
 
@@ -2277,7 +2277,7 @@ If Relate refuses the map read by a key (`points_to[r.kind]`), write the table a
 
 Citation line at the top: `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`.
 
-**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 265 tests, 0 failures (plus Tasks 56 and 61's, once landed). A test elsewhere that now fails because its draft has an edge to a category its category does not point to is a test the rule rightly refuses: change the draft's kind or its edge, and say so in the commit body.
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 273 tests, 0 failures (plus Task 56's 2, once landed). A test elsewhere that now fails because its draft has an edge to a category its category does not point to is a test the rule rightly refuses: change the draft's kind or its edge, and say so in the commit body.
 
 **Step 5: Commit**
 
@@ -2367,7 +2367,7 @@ If Relate refuses the path over mixed edge types or the negative slice, walk one
 
 Citation line at the top: `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`.
 
-**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 268 tests, 0 failures (plus Tasks 56 and 61's, once landed). A test elsewhere that now fails because its records form a loop is a test the rule rightly refuses: change its set-up, and say so in the commit body.
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 276 tests, 0 failures (plus Task 56's 2, once landed). A test elsewhere that now fails because its records form a loop is a test the rule rightly refuses: change its set-up, and say so in the commit body.
 
 **Step 5: Commit**
 
@@ -4708,21 +4708,81 @@ Measured on the standing store on 2026-12-05 (367 records): outside blocks, 588 
 
 **In Task 41's dry run:** expected `cited as edges` near 588 places of the text, more with the parts and fields (measured on 2026-12-05; the foreman re-measures on the clone), and the `left` lines of Task 61. A read of a standing record shows `[[…]]` where it cited a record by name: `$R show <new of UC-20261205-h9yd>` gives `[[BR-…]]` under "Business rules".
 
-### Task 61: A place in a record's text that names a record it has no edge to (waits on Gate G)
+### Task 61: A place in a standing record's text that names a record it has no edge to gets an edge to the successor that stands (lands after Task 60)
 
-**Records:** `ADR-20261205-w0s5 §Decision`; `ADR-20261205-fpbt §Decision, §Consequences`; and the record the record keeper's answer to Gate G's question gives.
+**Records:** `ADR-20261205-w0s5 §Decision`; `ADR-20261205-fpbt §Decision, §Consequences`; `ADR-20261205-rpn5 §Decision, §Consequences` (an edge moves to the one successor, to the sections that carry what the record rests on; two or more successors, or a successor of a category the record's category does not point to, are not moved); `BR-20261205-712e §1, §2: An updated edge goes to the successor and sections that carry what its record rests on`; `rework.org`, line 60, the record keeper's answer of 2026-12-05 (commit 3cc3c1b): "Where the migration finds a place in a standing record's text that names a record it has no edge to, it writes the edge to the successor that stands, as if the edge had been there and moved, the agent asking the record keeper where a split or a successor that no longer carries what the record rested on leaves it unclear; a made-up identifier stays as text".
 
-**Files:** Modify `service/lib/recs_service/migration.ex`, `service/test/recs_service/migration_plan_test.exs`, `service/test/recs_service/migration_run_test.exs`.
+Measured on the standing store on 2026-12-05, outside blocks: 54 such places in 10 standing records. For 33, each record the place names leads, one successor at each step, to one standing record (`IO-20261205-1dbe` names `DD-20261203-v66m`, whose successor that stands is `DD-20261205-4a3p`; `IO-20261205-825k` names `IO-20261203-ptjt`, whose successor that stands is `IO-20261205-5j1p`; and so on). For 18, all in `F-20261028-1mkt` naming `F-20261027-v2mt`, the chain splits. The other 3, `BR-20261202-zz9q` in `BR-20261203-fkvg: No citation joins a missing record or section`, name no record. Withdrawn records hold 109 more places; the answer says nothing of them, so they stay as Task 60 leaves them, unchanged and listed ("Also open").
 
-**Step 1: Write the failing tests** — the worked case of Gate G's question: a record whose text reads "record and h1 are as IO-20261203-ptjt gives them" and that has no edge to `IO-20261203-ptjt`, superseded (through `IO-20261204-gd6k`) by `IO-20261205-5j1p`. One pure test of `cite_as_edges/3` and one run test of what the store holds after, under the answer:
-- an edge to the record named: the text holds `[[IO-m]]` (the new of `ptjt`) and the record a `CITES` edge to it;
-- an edge to its standing successor: the text holds `[[IO-k]]` (the new of `5j1p`) and the record a `CITES` edge to it;
-- left as text: the text holds `IO-m`, renumbered, and the record no new edge.
-A place that names no record (`BR-20261202-zz9q`, a made-up record in the examples of `BR-20261203-fkvg: No citation joins a missing record or section`) is left as text under every answer, and listed.
+Whether a successor carries what the record rested on, and at which sections, is the agent's judgement (`UC-20261205-wa17 §8: Find what a proposal changes`), never the migration's: the migration proposes, the agent vets each place into a resolutions file, the foreman brings each unclear place to the record keeper, and the migration writes only what the file says.
 
-**Step 2–4:** Fail, build, run: Expected: the count it lands at plus 2.
+**Files:** Modify `service/lib/recs_service/migration.ex`, `service/lib/mix/tasks/recs.migrate.ex`, `service/test/recs_service/migration_plan_test.exs`, `service/test/recs_service/migration_run_test.exs`, `service/test/mix/tasks/recs.migrate_test.exs`.
 
-**Step 5: Commit** — citing the record the answer gives.
+`Migration.unedged(places, rows, numbers)` takes the places `cite_as_edges/3` left (Task 59), each with its record, and gives each one of:
+- `{:edge, successor}` — the record is standing; the record the place names leads, one successor at each step, to one standing record (itself if it stands), of a category the record's category points to (the table of Task 38). Its new identifier;
+- `{:ask, reason}` — the record is standing; the chain splits (`"two or more successors"`), ends in a retired record (`"retired"`), or reaches a category the record's category does not point to (`"category"`);
+- `:text` — the identifier names no record;
+- `:left` — the record is withdrawn.
+
+The resolutions file (JSON, a list) gives, for each standing place the agent has vetted, `{"record", "id", "offset", "successor", "sections"}` in the old identifiers: the record, the identifier named, its offset in the text, the successor that stands the agent found carrying what the record rested on, and its sections (`[]`, the whole record).
+
+**Step 1: Write the failing tests**
+
+`migration_plan_test.exs` (pure), with `@rows` grown by `IO-20261203-pppp` superseded by `IO-20261204-gggg`, superseded in turn by the standing `IO-20261205-jjjj`; `ADR-20261015-dddd` superseded by both `ADR-20261128-eeee` and `ADR-20261128-hhhh`; and the standing `IO-20261205-kkkk`:
+
+```elixir
+  test "a standing record's place leads, one successor at a step, to the successor that stands" do
+    assert [{:edge, "IO-3"}] = Migration.unedged([%{record: "IO-20261205-kkkk", id: "IO-20261203-pppp", offset: 3}], @rows, @numbers)
+  end
+
+  test "a chain that splits is asked about" do
+    assert [{:ask, "two or more successors"}] = Migration.unedged([%{record: "IO-20261205-kkkk", id: "ADR-20261015-dddd", offset: 3}], @rows, @numbers)
+  end
+
+  test "a successor of a category the record's category does not point to is asked about" do
+    assert [{:ask, "category"}] = Migration.unedged([%{record: "IO-20261205-kkkk", id: "UC-20261015-aaaa", offset: 3}], @rows, @numbers)
+  end
+
+  test "a made-up identifier stays as text" do
+    assert [:text] = Migration.unedged([%{record: "IO-20261205-kkkk", id: "BR-20261202-zz9q", offset: 3}], @rows, @numbers)
+  end
+
+  test "a withdrawn record's place is left" do
+    assert [:left] = Migration.unedged([%{record: "IO-20261203-pppp", id: "IO-20261204-gggg", offset: 3}], @rows, @numbers)
+  end
+```
+
+(`@numbers` maps the grown rows' identifiers; `IO-20261205-jjjj` is `IO-3`; the use case `UC-20261015-aaaa` stands and an I/O record does not point to a use case, by Task 38's table.)
+
+`migration_run_test.exs`, on Task 38's seed grown by a standing record whose step 2 reads "as IO-20261203-pppp gives it", with no edge to it, and the chain above:
+
+```elixir
+  test "a vetted place is written as the edge to the successor that stands, from the part that holds it", %{conn: c} do
+    resolutions = [%{"record" => "UC-20261015-rrrr", "id" => "IO-20261203-pppp", "offset" => 6, "successor" => "IO-20261205-jjjj", "sections" => []}]
+    {:ok, _} = Migration.run(c, plan_with(resolutions))
+    assert {:ok, %{record: %{"text" => "2. as [[IO-3]] gives it\n"}}} = Reads.show(c, "UC-1")
+    assert [%{"to" => "IO-3", "rel" => "CITES", "from" => "2"}] = Reads.cites(c, "UC-1")
+  end
+
+  test "a standing record's place with no resolution stops the migration, and nothing is written", %{conn: c} do
+    assert {:error, [%{unresolved: %{record: "UC-20261015-rrrr", id: "IO-20261203-pppp"}}]} = Migration.run(c, plan_with([]))
+    assert [] = rows!(c, "MATCH (p:Proposal) RETURN p", %{})
+  end
+```
+
+(`plan_with/1` builds the run's plan from the grown seed with those resolutions, as Task 38's tests build theirs.)
+
+`recs.migrate_test.exs`: `--draft-unedged OUT` writes, for each standing place, one line `edge <record> <old id> <new successor>`, `ask <record> <old id>: <reason>` or `text <record> <old id>`, every identifier the new one, and writes nothing to the store; `--unedged FILE` migrates the grown seed and prints `unedged edges <n>`.
+
+**Step 2:** Run the three files — Expected: FAIL.
+
+**Step 3:** Write `unedged/3` as above. In `Migration.run`, after Task 60's rewrite and before the moves of Task 57: every standing place `{:edge, _}` or `{:ask, _}` needs a resolution of the same record, identifier and offset, or the run stops listing each unresolved place and writes nothing; for each resolution, rewrite the place as `[[` the new successor and its sections `]]` (Task 59's form, the old record name dropped with it) and write a `CITES` edge with those sections, from the part whose span holds the place (Task 47's spans), or from the record where none does; a `:text` place and a `:left` place stay as they are, and are counted. `recs.migrate` takes `--draft-unedged OUT` and `--unedged FILE` and prints `unedged edges <n>`, `unedged text <n>`, `unedged left <n>`.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 262 tests, 0 failures.
+
+**Step 5: Commit** — subject "Give a standing record's unedged citation an edge", body citing `ADR-20261205-w0s5 §Decision` and the record keeper's answer of 2026-12-05 in `rework.org`.
+
+**Before Task 41 (foreman):** run `--draft-unedged` on the clone; an agent vets each `edge` line (whether that successor carries what the record rested on, and at which sections, `UC-20261205-wa17 §8`), moves to `ask` any it cannot tell, and writes `rework-material/migration/unedged.json`; the foreman brings every `ask` line to the record keeper (measured on 2026-12-05: the 18 places of `F-20261028-1mkt` naming `F-20261027-v2mt`, which splits, and any the category check or the agent adds) and writes each answer into the file. Nothing is guessed: a place left without a resolution stops the migration. Task 41 and Task 42 add `--unedged ../rework-material/migration/unedged.json`.
 
 ### Task 57: The migration moves the edges a past proposal moved, at the version that accepted it (lands after Task 60)
 
@@ -4746,9 +4806,9 @@ A place that names no record (`BR-20261202-zz9q`, a made-up record in the exampl
 
 **Step 2:** Run the three files — Expected: FAIL.
 
-**Step 3:** `Migration.plan/5` reads each move, maps every identifier through the plan's numbers, finds the past proposal whose records hold the successor, and checks that the successor supersedes the record the edge names and that no edge is moved twice, else stops with the move's index. `Migration.run` writes, for each past proposal with moves, its `MOVES` and `EdgeMove` nodes beside its `PROPOSES`, and, after the renumbering and Task 60's rewrite of citations as edges in double brackets, moves each edge with the move of Task 49 at the proposal's `agreed_at`, in the same transaction: the same match, `EdgeMoves.rewrite/3` and `EDGE_MOVE` node, its version given, not drawn, and the clock node left where it was. `recs.migrate` takes `--moves PATH` (JSON, with `JSON.decode!/1`), prints `moving <n> edges` before it migrates, and each problem with its move's index where the plan stops on one.
+**Step 3:** `Migration.plan/5` reads each move, maps every identifier through the plan's numbers, finds the past proposal whose records hold the successor, and checks that the successor supersedes the record the edge names and that no edge is moved twice, else stops with the move's index. `Migration.run` writes, for each past proposal with moves, its `MOVES` and `EdgeMove` nodes beside its `PROPOSES`, and, after the renumbering, Task 60's rewrite of citations as edges in double brackets and Task 61's edges, moves each edge with the move of Task 49 at the proposal's `agreed_at`, in the same transaction: the same match, `EdgeMoves.rewrite/3` and `EDGE_MOVE` node, its version given, not drawn, and the clock node left where it was. `recs.migrate` takes `--moves PATH` (JSON, with `JSON.decode!/1`), prints `moving <n> edges` before it migrates, and each problem with its move's index where the plan stops on one.
 
-**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 260 tests, 0 failures (Task 60's 254 and 6), plus 2 for Task 56 and 2 for Task 61 if they have landed.
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 268 tests, 0 failures (Task 61's 262 and 6), plus 2 for Task 56 if it has landed.
 
 **Step 5: Commit** — subject "Move the edges a past proposal moved, in the migration", body citing `ADR-20261205-w0s5 §Decision` and `ADR-20261205-rpn5 §Decision`.
 
@@ -4911,7 +4971,7 @@ ORDER BY record
 
 The service writes no `BELONGS_TO` edge of its own; the rule refuses every term sent without one, whether or not a Core domain stands.
 
-**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 262 tests, 0 failures (Task 57's 260 + 2), plus 2 for Task 56 and 2 for Task 61 once landed.
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 270 tests, 0 failures (Task 57's 268 + 2), plus 2 for Task 56 once landed.
 
 **Step 5: Commit** with a message citing the business rule's record name and `ADR-20261203-tjg9`.
 
@@ -4947,7 +5007,7 @@ $R cites <new of ADR-20261203-t91j> --as-of 2026-12-05T22:11:10.013638978Z
 $R proposal <TRF of the edge-move proposal>      # Accepted at 2026-12-05T22:11:12.719318239Z, 28 records, 37 moves
 ```
 
-Under an answer to Gate G that gives a place in a standing record's text an edge to the record it names (Task 61), the edges it gives to records that no longer stand are listed too, and the expected count is 7 plus those; the foreman counts them from Task 61's lines. A count other than 37 moved or the expected lines, or a line that is not one of them, stops the dry run and goes to the record keeper with the line. Where a proposal was accepted on the standing store after 2026-12-05 (see "Also open"), the foreman measures `check citations` on the clone before the migration, and the expected count is that measure less 37.
+Task 61's edges go to successors that stand, so they add no line. A count other than 37 moved or 7 lines, or a line that is not one of the seven, stops the dry run and goes to the record keeper with the line. Where a proposal was accepted on the standing store after 2026-12-05 (see "Also open"), the foreman measures `check citations` on the clone before the migration, and the expected count is that measure less 37.
 
 **Step 2 (in Task 42):** add the same `--moves` to Task 42's Step 3. Expected: `moving 37 edges` and the lines and counts of Step 1.
 
@@ -4966,7 +5026,7 @@ cd /home/stag/src/workbench/recs-files-relatedb/recs_db && ./recs-db check citat
 Before saying this plan is done (`recs-verification-before-completion`):
 
 ```bash
-cd $W/service && RECS_RELATE_BIN=$RB mix test     # 260 after Task 57 (262, 265 and 268 after Tasks 43, 23 and 24), plus 2 each for Tasks 56 and 61, 0 failures
+cd $W/service && RECS_RELATE_BIN=$RB mix test     # 268 after Task 57 (270, 273 and 276 after Tasks 43, 23 and 24), plus 2 for Task 56, 0 failures
 cd $W/recs_db && mix test                          # 51, 0 failures
 cd /home/stag/src/workbench/recs-files-relatedb/recs_db && ./recs-db check citations | wc -l   # 7 after Task 42 (Task 58)
 ./recs-db proposals                                # No open proposals.
