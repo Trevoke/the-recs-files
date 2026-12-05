@@ -117,4 +117,58 @@ defmodule RecsService.ProposalsTest do
     {:ok, _} = abandon(w, "TRF-1")
     assert {:ok, %{ids: %{"?b" => "UL-2"}}} = make(w, [draft("UL", "?b")])
   end
+
+  defp revise_p(w, p, changes), do: Writer.apply_change(w, Map.merge(%{"op" => "revise", "proposal" => p}, changes))
+
+  test "a revision replaces a record by its identifier, wholesale, at its version", %{writer: w, conn: c} do
+    {:ok, _} = make(w, [draft("UL", "?a")])
+    {:ok, %{version: v}} = revise_p(w, "TRF-1", %{"records" => [%{"id" => "UL-1", "kind" => "UL", "title" => "Quote", "text" => "New."}]})
+    assert {:ok, %{status: "Proposed", record: %{"title" => "Quote", "text" => "New.", "recorded_at" => ^v}}} = Reads.show(c, "UL-1")
+  end
+
+  test "a revision adds a record by handle, and a replaced record may cite it", %{writer: w, conn: c} do
+    {:ok, _} = make(w, [draft("UL", "?a")])
+
+    assert {:ok, %{ids: %{"?b" => "BR-1"}}} =
+             revise_p(w, "TRF-1", %{"records" => [
+               draft("BR", "?b"),
+               %{"id" => "UL-1", "kind" => "UL", "title" => "Quote", "text" => "See ?b.", "cites" => [%{"to" => "?b"}]}
+             ]})
+
+    assert [%{"id" => "BR-1"}, %{"id" => "UL-1"}] =
+             rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[:PROPOSES]->(r) RETURN r.id AS id ORDER BY id")
+
+    assert {:ok, %{record: %{"text" => "See BR-1."}}} = Reads.show(c, "UL-1")
+  end
+
+  test "a record a revision removes is Abandoned, and the agreement leaves it so", %{writer: w, conn: c} do
+    {:ok, _} = make(w, [draft("UL", "?a"), draft("BR", "?b")])
+    assert {:ok, %{abandoned: ["BR-1"]}} = revise_p(w, "TRF-1", %{"remove" => ["BR-1"]})
+    {:ok, _} = agree(w, "TRF-1")
+    assert {:ok, %{status: "Abandoned"}} = Reads.show(c, "BR-1")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UL-1")
+  end
+
+  test "a revision adds or rewords a retirement, on one edge", %{writer: w, conn: c} do
+    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    {:ok, _} = make(w, [draft("UL", "?a")])
+    {:ok, _} = revise_p(w, "TRF-1", %{"retires" => [%{"id" => "ADR-20261015-aaaa", "reason" => "First."}]})
+    {:ok, _} = revise_p(w, "TRF-1", %{"retires" => [%{"id" => "ADR-20261015-aaaa", "reason" => "Second."}]})
+    assert [%{"reason" => "Second."}] = rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->() RETURN e.reason AS reason")
+  end
+
+  test "a retirement a revision removes leaves the record standing, with no edge", %{writer: w, conn: c} do
+    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    {:ok, _} = make(w, [draft("UL", "?a")], [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
+    {:ok, _} = revise_p(w, "TRF-1", %{"remove" => ["ADR-20261015-aaaa"]})
+    assert [] == rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->() RETURN e")
+    {:ok, _} = agree(w, "TRF-1")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
+  end
+
+  test "a revision may give the proposal a new title", %{writer: w, conn: c} do
+    {:ok, _} = make(w, [draft("UL", "?a")])
+    {:ok, _} = revise_p(w, "TRF-1", %{"title" => "Define a price"})
+    assert [%{"t" => "Define a price"}] = rows!(c, "MATCH (p:Proposal {id: 'TRF-1'}) RETURN p.title AS t")
+  end
 end

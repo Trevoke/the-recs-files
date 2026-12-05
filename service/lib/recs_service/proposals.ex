@@ -24,6 +24,44 @@ defmodule RecsService.Proposals do
     }
   end
 
+  # UC-20261205-75td §4: Revise a proposal
+  def write(tx, %{op: :revise, proposal: id} = c, version) do
+    {added, replaced} = Enum.split_with(c.records, &(&1["handle"] != nil))
+    ids = draw(tx, added)
+    added = Enum.map(added, &Handles.bind(&1, ids))
+    replaced = Enum.map(replaced, &Handles.bind(&1, ids))
+
+    if c.title,
+      do: Relate.query!(tx, "MATCH (p:Proposal {id: $id}) SET p.title = $title", %{id: id, title: c.title})
+
+    Enum.each(replaced, &RecordWrites.replace(tx, &1, version))
+    Enum.each(added, &RecordWrites.create(tx, &1, version))
+    Enum.each(added ++ replaced, &RecordWrites.cite(tx, &1))
+    link(tx, id, Enum.map(added, & &1["id"]))
+
+    # BR-20261204-66qx: A record a revision removes from its proposal is abandoned
+    abandoned = if c.remove == [], do: [], else: abandon_records(tx, id, c.remove, version)
+
+    Relate.query!(
+      tx,
+      "MATCH (:Proposal {id: $id})-[e:RETIRES]->(r:Record) WHERE r.id IN $remove DELETE e",
+      %{id: id, remove: c.remove}
+    )
+
+    set_retires(tx, id, c.retires)
+
+    title =
+      case Relate.query!(tx, "MATCH (p:Proposal {id: $id}) RETURN p.title AS title", %{id: id}) do
+        [%{"title" => title}] -> title
+        [] -> nil
+      end
+
+    %{
+      answer: %{proposal: id, title: title, ids: ids, abandoned: abandoned},
+      params: params(id, "revise", added ++ replaced, Enum.map(replaced, & &1["id"]), c.remove, c.retires)
+    }
+  end
+
   @before """
   CALL (r) {
     OPTIONAL MATCH (r)-[:STATUS_CHANGE]->(x:StatusChange)
