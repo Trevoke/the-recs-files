@@ -149,4 +149,20 @@ defmodule RecsService.WebTest do
   test "an unknown path is not found", ctx do
     assert {404, %{"error" => _}} = call(ctx, :get, "/nowhere")
   end
+
+  # ADR-20261203-462c §Decision: Pass each version between the service and its clients as a string, to the nanosecond
+  test "an agreement's answer carries what now needs attention", ctx do
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [draft("UL", "?a")]})
+    assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})
+  end
+
+  test "an abandonment's answer names the records it abandoned", ctx do
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [draft("UL", "?a")]})
+    assert {200, %{"abandoned" => ["UL-1"]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
+  end
+
+  test "a shown record names its proposals", ctx do
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [draft("UL", "?a")]})
+    assert {200, %{"proposals" => [%{"id" => ^p, "rel" => "PROPOSES"}]}} = call(ctx, :get, "/records/UL-1")
+  end
 end
