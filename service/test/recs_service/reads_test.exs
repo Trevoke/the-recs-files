@@ -130,6 +130,12 @@ defmodule RecsService.ReadsTest do
              Reads.projection(c, "F")
   end
 
+  test "projection orders a kind's records by the number of the identifier", %{writer: w, conn: c} do
+    for n <- 1..10, do: standing!(w, draft("F", "?f#{n}", %{"title" => "Feature #{n}"}))
+
+    assert Enum.map(1..10, &"F-#{&1}") == Enum.map(Reads.projection(c, "F"), & &1["id"])
+  end
+
   test "projection gives the proposed records of a kind when asked", %{writer: w, conn: c} do
     standing!(w, draft("F", "?old", %{"title" => "Older"}))
     {:ok, _} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))

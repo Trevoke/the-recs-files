@@ -85,7 +85,7 @@ defmodule RecsService.Proposals do
         #{@before}
         WITH r, before WHERE before = 'Proposed'
         CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime($t)})
-        RETURN r.id AS id ORDER BY id
+        RETURN r.id AS id ORDER BY #{RecsService.Reads.by_number("r.id")}
         """,
         %{id: id, t: version}
       )
@@ -102,7 +102,7 @@ defmodule RecsService.Proposals do
         WITH r, e, before
         FOREACH (_ IN CASE WHEN before = 'Accepted' THEN [1] ELSE [] END |
           CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Retired', at: datetime($t), reason: e.reason}))
-        RETURN r.id AS id, e.reason AS reason ORDER BY id
+        RETURN r.id AS id, e.reason AS reason ORDER BY #{RecsService.Reads.by_number("r.id")}
         """,
         %{id: id, t: version}
       )
@@ -144,7 +144,7 @@ defmodule RecsService.Proposals do
       #{@before}
       WITH r, before WHERE before = 'Proposed'
       CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Abandoned', at: datetime($t)})
-      RETURN r.id AS id ORDER BY id
+      RETURN r.id AS id ORDER BY #{RecsService.Reads.by_number("r.id")}
       """,
       %{id: id, only: only, t: version}
     )

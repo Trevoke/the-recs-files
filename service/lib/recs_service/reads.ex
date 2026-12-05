@@ -4,6 +4,9 @@ defmodule RecsService.Reads do
   @end_of_time "9999-12-31T23:59:59.999999999Z"
   @citing ~w(CITES USES CALLS IMPORTS BELONGS_TO)
 
+  def by_number(id),
+    do: "split(#{id}, '-')[0], toInteger(split(#{id}, '-')[1])"
+
   defp p(opts), do: Keyword.get(opts, :as_of) || @end_of_time
 
   defp status_of(var, as) do
@@ -86,7 +89,7 @@ defmodule RecsService.Reads do
       #{status_of("t", "status")}
       RETURN t.id AS to, t.title AS title, type(e) AS rel, e.sections AS sections,
              CASE WHEN src:Part THEN src.key ELSE null END AS from, status
-      ORDER BY from, to
+      ORDER BY from, #{by_number("to")}
       """,
       %{id: id, p: p(opts), rels: @citing}
     )
@@ -97,7 +100,7 @@ defmodule RecsService.Reads do
       conn,
       """
       MATCH (:Record {id: $id})-[:SUPERSEDES]->(o:Record)
-      RETURN o.id AS id, o.title AS title ORDER BY id
+      RETURN o.id AS id, o.title AS title ORDER BY #{by_number("o.id")}
       """,
       %{id: id, p: p(opts)}
     )
@@ -112,7 +115,7 @@ defmodule RecsService.Reads do
       MATCH (r:Record {kind: $kind}) WHERE r.recorded_at <= datetime($p)
       #{status_of("r", "status")}
       WITH r, status WHERE status = $wanted
-      RETURN r.id AS id, r.title AS title ORDER BY id
+      RETURN r.id AS id, r.title AS title ORDER BY #{by_number("r.id")}
       """,
       %{kind: kind, p: p(opts), wanted: wanted}
     )
@@ -132,7 +135,7 @@ defmodule RecsService.Reads do
       #{status_of("r", "status")}
       RETURN r.id AS from, r.title AS title, r.kind AS kind, type(e) AS rel, e.sections AS sections,
              CASE WHEN src:Part THEN src.key ELSE null END AS part, status
-      ORDER BY from, part
+      ORDER BY #{by_number("from")}, part
       """,
       %{id: id, p: p(opts), rels: rels}
     )
@@ -197,7 +200,7 @@ defmodule RecsService.Reads do
         MATCH path = (:Record {id: $id})-[:SUPERSEDES*1..]->(o:Record)
         WITH o, min(length(path)) AS depth
         #{status_of("o", "status")}
-        RETURN o.id AS id, o.title AS title, status, depth ORDER BY depth, id
+        RETURN o.id AS id, o.title AS title, status, depth ORDER BY depth, #{by_number("id")}
         """,
         params
       )
@@ -210,7 +213,7 @@ defmodule RecsService.Reads do
         WHERE n.recorded_at <= datetime($p)
         WITH n, min(length(path)) AS depth
         #{status_of("n", "status")}
-        RETURN n.id AS id, n.title AS title, status, depth ORDER BY depth, id
+        RETURN n.id AS id, n.title AS title, status, depth ORDER BY depth, #{by_number("id")}
         """,
         params
       )
@@ -231,11 +234,11 @@ defmodule RecsService.Reads do
       #{status_of("t", "status")}
       WITH r, src, e, t, status WHERE status <> 'Accepted'
       OPTIONAL MATCH (n:Record)-[:SUPERSEDES]->(t)
-      WITH r, src, e, t, status, n ORDER BY n.id
+      WITH r, src, e, t, status, n ORDER BY #{by_number("n.id")}
       RETURN r.id AS from, r.title AS title, CASE WHEN src:Part THEN src.key ELSE null END AS part,
              type(e) AS rel, e.sections AS sections, t.id AS to, t.title AS to_title, status,
              [x IN collect(n.id) WHERE x IS NOT NULL] AS successors
-      ORDER BY from, part, to
+      ORDER BY #{by_number("from")}, part, #{by_number("to")}
       """,
       %{p: p(opts), rels: @citing}
     )
