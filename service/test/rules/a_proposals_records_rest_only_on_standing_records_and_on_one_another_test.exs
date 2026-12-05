@@ -53,4 +53,15 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
     assert [%{"cited" => "BR-1", "status" => "Retired", "reason" => "Every decision rests on the standing records by their definition"}] =
              rule_rows_of(agree(w, mara))
   end
+
+  test "the one where the successor is itself superseded since", %{writer: w} do
+    _ = standing!(w, draft("BR", "?first"))
+    _ = standing!(w, draft("BR", "?second", %{"supersedes" => ["BR-1"]}))
+    _ = standing!(w, draft("BR", "?third", %{"supersedes" => ["BR-2"]}))
+    assert [%{"cited" => "BR-1", "status" => "Superseded", "successors" => ["BR-2"]}] = rule_rows_of(propose(w, uc_citing("BR-1")))
+  end
+
+  test "the one where a record cites another record of its own proposal", %{writer: w} do
+    assert {:ok, _} = propose(w, [draft("BR", "?rule"), draft("UC", "?uc", %{"parts" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "?rule", "from" => "3", "rel" => "CITES"}]})])
+  end
 end

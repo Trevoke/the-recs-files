@@ -22,12 +22,12 @@ CALL (t) {
 WITH r, src, e, t, status, at, reason WHERE status IS NULL OR status <> 'Accepted'
 CALL (t) {
   OPTIONAL MATCH (n:Record)-[:SUPERSEDES]->(t)
-  CALL (n) {
-    OPTIONAL MATCH (n)-[:STATUS_CHANGE]->(z:StatusChange)
+  WHERE EXISTS {
+    MATCH (n)-[:STATUS_CHANGE]->(z:StatusChange {status: 'Accepted'})
     WHERE z.at < datetime($version)
-    RETURN z.status AS ns ORDER BY z.at DESC LIMIT 1
   }
-  RETURN [s IN collect(CASE WHEN ns = 'Accepted' THEN n.id END) WHERE s IS NOT NULL] AS successors
+  WITH n ORDER BY split(n.id, '-')[0], toInteger(split(n.id, '-')[1])
+  RETURN [s IN collect(n.id) WHERE s IS NOT NULL] AS successors
 }
 CALL (t) {
   OPTIONAL MATCH (q:Proposal)-[:PROPOSES]->(t)
