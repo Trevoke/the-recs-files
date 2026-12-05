@@ -209,9 +209,21 @@ defmodule RecsDb.CLITest do
     refute_received {:request, _, _, _}
   end
 
-  test "retire sends its reason" do
-    {0, _} = CLI.run(["retire", "UL-20261015-jvrn", "--reason", "Nothing uses it."], fake([]) |> always(200, %{"stamp" => "s"}))
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "retire", "id" => "UL-20261015-jvrn", "reason" => "Nothing uses it."}]}}
+  test "retire proposes one retirement, with its reason, under its title" do
+    answer = %{"version" => "V", "proposal" => "TRF-15", "title" => "Stop serving over HTTP", "ids" => %{}}
+    {0, out} = CLI.run(["retire", "ADR-4", "--reason", "No longer holds.", "--title", "Stop serving over HTTP"], fake([{{:post, "/changes"}, {200, answer}}]))
+
+    assert_received {:request, :post, "/changes",
+                     %{"op" => "propose", "title" => "Stop serving over HTTP", "records" => [],
+                       "retires" => [%{"id" => "ADR-4", "reason" => "No longer holds."}]}}
+
+    assert out == "TRF-15: Stop serving over HTTP proposed at V\n"
+  end
+
+  test "retire under no title is refused before sending" do
+    assert {2, out} = CLI.run(["retire", "ADR-4", "--reason", "No longer holds."], fake([]))
+    assert out =~ "--title"
+    refute_received {:request, _, _, _}
   end
 
   test "a refused record change names each broken rule and what broke it" do

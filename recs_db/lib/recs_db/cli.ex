@@ -16,7 +16,7 @@ defmodule RecsDb.CLI do
     revise FILE [--dry-run]
                         as propose, replacing a proposed record wholesale
     accept TRF-N | abandon TRF-N
-    retire ID --reason SENTENCE
+    retire ID --reason SENTENCE --title TITLE
   check:
     check form FILE     the change propose would send, as a dry run
     check citations     standing records that cite one no longer standing
@@ -29,7 +29,7 @@ defmodule RecsDb.CLI do
   def run(argv, http) do
     {flags, args, invalid} =
       OptionParser.parse(argv,
-        strict: [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, json: :boolean, service: :string]
+        strict: [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, title: :string, json: :boolean, service: :string]
       )
 
     if invalid != [] do
@@ -89,10 +89,13 @@ defmodule RecsDb.CLI do
     end)
   end
 
-  defp command(["retire", id], %{reason: reason} = f, http),
-    do: change(http, [%{"op" => "retire", "id" => id, "reason" => reason}], f, false)
+  # BR-20261204-69jk §1, §2: A proposal has a title
+  # ADR-20261204-3ayh §Consequences: Send each record change as its smallest unique representation
+  defp command(["retire", id], %{reason: reason, title: title} = f, http) do
+    send_op(http, %{"op" => "propose", "title" => title, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
+  end
 
-  defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE\n"}
+  defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
 
   defp command(["check", "citations"], f, http) do
     case http.(:get, path("/checks/citations", read_q(f)), nil) do
@@ -157,6 +160,8 @@ defmodule RecsDb.CLI do
       other -> failed(other)
     end
   end
+
+  defp proposed(a), do: name(a["proposal"], a["title"]) <> " proposed at #{a["version"]}\n"
 
   defp abandoned(nil), do: ""
   defp abandoned([]), do: ""
