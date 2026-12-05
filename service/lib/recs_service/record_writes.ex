@@ -124,18 +124,6 @@ defmodule RecsService.RecordWrites do
     end)
   end
 
-  def status(tx, s, stamp) do
-    Relate.query!(
-      tx,
-      """
-      MATCH (r:Record {id: $id})
-      CREATE (r)-[:STATUS_CHANGE]->(c:StatusChange {status: $status, at: datetime($t)})
-      SET c.reason = $reason
-      """,
-      %{id: s["id"], status: s["status"], reason: s["reason"], t: stamp}
-    )
-  end
-
   def supersede(tx, accepted, stamp) do
     Relate.query!(
       tx,

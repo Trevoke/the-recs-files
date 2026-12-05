@@ -60,13 +60,13 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{proposal: "TRF-1", ids: %{"?b" => "UL-1"}}} = propose(w, [draft("UL", "?b")])
   end
 
+  defp statuses(c, id),
+    do: rows!(c, "MATCH (n {id: $id})-[:STATUS_CHANGE]->(s) RETURN s.status AS status, toString(s.at) AS at ORDER BY s.at", %{"id" => id})
+
   defp standing_adr!(c) do
     seed_record(c, "ADR-20261015-aaaa", "ADR", 1)
     seed_status(c, "ADR-20261015-aaaa", "Accepted", 2)
   end
-
-  defp statuses(c, id),
-    do: rows!(c, "MATCH (n {id: $id})-[:STATUS_CHANGE]->(s) RETURN s.status AS status, toString(s.at) AS at ORDER BY s.at", %{"id" => id})
 
   test "agreeing accepts the proposal and every record it proposes, at one version", %{writer: w, conn: c} do
     {:ok, _} = propose(w, [draft("UL", "?a"), draft("BR", "?b")], title: "Define a quote")
