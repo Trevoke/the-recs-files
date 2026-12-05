@@ -85,6 +85,53 @@
   }
  },
  {
+  "record": "BR-20261204-425a",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "DD-20261204-d1p2",
+   "sections": [
+    "v4"
+   ]
+  },
+  "to": {
+   "to": "DD-20261205-4a3p",
+   "sections": [
+    "v4"
+   ]
+  }
+ },
+ {
+  "record": "BR-20261204-66qx",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-fkka",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-qk7r",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261204-69jk",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "DD-20261204-d1p2",
+   "sections": [
+    "v1"
+   ]
+  },
+  "to": {
+   "to": "DD-20261205-4a3p",
+   "sections": [
+    "v1"
+   ]
+  }
+ },
+ {
   "record": "BR-20261204-69jk",
   "part": null,
   "rel": "CITES",
@@ -98,41 +145,41 @@
   }
  },
  {
-  "record": "IO-20261204-f7p1",
+  "record": "BR-20261204-69jk",
   "part": null,
   "rel": "CITES",
   "from": {
-   "to": "IO-20261204-gd6k",
+   "to": "IO-20261204-f7p1",
    "sections": []
   },
   "to": {
-   "to": "IO-20261205-5j1p",
+   "to": "IO-20261205-825k",
    "sections": []
   }
  },
  {
-  "record": "IO-20261204-fkka",
+  "record": "IO-20261204-gcr3",
   "part": null,
   "rel": "CITES",
   "from": {
-   "to": "IO-20261204-gd6k",
+   "to": "IO-20261204-f7p1",
    "sections": []
   },
   "to": {
-   "to": "IO-20261205-5j1p",
+   "to": "IO-20261205-825k",
    "sections": []
   }
  },
  {
-  "record": "IO-20261204-h318",
+  "record": "IO-20261204-gcr3",
   "part": null,
   "rel": "CITES",
   "from": {
-   "to": "IO-20261204-gd6k",
+   "to": "IO-20261204-h318",
    "sections": []
   },
   "to": {
-   "to": "IO-20261205-5j1p",
+   "to": "IO-20261205-1dbe",
    "sections": []
   }
  },
@@ -176,28 +223,15 @@
   }
  },
  {
-  "record": "UC-20261204-14yg",
+  "record": "UC-20261204-h940",
   "part": "2",
   "rel": "CALLS",
   "from": {
-   "to": "UC-20261204-zh3z",
+   "to": "UC-20261204-14yg",
    "sections": []
   },
   "to": {
-   "to": "UC-20261205-wa17",
-   "sections": []
-  }
- },
- {
-  "record": "UC-20261204-14yg",
-  "part": "2a1",
-  "rel": "CITES",
-  "from": {
-   "to": "UI-20261204-2fg0",
-   "sections": []
-  },
-  "to": {
-   "to": "UI-20261205-6ae8",
+   "to": "UC-20261205-4thk",
    "sections": []
   }
  },
@@ -241,15 +275,28 @@
   }
  },
  {
-  "record": "UC-20261204-hq4t",
-  "part": "2",
-  "rel": "CITES",
+  "record": "UC-20261204-h940",
+  "part": "4",
+  "rel": "CALLS",
   "from": {
-   "to": "UI-20261204-jcbd",
+   "to": "UC-20261204-hq4t",
    "sections": []
   },
   "to": {
-   "to": "UI-20261205-fkzc",
+   "to": "UC-20261205-h9yd",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-hdbh",
+  "part": "2b1",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-hq4t",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-h9yd",
    "sections": []
   }
  },
@@ -267,6 +314,32 @@
   }
  },
  {
+  "record": "UC-20261204-j36c",
+  "part": "4",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-fkka",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-qk7r",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-j36c",
+  "part": "4a2",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-14yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-4thk",
+   "sections": []
+  }
+ },
+ {
   "record": "UC-20261204-j3qn",
   "part": "4",
   "rel": "CALLS",
@@ -276,6 +349,32 @@
   },
   "to": {
    "to": "UC-20261205-wa17",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-j3qn",
+  "part": "5",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-f7p1",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-825k",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-j3qn",
+  "part": "5",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-h318",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-1dbe",
    "sections": []
   }
  },
@@ -293,6 +392,32 @@
   }
  },
  {
+  "record": "UC-20261204-j5a3",
+  "part": "6",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-f7p1",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-825k",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-j5a3",
+  "part": "6",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-h318",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-1dbe",
+   "sections": []
+  }
+ },
+ {
   "record": "UC-20261204-jaef",
   "part": "4",
   "rel": "CALLS",
@@ -302,6 +427,32 @@
   },
   "to": {
    "to": "UC-20261205-wa17",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-jaef",
+  "part": "5",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-f7p1",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-825k",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-jaef",
+  "part": "5",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-h318",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-1dbe",
    "sections": []
   }
  }

@@ -30,11 +30,19 @@ NEW = {
     'UC-20261204-zh3z': 'UC-20261205-wa17',
     'UI-20261204-jcbd': 'UI-20261205-fkzc',
     'UI-20261204-2fg0': 'UI-20261205-6ae8',
+    # a proposal holds each edge it moves (record keeper, 2026-12-05)
+    'DD-20261204-d1p2': 'DD-20261205-4a3p',
+    'IO-20261204-h318': 'IO-20261205-1dbe',
+    'IO-20261204-f7p1': 'IO-20261205-825k',
+    'IO-20261204-fkka': 'IO-20261205-qk7r',
+    'UC-20261204-14yg': 'UC-20261205-4thk',
+    'UC-20261204-hq4t': 'UC-20261205-h9yd',
 }
 ADR_MOVE = 'ADR-20261205-rpn5'
 IO_LINK = 'IO-20261205-azj6'
 BR_LINKS = 'BR-20261205-0f6c'
-for n in list(NEW.values()) + [ADR_MOVE, IO_LINK, BR_LINKS]:
+DD_MOVE = 'DD-20261205-sm8f'
+for n in list(NEW.values()) + [ADR_MOVE, IO_LINK, BR_LINKS, DD_MOVE]:
     assert not exists(n), n
 
 # a word of the text, and the term it uses
@@ -99,8 +107,8 @@ When a proposal that supersedes a record with one successor is accepted, we
 will move each cites, uses, calls and imports edge of a standing record that
 names it, and each edge from a standing term to it as the term's bounded
 context, to that successor and the sections of it that carry what the record
-rests on, and rewrite the link its edge carries in the record's text, in
-place, at the version that accepts the proposal. That version records where
+rests on, as the proposal holds them, and rewrite the link its edge carries
+in the record's text, in place, at the version that accepts the proposal. That version records where
 each edge it moves pointed before, and the text of each link it rewrites. A
 supersede edge, a proposal's edges, and the edges of a withdrawn record or
 of a record of an open proposal are never moved.
@@ -118,6 +126,10 @@ the record rests on, takes a successor in that proposal, with the edges the
 record keeper or their agent says it has: none, one or several. A record
 with an edge to a record a proposal retires takes a successor without that
 edge. A record whose edges only move takes no successor.
+
+A proposal holds each edge it moves, with the successor and sections the
+agent found for it, so the record keeper reads each move of an edge before
+it stands, and a proposal that lacks one is refused at its validation.
 
 A record of an open proposal keeps each edge it was written with, and
 agreeing to the proposal is refused while one names a record that no longer
@@ -200,6 +212,29 @@ When Ola proposes a use case whose step 2 links to `EX-3: A reserved book is not
 Then the recs files refuse the proposal, naming the link at step 2
 """
 
+
+DD_MOVE_TEXT = """#+begin_src lean
+import «DD-20261204-6wqv»
+import «DD-20261204-a5np»
+import «DD-20261204-bg1a»
+
+/-- A move of an edge is an edge of a standing record that a proposal moves to a record it proposes, and the sections of that record the edge moves to. -/
+structure EdgeMove where
+  /-- The identifier of the standing record that holds the edge. -/
+  record : Identifier
+  /-- The edge as it stands, naming the record the proposal supersedes. -/
+  edge : Edge
+  /-- The handle of the record of the proposal that the edge moves to. -/
+  successor : Handle
+  /-- Each section of that record the edge moves to. Empty, the whole record. -/
+  sections : List String
+  /-- The edge names a record by its identifier. -/
+  v1 : ∃ i : Identifier, edge.target = .inr i
+  /-- The edge is no supersession. -/
+  v2 : ∀ i : Identifier, edge ≠ .supersedes i
+#+end_src
+"""
+
 # ---------------------------------------------------------------- successors: each change to the old text
 
 TEXT_FORM_WAS = "A block is as IO-20261203-tjhx gives it, and no line inside one is read by this grammar."
@@ -207,6 +242,108 @@ TEXT_FORM_NOW = ("A block is as IO-20261203-tjhx gives it, and no line inside on
                  "A citation in the text is a link, as IO-20261205-azj6 gives it.")
 
 EDITS = {
+    'DD-20261204-d1p2': [
+        ("import «DD-20261203-5ndw»\n",
+         "import «DD-20261203-5ndw»\nimport «DD-20261205-sm8f»\n"),
+        ("/-- A proposal is its title, the records it proposes and the records it would retire. -/",
+         "/-- A proposal is its title, the records it proposes, the records it would retire and the edges it moves. -/"),
+        ("  retirements : List Retirement\n",
+         "  retirements : List Retirement\n"
+         "  /-- Each edge of a standing record the proposal moves, in the order it was written. -/\n"
+         "  moves : List EdgeMove\n"),
+        ("e.target = .inl h → ∃ s ∈ records, s.handle = h\n",
+         "e.target = .inl h → ∃ s ∈ records, s.handle = h\n"
+         "  /-- Each move of an edge goes to one of its records, which supersedes the record the edge names. -/\n"
+         "  v6 : ∀ m ∈ moves, ∃ s ∈ records, s.handle = m.successor ∧ ∃ i : Identifier, m.edge.target = .inr i ∧ Edge.supersedes i ∈ s.edges\n"
+         "  /-- No edge is moved twice. -/\n"
+         "  v7 : (moves.map (fun m => (m.record, m.edge))).Nodup\n"),
+    ],
+    'IO-20261204-h318': [
+        ('     "retires": [retirement, ...],\n',
+         '     "retires": [retirement, ...],\n     "moves": [move, ...],\n'),
+        ('    retirement = {"id": identifier, "reason": string}\n',
+         '    retirement = {"id": identifier, "reason": string}\n'
+         '    move       = {"record": identifier, "edge": edge, "successor": handle, "sections": [string, ...]}\n'
+         '    edge       = {"to": identifier, "rel": rel, "sections": [string, ...], "from": string}\n'),
+        ("- dry_run: true has the service",
+         "- moves: each edge of a standing record the proposal moves, DD-20261205-sm8f: record, the identifier of the record that holds the edge; edge, the edge as it stands, its members as a record's cites gives them; successor, the handle of the record of the proposal the edge moves to; sections, each section of that record the edge moves to, without its §, absent none, for the whole record. Absent, none.\n"
+         "- dry_run: true has the service"),
+        ("recs-db writes the records and retirements in the order the proposal file holds them",
+         "recs-db writes the records, retirements and moves in the order the proposal file holds them"),
+        ("DD-20261203-18ke, DD-20261203-hfmb or DD-20261203-newa.",
+         "DD-20261203-18ke, DD-20261203-hfmb, DD-20261203-newa or DD-20261205-sm8f."),
+        ('                  "supersedes": ["EX-3"]}]}\n\n'
+         '?renew supersedes EX-3; its step 3a1 cites examples 1 and 3 of EX-12, the first edge\'s rel being CITES by default, and the use case as a whole uses EX-7. With no retires and no dry_run, it retires nothing and the service writes it.',
+         '                  "supersedes": ["EX-3"]}],\n'
+         '     "moves": [{"record": "EX-5", "edge": {"to": "EX-3", "sections": ["4"], "from": "2"},\n'
+         '                "successor": "?renew", "sections": ["5"]}]}\n\n'
+         '?renew supersedes EX-3; its step 3a1 cites examples 1 and 3 of EX-12, the first edge\'s rel being CITES by default, and the use case as a whole uses EX-7. The edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. With no retires and no dry_run, it retires nothing and the service writes it.'),
+    ],
+    'IO-20261204-f7p1': [
+        ("    proposal-file = keywords 1*(record / retirement)\n",
+         "    proposal-file = keywords 1*(record / retirement / move)\n"),
+        ("    reason        = 1*line           ; every line up to the next h1 line or the end of the file\n",
+         "    reason        = 1*line           ; every line up to the next h1 line or the end of the file\n"
+         "    move          = h1 \"Move\" SP identifier SP title LF \":PROPERTIES:\" LF 1*(\":\" edge-name \":\" SP moved *(\"; \" moved) LF) \":END:\" LF\n"
+         "    moved         = citation SP \"to\" SP name [SP section *(\", \" section)]\n"),
+        ("- retirement: each accepted record the proposal would retire: its identifier, its title, and the reason, on one line or more. Neither has a default.\n",
+         "- retirement: each accepted record the proposal would retire: its identifier, its title, and the reason, on one line or more. Neither has a default.\n"
+         "- move: each standing record whose edges the proposal moves: its identifier and title, then, under the name of each edge's kind, BELONGS_TO, CITES, USES, CALLS or IMPORTS, each edge as it stands, a citation naming the record the proposal supersedes, then \"to\" and the record of the file and the sections it moves to. edge-name, citation, section and name are as IO-20261205-5j1p gives them. None has a default.\n"),
+        ("- writes the retired record's title as the records database holds it, for the person who reads the file;\n",
+         "- writes the retired record's title, and the title of a record whose edges move, as the records database holds it, for the person who reads the file;\n"),
+        ("- sends the title, each record, and each retirement's identifier and reason, in the order the file holds them;\n",
+         "- sends the title, each record, each retirement's identifier and reason, and each move of an edge, in the order the file holds them;\n"),
+        ("a retirement with no reason, or a retirement whose title is not the one the records database holds for its identifier; pointing at the line;",
+         "a retirement with no reason, a retirement or a move whose title is not the one the records database holds for its identifier, a move under an edge name other than BELONGS_TO, CITES, USES, CALLS or IMPORTS, or a move to a name that heads no record of the file; pointing at the line;"),
+        ("The file carries a proposal keyword, so it was sent once already, as TRF-9; recs-db refuses to send it again, pointing at line 2. A change to TRF-9 goes in a revision file.",
+         "The file carries a proposal keyword, so it was sent once already, as TRF-9; recs-db refuses to send it again, pointing at line 2. A change to TRF-9 goes in a revision file.\n\n"
+         "Example, a successor and an edge it moves:\n\n"
+         "    #+TITLE: Renew loans for a fixed period\n\n"
+         "    * ?renew Renew a loan\n"
+         "    :PROPERTIES:\n"
+         "    :KIND: UC\n"
+         "    :SUPERSEDES: EX-3\n"
+         "    :END:\n\n"
+         "    * Move EX-5 Return a book\n"
+         "    :PROPERTIES:\n"
+         "    :CITES: EX-3 §4 from 2 to ?renew §5\n"
+         "    :END:\n\n"
+         "The proposal supersedes EX-3 with the use case drafted as ?renew, and the edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. The text of ?renew is left out here."),
+    ],
+    'IO-20261204-fkka': [
+        ("    revision-file = keywords 1*(record / retirement / removal)\n",
+         "    revision-file = keywords 1*(record / retirement / move / removal)\n"),
+        ("retirement as IO-20261203-cv30 gives it.",
+         "retirement as IO-20261203-cv30 gives it, move as IO-20261205-825k gives it."),
+        ("- removal: removes that record from the proposal, or, where the proposal retires that record, that retirement.\n",
+         "- move: replaces every move the proposal holds of that record's edges, or, where it holds none, is added; it names the record it moves to by its identifier, or, where the file adds that record, by its handle.\n"
+         "- removal: removes that record from the proposal, or, where the proposal retires that record, that retirement, or, where it moves edges of that record, those moves.\n"),
+        ("- reads keyword names in any case, and the words Retire and Remove as written;\n"
+         "- sends revises, the title where there is one, and each record, retirement and removal, in the order the file holds them;\n",
+         "- reads keyword names in any case, and the words Retire, Move and Remove as written;\n"
+         "- sends revises, the title where there is one, and each record, retirement, move and removal, in the order the file holds them;\n"),
+        ("TRF-7 takes the new title, and its retirement of EX-4 the new reason, over two lines; its records stay as they were.",
+         "TRF-7 takes the new title, and its retirement of EX-4 the new reason, over two lines; its records stay as they were.\n\n"
+         "Example, a move to other sections:\n\n"
+         "    #+REVISES: TRF-9\n\n"
+         "    * Move EX-5 Return a book\n"
+         "    :PROPERTIES:\n"
+         "    :CITES: EX-3 §4 from 2 to EX-13 §6\n"
+         "    :END:\n\n"
+         "TRF-9 now moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 6 of EX-13, the record it proposes; its other moves of edges of EX-5, if any, are gone."),
+    ],
+    'UC-20261204-14yg': [
+        ("2. The agent _finds what the proposal changes_, validating that the proposal holds each successor drafted.",
+         "2. The agent _finds what the proposal changes_, validating that the proposal holds each successor drafted and each move of an edge given."),
+        ("    2a1. The agent names the record it would succeed, and each sentence the proposal invalidates in that record; the use case fails.\n",
+         "    2a1. The agent names the record it would succeed, and each sentence the proposal invalidates in that record; the use case fails.\n"
+         "2b. A move of an edge given at 2 is not in the proposal:\n"
+         "    2b1. The agent names the record that holds the edge, the edge, and the record the proposal supersedes; the use case fails.\n"),
+    ],
+    'UC-20261204-hq4t': [
+        ("The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded and every record it retires is retired, in one record change.",
+         "The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change."),
+    ],
     'ADR-20261203-m6dh': [
         ("We will make every change to an accepted record, its title and its wording\n"
          "included, as a new record that supersedes it, and never edit an accepted\n"
@@ -301,7 +438,26 @@ EDITS = {
     ],
     'IO-20261204-f3ky': [
         ("- entry: each record the proposal proposes, by its record name, in identifier order, with its text as the records database holds it.",
-         "- entry: each record the proposal proposes, by its record name, in identifier order, with its text as the records database holds it, each link in it shown as IO-20261205-azj6 gives."),
+         "- entry: each record the proposal proposes, by its record name, in identifier order, with its text as the records database holds it, each link in it shown as IO-20261205-azj6 gives.\n"
+         "- moved: each standing record whose edges the proposal moves, by its record name, in identifier order, with each edge as it stands and the record and sections it moves to, by their identifiers."),
+        ("    review-file  = keywords *entry *retired\n",
+         "    review-file  = keywords *entry *retired *moved\n"),
+        ("    retired      = h1 \"Retire\" SP identifier SP title LF reason\n",
+         "    retired      = h1 \"Retire\" SP identifier SP title LF reason\n"
+         "    moved        = h1 \"Move\" SP identifier SP title LF 1*(\"- \" edge-name SP citation SP \"to\" SP identifier [SP section *(\", \" section)] LF)\n"),
+        ("A proposal that proposes no record has no entry, and one that retires none has no retired.",
+         "A proposal that proposes no record has no entry, one that retires none has no retired, and one that moves no edge has no moved. edge-name, citation and section are as IO-20261205-5j1p gives them."),
+        ("TRF-8 was accepted; it proposed no record and retired EX-9.",
+         "TRF-8 was accepted; it proposed no record and retired EX-9.\n\n"
+         "Example, an open proposal that moves an edge:\n\n"
+         "    #+TITLE: TRF-9: Renew loans for a fixed period\n"
+         "    #+STATUS: open\n\n"
+         "    * EX-13 Renew a loan\n"
+         "    ** Primary actor\n"
+         "    Borrower\n\n"
+         "    * Move EX-5 Return a book\n"
+         "    - CITES EX-3 §4 from 2 to EX-13 §5\n\n"
+         "TRF-9 proposes EX-13, and moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 5 of EX-13. The rest of the text of EX-13 is left out here."),
     ],
     'BR-20261204-8qcq': [
         ("Rule: A successor drafted for a record that has an edge to a record the proposal supersedes or retires has that edge instead to each successor that carries what the record rests on, read against that successor, naming the successor's sections that carry it; where no successor carries it, the successor drafted has no such edge.",
@@ -351,7 +507,14 @@ EDITS = {
          "    Retires `EX-16: Print a receipt for every loan`:\n\n"
          "        The library emails each borrower the details of every loan.\n"),
         ("    `EX-15: Withdraw a book` changes only its edge to `EX-12: The reply that tells a librarian a book is no longer on the shelf`.\n",
+         "    Moved edges\n\n"
+         "    `EX-17: Shelve a returned book` cites `EX-12: The reply that tells a librarian a book is no longer on the shelf`, which moves to `EX-11: The reply that tells a librarian a book was withdrawn`.\n\n"
          "    `EX-15: Withdraw a book` changes only its edge to `EX-16: Print a receipt for every loan`.\n"),
+        ("- then gives each successor whose only change is its edge, by its record name.",
+         "- then, under 'Moved edges', gives each edge the proposal moves, one to a line: the record name of the record that holds it, the edge's kind, the citation of the record it names, and the citation of the record and sections it moves to. Say '[record name of the record that holds it] [cites, uses, calls, imports or belongs to] [citation of the record it names], which moves to [citation of the record and sections it moves to].' Where the proposal moves no edge, it gives neither;\n"
+         "- then gives each successor whose only change is its edge, by its record name."),
+        ("Example, for a proposal of three records and a retirement, one of the records a successor for an invalidated sentence and one a successor whose only change is its edge:",
+         "Example, for a proposal of three records and a retirement, one of the records a successor for an invalidated sentence and one a successor whose only change is its edge, that moves one edge:"),
     ],
     'UI-20261204-2fg0': [
         ("Where the proposal changes the record only through its edge, the reply names",
@@ -360,10 +523,27 @@ EDITS = {
          "    This proposal supersedes `EX-7: Pay a fine`, and holds no successor for `EX-6: Renew a loan`, which calls it.",
          "Example, where the record needs a successor only for its edge:\n\n"
          "    This proposal retires `EX-7: Pay a fine`, and holds no successor for `EX-6: Renew a loan`, which calls it."),
+        ("Each citation in it is written as",
+         "Where the proposal holds no move for an edge of a standing record to a record it supersedes, the reply names the record it supersedes and the record that holds the edge, each by its record name, and the edge by its kind. Say 'This proposal supersedes [record name of the record it supersedes], and holds no move of the edge by which [record name of the record that holds it] [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add the move.'\n\n"
+         "Each citation in it is written as"),
+        ("    Revise the proposal to add a successor that updates the edge.\n",
+         "    Revise the proposal to add a successor that updates the edge.\n\n"
+         "Example, where the proposal holds no move for an edge:\n\n"
+         "    This proposal supersedes `EX-3: Renew a loan`, and holds no move of the edge by which `EX-5: Return a book` cites it.\n"
+         "    Revise the proposal to add the move.\n"),
     ],
 }
 
 TITLES = {
+    'DD-20261204-d1p2': 'A proposal is its title, the records it proposes, the records it would retire and the edges it moves',
+    'IO-20261204-h318': 'A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves',
+    'IO-20261204-f7p1': ("A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with "
+                         "its reason, and each edge it moves"),
+    'IO-20261204-fkka': ('A revision file names its proposal and holds only the records, retirements and moves of edges it '
+                         'replaces, adds or removes'),
+    'IO-20261204-f3ky': ("A review file holds the proposal's name and status, each record's text, each retirement's reason "
+                         "and each edge it moves"),
+    'UI-20261204-2fg0': 'The reply that tells the record keeper a proposal lacks a successor or the move of an edge',
     'ADR-20261203-m6dh': 'Every change to what an accepted record says supersedes it',
     'ADR-20261204-19gr': ('Migrate the records once: renumber each record, rewrite its citations as links and bring them into '
                           'the categories each category points to in place, and write a node for each past proposal at its own versions'),
@@ -373,6 +553,10 @@ TITLES = {
 
 # edges a successor gains, beyond those of the record it supersedes: (from, rel, to, sections)
 GAINS = {
+    'DD-20261204-d1p2': [(None, 'IMPORTS', DD_MOVE, [])],
+    'IO-20261204-h318': [(None, 'CITES', DD_MOVE, [])],
+    'IO-20261204-f7p1': [(None, 'CITES', 'IO-20261205-5j1p', [])],
+    'UC-20261204-14yg': [('2b1', 'CITES', 'UI-20261205-6ae8', [])],
     'ADR-20261204-19gr': [('Decision', 'CITES', 'ADR-20261205-fpbt', ['Decision'])],
     'ADR-20261203-w8q6': [('Context', 'CITES', ADR_MOVE, ['Decision'])],
     'IO-20261203-e2xj': [(None, 'CITES', IO_LINK, [])],
@@ -381,6 +565,7 @@ GAINS = {
     'IO-20261204-gd6k': [(None, 'CITES', IO_LINK, [])],
     'IO-20261204-f3ky': [(None, 'CITES', IO_LINK, [])],
 }
+GAINS['IO-20261204-fkka'] = [(None, 'CITES', 'IO-20261205-825k', [])]
 
 out = []
 
@@ -431,6 +616,11 @@ record(IO_LINK, 'IO', "A link in a record's text is the handle or identifier of 
        [edge('IO-20261203-c0yv'), edge('IO-20261203-tjhx'), edge('ADR-20261205-fpbt', sections=['Decision']),
         edge(ADR_MOVE, sections=['Decision'])]
        + uses_of(IO_LINK_TEXT), [])
+
+record(DD_MOVE, 'DD', 'A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to',
+       DD_MOVE_TEXT,
+       [edge('DD-20261204-6wqv', 'IMPORTS'), edge('DD-20261204-a5np', 'IMPORTS'), edge('DD-20261204-bg1a', 'IMPORTS'),
+        edge(ADR_MOVE, sections=['Decision'])] + uses_of(DD_MOVE_TEXT), [])
 
 record(BR_LINKS, 'BR', "A record's text links only to a record it has an edge to", BR_LINKS_TEXT,
        [edge('UI-20261203-0r5b', frm='2')] + uses_of(BR_LINKS_TEXT), [])
@@ -483,10 +673,14 @@ for old, new in NEW.items():
     want = {k: v for k, v in r.items() if k not in ('id', 'kind', 'recorded_at', 'text', 'title')}
     fields, _ = parse(r['kind'], text)
     if r['kind'] in ('UC',):
-        assert fields == want, old
+        if old == 'UC-20261204-hq4t':
+            assert {k: v for k, v in fields.items() if k != 'success_guarantee'} == \
+                {k: v for k, v in want.items() if k != 'success_guarantee'}, old
+        else:
+            assert fields == want, old
     record(new, r['kind'], title, text, uniq, [old])
 
-assert {o['id'] for o in out} == set(NEW.values()) | {ADR_MOVE, IO_LINK, BR_LINKS}
+assert {o['id'] for o in out} == set(NEW.values()) | {ADR_MOVE, IO_LINK, BR_LINKS, DD_MOVE}
 
 # Find's step 8 cites the business rule as step 7 does
 for o in out:

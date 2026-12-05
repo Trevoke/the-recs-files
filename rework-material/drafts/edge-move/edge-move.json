@@ -3,7 +3,7 @@
   "id": "ADR-20261205-rpn5",
   "kind": "ADR",
   "title": "Move each edge that says what a record rests on to the successor of the record it names, in place",
-  "text": "** Context\nEvery change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is a link\nwith an edge beside it. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n** Decision\nWhen a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, and rewrite the link its edge carries in the record's text, in\nplace, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text of each link it rewrites. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n** Consequences\nAn edge names what stands, and a read of the standing records follows it\nwith no calculation; a read as of an earlier version looks up each move of\nan edge made after it, and only such a read pays for it. A record's text\nnames what its edges name, as of any version. A withdrawn record's edges are\nas they were at the version that withdrew it.\n\nA record with an edge to a record that a proposal supersedes with two or\nmore successors, or with a successor of a category the record's category\ndoes not point to, or with a successor none of whose sections carries what\nthe record rests on, takes a successor in that proposal, with the edges the\nrecord keeper or their agent says it has: none, one or several. A record\nwith an edge to a record a proposal retires takes a successor without that\nedge. A record whose edges only move takes no successor.\n\nA record of an open proposal keeps each edge it was written with, and\nagreeing to the proposal is refused while one names a record that no longer\nstands; the proposal is revised against the successor.\n",
+  "text": "** Context\nEvery change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is a link\nwith an edge beside it. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n** Decision\nWhen a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, as the proposal holds them, and rewrite the link its edge carries\nin the record's text, in place, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text of each link it rewrites. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n** Consequences\nAn edge names what stands, and a read of the standing records follows it\nwith no calculation; a read as of an earlier version looks up each move of\nan edge made after it, and only such a read pays for it. A record's text\nnames what its edges name, as of any version. A withdrawn record's edges are\nas they were at the version that withdrew it.\n\nA record with an edge to a record that a proposal supersedes with two or\nmore successors, or with a successor of a category the record's category\ndoes not point to, or with a successor none of whose sections carries what\nthe record rests on, takes a successor in that proposal, with the edges the\nrecord keeper or their agent says it has: none, one or several. A record\nwith an edge to a record a proposal retires takes a successor without that\nedge. A record whose edges only move takes no successor.\n\nA proposal holds each edge it moves, with the successor and sections the\nagent found for it, so the record keeper reads each move of an edge before\nit stands, and a proposal that lacks one is refused at its validation.\n\nA record of an open proposal keeps each edge it was written with, and\nagreeing to the proposal is refused while one names a record that no longer\nstands; the proposal is revised against the successor.\n",
   "fields": {},
   "parts": [
    {
@@ -14,12 +14,12 @@
    {
     "kind": "Section",
     "key": "Decision",
-    "text": "When a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, and rewrite the link its edge carries in the record's text, in\nplace, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text of each link it rewrites. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n"
+    "text": "When a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, as the proposal holds them, and rewrite the link its edge carries\nin the record's text, in place, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text of each link it rewrites. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n"
    },
    {
     "kind": "Section",
     "key": "Consequences",
-    "text": "An edge names what stands, and a read of the standing records follows it\nwith no calculation; a read as of an earlier version looks up each move of\nan edge made after it, and only such a read pays for it. A record's text\nnames what its edges name, as of any version. A withdrawn record's edges are\nas they were at the version that withdrew it.\n\nA record with an edge to a record that a proposal supersedes with two or\nmore successors, or with a successor of a category the record's category\ndoes not point to, or with a successor none of whose sections carries what\nthe record rests on, takes a successor in that proposal, with the edges the\nrecord keeper or their agent says it has: none, one or several. A record\nwith an edge to a record a proposal retires takes a successor without that\nedge. A record whose edges only move takes no successor.\n\nA record of an open proposal keeps each edge it was written with, and\nagreeing to the proposal is refused while one names a record that no longer\nstands; the proposal is revised against the successor.\n"
+    "text": "An edge names what stands, and a read of the standing records follows it\nwith no calculation; a read as of an earlier version looks up each move of\nan edge made after it, and only such a read pays for it. A record's text\nnames what its edges name, as of any version. A withdrawn record's edges are\nas they were at the version that withdrew it.\n\nA record with an edge to a record that a proposal supersedes with two or\nmore successors, or with a successor of a category the record's category\ndoes not point to, or with a successor none of whose sections carries what\nthe record rests on, takes a successor in that proposal, with the edges the\nrecord keeper or their agent says it has: none, one or several. A record\nwith an edge to a record a proposal retires takes a successor without that\nedge. A record whose edges only move takes no successor.\n\nA proposal holds each edge it moves, with the successor and sections the\nagent found for it, so the record keeper reads each move of an edge before\nit stands, and a proposal that lacks one is refused at its validation.\n\nA record of an open proposal keeps each edge it was written with, and\nagreeing to the proposal is refused while one names a record that no longer\nstands; the proposal is revised against the successor.\n"
    }
   ],
   "cites": [
@@ -473,6 +473,95 @@
    },
    {
     "to": "UL-20261202-vjda",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-f8qy",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": []
+ },
+ {
+  "id": "DD-20261205-sm8f",
+  "kind": "DD",
+  "title": "A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to",
+  "text": "#+begin_src lean\nimport «DD-20261204-6wqv»\nimport «DD-20261204-a5np»\nimport «DD-20261204-bg1a»\n\n/-- A move of an edge is an edge of a standing record that a proposal moves to a record it proposes, and the sections of that record the edge moves to. -/\nstructure EdgeMove where\n  /-- The identifier of the standing record that holds the edge. -/\n  record : Identifier\n  /-- The edge as it stands, naming the record the proposal supersedes. -/\n  edge : Edge\n  /-- The handle of the record of the proposal that the edge moves to. -/\n  successor : Handle\n  /-- Each section of that record the edge moves to. Empty, the whole record. -/\n  sections : List String\n  /-- The edge names a record by its identifier. -/\n  v1 : ∃ i : Identifier, edge.target = .inr i\n  /-- The edge is no supersession. -/\n  v2 : ∀ i : Identifier, edge ≠ .supersedes i\n#+end_src\n",
+  "fields": {},
+  "parts": [
+   {
+    "kind": "Violation",
+    "key": "v1",
+    "text": "The edge names a record by its identifier."
+   },
+   {
+    "kind": "Violation",
+    "key": "v2",
+    "text": "The edge is no supersession."
+   }
+  ],
+  "cites": [
+   {
+    "to": "DD-20261204-6wqv",
+    "rel": "IMPORTS",
+    "sections": []
+   },
+   {
+    "to": "DD-20261204-a5np",
+    "rel": "IMPORTS",
+    "sections": []
+   },
+   {
+    "to": "DD-20261204-bg1a",
+    "rel": "IMPORTS",
+    "sections": []
+   },
+   {
+    "to": "ADR-20261205-rpn5",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ]
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261026-3m08",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261027-1z2h",
     "rel": "USES",
     "sections": []
    },
@@ -1399,8 +1488,8 @@
  {
   "id": "IO-20261205-3y5e",
   "kind": "IO",
-  "title": "A review file holds the proposal's name and status, each record's text and each retirement's reason",
-  "text": "Grammar (ABNF, RFC 5234). h1 is as IO-20261203-ptjt gives it, identifier as IO-20261203-c0yv gives it.\n\n    review-file  = keywords *entry *retired\n    entry        = h1 identifier SP title LF text\n    retired      = h1 \"Retire\" SP identifier SP title LF reason\n    keywords     = \"#+TITLE: \" name LF \"#+STATUS: \" status LF\n    status       = \"open\" / \"Accepted\" / \"Abandoned\"\n\nEach part:\n- name: the proposal's name, its identifier and its title.\n- status: \"open\" while the proposal is neither accepted nor abandoned, and its status once it is.\n- entry: each record the proposal proposes, by its record name, in identifier order, with its text as the records database holds it, each link in it shown as IO-20261205-azj6 gives.\n- retired: each record the proposal retires, by its record name, in identifier order, with the reason.\nA proposal that proposes no record has no entry, and one that retires none has no retired.\n\nThe review file is written by recs-db, in org mode, for a person to read, and recs-db never reads it. Its form may change from one release of recs-db to the next, and it carries no version of its form.\n\nrecs-db writes the file whole, at the path it is asked to write it to.\n\nExample, an open proposal:\n\n    #+TITLE: TRF-7: Define a quote\n    #+STATUS: open\n\n    * EX-36 Quote\n    The price offered for a set of line items, valid until its expiry date.\n\n    * Retire EX-4 Use pub/sub for job notifications\n    Job notifications are sent by email,\n    and no broker carries them.\n\nThe open proposal TRF-7 proposes EX-36 and retires EX-4.\n\nExample, an accepted proposal that only retires:\n\n    #+TITLE: TRF-8: Stop promising nightly backups\n    #+STATUS: Accepted\n\n    * Retire EX-9 Back up the records every night\n    The records database is copied on every write.\n\nTRF-8 was accepted; it proposed no record and retired EX-9.\n\nExample, an abandoned proposal:\n\n    #+TITLE: TRF-10: Renew loans for a fixed period\n    #+STATUS: Abandoned\n\n    * EX-13 Renew a loan\n    ** Primary actor\n    Borrower\n\nThe record keeper abandoned TRF-10, and EX-13 with it; the file still shows what it proposed.\n",
+  "title": "A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves",
+  "text": "Grammar (ABNF, RFC 5234). h1 is as IO-20261203-ptjt gives it, identifier as IO-20261203-c0yv gives it.\n\n    review-file  = keywords *entry *retired *moved\n    entry        = h1 identifier SP title LF text\n    retired      = h1 \"Retire\" SP identifier SP title LF reason\n    moved        = h1 \"Move\" SP identifier SP title LF 1*(\"- \" edge-name SP citation SP \"to\" SP identifier [SP section *(\", \" section)] LF)\n    keywords     = \"#+TITLE: \" name LF \"#+STATUS: \" status LF\n    status       = \"open\" / \"Accepted\" / \"Abandoned\"\n\nEach part:\n- name: the proposal's name, its identifier and its title.\n- status: \"open\" while the proposal is neither accepted nor abandoned, and its status once it is.\n- entry: each record the proposal proposes, by its record name, in identifier order, with its text as the records database holds it, each link in it shown as IO-20261205-azj6 gives.\n- moved: each standing record whose edges the proposal moves, by its record name, in identifier order, with each edge as it stands and the record and sections it moves to, by their identifiers.\n- retired: each record the proposal retires, by its record name, in identifier order, with the reason.\nA proposal that proposes no record has no entry, one that retires none has no retired, and one that moves no edge has no moved. edge-name, citation and section are as IO-20261205-5j1p gives them.\n\nThe review file is written by recs-db, in org mode, for a person to read, and recs-db never reads it. Its form may change from one release of recs-db to the next, and it carries no version of its form.\n\nrecs-db writes the file whole, at the path it is asked to write it to.\n\nExample, an open proposal:\n\n    #+TITLE: TRF-7: Define a quote\n    #+STATUS: open\n\n    * EX-36 Quote\n    The price offered for a set of line items, valid until its expiry date.\n\n    * Retire EX-4 Use pub/sub for job notifications\n    Job notifications are sent by email,\n    and no broker carries them.\n\nThe open proposal TRF-7 proposes EX-36 and retires EX-4.\n\nExample, an accepted proposal that only retires:\n\n    #+TITLE: TRF-8: Stop promising nightly backups\n    #+STATUS: Accepted\n\n    * Retire EX-9 Back up the records every night\n    The records database is copied on every write.\n\nTRF-8 was accepted; it proposed no record and retired EX-9.\n\nExample, an open proposal that moves an edge:\n\n    #+TITLE: TRF-9: Renew loans for a fixed period\n    #+STATUS: open\n\n    * EX-13 Renew a loan\n    ** Primary actor\n    Borrower\n\n    * Move EX-5 Return a book\n    - CITES EX-3 §4 from 2 to EX-13 §5\n\nTRF-9 proposes EX-13, and moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 5 of EX-13. The rest of the text of EX-13 is left out here.\n\nExample, an abandoned proposal:\n\n    #+TITLE: TRF-10: Renew loans for a fixed period\n    #+STATUS: Abandoned\n\n    * EX-13 Renew a loan\n    ** Primary actor\n    Borrower\n\nThe record keeper abandoned TRF-10, and EX-13 with it; the file still shows what it proposed.\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -1456,6 +1545,26 @@
    },
    {
     "to": "UL-20261203-ecyy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
     "rel": "USES",
     "sections": []
    },
@@ -2097,7 +2206,7 @@
   "id": "UI-20261205-fkzc",
   "kind": "UI",
   "title": "The reply that shows a proposal",
-  "text": "When the proposal is shown, the reply:\n- opens by saying what the change proposes and retires. Say 'This change proposes [number of records].' Where it also retires records, say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'\n- gives each proposed record by its record name;\n- then gives each retirement: the record name of the record it retires, then its reason quoted exactly in a code block. Say 'Retires [record name of the record it retires]:'\n- then gives the path of the file recs-db wrote with the proposal and each record's text. Say 'The proposal, with each record's text, is in [path].'\n- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;\n- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records.'\n- then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'\n- marks a title or a word not yet agreed by '(candidate)' after it;\n- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'\n\nWhen the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'\n\nEach citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.\n\nExample, for a proposal of three records and a retirement, one of the records a successor for an invalidated sentence and one a successor whose only change is its edge:\n\n    This change proposes three records and retires one record.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n    `EX-15: Withdraw a book`\n\n    Retires `EX-16: Print a receipt for every loan`:\n\n        The library emails each borrower the details of every loan.\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-12: The reply that tells a librarian a book is no longer on the shelf` says:\n\n        '[title] was withdrawn on [date].'\n\n    It becomes, in `EX-11: The reply that tells a librarian a book was withdrawn`:\n\n        '[title] was withdrawn on [date], because [reason].'\n\n    `EX-15: Withdraw a book` changes only its edge to `EX-16: Print a receipt for every loan`.\n\n    Agree, revise, defer or abandon?\n\nExample, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, for a proposal that retires one record and invalidates no sentence:\n\n    This change retires one record.\n\n    Retires `EX-16: Print a receipt for every loan`:\n\n        The library emails each borrower the details of every loan.\n\n    The proposal, with each record's text, is in proposals/loan-receipts.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, shown again after a revision added a successor:\n\n    This change also invalidates a sentence of `EX-13: The reply that tells a librarian why a loan was refused`, which was not shown before. `EX-14: The reply that tells a librarian why a loan was refused` is added to hold its replacement.\n\n    This change proposes three records.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n    `EX-14: The reply that tells a librarian why a loan was refused` (added)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-13: The reply that tells a librarian why a loan was refused` says:\n\n        'The loan was not made. Back to [citation of the step].'\n\n    It becomes, in `EX-14: The reply that tells a librarian why a loan was refused`:\n\n        'The loan was not made, and the book stays on the shelf. Back to [citation of the step].'\n\n    Agree, revise, defer or abandon?\n",
+  "text": "When the proposal is shown, the reply:\n- opens by saying what the change proposes and retires. Say 'This change proposes [number of records].' Where it also retires records, say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'\n- gives each proposed record by its record name;\n- then gives each retirement: the record name of the record it retires, then its reason quoted exactly in a code block. Say 'Retires [record name of the record it retires]:'\n- then gives the path of the file recs-db wrote with the proposal and each record's text. Say 'The proposal, with each record's text, is in [path].'\n- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;\n- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records.'\n- then, under 'Moved edges', gives each edge the proposal moves, one to a line: the record name of the record that holds it, the edge's kind, the citation of the record it names, and the citation of the record and sections it moves to. Say '[record name of the record that holds it] [cites, uses, calls, imports or belongs to] [citation of the record it names], which moves to [citation of the record and sections it moves to].' Where the proposal moves no edge, it gives neither;\n- then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'\n- marks a title or a word not yet agreed by '(candidate)' after it;\n- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'\n\nWhen the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'\n\nEach citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.\n\nExample, for a proposal of three records and a retirement, one of the records a successor for an invalidated sentence and one a successor whose only change is its edge, that moves one edge:\n\n    This change proposes three records and retires one record.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n    `EX-15: Withdraw a book`\n\n    Retires `EX-16: Print a receipt for every loan`:\n\n        The library emails each borrower the details of every loan.\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-12: The reply that tells a librarian a book is no longer on the shelf` says:\n\n        '[title] was withdrawn on [date].'\n\n    It becomes, in `EX-11: The reply that tells a librarian a book was withdrawn`:\n\n        '[title] was withdrawn on [date], because [reason].'\n\n    Moved edges\n\n    `EX-17: Shelve a returned book` cites `EX-12: The reply that tells a librarian a book is no longer on the shelf`, which moves to `EX-11: The reply that tells a librarian a book was withdrawn`.\n\n    `EX-15: Withdraw a book` changes only its edge to `EX-16: Print a receipt for every loan`.\n\n    Agree, revise, defer or abandon?\n\nExample, for a proposal of one record that invalidates no sentence:\n\n    This change proposes one record.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, for a proposal that retires one record and invalidates no sentence:\n\n    This change retires one record.\n\n    Retires `EX-16: Print a receipt for every loan`:\n\n        The library emails each borrower the details of every loan.\n\n    The proposal, with each record's text, is in proposals/loan-receipts.org.\n\n    This change does not invalidate standing records.\n\n    Agree, revise, defer or abandon?\n\nExample, shown again after a revision added a successor:\n\n    This change also invalidates a sentence of `EX-13: The reply that tells a librarian why a loan was refused`, which was not shown before. `EX-14: The reply that tells a librarian why a loan was refused` is added to hold its replacement.\n\n    This change proposes three records.\n\n    `EX-10: A withdrawn book names why it was withdrawn` (candidate)\n    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)\n    `EX-14: The reply that tells a librarian why a loan was refused` (added)\n\n    The proposal, with each record's text, is in proposals/withdrawn-books.org.\n\n    Invalidated sentences\n\n    `EX-13: The reply that tells a librarian why a loan was refused` says:\n\n        'The loan was not made. Back to [citation of the step].'\n\n    It becomes, in `EX-14: The reply that tells a librarian why a loan was refused`:\n\n        'The loan was not made, and the book stays on the shelf. Back to [citation of the step].'\n\n    Agree, revise, defer or abandon?\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -2150,6 +2259,11 @@
     "to": "UL-20261203-ecyy",
     "rel": "USES",
     "sections": []
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES",
+    "sections": []
    }
   ],
   "supersedes": [
@@ -2159,8 +2273,8 @@
  {
   "id": "UI-20261205-6ae8",
   "kind": "UI",
-  "title": "The reply that tells the record keeper a record the proposal changes has no successor",
-  "text": "The reply names the record that holds the invalidated sentence, by the citation of its record, and quotes the sentence exactly in a code block. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'\n\nWhere the record needs a successor only for its edge, to a record the proposal retires or to a record the proposal supersedes that the edge cannot move to, the reply names the record the proposal supersedes or retires and the record whose edge links to it, each by its record name, and the edge by its kind. Say 'This proposal [supersedes or retires] [record name of the record it supersedes or retires], and holds no successor for [record name of the record whose edge links to it], which [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add a successor that updates the edge.'\n\nEach citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.\n\nExample:\n\n    This proposal invalidates a sentence of `EX-5 §Context: Speak the library's language`, and holds no successor for it:\n    ```\n    Librarians and readers meet at the front desk.\n    ```\n    Revise the proposal to add its replacement.\n\nExample, where the record needs a successor only for its edge:\n\n    This proposal retires `EX-7: Pay a fine`, and holds no successor for `EX-6: Renew a loan`, which calls it.\n    Revise the proposal to add a successor that updates the edge.\n",
+  "title": "The reply that tells the record keeper a proposal lacks a successor or the move of an edge",
+  "text": "The reply names the record that holds the invalidated sentence, by the citation of its record, and quotes the sentence exactly in a code block. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'\n\nWhere the record needs a successor only for its edge, to a record the proposal retires or to a record the proposal supersedes that the edge cannot move to, the reply names the record the proposal supersedes or retires and the record whose edge links to it, each by its record name, and the edge by its kind. Say 'This proposal [supersedes or retires] [record name of the record it supersedes or retires], and holds no successor for [record name of the record whose edge links to it], which [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add a successor that updates the edge.'\n\nWhere the proposal holds no move for an edge of a standing record to a record it supersedes, the reply names the record it supersedes and the record that holds the edge, each by its record name, and the edge by its kind. Say 'This proposal supersedes [record name of the record it supersedes], and holds no move of the edge by which [record name of the record that holds it] [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add the move.'\n\nEach citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.\n\nExample:\n\n    This proposal invalidates a sentence of `EX-5 §Context: Speak the library's language`, and holds no successor for it:\n    ```\n    Librarians and readers meet at the front desk.\n    ```\n    Revise the proposal to add its replacement.\n\nExample, where the record needs a successor only for its edge:\n\n    This proposal retires `EX-7: Pay a fine`, and holds no successor for `EX-6: Renew a loan`, which calls it.\n    Revise the proposal to add a successor that updates the edge.\n\nExample, where the proposal holds no move for an edge:\n\n    This proposal supersedes `EX-3: Renew a loan`, and holds no move of the edge by which `EX-5: Return a book` cites it.\n    Revise the proposal to add the move.\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -2193,10 +2307,1283 @@
     "to": "UL-20261203-40yg",
     "rel": "USES",
     "sections": []
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": []
    }
   ],
   "supersedes": [
    "UI-20261204-2fg0"
+  ]
+ },
+ {
+  "id": "DD-20261205-4a3p",
+  "kind": "DD",
+  "title": "A proposal is its title, the records it proposes, the records it would retire and the edges it moves",
+  "text": "#+begin_src lean\nimport «DD-20261203-hfmb»\nimport «DD-20261203-18ke»\nimport «DD-20261203-he72»\nimport «DD-20261203-5ndw»\nimport «DD-20261205-sm8f»\n\n/-- A proposal is its title, the records it proposes, the records it would retire and the edges it moves. -/\nstructure Proposal where\n  /-- The proposal's title. -/\n  title : String\n  /-- Each record the proposal proposes, in the order it was written. -/\n  records : List ProposedRecord\n  /-- Each record the proposal would retire, in the order it was written. -/\n  retirements : List Retirement\n  /-- Each edge of a standing record the proposal moves, in the order it was written. -/\n  moves : List EdgeMove\n  /-- The title is not empty. -/\n  v1 : title ≠ \"\"\n  /-- The proposal proposes or retires at least one record. -/\n  v2 : records ≠ [] ∨ retirements ≠ []\n  /-- No two of its records have one handle. -/\n  v3 : (records.map ProposedRecord.handle).Nodup\n  /-- No record is retired twice. -/\n  v4 : (retirements.map Retirement.record).Nodup\n  /-- Each handle an edge names is the handle of one of its records. -/\n  v5 : ∀ r ∈ records, ∀ e ∈ r.edges, ∀ h : Handle, e.target = .inl h → ∃ s ∈ records, s.handle = h\n  /-- Each move of an edge goes to one of its records, which supersedes the record the edge names. -/\n  v6 : ∀ m ∈ moves, ∃ s ∈ records, s.handle = m.successor ∧ ∃ i : Identifier, m.edge.target = .inr i ∧ Edge.supersedes i ∈ s.edges\n  /-- No edge is moved twice. -/\n  v7 : (moves.map (fun m => (m.record, m.edge))).Nodup\n#+end_src\n",
+  "fields": {},
+  "parts": [
+   {
+    "kind": "Violation",
+    "key": "v1",
+    "text": "The title is not empty."
+   },
+   {
+    "kind": "Violation",
+    "key": "v2",
+    "text": "The proposal proposes or retires at least one record."
+   },
+   {
+    "kind": "Violation",
+    "key": "v3",
+    "text": "No two of its records have one handle."
+   },
+   {
+    "kind": "Violation",
+    "key": "v4",
+    "text": "No record is retired twice."
+   },
+   {
+    "kind": "Violation",
+    "key": "v5",
+    "text": "Each handle an edge names is the handle of one of its records."
+   },
+   {
+    "kind": "Violation",
+    "key": "v6",
+    "text": "Each move of an edge goes to one of its records, which supersedes the record the edge names."
+   },
+   {
+    "kind": "Violation",
+    "key": "v7",
+    "text": "No edge is moved twice."
+   }
+  ],
+  "cites": [
+   {
+    "to": "ADR-20261204-15qf",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ]
+   },
+   {
+    "to": "DD-20261204-6wqv",
+    "rel": "IMPORTS",
+    "sections": []
+   },
+   {
+    "to": "DD-20261204-7vs1",
+    "rel": "IMPORTS",
+    "sections": []
+   },
+   {
+    "to": "DD-20261204-9p6y",
+    "rel": "IMPORTS",
+    "sections": []
+   },
+   {
+    "to": "DD-20261204-a5np",
+    "rel": "IMPORTS",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261028-chtt",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-ecyy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-f8qy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261026-3m08",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "DD-20261205-sm8f",
+    "rel": "IMPORTS",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "DD-20261204-d1p2"
+  ]
+ },
+ {
+  "id": "IO-20261205-1dbe",
+  "kind": "IO",
+  "title": "A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves",
+  "text": "Format: JSON (RFC 8259): one object, the body of recs-db's POST to the service's /changes, of content type application/json.\n\n    {\"op\": \"propose\",\n     \"title\": string,\n     \"records\": [record, ...],\n     \"retires\": [retirement, ...],\n     \"moves\": [move, ...],\n     \"dry_run\": true or false}\n\n    record     = {\"handle\": handle, \"kind\": prefix, \"title\": string, \"text\": string,\n                  \"fields\": {name: string or [string, ...], ...},\n                  \"parts\": [{\"kind\": string, \"key\": string, \"text\": string, \"stakeholder\": string}, ...],\n                  \"cites\": [{\"to\": handle or identifier, \"rel\": rel, \"sections\": [string, ...], \"from\": string}, ...],\n                  \"supersedes\": [identifier, ...]}\n    retirement = {\"id\": identifier, \"reason\": string}\n    move       = {\"record\": identifier, \"edge\": edge, \"successor\": handle, \"sections\": [string, ...]}\n    edge       = {\"to\": identifier, \"rel\": rel, \"sections\": [string, ...], \"from\": string}\n    rel        = \"CITES\" / \"USES\" / \"CALLS\" / \"IMPORTS\" / \"BELONGS_TO\"\n\nA handle is written \"?\" and its name, an identifier its category's prefix, \"-\" and its number, a prefix in capitals, as IO-20261203-c0yv gives them.\n\nEach member, and what it spells of the proposal, DD-20261203-v66m:\n- op: \"propose\". It has no default.\n- title: the proposal's title. It has no default.\n- records: each proposed record, DD-20261203-he72, in the proposal's order. Absent, none.\n- retires: each retirement, DD-20261203-5ndw: id, the identifier of the record to retire, and reason, the reason. Absent, none.\n- moves: each edge of a standing record the proposal moves, DD-20261205-sm8f: record, the identifier of the record that holds the edge; edge, the edge as it stands, its members as a record's cites gives them; successor, the handle of the record of the proposal the edge moves to; sections, each section of that record the edge moves to, without its §, absent none, for the whole record. Absent, none.\n- dry_run: true has the service check the proposal and write nothing. Absent, false. It is no part of the proposal.\n\nEach member of a record:\n- handle, kind, title, text: the record's handle, its category's prefix, its title, and its text, in org, each handle in it written as above. None has a default.\n- cites: each of the record's edges, DD-20261203-18ke, but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own part that holds the edge, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.\n- supersedes: the identifier each supersession edge names. Absent, none.\n- fields and parts: what recs-db reads out of the text by the record's category, as IO-20261203-ptjt gives; a part with its kind (Interest, Step, Extension, Variation, Example, Section or Violation), its key, its text, and an interest's stakeholder. They are no part of the proposal: the text holds them. Absent, none.\n\nrecs-db writes the records, retirements and moves in the order the proposal file holds them, and no member that is not listed here.\n\nThe service reads the members in any order. It refuses an object with a member it does not read, a member of another type than this record gives, or a value that breaks an invariant of DD-20261203-v66m, DD-20261203-he72, DD-20261203-5ndw, DD-20261203-18ke, DD-20261203-hfmb, DD-20261203-newa or DD-20261205-sm8f.\n\nExample, the proposal of IO-20261203-cv30's example, as recs-db sends it:\n\n    {\"op\": \"propose\", \"title\": \"Define a quote\",\n     \"records\": [{\"handle\": \"?quote\", \"kind\": \"UL\", \"title\": \"Quote\",\n                  \"text\": \"The price offered for a set of line items, valid until its expiry date.\\n\",\n                  \"fields\": {}, \"parts\": [],\n                  \"cites\": [{\"to\": \"EX-2\", \"rel\": \"BELONGS_TO\"}],\n                  \"supersedes\": []}],\n     \"retires\": [{\"id\": \"EX-4\", \"reason\": \"Job notifications are sent by email,\\nand no broker carries them.\\n\"}],\n     \"dry_run\": false}\n\nThe proposal Define a quote proposes the term drafted as ?quote, in the bounded context EX-2, and retires EX-4 for a reason of two lines.\n\nExample, a successor whose step cites two examples:\n\n    {\"op\": \"propose\", \"title\": \"Renew loans for a fixed period\",\n     \"records\": [{\"handle\": \"?renew\", \"kind\": \"UC\", \"title\": \"Renew a loan\",\n                  \"text\": \"** Primary actor\\nBorrower\\n...\",\n                  \"fields\": {\"actor\": \"Borrower\", ...},\n                  \"parts\": [..., {\"kind\": \"Step\", \"key\": \"3a1\", \"text\": \"The library refuses the renewal.\"}],\n                  \"cites\": [{\"to\": \"EX-12\", \"sections\": [\"1\", \"3\"], \"from\": \"3a1\"},\n                            {\"to\": \"EX-7\", \"rel\": \"USES\"}],\n                  \"supersedes\": [\"EX-3\"]}],\n     \"moves\": [{\"record\": \"EX-5\", \"edge\": {\"to\": \"EX-3\", \"sections\": [\"4\"], \"from\": \"2\"},\n                \"successor\": \"?renew\", \"sections\": [\"5\"]}]}\n\n?renew supersedes EX-3; its step 3a1 cites examples 1 and 3 of EX-12, the first edge's rel being CITES by default, and the use case as a whole uses EX-7. The edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. With no retires and no dry_run, it retires nothing and the service writes it. The rest of its text, fields and parts is left out here.\n\nExample, refused:\n\n    {\"op\": \"propose\", \"title\": \"Define a quote\",\n     \"records\": [{\"handle\": \"?quote\", \"kind\": \"UL\", \"title\": \"Quote\", \"text\": \"A price offered.\\n\",\n                  \"cites\": [{\"to\": \"EX-2\", \"rel\": \"BELONGS_TO\"}, {\"to\": \"?expiry\", \"rel\": \"USES\"}]}]}\n\n?expiry heads no record of the proposal, which breaks v5 of DD-20261203-v66m; the service refuses the proposal and writes nothing.\n",
+  "fields": {},
+  "parts": [],
+  "cites": [
+   {
+    "to": "ADR-20261203-n1ha",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ]
+   },
+   {
+    "to": "ADR-20261204-3ayh",
+    "rel": "CITES",
+    "sections": [
+     "Decision",
+     "Consequences"
+    ]
+   },
+   {
+    "to": "DD-20261204-6wqv",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "DD-20261204-7vs1",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "DD-20261204-9p6y",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "DD-20261204-a5np",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "DD-20261204-bg1a",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "DD-20261205-4a3p",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "IO-20261203-c0yv",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "IO-20261205-825k",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "IO-20261205-5j1p",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-3avc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-jvrn",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261026-3m08",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261028-chtt",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-ecyy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-f8qy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-s9e9",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "DD-20261205-sm8f",
+    "rel": "CITES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "IO-20261204-h318"
+  ]
+ },
+ {
+  "id": "IO-20261205-825k",
+  "kind": "IO",
+  "title": "A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves",
+  "text": "Grammar (ABNF, RFC 5234). record and h1 are as IO-20261203-ptjt gives them, identifier as IO-20261203-c0yv gives it.\n\n    proposal-file = keywords 1*(record / retirement / move)\n    retirement    = h1 \"Retire\" SP identifier SP title LF reason\n    reason        = 1*line           ; every line up to the next h1 line or the end of the file\n    move          = h1 \"Move\" SP identifier SP title LF \":PROPERTIES:\" LF 1*(\":\" edge-name \":\" SP moved *(\"; \" moved) LF) \":END:\" LF\n    moved         = citation SP \"to\" SP name [SP section *(\", \" section)]\n    keywords      = \"#+TITLE: \" title LF [\"#+PROPOSAL: \" identifier LF]\n\nEach part:\n- title: the proposal's title. It has no default.\n- proposal: the proposal's identifier, which the service drew. Absent, the proposal has not been sent.\n- record: each record the proposal proposes, headed by its handle.\n- retirement: each accepted record the proposal would retire: its identifier, its title, and the reason, on one line or more. Neither has a default.\n- move: each standing record whose edges the proposal moves: its identifier and title, then, under the name of each edge's kind, BELONGS_TO, CITES, USES, CALLS or IMPORTS, each edge as it stands, a citation naming the record the proposal supersedes, then \"to\" and the record of the file and the sections it moves to. edge-name, citation, section and name are as IO-20261205-5j1p gives them. None has a default.\n\nThe proposal file is read by recs-db, and written by the agent or the record keeper. It carries no version of its form: its form is this record's, and a change to it is this record's successor.\n\nThe writer:\n- writes the title, and heads each record by a handle;\n- writes the retired record's title, and the title of a record whose edges move, as the records database holds it, for the person who reads the file;\n- writes no proposal keyword: recs-db writes it.\n\nrecs-db, reading:\n- reads keyword names in any case, as IO-20261203-ptjt gives, and the word Retire as written;\n- sends the title, each record, each retirement's identifier and reason, and each move of an edge, in the order the file holds them;\n- refuses the whole file, and sends nothing, where it has no title, a keyword it does not read, a proposal keyword already, a record headed by an identifier, a retirement with no reason, a retirement or a move whose title is not the one the records database holds for its identifier, a move under an edge name other than BELONGS_TO, CITES, USES, CALLS or IMPORTS, or a move to a name that heads no record of the file; pointing at the line;\n- once the service answers, writes the proposal keyword under the title, and into each record's edges an IDENTIFIER, the identifier drawn for its handle, and changes nothing else in the file.\n\nA refusal of the service that names a handle, or a retired record's identifier, recs-db points at the line of that record's heading.\n\nExample, once the service has answered:\n\n    #+TITLE: Define a quote\n    #+PROPOSAL: TRF-7\n\n    * ?quote Quote\n    :PROPERTIES:\n    :KIND: UL\n    :BELONGS_TO: EX-2\n    :IDENTIFIER: UL-36\n    :END:\n    The price offered for a set of line items, valid until its expiry date.\n\n    * Retire EX-4 Use pub/sub for job notifications\n    Job notifications are sent by email,\n    and no broker carries them.\n\nThe proposal TRF-7, Define a quote, proposes the term UL-36, Quote, drafted as ?quote, and retires EX-4 for a reason written over two lines.\n\nExample, a file sent twice, refused:\n\n    #+TITLE: Renew loans for a fixed period\n    #+PROPOSAL: TRF-9\n\n    * ?renew Renew a loan\n    :PROPERTIES:\n    :KIND: UC\n    :SUPERSEDES: EX-3\n    :END:\n\nThe file carries a proposal keyword, so it was sent once already, as TRF-9; recs-db refuses to send it again, pointing at line 2. A change to TRF-9 goes in a revision file.\n\nExample, a successor and an edge it moves:\n\n    #+TITLE: Renew loans for a fixed period\n\n    * ?renew Renew a loan\n    :PROPERTIES:\n    :KIND: UC\n    :SUPERSEDES: EX-3\n    :END:\n\n    * Move EX-5 Return a book\n    :PROPERTIES:\n    :CITES: EX-3 §4 from 2 to ?renew §5\n    :END:\n\nThe proposal supersedes EX-3 with the use case drafted as ?renew, and the edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. The text of ?renew is left out here.\n",
+  "fields": {},
+  "parts": [],
+  "cites": [
+   {
+    "to": "ADR-20261204-2p6t",
+    "rel": "CITES",
+    "sections": [
+     "Decision",
+     "Consequences"
+    ]
+   },
+   {
+    "to": "ADR-20261204-3ayh",
+    "rel": "CITES",
+    "sections": [
+     "Decision",
+     "Consequences"
+    ]
+   },
+   {
+    "to": "IO-20261203-c0yv",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "IO-20261205-5j1p",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261026-3m08",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261028-chtt",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-ecyy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-f8qy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "IO-20261204-f7p1"
+  ]
+ },
+ {
+  "id": "IO-20261205-qk7r",
+  "kind": "IO",
+  "title": "A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes",
+  "text": "Grammar (ABNF, RFC 5234). record and h1 are as IO-20261203-ptjt gives them, identifier as IO-20261203-c0yv gives it, retirement as IO-20261203-cv30 gives it, move as IO-20261205-825k gives it.\n\n    revision-file = keywords 1*(record / retirement / move / removal)\n    removal       = h1 \"Remove\" SP identifier [SP title] LF\n    keywords      = \"#+REVISES: \" identifier LF [\"#+TITLE: \" title LF]\n\nEach part:\n- revises: the identifier of the open proposal the file revises. It has no default.\n- title: the proposal's new title. Absent, the title stays.\n- record headed by an identifier: replaces that record of the proposal whole.\n- record headed by a handle: added to the proposal.\n- retirement: added to the proposal, or, where the proposal already retires that record, its reason reworded.\n- move: replaces every move the proposal holds of that record's edges, or, where it holds none, is added; it names the record it moves to by its identifier, or, where the file adds that record, by its handle.\n- removal: removes that record from the proposal, or, where the proposal retires that record, that retirement, or, where it moves edges of that record, those moves.\nWhat the file does not name stays as the proposal holds it.\n\nThe revision file is read by recs-db, and written by the agent or the record keeper. Like the proposal file, it carries no version of its form.\n\nThe writer writes a removal with no text under it, and names a record once in the file.\n\nrecs-db, reading:\n- reads keyword names in any case, and the words Retire, Move and Remove as written;\n- sends revises, the title where there is one, and each record, retirement, move and removal, in the order the file holds them;\n- refuses the whole file, and sends nothing, where it has no revises, a keyword it does not read, a removal with text under it, one identifier named twice, or any of the faults IO-20261203-ptjt and IO-20261203-cv30 refuse; pointing at the line;\n- once the service answers, writes into each added record's edges an IDENTIFIER, as in a proposal file, and changes nothing else.\n\nExample:\n\n    #+REVISES: TRF-7\n\n    * EX-36 Quote\n    :PROPERTIES:\n    :KIND: UL\n    :BELONGS_TO: EX-2\n    :END:\n    The price offered for a set of line items, valid for thirty days.\n\n    * Remove EX-4 Use pub/sub for job notifications\n\nTRF-7 keeps its title, EX-36 takes the new wording, and the proposal no longer retires EX-4.\n\nExample, a new title and a reworded reason:\n\n    #+REVISES: TRF-7\n    #+TITLE: Define a quote and stop the broker\n\n    * Retire EX-4 Use pub/sub for job notifications\n    Job notifications are sent by email.\n    The broker is switched off on 1 March.\n\nTRF-7 takes the new title, and its retirement of EX-4 the new reason, over two lines; its records stay as they were.\n\nExample, a move to other sections:\n\n    #+REVISES: TRF-9\n\n    * Move EX-5 Return a book\n    :PROPERTIES:\n    :CITES: EX-3 §4 from 2 to EX-13 §6\n    :END:\n\nTRF-9 now moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 6 of EX-13, the record it proposes; its other moves of edges of EX-5, if any, are gone.\n",
+  "fields": {},
+  "parts": [],
+  "cites": [
+   {
+    "to": "ADR-20261204-3ayh",
+    "rel": "CITES",
+    "sections": [
+     "Context",
+     "Consequences"
+    ]
+   },
+   {
+    "to": "IO-20261203-c0yv",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "IO-20261205-825k",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "IO-20261205-5j1p",
+    "rel": "CITES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261026-3m08",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261028-chtt",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-ecyy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-f8qy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "IO-20261204-fkka"
+  ]
+ },
+ {
+  "id": "UC-20261205-4thk",
+  "kind": "UC",
+  "title": "Validate a proposal against the standing records",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSubfunction\n\n** Precondition\nThe proposal is open.\n\n** Main success scenario\n1. The agent validates that each record the proposal supersedes or retires still stands.\n2. The agent _finds what the proposal changes_, validating that the proposal holds each successor drafted and each move of an edge given.\n\n** Extensions\n1a. A record the proposal supersedes or retires no longer stands:\n    1a1. The agent names the record and the change that took it out of standing.\n    1a2. The agent validates that no standing record already decides what the proposal records; the use case fails.\n2a. A successor drafted at 2 is not in the proposal:\n    2a1. The agent names the record it would succeed, and each sentence the proposal invalidates in that record; the use case fails.\n2b. A move of an edge given at 2 is not in the proposal:\n    2b1. The agent names the record that holds the edge, the edge, and the record the proposal supersedes; the use case fails.\n\n** Business rules\n- 1a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 1a2: `BR-20261128-5hxk: Only standing records count in a decision`\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "Subfunction",
+   "precondition": "The proposal is open."
+  },
+  "parts": [
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The agent validates that each record the proposal supersedes or retires still stands."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The agent _finds what the proposal changes_, validating that the proposal holds each successor drafted and each move of an edge given."
+   },
+   {
+    "kind": "Extension",
+    "key": "1a",
+    "text": "A record the proposal supersedes or retires no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "1a1",
+    "text": "The agent names the record and the change that took it out of standing."
+   },
+   {
+    "kind": "Step",
+    "key": "1a2",
+    "text": "The agent validates that no standing record already decides what the proposal records; the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "2a",
+    "text": "A successor drafted at 2 is not in the proposal"
+   },
+   {
+    "kind": "Step",
+    "key": "2a1",
+    "text": "The agent names the record it would succeed, and each sentence the proposal invalidates in that record; the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "2b",
+    "text": "A move of an edge given at 2 is not in the proposal"
+   },
+   {
+    "kind": "Step",
+    "key": "2b1",
+    "text": "The agent names the record that holds the edge, the edge, and the record the proposal supersedes; the use case fails."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a"
+   },
+   {
+    "to": "BR-20261203-8rrx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "1a1"
+   },
+   {
+    "to": "BR-20261203-r6hv",
+    "rel": "CITES",
+    "sections": [],
+    "from": "1a1"
+   },
+   {
+    "to": "UI-20261203-4prr",
+    "rel": "CITES",
+    "sections": [],
+    "from": "1a1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a1"
+   },
+   {
+    "to": "BR-20261128-5hxk",
+    "rel": "CITES",
+    "sections": [],
+    "from": "1a2"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a2"
+   },
+   {
+    "to": "UC-20261205-wa17",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a"
+   },
+   {
+    "to": "UI-20261205-6ae8",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2a1"
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b1"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b1"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "2b1"
+   },
+   {
+    "to": "UI-20261205-6ae8",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2b1"
+   }
+  ],
+  "supersedes": [
+   "UC-20261204-14yg"
+  ]
+ },
+ {
+  "id": "UC-20261205-h9yd",
+  "kind": "UC",
+  "title": "Agree to a proposal",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal to agree to.\n2. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The agent _validates the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n6. The recs files give the agent each standing record and each open proposal that has, or holds a record that has, an edge to a record the proposal superseded or retired.\n7. The agent shows the record keeper what now needs attention.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper _revises the proposal_; back to 2.\n3b. The record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case fails; the proposal stays open.\n4a. The proposal does not hold against the standing records:\n    4a1. The record keeper _revises the proposal_; back to 2.\n    4a2. The record keeper agrees to accept the proposal; continue at 5.\n5a. A record the proposal supersedes or retires no longer stands:\n    5a1. The recs files refuse the acceptance; back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The agent tells the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n5c. A record of the proposal has an edge to a record that no longer stands and that it does not supersede:\n    5c1. The recs files refuse the acceptance.\n    5c2. The agent tells the record keeper each edge that refused it and what the records now say of the record it links to.\n    5c3. The record keeper _revises the proposal_; back to 2.\n6a. No standing record and no open proposal has, or holds a record that has, an edge to a record the proposal superseded or retired: the use case succeeds.\n\n** Business rules\n- 5a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 5b1: `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-3nxp: A proposal is accepted or abandoned once`\n- 5c1: `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`\n",
+  "fields": {
+   "actor": "Record keeper",
+   "scope": "The recs files",
+   "level": "User goal",
+   "precondition": "The proposal is open.",
+   "minimal_guarantee": "Whatever the outcome, the standing records are exactly those the record keepers agreed to.",
+   "success_guarantee": "The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change."
+  },
+  "parts": [
+   {
+    "kind": "Interest",
+    "key": "i1",
+    "text": "wants the proposal to stand whole, as they agreed to it, or not at all.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Interest",
+    "key": "i2",
+    "text": "wants nothing to stand that was agreed against records that no longer stand.",
+    "stakeholder": "Record keeper"
+   },
+   {
+    "kind": "Step",
+    "key": "1",
+    "text": "The record keeper asks the agent for a proposal to agree to."
+   },
+   {
+    "kind": "Step",
+    "key": "2",
+    "text": "The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement."
+   },
+   {
+    "kind": "Step",
+    "key": "3",
+    "text": "The record keeper agrees."
+   },
+   {
+    "kind": "Step",
+    "key": "4",
+    "text": "The agent _validates the proposal against the standing records_."
+   },
+   {
+    "kind": "Step",
+    "key": "5",
+    "text": "The recs files accept the proposal whole."
+   },
+   {
+    "kind": "Step",
+    "key": "6",
+    "text": "The recs files give the agent each standing record and each open proposal that has, or holds a record that has, an edge to a record the proposal superseded or retired."
+   },
+   {
+    "kind": "Step",
+    "key": "7",
+    "text": "The agent shows the record keeper what now needs attention."
+   },
+   {
+    "kind": "Extension",
+    "key": "1a",
+    "text": "A review has just shown the proposal: continue at 3."
+   },
+   {
+    "kind": "Extension",
+    "key": "3a",
+    "text": "The record keeper _revises the proposal_; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "3b",
+    "text": "The record keeper _abandons the proposal_; the use case fails."
+   },
+   {
+    "kind": "Extension",
+    "key": "3c",
+    "text": "The record keeper defers: the use case fails; the proposal stays open."
+   },
+   {
+    "kind": "Extension",
+    "key": "4a",
+    "text": "The proposal does not hold against the standing records"
+   },
+   {
+    "kind": "Step",
+    "key": "4a1",
+    "text": "The record keeper _revises the proposal_; back to 2."
+   },
+   {
+    "kind": "Step",
+    "key": "4a2",
+    "text": "The record keeper agrees to accept the proposal; continue at 5."
+   },
+   {
+    "kind": "Extension",
+    "key": "5a",
+    "text": "A record the proposal supersedes or retires no longer stands"
+   },
+   {
+    "kind": "Step",
+    "key": "5a1",
+    "text": "The recs files refuse the acceptance; back to 4."
+   },
+   {
+    "kind": "Extension",
+    "key": "5b",
+    "text": "A write rule refuses the acceptance"
+   },
+   {
+    "kind": "Step",
+    "key": "5b1",
+    "text": "The agent tells the record keeper each rule that refused it and what it found."
+   },
+   {
+    "kind": "Step",
+    "key": "5b2",
+    "text": "The record keeper _revises the proposal_; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "5c",
+    "text": "A record of the proposal has an edge to a record that no longer stands and that it does not supersede"
+   },
+   {
+    "kind": "Step",
+    "key": "5c1",
+    "text": "The recs files refuse the acceptance."
+   },
+   {
+    "kind": "Step",
+    "key": "5c2",
+    "text": "The agent tells the record keeper each edge that refused it and what the records now say of the record it links to."
+   },
+   {
+    "kind": "Step",
+    "key": "5c3",
+    "text": "The record keeper _revises the proposal_; back to 2."
+   },
+   {
+    "kind": "Extension",
+    "key": "6a",
+    "text": "No standing record and no open proposal has, or holds a record that has, an edge to a record the proposal superseded or retired: the use case succeeds."
+   }
+  ],
+  "cites": [
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "1a"
+   },
+   {
+    "to": "UI-20261205-fkzc",
+    "rel": "CITES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261128-yyb8",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "2"
+   },
+   {
+    "to": "UC-20261204-j36c",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "3a"
+   },
+   {
+    "to": "UC-20261204-h6dt",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "3b"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "3b"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "3c"
+   },
+   {
+    "to": "UC-20261205-4thk",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "4"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a"
+   },
+   {
+    "to": "UC-20261204-j36c",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "4a1"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a1"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a2"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "4a2"
+   },
+   {
+    "to": "ADR-20261203-t91j",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "5a"
+   },
+   {
+    "to": "BR-20261203-8rrx",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "BR-20261203-r6hv",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5a1"
+   },
+   {
+    "to": "BR-20261203-3nxp",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261203-kn0t",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "BR-20261204-425a",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UI-20261203-0r5b",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5b1"
+   },
+   {
+    "to": "UC-20261204-j36c",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "5b2"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c"
+   },
+   {
+    "to": "BR-20261203-5x6q",
+    "rel": "CITES",
+    "sections": [],
+    "from": "5c1"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c2"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c2"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c2"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c2"
+   },
+   {
+    "to": "UC-20261204-j36c",
+    "rel": "CALLS",
+    "sections": [],
+    "from": "5c3"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "5c3"
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "6"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "UL-20261203-40yg",
+    "rel": "USES",
+    "sections": [],
+    "from": "6a"
+   },
+   {
+    "to": "UL-20261015-5dhq",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261202-zd85",
+    "rel": "USES",
+    "sections": [],
+    "from": "7"
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261128-h0vf",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-6rs9",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "UC-20261204-hq4t"
   ]
  }
 ]
