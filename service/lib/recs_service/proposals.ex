@@ -42,6 +42,14 @@ defmodule RecsService.Proposals do
     # BR-20261204-66qx: A record a revision removes from its proposal is abandoned
     abandoned = if c.remove == [], do: [], else: abandon_records(tx, id, c.remove, version)
 
+    unretired =
+      tx
+      |> Relate.query!(
+        "MATCH (:Proposal {id: $id})-[:RETIRES]->(r:Record) WHERE r.id IN $remove RETURN r.id AS id",
+        %{id: id, remove: c.remove}
+      )
+      |> Enum.map(& &1["id"])
+
     Relate.query!(
       tx,
       "MATCH (:Proposal {id: $id})-[e:RETIRES]->(r:Record) WHERE r.id IN $remove DELETE e",
@@ -58,7 +66,7 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: id, title: title, ids: ids, abandoned: abandoned},
-      params: params(id, "revise", added ++ replaced, Enum.map(replaced, & &1["id"]), c.remove, c.retires)
+      params: params(id, "revise", added ++ replaced, Enum.map(replaced, & &1["id"]), c.remove -- unretired, c.retires, nil, unretired)
     }
   end
 
@@ -204,7 +212,7 @@ defmodule RecsService.Proposals do
     )
   end
 
-  def params(proposal, op, written, revised, removed, retires, supersedes \\ nil) do
+  def params(proposal, op, written, revised, removed, retires, supersedes \\ nil, unretired \\ []) do
     cites = Enum.flat_map(written, & &1["cites"])
     supersedes = supersedes || for r <- written, old <- r["supersedes"], do: %{"new" => r["id"], "old" => old}
     new_ids = for r <- written, r["id"] not in revised, do: r["id"]
@@ -215,6 +223,7 @@ defmodule RecsService.Proposals do
       "ids" => if(op == "propose", do: [proposal | new_ids], else: new_ids),
       "revised" => revised,
       "removed" => removed,
+      "unretired" => unretired,
       "cites" => cites,
       "supersedes" => supersedes,
       "retires" => retires,
@@ -224,7 +233,7 @@ defmodule RecsService.Proposals do
           Enum.map(cites, &%{"record" => &1["from"], "referenced" => &1["to"]}) ++
           Enum.map(supersedes, &%{"record" => &1["new"], "referenced" => &1["old"]}) ++
           Enum.map(retires, &%{"record" => proposal, "referenced" => &1["id"]}) ++
-          Enum.map(revised ++ removed, &%{"record" => proposal, "referenced" => &1})
+          Enum.map(revised ++ removed ++ unretired, &%{"record" => proposal, "referenced" => &1})
     }
   end
 end
