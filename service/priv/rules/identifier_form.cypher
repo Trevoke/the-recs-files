@@ -1,6 +1,7 @@
-MATCH (r:Record)
-WHERE r.recorded_at = datetime($stamp)
-  AND NOT r.id =~ ('^' + r.kind + '-[0-9]{8}-[0-9a-hjkmnp-tv-z]{4}$')
-  AND NOT r.id =~ ('^' + r.kind + '-[1-9][0-9]*$')
-RETURN r.id AS record, r.kind AS kind
+// ADR-20261204-2p6t §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws
+MATCH (n)
+WHERE (n:Record OR n:Proposal) AND n.recorded_at = datetime($stamp)
+WITH n, CASE WHEN n:Proposal THEN 'TRF' ELSE n.kind END AS prefix
+WHERE NOT n.id =~ ('^' + prefix + '-[1-9][0-9]*$')
+RETURN n.id AS record, prefix AS kind
 ORDER BY record
