@@ -205,7 +205,7 @@ defmodule RecsService.Reads do
       rows(
         conn,
         """
-        MATCH (r:Record {former_id: $q})
+        MATCH (r:Record {former_id: $q}) WHERE r.recorded_at <= datetime($p)
         #{status_of("r", "status")}
         RETURN r.id AS id, r.title AS title, r.kind AS kind, status, 1.0e9 AS score, null AS part
         """,

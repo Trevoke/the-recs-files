@@ -27,4 +27,13 @@ defmodule RecsService.FormerIdTest do
   test "search matches an old identifier", %{conn: c} do
     assert [%{"id" => "UL-1"} | _] = Reads.search(c, "UL-20261015-jvrn", all: true)
   end
+
+  test "show of a current identifier carries no renumbered_from", ctx do
+    {200, body} = get(ctx, "/records/UL-1")
+    refute Map.has_key?(body, "renumbered_from")
+  end
+
+  test "search by an old identifier as of before the record was recorded finds nothing", %{conn: c} do
+    assert [] = Reads.search(c, "UL-20261015-jvrn", all: true, as_of: "2000-01-01T00:00:00.000000000Z")
+  end
 end
