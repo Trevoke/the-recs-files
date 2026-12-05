@@ -1,14 +1,14 @@
 # Proposal: move each edge that says what a record rests on to the successor, in place (draft)
 
-Draft, 2026-12-05, of one decision with its consequences (record keeper, 2026-12-05, `rework.org` line 60, commits c21cd4b, 5673529, 5b0c5a1, 08ba18c, 01d920f, 3b2adc8, and 690993b, "A proposal holds each edge it moves"): "There is no lineage: when a record is superseded, each edge that says what another record rests on (cites, uses, calls, imports, belongs-to) is changed to the correct edge, to the successor and the sections that carry what it rests on (`BR-20261204-8qcq`), and the record that holds the edge takes no successor for that". It replaces `../edge-lineage/` (bb407b0), drafted under the 2026-12-04 lineage decisions, which the 2026-12-05 decisions replace; the term Lineage (`../ul-lineage/`) is withdrawn and nothing here uses it.
+Draft, 2026-12-05, of one decision with its consequences (record keeper, 2026-12-05, `rework.org` line 60, commits c21cd4b, 5673529, 5b0c5a1, 08ba18c, 01d920f, 3b2adc8, 690993b, "A proposal holds each edge it moves", and c7b6d96, "Sending a proposal … is a subfunction, `Send a proposal`"): "There is no lineage: when a record is superseded, each edge that says what another record rests on (cites, uses, calls, imports, belongs-to) is changed to the correct edge, to the successor and the sections that carry what it rests on (`BR-20261204-8qcq`), and the record that holds the edge takes no successor for that". It replaces `../edge-lineage/` (bb407b0), drafted under the 2026-12-04 lineage decisions, which the 2026-12-05 decisions replace; the term Lineage (`../ul-lineage/`) is withdrawn and nothing here uses it.
 
 Nothing here stands: the records are in `edge-move.json`, proposed and accepted only on a throwaway store. `edge-move-generator.py` wrote them from the standing store of 2026-12-05 (`recs-db --json show` of each record it supersedes), with the form reader `parts.py` from `../ul-four-terms/`, and wrote `moves.json`. `recs-db check form edge-move.json` against the standing store (port 4790): "The change would be applied; nothing was written." (exit 0).
 
-**Drafted under the rule it carries.** A standing record with an edge to a record this proposal supersedes takes no successor for that edge: the edge moves, in place, when the proposal is accepted. The proposal holds each edge it moves (690993b); `moves.json` lists the 33 edges of 14 standing records it would hold, each from the record it names to the successor and sections it moves to; each was read and given a verdict below. Under the rule it replaces (`UC-20261204-zh3z §7: Find what a proposal changes`, "updating that edge at the least"), those 14 would each have taken a successor.
+**Drafted under the rule it carries.** A standing record with an edge to a record this proposal supersedes takes no successor for that edge: the edge moves, in place, when the proposal is accepted. The proposal holds each edge it moves (690993b); `moves.json` lists the 25 edges of 10 standing records it would hold, each from the record it names to the successor and sections it moves to; each was read and given a verdict below. Under the rule it replaces (`UC-20261204-zh3z §7: Find what a proposal changes`, "updating that edge at the least"), those 10 would each have taken a successor.
 
 ## Reading guide
 
-- `edge-move.json`: 23 records: 4 new (an architectural decision, an I/O format, a business rule, a data description) and 19 successors (4 ADR, 8 IO, 1 DD, 1 BR, 3 UC, 2 UI).
+- `edge-move.json`: 28 records: 5 new (an architectural decision, an I/O format, a business rule, a data description, a use case) and 23 successors (4 ADR, 8 IO, 1 DD, 1 BR, 7 UC, 2 UI).
 - `moves.json`: what the proposal would hold as its moves of edges: each edge, but a supersede edge, of a standing record outside this proposal to a record superseded here: the record, its part, the kind of edge, the record and sections it names, and the successor and sections it moves to.
 - This file: what is open, what became of each record of the superseded draft, each record and why, the invalidated sentences, the edges moved, the records examined and left as they are, the candidate words, what to confirm, the walk, the dry run.
 
@@ -16,49 +16,52 @@ Nothing here stands: the records are in `edge-move.json`, proposed and accepted 
 
 ### Answered: a proposal holds each edge it moves
 
-The record keeper answered (a), 2026-12-05 (690993b): "A proposal holds each edge it moves, with the successor and sections the agent found for it (`Find what a proposal changes`): the record keeper is shown each move at review, validating a proposal refuses one that lacks a move, and the acceptance moves each edge as the proposal holds it". Drafted here: a data description of a move of an edge (`DD-20261205-sm8f`), the proposal's (`DD-20261205-4a3p`), the JSON, proposal file, revision file and review file (`IO-20261205-1dbe`, `-825k`, `-qk7r`, `-3y5e`), the two replies (`UI-20261205-fkzc`, `-6ae8`), `Validate a proposal against the standing records` (`UC-20261205-4thk` §2, 2b) and `Agree to a proposal`'s success guarantee (`UC-20261205-h9yd`); the move decision says the move is "as the proposal holds them". Not drafted: the four use cases that propose, below.
+The record keeper answered (a), 2026-12-05 (690993b): "A proposal holds each edge it moves, with the successor and sections the agent found for it (`Find what a proposal changes`): the record keeper is shown each move at review, validating a proposal refuses one that lacks a move, and the acceptance moves each edge as the proposal holds it". Drafted here: a data description of a move of an edge (`DD-20261205-sm8f`), the proposal's (`DD-20261205-4a3p`), the JSON, proposal file, revision file and review file (`IO-20261205-1dbe`, `-825k`, `-qk7r`, `-3y5e`), the two replies (`UI-20261205-fkzc`, `-6ae8`), `Validate a proposal against the standing records` (`UC-20261205-4thk` §2, 2b) and `Agree to a proposal`'s success guarantee (`UC-20261205-h9yd`); the move decision says the move is "as the proposal holds them". The four use cases that propose followed, below.
 
-### A question: where does sending each move of an edge go?
+### Answered: `Send a proposal`
 
-We are in `UC-20261204-j5a3 §5, §6: Create a proposal`.
-- §5: the agent finds what the proposal changes
-- §6: the agent proposes the record, with each successor drafted at 5
+The record keeper answered (b), 2026-12-05 (c7b6d96): "Sending a proposal, its records, retirements, successors and each edge it moves, is a subfunction, `Send a proposal` (the word agreed), that Create a proposal, Supersede an accepted record, Retire an accepted record and Revise a proposal call; the refusals they repeat move into its extensions". Drafted here: `UC-20261205-yjez: Send a proposal`, new, and the successors of the four, each calling it at its proposing step, keeping only where each goes back to when the sending fails, and saying "and each edge it moves" in its success guarantee.
 
-The same two steps are `UC-20261204-jaef §4, §5: Supersede an accepted record`, `UC-20261204-j3qn §4, §5: Retire an accepted record` and `UC-20261204-j36c §3, §4: Revise a proposal`; each also repeats the extensions for a superseded record that no longer stands and for a write rule that refuses.
+### A question: does `Send a proposal` list the new write rule?
 
-`UC-20261205-wa17 §8: Find what a proposal changes` (drafted here)
-- §8: for each edge of a standing record to a record the proposal supersedes, the agent gives the successor and the sections of it that the edge moves to
+From the vision, a need it meets: "Knowing what is true of their system, where a decision lives in a ticket, a chat, a document and the code, and these disagree."
 
-`UC-20261205-4thk §2: Validate a proposal against the standing records` (drafted here)
-- §2: the agent finds what the proposal changes, validating that the proposal holds each successor drafted and each move of an edge given
+We are in `UC-20261204-j5a3 §6: Create a proposal`, through its successor `UC-20261205-1hf3 §6, §6b: Create a proposal` (drafted here).
+- §6: the agent sends the proposal
+- §6b: a write rule refuses the proposal; back to 4
 
-The situation: each of the four steps sends "each successor drafted", and none sends the moves of edges `Find what a proposal changes` gives, so validating the proposal would refuse it. The four share a subfunction, `Find what a proposal changes`, but `Validate a proposal against the standing records` and `Review a proposal` call it too, and send nothing, so the clause cannot go there. The record keeper's drafting check (2026-12-04) puts a clause written into two or more use cases into the subfunction they share (knowledge base: `cockburn-gives-shared-behaviour-a-use-case-of-its-own-and-leaves-a-shared-screen-to-design.org`); the four share none for sending.
+`UC-20261205-yjez §2b, §2b1: Send a proposal` (drafted here)
+- §2b: a write rule refuses the proposal
+- §2b1: the agent tells the record keeper each rule that refused it and what it found; its business rules line names eight write rules, from `BR-20261203-fkvg: No citation joins a missing record or section` to `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`
 
-The one where Ola supersedes the renewal rule
-Mara's standing use case `EX-5: Return a book` has, at its step 2, an edge citing step 4 of `EX-3: Renew a loan`.
-1. On 6 December Ola asks the agent to supersede `EX-3: Renew a loan`.
-2. The agent drafts `EX-9: Renew a loan`, which refuses a reserved book at its step 5.
-3. The agent finds what the proposal changes: the edge of step 2 of `EX-5: Return a book` moves to step 5 of `EX-9: Renew a loan`.
-4. The agent proposes.
+`BR-20261205-0f6c: A record's text links only to a record it has an edge to` (drafted here, candidate title)
 
-Under the clause in each of the four use cases:
-4. `Supersede an accepted record` §5 reads "The agent proposes the successor, with each successor drafted and each move of an edge given at 4"; `Create a proposal`, `Retire an accepted record` and `Revise a proposal` take the same clause, four successors.
+`BR-20261204-3wbe: A term belongs to one bounded context`, a write rule no use case names.
 
-Under a subfunction for sending a proposal (recommended):
-4. `Supersede an accepted record` §5 calls a new subfunction (candidate title `Send a proposal`), whose step sends the proposal with each record, each retirement, each successor drafted and each move of an edge given, and whose extensions hold the refusals the four now repeat; the four take successors that call it, and the repeated extensions leave them.
+The business rule: "A record's text links only to a record it has an edge to"; the write rules that refuse a proposal are now named in one record, `Send a proposal` 2b1, and it names neither this rule nor `A term belongs to one bounded context`.
 
-Question: at step 4, is the move of an edge sent by a clause in each of the four use cases, or by one subfunction for sending that they call?
+The one where Ola's step links to a rule it has no edge to
+Ola's draft use case `EX-20: Lend a book` has, at its step 2, the text "as [[EX-3]] says", and no edge to `EX-3: A reserved book is not renewed`.
+1. On 6 December Ola creates a proposal of `EX-20: Lend a book`.
+2. The agent sends the proposal.
+3. The recs files refuse it with the new write rule.
+4. The agent tells Ola the rule that refused it, and that step 2 links to `EX-3: A reserved book is not renewed` with no edge to it.
 
-Either way, each of the four success guarantees ("with a successor proposed for each record it changes") would gain "and each edge it moves".
+Under the list as drafted:
+4. The refusal is reached through `Send a proposal` 2b, whose list does not name the rule that refused it.
+
+Under the list naming both write rules (recommended):
+4. The refusal is reached through `Send a proposal` 2b, whose list names `A record's text links only to a record it has an edge to` and `A term belongs to one bounded context`; one line of one record changes, in this draft.
+
+Question: at step 4, does the list in `Send a proposal` name the write rule that refused Ola's proposal?
 
 ### Also open (one line each; not framed)
 
-- Whether the use cases that propose list the new write rule `BR-20261205-0f6c: A record's text links only to a record it has an edge to` (candidate title): the question framed in `../edge-lineage/edge-lineage.md`, "do the use cases that propose list the new write rule?", carried unanswered.
 - A standing record that comes to have an edge to a record the proposal supersedes after the proposal is made (another proposal agreed first): validating at `Agree to a proposal §4` finds its move missing (`Validate a proposal against the standing records` 2b) and the proposal is revised.
 - A move of an edge of a record that no longer stands at the acceptance (another proposal superseded it first): whether the acceptance is refused, as for a record the proposal supersedes (`Agree to a proposal` 5a), or the move is dropped. Recommended: refused, the proposal revised.
 - How the proposal node holds a move of an edge (`ADR-20261204-15qf: Hold each proposal as a node that links the records it proposes and the accepted records it would retire`, whose decision names an edge to each record proposed and to each record retired, carrying the reason): recommended, an edge to the record whose edge moves, carrying the move, as a retirement's edge carries its reason; it would give 15qf a successor.
 - `Review a proposal §3` and `Agree to a proposal §2` show "the proposal, with each sentence it invalidates and its replacement"; the moves are shown through the reply that shows a proposal, which each cites, and neither step names them.
-- Until the one-time migration, a standing record's text holds plain citations, not links: an edge's move then has no link to rewrite, and the text keeps the record it was written with until the migration writes each link from its edge as it then stands. None of the 14 records whose edges this proposal moves names a record superseded here in its text.
+- Until the one-time migration, a standing record's text holds plain citations, not links: an edge's move then has no link to rewrite, and the text keeps the record it was written with until the migration writes each link from its edge as it then stands. None of the 10 records whose edges this proposal moves names a record superseded here in its text.
 - An imports edge's text is an import inside a data description's Lean block, in which `IO-20261205-azj6` reads no link: how the move of an imports edge rewrites it.
 - `UL-20261015-aycy: Citation` reads "A reference to a record by its record name"; a citation in a record's text is now a link with no record name, shown with one (carried from the superseded draft).
 - `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`'s examples name real titles in quotes, where examples now name only made-up records (carried).
@@ -163,6 +166,11 @@ stands; the proposal is revised against the successor.
 | `IO-20261204-fkka: A revision file names its proposal and holds only the records and retirements it replaces, adds or removes` | `IO-20261205-qk7r: … only the records, retirements and moves of edges it replaces, adds or removes` (candidate title) | A Move heading replaces every move the proposal holds of that record's edges; a removal also removes them. |
 | `UC-20261204-14yg: Validate a proposal against the standing records` | `UC-20261205-4thk` (same title) | §2 validates each move of an edge given; new 2b: a move not in the proposal fails, cited to the no-successor reply's successor. |
 | `UC-20261204-hq4t: Agree to a proposal` | `UC-20261205-h9yd` (same title) | Success guarantee: "… every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change." |
+| — | `UC-20261205-yjez: Send a proposal` | New (c7b6d96). Subfunction. 1: the agent sends the proposal, or the revision of an open one: each record, each retirement with its reason, each successor drafted and each move of an edge given (cites the proposal file, revision file and JSON successors). 2: the recs files make or revise it. 2a: a record it supersedes or retires no longer stands: refused, the agent names the record and the change; fails. 2b: a write rule refuses it: the agent tells each rule; fails. Business rules: 2a1 `8rrx`, `r6hv`; 2b1 the eight write rules the four listed, by their current identifiers (the question above). |
+| `UC-20261204-j5a3: Create a proposal` | `UC-20261205-1hf3` (same title) | §6 "The agent _sends the proposal_."; 6a, 6b keep only where they go back to (3, 4); their business rules and edges leave for `Send a proposal`. Success guarantee: "…, with a successor proposed for each record it changes, and each edge it moves." |
+| `UC-20261204-jaef: Supersede an accepted record` | `UC-20261205-f51k` (same title) | §5 sends the proposal; 5a, 5b go back to 2, 3. Success guarantee as above. |
+| `UC-20261204-j3qn: Retire an accepted record` | `UC-20261205-dtxd` (same title) | §5 sends the proposal; 5a, 5b go back to 2, 4. Success guarantee as above. |
+| `UC-20261204-j36c: Revise a proposal` | `UC-20261205-75td` (same title) | §4 "The agent _sends the proposal_, revised."; 4a: refused for a record no longer standing, 4a1 validates the proposal, back to 1 (was 4a2); 4b back to 2; 4c kept. Success guarantee: "…, and each edge they move." |
 | `UI-20261204-jcbd: The reply that shows a proposal` | `UI-20261205-fkzc` (same title) | Gains a line, under 'Moved edges', for each edge the proposal moves (690993b), and its first example shows one. Its first example's "`EX-15: Withdraw a book` changes only its edge to" a record the proposal supersedes with one successor; that edge now moves and `EX-15` takes no successor. The example now retires `EX-16: Print a receipt for every loan`, and `EX-15` changes only its edge to it. Its rule lines are kept. |
 | `UI-20261204-2fg0: The reply that tells the record keeper a record the proposal changes has no successor` | `UI-20261205-6ae8: The reply that tells the record keeper a proposal lacks a successor or the move of an edge` (candidate title) | Its second paragraph covered any record changed only through its edge; it now covers an edge to a record the proposal retires, or to a record it supersedes that the edge cannot move to. Its example becomes a retirement. A new paragraph and example: the proposal holds no move for an edge. |
 
@@ -201,13 +209,14 @@ Searched the 119 standing records of the categories still drafted for "never cha
 | `IO-20261204-f3ky` | "review-file = keywords *entry *retired" | "review-file = keywords *entry *retired *moved" (`IO-20261205-3y5e`) |
 | `UC-20261204-14yg §2` | "The agent _finds what the proposal changes_, validating that the proposal holds each successor drafted." | "… holds each successor drafted and each move of an edge given." (`UC-20261205-4thk`) |
 | `UC-20261204-hq4t`, success guarantee | "every record it supersedes is superseded and every record it retires is retired, in one record change." | "every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change." (`UC-20261205-h9yd`) |
-| `UC-20261204-j5a3 §6`, `UC-20261204-jaef §5`, `UC-20261204-j3qn §5`, `UC-20261204-j36c §4` | "… with each successor drafted at N." | Not drafted: the question above. |
+| `UC-20261204-j5a3 §6`, `UC-20261204-jaef §5`, `UC-20261204-j3qn §5`, `UC-20261204-j36c §4` | "The agent proposes the record, with each successor drafted at 5." (and the like) | "The agent _sends the proposal_." (`UC-20261205-1hf3`, `-f51k`, `-dtxd`, `-75td`; Revise's: "…, revised.") |
+| the four success guarantees | "… with a successor proposed for each record it changes." | "… with a successor proposed for each record it changes, and each edge it moves." (Revise: "they change, and each edge they move") |
 
 Every other hit stands; the records it is in are below.
 
-## The edges this proposal moves (33 edges of 14 records, `moves.json`)
+## The edges this proposal moves (25 edges of 10 records, `moves.json`)
 
-Each takes no successor. Each edge moves to the one successor of the record it names, keeping its sections: each successor carries what the record rests on under the same sections, and is of its predecessor's category. None of the 14 names a record superseded here in its text, so no link is rewritten (and none of their texts holds a link yet).
+Each takes no successor. Each edge moves to the one successor of the record it names, keeping its sections: each successor carries what the record rests on under the same sections, and is of its predecessor's category. None of the 10 names a record superseded here in its text, so no link is rewritten (and none of their texts holds a link yet).
 
 | Record | Edge, and what it rests on | Verdict |
 |---|---|---|
@@ -219,12 +228,10 @@ Each takes no successor. Each edge moves to the one successor of the record it n
 | `BR-20261204-69jk: A proposal has a title` | cites the proposal data description §v1, the proposal file and the review file | The title and its lines: carried. |
 | `IO-20261204-gcr3: The service answers a proposal …` | cites the proposal file and the JSON | The handles drawn: carried; a move names its successor by a handle the answer gives. |
 | `UC-20261203-4y25: Draft a record in its category's form` | 1 cites the three text forms | Each category's form: carried, with the link. |
-| `UC-20261204-h940: Review a proposal` | 2 calls Validate; 3 cites the review file and the proposal reply; 3a1 calls Find; 4 calls Agree | Called and shown whole; the moves come through the reply and the review file. |
-| `UC-20261204-hdbh: Change the standing records` | 2b1 calls Agree | Called whole. |
-| `UC-20261204-j36c: Revise a proposal` | 3 calls Find; 4 cites the revision file; 4a2 calls Validate | Called whole. Its step 4 sends no move: the question above. |
-| `UC-20261204-j3qn: Retire an accepted record`, `UC-20261204-j5a3: Create a proposal`, `UC-20261204-jaef: Supersede an accepted record` | call Find; cite the proposal file and the JSON at their proposing step | As above. |
+| `UC-20261204-h940: Review a proposal` | 2 calls Validate; 3 cites the review file and the proposal reply; 3a1 calls Find; 4 calls Agree; 4a calls Revise | Called and shown whole; the moves come through the reply and the review file. |
+| `UC-20261204-hdbh: Change the standing records` | 1 calls Create; var 1 calls Supersede and Retire; 2b1 calls Agree | Called whole. |
 
-Following the edges on past the 14 (Find §4) finds nothing more: none changes what it says.
+Following the edges on past the 10 (Find §4) finds nothing more: none changes what it says.
 
 ## Examined, no edge to a record superseded here
 
@@ -255,7 +262,6 @@ Following the edges on past the 14 (Find §4) finds nothing more: none changes w
 - **"Moved edges"**: the heading under which the reply that shows a proposal lists the moves of edges.
 - **`Move`** as the heading word of a move of an edge in the proposal, revision and review files, beside `Retire` and `Remove`; and **"to"** in `:CITES: EX-3 §4 from 2 to ?renew §5`.
 - **`EdgeMove`**, the data description's type name, and the JSON members `moves`, `edge`, `successor`.
-- **`Send a proposal`**, the subfunction's title in the question above (not drafted).
 - Titles: `A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to`; `A proposal is its title, the records it proposes, the records it would retire and the edges it moves`; the new titles of the JSON, proposal file, revision file and review file records; `The reply that tells the record keeper a proposal lacks a successor or the move of an edge`; `Move each edge that says what a record rests on to the successor of the record it names, in place`; `Every change to what an accepted record says supersedes it`; `Keep the history of the records as the time each record was written and a node for each status change and each move of an edge`; `A record cites another record in its text by a link without its record name`; `A link in a record's text is the handle or identifier of the record it cites and the sections it means, in double brackets`; `A record's text links only to a record it has an edge to`; the migration's new title.
 
 ## To confirm at the reading (agreeing to the records as drafted confirms them)
@@ -266,6 +272,7 @@ Following the edges on past the 14 (Find §4) finds nothing more: none changes w
 - **A move node keeps the link's earlier text**, not the record's whole text; a read as of an earlier point undoes the moves after it, latest first.
 - **A successor none of whose sections carries what the record rests on** gives the citing record a successor (Find 8b, `712e`), as a split does: the edge cannot move to it.
 - **The link's form**: `[[EX-12 §2]]`, shown as `[[EX-12 §2][EX-12 §2: Renew a loan]]`.
+- **Each caller keeps where it goes back to** when `Send a proposal` fails (Create 3, 4; Supersede 2, 3; Retire 2, 4; Revise 1 after validating, 2), and `Send a proposal` holds the refusal and what the agent tells the record keeper; `Send a proposal` 2a2 names the record for Revise too, which then validates.
 - **The forms of a move of an edge**: in JSON `{"record", "edge", "successor", "sections"}`; in the proposal file a `* Move` heading with a drawer of `<edge as it stands> to <successor> [sections]`; in a revision file a `* Move` heading replaces every move of that record's edges; in the review file one `- <KIND> <edge> to <identifier> [sections]` line each.
 - **One reply for a missing successor and a missing move of an edge**, retitled, rather than a reply of its own.
 - **Validation refuses only a missing move**, not one held to other sections than the agent finds again.
@@ -273,7 +280,7 @@ Following the edges on past the 14 (Find §4) finds nothing more: none changes w
 
 ## The walk of the effect graph
 
-2026-12-05, on the standing store (4790), with `recs-db --json cited-by ID --all`, standing records only, every edge but supersede, for each of the 19 records superseded here; the generator repeats it and writes `moves.json` (33 edges, 14 records). Each was read and given a verdict above. No record found holds a sentence the decisions invalidate, but the 19 and the four proposing use cases held for the question. No proposed record is open. The 13 identifiers of the first pass were also searched for in the text of every standing record: none names one.
+2026-12-05, on the standing store (4790), with `recs-db --json cited-by ID --all`, standing records only, every edge but supersede, for each of the 23 records superseded here; the generator repeats it and writes `moves.json` (25 edges, 10 records). Each was read and given a verdict above. No record found holds a sentence the decisions invalidate, but the 23. No proposed record is open. The 13 identifiers of the first pass were also searched for in the text of every standing record: none names one.
 
 Identifiers were drawn at random from `[0-9a-hjkmnp-tv-z]` and checked against `docs/`, `rework-material/` and `rework.org`, and against the standing store in the generator: none was used.
 
@@ -282,17 +289,17 @@ Identifiers were drawn at random from `[0-9a-hjkmnp-tv-z]` and checked against `
 Run 2026-12-05 on a fresh throwaway store in the session's scratchpad. The standing store (port 4790) was only read, and given `check form`.
 - **Store and service:** loaded from `docs/` with `mix recs.load_org ../docs --store <scratch>/store` from `service/` ("no refusals"). Served with `RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_STORE=<scratch>/store RECS_PORT=4797 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17697 mix run --no-halt`. Each command ran from `recs_db/` with `RECS_SERVICE=http://127.0.0.1:4797`.
 - **Replay:** in order, each proposed and accepted, each exit 0: `ul-abandoned.json`, change 1, change 2; `ADR-20261015-p3cx` retired with change 3's reason; `ul-invalidated-sentence.json`, `change-the-standing-records.json`, `proposal-node.json`, `io-proposal-file.json`, `bc-business-rule.json`, `dd-proposal.json`, `edge-direction-repair.json`, `io-block.json`, `ul-four-terms.json`, `br-edge-wording.json`, `uc-write-rules.json`, `br-proposal-edges.json`, `uc-every-edge.json`, `uc-supersede-retire.json`, `uc-find-repoints.json`, `adr-proposal-edges.json` (not `ul-lineage`, not `edge-lineage`). Every projection (UC, UI, BR, IO, DD, ADR, UL, BC, F, UW, MSG) and `check citations` (8 lines) then matched the standing store's, byte for byte.
-- **This draft (23 records):** `check form` exit 0, propose exit 0, accept exit 0.
+- **This draft (28 records):** `check form` exit 0, propose exit 0, accept exit 0.
 
 ```
 == check citations before: exit 1 (8 lines), identical to 4790
-== check citations after: exit 1 (40 lines)
+== check citations after: exit 1 (32 lines)
    7 of the 8 lines before, unchanged
    gone: ADR-20261026-y9zt (superseded here; its successor has no edge to ADR-20261015-nz3v)
-   33 new lines: exactly the 33 edges of moves.json, each an edge of a standing record naming a record superseded here
-== projections after: 42 lines differ from 4790: the 19 superseded records gone, the 23 records of this draft in
+   25 new lines: exactly the 25 edges of moves.json, each an edge of a standing record naming a record superseded here
+== projections after: 51 lines differ from 4790: the 23 superseded records gone, the 28 records of this draft in
 ```
 
-What the dry run shows: the 23 records pass every write rule on the standing store as replayed, and are accepted; the edges that move are exactly those of `moves.json`. What it cannot show: the service does not yet move edges, record a move of an edge, rewrite a link, or read as of a version through moves, so the 33 edges stay on the superseded records; nor can a proposal yet carry its moves of edges (the service reads no `moves` member), so `moves.json` is not sent and `check citations` reports them. Under the decision, the version that accepts this proposal moves them, and `check citations` would read the 7 lines it read before. Nor can it show the link form, which no standing record holds until the migration.
+What the dry run shows: the 28 records pass every write rule on the standing store as replayed, and are accepted; the edges that move are exactly those of `moves.json`. What it cannot show: the service does not yet move edges, record a move of an edge, rewrite a link, or read as of a version through moves, so the 25 edges stay on the superseded records; nor can a proposal yet carry its moves of edges (the service reads no `moves` member), so `moves.json` is not sent and `check citations` reports them. Under the decision, the version that accepts this proposal moves them, and `check citations` would read the 7 lines it read before. Nor can it show the link form, which no standing record holds until the migration.
 
 The service and its Relate server were stopped by pid; nothing listened on 4797 or 17697 afterwards.

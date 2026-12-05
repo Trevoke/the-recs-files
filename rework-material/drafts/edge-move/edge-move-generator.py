@@ -37,12 +37,18 @@ NEW = {
     'IO-20261204-fkka': 'IO-20261205-qk7r',
     'UC-20261204-14yg': 'UC-20261205-4thk',
     'UC-20261204-hq4t': 'UC-20261205-h9yd',
+    # sending a proposal is the subfunction Send a proposal (record keeper, 2026-12-05)
+    'UC-20261204-j5a3': 'UC-20261205-1hf3',
+    'UC-20261204-jaef': 'UC-20261205-f51k',
+    'UC-20261204-j3qn': 'UC-20261205-dtxd',
+    'UC-20261204-j36c': 'UC-20261205-75td',
 }
 ADR_MOVE = 'ADR-20261205-rpn5'
 IO_LINK = 'IO-20261205-azj6'
 BR_LINKS = 'BR-20261205-0f6c'
 DD_MOVE = 'DD-20261205-sm8f'
-for n in list(NEW.values()) + [ADR_MOVE, IO_LINK, BR_LINKS, DD_MOVE]:
+UC_SEND = 'UC-20261205-yjez'
+for n in list(NEW.values()) + [ADR_MOVE, IO_LINK, BR_LINKS, DD_MOVE, UC_SEND]:
     assert not exists(n), n
 
 # a word of the text, and the term it uses
@@ -235,6 +241,38 @@ structure EdgeMove where
 #+end_src
 """
 
+
+UC_SEND_TEXT = """** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made, or revised: it holds each record, each retirement with its reason, each successor drafted and each edge it moves.
+
+** Main success scenario
+1. The agent sends the proposal, or the revision of an open proposal: each record, each retirement with its reason, each successor drafted and each move of an edge given.
+2. The recs files make the proposal, or revise it.
+
+** Extensions
+2a. A record the proposal supersedes or retires no longer stands:
+    2a1. The recs files refuse the proposal.
+    2a2. The agent names the record and the change that took it out of standing; the use case fails.
+2b. A write rule refuses the proposal:
+    2b1. The agent tells the record keeper each rule that refused it and what it found; the use case fails.
+
+** Business rules
+- 2a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`
+- 2b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261204-425a: One status change per record per record change`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261204-69jk: A proposal has a title`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`
+"""
+
 # ---------------------------------------------------------------- successors: each change to the old text
 
 TEXT_FORM_WAS = "A block is as IO-20261203-tjhx gives it, and no line inside one is read by this grammar."
@@ -242,6 +280,72 @@ TEXT_FORM_NOW = ("A block is as IO-20261203-tjhx gives it, and no line inside on
                  "A citation in the text is a link, as IO-20261205-azj6 gives it.")
 
 EDITS = {
+    'UC-20261204-j5a3': [
+        ("The proposal is made: the record proposed, with a successor proposed for each record it changes.",
+         "The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves."),
+        ("6. The agent proposes the record, with each successor drafted at 5.",
+         "6. The agent _sends the proposal_."),
+        ("6a. A record the proposal supersedes no longer stands:\n"
+         "    6a1. The recs files refuse the proposal.\n"
+         "    6a2. The agent names the record and the change that took it out of standing; back to 3.\n"
+         "6b. A write rule refuses the proposal:\n"
+         "    6b1. The agent tells the record keeper each rule that refused it and what it found; back to 4.\n",
+         "6a. The proposal is refused because a record it supersedes no longer stands: back to 3.\n"
+         "6b. A write rule refuses the proposal: back to 4.\n"),
+        ("\n- 6a1: `BR-20261203-8rrx: A successor replaces only a standing record`\n"
+         "- 6b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-qbmq: A proposal has a title`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n",
+         "\n"),
+    ],
+    'UC-20261204-jaef': [
+        ("The proposal is made: the successor proposed, with a successor proposed for each record it changes.",
+         "The proposal is made: the successor proposed, with a successor proposed for each record it changes, and each edge it moves."),
+        ("5. The agent proposes the successor, with each successor drafted at 4.",
+         "5. The agent _sends the proposal_."),
+        ("5a. A record the proposal supersedes no longer stands:\n"
+         "    5a1. The recs files refuse the proposal.\n"
+         "    5a2. The agent names the record and the change that took it out of standing; back to 2.\n"
+         "5b. A write rule refuses the proposal:\n"
+         "    5b1. The agent tells the record keeper each rule that refused it and what it found; back to 3.\n",
+         "5a. The proposal is refused because a record it supersedes no longer stands: back to 2.\n"
+         "5b. A write rule refuses the proposal: back to 3.\n"),
+        ("\n- 5a1: `BR-20261203-8rrx: A successor replaces only a standing record`\n"
+         "- 5b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-qbmq: A proposal has a title`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n",
+         "\n"),
+    ],
+    'UC-20261204-j3qn': [
+        ("The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes.",
+         "The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes, and each edge it moves."),
+        ("5. The agent proposes the record's retirement with its reason, with each successor drafted at 4.",
+         "5. The agent _sends the proposal_."),
+        ("5a. A record the proposal supersedes or retires no longer stands:\n"
+         "    5a1. The recs files refuse the proposal.\n"
+         "    5a2. The agent names the record and the change that took it out of standing; back to 2.\n"
+         "5b. A write rule refuses the proposal:\n"
+         "    5b1. The agent tells the record keeper each rule that refused it and what it found; back to 4.\n",
+         "5a. The proposal is refused because a record it supersedes or retires no longer stands: back to 2.\n"
+         "5b. A write rule refuses the proposal: back to 4.\n"),
+        ("\n- 5a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n"
+         "- 5b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-qbmq: A proposal has a title`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n",
+         "\n"),
+    ],
+    'UC-20261204-j36c': [
+        ("The proposal holds the revised records, with a successor proposed for each record they change.",
+         "The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move."),
+        ("4. The agent revises the proposal, with each successor drafted at 3.",
+         "4. The agent _sends the proposal_, revised."),
+        ("4a. A record the proposal supersedes or retires no longer stands:\n"
+         "    4a1. The recs files refuse the revision.\n"
+         "    4a2. The agent _validates the proposal against the standing records_; back to 1.\n"
+         "4b. A write rule refuses the revision:\n"
+         "    4b1. The agent tells the record keeper each rule that refused it and what it found; back to 2.\n",
+         "4a. The revision is refused because a record the proposal supersedes or retires no longer stands:\n"
+         "    4a1. The agent _validates the proposal against the standing records_; back to 1.\n"
+         "4b. A write rule refuses the revision: back to 2.\n"),
+        ("- 4a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n"
+         "- 4b1: `BR-20261203-fkvg: No citation joins a missing record or section`; `BR-20261203-31qg: A proposed record belongs to one proposal`; `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`; `BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to`; `BR-20261203-6c5x: No chain of edges leads back to the record it starts from`\n",
+         ""),
+    ],
+
     'DD-20261204-d1p2': [
         ("import «DD-20261203-5ndw»\n",
          "import «DD-20261203-5ndw»\nimport «DD-20261205-sm8f»\n"),
@@ -553,6 +657,10 @@ TITLES = {
 
 # edges a successor gains, beyond those of the record it supersedes: (from, rel, to, sections)
 GAINS = {
+    'UC-20261204-j5a3': [('6', 'CALLS', UC_SEND, [])],
+    'UC-20261204-jaef': [('5', 'CALLS', UC_SEND, [])],
+    'UC-20261204-j3qn': [('5', 'CALLS', UC_SEND, [])],
+    'UC-20261204-j36c': [('4', 'CALLS', UC_SEND, [])],
     'DD-20261204-d1p2': [(None, 'IMPORTS', DD_MOVE, [])],
     'IO-20261204-h318': [(None, 'CITES', DD_MOVE, [])],
     'IO-20261204-f7p1': [(None, 'CITES', 'IO-20261205-5j1p', [])],
@@ -568,6 +676,7 @@ GAINS = {
 GAINS['IO-20261204-fkka'] = [(None, 'CITES', 'IO-20261205-825k', [])]
 
 out = []
+SENDERS = {'UC-20261204-j5a3': '6', 'UC-20261204-jaef': '5', 'UC-20261204-j3qn': '5', 'UC-20261204-j36c': '4'}
 
 
 def record(id, kind, title, text, cites, supersedes):
@@ -622,6 +731,18 @@ record(DD_MOVE, 'DD', 'A move of an edge is an edge of a standing record, and th
        [edge('DD-20261204-6wqv', 'IMPORTS'), edge('DD-20261204-a5np', 'IMPORTS'), edge('DD-20261204-bg1a', 'IMPORTS'),
         edge(ADR_MOVE, sections=['Decision'])] + uses_of(DD_MOVE_TEXT), [])
 
+_, ps = parse('UC', UC_SEND_TEXT)
+c = [edge('IO-20261205-825k', frm='1'), edge('IO-20261205-qk7r', frm='1'), edge('IO-20261205-1dbe', frm='1'),
+     edge('BR-20261203-8rrx', frm='2a1'), edge('BR-20261203-r6hv', frm='2a1'), edge('UI-20261203-4prr', frm='2a2'),
+     edge('UI-20261203-0r5b', frm='2b1')] + \
+    [edge(b, frm='2b1') for b in ('BR-20261203-fkvg', 'BR-20261203-kn0t', 'BR-20261204-425a', 'BR-20261203-31qg',
+                                  'BR-20261203-5x6q', 'BR-20261204-69jk', 'BR-20261203-5ybq', 'BR-20261203-6c5x')]
+c.append(edge('UL-20261128-h0vf', 'USES'))
+for pp in ps:
+    if pp['kind'] in ('Step', 'Extension'):
+        c += uses_of(pp['text'], pp['key'])
+record(UC_SEND, 'UC', 'Send a proposal', UC_SEND_TEXT, c, [])
+
 record(BR_LINKS, 'BR', "A record's text links only to a record it has an edge to", BR_LINKS_TEXT,
        [edge('UI-20261203-0r5b', frm='2')] + uses_of(BR_LINKS_TEXT), [])
 
@@ -642,10 +763,16 @@ for old, new in NEW.items():
     old_by = {p['key']: p['text'] for p in old_parts}
     new_by = {p['key']: p['text'] for p in new_parts}
     # Find's extension 7a is now 8c: its edges go with it
-    rekey = {'7a': '8c', '7a1': '8c1', '7a2': '8c2'} if old == 'UC-20261204-zh3z' else {}
+    rekey = {'7a': '8c', '7a1': '8c1', '7a2': '8c2'} if old == 'UC-20261204-zh3z' else \
+        {'4a2': '4a1x'} if old == 'UC-20261204-j36c' else {}
     cites = []
     for e in d['cites']:
+        if old in SENDERS and e['rel'] == 'CITES' and e['from'] == SENDERS[old]:
+            continue
+        if old == 'UC-20261204-j36c' and e['from'] in ('4a1',):
+            continue
         cites.append(edge(retarget(e['to']), e['rel'], e['sections'] or [], rekey.get(e['from'], e['from'])))
+    cites = [dict(c, **{'from': '4a1'}) if c.get('from') == '4a1x' else c for c in cites]
     old_by = {rekey.get(k, k): v for k, v in old_by.items()}
     # USES edges follow the words: where the old record holds its uses by part, for each changed part, else for
     # the whole text, a use whose word left it is dropped and one whose word came into it is added
@@ -673,14 +800,14 @@ for old, new in NEW.items():
     want = {k: v for k, v in r.items() if k not in ('id', 'kind', 'recorded_at', 'text', 'title')}
     fields, _ = parse(r['kind'], text)
     if r['kind'] in ('UC',):
-        if old == 'UC-20261204-hq4t':
+        if old in ('UC-20261204-hq4t',) + tuple(SENDERS):
             assert {k: v for k, v in fields.items() if k != 'success_guarantee'} == \
                 {k: v for k, v in want.items() if k != 'success_guarantee'}, old
         else:
             assert fields == want, old
     record(new, r['kind'], title, text, uniq, [old])
 
-assert {o['id'] for o in out} == set(NEW.values()) | {ADR_MOVE, IO_LINK, BR_LINKS, DD_MOVE}
+assert {o['id'] for o in out} == set(NEW.values()) | {ADR_MOVE, IO_LINK, BR_LINKS, DD_MOVE, UC_SEND}
 
 # Find's step 8 cites the business rule as step 7 does
 for o in out:
