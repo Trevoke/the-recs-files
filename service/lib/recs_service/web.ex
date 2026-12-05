@@ -41,13 +41,18 @@ defmodule RecsService.Web do
   end
 
   defp route(conn, "GET", ["records", id], o) do
+    {id, former} = Reads.resolve(o.relate, id)
+
     case Reads.show(o.relate, id, read_opts(conn)) do
-      {:ok, shown} -> reply(conn, 200, shown)
+      {:ok, shown} when is_nil(former) -> reply(conn, 200, shown)
+      {:ok, shown} -> reply(conn, 200, Map.put(shown, :renumbered_from, former))
       :not_found -> reply(conn, 404, %{"error" => "no record #{id}"})
     end
   end
 
   defp route(conn, "GET", ["records", id, "context"], o) do
+    {id, _} = Reads.resolve(o.relate, id)
+
     case Reads.context(o.relate, id, read_opts(conn)) do
       {:ok, ctx} -> reply(conn, 200, ctx)
       :not_found -> reply(conn, 404, %{"error" => "no record #{id}"})
@@ -57,6 +62,7 @@ defmodule RecsService.Web do
   defp route(conn, "GET", ["records", id, read], o)
        when read in ~w(cites cited-by uses lineage) do
     opts = read_opts(conn)
+    {id, _} = Reads.resolve(o.relate, id)
 
     answer =
       case read do

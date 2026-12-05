@@ -25,6 +25,15 @@ defmodule RecsService.Reads do
     end
   end
 
+  # ADR-20261205-w0s5 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  def resolve(conn, id) do
+    case rows(conn, "MATCH (r:Record) WHERE r.id = $id OR r.former_id = $id RETURN r.id AS id", %{id: id}) do
+      [%{"id" => ^id}] -> {id, nil}
+      [%{"id" => new}] -> {new, id}
+      _ -> {id, nil}
+    end
+  end
+
   def show(conn, id, opts \\ []) do
     params = %{id: id, p: p(opts), rels: @citing}
 
@@ -192,7 +201,18 @@ defmodule RecsService.Reads do
         params
       )
 
-    (records ++ parts)
+    former =
+      rows(
+        conn,
+        """
+        MATCH (r:Record {former_id: $q})
+        #{status_of("r", "status")}
+        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, 1.0e9 AS score, null AS part
+        """,
+        params
+      )
+
+    (former ++ records ++ parts)
     |> standing(opts, "status")
     |> Enum.group_by(& &1["id"])
     |> Enum.map(fn {_, hits} ->

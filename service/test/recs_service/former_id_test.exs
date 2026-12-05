@@ -1,0 +1,30 @@
+defmodule RecsService.FormerIdTest do
+  use RecsService.RelateCase, async: false
+  import Plug.Test
+
+  alias RecsService.{Reads, Web}
+
+  defp get(ctx, path) do
+    conn = Web.call(conn(:get, path), Web.init(writer: ctx.writer, relate: ctx.conn))
+    {conn.status, JSON.decode!(conn.resp_body)}
+  end
+
+  setup %{writer: w, conn: c} do
+    _ = standing!(w, draft("UL", "?a", %{"title" => "Term"}))
+    _ = standing!(w, draft("UL", "?b", %{"supersedes" => ["UL-1"]}))
+    rows!(c, "MATCH (r:Record {id: 'UL-1'}) SET r.former_id = 'UL-20261015-jvrn'")
+    :ok
+  end
+
+  test "show of an old identifier answers for the renumbered record, saying so", ctx do
+    assert {200, %{"record" => %{"id" => "UL-1"}, "renumbered_from" => "UL-20261015-jvrn"}} = get(ctx, "/records/UL-20261015-jvrn")
+  end
+
+  test "lineage of an old identifier answers for the renumbered record", ctx do
+    assert {200, %{"successors" => [%{"id" => "UL-2"}]}} = get(ctx, "/records/UL-20261015-jvrn/lineage")
+  end
+
+  test "search matches an old identifier", %{conn: c} do
+    assert [%{"id" => "UL-1"} | _] = Reads.search(c, "UL-20261015-jvrn", all: true)
+  end
+end
