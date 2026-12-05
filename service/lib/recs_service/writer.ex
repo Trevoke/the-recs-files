@@ -18,7 +18,16 @@ defmodule RecsService.Writer do
     end
   end
 
-  def apply_change(writer, ops, opts \\ []) do
+  def apply_change(writer, ops, opts \\ [])
+
+  def apply_change(writer, op, opts) when is_map(op) do
+    case Change.parse_op(op) do
+      {:ok, change} -> GenServer.call(writer, {:apply_op, change, opts}, 120_000)
+      malformed -> malformed
+    end
+  end
+
+  def apply_change(writer, ops, opts) do
     case Change.parse(ops) do
       {:ok, change} -> GenServer.call(writer, {:apply, change, opts}, 120_000)
       malformed -> malformed
@@ -50,6 +59,34 @@ defmodule RecsService.Writer do
       case result do
         {:ok, done} -> {:ok, done}
         {:error, {:dry_run, stamp}} -> {:ok, %{stamp: stamp, dry_run: true}}
+        {:error, {:refused, refusals}} -> {:refused, refusals}
+        {:error, other} -> {:error, other}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call({:apply_op, change, opts}, _from, state) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    result =
+      Relate.transaction(state.conn, fn tx ->
+        [%{"t" => t}] = Relate.query!(tx, @stamp)
+        version = RecsService.Stamp.nine(t)
+        done = RecsService.Proposals.write(tx, change, version)
+        params = Map.merge(done.params, %{"stamp" => version, "version" => version})
+
+        case Rules.check(tx, state.rules, params) do
+          [] when dry_run -> Relate.rollback(tx, {:dry_run, version})
+          [] -> Map.put(done.answer, :version, version)
+          refusals -> Relate.rollback(tx, {:refused, refusals})
+        end
+      end)
+
+    reply =
+      case result do
+        {:ok, done} -> {:ok, done}
+        {:error, {:dry_run, version}} -> {:ok, %{version: version, dry_run: true}}
         {:error, {:refused, refusals}} -> {:refused, refusals}
         {:error, other} -> {:error, other}
       end
