@@ -132,6 +132,23 @@ defmodule RecsService.WebTest do
     assert error =~ "XYZ"
   end
 
+  # ADR-20261204-3ayh §Decision: Send each record change as its smallest unique representation
+  # ADR-20261203-462c §Decision: Pass each version between the service and its clients as a string, to the nanosecond
+  test "a proposal operation is answered with its version, proposal and identifiers", ctx do
+    assert {200, %{"version" => v, "proposal" => "TRF-1", "title" => "Define a quote", "ids" => %{"?q" => "UL-1"}}} =
+             call(ctx, :post, "/changes", %{
+               "op" => "propose", "title" => "Define a quote",
+               "records" => [%{"handle" => "?q", "kind" => "UL", "title" => "Quote", "text" => "A price."}]
+             })
+
+    assert v =~ ~r/\.\d{9}Z$/
+  end
+
+  test "a malformed proposal operation says where", ctx do
+    assert {400, %{"malformed" => [%{"at" => "change.title"}]}} =
+             call(ctx, :post, "/changes", %{"op" => "propose", "records" => [%{"handle" => "?q", "kind" => "UL", "title" => "Q", "text" => "Q"}]})
+  end
+
   test "an unknown path is not found", ctx do
     assert {404, %{"error" => _}} = call(ctx, :get, "/nowhere")
   end

@@ -21,6 +21,18 @@ defmodule RecsService.Web do
 
   defp route(conn, "POST", ["changes"], o) do
     case conn.body_params do
+      # ADR-20261204-3ayh §Decision: Send each record change as its smallest unique representation
+      # ADR-20261203-462c §Decision: Pass each version between the service and its clients as a string, to the nanosecond
+      %{"op" => _} = body ->
+        op = Map.delete(body, "dry_run")
+
+        case Writer.apply_change(o.writer, op, dry_run: body["dry_run"] == true) do
+          {:ok, done} -> reply(conn, 200, done)
+          {:refused, refusals} -> reply(conn, 409, %{"refused" => refusals})
+          {:malformed, problems} -> reply(conn, 400, %{"malformed" => problems})
+          {:error, error} -> reply(conn, 503, %{"error" => inspect(error)})
+        end
+
       %{"ops" => ops} = body ->
         case Writer.apply_change(o.writer, ops, dry_run: body["dry_run"] == true) do
           {:ok, done} -> reply(conn, 200, done)
