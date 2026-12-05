@@ -1,43 +1,43 @@
 defmodule RecsService.Rules.ReviseOnlyProposedTest do
   use RecsService.RelateCase, async: false
 
-  alias RecsService.Writer
-  @id "UL-20261015-jvrn"
+  defp revised(id, extra \\ %{}) do
+    Map.merge(
+      %{"id" => id, "kind" => hd(String.split(id, "-")), "title" => "Title of #{id}", "text" => "Text of #{id}"},
+      extra
+    )
+  end
 
   test "a proposed record may be revised", %{writer: w} do
-    {:ok, _} = propose(w, record(@id))
-    assert {:ok, _} = revise(w, record(@id, %{"title" => "New title"}))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?term"))
+    assert {:ok, _} = revise(w, "TRF-1", %{"records" => [revised("UL-1", %{"title" => "New title"})]})
   end
 
   test "refuses revising an accepted record", %{writer: w} do
-    :ok = standing!(w, record(@id))
+    %{"?term" => "UL-1"} = standing!(w, draft("UL", "?term"))
 
     assert {:refused,
-            [%{rule: "revise_only_proposed", rows: [%{"record" => @id, "status" => "Accepted"}]}]} =
-             revise(w, record(@id))
+            [%{rule: "revise_only_proposed", rows: [%{"record" => "UL-1", "status" => "Accepted"}]}]} =
+             revise(w, "TRF-1", %{"records" => [revised("UL-1")]})
   end
 
   test "refuses revising an abandoned or retired record", %{writer: w} do
-    for {op, n} <- [{"abandon", "a"}] do
-      id = "UL-20261015-jvr#{n}"
-      {:ok, _} = propose(w, record(id))
-      {:ok, _} = Writer.apply_change(w, [%{"op" => op, "id" => id}])
-      assert ["revise_only_proposed"] == broken_rules(revise(w, record(id))), op
-    end
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?abandoned"))
+    {:ok, _} = abandon(w, "TRF-1")
+    assert ["revise_only_proposed"] == broken_rules(revise(w, "TRF-1", %{"records" => [revised("UL-1")]}))
 
-    :ok = standing!(w, record("UL-20261015-jvrc"))
+    %{"?retired" => "UL-2"} = standing!(w, draft("UL", "?retired"))
+    :ok = retire!(w, "UL-2", "Gone.")
 
-    {:ok, _} =
-      Writer.apply_change(w, [
-        %{"op" => "retire", "id" => "UL-20261015-jvrc", "reason" => "Gone."}
-      ])
-
-    assert ["revise_only_proposed"] == broken_rules(revise(w, record("UL-20261015-jvrc")))
+    assert ["revise_only_proposed"] == broken_rules(revise(w, "TRF-2", %{"records" => [revised("UL-2")]}))
   end
 
   test "refuses revising a record that does not exist", %{writer: w} do
-    assert {:refused,
-            [%{rule: "revise_only_proposed", rows: [%{"record" => @id, "status" => nil}]}]} =
-             revise(w, record(@id))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?term"))
+
+    assert {:refused, refusals} = revise(w, "TRF-1", %{"records" => [revised("UL-404")]})
+
+    assert %{rows: [%{"record" => "UL-404", "status" => nil}]} =
+             Enum.find(refusals, &(&1.rule == "revise_only_proposed"))
   end
 end

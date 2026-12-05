@@ -1,17 +1,14 @@
 defmodule RecsService.Rules.OneStatusChangePerChangeTest do
   use RecsService.RelateCase, async: false
 
-  alias RecsService.Writer
+  test "refuses a record given two status changes in one change", %{conn: c} do
+    rows!(c, """
+    CREATE (r:Record:UL {id: 'UL-1', kind: 'UL', title: 't', text: 't', recorded_at: datetime('2026-12-03T00:00:00.000000001Z')})
+    CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-12-03T00:00:00.000000001Z')})
+    CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-12-03T00:00:00.000000001Z')})
+    """)
 
-  test "refuses a record given two status changes in one change", %{writer: w} do
-    id = "UL-20261015-jvrn"
-
-    result =
-      Writer.apply_change(w, [
-        %{"op" => "propose", "record" => record(id)},
-        %{"op" => "accept", "id" => id}
-      ])
-
-    assert "one_status_change_per_change" in broken_rules(result)
+    assert [%{"record" => "UL-1"}] =
+             rule_rows(c, "one_status_change_per_change", %{"stamp" => "2026-12-03T00:00:00.000000001Z"})
   end
 end
