@@ -1,5 +1,7 @@
-# Proposal: the term Lineage (draft)
+# Proposal: the term Lineage (withdrawn)
 
+
+Withdrawn, 2026-12-05: the record keeper decided there is no lineage; an edge is moved to the successor when its record is superseded (rework.org line 60, 2026-12-05).
 Draft, 2026-12-04, of one term (record keeper, 2026-12-04, `rework.org` line 60): "An edge points at a record's lineage, not at one version of it ... "Lineage" is not yet a term: the word is a candidate, with the others the drafts need. ... the term goes first, in a proposal of its own". The analysis it rests on is `../edge-lineage/analysis.md` (proposed split, 1).
 
 Nothing here stands: the record is in `ul-lineage.json`, proposed and accepted only on a throwaway store (the dry run is in `../edge-lineage/edge-lineage.md`, where this proposal is replayed before the decision that uses it). `ul-lineage-generator.py` wrote it, checking that its identifier is unused in the standing store and that each record it has an edge to stands. `recs-db check form` of the JSON against the standing store (port 4790) passes: "The change would be applied; nothing was written."
