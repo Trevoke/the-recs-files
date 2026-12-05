@@ -3,22 +3,6 @@ defmodule RecsService.Rules.StatusMoveTest do
 
   alias RecsService.Writer
 
-  defp stamp(n), do: "2026-12-03T00:00:00.00000000#{n}Z"
-
-  defp seed_chain(c, id, statuses) do
-    rows!(c, """
-    CREATE (r:Record:UL {id: '#{id}', kind: 'UL', title: 't', text: 't', recorded_at: datetime('#{stamp(1)}')})
-    """)
-
-    for {status, n} <- Enum.with_index(statuses, 1) do
-      rows!(
-        c,
-        "MATCH (r:Record {id: $id}) CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: $status, at: datetime($at)})",
-        %{"id" => id, "status" => status, "at" => stamp(n)}
-      )
-    end
-  end
-
   test "a proposed record may be accepted or abandoned", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?accepted"))
     {:ok, %{proposal: "TRF-2"}} = propose(w, draft("UL", "?abandoned"))
@@ -43,21 +27,19 @@ defmodule RecsService.Rules.StatusMoveTest do
     assert {:malformed, _} = Writer.apply_change(w, %{"op" => "withdraw", "proposal" => "TRF-1"})
   end
 
-  test "an accepted record may be retired", %{writer: w} do
+  test "an accepted record may be retired", %{writer: w, conn: conn} do
     %{"?term" => "UL-1"} = standing!(w, draft("UL", "?term"))
     assert :ok = retire!(w, "UL-1", "Reason.")
+
+    rows = rows!(conn, "MATCH (:Record {id: $id})-[:STATUS_CHANGE]->(s:StatusChange) RETURN s.status AS status", %{"id" => "UL-1"})
+    assert "Retired" in Enum.map(rows, & &1["status"])
   end
 
   test "refuses accepting a record twice", %{conn: c} do
-    rows!(c, """
-    CREATE (r:Record:UL {id: 'UL-1', kind: 'UL', title: 't', text: 't', recorded_at: datetime('2026-12-03T00:00:00.000000001Z')})
-    CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-12-03T00:00:00.000000001Z')})
-    CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-12-03T00:00:00.000000002Z')})
-    CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-12-03T00:00:00.000000003Z')})
-    """)
+    seed_chain(c, "UL-1", ["Proposed", "Accepted", "Accepted"])
 
     assert [%{"record" => "UL-1", "before" => "Accepted", "status" => "Accepted"}] =
-             rule_rows(c, "status_move", %{"stamp" => "2026-12-03T00:00:00.000000003Z"})
+             rule_rows(c, "status_move", %{"stamp" => stamp(3)})
   end
 
   test "refuses retiring a proposed record", %{conn: c} do

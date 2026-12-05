@@ -128,5 +128,29 @@ defmodule RecsService.RelateCase do
     rows
   end
 
+  def stamp(n), do: "2026-12-03T00:00:00.00000000#{n}Z"
+
+  def seed_record(conn, id, kind, n) do
+    rows!(
+      conn,
+      "CREATE (:Record:#{kind} {id: $id, kind: $kind, title: 't', text: 't', recorded_at: datetime($at)})",
+      %{"id" => id, "kind" => kind, "at" => stamp(n)}
+    )
+  end
+
+  def seed_status(conn, id, status, n, reason \\ nil) do
+    rows!(
+      conn,
+      "MATCH (r:Record {id: $id}) CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: $status, at: datetime($at), reason: $reason})",
+      %{"id" => id, "status" => status, "at" => stamp(n), "reason" => reason}
+    )
+  end
+
+  def seed_chain(conn, id, statuses) do
+    seed_record(conn, id, "UL", 1)
+    for {status, n} <- Enum.with_index(statuses, 1), do: seed_status(conn, id, status, n)
+    :ok
+  end
+
   def broken_rules({:refused, refusals}), do: refusals |> Enum.map(& &1.rule) |> Enum.sort()
 end
