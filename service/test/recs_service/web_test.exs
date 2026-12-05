@@ -20,19 +20,18 @@ defmodule RecsService.WebTest do
     {conn.status, JSON.decode!(conn.resp_body)}
   end
 
-  defp propose_op(id, extra \\ %{}), do: %{"op" => "propose", "record" => record(id, extra)}
+  defp propose_body(kind, handle, extra \\ %{}),
+    do: %{"op" => "propose", "title" => "A proposal", "records" => [draft(kind, handle, extra)]}
 
   test "a record change is applied and answered with its stamp", ctx do
-    assert {200, %{"stamp" => stamp}} =
-             call(ctx, :post, "/changes", %{"ops" => [propose_op("UL-20261015-jvrn")]})
+    assert {200, %{"version" => version}} = call(ctx, :post, "/changes", propose_body("UL", "?term"))
 
-    assert stamp =~ ~r/\.\d{9}Z$/
+    assert version =~ ~r/\.\d{9}Z$/
   end
 
   test "a refused record change names each broken rule", ctx do
-    assert {409,
-            %{"refused" => [%{"rule" => "identifier_form", "rows" => [%{"record" => "UL-bad"}]}]}} =
-             call(ctx, :post, "/changes", %{"ops" => [propose_op("UL-bad")]})
+    assert {409, %{"refused" => [%{"rule" => "referenced_record_exists"}]}} =
+             call(ctx, :post, "/changes", propose_body("UL", "?term", %{"cites" => [%{"to" => "BR-404"}]}))
   end
 
   test "a malformed record change says where", ctx do
@@ -44,54 +43,47 @@ defmodule RecsService.WebTest do
 
   test "a dry run is answered and writes nothing", ctx do
     assert {200, %{"dry_run" => true}} =
-             call(ctx, :post, "/changes", %{
-               "ops" => [propose_op("UL-20261015-jvrn")],
-               "dry_run" => true
-             })
+             call(ctx, :post, "/changes", Map.put(propose_body("UL", "?term"), "dry_run", true))
 
-    assert {404, _} = call(ctx, :get, "/records/UL-20261015-jvrn")
+    assert {404, _} = call(ctx, :get, "/records/UL-1")
   end
 
   test "a record is shown, as of now or as of a stamp", ctx do
-    :ok = standing!(ctx.writer, record("UL-20261015-jvrn", %{"title" => "Term"}))
+    standing!(ctx.writer, draft("UL", "?term", %{"title" => "Term"}))
 
     assert {200,
             %{"record" => %{"title" => "Term"}, "status" => "Accepted", "history" => [first, _]}} =
-             call(ctx, :get, "/records/UL-20261015-jvrn")
+             call(ctx, :get, "/records/UL-1")
 
     assert {200, %{"status" => "Proposed"}} =
              call(
                ctx,
                :get,
-               "/records/UL-20261015-jvrn?as_of=#{URI.encode_www_form(first["at"])}"
+               "/records/UL-1?as_of=#{URI.encode_www_form(first["at"])}"
              )
   end
 
   test "named reads answer by path", ctx do
-    :ok = standing!(ctx.writer, record("UL-20261015-jvrn", %{"title" => "Term"}))
+    standing!(ctx.writer, draft("UL", "?term", %{"title" => "Term"}))
 
-    :ok =
-      standing!(
-        ctx.writer,
-        record("BR-20261128-aaaa", %{"cites" => [%{"to" => "UL-20261015-jvrn", "rel" => "USES"}]})
-      )
+    standing!(ctx.writer, draft("BR", "?rule", %{"cites" => [%{"to" => "UL-1", "rel" => "USES"}]}))
 
-    assert {200, [%{"from" => "BR-20261128-aaaa"}]} =
-             call(ctx, :get, "/records/UL-20261015-jvrn/uses")
+    assert {200, [%{"from" => "BR-1"}]} =
+             call(ctx, :get, "/records/UL-1/uses")
 
-    assert {200, [%{"from" => "BR-20261128-aaaa"}]} =
-             call(ctx, :get, "/records/UL-20261015-jvrn/cited-by")
+    assert {200, [%{"from" => "BR-1"}]} =
+             call(ctx, :get, "/records/UL-1/cited-by")
 
-    assert {200, [%{"to" => "UL-20261015-jvrn"}]} =
-             call(ctx, :get, "/records/BR-20261128-aaaa/cites")
+    assert {200, [%{"to" => "UL-1"}]} =
+             call(ctx, :get, "/records/BR-1/cites")
 
     assert {200, %{"predecessors" => [], "successors" => []}} =
-             call(ctx, :get, "/records/BR-20261128-aaaa/lineage")
+             call(ctx, :get, "/records/BR-1/lineage")
 
-    assert {200, %{"cited" => [%{"id" => "UL-20261015-jvrn"}]}} =
-             call(ctx, :get, "/records/BR-20261128-aaaa/context")
+    assert {200, %{"cited" => [%{"id" => "UL-1"}]}} =
+             call(ctx, :get, "/records/BR-1/context")
 
-    assert {200, [%{"id" => "UL-20261015-jvrn"}]} = call(ctx, :get, "/search?q=term")
+    assert {200, [%{"id" => "UL-1"}]} = call(ctx, :get, "/search?q=term")
     assert {200, []} = call(ctx, :get, "/checks/citations")
   end
 
@@ -115,13 +107,13 @@ defmodule RecsService.WebTest do
   end
 
   test "a projection answers by kind, standing or proposed", ctx do
-    :ok = standing!(ctx.writer, record("UL-20261015-jvrn", %{"title" => "Term"}))
-    {:ok, _} = propose(ctx.writer, record("UL-20261015-3avc", %{"title" => "Category"}))
+    standing!(ctx.writer, draft("UL", "?term", %{"title" => "Term"}))
+    {:ok, _} = propose(ctx.writer, draft("UL", "?category", %{"title" => "Category"}))
 
-    assert {200, [%{"id" => "UL-20261015-jvrn", "title" => "Term"}]} =
+    assert {200, [%{"id" => "UL-1", "title" => "Term"}]} =
              call(ctx, :get, "/projections/UL")
 
-    assert {200, [%{"id" => "UL-20261015-3avc", "title" => "Category"}]} =
+    assert {200, [%{"id" => "UL-2", "title" => "Category"}]} =
              call(ctx, :get, "/projections/UL?proposed=true")
 
     assert {200, []} = call(ctx, :get, "/projections/UL?as_of=2000-01-01T00:00:00Z")

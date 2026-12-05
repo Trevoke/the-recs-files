@@ -1,25 +1,25 @@
 defmodule RecsService.ReadsTest do
   use RecsService.RelateCase, async: false
 
-  alias RecsService.{Reads, Writer}
+  alias RecsService.Reads
 
-  @term "UL-20261015-jvrn"
-  @rule "BR-20261128-aaaa"
-  @uc "UC-20261128-aaaa"
-  @old "F-20261014-bhn8"
-  @new "F-20261027-jtb9"
+  @term "UL-1"
+  @rule "BR-1"
+  @uc "UC-1"
+  @old "F-1"
+  @new "F-2"
 
   defp seed(w) do
-    :ok =
+    %{"?term" => @term} =
       standing!(
         w,
-        record(@term, %{"title" => "Term", "text" => "A word defined within one bounded context."})
+        draft("UL", "?term", %{"title" => "Term", "text" => "A word defined within one bounded context."})
       )
 
-    :ok =
+    %{"?rule" => @rule} =
       standing!(
         w,
-        record(@rule, %{
+        draft("BR", "?rule", %{
           "title" => "A term is defined once",
           "parts" => [
             %{"kind" => "Example", "key" => "1", "text" => "The one where the word is taken"}
@@ -28,10 +28,10 @@ defmodule RecsService.ReadsTest do
         })
       )
 
-    :ok =
+    %{"?uc" => @uc} =
       standing!(
         w,
-        record(@uc, %{
+        draft("UC", "?uc", %{
           "title" => "Rename a term",
           "parts" => [
             %{"kind" => "Step", "key" => "1", "text" => "Record keeper names the term"},
@@ -89,14 +89,14 @@ defmodule RecsService.ReadsTest do
   end
 
   test "search leaves out records that are not standing unless asked", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, record("UL-20261015-3avc", %{"title" => "Category"}))
+    {:ok, _} = propose(w, draft("UL", "?category", %{"title" => "Category"}))
     assert [] == Reads.search(c, "category")
-    assert ["UL-20261015-3avc"] == Enum.map(Reads.search(c, "category", all: true), & &1["id"])
+    assert ["UL-1"] == Enum.map(Reads.search(c, "category", all: true), & &1["id"])
   end
 
   test "lineage gives what a record superseded and what superseded it", %{writer: w, conn: c} do
-    :ok = standing!(w, record(@old))
-    :ok = standing!(w, record(@new, %{"supersedes" => [@old]}))
+    standing!(w, draft("F", "?old"))
+    standing!(w, draft("F", "?new", %{"supersedes" => [@old]}))
 
     assert %{predecessors: [%{"id" => @old}], successors: []} = Reads.lineage(c, @new)
 
@@ -105,10 +105,10 @@ defmodule RecsService.ReadsTest do
   end
 
   test "a read as of a stamp gives the records as they stood then", %{writer: w, conn: c} do
-    :ok = standing!(w, record(@old))
+    standing!(w, draft("F", "?old"))
     {:ok, shown} = Reads.show(c, @old)
     before = List.last(shown.history)["at"]
-    :ok = standing!(w, record(@new, %{"supersedes" => [@old]}))
+    standing!(w, draft("F", "?new", %{"supersedes" => [@old]}))
 
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, @old, as_of: before)
     assert {:ok, %{status: "Superseded"}} = Reads.show(c, @old)
@@ -119,28 +119,28 @@ defmodule RecsService.ReadsTest do
     writer: w,
     conn: c
   } do
-    :ok = standing!(w, record(@new, %{"title" => "Newer"}))
-    :ok = standing!(w, record(@old, %{"title" => "Older"}))
-    :ok = standing!(w, record(@uc))
-    {:ok, _} = propose(w, record("F-20261128-aaaa", %{"title" => "Not yet"}))
+    standing!(w, draft("F", "?old", %{"title" => "Older"}))
+    standing!(w, draft("F", "?new", %{"title" => "Newer"}))
+    standing!(w, draft("UC", "?uc"))
+    {:ok, _} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))
 
     assert [%{"id" => @old, "title" => "Older"}, %{"id" => @new, "title" => "Newer"}] ==
              Reads.projection(c, "F")
   end
 
   test "projection gives the proposed records of a kind when asked", %{writer: w, conn: c} do
-    :ok = standing!(w, record(@old, %{"title" => "Older"}))
-    {:ok, _} = propose(w, record("F-20261128-aaaa", %{"title" => "Not yet"}))
+    standing!(w, draft("F", "?old", %{"title" => "Older"}))
+    {:ok, _} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))
 
-    assert [%{"id" => "F-20261128-aaaa", "title" => "Not yet"}] ==
+    assert [%{"id" => "F-2", "title" => "Not yet"}] ==
              Reads.projection(c, "F", proposed: true)
   end
 
   test "projection as of a stamp gives the records as they stood then", %{writer: w, conn: c} do
-    :ok = standing!(w, record(@old))
+    standing!(w, draft("F", "?old"))
     {:ok, shown} = Reads.show(c, @old)
     before = List.last(shown.history)["at"]
-    :ok = standing!(w, record(@new, %{"supersedes" => [@old]}))
+    standing!(w, draft("F", "?new", %{"supersedes" => [@old]}))
 
     assert [@old] == Enum.map(Reads.projection(c, "F", as_of: before), & &1["id"])
     assert [@new] == Enum.map(Reads.projection(c, "F"), & &1["id"])
@@ -150,58 +150,56 @@ defmodule RecsService.ReadsTest do
     writer: w,
     conn: c
   } do
-    :ok = standing!(w, record(@old))
-    :ok = standing!(w, record(@uc, %{"cites" => [%{"to" => @old}]}))
-    :ok = standing!(w, record(@new, %{"supersedes" => [@old]}))
+    standing!(w, draft("F", "?old"))
+    standing!(w, draft("UC", "?uc", %{"cites" => [%{"to" => @old}]}))
+    standing!(w, draft("F", "?new", %{"supersedes" => [@old]}))
 
     assert [%{"from" => @uc, "to" => @old, "status" => "Superseded", "successors" => [@new]}] =
              Reads.check_citations(c)
   end
 
   describe "check_citations on a use of a term" do
-    @t1 "UL-20261101-aaaa"
-    @t2 "UL-20261102-aaaa"
-    @t3 "UL-20261103-aaaa"
+    @t1 "UL-1"
+    @t2 "UL-2"
 
     test "a use of a superseded term with a standing successor is stale", %{writer: w, conn: c} do
-      :ok = standing!(w, record(@t1))
-      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
-      :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
+      standing!(w, draft("UL", "?t1"))
+      standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
+      standing!(w, draft("UL", "?t2", %{"supersedes" => [@t1]}))
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES", "status" => "Superseded"}] =
                Reads.check_citations(c)
     end
 
     test "a use of a term superseded twice is stale", %{writer: w, conn: c} do
-      :ok = standing!(w, record(@t1))
-      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
-      :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
-      :ok = standing!(w, record(@t3, %{"supersedes" => [@t2]}))
+      standing!(w, draft("UL", "?t1"))
+      standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
+      standing!(w, draft("UL", "?t2", %{"supersedes" => [@t1]}))
+      standing!(w, draft("UL", "?t3", %{"supersedes" => [@t2]}))
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
     end
 
     test "a use of a term whose successor is retired is stale", %{writer: w, conn: c} do
-      :ok = standing!(w, record(@t1))
-      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
-      :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
+      standing!(w, draft("UL", "?t1"))
+      standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
+      standing!(w, draft("UL", "?t2", %{"supersedes" => [@t1]}))
 
-      {:ok, _} =
-        Writer.apply_change(w, [%{"op" => "retire", "id" => @t2, "reason" => "no longer needed"}])
+      :ok = retire!(w, @t2, "no longer needed")
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
     end
 
     test "a citation of a superseded term is still stale", %{writer: w, conn: c} do
-      :ok = standing!(w, record(@t1))
-      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "CITES"}]}))
-      :ok = standing!(w, record(@t2, %{"supersedes" => [@t1]}))
+      standing!(w, draft("UL", "?t1"))
+      standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "CITES"}]}))
+      standing!(w, draft("UL", "?t2", %{"supersedes" => [@t1]}))
       assert [%{"from" => @rule, "to" => @t1, "rel" => "CITES"}] = Reads.check_citations(c)
     end
 
     test "a use of a proposed term is stale as before", %{writer: w, conn: c} do
-      {:ok, _} = propose(w, record(@t1))
-      :ok = standing!(w, record(@rule, %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
+      {:ok, _} = propose(w, draft("UL", "?t1"))
+      standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
       assert [%{"to" => @t1, "status" => "Proposed"}] = Reads.check_citations(c)
     end
   end
@@ -230,6 +228,5 @@ defmodule RecsService.ReadsTest do
     assert {:ok, _} = Reads.read(c, "CREATE (:Record {id:'X'}) RETURN 1 AS one")
     assert [%{"n" => 3}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
     assert {:error, _} = Reads.read(c, "THIS IS NOT CYPHER")
-    _ = Writer
   end
 end
