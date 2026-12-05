@@ -65,4 +65,39 @@ defmodule RecsService.ProposalsTest do
 
     assert {:ok, %{proposal: "TRF-1", ids: %{"?b" => "UL-1"}}} = make(w, [draft("UL", "?b")])
   end
+
+  defp agree(w, p), do: Writer.apply_change(w, %{"op" => "agree", "proposal" => p})
+
+  defp statuses(c, id),
+    do: rows!(c, "MATCH (n {id: $id})-[:STATUS_CHANGE]->(s) RETURN s.status AS status, toString(s.at) AS at ORDER BY s.at", %{"id" => id})
+
+  test "agreeing accepts the proposal and every record it proposes, at one version", %{writer: w, conn: c} do
+    {:ok, _} = make(w, [draft("UL", "?a"), draft("BR", "?b")])
+    assert {:ok, %{version: v, proposal: "TRF-1", title: "Define a quote"}} = agree(w, "TRF-1")
+
+    for id <- ["TRF-1", "UL-1", "BR-1"] do
+      assert %{"status" => "Accepted", "at" => at} = List.last(statuses(c, id))
+      assert RecsService.Stamp.nine(at) == v
+    end
+  end
+
+  test "agreeing supersedes what the proposal's records supersede", %{writer: w, conn: c} do
+    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    {:ok, _} = make(w, [draft("ADR", "?n", %{"supersedes" => ["ADR-20261015-aaaa"]})])
+    {:ok, %{version: v}} = agree(w, "TRF-1")
+    assert %{"status" => "Superseded", "at" => at} = List.last(statuses(c, "ADR-20261015-aaaa"))
+    assert RecsService.Stamp.nine(at) == v
+  end
+
+  test "agreeing retires what the proposal retires, with the reason", %{writer: w, conn: c} do
+    :ok = standing!(w, record("ADR-20261015-aaaa"))
+    {:ok, _} = make(w, [], [%{"id" => "ADR-20261015-aaaa", "reason" => "No longer holds."}], "Stop it")
+    {:ok, _} = agree(w, "TRF-1")
+    assert {:ok, %{status: "Retired", history: history}} = Reads.show(c, "ADR-20261015-aaaa")
+    assert %{"status" => "Retired", "reason" => "No longer holds."} = List.last(history)
+  end
+
+  test "agreeing to a proposal that does not exist names it", %{writer: w} do
+    assert {:refused, [%{rule: "referenced_record_exists", rows: [%{"referenced" => "TRF-9"}]}]} = agree(w, "TRF-9")
+  end
 end

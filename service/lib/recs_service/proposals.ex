@@ -24,6 +24,83 @@ defmodule RecsService.Proposals do
     }
   end
 
+  @before """
+  CALL (r) {
+    OPTIONAL MATCH (r)-[:STATUS_CHANGE]->(x:StatusChange)
+    WHERE x.at < datetime($t)
+    RETURN x.status AS before
+    ORDER BY x.at DESC
+    LIMIT 1
+  }
+  """
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UC-20261205-h9yd §5: Agree to a proposal
+  def write(tx, %{op: :agree, proposal: id}, version) do
+    title = close(tx, id, "Accepted", version)
+
+    accepted =
+      Relate.query!(
+        tx,
+        """
+        MATCH (:Proposal {id: $id})-[:PROPOSES]->(r:Record)
+        #{@before}
+        WITH r, before WHERE before = 'Proposed'
+        CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime($t)})
+        RETURN r.id AS id ORDER BY id
+        """,
+        %{id: id, t: version}
+      )
+      |> Enum.map(& &1["id"])
+
+    RecordWrites.supersede(tx, accepted, version)
+
+    retires =
+      Relate.query!(
+        tx,
+        """
+        MATCH (:Proposal {id: $id})-[e:RETIRES]->(r:Record)
+        #{@before}
+        WITH r, e, before
+        FOREACH (_ IN CASE WHEN before = 'Accepted' THEN [1] ELSE [] END |
+          CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Retired', at: datetime($t), reason: e.reason}))
+        RETURN r.id AS id, e.reason AS reason ORDER BY id
+        """,
+        %{id: id, t: version}
+      )
+
+    supersedes =
+      Relate.query!(
+        tx,
+        """
+        UNWIND $ids AS nid
+        MATCH (n:Record {id: nid})-[:SUPERSEDES]->(o:Record)
+        RETURN n.id AS new, o.id AS old
+        """,
+        %{ids: accepted}
+      )
+
+    %{
+      answer: %{proposal: id, title: title, ids: %{}, abandoned: []},
+      params: params(id, "agree", [], [], [], retires, supersedes)
+    }
+  end
+
+  defp close(tx, id, status, version) do
+    case Relate.query!(
+           tx,
+           """
+           MATCH (p:Proposal {id: $id})
+           CREATE (p)-[:STATUS_CHANGE]->(:StatusChange {status: $status, at: datetime($t)})
+           RETURN p.title AS title
+           """,
+           %{id: id, status: status, t: version}
+         ) do
+      [%{"title" => title}] -> title
+      [] -> nil
+    end
+  end
+
   # ADR-20261204-2p6t §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws
   defp draw(tx, records) do
     for r <- records, r["handle"] != nil, into: %{},
