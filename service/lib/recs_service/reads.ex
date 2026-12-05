@@ -281,7 +281,7 @@ defmodule RecsService.Reads do
         MATCH (:Proposal {id: $id})-[:STATUS_CHANGE]->(a:StatusChange {status: 'Accepted'})
         MATCH (o:Record)-[:STATUS_CHANGE]->(s:StatusChange)
         WHERE s.at = a.at AND s.status IN ['Superseded', 'Retired']
-        RETURN o.id AS id, o.title AS title, s.status AS status, toString(a.at) AS version
+        RETURN o.id AS id, o.title AS title, s.status AS status
         ORDER BY #{Ordering.cypher("id")}
         """,
         %{id: proposal}
@@ -291,21 +291,6 @@ defmodule RecsService.Reads do
       records =
         cited_by(conn, o["id"])
         |> Enum.map(&%{"id" => &1["from"], "title" => &1["title"], "rel" => &1["rel"], "part" => &1["part"]})
-
-      successors =
-        rows(
-          conn,
-          """
-          MATCH (n:Record)-[:SUPERSEDES]->(:Record {id: $id})
-          WHERE EXISTS {
-            MATCH (n)-[:STATUS_CHANGE]->(y:StatusChange {status: 'Accepted'})
-            WHERE y.at < datetime($version)
-          }
-          RETURN n.id AS id, n.title AS title, 'SUPERSEDES' AS rel, null AS part
-          ORDER BY #{Ordering.cypher("id")}
-          """,
-          %{id: o["id"], version: o["version"]}
-        )
 
       proposals =
         rows(
@@ -324,7 +309,7 @@ defmodule RecsService.Reads do
           %{id: o["id"], rels: @citing}
         )
 
-      Map.merge(Map.delete(o, "version"), %{"records" => records ++ successors, "proposals" => proposals})
+      Map.merge(o, %{"records" => records, "proposals" => proposals})
     end)
   end
 

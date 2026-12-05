@@ -175,7 +175,7 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Superseded", "records" => records, "proposals" => [%{"id" => ^other, "title" => "Other"}]}]}} =
              agree(w, p)
 
-    assert %{"id" => "UC-1", "part" => "3", "rel" => "CITES"} in Enum.map(records, &Map.take(&1, ["id", "part", "rel"]))
+    assert [%{"id" => "UC-1", "part" => "3", "rel" => "CITES"}] == Enum.map(records, &Map.take(&1, ["id", "part", "rel"]))
   end
 
   test "an agreement answers each use case that calls what it superseded", %{writer: w} do
@@ -216,5 +216,22 @@ defmodule RecsService.ProposalsTest do
     _ = standing!(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1"}]}))
     {:ok, %{proposal: p}} = propose(w, [], retires: [%{"id" => "BR-1", "reason" => "Gone."}], title: "Retire")
     assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Retired", "records" => [%{"id" => "UC-1"}]}]}} = agree(w, p)
+  end
+
+  test "an agreement answers each open proposal that would retire what it retired", %{writer: w} do
+    _ = standing!(w, draft("BR", "?old"))
+    {:ok, %{proposal: first}} = propose(w, [], retires: [%{"id" => "BR-1", "reason" => "One."}], title: "First")
+    {:ok, %{proposal: second}} = propose(w, [], retires: [%{"id" => "BR-1", "reason" => "Two."}], title: "Second")
+
+    assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Retired", "records" => [], "proposals" => [%{"id" => ^second, "title" => "Second"}]}]}} =
+             agree(w, first)
+  end
+
+  test "an agreement answers its withdrawn records in identifier order", %{writer: w} do
+    _ = standing!(w, draft("BR", "?a"))
+    _ = standing!(w, draft("BR", "?b"))
+    {:ok, %{proposal: p}} = propose(w, draft("BR", "?new", %{"supersedes" => ["BR-2", "BR-1"]}))
+
+    assert {:ok, %{attention: [%{"id" => "BR-1"}, %{"id" => "BR-2"}]}} = agree(w, p)
   end
 end
