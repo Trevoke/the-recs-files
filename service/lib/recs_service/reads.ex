@@ -313,6 +313,65 @@ defmodule RecsService.Reads do
     end)
   end
 
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  def proposals(conn) do
+    rows(
+      conn,
+      """
+      MATCH (p:Proposal)
+      CALL (p) { OPTIONAL MATCH (p)-[:STATUS_CHANGE]->(s:StatusChange) RETURN count(s) AS closed }
+      WITH p WHERE closed = 0
+      OPTIONAL MATCH (p)-[:PROPOSES]->(r:Record)
+      #{status_of("r", "rs")}
+      WITH p, count(CASE WHEN rs = 'Proposed' THEN r END) AS records
+      OPTIONAL MATCH (p)-[:RETIRES]->(o:Record)
+      RETURN p.id AS id, p.title AS title, records, count(o) AS retires
+      ORDER BY #{Ordering.cypher("p.id")}
+      """,
+      %{p: @end_of_time}
+    )
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  def proposal(conn, id, opts \\ []) do
+    case rows(conn, "MATCH (p:Proposal {id: $id}) RETURN p.id AS id, p.title AS title, toString(p.recorded_at) AS recorded_at", %{id: id}) do
+      [] ->
+        :not_found
+
+      [p] ->
+        history =
+          rows(conn, "MATCH (:Proposal {id: $id})-[:STATUS_CHANGE]->(s) RETURN s.status AS status, toString(s.at) AS at ORDER BY s.at", %{id: id})
+          |> Enum.map(&Map.update!(&1, "at", fn at -> Stamp.nine(at) end))
+
+        records =
+          rows(
+            conn,
+            """
+            MATCH (:Proposal {id: $id})-[:PROPOSES]->(r:Record)
+            #{status_of("r", "status")}
+            RETURN r.id AS id, r.title AS title, r.kind AS kind, status
+            ORDER BY #{Ordering.cypher("id")}
+            """,
+            %{id: id, p: @end_of_time}
+          )
+
+        records =
+          if Keyword.get(opts, :text, false),
+            do: Enum.map(records, fn r -> {:ok, s} = show(conn, r["id"]); Map.merge(r, %{"text" => s.record["text"], "parts" => s.parts, "cites" => s.cites}) end),
+            else: records
+
+        retires =
+          rows(conn, "MATCH (:Proposal {id: $id})-[e:RETIRES]->(o:Record) RETURN o.id AS id, o.title AS title, e.reason AS reason ORDER BY #{Ordering.cypher("id")}", %{id: id})
+
+        last = List.last(history)
+
+        {:ok,
+         p
+         |> Map.update!("recorded_at", &Stamp.nine/1)
+         |> Map.merge(%{"status" => last && last["status"], "history" => history, "records" => records, "retires" => retires})}
+    end
+  end
+
   def read(conn, cypher, params \\ %{}) do
     case Relate.transaction(conn, fn tx ->
            Relate.rollback(tx, {:rows, Relate.query!(tx, cypher, params)})

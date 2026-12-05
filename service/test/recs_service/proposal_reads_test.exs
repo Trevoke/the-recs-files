@@ -1,0 +1,37 @@
+defmodule RecsService.ProposalReadsTest do
+  use RecsService.RelateCase, async: false
+  import Plug.Test
+
+  alias RecsService.{Reads, Web}
+
+  defp get(ctx, path) do
+    conn = Web.call(conn(:get, path), Web.init(writer: ctx.writer, relate: ctx.conn))
+    {conn.status, JSON.decode!(conn.resp_body)}
+  end
+
+  test "the open proposals, each with how many records it proposes and retires", %{writer: w, conn: c} do
+    _ = standing!(w, draft("ADR", "?http"))
+    {:ok, _} = propose(w, [draft("UL", "?a"), draft("UL", "?b")], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
+    assert [%{"id" => "TRF-2", "title" => "Define a quote", "records" => 2, "retires" => 1}] = Reads.proposals(c)
+  end
+
+  test "one proposal: its status, its records by record name, its retirements with reasons", %{writer: w, conn: c} do
+    _ = standing!(w, draft("ADR", "?http"))
+    {:ok, _} = propose(w, draft("UL", "?a", %{"title" => "Quote"}), retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
+
+    assert {:ok, %{"id" => "TRF-2", "title" => "Define a quote", "status" => nil,
+                   "records" => [%{"id" => "UL-1", "title" => "Quote", "status" => "Proposed"}],
+                   "retires" => [%{"id" => "ADR-1", "reason" => "Gone."}]}} = Reads.proposal(c, "TRF-2")
+  end
+
+  test "one proposal with each record's text, for review", %{writer: w, conn: c} do
+    {:ok, _} = propose(w, draft("UL", "?a", %{"text" => "A price offered."}))
+    assert {:ok, %{"records" => [%{"id" => "UL-1", "text" => "A price offered.", "parts" => [], "cites" => []}]}} = Reads.proposal(c, "TRF-1", text: true)
+  end
+
+  test "a read of proposals as of a version is refused, and so is the proposed projection's", ctx do
+    assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/proposals?as_of=2026-12-01T00:00:00.000000000Z")
+    assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/proposals/TRF-1?as_of=2026-12-01T00:00:00.000000000Z")
+    assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/projections/UL?proposed=true&as_of=2026-12-01T00:00:00.000000000Z")
+  end
+end

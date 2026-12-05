@@ -80,12 +80,39 @@ defmodule RecsService.Web do
     end
   end
 
-  defp route(conn, "GET", ["projections", kind], o) do
-    if kind in RecsService.Change.kinds() do
-      proposed = conn.query_params["proposed"] in ~w(1 true)
-      reply(conn, 200, Reads.projection(o.relate, kind, [proposed: proposed] ++ read_opts(conn)))
+  @now_only %{"error" => "proposals are read only as they are now"}
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  defp route(conn, "GET", ["proposals"], o) do
+    if conn.query_params["as_of"],
+      do: reply(conn, 400, @now_only),
+      else: reply(conn, 200, Reads.proposals(o.relate))
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  defp route(conn, "GET", ["proposals", id], o) do
+    if conn.query_params["as_of"] do
+      reply(conn, 400, @now_only)
     else
-      reply(conn, 404, %{"error" => "no projection of kind #{kind}"})
+      case Reads.proposal(o.relate, id, text: conn.query_params["text"] in ~w(1 true)) do
+        {:ok, p} -> reply(conn, 200, p)
+        :not_found -> reply(conn, 404, %{"error" => "no proposal #{id}"})
+      end
+    end
+  end
+
+  defp route(conn, "GET", ["projections", kind], o) do
+    proposed = conn.query_params["proposed"] in ~w(1 true)
+
+    cond do
+      kind not in RecsService.Change.kinds() ->
+        reply(conn, 404, %{"error" => "no projection of kind #{kind}"})
+
+      proposed and conn.query_params["as_of"] ->
+        reply(conn, 400, @now_only)
+
+      true ->
+        reply(conn, 200, Reads.projection(o.relate, kind, [proposed: proposed] ++ read_opts(conn)))
     end
   end
 
