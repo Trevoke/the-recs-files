@@ -1,10 +1,10 @@
 defmodule RecsService.Rules.RetirementGivesReasonTest do
   use RecsService.RelateCase, async: false
 
-  test "refuses a retirement with no reason", %{conn: c} do
-    seed_chain(c, "UL-1", ["Proposed", "Accepted"])
-    seed_status(c, "UL-1", "Retired", 3, " ")
+  test "refuses a retirement whose reason is blank", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?http"))
 
-    assert [%{"record" => "UL-1"}] = rule_rows(c, "retirement_gives_reason", %{"stamp" => stamp(3)})
+    assert {:refused, [%{rule: "retirement_gives_reason", rows: [%{"record" => "ADR-1"}]}]} =
+             propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "   "}], title: "Retire it")
   end
 end
