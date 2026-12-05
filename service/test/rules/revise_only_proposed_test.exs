@@ -35,9 +35,10 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
   test "refuses revising a record that does not exist", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?term"))
 
-    assert {:refused, refusals} = revise(w, "TRF-1", %{"records" => [revised("UL-404")]})
-
-    assert %{rows: [%{"record" => "UL-404", "status" => nil}]} =
-             Enum.find(refusals, &(&1.rule == "revise_only_proposed"))
+    assert {:refused,
+            [
+              %{rule: "referenced_record_exists", rows: [%{"record" => "TRF-1", "referenced" => "UL-404"}]},
+              %{rule: "revise_only_proposed", rows: [%{"record" => "UL-404", "status" => nil}]}
+            ]} = revise(w, "TRF-1", %{"records" => [revised("UL-404")]})
   end
 end
