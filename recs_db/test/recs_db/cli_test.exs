@@ -184,10 +184,16 @@ defmodule RecsDb.CLITest do
     assert out =~ "    UL-4: Quote, belongs to it\n"
   end
 
-  # UC-20261205-h9yd §5: Agree to a proposal
   test "a dry-run accept prints that the change would be applied" do
     {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, %{"dry_run" => true}}}]))
     assert out == "The change would be applied; nothing was written.\n"
+  end
+
+  # UC-20261205-h9yd §5b1: Agree to a proposal
+  test "a refused accept prints the rule that refused it and what it found" do
+    refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
+    {1, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {409, refused}}]))
+    assert out == "The service refused the change:\n  a_proposal_is_accepted_or_abandoned_once\n    proposal: TRF-14, status: Abandoned\n"
   end
 
   # UC-20261204-h6dt §2: Abandon a proposal
