@@ -1,4 +1,4 @@
-# Proposal: an edge that says what a record rests on reads the lineage of the record it names (superseded draft) (superseded draft)
+# Proposal: an edge that says what a record rests on reads the lineage of the record it names (superseded draft)
 
 Draft, 2026-12-04, of one decision with its consequences (record keeper, 2026-12-04, `rework.org` line 60, commits e585988, b1f3bc2, 958e7e8, c172288, 10df538, d305041, 80dffa6): "An edge points at a record's lineage, not at one version of it ... The decision and its consequences in the use cases and replies are one proposal, drafted under the rule it carries". It uses the term proposed in `../ul-lineage/` (`UL-20261204-ftxh: Lineage`, candidate), which goes first. The impact analysis is `analysis.md`, beside this file.
 
