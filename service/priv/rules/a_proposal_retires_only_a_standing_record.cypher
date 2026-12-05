@@ -10,14 +10,11 @@ CALL (o) {
 }
 WITH o, status, at, reason WHERE status IS NULL OR status <> 'Accepted'
 OPTIONAL MATCH (n:Record)-[:SUPERSEDES]->(o)
-CALL (n) {
-  OPTIONAL MATCH (n)-[:STATUS_CHANGE]->(y:StatusChange)
+WHERE EXISTS {
+  MATCH (n)-[:STATUS_CHANGE]->(y:StatusChange {status: 'Accepted'})
   WHERE y.at < datetime($version)
-  RETURN y.status AS successor_status
-  ORDER BY y.at DESC
-  LIMIT 1
 }
-WITH o, status, at, reason, CASE WHEN successor_status = 'Accepted' THEN n.id END AS successor
+WITH o, status, at, reason, n.id AS successor
 RETURN $proposal AS proposal, o.id AS retired, status, toString(at) AS version, reason,
        [s IN collect(successor) WHERE s IS NOT NULL] AS successors
 ORDER BY split(retired, '-')[0], toInteger(split(retired, '-')[1])

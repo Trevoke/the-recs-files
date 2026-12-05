@@ -22,8 +22,18 @@ defmodule RecsService.Rules.AProposalRetiresOnlyAStandingRecordTest do
   test "Mara's successor accepted first: Ola's retirement is refused, naming the successor", %{writer: w} do
     _ = standing!(w, draft("ADR", "?http"))
     {:ok, %{proposal: ola}} = propose(w, [], retiring("ADR-1"))
-    _ = standing!(w, draft("ADR", "?mara", %{"supersedes" => ["ADR-1"]}))
+    {:ok, %{proposal: mara}} = propose(w, draft("ADR", "?mara", %{"supersedes" => ["ADR-1"]}))
+    {:ok, %{version: v}} = agree(w, mara)
 
-    assert {:refused, [%{rule: @rule, rows: [%{"status" => "Superseded", "successors" => ["ADR-2"]}]}]} = agree(w, ola)
+    assert {:refused, [%{rule: @rule, rows: [%{"status" => "Superseded", "version" => ^v, "successors" => ["ADR-2"]}]}]} = agree(w, ola)
+  end
+
+  test "a successor itself superseded since still counts as the successor", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?http"))
+    _ = standing!(w, draft("ADR", "?mara", %{"supersedes" => ["ADR-1"]}))
+    _ = standing!(w, draft("ADR", "?next", %{"supersedes" => ["ADR-2"]}))
+
+    assert {:refused, [%{rule: @rule, rows: [%{"retired" => "ADR-1", "status" => "Superseded", "successors" => ["ADR-2"]}]}]} =
+             propose(w, [], retiring("ADR-1"))
   end
 end

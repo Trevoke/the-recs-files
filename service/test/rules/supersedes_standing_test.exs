@@ -73,4 +73,14 @@ defmodule RecsService.Rules.SupersedesStandingTest do
     assert %{rows: [%{"superseded" => "ADR-1", "status" => "Retired", "reason" => "Every service is reached over MCP."}]} =
              Enum.find(refusals, &(&1.rule == "supersedes_standing"))
   end
+
+  test "a successor itself superseded since still counts as the successor", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?http"))
+    _ = standing!(w, draft("ADR", "?mara", %{"supersedes" => ["ADR-1"]}))
+    _ = standing!(w, draft("ADR", "?next", %{"supersedes" => ["ADR-2"]}))
+
+    assert {:refused, refusals} = propose(w, draft("ADR", "?ola", %{"supersedes" => ["ADR-1"]}))
+    assert %{rows: [%{"superseded" => "ADR-1", "status" => "Superseded", "successors" => ["ADR-2"]}]} =
+             Enum.find(refusals, &(&1.rule == "supersedes_standing"))
+  end
 end
