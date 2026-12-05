@@ -63,4 +63,14 @@ defmodule RecsService.Rules.SupersedesStandingTest do
 
     assert before == rows!(conn, "MATCH (n) RETURN count(n) AS n")
   end
+
+  test "Mara's retirement agreed first: Ola's successor is refused at agreement, naming the retirement and its reason", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?http"))
+    {:ok, %{proposal: ola}} = propose(w, draft("ADR", "?ola", %{"supersedes" => ["ADR-1"]}))
+    :ok = retire!(w, "ADR-1", "Every service is reached over MCP.")
+
+    assert {:refused, refusals} = agree(w, ola)
+    assert %{rows: [%{"superseded" => "ADR-1", "status" => "Retired", "reason" => "Every service is reached over MCP."}]} =
+             Enum.find(refusals, &(&1.rule == "supersedes_standing"))
+  end
 end
