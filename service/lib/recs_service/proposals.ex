@@ -24,7 +24,7 @@ defmodule RecsService.Proposals do
     }
   end
 
-  # UC-20261205-75td §4: Revise a proposal
+  # UC-20261205-75td §4, §4c: Revise a proposal
   def write(tx, %{op: :revise, proposal: id} = c, version) do
     {added, replaced} = Enum.split_with(c.records, &(&1["handle"] != nil))
     ids = draw(tx, added)
