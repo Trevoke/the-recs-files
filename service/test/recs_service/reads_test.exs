@@ -226,7 +226,9 @@ defmodule RecsService.ReadsTest do
 
     test "a use of a proposed term is stale as before", %{writer: w, conn: c} do
       {:ok, _} = propose(w, draft("UL", "?t1"))
-      standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
+      seed_record(c, @rule, "BR", 8)
+      seed_status(c, @rule, "Accepted", 9)
+      rows!(c, "MATCH (a:Record {id: $a}), (b:Record {id: $b}) CREATE (a)-[:USES {sections: []}]->(b)", %{"a" => @rule, "b" => @t1})
       assert [%{"to" => @t1, "status" => "Proposed"}] = Reads.check_citations(c)
     end
   end
