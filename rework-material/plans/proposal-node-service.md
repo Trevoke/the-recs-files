@@ -2,7 +2,7 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use recs-executing-plans (or recs-subagent-driven-development) to implement this plan task-by-task.
 
-**Goal:** Hold each proposal as a node the service numbers and agrees to whole, number every record from a sequence of its kind, send each record change as its smallest unique representation, and migrate the standing store once onto that shape.
+**Goal:** Hold each proposal as a node the service numbers and agrees to whole, number every record from a sequence of its kind, send each record change as its smallest unique representation, and migrate the standing store once onto that shape. Extended on 2026-12-05 (Part 5b, Tasks 57 and 58): a proposal holds each edge it moves, its agreement moves them in place and keeps a node for each move, the reads as of a version undo later moves, and the migration moves the 37 edges of `rework-material/drafts/edge-move/moves.json` at the version that accepted their proposal.
 
 **Architecture:** The service keeps one writer (`RecsService.Writer`) applying one record change at a time under one version. A record change becomes one proposal operation (`propose`, `revise`, `agree`, `abandon`) written by a new module, `RecsService.Proposals`, over the record writes moved out of the writer into `RecsService.RecordWrites`; numbers come from `Sequence` nodes drawn in the change's transaction; each write rule stays a named Cypher statement in `service/priv/rules/`. recs-db sends those operations and prints identifiers, titles, versions and refusals. A mix task, `recs.migrate`, renumbers the store in place, writes the past proposals at their own versions outside the clock node, and links every standing term to its bounded context, in one transaction.
 
@@ -45,6 +45,7 @@ Use them exactly, in code, tests and commit messages. Coin nothing; where a task
 - The records database at `/home/stag/.local/share/recs/store`, and the service running on port 4790 against it, until Task 42, which the foreman runs with the record keeper's go. No task before Task 42 restarts that service on this plan's code, and no record change is written to that store between the start of this plan and Task 42: a proposal written by the new code would create `Sequence` nodes, and the migration refuses a store that has them.
 - `rework.org`, `docs/`, `AGENTS.md`, `CONTRIBUTING.md`, `skills/`, `.claude/skills/`, `evals/`.
 - `rework-material/drafts/proposal-node/` and `rework-material/drafts/service/proposal-node-design.md`.
+- `rework-material/drafts/edge-move/`, `moves.json` included.
 
 No record is written by an executor. Tasks 1, 2 and 40 are the foreman's, through `recs-writing-records`, at the record keeper's direction. If any task seems to require changing a record, STOP and raise it with the record keeper. The plan does not proceed around it.
 
@@ -77,8 +78,9 @@ Some tasks wait on the record keeper. Each gated task says so in its heading; do
 - **Gate B — the bounded-context rules in the records.** "A term is never linked to two bounded contexts" and "a term that belongs to no bounded context is refused" are decided in `rework.org` (2026-12-02) and held by no record; `a_term_belongs_to_one_bounded_context.cypher` (43a620b) was built without one. Task 2 drafts the record. Task 43 waits on it.
 - **Gate C — the titles of the migrated proposals.** `A proposal has a title` holds for the 84 proposals the migration writes; no record gives their titles. Task 40 brings candidate titles to the record keeper; Task 42 waits on their agreement.
 - **Gate D — the record keeper's go for the real migration** (Task 42), after the dry run (Task 41) is shown to them.
+- **Gates E and F** — the text of an imports edge that moves (Task 56), and a held move of an edge of a record that no longer stands at the agreement (Task 50); see "The move of an edge (extension of 2026-12-05)". Gate A is open.
 
-Order: Parts 1–4 in sequence, but for Tasks 23 and 24; Tasks 30–33 after Task 29; Tasks 37–39 after Task 29; Tasks 40–42 after Task 39. Tasks 34–36 may land before or after Task 42, whenever Gate A opens; until then recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Task 43 comes after Task 42, in a worktree of its own. Tasks 23 and 24 are written in Part 3 with the other write rules and land after Task 43, in its worktree: the standing records break both rules until the migration's edit list is applied, and features and user workflows break them after it (Part 3, "What breaks the two rules").
+Order: Parts 1–4 in sequence, but for Tasks 23 and 24; Tasks 30–33 after Task 29; Tasks 37–39 after Task 29; Tasks 40–42 after Task 39. Tasks 34–36 may land before or after Task 42, whenever Gate A opens; until then recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Task 43 comes after Task 42, in a worktree of its own. Tasks 23 and 24 are written in Part 3 with the other write rules and land after Task 43, in its worktree: the standing records break both rules until the migration's edit list is applied, and features and user workflows break them after it (Part 3, "What breaks the two rules"). Part 5b (Tasks 44–55) after Task 36 and before Task 37, in order but for Tasks 50 and 56, which wait on Gates F and E; Task 57 after Task 39; Task 58 runs inside Tasks 41 and 42.
 
 ## Settled by the record keeper
 
@@ -90,6 +92,69 @@ The plan's two questions are answered in `rework.org` (2026-12-02, commits c3e3a
 So the service only refuses a term with no bounded context (Task 43), switched on once the migration has linked every standing term. It never links a term to a bounded context and never writes Core domain.
 
 The service refuses a proposal whose records break `A record has edges only to its own category and the categories its category points to` or `No chain of edges leads back to the record it starts from`, naming the rule and the edge, and checks only the proposal's records, never the whole store (`rework.org`, record keeper, 2026-12-03, over reporting the break at review). Tasks 23 and 24 build them so.
+
+## The move of an edge (extension of 2026-12-05)
+
+This plan is extended, rather than followed by a second plan, because the move of an edge lands inside three things it already builds, and must land before the last of them:
+
+- the proposal operations (Tasks 5, 8, 11): a proposal holds each edge it moves (`DD-20261205-4a3p §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves`), and the service refuses a member it does not read (`IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves`), so `moves` is parsed beside `records` and `retires`;
+- the agreement (Task 9): the move is made "at the version that accepts the proposal" (`ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place`), in the agreement's one record change (`UC-20261205-h9yd: Agree to a proposal`, success guarantee);
+- the migration (Tasks 37–42): the 37 edges of `rework-material/drafts/edge-move/moves.json` belong to a proposal already accepted on the standing store (proposed at 2026-12-05T22:11:10.013638978Z, accepted at 2026-12-05T22:11:12.719318239Z, `rework-material/todo.md`). The migration writes that proposal as a node "at their original versions and outside the clock node" (`ADR-20261205-w0s5 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions`), and its moves are made at its accepting version (`ADR-20261205-rpn5 §Decision`). Nothing writes to the standing store before Task 42 ("Do Not Modify"), and after it a version comes only through the clock node (`ADR-20261205-w0s5 §Consequences`), so a pass after the migration would move the 37 edges at a version that accepted nothing. The one-time pass is therefore part of the migration's one transaction (Task 57), built on the agreement's move (Task 49), and checked last (Task 58).
+
+A second plan run after this one would find the migration done without the moves, and no version left to make them at.
+
+### Reading List for Part 5b, Task 57 and Task 58
+
+Read with `cd recs_db && ./recs-db show ID`, in this order:
+
+1. `ADR-20261205-rpn5 §Decision, §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place` — which edges move, when, to what, and which never move.
+2. `ADR-20261205-70qm §Decision, §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge` — the node for each move, and a read as of a point undoing each later move, latest first.
+3. `ADR-20261205-s1v8 §Consequences: Every change to what an accepted record says supersedes it` — an accepted record's status, and where its edges point, with its text where it cites them, are all that change.
+4. `ADR-20261205-fpbt §Decision, §Consequences: A record's text cites each of its edges without the record name of the record it names` and `IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets` — the edge in the text, recs-db filling in the record name, the service rewriting the text where it moves the edge.
+5. `IO-20261203-tjhx: A block is read whole, from its begin line to its end line` — no edge is read inside a block.
+6. `ADR-20261204-15qf §Decision, §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire` — the node; two open proposals acting on one accepted record, the first agreed to wins; proposals read only as they are now.
+7. `DD-20261205-sm8f §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to`; `DD-20261205-4a3p §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves`; `DD-20261204-6wqv: An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports`.
+8. `IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves` — the `moves` member.
+9. `IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves`; `IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes`; `IO-20261205-3y5e: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves`; `IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text`.
+10. `UC-20261205-yjez §1, §2: Send a proposal`; `UC-20261205-75td §4: Revise a proposal`; `UC-20261205-h9yd §5, §5a, §6: Agree to a proposal` and its success guarantee; `UC-20261205-4thk §2, §2b: Validate a proposal against the standing records` (the agent's, not the service's); `UC-20261205-wa17 §8: Find what a proposal changes`.
+11. `UI-20261205-fkzc: The reply that shows a proposal` ("Moved edges") and `UI-20261205-6ae8: The reply that tells the record keeper a proposal lacks a successor or the move of an edge` — the rows the service and recs-db give them.
+12. `BR-20261205-712e §1, §3: An updated edge goes to the successor and sections that carry what its record rests on`; `BR-20261203-5x6q §4, §5: A proposal's records rest only on standing records and on one another`; `BR-20261203-fkvg: No citation joins a missing record or section`.
+13. `UL-20261205-6e7v: Edge`.
+14. `rework.org`, the paragraph from "There is no lineage" to "standing records outside the change keep the word until they next change"; `rework-material/drafts/edge-move/edge-move.md` (accepted), "The edges this proposal moves" and "Dry run".
+
+### Words
+
+Terms this extension touches, beside those of "How to Speak": **Edge** (`UL-20261205-6e7v: Edge`) — what the records database holds from one thing to another: from a record to a record it supersedes, cites, uses, calls or imports; from a term to the bounded context it belongs to; or from a proposal to each record it proposes and each record it would retire; it may name sections of the record it names. Words the accepted records hold, used as they hold them: **move of an edge**, **an edge moves**, never "a move" alone in prose (it already names a status's change); **where the text cites it**; **in double brackets**; `cited` (the grammar rule of `IO-20261205-azj6`); `EdgeMove`, `moves`, `edge`, `successor`, `sections` (`DD-20261205-sm8f`, `IO-20261205-1dbe`); `Move` (the heading word of the proposal, revision and review files); **Moved edges**.
+
+Names in code this extension introduces, each an implementation name built from those words and no term (the record keeper may rename any before Task 45; the report that brought this plan lists them):
+- the label `EdgeMove`, for both nodes below, always matched through its relationship;
+- `(:Proposal)-[:MOVES {order}]->(:EdgeMove)`: a move of an edge the proposal holds, with `record`, `rel`, `from` (the key of the part that holds the edge, or null), `to` and `edge_sections` (the edge as it stands), `successor` (the identifier drawn for the record it moves to) and `sections`;
+- `(:Record)-[:EDGE_MOVE]->(:EdgeMove)`: the node `ADR-20261205-70qm §Decision` keeps for each move of an edge, joined to the record that holds the edge, with the properties above and `at` (the version), `order` (its place among the moves of that version), and three lists of one entry per place the text was rewritten: `keys` (`""` for the record's text, `part:` and a part's key, `field:` and a field's name), `offsets` (where the rewritten edge starts, in the text after the rewrite) and `cited` (the edge as the text cited it before). Added and never changed;
+- the module `RecsService.EdgeMoves` (the pure rewrite and undo), and `recs.migrate`'s flag `--moves`.
+
+Each is a property node joined by a relationship, as `StatusChange` is, and no `Edge`: the write rules and reads that walk `CITES`, `USES`, `CALLS`, `IMPORTS` and `BELONGS_TO` never see them.
+
+### How the plan reads what the records leave to the build
+
+- The edge a move names is found by its record, its kind, the part that holds it, the record it names and its sections compared as sets. A move is held by the proposal as the record keeper read it; the service draws no move of its own and finds none missing: that is the agent's (`UC-20261205-4thk §2, §2b`), and an agreement the record keeper makes anyway (`UC-20261205-h9yd §4a2`) leaves an edge it does not move where it was, for `check citations` and the agreement's answer (Task 25) to show.
+- At proposing, a move whose record does not stand, whose edge the record does not hold, whose record the same proposal supersedes or retires, or whose successor does not supersede the record the edge names is malformed (`DD-20261205-sm8f`: "an edge of a standing record"; `DD-20261205-4a3p §v6`; `ADR-20261205-rpn5 §Decision`: the edges of a withdrawn record are never moved). A move to a section its successor lacks is refused by `cited_section_exists` (`BR-20261203-fkvg`), the move passed to it as a citation.
+- The text is rewritten where it cites the edge: each occurrence in double brackets, outside a block, naming the edge's record with the edge's sections, in the span of the part that holds the edge (or, for an edge the whole record holds, in no span of a part holding its own edge to that record), in the record's text, in that part's text and in a field whose text holds it. Parts and fields are verbatim spans of the record's text (measured 2026-12-05 on `UC-20261205-h9yd`: every part's text is found in the record's text).
+
+### Gates of this extension
+
+- **Gate E — the text of an imports edge.** Task 56 waits on the record keeper's answer (see "Also open").
+- **Gate F — a move of an edge of a record that no longer stands at the agreement.** Task 50 waits on the record keeper's answer to the question the report that brought this plan framed.
+
+Gate A is open: the I/O format spoke Task 1 was to draft stands as `IO-20261205-825k`, `IO-20261205-qk7r`, `IO-20261205-3y5e` and `IO-20261205-5j1p`.
+
+### Also open (one line each; not framed)
+
+- A move of an imports edge: whether the service rewrites `import «…»` inside a data description's Lean block, a block in which no edge is read (`IO-20261205-azj6`, `IO-20261203-tjhx`), as it rewrites an edge in double brackets (Gate E, Task 56).
+- `UC-20261205-h9yd §5a: Agree to a proposal` names only a record the proposal supersedes or retires; Task 50 builds whichever answer Gate F gives for a move of an edge of a record that no longer stands.
+- A record's text cites records its edges do not name, as stored today: `IO-20261205-1dbe` names `DD-20261203-v66m` in its text and none of its edges does; `DD-20261205-4a3p`'s Lean block imports `DD-20261203-hfmb` and `DD-20261203-18ke`, its edges `DD-20261204-6wqv` and four others. It bears on the migration's rewrite of each citation as an edge in double brackets.
+- Part 6 predates `ADR-20261205-w0s5`'s rewrite of citations as edges in double brackets, and Tasks 1–43 cite records superseded on 2026-12-05 (`UC-20261204-hq4t`, `DD-20261204-d1p2`, `IO-20261204-h318`, `IO-20261204-f7p1`, `IO-20261204-fkka`, `IO-20261204-f3ky`, `UI-20261204-jcbd`, `ADR-20261204-19gr`, `UL-20261203-40yg` and more): a repoint of its own, not made here.
+- `search --as-of` matches the text as it stands, not as of the version.
+- A proposal accepted on the standing store before Task 42, on the code from before this plan, moves no edge; its edges are not in `moves.json`, and Task 58's count changes with it.
 
 ## Also open (one line each; not framed)
 
@@ -124,7 +189,7 @@ The service refuses a proposal whose records break `A record has edges only to i
 
 ## Test counts
 
-Service: 126 at the start. recs-db: 27 at the start. Each task gives the count it ends at.
+Service: 126 at the start. recs-db: 27 at the start. Each task gives the count it ends at. With Part 5b in: add 52 to every service Expected from Task 37 on (Task 57 gives its own), and 6 more from Task 43 on; add 1 once Task 50 lands and 2 once Task 56 lands; add 14 to every recs-db Expected after Task 36.
 
 ---
 
@@ -3238,6 +3303,708 @@ EOF
 
 ---
 
+## Part 5b — The move of an edge
+
+Lands after Task 36 and before Task 37, in this plan's worktree, but for Task 50 (waits on Gate F) and Task 56 (waits on Gate E), which land whenever their gate opens, before Task 57 if they can. Read "The move of an edge (extension of 2026-12-05)" first.
+
+The worked case every service test of this part starts from, on a fresh store (a made-up library, as the records' examples are):
+
+```elixir
+  # in RecsService.RelateCase, added by Task 45
+  def library!(writer) do
+    standing!(writer, [
+      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. The library refuses a reserved book.\n",
+                              "parts" => [%{"kind" => "Step", "key" => "4", "text" => "The library refuses a reserved book."}]}),
+      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. A reserved book is refused, as [[?renew §4]] says.\n",
+                               "parts" => [%{"kind" => "Step", "key" => "2", "text" => "A reserved book is refused, as [[?renew §4]] says."}],
+                               "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "2"}]})
+    ])
+  end
+
+  def renew_successor(overrides \\ %{}) do
+    draft("UC", "?renew2", Map.merge(%{"title" => "Renew a loan", "supersedes" => ["UC-1"], "text" => "5. The library refuses a reserved book.\n",
+                                       "parts" => [%{"kind" => "Step", "key" => "5", "text" => "The library refuses a reserved book."}]}, overrides))
+  end
+
+  def return_move(overrides \\ %{}) do
+    Map.merge(%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
+                "successor" => "?renew2", "sections" => ["5"]}, overrides)
+  end
+```
+
+`library!/1` gives `UC-1: Renew a loan` (step 4) and `UC-2: Return a book`, whose step 2 cites `UC-1 §4` in its edges and, in double brackets, in its text, both standing under `TRF-1`. `renew_successor/1` is the draft of `UC-1`'s successor, which refuses a reserved book at its step 5; `return_move/1` the move of `UC-2`'s edge to it.
+
+### Task 44: Parse the edges a proposal moves
+
+**Records:** `IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves` (the `moves` member, its `move` and `edge`, "absent, none", a BELONGS_TO edge with no sections and no from); `DD-20261205-sm8f §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to`; `DD-20261205-4a3p §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves`; `IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes` (a move in a revision names its successor by identifier, or by handle where the revision adds it).
+
+**Files:** Modify `service/lib/recs_service/change.ex`, `service/test/recs_service/change_test.exs`.
+
+**Step 1: Write the failing tests** (append to `RecsService.ChangeTest`)
+
+```elixir
+  defp succ(handle, supersedes), do: Map.merge(draft(handle), %{"kind" => "UC", "supersedes" => supersedes})
+  defp mv(overrides \\ %{}),
+    do: Map.merge(%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "sections" => ["4"], "from" => "2"}, "successor" => "?n", "sections" => ["5"]}, overrides)
+  defp moving(moves, records \\ [succ("?n", ["UC-1"])]),
+    do: Change.parse_op(%{"op" => "propose", "title" => "t", "records" => records, "moves" => moves})
+
+  test "a proposal's moves are parsed in order, the edge's kind CITES where absent" do
+    assert {:ok, %{moves: [%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
+                             "successor" => "?n", "sections" => ["5"]}]}} = moving([mv()])
+  end
+
+  test "a proposal with no moves member moves no edge" do
+    assert {:ok, %{moves: []}} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("?q")]})
+  end
+
+  test "an edge that names a handle is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].edge.to"}]} = moving([mv(%{"edge" => %{"to" => "?n", "sections" => ["4"]}})])
+  end
+
+  test "a supersession is no edge that moves" do
+    assert {:malformed, [%{at: "change.moves[0].edge.rel"}]} = moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "SUPERSEDES"}})])
+  end
+
+  test "an edge moved twice is malformed" do
+    assert {:malformed, [%{at: "change.moves[1]"}]} = moving([mv(), mv(%{"sections" => ["6"]})])
+  end
+
+  test "a move to a record of the proposal that does not supersede the record the edge names is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv()], [succ("?n", ["UC-7"])])
+    assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv(%{"successor" => "?absent"})])
+  end
+
+  test "a BELONGS_TO edge has no sections and no part" do
+    assert {:malformed, [%{at: "change.moves[0].edge"}]} =
+             moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "sections" => ["1"]}})])
+  end
+
+  test "a revision's moves name their successor by identifier or by a handle it adds" do
+    assert {:ok, %{op: :revise, moves: [%{"successor" => "UC-3"}]}} =
+             Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "UC-3"})]})
+  end
+```
+
+**Step 2:** Run: `RECS_RELATE_BIN=$RB mix test test/recs_service/change_test.exs` — Expected: FAIL (no `moves` key; `moves` read as an unknown member).
+
+**Step 3:** In `Change.parse_op/1`, read `moves` for `propose` and `revise` (absent, `[]`): each an object of `record` (an identifier), `edge` (an object of `to`, an identifier; `rel`, one of `CITES`, `USES`, `CALLS`, `IMPORTS`, `BELONGS_TO`, default `CITES`; `sections`, default `[]`; `from`, default `nil`; `BELONGS_TO` with neither `sections` nor `from`), `successor` and `sections` (default `[]`). Each problem at its path, as the other members' are. For `propose`, the successor is a handle that heads one of the records, and that record's `supersedes` holds `edge.to` (`§v6`); for `revise`, it is an identifier or a handle the revision's records add, and `§v6` is checked by the writer against the proposal as revised (Task 46). No two moves share `record` and `edge` (`§v7`), the later one malformed.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 179 tests, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add service/lib/recs_service/change.ex service/test/recs_service/change_test.exs
+git commit -F - <<'EOF'
+Parse the edges a proposal moves
+
+IO-20261205-1dbe: A proposal is sent to the service as one JSON
+object of its title, its records, its retirements and the edges it
+moves, under DD-20261205-sm8f and DD-20261205-4a3p.
+EOF
+```
+
+### Task 45: Make a proposal that holds the edges it moves
+
+**Records:** `DD-20261205-4a3p §v6: A proposal is its title, the records it proposes, the records it would retire and the edges it moves`; `DD-20261205-sm8f: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to`; `ADR-20261205-rpn5 §Decision, §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place` (moved at the acceptance, as the proposal holds it; a withdrawn record's edges never moved); `UC-20261205-yjez §1, §2: Send a proposal`; `BR-20261203-fkvg: No citation joins a missing record or section`; `IO-20261204-gcr3: The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle` (a dry run writes nothing).
+
+**Files:** Modify `service/lib/recs_service/proposals.ex`, `service/test/support/relate_case.ex` (the three helpers above; `propose/3` sends `"moves" => Keyword.get(opts, :moves, [])`); create `service/test/recs_service/edge_moves_propose_test.exs`.
+
+**Step 1: Write the failing tests**
+
+```elixir
+defmodule RecsService.EdgeMovesProposeTest do
+  use RecsService.RelateCase, async: false
+
+  alias RecsService.Reads
+
+  defp held(c, p),
+    do: rows!(c, """
+        MATCH (:Proposal {id: $p})-[h:MOVES]->(m:EdgeMove)
+        RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS edge_sections,
+               m.successor AS successor, m.sections AS sections ORDER BY h.order
+        """, %{p: p})
+
+  test "the proposal holds each move, its successor by the identifier drawn", %{writer: w, conn: c} do
+    _ = library!(w)
+    assert {:ok, %{proposal: "TRF-2", ids: %{"?renew2" => "UC-3"}}} = propose(w, renew_successor(), moves: [return_move()])
+    assert [%{"record" => "UC-2", "rel" => "CITES", "from" => "2", "to" => "UC-1", "edge_sections" => ["4"],
+              "successor" => "UC-3", "sections" => ["5"]}] = held(c, "TRF-2")
+  end
+
+  test "nothing moves while the proposal is open", %{writer: w, conn: c} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    assert [%{"to" => "UC-1", "sections" => ["4"]}] = Reads.cites(c, "UC-2")
+    assert {:ok, %{record: %{"text" => "2. A reserved book is refused, as [[UC-1 §4]] says.\n"}}} = Reads.show(c, "UC-2")
+  end
+
+  test "a move of an edge the record does not hold is malformed", %{writer: w} do
+    _ = library!(w)
+    assert {:malformed, [%{at: "change.moves[0].edge"}]} =
+             propose(w, renew_successor(), moves: [return_move(%{"edge" => %{"to" => "UC-1", "sections" => ["3"], "from" => "2"}})])
+  end
+
+  test "a move of an edge of a record that does not stand is malformed", %{writer: w} do
+    _ = library!(w)
+    {:ok, _} = propose(w, draft("UC", "?lend", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
+                                                 "cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "1"}]}))
+    assert {:malformed, [%{at: "change.moves[0].record"}]} =
+             propose(w, renew_successor(), moves: [return_move(%{"record" => "UC-3", "edge" => %{"to" => "UC-1", "sections" => ["4"], "from" => "1"}})])
+  end
+
+  test "a move of an edge of a record the same proposal supersedes is malformed", %{writer: w} do
+    _ = library!(w)
+    assert {:malformed, [%{at: "change.moves[0].record"}]} =
+             propose(w, [renew_successor(), draft("UC", "?return2", %{"supersedes" => ["UC-2"]})], moves: [return_move()])
+  end
+
+  test "a move to a section its successor lacks is refused", %{writer: w} do
+    _ = library!(w)
+    assert {:refused, [%{rule: "cited_section_exists", rows: [%{"record" => "UC-2", "referenced" => "UC-3", "section" => "9"}]}]} =
+             propose(w, renew_successor(), moves: [return_move(%{"sections" => ["9"]})])
+  end
+
+  test "a dry run holds no move", %{writer: w, conn: c} do
+    _ = library!(w)
+    {:ok, %{dry_run: true}} = propose(w, renew_successor(), moves: [return_move()], dry_run: true)
+    assert [] = rows!(c, "MATCH (m:EdgeMove) RETURN m", %{})
+  end
+end
+```
+
+**Step 2:** Run the file — Expected: FAIL (`moves` not written; no `EdgeMove`).
+
+**Step 3:** In `Proposals.propose`, after handles are drawn and before the write rules run, inside the change's transaction:
+- for each move, in order, read the record: refuse it as malformed at `change.moves[i].record` unless its latest status change is `Accepted` and no record of the proposal supersedes it and the proposal does not retire it; then match the edge — `(r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e]->(t:Record {id: $to})` with `type(e) = $rel`, `src` the record where `from` is null and its `Part {key: from}` otherwise, and `e.sections` equal to `edge_sections` as sets — malformed at `change.moves[i].edge` where none matches;
+- write `(p)-[:MOVES {order: i}]->(:EdgeMove {...})` with the successor's drawn identifier;
+- pass each move to the write rules as a citation, `%{from: record, to: successor, sections: sections}`, appended to `$cites`.
+Nothing is written on a dry run, as for the records.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 186 tests, 0 failures.
+
+**Step 5: Commit** — subject "Hold each edge a proposal moves on the proposal", body citing `DD-20261205-4a3p` and `ADR-20261205-rpn5 §Consequences` (a proposal holds each edge it moves).
+
+### Task 46: Revise the edges a proposal moves
+
+**Records:** `IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes` (a move replaces every move the proposal holds of that record's edges, or is added; a removal of a record whose edges it moves removes those moves); `UC-20261205-75td §4, §4c: Revise a proposal`; `BR-20261204-66qx: A record a revision removes from its proposal is abandoned`; `DD-20261205-4a3p §v6`.
+
+**Files:** Modify `service/lib/recs_service/proposals.ex`; create `service/test/recs_service/edge_moves_revise_test.exs`.
+
+**Step 1: Write the failing tests** (`held/2` as in Task 45)
+
+```elixir
+  setup %{writer: w} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    :ok
+  end
+
+  test "a move replaces every move the proposal holds of that record's edges", %{writer: w, conn: c} do
+    {:ok, _} = revise(w, "TRF-2", %{"records" => [renew_successor(%{"handle" => nil, "id" => "UC-3", "parts" => [
+                 %{"kind" => "Step", "key" => "5", "text" => "a"}, %{"kind" => "Step", "key" => "6", "text" => "b"}]}) |> Map.delete("handle")],
+               "moves" => [return_move(%{"successor" => "UC-3", "sections" => ["6"]})]})
+    assert [%{"record" => "UC-2", "successor" => "UC-3", "sections" => ["6"]}] = held(c, "TRF-2")
+  end
+
+  test "a move of another record's edges is added", %{writer: w, conn: c} do
+    _ = standing!(w, draft("UC", "?lend", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
+                                            "cites" => [%{"to" => "UC-1", "from" => "1"}]}))
+    {:ok, _} = revise(w, "TRF-2", %{"moves" => [%{"record" => "UC-4", "edge" => %{"to" => "UC-1", "from" => "1"}, "successor" => "UC-3"}]})
+    assert ["UC-2", "UC-4"] = held(c, "TRF-2") |> Enum.map(& &1["record"])
+  end
+
+  test "removing a record whose edges the proposal moves removes those moves, and abandons no record", %{writer: w, conn: c} do
+    {:ok, _} = revise(w, "TRF-2", %{"remove" => ["UC-2"]})
+    assert [] = held(c, "TRF-2")
+    assert {:ok, %{status: "Accepted"}} = RecsService.Reads.show(c, "UC-2")
+    assert {:ok, %{status: "Proposed"}} = RecsService.Reads.show(c, "UC-3")
+  end
+
+  test "removing the successor a held move goes to is malformed", %{writer: w} do
+    assert {:malformed, [%{at: "change.moves[0].successor"}]} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
+  end
+
+  test "a revision of the title alone keeps the moves", %{writer: w, conn: c} do
+    {:ok, _} = revise(w, "TRF-2", %{"title" => "Renew loans for a fixed period"})
+    assert [%{"record" => "UC-2"}] = held(c, "TRF-2")
+  end
+```
+
+(The first test's record replacement follows the form Task 11 gives a replaced record; adjust the literal to it, keeping what it asserts.)
+
+**Step 2:** Run the file — Expected: FAIL.
+
+**Step 3:** In `Proposals.revise`: a revision's `moves` are grouped by `record`; each group deletes every `MOVES` of the proposal whose `EdgeMove.record` is that record and writes the group's moves after the proposal's last `order`, each checked as in Task 45. An identifier in `remove` that names no record of the proposal and no retirement, but the record of held moves, deletes those `EdgeMove` nodes and abandons nothing. After the revision, every held move's successor is a record of the proposal that supersedes the record its edge names, or the revision is malformed at the move's path (`§v6`).
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 191 tests, 0 failures.
+
+**Step 5: Commit** — subject "Revise the edges a proposal moves", body citing `IO-20261205-qk7r` and `UC-20261205-75td`.
+
+### Task 47: Rewrite a record's text where it cites the edge that moves
+
+**Records:** `ADR-20261205-rpn5 §Decision` (rewrite the record's text where it cites that edge); `IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets` (the `cited` grammar; the service rewrites its name and sections wherever the text cites it); `IO-20261203-tjhx: A block is read whole, from its begin line to its end line`; `ADR-20261205-s1v8 §Consequences: Every change to what an accepted record says supersedes it`.
+
+**Files:** Create `service/lib/recs_service/edge_moves.ex`, `service/test/recs_service/edge_moves_test.exs` (pure; no Relate).
+
+`EdgeMoves.rewrite(record, move, holders)` takes `%{text: t, parts: [%{"key" => k, "text" => s}], fields: %{name => s}}`, a move (`"from"`, `"to"`, `"edge_sections"`, `"successor"`, `"sections"`), and the keys of the parts that hold an edge of their own to `"to"`, and returns `{record, places}`, each place `%{key, offset, cited}` as "Names in code" gives.
+
+**Step 1: Write the failing tests**
+
+```elixir
+defmodule RecsService.EdgeMovesTest do
+  use ExUnit.Case, async: true
+
+  alias RecsService.EdgeMoves
+
+  @move %{"from" => "2", "to" => "UC-1", "edge_sections" => ["4"], "successor" => "UC-3", "sections" => ["5"]}
+  defp rec(parts, fields \\ %{}), do: %{text: Enum.map_join(parts, "", fn {k, s} -> "#{k}. #{s}\n" end),
+                                        parts: Enum.map(parts, fn {k, s} -> %{"key" => k, "text" => s} end), fields: fields}
+
+  test "the edge is rewritten where the part that holds it cites it, in the text and the part" do
+    {r, [%{key: "", offset: 34, cited: "[[UC-1 §4]]"}, %{key: "part:2", offset: 31, cited: "[[UC-1 §4]]"}]} =
+      EdgeMoves.rewrite(rec([{"2", "A reserved book is refused, as [[UC-1 §4]] says."}]), @move, ["2"])
+    assert r.text == "2. A reserved book is refused, as [[UC-3 §5]] says.\n"
+    assert [%{"text" => "A reserved book is refused, as [[UC-3 §5]] says."}] = r.parts
+  end
+
+  test "each place the part cites it is rewritten" do
+    {r, places} = EdgeMoves.rewrite(rec([{"2", "[[UC-1 §4]] and again [[UC-1 §4]]"}]), @move, ["2"])
+    assert r.text == "2. [[UC-3 §5]] and again [[UC-3 §5]]\n"
+    assert length(places) == 4
+  end
+
+  test "another part's edge to the same record is left" do
+    {r, _} = EdgeMoves.rewrite(rec([{"2", "[[UC-1 §4]]"}, {"3", "[[UC-1 §4]]"}]), @move, ["2", "3"])
+    assert r.text == "2. [[UC-3 §5]]\n3. [[UC-1 §4]]\n"
+  end
+
+  test "an edge the whole record holds is rewritten outside the parts that hold their own" do
+    {r, _} = EdgeMoves.rewrite(rec([{"2", "[[UC-1 §4]]"}, {"3", "[[UC-1 §4]]"}]), %{@move | "from" => nil}, ["2"])
+    assert r.text == "2. [[UC-1 §4]]\n3. [[UC-3 §5]]\n"
+  end
+
+  test "an edge inside a block is no edge, and is left" do
+    text = "#+begin_src lean\n[[UC-1 §4]]\n#+end_src\n"
+    {r, []} = EdgeMoves.rewrite(%{text: text, parts: [], fields: %{}}, %{@move | "from" => nil}, [])
+    assert r.text == text
+  end
+
+  test "the edge is matched by its sections, in any order, and only by them" do
+    move = %{@move | "edge_sections" => ["4", "5"], "from" => nil}
+    {r, _} = EdgeMoves.rewrite(%{text: "[[UC-1 §5, §4]] [[UC-1 §4]]", parts: [], fields: %{}}, move, [])
+    assert r.text == "[[UC-3 §5]] [[UC-1 §4]]"
+  end
+
+  test "a field whose text holds the rewritten edge is rewritten with it" do
+    text = "** Success guarantee\nAs [[UC-1 §4]] says.\n"
+    {r, places} = EdgeMoves.rewrite(%{text: text, parts: [], fields: %{"success_guarantee" => "As [[UC-1 §4]] says."}}, %{@move | "from" => nil}, [])
+    assert r.fields["success_guarantee"] == "As [[UC-3 §5]] says."
+    assert Enum.any?(places, &(&1.key == "field:success_guarantee"))
+  end
+
+  test "a text that does not cite the edge is unchanged, with no place" do
+    r = rec([{"2", "Nothing cited."}])
+    assert {^r, []} = EdgeMoves.rewrite(r, @move, ["2"])
+  end
+end
+```
+
+**Step 2:** Run the file — Expected: FAIL (module undefined).
+
+**Step 3:** Write `rewrite/3`: find the spans of the parts in the text, in order, each searched from the end of the one before; the block lines (a `#+begin_` line to its `#+end_` line, case ignored) are skipped; each `[[NAME( §SECTION(, §SECTION)*)?]]` naming `"to"` with `"edge_sections"` as a set is the edge's where it lies in the span of `"from"`'s part, or, for `"from"` nil, in no span of a part in `holders`. Build the new form, `[[` successor, then ` §` and each of `"sections"` joined by `, §` where there are any, `]]`; rewrite from the last place to the first; give each place's offset in the text after the rewrite. A part's and a field's places are their own offsets in their own text.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 199 tests, 0 failures.
+
+**Step 5: Commit** — subject "Rewrite a record's text where it cites an edge that moves", body citing `ADR-20261205-rpn5 §Decision` and `IO-20261205-azj6`.
+
+### Task 48: Undo the moves of edges made after a version
+
+**Records:** `ADR-20261205-70qm §Decision, §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge` (a read as of an earlier point undoes each move of an edge made after it, latest first; a read of the standing records follows each edge as it stands); `ADR-20261205-rpn5 §Consequences` (a record's text names what its edges name, as of any version).
+
+**Files:** Modify `service/lib/recs_service/edge_moves.ex`, `service/test/recs_service/edge_moves_test.exs`.
+
+`EdgeMoves.undo(edges, record, moves, p)` takes a record's edges as `Reads.cites/3` gives them (`"to"`, `"rel"`, `"sections"`, `"from"`), its `%{text, parts, fields}`, and its history moves (`at`, `order` and the properties of "Names in code"), and gives back both as they stood at `p`: each move with `at` after `p`, latest `at` first and, within one `at`, highest `order` first, has its edge turned back to `to` and `edge_sections`, and each of its places turned back to `cited`, from the highest offset down.
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  defp hist(at, order, to, es, succ, s, places \\ []),
+    do: %{"at" => at, "order" => order, "rel" => "CITES", "from" => "2", "to" => to, "edge_sections" => es, "successor" => succ, "sections" => s,
+          "keys" => Enum.map(places, & &1.key), "offsets" => Enum.map(places, & &1.offset), "cited" => Enum.map(places, & &1.cited)}
+  @edge %{"to" => "UC-3", "rel" => "CITES", "sections" => ["5"], "from" => "2"}
+  @plain %{text: "", parts: [], fields: %{}}
+
+  test "read as of before the move, the edge names what it named" do
+    {[e], _} = EdgeMoves.undo([@edge], @plain, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"])], "2026-12-06T00:00:00Z")
+    assert %{"to" => "UC-1", "sections" => ["4"]} = e
+  end
+
+  test "a move at or before the version read is kept" do
+    {[e], _} = EdgeMoves.undo([@edge], @plain, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"])], "2026-12-07T10:00:00Z")
+    assert e == @edge
+  end
+
+  test "two moves of one edge are undone latest first" do
+    moves = [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"]), hist("2026-12-08T10:00:00Z", 0, "UC-3", ["5"], "UC-5", ["2"])]
+    edge = %{@edge | "to" => "UC-5", "sections" => ["2"]}
+    assert {[%{"to" => "UC-3"}], _} = EdgeMoves.undo([edge], @plain, moves, "2026-12-07T12:00:00Z")
+    assert {[%{"to" => "UC-1"}], _} = EdgeMoves.undo([edge], @plain, moves, "2026-12-06T00:00:00Z")
+  end
+
+  test "the text is turned back where the move rewrote it" do
+    before = rec([{"2", "A reserved book is refused, as [[UC-1 §4]] says."}])
+    {now, places} = EdgeMoves.rewrite(before, @move, ["2"])
+    {_, back} = EdgeMoves.undo([@edge], now, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], places)], "2026-12-06T00:00:00Z")
+    assert back == before
+  end
+
+  test "two moves at one version are undone in reverse order" do
+    before = rec([{"2", "[[UC-1 §4]] [[UC-2 §1]]"}])
+    m2 = %{@move | "to" => "UC-2", "edge_sections" => ["1"], "successor" => "UC-4", "sections" => []}
+    {mid, p1} = EdgeMoves.rewrite(before, @move, ["2"])
+    {now, p2} = EdgeMoves.rewrite(mid, m2, ["2"])
+    moves = [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], p1), hist("2026-12-07T10:00:00Z", 1, "UC-2", ["1"], "UC-4", [], p2)]
+    assert {_, ^before} = EdgeMoves.undo([], now, moves, "2026-12-06T00:00:00Z")
+  end
+
+  test "an edge no move touches is as it stands" do
+    other = %{@edge | "to" => "UC-9"}
+    assert {[^other], _} = EdgeMoves.undo([other], @plain, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"])], "2026-12-06T00:00:00Z")
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL.
+
+**Step 3:** Write `undo/4` as described; an edge is the move's where its `rel`, `from`, `to` (the successor) and `sections` match the move's `rel`, `from`, `successor` and `sections`. Versions compare as `DateTime`s, through `RecsService.Stamp`.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 205 tests, 0 failures.
+
+**Step 5: Commit** — subject "Undo the moves of edges made after a version", body citing `ADR-20261205-70qm §Consequences`.
+
+### Task 49: Agreeing moves each edge the proposal holds
+
+**Records:** `ADR-20261205-rpn5 §Decision, §Consequences`; `ADR-20261205-70qm §Decision`; `UC-20261205-h9yd §5, §6: Agree to a proposal` and its success guarantee ("each edge it moves is moved … in one record change"); `UC-20261204-h6dt: Abandon a proposal`; `BR-20261205-712e §1, §3: An updated edge goes to the successor and sections that carry what its record rests on`; `BR-20261203-5x6q §4: A proposal's records rest only on standing records and on one another` (an edge of a record of an open proposal stays where it was written).
+
+**Files:** Modify `service/lib/recs_service/proposals.ex`; create `service/test/recs_service/edge_moves_agree_test.exs`.
+
+**Step 1: Write the failing tests**
+
+```elixir
+defmodule RecsService.EdgeMovesAgreeTest do
+  use RecsService.RelateCase, async: false
+
+  alias RecsService.Reads
+
+  setup %{writer: w} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    :ok
+  end
+
+  test "agreeing moves the edge to the successor's sections", %{writer: w, conn: c} do
+    {:ok, _} = agree(w, "TRF-2")
+    assert [%{"to" => "UC-3", "sections" => ["5"], "from" => "2", "rel" => "CITES"}] = Reads.cites(c, "UC-2")
+  end
+
+  test "agreeing rewrites the text where it cites the edge", %{writer: w, conn: c} do
+    {:ok, _} = agree(w, "TRF-2")
+    assert {:ok, %{record: %{"text" => "2. A reserved book is refused, as [[UC-3 §5]] says.\n"},
+                   parts: [%{"text" => "A reserved book is refused, as [[UC-3 §5]] says."}]}} = Reads.show(c, "UC-2")
+  end
+
+  test "the move is kept on a node joined to the record, at the agreement's version", %{writer: w, conn: c} do
+    {:ok, %{version: v}} = agree(w, "TRF-2")
+    assert [%{"to" => "UC-1", "edge_sections" => ["4"], "successor" => "UC-3", "sections" => ["5"], "at" => at,
+              "cited" => ["[[UC-1 §4]]", "[[UC-1 §4]]"]}] =
+             rows!(c, "MATCH (:Record {id: 'UC-2'})-[:EDGE_MOVE]->(m:EdgeMove) RETURN m {.*, at: toString(m.at)} AS m", %{})
+             |> Enum.map(& &1["m"])
+    assert RecsService.Stamp.nine(at) == v
+  end
+
+  test "the record whose edge moved takes no successor, and check citations no longer lists it", %{writer: w, conn: c} do
+    {:ok, _} = agree(w, "TRF-2")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UC-2")
+    assert [] = Reads.check_citations(c)
+  end
+
+  test "what now needs attention leaves out the moved edge", %{writer: w} do
+    assert {:ok, %{attention: []}} = agree(w, "TRF-2")
+  end
+
+  test "an edge of a record of another open proposal is not moved", %{writer: w, conn: c} do
+    {:ok, _} = propose(w, draft("UC", "?lend", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
+                                                 "cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "1"}]}))
+    {:ok, _} = agree(w, "TRF-2")
+    assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-4")
+  end
+
+  test "a term's edge to its bounded context moves to the bounded context's successor", %{writer: w, conn: c} do
+    _ = standing!(w, [draft("BC", "?bc"), draft("UL", "?loan", %{"cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]})])
+    {:ok, %{proposal: p}} = propose(w, draft("BC", "?bc2", %{"supersedes" => ["BC-1"]}),
+                                     moves: [%{"record" => "UL-1", "edge" => %{"to" => "BC-1", "rel" => "BELONGS_TO"}, "successor" => "?bc2"}])
+    {:ok, _} = agree(w, p)
+    assert [%{"to" => "BC-2", "rel" => "BELONGS_TO"}] = Reads.cites(c, "UL-1")
+  end
+
+  test "abandoning the proposal moves nothing", %{writer: w, conn: c} do
+    {:ok, _} = abandon(w, "TRF-2")
+    assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
+  end
+end
+```
+
+(The attention test follows the answer Task 25 gives; `attention: []` is its form for nothing needing attention. Where the `BELONGS_TO` test's records must carry the bounded-context rules of Part 3, give them as those tests do.)
+
+**Step 2:** Run the file — Expected: FAIL (the edge stays on `UC-1`).
+
+**Step 3:** In `Proposals.agree`, in the agreement's transaction, after the status changes and before the write rules: for each `MOVES` of the proposal, by `order`, match the edge as Task 45 did; delete it and create the same kind of relationship from the same `src` to the successor with `sections: move.sections`; read the record's `text`, its parts and its fields (the record's properties but `id`, `kind`, `title`, `text`, `recorded_at` and `former_id`), with the keys of its parts that hold an edge of their own to `to`, and pass them to `EdgeMoves.rewrite/3`; write back what changed; create `(r)-[:EDGE_MOVE]->(:EdgeMove {... , at: datetime($version), order: i, keys, offsets, cited})`. A held move whose record or edge is no longer as it was at proposing is Task 50's; until Gate F opens, leave it to that task (its test is not yet written).
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 213 tests, 0 failures.
+
+**Step 5: Commit** — subject "Move each edge a proposal holds when it is agreed to", body citing `ADR-20261205-rpn5 §Decision`, `ADR-20261205-70qm §Decision` and `UC-20261205-h9yd`.
+
+### Task 50: A held move of an edge of a record that no longer stands (waits on Gate F)
+
+**Records:** `ADR-20261204-15qf §Consequences` (two open proposals may act on one accepted record; the first agreed to wins); `ADR-20261205-rpn5 §Decision` (the edges of a withdrawn record are never moved); `UC-20261205-h9yd §5a: Agree to a proposal` and its success guarantee; `UI-20261203-4prr: The reply that tells the record keeper a record no longer stands`; and the record the record keeper's answer gives.
+
+**Files:** Modify `service/lib/recs_service/proposals.ex` (and, if the answer is a refusal, create `service/priv/rules/<snake case of the business rule's title>.cypher`); modify `service/test/recs_service/edge_moves_agree_test.exs`.
+
+**Step 1: Write the failing test** — the worked case of the framed question, on the library: Mara's proposal supersedes `UC-2: Return a book` with a successor whose step 2 cites `UC-1 §4`, and is agreed first; then `TRF-2` is agreed. Under the answer:
+- refused: `agree(w, "TRF-2")` is `{:refused, [%{rule: <the rule>, rows: [%{"record" => "UC-2", "status" => "Superseded", "version" => v, "successors" => [...]}]}]}`, the rows `UI-20261203-4prr` is filled from, and nothing is written;
+- the move left undone: `agree(w, "TRF-2")` is `{:ok, _}`, `UC-2`'s edge stays on `UC-1` and no `EDGE_MOVE` node is written for it.
+
+**Step 2–4:** Fail, build what the answer gives, run: Expected: the count it lands at plus 1.
+
+**Step 5: Commit** — citing the record the answer gives.
+
+### Task 51: Read the records as of a version through the moves of edges
+
+**Records:** `ADR-20261205-70qm §Consequences`; `ADR-20261205-rpn5 §Consequences` (only a read as of an earlier version pays for it); `IO-20261205-azj6` ("the text as it stood at the version read").
+
+**Files:** Modify `service/lib/recs_service/reads.ex`; create `service/test/recs_service/edge_moves_reads_test.exs`.
+
+**Step 1: Write the failing tests**
+
+```elixir
+defmodule RecsService.EdgeMovesReadsTest do
+  use RecsService.RelateCase, async: false
+
+  alias RecsService.Reads
+
+  setup %{writer: w} do
+    _ = library!(w)
+    {:ok, %{version: made}} = propose(w, renew_successor(), moves: [return_move()])
+    {:ok, %{version: agreed}} = agree(w, "TRF-2")
+    %{made: made, agreed: agreed}
+  end
+
+  test "show as of before the agreement gives the edge and the text as they stood", %{conn: c, made: made} do
+    assert {:ok, %{record: %{"text" => "2. A reserved book is refused, as [[UC-1 §4]] says.\n"},
+                   parts: [%{"text" => "A reserved book is refused, as [[UC-1 §4]] says."}],
+                   cites: [%{"to" => "UC-1", "sections" => ["4"], "title" => "Renew a loan"}]}} = Reads.show(c, "UC-2", as_of: made)
+  end
+
+  test "show now gives the moved edge", %{conn: c} do
+    assert {:ok, %{cites: [%{"to" => "UC-3", "sections" => ["5"]}]}} = Reads.show(c, "UC-2")
+  end
+
+  test "cited-by follows the edge as it stood", %{conn: c, made: made} do
+    assert [%{"from" => "UC-2"}] = Reads.cited_by(c, "UC-1", as_of: made)
+    assert [] = Reads.cited_by(c, "UC-1", all: true)
+    assert [] = Reads.cited_by(c, "UC-3", as_of: made, all: true)
+    assert [%{"from" => "UC-2", "sections" => ["5"]}] = Reads.cited_by(c, "UC-3")
+  end
+
+  test "check citations as of the agreement lists nothing for the moved edge", %{conn: c, agreed: agreed} do
+    assert [] = Reads.check_citations(c, as_of: agreed)
+  end
+
+  test "context as of before the agreement shows the record the edge named then", %{conn: c, made: made} do
+    assert {:ok, %{cited: [%{"id" => "UC-1"}]}} = Reads.context(c, "UC-2", as_of: made)
+  end
+
+  test "a read as of a version after every move reads no move", %{conn: c, agreed: agreed} do
+    assert {:ok, %{cites: [%{"to" => "UC-3"}]}} = Reads.show(c, "UC-2", as_of: agreed)
+  end
+end
+```
+
+**Step 2:** Run the file — Expected: FAIL.
+
+**Step 3:** In `Reads`: where `opts` carries `:as_of`, read the `EDGE_MOVE` nodes with `at` after it — of the record read for `show`, `cites` and `context`; every one for `cited_by` and `check_citations` — and, where there are any, turn the edges (and for `show` the text, parts and fields) back through `EdgeMoves.undo/4`. For `cited_by(id)` the records looked at are those with an edge to `id` now and those holding a move after the version whose `to` or `successor` is `id`; for `check_citations`, every record holding a move after the version. A read with no `:as_of`, or with no move after it, issues no other query than today's. Titles and statuses of the records the edges name are read as of the version, as now.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 219 tests, 0 failures.
+
+**Step 5: Commit** — subject "Read the records as of a version through the moves of edges", body citing `ADR-20261205-70qm §Consequences`.
+
+### Task 52: A proposal read gives the edges it moves
+
+**Records:** `UI-20261205-fkzc: The reply that shows a proposal` ("Moved edges": the record name of the record that holds each edge, the edge's kind, the citation of the record it names, the citation of the record and sections it moves to); `IO-20261205-3y5e`; `ADR-20261204-15qf §Consequences` (an Accepted or Abandoned proposal keeps what it held).
+
+**Files:** Modify `service/lib/recs_service/reads.ex`; modify `service/test/recs_service/proposal_reads_test.exs`, `service/test/recs_service/web_test.exs`.
+
+**Step 1: Write the failing tests**
+
+```elixir
+  test "one proposal gives each edge it moves, by the records' names", %{writer: w, conn: c} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    assert {:ok, %{"moves" => [%{"record" => "UC-2", "title" => "Return a book", "rel" => "CITES", "from" => "2",
+                                 "to" => "UC-1", "to_title" => "Renew a loan", "edge_sections" => ["4"],
+                                 "successor" => "UC-3", "successor_title" => "Renew a loan", "sections" => ["5"]}]}} = Reads.proposal(c, "TRF-2")
+  end
+
+  test "an accepted proposal still gives the edges it moved", %{writer: w, conn: c} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    {:ok, _} = agree(w, "TRF-2")
+    assert {:ok, %{"moves" => [%{"record" => "UC-2", "to" => "UC-1"}]}} = Reads.proposal(c, "TRF-2")
+  end
+```
+
+and in `web_test.exs`, `GET /proposals/TRF-2` answers 200 with the same `moves`.
+
+**Step 2:** Run — Expected: FAIL.
+
+**Step 3:** `Reads.proposal/3` adds `"moves"`, from the proposal's `MOVES` by `order`, each with the titles of the three records; `"moves" => []` where it holds none. `Reads.proposals/1` adds a count, `"moves"`.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 222 tests, 0 failures.
+
+**Step 5: Commit** — subject "Give the edges a proposal moves when it is read", body citing `UI-20261205-fkzc`.
+
+### Task 53: Read a move of an edge from a proposal file and a revision file
+
+**Records:** `IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves` (the `move` rule, its refusals, the example "a successor and an edge it moves"); `IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes` (the example "a move to other sections"); `IO-20261205-5j1p` (`edge-name`, `citation`); `IO-20261205-1dbe` (the `moves` member recs-db sends).
+
+**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/test/recs_db/cli_test.exs`; create fixtures `recs_db/test/fixtures/move-proposal` and `recs_db/test/fixtures/move-revision` holding the two examples above as the records give them.
+
+**Step 1: Write the failing tests**
+
+```elixir
+  test "a Move heading is sent as the moves of its record's edges" do
+    assert {:ok, %{"moves" => [%{"record" => "EX-5", "edge" => %{"to" => "EX-3", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
+                                 "successor" => "?renew", "sections" => ["5"]}]}} = RecsDb.ProposalFile.read("test/fixtures/move-proposal")
+  end
+
+  test "several edges of one kind under one Move are each a move" do
+    # a fixture line ":USES: EX-2 to ?loan; EX-4 to ?fine"
+  end
+
+  test "a Move under an edge name it does not read is refused, pointing at the line" do
+  end
+
+  test "a Move to a name that heads no record of the file is refused, pointing at the line" do
+  end
+
+  test "a Move whose title is not the one the records database holds is refused before sending" do
+    # the fake http answers GET /records/EX-5 with another title
+  end
+
+  test "a revision's Move names its successor by identifier" do
+    assert {:ok, %{"op" => "revise", "proposal" => "TRF-9", "moves" => [%{"record" => "EX-5", "successor" => "EX-13", "sections" => ["6"]}]}} =
+             RecsDb.ProposalFile.read_revision("test/fixtures/move-revision")
+  end
+
+  test "a revision's Remove of a record whose edges it moves is sent as a removal" do
+  end
+```
+
+Fill each empty test from the refusal or rule of the records it names, as the existing file tests of Tasks 34 and 35 are written, each asserting the exact `path:line` the refusal points at and that nothing is sent.
+
+**Step 2:** Run: `cd $W/recs_db && mix test` — Expected: FAIL.
+
+**Step 3:** In `ProposalFile`, read `* Move IDENTIFIER TITLE` with its drawer: each `:EDGE-NAME: citation to name [sections]` line, `; `-separated, is one move; the citation is read as `IO-20261205-5j1p` gives (`from` and the part key); the title is checked against the records database through the client's `GET /records/ID` before anything is sent; the moves go out in the file's order. The revision reader reads `Move` as replacing and `Remove` as `IO-20261205-qk7r` gives.
+
+**Step 4:** Run: `mix test` — Expected: 44 tests, 0 failures.
+
+**Step 5: Commit** — subject "Read the edges a proposal moves from its file", body citing `IO-20261205-825k` and `IO-20261205-qk7r`.
+
+### Task 54: Show each edge in a record's text with the record name of the record it names
+
+**Records:** `ADR-20261205-fpbt §Decision, §Consequences: A record's text cites each of its edges without the record name of the record it names`; `IO-20261205-azj6` (recs-db, wherever it shows a record's text, in show, the review file and context, writes each edge where the text cites it with the citation of the record it names as its description, the text as it stood at the version read; reads no edge inside a block).
+
+**Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`; modify `service/lib/recs_service/reads.ex` and `service/test/recs_service/reads_test.exs` (context gives each cited record's own edges, `"cites"`, with titles, so its text can be shown).
+
+**Step 1: Write the failing tests**
+
+```elixir
+  # recs_db
+  test "show writes each edge in the text with the citation of the record it names" do
+    s = shown("A reserved book is refused, as [[EX-12 §2]] says.\n", [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2"], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says."
+  end
+
+  test "an edge with no sections is shown with the record name alone" do
+    # [[EX-7]] → [[EX-7][EX-7: Loan]]
+  end
+
+  test "text inside a block is shown as it is" do
+    # "#+begin_src lean\n[[EX-12 §2]]\n#+end_src\n" unchanged
+  end
+
+  test "show --as-of fills in from the edges the service gave as of that version" do
+    # the fake answers GET /records/EX-5?as_of=V with the text and cites as of V; the shown description is the one of that answer
+  end
+```
+
+(`shown/2` builds the service's show answer with that text and those cites, as the existing show tests do.) In the service: `Reads.context/3` gives each `cited` entry its `"cites"` as `Reads.cites/3` gives them, as of the version read; recs-db's `context` fills in each cited record's text from them.
+
+**Step 2:** Run both suites — Expected: FAIL.
+
+**Step 3:** A `fill/2` in the CLI over a text and the edges of its record: outside block lines, each `[[NAME( §S(, §S)*)?]]` whose `NAME` is the `to` of an edge becomes `[[NAME …][NAME …: TITLE]]`, the sections written as the text wrote them. `show` and `context` pass every text they print through it.
+
+**Step 4:** Run: service `RECS_RELATE_BIN=$RB mix test` — Expected: 223 tests, 0 failures; `cd $W/recs_db && mix test` — Expected: 48 tests, 0 failures.
+
+**Step 5: Commit** — subject "Show each edge in a record's text with its record name", body citing `ADR-20261205-fpbt §Decision` and `IO-20261205-azj6`.
+
+### Task 55: The review file and proposal give the edges a proposal moves
+
+**Records:** `IO-20261205-3y5e: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves` (the `moved` rule, after `retired`; each entry's text shown as `IO-20261205-azj6` gives; the example "an open proposal that moves an edge"); `UI-20261205-fkzc: The reply that shows a proposal` ("Moved edges", filled from what recs-db prints).
+
+**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
+
+**Step 1: Write the failing tests**
+
+```elixir
+  test "the review file gives each standing record whose edges the proposal moves, after the retirements" do
+    # the proposal answer of Task 52 with one move; the written file holds, after its entries and retirements:
+    # "* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n"
+  end
+
+  test "the review file shows each entry's text with the record name of each edge" do
+    # an entry whose text holds [[EX-12 §2]] is written [[EX-12 §2][EX-12 §2: Renew a loan]]
+  end
+
+  test "proposal prints the edges it moves" do
+    # "Moves:\n  EX-5: Return a book cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan\n"
+  end
+```
+
+Fill each from the record it cites, exactly; `proposal`'s line is recs-db's own (no UI record holds recs-db's printed lines, "Also open" of this plan), giving the agent every name `UI-20261205-fkzc`'s "Moved edges" line needs.
+
+**Step 2–4:** Fail, build, run `mix test` — Expected: 51 tests, 0 failures.
+
+**Step 5: Commit** — subject "Give the edges a proposal moves in the review file", body citing `IO-20261205-3y5e`.
+
+### Task 56: The text of an imports edge that moves (waits on Gate E)
+
+**Records:** `ADR-20261205-rpn5 §Decision`; `IO-20261205-azj6`; `IO-20261203-tjhx`; `IO-20261203-t2t9: A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered`; and the record the record keeper's answer gives.
+
+**Files:** Modify `service/lib/recs_service/edge_moves.ex`, `service/test/recs_service/edge_moves_test.exs`.
+
+**Step 1: Write the failing tests** — a data description `DD-2` whose text is `#+begin_src lean\nimport «DD-1»\n…\n#+end_src\n`, with an imports edge to `DD-1`, and a move of it to `DD-3`. Under the answer:
+- the import is rewritten: `rewrite/3` gives `import «DD-3»` and a place for it; `undo/4` gives `import «DD-1»` back as of before the move;
+- the import is kept: `rewrite/3` gives the text unchanged and no place; the edge moves all the same (Task 49's agreement test, with an `IMPORTS` move, asserts the edge on `DD-3` and the text unchanged).
+
+**Step 2–4:** Fail, build, run: Expected: the count it lands at plus 2.
+
+**Step 5: Commit** — citing the record the answer gives.
+
+---
+
 ## Part 6 — The migration
 
 `ADR-20261202-2ay3: Migrate the records once: renumber each record in place, and write a node for each past proposal at its own versions`. Measured on the standing store on 2026-12-02 (after the proposal-node change was accepted): 166 records (ADR 36, BC 3, BR 22, F 27, UC 18, UI 10, UL 41, UW 9); 83 groups proposed at one version each; one retirement written directly (`ADR-20261015-p3cx`, at 2026-11-28T21:08:24.606156560Z, with its reason); no `Proposal` or `Sequence` node; 32 standing terms, 6 linked to a bounded context (`Accepted` and `Abandoned` of the proposal context, `Proposal`, `Version`, `Record change`, `Agent`), 26 not; the clock at 2026-12-02T23:16:44.565801554Z; `check citations` 21 lines. So the migration writes 84 proposals, TRF-1 to TRF-84.
@@ -3814,6 +4581,34 @@ it leaves out or points at a successor before it migrates.
 EOF
 ```
 
+### Task 57: The migration moves the edges a past proposal moved, at the version that accepted it (lands after Task 39 and Part 5b)
+
+**Records:** `ADR-20261205-w0s5 §Decision, §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions` (each past proposal at its original versions, outside the clock node); `ADR-20261205-rpn5 §Decision` (each edge moved as the proposal holds it, at the version that accepts it); `ADR-20261205-70qm §Decision`; `DD-20261205-4a3p §v6, §v7`.
+
+`rework-material/drafts/edge-move/moves.json` lists 37 edges of 20 standing records, each `{"record", "part", "rel", "from": {"to", "sections"}, "to": {"to", "sections"}}` in the dated identifiers: the edge, by the part that holds it (`null`, the whole record), and the successor and sections it moves to. Every successor it names is a record of the edge-move proposal (`UC-20261205-yjez` and 27 others), which the migration's plan finds as the group proposed at 2026-12-05T22:11:10.013638978Z and accepted at 2026-12-05T22:11:12.719318239Z.
+
+**Files:** Modify `service/lib/recs_service/migration.ex`, `service/lib/mix/tasks/recs.migrate.ex`, `service/test/recs_service/migration_plan_test.exs`, `service/test/recs_service/migration_run_test.exs`, `service/test/mix/tasks/recs.migrate_test.exs`.
+
+**Step 1: Write the failing tests**
+
+- `migration_plan_test.exs` (pure), with `@rows` grown by a decision `ADR-20261015-dddd` superseded by `ADR-20261128-eeee` (both of one past proposal) and a record `ADR-20261015-ffff` whose `Context` cites `ADR-20261015-dddd §Decision`, and `Migration.plan/5` taking the moves as a fifth argument:
+  - "each move is held by the past proposal whose record it moves to, in the new identifiers": the plan's proposal holding `ADR-20261128-eeee` carries `moves: [%{"record" => <new of ffff>, "rel" => "CITES", "from" => "Context", "to" => <new of dddd>, "edge_sections" => ["Decision"], "successor" => <new of eeee>, "sections" => ["Decision"]}]`;
+  - "a move to a record no past proposal holds, or that does not supersede the record the edge names, stops the plan", one problem per move, `{:error, [%{move: 0, problem: _}]}`;
+  - "an edge moved twice stops the plan" (`§v7`).
+- `migration_run_test.exs` (Relate), on Task 38's seed grown the same way, with the edge written as a `CITES {sections: ['Decision']}` from `ffff`'s `Context` part:
+  - "the edge is moved at the version that accepted its proposal, with its node": `Reads.cites` of the renumbered `ffff` names the renumbered `eeee` at `Decision`, and its `EDGE_MOVE` node has `at` equal to that proposal's `agreed_at`;
+  - "the past proposal holds the move": `Reads.proposal` of it gives the move under `"moves"`;
+  - "read as of before that version, the edge names the record it named": `Reads.cites(c, <new of ffff>, as_of: <its made_at>)` names the renumbered `dddd`.
+- `recs.migrate_test.exs`: `--moves PATH` with a file of the one move above migrates the seed and prints `moving 1 edges`; without `--moves` nothing moves.
+
+**Step 2:** Run the three files — Expected: FAIL.
+
+**Step 3:** `Migration.plan/5` reads each move, maps every identifier through the plan's numbers, finds the past proposal whose records hold the successor, and checks that the successor supersedes the record the edge names and that no edge is moved twice, else stops with the move's index. `Migration.run` writes, for each past proposal with moves, its `MOVES` and `EdgeMove` nodes beside its `PROPOSES`, and, after the renumbering (and after the rewrite of citations as edges in double brackets, where Part 6's repoint has added it), moves each edge with the move of Task 49 at the proposal's `agreed_at`, in the same transaction: the same match, `EdgeMoves.rewrite/3` and `EDGE_MOVE` node, its version given, not drawn, and the clock node left where it was. `recs.migrate` takes `--moves PATH` (JSON, with `JSON.decode!/1`), prints `moving <n> edges` before it migrates, and each problem with its move's index where the plan stops on one.
+
+**Step 4:** Run: `RECS_RELATE_BIN=$RB mix test` — Expected: 247 tests, 0 failures (Task 39's 241 and 6), plus 1 for Task 50 and 2 for Task 56 if they have landed.
+
+**Step 5: Commit** — subject "Move the edges a past proposal moved, in the migration", body citing `ADR-20261205-w0s5 §Decision` and `ADR-20261205-rpn5 §Decision`.
+
 ### Task 40: Bring the candidate titles to the record keeper (foreman; opens Gate C)
 
 **Records:** `BR-20261204-69jk: A proposal has a title`; `ADR-20261202-2ay3 §Consequences`.
@@ -3874,7 +4669,7 @@ $R show ADR-20261202-00dr | head -2  # "ADR-20261202-00dr was renumbered ADR-…
 $R lineage ADR-20261026-77gd         # superseded by the renumbered 00dr
 $R proposals                          # No open proposals.
 $R proposal TRF-84                    # the proposal-node change: Accepted at 2026-12-02T23:16:44.565801554Z, 45 records
-$R check citations | wc -l            # as before the migration: 5 lines on 2026-12-03
+$R check citations | wc -l            # 7, with --moves (Task 58)
 $R show BC-20261202-rngh             # "Keeps what a project has decided, defined and required written down and current, …", no uses
 $R show UL-20261202-vjda             # "The time a set of record and status changes is written together.", no use of Record change
 $R read "MATCH (r:Record) WHERE r.text =~ '(?s).*[A-Z]+-2026[0-9]{4}-[0-9a-z]{4}.*' RETURN r.id AS id, r.title AS t"
@@ -3979,13 +4774,57 @@ The service writes no `BELONGS_TO` edge of its own; the rule refuses every term 
 
 ---
 
+## Part 8 — The one-time pass of the moves of edges
+
+### Task 58: The 37 edges of moves.json, moved on the standing store (foreman; with Tasks 41 and 42)
+
+**Records:** `ADR-20261205-rpn5 §Decision, §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place`; `ADR-20261205-w0s5 §Decision`; `ADR-20261205-70qm §Consequences`.
+
+Measured on the standing store (port 4790) on 2026-12-05, after the edge-move proposal was accepted: `check citations` lists 44 lines; 37 are exactly the edges of `rework-material/drafts/edge-move/moves.json` (each an edge of a standing record to a record that proposal superseded); the other 7 are user workflows' edges to user workflows superseded by use cases, which no move reaches (`ADR-20261205-rpn5 §Consequences`: a successor of a category the record's category does not point to; `ADR-20261205-w0s5 §Decision`: a user workflow's citations are left as they are):
+
+```
+UW-20261014-q1yj: Clarify a record, at 4a, cites UW-20261014-wewg: Supersede a record
+UW-20261015-nkb5: Realize a change to the system, at 3, cites UW-20261014-8c8f: Create a record
+UW-20261015-nkb5: Realize a change to the system, at 3, cites UW-20261014-wewg: Supersede a record
+UW-20261015-nkb5: Realize a change to the system, at 5b, cites UW-20261014-8c8f: Create a record
+UW-20261015-nqdn: Start a project's records from its realization, at 5, cites UW-20261014-8c8f: Create a record
+UW-20261028-838j: Answer a question the agent raises, at 7a, cites UW-20261014-8c8f: Create a record
+UW-20261028-838j: Answer a question the agent raises, at 7a, cites UW-20261014-wewg: Supersede a record
+```
+
+**Step 1 (in Task 41's dry run):** add `--moves ../rework-material/drafts/edge-move/moves.json` to the `recs.migrate` command. Expected, beside Task 41's lines: `moving 37 edges`; and, served on port 4797:
+
+```bash
+$R check citations | wc -l                       # 7: the seven lines above, in the new identifiers (compare through the pairs file)
+$R read "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN count(m) AS n, collect(DISTINCT toString(m.at)) AS at"
+                                                 # n 37; at ["2026-12-05T22:11:12.719318239Z"]
+$R cites <new of ADR-20261203-t91j>              # Context cites the new of ADR-20261205-s1v8 §Consequences and of ADR-20261205-70qm §Decision
+$R cites <new of ADR-20261203-t91j> --as-of 2026-12-05T22:11:10.013638978Z
+                                                 # Context cites the new of ADR-20261203-m6dh §Consequences and of ADR-20261203-w8q6 §Decision
+$R proposal <TRF of the edge-move proposal>      # Accepted at 2026-12-05T22:11:12.719318239Z, 28 records, 37 moves
+```
+
+A count other than 37 moved or 7 lines, or a line that is not one of the seven, stops the dry run and goes to the record keeper with the line. Where a proposal was accepted on the standing store after 2026-12-05 (see "Also open"), the foreman measures `check citations` on the clone before the migration, and the expected count is that measure less 37.
+
+**Step 2 (in Task 42):** add the same `--moves` to Task 42's Step 3. Expected: `moving 37 edges` and the lines and counts of Step 1.
+
+**Step 3:** After Task 42's Step 4, against port 4790:
+
+```bash
+cd /home/stag/src/workbench/recs-files-relatedb/recs_db && ./recs-db check citations | wc -l    # 7
+```
+
+**Step 4:** The foreman shows the record keeper the seven lines and the count of moved edges. Nothing is committed in this task.
+
+---
+
 ## Verification before completion
 
 Before saying this plan is done (`recs-verification-before-completion`):
 
 ```bash
-cd $W/service && RECS_RELATE_BIN=$RB mix test     # 189 (197 with Tasks 43, 23 and 24), 0 failures
-cd $W/recs_db && mix test                          # 37, 0 failures
-cd /home/stag/src/workbench/recs-files-relatedb/recs_db && ./recs-db check citations | wc -l   # 5 after Task 42, as on 2026-12-03
+cd $W/service && RECS_RELATE_BIN=$RB mix test     # 247 with Part 5b and Task 57, 3 more with Tasks 50 and 56 (255, and 258, with Tasks 43, 23 and 24), 0 failures
+cd $W/recs_db && mix test                          # 51, 0 failures
+cd /home/stag/src/workbench/recs-files-relatedb/recs_db && ./recs-db check citations | wc -l   # 7 after Task 42 (Task 58)
 ./recs-db proposals                                # No open proposals.
 ```
