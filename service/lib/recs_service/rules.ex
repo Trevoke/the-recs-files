@@ -15,6 +15,14 @@ defmodule RecsService.Rules do
     for {name, cypher} <- rules,
         rows = Relate.query!(tx, cypher, params),
         rows != [],
-        do: %{rule: name, rows: rows}
+        do: %{rule: name, rows: Enum.map(rows, &spell/1)}
+  end
+
+  # ADR-20261203-462c §Consequences: Pass each version between the service and its clients as a string, to the nanosecond
+  defp spell(row) do
+    Map.new(row, fn
+      {k, v} when k in ["version", "at"] and is_binary(v) -> {k, RecsService.Stamp.nine(v)}
+      kv -> kv
+    end)
   end
 end

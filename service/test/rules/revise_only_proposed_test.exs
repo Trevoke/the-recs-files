@@ -17,19 +17,22 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     %{"?term" => "UL-1"} = standing!(w, draft("UL", "?term"))
 
     assert {:refused,
-            [%{rule: "revise_only_proposed", rows: [%{"record" => "UL-1", "status" => "Accepted"}]}]} =
+            [
+              %{rule: "a_proposal_is_accepted_or_abandoned_once", rows: [%{"proposal" => "TRF-1", "status" => "Accepted"}]},
+              %{rule: "revise_only_proposed", rows: [%{"record" => "UL-1", "status" => "Accepted"}]}
+            ]} =
              revise(w, "TRF-1", %{"records" => [revised("UL-1")]})
   end
 
   test "refuses revising an abandoned or retired record", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?abandoned"))
     {:ok, _} = abandon(w, "TRF-1")
-    assert ["revise_only_proposed"] == broken_rules(revise(w, "TRF-1", %{"records" => [revised("UL-1")]}))
+    assert ["a_proposal_is_accepted_or_abandoned_once", "revise_only_proposed"] == broken_rules(revise(w, "TRF-1", %{"records" => [revised("UL-1")]}))
 
     %{"?retired" => "UL-2"} = standing!(w, draft("UL", "?retired"))
     :ok = retire!(w, "UL-2", "Gone.")
 
-    assert ["revise_only_proposed"] == broken_rules(revise(w, "TRF-2", %{"records" => [revised("UL-2")]}))
+    assert ["a_proposal_is_accepted_or_abandoned_once", "revise_only_proposed"] == broken_rules(revise(w, "TRF-2", %{"records" => [revised("UL-2")]}))
   end
 
   test "refuses revising a record that does not exist", %{writer: w} do
