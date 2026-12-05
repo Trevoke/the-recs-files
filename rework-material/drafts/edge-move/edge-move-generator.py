@@ -42,6 +42,8 @@ NEW = {
     'UC-20261204-jaef': 'UC-20261205-f51k',
     'UC-20261204-j3qn': 'UC-20261205-dtxd',
     'UC-20261204-j36c': 'UC-20261205-75td',
+    # "edge", never "link" (record keeper, 2026-12-05)
+    'UL-20261203-40yg': 'UL-20261205-6e7v',
 }
 ADR_MOVE = 'ADR-20261205-rpn5'
 IO_LINK = 'IO-20261205-azj6'
@@ -72,7 +74,7 @@ TERMS = [
     (r'\brecord\s+changes?\b', 'UL-20261202-x1rd'),
     (r'\bproposals?\b', 'UL-20261202-za86'),
     (r'\bagent\b', 'UL-20261202-zd85'),
-    (r'\bedges?\b', 'UL-20261203-40yg'),
+    (r'\bedges?\b', 'UL-20261205-6e7v'),
     (r'\bhandles?\b', 'UL-20261203-f8qy'),
     (r'\bsweeps?\b', 'UL-20261015-hw61'),
     (r'\bclarifications?\b', 'UL-20261015-yr9q'),
@@ -268,6 +270,12 @@ TEXT_FORM_NOW = ("A block is as IO-20261203-tjhx gives it, and no line inside on
                  "A citation in the text is a link, as IO-20261205-azj6 gives it.")
 
 EDITS = {
+    'UL-20261203-40yg': [
+        ("A link the records database holds from one thing to another:",
+         "What the records database holds from one thing to another:"),
+        ("An edge may name sections of the record it links to.",
+         "An edge may name sections of the record it names."),
+    ],
     'UC-20261204-j5a3': [
         ("The proposal is made: the record proposed, with a successor proposed for each record it changes.",
          "The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves."),
@@ -799,6 +807,129 @@ assert {o['id'] for o in out} == set(NEW.values()) | {ADR_MOVE, IO_LINK, DD_MOVE
 for o in out:
     if o['id'] == 'UC-20261205-wa17':
         o['cites'].append(edge('BR-20261205-712e', frm='8'))
+
+
+# "edge", never "link", in every record of the proposal (record keeper, 2026-12-05)
+TITLES_POST = {
+    'ADR-20261205-fpbt': 'A record\'s text cites each of its edges without the record name of the record it names',
+    IO_LINK: 'An edge is written in a record\'s text as the handle or identifier of the record it names and the sections it means, in double brackets',
+    'ADR-20261205-w0s5': ('Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and '
+                          'bring them into the categories each category points to in place, and write a node for each past '
+                          'proposal at its own versions'),
+}
+ADR_EDGE_TEXT = """** Context
+A record refers to other records in its text: a use case's step to the
+business rule it follows, a decision to the decisions it rests on. Each such
+citation is one of the record's edges, written where the text cites it. A
+citation written with its record name holds the title the cited record had
+when it was written. Written as plain text, a record name wrapped across two
+lines is found by no search for it, and a title holds commas. In org mode,
+text in double brackets ends where its brackets close.
+
+The text could hold each citation's record name as it was written; or it
+could hold each edge without a record name, the record name filled in from
+the record the edge names wherever the text is shown.
+** Decision
+We will write each edge in a record's text, where the text cites it, in
+double brackets, with the identifier of the record it names and the sections
+it means, and no title, and recs-db will fill in the record name of that
+record wherever it shows the text. What a record's text cites in double
+brackets is one of the record's edges.
+** Consequences
+The text a reader is shown names each record it cites by its record name. A
+search of the stored text for a record's title finds no citation of it; a
+search for its identifier finds each citation of it. An edge the text cites
+is an edge the record has, so the text and the edges cannot part.
+"""
+IO_EDGE_TEXT = """Grammar (ABNF, RFC 5234), for an edge written in a record's text, in org mode. name is as IO-20261203-c0yv gives it.
+
+    cited        = "[[" name [SP section *(", " section)] "]]"
+    section      = "§" 1*(VCHAR except "," and "]")
+
+VCHAR is as IO-20261203-tjhx gives it.
+
+Each part of an edge written in a record's text:
+- name: the record the edge names: a record of the same proposal by its handle, any other by its identifier. It has no default.
+- section: each section of that record the edge means. Without sections it means the whole record.
+
+The writer:
+- writes each edge where the record's text cites it, as cited gives, on one line; what the text cites so is one of the record's edges;
+- writes no record name, title or description in it.
+
+recs-db:
+- sends the text as it holds each edge; the service replaces a handle in it with the identifier it draws for that handle;
+- wherever it shows a record's text, in show, the review file and context, writes each edge where the text cites it with the citation of the record it names as its description, the text as it stood at the version read;
+- reads no edge inside a block, as IO-20261203-tjhx gives it.
+
+The service:
+- where it moves an edge, rewrites its name and sections, wherever the text cites it, to the record and sections the edge moves to, as ADR-20261205-rpn5 gives.
+
+Example, as the text holds it:
+
+    A reserved book is refused, as [[EX-12 §2]] says.
+
+Shown:
+
+    A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.
+
+Shown after `EX-12: Renew a loan` is superseded by `EX-15: Renew a loan`, which refuses a reserved book at its §3, and the edge is moved:
+
+    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan]] says.
+
+Example, in a proposal file, an edge to a record of the same file:
+
+    A loan lasts as long as [[?loan-period]] says.
+"""
+POST = {
+    ADR_MOVE: [
+        ("each citation in a record's text is a link,\nand a link is one of the record's edges.",
+         "each citation in a record's text is\none of its edges, written where the text cites it."),
+        ("and rewrite the link its edge carries\nin the record's text,",
+         "and rewrite the record's text where\nit cites that edge,"),
+        ("and the text of each link it rewrites.", "and the text it rewrites, as it stood."),
+    ],
+    'ADR-20261205-s1v8': [
+        ("where its edges point with the links its\ntext holds for them,", "where its edges point, wherever its\ntext cites them too,"),
+    ],
+    'ADR-20261205-w0s5': [
+        ("No term was linked to its bounded context:", "No term had an edge to its bounded context:"),
+        ("citation in the records' text as a link that holds no record name, links each\nstanding term in place to the bounded context",
+         "citation in the records' text as an edge in double brackets that holds no\nrecord name, gives each standing term in place an edge to the bounded context"),
+        ("under, links the six terms written since,", "under, gives the six terms written since their edges,"),
+        ("citations as links, when it links each term\nto its bounded context,", "citations as edges in double brackets, when it gives each term\nan edge to its bounded context,"),
+    ],
+    'ADR-20261205-70qm': [
+        ("points, with the link its text holds for that edge,", "points, with its text where it cites that edge,"),
+        ("a status-change node linked from its record with the", "a status-change node joined to its record with the"),
+        ("a node linked\nfrom the record that holds the edge", "a node joined\nto the record that holds the edge"),
+        ("the text of the link that was rewritten,", "the text that was rewritten where the record cites the edge,"),
+    ],
+    'IO-20261205-t426': [
+        ("A citation in the text is a link, as IO-20261205-azj6 gives it.", "A citation in the text is one of the record's edges, written as IO-20261205-azj6 gives it."),
+        ("each citation it shows is a link, and a CITES edge written in the record's edges.", "each citation it shows is a CITES edge, written as IO-20261205-azj6 gives it and in the record's edges."),
+    ],
+    'IO-20261205-b6ym': [("A citation in the text is a link, as IO-20261205-azj6 gives it.", "A citation in the text is one of the record's edges, written as IO-20261205-azj6 gives it.")],
+    'IO-20261205-nka4': [("A citation in the text is a link, as IO-20261205-azj6 gives it.", "A citation in the text is one of the record's edges, written as IO-20261205-azj6 gives it.")],
+    'IO-20261205-5j1p': [
+        ("and link as IO-20261205-azj6 gives it.", "and cited as IO-20261205-azj6 gives it."),
+        ("each citation in it a link.", "each citation in it one of its edges, written as IO-20261205-azj6 gives it."),
+    ],
+    'IO-20261205-3y5e': [("each link in it shown as IO-20261205-azj6 gives.", "each edge it cites shown as IO-20261205-azj6 gives.")],
+    'UI-20261205-6ae8': [("the record whose edge links to it", "the record whose edge names it")] * 2,
+    'UC-20261205-h9yd': [("what the records now say of the record it links to.", "what the records now say of the record it names.")],
+}
+for o in out:
+    if o['id'] in TITLES_POST:
+        o['title'] = TITLES_POST[o['id']]
+    if o['id'] == 'ADR-20261205-fpbt':
+        o['text'] = ADR_EDGE_TEXT
+    if o['id'] == IO_LINK:
+        o['text'] = IO_EDGE_TEXT
+    for was, now in POST.get(o['id'], []):
+        assert was in o['text'], (o['id'], was)
+        o['text'] = o['text'].replace(was, now, 1)
+    o['fields'], o['parts'] = parse(o['kind'], o['text'])
+    assert not re.search(r'(?i)\blink', o['title'] + o['text']), (o['id'], [l for l in o['text'].split('\n') if 'link' in l.lower()])
 
 # no record of the proposal names a record the proposal supersedes, but by a supersede edge
 ids = {o['id'] for o in out}

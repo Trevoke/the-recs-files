@@ -1,5 +1,18 @@
 [
  {
+  "record": "ADR-20261203-r04a",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
   "record": "ADR-20261203-t91j",
   "part": "Context",
   "rel": "CITES",
@@ -35,6 +48,19 @@
  },
  {
   "record": "ADR-20261203-tjg9",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "ADR-20261203-tjg9",
   "part": "Context",
   "rel": "CITES",
   "from": {
@@ -48,6 +74,19 @@
    "sections": [
     "Decision"
    ]
+  }
+ },
+ {
+  "record": "ADR-20261204-15qf",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
   }
  },
  {
@@ -82,6 +121,58 @@
    "sections": [
     "Decision"
    ]
+  }
+ },
+ {
+  "record": "ADR-20261204-2p6t",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261203-5x6q",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261203-5ybq",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261203-6c5x",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
   }
  },
  {
@@ -154,6 +245,71 @@
   },
   "to": {
    "to": "IO-20261205-825k",
+   "sections": []
+  }
+ },
+ {
+  "record": "DD-20261204-6wqv",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "DD-20261204-9p6y",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "IO-20261203-c0yv",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "IO-20261203-t2t9",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "IO-20261203-tjhx",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
    "sections": []
   }
  },

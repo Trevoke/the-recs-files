@@ -3,18 +3,18 @@
   "id": "ADR-20261205-rpn5",
   "kind": "ADR",
   "title": "Move each edge that says what a record rests on to the successor of the record it names, in place",
-  "text": "** Context\nEvery change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is a link,\nand a link is one of the record's edges. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n** Decision\nWhen a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, as the proposal holds them, and rewrite the link its edge carries\nin the record's text, in place, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text of each link it rewrites. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n** Consequences\nAn edge names what stands, and a read of the standing records follows it\nwith no calculation; a read as of an earlier version looks up each move of\nan edge made after it, and only such a read pays for it. A record's text\nnames what its edges name, as of any version. A withdrawn record's edges are\nas they were at the version that withdrew it.\n\nA record with an edge to a record that a proposal supersedes with two or\nmore successors, or with a successor of a category the record's category\ndoes not point to, or with a successor none of whose sections carries what\nthe record rests on, takes a successor in that proposal, with the edges the\nrecord keeper or their agent says it has: none, one or several. A record\nwith an edge to a record a proposal retires takes a successor without that\nedge. A record whose edges only move takes no successor.\n\nA proposal holds each edge it moves, with the successor and sections the\nagent found for it, so the record keeper reads each move of an edge before\nit stands, and a proposal that lacks one is refused at its validation.\n\nA record of an open proposal keeps each edge it was written with, and\nagreeing to the proposal is refused while one names a record that no longer\nstands; the proposal is revised against the successor.\n",
+  "text": "** Context\nEvery change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is\none of its edges, written where the text cites it. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n** Decision\nWhen a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, as the proposal holds them, and rewrite the record's text where\nit cites that edge, in place, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text it rewrites, as it stood. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n** Consequences\nAn edge names what stands, and a read of the standing records follows it\nwith no calculation; a read as of an earlier version looks up each move of\nan edge made after it, and only such a read pays for it. A record's text\nnames what its edges name, as of any version. A withdrawn record's edges are\nas they were at the version that withdrew it.\n\nA record with an edge to a record that a proposal supersedes with two or\nmore successors, or with a successor of a category the record's category\ndoes not point to, or with a successor none of whose sections carries what\nthe record rests on, takes a successor in that proposal, with the edges the\nrecord keeper or their agent says it has: none, one or several. A record\nwith an edge to a record a proposal retires takes a successor without that\nedge. A record whose edges only move takes no successor.\n\nA proposal holds each edge it moves, with the successor and sections the\nagent found for it, so the record keeper reads each move of an edge before\nit stands, and a proposal that lacks one is refused at its validation.\n\nA record of an open proposal keeps each edge it was written with, and\nagreeing to the proposal is refused while one names a record that no longer\nstands; the proposal is revised against the successor.\n",
   "fields": {},
   "parts": [
    {
     "kind": "Section",
     "key": "Context",
-    "text": "Every change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is a link,\nand a link is one of the record's edges. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n"
+    "text": "Every change to what an accepted record says supersedes it. A record with an\nedge to a superseded record took a successor of its own, if only to point\nthat edge at the record that replaced it: one changed sentence of one\ndecision superseded 29 records, 28 of them only for an edge. A record rests\non what the records it cites, uses, calls or imports say, and a term on the\nbounded context it belongs to; each citation in a record's text is\none of its edges, written where the text cites it. The records are read as they stand far more often\nthan as they stood at an earlier version.\n\nAn edge could keep naming the record it was written to, the record that\nholds it taking a successor; it could name the record and every successor\nafter it, and find the one that stands each time it is read; or it could be\nmoved, in place, to the successor.\n"
    },
    {
     "kind": "Section",
     "key": "Decision",
-    "text": "When a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, as the proposal holds them, and rewrite the link its edge carries\nin the record's text, in place, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text of each link it rewrites. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n"
+    "text": "When a proposal that supersedes a record with one successor is accepted, we\nwill move each cites, uses, calls and imports edge of a standing record that\nnames it, and each edge from a standing term to it as the term's bounded\ncontext, to that successor and the sections of it that carry what the record\nrests on, as the proposal holds them, and rewrite the record's text where\nit cites that edge, in place, at the version that accepts the proposal. That version records where\neach edge it moves pointed before, and the text it rewrites, as it stood. A\nsupersede edge, a proposal's edges, and the edges of a withdrawn record or\nof a record of an open proposal are never moved.\n"
    },
    {
     "kind": "Section",
@@ -104,7 +104,7 @@
     "from": "Context"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "Context"
@@ -176,7 +176,7 @@
     "from": "Decision"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "Decision"
@@ -254,7 +254,7 @@
     "from": "Consequences"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "Consequences"
@@ -265,24 +265,24 @@
  {
   "id": "ADR-20261205-fpbt",
   "kind": "ADR",
-  "title": "A record cites another record in its text by a link without its record name",
-  "text": "** Context\nA record refers to other records in its text: a use case's step to the\nbusiness rule it follows, a decision to the decisions it rests on. Each such\ncitation is a link, and a link is one of the record's edges. A citation\nwritten with its record name holds the title the cited record had when it\nwas written. Written as plain\ntext, a record name wrapped across two lines is found by no search for it,\nand a title holds commas. An org link ends where its brackets close.\n\nThe text could hold each citation's record name as it was written; or it\ncould hold a link without a record name, the record name filled in from the\nrecord the link names wherever the text is shown.\n** Decision\nWe will write each citation in a record's text as an org link that holds the\nidentifier of the record it names and the sections it means, and no title,\nand recs-db will fill in the record name of that record wherever it shows\nthe text. A link in a record's text is one of the record's edges.\n** Consequences\nThe text a reader is shown names each record it cites by its record name. A\nsearch of the stored text for a record's title finds no citation of it; a\nsearch for its identifier finds each citation of it. Having a link in its\ntext is having the edge, so the text and the edges cannot part.\n",
+  "title": "A record's text cites each of its edges without the record name of the record it names",
+  "text": "** Context\nA record refers to other records in its text: a use case's step to the\nbusiness rule it follows, a decision to the decisions it rests on. Each such\ncitation is one of the record's edges, written where the text cites it. A\ncitation written with its record name holds the title the cited record had\nwhen it was written. Written as plain text, a record name wrapped across two\nlines is found by no search for it, and a title holds commas. In org mode,\ntext in double brackets ends where its brackets close.\n\nThe text could hold each citation's record name as it was written; or it\ncould hold each edge without a record name, the record name filled in from\nthe record the edge names wherever the text is shown.\n** Decision\nWe will write each edge in a record's text, where the text cites it, in\ndouble brackets, with the identifier of the record it names and the sections\nit means, and no title, and recs-db will fill in the record name of that\nrecord wherever it shows the text. What a record's text cites in double\nbrackets is one of the record's edges.\n** Consequences\nThe text a reader is shown names each record it cites by its record name. A\nsearch of the stored text for a record's title finds no citation of it; a\nsearch for its identifier finds each citation of it. An edge the text cites\nis an edge the record has, so the text and the edges cannot part.\n",
   "fields": {},
   "parts": [
    {
     "kind": "Section",
     "key": "Context",
-    "text": "A record refers to other records in its text: a use case's step to the\nbusiness rule it follows, a decision to the decisions it rests on. Each such\ncitation is a link, and a link is one of the record's edges. A citation\nwritten with its record name holds the title the cited record had when it\nwas written. Written as plain\ntext, a record name wrapped across two lines is found by no search for it,\nand a title holds commas. An org link ends where its brackets close.\n\nThe text could hold each citation's record name as it was written; or it\ncould hold a link without a record name, the record name filled in from the\nrecord the link names wherever the text is shown.\n"
+    "text": "A record refers to other records in its text: a use case's step to the\nbusiness rule it follows, a decision to the decisions it rests on. Each such\ncitation is one of the record's edges, written where the text cites it. A\ncitation written with its record name holds the title the cited record had\nwhen it was written. Written as plain text, a record name wrapped across two\nlines is found by no search for it, and a title holds commas. In org mode,\ntext in double brackets ends where its brackets close.\n\nThe text could hold each citation's record name as it was written; or it\ncould hold each edge without a record name, the record name filled in from\nthe record the edge names wherever the text is shown.\n"
    },
    {
     "kind": "Section",
     "key": "Decision",
-    "text": "We will write each citation in a record's text as an org link that holds the\nidentifier of the record it names and the sections it means, and no title,\nand recs-db will fill in the record name of that record wherever it shows\nthe text. A link in a record's text is one of the record's edges.\n"
+    "text": "We will write each edge in a record's text, where the text cites it, in\ndouble brackets, with the identifier of the record it names and the sections\nit means, and no title, and recs-db will fill in the record name of that\nrecord wherever it shows the text. What a record's text cites in double\nbrackets is one of the record's edges.\n"
    },
    {
     "kind": "Section",
     "key": "Consequences",
-    "text": "The text a reader is shown names each record it cites by its record name. A\nsearch of the stored text for a record's title finds no citation of it; a\nsearch for its identifier finds each citation of it. Having a link in its\ntext is having the edge, so the text and the edges cannot part.\n"
+    "text": "The text a reader is shown names each record it cites by its record name. A\nsearch of the stored text for a record's title finds no citation of it; a\nsearch for its identifier finds each citation of it. An edge the text cites\nis an edge the record has, so the text and the edges cannot part.\n"
    }
   ],
   "cites": [
@@ -311,7 +311,7 @@
     "from": "Context"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "Context"
@@ -353,7 +353,7 @@
     "from": "Decision"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "Decision"
@@ -389,7 +389,7 @@
     "from": "Consequences"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "Consequences"
@@ -402,8 +402,8 @@
  {
   "id": "IO-20261205-azj6",
   "kind": "IO",
-  "title": "A link in a record's text is the handle or identifier of the record it cites and the sections it means, in double brackets",
-  "text": "Grammar (ABNF, RFC 5234), for a link in a record's text, written in org mode. name is as IO-20261203-c0yv gives it.\n\n    link         = \"[[\" name [SP section *(\", \" section)] \"]]\"\n    section      = \"§\" 1*(VCHAR except \",\" and \"]\")\n\nVCHAR is as IO-20261203-tjhx gives it.\n\nEach part of a link:\n- name: the record the link cites: a record of the same proposal by its handle, any other by its identifier. It has no default.\n- section: each section of that record the link means. Without sections it means the whole record.\n\nThe writer:\n- writes each citation in a record's text as a link, on one line; a link is one of the record's edges;\n- writes no record name, title or description in a link.\n\nrecs-db:\n- sends a link as the text holds it; the service replaces a handle in it with the identifier it draws for that handle;\n- wherever it shows a record's text, in show, the review file and context, writes each link with the citation of the record it names as its description, the text as it stood at the version read;\n- reads no link inside a block, as IO-20261203-tjhx gives it.\n\nThe service:\n- where it moves the edge a link carries, rewrites the link's name and sections to the record and sections the edge moves to, as ADR-20261205-rpn5 gives.\n\nExample, as the text holds it:\n\n    A reserved book is refused, as [[EX-12 §2]] says.\n\nShown:\n\n    A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.\n\nShown after `EX-12: Renew a loan` is superseded by `EX-15: Renew a loan`, which refuses a reserved book at its §3, and the edge is moved:\n\n    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan]] says.\n\nExample, in a proposal file, a link to a record of the same file:\n\n    A loan lasts as long as [[?loan-period]] says.\n",
+  "title": "An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets",
+  "text": "Grammar (ABNF, RFC 5234), for an edge written in a record's text, in org mode. name is as IO-20261203-c0yv gives it.\n\n    cited        = \"[[\" name [SP section *(\", \" section)] \"]]\"\n    section      = \"§\" 1*(VCHAR except \",\" and \"]\")\n\nVCHAR is as IO-20261203-tjhx gives it.\n\nEach part of an edge written in a record's text:\n- name: the record the edge names: a record of the same proposal by its handle, any other by its identifier. It has no default.\n- section: each section of that record the edge means. Without sections it means the whole record.\n\nThe writer:\n- writes each edge where the record's text cites it, as cited gives, on one line; what the text cites so is one of the record's edges;\n- writes no record name, title or description in it.\n\nrecs-db:\n- sends the text as it holds each edge; the service replaces a handle in it with the identifier it draws for that handle;\n- wherever it shows a record's text, in show, the review file and context, writes each edge where the text cites it with the citation of the record it names as its description, the text as it stood at the version read;\n- reads no edge inside a block, as IO-20261203-tjhx gives it.\n\nThe service:\n- where it moves an edge, rewrites its name and sections, wherever the text cites it, to the record and sections the edge moves to, as ADR-20261205-rpn5 gives.\n\nExample, as the text holds it:\n\n    A reserved book is refused, as [[EX-12 §2]] says.\n\nShown:\n\n    A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.\n\nShown after `EX-12: Renew a loan` is superseded by `EX-15: Renew a loan`, which refuses a reserved book at its §3, and the edge is moved:\n\n    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan]] says.\n\nExample, in a proposal file, an edge to a record of the same file:\n\n    A loan lasts as long as [[?loan-period]] says.\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -482,12 +482,12 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261203-f8qy",
     "rel": "USES",
     "sections": []
    },
    {
-    "to": "UL-20261203-f8qy",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    }
@@ -571,12 +571,12 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261203-f8qy",
     "rel": "USES",
     "sections": []
    },
    {
-    "to": "UL-20261203-f8qy",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    }
@@ -753,13 +753,13 @@
     "from": "1"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261203-ecyy",
     "rel": "USES",
     "sections": [],
     "from": "1"
    },
    {
-    "to": "UL-20261203-ecyy",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "1"
@@ -855,7 +855,7 @@
   "id": "ADR-20261205-s1v8",
   "kind": "ADR",
   "title": "Every change to what an accepted record says supersedes it",
-  "text": "** Context\nAn accepted record's text is what the record keeper agreed to, and records,\ncode and plans cite it. The record this one replaces let an accepted record\nbe edited in place as a clarification, where the record keeper decided that\nits intent was kept, and the earlier wording stayed in the git history of\nthe record's file. The records are now in the records database, which no git\nhistory shows, and Relate keeps no history of a store, so an edit in place\nleaves no earlier wording anywhere. Some changes only bring an accepted\nrecord's wording, or its title, closer to its intent. Nygard's records are\nnever edited; a superseded one stays, and points at its successor. A\nproposed record is a decision still being shaped, and no decision rests on\nit.\n\nAn accepted record could still be edited in place where its intent is kept,\nits earlier wording then lost; or every change to it could be a new record\nthat supersedes it, the old one kept beside it.\n** Decision\nWe will make every change to what an accepted record says, its title and\nits wording included, as a new record that supersedes it, and never edit\nwhat an accepted record says in place.\n** Consequences\nAn accepted record's status, and where its edges point with the links its\ntext holds for them, are the only things about it that change once it is\nwritten. Every accepted record the project has had stays readable, beside\nwhat replaced it.\n\nThere is no clarification. A change to an accepted record's wording alone, a\ntypo included, takes a new identifier, a cost we accept. An invalidated\nsentence held in an accepted record is replaced by a successor of that\nrecord, so one record change can supersede many records.\n",
+  "text": "** Context\nAn accepted record's text is what the record keeper agreed to, and records,\ncode and plans cite it. The record this one replaces let an accepted record\nbe edited in place as a clarification, where the record keeper decided that\nits intent was kept, and the earlier wording stayed in the git history of\nthe record's file. The records are now in the records database, which no git\nhistory shows, and Relate keeps no history of a store, so an edit in place\nleaves no earlier wording anywhere. Some changes only bring an accepted\nrecord's wording, or its title, closer to its intent. Nygard's records are\nnever edited; a superseded one stays, and points at its successor. A\nproposed record is a decision still being shaped, and no decision rests on\nit.\n\nAn accepted record could still be edited in place where its intent is kept,\nits earlier wording then lost; or every change to it could be a new record\nthat supersedes it, the old one kept beside it.\n** Decision\nWe will make every change to what an accepted record says, its title and\nits wording included, as a new record that supersedes it, and never edit\nwhat an accepted record says in place.\n** Consequences\nAn accepted record's status, and where its edges point, wherever its\ntext cites them too, are the only things about it that change once it is\nwritten. Every accepted record the project has had stays readable, beside\nwhat replaced it.\n\nThere is no clarification. A change to an accepted record's wording alone, a\ntypo included, takes a new identifier, a cost we accept. An invalidated\nsentence held in an accepted record is replaced by a successor of that\nrecord, so one record change can supersede many records.\n",
   "fields": {},
   "parts": [
    {
@@ -871,7 +871,7 @@
    {
     "kind": "Section",
     "key": "Consequences",
-    "text": "An accepted record's status, and where its edges point with the links its\ntext holds for them, are the only things about it that change once it is\nwritten. Every accepted record the project has had stays readable, beside\nwhat replaced it.\n\nThere is no clarification. A change to an accepted record's wording alone, a\ntypo included, takes a new identifier, a cost we accept. An invalidated\nsentence held in an accepted record is replaced by a successor of that\nrecord, so one record change can supersede many records.\n"
+    "text": "An accepted record's status, and where its edges point, wherever its\ntext cites them too, are the only things about it that change once it is\nwritten. Every accepted record the project has had stays readable, beside\nwhat replaced it.\n\nThere is no clarification. A change to an accepted record's wording alone, a\ntypo included, takes a new identifier, a cost we accept. An invalidated\nsentence held in an accepted record is replaced by a successor of that\nrecord, so one record change can supersede many records.\n"
    }
   ],
   "cites": [
@@ -993,7 +993,7 @@
     "from": "Decision"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "Consequences"
@@ -1006,24 +1006,24 @@
  {
   "id": "ADR-20261205-w0s5",
   "kind": "ADR",
-  "title": "Migrate the records once: renumber each record, rewrite its citations as links and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions",
-  "text": "** Context\nMeasured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one version had been\naccepted whole at one later version, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. No term was linked to its bounded context: the projection\nthe records were kept in before grouped the terms under their bounded\ncontexts, and the records database kept no grouping. Each citation in a\nrecord's text held the record name it was written with. Every change to\nwhat an accepted record says supersedes it, and every version comes through\nthe clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the versions it was made and agreed to at.\n\nMeasured on 2026-12-03, 834 citations, uses, calls, imports and belongings\njoined standing records. 55 joined a record to a category its category does\nnot point to: 43 from records of the categories still drafted, and 12 from\nfeatures and user workflows. Seven groups of records cited one another in a\nloop, one of them two user workflows. A record holding such a citation could\ntake a successor, and with it every record that cites it, which supersedes\nmost of the standing records again; or the migration could bring each\ncitation into the categories each category points to where it stands, as it\nrenumbers.\n** Decision\nWe will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, rewrites each\ncitation in the records' text as a link that holds no record name, links each\nstanding term in place to the bounded context that projection grouped it\nunder, links the six terms written since, as the record keeper placed\nthem: Proposal and Invalidated sentence to the proposal context, and Record\nchange, Agent, Abandoned (a record's) and Recs files to Record management,\nand brings each standing record's citations, uses, calls, imports and\nbelongings into the categories its category points to, with no loop, in\nplace: one the categories forbid is written the other way, from the record\nthey let cite, where it means the same written that way, and dropped where it\ndoes not, each with the sentence of the record's text that names it. A\nfeature's and a user workflow's are left as they are.\n** Consequences\nThe migration departs from two decisions, once. It changes accepted records\nwithout superseding them, when it renumbers them, when it rewrites their\ncitations as links, when it links each term\nto its bounded context, and when it writes a citation the other way or drops\nit; and it writes versions that do not come through the clock node. After it, every change to what an accepted record says supersedes\nit and every version comes through the clock node, as before, and the migration is no\nprecedent for either.\n\nProposals are numbered TRF-1 onwards in the order of their versions, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers and record names is not kept, which\nwe accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Each citation written\nthe other way or dropped, and each sentence that changes with it, is listed\nrecord by record in an edit list the migration reads, as it reads the\ntitles of the past proposals. A feature or a user workflow keeps citations\nthe categories forbid until records of other categories replace it. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection.\n",
+  "title": "Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions",
+  "text": "** Context\nMeasured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one version had been\naccepted whole at one later version, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. No term had an edge to its bounded context: the projection\nthe records were kept in before grouped the terms under their bounded\ncontexts, and the records database kept no grouping. Each citation in a\nrecord's text held the record name it was written with. Every change to\nwhat an accepted record says supersedes it, and every version comes through\nthe clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the versions it was made and agreed to at.\n\nMeasured on 2026-12-03, 834 citations, uses, calls, imports and belongings\njoined standing records. 55 joined a record to a category its category does\nnot point to: 43 from records of the categories still drafted, and 12 from\nfeatures and user workflows. Seven groups of records cited one another in a\nloop, one of them two user workflows. A record holding such a citation could\ntake a successor, and with it every record that cites it, which supersedes\nmost of the standing records again; or the migration could bring each\ncitation into the categories each category points to where it stands, as it\nrenumbers.\n** Decision\nWe will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, rewrites each\ncitation in the records' text as an edge in double brackets that holds no\nrecord name, gives each standing term in place an edge to the bounded context that projection grouped it\nunder, gives the six terms written since their edges, as the record keeper placed\nthem: Proposal and Invalidated sentence to the proposal context, and Record\nchange, Agent, Abandoned (a record's) and Recs files to Record management,\nand brings each standing record's citations, uses, calls, imports and\nbelongings into the categories its category points to, with no loop, in\nplace: one the categories forbid is written the other way, from the record\nthey let cite, where it means the same written that way, and dropped where it\ndoes not, each with the sentence of the record's text that names it. A\nfeature's and a user workflow's are left as they are.\n** Consequences\nThe migration departs from two decisions, once. It changes accepted records\nwithout superseding them, when it renumbers them, when it rewrites their\ncitations as edges in double brackets, when it gives each term\nan edge to its bounded context, and when it writes a citation the other way or drops\nit; and it writes versions that do not come through the clock node. After it, every change to what an accepted record says supersedes\nit and every version comes through the clock node, as before, and the migration is no\nprecedent for either.\n\nProposals are numbered TRF-1 onwards in the order of their versions, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers and record names is not kept, which\nwe accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Each citation written\nthe other way or dropped, and each sentence that changes with it, is listed\nrecord by record in an edit list the migration reads, as it reads the\ntitles of the past proposals. A feature or a user workflow keeps citations\nthe categories forbid until records of other categories replace it. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection.\n",
   "fields": {},
   "parts": [
    {
     "kind": "Section",
     "key": "Context",
-    "text": "Measured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one version had been\naccepted whole at one later version, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. No term was linked to its bounded context: the projection\nthe records were kept in before grouped the terms under their bounded\ncontexts, and the records database kept no grouping. Each citation in a\nrecord's text held the record name it was written with. Every change to\nwhat an accepted record says supersedes it, and every version comes through\nthe clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the versions it was made and agreed to at.\n\nMeasured on 2026-12-03, 834 citations, uses, calls, imports and belongings\njoined standing records. 55 joined a record to a category its category does\nnot point to: 43 from records of the categories still drafted, and 12 from\nfeatures and user workflows. Seven groups of records cited one another in a\nloop, one of them two user workflows. A record holding such a citation could\ntake a successor, and with it every record that cites it, which supersedes\nmost of the standing records again; or the migration could bring each\ncitation into the categories each category points to where it stands, as it\nrenumbers.\n"
+    "text": "Measured on 2026-12-01, the records database held 121 records, each\nidentified by the date it was drafted and four random characters, and no\nproposal node. Each of 82 groups of records proposed at one version had been\naccepted whole at one later version, and one record had been retired directly,\nits reason on its status change. Old identifiers stood in the text of 36\nrecords, in 54 parts of 24 records and in the fields of 3; edges join nodes,\nand carry none. No term had an edge to its bounded context: the projection\nthe records were kept in before grouped the terms under their bounded\ncontexts, and the records database kept no grouping. Each citation in a\nrecord's text held the record name it was written with. Every change to\nwhat an accepted record says supersedes it, and every version comes through\nthe clock node.\n\nThe dated identifiers could be kept beside the new ones, each record keeping\nthe identifier it was written with; every record could be superseded by a\nsuccessor carrying its new identifier, which doubles the store; or one\nmigration could renumber every record where it stands and write each past\nproposal as a node at the versions it was made and agreed to at.\n\nMeasured on 2026-12-03, 834 citations, uses, calls, imports and belongings\njoined standing records. 55 joined a record to a category its category does\nnot point to: 43 from records of the categories still drafted, and 12 from\nfeatures and user workflows. Seven groups of records cited one another in a\nloop, one of them two user workflows. A record holding such a citation could\ntake a successor, and with it every record that cites it, which supersedes\nmost of the standing records again; or the migration could bring each\ncitation into the categories each category points to where it stands, as it\nrenumbers.\n"
    },
    {
     "kind": "Section",
     "key": "Decision",
-    "text": "We will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, rewrites each\ncitation in the records' text as a link that holds no record name, links each\nstanding term in place to the bounded context that projection grouped it\nunder, links the six terms written since, as the record keeper placed\nthem: Proposal and Invalidated sentence to the proposal context, and Record\nchange, Agent, Abandoned (a record's) and Recs files to Record management,\nand brings each standing record's citations, uses, calls, imports and\nbelongings into the categories its category points to, with no loop, in\nplace: one the categories forbid is written the other way, from the record\nthey let cite, where it means the same written that way, and dropped where it\ndoes not, each with the sentence of the record's text that names it. A\nfeature's and a user workflow's are left as they are.\n"
+    "text": "We will run one migration that writes a proposal node for each past\nproposal, and one for the direct retirement, at their original versions and\noutside the clock node, renumbers every record in place, replacing each old\nidentifier in the records' text and fields with its new one, rewrites each\ncitation in the records' text as an edge in double brackets that holds no\nrecord name, gives each standing term in place an edge to the bounded context that projection grouped it\nunder, gives the six terms written since their edges, as the record keeper placed\nthem: Proposal and Invalidated sentence to the proposal context, and Record\nchange, Agent, Abandoned (a record's) and Recs files to Record management,\nand brings each standing record's citations, uses, calls, imports and\nbelongings into the categories its category points to, with no loop, in\nplace: one the categories forbid is written the other way, from the record\nthey let cite, where it means the same written that way, and dropped where it\ndoes not, each with the sentence of the record's text that names it. A\nfeature's and a user workflow's are left as they are.\n"
    },
    {
     "kind": "Section",
     "key": "Consequences",
-    "text": "The migration departs from two decisions, once. It changes accepted records\nwithout superseding them, when it renumbers them, when it rewrites their\ncitations as links, when it links each term\nto its bounded context, and when it writes a citation the other way or drops\nit; and it writes versions that do not come through the clock node. After it, every change to what an accepted record says supersedes\nit and every version comes through the clock node, as before, and the migration is no\nprecedent for either.\n\nProposals are numbered TRF-1 onwards in the order of their versions, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers and record names is not kept, which\nwe accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Each citation written\nthe other way or dropped, and each sentence that changes with it, is listed\nrecord by record in an edit list the migration reads, as it reads the\ntitles of the past proposals. A feature or a user workflow keeps citations\nthe categories forbid until records of other categories replace it. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection.\n"
+    "text": "The migration departs from two decisions, once. It changes accepted records\nwithout superseding them, when it renumbers them, when it rewrites their\ncitations as edges in double brackets, when it gives each term\nan edge to its bounded context, and when it writes a citation the other way or drops\nit; and it writes versions that do not come through the clock node. After it, every change to what an accepted record says supersedes\nit and every version comes through the clock node, as before, and the migration is no\nprecedent for either.\n\nProposals are numbered TRF-1 onwards in the order of their versions, and\nrecords within each category in the order of their old identifiers, so each\nprojection keeps its order; superseded and retired records are numbered too.\nNo status change of a record is written, and the clock node stays where it\nwas. Read as of a point before the migration, a record shows its new\nidentifier and its repointed text; its old identifier stays findable, and\nits text as it held the old identifiers and record names is not kept, which\nwe accept. The\npairs of old and new identifiers are written to a file, so that a sweep\noutside the records reads them without the service. Each citation written\nthe other way or dropped, and each sentence that changes with it, is listed\nrecord by record in an edit list the migration reads, as it reads the\ntitles of the past proposals. A feature or a user workflow keeps citations\nthe categories forbid until records of other categories replace it. Citations of old\nidentifiers outside the records are left to sweeps, at the record keeper's\ndirection.\n"
    }
   ],
   "cites": [
@@ -1291,7 +1291,7 @@
     "from": "Decision"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -1335,18 +1335,18 @@
   "id": "ADR-20261205-70qm",
   "kind": "ADR",
   "title": "Keep the history of the records as the time each record was written and a node for each status change and each move of an edge",
-  "text": "** Context\nRelate keeps no history of a store: it has no read of a store as it stood\nat an earlier point, stamps no node with the commit that wrote it, and ships\nno change feed. The history of the records is kept in the graph or not at\nall. An accepted record's status changes, and so does where an edge of it\npoints, with the link its text holds for that edge, when the record the edge\nnames is superseded; nothing else about an accepted record changes. A\nrecord's edges come from its own text, so each is written with its record.\nA proposed record is revised in place, and no decision rests on it.\n\nFinding what a record change affects needs the records before and after it,\nchecking a realization needs the records as they stood at a point, and\nfinding what brought a situation in needs the change that wrote each record\nand each status.\n\nA graph's history can be kept as a snapshot of the whole graph at each\nchange, which copies every record each time; as the difference each change\nmakes, from which a past state is rebuilt by replaying them; or as a node\nfor each thing and a node for each state it takes, with the time each state\nwas recorded. A time can be when a fact was recorded, when it held in the\nworld, or both.\n** Decision\nWe will keep, on each record's node, the time the record was written; for\neach status it takes, a status-change node linked from its record with the\nstatus and the time it was made; and for each move of an edge, a node linked\nfrom the record that holds the edge with the record and sections the edge\nnamed before, the text of the link that was rewritten, and the time of the\nmove; each added and never changed. Edges carry no time.\n** Consequences\nThe records as they stood at any point are read from the times on records,\nstatus changes and moves of edges, and an accepted record, its edges and its\nstatuses are read back exactly as they stood. No snapshot or copy of a\nrecord is kept. A record's status at a point is its latest status change at\nor before it, which every read of the standing records works out. A read of\nthe standing records follows each edge as it stands; a read as of an\nearlier point undoes each move of an edge made after it, latest first. A\nrevised proposed record carries\nthe time of its revision, and its earlier wordings are not kept, a cost we\naccept, since no decision rests on them. Only the time a thing was recorded\nis kept, so the records say nothing of when a decision held in the world\napart from when it was recorded.\n",
+  "text": "** Context\nRelate keeps no history of a store: it has no read of a store as it stood\nat an earlier point, stamps no node with the commit that wrote it, and ships\nno change feed. The history of the records is kept in the graph or not at\nall. An accepted record's status changes, and so does where an edge of it\npoints, with its text where it cites that edge, when the record the edge\nnames is superseded; nothing else about an accepted record changes. A\nrecord's edges come from its own text, so each is written with its record.\nA proposed record is revised in place, and no decision rests on it.\n\nFinding what a record change affects needs the records before and after it,\nchecking a realization needs the records as they stood at a point, and\nfinding what brought a situation in needs the change that wrote each record\nand each status.\n\nA graph's history can be kept as a snapshot of the whole graph at each\nchange, which copies every record each time; as the difference each change\nmakes, from which a past state is rebuilt by replaying them; or as a node\nfor each thing and a node for each state it takes, with the time each state\nwas recorded. A time can be when a fact was recorded, when it held in the\nworld, or both.\n** Decision\nWe will keep, on each record's node, the time the record was written; for\neach status it takes, a status-change node joined to its record with the\nstatus and the time it was made; and for each move of an edge, a node joined\nto the record that holds the edge with the record and sections the edge\nnamed before, the text that was rewritten where the record cites the edge, and the time of the\nmove; each added and never changed. Edges carry no time.\n** Consequences\nThe records as they stood at any point are read from the times on records,\nstatus changes and moves of edges, and an accepted record, its edges and its\nstatuses are read back exactly as they stood. No snapshot or copy of a\nrecord is kept. A record's status at a point is its latest status change at\nor before it, which every read of the standing records works out. A read of\nthe standing records follows each edge as it stands; a read as of an\nearlier point undoes each move of an edge made after it, latest first. A\nrevised proposed record carries\nthe time of its revision, and its earlier wordings are not kept, a cost we\naccept, since no decision rests on them. Only the time a thing was recorded\nis kept, so the records say nothing of when a decision held in the world\napart from when it was recorded.\n",
   "fields": {},
   "parts": [
    {
     "kind": "Section",
     "key": "Context",
-    "text": "Relate keeps no history of a store: it has no read of a store as it stood\nat an earlier point, stamps no node with the commit that wrote it, and ships\nno change feed. The history of the records is kept in the graph or not at\nall. An accepted record's status changes, and so does where an edge of it\npoints, with the link its text holds for that edge, when the record the edge\nnames is superseded; nothing else about an accepted record changes. A\nrecord's edges come from its own text, so each is written with its record.\nA proposed record is revised in place, and no decision rests on it.\n\nFinding what a record change affects needs the records before and after it,\nchecking a realization needs the records as they stood at a point, and\nfinding what brought a situation in needs the change that wrote each record\nand each status.\n\nA graph's history can be kept as a snapshot of the whole graph at each\nchange, which copies every record each time; as the difference each change\nmakes, from which a past state is rebuilt by replaying them; or as a node\nfor each thing and a node for each state it takes, with the time each state\nwas recorded. A time can be when a fact was recorded, when it held in the\nworld, or both.\n"
+    "text": "Relate keeps no history of a store: it has no read of a store as it stood\nat an earlier point, stamps no node with the commit that wrote it, and ships\nno change feed. The history of the records is kept in the graph or not at\nall. An accepted record's status changes, and so does where an edge of it\npoints, with its text where it cites that edge, when the record the edge\nnames is superseded; nothing else about an accepted record changes. A\nrecord's edges come from its own text, so each is written with its record.\nA proposed record is revised in place, and no decision rests on it.\n\nFinding what a record change affects needs the records before and after it,\nchecking a realization needs the records as they stood at a point, and\nfinding what brought a situation in needs the change that wrote each record\nand each status.\n\nA graph's history can be kept as a snapshot of the whole graph at each\nchange, which copies every record each time; as the difference each change\nmakes, from which a past state is rebuilt by replaying them; or as a node\nfor each thing and a node for each state it takes, with the time each state\nwas recorded. A time can be when a fact was recorded, when it held in the\nworld, or both.\n"
    },
    {
     "kind": "Section",
     "key": "Decision",
-    "text": "We will keep, on each record's node, the time the record was written; for\neach status it takes, a status-change node linked from its record with the\nstatus and the time it was made; and for each move of an edge, a node linked\nfrom the record that holds the edge with the record and sections the edge\nnamed before, the text of the link that was rewritten, and the time of the\nmove; each added and never changed. Edges carry no time.\n"
+    "text": "We will keep, on each record's node, the time the record was written; for\neach status it takes, a status-change node joined to its record with the\nstatus and the time it was made; and for each move of an edge, a node joined\nto the record that holds the edge with the record and sections the edge\nnamed before, the text that was rewritten where the record cites the edge, and the time of the\nmove; each added and never changed. Edges carry no time.\n"
    },
    {
     "kind": "Section",
@@ -1432,12 +1432,12 @@
     "from": "Decision"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "Consequences"
@@ -1471,7 +1471,7 @@
   "id": "IO-20261205-t426",
   "kind": "IO",
   "title": "A use case's text gives its fields and parts by its section headings and the keys of its lines",
-  "text": "Grammar (ABNF, RFC 5234), for the text of a record whose KIND is UC. h2 is \"** \". A block is as IO-20261203-tjhx gives it, and no line inside one is read by this grammar. A citation in the text is a link, as IO-20261205-azj6 gives it.\n\n    uc-text       = 1*section\n    section       = h2 section-name LF body\n    section-name  = \"Primary actor\" / \"Scope\" / \"Level\" / \"Precondition\"\n                    / \"Trigger\" / \"Minimal guarantee\" / \"Success guarantee\"\n                    / \"Stakeholders and interests\" / \"Main success scenario\"\n                    / \"Extensions\" / \"Technology and data variations\" / \"Business rules\"\n    body          = *line           ; every line up to the next h2 line or the end of the text\n    interest      = \"- \" interest-key \". \" stakeholder \" – \" text LF\n    interest-key  = \"i\" 1*DIGIT\n    step          = *SP step-key \". \" text LF\n    step-key      = 1*DIGIT *(1*%x61-7A 1*DIGIT)\n    extension     = *SP extension-key \". \" text LF\n    extension-key = step-key 1*%x61-7A\n    variation     = \"var \" variation-key \". \" text LF\n    variation-key = 1*DIGIT *%x61-7A *\"'\"\n\nEach field, the body of its section with its lines joined by a space and its backquotes taken out:\n- actor: \"Primary actor\". It has no default.\n- scope: \"Scope\". It has no default.\n- level: \"Level\". It has no default.\n- precondition: \"Precondition\". Absent, the use case has none.\n- trigger: \"Trigger\", the event that starts the use case. Absent, the use case has none.\n- minimal_guarantee: \"Minimal guarantee\". Absent, none.\n- success_guarantee: \"Success guarantee\". Absent, none.\n\nEach part:\n- Interest: each interest line of \"Stakeholders and interests\"; its key, its stakeholder and its text.\n- Step: each step line of \"Main success scenario\", and each step line of \"Extensions\" whose key ends in a digit.\n- Extension: each extension line of \"Extensions\", whose key ends in a letter; its text without a final colon.\n- Variation: each variation line of \"Technology and data variations\", its key \"var\" and the key written after it.\n\"Business rules\" is text only: each citation it shows is a link, and a CITES edge written in the record's edges.\n\nThe writer writes the sections in the order of section-name, and a step or extension under the one it belongs to, indented four spaces to each level.\n\nrecs-db reads the sections in any order. It refuses a use case with no \"Primary actor\", \"Scope\", \"Level\" or \"Main success scenario\"; with a section of a name it does not read, or one section twice; or with a line of \"Main success scenario\", \"Extensions\", \"Stakeholders and interests\" or \"Technology and data variations\" that is none of the lines that section holds; pointing at the line.\n\nExample, org:\n\n    ** Primary actor\n    Record keeper\n\n    ** Scope\n    The recs files\n\n    ** Level\n    User goal\n\n    ** Trigger\n    A record keeper sends a proposal for review.\n\n    ** Main success scenario\n    1. The record keeper asks the agent for a proposal.\n    2. The agent shows the record keeper the proposal.\n\n    ** Extensions\n    2a. The proposal does not stand:\n        2a1. The agent says so; the use case fails.\n\nThe fields actor, scope, level and trigger, \"A record keeper sends a proposal for review.\"; Step 1, Step 2, the Extension 2a, \"The proposal does not stand\", and Step 2a1.\n",
+  "text": "Grammar (ABNF, RFC 5234), for the text of a record whose KIND is UC. h2 is \"** \". A block is as IO-20261203-tjhx gives it, and no line inside one is read by this grammar. A citation in the text is one of the record's edges, written as IO-20261205-azj6 gives it.\n\n    uc-text       = 1*section\n    section       = h2 section-name LF body\n    section-name  = \"Primary actor\" / \"Scope\" / \"Level\" / \"Precondition\"\n                    / \"Trigger\" / \"Minimal guarantee\" / \"Success guarantee\"\n                    / \"Stakeholders and interests\" / \"Main success scenario\"\n                    / \"Extensions\" / \"Technology and data variations\" / \"Business rules\"\n    body          = *line           ; every line up to the next h2 line or the end of the text\n    interest      = \"- \" interest-key \". \" stakeholder \" – \" text LF\n    interest-key  = \"i\" 1*DIGIT\n    step          = *SP step-key \". \" text LF\n    step-key      = 1*DIGIT *(1*%x61-7A 1*DIGIT)\n    extension     = *SP extension-key \". \" text LF\n    extension-key = step-key 1*%x61-7A\n    variation     = \"var \" variation-key \". \" text LF\n    variation-key = 1*DIGIT *%x61-7A *\"'\"\n\nEach field, the body of its section with its lines joined by a space and its backquotes taken out:\n- actor: \"Primary actor\". It has no default.\n- scope: \"Scope\". It has no default.\n- level: \"Level\". It has no default.\n- precondition: \"Precondition\". Absent, the use case has none.\n- trigger: \"Trigger\", the event that starts the use case. Absent, the use case has none.\n- minimal_guarantee: \"Minimal guarantee\". Absent, none.\n- success_guarantee: \"Success guarantee\". Absent, none.\n\nEach part:\n- Interest: each interest line of \"Stakeholders and interests\"; its key, its stakeholder and its text.\n- Step: each step line of \"Main success scenario\", and each step line of \"Extensions\" whose key ends in a digit.\n- Extension: each extension line of \"Extensions\", whose key ends in a letter; its text without a final colon.\n- Variation: each variation line of \"Technology and data variations\", its key \"var\" and the key written after it.\n\"Business rules\" is text only: each citation it shows is a CITES edge, written as IO-20261205-azj6 gives it and in the record's edges.\n\nThe writer writes the sections in the order of section-name, and a step or extension under the one it belongs to, indented four spaces to each level.\n\nrecs-db reads the sections in any order. It refuses a use case with no \"Primary actor\", \"Scope\", \"Level\" or \"Main success scenario\"; with a section of a name it does not read, or one section twice; or with a line of \"Main success scenario\", \"Extensions\", \"Stakeholders and interests\" or \"Technology and data variations\" that is none of the lines that section holds; pointing at the line.\n\nExample, org:\n\n    ** Primary actor\n    Record keeper\n\n    ** Scope\n    The recs files\n\n    ** Level\n    User goal\n\n    ** Trigger\n    A record keeper sends a proposal for review.\n\n    ** Main success scenario\n    1. The record keeper asks the agent for a proposal.\n    2. The agent shows the record keeper the proposal.\n\n    ** Extensions\n    2a. The proposal does not stand:\n        2a1. The agent says so; the use case fails.\n\nThe fields actor, scope, level and trigger, \"A record keeper sends a proposal for review.\"; Step 1, Step 2, the Extension 2a, \"The proposal does not stand\", and Step 2a1.\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -1491,7 +1491,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -1509,7 +1509,7 @@
   "id": "IO-20261205-b6ym",
   "kind": "IO",
   "title": "A business rule's text opens with its rule and numbers its examples",
-  "text": "Grammar (ABNF, RFC 5234), for the text of a record whose KIND is BR. A block is as IO-20261203-tjhx gives it, and no line inside one is read by this grammar. A citation in the text is a link, as IO-20261205-azj6 gives it.\n\n    br-text      = \"Rule: \" rule LF *(LF example)\n    rule         = 1*(VCHAR / SP)\n    example      = example-key \". The one where \" text LF 1*(line)\n    example-key  = 1*DIGIT\n    line         = 1*(VCHAR / SP) LF  ; up to the next blank line\n\nEach part:\n- Example: each example; its key its number, its text the example without its number, from \"The one where\" to its last line.\nA business rule has no fields. An example has no default; a business rule may have none.\n\nThe writer numbers the examples from 1, in order, and writes a blank line between two.\n\nrecs-db refuses a business rule whose text does not open with \"Rule: \", or with two examples of one number; pointing at the line.\n\nExample:\n\n    Rule: Each term belongs to exactly one bounded context.\n\n    1. The one where Ola proposes a term in no bounded context\n    Given the bounded context \"Sales\" stands\n    When Ola proposes the term \"Quote\" in no bounded context\n    Then the recs files refuse the proposal, naming \"Quote\"\n\nOne Example, key 1, its text the four lines from \"The one where\".\n",
+  "text": "Grammar (ABNF, RFC 5234), for the text of a record whose KIND is BR. A block is as IO-20261203-tjhx gives it, and no line inside one is read by this grammar. A citation in the text is one of the record's edges, written as IO-20261205-azj6 gives it.\n\n    br-text      = \"Rule: \" rule LF *(LF example)\n    rule         = 1*(VCHAR / SP)\n    example      = example-key \". The one where \" text LF 1*(line)\n    example-key  = 1*DIGIT\n    line         = 1*(VCHAR / SP) LF  ; up to the next blank line\n\nEach part:\n- Example: each example; its key its number, its text the example without its number, from \"The one where\" to its last line.\nA business rule has no fields. An example has no default; a business rule may have none.\n\nThe writer numbers the examples from 1, in order, and writes a blank line between two.\n\nrecs-db refuses a business rule whose text does not open with \"Rule: \", or with two examples of one number; pointing at the line.\n\nExample:\n\n    Rule: Each term belongs to exactly one bounded context.\n\n    1. The one where Ola proposes a term in no bounded context\n    Given the bounded context \"Sales\" stands\n    When Ola proposes the term \"Quote\" in no bounded context\n    Then the recs files refuse the proposal, naming \"Quote\"\n\nOne Example, key 1, its text the four lines from \"The one where\".\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -1542,7 +1542,7 @@
   "id": "IO-20261205-nka4",
   "kind": "IO",
   "title": "An architectural decision's text holds its context, decision and consequences, in that order",
-  "text": "Grammar (ABNF, RFC 5234), for the text of a record whose KIND is ADR. h2 is \"** \". A block is as IO-20261203-tjhx gives it, and no line inside one is read by this grammar. A citation in the text is a link, as IO-20261205-azj6 gives it.\n\n    adr-text     = h2 \"Context\" LF body h2 \"Decision\" LF body h2 \"Consequences\" LF body\n    body         = 1*line           ; every line up to the next h2 line or the end of the text\n\nEach part:\n- Section: each of the three, its key the heading's word, its text the body.\nAn architectural decision has no fields, and no section has a default.\n\nThe writer writes the three sections in this order, each once.\n\nrecs-db refuses an architectural decision with a section missing, out of order, written twice, or of another name; pointing at the line.\n\nExample:\n\n    ** Context\n    One shared queue lets one provider's outage hold up every other provider's retries.\n    ** Decision\n    We will retry each provider's failed jobs from one queue of its own.\n    ** Consequences\n    A provider's outage holds up only its own retries.\n\nThree Sections, Context, Decision and Consequences, as a citation's §Context, §Decision and §Consequences name them.\n",
+  "text": "Grammar (ABNF, RFC 5234), for the text of a record whose KIND is ADR. h2 is \"** \". A block is as IO-20261203-tjhx gives it, and no line inside one is read by this grammar. A citation in the text is one of the record's edges, written as IO-20261205-azj6 gives it.\n\n    adr-text     = h2 \"Context\" LF body h2 \"Decision\" LF body h2 \"Consequences\" LF body\n    body         = 1*line           ; every line up to the next h2 line or the end of the text\n\nEach part:\n- Section: each of the three, its key the heading's word, its text the body.\nAn architectural decision has no fields, and no section has a default.\n\nThe writer writes the three sections in this order, each once.\n\nrecs-db refuses an architectural decision with a section missing, out of order, written twice, or of another name; pointing at the line.\n\nExample:\n\n    ** Context\n    One shared queue lets one provider's outage hold up every other provider's retries.\n    ** Decision\n    We will retry each provider's failed jobs from one queue of its own.\n    ** Consequences\n    A provider's outage holds up only its own retries.\n\nThree Sections, Context, Decision and Consequences, as a citation's §Context, §Decision and §Consequences name them.\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -1580,7 +1580,7 @@
   "id": "IO-20261205-5j1p",
   "kind": "IO",
   "title": "A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text",
-  "text": "Grammar (ABNF, RFC 5234), for a record in a file written in org mode. name, identifier and prefix are as IO-20261203-c0yv gives them, block as IO-20261203-tjhx gives it, and link as IO-20261205-azj6 gives it.\n\n    record       = heading edges text\n    heading      = h1 name SP title LF\n    title        = 1*(VCHAR / SP)\n    edge         = edge-name \":\" SP value\n    edge-name    = \"KIND\" / \"SUPERSEDES\" / \"BELONGS_TO\" / \"CITES\" / \"USES\"\n                   / \"CALLS\" / \"IMPORTS\" / \"IDENTIFIER\"\n    citation     = name [SP section *(\", \" section)] [SP \"from\" SP part-key]\n    section      = \"§\" 1*(VCHAR except \",\")\n    part-key     = 1*VCHAR\n    text         = 1*(line / block)  ; up to the next h1 line outside a block, or the end of the file\n    h1           = \"* \"\n    edges        = \":PROPERTIES:\" LF 1*(\":\" edge-name \":\" SP value LF) \":END:\" LF\n\nVCHAR is as IO-20261203-tjhx gives it. Keywords and property keys are read in any case, as org reads them: =#+title:= and =:Kind:= are =#+TITLE:= and =:KIND:=.\n\nThe value each edge takes:\n\n    KIND         = prefix\n    SUPERSEDES   = identifier *(\", \" identifier)\n    BELONGS_TO   = name\n    CITES, USES, CALLS, IMPORTS = citation *(\"; \" citation)\n    IDENTIFIER   = identifier\n\nEach part of a record:\n- name: the record's handle or identifier, as IO-20261203-c0yv gives them. It has no default.\n- title: the record's title, the rest of the heading line. It has no default.\n- KIND: the prefix of the record's category. It has no default.\n- SUPERSEDES: each record the record supersedes. Absent, it supersedes none.\n- BELONGS_TO: the bounded context a term belongs to. Absent, the record belongs to none.\n- CITES, USES, CALLS, IMPORTS: the record's edges of that kind, each a citation. Absent, the record has none of that kind.\n- citation: the record cited, then each section of it the edge means, then, where one part of the citing record holds the edge, \"from\" and that part's key. Without sections it means the whole record; without \"from\" the whole citing record holds it.\n- IDENTIFIER: the identifier the service drew for the record's handle. Absent, the service has not yet answered.\n- text: the record in its category's form, each citation in it a link. A use case's fields and parts are read from it as IO-20261205-t426 gives, a business rule's parts as IO-20261205-b6ym gives, an architectural decision's as IO-20261205-nka4 gives, a data description's as IO-20261203-t2t9 gives; a record of any other category has no fields and no parts. It has no default.\n\nThe writer:\n- writes each heading and each edge on one line, however long it runs;\n- writes each edge name once in a record, and KIND in every record;\n- names each record as IO-20261203-c0yv gives it;\n- writes no IDENTIFIER: recs-db writes it;\n- writes a text artifact of the record in a block, as IO-20261203-tjhx gives it.\n\nrecs-db, reading:\n- reads edge names in any case;\n- reads the edges in any order, and keeps the records in the order the file holds them when it sends them;\n- reads a block whole, as IO-20261203-tjhx gives it: no line of a block is a heading or an edge, whatever it begins with;\n- sends the text as the file holds it, blocks and all, with the fields and parts it reads out of it;\n- refuses the whole file, and sends nothing, where a record has an edge name it does not read, no KIND, a KIND that is no category's prefix, an edge name twice, or a line in its edges that is no edge; where two records are headed by one handle; where a handle in an edge or a text heads no record of the file; or where a record has KIND F or UW, since features and user workflows are no longer drafted, pointing at its :KIND: line;\n- points each refusal at its place: the file's path, a colon and the number of the line, counted from 1.\n\nExample, a new term:\n\n    * ?expiry Expiry date\n    :PROPERTIES:\n    :KIND: UL\n    :BELONGS_TO: EX-2\n    :USES: ?quote\n    :END:\n    The last day on which a ?quote can be accepted.\n\nA new term, Expiry date, in the bounded context EX-2. Its text and its USES name the term its file heads ?quote; the service replaces both with the identifier it draws for ?quote.\n\nExample, a successor whose step cites two sections:\n\n    * ?renew Renew a loan\n    :PROPERTIES:\n    :KIND: UC\n    :SUPERSEDES: EX-3\n    :CITES: EX-12 §1, §3 from 3a1\n    :USES: EX-7\n    :END:\n\nEX-3 is superseded by the use case drafted as ?renew; its step 3a1 cites examples 1 and 3 of EX-12, and the use case as a whole uses EX-7. Its text is left out here.\n\nExample, refused:\n\n    * ?expiry Expiry date\n    :PROPERTIES:\n    :KIND: UL\n    :USE: ?quote\n    :END:\n\nUSE is no edge name recs-db reads, so it refuses the file, pointing at the line of :USE:, rather than send a term with no edge to ?quote.\n\nExample, a feature, refused:\n\n    * ?export Export takes a saved filter\n    :PROPERTIES:\n    :KIND: F\n    :END:\n\nrecs-db refuses the file, pointing at the line of :KIND: F: a feature is no longer drafted, and what it would say goes into records of other kinds.\n\nExample, a UI record whose text holds HTML in a block:\n\n    * ?review-screen The review screen\n    :PROPERTIES:\n    :Kind: UI\n    :END:\n    The review screen lists the proposal's records:\n    #+begin_src html\n    <ol>\n    2. not a step\n    </ol>\n    #+end_src\n\n:Kind: is read as KIND. The line \"2. not a step\" is inside a block, as IO-20261203-tjhx gives it; the record is sent with the block in its text.\n",
+  "text": "Grammar (ABNF, RFC 5234), for a record in a file written in org mode. name, identifier and prefix are as IO-20261203-c0yv gives them, block as IO-20261203-tjhx gives it, and cited as IO-20261205-azj6 gives it.\n\n    record       = heading edges text\n    heading      = h1 name SP title LF\n    title        = 1*(VCHAR / SP)\n    edge         = edge-name \":\" SP value\n    edge-name    = \"KIND\" / \"SUPERSEDES\" / \"BELONGS_TO\" / \"CITES\" / \"USES\"\n                   / \"CALLS\" / \"IMPORTS\" / \"IDENTIFIER\"\n    citation     = name [SP section *(\", \" section)] [SP \"from\" SP part-key]\n    section      = \"§\" 1*(VCHAR except \",\")\n    part-key     = 1*VCHAR\n    text         = 1*(line / block)  ; up to the next h1 line outside a block, or the end of the file\n    h1           = \"* \"\n    edges        = \":PROPERTIES:\" LF 1*(\":\" edge-name \":\" SP value LF) \":END:\" LF\n\nVCHAR is as IO-20261203-tjhx gives it. Keywords and property keys are read in any case, as org reads them: =#+title:= and =:Kind:= are =#+TITLE:= and =:KIND:=.\n\nThe value each edge takes:\n\n    KIND         = prefix\n    SUPERSEDES   = identifier *(\", \" identifier)\n    BELONGS_TO   = name\n    CITES, USES, CALLS, IMPORTS = citation *(\"; \" citation)\n    IDENTIFIER   = identifier\n\nEach part of a record:\n- name: the record's handle or identifier, as IO-20261203-c0yv gives them. It has no default.\n- title: the record's title, the rest of the heading line. It has no default.\n- KIND: the prefix of the record's category. It has no default.\n- SUPERSEDES: each record the record supersedes. Absent, it supersedes none.\n- BELONGS_TO: the bounded context a term belongs to. Absent, the record belongs to none.\n- CITES, USES, CALLS, IMPORTS: the record's edges of that kind, each a citation. Absent, the record has none of that kind.\n- citation: the record cited, then each section of it the edge means, then, where one part of the citing record holds the edge, \"from\" and that part's key. Without sections it means the whole record; without \"from\" the whole citing record holds it.\n- IDENTIFIER: the identifier the service drew for the record's handle. Absent, the service has not yet answered.\n- text: the record in its category's form, each citation in it one of its edges, written as IO-20261205-azj6 gives it. A use case's fields and parts are read from it as IO-20261205-t426 gives, a business rule's parts as IO-20261205-b6ym gives, an architectural decision's as IO-20261205-nka4 gives, a data description's as IO-20261203-t2t9 gives; a record of any other category has no fields and no parts. It has no default.\n\nThe writer:\n- writes each heading and each edge on one line, however long it runs;\n- writes each edge name once in a record, and KIND in every record;\n- names each record as IO-20261203-c0yv gives it;\n- writes no IDENTIFIER: recs-db writes it;\n- writes a text artifact of the record in a block, as IO-20261203-tjhx gives it.\n\nrecs-db, reading:\n- reads edge names in any case;\n- reads the edges in any order, and keeps the records in the order the file holds them when it sends them;\n- reads a block whole, as IO-20261203-tjhx gives it: no line of a block is a heading or an edge, whatever it begins with;\n- sends the text as the file holds it, blocks and all, with the fields and parts it reads out of it;\n- refuses the whole file, and sends nothing, where a record has an edge name it does not read, no KIND, a KIND that is no category's prefix, an edge name twice, or a line in its edges that is no edge; where two records are headed by one handle; where a handle in an edge or a text heads no record of the file; or where a record has KIND F or UW, since features and user workflows are no longer drafted, pointing at its :KIND: line;\n- points each refusal at its place: the file's path, a colon and the number of the line, counted from 1.\n\nExample, a new term:\n\n    * ?expiry Expiry date\n    :PROPERTIES:\n    :KIND: UL\n    :BELONGS_TO: EX-2\n    :USES: ?quote\n    :END:\n    The last day on which a ?quote can be accepted.\n\nA new term, Expiry date, in the bounded context EX-2. Its text and its USES name the term its file heads ?quote; the service replaces both with the identifier it draws for ?quote.\n\nExample, a successor whose step cites two sections:\n\n    * ?renew Renew a loan\n    :PROPERTIES:\n    :KIND: UC\n    :SUPERSEDES: EX-3\n    :CITES: EX-12 §1, §3 from 3a1\n    :USES: EX-7\n    :END:\n\nEX-3 is superseded by the use case drafted as ?renew; its step 3a1 cites examples 1 and 3 of EX-12, and the use case as a whole uses EX-7. Its text is left out here.\n\nExample, refused:\n\n    * ?expiry Expiry date\n    :PROPERTIES:\n    :KIND: UL\n    :USE: ?quote\n    :END:\n\nUSE is no edge name recs-db reads, so it refuses the file, pointing at the line of :USE:, rather than send a term with no edge to ?quote.\n\nExample, a feature, refused:\n\n    * ?export Export takes a saved filter\n    :PROPERTIES:\n    :KIND: F\n    :END:\n\nrecs-db refuses the file, pointing at the line of :KIND: F: a feature is no longer drafted, and what it would say goes into records of other kinds.\n\nExample, a UI record whose text holds HTML in a block:\n\n    * ?review-screen The review screen\n    :PROPERTIES:\n    :Kind: UI\n    :END:\n    The review screen lists the proposal's records:\n    #+begin_src html\n    <ol>\n    2. not a step\n    </ol>\n    #+end_src\n\n:Kind: is read as KIND. The line \"2. not a step\" is inside a block, as IO-20261203-tjhx gives it; the record is sent with the block in its text.\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -1681,7 +1681,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -1704,7 +1704,7 @@
   "id": "IO-20261205-3y5e",
   "kind": "IO",
   "title": "A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves",
-  "text": "Grammar (ABNF, RFC 5234). h1 is as IO-20261203-ptjt gives it, identifier as IO-20261203-c0yv gives it.\n\n    review-file  = keywords *entry *retired *moved\n    entry        = h1 identifier SP title LF text\n    retired      = h1 \"Retire\" SP identifier SP title LF reason\n    moved        = h1 \"Move\" SP identifier SP title LF 1*(\"- \" edge-name SP citation SP \"to\" SP identifier [SP section *(\", \" section)] LF)\n    keywords     = \"#+TITLE: \" name LF \"#+STATUS: \" status LF\n    status       = \"open\" / \"Accepted\" / \"Abandoned\"\n\nEach part:\n- name: the proposal's name, its identifier and its title.\n- status: \"open\" while the proposal is neither accepted nor abandoned, and its status once it is.\n- entry: each record the proposal proposes, by its record name, in identifier order, with its text as the records database holds it, each link in it shown as IO-20261205-azj6 gives.\n- moved: each standing record whose edges the proposal moves, by its record name, in identifier order, with each edge as it stands and the record and sections it moves to, by their identifiers.\n- retired: each record the proposal retires, by its record name, in identifier order, with the reason.\nA proposal that proposes no record has no entry, one that retires none has no retired, and one that moves no edge has no moved. edge-name, citation and section are as IO-20261205-5j1p gives them.\n\nThe review file is written by recs-db, in org mode, for a person to read, and recs-db never reads it. Its form may change from one release of recs-db to the next, and it carries no version of its form.\n\nrecs-db writes the file whole, at the path it is asked to write it to.\n\nExample, an open proposal:\n\n    #+TITLE: TRF-7: Define a quote\n    #+STATUS: open\n\n    * EX-36 Quote\n    The price offered for a set of line items, valid until its expiry date.\n\n    * Retire EX-4 Use pub/sub for job notifications\n    Job notifications are sent by email,\n    and no broker carries them.\n\nThe open proposal TRF-7 proposes EX-36 and retires EX-4.\n\nExample, an accepted proposal that only retires:\n\n    #+TITLE: TRF-8: Stop promising nightly backups\n    #+STATUS: Accepted\n\n    * Retire EX-9 Back up the records every night\n    The records database is copied on every write.\n\nTRF-8 was accepted; it proposed no record and retired EX-9.\n\nExample, an open proposal that moves an edge:\n\n    #+TITLE: TRF-9: Renew loans for a fixed period\n    #+STATUS: open\n\n    * EX-13 Renew a loan\n    ** Primary actor\n    Borrower\n\n    * Move EX-5 Return a book\n    - CITES EX-3 §4 from 2 to EX-13 §5\n\nTRF-9 proposes EX-13, and moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 5 of EX-13. The rest of the text of EX-13 is left out here.\n\nExample, an abandoned proposal:\n\n    #+TITLE: TRF-10: Renew loans for a fixed period\n    #+STATUS: Abandoned\n\n    * EX-13 Renew a loan\n    ** Primary actor\n    Borrower\n\nThe record keeper abandoned TRF-10, and EX-13 with it; the file still shows what it proposed.\n",
+  "text": "Grammar (ABNF, RFC 5234). h1 is as IO-20261203-ptjt gives it, identifier as IO-20261203-c0yv gives it.\n\n    review-file  = keywords *entry *retired *moved\n    entry        = h1 identifier SP title LF text\n    retired      = h1 \"Retire\" SP identifier SP title LF reason\n    moved        = h1 \"Move\" SP identifier SP title LF 1*(\"- \" edge-name SP citation SP \"to\" SP identifier [SP section *(\", \" section)] LF)\n    keywords     = \"#+TITLE: \" name LF \"#+STATUS: \" status LF\n    status       = \"open\" / \"Accepted\" / \"Abandoned\"\n\nEach part:\n- name: the proposal's name, its identifier and its title.\n- status: \"open\" while the proposal is neither accepted nor abandoned, and its status once it is.\n- entry: each record the proposal proposes, by its record name, in identifier order, with its text as the records database holds it, each edge it cites shown as IO-20261205-azj6 gives.\n- moved: each standing record whose edges the proposal moves, by its record name, in identifier order, with each edge as it stands and the record and sections it moves to, by their identifiers.\n- retired: each record the proposal retires, by its record name, in identifier order, with the reason.\nA proposal that proposes no record has no entry, one that retires none has no retired, and one that moves no edge has no moved. edge-name, citation and section are as IO-20261205-5j1p gives them.\n\nThe review file is written by recs-db, in org mode, for a person to read, and recs-db never reads it. Its form may change from one release of recs-db to the next, and it carries no version of its form.\n\nrecs-db writes the file whole, at the path it is asked to write it to.\n\nExample, an open proposal:\n\n    #+TITLE: TRF-7: Define a quote\n    #+STATUS: open\n\n    * EX-36 Quote\n    The price offered for a set of line items, valid until its expiry date.\n\n    * Retire EX-4 Use pub/sub for job notifications\n    Job notifications are sent by email,\n    and no broker carries them.\n\nThe open proposal TRF-7 proposes EX-36 and retires EX-4.\n\nExample, an accepted proposal that only retires:\n\n    #+TITLE: TRF-8: Stop promising nightly backups\n    #+STATUS: Accepted\n\n    * Retire EX-9 Back up the records every night\n    The records database is copied on every write.\n\nTRF-8 was accepted; it proposed no record and retired EX-9.\n\nExample, an open proposal that moves an edge:\n\n    #+TITLE: TRF-9: Renew loans for a fixed period\n    #+STATUS: open\n\n    * EX-13 Renew a loan\n    ** Primary actor\n    Borrower\n\n    * Move EX-5 Return a book\n    - CITES EX-3 §4 from 2 to EX-13 §5\n\nTRF-9 proposes EX-13, and moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 5 of EX-13. The rest of the text of EX-13 is left out here.\n\nExample, an abandoned proposal:\n\n    #+TITLE: TRF-10: Renew loans for a fixed period\n    #+STATUS: Abandoned\n\n    * EX-13 Renew a loan\n    ** Primary actor\n    Borrower\n\nThe record keeper abandoned TRF-10, and EX-13 with it; the file still shows what it proposed.\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -1779,7 +1779,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -1858,7 +1858,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -2006,7 +2006,7 @@
     "from": "1"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "1"
@@ -2060,7 +2060,7 @@
     "from": "4"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "4"
@@ -2168,7 +2168,7 @@
     "from": "7"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "7"
@@ -2293,7 +2293,7 @@
     "from": "8"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "8"
@@ -2317,7 +2317,7 @@
     "from": "8a"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "8a"
@@ -2359,7 +2359,7 @@
     "from": "8a2"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "8a2"
@@ -2466,7 +2466,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -2489,7 +2489,7 @@
   "id": "UI-20261205-6ae8",
   "kind": "UI",
   "title": "The reply that tells the record keeper a proposal lacks a successor or the move of an edge",
-  "text": "The reply names the record that holds the invalidated sentence, by the citation of its record, and quotes the sentence exactly in a code block. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'\n\nWhere the record needs a successor only for its edge, to a record the proposal retires or to a record the proposal supersedes that the edge cannot move to, the reply names the record the proposal supersedes or retires and the record whose edge links to it, each by its record name, and the edge by its kind. Say 'This proposal [supersedes or retires] [record name of the record it supersedes or retires], and holds no successor for [record name of the record whose edge links to it], which [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add a successor that updates the edge.'\n\nWhere the proposal holds no move for an edge of a standing record to a record it supersedes, the reply names the record it supersedes and the record that holds the edge, each by its record name, and the edge by its kind. Say 'This proposal supersedes [record name of the record it supersedes], and holds no move of the edge by which [record name of the record that holds it] [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add the move.'\n\nEach citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.\n\nExample:\n\n    This proposal invalidates a sentence of `EX-5 §Context: Speak the library's language`, and holds no successor for it:\n    ```\n    Librarians and readers meet at the front desk.\n    ```\n    Revise the proposal to add its replacement.\n\nExample, where the record needs a successor only for its edge:\n\n    This proposal retires `EX-7: Pay a fine`, and holds no successor for `EX-6: Renew a loan`, which calls it.\n    Revise the proposal to add a successor that updates the edge.\n\nExample, where the proposal holds no move for an edge:\n\n    This proposal supersedes `EX-3: Renew a loan`, and holds no move of the edge by which `EX-5: Return a book` cites it.\n    Revise the proposal to add the move.\n",
+  "text": "The reply names the record that holds the invalidated sentence, by the citation of its record, and quotes the sentence exactly in a code block. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'\n\nWhere the record needs a successor only for its edge, to a record the proposal retires or to a record the proposal supersedes that the edge cannot move to, the reply names the record the proposal supersedes or retires and the record whose edge names it, each by its record name, and the edge by its kind. Say 'This proposal [supersedes or retires] [record name of the record it supersedes or retires], and holds no successor for [record name of the record whose edge names it], which [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add a successor that updates the edge.'\n\nWhere the proposal holds no move for an edge of a standing record to a record it supersedes, the reply names the record it supersedes and the record that holds the edge, each by its record name, and the edge by its kind. Say 'This proposal supersedes [record name of the record it supersedes], and holds no move of the edge by which [record name of the record that holds it] [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add the move.'\n\nEach citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.\n\nExample:\n\n    This proposal invalidates a sentence of `EX-5 §Context: Speak the library's language`, and holds no successor for it:\n    ```\n    Librarians and readers meet at the front desk.\n    ```\n    Revise the proposal to add its replacement.\n\nExample, where the record needs a successor only for its edge:\n\n    This proposal retires `EX-7: Pay a fine`, and holds no successor for `EX-6: Renew a loan`, which calls it.\n    Revise the proposal to add a successor that updates the edge.\n\nExample, where the proposal holds no move for an edge:\n\n    This proposal supersedes `EX-3: Renew a loan`, and holds no move of the edge by which `EX-5: Return a book` cites it.\n    Revise the proposal to add the move.\n",
   "fields": {},
   "parts": [],
   "cites": [
@@ -2519,7 +2519,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -2620,7 +2620,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -2768,7 +2768,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -2887,7 +2887,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -2988,7 +2988,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": []
    },
@@ -3220,7 +3220,7 @@
     "sections": []
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "2"
@@ -3232,7 +3232,7 @@
     "from": "2b"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "2b"
@@ -3262,7 +3262,7 @@
     "from": "2b1"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "2b1"
@@ -3282,7 +3282,7 @@
   "id": "UC-20261205-h9yd",
   "kind": "UC",
   "title": "Agree to a proposal",
-  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal to agree to.\n2. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The agent _validates the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n6. The recs files give the agent each standing record and each open proposal that has, or holds a record that has, an edge to a record the proposal superseded or retired.\n7. The agent shows the record keeper what now needs attention.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper _revises the proposal_; back to 2.\n3b. The record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case fails; the proposal stays open.\n4a. The proposal does not hold against the standing records:\n    4a1. The record keeper _revises the proposal_; back to 2.\n    4a2. The record keeper agrees to accept the proposal; continue at 5.\n5a. A record the proposal supersedes or retires no longer stands:\n    5a1. The recs files refuse the acceptance; back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The agent tells the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n5c. A record of the proposal has an edge to a record that no longer stands and that it does not supersede:\n    5c1. The recs files refuse the acceptance.\n    5c2. The agent tells the record keeper each edge that refused it and what the records now say of the record it links to.\n    5c3. The record keeper _revises the proposal_; back to 2.\n6a. No standing record and no open proposal has, or holds a record that has, an edge to a record the proposal superseded or retired: the use case succeeds.\n\n** Business rules\n- 5a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 5b1: `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-3nxp: A proposal is accepted or abandoned once`\n- 5c1: `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`\n",
+  "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nUser goal\n\n** Precondition\nThe proposal is open.\n\n** Minimal guarantee\nWhatever the outcome, the standing records are exactly those the record keepers agreed to.\n\n** Success guarantee\nThe proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.\n- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.\n\n** Main success scenario\n1. The record keeper asks the agent for a proposal to agree to.\n2. The agent shows the record keeper the proposal, with each sentence it invalidates and its replacement.\n3. The record keeper agrees.\n4. The agent _validates the proposal against the standing records_.\n5. The recs files accept the proposal whole.\n6. The recs files give the agent each standing record and each open proposal that has, or holds a record that has, an edge to a record the proposal superseded or retired.\n7. The agent shows the record keeper what now needs attention.\n\n** Extensions\n1a. A review has just shown the proposal: continue at 3.\n3a. The record keeper _revises the proposal_; back to 2.\n3b. The record keeper _abandons the proposal_; the use case fails.\n3c. The record keeper defers: the use case fails; the proposal stays open.\n4a. The proposal does not hold against the standing records:\n    4a1. The record keeper _revises the proposal_; back to 2.\n    4a2. The record keeper agrees to accept the proposal; continue at 5.\n5a. A record the proposal supersedes or retires no longer stands:\n    5a1. The recs files refuse the acceptance; back to 4.\n5b. A write rule refuses the acceptance:\n    5b1. The agent tells the record keeper each rule that refused it and what it found.\n    5b2. The record keeper _revises the proposal_; back to 2.\n5c. A record of the proposal has an edge to a record that no longer stands and that it does not supersede:\n    5c1. The recs files refuse the acceptance.\n    5c2. The agent tells the record keeper each edge that refused it and what the records now say of the record it names.\n    5c3. The record keeper _revises the proposal_; back to 2.\n6a. No standing record and no open proposal has, or holds a record that has, an edge to a record the proposal superseded or retired: the use case succeeds.\n\n** Business rules\n- 5a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `BR-20261203-r6hv: A proposal retires only a standing record`\n- 5b1: `BR-20261203-kn0t: Only a proposed or an accepted record changes status`; `BR-20261203-m1r8: One status change per record per record change`; `BR-20261203-3nxp: A proposal is accepted or abandoned once`\n- 5c1: `BR-20261203-5x6q: A proposal's records rest only on standing records and on one another`\n",
   "fields": {
    "actor": "Record keeper",
    "scope": "The recs files",
@@ -3412,7 +3412,7 @@
    {
     "kind": "Step",
     "key": "5c2",
-    "text": "The agent tells the record keeper each edge that refused it and what the records now say of the record it links to."
+    "text": "The agent tells the record keeper each edge that refused it and what the records now say of the record it names."
    },
    {
     "kind": "Step",
@@ -3657,7 +3657,7 @@
     "from": "5c"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "5c"
@@ -3687,7 +3687,7 @@
     "from": "5c2"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "5c2"
@@ -3735,7 +3735,7 @@
     "from": "6"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "6"
@@ -3759,7 +3759,7 @@
     "from": "6a"
    },
    {
-    "to": "UL-20261203-40yg",
+    "to": "UL-20261205-6e7v",
     "rel": "USES",
     "sections": [],
     "from": "6a"
@@ -5005,6 +5005,59 @@
   ],
   "supersedes": [
    "UC-20261204-j36c"
+  ]
+ },
+ {
+  "id": "UL-20261205-6e7v",
+  "kind": "UL",
+  "title": "Edge",
+  "text": "What the records database holds from one thing to another: from a record to a record it supersedes, cites, uses, calls or imports; from a term to the bounded context it belongs to; or from a proposal to each record it proposes and each record it would retire. An edge may name sections of the record it names.\n",
+  "fields": {},
+  "parts": [],
+  "cites": [
+   {
+    "to": "BC-20261202-rngh",
+    "rel": "BELONGS_TO",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-aycy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-jvrn",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-sc9n",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-t5vd",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "UL-20261203-40yg"
   ]
  }
 ]
