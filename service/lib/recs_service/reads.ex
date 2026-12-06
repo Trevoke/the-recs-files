@@ -27,7 +27,7 @@ defmodule RecsService.Reads do
 
   @own ~w(id kind title text recorded_at former_id)
 
-  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   defp moves_after(conn, opts, ids) do
     if opts[:as_of] do
       {where, params} = if ids == :all, do: {"", %{}}, else: {" AND r.id IN $ids", %{ids: ids}}

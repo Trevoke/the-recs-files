@@ -131,7 +131,7 @@ defmodule RecsService.EdgeMovesTest do
     assert_raise ArgumentError, fn -> EdgeMoves.rewrite(record, @whole, []) end
   end
 
-  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "the fields found through their form are turned back with the text" do
     before = %{
       text: "** Scope\nThe `lib`,\nas [[UC-1 §4]] says.\n",

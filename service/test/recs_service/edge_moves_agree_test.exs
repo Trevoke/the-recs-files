@@ -26,7 +26,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
             }} = Reads.show(c, "UC-2")
   end
 
-  # ADR-60 §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-66 §Decision: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "the move is kept on a node joined to the record, at the agreement's version", %{writer: w, conn: c} do
     {:ok, %{version: v}} = agree(w, "TRF-2")
 
@@ -100,7 +100,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m")
   end
 
-  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "two moves of one record in one agreement are made and undone", %{writer: w, conn: c} do
     ids =
       standing!(w, [

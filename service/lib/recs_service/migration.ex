@@ -452,7 +452,7 @@ defmodule RecsService.Migration do
   end
 
   # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # ADR-60 §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-66 §Decision: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   defp make_moves(tx, proposals) do
     held = for %{moves: [_ | _]} = p <- proposals, do: p
 
