@@ -96,4 +96,46 @@ defmodule RecsDb.RecordTextTest do
 
     assert {:ok, _, [%{"key" => "1"}]} = form("UC", text)
   end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a use case with no Primary actor, Scope, Level or Main success scenario is refused" do
+    assert {:error, 0, "this use case has no Level"} =
+             form("UC", "** Primary actor\nA\n** Scope\nS\n** Main success scenario\n1. x\n")
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a section of a name a use case does not have is refused at its heading" do
+    assert {:error, 6, "Notes is no section of a use case"} =
+             form(
+               "UC",
+               "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
+             )
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a section written twice is refused at the second" do
+    assert {:error, 4, "Scope is written twice"} =
+             form(
+               "UC",
+               "** Primary actor\nA\n** Scope\nS\n** Scope\nT\n** Level\nL\n** Main success scenario\n1. x\n"
+             )
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line of the main success scenario that is no step is refused at its line" do
+    assert {:error, 7, "this line is none of the lines its section holds"} =
+             form(
+               "UC",
+               "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\nThe agent drafts.\n"
+             )
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line before the first section is refused" do
+    assert {:error, 0, "this line is in no section"} =
+             form(
+               "UC",
+               "Intro.\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n"
+             )
+  end
 end

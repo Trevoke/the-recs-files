@@ -17,6 +17,14 @@ defmodule RecsDb.RecordText do
     "Extensions" => [:step, :extension],
     "Technology and data variations" => [:variation]
   }
+  @uc_sections Enum.map(@uc_fields, &elem(&1, 0)) ++
+                 [
+                   "Stakeholders and interests",
+                   "Main success scenario",
+                   "Extensions",
+                   "Technology and data variations",
+                   "Business rules"
+                 ]
   @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
   @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/
   @interest ~r/^- (i\d+)\. (.+?) – (.*)$/u
@@ -78,6 +86,8 @@ defmodule RecsDb.RecordText do
   # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
   def form("UC", lines, _cites) do
     with {:ok, sections} <- h2_sections(lines),
+         :ok <- uc_names(sections),
+         :ok <- uc_required(sections),
          {:ok, parts} <- uc_parts(sections) do
       fields =
         @uc_fields
@@ -106,26 +116,65 @@ defmodule RecsDb.RecordText do
   def h2_sections(lines) do
     spans = spans(lines)
 
-    sections =
-      lines
-      |> Enum.with_index()
-      |> Enum.reduce([], fn {line, i}, acc ->
-        block = in_block?(spans, i)
+    lines
+    |> Enum.with_index()
+    |> Enum.reduce_while({:ok, []}, fn {line, i}, {:ok, acc} ->
+      block = in_block?(spans, i)
 
-        cond do
-          String.starts_with?(line, "** ") and not block ->
-            [%{name: line |> String.slice(3..-1//1) |> String.trim(), at: i, body: []} | acc]
+      cond do
+        String.starts_with?(line, "** ") and not block ->
+          {:cont,
+           {:ok,
+            [%{name: line |> String.slice(3..-1//1) |> String.trim(), at: i, body: []} | acc]}}
 
-          acc == [] ->
-            acc
+        acc == [] and String.trim(line) != "" ->
+          {:halt, {:error, i, "this line is in no section"}}
 
-          true ->
-            [s | rest] = acc
-            [%{s | body: [{line, i, block} | s.body]} | rest]
-        end
-      end)
+        acc == [] ->
+          {:cont, {:ok, acc}}
 
-    {:ok, sections |> Enum.reverse() |> Enum.map(&%{&1 | body: Enum.reverse(&1.body)})}
+        true ->
+          [s | rest] = acc
+          {:cont, {:ok, [%{s | body: [{line, i, block} | s.body]} | rest]}}
+      end
+    end)
+    |> case do
+      {:ok, acc} -> {:ok, acc |> Enum.reverse() |> Enum.map(&%{&1 | body: Enum.reverse(&1.body)})}
+      error -> error
+    end
+  end
+
+  defp uc_names(sections) do
+    case named_once(sections, @uc_sections, "a use case") do
+      nil -> :ok
+      error -> error
+    end
+  end
+
+  def named_once(sections, names, what) do
+    sections
+    |> Enum.with_index()
+    |> Enum.find_value(fn {s, i} ->
+      cond do
+        s.name not in names ->
+          {:error, s.at, "#{s.name} is no section of #{what}"}
+
+        Enum.any?(Enum.take(sections, i), &(&1.name == s.name)) ->
+          {:error, s.at, "#{s.name} is written twice"}
+
+        true ->
+          nil
+      end
+    end)
+  end
+
+  defp uc_required(sections) do
+    case Enum.find(["Primary actor", "Scope", "Level", "Main success scenario"], fn n ->
+           not Enum.any?(sections, &(&1.name == n))
+         end) do
+      nil -> :ok
+      missing -> {:error, 0, "this use case has no #{missing}"}
+    end
   end
 
   defp spans(lines) do
@@ -136,20 +185,17 @@ defmodule RecsDb.RecordText do
   end
 
   defp uc_parts(sections) do
-    parts =
-      sections
-      |> Enum.filter(&Map.has_key?(@uc_lines, &1.name))
-      |> Enum.flat_map(fn s ->
-        for {line, _i, false} <- s.body, String.trim(line) != "", do: {line, @uc_lines[s.name]}
-      end)
-      |> Enum.flat_map(fn {line, kinds} ->
-        case Enum.find_value(kinds, &uc_line(&1, line)) do
-          nil -> []
-          part -> [part]
-        end
-      end)
-
-    {:ok, parts}
+    sections
+    |> Enum.filter(&Map.has_key?(@uc_lines, &1.name))
+    |> Enum.flat_map(fn s ->
+      for {line, i, false} <- s.body, String.trim(line) != "", do: {line, i, @uc_lines[s.name]}
+    end)
+    |> Enum.reduce_while({:ok, []}, fn {line, i, kinds}, {:ok, acc} ->
+      case Enum.find_value(kinds, &uc_line(&1, line)) do
+        nil -> {:halt, {:error, i, "this line is none of the lines its section holds"}}
+        part -> {:cont, {:ok, acc ++ [part]}}
+      end
+    end)
   end
 
   defp uc_line(:step, line) do

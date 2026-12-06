@@ -220,4 +220,11 @@ defmodule RecsDb.RecordInFileTest do
 
     assert r["parts"] == [%{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}]
   end
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "a refusal of the text's form points at its line in the file" do
+    assert refused(
+             "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
+           ) == "f.org:11: Notes is no section of a use case"
+  end
 end
