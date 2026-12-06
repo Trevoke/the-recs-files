@@ -134,12 +134,12 @@ defmodule RecsService.MigrationRunTest do
     plan
   end
 
-  defp resolution(offset \\ 6), do: %{"record" => "UC-1", "id" => "IO-1", "offset" => offset, "successor" => "IO-3", "sections" => []}
+  defp resolution(offset \\ 15), do: %{"record" => "UC-1", "id" => "IO-1", "offset" => offset, "successor" => "IO-3", "sections" => []}
 
   test "a vetted place is written as the edge to the successor that stands, from the part that holds it", %{conn: c} do
     seed!(c)
     {:ok, counts} = Migration.run(c, plan_with(c, [resolution()]))
-    assert {:ok, %{record: %{"text" => "2. as [[IO-3]] gives it\n"}, parts: [%{"text" => "2. as [[IO-3]] gives it\n"}]}} = Reads.show(c, "UC-1")
+    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as [[IO-3]] gives it\n"}, parts: [%{"text" => "2. as [[IO-3]] gives it\n"}]}} = Reads.show(c, "UC-1")
     assert [%{"to" => "IO-3", "rel" => "CITES", "from" => "2"}] = Reads.cites(c, "UC-1")
     assert %{unedged_edges: 1, unedged_text: 0, unedged_left: 1} = counts
   end
@@ -147,22 +147,40 @@ defmodule RecsService.MigrationRunTest do
   test "a vetted place with sections is written with them", %{conn: c} do
     seed!(c)
     {:ok, _} = Migration.run(c, plan_with(c, [%{resolution() | "sections" => ["1", "2"]}]))
-    assert {:ok, %{record: %{"text" => "2. as [[IO-3 §1, §2]] gives it\n"}}} = Reads.show(c, "UC-1")
+    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as [[IO-3 §1, §2]] gives it\n"}}} = Reads.show(c, "UC-1")
     assert [%{"sections" => ["1", "2"]}] = Reads.cites(c, "UC-1")
   end
 
   test "a standing record's place with no resolution stops the migration, and nothing is written", %{conn: c} do
     seed!(c)
     assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, []))
-    assert [%{problem: :unresolved, record: "UC-1", id: "IO-1", offset: 6}] = problems
+    assert [%{problem: :unresolved, record: "UC-1", id: "IO-1", offset: 15}] = problems
     assert [] = rows!(c, "MATCH (p:Proposal) RETURN p", %{})
   end
 
   test "a resolution whose record does not hold the id at the offset stops the migration, naming it", %{conn: c} do
     seed!(c)
-    assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, [resolution(), resolution(7)]))
-    assert [%{problem: :unmatched, record: "UC-1", id: "IO-1", offset: 7}] = problems
+    assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, [resolution(), resolution(16)]))
+    assert [%{problem: :unmatched, record: "UC-1", id: "IO-1", offset: 16}] = problems
     assert [] = rows!(c, "MATCH (p:Proposal) RETURN p", %{})
     assert [%{"id" => "UC-20261015-rrrr"}] = rows!(c, "MATCH (r:Record:UC) RETURN r.id AS id", %{})
+  end
+
+  test "a resolution of the part's key does not match a place in the record's text", %{conn: c} do
+    seed!(c)
+    assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, [Map.put(resolution(), "key", "part:2")]))
+    assert %{problem: :unmatched, record: "UC-1", id: "IO-1", offset: 15, key: "part:2"} in problems
+    assert %{problem: :unresolved, record: "UC-1", id: "IO-1", offset: 15} in problems
+  end
+
+  test "a resolution whose successor does not stand stops the migration, naming it", %{conn: c} do
+    seed!(c)
+    assert {:stop, {:unedged, [%{problem: :successor_not_standing, record: "UC-1", successor: "IO-2"}]}} = Migration.run(c, plan_with(c, [%{resolution() | "successor" => "IO-2"}]))
+    assert [] = rows!(c, "MATCH (p:Proposal) RETURN p", %{})
+  end
+
+  test "a resolution whose successor is of a category the record's category does not point to stops the migration", %{conn: c} do
+    seed!(c)
+    assert {:stop, {:unedged, [%{problem: :successor_out_of_category, record: "UC-1", successor: "BC-1"}]}} = Migration.run(c, plan_with(c, [%{resolution() | "successor" => "BC-1"}]))
   end
 end

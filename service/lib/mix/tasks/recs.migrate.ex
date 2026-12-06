@@ -137,7 +137,7 @@ defmodule Mix.Tasks.Recs.Migrate do
 
         case Migration.draft_unedged(conn, plan) do
           {:ok, places} ->
-            lines = places |> Enum.flat_map(&draft_line/1) |> Enum.uniq()
+            lines = places |> Enum.flat_map(&draft_line(&1, names)) |> Enum.uniq()
             File.write!(out, Enum.map_join(lines, &(&1 <> "\n")))
             Mix.shell().info("#{length(lines)} unedged places written to #{out}")
 
@@ -150,10 +150,12 @@ defmodule Mix.Tasks.Recs.Migrate do
     end
   end
 
-  defp draft_line(%{outcome: {:edge, successor}} = p), do: ["edge #{p.record} #{p.id} #{p.offset} #{successor}"]
-  defp draft_line(%{outcome: {:ask, reason}} = p), do: ["ask #{p.record} #{p.id} #{p.offset}: #{reason}"]
-  defp draft_line(%{outcome: :text} = p), do: ["text #{p.record} #{p.id} #{p.offset}"]
-  defp draft_line(%{outcome: :left}), do: []
+  defp draft_line(%{outcome: {:edge, successor}} = p, names), do: [Enum.join(["edge" | place(p, names)] ++ [names[successor] || successor], "\t")]
+  defp draft_line(%{outcome: {:ask, reason}} = p, names), do: [Enum.join(["ask" | place(p, names)] ++ [reason], "\t")]
+  defp draft_line(%{outcome: :text} = p, names), do: [Enum.join(["text" | place(p, names)], "\t")]
+  defp draft_line(%{outcome: :left}, _names), do: []
+
+  defp place(p, names), do: [names[p.record] || p.record, p.id, to_string(p.offset), p.key]
 
   defp migrate(conn, rows, grouping, opts) do
     edits = if opts.edits, do: opts.edits |> File.read!() |> JSON.decode!(), else: []

@@ -171,7 +171,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
     out = Path.join(dir, "unedged.txt")
     capture_io(fn -> Mix.Tasks.Recs.Migrate.run(["--store", store, "--docs", docs, "--titles", grown_titles(dir), "--draft-unedged", out]) end)
 
-    assert File.read!(out) == "edge UC-1 IO-1 6 IO-3\n"
+    assert File.read!(out) == "edge\tUC-1: Reach a thing\tIO-1\t15\t\tIO-3: Third\n"
     assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 0
     assert count(store, "MATCH (r:Record {id: 'UC-20261015-rrrr'}) RETURN count(r) AS n") == 1
   end
@@ -179,7 +179,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
   test "--unedged migrates with the resolutions and prints the counts", %{store: store, docs: docs, dir: dir} do
     grown(store)
     file = Path.join(dir, "unedged.json")
-    File.write!(file, JSON.encode!([%{"record" => "UC-1", "id" => "IO-1", "offset" => 6, "successor" => "IO-3", "sections" => []}]))
+    File.write!(file, JSON.encode!([%{"record" => "UC-1", "id" => "IO-1", "offset" => 15, "successor" => "IO-3", "sections" => []}]))
 
     out =
       capture_io(fn ->
@@ -195,7 +195,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
   test "a resolution that matches no place stops the run, naming the record", %{store: store, docs: docs, dir: dir} do
     grown(store)
     file = Path.join(dir, "unedged.json")
-    File.write!(file, JSON.encode!([%{"record" => "UC-1", "id" => "IO-1", "offset" => 7, "successor" => "IO-3", "sections" => []}]))
+    File.write!(file, JSON.encode!([%{"record" => "UC-1", "id" => "IO-1", "offset" => 16, "successor" => "IO-3", "sections" => []}]))
 
     out =
       capture_io(fn ->
@@ -204,7 +204,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
         end
       end)
 
-    assert out =~ "unmatched: id IO-1: First; offset 7; record UC-1: Reach a thing\n"
+    assert out =~ "unmatched: id IO-1: First; offset 16; record UC-1: Reach a thing\n"
     assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 0
   end
 end

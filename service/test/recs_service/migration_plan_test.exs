@@ -241,13 +241,15 @@ defmodule RecsService.MigrationPlanTest do
 
   defp unedged_rows do
     %{
-    records: for(id <- ~w(IO-20261203-pppp IO-20261204-gggg IO-20261205-jjjj IO-20261205-kkkk IO-20261204-ssss ADR-20261015-dddd ADR-20261128-eeee ADR-20261128-hhhh UC-20261015-aaaa), do: rec(id)),
+    records: for(id <- ~w(IO-20261203-pppp IO-20261204-gggg IO-20261205-jjjj IO-20261205-kkkk IO-20261204-ssss IO-20261204-tttt IO-20261204-uuuu ADR-20261015-dddd ADR-20261128-eeee ADR-20261128-hhhh UC-20261015-aaaa), do: rec(id)),
     statuses: [
       st("IO-20261203-pppp", "Superseded", "2026-11-28T01:00:00Z"),
       st("IO-20261204-gggg", "Superseded", "2026-11-28T01:00:00Z"),
       st("IO-20261205-jjjj", "Accepted", "2026-11-28T01:00:00Z"),
       st("IO-20261205-kkkk", "Accepted", "2026-11-28T01:00:00Z"),
       st("IO-20261204-ssss", "Retired", "2026-11-28T01:00:00Z"),
+      st("IO-20261204-tttt", "Abandoned", "2026-11-28T01:00:00Z"),
+      st("IO-20261204-uuuu", "Superseded", "2026-11-28T01:00:00Z"),
       st("ADR-20261015-dddd", "Superseded", "2026-11-28T01:00:00Z"),
       st("ADR-20261128-eeee", "Accepted", "2026-11-28T01:00:00Z"),
       st("ADR-20261128-hhhh", "Accepted", "2026-11-28T01:00:00Z"),
@@ -256,6 +258,7 @@ defmodule RecsService.MigrationPlanTest do
     supersedes: [
       %{"new" => "IO-20261204-gggg", "old" => "IO-20261203-pppp"},
       %{"new" => "IO-20261205-jjjj", "old" => "IO-20261204-gggg"},
+      %{"new" => "IO-20261204-tttt", "old" => "IO-20261204-uuuu"},
       %{"new" => "ADR-20261128-eeee", "old" => "ADR-20261015-dddd"},
       %{"new" => "ADR-20261128-hhhh", "old" => "ADR-20261015-dddd"}
     ]
@@ -263,7 +266,7 @@ defmodule RecsService.MigrationPlanTest do
   end
   @unedged_numbers %{
     "IO-20261203-pppp" => "IO-1", "IO-20261204-gggg" => "IO-2", "IO-20261205-jjjj" => "IO-3", "IO-20261205-kkkk" => "IO-4",
-    "IO-20261204-ssss" => "IO-5", "ADR-20261015-dddd" => "ADR-1", "ADR-20261128-eeee" => "ADR-2", "ADR-20261128-hhhh" => "ADR-3",
+    "IO-20261204-ssss" => "IO-5", "IO-20261204-tttt" => "IO-6", "IO-20261204-uuuu" => "IO-7", "ADR-20261015-dddd" => "ADR-1", "ADR-20261128-eeee" => "ADR-2", "ADR-20261128-hhhh" => "ADR-3",
     "UC-20261015-aaaa" => "UC-1"
   }
   defp unedged(record, id), do: Migration.unedged([%{record: record, id: id, offset: 3}], unedged_rows(), @unedged_numbers)
@@ -286,6 +289,18 @@ defmodule RecsService.MigrationPlanTest do
 
   test "a successor of a category the record's category does not point to is asked about" do
     assert [{:ask, "category"}] = unedged("IO-4", "UC-1")
+  end
+
+  test "a chain that ends at a record that does not stand names that record's status" do
+    assert [{:ask, "ends at an Abandoned record"}] = unedged("IO-4", "IO-6")
+  end
+
+  test "a supersession that was not accepted gives no successor" do
+    assert [{:ask, "ends at a Superseded record"}] = unedged("IO-4", "IO-7")
+  end
+
+  test "a place naming the record itself stays as text" do
+    assert [:text] = unedged("IO-4", "IO-4")
   end
 
   test "a made-up identifier stays as text" do

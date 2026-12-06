@@ -240,11 +240,13 @@ defmodule RecsService.Migration do
   def unedged(places, rows, numbers) do
     old = Map.new(numbers, fn {o, n} -> {n, o} end)
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
-    successors = Enum.group_by(Map.get(rows, :supersedes, []), & &1["old"], & &1["new"])
+    accepted = Enum.filter(Map.get(rows, :supersedes, []), &(latest[&1["new"]] in ~w(Accepted Superseded Retired)))
+    successors = Enum.group_by(accepted, & &1["old"], & &1["new"])
 
     Enum.map(places, fn %{record: record, id: id} ->
       cond do
         latest[old[record]] != "Accepted" -> :left
+        id == record -> :text
         not Map.has_key?(old, id) -> :text
         true -> standing_successor(old[id], latest, successors) |> pointed(record, numbers)
       end
@@ -259,12 +261,18 @@ defmodule RecsService.Migration do
       "Superseded" ->
         case Map.get(successors, id, []) do
           [one] -> standing_successor(one, latest, successors)
-          [] -> {:ask, "retired"}
+          [] -> {:ask, "ends at a Superseded record"}
           _ -> {:ask, "two or more successors"}
         end
 
-      _ ->
+      "Retired" ->
         {:ask, "retired"}
+
+      nil ->
+        {:ask, "ends at a record with no status"}
+
+      status ->
+        {:ask, "ends at #{if String.starts_with?(status, ["A", "E", "I", "O", "U"]), do: "an", else: "a"} #{status} record"}
     end
   end
 
@@ -314,7 +322,7 @@ defmodule RecsService.Migration do
   def draft_unedged(conn, plan) do
     Relate.transaction(conn, fn tx ->
       prepare(tx, plan)
-      Relate.rollback(tx, {:drafted, tx |> gather() |> places(plan) |> Enum.map(&Map.take(&1, [:record, :id, :offset, :outcome]))})
+      Relate.rollback(tx, {:drafted, tx |> gather() |> places(plan) |> Enum.filter(&(&1.via == nil)) |> Enum.map(&Map.take(&1, [:record, :id, :offset, :key, :outcome]))})
     end)
     |> case do
       {:error, {:drafted, places}} -> {:ok, places}
@@ -410,33 +418,60 @@ defmodule RecsService.Migration do
           {field, value} <- props,
           field not in @skipped,
           is_binary(value) do
-        %{id: id, where: {:record, field}, value: value}
+        %{id: id, where: {:record, field}, value: value, key: record_key(field)}
       end
 
-    part_changes = for %{"id" => id, "text" => text} = part <- parts, is_binary(text), do: %{id: id, where: {:part, part}, value: text}
+    part_changes = for %{"id" => id, "text" => text} = part <- parts, is_binary(text), do: %{id: id, where: {:part, part}, value: text, key: "part:" <> to_string(part["key"])}
 
     texts = Enum.with_index(text_changes ++ part_changes, fn t, i -> Map.put(t, :ix, i) end)
     %{edges: edges, parts: Enum.group_by(parts, & &1["id"]), texts: texts}
   end
+
+  defp record_key("text"), do: ""
+  defp record_key(field), do: "field:" <> field
+
+  defp byte_offset(text, offset), do: text |> String.to_charlist() |> Enum.take(offset) |> List.to_string() |> byte_size()
+  defp codepoints(text), do: length(String.to_charlist(text))
 
   defp places(g, plan) do
     placed =
       Enum.flat_map(g.texts, fn t ->
         ids = Map.get(g.edges, t.id, [])
         {_, _, left} = cite_as_edges(t.value, ids, Map.new(ids, &{&1, &1}))
-        Enum.map(left, &Map.merge(&1, %{record: t.id, ix: t.ix}))
+        Enum.map(left, &Map.merge(&1, %{record: t.id, ix: t.ix, key: t.key, where: t.where}))
       end)
 
-    Enum.zip_with(placed, unedged(placed, plan.rows, plan.numbers), &Map.put(&1, :outcome, &2))
+    placed = Enum.zip_with(placed, unedged(placed, plan.rows, plan.numbers), &Map.put(&1, :outcome, &2))
+    index = MapSet.new(for p <- placed, p.key == "", do: {p.record, p.id, p.offset})
+    Enum.map(placed, &Map.put(&1, :via, counterpart(&1, g, index)))
   end
 
+  defp counterpart(%{where: {:part, part}} = p, g, index) do
+    with %{} = text <- Enum.find(g.texts, &(&1.id == p.record and &1.where == {:record, "text"})),
+         {_, at, _} <- Enum.find(part_spans(text.value, Map.get(g.parts, p.record, [])), fn {s, _, _} -> s["key"] == part["key"] and s["ord"] == part["ord"] end),
+         offset = codepoints(binary_part(text.value, 0, at)) + p.offset,
+         true <- MapSet.member?(index, {p.record, p.id, offset}) do
+      offset
+    else
+      _ -> nil
+    end
+  end
+
+  defp counterpart(_place, _g, _index), do: nil
+
   defp place_at(text, offset) do
-    at = byte_size(String.slice(text, 0, offset))
+    at = byte_offset(text, offset)
 
     case Regex.run(@citation, text, return: :index, offset: at) do
       [{^at, len}] -> {at, len}
       _ -> nil
     end
+  end
+
+  defp pointed?(record, successor) do
+    from = kind_of(record)
+    to = kind_of(successor)
+    from == to or to in Map.get(@points_to, from, [])
   end
 
   defp edge_form(successor, []), do: "[[" <> successor <> "]]"
@@ -457,7 +492,7 @@ defmodule RecsService.Migration do
   defp holder(%{where: {:part, part}}, _offset, _parts), do: part
 
   defp holder(%{where: {:record, "text"}, value: value, id: id}, offset, parts) do
-    at = byte_size(String.slice(value, 0, offset))
+    at = byte_offset(value, offset)
 
     case Enum.find(part_spans(value, Map.get(parts, id, [])), fn {_part, a, b} -> at >= a and at < b end) do
       {part, _, _} -> part
@@ -473,19 +508,27 @@ defmodule RecsService.Migration do
     g = gather(tx)
     placed = places(g, plan)
     resolutions = Map.get(plan, :resolutions, [])
-    key = fn r -> {r["record"], r["id"], r["offset"]} end
-    asked = for p <- placed, match?({tag, _} when tag in [:edge, :ask], p.outcome), do: p
+    key = fn r -> {r["record"], r["id"], r["offset"], Map.get(r, "key", "")} end
+    acting = for p <- placed, match?({tag, _} when tag in [:edge, :ask], p.outcome), do: p
+    asked = Enum.filter(acting, &(&1.via == nil))
     resolved = Map.new(resolutions, &{key.(&1), &1})
-    holds = MapSet.new(asked, &{&1.record, &1.id, &1.offset})
+    resolution_of = fn p -> resolved[{p.record, p.id, p.via || p.offset, if(p.via, do: "", else: p.key)}] end
+    holds = MapSet.new(asked, &{&1.record, &1.id, &1.offset, &1.key})
+    standing = standing_ids(tx)
+
+    shown = fn base, k -> if k == "", do: base, else: Map.put(base, :key, k) end
 
     problems =
-      (for(p <- asked, not Map.has_key?(resolved, {p.record, p.id, p.offset}), do: %{problem: :unresolved, record: p.record, id: p.id, offset: p.offset}) ++
-         for(r <- resolutions, not MapSet.member?(holds, key.(r)), do: %{problem: :unmatched, record: r["record"], id: r["id"], offset: r["offset"]}))
+      (for(p <- asked, not Map.has_key?(resolved, {p.record, p.id, p.offset, p.key}), do: shown.(%{problem: :unresolved, record: p.record, id: p.id, offset: p.offset}, p.key)) ++
+         for(r <- resolutions, not MapSet.member?(holds, key.(r)), do: shown.(%{problem: :unmatched, record: r["record"], id: r["id"], offset: r["offset"]}, elem(key.(r), 3))) ++
+         for(r <- resolutions, MapSet.member?(holds, key.(r)), not MapSet.member?(standing, r["successor"]), do: %{problem: :successor_not_standing, record: r["record"], successor: r["successor"]}) ++
+         for(r <- resolutions, MapSet.member?(holds, key.(r)), MapSet.member?(standing, r["successor"]), not pointed?(r["record"], r["successor"]),
+             do: %{problem: :successor_out_of_category, record: r["record"], successor: r["successor"]}))
       |> Enum.uniq()
 
     if problems != [], do: Relate.rollback(tx, {:unedged, problems})
 
-    by_text = Enum.group_by(asked, & &1.ix)
+    by_text = Enum.group_by(acting, & &1.ix)
 
     {writes, cited, edges} =
       Enum.reduce(g.texts, {[], 0, []}, fn t, {writes, cited, edges} ->
@@ -494,7 +537,7 @@ defmodule RecsService.Migration do
 
         replaced =
           Enum.reduce(mine, t.value, fn p, text ->
-            r = resolved[{p.record, p.id, p.offset}]
+            r = resolution_of.(p)
             {at, len} = place_at(text, p.offset)
             binary_part(text, 0, at) <> edge_form(r["successor"], r["sections"]) <> binary_part(text, at + len, byte_size(text) - at - len)
           end)
@@ -504,7 +547,7 @@ defmodule RecsService.Migration do
 
         made =
           for p <- mine do
-            r = resolved[{p.record, p.id, p.offset}]
+            r = resolution_of.(p)
             {t.id, holder(t, p.offset, g.parts), r["successor"], r["sections"]}
           end
 
@@ -524,8 +567,9 @@ defmodule RecsService.Migration do
     end
 
     written = edges |> Enum.uniq() |> Enum.map(&write_cites(tx, &1)) |> Enum.sum()
-    left = for p <- placed, p.outcome in [:text, :left], do: %{record: p.record, id: p.id, offset: p.offset}
-    outcomes = Enum.frequencies_by(placed, & &1.outcome)
+    once = Enum.filter(placed, &(&1.via == nil))
+    left = for p <- once, p.outcome in [:text, :left], do: %{record: p.record, id: p.id, offset: p.offset}
+    outcomes = Enum.frequencies_by(once, & &1.outcome)
 
     {cited, left, %{unedged_edges: written, unedged_text: Map.get(outcomes, :text, 0), unedged_left: Map.get(outcomes, :left, 0)}}
   end
