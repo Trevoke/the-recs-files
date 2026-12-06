@@ -1,0 +1,164 @@
+[
+ {
+  "id": "ADR-20261206-2kbq",
+  "kind": "ADR",
+  "title": "Keep the history of the records as the time each record was written and a node for each status change",
+  "fields": {},
+  "text": "** Context\nRelate keeps no history of a store: it has no read of a store as it stood\nat an earlier point, stamps no node with the commit that wrote it, and ships\nno change feed, as ADR-20261203-r04a §Consequences found. The history\nof the records is kept in the graph or not at all. An accepted record's\nstatus, and where its edges point, with its text where it cites them, are\nthe only things about it that change once it is written, as\nADR-20261205-s1v8 §Consequences gives. A record's edges come from its\nown text, so each is written with its record. A proposed record is revised\nin place, and no decision rests on it.\n\nFinding what a record change affects needs the records before and after it,\nchecking a realization needs the records as they stood at a point, and\nfinding what brought a situation in needs the change that wrote each record\nand each status.\n\nA graph's history can be kept as a snapshot of the whole graph at each\nchange, which copies every record each time; as the difference each change\nmakes, from which a past state is rebuilt by replaying them; or as a node\nfor each thing and a node for each state it takes, with the time each state\nwas recorded. A time can be when a fact was recorded, when it held in the\nworld, or both.\n** Decision\nWe will keep, on each record's node, the time the record was written, and,\nfor each status it takes, a status-change node joined to its record with the\nstatus and the time it was made, added and never changed. Edges carry no\ntime.\n** Consequences\nThe records as they stood at any point are read from the times on records\nand status changes, and an accepted record's statuses are read back exactly\nas they stood. No snapshot or copy of a record is kept. A record's status at\na point is its latest status change at or before it, which every read of the\nstanding records works out. A revised proposed record carries the time of\nits revision, and its earlier wordings are not kept, a cost we accept, since\nno decision rests on them. Only the time a thing was recorded is kept, so\nthe records say nothing of when a decision held in the world apart from when\nit was recorded.\n\n",
+  "parts": [
+   {
+    "kind": "Section",
+    "key": "Context",
+    "text": "Relate keeps no history of a store: it has no read of a store as it stood\nat an earlier point, stamps no node with the commit that wrote it, and ships\nno change feed, as ADR-20261203-r04a §Consequences found. The history\nof the records is kept in the graph or not at all. An accepted record's\nstatus, and where its edges point, with its text where it cites them, are\nthe only things about it that change once it is written, as\nADR-20261205-s1v8 §Consequences gives. A record's edges come from its\nown text, so each is written with its record. A proposed record is revised\nin place, and no decision rests on it.\n\nFinding what a record change affects needs the records before and after it,\nchecking a realization needs the records as they stood at a point, and\nfinding what brought a situation in needs the change that wrote each record\nand each status.\n\nA graph's history can be kept as a snapshot of the whole graph at each\nchange, which copies every record each time; as the difference each change\nmakes, from which a past state is rebuilt by replaying them; or as a node\nfor each thing and a node for each state it takes, with the time each state\nwas recorded. A time can be when a fact was recorded, when it held in the\nworld, or both.\n"
+   },
+   {
+    "kind": "Section",
+    "key": "Decision",
+    "text": "We will keep, on each record's node, the time the record was written, and,\nfor each status it takes, a status-change node joined to its record with the\nstatus and the time it was made, added and never changed. Edges carry no\ntime.\n"
+   },
+   {
+    "kind": "Section",
+    "key": "Consequences",
+    "text": "The records as they stood at any point are read from the times on records\nand status changes, and an accepted record's statuses are read back exactly\nas they stood. No snapshot or copy of a record is kept. A record's status at\na point is its latest status change at or before it, which every read of the\nstanding records works out. A revised proposed record carries the time of\nits revision, and its earlier wordings are not kept, a cost we accept, since\nno decision rests on them. Only the time a thing was recorded is kept, so\nthe records say nothing of when a decision held in the world apart from when\nit was recorded.\n\n"
+   }
+  ],
+  "cites": [
+   {
+    "to": "ADR-20261203-r04a",
+    "rel": "CITES",
+    "sections": [
+     "Consequences"
+    ],
+    "from": "Context"
+   },
+   {
+    "to": "ADR-20261205-s1v8",
+    "rel": "CITES",
+    "sections": [
+     "Consequences"
+    ],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-qzvs",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-rj8e",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-x1rd",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261205-6e7v",
+    "rel": "USES",
+    "sections": []
+   }
+  ],
+  "supersedes": [
+   "ADR-20261205-70qm"
+  ]
+ },
+ {
+  "id": "ADR-20261206-821z",
+  "kind": "ADR",
+  "title": "Keep a node for each move of an edge, with what the edge named before and the text it rewrote",
+  "fields": {},
+  "text": "** Context\nWhen a proposal that supersedes a record is accepted, each edge of a\nstanding record that names it moves to the successor, and the record's text\nis rewritten where it cites the edge, in place, as\nADR-20261205-rpn5 §Decision gives. The history of the records is the\ntime each record was written and a node for each status change, and edges\ncarry no time, as ADR-20261206-2kbq §Decision gives. A read of the records as of\nan earlier version needs each edge, and each record's text, as it stood at\nthat version.\n** Decision\nWe will keep, for each move of an edge, a node joined to the record that\nholds the edge, with the record and sections the edge named before, the text\nthat was rewritten where the record cites the edge, and the time of the\nmove, added and never changed.\n** Consequences\nA read of the standing records follows each edge as it stands; a read as of\nan earlier version undoes each move of an edge made after it, latest first,\nand an accepted record, its edges and its text are read back exactly as\nthey stood. No copy of a record is kept.\n\n",
+  "parts": [
+   {
+    "kind": "Section",
+    "key": "Context",
+    "text": "When a proposal that supersedes a record is accepted, each edge of a\nstanding record that names it moves to the successor, and the record's text\nis rewritten where it cites the edge, in place, as\nADR-20261205-rpn5 §Decision gives. The history of the records is the\ntime each record was written and a node for each status change, and edges\ncarry no time, as ADR-20261206-2kbq §Decision gives. A read of the records as of\nan earlier version needs each edge, and each record's text, as it stood at\nthat version.\n"
+   },
+   {
+    "kind": "Section",
+    "key": "Decision",
+    "text": "We will keep, for each move of an edge, a node joined to the record that\nholds the edge, with the record and sections the edge named before, the text\nthat was rewritten where the record cites the edge, and the time of the\nmove, added and never changed.\n"
+   },
+   {
+    "kind": "Section",
+    "key": "Consequences",
+    "text": "A read of the standing records follows each edge as it stands; a read as of\nan earlier version undoes each move of an edge made after it, latest first,\nand an accepted record, its edges and its text are read back exactly as\nthey stood. No copy of a record is kept.\n\n"
+   }
+  ],
+  "cites": [
+   {
+    "to": "ADR-20261205-rpn5",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "Context"
+   },
+   {
+    "to": "ADR-20261206-2kbq",
+    "rel": "CITES",
+    "sections": [
+     "Decision"
+    ],
+    "from": "Context"
+   },
+   {
+    "to": "UL-20261015-0twc",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-b7wy",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-x3nr",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261015-5wrg",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261027-1z2h",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-za86",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261202-vjda",
+    "rel": "USES",
+    "sections": []
+   },
+   {
+    "to": "UL-20261205-6e7v",
+    "rel": "USES",
+    "sections": []
+   }
+  ]
+ }
+]

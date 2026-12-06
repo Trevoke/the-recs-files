@@ -1,0 +1,77 @@
+#+TITLE: Keep the history of edge moves in a decision of its own
+
+* ?history Keep the history of the records as the time each record was written and a node for each status change
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-20261205-70qm
+:CITES: ADR-20261203-r04a §Consequences from Context; ADR-20261205-s1v8 §Consequences from Context
+:USES: UL-20261015-0twc; UL-20261015-b7wy; UL-20261015-qzvs; UL-20261015-x3nr; UL-20261015-rj8e; UL-20261202-x1rd; UL-20261205-6e7v
+:END:
+** Context
+Relate keeps no history of a store: it has no read of a store as it stood
+at an earlier point, stamps no node with the commit that wrote it, and ships
+no change feed, as [[ADR-20261203-r04a §Consequences]] found. The history
+of the records is kept in the graph or not at all. An accepted record's
+status, and where its edges point, with its text where it cites them, are
+the only things about it that change once it is written, as
+[[ADR-20261205-s1v8 §Consequences]] gives. A record's edges come from its
+own text, so each is written with its record. A proposed record is revised
+in place, and no decision rests on it.
+
+Finding what a record change affects needs the records before and after it,
+checking a realization needs the records as they stood at a point, and
+finding what brought a situation in needs the change that wrote each record
+and each status.
+
+A graph's history can be kept as a snapshot of the whole graph at each
+change, which copies every record each time; as the difference each change
+makes, from which a past state is rebuilt by replaying them; or as a node
+for each thing and a node for each state it takes, with the time each state
+was recorded. A time can be when a fact was recorded, when it held in the
+world, or both.
+** Decision
+We will keep, on each record's node, the time the record was written, and,
+for each status it takes, a status-change node joined to its record with the
+status and the time it was made, added and never changed. Edges carry no
+time.
+** Consequences
+The records as they stood at any point are read from the times on records
+and status changes, and an accepted record's statuses are read back exactly
+as they stood. No snapshot or copy of a record is kept. A record's status at
+a point is its latest status change at or before it, which every read of the
+standing records works out. A revised proposed record carries the time of
+its revision, and its earlier wordings are not kept, a cost we accept, since
+no decision rests on them. Only the time a thing was recorded is kept, so
+the records say nothing of when a decision held in the world apart from when
+it was recorded.
+
+* ?edge-moves Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-20261205-rpn5 §Decision from Context; ?history §Decision from Context
+:USES: UL-20261015-0twc; UL-20261015-b7wy; UL-20261015-x3nr; UL-20261015-5wrg; UL-20261027-1z2h; UL-20261202-za86; UL-20261202-vjda; UL-20261205-6e7v
+:END:
+** Context
+When a proposal that supersedes a record is accepted, each edge of a
+standing record that names it moves to the successor, and the record's text
+is rewritten where it cites the edge, in place, as
+[[ADR-20261205-rpn5 §Decision]] gives. The history of the records is the
+time each record was written and a node for each status change, and edges
+carry no time, as [[?history §Decision]] gives. A read of the records as of
+an earlier version needs each edge, and each record's text, as it stood at
+that version.
+** Decision
+We will keep, for each move of an edge, a node joined to the record that
+holds the edge, with the record and sections the edge named before, the text
+that was rewritten where the record cites the edge, and the time of the
+move, added and never changed.
+** Consequences
+A read of the standing records follows each edge as it stands; a read as of
+an earlier version undoes each move of an edge made after it, latest first,
+and an accepted record, its edges and its text are read back exactly as
+they stood. No copy of a record is kept.
+
+* Move ADR-20261205-w0s5 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+:PROPERTIES:
+:CITES: ADR-20261205-70qm §Consequences from Consequences to ?history §Consequences
+:END:
