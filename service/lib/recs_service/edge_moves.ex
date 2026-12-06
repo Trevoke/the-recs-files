@@ -1,6 +1,7 @@
 defmodule RecsService.EdgeMoves do
   # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # ADR-20261205-s1v8 §Consequences: Every change to what an accepted record says supersedes it
   # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
 
   @cited ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/u
@@ -27,7 +28,7 @@ defmodule RecsService.EdgeMoves do
       record.fields
       |> Enum.sort()
       |> Enum.map(fn {name, s} ->
-        {s2, places} = apply_places(s, "field:" <> name, cited(s, move, &field_allowed?(record.text, s, held, move, &1)), move)
+        {s2, places} = apply_places(s, "field:" <> name, cited(s, move, &field_allowed?(record.text, s, held, &1)), move)
         {{name, s2}, places}
       end)
       |> Enum.unzip()
@@ -59,10 +60,10 @@ defmodule RecsService.EdgeMoves do
   defp inside?({:inside, ranges}, at), do: Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)
   defp inside?({:outside, ranges}, at), do: not Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)
 
-  defp field_allowed?(text, field, held, move, _at) do
+  defp field_allowed?(text, field, held, at) do
     case :binary.match(text, field) do
-      {at, _} -> inside?(held, at)
-      :nomatch -> move["from"] == nil
+      {start, _} -> inside?(held, start + at)
+      :nomatch -> raise ArgumentError, "a field is a verbatim span of the record's text"
     end
   end
 

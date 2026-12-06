@@ -53,4 +53,23 @@ defmodule RecsService.EdgeMovesTest do
     r = rec([{"2", "Nothing cited."}])
     assert {^r, []} = EdgeMoves.rewrite(r, @move, ["2"])
   end
+
+  test "a field spanning two parts has only the citation the text rewrites rewritten" do
+    base = rec([{"2", "[[UC-1 §4]]"}, {"3", "[[UC-1 §4]]"}])
+    {r, _} = EdgeMoves.rewrite(%{base | fields: %{"both" => base.text}}, @move, ["2", "3"])
+    assert r.text == "2. [[UC-3 §5]]\n3. [[UC-1 §4]]\n"
+    assert r.fields["both"] == r.text
+  end
+
+  test "a field that is no span of the text raises" do
+    assert_raise ArgumentError, fn ->
+      EdgeMoves.rewrite(%{text: "[[UC-1 §4]]", parts: [], fields: %{"stray" => "[[UC-1 §4]] elsewhere"}}, %{@move | "from" => nil}, [])
+    end
+  end
+
+  test "an offset counts characters, not bytes, of the text after the rewrite" do
+    {r, [%{offset: 3, cited: "[[UC-1 §4]]"}]} =
+      EdgeMoves.rewrite(%{text: "§§ [[UC-1 §4]]", parts: [], fields: %{}}, %{@move | "from" => nil}, [])
+    assert r.text == "§§ [[UC-3 §5]]"
+  end
 end
