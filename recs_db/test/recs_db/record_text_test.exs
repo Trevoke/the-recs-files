@@ -203,4 +203,54 @@ defmodule RecsDb.RecordTextTest do
     assert {:error, 5, "example 1 is numbered twice"} =
              form("BR", "Rule: R.\n\n1. The one where a\nx\n\n1. The one where b\ny\n")
   end
+
+  @adr "** Context\nOne shared queue lets one provider's outage hold up every other provider's retries.\n** Decision\nWe will retry each provider's failed jobs from one queue of its own.\n** Consequences\nA provider's outage holds up only its own retries.\n"
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "an architectural decision's three sections are its parts, keyed by their heading's word" do
+    assert {:ok, %{}, parts} = form("ADR", @adr)
+
+    assert parts == [
+             %{
+               "kind" => "Section",
+               "key" => "Context",
+               "text" =>
+                 "One shared queue lets one provider's outage hold up every other provider's retries."
+             },
+             %{
+               "kind" => "Section",
+               "key" => "Decision",
+               "text" => "We will retry each provider's failed jobs from one queue of its own."
+             },
+             %{
+               "kind" => "Section",
+               "key" => "Consequences",
+               "text" => "A provider's outage holds up only its own retries."
+             }
+           ]
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "a section missing is refused" do
+    assert {:error, 0, "this architectural decision has no Decision"} =
+             form("ADR", "** Context\nx\n** Consequences\ny\n")
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "sections out of order are refused at the first out of place" do
+    assert {:error, 0, "Decision is out of order: Context, Decision, Consequences"} =
+             form("ADR", "** Decision\nx\n** Context\ny\n** Consequences\nz\n")
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "a section of another name is refused at its heading" do
+    assert {:error, 2, "Options is no section of an architectural decision"} =
+             form("ADR", "** Context\nx\n** Options\ny\n** Decision\nz\n** Consequences\nw\n")
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "an architectural decision's section written twice is refused at the second" do
+    assert {:error, 2, "Context is written twice"} =
+             form("ADR", "** Context\nx\n** Context\ny\n** Decision\nz\n** Consequences\nw\n")
+  end
 end

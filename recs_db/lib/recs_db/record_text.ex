@@ -25,6 +25,7 @@ defmodule RecsDb.RecordText do
                    "Technology and data variations",
                    "Business rules"
                  ]
+  @adr ["Context", "Decision", "Consequences"]
   @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
   @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/
   @interest ~r/^- (i\d+)\. (.+?) – (.*)$/u
@@ -148,7 +149,41 @@ defmodule RecsDb.RecordText do
 
   def form("BR", _lines, _cites), do: {:error, 0, "a business rule's text opens with \"Rule: \""}
 
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  def form("ADR", lines, _cites) do
+    with {:ok, sections} <- h2_sections(lines),
+         nil <- named_once(sections, @adr, "an architectural decision") do
+      names = Enum.map(sections, & &1.name)
+
+      cond do
+        names == @adr ->
+          {:ok, %{},
+           Enum.map(
+             sections,
+             &%{"kind" => "Section", "key" => &1.name, "text" => body_text(&1.body)}
+           )}
+
+        missing = Enum.find(@adr, &(&1 not in names)) ->
+          {:error, 0, "this architectural decision has no #{missing}"}
+
+        true ->
+          {s, _} = Enum.find(Enum.zip(sections, @adr), fn {s, n} -> s.name != n end)
+          {:error, s.at, "#{s.name} is out of order: Context, Decision, Consequences"}
+      end
+    end
+  end
+
   def form(_kind, _lines, _cites), do: {:ok, %{}, []}
+
+  defp body_text(body) do
+    body
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.drop_while(&(String.trim(&1) == ""))
+    |> Enum.reverse()
+    |> Enum.drop_while(&(String.trim(&1) == ""))
+    |> Enum.reverse()
+    |> Enum.join("\n")
+  end
 
   defp field_text(body) do
     body
