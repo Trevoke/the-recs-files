@@ -1,7 +1,0 @@
-* UL-20261026-3m08 Identifier
-:PROPERTIES:
-:STATUS: Accepted
-:END:
-The part of a record name that tells one record from every other: its
-category's prefix, then what is unique to it in that category. A record's
-file, heading, projection line and every citation of it carry it.

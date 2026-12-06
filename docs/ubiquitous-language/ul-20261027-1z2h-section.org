@@ -1,5 +1,0 @@
-* UL-20261027-1z2h Section
-:PROPERTIES:
-:STATUS: Accepted
-:END:
-A part of a record that a citation can refer to.
