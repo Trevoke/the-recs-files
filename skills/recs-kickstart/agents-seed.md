@@ -94,8 +94,7 @@ the projection rather than to one record. A record's status, and the records a
 successor supersedes, are properties in its drawer, `:STATUS:` and
 `:SUPERSEDES:`. A proposed record's line sits under a `* Proposed` heading at the
 end of the projection. A record's file, its line in the projection, and its
-heading carry the same title, and a clarification that gives a record a new
-title changes all three.
+heading carry the same title.
 
 A heading, a property, a projection line, a table row and a `#+` keyword line
 are each written on one line, however long it runs; prose may wrap. A record's
@@ -398,7 +397,7 @@ Bad: "The successor to `X-8: Frobnicate the widgets` adds a new §3"
 
 ## Framing a question
 
-When the work — a plan, a feature, a brainstorm, a clarification — comes to a
+When the work — a plan, a feature, a brainstorm — comes to a
 situation that needs the record keeper's decision, one no record settles,
 stop and bring it to them framed from the records. The frame gives them the
 question's context, bounded, and a concrete case of it, so they answer from

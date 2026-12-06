@@ -1,6 +1,6 @@
 ---
 name: recs-writing-records
-description: Use when a decision, definition, workflow, feature, or exact failure text needs to enter a project's records, when a record needs superseding, merging, splitting, retiring or clarifying, or when an agreed term must be swept across the codebase — for projects that keep records as their source of truth.
+description: Use when a decision, definition, workflow, feature, or exact failure text needs to enter a project's records, when a record needs superseding, merging, splitting or retiring, or when an agreed term must be swept across the codebase — for projects that keep records as their source of truth.
 ---
 
 # Writing Records
@@ -82,14 +82,7 @@ A standing record that no longer holds is withdrawn, as superseded or as retired
 
 Either way, the status is the only change to the withdrawn record; the rest of it stands as written. Its line is removed from its projection, which lists only standing and proposed records. Superseding or retiring is a record change like any other: propose it together with the sentences it falsifies, wait for agreement, then sweep its identifier (step 5 below) — citations move to the successor, or go where there is none.
 
-Besides a clarification (below), a sweep is the one other way a standing record's text changes. It may rewrite a standing record's sentences to carry an agreed word change, or repoint a citation to a successor, because the record still decides what it decided; a change to what a record decides supersedes it. Withdrawn records are never swept: their text stands as written, old words and old citations included.
-
-## Clarifying a Record
-
-Apart from a sweep, a standing record changes in place only as a clarification: its wording, or its title, brought closer to an intent that does not change. When the record keeper asks for an in-place edit, draft the new wording and assess whether the record's intent is kept, and how it changes if not, naming each citation that would read wrong after the edit. Show the draft and the assessment with the rule: *if the intent doesn't change, then it might be the same record.* The record keeper decides whether the intent is kept; you assess it, and do not decide it.
-
-- **Kept** — write the new wording. The identifier and the status stay. A new title goes into the record's file name, its heading and its line in its projection, and into every citation of it outside a plan.
-- **Changed** — supersede the record instead.
+A sweep is the one way a standing record's text changes. It may rewrite a standing record's sentences to carry an agreed word change, or repoint a citation to a successor, because the record still decides what it decided; a change to what a record says supersedes it. Withdrawn records are never swept: their text stands as written, old words and old citations included.
 
 ## Sweeps
 
@@ -160,7 +153,7 @@ def refund(order): ...
 | "I swept for the new words the change introduces" | The words that falsify sentences are the ones the change took something *away* from, and they read fine in every sentence they are in. Name every word the change redefines, and sweep each. |
 | "That one wasn't in what the record keeper agreed to, so I left it" | Sweeping exists to turn up sentences nobody has agreed to yet. Take them back before the commit; leaving one behind ships a record you know is false. |
 | "The plan cites the old record too, so I repointed it" | A plan is the work as planned against the records then standing. Its words and citations stay as written. |
-| "It's only a wording fix, so I'll edit it in place" | Small is not the test; intent is. Assess it, show the assessment, and let the record keeper decide. |
+| "It's only a wording fix, so I'll edit it in place" | A change to what a record says supersedes it, a wording fix included. |
 | "Nothing cites this record any more, so I'll delete it" | A retired record stays, marked, and its identifier stays taken. Deleting it loses why it once held. |
 | `ADR-12`, bare, before the reply has cited it | Record name, in backticks, the first time a reply refers to a record — the title is what the record keeper reads a record by. |
 
