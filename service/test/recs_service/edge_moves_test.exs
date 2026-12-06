@@ -214,4 +214,21 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "UC-3", "sections" => ["5"]}], ^mid} = EdgeMoves.undo([edge], now, moves, "2026-12-07T12:00:00Z")
     assert {[%{"to" => "UC-1", "sections" => ["4"]}], ^before} = EdgeMoves.undo([edge], now, moves, "2026-12-06T00:00:00Z")
   end
+
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  test "an imports edge's import line is rewritten to the successor, and read as of before the move it is as it was" do
+    text = "[[ADR-81 §Decision]]\n#+begin_src lean\nimport «DD-1»\nimport «DD-4»\n\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
+    before = %{text: text, parts: [], fields: %{}}
+    move = %{"from" => nil, "rel" => "IMPORTS", "to" => "DD-1", "edge_sections" => [], "successor" => "DD-3", "sections" => []}
+
+    {now, places} = EdgeMoves.rewrite(before, move, [])
+    assert now.text == String.replace(text, "import «DD-1»", "import «DD-3»")
+    assert [%{key: "", offset: 38, cited: "import «DD-1»"}] = places
+
+    hist = %{"at" => "2026-12-07T10:00:00Z", "order" => 0, "rel" => "IMPORTS", "from" => nil, "to" => "DD-1", "edge_sections" => [], "successor" => "DD-3", "sections" => [],
+             "keys" => [""], "offsets" => [38], "cited" => ["import «DD-1»"]}
+    edge = %{"to" => "DD-3", "rel" => "IMPORTS", "sections" => [], "from" => nil}
+    assert {[%{"to" => "DD-1"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
+  end
 end

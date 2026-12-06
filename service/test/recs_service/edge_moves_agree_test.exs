@@ -86,6 +86,27 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "BC-2", "rel" => "BELONGS_TO"}] = Reads.cites(c, "UL-1")
   end
 
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  test "an imports edge moves to the successor, and its import line with it", %{writer: w, conn: c} do
+    ids = standing!(w, draft("DD", "?base"))
+    base = ids["?base"]
+    text = "#+begin_src lean\nimport «#{base}»\n\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
+    importer = standing!(w, draft("DD", "?importer", %{"text" => text, "cites" => [%{"to" => base, "rel" => "IMPORTS"}]}))["?importer"]
+
+    {:ok, %{ids: new, version: made}} =
+      propose(w, draft("DD", "?base2", %{"supersedes" => [base]}),
+        moves: [%{"record" => importer, "edge" => %{"to" => base, "rel" => "IMPORTS"}, "successor" => "?base2"}]
+      )
+
+    {:ok, _} = agree(w, "TRF-" <> trf(c, new["?base2"]))
+    base2 = new["?base2"]
+    assert [%{"to" => ^base2, "rel" => "IMPORTS"}] = Reads.cites(c, importer)
+    assert {:ok, %{record: %{"text" => now}}} = Reads.show(c, importer)
+    assert now == String.replace(text, "import «#{base}»", "import «#{base2}»")
+    assert {:ok, %{record: %{"text" => ^text}}} = Reads.show(c, importer, as_of: made)
+  end
+
   # UC-77 §2: Abandon a proposal
   test "abandoning the proposal moves nothing", %{writer: w, conn: c} do
     {:ok, _} = abandon(w, "TRF-2")
