@@ -9,18 +9,22 @@ defmodule RecsService.EdgeMoves do
   def rewrite(record, move, holders) do
     spans = part_spans(record)
     held = held_spans(spans, move, holders)
+    text_blocks = blocks(record.text)
 
-    {text, text_places} = apply_places(record.text, "", cited(record.text, move, &inside?(held, &1)), move)
+    text_found =
+      record.text
+      |> citations(move)
+      |> Enum.filter(fn {at, _} -> not in_ranges?(text_blocks, at) and inside?(held, at) end)
+
+    moved = MapSet.new(text_found, &elem(&1, 0))
+    {text, text_places} = apply_places(record.text, "", text_found, move)
 
     {parts, part_places} =
       record.parts
-      |> Enum.map(fn %{"key" => k, "text" => s} = part ->
-        if part_holds?(k, move, holders) do
-          {s2, places} = apply_places(s, "part:" <> k, cited(s, move, fn _ -> true end), move)
-          {Map.put(part, "text", s2), places}
-        else
-          {part, []}
-        end
+      |> Enum.zip(spans)
+      |> Enum.map(fn {%{"key" => k, "text" => s} = part, {_, start, _}} ->
+        {s2, places} = apply_places(s, "part:" <> k, decided(s, move, [start], moved), move)
+        {Map.put(part, "text", s2), places}
       end)
       |> Enum.unzip()
 
@@ -28,7 +32,7 @@ defmodule RecsService.EdgeMoves do
       record.fields
       |> Enum.sort()
       |> Enum.map(fn {name, s} ->
-        {s2, places} = apply_places(s, "field:" <> name, cited(s, move, &field_allowed?(record.text, s, held, &1)), move)
+        {s2, places} = apply_places(s, "field:" <> name, decided(s, move, starts(record.text, s), moved), move)
         {{name, s2}, places}
       end)
       |> Enum.unzip()
@@ -37,8 +41,21 @@ defmodule RecsService.EdgeMoves do
     {%{record | text: text, parts: parts, fields: Map.merge(record.fields, Map.new(fields))}, places}
   end
 
-  defp part_holds?(key, %{"from" => nil}, holders), do: key not in holders
-  defp part_holds?(key, %{"from" => from}, _), do: key == from
+  defp starts(text, s) do
+    case :binary.matches(text, s) do
+      [] -> raise ArgumentError, "a field is a verbatim span of the record's text"
+      found -> Enum.map(found, &elem(&1, 0))
+    end
+  end
+
+  defp decided(s, move, starts, moved) do
+    cites = citations(s, move)
+
+    case starts |> Enum.map(fn st -> Enum.filter(cites, fn {at, _} -> MapSet.member?(moved, st + at) end) end) |> Enum.uniq() do
+      [found] -> found
+      _ -> raise ArgumentError, "a span of the record's text that occurs twice is decided differently"
+    end
+  end
 
   defp part_spans(%{text: text, parts: parts}) do
     {spans, _} =
@@ -47,37 +64,28 @@ defmodule RecsService.EdgeMoves do
 
         case :binary.match(rest, s) do
           {at, len} -> {{k, cursor + at, cursor + at + len}, cursor + at + len}
-          :nomatch -> {{k, nil, nil}, cursor}
+          :nomatch -> raise ArgumentError, "a part is a verbatim span of the record's text"
         end
       end)
 
     spans
   end
 
-  defp held_spans(spans, %{"from" => nil}, holders), do: {:outside, for({k, a, b} <- spans, k in holders and a != nil, do: {a, b})}
-  defp held_spans(spans, %{"from" => from}, _), do: {:inside, for({k, a, b} <- spans, k == from and a != nil, do: {a, b})}
+  defp held_spans(spans, %{"from" => nil}, holders), do: {:outside, for({k, a, b} <- spans, k in holders, do: {a, b})}
+  defp held_spans(spans, %{"from" => from}, _), do: {:inside, for({k, a, b} <- spans, k == from, do: {a, b})}
 
-  defp inside?({:inside, ranges}, at), do: Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)
-  defp inside?({:outside, ranges}, at), do: not Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)
+  defp inside?({:inside, ranges}, at), do: in_ranges?(ranges, at)
+  defp inside?({:outside, ranges}, at), do: not in_ranges?(ranges, at)
 
-  defp field_allowed?(text, field, held, at) do
-    case :binary.match(text, field) do
-      {start, _} -> inside?(held, start + at)
-      :nomatch -> raise ArgumentError, "a field is a verbatim span of the record's text"
-    end
-  end
+  defp in_ranges?(ranges, at), do: Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)
 
-  defp cited(s, move, allowed) do
-    blocks = blocks(s)
+  defp citations(s, move) do
     wanted = MapSet.new(move["edge_sections"])
 
     @cited
     |> Regex.scan(s, return: :index)
-    |> Enum.filter(fn [{at, len}, {n, nl}, {sa, sl}] ->
-      binary_part(s, n, nl) == move["to"] and
-        MapSet.new(sections(binary_part(s, sa, sl))) == wanted and
-        not Enum.any?(blocks, fn {a, b} -> at >= a and at < b end) and
-        allowed.(at) and len > 0
+    |> Enum.filter(fn [_, {n, nl}, {sa, sl}] ->
+      binary_part(s, n, nl) == move["to"] and MapSet.new(sections(binary_part(s, sa, sl))) == wanted
     end)
     |> Enum.map(fn [{at, len} | _] -> {at, len} end)
   end
@@ -115,7 +123,7 @@ defmodule RecsService.EdgeMoves do
 
     {places, _} =
       Enum.map_reduce(found, 0, fn {at, len}, delta ->
-        place = %{key: key, offset: String.length(binary_part(rewritten, 0, at + delta)), cited: binary_part(s, at, len)}
+        place = %{key: key, offset: length(String.to_charlist(binary_part(rewritten, 0, at + delta))), cited: binary_part(s, at, len)}
         {place, delta + byte_size(new) - len}
       end)
 

@@ -72,4 +72,31 @@ defmodule RecsService.EdgeMovesTest do
       EdgeMoves.rewrite(%{text: "§§ [[UC-1 §4]]", parts: [], fields: %{}}, %{@move | "from" => nil}, [])
     assert r.text == "§§ [[UC-3 §5]]"
   end
+
+  test "a field's citations are judged by the blocks of the text, not of the field" do
+    text = "#+begin_src x\n[[UC-1 §4]]\n#+end_src\n"
+    record = %{text: text, parts: [], fields: %{"cut" => "[[UC-1 §4]]\n#+end_src"}}
+    assert {^record, []} = EdgeMoves.rewrite(record, %{@move | "from" => nil}, [])
+  end
+
+  test "a field that occurs twice in the text, decided differently, raises" do
+    base = rec([{"2", "[[UC-1 §4]]"}, {"3", "[[UC-1 §4]]"}])
+    assert_raise ArgumentError, fn -> EdgeMoves.rewrite(%{base | fields: %{"twice" => "[[UC-1 §4]]"}}, @move, ["2", "3"]) end
+  end
+
+  test "a field that occurs twice in the text, decided alike, is rewritten" do
+    record = %{text: "[[UC-1 §4]] [[UC-1 §4]]", parts: [], fields: %{"twice" => "[[UC-1 §4]]"}}
+    {r, _} = EdgeMoves.rewrite(record, %{@move | "from" => nil}, [])
+    assert r.fields["twice"] == "[[UC-3 §5]]"
+  end
+
+  test "an offset counts codepoints, a carriage return and line feed being two" do
+    {_, [%{offset: 5}]} = EdgeMoves.rewrite(%{text: "a\r\nb [[UC-1 §4]]", parts: [], fields: %{}}, %{@move | "from" => nil}, [])
+  end
+
+  test "a part that is no span of the text raises" do
+    assert_raise ArgumentError, fn ->
+      EdgeMoves.rewrite(%{text: "x", parts: [%{"key" => "2", "text" => "absent"}], fields: %{}}, @move, ["2"])
+    end
+  end
 end
