@@ -1,19 +1,17 @@
 defmodule RecsService.Handles do
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  @import ~r/^import «(\?[^»\n]+)»$/u
   @edge ~r/\[\[(\?[^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/
 
-  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-63: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-32: A block is read whole, from its begin line to its end line
   def replace_edges(text, ids) when is_binary(text) do
     text
     |> String.split("\n")
     |> Enum.map_reduce(nil, fn line, open ->
       cond do
-        open && String.downcase(String.trim_trailing(line)) == "#+end_" <> elem(open, 0) -> {line, nil}
-        open && elem(open, 1) && Regex.match?(@import, line) -> {import_in(line, Regex.run(@import, line), ids), open}
+        open && String.downcase(String.trim_trailing(line)) == "#+end_" <> open -> {line, nil}
         open -> {line, open}
-        match = Regex.run(@begin, line) -> {line, {String.downcase(Enum.at(match, 1)), String.downcase(String.trim(line)) == "#+begin_src lean"}}
+        match = Regex.run(@begin, line) -> {line, String.downcase(Enum.at(match, 1))}
         true -> {edges_in(line, ids), nil}
       end
     end)
@@ -23,14 +21,6 @@ defmodule RecsService.Handles do
 
   def replace_edges(list, ids) when is_list(list), do: Enum.map(list, &replace_edges(&1, ids))
   def replace_edges(other, _ids), do: other
-
-  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
-  defp import_in(line, [_, name], ids) do
-    case ids do
-      %{^name => id} -> "import «#{id}»"
-      _ -> line
-    end
-  end
 
   defp edges_in(line, ids) do
     Regex.replace(@edge, line, fn whole, name, sections ->
