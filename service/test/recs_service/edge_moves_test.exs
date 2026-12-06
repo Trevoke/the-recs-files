@@ -143,4 +143,30 @@ defmodule RecsService.EdgeMovesTest do
     other = %{@edge | "to" => "UC-9"}
     assert {[^other], _} = EdgeMoves.undo([other], @plain, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"])], "2026-12-06T00:00:00Z")
   end
+
+  test "versions differing only in the width of their fraction are compared as instants" do
+    moves = [hist("2026-12-07T10:00:00.5Z", 0, "UC-1", ["4"], "UC-3", ["5"]), hist("2026-12-07T10:00:00.500000001Z", 0, "UC-3", ["5"], "UC-5", ["2"])]
+    edge = %{@edge | "to" => "UC-5", "sections" => ["2"]}
+    assert {[%{"to" => "UC-3", "sections" => ["5"]}], _} = EdgeMoves.undo([edge], @plain, moves, "2026-12-07T10:00:00.5Z")
+  end
+
+  test "multibyte text, and a field spanning two parts, are restored exactly" do
+    base = rec([{"2", "é§ [[UC-1 §4]] 日本"}, {"3", "😀 [[UC-1 §4]]"}])
+    before = %{base | fields: %{"both" => base.text}}
+    {now, places} = EdgeMoves.rewrite(before, @move, ["2", "3"])
+    assert now.fields["both"] == now.text
+    {_, back} = EdgeMoves.undo([@edge], now, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], places)], "2026-12-06T00:00:00Z")
+    assert back == before
+  end
+
+  test "a chain of two moves across two versions is undone with the text, one version at a time" do
+    before = rec([{"2", "as [[UC-1 §4]] says"}])
+    m2 = %{@move | "to" => "UC-3", "edge_sections" => ["5"], "successor" => "UC-5", "sections" => ["2"]}
+    {mid, p1} = EdgeMoves.rewrite(before, @move, ["2"])
+    {now, p2} = EdgeMoves.rewrite(mid, m2, ["2"])
+    moves = [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], p1), hist("2026-12-08T10:00:00Z", 0, "UC-3", ["5"], "UC-5", ["2"], p2)]
+    edge = %{@edge | "to" => "UC-5", "sections" => ["2"]}
+    assert {[%{"to" => "UC-3", "sections" => ["5"]}], ^mid} = EdgeMoves.undo([edge], now, moves, "2026-12-07T12:00:00Z")
+    assert {[%{"to" => "UC-1", "sections" => ["4"]}], ^before} = EdgeMoves.undo([edge], now, moves, "2026-12-06T00:00:00Z")
+  end
 end
