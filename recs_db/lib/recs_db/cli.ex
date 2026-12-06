@@ -133,7 +133,7 @@ defmodule RecsDb.CLI do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
-      send_op(http, read.payload, f, dry_run, &proposed/1, done: &write_back(file, &1))
+      send_op(http, read.payload, f, dry_run, &proposed/1, done: &write_back(file, &1), file: file, headings: read.headings)
     else
       {:error, message} -> {2, message <> "\n"}
       {:failed, other} -> failed(other)
@@ -224,7 +224,7 @@ defmodule RecsDb.CLI do
           {:error, message} -> {1, out <> message <> "\n"}
         end
 
-      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals)}
+      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals, Keyword.get(opts, :file), Keyword.get(opts, :headings, %{}))}
       {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
       other -> failed(other)
     end
@@ -412,12 +412,16 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  defp refused(refusals) do
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  defp refused(refusals, file \\ nil, headings \\ %{}) do
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->
         "  #{rule}\n" <>
           Enum.map_join(rows, "", fn row ->
-            "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(v || "none")}" end) <> "\n"
+            "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(v || "none")}" end) <> "\n" <>
+              Enum.map_join(Enum.sort(row), "", fn {_, v} ->
+                if is_binary(v) and Map.has_key?(headings, v), do: "      #{file}:#{headings[v]}\n", else: ""
+              end)
           end)
       end)
   end

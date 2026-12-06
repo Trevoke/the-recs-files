@@ -274,6 +274,23 @@ defmodule RecsDb.CLITest do
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote")
   end
 
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "a refusal that names a retired record points at its heading's line" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record",
+                                "rows" => [%{"proposal" => "TRF-7", "retired" => "EX-4", "status" => "Retired"}]}]}
+    {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert out =~ "    proposal: TRF-7, retired: EX-4, status: Retired\n      #{path}:10\n"
+  end
+
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "a refusal that names a handle points at the line of its record's heading" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "cited_section_exists", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
+    {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert out =~ "    record: ?quote, referenced: EX-2\n      #{path}:3\n"
+  end
+
   test "a dry run leaves the proposal file as it was" do
     path = copy("define-a-quote")
     {0, _} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
