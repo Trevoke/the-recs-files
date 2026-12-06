@@ -118,4 +118,73 @@ defmodule RecsDb.ProposalFileTest do
     p = file("#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:USES: ?nowhere\n:KIND: ZZ\n:END:\nx\n")
     assert {:error, "#{p}:5: ?nowhere heads no record of this file"} == ProposalFile.read(p)
   end
+
+  defp moving(line),
+    do:
+      file(
+        String.replace(
+          File.read!("test/fixtures/move-proposal"),
+          ":CITES: EX-3 §4 from 2 to ?renew §5",
+          line
+        )
+      )
+
+  test "a Move heading is sent as the moves of its record's edges" do
+    assert {:ok, %{payload: %{"moves" => moves}}} =
+             ProposalFile.read("test/fixtures/move-proposal")
+
+    assert moves == [
+             %{
+               "record" => "EX-5",
+               "edge" => %{"to" => "EX-3", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
+               "successor" => "?renew",
+               "sections" => ["5"]
+             }
+           ]
+  end
+
+  test "several edges of one kind under one Move are each a move" do
+    assert {:ok, %{payload: %{"moves" => [a, b]}}} =
+             ProposalFile.read(moving(":USES: EX-2 to ?renew; EX-4 to ?renew"))
+
+    assert {a["edge"], b["edge"]} ==
+             {%{"to" => "EX-2", "rel" => "USES"}, %{"to" => "EX-4", "rel" => "USES"}}
+
+    assert {a["sections"], b["sections"]} == {[], []}
+  end
+
+  test "a Move under an edge name it does not read is refused at the line" do
+    p = moving(":SUPERSEDES: EX-3 to ?renew")
+    assert {:error, "#{p}:19: SUPERSEDES is no edge a move moves"} == ProposalFile.read(p)
+  end
+
+  test "a Move to a name that heads no record of the file is refused at the line" do
+    p = moving(":CITES: EX-3 §4 from 2 to ?absent §5")
+    assert {:error, "#{p}:19: ?absent heads no record of this file"} == ProposalFile.read(p)
+  end
+
+  test "a moved record's title is given for checking" do
+    assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 17}]}} =
+             ProposalFile.read("test/fixtures/move-proposal")
+  end
+
+  test "a Move fault on a later line yields to an earlier record fault" do
+    p =
+      file(
+        File.read!("test/fixtures/move-proposal")
+        |> String.replace(":KIND: UC", ":KIND: ZZ")
+        |> String.replace("to ?renew §5", "to ?absent §5")
+      )
+
+    assert {:error, "#{p}:5: ZZ is no category's prefix"} == ProposalFile.read(p)
+  end
+
+  test "a Move fault on an earlier line is given ahead of a later record fault" do
+    p =
+      file(
+        "#+TITLE: T\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?nowhere\n:END:\n\n* ?a A\n:PROPERTIES:\n:KIND: ZZ\n:END:\nx\n"
+      )
+
+    assert {:error, "#{p}:5: ?nowhere heads no record of this file"} == ProposalFile.read(p)
+  end
 end

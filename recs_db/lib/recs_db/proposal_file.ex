@@ -8,9 +8,12 @@ defmodule RecsDb.ProposalFile do
       kept = keywords(preamble, ~w(TITLE PROPOSAL))
       {items, item_faults} = items(chunks, :propose)
 
-      outlines = for c <- chunks, not retirement?(c), do: RecordInFile.outline(c)
+      outlines = for c <- chunks, not retirement?(c), not move?(c), do: RecordInFile.outline(c)
 
-      faults = file_faults(kept) ++ item_faults ++ List.wrap(RecordInFile.handle_fault(outlines))
+      faults =
+        file_faults(kept) ++
+          item_faults ++
+          List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines)
 
       case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
         nil ->
@@ -30,6 +33,9 @@ defmodule RecsDb.ProposalFile do
 
   defp retirement?(%{heading: "* Retire " <> _}), do: true
   defp retirement?(_), do: false
+
+  defp move?(%{heading: "* Move " <> _}), do: true
+  defp move?(_), do: false
 
   defp lines(path) do
     case File.read(path) do
@@ -73,6 +79,8 @@ defmodule RecsDb.ProposalFile do
 
   defp item(%{heading: "* Retire " <> rest} = c, _op), do: retirement(c, rest)
 
+  defp item(%{heading: "* Move " <> rest} = c, _op), do: move(c, rest)
+
   defp item(c, op) do
     with {:ok, r} <- RecordInFile.read_fault(c) do
       if op == :propose and not RecordInFile.handle?(r.name),
@@ -105,13 +113,75 @@ defmodule RecsDb.ProposalFile do
           }}}
   end
 
+  @moved ~w(BELONGS_TO CITES USES CALLS IMPORTS)
+
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  defp move(%{at: at, lines: lines}, rest) do
+    [id | title] = String.split(rest, " ", parts: 2)
+
+    lines
+    |> Enum.drop_while(fn {l, _} -> String.upcase(l) != ":PROPERTIES:" end)
+    |> Enum.drop(1)
+    |> Enum.take_while(fn {l, _} -> String.upcase(l) != ":END:" end)
+    |> Enum.reduce_while({:ok, []}, fn {line, i}, {:ok, acc} ->
+      with [_, name, value] <- Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line),
+           rel = String.upcase(name),
+           true <- rel in @moved || {:not_moved, rel},
+           {:ok, moves} <- moved(value, id, rel) do
+        {:cont, {:ok, acc ++ Enum.map(moves, &Map.put(&1, :line, i + 1))}}
+      else
+        {:not_moved, rel} -> {:halt, {:error, {i + 1, "#{rel} is no edge a move moves"}}}
+        _ -> {:halt, {:error, {i + 1, "this line is no move of an edge"}}}
+      end
+    end)
+    |> case do
+      {:ok, moves} ->
+        {:ok,
+         {:move, %{id: id, name: id, title: List.first(title, ""), line: at + 1, moves: moves}}}
+
+      error ->
+        error
+    end
+  end
+
+  defp moved(value, record, rel) do
+    value
+    |> String.split("; ")
+    |> Enum.reduce_while({:ok, []}, fn one, {:ok, acc} ->
+      with [edge, to] <- String.split(one, " to ", parts: 2),
+           {:ok, e} <- RecordInFile.citation(edge),
+           {:ok, s} <- RecordInFile.citation(to),
+           false <- Map.has_key?(s, "from") do
+        move = %{
+          "record" => record,
+          "edge" => Map.put(e, "rel", rel),
+          "successor" => s["to"],
+          "sections" => Map.get(s, "sections", [])
+        }
+
+        {:cont, {:ok, acc ++ [move]}}
+      else
+        _ -> {:halt, :error}
+      end
+    end)
+  end
+
+  defp moves_to_fault(items, outlines) do
+    headed = for r <- outlines, r["handle"], into: MapSet.new(), do: r["handle"]
+
+    for {:move, m} <- items,
+        mv <- m.moves,
+        not MapSet.member?(headed, mv["successor"]),
+        do: {mv.line, "#{mv["successor"]} heads no record of this file"}
+  end
+
   defp read_of(base, items) do
     %{
       payload:
         Map.merge(base, %{
           "records" => for({:record, r} <- items, do: RecordInFile.payload(r)),
           "retires" => for({:retire, r} <- items, do: %{"id" => r.id, "reason" => r.reason}),
-          "moves" => []
+          "moves" => for({:move, m} <- items, mv <- m.moves, do: Map.delete(mv, :line))
         }),
       titles:
         for(

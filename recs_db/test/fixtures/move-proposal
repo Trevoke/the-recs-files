@@ -1,0 +1,20 @@
+#+TITLE: Renew loans for a fixed period
+
+* ?renew Renew a loan
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: EX-3
+:END:
+** Primary actor
+Borrower
+** Scope
+The library
+** Level
+User goal
+** Main success scenario
+5. The library refuses a reserved book.
+
+* Move EX-5 Return a book
+:PROPERTIES:
+:CITES: EX-3 §4 from 2 to ?renew §5
+:END:
