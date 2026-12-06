@@ -18,7 +18,7 @@ defmodule RecsService.Migration do
   def repoint(other, _numbers), do: other
 
   # ADR-61 §Decision: A record's text cites each of its edges without the record name of the record it names
-  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-32: A block is read whole, from its begin line to its end line
   @kinds RecsService.Change.kinds()
   @id "(?:#{Enum.join(@kinds, "|")})-\\d{8}-[0-9a-z]{4}"
@@ -83,7 +83,7 @@ defmodule RecsService.Migration do
 
   # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # DD-20 §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  # DD-33 §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
   def plan(rows, grouping, titles, placed, edits \\ [], resolutions \\ [], moves \\ []) do
     numbers = numbers(rows.records)
     by_record = Enum.group_by(rows.statuses, & &1["id"])

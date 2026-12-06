@@ -54,12 +54,12 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   def edge_names(line), do: for([_, name, _] <- Regex.scan(@edge, line), do: name)
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
-  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   def fill(text, _edges) when text in [nil, ""], do: text || ""
 
   def fill(text, edges) do
@@ -177,8 +177,8 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-62: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
-  def form("DD", lines, cites) do
+  # IO-64: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  def form("DD", lines, _cites) do
     spans = spans(lines)
 
     outside =
@@ -192,7 +192,7 @@ defmodule RecsDb.RecordText do
         case misplaced(lines, outside, b) do
           nil ->
             if String.downcase(String.trim(Enum.at(lines, b))) == "#+begin_src lean",
-              do: lean(Enum.slice(lines, (b + 1)..(e - 1)//1), b, cites),
+              do: lean(Enum.slice(lines, (b + 1)..(e - 1)//1), b),
               else: {:error, b, "a data description's text is one lean block"}
 
           i ->
@@ -218,7 +218,7 @@ defmodule RecsDb.RecordText do
       else: List.first(outside)
   end
 
-  defp lean(inner, b, _cites) do
+  defp lean(inner, b) do
     indexed = Enum.with_index(inner, b + 1)
     import_line = Enum.find(indexed, fn {line, _} -> Regex.match?(~r/^import «.+»$/u, line) end)
 

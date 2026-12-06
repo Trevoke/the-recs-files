@@ -215,7 +215,7 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "UC-1", "sections" => ["4"]}], ^before} = EdgeMoves.undo([edge], now, moves, "2026-12-06T00:00:00Z")
   end
 
-  # IO-63: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "an imports edge's citation in the line before the block is rewritten to the successor, and read as of before the move it is as it was" do
     text = "[[ADR-81 §Decision]], [[DD-1]], [[DD-4]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
@@ -232,7 +232,7 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "DD-1"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
   end
 
-  # IO-63: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   test "a citation inside a block is left as written" do
     text = "#+begin_src lean\n[[DD-1]]\n#+end_src\n"
     move = %{"from" => nil, "rel" => "IMPORTS", "to" => "DD-1", "edge_sections" => [], "successor" => "DD-3", "sections" => []}

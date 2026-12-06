@@ -54,7 +54,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
   end
 
   # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # DD-28: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  # DD-34: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
   test "a record of the proposal that cites the record it supersedes needs no move", %{writer: w} do
     {:ok, %{proposal: ola}} =
       propose(w, renew_successor(%{"cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "5"}]}), moves: [return_move()])

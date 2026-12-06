@@ -26,7 +26,7 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
-  # IO-59: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-61: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   def read_revision(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
