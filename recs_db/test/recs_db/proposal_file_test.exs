@@ -294,4 +294,24 @@ defmodule RecsDb.ProposalFileTest do
 
     assert out =~ "A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.\n"
   end
+
+  @move5 %{"record" => "EX-5", "title" => "Return a book", "rel" => "CITES", "from" => "2", "to" => "EX-3", "to_title" => "Renew a loan",
+           "edge_sections" => ["4"], "successor" => "EX-13", "successor_title" => "Renew a loan", "sections" => ["5"]}
+
+  test "the review file gives each edge the proposal moves, under the record that holds it" do
+    assert review(%{"id" => "TRF-9", "title" => "Renew loans for a fixed period", "status" => nil,
+                    "records" => [%{"id" => "EX-13", "title" => "Renew a loan", "text" => "** Primary actor\nBorrower\n", "cites" => []}],
+                    "moves" => [@move5]}) ==
+             "#+TITLE: TRF-9: Renew loans for a fixed period\n#+STATUS: open\n\n* EX-13 Renew a loan\n** Primary actor\nBorrower\n\n* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n"
+  end
+
+  test "the records whose edges move come after the retirements, in identifier order" do
+    move12 = %{@move5 | "record" => "EX-12", "title" => "Lend a book", "rel" => "USES", "from" => nil, "edge_sections" => [], "sections" => []}
+
+    out = review(%{"id" => "TRF-9", "title" => "T", "status" => nil,
+                   "retires" => [%{"id" => "EX-4", "title" => "Old", "reason" => "Gone.\n"}],
+                   "moves" => [move12, @move5]})
+
+    assert out =~ "* Retire EX-4 Old\nGone.\n\n* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n\n* Move EX-12 Lend a book\n- USES EX-3 to EX-13\n"
+  end
 end

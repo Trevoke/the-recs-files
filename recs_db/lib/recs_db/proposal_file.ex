@@ -226,10 +226,33 @@ defmodule RecsDb.ProposalFile do
 
     retired = for r <- p["retires"], do: "* Retire #{r["id"]} #{r["title"]}\n" <> ends(r["reason"])
 
-    case replace(path, Enum.join([head | entries ++ retired], "\n")) do
+    case replace(path, Enum.join([head | entries ++ retired ++ moved(p["moves"] || [])], "\n")) do
       :ok -> :ok
       {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
     end
+  end
+
+  defp moved(moves) do
+    moves
+    |> Enum.group_by(& &1["record"])
+    |> Enum.sort_by(fn {id, _} -> identifier_order(id) end)
+    |> Enum.map(fn {id, [first | _] = ms} ->
+      "* Move #{id} #{first["title"]}\n" <>
+        Enum.map_join(ms, "", fn m ->
+          from = if m["from"], do: " from #{m["from"]}", else: ""
+
+          "- #{m["rel"]} #{m["to"]}#{sections(m["edge_sections"])}#{from} to #{m["successor"]}#{sections(m["sections"])}\n"
+        end)
+    end)
+  end
+
+  defp sections(s) when s in [nil, []], do: ""
+  defp sections(s), do: " " <> Enum.map_join(s, ", ", &("§" <> &1))
+
+  defp identifier_order(id) do
+    [prefix, number] = String.split(id, "-", parts: 2)
+    {n, rest} = Integer.parse(number)
+    {prefix, n, rest}
   end
 
   defp ends(""), do: ""
