@@ -128,7 +128,7 @@ defmodule RecsService.MigrationRunTest do
     assert {:ok, %{cited_as_edges: 5, left: 1, left_places: [%{record: "ADR-1", id: "BR-20261202-zz9q"}]}} = migrate!(c)
   end
 
-  # ADR-20261205-w0s5 §Consequences
+  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   test "a made-up numbered identifier in an old text stays text, and only the dated citation of the record it collides with becomes the edge", %{conn: c} do
     seed!(c)
     rows!(c, "MATCH (r:Record {id: 'ADR-20261015-cccc'}) SET r.text = 'Uses UL-20261015-aaaa and the made-up UL-1.'")
@@ -138,7 +138,7 @@ defmodule RecsService.MigrationRunTest do
     assert [] = for(%{id: "UL-1"} = p <- left, do: p)
   end
 
-  # ADR-20261205-w0s5 §Consequences
+  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   test "an edit-list entry whose text holds an old dated identifier applies to the original text", %{conn: c} do
     seed!(c)
     grow!(c)
@@ -213,7 +213,7 @@ defmodule RecsService.MigrationRunTest do
     rows!(c, "MATCH (k:Record {id: 'IO-20261206-kkkk'}), (p:Record {id: 'IO-20261203-pppp'}) CREATE (k)-[:SUPERSEDES {sections: []}]->(p)")
   end
 
-  # BR-20261205-712e §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
+  # BR-45 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
   test "an asking place resolved to text stays as written, writes no edge, and is counted and listed as left", %{conn: c} do
     seed!(c)
     second_successor!(c)

@@ -1,4 +1,4 @@
-// BR-20261203-31qg §1, §2: A proposed record belongs to one proposal
+// BR-46 §1, §2: A proposed record belongs to one proposal
 UNWIND $revised + $removed AS id
 MATCH (r:Record {id: id})
 OPTIONAL MATCH (q:Proposal)-[:PROPOSES]->(r)

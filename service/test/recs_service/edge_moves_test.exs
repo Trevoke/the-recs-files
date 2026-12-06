@@ -102,7 +102,7 @@ defmodule RecsService.EdgeMovesTest do
 
   @whole %{@move | "from" => nil}
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   test "a two-line field whose citation is on the second line is rewritten with the text" do
     before = %{text: "** Success guarantee\nIt is kept,\nas [[UC-1 §4]] says.\n", parts: [], fields: %{"success_guarantee" => "It is kept, as [[UC-1 §4]] says."}}
     {now, places} = EdgeMoves.rewrite(before, @whole, [])
@@ -111,7 +111,7 @@ defmodule RecsService.EdgeMovesTest do
     assert Enum.any?(places, &(&1.key == "field:success_guarantee"))
   end
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   test "a field whose text has backquotes taken out is rewritten with the text" do
     before = %{text: "** Scope\nThe `lib` as [[UC-1 §4]] says.\n", parts: [], fields: %{"scope" => "The lib as [[UC-1 §4]] says."}}
     {now, _} = EdgeMoves.rewrite(before, @whole, [])
@@ -119,19 +119,19 @@ defmodule RecsService.EdgeMovesTest do
     assert now.text == "** Scope\nThe `lib` as [[UC-3 §5]] says.\n"
   end
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   test "a field that cites nothing of the edge and is not found is left alone" do
     record = %{text: "** Scope\nThe library.\n", parts: [], fields: %{"scope" => "somewhere else"}}
     assert {^record, []} = EdgeMoves.rewrite(record, @whole, [])
   end
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   test "a field that cites the edge and is not found raises" do
     record = %{text: "** Scope\n[[UC-1 §4]]\n", parts: [], fields: %{"scope" => "elsewhere [[UC-1 §4]]"}}
     assert_raise ArgumentError, fn -> EdgeMoves.rewrite(record, @whole, []) end
   end
 
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "the fields found through their form are turned back with the text" do
     before = %{
       text: "** Scope\nThe `lib`,\nas [[UC-1 §4]] says.\n",
@@ -213,5 +213,40 @@ defmodule RecsService.EdgeMovesTest do
     edge = %{@edge | "to" => "UC-5", "sections" => ["2"]}
     assert {[%{"to" => "UC-3", "sections" => ["5"]}], ^mid} = EdgeMoves.undo([edge], now, moves, "2026-12-07T12:00:00Z")
     assert {[%{"to" => "UC-1", "sections" => ["4"]}], ^before} = EdgeMoves.undo([edge], now, moves, "2026-12-06T00:00:00Z")
+  end
+
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  test "an imports edge's import line is rewritten to the successor, and read as of before the move it is as it was" do
+    text = "[[ADR-81 §Decision]]\n#+begin_src lean\nimport «DD-1»\nimport «DD-4»\n\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
+    before = %{text: text, parts: [], fields: %{}}
+    move = %{"from" => nil, "rel" => "IMPORTS", "to" => "DD-1", "edge_sections" => [], "successor" => "DD-3", "sections" => []}
+
+    {now, places} = EdgeMoves.rewrite(before, move, [])
+    assert now.text == String.replace(text, "import «DD-1»", "import «DD-3»")
+    assert [%{key: "", offset: 38, cited: "import «DD-1»"}] = places
+
+    hist = %{"at" => "2026-12-07T10:00:00Z", "order" => 0, "rel" => "IMPORTS", "from" => nil, "to" => "DD-1", "edge_sections" => [], "successor" => "DD-3", "sections" => [],
+             "keys" => [""], "offsets" => [38], "cited" => ["import «DD-1»"]}
+    edge = %{"to" => "DD-3", "rel" => "IMPORTS", "sections" => [], "from" => nil}
+    assert {[%{"to" => "DD-1"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
+  end
+
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "an import line outside a lean block is left as written" do
+    text = "#+begin_src json\nimport «DD-1»\n#+end_src\nimport «DD-1»\n"
+    move = %{"from" => nil, "rel" => "IMPORTS", "to" => "DD-1", "edge_sections" => [], "successor" => "DD-3", "sections" => []}
+    record = %{text: text, parts: [], fields: %{}}
+    assert {^record, []} = EdgeMoves.rewrite(record, move, [])
+  end
+
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "two imports edges to one record rewrite the one import line once" do
+    text = "#+begin_src lean\nimport «DD-1»\n#+end_src\n"
+    one = %{"from" => nil, "rel" => "IMPORTS", "to" => "DD-1", "edge_sections" => ["v1"], "successor" => "DD-3", "sections" => []}
+    two = %{one | "edge_sections" => ["v2"]}
+    {mid, [_]} = EdgeMoves.rewrite(%{text: text, parts: [], fields: %{}}, one, [])
+    assert mid.text == "#+begin_src lean\nimport «DD-3»\n#+end_src\n"
+    assert {^mid, []} = EdgeMoves.rewrite(mid, two, [])
   end
 end

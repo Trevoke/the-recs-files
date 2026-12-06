@@ -41,7 +41,7 @@ defmodule RecsService.ProposalReadsTest do
     assert {404, %{"error" => "no proposal TRF-99"}} = get(ctx, "/proposals/TRF-99")
   end
 
-  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "an agreed proposal leaves the open proposals and stays readable, Accepted, with its history", %{writer: w, conn: c} do
     {:ok, _} = propose(w, term("?a", %{"title" => "Quote"}), title: "Define a quote")
     {:ok, _} = agree(w, "TRF-1")
@@ -52,7 +52,7 @@ defmodule RecsService.ProposalReadsTest do
              Reads.proposal(c, "TRF-1")
   end
 
-  # UI-20261205-fkzc: The reply that shows a proposal
+  # UI-26: The reply that shows a proposal
   test "one proposal gives each edge it moves, by the records' names", %{writer: w, conn: c} do
     _ = library!(w)
     {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
@@ -63,7 +63,7 @@ defmodule RecsService.ProposalReadsTest do
     assert {:ok, %{"moves" => []}} = Reads.proposal(c, "TRF-1")
   end
 
-  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "an accepted proposal still gives the edges it moved", %{writer: w, conn: c} do
     _ = library!(w)
     {:ok, _} = propose(w, renew_successor(), moves: [return_move()])

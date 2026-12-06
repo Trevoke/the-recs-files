@@ -1,11 +1,26 @@
 defmodule RecsService.EdgeMoves do
-  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
-  # ADR-20261205-s1v8 §Consequences: Every change to what an accepted record says supersedes it
-  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # ADR-82 §Consequences: Every change to what an accepted record says supersedes it
+  # IO-32: A block is read whole, from its begin line to its end line
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
 
+  @import ~r/^import «[^»\n]*»$/mu
   @cited ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/u
+
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  def rewrite(record, %{"rel" => "IMPORTS"} = move, _holders) do
+    blocks = lean_blocks(record.text)
+
+    found =
+      @import
+      |> Regex.scan(record.text, return: :index)
+      |> Enum.map(fn [{at, len} | _] -> {at, len} end)
+      |> Enum.filter(fn {at, len} -> in_ranges?(blocks, at) and binary_part(record.text, at, len) == "import «" <> move["to"] <> "»" end)
+
+    {text, places} = apply_places(record.text, "", found, move)
+    {%{record | text: text}, places}
+  end
 
   def rewrite(record, move, holders) do
     spans = part_spans(record)
@@ -94,7 +109,7 @@ defmodule RecsService.EdgeMoves do
     to_string(before ++ String.to_charlist(cited) ++ Enum.drop(rest, width))
   end
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   defp normalized(text) do
     {chars, _} =
       for(<<c::utf8 <- text>>, do: <<c::utf8>>)
@@ -170,6 +185,13 @@ defmodule RecsService.EdgeMoves do
   defp sections(""), do: []
   defp sections(" §" <> rest), do: String.split(rest, ", §")
 
+  defp lean_blocks(s) do
+    Enum.filter(blocks(s), fn {at, _} ->
+      [first | _] = s |> binary_part(at, byte_size(s) - at) |> String.split("\n", parts: 2)
+      String.downcase(String.trim(first)) == "#+begin_src lean"
+    end)
+  end
+
   def blocks(s) do
     {ranges, open, _} =
       s
@@ -207,6 +229,7 @@ defmodule RecsService.EdgeMoves do
     {rewritten, places}
   end
 
+  defp form(%{"rel" => "IMPORTS", "successor" => successor}), do: "import «" <> successor <> "»"
   defp form(%{"successor" => successor, "sections" => []}), do: "[[" <> successor <> "]]"
   defp form(%{"successor" => successor, "sections" => sections}), do: "[[" <> successor <> " §" <> Enum.join(sections, ", §") <> "]]"
 end

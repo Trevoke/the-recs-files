@@ -11,7 +11,7 @@ defmodule Mix.Tasks.Recs.Migrate do
 
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
 
-  # ADR-20261205-w0s5 §Consequences
+  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   @impl true
   def run(args) do
     opts = options(args)

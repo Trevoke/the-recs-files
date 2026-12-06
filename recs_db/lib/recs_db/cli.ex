@@ -82,7 +82,7 @@ defmodule RecsDb.CLI do
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, false, cmd == "supersede")
 
-  # IO-52: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-59: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   # UC-70 §4, §4c: Revise a proposal
   defp command(["revise", file], f, http) do
     with {:ok, read} <- ProposalFile.read_revision(file),
@@ -100,9 +100,9 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-20261205-h9yd §5, §6: Agree to a proposal
-  # UC-20261204-h6dt §2: Abandon a proposal
-  # ADR-20261204-3ayh §Consequences: Send each record change as its smallest unique representation
+  # UC-83 §5, §6: Agree to a proposal
+  # UC-77 §2: Abandon a proposal
+  # ADR-80 §Consequences: Send each record change as its smallest unique representation
   defp command([move, trf], f, http) when move in ~w(accept abandon) do
     op = if move == "accept", do: "agree", else: "abandon"
     said = if move == "accept", do: "accepted", else: "abandoned"
@@ -112,15 +112,15 @@ defmodule RecsDb.CLI do
     end)
   end
 
-  # BR-20261204-69jk §1, §2: A proposal has a title
-  # ADR-20261204-3ayh §Consequences: Send each record change as its smallest unique representation
+  # BR-56 §1, §2: A proposal has a title
+  # ADR-80 §Consequences: Send each record change as its smallest unique representation
   defp command(["retire", id], %{reason: reason, title: title} = f, http) do
     send_op(http, %{"op" => "propose", "title" => title, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
   end
 
   defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
 
-  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp command(["proposals"], f, http) do
     get(http, "/proposals", f, [], fn
       [] -> "No open proposals.\n"
@@ -128,8 +128,8 @@ defmodule RecsDb.CLI do
     end)
   end
 
-  # UC-20261204-h940 §3: Review a proposal
-  # UI-20261205-fkzc: The reply that shows a proposal
+  # UC-78 §3: Review a proposal
+  # UI-26: The reply that shows a proposal
   defp command(["proposal", trf], %{file: path}, http) do
     case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
       {:ok, 200, p} ->
@@ -143,8 +143,8 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UC-20261204-h940 §1: Review a proposal
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UC-78 §1: Review a proposal
   defp command(["proposal", trf], f, http) when not is_map_key(f, :file),
     do: get(http, "/proposals/#{seg(trf)}", f, [], &proposal/1)
 
@@ -159,8 +159,8 @@ defmodule RecsDb.CLI do
 
   defp command(_, _, _), do: {2, @usage}
 
-  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  # UC-20261205-yjez §1: Send a proposal
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # UC-84 §1: Send a proposal
   defp send_proposal_file(file, f, http, dry_run, superseding) do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),
@@ -260,7 +260,7 @@ defmodule RecsDb.CLI do
   end
 
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
-  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
   defp failed({:error, reason}), do: {3, "cannot reach the service: #{inspect(reason)}\n"}
@@ -315,7 +315,7 @@ defmodule RecsDb.CLI do
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
 
-  # UI-20261205-fkzc: The reply that shows a proposal
+  # UI-26: The reply that shows a proposal
   defp moved(m) do
     rel = m["rel"] |> String.downcase() |> String.replace("_", " ")
 
@@ -339,8 +339,8 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # ADR-20261205-w0s5 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
-  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp show(s) do
     r = s["record"]
     text = &RecordText.fill(&1, s["cites"])
@@ -411,7 +411,7 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   defp refused(refusals, file, headings) do
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->

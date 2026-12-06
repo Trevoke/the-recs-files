@@ -1,4 +1,4 @@
-# IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+# IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
 defmodule RecsDb.RecordInFile do
   alias RecsDb.RecordText
 
@@ -9,7 +9,7 @@ defmodule RecsDb.RecordInFile do
   def handle?(name), do: name =~ @handle
   def identifier?(name), do: name =~ @identifier
 
-  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  # IO-32: A block is read whole, from its begin line to its end line
   def split(lines, path) do
     case RecordText.block_spans(lines) do
       {:unclosed, i} ->
@@ -83,7 +83,7 @@ defmodule RecsDb.RecordInFile do
     Map.merge(handle, %{line: at + 1, edges: edges, text_lines: text_lines})
   end
 
-  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
   def payload(record), do: Map.reject(record, fn {k, _} -> is_atom(k) end)
 
   def citation(value) do
@@ -114,10 +114,10 @@ defmodule RecsDb.RecordInFile do
 
   @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
 
-  # IO-47: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
-  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
-  # IO-20261203-c0yv: A record is named in a file by its handle or its identifier
-  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  # IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-13: A record is named in a file by its handle or its identifier
+  # IO-32: A block is read whole, from its begin line to its end line
   def check_handles(records, path) do
     case handle_fault(records) do
       nil -> :ok
@@ -158,7 +158,18 @@ defmodule RecsDb.RecordInFile do
       for {{line, i}, j} <- Enum.with_index(r.text_lines), not RecordText.in_block?(spans, j),
           h <- RecordText.edge_names(line), String.starts_with?(h, "?"), not MapSet.member?(headed, h), do: {i + 1, "#{h} heads no record of this file"}
 
-    List.first(in_edges ++ in_text)
+    in_imports =
+      for {{line, i}, j} <- Enum.with_index(r.text_lines), lean_block?(spans, r.text_lines, j),
+          [_, h] <- [Regex.run(~r/^import «(\?[^»]+)»$/u, line)], not MapSet.member?(headed, h), do: {i + 1, "#{h} heads no record of this file"}
+
+    Enum.min_by(in_edges ++ in_text ++ in_imports, &elem(&1, 0), fn -> nil end)
+  end
+
+  defp lean_block?(spans, text_lines, j) do
+    case Enum.find(spans, fn {a, b} -> j > a and j <= b end) do
+      {a, _} -> String.downcase(String.trim(elem(Enum.at(text_lines, a), 0))) == "#+begin_src lean"
+      nil -> false
+    end
   end
 
   defp earliest(fault, kind) do
