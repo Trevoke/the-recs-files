@@ -8,12 +8,12 @@ defmodule RecsDb.ProposalFile do
       kept = keywords(preamble, ~w(TITLE PROPOSAL))
       {items, item_faults} = items(chunks, :propose)
 
-      outlines = for c <- chunks, not retirement?(c), not move?(c), do: RecordInFile.outline(c)
+      outlines = outlines(chunks)
 
       faults =
         file_faults(kept) ++
           item_faults ++
-          List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines)
+          List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :propose)
 
       case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
         nil ->
@@ -26,6 +26,64 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
+  # IO-52: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  def read_revision(path) do
+    with {:ok, lines} <- lines(path),
+         {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
+      {kept, keyword_faults} = keywords(preamble, ~w(REVISES TITLE))
+      {items, item_faults} = items(chunks, :revise)
+      outlines = outlines(chunks)
+
+      faults =
+        keyword_faults ++
+          errors([revises(kept)]) ++
+          item_faults ++
+          named_twice(items) ++
+          added_with_identifier(items) ++
+          List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :revise)
+
+      case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
+        nil ->
+          {:ok, %{value: revises}} = revises(kept)
+
+          base =
+            case kept["TITLE"] do
+              %{value: t} when t != "" -> %{"op" => "revise", "proposal" => revises, "title" => t}
+              _ -> %{"op" => "revise", "proposal" => revises}
+            end
+
+          read = read_of(base, items)
+          {:ok, put_in(read, [:payload, "remove"], for({:remove, r} <- items, do: r.id))}
+
+        {line, message} ->
+          {:error, "#{path}:#{line}: #{message}"}
+      end
+    end
+  end
+
+  defp outlines(chunks),
+    do: for(c <- chunks, not retirement?(c), not move?(c), not removal?(c), do: RecordInFile.outline(c))
+
+  defp revises(%{"REVISES" => %{value: p}} = kept) when p != "", do: {:ok, kept["REVISES"]}
+  defp revises(_), do: {:error, {1, "this file has no #+REVISES"}}
+
+  defp named_twice(items) do
+    items
+    |> Enum.flat_map(fn
+      {:record, r} -> if r["id"], do: [{r["id"], r.line}], else: []
+      {_, r} -> [{r.id, r.line}]
+    end)
+    |> Enum.reduce({MapSet.new(), []}, fn {id, line}, {seen, faults} ->
+      if MapSet.member?(seen, id),
+        do: {seen, faults ++ [{line, "#{id} is named twice in this file"}]},
+        else: {MapSet.put(seen, id), faults}
+    end)
+    |> elem(1)
+  end
+
+  defp added_with_identifier(items),
+    do: for({:record, r} <- items, r["handle"], r.identifier, do: {r.line, "#{r.name} carries an identifier already"})
+
   defp file_faults({kept, faults}),
     do: faults ++ errors([not_sent(kept), title(kept)])
 
@@ -36,6 +94,9 @@ defmodule RecsDb.ProposalFile do
 
   defp move?(%{heading: "* Move " <> _}), do: true
   defp move?(_), do: false
+
+  defp removal?(%{heading: "* Remove " <> _}), do: true
+  defp removal?(_), do: false
 
   defp lines(path) do
     case File.read(path) do
@@ -75,6 +136,15 @@ defmodule RecsDb.ProposalFile do
   defp items(chunks, op) do
     results = Enum.map(chunks, &item(&1, op))
     {for({:ok, item} <- results, do: item), errors(results)}
+  end
+
+  defp item(%{heading: "* Remove " <> rest, at: at, lines: lines}, :revise) do
+    [id | _] = String.split(rest, " ", parts: 2)
+
+    case Enum.find(lines, fn {l, _} -> String.trim(l) != "" end) do
+      nil -> {:ok, {:remove, %{id: id, name: id, line: at + 1}}}
+      {_, i} -> {:error, {i + 1, "a removal has no text under it"}}
+    end
   end
 
   defp item(%{heading: "* Retire " <> rest} = c, _op), do: retirement(c, rest)
@@ -169,12 +239,13 @@ defmodule RecsDb.ProposalFile do
     end)
   end
 
-  defp moves_to_fault(items, outlines) do
+  defp moves_to_fault(items, outlines, op) do
     headed = for r <- outlines, r["handle"], into: MapSet.new(), do: r["handle"]
 
     for {:move, m} <- items,
         mv <- m.moves,
         not MapSet.member?(headed, mv["successor"]),
+        not (op == :revise and RecordInFile.identifier?(mv["successor"])),
         do: {mv.line, "#{mv["successor"]} heads no record of this file"}
   end
 

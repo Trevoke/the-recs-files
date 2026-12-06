@@ -1,0 +1,6 @@
+#+REVISES: TRF-7
+#+TITLE: Define a quote and stop the broker
+
+* Retire EX-4 Use pub/sub for job notifications
+Job notifications are sent by email.
+The broker is switched off on 1 March.

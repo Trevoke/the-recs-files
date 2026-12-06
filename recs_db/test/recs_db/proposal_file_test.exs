@@ -314,4 +314,58 @@ defmodule RecsDb.ProposalFileTest do
 
     assert out =~ "* Retire EX-4 Old\nGone.\n\n* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n\n* Move EX-12 Lend a book\n- USES EX-3 to EX-13\n"
   end
+
+  test "a revision replaces a record by its identifier and removes a retirement, and keeps the title" do
+    assert {:ok, %{payload: payload}} = ProposalFile.read_revision("test/fixtures/revision-replace")
+
+    assert payload == %{
+             "op" => "revise",
+             "proposal" => "TRF-7",
+             "records" => [
+               %{"id" => "EX-36", "kind" => "UL", "title" => "Quote",
+                 "text" => "The price offered for a set of line items, valid for thirty days.\n",
+                 "fields" => %{}, "parts" => [], "cites" => [%{"to" => "EX-2", "rel" => "BELONGS_TO"}], "supersedes" => []}
+             ],
+             "retires" => [],
+             "moves" => [],
+             "remove" => ["EX-4"]
+           }
+  end
+
+  test "a revision gives a new title and rewords a retirement's reason" do
+    assert {:ok, %{payload: payload, titles: titles}} = ProposalFile.read_revision("test/fixtures/revision-retitle")
+    assert payload["title"] == "Define a quote and stop the broker"
+    assert payload["retires"] == [%{"id" => "EX-4", "reason" => "Job notifications are sent by email.\nThe broker is switched off on 1 March.\n"}]
+    assert titles == [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 4}]
+  end
+
+  test "a revision's Move names its successor by identifier" do
+    assert {:ok, %{payload: %{"proposal" => "TRF-9", "moves" => [move]}}} = ProposalFile.read_revision("test/fixtures/move-revision")
+    assert move == %{"record" => "EX-5", "edge" => %{"to" => "EX-3", "rel" => "CITES", "sections" => ["4"], "from" => "2"}, "successor" => "EX-13", "sections" => ["6"]}
+  end
+
+  test "a revision file with no revises is refused at its first line" do
+    p = file("#+TITLE: T\n\n* Remove EX-4\n")
+    assert {:error, "#{p}:1: this file has no #+REVISES"} == ProposalFile.read_revision(p)
+  end
+
+  test "a removal with text under it is refused at that line" do
+    p = file("#+REVISES: TRF-7\n\n* Remove EX-4 Use pub/sub for job notifications\nBecause.\n")
+    assert {:error, "#{p}:4: a removal has no text under it"} == ProposalFile.read_revision(p)
+  end
+
+  test "one identifier named twice is refused at the second" do
+    p = file("#+REVISES: TRF-7\n\n* Remove EX-4\n* Retire EX-4 Use pub/sub for job notifications\nGone.\n")
+    assert {:error, "#{p}:4: EX-4 is named twice in this file"} == ProposalFile.read_revision(p)
+  end
+
+  test "a Move to a handle the file does not add is refused at the line" do
+    p = file(String.replace(File.read!("test/fixtures/move-revision"), "EX-13 §6", "?absent §6"))
+    assert {:error, "#{p}:5: ?absent heads no record of this file"} == ProposalFile.read_revision(p)
+  end
+
+  test "a record the file adds that already carries an identifier is refused at its line" do
+    p = file("#+REVISES: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-36\n:END:\nx\n")
+    assert {:error, "#{p}:3: ?quote carries an identifier already"} == ProposalFile.read_revision(p)
+  end
 end
