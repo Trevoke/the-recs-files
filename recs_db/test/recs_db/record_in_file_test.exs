@@ -110,4 +110,29 @@ defmodule RecsDb.RecordInFileTest do
     assert refused("* ?export Export takes a saved filter\n:PROPERTIES:\n:KIND: F\n:END:\n") == "f.org:3: a record of KIND F is no longer drafted"
     assert refused("* ?w W\n:PROPERTIES:\n:KIND: UW\n:END:\n") == "f.org:3: a record of KIND UW is no longer drafted"
   end
+
+  defp records(text) do
+    {:ok, _, chunks} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    Enum.map(chunks, fn c -> {:ok, r} = RecordInFile.read(c, "f.org"); r end)
+  end
+
+  test "a handle in an edge or in the text that heads a record of the file is read" do
+    rs = records("* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nThe last day on which a ?quote can be accepted.\n")
+    assert :ok = RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "a handle in an edge that heads no record of the file is refused at the edge's line" do
+    rs = records("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nx\n")
+    assert {:error, "f.org:4: ?quote heads no record of this file"} = RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "a handle in the text that heads no record of the file is refused at its line, but not inside a block" do
+    rs = records("* ?e E\n:PROPERTIES:\n:KIND: UI\n:END:\n#+begin_src html\n<a href=\"?q\">\n#+end_src\nSee [[?quote]].\n")
+    assert {:error, "f.org:8: ?quote heads no record of this file"} = RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "two records headed by one handle are refused at the second" do
+    rs = records("* ?q A\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n* ?q B\n:PROPERTIES:\n:KIND: UL\n:END:\ny\n")
+    assert {:error, "f.org:6: ?q already heads a record of this file"} = RecordInFile.check_handles(rs, "f.org")
+  end
 end

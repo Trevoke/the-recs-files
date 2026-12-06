@@ -97,6 +97,50 @@ defmodule RecsDb.RecordInFile do
     |> then(&if(from, do: Map.put(&1, "from", from), else: &1))
   end
 
+  @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-20261203-c0yv: A record is named in a file by its handle or its identifier
+  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  def check_handles(records, path) do
+    with :ok <- headed_once(records, path) do
+      headed = for r <- records, r["handle"], into: MapSet.new(), do: r["handle"]
+
+      case Enum.find_value(records, &unheaded(&1, headed)) do
+        nil -> :ok
+        {handle, line} -> {:error, "#{path}:#{line}: #{handle} heads no record of this file"}
+      end
+    end
+  end
+
+  defp headed_once(records, path) do
+    records
+    |> Enum.filter(& &1["handle"])
+    |> Enum.reduce_while(MapSet.new(), fn r, seen ->
+      if MapSet.member?(seen, r["handle"]),
+        do: {:halt, {:error, "#{path}:#{r.line}: #{r["handle"]} already heads a record of this file"}},
+        else: {:cont, MapSet.put(seen, r["handle"])}
+    end)
+    |> case do
+      {:error, _} = e -> e
+      _ -> :ok
+    end
+  end
+
+  defp unheaded(r, headed) do
+    in_edges =
+      for %{name: n, value: v, line: line} <- r.edges, n in ~w(BELONGS_TO CITES USES CALLS IMPORTS),
+          [h] <- Regex.scan(~r/\?[a-z0-9-]+/, v), not MapSet.member?(headed, h), do: {h, line}
+
+    {:ok, spans} = RecordText.block_spans(Enum.map(r.text_lines, &elem(&1, 0)))
+
+    in_text =
+      for {{line, i}, j} <- Enum.with_index(r.text_lines), not RecordText.in_block?(spans, j),
+          [h] <- Regex.scan(@in_text, line), not MapSet.member?(headed, h), do: {h, i + 1}
+
+    List.first(in_edges ++ in_text)
+  end
+
   defp drawer([{first, _} | rest] = lines, path) do
     if String.upcase(first) == ":PROPERTIES:" do
       {inside, after_end} = Enum.split_while(rest, fn {l, _} -> String.upcase(l) != ":END:" end)
