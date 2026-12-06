@@ -1,5 +1,6 @@
 #+TITLE: Retire clarification
 #+SOURCE_RECORD: UL-24
+#+PROPOSAL: TRF-110
 
 * Retire UL-24 Clarification
 ADR-82 §Decision: Every change to what an accepted record says supersedes it, makes every change to what an accepted record says a new record that supersedes it, so no accepted record is edited in place and the term names nothing.
@@ -16,6 +17,7 @@ ADR-82 §Decision: Every change to what an accepted record says supersedes it, m
 :SUPERSEDES: ADR-82
 :CITES: ADR-47 §Decision, §Consequences from Context
 :USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-17 from Context; UL-22 from Consequences; UL-22 from Context; UL-22 from Decision; UL-25 from Consequences; UL-27 from Context; UL-27 from Decision; UL-35 from Consequences; UL-39 from Consequences; UL-46 from Consequences; UL-6 from Context; UL-7 from Consequences; UL-7 from Context; UL-9 from Context
+:IDENTIFIER: ADR-85
 :END:
 ** Context
 An accepted record's text is what the record keeper agreed to, and records,
