@@ -17,6 +17,16 @@ defmodule RecsService.ProposalReadsTest do
     assert [%{"id" => "TRF-2", "title" => "Define a quote", "records" => 2, "retires" => 1}] = Reads.proposals(c)
   end
 
+  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  test "the open proposals give each its source record's identifier, a handle as the identifier drawn, with its title", %{writer: w, conn: c} do
+    _ = standing!(w, draft("ADR", "?http", %{"title" => "Serve over HTTP"}))
+    {:ok, _} = propose(w, term("?a", %{"title" => "Quote"}), source: "?a", title: "Define a quote")
+    {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], source: "ADR-1", title: "Stop serving over HTTP")
+
+    assert [%{"id" => "TRF-2", "source" => "UL-1", "source_title" => "Quote"},
+            %{"id" => "TRF-3", "source" => "ADR-1", "source_title" => "Serve over HTTP"}] = Reads.proposals(c)
+  end
+
   test "one proposal: its status, its records by record name, its retirements with reasons", %{writer: w, conn: c} do
     _ = standing!(w, draft("ADR", "?http"))
     {:ok, _} = propose(w, term("?a", %{"title" => "Quote"}), retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")

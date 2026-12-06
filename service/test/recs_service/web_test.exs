@@ -23,7 +23,7 @@ defmodule RecsService.WebTest do
   end
 
   defp propose_body(kind, handle, extra \\ %{}),
-    do: %{"op" => "propose", "title" => "A proposal", "records" => [if(kind == "UL", do: term(handle, extra), else: draft(kind, handle, extra))]}
+    do: %{"op" => "propose", "title" => "A proposal", "source" => handle, "records" => [if(kind == "UL", do: term(handle, extra), else: draft(kind, handle, extra))]}
 
   test "a record change is applied and answered with its stamp", ctx do
     assert {200, %{"version" => version}} = call(ctx, :post, "/changes", propose_body("UL", "?term"))
@@ -136,7 +136,7 @@ defmodule RecsService.WebTest do
   test "a proposal operation is answered with its version, proposal and identifiers", ctx do
     assert {200, %{"version" => v, "proposal" => "TRF-1", "title" => "Define a quote", "ids" => %{"?q" => "UL-1"}}} =
              call(ctx, :post, "/changes", %{
-               "op" => "propose", "title" => "Define a quote",
+               "op" => "propose", "title" => "Define a quote", "source" => "?q",
                "records" => [term("?q", %{"title" => "Quote", "text" => "A price."})]
              })
 
@@ -145,7 +145,7 @@ defmodule RecsService.WebTest do
 
   test "a malformed proposal operation says where", ctx do
     assert {400, %{"malformed" => [%{"at" => "change.title"}]}} =
-             call(ctx, :post, "/changes", %{"op" => "propose", "records" => [%{"handle" => "?q", "kind" => "UL", "title" => "Q", "text" => "Q"}]})
+             call(ctx, :post, "/changes", %{"op" => "propose", "source" => "?q", "records" => [%{"handle" => "?q", "kind" => "UL", "title" => "Q", "text" => "Q"}]})
   end
 
   test "an unknown path is not found", ctx do
@@ -154,17 +154,17 @@ defmodule RecsService.WebTest do
 
   # UC-86 §6: Agree to a proposal
   test "an agreement's answer carries what now needs attention", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [term("?a")]})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
     assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})
   end
 
   test "an abandonment's answer names the records it abandoned", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [term("?a")]})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
     assert {200, %{"abandoned" => [%{"id" => "UL-1", "title" => "Title of ?a"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
   end
 
   test "a shown record names its proposals", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [term("?a")]})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
     assert {200, %{"proposals" => [%{"id" => ^p, "rel" => "PROPOSES"}]}} = call(ctx, :get, "/records/UL-1")
   end
 

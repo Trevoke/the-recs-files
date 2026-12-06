@@ -12,8 +12,8 @@ defmodule RecsService.Proposals do
 
     Relate.query!(
       tx,
-      "CREATE (:Proposal {id: $id, title: $title, recorded_at: datetime($t)})",
-      %{id: trf, title: c.title, t: version}
+      "CREATE (:Proposal {id: $id, title: $title, source: $source, recorded_at: datetime($t)})",
+      %{id: trf, title: c.title, source: Map.get(ids, c.source, c.source), t: version}
     )
 
     Enum.each(records, &RecordWrites.create(tx, &1, version))

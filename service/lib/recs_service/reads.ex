@@ -551,7 +551,8 @@ defmodule RecsService.Reads do
       OPTIONAL MATCH (p)-[:RETIRES]->(o:Record)
       WITH p, records, count(o) AS retires
       CALL (p) { OPTIONAL MATCH (p)-[:MOVES]->(m:EdgeMove) RETURN count(m) AS moves }
-      RETURN p.id AS id, p.title AS title, records, retires, moves
+      OPTIONAL MATCH (s:Record {id: p.source})
+      RETURN p.id AS id, p.title AS title, p.source AS source, s.title AS source_title, records, retires, moves
       ORDER BY #{Ordering.cypher("p.id")}
       """,
       %{p: @end_of_time}
