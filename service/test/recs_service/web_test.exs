@@ -160,7 +160,7 @@ defmodule RecsService.WebTest do
 
   test "an abandonment's answer names the records it abandoned", ctx do
     {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [term("?a")]})
-    assert {200, %{"abandoned" => [%{"id" => "UL-1", "title" => "Title of UL-1"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
+    assert {200, %{"abandoned" => [%{"id" => "UL-1", "title" => "Title of ?a"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
   end
 
   test "a shown record names its proposals", ctx do

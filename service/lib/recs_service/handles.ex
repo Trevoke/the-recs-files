@@ -1,17 +1,9 @@
 defmodule RecsService.Handles do
-  def replace(text, ids) when is_binary(text) do
-    Enum.reduce(ids, text, fn {handle, id}, acc ->
-      Regex.replace(Regex.compile!("(?<![\\w?-])" <> Regex.escape(handle) <> "(?![\\w-])"), acc, id)
-    end)
-  end
-
-  def replace(list, ids) when is_list(list), do: Enum.map(list, &replace(&1, ids))
-  def replace(other, _ids), do: other
-
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @edge ~r/\[\[(\?[^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/
 
   # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-32: A block is read whole, from its begin line to its end line
   def replace_edges(text, ids) when is_binary(text) do
     text
     |> String.split("\n")
@@ -45,7 +37,6 @@ defmodule RecsService.Handles do
 
     record
     |> Map.put("id", id)
-    |> Map.update!("title", &replace(&1, ids))
     |> Map.update!("text", &replace_edges(&1, ids))
     |> Map.update!("fields", &Map.new(&1, fn {k, v} -> {k, replace_edges(v, ids)} end))
     |> Map.update!("parts", &Enum.map(&1, fn p -> Map.update!(p, "text", fn t -> replace_edges(t, ids) end) end))

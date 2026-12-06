@@ -3,13 +3,6 @@ defmodule RecsService.HandlesTest do
 
   alias RecsService.Handles
 
-  test "a handle is replaced wherever it stands whole in a text" do
-    ids = %{"?1" => "UL-4", "?10" => "BR-2"}
-    assert "UL-4 and BR-2, then (UL-4)." == Handles.replace("?1 and ?10, then (?1).", ids)
-    assert "x?1y" == Handles.replace("x?1y", ids)
-    assert "?1-b" == Handles.replace("?1-b", ids)
-  end
-
   test "a handle is replaced inside an edge outside a block, and a bare handle stays as written" do
     ids = %{"?quote" => "UL-36"}
     text = "A ?quote, see [[?quote §2, §3]] and [[?quote]].\n#+begin_src json\n{\"?quote\": \"[[?quote]]\"}\n#+end_src"
@@ -29,7 +22,7 @@ defmodule RecsService.HandlesTest do
 
     bound = Handles.bind(record, %{"?r" => "BR-7", "?t" => "UL-3"})
     assert bound["id"] == "BR-7"
-    assert bound["title"] == "Uses UL-3"
+    assert bound["title"] == "Uses ?t"
     assert bound["text"] == "See [[UL-3]], not ?t."
     assert bound["fields"] == %{"used_by" => "[[UL-3 §2]]", "list" => ["[[UL-3]]"]}
     assert [%{"text" => "[[UL-3]] here"}] = bound["parts"]

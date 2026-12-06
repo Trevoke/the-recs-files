@@ -103,7 +103,7 @@ defmodule RecsService.ProposalsTest do
   test "abandoning marks the proposal and every record it proposes Abandoned, and a retired record still stands", %{writer: w, conn: c} do
     standing_adr!(c)
     {:ok, _} = propose(w, [term("?a")], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
-    assert {:ok, %{proposal: "TRF-1", abandoned: [%{"id" => "UL-1", "title" => "Title of UL-1"}]}} = abandon(w, "TRF-1")
+    assert {:ok, %{proposal: "TRF-1", abandoned: [%{"id" => "UL-1", "title" => "Title of ?a"}]}} = abandon(w, "TRF-1")
     assert %{"status" => "Abandoned"} = List.last(statuses(c, "TRF-1"))
     assert {:ok, %{status: "Abandoned"}} = Reads.show(c, "UL-1")
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
@@ -138,7 +138,7 @@ defmodule RecsService.ProposalsTest do
 
   test "a record a revision removes is Abandoned, and the agreement leaves it so", %{writer: w, conn: c} do
     {:ok, _} = propose(w, [term("?a"), draft("BR", "?b")])
-    assert {:ok, %{abandoned: [%{"id" => "BR-1", "title" => "Title of BR-1"}]}} = revise(w, "TRF-1", %{"remove" => ["BR-1"]})
+    assert {:ok, %{abandoned: [%{"id" => "BR-1", "title" => "Title of ?b"}]}} = revise(w, "TRF-1", %{"remove" => ["BR-1"]})
     {:ok, _} = agree(w, "TRF-1")
     assert {:ok, %{status: "Abandoned"}} = Reads.show(c, "BR-1")
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UL-1")

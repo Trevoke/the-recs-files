@@ -31,7 +31,7 @@ defmodule RecsDb.RecordText do
   @interest ~r/^- (i\d+)\. (.+?) – (.*)$/u
   @variation ~r/^var (\d+[a-z]*'*)\. (.*)$/
 
-  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  # IO-32: A block is read whole, from its begin line to its end line
   def block_spans(lines) do
     lines
     |> Enum.with_index()
@@ -53,7 +53,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-49 §Grammar: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   def edge_names(line), do: for([_, name, _] <- Regex.scan(@edge, line), do: name)
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
