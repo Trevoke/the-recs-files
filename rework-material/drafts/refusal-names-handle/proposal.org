@@ -1,0 +1,141 @@
+#+TITLE: Name a record of a refused proposal by its handle
+
+* ?answer The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-42
+:CITES: ADR-41 §Decision; ADR-48 §Decision; ADR-58 §Decision; IO-45; IO-48
+:USES: UL-1; UL-25; UL-27; UL-38; UL-40; UL-44
+:END:
+Format: JSON (RFC 8259): one object, the body of the service's answer to [[IO-45]], of content type application/json. The HTTP status tells which object it is:
+
+    200  {"version": version, "proposal": identifier, "title": string, "ids": {handle: identifier, ...}}
+    200  {"version": version, "dry_run": true}
+    400  {"malformed": [{"at": string, "problem": string}, ...]}
+    409  {"refused": [{"rule": string, "rows": [{column: value, ...}, ...]}, ...]}
+    503  {"error": string}
+
+Each member:
+- version: the version of the record change, as [[ADR-41 §Decision]] gives it: a time in UTC, RFC 3339, to the nanosecond, e.g. "2026-12-03T14:24:27.171941374Z".
+- proposal: the identifier the service drew for the proposal, TRF, "-" and a number, e.g. "TRF-7".
+- title: the proposal's title, as it was sent.
+- ids: each handle of the proposal, with the identifier the service drew for its record.
+- dry_run: true: the service checked the proposal and wrote nothing; version is the one the change would have taken.
+- malformed: each place where the object does not hold the form of [[IO-45]]: at, the member's path from "change", e.g. "change.records[0].handle"; problem, what is wrong there.
+- refused: each write rule that refused the proposal: rule, its name; rows, what it found, each row an object of the rule's own columns, each value in it that is an identifier the service drew for a handle of the proposal written as that handle.
+- error: why the service could not apply the change.
+Only a 200 without dry_run makes a proposal; every other answer writes nothing.
+
+recs-db, reading: on a 200 without dry_run, writes the proposal's identifier and each record's identifier into the proposal file, as [[IO-48]] gives; on any other answer, changes nothing in the file.
+
+Example, made:
+
+    {"version": "2026-12-03T14:24:27.171941374Z", "proposal": "TRF-7", "title": "Define a quote", "ids": {"?quote": "UL-36"}}
+
+The service made the proposal TRF-7, Define a quote, under that version, and drew UL-36 for the record drafted as ?quote.
+
+Example, checked only:
+
+    {"version": "2026-12-03T14:24:27.171941374Z", "dry_run": true}
+
+The proposal would be made under that version; nothing was written, and no identifier was drawn.
+
+Example, refused:
+
+    {"refused": [{"rule": "a_proposal_retires_only_a_standing_record",
+                  "rows": [{"proposal": "TRF-7", "retired": "EX-4", "status": "Retired", "version": "2026-11-30T09:12:00.000000000Z", "reason": "Job notifications are sent by email."}]}]}
+
+The proposal would retire EX-4, which another change retired under that version, for that reason; nothing was written.
+
+Example, refused, naming a record of the proposal:
+
+    {"refused": [{"rule": "a_proposals_records_rest_only_on_standing_records_and_on_one_another",
+                  "rows": [{"record": "?renew", "part": "3", "rel": "CITES", "cited": "EX-12", "status": "Superseded", "version": "2026-11-30T09:12:00.000000000Z", "reason": null, "successors": ["EX-15"], "proposal": null}]}]}
+
+The use case drafted as ?renew would cite, at its step 3, EX-12, which another change superseded by EX-15 under that version; the row names the use case by its handle, and recs-db points at its heading in the proposal file, as [[IO-48]] gives; nothing was written.
+
+* ?refusal-reply The reply that tells the record keeper why a write rule refused a change
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-11
+:USES: UL-9; UL-27; UL-29; UL-44
+:END:
+The reply gives, for each rule that refused, the rule by the record name of the business rule it holds, then each thing it found, one to a line, each record by its record name and each section by its citation. It names a record the refused change proposes under a handle by its handle and its title, and a section of it by that handle, the section and the title, as `?renew §3: Renew a loan` is written. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
+
+It then says what became of the change, and ends with the step the work goes back to, by its citation. Where the change was a proposal being made, say 'The records are as they were. Back to [citation of the step].' Where it was a revision or an acceptance, say 'The change is left as it was proposed. Back to [citation of the step].'
+
+Each citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.
+
+Example, for a proposal being made, one rule and one finding:
+
+    `EX-7: A citation names a step that exists` refuses this change:
+    - `EX-8: The loan screen` cites `EX-9 §7: Lend a book`, which has no step 7.
+
+    The records are as they were. Back to `EX-4 §4: Renew a loan`.
+
+Example, for a proposal being made, a finding that names a record of the proposal:
+
+    `EX-26: A proposal's records rest only on standing records and on one another` refuses this change:
+    - `?renew §3: Renew a loan` cites `EX-12: Renew a loan`, which `EX-15: Renew a loan for a fixed period` superseded.
+
+    The records are as they were. Back to `EX-4 §2: Send a proposal`.
+
+* Move BR-24 A proposed record belongs to one proposal
+:PROPERTIES:
+:CITES: UI-11 from 2 to ?refusal-reply
+:END:
+
+* Move BR-25 A proposal is accepted or abandoned once
+:PROPERTIES:
+:CITES: UI-11 from 4 to ?refusal-reply
+:END:
+
+* Move BR-26 A proposal's records rest only on standing records and on one another
+:PROPERTIES:
+:CITES: UI-11 from 2 to ?refusal-reply; UI-11 from 3 to ?refusal-reply; UI-11 from 7 to ?refusal-reply
+:END:
+
+* Move BR-29 A successor replaces only a standing record
+:PROPERTIES:
+:CITES: UI-11 from 4 to ?refusal-reply
+:END:
+
+* Move BR-31 No citation joins a missing record or section
+:PROPERTIES:
+:CITES: UI-11 from 2 to ?refusal-reply; UI-11 from 3 to ?refusal-reply; UI-11 from 4 to ?refusal-reply
+:END:
+
+* Move BR-33 Only a proposed or an accepted record changes status
+:PROPERTIES:
+:CITES: UI-11 from 2 to ?refusal-reply; UI-11 from 4 to ?refusal-reply
+:END:
+
+* Move BR-37 A proposal retires only a standing record
+:PROPERTIES:
+:CITES: UI-11 from 4 to ?refusal-reply
+:END:
+
+* Move BR-40 A term belongs to one bounded context
+:PROPERTIES:
+:CITES: UI-11 from 2 to ?refusal-reply; UI-11 from 3 to ?refusal-reply; UI-11 from 5 to ?refusal-reply
+:END:
+
+* Move BR-41 One status change per record per record change
+:PROPERTIES:
+:CITES: UI-11 from 2 to ?refusal-reply
+:END:
+
+* Move BR-43 A proposal has a title
+:PROPERTIES:
+:CITES: UI-11 from 2 to ?refusal-reply
+:END:
+
+* Move UC-73 Agree to a proposal
+:PROPERTIES:
+:CITES: UI-11 from 5b1 to ?refusal-reply
+:END:
+
+* Move UC-75 Send a proposal
+:PROPERTIES:
+:CITES: UI-11 from 2b1 to ?refusal-reply
+:END:
