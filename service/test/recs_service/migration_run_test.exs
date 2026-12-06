@@ -203,6 +203,39 @@ defmodule RecsService.MigrationRunTest do
     assert %{problem: :unresolved, record: "UC-1", id: "IO-1", offset: 15} in problems
   end
 
+  defp second_successor!(c) do
+    rows!(c, """
+    CREATE (k:Record:IO {id: 'IO-20261206-kkkk', kind: 'IO', title: 'Fourth', text: 'x', recorded_at: datetime('2026-11-28T04:00:00.000000000Z')})
+    CREATE (k)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T04:00:00.000000000Z')})
+    CREATE (k)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T05:00:00.000000000Z')})
+    """)
+
+    rows!(c, "MATCH (k:Record {id: 'IO-20261206-kkkk'}), (p:Record {id: 'IO-20261203-pppp'}) CREATE (k)-[:SUPERSEDES {sections: []}]->(p)")
+  end
+
+  # BR-20261205-712e §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
+  test "an asking place resolved to text stays as written, writes no edge, and is counted and listed as left", %{conn: c} do
+    seed!(c)
+    second_successor!(c)
+    text = %{"record" => "UC-1", "id" => "IO-1", "offset" => 15, "text" => true}
+    assert {:ok, %{unedged_edges: 0, unedged_text: 1, left_places: left}} = Migration.run(c, plan_with(c, [text]))
+    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as IO-1 gives it\n"}, parts: [%{"text" => "2. as IO-1 gives it\n"}]}} = Reads.show(c, "UC-1")
+    assert [] = Reads.cites(c, "UC-1")
+    assert %{record: "UC-1", id: "IO-1", offset: 15} in left
+  end
+
+  test "a resolution with both a successor and text stops the migration naming the place", %{conn: c} do
+    seed!(c)
+    both = Map.put(resolution(), "text", true)
+    assert {:stop, {:unedged, [%{problem: :resolution_form, record: "UC-1", id: "IO-1", offset: 15}]}} = Migration.run(c, plan_with(c, [both]))
+  end
+
+  test "a resolution with neither a successor nor text stops the migration naming the place", %{conn: c} do
+    seed!(c)
+    neither = %{"record" => "UC-1", "id" => "IO-1", "offset" => 15}
+    assert {:stop, {:unedged, [%{problem: :resolution_form, record: "UC-1", id: "IO-1", offset: 15}]}} = Migration.run(c, plan_with(c, [neither]))
+  end
+
   test "a resolution whose successor does not stand stops the migration, naming it", %{conn: c} do
     seed!(c)
     assert {:stop, {:unedged, [%{problem: :successor_not_standing, record: "UC-1", successor: "IO-2"}]}} = Migration.run(c, plan_with(c, [%{resolution() | "successor" => "IO-2"}]))

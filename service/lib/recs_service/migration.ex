@@ -595,10 +595,14 @@ defmodule RecsService.Migration do
     placed = places(g, plan)
     resolutions = Map.get(plan, :resolutions, [])
     key = fn r -> {r["record"], r["id"], r["offset"], Map.get(r, "key", "")} end
-    acting = for p <- placed, match?({tag, _} when tag in [:edge, :ask], p.outcome), do: p
-    asked = Enum.filter(acting, &(&1.via == nil))
+    asking = for p <- placed, match?({tag, _} when tag in [:edge, :ask], p.outcome), do: p
+    asked = Enum.filter(asking, &(&1.via == nil))
     resolved = Map.new(resolutions, &{key.(&1), &1})
     resolution_of = fn p -> resolved[{p.record, p.id, p.via || p.offset, if(p.via, do: "", else: p.key)}] end
+    text? = fn p -> match?(%{"text" => true}, resolution_of.(p)) end
+    placed = Enum.map(placed, fn p -> if p in asking and text?.(p), do: %{p | outcome: :text}, else: p end)
+    acting = for p <- placed, match?({tag, _} when tag in [:edge, :ask], p.outcome), do: p
+    form = fn r -> Map.has_key?(r, "successor") != (Map.get(r, "text") == true) end
     holds = MapSet.new(asked, &{&1.record, &1.id, &1.offset, &1.key})
     old = Map.new(plan.numbers, fn {o, n} -> {n, o} end)
     standing = standing_ids(tx)
@@ -608,8 +612,9 @@ defmodule RecsService.Migration do
     problems =
       (for(p <- asked, not Map.has_key?(resolved, {p.record, p.id, p.offset, p.key}), do: shown.(%{problem: :unresolved, record: p.record, id: p.id, offset: p.offset}, p.key)) ++
          for(r <- resolutions, not MapSet.member?(holds, key.(r)), do: shown.(%{problem: :unmatched, record: r["record"], id: r["id"], offset: r["offset"]}, elem(key.(r), 3))) ++
-         for(r <- resolutions, MapSet.member?(holds, key.(r)), not MapSet.member?(standing, old[r["successor"]]), do: %{problem: :successor_not_standing, record: r["record"], successor: r["successor"]}) ++
-         for(r <- resolutions, MapSet.member?(holds, key.(r)), MapSet.member?(standing, old[r["successor"]]), not pointed?(r["record"], r["successor"]),
+         for(r <- resolutions, MapSet.member?(holds, key.(r)), not form.(r), do: shown.(%{problem: :resolution_form, record: r["record"], id: r["id"], offset: r["offset"]}, elem(key.(r), 3))) ++
+         for(r <- resolutions, MapSet.member?(holds, key.(r)), form.(r), Map.has_key?(r, "successor"), not MapSet.member?(standing, old[r["successor"]]), do: %{problem: :successor_not_standing, record: r["record"], successor: r["successor"]}) ++
+         for(r <- resolutions, MapSet.member?(holds, key.(r)), form.(r), Map.has_key?(r, "successor"), MapSet.member?(standing, old[r["successor"]]), not pointed?(r["record"], r["successor"]),
              do: %{problem: :successor_out_of_category, record: r["record"], successor: r["successor"]}))
       |> Enum.uniq()
 
