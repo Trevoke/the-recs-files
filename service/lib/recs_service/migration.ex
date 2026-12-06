@@ -17,7 +17,7 @@ defmodule RecsService.Migration do
   def repoint(list, numbers) when is_list(list), do: Enum.map(list, &repoint(&1, numbers))
   def repoint(other, _numbers), do: other
 
-  # ADR-20261202-2ay3 §Decision
+  # ADR-20261205-w0s5 §Decision
   def plan(rows, grouping, titles, placed, edits \\ []) do
     numbers = numbers(rows.records)
     by_record = Enum.group_by(rows.statuses, & &1["id"])
@@ -103,7 +103,7 @@ defmodule RecsService.Migration do
     |> Map.update("text", [], fn ts -> Enum.map(ts, &%{"old" => repoint(&1["old"], numbers), "new" => repoint(&1["new"], numbers)}) end)
   end
 
-  # ADR-20261202-2ay3 §Consequences
+  # ADR-20261205-w0s5 §Consequences
   defp numbers(records) do
     records
     |> Enum.group_by(& &1["kind"])
@@ -129,8 +129,10 @@ defmodule RecsService.Migration do
       {:ok, g}, {gs, ps} -> {[g | gs], ps}
       {:error, p}, {gs, ps} -> {gs, [p | ps]}
     end)
+    |> then(fn {gs, ps} -> {gs, Enum.sort_by(ps, & &1.at)} end)
   end
 
+  # ADR-20261203-tjg9 §Decision
   defp links(rows, grouping, placed, numbers, latest) do
     linked = MapSet.new(rows.belongs, & &1["term"])
     bc_by_title = for r <- rows.records, r["kind"] == "BC", latest[r["id"]] == "Accepted", into: %{}, do: {r["title"], r["id"]}

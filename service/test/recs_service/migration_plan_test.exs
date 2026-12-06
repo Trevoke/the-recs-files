@@ -98,4 +98,64 @@ defmodule RecsService.MigrationPlanTest do
     e = %{"record" => "UL-20261015-cccc", "action" => "add", "rel" => "USES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil}
     assert %{problems: [%{problem: :no_single_successor, entry: 0, to: "UL-1", successors: []}]} = Migration.edit_list([e], rows, @edit_numbers)
   end
+
+  defp rec(id), do: %{"id" => id, "kind" => hd(String.split(id, "-"))}
+  defp st(id, status, at), do: %{"id" => id, "status" => status, "at" => at, "reason" => nil}
+
+  test "ids are numbered by the integer of their number, not as text" do
+    rows = %{records: [rec("EX-10-aaaa"), rec("EX-9-aaaa")], statuses: [], belongs: []}
+    {:ok, plan} = Migration.plan(rows, [], %{}, %{})
+    assert %{"EX-9-aaaa" => "EX-1", "EX-10-aaaa" => "EX-2"} = plan.numbers
+  end
+
+  test "a proposal lists its records in the numeric order of their numbers" do
+    ids = for n <- 1..11, do: "EX-20261015-" <> String.pad_leading("#{n}", 2, "0")
+    at = "2026-11-28T00:00:00.000000000Z"
+    rows = %{records: Enum.map(ids, &rec/1), statuses: Enum.flat_map(ids, &[st(&1, "Proposed", at), st(&1, "Accepted", at)]), belongs: []}
+    {:ok, plan} = Migration.plan(rows, [], %{at => "All"}, %{})
+    assert [%{records: records}] = plan.proposals
+    assert records == for(n <- 1..11, do: "EX-#{n}")
+  end
+
+  test "versions of different digit counts are ordered as instants" do
+    rows = fn first, second ->
+      %{@edit_rows | statuses: [st("UL-20261015-aaaa", "Accepted", first), st("UL-20261015-aaaa", "Superseded", second) | tl(tl(@edit_rows.statuses))]}
+    end
+
+    e = %{"record" => "UL-20261015-aaaa", "action" => "drop", "rel" => "USES", "to" => "UL-20261015-cccc", "sections" => [], "from" => nil}
+
+    assert %{left_out: [%{status: "Superseded"}]} =
+             Migration.edit_list([e], rows.("2026-11-28T00:00:00.12Z", "2026-11-28T00:00:00.123Z"), @edit_numbers)
+
+    assert %{left_out: [%{status: "Superseded"}]} =
+             Migration.edit_list([e], rows.("2026-11-28T00:00:00Z", "2026-11-28T00:00:00.5Z"), @edit_numbers)
+  end
+
+  test "records proposed at one instant written with different digit counts are one group" do
+    a = "EX-20261015-aaaa"
+    b = "EX-20261015-bbbb"
+    rows = %{
+      records: [rec(a), rec(b)],
+      statuses: [st(a, "Proposed", "2026-11-28T00:00:01Z"), st(b, "Proposed", "2026-11-28T00:00:01.000000000Z"),
+                 st(a, "Accepted", "2026-11-28T00:00:02Z"), st(b, "Accepted", "2026-11-28T00:00:02.000000000Z")],
+      belongs: []
+    }
+
+    {:ok, plan} = Migration.plan(rows, [], %{"2026-11-28T00:00:01.000000000Z" => "Both"}, %{})
+    assert [%{records: ["EX-1", "EX-2"], made_at: "2026-11-28T00:00:01.000000000Z"}] = plan.proposals
+  end
+
+  test "the problems of groups not accepted whole come in the order of their versions" do
+    ids = for n <- 1..3, do: "EX-20261015-" <> "a#{n}"
+    [x, y, z] = ids
+    t = fn n -> "2026-11-28T00:00:0#{n}.000000000Z" end
+    rows = %{
+      records: Enum.map(ids, &rec/1),
+      statuses: [st(z, "Proposed", t.(3)), st(y, "Proposed", t.(2)), st(x, "Proposed", t.(1))],
+      belongs: []
+    }
+
+    assert {:stop, [%{at: a1}, %{at: a2}, %{at: a3}]} = Migration.plan(rows, [], %{}, %{})
+    assert [a1, a2, a3] == [t.(1), t.(2), t.(3)]
+  end
 end
