@@ -126,4 +126,8 @@ defmodule RecsService.ChangeTest do
     assert {:malformed, [%{at: "change.moves[0].edge"}]} =
              moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "from" => "2"}})])
   end
+
+  test "an identifier is a prefix and a number or a dated number" do
+    assert {:malformed, [%{at: "change.moves[0].record"}]} = moving([mv(%{"record" => "UC-abc"})])
+  end
 end

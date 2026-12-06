@@ -2,6 +2,8 @@ defmodule RecsService.Change do
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR F UW MSG BC)
   @part_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
   @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
+  @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
+  @handle ~r/^\?[a-z0-9-]+$/
 
   def kinds, do: @kinds
   def part_kinds, do: @part_kinds
@@ -67,19 +69,8 @@ defmodule RecsService.Change do
   end
 
   defp listed(op, key, fun) do
-    case Map.get(op, key, []) do
-      items when is_list(items) ->
-        items
-        |> Enum.with_index()
-        |> Enum.map(fn {item, i} -> fun.(item, "change.#{key}[#{i}]") end)
-        |> Enum.reduce({[], []}, fn
-          {:ok, v}, {vs, es} -> {vs ++ [v], es}
-          {:error, e}, {vs, es} -> {vs, es ++ e}
-        end)
-
-      _ ->
-        {[], [%{at: "change.#{key}", problem: "#{key} are a list"}]}
-    end
+    {places, errors} = listed_with_places(op, key, fun)
+    {Enum.map(places, &elem(&1, 1)), errors}
   end
 
   defp listed_with_places(op, key, fun) do
@@ -139,9 +130,6 @@ defmodule RecsService.Change do
   end
 
   defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
-
-  @identifier ~r/^[A-Z]+-[0-9a-z-]+$/
-  @handle ~r/^\?[a-z0-9-]+$/
 
   # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
   defp need_identifier(errors, map, key, at) do
