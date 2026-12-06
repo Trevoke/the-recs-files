@@ -300,7 +300,7 @@ defmodule RecsDb.RecordTextTest do
   end
 
   test "a data description with anything outside its lean block is refused at that line" do
-    assert {:error, 0, "a data description's text holds nothing outside its lean block"} =
+    assert {:error, 0, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
              form("DD", "Retirement.\n" <> @dd, @imports)
   end
 
@@ -317,5 +317,51 @@ defmodule RecsDb.RecordTextTest do
   test "invariants not numbered 1, 2, 3 in order are refused at the first out of order" do
     assert {:error, 10, "v2 is not numbered v1"} =
              form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
+  end
+
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "a data description's line of citations before its block is accepted" do
+    assert {:ok, %{}, [%{"key" => "v1"}]} =
+             form("DD", "[[ADR-76 §Decision]]\n" <> @dd, @imports)
+
+    assert {:ok, %{}, [%{"key" => "v1"}]} =
+             form("DD", "[[ADR-76 §Decision]], [[IO-58]], [[EX-12 §1, §3]]\n" <> @dd, @imports)
+  end
+
+  test "a data description's invariant after a line of citations is refused at its own line" do
+    assert {:error, 11, "v2 is not numbered v1"} =
+             form(
+               "DD",
+               "[[ADR-76 §Decision]]\n" <> String.replace(@dd, "v1 : reason", "v2 : reason"),
+               @imports
+             )
+  end
+
+  test "a data description's line of citations after its block is refused at that line" do
+    assert {:error, 12, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
+             form("DD", @dd <> "[[ADR-76 §Decision]]\n", @imports)
+  end
+
+  test "a data description's second line of citations is refused at that line" do
+    assert {:error, 1, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
+             form("DD", "[[ADR-76 §Decision]]\n[[IO-58]]\n" <> @dd, @imports)
+  end
+
+  test "a data description's line before its block that is not citations is refused at that line" do
+    assert {:error, 0, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
+             form("DD", "[[ADR-76 §Decision]] and more\n" <> @dd, @imports)
+
+    assert {:error, 0, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
+             form("DD", "[[ADR-76 §Decision]],[[IO-58]]\n" <> @dd, @imports)
+  end
+
+  test "a data description's import line is read as the citation of one IMPORTS edge, a line of citations or none" do
+    two = String.replace(@dd, "import «?identifier»\n", "import «?identifier»\nimport «DD-5»\n")
+    both = @imports ++ [%{"to" => "DD-5", "rel" => "IMPORTS"}]
+
+    assert {:ok, %{}, [_]} = form("DD", "[[IO-58]]\n" <> two, both)
+
+    assert {:error, 1, "the imports and the IMPORTS edges do not name the same records"} =
+             form("DD", "[[IO-58]]\n" <> two, @imports)
   end
 end

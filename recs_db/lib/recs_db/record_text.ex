@@ -1,4 +1,5 @@
 defmodule RecsDb.RecordText do
+  @cites_line ~r/^\[\[[^\s\[\]§]+(?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?\]\](?:, \[\[[^\s\[\]§]+(?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?\]\])*$/u
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @edge ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/
 
@@ -176,7 +177,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-31: A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   def form("DD", lines, cites) do
     spans = spans(lines)
 
@@ -187,23 +188,35 @@ defmodule RecsDb.RecordText do
           do: i
 
     case {spans, outside} do
-      {[{b, e}], []} ->
-        if String.downcase(String.trim(Enum.at(lines, b))) == "#+begin_src lean",
-          do: lean(Enum.slice(lines, (b + 1)..(e - 1)//1), b, cites),
-          else: {:error, b, "a data description's text is one lean block"}
+      {[{b, e}], outside} ->
+        case misplaced(lines, outside, b) do
+          nil ->
+            if String.downcase(String.trim(Enum.at(lines, b))) == "#+begin_src lean",
+              do: lean(Enum.slice(lines, (b + 1)..(e - 1)//1), b, cites),
+              else: {:error, b, "a data description's text is one lean block"}
+
+          i ->
+            {:error, i,
+             "a data description's text holds nothing outside its lean block but one line of citations before it"}
+        end
 
       {[], _} ->
         {:error, 0, "a data description's text is one lean block"}
 
       {[_, {b2, _} | _], _} ->
         {:error, b2, "a data description's text is one lean block"}
-
-      {_, [i | _]} ->
-        {:error, i, "a data description's text holds nothing outside its lean block"}
     end
   end
 
   def form(_kind, _lines, _cites), do: {:ok, %{}, []}
+
+  defp misplaced(_lines, [], _b), do: nil
+
+  defp misplaced(lines, [i | rest] = outside, b) do
+    if i < b and Regex.match?(@cites_line, Enum.at(lines, i)),
+      do: List.first(rest),
+      else: List.first(outside)
+  end
 
   defp lean(inner, b, cites) do
     indexed = Enum.with_index(inner, b + 1)
