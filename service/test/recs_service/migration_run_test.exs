@@ -98,4 +98,14 @@ defmodule RecsService.MigrationRunTest do
     assert [%{"n" => 0}] = rows!(c, "MATCH (p:Proposal) RETURN count(p) AS n")
     assert [%{"id" => "BC-20261202-rngh"}] = rows!(c, "MATCH (b:Record:BC) RETURN b.id AS id")
   end
+
+  test "an edge out of its category stops the migration after the writes, and nothing is written", %{conn: c} do
+    seed!(c)
+    rows!(c, "MATCH (bc:Record {id: 'BC-20261202-rngh'}), (t:Record {id: 'UL-20261015-aaaa'}) CREATE (bc)-[:USES {sections: []}]->(t)")
+    {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @titles, %{})
+    assert {:stop, {:after, problems}} = Migration.run(c, plan)
+    assert %{problem: :edge_out_of_category, record: "BC-1", to: "UL-1", rel: "USES"} in problems
+    assert [%{"n" => 0}] = rows!(c, "MATCH (p:Proposal) RETURN count(p) AS n")
+    assert [%{"id" => "BC-20261202-rngh"}] = rows!(c, "MATCH (b:Record:BC) RETURN b.id AS id")
+  end
 end

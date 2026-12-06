@@ -154,7 +154,7 @@ defmodule RecsService.Migration do
   end
 
   @edge_types ~w(CITES USES CALLS IMPORTS BELONGS_TO)
-  @withdrawn_free ~w(F UW)
+  @left_as_they_are ~w(F UW)
 
   # BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to
   @points_to %{
@@ -431,6 +431,7 @@ defmodule RecsService.Migration do
 
   defp breaking?(e), do: e["a_kind"] != e["b_kind"] and e["b_kind"] not in Map.get(@points_to, e["a_kind"], [])
 
+  # BR-20261203-6c5x: No chain of edges leads back to the record it starts from
   defp loops(edges, standing) do
     graph = :digraph.new()
 
@@ -483,12 +484,12 @@ defmodule RecsService.Migration do
       end
 
     breaking =
-      for e <- edges, breaking?(e), e["a_kind"] not in @withdrawn_free,
+      for e <- edges, breaking?(e), e["a_kind"] not in @left_as_they_are,
           do: %{problem: :edge_out_of_category, record: e["a"], to: e["b"], rel: e["rel"]}
 
     looping =
       for component <- loops(edges, standing),
-          Enum.any?(component, &(kinds[&1] not in @withdrawn_free)),
+          Enum.any?(component, &(kinds[&1] not in @left_as_they_are)),
           do: %{problem: :loop, records: Enum.sort_by(component, &Ordering.key/1)}
 
     dated ++ proposes ++ belongs ++ old_left ++ clock_moved ++ breaking ++ looping
@@ -510,7 +511,7 @@ defmodule RecsService.Migration do
       sequences: one.("MATCH (s:Sequence) RETURN count(s) AS n"),
       edits_applied: length(plan.edits),
       kept_edges: length(kept),
-      kept_loops: length(for c <- loops(edges, standing), Enum.all?(c, &(kinds[&1] in @withdrawn_free)), do: c)
+      kept_loops: length(for c <- loops(edges, standing), Enum.all?(c, &(kinds[&1] in @left_as_they_are)), do: c)
     }
   end
 end
