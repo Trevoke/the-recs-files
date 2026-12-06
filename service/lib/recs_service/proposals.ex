@@ -23,7 +23,7 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: trf, title: c.title, ids: ids, abandoned: []},
-      params: params(trf, "propose", records, [], [], c.retires, nil, [], moves)
+      params: params(trf, "propose", records, [], [], c.retires, moves: moves)
     }
   end
 
@@ -69,7 +69,7 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: id, title: title, ids: ids, abandoned: abandoned},
-      params: params(id, "revise", added ++ replaced, Enum.map(replaced, & &1["id"]), c.remove -- unretired, c.retires, nil, unretired)
+      params: params(id, "revise", added ++ replaced, Enum.map(replaced, & &1["id"]), c.remove -- unretired, c.retires, unretired: unretired)
     }
   end
 
@@ -131,7 +131,7 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: id, title: title, ids: %{}, abandoned: []},
-      params: params(id, "agree", [], [], [], retires, supersedes)
+      params: params(id, "agree", [], [], [], retires, supersedes: supersedes)
     }
   end
 
@@ -142,7 +142,7 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: id, title: title, ids: %{}, abandoned: abandoned},
-      params: params(id, "abandon", [], [], [], [], [])
+      params: params(id, "abandon", [], [], [], [], supersedes: [])
     }
   end
 
@@ -304,7 +304,11 @@ defmodule RecsService.Proposals do
     )
   end
 
-  def params(proposal, op, written, revised, removed, retires, supersedes \\ nil, unretired \\ [], moves \\ []) do
+  def params(proposal, op, written, revised, removed, retires, opts \\ []) do
+    supersedes = Keyword.get(opts, :supersedes)
+    unretired = Keyword.get(opts, :unretired, [])
+    moves = Keyword.get(opts, :moves, [])
+
     cites =
       Enum.flat_map(written, & &1["cites"]) ++
         Enum.map(moves, &%{"from" => &1["record"], "to" => &1["successor"], "sections" => &1["sections"]})

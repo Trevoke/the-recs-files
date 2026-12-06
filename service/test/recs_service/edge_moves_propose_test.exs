@@ -55,4 +55,42 @@ defmodule RecsService.EdgeMovesProposeTest do
     {:ok, %{dry_run: true}} = propose(w, renew_successor(), moves: [return_move()], dry_run: true)
     assert [] = rows!(c, "MATCH (m:EdgeMove) RETURN m", %{})
   end
+
+  test "a move of an edge the whole record holds has no from", %{writer: w, conn: c} do
+    _ = standing!(w, [
+      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. x\n", "parts" => [%{"kind" => "Step", "key" => "4", "text" => "x"}]}),
+      draft("UC", "?return", %{"title" => "Return a book", "cites" => [%{"to" => "?renew", "sections" => ["4"]}]})
+    ])
+
+    move = return_move(%{"edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"]}})
+    assert {:ok, %{proposal: "TRF-2"}} = propose(w, renew_successor(), moves: [move])
+    assert [%{"record" => "UC-2", "from" => nil, "to" => "UC-1"}] = held(c, "TRF-2")
+  end
+
+  test "a move names the held edge's sections in any order", %{writer: w, conn: c} do
+    _ = standing!(w, [
+      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "3. x\n4. y\n",
+                              "parts" => [%{"kind" => "Step", "key" => "3", "text" => "x"}, %{"kind" => "Step", "key" => "4", "text" => "y"}]}),
+      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. z\n", "parts" => [%{"kind" => "Step", "key" => "2", "text" => "z"}],
+                               "cites" => [%{"to" => "?renew", "sections" => ["3", "4"], "from" => "2"}]})
+    ])
+
+    move = return_move(%{"edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4", "3"], "from" => "2"}, "sections" => ["5"]})
+    assert {:ok, %{proposal: "TRF-2"}} = propose(w, renew_successor(), moves: [move])
+    assert [%{"edge_sections" => ["4", "3"]}] = held(c, "TRF-2")
+  end
+
+  test "two moves in one proposal are held in order", %{writer: w, conn: c} do
+    _ = standing!(w, [
+      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. x\n", "parts" => [%{"kind" => "Step", "key" => "4", "text" => "x"}]}),
+      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. z\n", "parts" => [%{"kind" => "Step", "key" => "2", "text" => "z"}],
+                               "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "2"}]}),
+      draft("UC", "?lend", %{"title" => "Lend a book", "text" => "1. z\n", "parts" => [%{"kind" => "Step", "key" => "1", "text" => "z"}],
+                             "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "1"}]})
+    ])
+
+    second = return_move(%{"record" => "UC-3", "edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"], "from" => "1"}})
+    assert {:ok, %{proposal: "TRF-2"}} = propose(w, renew_successor(), moves: [return_move(), second])
+    assert [%{"record" => "UC-2"}, %{"record" => "UC-3"}] = held(c, "TRF-2")
+  end
 end
