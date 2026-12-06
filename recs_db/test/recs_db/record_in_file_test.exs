@@ -83,4 +83,31 @@ defmodule RecsDb.RecordInFileTest do
   test "an edge whose value is no citation is refused at its line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1 2\n:END:\n") == "f.org:4: USES holds a citation recs-db cannot read"
   end
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "an edge name recs-db does not read is refused at its line" do
+    assert refused("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USE: ?quote\n:END:\n") == "f.org:4: USE is no edge name recs-db reads"
+  end
+
+  test "an edge name written twice is refused at its second line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1\n:uses: EX-2\n:END:\n") == "f.org:5: USES is written twice in this record"
+  end
+
+  test "a line in the edges that is no edge is refused at its line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\nUSES EX-1\n:END:\n") == "f.org:4: this line is no edge"
+  end
+
+  test "a record with no KIND is refused at its heading" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:USES: EX-1\n:END:\n") == "f.org:1: this record has no KIND"
+    assert refused("* ?q Q\nNo edges.\n") == "f.org:1: this record has no KIND"
+  end
+
+  test "a KIND that is no category's prefix is refused at its line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: XX\n:END:\n") == "f.org:3: XX is no category's prefix"
+  end
+
+  test "a feature or a user workflow is refused at its KIND line" do
+    assert refused("* ?export Export takes a saved filter\n:PROPERTIES:\n:KIND: F\n:END:\n") == "f.org:3: a record of KIND F is no longer drafted"
+    assert refused("* ?w W\n:PROPERTIES:\n:KIND: UW\n:END:\n") == "f.org:3: a record of KIND UW is no longer drafted"
+  end
 end

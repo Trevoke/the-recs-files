@@ -109,17 +109,35 @@ defmodule RecsDb.RecordInFile do
 
   defp drawer([], _path), do: {:ok, [], []}
 
-  defp edge_lines(inside, _path) do
-    edges =
-      for {line, i} <- inside,
-          [_, name, value] <- [Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line)] do
-        %{name: String.upcase(name), value: String.trim(value), line: i + 1}
-      end
+  @edge_names ~w(KIND SUPERSEDES BELONGS_TO CITES USES CALLS IMPORTS IDENTIFIER)
+  @kinds ~w(UC BR DD IO UI PERF SG UL ADR MSG BC)
 
-    {:ok, edges}
+  defp edge_lines(inside, path) do
+    Enum.reduce_while(inside, {:ok, []}, fn {line, i}, {:ok, acc} ->
+      case Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line) do
+        [_, name, value] ->
+          name = String.upcase(name)
+
+          cond do
+            name not in @edge_names -> {:halt, {:error, "#{path}:#{i + 1}: #{name} is no edge name recs-db reads"}}
+            Enum.any?(acc, &(&1.name == name)) -> {:halt, {:error, "#{path}:#{i + 1}: #{name} is written twice in this record"}}
+            true -> {:cont, {:ok, acc ++ [%{name: name, value: String.trim(value), line: i + 1}]}}
+          end
+
+        nil ->
+          {:halt, {:error, "#{path}:#{i + 1}: this line is no edge"}}
+      end
+    end)
   end
 
-  defp kind(edges, _at, _path), do: {:ok, value(edges, "KIND")}
+  defp kind(edges, at, path) do
+    case Enum.find(edges, &(&1.name == "KIND")) do
+      nil -> {:error, "#{path}:#{at + 1}: this record has no KIND"}
+      %{value: k, line: line} when k in ~w(F UW) -> {:error, "#{path}:#{line}: a record of KIND #{k} is no longer drafted"}
+      %{value: k} when k in @kinds -> {:ok, k}
+      %{value: k, line: line} -> {:error, "#{path}:#{line}: #{k} is no category's prefix"}
+    end
+  end
 
   defp value(edges, name), do: Enum.find_value(edges, &(&1.name == name && &1.value))
 
