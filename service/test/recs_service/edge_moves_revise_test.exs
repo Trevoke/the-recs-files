@@ -36,7 +36,16 @@ defmodule RecsService.EdgeMovesReviseTest do
   end
 
   test "removing the successor a held move goes to is malformed", %{writer: w} do
-    assert {:malformed, [%{at: "change.moves[0].successor"}]} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
+    assert {:malformed, [%{at: "proposal.moves[0].successor"}]} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
+  end
+
+  test "a fault in a move the revision sends is reported at its place in the revision", %{writer: w} do
+    lend = fn h -> draft("UC", h, %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "x"}], "cites" => [%{"to" => "UC-1", "from" => "1"}]}) end
+    _ = standing!(w, [lend.("?lend"), lend.("?lend2")])
+    {:ok, _} = revise(w, "TRF-2", %{"moves" => [%{"record" => "UC-4", "edge" => %{"to" => "UC-1", "from" => "1"}, "successor" => "UC-3"}]})
+
+    assert {:malformed, [%{at: "change.moves[0].edge"}]} =
+             revise(w, "TRF-2", %{"moves" => [%{"record" => "UC-5", "edge" => %{"to" => "UC-1", "from" => "9"}, "successor" => "UC-3"}]})
   end
 
   test "a revision of the title alone keeps the moves", %{writer: w, conn: c} do

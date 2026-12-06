@@ -64,7 +64,7 @@ defmodule RecsService.Proposals do
     moves = bind_moves(c.moves, ids)
     unmoved = drop_moves(tx, id, Enum.uniq(Enum.map(moves, & &1["record"]) ++ c.remove))
     hold_moves(tx, id, moves, next_order(tx, id))
-    check_held_moves(tx, id)
+    check_held_moves(tx, id, length(moves))
 
     title =
       case Relate.query!(tx, "MATCH (p:Proposal {id: $id}) RETURN p.title AS title", %{id: id}) do
@@ -189,19 +189,20 @@ defmodule RecsService.Proposals do
 
   # DD-20261205-sm8f: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
   # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  defp check_moves(_tx, [], _withdrawn), do: :ok
+  defp check_moves(tx, moves, withdrawn, place \\ &"change.moves[#{&1}]")
+  defp check_moves(_tx, [], _withdrawn, _place), do: :ok
 
-  defp check_moves(tx, moves, withdrawn) do
+  defp check_moves(tx, moves, withdrawn, place) do
     errors =
       moves
       |> Enum.with_index()
       |> Enum.flat_map(fn {m, i} ->
         cond do
           not standing?(tx, m["record"]) or m["record"] in withdrawn ->
-            [%{at: "change.moves[#{i}].record", problem: "a move of an edge is an edge of a standing record the proposal does not withdraw"}]
+            [%{at: place.(i) <> ".record", problem: "a move of an edge is an edge of a standing record the proposal does not withdraw"}]
 
           not holds_edge?(tx, m) ->
-            [%{at: "change.moves[#{i}].edge", problem: "the record does not hold the edge"}]
+            [%{at: place.(i) <> ".edge", problem: "the record does not hold the edge"}]
 
           true ->
             []
@@ -272,7 +273,7 @@ defmodule RecsService.Proposals do
   end
 
   # DD-20261205-4a3p §v6: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
-  defp check_held_moves(tx, id) do
+  defp check_held_moves(tx, id, sent) do
     held =
       tx
       |> Relate.query!(
@@ -303,11 +304,14 @@ defmodule RecsService.Proposals do
       )
       |> Enum.map(& &1["id"])
 
-    check_moves(tx, held, withdrawn)
+    first_sent = length(held) - sent
+    place = fn i -> if i >= first_sent, do: "change.moves[#{i - first_sent}]", else: "proposal.moves[#{i}]" end
+
+    check_moves(tx, held, withdrawn, place)
 
     errors =
       for {m, i} <- Enum.with_index(held), not successor_supersedes?(tx, id, m) do
-        %{at: "change.moves[#{i}].successor", problem: "the successor is a record of the proposal that supersedes the record the edge names"}
+        %{at: place.(i) <> ".successor", problem: "the successor is a record of the proposal that supersedes the record the edge names"}
       end
 
     if errors != [], do: Relate.rollback(tx, {:malformed, errors}), else: :ok
