@@ -1,10 +1,12 @@
 #+TITLE: Refuse agreement to a proposal that leaves a standing record's edge on a record it supersedes
+#+PROPOSAL: TRF-107
 
 * ?unmoved-edge A proposal moves each edge of a standing record to a record it supersedes
 :PROPERTIES:
 :KIND: BR
 :CITES: UI-25 from 2; UI-25 from 3
 :USES: UL-7; UL-10; UL-19; UL-40; UL-46
+:IDENTIFIER: BR-57
 :END:
 Rule: Leaving out the edges of each record the proposal supersedes, a proposal is accepted only while it holds a move of each edge of a standing record to a record it supersedes.
 
@@ -39,6 +41,7 @@ Then "Return a book" and "Renew a loan" are superseded
 :CITES: UI-26 from 2; ADR-75 §Decision from 5; BR-49 from 5a1; BR-52 from 5a1; BR-47 from 5b1; BR-51 from 5b1; BR-54 from 5b1; ?unmoved-edge from 5b1; UI-25 from 5b1; BR-48 from 5c1; BR-54
 :USES: UL-6 from 1; UL-40 from 1; UL-41 from 1; UL-40 from 1a; UL-35 from 2; UL-40 from 2; UL-41 from 2; UL-40 from 3a; UL-40 from 3b; UL-40 from 3c; UL-10 from 4; UL-41 from 4; UL-10 from 4a; UL-40 from 4a; UL-40 from 4a1; UL-22 from 4a2; UL-40 from 4a2; UL-22 from 5; UL-40 from 5; UL-10 from 5a; UL-20 from 5a; UL-41 from 5b1; UL-1 from 5c; UL-10 from 5c; UL-40 from 5c; UL-46 from 5c; UL-1 from 5c2; UL-6 from 5c2; UL-41 from 5c2; UL-46 from 5c2; UL-40 from 5c3; UL-10 from 6; UL-19 from 6; UL-20 from 6; UL-40 from 6; UL-41 from 6; UL-46 from 6; UL-19 from 6a; UL-20 from 6a; UL-40 from 6a; UL-46 from 6a; UL-6 from 7; UL-41 from 7; UL-19; UL-20; UL-31; UL-36
 :CALLS: UC-85 from 3a; UC-77 from 3b; UC-80 from 4; UC-85 from 4a1; UC-85 from 5b2; UC-85 from 5c3
+:IDENTIFIER: UC-86
 :END:
 ** Primary actor
 Record keeper

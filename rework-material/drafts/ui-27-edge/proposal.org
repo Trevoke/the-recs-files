@@ -1,4 +1,5 @@
 #+TITLE: Cite the current revision file from the reply to a revision
+#+PROPOSAL: TRF-106
 
 * ?ui-27 The reply recs-db gives when a proposal is revised
 :PROPERTIES:
@@ -6,6 +7,7 @@
 :SUPERSEDES: UI-27
 :CITES: IO-61
 :USES: UL-1; UL-25; UL-29; UL-33; UL-38; UL-40
+:IDENTIFIER: UI-28
 :END:
 recs-db replies to a revision the service has made with the proposal's record name and the version the revision was made at, then, where the revision abandoned records, the record name of each record it abandoned, one to a line, under 'Abandoned:'. Say '[record name of the proposal] revised at [version]', and, where it abandoned records, 'Abandoned:' and, for each, '  [record name of the record]'.
 
