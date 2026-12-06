@@ -74,13 +74,13 @@ No task writes text a UI record holds. The UI records above hold the agent's rep
 
 Some tasks wait on the record keeper. Each gated task says so in its heading; do not start it until the gate is open.
 
-- **Gate A — the I/O format spoke.** The form of the proposal file recs-db reads and writes, and of the review file it writes, is an I/O format spoke (`rework.org`, 2026-12-02). Open since 2026-12-05: Task 1 is done (see it). Tasks 34, 35 and 36 wait on its acceptance.
+- **Gate A — the I/O format spoke.** The form of the proposal file recs-db reads and writes, and of the review file it writes, is an I/O format spoke (`rework.org`, 2026-12-02). Open since 2026-12-05: Task 1 is done (see it). Tasks 34, 35 and 36, rewritten to the spoke in Part 5c with Tasks 62–76, no longer wait on it.
 - **Gate B — the bounded-context rules in the records.** "A term is never linked to two bounded contexts" and "a term that belongs to no bounded context is refused" are decided in `rework.org` (2026-12-02) and held by no record; `a_term_belongs_to_one_bounded_context.cypher` (43a620b) was built without one. Task 2 drafts the record. Task 43 waits on it.
 - **Gate C — the titles of the migrated proposals.** `A proposal has a title` holds for the 84 proposals the migration writes; no record gives their titles. Task 40 brings candidate titles to the record keeper; Task 42 waits on their agreement.
 - **Gate D — the record keeper's go for the real migration** (Task 42), after the dry run (Task 41) is shown to them.
 - **Gate E** — the text of an imports edge that moves (Task 56); see "The move of an edge (extension of 2026-12-05)". Gate A is open.
 
-Order: Parts 1–4 in sequence, but for Tasks 23 and 24; Tasks 30–33 after Task 29; Tasks 37–39 after Task 29; Tasks 40–42 after Task 39. Tasks 34–36 may land before or after Task 42, whenever Gate A opens; until then recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Task 43 comes after Task 42, in a worktree of its own. Tasks 23 and 24 are written in Part 3 with the other write rules and land after Task 43, in its worktree: the standing records break both rules until the migration's edit list is applied, and features and user workflows break them after it (Part 3, "What breaks the two rules"). Part 5b (Tasks 44–55) after Task 36 and before Task 37, in order but for Task 56, which waits on Gate E; Tasks 59, 60, 61 and 57, in that order, after Task 39; Task 58 runs inside Tasks 41 and 42, and comes last.
+Order: Parts 1–4 in sequence, but for Tasks 23 and 24; Tasks 30–33 after Task 29; Tasks 37–39 after Task 29; Tasks 40–42 after Task 39. Until Task 34 (and Task 35 for `revise`) lands, recs-db's `propose`, `supersede`, `revise` and `check form` still send the old body, which the service refuses after Task 16. Task 43 comes after Task 42, in a worktree of its own. Tasks 23 and 24 are written in Part 3 with the other write rules and land after Task 43, in its worktree: the standing records break both rules until the migration's edit list is applied, and features and user workflows break them after it (Part 3, "What breaks the two rules"). Part 5b (Tasks 44–55, Task 53 folded into Part 5c) after Task 33, in order but for Task 56, which waits on Gate E; then Part 5c, in this order: Tasks 62–72, 34, 73, 74, 75, 35, 36, 76; then Task 37; Tasks 59, 60, 61 and 57, in that order, after Task 39; Task 58 runs inside Tasks 41 and 42, and comes last.
 
 ## Settled by the record keeper
 
@@ -191,7 +191,7 @@ Gate A is open: the I/O format spoke Task 1 was to draft stands as `IO-20261205-
 
 ## Test counts
 
-Service: 126 at the start. recs-db: 27 at the start. Each task gives the count it ends at. With Part 5b and Tasks 59, 60 and 57 in, every service Expected below already counts them: Part 5b adds 54 before Task 37, Tasks 59, 60, 61 and 57 add 25 after Task 39; Task 56 adds 2 wherever it lands. recs-db: 37 after Task 36, 51 after Part 5b.
+Service: 126 at the start. recs-db: 27 at the start. Each task gives the count it ends at. With Part 5b and Tasks 59, 60 and 57 in, every service Expected below already counts them: Part 5b adds 54 before Task 37, Tasks 59, 60, 61 and 57 add 25 after Task 39; Task 56 adds 2 wherever it lands. recs-db: since 2026-12-05 the recs-db tasks of Parts 5b and 5c give their count as the previous count plus the tests they add, Part 5c having moved Tasks 34–36 after Part 5b.
 
 ---
 
@@ -3175,141 +3175,15 @@ ADR-20261204-15qf says, and recs-db prints the service's reason.
 EOF
 ```
 
-### Task 34: propose, supersede and check form from a proposal file (waits on Gate A)
+### Tasks 34, 35 and 36: moved to Part 5c
 
-**Records:** `IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves` and `IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text`; `ADR-20261204-3ayh §Decision`; `ADR-20261204-2p6t §Consequences`; `UC-20261205-1hf3 §6: Create a proposal`, which calls `UC-20261205-yjez §1, §2: Send a proposal`.
-
-**Files:** Create `recs_db/lib/recs_db/proposal_file.ex`; modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`; create `recs_db/test/fixtures/` files in the spoke's form.
-
-`RecsDb.ProposalFile` has two functions, whose bodies follow the spoke:
-- `read(path) :: {:ok, payload} | {:error, message}` — maps the file to the `propose` payload of Task 5.
-- `write_pairs(path, ids) :: :ok | {:error, message}` — writes the handle-to-identifier pairs the service answered back into the file, as the spoke says.
-
-**Step 1: Write the failing tests** — port "propose sends the records in a file as one record change", "supersede refuses a record that names nothing it supersedes, before sending", "check form sends the change as a dry run" and "a refused record change names each broken rule and what broke it" to a fixture in the spoke's form, asserting the payload of Task 5 is sent; add:
-
-```elixir
-  test "propose writes the identifiers drawn for each handle back into the file" do
-    path = Path.join(System.tmp_dir!(), "proposal-#{System.unique_integer([:positive])}")
-    File.cp!("test/fixtures/one-term-proposal", path)
-    answer = %{"version" => "V", "proposal" => "TRF-14", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
-    {0, out} = CLI.run(["propose", path], fake([{{:post, "/changes"}, {200, answer}}]))
-    assert out == "TRF-14: Define a quote proposed at V\n"
-    assert {:ok, %{"records" => [%{"id" => "UL-36"}]}} = RecsDb.ProposalFile.read(path)
-  end
-```
-
-(the fixture name and the last assertion follow the spoke: what a file reads as once its pairs are written back).
-
-**Step 2:** Run — Expected: FAIL.
-
-**Step 3:** Write `RecsDb.ProposalFile` to the spoke; in `cli.ex`:
-
-```elixir
-  defp command([cmd, file], f, http) when cmd in ~w(propose supersede) do
-    with {:ok, payload} <- RecsDb.ProposalFile.read(file),
-         :ok <- names_what_it_supersedes(payload, cmd == "supersede") do
-      case send_op(http, payload, f, false, &proposed/1) do
-        {0, out} = done ->
-          if is_map_key(f, :json), do: done, else: (pairs_back(file, http_answer(out)); done)
-        other -> other
-      end
-    else
-      {:error, message} -> {2, message <> "\n"}
-    end
-  end
-```
-
-Write it so that the answer's `ids` reach `RecsDb.ProposalFile.write_pairs/2` before printing (restructure `send_op/5` to return the decoded answer to a callback; the snippet above shows the order, not the final shape). `check form FILE` sends the same payload with `dry_run: true`. `names_what_it_supersedes/2` refuses, before sending, a record of a `supersede` file whose `supersedes` is empty, naming its handle.
-
-**Step 4:** Run: `mix test` — Expected: 36 tests, 0 failures.
-
-**Step 5: Commit**
-
-```bash
-git add recs_db/lib/recs_db/proposal_file.ex recs_db/lib/recs_db/cli.ex recs_db/test
-git commit -F - <<'EOF'
-Propose from a proposal file and write the drawn identifiers back
-
-ADR-20261204-3ayh: Send each record change as its smallest unique
-representation; the file's form is the I/O format spoke's. The
-proposal's text passes from the file to the service without the
-agent, and only the pairs come back into the file.
-EOF
-```
-
-### Task 35: revise a proposal from a revision file (waits on Gate A)
-
-**Records:** `IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes`; `UC-20261205-75td §4, §4c: Revise a proposal`; `ADR-20261204-3ayh §Consequences` (a revision sends only what it changes).
-
-**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
-
-**Step 1: Write the failing tests** — port "revise sends the records in a file as one record change of revisions" and "revise --dry-run sends the revision as a dry run" to `revise TRF-14 FILE`, asserting the `revise` payload of Task 5 (with `"proposal" => "TRF-14"`); the answer prints `TRF-14: TITLE revised at V` and `Abandoned: ...` for each record a revision removes.
-
-**Step 2:** Run — Expected: FAIL.
-
-**Step 3:** `RecsDb.ProposalFile.read_revision(path)` per the spoke; `command(["revise", trf, file], f, http)` sends it with `"proposal" => trf` and `--dry-run`, then writes the new pairs back.
-
-**Step 4:** Run: `mix test` — Expected: 36 tests, 0 failures.
-
-**Step 5: Commit**
-
-```bash
-git add recs_db/lib/recs_db/proposal_file.ex recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/cli_test.exs
-git commit -F - <<'EOF'
-Revise a proposal from a file of what changes
-
-UC-20261205-75td: Revise a proposal. recs-db sends only the records
-replaced or added, the retirements added or reworded, and what is
-removed, and names each record the revision abandoned.
-EOF
-```
-
-### Task 36: Write the review file (waits on Gate A)
-
-**Records:** `IO-20261205-3y5e: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves`; `UI-20261205-fkzc: The reply that shows a proposal` (the path of the file recs-db wrote with the proposal and each record's text); `UC-20261204-h940 §3: Review a proposal`.
-
-**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
-
-**Step 1: Write the failing test**
-
-```elixir
-  test "proposal --file writes the proposal with each record's text, and prints the path" do
-    path = Path.join(System.tmp_dir!(), "review-#{System.unique_integer([:positive])}")
-    p = %{"id" => "TRF-14", "title" => "Define a quote", "status" => nil, "history" => [],
-          "records" => [%{"id" => "UL-36", "title" => "Quote", "kind" => "UL", "status" => "Proposed", "text" => "A price offered.", "parts" => [], "cites" => []}],
-          "retires" => []}
-
-    {0, out} = CLI.run(["proposal", "TRF-14", "--file", path], fake([{{:get, "/proposals/TRF-14?text=true"}, {200, p}}]))
-    assert out == path <> "\n"
-    assert File.read!(path) =~ "A price offered."
-  end
-```
-
-(the last assertion grows to the spoke's form).
-
-**Step 2:** Run — Expected: FAIL.
-
-**Step 3:** `RecsDb.ProposalFile.write_review(path, proposal)` per the spoke; `command(["proposal", trf], %{file: path} = f, http)` reads `/proposals/TRF?text=true` and writes it. Add `file: :string` to the switches.
-
-**Step 4:** Run: `mix test` — Expected: 37 tests, 0 failures.
-
-**Step 5: Commit**
-
-```bash
-git add recs_db/lib/recs_db/proposal_file.ex recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/cli_test.exs
-git commit -F - <<'EOF'
-Write a proposal to the review file the record keeper opens
-
-UI-20261205-fkzc: The reply that shows a proposal gives the path of
-the file recs-db wrote with the proposal and each record's text.
-EOF
-```
+Rewritten to the I/O format spoke, and split into Tasks 62–76 around them, in Part 5c, which lands after Part 5b.
 
 ---
 
 ## Part 5b — The move of an edge
 
-Lands after Task 36 and before Task 37, in this plan's worktree, but for Task 56 (waits on Gate E), which lands whenever its gate opens, before Task 57 if it can. Read "The move of an edge (extension of 2026-12-05)" first.
+Lands after Task 33 and before Part 5c (Tasks 62–76 and 34–36), which comes before Task 37, in this plan's worktree, but for Task 56 (waits on Gate E), which lands whenever its gate opens, before Task 57 if it can. Task 53 is folded into Part 5c (Tasks 71 and 75), and the review-file half of Task 55 into Task 76: both read or write a file whose reader Part 5c builds. Read "The move of an edge (extension of 2026-12-05)" first.
 
 The worked case every service test of this part starts from, on a fresh store (a made-up library, as the records' examples are):
 
@@ -3924,56 +3798,13 @@ and in `web_test.exs`, `GET /proposals/TRF-2` answers 200 with the same `moves`.
 
 ### Task 53: Read a move of an edge from a proposal file and a revision file
 
-**Records:** `IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves` (the `move` rule, its refusals, the example "a successor and an edge it moves"); `IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes` (the example "a move to other sections"); `IO-20261205-5j1p` (`edge-name`, `citation`); `IO-20261205-1dbe` (the `moves` member recs-db sends).
-
-**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/test/recs_db/cli_test.exs`; create fixtures `recs_db/test/fixtures/move-proposal` and `recs_db/test/fixtures/move-revision` holding the two examples above as the records give them.
-
-**Step 1: Write the failing tests**
-
-```elixir
-  test "a Move heading is sent as the moves of its record's edges" do
-    assert {:ok, %{"moves" => [%{"record" => "EX-5", "edge" => %{"to" => "EX-3", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
-                                 "successor" => "?renew", "sections" => ["5"]}]}} = RecsDb.ProposalFile.read("test/fixtures/move-proposal")
-  end
-
-  test "several edges of one kind under one Move are each a move" do
-    # a fixture line ":USES: EX-2 to ?loan; EX-4 to ?fine"
-  end
-
-  test "a Move under an edge name it does not read is refused, pointing at the line" do
-  end
-
-  test "a Move to a name that heads no record of the file is refused, pointing at the line" do
-  end
-
-  test "a Move whose title is not the one the records database holds is refused before sending" do
-    # the fake http answers GET /records/EX-5 with another title
-  end
-
-  test "a revision's Move names its successor by identifier" do
-    assert {:ok, %{"op" => "revise", "proposal" => "TRF-9", "moves" => [%{"record" => "EX-5", "successor" => "EX-13", "sections" => ["6"]}]}} =
-             RecsDb.ProposalFile.read_revision("test/fixtures/move-revision")
-  end
-
-  test "a revision's Remove of a record whose edges it moves is sent as a removal" do
-  end
-```
-
-Fill each empty test from the refusal or rule of the records it names, as the existing file tests of Tasks 34 and 35 are written, each asserting the exact `path:line` the refusal points at and that nothing is sent.
-
-**Step 2:** Run: `cd $W/recs_db && mix test` — Expected: FAIL.
-
-**Step 3:** In `ProposalFile`, read `* Move IDENTIFIER TITLE` with its drawer: each `:EDGE-NAME: citation to name [sections]` line, `; `-separated, is one move; the citation is read as `IO-20261205-5j1p` gives (`from` and the part key); the title is checked against the records database through the client's `GET /records/ID` before anything is sent; the moves go out in the file's order. The revision reader reads `Move` as replacing and `Remove` as `IO-20261205-qk7r` gives.
-
-**Step 4:** Run: `mix test` — Expected: 44 tests, 0 failures.
-
-**Step 5: Commit** — subject "Read the edges a proposal moves from its file", body citing `IO-20261205-825k` and `IO-20261205-qk7r`.
+Folded into Part 5c: the proposal file's `Move` headings are Task 71, the revision file's Task 75, and the check of a moved record's title against the records database Task 72. Nothing lands under this number.
 
 ### Task 54: Show each edge in a record's text with the record name of the record it names
 
 **Records:** `ADR-20261205-fpbt §Decision, §Consequences: A record's text cites each of its edges without the record name of the record it names`; `IO-20261205-azj6` (recs-db, wherever it shows a record's text, in show, the review file and context, writes each edge where the text cites it with the citation of the record it names as its description, the text as it stood at the version read; reads no edge inside a block).
 
-**Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`; modify `service/lib/recs_service/reads.ex` and `service/test/recs_service/reads_test.exs` (context gives each cited record's own edges, `"cites"`, with titles, so its text can be shown).
+**Files:** Create `recs_db/lib/recs_db/record_text.ex`; modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`; modify `service/lib/recs_service/reads.ex` and `service/test/recs_service/reads_test.exs` (context gives each cited record's own edges, `"cites"`, with titles, so its text can be shown).
 
 **Step 1: Write the failing tests**
 
@@ -4002,40 +3833,60 @@ Fill each empty test from the refusal or rule of the records it names, as the ex
 
 **Step 2:** Run both suites — Expected: FAIL.
 
-**Step 3:** A `fill/2` in the CLI over a text and the edges of its record: outside block lines, each `[[NAME( §S(, §S)*)?]]` whose `NAME` is the `to` of an edge becomes `[[NAME …][NAME …: TITLE]]`, the sections written as the text wrote them. `show` and `context` pass every text they print through it.
+**Step 3:** `fill/2`, public in a new module `RecsDb.RecordText`, over a text and the edges of its record: outside block lines, each `[[NAME( §S(, §S)*)?]]` whose `NAME` is the `to` of an edge becomes `[[NAME …][NAME …: TITLE]]`, the sections written as the text wrote them. `show` and `context` pass every text they print through it. It finds the block lines with `block_spans/1` and `in_block?/2` of the same module, which Part 5c reuses to read and write files (see Part 5c, "Where the reading of the forms lives"); a begin line with no end line is, for `fill/2`, a block running to the end of the text:
 
-**Step 4:** Run: service `RECS_RELATE_BIN=$RB mix test` — Expected: 225 tests, 0 failures; `cd $W/recs_db && mix test` — Expected: 48 tests, 0 failures.
+```elixir
+  @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
+
+  def block_spans(lines) do
+    lines
+    |> Enum.with_index()
+    |> Enum.reduce({[], nil}, fn
+      {line, i}, {spans, nil} ->
+        case Regex.run(@begin, line) do
+          [_, name] -> {spans, {String.downcase(name), i}}
+          nil -> {spans, nil}
+        end
+
+      {line, i}, {spans, {name, b}} ->
+        if String.downcase(String.trim_trailing(line)) == "#+end_" <> name,
+          do: {[{b, i} | spans], nil},
+          else: {spans, {name, b}}
+    end)
+    |> case do
+      {spans, nil} -> {:ok, Enum.reverse(spans)}
+      {_, {_, b}} -> {:unclosed, b}
+    end
+  end
+
+  def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
+```
+
+The executor adds the citation line `IO-20261203-tjhx: A block is read whole, from its begin line to its end line` above `block_spans/1`.
+
+**Step 4:** Run: service `RECS_RELATE_BIN=$RB mix test` — Expected: 225 tests, 0 failures; `cd $W/recs_db && mix test` — Expected: previous count + 4, 0 failures.
 
 **Step 5: Commit** — subject "Show each edge in a record's text with its record name", body citing `ADR-20261205-fpbt §Decision` and `IO-20261205-azj6`.
 
-### Task 55: The review file and proposal give the edges a proposal moves
+### Task 55: proposal gives the edges a proposal moves
 
-**Records:** `IO-20261205-3y5e: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves` (the `moved` rule, after `retired`; each entry's text shown as `IO-20261205-azj6` gives; the example "an open proposal that moves an edge"); `UI-20261205-fkzc: The reply that shows a proposal` ("Moved edges", filled from what recs-db prints).
+**Records:** `UI-20261205-fkzc: The reply that shows a proposal` ("Moved edges", filled from what recs-db prints). The review file's half of this task, `IO-20261205-3y5e`'s `moved`, is Task 76 in Part 5c, after the review file is written (Task 36).
 
-**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
+**Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
 
-**Step 1: Write the failing tests**
+**Step 1: Write the failing test**
 
 ```elixir
-  test "the review file gives each standing record whose edges the proposal moves, after the retirements" do
-    # the proposal answer of Task 52 with one move; the written file holds, after its entries and retirements:
-    # "* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n"
-  end
-
-  test "the review file shows each entry's text with the record name of each edge" do
-    # an entry whose text holds [[EX-12 §2]] is written [[EX-12 §2][EX-12 §2: Renew a loan]]
-  end
-
   test "proposal prints the edges it moves" do
     # "Moves:\n  EX-5: Return a book cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan\n"
   end
 ```
 
-Fill each from the record it cites, exactly; `proposal`'s line is recs-db's own (no UI record holds recs-db's printed lines, "Also open" of this plan), giving the agent every name `UI-20261205-fkzc`'s "Moved edges" line needs.
+Fill it from the proposal answer of Task 52 with one move, exactly; the line is recs-db's own (no UI record holds recs-db's printed lines, "Also open" of this plan), giving the agent every name `UI-20261205-fkzc`'s "Moved edges" line needs.
 
-**Step 2–4:** Fail, build, run `mix test` — Expected: 51 tests, 0 failures.
+**Step 2–4:** Fail, build, run `mix test` — Expected: previous count + 1, 0 failures.
 
-**Step 5: Commit** — subject "Give the edges a proposal moves in the review file", body citing `IO-20261205-3y5e`.
+**Step 5: Commit** — subject "Print the edges a proposal moves", body citing `UI-20261205-fkzc`.
 
 ### Task 56: The text of an imports edge that moves (waits on Gate E)
 
@@ -4050,6 +3901,2287 @@ Fill each from the record it cites, exactly; `proposal`'s line is recs-db's own 
 **Step 2–4:** Fail, build, run: Expected: the count it lands at plus 2.
 
 **Step 5: Commit** — citing the record the answer gives.
+
+---
+
+## Part 5c — The proposal file, the revision file and the review file
+
+Lands after Part 5b (Tasks 44–55, but for Task 56) and before Task 37, in this order: Tasks 62–72, 34, 73, 74, 75, 35, 36, 76. Gate A is open. Tasks 34, 35 and 36 keep their numbers for what they still name; they were written before the I/O format spoke stood, and are rewritten here to it, split into the tasks around them.
+
+### Reading List for Part 5c
+
+Read with `cd recs_db && ./recs-db show ID`, in this order:
+
+1. `IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves` — the proposal file, what recs-db refuses, and what it writes back.
+2. `IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes`.
+3. `IO-20261205-3y5e: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves`.
+4. `IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text`; `IO-20261203-c0yv: A record is named in a file by its handle or its identifier`.
+5. `IO-20261203-tjhx: A block is read whole, from its begin line to its end line`; `IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets`.
+6. The forms fields and parts are read out of: `IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines`; `IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples`; `IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order`; `IO-20261203-t2t9: A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered`.
+7. `IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves`; `IO-20261204-gcr3: The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle`.
+8. `UC-20261205-yjez §1, §2: Send a proposal`, which `UC-20261205-1hf3 §6: Create a proposal` and `UC-20261205-75td §4: Revise a proposal` call; `UC-20261204-h940 §3: Review a proposal`; `UI-20261205-fkzc: The reply that shows a proposal`.
+
+### Where the reading of the forms lives
+
+No module of the service or of the migration reads fields, parts or blocks out of a record's text in the spoke's forms. The service takes fields and parts as they are sent (`Change.parse_op/1`, Task 5); the migration (Tasks 37–39, 59–61) and the move of an edge (Task 47) skip block spans only to rewrite where a text names a record, in the service (`Migration.cite_as_edges/3`, `RecsService.EdgeMoves`); the org loader that read `docs/` went with Task 16. The spoke puts the reading in recs-db ("sends the text as the file holds it, blocks and all, with the fields and parts it reads out of it", `IO-20261205-5j1p`), and recs-db is a Mix project of its own, which shares no module with the service. So it is written once, in recs-db, and shared there:
+
+- `RecsDb.RecordText` (`recs_db/lib/recs_db/record_text.ex`, created by Task 54): the blocks of a text (`block_spans/1`, `in_block?/2`), Task 54's `fill/2`, and `form/3`, the fields and parts of a text by its category (Tasks 62, 65–69).
+- `RecsDb.RecordInFile` (`recs_db/lib/recs_db/record_in_file.ex`): a file split at its headings, and a record in a file read to the members `IO-20261205-1dbe` gives it (Tasks 62–64).
+- `RecsDb.ProposalFile` (`recs_db/lib/recs_db/proposal_file.ex`): the proposal file and the revision file read to their payloads, the pairs written back, the review file written (Tasks 70–76, 34–36), both readers over `RecordInFile`.
+
+Each name is an implementation name built from the records' words, and no term.
+
+### How the plan reads what the spoke leaves to the build
+
+- A refusal by recs-db is one line, `PATH:LINE: what is wrong`, its line counted from 1, as `IO-20261205-5j1p` points one; recs-db exits 2 and sends nothing. The first fault in the file's order is the one given. The words after the colon are recs-db's own (no UI record holds recs-db's printed lines, "Also open").
+- A record's text and a retirement's reason are sent without their trailing blank lines, ending in one line break: `IO-20261205-1dbe`'s first example sends `IO-20261205-825k`'s first proposal with the text "…valid until its expiry date.\n", which the file follows with a blank line.
+- A blank line is read wherever the forms read a line: `IO-20261205-t426`'s example ends each section's body with one.
+- A line before a file's first heading that is neither blank nor a keyword, and a line of a use case's or an architectural decision's text before its first section, are refused: the grammars (`keywords 1*(…)`, `1*section`, `adr-text`) hold none.
+- `IO-20261205-qk7r` names the faults of `IO-20261203-ptjt` and `IO-20261203-cv30`, both superseded since; their successors that stand are `IO-20261205-5j1p` and `IO-20261205-825k`, which `qk7r`'s own edges cite (Task 61 reads such a place the same way). So a revision file is refused for the faults of `5j1p` and `825k`, but for what `qk7r`'s "Each part" allows: a record headed by an identifier, and a move to an identifier.
+- The title of each record a file retires or moves is read through the service's `GET /records/ID` before anything is sent (`IO-20261205-825k`: "refuses the whole file, and sends nothing, where … a retirement or a move whose title is not the one the records database holds for its identifier"); a record the service does not hold is refused the same way.
+
+### Task 62: Read a record in a file: its heading, its edges and its text
+
+**Records:** `IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text` (the grammar; the value each edge takes; the text up to the next h1 line outside a block; edge names read in any case, edges in any order; IDENTIFIER written by recs-db); `IO-20261203-c0yv: A record is named in a file by its handle or its identifier`; `IO-20261203-tjhx: A block is read whole, from its begin line to its end line` (no line of a block is a heading); `IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves` (each member of a record: `cites` with `rel`, `sections` without their §, `from`; `supersedes`; no member not listed).
+
+**Files:**
+- Create: `recs_db/lib/recs_db/record_in_file.ex`, `recs_db/test/recs_db/record_in_file_test.exs`
+- Modify: `recs_db/lib/recs_db/record_text.ex` (add `form/3`)
+
+**Step 1: Write the failing tests**
+
+```elixir
+defmodule RecsDb.RecordInFileTest do
+  use ExUnit.Case, async: true
+
+  alias RecsDb.RecordInFile
+
+  defp read(text) do
+    {:ok, _preamble, [chunk]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    RecordInFile.read(chunk, "f.org")
+  end
+
+  defp refused(text) do
+    assert {:error, message} = read(text)
+    message
+  end
+
+  test "a heading names the record by its handle, then its title" do
+    {:ok, r} = read("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:END:\nThe last day.\n")
+    assert %{"handle" => "?expiry", "title" => "Expiry date", "kind" => "UL", "text" => "The last day.\n"} = r
+    refute Map.has_key?(r, "id")
+    assert r.line == 1
+  end
+
+  test "a heading names a record the records database holds by its identifier" do
+    {:ok, r} = read("* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
+    assert %{"id" => "EX-36", "title" => "Quote"} = r
+    refute Map.has_key?(r, "handle")
+  end
+
+  test "each edge becomes the record's cites and supersedes, sections without their §, the part after from" do
+    {:ok, r} =
+      read("* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UI\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\n")
+
+    assert r["supersedes"] == ["EX-3", "EX-4"]
+
+    assert r["cites"] == [
+             %{"to" => "EX-12", "rel" => "CITES", "sections" => ["1", "3"], "from" => "3a1"},
+             %{"to" => "EX-7", "rel" => "USES"},
+             %{"to" => "?loan", "rel" => "USES"}
+           ]
+  end
+
+  test "a term's bounded context is a BELONGS_TO edge" do
+    {:ok, r} = read("* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:END:\nA price.\n")
+    assert r["cites"] == [%{"to" => "EX-2", "rel" => "BELONGS_TO"}]
+  end
+
+  test "edge names are read in any case, and the identifier drawn is kept but not as a member" do
+    {:ok, r} = read("* ?q Quote\n:Properties:\n:Kind: UL\n:identifier: UL-36\n:end:\nA price.\n")
+    assert r["kind"] == "UL"
+    assert r.identifier == "UL-36"
+    refute Map.has_key?(r, "identifier")
+  end
+
+  test "the text runs to the next heading outside a block, its trailing blank lines left out" do
+    text =
+      "* ?screen The review screen\n:PROPERTIES:\n:KIND: UI\n:END:\nIt lists:\n#+begin_src html\n* not a heading\n#+end_src\n\n" <>
+        "* ?next Next\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n"
+
+    {:ok, _, [first, _second]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    {:ok, r} = RecordInFile.read(first, "f.org")
+    assert r["text"] == "It lists:\n#+begin_src html\n* not a heading\n#+end_src\n"
+  end
+
+  test "a record of a category with no form for fields and parts has none" do
+    {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
+    assert {r["fields"], r["parts"]} == {%{}, []}
+  end
+
+  test "payload/1 gives only the members a record is sent with" do
+    {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-36\n:END:\nA price.\n")
+
+    assert RecordInFile.payload(r) ==
+             %{"handle" => "?q", "kind" => "UL", "title" => "Quote", "text" => "A price.\n",
+               "fields" => %{}, "parts" => [], "cites" => [], "supersedes" => []}
+  end
+
+  test "an edge whose value is no citation is refused at its line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1 2\n:END:\n") == "f.org:4: USES holds a citation recs-db cannot read"
+  end
+end
+```
+
+**Step 2:** Run: `cd $W/recs_db && mix test test/recs_db/record_in_file_test.exs` — Expected: FAIL, `RecsDb.RecordInFile.split/2 is undefined`.
+
+**Step 3: Write the minimal implementation**
+
+Add to `RecsDb.RecordText`:
+
+```elixir
+  def form(_kind, _lines, _cites), do: {:ok, %{}, []}
+```
+
+Create `RecsDb.RecordInFile`:
+
+```elixir
+defmodule RecsDb.RecordInFile do
+  alias RecsDb.RecordText
+
+  @rels ~w(CITES USES CALLS IMPORTS)
+  @handle ~r/^\?[a-z0-9-]+$/
+  @identifier ~r/^[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4})$/
+
+  def handle?(name), do: name =~ @handle
+  def identifier?(name), do: name =~ @identifier
+
+  def split(lines, path) do
+    case RecordText.block_spans(lines) do
+      {:unclosed, i} ->
+        {:error, "#{path}:#{i + 1}: this block has no end line"}
+
+      {:ok, spans} ->
+        {preamble, chunks} =
+          lines
+          |> Enum.with_index()
+          |> Enum.reduce({[], []}, fn {line, i}, {pre, chunks} ->
+            cond do
+              String.starts_with?(line, "* ") and not RecordText.in_block?(spans, i) ->
+                {pre, [%{at: i, heading: line, lines: []} | chunks]}
+
+              chunks == [] ->
+                {[{line, i} | pre], chunks}
+
+              true ->
+                [c | rest] = chunks
+                {pre, [%{c | lines: [{line, i} | c.lines]} | rest]}
+            end
+          end)
+
+        {:ok, Enum.reverse(preamble), chunks |> Enum.reverse() |> Enum.map(&%{&1 | lines: Enum.reverse(&1.lines)})}
+    end
+  end
+
+  def read(%{at: at, heading: "* " <> heading, lines: lines}, path) do
+    {name, title} =
+      case String.split(heading, " ", parts: 2) do
+        [n, t] -> {n, t}
+        [n] -> {n, ""}
+      end
+
+    with {:ok, edges, text_lines} <- drawer(lines, path),
+         {:ok, kind} <- kind(edges, at, path),
+         {:ok, cites, supersedes} <- cites(edges, path),
+         {:ok, fields, parts} <- form(kind, text_lines, cites, at, path) do
+      named = if handle?(name), do: %{"handle" => name}, else: %{"id" => name}
+
+      {:ok,
+       Map.merge(named, %{
+         "kind" => kind,
+         "title" => title,
+         "text" => text(text_lines),
+         "fields" => fields,
+         "parts" => parts,
+         "cites" => cites,
+         "supersedes" => supersedes,
+         :name => name,
+         :line => at + 1,
+         :identifier => value(edges, "IDENTIFIER"),
+         :edges => edges,
+         :text_lines => text_lines
+       })}
+    end
+  end
+
+  def payload(record), do: Map.reject(record, fn {k, _} -> is_atom(k) end)
+
+  def citation(value) do
+    {main, from} =
+      case String.split(value, " from ", parts: 2) do
+        [m, f] -> {m, f}
+        [m] -> {m, nil}
+      end
+
+    case String.split(main, " ", parts: 2) do
+      [name] ->
+        {:ok, cite(name, [], from)}
+
+      [name, sections] ->
+        sections = String.split(sections, ", ")
+
+        if Enum.all?(sections, &(&1 =~ ~r/^§[^,\s]+$/)),
+          do: {:ok, cite(name, Enum.map(sections, &String.trim_leading(&1, "§")), from)},
+          else: :error
+    end
+  end
+
+  defp cite(name, sections, from) do
+    %{"to" => name}
+    |> then(&if(sections == [], do: &1, else: Map.put(&1, "sections", sections)))
+    |> then(&if(from, do: Map.put(&1, "from", from), else: &1))
+  end
+
+  defp drawer([{first, _} | rest] = lines, path) do
+    if String.upcase(first) == ":PROPERTIES:" do
+      {inside, after_end} = Enum.split_while(rest, fn {l, _} -> String.upcase(l) != ":END:" end)
+
+      with {:ok, edges} <- edge_lines(inside, path), do: {:ok, edges, Enum.drop(after_end, 1)}
+    else
+      {:ok, [], lines}
+    end
+  end
+
+  defp drawer([], _path), do: {:ok, [], []}
+
+  defp edge_lines(inside, _path) do
+    {:ok,
+     for {line, i} <- inside,
+         [_, name, value] <- [Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line)],
+         do: %{name: String.upcase(name), value: String.trim(value), line: i + 1}}
+  end
+
+  defp kind(edges, _at, _path), do: {:ok, value(edges, "KIND")}
+
+  defp value(edges, name), do: Enum.find_value(edges, &(&1.name == name && &1.value))
+
+  defp cites(edges, path) do
+    Enum.reduce_while(edges, {:ok, [], []}, fn
+      %{name: "SUPERSEDES", value: v}, {:ok, c, _} ->
+        {:cont, {:ok, c, String.split(v, ", ")}}
+
+      %{name: "BELONGS_TO", value: v}, {:ok, c, s} ->
+        {:cont, {:ok, c ++ [%{"to" => v, "rel" => "BELONGS_TO"}], s}}
+
+      %{name: rel, value: v, line: line}, {:ok, c, s} when rel in @rels ->
+        v
+        |> String.split("; ")
+        |> Enum.map(&citation/1)
+        |> then(fn list ->
+          if :error in list,
+            do: {:halt, {:error, "#{path}:#{line}: #{rel} holds a citation recs-db cannot read"}},
+            else: {:cont, {:ok, c ++ Enum.map(list, fn {:ok, ci} -> Map.put(ci, "rel", rel) end), s}}
+        end)
+
+      _, acc ->
+        {:cont, acc}
+    end)
+  end
+
+  defp text(lines) do
+    lines
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.reverse()
+    |> Enum.drop_while(&(String.trim(&1) == ""))
+    |> Enum.reverse()
+    |> case do
+      [] -> ""
+      ls -> Enum.join(ls, "\n") <> "\n"
+    end
+  end
+
+  defp form(kind, text_lines, cites, at, path) do
+    case RecordText.form(kind, Enum.map(text_lines, &elem(&1, 0)), cites) do
+      {:ok, fields, parts} ->
+        {:ok, fields, parts}
+
+      {:error, i, message} ->
+        line = case Enum.at(text_lines, i) do
+          {_, n} -> n + 1
+          nil -> at + 1
+        end
+
+        {:error, "#{path}:#{line}: #{message}"}
+    end
+  end
+end
+```
+
+The executor adds the citation lines: `IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text` above the module; `IO-20261203-tjhx: A block is read whole, from its begin line to its end line` above `split/2`; `IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves` above `payload/1`.
+
+**Step 4:** Run: `cd $W/recs_db && mix test` — Expected: previous count + 9, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/record_in_file.ex recs_db/lib/recs_db/record_text.ex recs_db/test/recs_db/record_in_file_test.exs
+git commit -F - <<'EOF'
+Read a record in a file: its heading, its edges and its text
+
+IO-20261205-5j1p: A record in a file is a heading of its handle or
+identifier and its title, its kind and edges, and its text. Each
+record is read to the members IO-20261205-1dbe sends it with.
+EOF
+```
+
+### Task 63: Refuse a record whose edges recs-db does not read
+
+**Records:** `IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text` (refuses an edge name it does not read, no KIND, a KIND that is no category's prefix, an edge name twice, a line in its edges that is no edge, and KIND F or UW at its :KIND: line); `ADR-20261203-tjg9 §Decision: Each term and each bounded context is a record of its own` (BC is a category).
+
+**Files:** Modify `recs_db/lib/recs_db/record_in_file.ex`, `recs_db/test/recs_db/record_in_file_test.exs`.
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  test "an edge name recs-db does not read is refused at its line" do
+    assert refused("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USE: ?quote\n:END:\n") == "f.org:4: USE is no edge name recs-db reads"
+  end
+
+  test "an edge name written twice is refused at its second line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1\n:uses: EX-2\n:END:\n") == "f.org:5: USES is written twice in this record"
+  end
+
+  test "a line in the edges that is no edge is refused at its line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\nUSES EX-1\n:END:\n") == "f.org:4: this line is no edge"
+  end
+
+  test "a record with no KIND is refused at its heading" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:USES: EX-1\n:END:\n") == "f.org:1: this record has no KIND"
+    assert refused("* ?q Q\nNo edges.\n") == "f.org:1: this record has no KIND"
+  end
+
+  test "a KIND that is no category's prefix is refused at its line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: XX\n:END:\n") == "f.org:3: XX is no category's prefix"
+  end
+
+  test "a feature or a user workflow is refused at its KIND line" do
+    assert refused("* ?export Export takes a saved filter\n:PROPERTIES:\n:KIND: F\n:END:\n") == "f.org:3: a record of KIND F is no longer drafted"
+    assert refused("* ?w W\n:PROPERTIES:\n:KIND: UW\n:END:\n") == "f.org:3: a record of KIND UW is no longer drafted"
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL (6 tests).
+
+**Step 3:** Replace `edge_lines/2` and `kind/3`; the prefixes are the categories the service takes (`RecsService.Change`'s `@kinds`), F and UW refused apart:
+
+```elixir
+  @edge_names ~w(KIND SUPERSEDES BELONGS_TO CITES USES CALLS IMPORTS IDENTIFIER)
+  @kinds ~w(UC BR DD IO UI PERF SG UL ADR MSG BC)
+
+  defp edge_lines(inside, path) do
+    Enum.reduce_while(inside, {:ok, []}, fn {line, i}, {:ok, acc} ->
+      case Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line) do
+        [_, name, value] ->
+          name = String.upcase(name)
+
+          cond do
+            name not in @edge_names -> {:halt, {:error, "#{path}:#{i + 1}: #{name} is no edge name recs-db reads"}}
+            Enum.any?(acc, &(&1.name == name)) -> {:halt, {:error, "#{path}:#{i + 1}: #{name} is written twice in this record"}}
+            true -> {:cont, {:ok, acc ++ [%{name: name, value: String.trim(value), line: i + 1}]}}
+          end
+
+        nil ->
+          {:halt, {:error, "#{path}:#{i + 1}: this line is no edge"}}
+      end
+    end)
+  end
+
+  defp kind(edges, at, path) do
+    case Enum.find(edges, &(&1.name == "KIND")) do
+      nil -> {:error, "#{path}:#{at + 1}: this record has no KIND"}
+      %{value: k, line: line} when k in ~w(F UW) -> {:error, "#{path}:#{line}: a record of KIND #{k} is no longer drafted"}
+      %{value: k} when k in @kinds -> {:ok, k}
+      %{value: k, line: line} -> {:error, "#{path}:#{line}: #{k} is no category's prefix"}
+    end
+  end
+```
+
+**Step 4:** Run: `mix test` — Expected: previous count + 6, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/record_in_file.ex recs_db/test/recs_db/record_in_file_test.exs
+git commit -F - <<'EOF'
+Refuse a record whose edges recs-db does not read
+
+IO-20261205-5j1p: recs-db refuses an edge name it does not read, no
+KIND, a KIND that is no category's prefix, an edge name twice, a line
+in the edges that is no edge, and a feature or a user workflow,
+pointing at the line.
+EOF
+```
+
+### Task 64: Refuse a handle that heads no record of the file, or heads two
+
+**Records:** `IO-20261205-5j1p` (refuses where two records are headed by one handle, and where a handle in an edge or a text heads no record of the file); `IO-20261203-c0yv: A record is named in a file by its handle or its identifier` (the handle's form); `IO-20261203-tjhx` (no line of a block is read).
+
+**Files:** Modify `recs_db/lib/recs_db/record_in_file.ex`, `recs_db/test/recs_db/record_in_file_test.exs`.
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  defp records(text) do
+    {:ok, _, chunks} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    Enum.map(chunks, fn c -> {:ok, r} = RecordInFile.read(c, "f.org"); r end)
+  end
+
+  test "a handle in an edge or in the text that heads a record of the file is read" do
+    rs = records("* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nThe last day on which a ?quote can be accepted.\n")
+    assert :ok = RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "a handle in an edge that heads no record of the file is refused at the edge's line" do
+    rs = records("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nx\n")
+    assert {:error, "f.org:4: ?quote heads no record of this file"} = RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "a handle in the text that heads no record of the file is refused at its line, but not inside a block" do
+    rs = records("* ?e E\n:PROPERTIES:\n:KIND: UI\n:END:\n#+begin_src html\n<a href=\"?q\">\n#+end_src\nSee [[?quote]].\n")
+    assert {:error, "f.org:8: ?quote heads no record of this file"} = RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "two records headed by one handle are refused at the second" do
+    rs = records("* ?q A\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n* ?q B\n:PROPERTIES:\n:KIND: UL\n:END:\ny\n")
+    assert {:error, "f.org:6: ?q already heads a record of this file"} = RecordInFile.check_handles(rs, "f.org")
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL, `check_handles/2 is undefined`.
+
+**Step 3:**
+
+```elixir
+  @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
+
+  def check_handles(records, path) do
+    with :ok <- headed_once(records, path) do
+      headed = for r <- records, r["handle"], into: MapSet.new(), do: r["handle"]
+
+      case Enum.find_value(records, &unheaded(&1, headed)) do
+        nil -> :ok
+        {handle, line} -> {:error, "#{path}:#{line}: #{handle} heads no record of this file"}
+      end
+    end
+  end
+
+  defp headed_once(records, path) do
+    records
+    |> Enum.filter(& &1["handle"])
+    |> Enum.reduce_while(MapSet.new(), fn r, seen ->
+      if MapSet.member?(seen, r["handle"]),
+        do: {:halt, {:error, "#{path}:#{r.line}: #{r["handle"]} already heads a record of this file"}},
+        else: {:cont, MapSet.put(seen, r["handle"])}
+    end)
+    |> case do
+      {:error, _} = e -> e
+      _ -> :ok
+    end
+  end
+
+  defp unheaded(r, headed) do
+    in_edges =
+      for %{name: n, value: v, line: line} <- r.edges, n in ~w(BELONGS_TO CITES USES CALLS IMPORTS),
+          [h] <- Regex.scan(~r/\?[a-z0-9-]+/, v), not MapSet.member?(headed, h), do: {h, line}
+
+    {:ok, spans} = RecordText.block_spans(Enum.map(r.text_lines, &elem(&1, 0)))
+
+    in_text =
+      for {{line, i}, j} <- Enum.with_index(r.text_lines), not RecordText.in_block?(spans, j),
+          [h] <- Regex.scan(@in_text, line), not MapSet.member?(headed, h), do: {h, i + 1}
+
+    List.first(in_edges ++ in_text)
+  end
+```
+
+**Step 4:** Run: `mix test` — Expected: previous count + 4, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/record_in_file.ex recs_db/test/recs_db/record_in_file_test.exs
+git commit -F - <<'EOF'
+Refuse a handle that heads no record of the file, or heads two
+
+IO-20261205-5j1p: a handle in an edge or a text names a record the
+file heads, and one handle heads one record. No line of a block is
+read for it, as IO-20261203-tjhx gives.
+EOF
+```
+
+### Task 65: Read a use case's fields and parts out of its text
+
+**Records:** `IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines` (the sections; each field the body of its section, its lines joined by a space and its backquotes taken out; each part, Interest, Step, Extension and Variation, an extension's text without its final colon, a variation's key "var" and the key after it; sections read in any order; no line of a block read); `IO-20261205-5j1p` (a use case's fields and parts read from its text as `t426` gives).
+
+**Files:** Modify `recs_db/lib/recs_db/record_text.ex`, `recs_db/test/recs_db/record_in_file_test.exs`; create `recs_db/test/recs_db/record_text_test.exs`.
+
+**Step 1: Write the failing tests**
+
+```elixir
+defmodule RecsDb.RecordTextTest do
+  use ExUnit.Case, async: true
+
+  alias RecsDb.RecordText
+
+  defp form(kind, text, cites \\ []), do: RecordText.form(kind, String.split(text, "\n"), cites)
+
+  @uc """
+  ** Primary actor
+  Record keeper
+
+  ** Scope
+  The recs files
+
+  ** Level
+  User goal
+
+  ** Trigger
+  A record keeper sends a proposal for review.
+
+  ** Main success scenario
+  1. The record keeper asks the agent for a proposal.
+  2. The agent shows the record keeper the proposal.
+
+  ** Extensions
+  2a. The proposal does not stand:
+      2a1. The agent says so; the use case fails.
+  """
+
+  test "a use case's fields are the bodies of their sections" do
+    assert {:ok, fields, _} = form("UC", @uc)
+
+    assert fields == %{"actor" => "Record keeper", "scope" => "The recs files", "level" => "User goal",
+                       "trigger" => "A record keeper sends a proposal for review."}
+  end
+
+  test "a use case's steps and extensions are its parts, an extension's text without its final colon" do
+    assert {:ok, _, parts} = form("UC", @uc)
+
+    assert parts == [
+             %{"kind" => "Step", "key" => "1", "text" => "The record keeper asks the agent for a proposal."},
+             %{"kind" => "Step", "key" => "2", "text" => "The agent shows the record keeper the proposal."},
+             %{"kind" => "Extension", "key" => "2a", "text" => "The proposal does not stand"},
+             %{"kind" => "Step", "key" => "2a1", "text" => "The agent says so; the use case fails."}
+           ]
+  end
+
+  test "an interest gives its key, its stakeholder and its text; a variation its key after var" do
+    text =
+      "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
+        "** Main success scenario\n1. x\n** Technology and data variations\nvar 1a. Over HTTP.\n"
+
+    assert {:ok, _, [interest, _step, variation]} = form("UC", text)
+    assert interest == %{"kind" => "Interest", "key" => "i1", "stakeholder" => "Record keeper", "text" => "wants the records to hold."}
+    assert variation == %{"kind" => "Variation", "key" => "var 1a", "text" => "Over HTTP."}
+  end
+
+  test "a field's lines are joined by a space, its backquotes taken out" do
+    text = "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nL\n** Main success scenario\n1. x\n"
+    assert {:ok, %{"actor" => "Record keeper", "scope" => "The recs files"}, _} = form("UC", text)
+  end
+
+  test "no line of a block is read as a part" do
+    text = "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
+    assert {:ok, _, [%{"key" => "1"}]} = form("UC", text)
+  end
+end
+```
+
+and in `RecsDb.RecordInFileTest`:
+
+```elixir
+  test "a use case in a file is sent with the fields and parts read out of its text" do
+    {:ok, r} =
+      read("* ?uc Renew a loan\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Main success scenario\n1. The borrower renews.\n")
+
+    assert r["fields"] == %{"actor" => "Borrower", "scope" => "The library", "level" => "User goal"}
+    assert r["parts"] == [%{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}]
+  end
+```
+
+**Step 2:** Run: `mix test test/recs_db/record_text_test.exs test/recs_db/record_in_file_test.exs` — Expected: FAIL (6 tests).
+
+**Step 3:** Add to `RecsDb.RecordText`. Here and in Tasks 66–69, every `form/3` clause stays beside the others, the default last, with the module attributes above them and the helpers below them, so the compiler sees the clauses grouped:
+
+```elixir
+  @uc_fields [{"Primary actor", "actor"}, {"Scope", "scope"}, {"Level", "level"}, {"Precondition", "precondition"},
+              {"Trigger", "trigger"}, {"Minimal guarantee", "minimal_guarantee"}, {"Success guarantee", "success_guarantee"}]
+  @uc_lines %{
+    "Stakeholders and interests" => [:interest],
+    "Main success scenario" => [:step],
+    "Extensions" => [:step, :extension],
+    "Technology and data variations" => [:variation]
+  }
+  @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
+  @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/
+  @interest ~r/^- (i\d+)\. (.+?) – (.*)$/u
+  @variation ~r/^var (\d+[a-z]*'*)\. (.*)$/
+
+  def form("UC", lines, _cites) do
+    with {:ok, sections} <- h2_sections(lines),
+         {:ok, parts} <- uc_parts(sections) do
+      fields =
+        Enum.flat_map(@uc_fields, fn {heading, field} ->
+          case Enum.find(sections, &(&1.name == heading)) do
+            nil -> []
+            s -> [{field, s.body |> Enum.map(&elem(&1, 0)) |> Enum.reject(&(String.trim(&1) == "")) |> Enum.map_join(" ", &String.trim/1) |> String.replace("`", "")}]
+          end
+        end)
+        |> Map.new()
+
+      {:ok, fields, parts}
+    end
+  end
+
+  def h2_sections(lines) do
+    spans = spans(lines)
+
+    lines
+    |> Enum.with_index()
+    |> Enum.reduce_while({:ok, []}, fn {line, i}, {:ok, acc} ->
+      block = in_block?(spans, i)
+
+      cond do
+        String.starts_with?(line, "** ") and not block ->
+          {:cont, {:ok, [%{name: String.trim(String.slice(line, 3..-1//1)), at: i, body: []} | acc]}}
+
+        acc == [] ->
+          {:cont, {:ok, acc}}
+
+        true ->
+          [s | rest] = acc
+          {:cont, {:ok, [%{s | body: [{line, i, block} | s.body]} | rest]}}
+      end
+    end)
+    |> case do
+      {:ok, acc} -> {:ok, acc |> Enum.reverse() |> Enum.map(&%{&1 | body: Enum.reverse(&1.body)})}
+      error -> error
+    end
+  end
+
+  defp spans(lines) do
+    case block_spans(lines) do
+      {:ok, s} -> s
+      {:unclosed, i} -> [{i, length(lines) - 1}]
+    end
+  end
+
+  defp uc_parts(sections) do
+    sections
+    |> Enum.filter(&Map.has_key?(@uc_lines, &1.name))
+    |> Enum.flat_map(fn s -> for {line, i, false} <- s.body, String.trim(line) != "", do: {line, i, @uc_lines[s.name]} end)
+    |> Enum.reduce_while({:ok, []}, fn {line, _i, kinds}, {:ok, acc} ->
+      case Enum.find_value(kinds, &uc_line(&1, line)) do
+        nil -> {:cont, {:ok, acc}}
+        part -> {:cont, {:ok, acc ++ [part]}}
+      end
+    end)
+  end
+
+  defp uc_line(:step, line) do
+    case Regex.run(@step, line) do
+      [_, k, t] -> %{"kind" => "Step", "key" => k, "text" => t}
+      nil -> nil
+    end
+  end
+
+  defp uc_line(:extension, line) do
+    case Regex.run(@extension, line) do
+      [_, k, t] -> %{"kind" => "Extension", "key" => k, "text" => String.replace_suffix(t, ":", "")}
+      nil -> nil
+    end
+  end
+
+  defp uc_line(:interest, line) do
+    case Regex.run(@interest, line) do
+      [_, k, s, t] -> %{"kind" => "Interest", "key" => k, "stakeholder" => s, "text" => t}
+      nil -> nil
+    end
+  end
+
+  defp uc_line(:variation, line) do
+    case Regex.run(@variation, line) do
+      [_, k, t] -> %{"kind" => "Variation", "key" => "var " <> k, "text" => t}
+      nil -> nil
+    end
+  end
+```
+
+The executor adds the citation line `IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines` above `form("UC", …)`.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 6, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/record_text.ex recs_db/test/recs_db/record_text_test.exs recs_db/test/recs_db/record_in_file_test.exs
+git commit -F - <<'EOF'
+Read a use case's fields and parts out of its text
+
+IO-20261205-t426: A use case's text gives its fields and parts by its
+section headings and the keys of its lines. recs-db sends them with
+the text, as IO-20261205-5j1p says.
+EOF
+```
+
+### Task 66: Refuse a use case whose text is not in its form
+
+**Records:** `IO-20261205-t426` (refuses a use case with no "Primary actor", "Scope", "Level" or "Main success scenario"; a section of a name it does not read, or one section twice; a line of "Main success scenario", "Extensions", "Stakeholders and interests" or "Technology and data variations" that is none of the lines that section holds; pointing at the line; `uc-text = 1*section`); `IO-20261205-5j1p` (each refusal pointed at its place in the file).
+
+**Files:** Modify `recs_db/lib/recs_db/record_text.ex`, `recs_db/test/recs_db/record_text_test.exs`, `recs_db/test/recs_db/record_in_file_test.exs`.
+
+**Step 1: Write the failing tests** (append to `RecsDb.RecordTextTest`)
+
+```elixir
+  test "a use case with no Primary actor, Scope, Level or Main success scenario is refused" do
+    assert {:error, 0, "this use case has no Level"} = form("UC", "** Primary actor\nA\n** Scope\nS\n** Main success scenario\n1. x\n")
+  end
+
+  test "a section of a name a use case does not have is refused at its heading" do
+    assert {:error, 6, "Notes is no section of a use case"} =
+             form("UC", "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n")
+  end
+
+  test "a section written twice is refused at the second" do
+    assert {:error, 4, "Scope is written twice"} =
+             form("UC", "** Primary actor\nA\n** Scope\nS\n** Scope\nT\n** Level\nL\n** Main success scenario\n1. x\n")
+  end
+
+  test "a line of the main success scenario that is no step is refused at its line" do
+    assert {:error, 7, "this line is none of the lines its section holds"} =
+             form("UC", "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\nThe agent drafts.\n")
+  end
+
+  test "a line before the first section is refused" do
+    assert {:error, 0, "this line is in no section"} =
+             form("UC", "Intro.\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n")
+  end
+```
+
+and in `RecsDb.RecordInFileTest`:
+
+```elixir
+  test "a refusal of the text's form points at its line in the file" do
+    assert refused("* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n") ==
+             "f.org:11: Notes is no section of a use case"
+  end
+```
+
+**Step 2:** Run both files — Expected: FAIL (6 tests).
+
+**Step 3:** In `h2_sections/1`, before `acc == [] -> {:cont, {:ok, acc}}`, add:
+
+```elixir
+        acc == [] and String.trim(line) != "" ->
+          {:halt, {:error, i, "this line is in no section"}}
+```
+
+In `uc_parts/1`, the `nil` branch becomes `nil -> {:halt, {:error, i, "this line is none of the lines its section holds"}}` (bind `i` in the head). In `form("UC", …)`, between `h2_sections` and `uc_parts`:
+
+```elixir
+         :ok <- uc_names(sections),
+         :ok <- uc_required(sections),
+```
+
+```elixir
+  @uc_sections Enum.map(@uc_fields, &elem(&1, 0)) ++
+                 ["Stakeholders and interests", "Main success scenario", "Extensions", "Technology and data variations", "Business rules"]
+
+  defp uc_names(sections) do
+    case named_once(sections, @uc_sections, "a use case") do
+      nil -> :ok
+      error -> error
+    end
+  end
+
+  def named_once(sections, names, what) do
+    sections
+    |> Enum.with_index()
+    |> Enum.find_value(fn {s, i} ->
+      cond do
+        s.name not in names -> {:error, s.at, "#{s.name} is no section of #{what}"}
+        Enum.any?(Enum.take(sections, i), &(&1.name == s.name)) -> {:error, s.at, "#{s.name} is written twice"}
+        true -> nil
+      end
+    end)
+  end
+
+  defp uc_required(sections) do
+    case Enum.find(["Primary actor", "Scope", "Level", "Main success scenario"], fn n -> not Enum.any?(sections, &(&1.name == n)) end) do
+      nil -> :ok
+      missing -> {:error, 0, "this use case has no #{missing}"}
+    end
+  end
+```
+
+**Step 4:** Run: `mix test` — Expected: previous count + 6, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/record_text.ex recs_db/test/recs_db/record_text_test.exs recs_db/test/recs_db/record_in_file_test.exs
+git commit -F - <<'EOF'
+Refuse a use case whose text is not in its form
+
+IO-20261205-t426: recs-db refuses a use case missing a section it
+needs, with a section of another name or twice, or with a line its
+section does not hold, pointing at the line.
+EOF
+```
+
+### Task 67: Read a business rule's examples out of its text
+
+**Records:** `IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples` (each Example: its key its number, its text from "The one where" to its last line; no fields; refuses a text that does not open with "Rule: ", or two examples of one number, pointing at the line; no line of a block read).
+
+**Files:** Modify `recs_db/lib/recs_db/record_text.ex`, `recs_db/test/recs_db/record_text_test.exs`.
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  @br "Rule: Each term belongs to exactly one bounded context.\n\n1. The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\"\n"
+
+  test "a business rule's examples are its parts, from The one where to their last line" do
+    assert {:ok, %{}, [%{"kind" => "Example", "key" => "1", "text" => text}]} = form("BR", @br)
+
+    assert text ==
+             "The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\""
+  end
+
+  test "a business rule whose text does not open with Rule is refused at its first line" do
+    assert {:error, 0, "a business rule's text opens with \"Rule: \""} = form("BR", "Each term belongs.\n")
+  end
+
+  test "two examples of one number are refused at the second" do
+    assert {:error, 5, "example 1 is numbered twice"} = form("BR", "Rule: R.\n\n1. The one where a\nx\n\n1. The one where b\ny\n")
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL (3 tests).
+
+**Step 3:** Add before the `form/3` default:
+
+```elixir
+  def form("BR", ["Rule: " <> _ | rest] = lines, _cites) do
+    spans = spans(lines)
+
+    rest
+    |> Enum.with_index(1)
+    |> Enum.chunk_while(
+      [],
+      fn {line, i}, acc ->
+        if String.trim(line) == "" and not in_block?(spans, i),
+          do: {:cont, Enum.reverse(acc), []},
+          else: {:cont, [{line, i} | acc]}
+      end,
+      fn acc -> {:cont, Enum.reverse(acc), []} end
+    )
+    |> Enum.reject(&(&1 == []))
+    |> Enum.reduce_while({:ok, []}, fn [{first, i} | more], {:ok, acc} ->
+      case Regex.run(~r/^(\d+)\. (The one where .*)$/, first) do
+        [_, key, head] ->
+          if Enum.any?(acc, &(&1["key"] == key)),
+            do: {:halt, {:error, i, "example #{key} is numbered twice"}},
+            else: {:cont, {:ok, acc ++ [%{"kind" => "Example", "key" => key, "text" => Enum.join([head | Enum.map(more, &elem(&1, 0))], "\n")}]}}
+
+        nil ->
+          {:cont, {:ok, acc}}
+      end
+    end)
+    |> case do
+      {:ok, parts} -> {:ok, %{}, parts}
+      error -> error
+    end
+  end
+
+  def form("BR", _lines, _cites), do: {:error, 0, "a business rule's text opens with \"Rule: \""}
+```
+
+The executor adds the citation line `IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples` above it.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 3, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/record_text.ex recs_db/test/recs_db/record_text_test.exs
+git commit -F - <<'EOF'
+Read a business rule's examples out of its text
+
+IO-20261205-b6ym: A business rule's text opens with its rule and
+numbers its examples. Each example is a part; a text with no rule, or
+two examples of one number, is refused.
+EOF
+```
+
+### Task 68: Read an architectural decision's sections out of its text
+
+**Records:** `IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order` (each Section, its key the heading's word, its text the body; refuses a section missing, out of order, written twice, or of another name; pointing at the line).
+
+**Files:** Modify `recs_db/lib/recs_db/record_text.ex`, `recs_db/test/recs_db/record_text_test.exs`.
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  @adr "** Context\nOne shared queue lets one provider's outage hold up every other provider's retries.\n** Decision\nWe will retry each provider's failed jobs from one queue of its own.\n** Consequences\nA provider's outage holds up only its own retries.\n"
+
+  test "an architectural decision's three sections are its parts, keyed by their heading's word" do
+    assert {:ok, %{}, parts} = form("ADR", @adr)
+
+    assert parts == [
+             %{"kind" => "Section", "key" => "Context", "text" => "One shared queue lets one provider's outage hold up every other provider's retries."},
+             %{"kind" => "Section", "key" => "Decision", "text" => "We will retry each provider's failed jobs from one queue of its own."},
+             %{"kind" => "Section", "key" => "Consequences", "text" => "A provider's outage holds up only its own retries."}
+           ]
+  end
+
+  test "a section missing is refused" do
+    assert {:error, 0, "this architectural decision has no Decision"} = form("ADR", "** Context\nx\n** Consequences\ny\n")
+  end
+
+  test "sections out of order are refused at the first out of place" do
+    assert {:error, 0, "Decision is out of order: Context, Decision, Consequences"} =
+             form("ADR", "** Decision\nx\n** Context\ny\n** Consequences\nz\n")
+  end
+
+  test "a section of another name is refused at its heading" do
+    assert {:error, 2, "Options is no section of an architectural decision"} =
+             form("ADR", "** Context\nx\n** Options\ny\n** Decision\nz\n** Consequences\nw\n")
+  end
+
+  test "an architectural decision's section written twice is refused at the second" do
+    assert {:error, 2, "Context is written twice"} = form("ADR", "** Context\nx\n** Context\ny\n** Decision\nz\n** Consequences\nw\n")
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL (5 tests).
+
+**Step 3:** Add before the `form/3` default:
+
+```elixir
+  @adr ["Context", "Decision", "Consequences"]
+
+  def form("ADR", lines, _cites) do
+    with {:ok, sections} <- h2_sections(lines),
+         nil <- named_once(sections, @adr, "an architectural decision") do
+      names = Enum.map(sections, & &1.name)
+
+      cond do
+        names == @adr ->
+          {:ok, %{}, Enum.map(sections, &%{"kind" => "Section", "key" => &1.name, "text" => body_text(&1.body)})}
+
+        missing = Enum.find(@adr, &(&1 not in names)) ->
+          {:error, 0, "this architectural decision has no #{missing}"}
+
+        true ->
+          {s, _} = Enum.find(Enum.zip(sections, @adr), fn {s, n} -> s.name != n end)
+          {:error, s.at, "#{s.name} is out of order: Context, Decision, Consequences"}
+      end
+    end
+  end
+
+  defp body_text(body) do
+    body
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.drop_while(&(String.trim(&1) == ""))
+    |> Enum.reverse()
+    |> Enum.drop_while(&(String.trim(&1) == ""))
+    |> Enum.reverse()
+    |> Enum.join("\n")
+  end
+```
+
+The executor adds the citation line `IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order` above it.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 5, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/record_text.ex recs_db/test/recs_db/record_text_test.exs
+git commit -F - <<'EOF'
+Read an architectural decision's sections out of its text
+
+IO-20261205-nka4: An architectural decision's text holds its context,
+decision and consequences, in that order. Each is a part; one
+missing, out of order, twice or of another name is refused.
+EOF
+```
+
+### Task 69: Read a data description's invariants out of its Lean block
+
+**Records:** `IO-20261203-t2t9: A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered` (each Violation: its key the field's name, v and a number, its text the docstring; no fields; recs-db reads the block's import lines and invariants and nothing else of the Lean; refuses a text with anything outside its one lean block, imports and IMPORTS edges that do not name the same records, or invariants not numbered 1, 2, 3… in order; pointing at the line); `IO-20261203-tjhx` (where the text form of the record's category reads inside a block).
+
+**Files:** Modify `recs_db/lib/recs_db/record_text.ex`, `recs_db/test/recs_db/record_text_test.exs`.
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  @dd "#+begin_src lean\nimport «?identifier»\n\n/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\nstructure Retirement where\n  /-- The identifier of the record to retire. -/\n  record : Identifier\n  /-- Why the proposal retires the record. -/\n  reason : String\n  /-- The reason is not empty. -/\n  v1 : reason ≠ \"\"\n#+end_src\n"
+  @imports [%{"to" => "?identifier", "rel" => "IMPORTS"}]
+
+  test "a data description's invariants are its parts, each keyed by its field" do
+    assert {:ok, %{}, [%{"kind" => "Violation", "key" => "v1", "text" => "The reason is not empty."}]} = form("DD", @dd, @imports)
+  end
+
+  test "a data description with anything outside its lean block is refused at that line" do
+    assert {:error, 0, "a data description's text holds nothing outside its lean block"} = form("DD", "Retirement.\n" <> @dd, @imports)
+  end
+
+  test "imports that do not name the records its IMPORTS edges name are refused at the block's begin line" do
+    assert {:error, 0, "the imports and the IMPORTS edges do not name the same records"} = form("DD", @dd, [])
+  end
+
+  test "invariants not numbered 1, 2, 3 in order are refused at the first out of order" do
+    assert {:error, 10, "v2 is not numbered v1"} = form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL (4 tests).
+
+**Step 3:** Add before the `form/3` default:
+
+```elixir
+  def form("DD", lines, cites) do
+    spans = spans(lines)
+    outside = for {line, i} <- Enum.with_index(lines), not in_block?(spans, i), String.trim(line) != "", do: i
+
+    case {spans, outside} do
+      {[{b, e}], []} ->
+        if String.downcase(String.trim(Enum.at(lines, b))) == "#+begin_src lean",
+          do: lean(Enum.slice(lines, (b + 1)..(e - 1)//1), b, cites),
+          else: {:error, b, "a data description's text is one lean block"}
+
+      {[], _} ->
+        {:error, 0, "a data description's text is one lean block"}
+
+      {[_, {b2, _} | _], _} ->
+        {:error, b2, "a data description's text is one lean block"}
+
+      {_, [i | _]} ->
+        {:error, i, "a data description's text holds nothing outside its lean block"}
+    end
+  end
+
+  defp lean(inner, b, cites) do
+    indexed = Enum.with_index(inner, b + 1)
+    imports = for {line, _} <- indexed, [_, n] <- [Regex.run(~r/^import «(.+)»$/u, line)], do: n
+    imported = for c <- cites, c["rel"] == "IMPORTS", do: c["to"]
+
+    invariants =
+      for {{doc, _}, {line, i}} <- Enum.zip(indexed, Enum.drop(indexed, 1)),
+          [_, text] <- [Regex.run(~r/^  \/-- (.*) -\/$/u, doc)],
+          [_, n] <- [Regex.run(~r/^  v(\d+) : /, line)],
+          do: {n, text, i}
+
+    cond do
+      Enum.sort(imports) != Enum.sort(imported) ->
+        {:error, b, "the imports and the IMPORTS edges do not name the same records"}
+
+      bad = Enum.find(Enum.with_index(invariants, 1), fn {{n, _, _}, k} -> n != Integer.to_string(k) end) ->
+        {{n, _, i}, k} = bad
+        {:error, i, "v#{n} is not numbered v#{k}"}
+
+      true ->
+        {:ok, %{}, for({n, text, _} <- invariants, do: %{"kind" => "Violation", "key" => "v" <> n, "text" => text})}
+    end
+  end
+```
+
+The executor adds the citation line `IO-20261203-t2t9: A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered` above it.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 4, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/record_text.ex recs_db/test/recs_db/record_text_test.exs
+git commit -F - <<'EOF'
+Read a data description's invariants out of its Lean block
+
+IO-20261203-t2t9: each invariant is a part; a text with anything
+outside its one lean block, imports its IMPORTS edges do not name, or
+invariants out of their order is refused.
+EOF
+```
+
+### Task 70: Read a proposal file: its title, its records and its retirements
+
+**Records:** `IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves` (the grammar; keyword names read in any case, the word Retire as written; sends the title, each record and each retirement in the order the file holds them; refuses the whole file, and sends nothing, where it has no title, a keyword it does not read, a proposal keyword already, a record headed by an identifier, or a retirement with no reason; pointing at the line; the examples "once the service has answered" and "a file sent twice, refused"); `IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves` (its first example, the same proposal as sent); `IO-20261205-5j1p` (two records under one handle, a handle that heads no record).
+
+**Files:**
+- Create: `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/test/recs_db/proposal_file_test.exs`
+- Create: `recs_db/test/fixtures/define-a-quote`, `recs_db/test/fixtures/sent-twice`
+
+`recs_db/test/fixtures/define-a-quote` is `IO-20261205-825k`'s first example as the writer leaves it, before the service answers (without its `#+PROPOSAL:` and `:IDENTIFIER:` lines), ending in a line break:
+
+```org
+#+TITLE: Define a quote
+
+* ?quote Quote
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: EX-2
+:END:
+The price offered for a set of line items, valid until its expiry date.
+
+* Retire EX-4 Use pub/sub for job notifications
+Job notifications are sent by email,
+and no broker carries them.
+```
+
+`recs_db/test/fixtures/sent-twice` is its second example, as the record gives it:
+
+```org
+#+TITLE: Renew loans for a fixed period
+#+PROPOSAL: TRF-9
+
+* ?renew Renew a loan
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: EX-3
+:END:
+```
+
+**Step 1: Write the failing tests**
+
+```elixir
+defmodule RecsDb.ProposalFileTest do
+  use ExUnit.Case, async: true
+
+  alias RecsDb.ProposalFile
+
+  defp file(text) do
+    path = Path.join(System.tmp_dir!(), "proposal-#{System.unique_integer([:positive])}")
+    File.write!(path, text)
+    path
+  end
+
+  test "a proposal file is read as the propose payload: its title, each record and each retirement, in order" do
+    assert {:ok, %{payload: payload}} = ProposalFile.read("test/fixtures/define-a-quote")
+
+    assert payload == %{
+             "op" => "propose",
+             "title" => "Define a quote",
+             "records" => [
+               %{"handle" => "?quote", "kind" => "UL", "title" => "Quote",
+                 "text" => "The price offered for a set of line items, valid until its expiry date.\n",
+                 "fields" => %{}, "parts" => [], "cites" => [%{"to" => "EX-2", "rel" => "BELONGS_TO"}], "supersedes" => []}
+             ],
+             "retires" => [%{"id" => "EX-4", "reason" => "Job notifications are sent by email,\nand no broker carries them.\n"}],
+             "moves" => []
+           }
+  end
+
+  test "each retired record's title is given for checking, and each heading's line" do
+    assert {:ok, %{titles: titles, headings: headings}} = ProposalFile.read("test/fixtures/define-a-quote")
+    assert titles == [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 10}]
+    assert headings == %{"?quote" => 3, "EX-4" => 10}
+  end
+
+  test "a file with no title is refused at its first line" do
+    p = file("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
+    assert {:error, "#{p}:1: this file has no #+TITLE"} == ProposalFile.read(p)
+  end
+
+  test "a keyword the file does not read is refused at its line" do
+    p = file("#+AUTHOR: Ola\n#+TITLE: T\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
+    assert {:error, "#{p}:1: AUTHOR is no keyword this file reads"} == ProposalFile.read(p)
+  end
+
+  test "a file that carries a proposal keyword was sent already, and is refused at that line" do
+    assert {:error, "test/fixtures/sent-twice:2: this file was sent already, as TRF-9; a change to TRF-9 goes in a revision file"} ==
+             ProposalFile.read("test/fixtures/sent-twice")
+  end
+
+  test "a record headed by an identifier is refused at its heading" do
+    p = file("#+TITLE: T\n\n* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
+    assert {:error, "#{p}:3: a record of a proposal file is headed by a handle"} == ProposalFile.read(p)
+  end
+
+  test "a retirement with no reason is refused at its heading" do
+    p = file("#+TITLE: T\n\n* Retire EX-4 Use pub/sub for job notifications\n\n")
+    assert {:error, "#{p}:3: the retirement of EX-4 gives no reason"} == ProposalFile.read(p)
+  end
+
+  test "a handle that heads no record of the file is refused" do
+    p = file("#+TITLE: T\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nx\n")
+    assert {:error, "#{p}:6: ?quote heads no record of this file"} == ProposalFile.read(p)
+  end
+end
+```
+
+**Step 2:** Run: `mix test test/recs_db/proposal_file_test.exs` — Expected: FAIL, `RecsDb.ProposalFile.read/1 is undefined`.
+
+**Step 3:**
+
+```elixir
+defmodule RecsDb.ProposalFile do
+  alias RecsDb.RecordInFile
+
+  def read(path) do
+    with {:ok, lines} <- lines(path),
+         {:ok, preamble, chunks} <- RecordInFile.split(lines, path),
+         {:ok, keywords} <- keywords(preamble, ~w(TITLE PROPOSAL), path),
+         :ok <- not_sent(keywords, path),
+         {:ok, title} <- title(keywords, path),
+         {:ok, items} <- items(chunks, path, :propose),
+         :ok <- RecordInFile.check_handles(for({:record, r} <- items, do: r), path) do
+      {:ok, read_of(%{"op" => "propose", "title" => title}, items)}
+    end
+  end
+
+  defp lines(path) do
+    case File.read(path) do
+      {:ok, contents} -> {:ok, String.split(contents, "\n")}
+      {:error, reason} -> {:error, "cannot read #{path}: #{:file.format_error(reason)}"}
+    end
+  end
+
+  defp keywords(preamble, allowed, path) do
+    Enum.reduce_while(preamble, {:ok, %{}}, fn {line, i}, {:ok, acc} ->
+      case Regex.run(~r/^#\+([A-Za-z_]+):\s?(.*)$/, line) do
+        [_, name, value] ->
+          name = String.upcase(name)
+
+          if name in allowed,
+            do: {:cont, {:ok, Map.put(acc, name, %{value: String.trim(value), line: i + 1})}},
+            else: {:halt, {:error, "#{path}:#{i + 1}: #{name} is no keyword this file reads"}}
+
+        nil ->
+          if String.trim(line) == "",
+            do: {:cont, {:ok, acc}},
+            else: {:halt, {:error, "#{path}:#{i + 1}: this line is no keyword"}}
+      end
+    end)
+  end
+
+  defp not_sent(%{"PROPOSAL" => %{value: p, line: line}}, path),
+    do: {:error, "#{path}:#{line}: this file was sent already, as #{p}; a change to #{p} goes in a revision file"}
+
+  defp not_sent(_, _), do: :ok
+
+  defp title(%{"TITLE" => %{value: t}}, _path) when t != "", do: {:ok, t}
+  defp title(_, path), do: {:error, "#{path}:1: this file has no #+TITLE"}
+
+  defp items(chunks, path, op) do
+    Enum.reduce_while(chunks, {:ok, []}, fn chunk, {:ok, acc} ->
+      case item(chunk, path, op) do
+        {:ok, item} -> {:cont, {:ok, acc ++ [item]}}
+        error -> {:halt, error}
+      end
+    end)
+  end
+
+  defp item(%{heading: "* Retire " <> rest} = c, path, _op), do: retirement(c, rest, path)
+
+  defp item(c, path, op) do
+    with {:ok, r} <- RecordInFile.read(c, path) do
+      if op == :propose and not RecordInFile.handle?(r.name),
+        do: {:error, "#{path}:#{r.line}: a record of a proposal file is headed by a handle"},
+        else: {:ok, {:record, r}}
+    end
+  end
+
+  defp retirement(%{at: at, lines: lines}, rest, path) do
+    [id | title] = String.split(rest, " ", parts: 2)
+
+    reason =
+      lines
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.reverse()
+      |> Enum.drop_while(&(String.trim(&1) == ""))
+      |> Enum.reverse()
+
+    if reason == [],
+      do: {:error, "#{path}:#{at + 1}: the retirement of #{id} gives no reason"},
+      else: {:ok, {:retire, %{id: id, name: id, title: List.first(title, ""), reason: Enum.join(reason, "\n") <> "\n", line: at + 1}}}
+  end
+
+  defp read_of(base, items) do
+    %{
+      payload:
+        Map.merge(base, %{
+          "records" => for({:record, r} <- items, do: RecordInFile.payload(r)),
+          "retires" => for({:retire, r} <- items, do: %{"id" => r.id, "reason" => r.reason}),
+          "moves" => []
+        }),
+      titles: for({kind, r} <- items, kind in [:retire, :move], do: %{id: r.id, title: r.title, line: r.line}),
+      headings: Map.new(for({kind, r} <- items, kind in [:record, :retire], do: {r.name, r.line}))
+    }
+  end
+end
+```
+
+The executor adds the citation line `IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves` above `read/1`.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 8, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/proposal_file.ex recs_db/test/recs_db/proposal_file_test.exs recs_db/test/fixtures/define-a-quote recs_db/test/fixtures/sent-twice
+git commit -F - <<'EOF'
+Read a proposal file: its title, its records and its retirements
+
+IO-20261205-825k: A proposal file holds the proposal's title, each
+record it proposes under a handle and each retirement with its
+reason; it reads as the payload of IO-20261205-1dbe, or is refused
+whole, pointing at the line.
+EOF
+```
+
+### Task 71: Read the edges a proposal moves from its Move headings
+
+This task takes the proposal-file half of Task 53.
+
+**Records:** `IO-20261205-825k` (the `move` rule: under the name of each edge's kind, BELONGS_TO, CITES, USES, CALLS or IMPORTS, each edge as it stands, a citation naming the record the proposal supersedes, then "to" and the record of the file and the sections it moves to; sends each move in the order the file holds them; refuses a move under another edge name, or a move to a name that heads no record of the file; the example "a successor and an edge it moves"); `IO-20261205-5j1p` (`edge-name`, `citation`, `section`); `IO-20261205-1dbe` (the `moves` member: `record`, `edge`, `successor`, `sections` without their §).
+
+**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/test/recs_db/proposal_file_test.exs`; create `recs_db/test/fixtures/move-proposal`.
+
+`recs_db/test/fixtures/move-proposal` is `IO-20261205-825k`'s example "a successor and an edge it moves", with the text the record leaves out written in `IO-20261205-t426`'s form, ending in a line break:
+
+```org
+#+TITLE: Renew loans for a fixed period
+
+* ?renew Renew a loan
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: EX-3
+:END:
+** Primary actor
+Borrower
+** Scope
+The library
+** Level
+User goal
+** Main success scenario
+5. The library refuses a reserved book.
+
+* Move EX-5 Return a book
+:PROPERTIES:
+:CITES: EX-3 §4 from 2 to ?renew §5
+:END:
+```
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  defp moving(line), do: file(String.replace(File.read!("test/fixtures/move-proposal"), ":CITES: EX-3 §4 from 2 to ?renew §5", line))
+
+  test "a Move heading is sent as the moves of its record's edges" do
+    assert {:ok, %{payload: %{"moves" => moves}}} = ProposalFile.read("test/fixtures/move-proposal")
+
+    assert moves == [
+             %{"record" => "EX-5", "edge" => %{"to" => "EX-3", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
+               "successor" => "?renew", "sections" => ["5"]}
+           ]
+  end
+
+  test "several edges of one kind under one Move are each a move" do
+    assert {:ok, %{payload: %{"moves" => [a, b]}}} = ProposalFile.read(moving(":USES: EX-2 to ?renew; EX-4 to ?renew"))
+    assert {a["edge"], b["edge"]} == {%{"to" => "EX-2", "rel" => "USES"}, %{"to" => "EX-4", "rel" => "USES"}}
+    assert {a["sections"], b["sections"]} == {[], []}
+  end
+
+  test "a Move under an edge name it does not read is refused at the line" do
+    p = moving(":SUPERSEDES: EX-3 to ?renew")
+    assert {:error, "#{p}:19: SUPERSEDES is no edge a move moves"} == ProposalFile.read(p)
+  end
+
+  test "a Move to a name that heads no record of the file is refused at the line" do
+    p = moving(":CITES: EX-3 §4 from 2 to ?absent §5")
+    assert {:error, "#{p}:19: ?absent heads no record of this file"} == ProposalFile.read(p)
+  end
+
+  test "a moved record's title is given for checking" do
+    assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 17}]}} = ProposalFile.read("test/fixtures/move-proposal")
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL (5 tests).
+
+**Step 3:** In `ProposalFile`: add the clause `defp item(%{heading: "* Move " <> rest} = c, path, _op), do: move(c, rest, path)` after the `Retire` clause; in `read/1`, after `check_handles`, add `:ok <- moves_to(items, path, :propose)`; in `read_of/2`, `"moves" => for({:move, m} <- items, mv <- m.moves, do: Map.delete(mv, :line))`.
+
+```elixir
+  @moved ~w(BELONGS_TO CITES USES CALLS IMPORTS)
+
+  defp move(%{at: at, lines: lines}, rest, path) do
+    [id | title] = String.split(rest, " ", parts: 2)
+
+    lines
+    |> Enum.drop_while(fn {l, _} -> String.upcase(l) != ":PROPERTIES:" end)
+    |> Enum.drop(1)
+    |> Enum.take_while(fn {l, _} -> String.upcase(l) != ":END:" end)
+    |> Enum.reduce_while({:ok, []}, fn {line, i}, {:ok, acc} ->
+      with [_, name, value] <- Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line),
+           rel = String.upcase(name),
+           true <- rel in @moved || {:not_moved, rel},
+           {:ok, moves} <- moved(value, id, rel) do
+        {:cont, {:ok, acc ++ Enum.map(moves, &Map.put(&1, :line, i + 1))}}
+      else
+        {:not_moved, rel} -> {:halt, {:error, "#{path}:#{i + 1}: #{rel} is no edge a move moves"}}
+        _ -> {:halt, {:error, "#{path}:#{i + 1}: this line is no move of an edge"}}
+      end
+    end)
+    |> case do
+      {:ok, moves} -> {:ok, {:move, %{id: id, name: id, title: List.first(title, ""), line: at + 1, moves: moves}}}
+      error -> error
+    end
+  end
+
+  defp moved(value, record, rel) do
+    value
+    |> String.split("; ")
+    |> Enum.reduce_while({:ok, []}, fn one, {:ok, acc} ->
+      with [edge, to] <- String.split(one, " to ", parts: 2),
+           {:ok, e} <- RecordInFile.citation(edge),
+           {:ok, s} <- RecordInFile.citation(to),
+           false <- Map.has_key?(s, "from") do
+        {:cont, {:ok, acc ++ [%{"record" => record, "edge" => Map.put(e, "rel", rel), "successor" => s["to"], "sections" => Map.get(s, "sections", [])}]}}
+      else
+        _ -> {:halt, :error}
+      end
+    end)
+  end
+
+  defp moves_to(items, path, op) do
+    headed = for {:record, r} <- items, r["handle"], into: MapSet.new(), do: r["handle"]
+
+    bad =
+      for {:move, m} <- items, mv <- m.moves,
+          not (MapSet.member?(headed, mv["successor"]) or (op == :revise and RecordInFile.identifier?(mv["successor"]))),
+          do: mv
+
+    case bad do
+      [] -> :ok
+      [mv | _] -> {:error, "#{path}:#{mv.line}: #{mv["successor"]} heads no record of this file"}
+    end
+  end
+```
+
+**Step 4:** Run: `mix test` — Expected: previous count + 5, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/proposal_file.ex recs_db/test/recs_db/proposal_file_test.exs recs_db/test/fixtures/move-proposal
+git commit -F - <<'EOF'
+Read the edges a proposal moves from its Move headings
+
+IO-20261205-825k: each edge a proposal moves, under its kind, as it
+stands, to the record of the file and the sections it moves to;
+sent as the moves IO-20261205-1dbe gives.
+EOF
+```
+
+### Task 72: Check each retired and moved record's title against the records database
+
+**Records:** `IO-20261205-825k` (refuses the whole file, and sends nothing, where a retirement or a move has a title that is not the one the records database holds for its identifier, pointing at the line; the writer writes those titles as the records database holds them, for the person who reads the file).
+
+**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/test/recs_db/proposal_file_test.exs`.
+
+`check_titles(titles, path, lookup)` takes the `titles` a read gives and a function from an identifier to `{:ok, title}`, `:none` (the records database holds no such record) or `{:failed, answer}` (the service did not answer it); the CLI builds the function over `GET /records/ID` (Task 34).
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  @titles [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 10}]
+
+  test "a title the records database holds passes" do
+    assert :ok = ProposalFile.check_titles(@titles, "f.org", fn "EX-4" -> {:ok, "Use pub/sub for job notifications"} end)
+  end
+
+  test "a title the records database does not hold for its identifier is refused at its heading" do
+    assert {:error, "f.org:10: the records database holds EX-4 as Serve over HTTP"} =
+             ProposalFile.check_titles(@titles, "f.org", fn "EX-4" -> {:ok, "Serve over HTTP"} end)
+  end
+
+  test "an identifier the records database does not hold is refused at its heading" do
+    assert {:error, "f.org:10: the records database holds no EX-4"} = ProposalFile.check_titles(@titles, "f.org", fn _ -> :none end)
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL, `check_titles/3 is undefined`.
+
+**Step 3:**
+
+```elixir
+  def check_titles(titles, path, lookup) do
+    Enum.reduce_while(titles, :ok, fn %{id: id, title: title, line: line}, :ok ->
+      case lookup.(id) do
+        {:ok, ^title} -> {:cont, :ok}
+        {:ok, held} -> {:halt, {:error, "#{path}:#{line}: the records database holds #{id} as #{held}"}}
+        :none -> {:halt, {:error, "#{path}:#{line}: the records database holds no #{id}"}}
+        {:failed, _} = failed -> {:halt, failed}
+      end
+    end)
+  end
+```
+
+**Step 4:** Run: `mix test` — Expected: previous count + 3, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/proposal_file.ex recs_db/test/recs_db/proposal_file_test.exs
+git commit -F - <<'EOF'
+Check each retired and moved record's title before sending
+
+IO-20261205-825k: a retirement or a move whose title is not the one
+the records database holds for its identifier is refused, and
+nothing is sent.
+EOF
+```
+
+### Task 34: propose, supersede and check form from a proposal file
+
+**Records:** `IO-20261205-825k` (recs-db sends the title, each record, each retirement and each move, in the order the file holds them; refuses the whole file, and sends nothing, pointing at the line); `IO-20261205-1dbe` (the body of the POST to `/changes`, `dry_run` true for a check); `IO-20261204-gcr3: The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle`; `ADR-20261204-3ayh §Decision: Send each record change as its smallest unique representation`; `UC-20261205-1hf3 §6: Create a proposal`, which calls `UC-20261205-yjez §1, §2: Send a proposal`.
+
+**Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
+
+**Step 1: Write the failing tests** — delete "propose sends the records in a file as one record change", "supersede refuses a record that names nothing it supersedes, before sending" and "check form sends the change as a dry run", and add:
+
+```elixir
+  @ex4 {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Use pub/sub for job notifications"}}}}
+
+  defp copy(fixture) do
+    path = Path.join(System.tmp_dir!(), "#{fixture}-#{System.unique_integer([:positive])}")
+    File.cp!(Path.join("test/fixtures", fixture), path)
+    path
+  end
+
+  test "propose sends the proposal file as one propose operation and prints its name and version" do
+    path = copy("define-a-quote")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+    {0, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}]))
+    assert out == "TRF-7: Define a quote proposed at V\n"
+
+    assert_received {:request, :post, "/changes",
+                     %{"op" => "propose", "title" => "Define a quote", "dry_run" => false,
+                       "records" => [%{"handle" => "?quote"}], "retires" => [%{"id" => "EX-4"}], "moves" => []}}
+  end
+
+  test "a file recs-db refuses is not sent, and the refusal points at its line" do
+    path = copy("define-a-quote")
+    File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: F"))
+    assert {2, "#{path}:5: a record of KIND F is no longer drafted\n"} == CLI.run(["propose", path], fake([]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "a retired record whose title the records database does not hold is refused before sending" do
+    path = copy("define-a-quote")
+    held = {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Serve over HTTP"}}}}
+    assert {2, "#{path}:10: the records database holds EX-4 as Serve over HTTP\n"} == CLI.run(["propose", path], fake([held]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "supersede refuses a record that names nothing it supersedes, before sending" do
+    path = copy("define-a-quote")
+    assert {2, "#{path}:3: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "check form sends the proposal file as a dry run" do
+    path = copy("define-a-quote")
+    {0, out} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
+    assert out == "The change would be applied; nothing was written.\n"
+    assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}}
+  end
+```
+
+**Step 2:** Run: `mix test` — Expected: FAIL.
+
+**Step 3:** In `cli.ex`, replace the `propose`, `supersede` and `check form` commands (leave `revise` on `send_records/6` until Task 35):
+
+```elixir
+  defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
+    do: send_proposal_file(file, f, http, false, cmd == "supersede")
+
+  defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
+
+  defp send_proposal_file(file, f, http, dry_run, superseding) do
+    with {:ok, read} <- ProposalFile.read(file),
+         :ok <- names_what_it_supersedes(read, file, superseding),
+         :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
+      send_op(http, read.payload, f, dry_run, &proposed/1)
+    else
+      {:error, message} -> {2, message <> "\n"}
+      {:failed, other} -> failed(other)
+    end
+  end
+
+  defp names_what_it_supersedes(_read, _file, false), do: :ok
+
+  defp names_what_it_supersedes(read, file, true) do
+    case Enum.find(read.payload["records"], &(&1["supersedes"] == [])) do
+      nil -> :ok
+      r -> {:error, "#{file}:#{read.headings[r["handle"]]}: #{r["handle"]} names nothing it supersedes"}
+    end
+  end
+
+  defp lookup(http) do
+    fn id ->
+      case http.(:get, "/records/#{seg(id)}", nil) do
+        {:ok, 200, %{"record" => %{"title" => title}}} -> {:ok, title}
+        {:ok, 404, _} -> :none
+        other -> {:failed, other}
+      end
+    end
+  end
+```
+
+Add `alias RecsDb.ProposalFile` at the top. `@usage`: `propose FILE        a proposal file`, `supersede FILE      as propose; each record names what it supersedes`, `check form FILE     the proposal file propose would send, as a dry run`.
+
+The executor adds the citation lines `IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves` and `UC-20261205-yjez §1: Send a proposal` above `send_proposal_file/5`.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 2, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/cli_test.exs
+git commit -F - <<'EOF'
+Propose, supersede and check form from a proposal file
+
+IO-20261205-825k: recs-db sends the proposal file as the payload of
+IO-20261205-1dbe, or refuses it whole and sends nothing, pointing at
+the line. The proposal's text passes from the file to the service
+without the agent.
+EOF
+```
+
+### Task 73: Write the proposal's identifier and each record's identifier back into the proposal file
+
+**Records:** `IO-20261205-825k` (once the service answers, writes the proposal keyword under the title, and into each record's edges an IDENTIFIER, the identifier drawn for its handle, and changes nothing else in the file; the example "once the service has answered"); `IO-20261204-gcr3` (only a 200 without dry_run makes a proposal; on any other answer recs-db changes nothing in the file); `IO-20261203-tjhx` (no line of a block is a heading or an edge).
+
+**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/proposal_file_test.exs`, `recs_db/test/recs_db/cli_test.exs`.
+
+`write_pairs(path, proposal, ids)` writes `#+PROPOSAL: ` and `proposal` under the title, where `proposal` is not nil, and `:IDENTIFIER: ` and the drawn identifier as the last edge of each record whose handle `ids` holds.
+
+**Step 1: Write the failing tests**
+
+In `RecsDb.CLITest`:
+
+```elixir
+  test "propose writes the proposal keyword under the title and each record's identifier into its edges" do
+    path = copy("define-a-quote")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+    {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}]))
+
+    assert File.read!(path) ==
+             "#+TITLE: Define a quote\n#+PROPOSAL: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:IDENTIFIER: UL-36\n:END:\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
+  end
+
+  test "a refused proposal changes nothing in the file" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+    {1, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert File.read!(path) == File.read!("test/fixtures/define-a-quote")
+  end
+```
+
+In `RecsDb.ProposalFileTest`:
+
+```elixir
+  test "write_pairs writes nothing into a block or into a Move's edges" do
+    p = file("#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n")
+    assert :ok = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"})
+
+    assert File.read!(p) ==
+             "#+TITLE: T\n#+PROPOSAL: TRF-2\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:IDENTIFIER: UI-4\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n"
+  end
+```
+
+**Step 2:** Run: `mix test` — Expected: FAIL (3 tests).
+
+**Step 3:** In `ProposalFile`:
+
+```elixir
+  def write_pairs(path, proposal, ids) do
+    with {:ok, contents} <- File.read(path),
+         lines = String.split(contents, "\n"),
+         {:ok, spans} <- RecsDb.RecordText.block_spans(lines),
+         {out, _} = Enum.flat_map_reduce(Enum.with_index(lines), %{titled: proposal == nil, record: nil}, &pair_line(&1, &2, proposal, ids, spans)),
+         :ok <- File.write(path, Enum.join(out, "\n")) do
+      :ok
+    else
+      {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
+      {:unclosed, _} -> {:error, "cannot write #{path}: a block has no end line"}
+    end
+  end
+
+  defp pair_line({line, i}, st, proposal, ids, spans) do
+    block = RecsDb.RecordText.in_block?(spans, i)
+
+    cond do
+      block ->
+        {[line], st}
+
+      not st.titled and line =~ ~r/^#\+title:/i ->
+        {[line, "#+PROPOSAL: #{proposal}"], %{st | titled: true}}
+
+      String.starts_with?(line, "* ") ->
+        {[line], %{st | record: line |> String.split(" ") |> Enum.at(1)}}
+
+      String.upcase(line) == ":END:" and Map.has_key?(ids, st.record) ->
+        {[":IDENTIFIER: #{ids[st.record]}", line], %{st | record: nil}}
+
+      String.upcase(line) == ":END:" ->
+        {[line], %{st | record: nil}}
+
+      true ->
+        {[line], st}
+    end
+  end
+```
+
+In `cli.ex`, give `send_op/5` a sixth argument, `opts` (default `[]`), whose `:done` is called with each 200 answer that is not a dry run before it is printed:
+
+```elixir
+  defp send_op(http, op, f, dry_run, render, opts \\ []) do
+    done = Keyword.get(opts, :done, fn _ -> :ok end)
+
+    case http.(:post, "/changes", Map.put(op, "dry_run", dry_run)) do
+      {:ok, 200, %{"dry_run" => true} = answer} ->
+        {0, if(is_map_key(f, :json), do: JSON.encode!(answer) <> "\n", else: "The change would be applied; nothing was written.\n")}
+
+      {:ok, 200, answer} ->
+        out = if is_map_key(f, :json), do: JSON.encode!(answer) <> "\n", else: render.(answer)
+
+        case done.(answer) do
+          :ok -> {0, out}
+          {:error, message} -> {1, out <> message <> "\n"}
+        end
+
+      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals)}
+      {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
+      other -> failed(other)
+    end
+  end
+```
+
+and in `send_proposal_file/5`, `send_op(http, read.payload, f, dry_run, &proposed/1, done: &ProposalFile.write_pairs(file, &1["proposal"], &1["ids"] || %{}))`.
+
+The executor adds the citation line `IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves` above `write_pairs/3`.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 3, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/proposal_file.ex recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/proposal_file_test.exs recs_db/test/recs_db/cli_test.exs
+git commit -F - <<'EOF'
+Write the drawn identifiers back into the proposal file
+
+IO-20261205-825k: once the service answers, recs-db writes the
+proposal keyword under the title and an IDENTIFIER into each
+record's edges, and changes nothing else; a refused proposal leaves
+the file as it was, as IO-20261204-gcr3 says.
+EOF
+```
+
+### Task 74: Point a service refusal that names a handle or a retired record at its heading
+
+**Records:** `IO-20261205-825k` ("A refusal of the service that names a handle, or a retired record's identifier, recs-db points at the line of that record's heading"); `IO-20261204-gcr3` (409, each row an object of the rule's own columns); `UC-20261205-yjez §2b1: Send a proposal` (the agent tells the record keeper each rule that refused it and what it found).
+
+**Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
+
+**Step 1: Write the failing tests**
+
+```elixir
+  test "a refusal that names a retired record points at its heading's line" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record",
+                                "rows" => [%{"proposal" => "TRF-7", "retired" => "EX-4", "status" => "Retired"}]}]}
+    {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert out =~ "    proposal: TRF-7, retired: EX-4, status: Retired\n      #{path}:10\n"
+  end
+
+  test "a refusal that names a handle points at the line of its record's heading" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "cited_section_exists", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
+    {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert out =~ "    record: ?quote, referenced: EX-2\n      #{path}:3\n"
+  end
+```
+
+**Step 2:** Run — Expected: FAIL (2 tests).
+
+**Step 3:** `send_op/6` passes `Keyword.get(opts, :file)` and `Keyword.get(opts, :headings, %{})` to `refused/3`; `send_proposal_file/5` passes `file: file, headings: read.headings`:
+
+```elixir
+  defp refused(refusals, file \\ nil, headings \\ %{}) do
+    "The service refused the change:\n" <>
+      Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->
+        "  #{rule}\n" <>
+          Enum.map_join(rows, "", fn row ->
+            "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(v || "none")}" end) <> "\n" <>
+              Enum.map_join(Enum.sort(row), "", fn {_, v} ->
+                if is_binary(v) and Map.has_key?(headings, v), do: "      #{file}:#{headings[v]}\n", else: ""
+              end)
+          end)
+      end)
+  end
+```
+
+**Step 4:** Run: `mix test` — Expected: previous count + 2, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/cli_test.exs
+git commit -F - <<'EOF'
+Point a refusal at the heading of the record it names
+
+IO-20261205-825k: a refusal of the service that names a handle, or a
+retired record's identifier, is pointed at the line of that record's
+heading.
+EOF
+```
+
+### Task 75: Read a revision file
+
+This task takes the revision-file half of Task 53.
+
+**Records:** `IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes` (the grammar; revises; title, absent the title stays; a record headed by an identifier replaces, one headed by a handle is added; a retirement added or its reason reworded; a move replaces every move of that record's edges or is added, naming the record it moves to by identifier, or by handle where the file adds it; a removal; sends each in the order the file holds them; refuses no revises, a keyword it does not read, a removal with text under it, one identifier named twice, and the faults of a record in a file and of a proposal file; its three examples); `IO-20261205-825k` and `IO-20261205-5j1p` (the faults it names, read as "How the plan reads what the spoke leaves to the build" says); `ADR-20261204-3ayh §Consequences: Send each record change as its smallest unique representation` (a revision sends only what it changes).
+
+**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/test/recs_db/proposal_file_test.exs`; create `recs_db/test/fixtures/revision-replace`, `recs_db/test/fixtures/revision-retitle`, `recs_db/test/fixtures/move-revision`, each one of `IO-20261205-qk7r`'s three examples as the record gives it, in its order, ending in a line break:
+
+```org
+#+REVISES: TRF-7
+
+* EX-36 Quote
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: EX-2
+:END:
+The price offered for a set of line items, valid for thirty days.
+
+* Remove EX-4 Use pub/sub for job notifications
+```
+
+```org
+#+REVISES: TRF-7
+#+TITLE: Define a quote and stop the broker
+
+* Retire EX-4 Use pub/sub for job notifications
+Job notifications are sent by email.
+The broker is switched off on 1 March.
+```
+
+```org
+#+REVISES: TRF-9
+
+* Move EX-5 Return a book
+:PROPERTIES:
+:CITES: EX-3 §4 from 2 to EX-13 §6
+:END:
+```
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  test "a revision replaces a record by its identifier and removes a retirement, and keeps the title" do
+    assert {:ok, %{payload: payload}} = ProposalFile.read_revision("test/fixtures/revision-replace")
+
+    assert payload == %{
+             "op" => "revise",
+             "proposal" => "TRF-7",
+             "records" => [
+               %{"id" => "EX-36", "kind" => "UL", "title" => "Quote",
+                 "text" => "The price offered for a set of line items, valid for thirty days.\n",
+                 "fields" => %{}, "parts" => [], "cites" => [%{"to" => "EX-2", "rel" => "BELONGS_TO"}], "supersedes" => []}
+             ],
+             "retires" => [],
+             "moves" => [],
+             "remove" => ["EX-4"]
+           }
+  end
+
+  test "a revision gives a new title and rewords a retirement's reason" do
+    assert {:ok, %{payload: payload, titles: titles}} = ProposalFile.read_revision("test/fixtures/revision-retitle")
+    assert payload["title"] == "Define a quote and stop the broker"
+    assert payload["retires"] == [%{"id" => "EX-4", "reason" => "Job notifications are sent by email.\nThe broker is switched off on 1 March.\n"}]
+    assert titles == [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 4}]
+  end
+
+  test "a revision's Move names its successor by identifier" do
+    assert {:ok, %{payload: %{"proposal" => "TRF-9", "moves" => [move]}}} = ProposalFile.read_revision("test/fixtures/move-revision")
+    assert move == %{"record" => "EX-5", "edge" => %{"to" => "EX-3", "rel" => "CITES", "sections" => ["4"], "from" => "2"}, "successor" => "EX-13", "sections" => ["6"]}
+  end
+
+  test "a revision file with no revises is refused at its first line" do
+    p = file("#+TITLE: T\n\n* Remove EX-4\n")
+    assert {:error, "#{p}:1: this file has no #+REVISES"} == ProposalFile.read_revision(p)
+  end
+
+  test "a removal with text under it is refused at that line" do
+    p = file("#+REVISES: TRF-7\n\n* Remove EX-4 Use pub/sub for job notifications\nBecause.\n")
+    assert {:error, "#{p}:4: a removal has no text under it"} == ProposalFile.read_revision(p)
+  end
+
+  test "one identifier named twice is refused at the second" do
+    p = file("#+REVISES: TRF-7\n\n* Remove EX-4\n* Retire EX-4 Use pub/sub for job notifications\nGone.\n")
+    assert {:error, "#{p}:4: EX-4 is named twice in this file"} == ProposalFile.read_revision(p)
+  end
+
+  test "a Move to a handle the file does not add is refused at the line" do
+    p = file(String.replace(File.read!("test/fixtures/move-revision"), "EX-13 §6", "?absent §6"))
+    assert {:error, "#{p}:5: ?absent heads no record of this file"} == ProposalFile.read_revision(p)
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL, `read_revision/1 is undefined`.
+
+**Step 3:**
+
+```elixir
+  def read_revision(path) do
+    with {:ok, lines} <- lines(path),
+         {:ok, preamble, chunks} <- RecordInFile.split(lines, path),
+         {:ok, keywords} <- keywords(preamble, ~w(REVISES TITLE), path),
+         {:ok, revises} <- revises(keywords, path),
+         {:ok, items} <- items(chunks, path, :revise),
+         :ok <- named_once(items, path),
+         :ok <- RecordInFile.check_handles(for({:record, r} <- items, do: r), path),
+         :ok <- moves_to(items, path, :revise) do
+      base =
+        case keywords["TITLE"] do
+          %{value: t} when t != "" -> %{"op" => "revise", "proposal" => revises, "title" => t}
+          _ -> %{"op" => "revise", "proposal" => revises}
+        end
+
+      read = read_of(base, items)
+      {:ok, put_in(read, [:payload, "remove"], for({:remove, r} <- items, do: r.id))}
+    end
+  end
+
+  defp revises(%{"REVISES" => %{value: p}}, _path) when p != "", do: {:ok, p}
+  defp revises(_, path), do: {:error, "#{path}:1: this file has no #+REVISES"}
+
+  defp named_once(items, path) do
+    items
+    |> Enum.flat_map(fn
+      {:record, r} -> if r["id"], do: [{r["id"], r.line}], else: []
+      {_, r} -> [{r.id, r.line}]
+    end)
+    |> Enum.reduce_while(MapSet.new(), fn {id, line}, seen ->
+      if MapSet.member?(seen, id),
+        do: {:halt, {:error, "#{path}:#{line}: #{id} is named twice in this file"}},
+        else: {:cont, MapSet.put(seen, id)}
+    end)
+    |> case do
+      {:error, _} = e -> e
+      _ -> :ok
+    end
+  end
+```
+
+and, before the generic `item/3` clause:
+
+```elixir
+  defp item(%{heading: "* Remove " <> rest, at: at, lines: lines}, path, :revise) do
+    [id | _] = String.split(rest, " ", parts: 2)
+
+    case Enum.find(lines, fn {l, _} -> String.trim(l) != "" end) do
+      nil -> {:ok, {:remove, %{id: id, name: id, line: at + 1}}}
+      {_, i} -> {:error, "#{path}:#{i + 1}: a removal has no text under it"}
+    end
+  end
+```
+
+The executor adds the citation line `IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes` above `read_revision/1`.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 7, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/proposal_file.ex recs_db/test/recs_db/proposal_file_test.exs recs_db/test/fixtures/revision-replace recs_db/test/fixtures/revision-retitle recs_db/test/fixtures/move-revision
+git commit -F - <<'EOF'
+Read a revision file
+
+IO-20261205-qk7r: A revision file names its proposal and holds only
+the records, retirements and moves of edges it replaces, adds or
+removes; it reads as the revise payload, or is refused whole.
+EOF
+```
+
+### Task 35: revise a proposal from a revision file
+
+**Records:** `IO-20261205-qk7r` (sends revises, the title where there is one, and each record, retirement, move and removal; once the service answers, writes into each added record's edges an IDENTIFIER, as in a proposal file, and changes nothing else); `UC-20261205-75td §4, §4c: Revise a proposal`; `ADR-20261204-3ayh §Consequences` (a revision sends only what it changes); `IO-20261204-gcr3`.
+
+**Files:** Modify `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/cli_test.exs`.
+
+**Step 1: Write the failing tests** — delete "revise sends the records in a file as one record change of revisions" and "revise --dry-run sends the revision as a dry run", and add:
+
+```elixir
+  test "revise sends the revision file as one revise operation and prints its name, version and what it abandoned" do
+    path = copy("revision-replace")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
+    {0, out} = CLI.run(["revise", path], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert out == "TRF-7: Define a quote revised at V\n"
+
+    assert_received {:request, :post, "/changes",
+                     %{"op" => "revise", "proposal" => "TRF-7", "records" => [%{"id" => "EX-36"}], "remove" => ["EX-4"], "dry_run" => false}}
+  end
+
+  test "revise --dry-run sends the revision as a dry run and writes nothing into the file" do
+    path = copy("revision-replace")
+    {0, out} = CLI.run(["revise", path, "--dry-run"], fake([{{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
+    assert out =~ "nothing was written"
+    assert_received {:request, :post, "/changes", %{"op" => "revise", "dry_run" => true}}
+    assert File.read!(path) == File.read!("test/fixtures/revision-replace")
+  end
+
+  test "revise writes the identifier drawn for each record it adds into its edges, and no proposal keyword" do
+    path = Path.join(System.tmp_dir!(), "revision-#{System.unique_integer([:positive])}")
+    File.write!(path, "#+REVISES: TRF-7\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:END:\nThe last day.\n")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?expiry" => "UL-37"}, "abandoned" => []}
+    {0, _} = CLI.run(["revise", path], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert File.read!(path) == "#+REVISES: TRF-7\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-37\n:END:\nThe last day.\n"
+  end
+```
+
+**Step 2:** Run — Expected: FAIL.
+
+**Step 3:** Replace the `revise` command, and delete `send_records/6`, `read_file/1`, `decode/1` and `change/4`, which nothing calls now:
+
+```elixir
+  defp command(["revise", file], f, http) do
+    with {:ok, read} <- ProposalFile.read_revision(file),
+         :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
+      send_op(http, read.payload, f, Map.get(f, :dry_run, false), &revised/1,
+        done: &ProposalFile.write_pairs(file, nil, &1["ids"] || %{}), file: file, headings: read.headings)
+    else
+      {:error, message} -> {2, message <> "\n"}
+      {:failed, other} -> failed(other)
+    end
+  end
+
+  defp revised(a), do: name(a["proposal"], a["title"]) <> " revised at #{a["version"]}\n" <> abandoned(a["abandoned"])
+```
+
+`@usage`: `revise FILE [--dry-run]  a revision file`.
+
+The executor adds the citation line `UC-20261205-75td §4, §4c: Revise a proposal` above the command.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 1, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/cli_test.exs
+git commit -F - <<'EOF'
+Revise a proposal from a revision file
+
+IO-20261205-qk7r and UC-20261205-75td: Revise a proposal. recs-db
+sends only what the revision changes, names each record it abandoned,
+and writes the identifier drawn for each record it adds into the file.
+EOF
+```
+
+### Task 36: Write the review file
+
+**Records:** `IO-20261205-3y5e: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves` (the grammar `keywords *entry *retired *moved`; name; status "open" while the proposal is neither accepted nor abandoned; each entry by its record name, in identifier order, its text as the records database holds it, each edge it cites shown as `IO-20261205-azj6` gives; each retired by its record name with its reason; recs-db writes the file whole at the path it is asked; the examples "an open proposal", "an accepted proposal that only retires" and "an abandoned proposal"); `IO-20261205-azj6` (each edge where the text cites it, with the citation of the record it names as its description); `UI-20261205-fkzc: The reply that shows a proposal` (the path of the file recs-db wrote); `UC-20261204-h940 §3: Review a proposal`.
+
+**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/lib/recs_db/cli.ex`, `recs_db/test/recs_db/proposal_file_test.exs`, `recs_db/test/recs_db/cli_test.exs`.
+
+The service gives the records in identifier order, each with its `text` and its `cites` with their titles, and the retirements in identifier order (`Reads.proposal/3` with `text: true`, Task 26).
+
+**Step 1: Write the failing tests**
+
+In `RecsDb.CLITest`:
+
+```elixir
+  test "proposal --file writes the review file and prints its path" do
+    path = Path.join(System.tmp_dir!(), "review-#{System.unique_integer([:positive])}")
+
+    p = %{"id" => "TRF-7", "title" => "Define a quote", "status" => nil, "history" => [],
+          "records" => [%{"id" => "EX-36", "title" => "Quote", "kind" => "UL", "status" => "Proposed",
+                          "text" => "The price offered for a set of line items, valid until its expiry date.\n", "parts" => [], "cites" => []}],
+          "retires" => [%{"id" => "EX-4", "title" => "Use pub/sub for job notifications", "reason" => "Job notifications are sent by email,\nand no broker carries them.\n"}],
+          "moves" => []}
+
+    {0, out} = CLI.run(["proposal", "TRF-7", "--file", path], fake([{{:get, "/proposals/TRF-7?text=true"}, {200, p}}]))
+    assert out == path <> "\n"
+
+    assert File.read!(path) ==
+             "#+TITLE: TRF-7: Define a quote\n#+STATUS: open\n\n* EX-36 Quote\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
+  end
+```
+
+In `RecsDb.ProposalFileTest`:
+
+```elixir
+  defp review(p) do
+    path = Path.join(System.tmp_dir!(), "review-#{System.unique_integer([:positive])}")
+    :ok = ProposalFile.write_review(path, Map.merge(%{"records" => [], "retires" => [], "moves" => []}, p))
+    File.read!(path)
+  end
+
+  test "an accepted proposal that only retires has no entry" do
+    assert review(%{"id" => "TRF-8", "title" => "Stop promising nightly backups", "status" => "Accepted",
+                    "retires" => [%{"id" => "EX-9", "title" => "Back up the records every night", "reason" => "The records database is copied on every write.\n"}]}) ==
+             "#+TITLE: TRF-8: Stop promising nightly backups\n#+STATUS: Accepted\n\n* Retire EX-9 Back up the records every night\nThe records database is copied on every write.\n"
+  end
+
+  test "an abandoned proposal still shows what it proposed" do
+    assert review(%{"id" => "TRF-10", "title" => "Renew loans for a fixed period", "status" => "Abandoned",
+                    "records" => [%{"id" => "EX-13", "title" => "Renew a loan", "text" => "** Primary actor\nBorrower\n", "cites" => []}]}) ==
+             "#+TITLE: TRF-10: Renew loans for a fixed period\n#+STATUS: Abandoned\n\n* EX-13 Renew a loan\n** Primary actor\nBorrower\n"
+  end
+
+  test "each entry's text shows each edge with the citation of the record it names" do
+    out = review(%{"id" => "TRF-9", "title" => "T", "status" => nil,
+                   "records" => [%{"id" => "EX-5", "title" => "Return a book", "text" => "A reserved book is refused, as [[EX-12 §2]] says.\n",
+                                   "cites" => [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2"], "rel" => "CITES"}]}]})
+
+    assert out =~ "A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.\n"
+  end
+```
+
+**Step 2:** Run — Expected: FAIL (4 tests).
+
+**Step 3:** In `ProposalFile`:
+
+```elixir
+  def write_review(path, p) do
+    head = "#+TITLE: #{p["id"]}: #{p["title"]}\n#+STATUS: #{p["status"] || "open"}\n"
+    entries = for r <- p["records"], do: "* #{r["id"]} #{r["title"]}\n" <> ends(RecsDb.RecordText.fill(r["text"], r["cites"] || []))
+    retired = for r <- p["retires"], do: "* Retire #{r["id"]} #{r["title"]}\n" <> ends(r["reason"])
+
+    case File.write(path, Enum.join([head | entries ++ retired], "\n")) do
+      :ok -> :ok
+      {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
+    end
+  end
+
+  defp ends(""), do: ""
+  defp ends(text), do: if(String.ends_with?(text, "\n"), do: text, else: text <> "\n")
+```
+
+In `cli.ex`, add `file: :string` to the switches, and beside the `proposal` command:
+
+```elixir
+  defp command(["proposal", trf], %{file: path}, http) do
+    case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
+      {:ok, 200, p} ->
+        case ProposalFile.write_review(path, p) do
+          :ok -> {0, path <> "\n"}
+          {:error, message} -> {1, message <> "\n"}
+        end
+
+      other ->
+        failed(other)
+    end
+  end
+```
+
+`@usage`: `proposal TRF-N --file PATH  writes the proposal, each record's text, to PATH`.
+
+The executor adds the citation lines `IO-20261205-3y5e: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves` above `write_review/2`, and `UC-20261204-h940 §3: Review a proposal` above the command.
+
+**Step 4:** Run: `mix test` — Expected: previous count + 4, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/proposal_file.ex recs_db/lib/recs_db/cli.ex recs_db/test/recs_db/proposal_file_test.exs recs_db/test/recs_db/cli_test.exs
+git commit -F - <<'EOF'
+Write a proposal to the review file the record keeper opens
+
+IO-20261205-3y5e: the proposal's name and status, each record's text
+with each edge shown by its record name, and each retirement's
+reason. UI-20261205-fkzc: The reply that shows a proposal gives the
+path recs-db prints.
+EOF
+```
+
+### Task 76: The review file gives the edges a proposal moves
+
+This task takes the review-file half of Task 55.
+
+**Records:** `IO-20261205-3y5e` (`moved`, after `retired`: each standing record whose edges the proposal moves, by its record name, in identifier order, with each edge as it stands and the record and sections it moves to, by their identifiers; none where the proposal moves no edge; the example "an open proposal that moves an edge"); `UI-20261205-fkzc` ("Moved edges").
+
+**Files:** Modify `recs_db/lib/recs_db/proposal_file.ex`, `recs_db/test/recs_db/proposal_file_test.exs`.
+
+**Step 1: Write the failing tests** (append)
+
+```elixir
+  @move5 %{"record" => "EX-5", "title" => "Return a book", "rel" => "CITES", "from" => "2", "to" => "EX-3", "to_title" => "Renew a loan",
+           "edge_sections" => ["4"], "successor" => "EX-13", "successor_title" => "Renew a loan", "sections" => ["5"]}
+
+  test "the review file gives each edge the proposal moves, under the record that holds it" do
+    assert review(%{"id" => "TRF-9", "title" => "Renew loans for a fixed period", "status" => nil,
+                    "records" => [%{"id" => "EX-13", "title" => "Renew a loan", "text" => "** Primary actor\nBorrower\n", "cites" => []}],
+                    "moves" => [@move5]}) ==
+             "#+TITLE: TRF-9: Renew loans for a fixed period\n#+STATUS: open\n\n* EX-13 Renew a loan\n** Primary actor\nBorrower\n\n* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n"
+  end
+
+  test "the records whose edges move come after the retirements, in identifier order" do
+    move12 = %{@move5 | "record" => "EX-12", "title" => "Lend a book", "rel" => "USES", "from" => nil, "edge_sections" => [], "sections" => []}
+
+    out = review(%{"id" => "TRF-9", "title" => "T", "status" => nil,
+                   "retires" => [%{"id" => "EX-4", "title" => "Old", "reason" => "Gone.\n"}],
+                   "moves" => [move12, @move5]})
+
+    assert out =~ "* Retire EX-4 Old\nGone.\n\n* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n\n* Move EX-12 Lend a book\n- USES EX-3 to EX-13\n"
+  end
+```
+
+**Step 2:** Run the file — Expected: FAIL (2 tests).
+
+**Step 3:** In `write_review/2`, write `[head | entries ++ retired ++ moved(p["moves"] || [])]`, and:
+
+```elixir
+  defp moved(moves) do
+    moves
+    |> Enum.group_by(& &1["record"])
+    |> Enum.sort_by(fn {id, _} -> identifier_order(id) end)
+    |> Enum.map(fn {id, [first | _] = ms} ->
+      "* Move #{id} #{first["title"]}\n" <>
+        Enum.map_join(ms, "", fn m ->
+          from = if m["from"], do: " from #{m["from"]}", else: ""
+          "- #{m["rel"]} #{m["to"]}#{sections(m["edge_sections"])}#{from} to #{m["successor"]}#{sections(m["sections"])}\n"
+        end)
+    end)
+  end
+
+  defp sections(s) when s in [nil, []], do: ""
+  defp sections(s), do: " " <> Enum.map_join(s, ", ", &("§" <> &1))
+
+  defp identifier_order(id) do
+    [prefix, number] = String.split(id, "-", parts: 2)
+    {n, rest} = Integer.parse(number)
+    {prefix, n, rest}
+  end
+```
+
+**Step 4:** Run: `mix test` — Expected: previous count + 2, 0 failures.
+
+**Step 5: Commit**
+
+```bash
+git add recs_db/lib/recs_db/proposal_file.ex recs_db/test/recs_db/proposal_file_test.exs
+git commit -F - <<'EOF'
+Give the edges a proposal moves in the review file
+
+IO-20261205-3y5e: after its retirements, each standing record whose
+edges the proposal moves, in identifier order, each edge as it stands
+and the record and sections it moves to.
+EOF
+```
 
 ---
 
