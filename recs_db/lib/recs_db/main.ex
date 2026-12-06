@@ -6,11 +6,22 @@ defmodule RecsDb.Main do
     System.halt(code)
   end
 
-  defp write(device, out) do
-    # docs/knowledge-base/ A closed standard output raises an ErlangError from IO.write, and rescuing it ends the escript quietly
-    IO.write(device, out)
-  rescue
-    ErlangError -> :ok
+  defp write(:stderr, out), do: IO.write(:stderr, out)
+
+  defp write(:stdio, out) do
+    # docs/knowledge-base/a-raw-file-on-dev-stdout-gives-the-cause-of-a-failed-write-which-io-write-hides-behind-terminated.org: A raw file on /dev/stdout gives the cause of a failed write, which IO.write hides behind :terminated
+    case :file.open(~c"/dev/stdout", [:append, :raw, :binary]) do
+      {:ok, device} -> raw_write(device, out)
+      {:error, _} -> IO.write(:stdio, out)
+    end
+  end
+
+  defp raw_write(device, out) do
+    case :file.write(device, out) do
+      :ok -> :ok
+      {:error, :epipe} -> :ok
+      {:error, reason} -> raise File.Error, reason: reason, action: "write", path: "/dev/stdout"
+    end
   end
 
   defp service(argv) do
