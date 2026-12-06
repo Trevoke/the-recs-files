@@ -138,4 +138,47 @@ defmodule RecsDb.RecordTextTest do
                "Intro.\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n"
              )
   end
+
+  @head "** Primary actor\nA\n** Scope\nS\n** Level\nL\n"
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "the precondition, the minimal guarantee and the success guarantee are fields" do
+    text =
+      @head <>
+        "** Precondition\nThe proposal stands.\n** Minimal guarantee\nNothing is sent.\n** Success guarantee\nThe record keeper has the proposal.\n** Main success scenario\n1. x\n"
+
+    assert {:ok, fields, _} = form("UC", text)
+
+    assert Map.take(fields, ["precondition", "minimal_guarantee", "success_guarantee"]) == %{
+             "precondition" => "The proposal stands.",
+             "minimal_guarantee" => "Nothing is sent.",
+             "success_guarantee" => "The record keeper has the proposal."
+           }
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line of Extensions that is no step or extension is refused at its line" do
+    assert {:error, 9, "this line is none of the lines its section holds"} =
+             form("UC", @head <> "** Main success scenario\n1. x\n** Extensions\nIt fails.\n")
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line of Stakeholders and interests that is no interest is refused at its line" do
+    assert {:error, 7, "this line is none of the lines its section holds"} =
+             form(
+               "UC",
+               @head <>
+                 "** Stakeholders and interests\n- wants the records.\n** Main success scenario\n1. x\n"
+             )
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line of Technology and data variations that is no variation is refused at its line" do
+    assert {:error, 9, "this line is none of the lines its section holds"} =
+             form(
+               "UC",
+               @head <>
+                 "** Main success scenario\n1. x\n** Technology and data variations\nOver HTTP.\n"
+             )
+  end
 end
