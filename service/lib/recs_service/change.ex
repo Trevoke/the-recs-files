@@ -47,16 +47,18 @@ defmodule RecsService.Change do
     {records, record_errors} = listed(op, "records", &proposed_record(&1, &2, tag))
     {retires, retire_errors} = listed(op, "retires", &retirement/2)
     {remove, remove_errors} = listed(op, "remove", &removal(&1, &2, tag))
+    {moves, move_errors} = listed(op, "moves", &move/2)
+    move_errors = move_errors ++ move_pairing_errors(moves, records, tag)
 
     empty =
       if tag == :propose and records == [] and retires == [] and record_errors == [] and retire_errors == [],
         do: [%{at: "change", problem: "a proposal proposes or retires at least one record"}],
         else: []
 
-    case title_errors ++ proposal_errors ++ record_errors ++ retire_errors ++ remove_errors ++ empty do
+    case title_errors ++ proposal_errors ++ record_errors ++ retire_errors ++ remove_errors ++ move_errors ++ empty do
       [] ->
         {:ok,
-         %{op: tag, proposal: op["proposal"], title: title, records: records, retires: retires, remove: remove}}
+         %{op: tag, proposal: op["proposal"], title: title, records: records, retires: retires, remove: remove, moves: moves}}
 
       errors ->
         {:malformed, errors}
@@ -85,6 +87,139 @@ defmodule RecsService.Change do
 
   defp retirement(_, at),
     do: {:error, [%{at: at, problem: "a retirement names a record and gives its reason"}]}
+
+  # DD-20261205-sm8f §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  defp move(move, at) when is_map(move) do
+    edge = move["edge"]
+
+    errors =
+      []
+      |> need_identifier(move, "record", at)
+      |> need_successor(move, at)
+      |> check_move_sections(move, at)
+      |> check_move_edge(edge, at)
+      |> Enum.reverse()
+
+    case errors do
+      [] ->
+        {:ok,
+         %{
+           "record" => move["record"],
+           "edge" => %{
+             "to" => edge["to"],
+             "rel" => Map.get(edge, "rel", "CITES"),
+             "sections" => Map.get(edge, "sections", []),
+             "from" => edge["from"]
+           },
+           "successor" => move["successor"],
+           "sections" => Map.get(move, "sections", [])
+         }}
+
+      errors ->
+        {:error, errors}
+    end
+  end
+
+  defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
+
+  defp need_identifier(errors, map, key, at) do
+    case map[key] do
+      id when is_binary(id) and id != "" ->
+        if String.starts_with?(id, "?"),
+          do: [%{at: "#{at}.#{key}", problem: "an identifier, not a handle, is needed"} | errors],
+          else: errors
+
+      _ ->
+        [%{at: "#{at}.#{key}", problem: "an identifier is a non-empty string"} | errors]
+    end
+  end
+
+  defp need_successor(errors, move, at) do
+    case move["successor"] do
+      s when is_binary(s) and s != "" -> errors
+      _ -> [%{at: "#{at}.successor", problem: "the successor is a handle or an identifier"} | errors]
+    end
+  end
+
+  defp check_move_sections(errors, move, at) do
+    case Map.get(move, "sections", []) do
+      s when is_list(s) ->
+        if Enum.all?(s, &(is_binary(&1) and &1 != "")),
+          do: errors,
+          else: [%{at: "#{at}.sections", problem: "sections are non-empty strings"} | errors]
+
+      _ ->
+        [%{at: "#{at}.sections", problem: "sections are a list"} | errors]
+    end
+  end
+
+  defp check_move_edge(errors, edge, at) when is_map(edge) do
+    eat = "#{at}.edge"
+    rel = Map.get(edge, "rel", "CITES")
+    sections = Map.get(edge, "sections", [])
+
+    errors
+    |> need_identifier(edge, "to", eat)
+    |> then(fn acc ->
+      if rel in @rels,
+        do: acc,
+        else: [%{at: "#{eat}.rel", problem: "one of " <> Enum.join(@rels, ", ")} | acc]
+    end)
+    |> then(fn acc ->
+      if is_list(sections) and Enum.all?(sections, &(is_binary(&1) and &1 != "")),
+        do: acc,
+        else: [%{at: "#{eat}.sections", problem: "sections are a list of non-empty strings"} | acc]
+    end)
+    |> then(fn acc ->
+      case Map.get(edge, "from") do
+        nil -> acc
+        f when is_binary(f) and f != "" -> acc
+        _ -> [%{at: "#{eat}.from", problem: "from is the key of a part of the record that holds the edge"} | acc]
+      end
+    end)
+    |> then(fn acc ->
+      if rel == "BELONGS_TO" and (sections not in [[], nil] or Map.get(edge, "from") != nil),
+        do: [%{at: eat, problem: "a BELONGS_TO edge has no sections and no from"} | acc],
+        else: acc
+    end)
+  end
+
+  defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
+
+  # DD-20261205-4a3p §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  defp move_pairing_errors(moves, records, tag) do
+    moves
+    |> Enum.with_index()
+    |> Enum.reduce({[], MapSet.new()}, fn {m, i}, {errors, seen} ->
+      at = "change.moves[#{i}]"
+      key = {m["record"], m["edge"]}
+
+      cond do
+        MapSet.member?(seen, key) ->
+          {errors ++ [%{at: at, problem: "no edge is moved twice"}], seen}
+
+        successor_error?(m, records, tag) ->
+          {errors ++ [%{at: "#{at}.successor", problem: successor_problem(tag)}], MapSet.put(seen, key)}
+
+        true ->
+          {errors, MapSet.put(seen, key)}
+      end
+    end)
+    |> elem(0)
+  end
+
+  defp successor_error?(m, records, :propose) do
+    not Enum.any?(records, fn r ->
+      r["handle"] == m["successor"] and m["edge"]["to"] in r["supersedes"]
+    end)
+  end
+
+  defp successor_error?(m, _records, :revise), do: not (m["successor"] =~ ~r/^(\?[a-z0-9-]+|[A-Za-z]+-[A-Za-z0-9-]+)$/)
+
+  defp successor_problem(:propose),
+    do: "the successor is the handle of a record of the proposal that supersedes the record the edge names"
+
+  defp successor_problem(:revise), do: "the successor is an identifier, or the handle of a record the revision adds"
 
   defp removal(id, _at, :revise) when is_binary(id) and id != "", do: {:ok, id}
   defp removal(_, at, :revise), do: {:error, [%{at: at, problem: "an identifier is a non-empty string"}]}

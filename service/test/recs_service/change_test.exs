@@ -60,4 +60,48 @@ defmodule RecsService.ChangeTest do
     assert {a["id"], b["handle"]} == {"UL-3", "?n"}
     assert {:malformed, [%{at: "change.op"}]} = Change.parse_op(%{"op" => "accept", "id" => "UL-3"})
   end
+
+  defp succ(handle, supersedes), do: Map.merge(draft(handle), %{"kind" => "UC", "supersedes" => supersedes})
+
+  defp mv(overrides \\ %{}),
+    do: Map.merge(%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "sections" => ["4"], "from" => "2"}, "successor" => "?n", "sections" => ["5"]}, overrides)
+
+  defp moving(moves, records \\ [succ("?n", ["UC-1"])]),
+    do: Change.parse_op(%{"op" => "propose", "title" => "t", "records" => records, "moves" => moves})
+
+  test "a proposal's moves are parsed in order, the edge's kind CITES where absent" do
+    assert {:ok, %{moves: [%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
+                             "successor" => "?n", "sections" => ["5"]}]}} = moving([mv()])
+  end
+
+  test "a proposal with no moves member moves no edge" do
+    assert {:ok, %{moves: []}} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("?q")]})
+  end
+
+  test "an edge that names a handle is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].edge.to"}]} = moving([mv(%{"edge" => %{"to" => "?n", "sections" => ["4"]}})])
+  end
+
+  test "a supersession is no edge that moves" do
+    assert {:malformed, [%{at: "change.moves[0].edge.rel"}]} = moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "SUPERSEDES"}})])
+  end
+
+  test "an edge moved twice is malformed" do
+    assert {:malformed, [%{at: "change.moves[1]"}]} = moving([mv(), mv(%{"sections" => ["6"]})])
+  end
+
+  test "a move to a record of the proposal that does not supersede the record the edge names is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv()], [succ("?n", ["UC-7"])])
+    assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv(%{"successor" => "?absent"})])
+  end
+
+  test "a BELONGS_TO edge has no sections and no part" do
+    assert {:malformed, [%{at: "change.moves[0].edge"}]} =
+             moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "sections" => ["1"]}})])
+  end
+
+  test "a revision's moves name their successor by identifier or by a handle it adds" do
+    assert {:ok, %{op: :revise, moves: [%{"successor" => "UC-3"}]}} =
+             Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "UC-3"})]})
+  end
 end
