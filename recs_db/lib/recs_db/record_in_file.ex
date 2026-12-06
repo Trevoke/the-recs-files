@@ -37,7 +37,14 @@ defmodule RecsDb.RecordInFile do
     end
   end
 
-  def read(%{at: at, heading: "* " <> heading, lines: lines}, path) do
+  def read(chunk, path) do
+    case read_fault(chunk) do
+      {:error, {line, message}} -> {:error, "#{path}:#{line}: #{message}"}
+      ok -> ok
+    end
+  end
+
+  def read_fault(%{at: at, heading: "* " <> heading, lines: lines}) do
     {name, title} =
       case String.split(heading, " ", parts: 2) do
         [n, t] -> {n, t}
@@ -46,9 +53,9 @@ defmodule RecsDb.RecordInFile do
 
     {edges, fault, text_lines} = drawer(lines)
 
-    with {:ok, kind} <- earliest(fault, kind(edges, at), path),
-         {:ok, cites, supersedes} <- cites(edges, path),
-         {:ok, fields, parts} <- form(kind, text_lines, cites, at, path) do
+    with {:ok, kind} <- earliest(fault, kind(edges, at)),
+         {:ok, cites, supersedes} <- cites(edges),
+         {:ok, fields, parts} <- form(kind, text_lines, cites, at) do
       named = if handle?(name), do: %{"handle" => name}, else: %{"id" => name}
 
       {:ok,
@@ -67,6 +74,13 @@ defmodule RecsDb.RecordInFile do
          :text_lines => text_lines
        })}
     end
+  end
+
+  def outline(%{at: at, heading: "* " <> heading, lines: lines}) do
+    [name | _] = String.split(heading, " ", parts: 2)
+    {edges, _fault, text_lines} = drawer(lines)
+    handle = if handle?(name), do: %{"handle" => name}, else: %{}
+    Map.merge(handle, %{line: at + 1, edges: edges, text_lines: text_lines})
   end
 
   # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
@@ -104,15 +118,15 @@ defmodule RecsDb.RecordInFile do
   # IO-20261203-c0yv: A record is named in a file by its handle or its identifier
   # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
   def check_handles(records, path) do
-    headed = for r <- records, r["handle"], into: MapSet.new(), do: r["handle"]
-
-    case handle_fault(records, headed) do
+    case handle_fault(records) do
       nil -> :ok
       {line, message} -> {:error, "#{path}:#{line}: #{message}"}
     end
   end
 
-  def handle_fault(records, headed) do
+  def handle_fault(records) do
+    headed = for r <- records, r["handle"], into: MapSet.new(), do: r["handle"]
+
     [headed_once(records), Enum.find_value(records, &unheaded(&1, headed))]
     |> Enum.reject(&is_nil/1)
     |> Enum.min_by(&elem(&1, 0), fn -> nil end)
@@ -146,13 +160,13 @@ defmodule RecsDb.RecordInFile do
     List.first(in_edges ++ in_text)
   end
 
-  defp earliest(fault, kind, path) do
+  defp earliest(fault, kind) do
     case {fault, kind} do
       {nil, {:ok, k}} -> {:ok, k}
-      {{line, message}, {:ok, _}} -> {:error, "#{path}:#{line}: #{message}"}
-      {nil, {:error, line, message}} -> {:error, "#{path}:#{line}: #{message}"}
-      {{fl, _}, {:error, kl, message}} when kl <= fl -> {:error, "#{path}:#{kl}: #{message}"}
-      {{fl, message}, {:error, _, _}} -> {:error, "#{path}:#{fl}: #{message}"}
+      {{line, message}, {:ok, _}} -> {:error, {line, message}}
+      {nil, {:error, line, message}} -> {:error, {line, message}}
+      {{fl, _}, {:error, kl, message}} when kl <= fl -> {:error, {kl, message}}
+      {{fl, message}, {:error, _, _}} -> {:error, {fl, message}}
     end
   end
 
@@ -201,7 +215,7 @@ defmodule RecsDb.RecordInFile do
 
   defp value(edges, name), do: Enum.find_value(edges, &(&1.name == name && &1.value))
 
-  defp cites(edges, path) do
+  defp cites(edges) do
     Enum.reduce_while(edges, {:ok, [], []}, fn
       %{name: "SUPERSEDES", value: v}, {:ok, c, _} ->
         {:cont, {:ok, c, String.split(v, ", ")}}
@@ -215,7 +229,7 @@ defmodule RecsDb.RecordInFile do
         |> Enum.map(&citation/1)
         |> then(fn list ->
           if :error in list,
-            do: {:halt, {:error, "#{path}:#{line}: #{rel} holds a citation recs-db cannot read"}},
+            do: {:halt, {:error, {line, "#{rel} holds a citation recs-db cannot read"}}},
             else: {:cont, {:ok, c ++ Enum.map(list, fn {:ok, ci} -> Map.put(ci, "rel", rel) end), s}}
         end)
 
@@ -236,7 +250,7 @@ defmodule RecsDb.RecordInFile do
     end
   end
 
-  defp form(kind, text_lines, cites, at, path) do
+  defp form(kind, text_lines, cites, at) do
     case RecordText.form(kind, Enum.map(text_lines, &elem(&1, 0)), cites) do
       {:ok, fields, parts} ->
         {:ok, fields, parts}
@@ -248,7 +262,7 @@ defmodule RecsDb.RecordInFile do
             nil -> at + 1
           end
 
-        {:error, "#{path}:#{line}: #{message}"}
+        {:error, {line, message}}
     end
   end
 end

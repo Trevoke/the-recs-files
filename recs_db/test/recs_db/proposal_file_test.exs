@@ -100,4 +100,22 @@ defmodule RecsDb.ProposalFileTest do
 
     assert {:error, "#{p}:12: ZZ is no category's prefix"} == ProposalFile.read(p)
   end
+
+  test "a proposal keyword on line 2 is refused ahead of a bad keyword on line 3" do
+    p = file("#+TITLE: T\n#+PROPOSAL: TRF-1\n#+AUTHOR: Ola\n")
+
+    assert {:error,
+            "#{p}:2: this file was sent already, as TRF-1; a change to TRF-1 goes in a revision file"} ==
+             ProposalFile.read(p)
+  end
+
+  test "a missing title is refused at line 1 ahead of a bad keyword on line 3" do
+    p = file("\n\n#+AUTHOR: Ola\n")
+    assert {:error, "#{p}:1: this file has no #+TITLE"} == ProposalFile.read(p)
+  end
+
+  test "an unheaded handle in the edges of a record that cannot be read is refused ahead of its bad KIND" do
+    p = file("#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:USES: ?nowhere\n:KIND: ZZ\n:END:\nx\n")
+    assert {:error, "#{p}:5: ?nowhere heads no record of this file"} == ProposalFile.read(p)
+  end
 end

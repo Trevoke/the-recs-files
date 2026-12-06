@@ -6,23 +6,15 @@ defmodule RecsDb.ProposalFile do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
       kept = keywords(preamble, ~w(TITLE PROPOSAL))
-      {items, item_faults} = items(chunks, path, :propose)
+      {items, item_faults} = items(chunks, :propose)
 
-      headed = for %{heading: "* " <> h} <- chunks, do: h |> String.split(" ") |> hd()
+      outlines = for c <- chunks, not retirement?(c), do: RecordInFile.outline(c)
 
-      faults =
-        file_faults(kept) ++
-          Enum.map(item_faults, &located(&1, path)) ++
-          List.wrap(
-            RecordInFile.handle_fault(
-              for({:record, r} <- items, do: r),
-              MapSet.new(headed)
-            )
-          )
+      faults = file_faults(kept) ++ item_faults ++ List.wrap(RecordInFile.handle_fault(outlines))
 
       case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
         nil ->
-          {:ok, %{"TITLE" => %{value: title}}} = kept
+          %{"TITLE" => %{value: title}} = elem(kept, 0)
           {:ok, read_of(%{"op" => "propose", "title" => title}, items)}
 
         {line, message} ->
@@ -31,20 +23,13 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
-  defp file_faults({:error, fault}), do: [fault]
-
-  defp file_faults({:ok, keywords}),
-    do: errors([not_sent(keywords), title(keywords)])
+  defp file_faults({kept, faults}),
+    do: faults ++ errors([not_sent(kept), title(kept)])
 
   defp errors(results), do: for({:error, fault} <- results, do: fault)
 
-  # the one place a fault of RecordInFile.read/2, which is a printed line, is read back into its line
-  defp located({_line, _message} = fault, _path), do: fault
-
-  defp located(printed, path) when is_binary(printed) do
-    {line, ": " <> message} = printed |> String.trim_leading(path <> ":") |> Integer.parse()
-    {line, message}
-  end
+  defp retirement?(%{heading: "* Retire " <> _}), do: true
+  defp retirement?(_), do: false
 
   defp lines(path) do
     case File.read(path) do
@@ -54,19 +39,19 @@ defmodule RecsDb.ProposalFile do
   end
 
   defp keywords(preamble, allowed) do
-    Enum.reduce_while(preamble, {:ok, %{}}, fn {line, i}, {:ok, acc} ->
+    Enum.reduce(preamble, {%{}, []}, fn {line, i}, {acc, faults} ->
       case Regex.run(~r/^#\+([A-Za-z_]+):\s?(.*)$/, line) do
         [_, name, value] ->
           name = String.upcase(name)
 
           if name in allowed,
-            do: {:cont, {:ok, Map.put(acc, name, %{value: String.trim(value), line: i + 1})}},
-            else: {:halt, {:error, {i + 1, "#{name} is no keyword this file reads"}}}
+            do: {Map.put(acc, name, %{value: String.trim(value), line: i + 1}), faults},
+            else: {acc, faults ++ [{i + 1, "#{name} is no keyword this file reads"}]}
 
         nil ->
           if String.trim(line) == "",
-            do: {:cont, {:ok, acc}},
-            else: {:halt, {:error, {i + 1, "this line is no keyword"}}}
+            do: {acc, faults},
+            else: {acc, faults ++ [{i + 1, "this line is no keyword"}]}
       end
     end)
   end
@@ -81,15 +66,15 @@ defmodule RecsDb.ProposalFile do
   defp title(%{"TITLE" => %{value: t}}) when t != "", do: {:ok, t}
   defp title(_), do: {:error, {1, "this file has no #+TITLE"}}
 
-  defp items(chunks, path, op) do
-    results = Enum.map(chunks, &item(&1, path, op))
+  defp items(chunks, op) do
+    results = Enum.map(chunks, &item(&1, op))
     {for({:ok, item} <- results, do: item), errors(results)}
   end
 
-  defp item(%{heading: "* Retire " <> rest} = c, _path, _op), do: retirement(c, rest)
+  defp item(%{heading: "* Retire " <> rest} = c, _op), do: retirement(c, rest)
 
-  defp item(c, path, op) do
-    with {:ok, r} <- RecordInFile.read(c, path) do
+  defp item(c, op) do
+    with {:ok, r} <- RecordInFile.read_fault(c) do
       if op == :propose and not RecordInFile.handle?(r.name),
         do: {:error, {r.line, "a record of a proposal file is headed by a handle"}},
         else: {:ok, {:record, r}}
