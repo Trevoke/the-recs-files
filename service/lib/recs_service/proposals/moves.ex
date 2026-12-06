@@ -166,6 +166,124 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.any?()
   end
 
+  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-20261205-70qm §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  def agree(tx, id, version) do
+    tx
+    |> Relate.query!(
+      """
+      MATCH (:Proposal {id: $id})-[h:MOVES]->(m:EdgeMove)
+      RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS edge_sections,
+             m.successor AS successor, m.sections AS sections
+      ORDER BY h.order
+      """,
+      %{id: id}
+    )
+    |> Enum.with_index()
+    |> Enum.each(fn {move, order} -> make(tx, move, order, version) end)
+  end
+
+  defp make(tx, move, order, version) do
+    shift_edge(tx, move)
+    {record, holders} = read_record(tx, move)
+    {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders)
+    write_back(tx, move, record, rewritten)
+    keep(tx, move, places, order, version)
+  end
+
+  defp shift_edge(tx, move) do
+    Relate.query!(
+      tx,
+      """
+      MATCH (r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e:#{move["rel"]}]->(:Record {id: $to})
+      WHERE ((src = r AND $from IS NULL) OR (src:Part AND src.key = $from))
+        AND all(s IN $edge_sections WHERE s IN coalesce(e.sections, []))
+        AND all(s IN coalesce(e.sections, []) WHERE s IN $edge_sections)
+      WITH src, e LIMIT 1
+      MATCH (n:Record {id: $successor})
+      DELETE e
+      CREATE (src)-[:#{move["rel"]} {sections: $sections}]->(n)
+      """,
+      Map.take(move, ["record", "from", "to", "edge_sections", "successor", "sections"])
+      |> Map.new(fn {k, v} -> {String.to_atom(k), v} end)
+    )
+  end
+
+  @own ~w(id kind title text recorded_at former_id)
+
+  defp read_record(tx, move) do
+    [%{"record" => props}] =
+      Relate.query!(tx, "MATCH (r:Record {id: $id}) RETURN r {.*} AS record", %{id: move["record"]})
+
+    parts =
+      Relate.query!(
+        tx,
+        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) RETURN p.key AS key, p.text AS text, p.order AS order ORDER BY p.order",
+        %{id: move["record"]}
+      )
+
+    holders =
+      tx
+      |> Relate.query!(
+        """
+        MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part)-[e]->(:Record {id: $to})
+        RETURN DISTINCT p.key AS key
+        """,
+        %{id: move["record"], to: move["to"]}
+      )
+      |> Enum.map(& &1["key"])
+
+    fields = props |> Map.drop(@own) |> Map.filter(fn {_, v} -> is_binary(v) end)
+
+    {%{text: props["text"], parts: parts, fields: fields}, holders}
+  end
+
+  defp write_back(tx, move, record, rewritten) do
+    if rewritten.text != record.text do
+      Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.text = $text", %{id: move["record"], text: rewritten.text})
+    end
+
+    for {old, new} <- Enum.zip(record.parts, rewritten.parts), new["text"] != old["text"] do
+      Relate.query!(
+        tx,
+        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {order: $order}) SET p.text = $text",
+        %{id: move["record"], order: new["order"], text: new["text"]}
+      )
+    end
+
+    changed = rewritten.fields |> Enum.filter(fn {name, s} -> s != record.fields[name] end) |> Map.new()
+
+    if changed != %{} do
+      Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r += $fields", %{id: move["record"], fields: changed})
+    end
+  end
+
+  defp keep(tx, move, places, order, version) do
+    Relate.query!(
+      tx,
+      """
+      MATCH (r:Record {id: $record})
+      CREATE (r)-[:EDGE_MOVE]->(m:EdgeMove {rel: $rel, to: $to, edge_sections: $edge_sections, successor: $successor, sections: $sections,
+                                            at: datetime($version), order: $order, keys: $keys, offsets: $offsets, cited: $cited})
+      SET m.record = $record, m.from = $from
+      """,
+      %{
+        record: move["record"],
+        rel: move["rel"],
+        from: move["from"],
+        to: move["to"],
+        edge_sections: move["edge_sections"],
+        successor: move["successor"],
+        sections: move["sections"],
+        version: version,
+        order: order,
+        keys: Enum.map(places, & &1.key),
+        offsets: Enum.map(places, & &1.offset),
+        cited: Enum.map(places, & &1.cited)
+      }
+    )
+  end
+
   def hold(_tx, _trf, [], _start), do: :ok
 
   def hold(tx, trf, moves, start) do

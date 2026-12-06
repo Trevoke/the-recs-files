@@ -111,6 +111,7 @@ defmodule RecsService.Proposals do
       |> Enum.map(& &1["id"])
 
     RecordWrites.supersede(tx, accepted, version)
+    Moves.agree(tx, id, version)
 
     retires =
       Relate.query!(
