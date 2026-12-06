@@ -311,6 +311,15 @@ defmodule RecsDb.CLITest do
     assert out =~ "    cited: EX-12, part: 5, record: ?renew §5: Renew a loan, rel: CITES\n      #{path}:3\n"
   end
 
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "a refusal that names a handle in a list points at the line of its heading" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from",
+                                "rows" => [%{"record" => "EX-2", "chain" => ["?quote", "EX-2"]}]}]}
+    {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert out =~ "    chain: ?quote: Quote, EX-2, record: EX-2\n      #{path}:3\n"
+  end
+
   test "a dry run leaves the proposal file as it was" do
     path = copy("define-a-quote")
     {0, _} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))

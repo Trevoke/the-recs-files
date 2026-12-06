@@ -19,7 +19,7 @@ CALL (r) {
   ORDER BY y.at DESC
   LIMIT 1
 }
-WITH r, src, e, old WHERE before = 'Accepted' AND now = 'Accepted'
+WITH r, src, e, old, before, now WHERE before = 'Accepted' AND now = 'Accepted'
 CALL (old) {
   OPTIONAL MATCH (n:Record)-[:SUPERSEDES]->(old)
   WHERE n.id IN [p IN $supersedes WHERE p.old = old.id | p.new]

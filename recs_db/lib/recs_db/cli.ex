@@ -413,7 +413,6 @@ defmodule RecsDb.CLI do
   end
 
   # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   # UI-25: The reply that tells the record keeper why a write rule refused a change
   defp refused(refusals, file, headings, titles) do
     "The service refused the change:\n" <>
@@ -422,7 +421,9 @@ defmodule RecsDb.CLI do
           Enum.map_join(rows, "", fn row ->
             "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(titled(k, v, row, titles) || "none")}" end) <> "\n" <>
               Enum.map_join(Enum.sort(row), "", fn {_, v} ->
-                if is_binary(v) and Map.has_key?(headings, v), do: "      #{file}:#{headings[v]}\n", else: ""
+                Enum.map_join(List.wrap(v), "", fn h ->
+                  if is_binary(h) and Map.has_key?(headings, h), do: "      #{file}:#{headings[h]}\n", else: ""
+                end)
               end)
           end)
       end)
