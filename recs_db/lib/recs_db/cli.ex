@@ -264,6 +264,14 @@ defmodule RecsDb.CLI do
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
 
+  # UI-20261205-fkzc: The reply that shows a proposal
+  defp moved(m) do
+    rel = m["rel"] |> String.downcase() |> String.replace("_", " ")
+
+    name(m["record"], m["title"]) <> " " <> rel <> " " <> m["to"] <> sections(m["edge_sections"]) <> ": " <> m["to_title"] <>
+      ", which moves to " <> m["successor"] <> sections(m["sections"]) <> ": " <> m["successor_title"]
+  end
+
   defp proposal(p) do
     last = List.last(p["history"]) || %{}
     status = if p["status"], do: "#{p["status"]} at #{last["at"]}", else: "Open"
@@ -272,7 +280,8 @@ defmodule RecsDb.CLI do
       name(p["id"], p["title"]),
       status,
       if(p["records"] != [], do: ["Proposes:" | for(r <- p["records"], do: "  " <> name(r["id"], r["title"]) <> status_note(if(r["status"] == "Proposed", do: nil, else: r["status"])))], else: []),
-      if(p["retires"] != [], do: ["Retires:" | for(r <- p["retires"], do: "  " <> name(r["id"], r["title"]) <> ", because " <> r["reason"])], else: [])
+      if(p["retires"] != [], do: ["Retires:" | for(r <- p["retires"], do: "  " <> name(r["id"], r["title"]) <> ", because " <> r["reason"])], else: []),
+      if(p["moves"] not in [nil, []], do: ["Moves:" | for(m <- p["moves"], do: "  " <> moved(m))], else: [])
     ]
     |> List.flatten()
     |> Enum.join("\n")
