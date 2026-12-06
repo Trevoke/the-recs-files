@@ -47,8 +47,9 @@ defmodule RecsService.Change do
     {records, record_errors} = listed(op, "records", &proposed_record(&1, &2, tag))
     {retires, retire_errors} = listed(op, "retires", &retirement/2)
     {remove, remove_errors} = listed(op, "remove", &removal(&1, &2, tag))
-    {moves, move_errors} = listed(op, "moves", &move/2)
-    move_errors = move_errors ++ move_pairing_errors(moves, records, tag)
+    {moves, move_errors} = listed_with_places(op, "moves", &move/2)
+    move_errors = move_errors ++ move_pairing_errors(moves, records, op["records"], tag)
+    moves = Enum.map(moves, &elem(&1, 1))
 
     empty =
       if tag == :propose and records == [] and retires == [] and record_errors == [] and retire_errors == [],
@@ -74,6 +75,23 @@ defmodule RecsService.Change do
         |> Enum.reduce({[], []}, fn
           {:ok, v}, {vs, es} -> {vs ++ [v], es}
           {:error, e}, {vs, es} -> {vs, es ++ e}
+        end)
+
+      _ ->
+        {[], [%{at: "change.#{key}", problem: "#{key} are a list"}]}
+    end
+  end
+
+  defp listed_with_places(op, key, fun) do
+    case Map.get(op, key, []) do
+      items when is_list(items) ->
+        items
+        |> Enum.with_index()
+        |> Enum.reduce({[], []}, fn {item, i}, {vs, es} ->
+          case fun.(item, "change.#{key}[#{i}]") do
+            {:ok, v} -> {vs ++ [{i, v}], es}
+            {:error, e} -> {vs, es ++ e}
+          end
         end)
 
       _ ->
@@ -122,22 +140,32 @@ defmodule RecsService.Change do
 
   defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
 
+  @identifier ~r/^[A-Z]+-[0-9a-z-]+$/
+  @handle ~r/^\?[a-z0-9-]+$/
+
+  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
   defp need_identifier(errors, map, key, at) do
     case map[key] do
-      id when is_binary(id) and id != "" ->
-        if String.starts_with?(id, "?"),
-          do: [%{at: "#{at}.#{key}", problem: "an identifier, not a handle, is needed"} | errors],
-          else: errors
+      id when is_binary(id) ->
+        if id =~ @identifier,
+          do: errors,
+          else: [%{at: "#{at}.#{key}", problem: "an identifier is a category's prefix in capitals, - and its number"} | errors]
 
       _ ->
         [%{at: "#{at}.#{key}", problem: "an identifier is a non-empty string"} | errors]
     end
   end
 
+  # IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   defp need_successor(errors, move, at) do
     case move["successor"] do
-      s when is_binary(s) and s != "" -> errors
-      _ -> [%{at: "#{at}.successor", problem: "the successor is a handle or an identifier"} | errors]
+      s when is_binary(s) ->
+        if s =~ @handle or s =~ @identifier,
+          do: errors,
+          else: [%{at: "#{at}.successor", problem: "the successor is a handle or an identifier"} | errors]
+
+      _ ->
+        [%{at: "#{at}.successor", problem: "the successor is a handle or an identifier"} | errors]
     end
   end
 
@@ -153,6 +181,7 @@ defmodule RecsService.Change do
     end
   end
 
+  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
   defp check_move_edge(errors, edge, at) when is_map(edge) do
     eat = "#{at}.edge"
     rel = Map.get(edge, "rel", "CITES")
@@ -187,10 +216,11 @@ defmodule RecsService.Change do
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
   # DD-20261205-4a3p §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
-  defp move_pairing_errors(moves, records, tag) do
+  defp move_pairing_errors(moves, records, raw_records, tag) do
+    dropped = dropped_handles(records, raw_records)
+
     moves
-    |> Enum.with_index()
-    |> Enum.reduce({[], MapSet.new()}, fn {m, i}, {errors, seen} ->
+    |> Enum.reduce({[], MapSet.new()}, fn {i, m}, {errors, seen} ->
       at = "change.moves[#{i}]"
       key = {m["record"], m["edge"]}
 
@@ -198,7 +228,7 @@ defmodule RecsService.Change do
         MapSet.member?(seen, key) ->
           {errors ++ [%{at: at, problem: "no edge is moved twice"}], seen}
 
-        successor_error?(m, records, tag) ->
+        successor_error?(m, records, tag) and not (tag == :propose and m["successor"] in dropped) ->
           {errors ++ [%{at: "#{at}.successor", problem: successor_problem(tag)}], MapSet.put(seen, key)}
 
         true ->
@@ -208,13 +238,21 @@ defmodule RecsService.Change do
     |> elem(0)
   end
 
+  defp dropped_handles(records, raw) when is_list(raw) do
+    kept = Enum.map(records, & &1["handle"])
+
+    for r <- raw, is_map(r), is_binary(r["handle"]), r["handle"] not in kept, do: r["handle"]
+  end
+
+  defp dropped_handles(_, _), do: []
+
   defp successor_error?(m, records, :propose) do
     not Enum.any?(records, fn r ->
       r["handle"] == m["successor"] and m["edge"]["to"] in r["supersedes"]
     end)
   end
 
-  defp successor_error?(m, _records, :revise), do: not (m["successor"] =~ ~r/^(\?[a-z0-9-]+|[A-Za-z]+-[A-Za-z0-9-]+)$/)
+  defp successor_error?(_m, _records, :revise), do: false
 
   defp successor_problem(:propose),
     do: "the successor is the handle of a record of the proposal that supersedes the record the edge names"

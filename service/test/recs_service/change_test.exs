@@ -104,4 +104,26 @@ defmodule RecsService.ChangeTest do
     assert {:ok, %{op: :revise, moves: [%{"successor" => "UC-3"}]}} =
              Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "UC-3"})]})
   end
+
+  test "a duplicate is reported at its place in the list, whatever came before it" do
+    bad = mv(%{"edge" => %{"to" => "?n"}})
+    assert {:malformed, errors} = moving([bad, mv(), mv(%{"sections" => ["6"]})])
+    assert "change.moves[2]" in Enum.map(errors, & &1.at)
+    refute "change.moves[1]" in Enum.map(errors, & &1.at)
+  end
+
+  test "a move to a malformed record of the proposal has only the record's errors" do
+    broken = Map.delete(succ("?n", ["UC-1"]), "title")
+    assert {:malformed, [%{at: "change.records[0].title"}]} = moving([mv()], [broken])
+  end
+
+  test "a revision's successor that is neither an identifier nor a handle is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].successor"}]} =
+             Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "uc-3"})]})
+  end
+
+  test "a BELONGS_TO edge with a part and no sections is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].edge"}]} =
+             moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "from" => "2"}})])
+  end
 end
