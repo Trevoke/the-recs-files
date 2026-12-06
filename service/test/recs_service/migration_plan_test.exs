@@ -297,7 +297,7 @@ defmodule RecsService.MigrationPlanTest do
 
   defp unedged_rows do
     %{
-    records: for(id <- ~w(IO-20261203-pppp IO-20261204-gggg IO-20261205-jjjj IO-20261205-kkkk IO-20261204-ssss IO-20261204-tttt IO-20261204-uuuu ADR-20261015-dddd ADR-20261128-eeee ADR-20261128-hhhh UC-20261015-aaaa), do: rec(id)),
+    records: for(id <- ~w(IO-20261203-pppp IO-20261204-gggg IO-20261205-jjjj IO-20261205-kkkk IO-20261204-ssss IO-20261204-tttt IO-20261204-uuuu ADR-20261015-dddd ADR-20261128-eeee ADR-20261128-hhhh UC-20261015-aaaa F-20261015-ffff UW-20261015-wwww), do: rec(id)),
     statuses: [
       st("IO-20261203-pppp", "Superseded", "2026-11-28T01:00:00Z"),
       st("IO-20261204-gggg", "Superseded", "2026-11-28T01:00:00Z"),
@@ -309,7 +309,9 @@ defmodule RecsService.MigrationPlanTest do
       st("ADR-20261015-dddd", "Superseded", "2026-11-28T01:00:00Z"),
       st("ADR-20261128-eeee", "Accepted", "2026-11-28T01:00:00Z"),
       st("ADR-20261128-hhhh", "Accepted", "2026-11-28T01:00:00Z"),
-      st("UC-20261015-aaaa", "Accepted", "2026-11-28T01:00:00Z")
+      st("UC-20261015-aaaa", "Accepted", "2026-11-28T01:00:00Z"),
+      st("F-20261015-ffff", "Accepted", "2026-11-28T01:00:00Z"),
+      st("UW-20261015-wwww", "Accepted", "2026-11-28T01:00:00Z")
     ],
     supersedes: [
       %{"new" => "IO-20261204-gggg", "old" => "IO-20261203-pppp"},
@@ -323,7 +325,7 @@ defmodule RecsService.MigrationPlanTest do
   @unedged_numbers %{
     "IO-20261203-pppp" => "IO-1", "IO-20261204-gggg" => "IO-2", "IO-20261205-jjjj" => "IO-3", "IO-20261205-kkkk" => "IO-4",
     "IO-20261204-ssss" => "IO-5", "IO-20261204-tttt" => "IO-6", "IO-20261204-uuuu" => "IO-7", "ADR-20261015-dddd" => "ADR-1", "ADR-20261128-eeee" => "ADR-2", "ADR-20261128-hhhh" => "ADR-3",
-    "UC-20261015-aaaa" => "UC-1"
+    "UC-20261015-aaaa" => "UC-1", "F-20261015-ffff" => "F-1", "UW-20261015-wwww" => "UW-1"
   }
   defp unedged(record, id), do: Migration.unedged([%{record: record, id: id, offset: 3}], unedged_rows(), @unedged_numbers)
 
@@ -337,6 +339,14 @@ defmodule RecsService.MigrationPlanTest do
 
   test "a chain that splits is asked about" do
     assert [{:ask, "two or more successors"}] = unedged("IO-4", "ADR-1")
+  end
+
+  test "a feature's place whose successor is of a category its category does not point to is an edge" do
+    assert [{:edge, "ADR-2"}] = Migration.unedged([%{record: "F-1", id: "ADR-2", offset: 3}], unedged_rows(), @unedged_numbers)
+  end
+
+  test "a user workflow's place whose successor is of a category its category does not point to is an edge" do
+    assert [{:edge, "UC-1"}] = Migration.unedged([%{record: "UW-1", id: "UC-1", offset: 3}], unedged_rows(), @unedged_numbers)
   end
 
   test "a chain that ends in a retired record is asked about" do

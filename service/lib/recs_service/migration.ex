@@ -324,9 +324,7 @@ defmodule RecsService.Migration do
   defp pointed({:ask, reason}, _record, _numbers), do: {:ask, reason}
 
   defp pointed({:ok, successor}, record, numbers) do
-    from = kind_of(record)
-    to = kind_of(numbers[successor])
-    if from == to or to in Map.get(@points_to, from, []), do: {:edge, numbers[successor]}, else: {:ask, "category"}
+    if pointed?(record, numbers[successor]), do: {:edge, numbers[successor]}, else: {:ask, "category"}
   end
 
   defp kind_of(id), do: id |> String.split("-") |> hd()
@@ -545,10 +543,11 @@ defmodule RecsService.Migration do
     end
   end
 
+  # ADR-20261205-w0s5 §Consequences
   defp pointed?(record, successor) do
     from = kind_of(record)
     to = kind_of(successor)
-    from == to or to in Map.get(@points_to, from, [])
+    from in @left_as_they_are or from == to or to in Map.get(@points_to, from, [])
   end
 
   defp edge_form(successor, []), do: "[[" <> successor <> "]]"

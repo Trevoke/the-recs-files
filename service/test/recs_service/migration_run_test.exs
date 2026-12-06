@@ -184,6 +184,21 @@ defmodule RecsService.MigrationRunTest do
     assert {:stop, {:unedged, [%{problem: :successor_out_of_category, record: "UC-1", successor: "BC-1"}]}} = Migration.run(c, plan_with(c, [%{resolution() | "successor" => "BC-1"}]))
   end
 
+  test "a resolution whose successor is of a category a feature's category does not point to is written", %{conn: c} do
+    seed!(c)
+    rows!(c, """
+    CREATE (z:Record:IO {id: 'IO-20261204-zzzz', kind: 'IO', title: 'Lone', text: 'x', recorded_at: datetime('2026-11-28T04:00:00.000000000Z')})
+    CREATE (f:Record:F {id: 'F-20261015-ffff', kind: 'F', title: 'Do', text: 'as IO-20261204-zzzz gives it\n', recorded_at: datetime('2026-11-28T04:00:00.000000000Z')})
+    CREATE (z)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T04:00:00.000000000Z')})
+    CREATE (z)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T05:00:00.000000000Z')})
+    CREATE (z)-[:STATUS_CHANGE]->(:StatusChange {status: 'Superseded', at: datetime('2026-11-28T06:00:00.000000000Z')})
+    CREATE (f)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T04:00:00.000000000Z')})
+    CREATE (f)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T05:00:00.000000000Z')})
+    """)
+    adr = %{"record" => "F-1", "id" => "IO-3", "offset" => 3, "successor" => "UL-1", "sections" => []}
+    assert {:ok, _} = Migration.run(c, plan_with(c, [%{resolution() | "successor" => "IO-4"}, adr]))
+  end
+
   @moved_titles Map.merge(@titles, %{"2026-11-28T06:00:00.000000000Z" => "Move"})
   @move %{
     "record" => "ADR-20261015-ffff",
