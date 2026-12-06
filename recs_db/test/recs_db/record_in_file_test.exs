@@ -135,4 +135,18 @@ defmodule RecsDb.RecordInFileTest do
     rs = records("* ?q A\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n* ?q B\n:PROPERTIES:\n:KIND: UL\n:END:\ny\n")
     assert {:error, "f.org:6: ?q already heads a record of this file"} = RecordInFile.check_handles(rs, "f.org")
   end
+
+  test "a KIND fault on an earlier line is given before an edge-name fault on a later line" do
+    assert refused("* ?e E\n:PROPERTIES:\n:KIND: F\n:USE: ?q\n:END:\n") == "f.org:3: a record of KIND F is no longer drafted"
+  end
+
+  test "the earliest fault by line is given, a duplicate heading or an unheaded handle" do
+    rs = records("* ?a A\n:PROPERTIES:\n:KIND: UL\n:USES: ?nope\n:END:\nx\n* ?b B\n:PROPERTIES:\n:KIND: UL\n:END:\ny\n* ?b C\n:PROPERTIES:\n:KIND: UL\n:END:\nz\n")
+    assert {:error, "f.org:4: ?nope heads no record of this file"} = RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "a handle in an edge is read as the text reads it" do
+    rs = records("* ?e E\n:PROPERTIES:\n:KIND: UL\n:USES: x?quote\n:END:\ny\n")
+    assert :ok = RecordInFile.check_handles(rs, "f.org")
+  end
 end

@@ -44,8 +44,9 @@ defmodule RecsDb.RecordInFile do
         [n] -> {n, ""}
       end
 
-    with {:ok, edges, text_lines} <- drawer(lines, path),
-         {:ok, kind} <- kind(edges, at, path),
+    {edges, fault, text_lines} = drawer(lines)
+
+    with {:ok, kind} <- earliest(fault, kind(edges, at), path),
          {:ok, cites, supersedes} <- cites(edges, path),
          {:ok, fields, parts} <- form(kind, text_lines, cites, at, path) do
       named = if handle?(name), do: %{"handle" => name}, else: %{"id" => name}
@@ -103,83 +104,95 @@ defmodule RecsDb.RecordInFile do
   # IO-20261203-c0yv: A record is named in a file by its handle or its identifier
   # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
   def check_handles(records, path) do
-    with :ok <- headed_once(records, path) do
-      headed = for r <- records, r["handle"], into: MapSet.new(), do: r["handle"]
+    headed = for r <- records, r["handle"], into: MapSet.new(), do: r["handle"]
 
-      case Enum.find_value(records, &unheaded(&1, headed)) do
-        nil -> :ok
-        {handle, line} -> {:error, "#{path}:#{line}: #{handle} heads no record of this file"}
-      end
+    faults =
+      Enum.reject([headed_once(records), Enum.find_value(records, &unheaded(&1, headed))], &is_nil/1)
+
+    case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
+      nil -> :ok
+      {line, message} -> {:error, "#{path}:#{line}: #{message}"}
     end
   end
 
-  defp headed_once(records, path) do
+  defp headed_once(records) do
     records
     |> Enum.filter(& &1["handle"])
     |> Enum.reduce_while(MapSet.new(), fn r, seen ->
       if MapSet.member?(seen, r["handle"]),
-        do: {:halt, {:error, "#{path}:#{r.line}: #{r["handle"]} already heads a record of this file"}},
+        do: {:halt, {r.line, "#{r["handle"]} already heads a record of this file"}},
         else: {:cont, MapSet.put(seen, r["handle"])}
     end)
     |> case do
-      {:error, _} = e -> e
-      _ -> :ok
+      {_, _} = fault -> fault
+      _ -> nil
     end
   end
 
   defp unheaded(r, headed) do
     in_edges =
       for %{name: n, value: v, line: line} <- r.edges, n in ~w(BELONGS_TO CITES USES CALLS IMPORTS),
-          [h] <- Regex.scan(~r/\?[a-z0-9-]+/, v), not MapSet.member?(headed, h), do: {h, line}
+          [h] <- Regex.scan(@in_text, v), not MapSet.member?(headed, h), do: {line, "#{h} heads no record of this file"}
 
     {:ok, spans} = RecordText.block_spans(Enum.map(r.text_lines, &elem(&1, 0)))
 
     in_text =
       for {{line, i}, j} <- Enum.with_index(r.text_lines), not RecordText.in_block?(spans, j),
-          [h] <- Regex.scan(@in_text, line), not MapSet.member?(headed, h), do: {h, i + 1}
+          [h] <- Regex.scan(@in_text, line), not MapSet.member?(headed, h), do: {i + 1, "#{h} heads no record of this file"}
 
     List.first(in_edges ++ in_text)
   end
 
-  defp drawer([{first, _} | rest] = lines, path) do
-    if String.upcase(first) == ":PROPERTIES:" do
-      {inside, after_end} = Enum.split_while(rest, fn {l, _} -> String.upcase(l) != ":END:" end)
-
-      with {:ok, edges} <- edge_lines(inside, path), do: {:ok, edges, Enum.drop(after_end, 1)}
-    else
-      {:ok, [], lines}
+  defp earliest(fault, kind, path) do
+    case {fault, kind} do
+      {nil, {:ok, k}} -> {:ok, k}
+      {{line, message}, {:ok, _}} -> {:error, "#{path}:#{line}: #{message}"}
+      {nil, {:error, line, message}} -> {:error, "#{path}:#{line}: #{message}"}
+      {{fl, _}, {:error, kl, message}} when kl <= fl -> {:error, "#{path}:#{kl}: #{message}"}
+      {{fl, message}, {:error, _, _}} -> {:error, "#{path}:#{fl}: #{message}"}
     end
   end
 
-  defp drawer([], _path), do: {:ok, [], []}
+  defp drawer([{first, _} | rest] = lines) do
+    if String.upcase(first) == ":PROPERTIES:" do
+      {inside, after_end} = Enum.split_while(rest, fn {l, _} -> String.upcase(l) != ":END:" end)
+
+      {edges, fault} = edge_lines(inside)
+      {edges, fault, Enum.drop(after_end, 1)}
+    else
+      {[], nil, lines}
+    end
+  end
+
+  defp drawer([]), do: {[], nil, []}
 
   @edge_names ~w(KIND SUPERSEDES BELONGS_TO CITES USES CALLS IMPORTS IDENTIFIER)
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR MSG BC)
 
-  defp edge_lines(inside, path) do
-    Enum.reduce_while(inside, {:ok, []}, fn {line, i}, {:ok, acc} ->
+  defp edge_lines(inside) do
+    Enum.reduce(inside, {[], nil}, fn {line, i}, {acc, fault} ->
       case Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line) do
         [_, name, value] ->
           name = String.upcase(name)
 
           cond do
-            name not in @edge_names -> {:halt, {:error, "#{path}:#{i + 1}: #{name} is no edge name recs-db reads"}}
-            Enum.any?(acc, &(&1.name == name)) -> {:halt, {:error, "#{path}:#{i + 1}: #{name} is written twice in this record"}}
-            true -> {:cont, {:ok, acc ++ [%{name: name, value: String.trim(value), line: i + 1}]}}
+            name not in @edge_names -> {acc, fault || {i + 1, "#{name} is no edge name recs-db reads"}}
+            Enum.any?(acc, &(&1.name == name)) -> {acc, fault || {i + 1, "#{name} is written twice in this record"}}
+            true -> {acc ++ [%{name: name, value: String.trim(value), line: i + 1}], fault}
           end
 
         nil ->
-          {:halt, {:error, "#{path}:#{i + 1}: this line is no edge"}}
+          {acc, fault || {i + 1, "this line is no edge"}}
       end
     end)
   end
 
-  defp kind(edges, at, path) do
+  defp kind(edges, at) do
     case Enum.find(edges, &(&1.name == "KIND")) do
-      nil -> {:error, "#{path}:#{at + 1}: this record has no KIND"}
-      %{value: k, line: line} when k in ~w(F UW) -> {:error, "#{path}:#{line}: a record of KIND #{k} is no longer drafted"}
+      nil -> {:error, at + 1, "this record has no KIND"}
+      %{value: k, line: line} when k in ~w(F UW) -> {:error, line, "a record of KIND #{k} is no longer drafted"}
       %{value: k} when k in @kinds -> {:ok, k}
-      %{value: k, line: line} -> {:error, "#{path}:#{line}: #{k} is no category's prefix"}
+      %{value: k, line: line} -> {:error, line, "#{k} is no category's prefix"}
     end
   end
 
