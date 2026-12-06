@@ -79,7 +79,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # DD-33: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  # DD-35: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   defp source_errors(source, records, retires, listed?) do
     cond do
       not (is_binary(source) and source != "") ->
@@ -156,7 +156,7 @@ defmodule RecsService.Change do
 
   defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
 
-  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   defp need_identifier(errors, map, key, at) do
     case map[key] do
       id when is_binary(id) ->
@@ -194,7 +194,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   defp check_move_edge(errors, edge, at) when is_map(edge) do
     eat = "#{at}.edge"
     rel = Map.get(edge, "rel", "CITES")
@@ -228,7 +228,7 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
-  # DD-33 §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  # DD-35 §v6, §v7: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   defp move_pairing_errors(moves, records, raw_records, tag) do
     dropped = dropped_handles(records, raw_records)
 

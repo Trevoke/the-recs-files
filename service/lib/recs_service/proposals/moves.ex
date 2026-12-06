@@ -93,7 +93,7 @@ defmodule RecsService.Proposals.Moves do
     n
   end
 
-  # DD-33 §v6: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  # DD-35 §v6: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   defp check_held(tx, id, sent) do
     case held(tx, id) do
       [] ->

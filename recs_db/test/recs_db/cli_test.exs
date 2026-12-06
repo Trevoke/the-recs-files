@@ -283,7 +283,7 @@ defmodule RecsDb.CLITest do
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote")
   end
 
-  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   test "a refusal that names a retired record points at its heading's line" do
     path = copy("define-a-quote")
     refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record",
@@ -292,7 +292,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    proposal: TRF-7, retired: EX-4, status: Retired\n      #{path}:11\n"
   end
 
-  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   # UI-25: The reply that tells the record keeper why a write rule refused a change
   test "a refusal that names a handle names it by its handle and title, and points at the line of its heading" do
     path = copy("define-a-quote")
@@ -311,7 +311,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    cited: EX-12, part: 5, record: ?renew §5: Renew a loan, rel: CITES\n      #{path}:4\n"
   end
 
-  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   test "a refusal that names a handle in a list points at the line of its heading" do
     path = copy("define-a-quote")
     refused = %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from",

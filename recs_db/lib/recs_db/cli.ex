@@ -113,7 +113,7 @@ defmodule RecsDb.CLI do
     end)
   end
 
-  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   # BR-56 §1, §2: A proposal has a title
   # ADR-80 §Consequences: Send each record change as its smallest unique representation
   defp command(["retire", id], %{reason: reason, title: title} = f, http) do
@@ -123,6 +123,7 @@ defmodule RecsDb.CLI do
   defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
 
   # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UI-29: The reply that lists the open proposals, each by its source record
   defp command(["proposals"], f, http) do
     get(http, "/proposals", f, [], fn
       [] -> "No open proposals.\n"
@@ -161,7 +162,7 @@ defmodule RecsDb.CLI do
 
   defp command(_, _, _), do: {2, @usage}
 
-  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   # UC-84 §1: Send a proposal
   defp send_proposal_file(file, f, http, dry_run, superseding) do
     with {:ok, read} <- ProposalFile.read(file),
@@ -413,7 +414,7 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   # UI-25: The reply that tells the record keeper why a write rule refused a change
   defp refused(refusals, file, headings, titles) do
     "The service refused the change:\n" <>

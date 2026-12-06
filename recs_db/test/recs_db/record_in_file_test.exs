@@ -35,7 +35,7 @@ defmodule RecsDb.RecordInFileTest do
     refute Map.has_key?(r, "handle")
   end
 
-  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   test "each edge becomes the record's cites and supersedes, sections without their §, the part after from" do
     {:ok, r} =
       read(
@@ -81,7 +81,7 @@ defmodule RecsDb.RecordInFileTest do
     assert {r["fields"], r["parts"]} == {%{}, []}
   end
 
-  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   test "payload/1 gives only the members a record is sent with" do
     {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-36\n:END:\nA price.\n")
 
