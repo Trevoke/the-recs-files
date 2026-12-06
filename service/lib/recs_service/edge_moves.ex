@@ -10,7 +10,7 @@ defmodule RecsService.EdgeMoves do
 
   # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   def rewrite(record, %{"rel" => "IMPORTS"} = move, _holders) do
-    blocks = blocks(record.text)
+    blocks = lean_blocks(record.text)
 
     found =
       @import
@@ -184,6 +184,13 @@ defmodule RecsService.EdgeMoves do
 
   defp sections(""), do: []
   defp sections(" §" <> rest), do: String.split(rest, ", §")
+
+  defp lean_blocks(s) do
+    Enum.filter(blocks(s), fn {at, _} ->
+      [first | _] = s |> binary_part(at, byte_size(s) - at) |> String.split("\n", parts: 2)
+      String.downcase(String.trim(first)) == "#+begin_src lean"
+    end)
+  end
 
   def blocks(s) do
     {ranges, open, _} =

@@ -231,4 +231,22 @@ defmodule RecsService.EdgeMovesTest do
     edge = %{"to" => "DD-3", "rel" => "IMPORTS", "sections" => [], "from" => nil}
     assert {[%{"to" => "DD-1"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
   end
+
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "an import line outside a lean block is left as written" do
+    text = "#+begin_src json\nimport «DD-1»\n#+end_src\nimport «DD-1»\n"
+    move = %{"from" => nil, "rel" => "IMPORTS", "to" => "DD-1", "edge_sections" => [], "successor" => "DD-3", "sections" => []}
+    record = %{text: text, parts: [], fields: %{}}
+    assert {^record, []} = EdgeMoves.rewrite(record, move, [])
+  end
+
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "two imports edges to one record rewrite the one import line once" do
+    text = "#+begin_src lean\nimport «DD-1»\n#+end_src\n"
+    one = %{"from" => nil, "rel" => "IMPORTS", "to" => "DD-1", "edge_sections" => ["v1"], "successor" => "DD-3", "sections" => []}
+    two = %{one | "edge_sections" => ["v2"]}
+    {mid, [_]} = EdgeMoves.rewrite(%{text: text, parts: [], fields: %{}}, one, [])
+    assert mid.text == "#+begin_src lean\nimport «DD-3»\n#+end_src\n"
+    assert {^mid, []} = EdgeMoves.rewrite(mid, two, [])
+  end
 end

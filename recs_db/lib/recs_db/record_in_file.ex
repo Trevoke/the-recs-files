@@ -159,10 +159,17 @@ defmodule RecsDb.RecordInFile do
           h <- RecordText.edge_names(line), String.starts_with?(h, "?"), not MapSet.member?(headed, h), do: {i + 1, "#{h} heads no record of this file"}
 
     in_imports =
-      for {{line, i}, j} <- Enum.with_index(r.text_lines), RecordText.in_block?(spans, j),
+      for {{line, i}, j} <- Enum.with_index(r.text_lines), lean_block?(spans, r.text_lines, j),
           [_, h] <- [Regex.run(~r/^import «(\?[^»]+)»$/u, line)], not MapSet.member?(headed, h), do: {i + 1, "#{h} heads no record of this file"}
 
-    List.first(in_edges ++ in_text ++ in_imports)
+    Enum.min_by(in_edges ++ in_text ++ in_imports, &elem(&1, 0), fn -> nil end)
+  end
+
+  defp lean_block?(spans, text_lines, j) do
+    case Enum.find(spans, fn {a, b} -> j > a and j <= b end) do
+      {a, _} -> String.downcase(String.trim(elem(Enum.at(text_lines, a), 0))) == "#+begin_src lean"
+      nil -> false
+    end
   end
 
   defp earliest(fault, kind) do
