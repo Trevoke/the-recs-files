@@ -527,10 +527,17 @@ defmodule RecsDb.CLITest do
   end
 
   # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  test "proposals lists each open proposal by name, with what it proposes and retires" do
-    rows = [%{"id" => "TRF-14", "title" => "Define a quote", "records" => 2, "retires" => 1}]
+  test "proposals lists each open proposal by name, with its source record by name and what it proposes and retires" do
+    rows = [
+      %{"id" => "TRF-7", "title" => "Define a quote", "source" => "EX-36", "source_title" => "Quote", "records" => 1, "retires" => 0},
+      %{"id" => "TRF-9", "title" => "Stop sending job notifications over pub/sub", "source" => "EX-4", "source_title" => "Use pub/sub for job notifications", "records" => 0, "retires" => 1}
+    ]
+
     {0, out} = CLI.run(["proposals"], fake([{{:get, "/proposals"}, {200, rows}}]))
-    assert out == "TRF-14: Define a quote (proposes 2, retires 1)\n"
+
+    assert out ==
+             "TRF-7: Define a quote, for EX-36: Quote (proposes 1, retires 0)\n" <>
+               "TRF-9: Stop sending job notifications over pub/sub, for EX-4: Use pub/sub for job notifications (proposes 0, retires 1)\n"
   end
 
   # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire

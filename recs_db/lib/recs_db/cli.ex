@@ -126,7 +126,7 @@ defmodule RecsDb.CLI do
   defp command(["proposals"], f, http) do
     get(http, "/proposals", f, [], fn
       [] -> "No open proposals.\n"
-      rows -> lines(rows, &(name(&1["id"], &1["title"]) <> " (proposes #{&1["records"]}, retires #{&1["retires"]})"))
+      rows -> lines(rows, &(name(&1["id"], &1["title"]) <> ", for " <> name(&1["source"], &1["source_title"]) <> " (proposes #{&1["records"]}, retires #{&1["retires"]})"))
     end)
   end
 
