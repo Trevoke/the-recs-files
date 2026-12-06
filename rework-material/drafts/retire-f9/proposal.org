@@ -1,0 +1,5 @@
+#+TITLE: Retire F-9: a term's uses are found by its edges, and a rename is an ordinary record change
+#+SOURCE_RECORD: F-9
+
+* Retire F-9 Every occurrence of a term is counted and given a verdict
+Its requirements are carried or fall away: each record that uses a renamed or redefined term is found by its uses edge to that term, by UC-74 §1: Find what a proposal changes, and each record related in meaning by UC-74 §2, with no count and no search by stem or synonym, a word for the term's concept being that term by BR-7: A concept goes by one term; each invalidated sentence is given the wording that replaces it by UC-74 §6, and a record whose edge only moves takes no successor by ADR-81 §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place; a sentence not shown before is found before acceptance by UC-86 §4: Agree to a proposal; and no rule telling a false sentence from a true one, and no reason a sentence stands, is written, since a redefinition or a rename is an ordinary record change.
