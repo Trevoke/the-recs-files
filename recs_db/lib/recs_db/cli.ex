@@ -14,6 +14,8 @@ defmodule RecsDb.CLI do
     context USE-CASE [--as-of STAMP]
     proposals           the open proposals
     proposal TRF-N      a proposal, its records and retirements by name
+    proposal TRF-N --file PATH
+                        writes the proposal, each record's text, to PATH
     read CYPHER
   write (one record change each):
     propose FILE        a proposal file
@@ -34,7 +36,7 @@ defmodule RecsDb.CLI do
   def run(argv, http) do
     {flags, args, invalid} =
       OptionParser.parse(argv,
-        strict: [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, title: :string, json: :boolean, service: :string]
+        strict: [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, title: :string, json: :boolean, service: :string, file: :string]
       )
 
     if invalid != [] do
@@ -109,6 +111,21 @@ defmodule RecsDb.CLI do
       [] -> "No open proposals.\n"
       rows -> lines(rows, &(name(&1["id"], &1["title"]) <> " (proposes #{&1["records"]}, retires #{&1["retires"]})"))
     end)
+  end
+
+  # UC-20261204-h940 §3: Review a proposal
+  # UI-20261205-fkzc: The reply that shows a proposal
+  defp command(["proposal", trf], %{file: path}, http) do
+    case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
+      {:ok, 200, p} ->
+        case ProposalFile.write_review(path, p) do
+          :ok -> {0, path <> "\n"}
+          {:error, message} -> {1, message <> "\n"}
+        end
+
+      other ->
+        failed(other)
+    end
   end
 
   # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire

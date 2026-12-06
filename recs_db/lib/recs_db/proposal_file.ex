@@ -216,6 +216,25 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
+  # IO-20261205-3y5e: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves
+  def write_review(path, p) do
+    head = "#+TITLE: #{p["id"]}: #{p["title"]}\n#+STATUS: #{p["status"] || "open"}\n"
+
+    entries =
+      for r <- p["records"],
+          do: "* #{r["id"]} #{r["title"]}\n" <> ends(RecsDb.RecordText.fill(r["text"], r["cites"] || []))
+
+    retired = for r <- p["retires"], do: "* Retire #{r["id"]} #{r["title"]}\n" <> ends(r["reason"])
+
+    case replace(path, Enum.join([head | entries ++ retired], "\n")) do
+      :ok -> :ok
+      {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
+    end
+  end
+
+  defp ends(""), do: ""
+  defp ends(text), do: if(String.ends_with?(text, "\n"), do: text, else: text <> "\n")
+
   defp replace(path, contents) do
     temporary = "#{path}.#{System.unique_integer([:positive])}.tmp"
 

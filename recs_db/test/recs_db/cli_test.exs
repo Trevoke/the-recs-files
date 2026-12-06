@@ -542,4 +542,20 @@ defmodule RecsDb.CLITest do
     {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, p}}]))
     assert out == "TRF-14: Renew a loan\nOpen\nMoves:\n  EX-5: Return a book cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan\n"
   end
+
+  test "proposal --file writes the review file and prints its path" do
+    path = Path.join(System.tmp_dir!(), "review-#{System.unique_integer([:positive])}")
+
+    p = %{"id" => "TRF-7", "title" => "Define a quote", "status" => nil, "history" => [],
+          "records" => [%{"id" => "EX-36", "title" => "Quote", "kind" => "UL", "status" => "Proposed",
+                          "text" => "The price offered for a set of line items, valid until its expiry date.\n", "parts" => [], "cites" => []}],
+          "retires" => [%{"id" => "EX-4", "title" => "Use pub/sub for job notifications", "reason" => "Job notifications are sent by email,\nand no broker carries them.\n"}],
+          "moves" => []}
+
+    {0, out} = CLI.run(["proposal", "TRF-7", "--file", path], fake([{{:get, "/proposals/TRF-7?text=true"}, {200, p}}]))
+    assert out == path <> "\n"
+
+    assert File.read!(path) ==
+             "#+TITLE: TRF-7: Define a quote\n#+STATUS: open\n\n* EX-36 Quote\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
+  end
 end

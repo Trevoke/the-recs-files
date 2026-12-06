@@ -258,4 +258,41 @@ defmodule RecsDb.ProposalFileTest do
     assert File.read!(p) =~ ":KIND: UI\n:IDENTIFIER: UI-4\n:END:\nx\n"
     assert File.read!(p) =~ "* ?b B\n:PROPERTIES:\n:KIND: UI\n:END:\ny\n"
   end
+
+  defp review(p) do
+    path = Path.join(System.tmp_dir!(), "review-#{System.unique_integer([:positive])}")
+    :ok = ProposalFile.write_review(path, Map.merge(%{"records" => [], "retires" => [], "moves" => []}, p))
+    File.read!(path)
+  end
+
+  test "an open proposal shows each record's text and each retirement's reason" do
+    assert review(%{
+             "id" => "TRF-7",
+             "title" => "Define a quote",
+             "status" => nil,
+             "records" => [%{"id" => "EX-36", "title" => "Quote", "text" => "The price offered for a set of line items, valid until its expiry date.\n", "cites" => []}],
+             "retires" => [%{"id" => "EX-4", "title" => "Use pub/sub for job notifications", "reason" => "Job notifications are sent by email,\nand no broker carries them.\n"}]
+           }) ==
+             "#+TITLE: TRF-7: Define a quote\n#+STATUS: open\n\n* EX-36 Quote\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
+  end
+
+  test "an accepted proposal that only retires has no entry" do
+    assert review(%{"id" => "TRF-8", "title" => "Stop promising nightly backups", "status" => "Accepted",
+                    "retires" => [%{"id" => "EX-9", "title" => "Back up the records every night", "reason" => "The records database is copied on every write.\n"}]}) ==
+             "#+TITLE: TRF-8: Stop promising nightly backups\n#+STATUS: Accepted\n\n* Retire EX-9 Back up the records every night\nThe records database is copied on every write.\n"
+  end
+
+  test "an abandoned proposal still shows what it proposed" do
+    assert review(%{"id" => "TRF-10", "title" => "Renew loans for a fixed period", "status" => "Abandoned",
+                    "records" => [%{"id" => "EX-13", "title" => "Renew a loan", "text" => "** Primary actor\nBorrower\n", "cites" => []}]}) ==
+             "#+TITLE: TRF-10: Renew loans for a fixed period\n#+STATUS: Abandoned\n\n* EX-13 Renew a loan\n** Primary actor\nBorrower\n"
+  end
+
+  test "each entry's text shows each edge with the citation of the record it names" do
+    out = review(%{"id" => "TRF-9", "title" => "T", "status" => nil,
+                   "records" => [%{"id" => "EX-5", "title" => "Return a book", "text" => "A reserved book is refused, as [[EX-12 §2]] says.\n",
+                                   "cites" => [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2"], "rel" => "CITES"}]}]})
+
+    assert out =~ "A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.\n"
+  end
 end
