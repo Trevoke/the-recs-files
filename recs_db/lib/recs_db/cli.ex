@@ -1,4 +1,5 @@
 defmodule RecsDb.CLI do
+  alias RecsDb.ProposalFile
   alias RecsDb.RecordText
 
   @usage """
@@ -15,14 +16,14 @@ defmodule RecsDb.CLI do
     proposal TRF-N      a proposal, its records and retirements by name
     read CYPHER
   write (one record change each):
-    propose FILE        a JSON record, or a list of records
+    propose FILE        a proposal file
     supersede FILE      as propose; each record names what it supersedes
     revise FILE [--dry-run]
                         as propose, replacing a proposed record wholesale
     accept TRF-N | abandon TRF-N
     retire ID --reason SENTENCE --title TITLE
   check:
-    check form FILE     the change propose would send, as a dry run
+    check form FILE     the proposal file propose would send, as a dry run
     check citations     standing records that cite one no longer standing
 
   The service is at --service, else RECS_SERVICE, else http://127.0.0.1:4790.
@@ -76,10 +77,11 @@ defmodule RecsDb.CLI do
     end
   end
 
-  defp command(["propose", file], f, http), do: send_records(file, f, http, false, false)
-  defp command(["supersede", file], f, http), do: send_records(file, f, http, false, true)
+  defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
+    do: send_proposal_file(file, f, http, false, cmd == "supersede")
+
   defp command(["revise", file], f, http), do: send_records(file, f, http, Map.get(f, :dry_run, false), false, "revise")
-  defp command(["check", "form", file], f, http), do: send_records(file, f, http, true, false)
+  defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
   # UC-20261205-h9yd §5, §6: Agree to a proposal
   # UC-20261204-h6dt §2: Abandon a proposal
@@ -125,7 +127,39 @@ defmodule RecsDb.CLI do
 
   defp command(_, _, _), do: {2, @usage}
 
-  defp send_records(file, f, http, dry_run, superseding, op \\ "propose") do
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # UC-20261205-yjez §1: Send a proposal
+  defp send_proposal_file(file, f, http, dry_run, superseding) do
+    with {:ok, read} <- ProposalFile.read(file),
+         :ok <- names_what_it_supersedes(read, file, superseding),
+         :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
+      send_op(http, read.payload, f, dry_run, &proposed/1)
+    else
+      {:error, message} -> {2, message <> "\n"}
+      {:failed, other} -> failed(other)
+    end
+  end
+
+  defp names_what_it_supersedes(_read, _file, false), do: :ok
+
+  defp names_what_it_supersedes(read, file, true) do
+    case Enum.find(read.payload["records"], &(&1["supersedes"] == [])) do
+      nil -> :ok
+      r -> {:error, "#{file}:#{read.headings[r["handle"]]}: #{r["handle"]} names nothing it supersedes"}
+    end
+  end
+
+  defp lookup(http) do
+    fn id ->
+      case http.(:get, "/records/#{seg(id)}", nil) do
+        {:ok, 200, %{"record" => %{"title" => title}}} -> {:ok, title}
+        {:ok, 404, _} -> :none
+        other -> {:failed, other}
+      end
+    end
+  end
+
+  defp send_records(file, f, http, dry_run, superseding, op) do
     with {:ok, text} <- read_file(file),
          {:ok, decoded} <- decode(text) do
       records = List.wrap(decoded)

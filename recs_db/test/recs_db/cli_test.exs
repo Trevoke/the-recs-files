@@ -196,15 +196,6 @@ defmodule RecsDb.CLITest do
     assert out == "no projection of kind XYZ\n"
   end
 
-  test "propose sends the records in a file as one record change" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
-    File.write!(path, JSON.encode!([%{"id" => "UL-20261015-jvrn"}, %{"id" => "UL-20261015-3avc"}]))
-
-    {0, out} = CLI.run(["propose", path], fake([{{:post, "/changes"}, {200, %{"stamp" => "2026-11-28T05:31:12.896550442Z"}}}]))
-    assert out =~ "2026-11-28T05:31:12.896550442Z"
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "propose", "record" => %{"id" => "UL-20261015-jvrn"}}, %{"op" => "propose"}], "dry_run" => false}}
-  end
-
   test "revise sends the records in a file as one record change of revisions" do
     path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
     File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
@@ -222,11 +213,50 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "revise"}], "dry_run" => true}}
   end
 
+  @ex4 {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Use pub/sub for job notifications"}}}}
+
+  defp copy(fixture) do
+    path = Path.join(System.tmp_dir!(), "#{fixture}-#{System.unique_integer([:positive])}")
+    File.cp!(Path.join("test/fixtures", fixture), path)
+    path
+  end
+
+  test "propose sends the proposal file as one propose operation and prints its name and version" do
+    path = copy("define-a-quote")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+    {0, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}]))
+    assert out == "TRF-7: Define a quote proposed at V\n"
+
+    assert_received {:request, :post, "/changes",
+                     %{"op" => "propose", "title" => "Define a quote", "dry_run" => false,
+                       "records" => [%{"handle" => "?quote"}], "retires" => [%{"id" => "EX-4"}], "moves" => []}}
+  end
+
+  test "a file recs-db refuses is not sent, and the refusal points at its line" do
+    path = copy("define-a-quote")
+    File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: F"))
+    assert {2, "#{path}:5: a record of KIND F is no longer drafted\n"} == CLI.run(["propose", path], fake([]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "a retired record whose title the records database does not hold is refused before sending" do
+    path = copy("define-a-quote")
+    held = {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Serve over HTTP"}}}}
+    assert {2, "#{path}:10: the records database holds EX-4 as Serve over HTTP\n"} == CLI.run(["propose", path], fake([held]))
+    refute_received {:request, :post, _, _}
+  end
+
   test "supersede refuses a record that names nothing it supersedes, before sending" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
-    File.write!(path, JSON.encode!(%{"id" => "BR-20261128-aaaa"}))
-    assert {2, _} = CLI.run(["supersede", path], fake([]))
-    refute_received {:request, _, _, _}
+    path = copy("define-a-quote")
+    assert {2, "#{path}:3: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "check form sends the proposal file as a dry run" do
+    path = copy("define-a-quote")
+    {0, out} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
+    assert out == "The change would be applied; nothing was written.\n"
+    assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}}
   end
 
   # UC-20261205-h9yd §5: Agree to a proposal
@@ -313,13 +343,6 @@ defmodule RecsDb.CLITest do
     {1, out} = CLI.run(["accept", "UL-bad"], fake([]) |> always(409, refused))
     assert out =~ "identifier_form"
     assert out =~ "record: UL-bad"
-  end
-
-  test "check form sends the change as a dry run" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
-    File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
-    {0, _} = CLI.run(["check", "form", path], fake([]) |> always(200, %{"stamp" => "s", "dry_run" => true}))
-    assert_received {:request, :post, "/changes", %{"dry_run" => true}}
   end
 
   test "check citations lists each standing record citing one no longer standing, with its successors" do
