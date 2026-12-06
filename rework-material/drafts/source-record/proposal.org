@@ -127,7 +127,7 @@ No record of the file is headed ?renewal, and the file retires no record; recs-d
 :PROPERTIES:
 :KIND: IO
 :SUPERSEDES: IO-55
-:CITES: ADR-73 §Decision; ADR-80 §Decision, §Consequences; DD-22; DD-23; DD-24; DD-25; DD-26; ?dd-27; DD-28; IO-13; IO-56; ?io-57
+:CITES: ADR-73 §Decision; ADR-80 §Decision, §Consequences; DD-25; DD-29; DD-30; DD-31; DD-32; ?dd-33; DD-34; IO-13; IO-56; ?io-57
 :USES: UL-1; UL-3; UL-10; UL-15; UL-25; UL-26; UL-27; UL-40; UL-43; UL-44; UL-45; UL-46; ?source-record
 :END:
 Format: JSON (RFC 8259): one object, the body of recs-db's POST to the service's /changes, as [[ADR-73 §Decision]] gives, of content type application/json.
@@ -152,24 +152,24 @@ Format: JSON (RFC 8259): one object, the body of recs-db's POST to the service's
 
 A handle is written "?" and its name, an identifier its category's prefix, "-" and its number, a prefix in capitals, as [[IO-13]] gives them.
 
-Each member, and what it spells of the proposal, [[?dd-27]]:
+Each member, and what it spells of the proposal, [[?dd-33]]:
 - op: "propose". It has no default.
 - title: the proposal's title. It has no default.
 - source: the proposal's source record: the handle of one of its records, or the identifier of a record it retires. It has no default.
-- records: each proposed record, [[DD-24]], in the proposal's order. Absent, none.
-- retires: each retirement, [[DD-23]]: id, the identifier of the record to retire, and reason, the reason, as [[ADR-80 §Decision, §Consequences]] gives. Absent, none.
-- moves: each edge of a standing record the proposal moves, [[DD-28]]: record, the identifier of the record that holds the edge; edge, the edge as it stands, its members as a record's cites gives them; successor, the handle of the record of the proposal the edge moves to; sections, each section of that record the edge moves to, without its §, absent none, for the whole record. Absent, none.
+- records: each proposed record, [[DD-31]], in the proposal's order. Absent, none.
+- retires: each retirement, [[DD-30]]: id, the identifier of the record to retire, and reason, the reason, as [[ADR-80 §Decision, §Consequences]] gives. Absent, none.
+- moves: each edge of a standing record the proposal moves, [[DD-34]]: record, the identifier of the record that holds the edge; edge, the edge as it stands, its members as a record's cites gives them; successor, the handle of the record of the proposal the edge moves to; sections, each section of that record the edge moves to, without its §, absent none, for the whole record. Absent, none.
 - dry_run: true has the service check the proposal and write nothing. Absent, false. It is no part of the proposal.
 
 Each member of a record:
 - handle, kind, title, text: the record's handle, its category's prefix, its title, and its text, in org, each handle in it written as above. None has a default.
-- cites: each of the record's edges, [[DD-22]], but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own part that holds the edge, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.
+- cites: each of the record's edges, [[DD-29]], but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own part that holds the edge, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.
 - supersedes: the identifier each supersession edge names. Absent, none.
 - fields and parts: what recs-db reads out of the text by the record's category, as [[IO-56]] gives; a part with its kind (Interest, Step, Extension, Variation, Example, Section or Violation), its key, its text, and an interest's stakeholder. They are no part of the proposal: the text holds them. Absent, none.
 
 recs-db writes the records, retirements and moves in the order the proposal file holds them, and no member that is not listed here. Where it sends a retirement alone, from its retire command, source is the identifier of the record it retires.
 
-The service reads the members in any order, and keeps source with the proposal, a handle as the identifier it draws for it. It refuses an object with a member it does not read, a member of another type than this record gives, or a value that breaks an invariant of [[?dd-27]], [[DD-24]], [[DD-23]], [[DD-22]], [[DD-25]], [[DD-26]] or [[DD-28]].
+The service reads the members in any order, and keeps source with the proposal, a handle as the identifier it draws for it. It refuses an object with a member it does not read, a member of another type than this record gives, or a value that breaks an invariant of [[?dd-33]], [[DD-31]], [[DD-30]], [[DD-29]], [[DD-25]], [[DD-32]] or [[DD-34]].
 
 Example, the proposal of [[?io-57]]'s example, as recs-db sends it:
 
@@ -205,31 +205,25 @@ Example, refused:
      "records": [{"handle": "?quote", "kind": "UL", "title": "Quote", "text": "A price offered.\n",
                   "cites": [{"to": "EX-2", "rel": "BELONGS_TO"}, {"to": "?expiry", "rel": "USES"}]}]}
 
-?expiry heads no record of the proposal, which breaks v5 of [[?dd-27]]; the service refuses the proposal and writes nothing.
+?expiry heads no record of the proposal, which breaks v5 of [[?dd-33]]; the service refuses the proposal and writes nothing.
 
 Example, a source record that is none of the proposal's, refused:
 
     {"op": "propose", "title": "Stop sending job notifications over pub/sub", "source": "EX-5",
      "retires": [{"id": "EX-4", "reason": "Job notifications are sent by email.\n"}]}
 
-The proposal retires EX-4 and names EX-5 as its source record, which breaks v8 of [[?dd-27]]; the service refuses the proposal and writes nothing.
+The proposal retires EX-4 and names EX-5 as its source record, which breaks v8 of [[?dd-33]]; the service refuses the proposal and writes nothing.
 
-* ?dd-27 A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+* ?dd-33 A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
 :PROPERTIES:
 :KIND: DD
-:SUPERSEDES: DD-27
+:SUPERSEDES: DD-33
 :CITES: ADR-78 §Decision
-:IMPORTS: DD-25; DD-22; DD-24; DD-23; DD-28
+:IMPORTS: DD-25; DD-29; DD-31; DD-30; DD-32; DD-34
 :USES: UL-1; UL-7; UL-10; UL-19; UL-25; UL-27; UL-40; UL-43; UL-44; UL-46; ?source-record
 :END:
-[[ADR-78 §Decision]]
+[[ADR-78 §Decision]], [[DD-25]], [[DD-29]], [[DD-31]], [[DD-30]], [[DD-32]], [[DD-34]]
 #+begin_src lean
-import «DD-25»
-import «DD-22»
-import «DD-24»
-import «DD-23»
-import «DD-28»
-
 /-- A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves. -/
 structure Proposal where
   /-- The proposal's title. -/
@@ -265,14 +259,14 @@ structure Proposal where
 :KIND: UI
 :USES: UL-1; UL-25; UL-27; UL-29; UL-40; ?source-record
 :END:
-recs-db lists the open proposals, one to a line, in the order of their identifiers: the proposal's record name, then the record name of its source record. Say '[record name of the proposal], for [record name of its source record]'. Where no proposal is open, it says so. Say 'No open proposals.'
+recs-db lists the open proposals, one to a line, in the order of their identifiers: the proposal's record name, the record name of its source record, and how many records it proposes and retires. Say '[record name of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'. Where no proposal is open, it says so. Say 'No open proposals.'
 
 Each record name in it is written in plain text, as TRF-7: Define a quote is.
 
 Example, two open proposals, one that proposes a term and one that only retires a decision:
 
-    TRF-7: Define a quote, for EX-36: Quote
-    TRF-9: Stop sending job notifications over pub/sub, for EX-4: Use pub/sub for job notifications
+    TRF-7: Define a quote, for EX-36: Quote (proposes 1, retires 0)
+    TRF-9: Stop sending job notifications over pub/sub, for EX-4: Use pub/sub for job notifications (proposes 0, retires 1)
 
 * Move IO-60 The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle
 :PROPERTIES:
@@ -291,5 +285,5 @@ Example, two open proposals, one that proposes a term and one that only retires 
 
 * Move BR-56 A proposal has a title
 :PROPERTIES:
-:CITES: DD-27 §v1 to ?dd-27 §v1
+:CITES: DD-33 §v1 to ?dd-33 §v1
 :END:
