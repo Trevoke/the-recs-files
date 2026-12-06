@@ -1,5 +1,6 @@
 #+TITLE: Retire F-15 and F-11, which standing records carry
 #+SOURCE_RECORD: F-15
+#+PROPOSAL: TRF-111
 
 * Retire F-15 A superseded record refers to its successor
 Every requirement of it is carried by standing records: the old record's status by UC-86: Agree to a proposal, and DD-29: An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports; the successor's edges by DD-29, IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text, and UC-82: Supersede an accepted record; the old record left unchanged by ADR-85 §Consequences: Every change to what an accepted record says supersedes it; two successors for a part falsified by UC-82 §3a and UC-74 §8a: Find what a proposal changes; and one successor for several records by UC-82.
