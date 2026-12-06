@@ -31,15 +31,15 @@ defmodule RecsService.ProposalsTest do
       propose(w, [
         term("?term"),
         draft("BR", "?rule", %{
-          "text" => "Rule: ?term is used.",
-          "parts" => [%{"kind" => "Example", "key" => "1", "text" => "The one where ?term is used"}],
+          "text" => "Rule: [[?term]] is used.",
+          "parts" => [%{"kind" => "Example", "key" => "1", "text" => "The one where [[?term]] is used"}],
           "cites" => [%{"to" => "?term", "rel" => "USES"}]
         })
       ])
 
     assert {:ok, shown} = Reads.show(c, "BR-1")
-    assert shown.record["text"] == "Rule: UL-1 is used."
-    assert [%{"text" => "The one where UL-1 is used"}] = shown.parts
+    assert shown.record["text"] == "Rule: [[UL-1]] is used."
+    assert [%{"text" => "The one where [[UL-1]] is used"}] = shown.parts
     assert [%{"to" => "UL-1", "rel" => "USES"}] = shown.cites
   end
 
@@ -127,13 +127,13 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{ids: %{"?b" => "UL-2"}}} =
              revise(w, "TRF-1", %{"records" => [
                term("?b"),
-               %{"id" => "UL-1", "kind" => "UL", "title" => "Quote", "text" => "See ?b.", "cites" => [%{"to" => "?b"}, %{"to" => "BC-99", "rel" => "BELONGS_TO"}]}
+               %{"id" => "UL-1", "kind" => "UL", "title" => "Quote", "text" => "See [[?b]].", "cites" => [%{"to" => "?b"}, %{"to" => "BC-99", "rel" => "BELONGS_TO"}]}
              ]})
 
     assert [%{"id" => "UL-1"}, %{"id" => "UL-2"}] =
              rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[:PROPOSES]->(r) RETURN r.id AS id ORDER BY id")
 
-    assert {:ok, %{record: %{"text" => "See UL-2."}}} = Reads.show(c, "UL-1")
+    assert {:ok, %{record: %{"text" => "See [[UL-2]]."}}} = Reads.show(c, "UL-1")
   end
 
   test "a record a revision removes is Abandoned, and the agreement leaves it so", %{writer: w, conn: c} do
