@@ -5,20 +5,22 @@ defmodule RecsDb.ProposalFile do
   def read(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
-      kept = keywords(preamble, ~w(TITLE PROPOSAL))
+      kept = keywords(preamble, ~w(TITLE SOURCE_RECORD PROPOSAL))
       {items, item_faults} = items(chunks, :propose)
 
       outlines = outlines(chunks)
 
       faults =
         file_faults(kept) ++
+          errors([source_record(elem(kept, 0), items, outlines)]) ++
           item_faults ++
           List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :propose)
 
       case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
         nil ->
           %{"TITLE" => %{value: title}} = elem(kept, 0)
-          {:ok, read_of(%{"op" => "propose", "title" => title}, items)}
+          %{"SOURCE_RECORD" => %{value: source}} = elem(kept, 0)
+          {:ok, read_of(%{"op" => "propose", "title" => title, "source" => source}, items)}
 
         {line, message} ->
           {:error, "#{path}:#{line}: #{message}"}
@@ -140,6 +142,17 @@ defmodule RecsDb.ProposalFile do
        {line, "this file was sent already, as #{p}; a change to #{p} goes in a revision file"}}
 
   defp not_sent(_), do: :ok
+
+  defp source_record(%{"SOURCE_RECORD" => %{value: s, line: line}}, items, outlines) when s != "" do
+    handles = for r <- outlines, r["handle"], do: r["handle"]
+    retired = for {:retire, r} <- items, do: r.id
+
+    if s in handles or s in retired,
+      do: :ok,
+      else: {:error, {line, "#{s} is the handle of no record of this file, and the identifier of none it retires"}}
+  end
+
+  defp source_record(_, _items, _outlines), do: {:error, {1, "this file has no #+SOURCE_RECORD"}}
 
   defp title(%{"TITLE" => %{value: t}}) when t != "", do: {:ok, t}
   defp title(_), do: {:error, {1, "this file has no #+TITLE"}}
@@ -363,7 +376,7 @@ defmodule RecsDb.ProposalFile do
       block ->
         {[line], st}
 
-      not st.titled and line =~ ~r/^#\+title:/i ->
+      not st.titled and line =~ ~r/^#\+source_record:/i ->
         {[line, "#+PROPOSAL: #{proposal}"], %{st | titled: true}}
 
       String.starts_with?(line, "* ") ->

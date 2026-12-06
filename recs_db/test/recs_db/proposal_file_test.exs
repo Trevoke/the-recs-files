@@ -15,6 +15,7 @@ defmodule RecsDb.ProposalFileTest do
     assert payload == %{
              "op" => "propose",
              "title" => "Define a quote",
+             "source" => "?quote",
              "records" => [
                %{
                  "handle" => "?quote",
@@ -51,8 +52,8 @@ defmodule RecsDb.ProposalFileTest do
     assert {:ok, %{titles: titles, headings: headings}} =
              ProposalFile.read("test/fixtures/define-a-quote")
 
-    assert titles == [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 10}]
-    assert headings == %{"?quote" => 3, "EX-4" => 10}
+    assert titles == [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 11}]
+    assert headings == %{"?quote" => 4, "EX-4" => 11}
   end
 
   test "a file with no title is refused at its first line" do
@@ -60,61 +61,81 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:1: this file has no #+TITLE"} == ProposalFile.read(p)
   end
 
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "a file with no source record is refused at its first line" do
+    p = file("#+TITLE: T\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
+    assert {:error, "#{p}:1: this file has no #+SOURCE_RECORD"} == ProposalFile.read(p)
+  end
+
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "a source record that heads no record of the file and is retired by none is refused at its line" do
+    p = file("#+TITLE: T\n#+SOURCE_RECORD: ?renewal\n\n* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UC\n:SUPERSEDES: EX-3\n:END:\n")
+    assert {:error, "#{p}:2: ?renewal is the handle of no record of this file, and the identifier of none it retires"} == ProposalFile.read(p)
+  end
+
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "a source record is the handle of a record of the file or the identifier of a record it retires, and is sent as source" do
+    assert {:ok, %{payload: %{"source" => "?quote"}}} = ProposalFile.read("test/fixtures/define-a-quote")
+
+    p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n* Retire EX-4 Use pub/sub for job notifications\nGone.\n")
+    assert {:ok, %{payload: %{"source" => "EX-4"}}} = ProposalFile.read(p)
+  end
+
   test "a keyword the file does not read is refused at its line" do
-    p = file("#+AUTHOR: Ola\n#+TITLE: T\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
+    p = file("#+AUTHOR: Ola\n#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
     assert {:error, "#{p}:1: AUTHOR is no keyword this file reads"} == ProposalFile.read(p)
   end
 
   test "a file that carries a proposal keyword was sent already, and is refused at that line" do
     assert {:error,
-            "test/fixtures/sent-twice:2: this file was sent already, as TRF-9; a change to TRF-9 goes in a revision file"} ==
+            "test/fixtures/sent-twice:3: this file was sent already, as TRF-9; a change to TRF-9 goes in a revision file"} ==
              ProposalFile.read("test/fixtures/sent-twice")
   end
 
   test "a record headed by an identifier is refused at its heading" do
-    p = file("#+TITLE: T\n\n* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
+    p = file("#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n\n* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
 
-    assert {:error, "#{p}:3: a record of a proposal file is headed by a handle"} ==
+    assert {:error, "#{p}:10: a record of a proposal file is headed by a handle"} ==
              ProposalFile.read(p)
   end
 
   test "a retirement with no reason is refused at its heading" do
-    p = file("#+TITLE: T\n\n* Retire EX-4 Use pub/sub for job notifications\n\n")
-    assert {:error, "#{p}:3: the retirement of EX-4 gives no reason"} == ProposalFile.read(p)
+    p = file("#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n\n* Retire EX-4 Use pub/sub for job notifications\n\n")
+    assert {:error, "#{p}:10: the retirement of EX-4 gives no reason"} == ProposalFile.read(p)
   end
 
   test "a handle that heads no record of the file is refused" do
     p =
       file(
-        "#+TITLE: T\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nx\n"
+        "#+TITLE: T\n#+SOURCE_RECORD: ?expiry\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nx\n"
       )
 
-    assert {:error, "#{p}:6: ?quote heads no record of this file"} == ProposalFile.read(p)
+    assert {:error, "#{p}:7: ?quote heads no record of this file"} == ProposalFile.read(p)
   end
 
   test "the fault on the lowest line of the file is the one given, whichever check finds it" do
     p =
       file(
-        "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:USES: ?nowhere\n:END:\nx\n\n* ?b B\n:PROPERTIES:\n:KIND: ZZ\n:END:\nx\n"
+        "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:USES: ?nowhere\n:END:\nx\n\n* ?b B\n:PROPERTIES:\n:KIND: ZZ\n:END:\nx\n"
       )
 
-    assert {:error, "#{p}:6: ?nowhere heads no record of this file"} == ProposalFile.read(p)
+    assert {:error, "#{p}:7: ?nowhere heads no record of this file"} == ProposalFile.read(p)
   end
 
   test "a handle headed by a record that cannot be read is not reported as heading nothing" do
     p =
       file(
-        "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:USES: ?b\n:END:\nx\n\n* ?b B\n:PROPERTIES:\n:KIND: ZZ\n:END:\nx\n"
+        "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:USES: ?b\n:END:\nx\n\n* ?b B\n:PROPERTIES:\n:KIND: ZZ\n:END:\nx\n"
       )
 
-    assert {:error, "#{p}:12: ZZ is no category's prefix"} == ProposalFile.read(p)
+    assert {:error, "#{p}:13: ZZ is no category's prefix"} == ProposalFile.read(p)
   end
 
-  test "a proposal keyword on line 2 is refused ahead of a bad keyword on line 3" do
-    p = file("#+TITLE: T\n#+PROPOSAL: TRF-1\n#+AUTHOR: Ola\n")
+  test "a proposal keyword on line 3 is refused ahead of a bad keyword on line 4" do
+    p = file("#+TITLE: T\n#+SOURCE_RECORD: ?a\n#+PROPOSAL: TRF-1\n#+AUTHOR: Ola\n\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
 
     assert {:error,
-            "#{p}:2: this file was sent already, as TRF-1; a change to TRF-1 goes in a revision file"} ==
+            "#{p}:3: this file was sent already, as TRF-1; a change to TRF-1 goes in a revision file"} ==
              ProposalFile.read(p)
   end
 
@@ -124,8 +145,8 @@ defmodule RecsDb.ProposalFileTest do
   end
 
   test "an unheaded handle in the edges of a record that cannot be read is refused ahead of its bad KIND" do
-    p = file("#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:USES: ?nowhere\n:KIND: ZZ\n:END:\nx\n")
-    assert {:error, "#{p}:5: ?nowhere heads no record of this file"} == ProposalFile.read(p)
+    p = file("#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:USES: ?nowhere\n:KIND: ZZ\n:END:\nx\n")
+    assert {:error, "#{p}:6: ?nowhere heads no record of this file"} == ProposalFile.read(p)
   end
 
   defp moving(line),
@@ -164,16 +185,16 @@ defmodule RecsDb.ProposalFileTest do
 
   test "a Move under an edge name it does not read is refused at the line" do
     p = moving(":SUPERSEDES: EX-3 to ?renew")
-    assert {:error, "#{p}:19: SUPERSEDES is no edge a move moves"} == ProposalFile.read(p)
+    assert {:error, "#{p}:20: SUPERSEDES is no edge a move moves"} == ProposalFile.read(p)
   end
 
   test "a Move to a name that heads no record of the file is refused at the line" do
     p = moving(":CITES: EX-3 §4 from 2 to ?absent §5")
-    assert {:error, "#{p}:19: ?absent heads no record of this file"} == ProposalFile.read(p)
+    assert {:error, "#{p}:20: ?absent heads no record of this file"} == ProposalFile.read(p)
   end
 
   test "a moved record's title is given for checking" do
-    assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 17}]}} =
+    assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 18}]}} =
              ProposalFile.read("test/fixtures/move-proposal")
   end
 
@@ -185,31 +206,31 @@ defmodule RecsDb.ProposalFileTest do
         |> String.replace("to ?renew §5", "to ?absent §5")
       )
 
-    assert {:error, "#{p}:5: ZZ is no category's prefix"} == ProposalFile.read(p)
+    assert {:error, "#{p}:6: ZZ is no category's prefix"} == ProposalFile.read(p)
   end
 
   test "a Move fault on an earlier line is given ahead of a later record fault" do
     p =
       file(
-        "#+TITLE: T\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?nowhere\n:END:\n\n* ?a A\n:PROPERTIES:\n:KIND: ZZ\n:END:\nx\n"
+        "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?nowhere\n:END:\n\n* ?a A\n:PROPERTIES:\n:KIND: ZZ\n:END:\nx\n"
       )
 
-    assert {:error, "#{p}:5: ?nowhere heads no record of this file"} == ProposalFile.read(p)
+    assert {:error, "#{p}:6: ?nowhere heads no record of this file"} == ProposalFile.read(p)
   end
 
   test "a Move with no drawer is refused at its heading line" do
-    p = file("#+TITLE: T\n\n* Move EX-5 Return a book\nx\n")
-    assert {:error, "#{p}:3: the move of EX-5 gives no edge"} == ProposalFile.read(p)
+    p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n* Retire EX-4 Use pub/sub\nGone.\n\n* Move EX-5 Return a book\nx\n")
+    assert {:error, "#{p}:7: the move of EX-5 gives no edge"} == ProposalFile.read(p)
   end
 
   test "a Move with a drawer of no edge line is refused at its heading line" do
-    p = file("#+TITLE: T\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:END:\n")
-    assert {:error, "#{p}:3: the move of EX-5 gives no edge"} == ProposalFile.read(p)
+    p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n* Retire EX-4 Use pub/sub\nGone.\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:END:\n")
+    assert {:error, "#{p}:7: the move of EX-5 gives no edge"} == ProposalFile.read(p)
   end
 
   test "a Move line that is no move of an edge is refused at the line" do
     p = moving(":CITES: EX-3 §4 from 2 ?renew §5")
-    assert {:error, "#{p}:19: this line is no move of an edge"} == ProposalFile.read(p)
+    assert {:error, "#{p}:20: this line is no move of an edge"} == ProposalFile.read(p)
   end
 
   @titles [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 10}]
@@ -231,35 +252,42 @@ defmodule RecsDb.ProposalFileTest do
              ProposalFile.check_titles(@titles, "f.org", fn _ -> :none end)
   end
 
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "write_pairs writes the proposal keyword under the source record" do
+    p = file("#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n")
+    assert :ok = ProposalFile.write_pairs(p, "TRF-2", %{})
+    assert File.read!(p) |> String.starts_with?("#+TITLE: T\n#+SOURCE_RECORD: ?a\n#+PROPOSAL: TRF-2\n\n")
+  end
+
   test "write_pairs writes nothing into a block or into a Move's edges" do
     p =
       file(
-        "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n"
+        "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n"
       )
 
     assert :ok = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"})
 
     assert File.read!(p) ==
-             "#+TITLE: T\n#+PROPOSAL: TRF-2\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:IDENTIFIER: UI-4\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n"
+             "#+TITLE: T\n#+SOURCE_RECORD: ?a\n#+PROPOSAL: TRF-2\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:IDENTIFIER: UI-4\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n"
   end
 
   test "write_pairs leaves the file as it was when it cannot write a temporary file beside it" do
     dir = RecsDb.TestTmp.dir()
     p = Path.join(dir, "f.org")
-    File.write!(p, "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n")
+    File.write!(p, "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n")
     File.chmod!(dir, 0o555)
     on_exit(fn -> File.chmod!(dir, 0o755) end)
 
     assert {:error, "cannot write " <> _} =
              ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"})
 
-    assert File.read!(p) == "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n"
+    assert File.read!(p) == "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n"
   end
 
   test "write_pairs gives no IDENTIFIER to a record whose handle the ids do not hold" do
     p =
       file(
-        "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n\n* ?b B\n:PROPERTIES:\n:KIND: UI\n:END:\ny\n"
+        "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n\n* ?b B\n:PROPERTIES:\n:KIND: UI\n:END:\ny\n"
       )
 
     assert :ok = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"})
