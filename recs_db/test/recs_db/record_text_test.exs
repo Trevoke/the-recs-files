@@ -253,4 +253,36 @@ defmodule RecsDb.RecordTextTest do
     assert {:error, 2, "Context is written twice"} =
              form("ADR", "** Context\nx\n** Context\ny\n** Decision\nz\n** Consequences\nw\n")
   end
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "a business rule's example holding a block with a blank line and a numbered line stays whole" do
+    text =
+      "Rule: R.\n\n1. The one where a\n#+begin_example\n\n2. The one where b\n#+end_example\nz\n"
+
+    assert {:ok, %{}, [%{"key" => "1", "text" => example}]} = form("BR", text)
+    assert example == "The one where a\n#+begin_example\n\n2. The one where b\n#+end_example\nz"
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "a Decision heading inside a block of Context is no section" do
+    text =
+      "** Context\nx\n#+begin_example\n** Decision\n#+end_example\n** Decision\ny\n** Consequences\nz\n"
+
+    assert {:ok, %{}, [%{"key" => "Context", "text" => context} | _]} = form("ADR", text)
+    assert context == "x\n#+begin_example\n** Decision\n#+end_example"
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "an architectural decision's part text has no blank line before or after" do
+    text = "** Context\n\nx\n\n** Decision\n\ny\n\n** Consequences\n\nz\n\n"
+
+    assert {:ok, %{}, parts} = form("ADR", text)
+    assert Enum.map(parts, & &1["text"]) == ["x", "y", "z"]
+  end
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "a business rule's example followed by blank lines ends without them" do
+    assert {:ok, %{}, [%{"text" => "The one where a\nx"}]} =
+             form("BR", "Rule: R.\n\n1. The one where a\nx\n\n\n")
+  end
 end
