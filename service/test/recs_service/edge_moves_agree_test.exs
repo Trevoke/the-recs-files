@@ -142,6 +142,38 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert Enum.map(edges, &{&1["to"], &1["sections"], &1["from"]}) == Enum.map(edges_before, &{&1["to"], &1["sections"], &1["from"]})
   end
 
+  @rule "a_move_of_an_edge_acts_on_a_standing_record"
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "Mara's successor of the record agreed first: the acceptance is refused, naming it, and nothing is written", %{writer: w, conn: c} do
+    {:ok, %{proposal: mara}} =
+      propose(
+        w,
+        draft("UC", "?return2", %{
+          "title" => "Return a book",
+          "supersedes" => ["UC-2"],
+          "parts" => [%{"kind" => "Step", "key" => "2", "text" => "x"}],
+          "cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}]
+        })
+      )
+
+    {:ok, %{version: v}} = agree(w, mara)
+
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "status" => "Superseded", "version" => ^v, "successors" => [_]}]}]} =
+             agree(w, "TRF-2")
+
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UC-1")
+    assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m", %{})
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "the record retired first: the acceptance is refused, naming the retirement and its reason", %{writer: w} do
+    :ok = retire!(w, "UC-2", "Returns are taken at the desk.")
+
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "status" => "Retired", "reason" => "Returns are taken at the desk."}]}]} =
+             agree(w, "TRF-2")
+  end
+
   defp trf(c, record) do
     [%{"p" => p}] = rows!(c, "MATCH (q:Proposal)-[:PROPOSES]->(:Record {id: $id}) RETURN q.id AS p", %{id: record})
     String.trim_leading(p, "TRF-")

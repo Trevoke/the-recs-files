@@ -111,6 +111,7 @@ defmodule RecsService.Proposals do
       |> Enum.map(& &1["id"])
 
     RecordWrites.supersede(tx, accepted, version)
+    held = Moves.records(tx, id)
     Moves.agree(tx, id, version)
 
     retires =
@@ -140,7 +141,7 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: id, title: title, ids: %{}, abandoned: []},
-      params: params(id, "agree", [], [], [], retires, supersedes: supersedes)
+      params: params(id, "agree", [], [], [], retires, supersedes: supersedes, held: held)
     }
   end
 
@@ -227,6 +228,7 @@ defmodule RecsService.Proposals do
     supersedes = Keyword.get(opts, :supersedes)
     unretired = Keyword.get(opts, :unretired, [])
     moves = Keyword.get(opts, :moves, [])
+    held = Keyword.get(opts, :held, [])
 
     cites =
       Enum.flat_map(written, & &1["cites"]) ++
@@ -243,6 +245,7 @@ defmodule RecsService.Proposals do
       "removed" => removed,
       "unretired" => unretired,
       "cites" => cites,
+      "moves" => Enum.map(held, &%{"record" => &1}),
       "supersedes" => supersedes,
       "retires" => retires,
       "status" => [],

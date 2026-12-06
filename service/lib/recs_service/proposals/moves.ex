@@ -113,6 +113,12 @@ defmodule RecsService.Proposals.Moves do
     end
   end
 
+  def records(tx, id) do
+    tx
+    |> Relate.query!("MATCH (:Proposal {id: $id})-[:MOVES]->(m:EdgeMove) RETURN DISTINCT m.record AS record", %{id: id})
+    |> Enum.map(& &1["record"])
+  end
+
   defp held(tx, id) do
     tx
     |> Relate.query!(
