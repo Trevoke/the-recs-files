@@ -1,5 +1,0 @@
-* UL-20261015-aaaa Widget
-:PROPERTIES:
-:STATUS: Accepted
-:END:
-A thing the shop sells.

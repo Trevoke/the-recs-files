@@ -52,6 +52,88 @@ defmodule RecsDb.CLITest do
     assert out =~ "2 cites BR-20261128-aaaa §1, §3: A term is defined once"
   end
 
+  defp shown(text, cites), do: @term |> put_in(["record", "text"], text) |> Map.put("cites", cites)
+
+  test "show writes each edge in the text with the citation of the record it names" do
+    s = shown("A reserved book is refused, as [[EX-12 §2]] says.\n", [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2"], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says."
+  end
+
+  test "an edge with no sections is shown with the record name alone" do
+    s = shown("See [[EX-7]].\n", [%{"to" => "EX-7", "title" => "Loan", "sections" => [], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "See [[EX-7][EX-7: Loan]]."
+  end
+
+  test "text inside a block is shown as it is" do
+    text = "#+begin_src lean\n[[EX-12 §2]]\n#+end_src\n[[EX-12 §2, §3]]\n"
+    s = shown(text, [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2", "3"], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "#+begin_src lean\n[[EX-12 §2]]\n#+end_src\n[[EX-12 §2, §3][EX-12 §2, §3: Renew a loan]]"
+  end
+
+  test "show --as-of fills in from the edges the service gave as of that version" do
+    s = shown("As [[EX-15 §3]] says.\n", [%{"to" => "EX-15", "title" => "Renew a loan again", "sections" => ["3"], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5", "--as-of", "V"], fake([{{:get, "/records/EX-5?as_of=V"}, {200, s}}]))
+    assert out =~ "As [[EX-15 §3][EX-15 §3: Renew a loan again]] says."
+  end
+
+  defp edge(to, title), do: %{"to" => to, "title" => title, "sections" => [], "rel" => "CITES"}
+
+  test "a citation of a record that is not among the edges is shown as it is" do
+    s = shown("See [[EX-9 §1]] and [[EX-7]].\n", [edge("EX-7", "Loan")])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "See [[EX-9 §1]] and [[EX-7][EX-7: Loan]]."
+  end
+
+  test "an unclosed block runs to the end of the text, and the text before it is filled" do
+    s = shown("Before [[EX-7]].\n#+begin_src lean\n[[EX-7]]\n", [edge("EX-7", "Loan")])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "Before [[EX-7][EX-7: Loan]].\n#+begin_src lean\n[[EX-7]]\n"
+  end
+
+  test "show fills the text of a part" do
+    s = Map.put(shown("x\n", [edge("EX-7", "Loan")]), "parts", [%{"kind" => "Step", "key" => "1", "text" => "Follow [[EX-7]]", "stakeholder" => nil}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "Step 1: Follow [[EX-7][EX-7: Loan]]"
+  end
+
+  test "a section holds no space, so a citation with one is shown as it is" do
+    s = shown("See [[EX-7 §2 3]].\n", [edge("EX-7", "Loan")])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "See [[EX-7 §2 3]]."
+  end
+
+  test "context fills the text of a section of a cited record" do
+    c = %{
+      "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "x\n"},
+      "status" => "Accepted",
+      "parts" => [],
+      "cited" => [
+        %{"id" => "EX-12", "title" => "Renew a loan", "status" => "Accepted", "text" => "t", "cites" => [edge("EX-3", "Loan")], "cited_from" => [%{"from" => nil, "sections" => ["2"]}], "sections" => [%{"kind" => "Step", "key" => "2", "text" => "Rests on [[EX-3]]", "stakeholder" => nil}], "uses" => []}
+      ]
+    }
+
+    {0, out} = CLI.run(["context", "UC-1"], fake([{{:get, "/records/UC-1/context"}, {200, c}}]))
+    assert out =~ "Step 2: Rests on [[EX-3][EX-3: Loan]]"
+  end
+
+  test "context writes each edge in the texts with the citation of the record it names" do
+    c = %{
+      "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "Follows [[EX-12 §2]].\n"},
+      "status" => "Accepted",
+      "parts" => [],
+      "cited" => [
+        %{"id" => "EX-12", "title" => "Renew a loan", "status" => "Accepted", "text" => "Rests on [[EX-3]].\n", "cites" => [%{"to" => "EX-3", "title" => "Loan"}], "cited_from" => [%{"from" => nil, "sections" => ["2"]}], "sections" => [], "uses" => []}
+      ]
+    }
+
+    {0, out} = CLI.run(["context", "UC-1"], fake([{{:get, "/records/UC-1/context"}, {200, c}}]))
+    assert out =~ "Follows [[EX-12 §2][EX-12 §2: Renew a loan]]."
+    assert out =~ "Rests on [[EX-3][EX-3: Loan]]."
+  end
+
   test "a record not in the store is said to be missing, by its identifier" do
     assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([]))
     assert out =~ "UC-20261128-zzzz"
@@ -114,17 +196,8 @@ defmodule RecsDb.CLITest do
     assert out == "no projection of kind XYZ\n"
   end
 
-  test "propose sends the records in a file as one record change" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
-    File.write!(path, JSON.encode!([%{"id" => "UL-20261015-jvrn"}, %{"id" => "UL-20261015-3avc"}]))
-
-    {0, out} = CLI.run(["propose", path], fake([{{:post, "/changes"}, {200, %{"stamp" => "2026-11-28T05:31:12.896550442Z"}}}]))
-    assert out =~ "2026-11-28T05:31:12.896550442Z"
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "propose", "record" => %{"id" => "UL-20261015-jvrn"}}, %{"op" => "propose"}], "dry_run" => false}}
-  end
-
   test "revise sends the records in a file as one record change of revisions" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
+    path = RecsDb.TestTmp.path("revision.json")
     File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
 
     {0, out} = CLI.run(["revise", path], fake([{{:post, "/changes"}, {200, %{"stamp" => "2026-11-28T05:31:12.896550442Z"}}}]))
@@ -133,28 +206,197 @@ defmodule RecsDb.CLITest do
   end
 
   test "revise --dry-run sends the revision as a dry run" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
+    path = RecsDb.TestTmp.path("revision.json")
     File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
     {0, out} = CLI.run(["revise", path, "--dry-run"], fake([]) |> always(200, %{"stamp" => "s", "dry_run" => true}))
     assert out =~ "nothing was written"
     assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "revise"}], "dry_run" => true}}
   end
 
+  @ex4 {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Use pub/sub for job notifications"}}}}
+
+  defp copy(fixture) do
+    path = RecsDb.TestTmp.path(fixture)
+    File.cp!(Path.join("test/fixtures", fixture), path)
+    path
+  end
+
+  test "propose sends the proposal file as one propose operation and prints its name and version" do
+    path = copy("define-a-quote")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+    {0, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}]))
+    assert out == "TRF-7: Define a quote proposed at V\n"
+
+    assert_received {:request, :post, "/changes",
+                     %{"op" => "propose", "title" => "Define a quote", "dry_run" => false,
+                       "records" => [%{"handle" => "?quote"}], "retires" => [%{"id" => "EX-4"}], "moves" => []}}
+  end
+
+  test "a file recs-db refuses is not sent, and the refusal points at its line" do
+    path = copy("define-a-quote")
+    File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: F"))
+    assert {2, "#{path}:5: a record of KIND F is no longer drafted\n"} == CLI.run(["propose", path], fake([]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "a retired record whose title the records database does not hold is refused before sending" do
+    path = copy("define-a-quote")
+    held = {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Serve over HTTP"}}}}
+    assert {2, "#{path}:10: the records database holds EX-4 as Serve over HTTP\n"} == CLI.run(["propose", path], fake([held]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "a retired record the records database does not hold is refused at its line before sending" do
+    path = copy("define-a-quote")
+    assert {2, "#{path}:10: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no EX-4"}}}]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "a service that errors on the title lookup fails the propose before sending" do
+    path = copy("define-a-quote")
+    assert {1, "the service answered 500: {\"error\":\"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, %{"error" => "boom"}}}]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "propose writes the proposal keyword under the title and each record's identifier into its edges" do
+    path = copy("define-a-quote")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+    {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}]))
+
+    assert File.read!(path) ==
+             "#+TITLE: Define a quote\n#+PROPOSAL: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:IDENTIFIER: UL-36\n:END:\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
+  end
+
+  test "a refused proposal changes nothing in the file" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+    {1, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert File.read!(path) == File.read!("test/fixtures/define-a-quote")
+  end
+
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "a refusal that names a retired record points at its heading's line" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record",
+                                "rows" => [%{"proposal" => "TRF-7", "retired" => "EX-4", "status" => "Retired"}]}]}
+    {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert out =~ "    proposal: TRF-7, retired: EX-4, status: Retired\n      #{path}:10\n"
+  end
+
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "a refusal that names a handle points at the line of its record's heading" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "cited_section_exists", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
+    {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert out =~ "    record: ?quote, referenced: EX-2\n      #{path}:3\n"
+  end
+
+  test "a dry run leaves the proposal file as it was" do
+    path = copy("define-a-quote")
+    {0, _} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
+    assert File.read!(path) == File.read!("test/fixtures/define-a-quote")
+  end
+
+  defp unwritable_after_post(path, answer) do
+    fn method, p, body ->
+      if method == :post do
+        File.rm!(path)
+        File.mkdir!(path)
+        {:ok, 200, answer}
+      else
+        fake([@ex4]).(method, p, body)
+      end
+    end
+  end
+
+  @made %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+
+  test "a write-back that fails says the proposal was made and the file was left as it was" do
+    path = copy("define-a-quote")
+    {1, out} = CLI.run(["propose", path], unwritable_after_post(path, @made))
+    assert out == "TRF-7: Define a quote proposed at V\nTRF-7: Define a quote was proposed, and #{path} was left as it was\n"
+  end
+
+  test "with --json a failed write-back keeps the JSON alone on stdout and tells stderr" do
+    path = copy("define-a-quote")
+
+    err =
+      ExUnit.CaptureIO.capture_io(:stderr, fn ->
+        assert {1, out} = CLI.run(["--json", "propose", path], unwritable_after_post(path, @made))
+        assert JSON.decode!(out) == @made
+      end)
+
+    assert err == "TRF-7: Define a quote was proposed, and #{path} was left as it was\n"
+  end
+
   test "supersede refuses a record that names nothing it supersedes, before sending" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
-    File.write!(path, JSON.encode!(%{"id" => "BR-20261128-aaaa"}))
-    assert {2, _} = CLI.run(["supersede", path], fake([]))
-    refute_received {:request, _, _, _}
+    path = copy("define-a-quote")
+    assert {2, "#{path}:3: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))
+    refute_received {:request, :post, _, _}
   end
 
-  test "accept and abandon send one status change per identifier, in one record change" do
-    {0, _} = CLI.run(["accept", "UL-20261015-jvrn", "UL-20261015-3avc"], fake([]) |> always(200, %{"stamp" => "s"}))
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "accept", "id" => "UL-20261015-jvrn"}, %{"op" => "accept", "id" => "UL-20261015-3avc"}]}}
+  test "check form sends the proposal file as a dry run" do
+    path = copy("define-a-quote")
+    {0, out} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
+    assert out == "The change would be applied; nothing was written.\n"
+    assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}}
   end
 
-  test "abandon sends one abandon operation per identifier" do
-    {0, _} = CLI.run(["abandon", "UL-20261015-jvrn"], fake([]) |> always(200, %{"stamp" => "s"}))
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "abandon", "id" => "UL-20261015-jvrn"}]}}
+  # UC-20261205-h9yd §5: Agree to a proposal
+  test "accept sends the agreement of one proposal and prints its name and version" do
+    answer = %{"version" => "2026-12-03T09:58:01.204117350Z", "proposal" => "TRF-14", "title" => "Define a quote", "attention" => []}
+    {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert_received {:request, :post, "/changes", %{"op" => "agree", "proposal" => "TRF-14", "dry_run" => false}}
+    assert out == "TRF-14: Define a quote accepted at 2026-12-03T09:58:01.204117350Z\n"
+  end
+
+  # UC-20261205-h9yd §6: Agree to a proposal
+  test "accept prints what now needs attention, by record name" do
+    answer = %{
+      "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
+      "attention" => [%{"id" => "BR-3", "title" => "Old rule", "status" => "Superseded",
+                        "records" => [%{"id" => "UC-2", "title" => "Agree", "rel" => "CITES", "part" => "5"}],
+                        "proposals" => [%{"id" => "TRF-15", "title" => "Other"}]}]
+    }
+
+    {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert out =~ "Now needs attention:\n"
+    assert out =~ "  BR-3: Old rule (Superseded)\n"
+    assert out =~ "    UC-2: Agree, at 5, cites it\n"
+    assert out =~ "    TRF-15: Other\n"
+  end
+
+  # UC-20261205-h9yd §6: Agree to a proposal
+  test "accept prints a term's bounded context edge as belongs to it" do
+    answer = %{
+      "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
+      "attention" => [%{"id" => "BC-1", "title" => "Core domain", "status" => "Superseded",
+                        "records" => [%{"id" => "UL-4", "title" => "Quote", "rel" => "BELONGS_TO", "part" => nil}],
+                        "proposals" => []}]
+    }
+
+    {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert out =~ "    UL-4: Quote, belongs to it\n"
+  end
+
+  test "a dry-run accept prints that the change would be applied" do
+    {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, %{"dry_run" => true}}}]))
+    assert out == "The change would be applied; nothing was written.\n"
+  end
+
+  # UC-20261205-h9yd §5b1: Agree to a proposal
+  test "a refused accept prints the rule that refused it and what it found" do
+    refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
+    {1, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {409, refused}}]))
+    assert out == "The service refused the change:\n  a_proposal_is_accepted_or_abandoned_once\n    proposal: TRF-14, status: Abandoned\n"
+  end
+
+  # UC-20261204-h6dt §2: Abandon a proposal
+  test "abandon sends the abandonment of one proposal and names each record abandoned" do
+    answer = %{"version" => "V", "proposal" => "TRF-14", "title" => "Define a quote", "abandoned" => [%{"id" => "UL-36", "title" => "Quote"}, %{"id" => "UL-37", "title" => "Offer"}]}
+    {0, out} = CLI.run(["abandon", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert_received {:request, :post, "/changes", %{"op" => "abandon", "proposal" => "TRF-14", "dry_run" => false}}
+    assert out == "TRF-14: Define a quote abandoned at V\nAbandoned:\n  UL-36: Quote\n  UL-37: Offer\n"
   end
 
   test "reject is not a command" do
@@ -162,9 +404,21 @@ defmodule RecsDb.CLITest do
     refute_received {:request, _, _, _}
   end
 
-  test "retire sends its reason" do
-    {0, _} = CLI.run(["retire", "UL-20261015-jvrn", "--reason", "Nothing uses it."], fake([]) |> always(200, %{"stamp" => "s"}))
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "retire", "id" => "UL-20261015-jvrn", "reason" => "Nothing uses it."}]}}
+  test "retire proposes one retirement, with its reason, under its title" do
+    answer = %{"version" => "V", "proposal" => "TRF-15", "title" => "Stop serving over HTTP", "ids" => %{}}
+    {0, out} = CLI.run(["retire", "ADR-4", "--reason", "No longer holds.", "--title", "Stop serving over HTTP"], fake([{{:post, "/changes"}, {200, answer}}]))
+
+    assert_received {:request, :post, "/changes",
+                     %{"op" => "propose", "title" => "Stop serving over HTTP", "records" => [],
+                       "retires" => [%{"id" => "ADR-4", "reason" => "No longer holds."}]}}
+
+    assert out == "TRF-15: Stop serving over HTTP proposed at V\n"
+  end
+
+  test "retire under no title is refused before sending" do
+    assert {2, out} = CLI.run(["retire", "ADR-4", "--reason", "No longer holds."], fake([]))
+    assert out =~ "--title"
+    refute_received {:request, _, _, _}
   end
 
   test "a refused record change names each broken rule and what broke it" do
@@ -172,13 +426,6 @@ defmodule RecsDb.CLITest do
     {1, out} = CLI.run(["accept", "UL-bad"], fake([]) |> always(409, refused))
     assert out =~ "identifier_form"
     assert out =~ "record: UL-bad"
-  end
-
-  test "check form sends the change as a dry run" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
-    File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
-    {0, _} = CLI.run(["check", "form", path], fake([]) |> always(200, %{"stamp" => "s", "dry_run" => true}))
-    assert_received {:request, :post, "/changes", %{"dry_run" => true}}
   end
 
   test "check citations lists each standing record citing one no longer standing, with its successors" do
@@ -213,6 +460,34 @@ defmodule RecsDb.CLITest do
     assert out =~ "usage"
   end
 
+  # ADR-20261205-w0s5 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  test "show of an old identifier says the record was renumbered" do
+    shown = Map.put(put_in(@term, ["record", "id"], "UL-30"), "renumbered_from", "UL-20261015-jvrn")
+    {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
+    assert out =~ "UL-20261015-jvrn was renumbered UL-30: Term.\nUL-30: Term\n"
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "a read the service refuses prints the service's reason" do
+    {1, out} = CLI.run(["projection", "UL", "--proposed", "--as-of", "V"], fake([]) |> always(400, %{"error" => "proposals are read only as they are now"}))
+    assert out == "proposals are read only as they are now\n"
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "show names each proposal that proposes or would retire the record, with its status" do
+    shown =
+      Map.put(@term, "proposals", [
+        %{"id" => "TRF-14", "title" => "Renew a loan", "rel" => "PROPOSES", "status" => nil},
+        %{"id" => "TRF-13", "title" => "Keep a loan", "rel" => "PROPOSES", "status" => "Accepted"},
+        %{"id" => "TRF-15", "title" => "Drop a term", "rel" => "RETIRES", "status" => "Abandoned"}
+      ])
+
+    {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
+    assert out =~ "Proposed by TRF-14: Renew a loan (Open)\n"
+    assert out =~ "Proposed by TRF-13: Keep a loan\n"
+    assert out =~ "Would be retired by TRF-15: Drop a term (Abandoned)\n"
+  end
+
   defp always(_fake, status, answer) do
     me = self()
 
@@ -220,5 +495,67 @@ defmodule RecsDb.CLITest do
       send(me, {:request, method, path, body})
       {:ok, status, answer}
     end
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "proposals lists each open proposal by name, with what it proposes and retires" do
+    rows = [%{"id" => "TRF-14", "title" => "Define a quote", "records" => 2, "retires" => 1}]
+    {0, out} = CLI.run(["proposals"], fake([{{:get, "/proposals"}, {200, rows}}]))
+    assert out == "TRF-14: Define a quote (proposes 2, retires 1)\n"
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "no open proposal is said so" do
+    {0, out} = CLI.run(["proposals"], fake([{{:get, "/proposals"}, {200, []}}]))
+    assert out == "No open proposals.\n"
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UC-20261204-h940 §1: Review a proposal
+  test "proposal shows its status, its records and retirements by record name, with no text" do
+    p = %{"id" => "TRF-14", "title" => "Define a quote", "status" => nil, "history" => [],
+          "records" => [%{"id" => "UL-36", "title" => "Quote", "kind" => "UL", "status" => "Proposed"}],
+          "retires" => [%{"id" => "ADR-4", "title" => "Serve over HTTP", "reason" => "Gone."}]}
+
+    {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, p}}]))
+    assert out == "TRF-14: Define a quote\nOpen\nProposes:\n  UL-36: Quote\nRetires:\n  ADR-4: Serve over HTTP, because Gone.\n"
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UC-20261204-h940 §1: Review a proposal
+  test "proposal shows an Accepted proposal's status at its last history entry, and a record's status that is not Proposed" do
+    p = %{"id" => "TRF-14", "title" => "Define a quote", "status" => "Accepted",
+          "history" => [%{"status" => "Accepted", "at" => "2026-12-05T10:00:00.000000001Z"}],
+          "records" => [%{"id" => "UL-36", "title" => "Quote", "kind" => "UL", "status" => "Accepted"}, %{"id" => "UL-37", "title" => "Offer", "kind" => "UL", "status" => "Superseded"}],
+          "retires" => []}
+
+    {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, p}}]))
+    assert out == "TRF-14: Define a quote\nAccepted at 2026-12-05T10:00:00.000000001Z\nProposes:\n  UL-36: Quote\n  UL-37: Offer (Superseded)\n"
+  end
+
+  # UI-20261205-fkzc: The reply that shows a proposal
+  test "proposal prints each edge it moves, by the records' names and the sections they move to" do
+    p = %{"id" => "TRF-14", "title" => "Renew a loan", "status" => nil, "history" => [], "records" => [], "retires" => [],
+          "moves" => [%{"record" => "EX-5", "title" => "Return a book", "rel" => "CITES", "from" => "2", "to" => "EX-3", "to_title" => "Renew a loan",
+                        "edge_sections" => ["4"], "successor" => "EX-13", "successor_title" => "Renew a loan", "sections" => ["5"], "ordered" => true}]}
+
+    {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, p}}]))
+    assert out == "TRF-14: Renew a loan\nOpen\nMoves:\n  EX-5: Return a book cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan\n"
+  end
+
+  test "proposal --file writes the review file and prints its path" do
+    path = RecsDb.TestTmp.path("review")
+
+    p = %{"id" => "TRF-7", "title" => "Define a quote", "status" => nil, "history" => [],
+          "records" => [%{"id" => "EX-36", "title" => "Quote", "kind" => "UL", "status" => "Proposed",
+                          "text" => "The price offered for a set of line items, valid until its expiry date.\n", "parts" => [], "cites" => []}],
+          "retires" => [%{"id" => "EX-4", "title" => "Use pub/sub for job notifications", "reason" => "Job notifications are sent by email,\nand no broker carries them.\n"}],
+          "moves" => []}
+
+    {0, out} = CLI.run(["proposal", "TRF-7", "--file", path], fake([{{:get, "/proposals/TRF-7?text=true"}, {200, p}}]))
+    assert out == path <> "\n"
+
+    assert File.read!(path) ==
+             "#+TITLE: TRF-7: Define a quote\n#+STATUS: open\n\n* EX-36 Quote\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
   end
 end

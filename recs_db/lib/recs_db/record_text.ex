@@ -1,0 +1,369 @@
+defmodule RecsDb.RecordText do
+  @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
+  @edge ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/
+
+  @uc_fields [
+    {"Primary actor", "actor"},
+    {"Scope", "scope"},
+    {"Level", "level"},
+    {"Precondition", "precondition"},
+    {"Trigger", "trigger"},
+    {"Minimal guarantee", "minimal_guarantee"},
+    {"Success guarantee", "success_guarantee"}
+  ]
+  @uc_lines %{
+    "Stakeholders and interests" => [:interest],
+    "Main success scenario" => [:step],
+    "Extensions" => [:step, :extension],
+    "Technology and data variations" => [:variation]
+  }
+  @uc_sections Enum.map(@uc_fields, &elem(&1, 0)) ++
+                 [
+                   "Stakeholders and interests",
+                   "Main success scenario",
+                   "Extensions",
+                   "Technology and data variations",
+                   "Business rules"
+                 ]
+  @adr ["Context", "Decision", "Consequences"]
+  @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
+  @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/
+  @interest ~r/^- (i\d+)\. (.+?) – (.*)$/u
+  @variation ~r/^var (\d+[a-z]*'*)\. (.*)$/
+
+  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  def block_spans(lines) do
+    lines
+    |> Enum.with_index()
+    |> Enum.reduce({[], nil}, fn
+      {line, i}, {spans, nil} ->
+        case Regex.run(@begin, line) do
+          [_, name] -> {spans, {String.downcase(name), i}}
+          nil -> {spans, nil}
+        end
+
+      {line, i}, {spans, {name, b}} ->
+        if String.downcase(String.trim_trailing(line)) == "#+end_" <> name,
+          do: {[{b, i} | spans], nil},
+          else: {spans, {name, b}}
+    end)
+    |> case do
+      {spans, nil} -> {:ok, Enum.reverse(spans)}
+      {_, {_, b}} -> {:unclosed, b}
+    end
+  end
+
+  def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
+
+  # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  def fill(text, _edges) when text in [nil, ""], do: text || ""
+
+  def fill(text, edges) do
+    titles = Map.new(edges, &{&1["to"], &1["title"]})
+    lines = String.split(text, "\n")
+
+    spans =
+      case block_spans(lines) do
+        {:ok, spans} -> spans
+        {:unclosed, b} -> [{b, length(lines)}]
+      end
+
+    lines
+    |> Enum.with_index()
+    |> Enum.map_join("\n", fn {line, i} ->
+      if in_block?(spans, i), do: line, else: fill_line(line, titles)
+    end)
+  end
+
+  defp fill_line(line, titles) do
+    Regex.replace(@edge, line, fn whole, name, sections ->
+      case titles do
+        %{^name => title} -> "[[#{name}#{sections}][#{name}#{sections}: #{title}]]"
+        _ -> whole
+      end
+    end)
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  def form("UC", lines, _cites) do
+    with {:ok, sections} <- h2_sections(lines),
+         :ok <- uc_names(sections),
+         :ok <- uc_required(sections),
+         {:ok, parts} <- uc_parts(sections) do
+      fields =
+        @uc_fields
+        |> Enum.flat_map(fn {heading, field} ->
+          case Enum.find(sections, &(&1.name == heading)) do
+            nil -> []
+            s -> [{field, field_text(s.body)}]
+          end
+        end)
+        |> Map.new()
+
+      {:ok, fields, parts}
+    end
+  end
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  def form("BR", ["Rule: " <> _ | rest] = lines, _cites) do
+    spans = spans(lines)
+
+    rest
+    |> Enum.with_index(1)
+    |> Enum.chunk_while(
+      [],
+      fn {line, i}, acc ->
+        if String.trim(line) == "" and not in_block?(spans, i),
+          do: {:cont, Enum.reverse(acc), []},
+          else: {:cont, [{line, i} | acc]}
+      end,
+      fn acc -> {:cont, Enum.reverse(acc), []} end
+    )
+    |> Enum.reject(&(&1 == []))
+    |> Enum.reduce_while({:ok, []}, fn [{first, i} | more], {:ok, acc} ->
+      case Regex.run(~r/^(\d+)\. (The one where .*)$/, first) do
+        [_, key, head] ->
+          if Enum.any?(acc, &(&1["key"] == key)),
+            do: {:halt, {:error, i, "example #{key} is numbered twice"}},
+            else:
+              {:cont,
+               {:ok,
+                acc ++
+                  [
+                    %{
+                      "kind" => "Example",
+                      "key" => key,
+                      "text" => Enum.join([head | Enum.map(more, &elem(&1, 0))], "\n")
+                    }
+                  ]}}
+
+        nil ->
+          {:cont, {:ok, acc}}
+      end
+    end)
+    |> case do
+      {:ok, parts} -> {:ok, %{}, parts}
+      error -> error
+    end
+  end
+
+  def form("BR", _lines, _cites), do: {:error, 0, "a business rule's text opens with \"Rule: \""}
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  def form("ADR", lines, _cites) do
+    with {:ok, sections} <- h2_sections(lines),
+         nil <- named_once(sections, @adr, "an architectural decision") do
+      names = Enum.map(sections, & &1.name)
+
+      cond do
+        names == @adr ->
+          {:ok, %{},
+           Enum.map(
+             sections,
+             &%{"kind" => "Section", "key" => &1.name, "text" => body_text(&1.body)}
+           )}
+
+        missing = Enum.find(@adr, &(&1 not in names)) ->
+          {:error, 0, "this architectural decision has no #{missing}"}
+
+        true ->
+          {s, _} = Enum.find(Enum.zip(sections, @adr), fn {s, n} -> s.name != n end)
+          {:error, s.at, "#{s.name} is out of order: Context, Decision, Consequences"}
+      end
+    end
+  end
+
+  # IO-20261203-t2t9: A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  def form("DD", lines, cites) do
+    spans = spans(lines)
+
+    outside =
+      for {line, i} <- Enum.with_index(lines),
+          not in_block?(spans, i),
+          String.trim(line) != "",
+          do: i
+
+    case {spans, outside} do
+      {[{b, e}], []} ->
+        if String.downcase(String.trim(Enum.at(lines, b))) == "#+begin_src lean",
+          do: lean(Enum.slice(lines, (b + 1)..(e - 1)//1), b, cites),
+          else: {:error, b, "a data description's text is one lean block"}
+
+      {[], _} ->
+        {:error, 0, "a data description's text is one lean block"}
+
+      {[_, {b2, _} | _], _} ->
+        {:error, b2, "a data description's text is one lean block"}
+
+      {_, [i | _]} ->
+        {:error, i, "a data description's text holds nothing outside its lean block"}
+    end
+  end
+
+  def form(_kind, _lines, _cites), do: {:ok, %{}, []}
+
+  defp lean(inner, b, cites) do
+    indexed = Enum.with_index(inner, b + 1)
+    imports = for {line, _} <- indexed, [_, n] <- [Regex.run(~r/^import «(.+)»$/u, line)], do: n
+    imported = for c <- cites, c["rel"] == "IMPORTS", do: c["to"]
+
+    invariants =
+      for {{doc, _}, {line, i}} <- Enum.zip(indexed, Enum.drop(indexed, 1)),
+          [_, text] <- [Regex.run(~r/^  \/-- (.*) -\/$/u, doc)],
+          [_, n] <- [Regex.run(~r/^  v(\d+) : /, line)],
+          do: {n, text, i}
+
+    cond do
+      Enum.sort(imports) != Enum.sort(imported) ->
+        {:error, b, "the imports and the IMPORTS edges do not name the same records"}
+
+      bad =
+          Enum.find(Enum.with_index(invariants, 1), fn {{n, _, _}, k} ->
+            n != Integer.to_string(k)
+          end) ->
+        {{n, _, i}, k} = bad
+        {:error, i, "v#{n} is not numbered v#{k}"}
+
+      true ->
+        {:ok, %{},
+         for(
+           {n, text, _} <- invariants,
+           do: %{"kind" => "Violation", "key" => "v" <> n, "text" => text}
+         )}
+    end
+  end
+
+  defp body_text(body) do
+    body
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.drop_while(&(String.trim(&1) == ""))
+    |> Enum.reverse()
+    |> Enum.drop_while(&(String.trim(&1) == ""))
+    |> Enum.reverse()
+    |> Enum.join("\n")
+  end
+
+  defp field_text(body) do
+    body
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.reject(&(String.trim(&1) == ""))
+    |> Enum.map_join(" ", &String.trim/1)
+    |> String.replace("`", "")
+  end
+
+  def h2_sections(lines) do
+    spans = spans(lines)
+
+    lines
+    |> Enum.with_index()
+    |> Enum.reduce_while({:ok, []}, fn {line, i}, {:ok, acc} ->
+      block = in_block?(spans, i)
+
+      cond do
+        String.starts_with?(line, "** ") and not block ->
+          {:cont,
+           {:ok,
+            [%{name: line |> String.slice(3..-1//1) |> String.trim(), at: i, body: []} | acc]}}
+
+        acc == [] and String.trim(line) != "" ->
+          {:halt, {:error, i, "this line is in no section"}}
+
+        acc == [] ->
+          {:cont, {:ok, acc}}
+
+        true ->
+          [s | rest] = acc
+          {:cont, {:ok, [%{s | body: [{line, i, block} | s.body]} | rest]}}
+      end
+    end)
+    |> case do
+      {:ok, acc} -> {:ok, acc |> Enum.reverse() |> Enum.map(&%{&1 | body: Enum.reverse(&1.body)})}
+      error -> error
+    end
+  end
+
+  defp uc_names(sections) do
+    case named_once(sections, @uc_sections, "a use case") do
+      nil -> :ok
+      error -> error
+    end
+  end
+
+  def named_once(sections, names, what) do
+    sections
+    |> Enum.with_index()
+    |> Enum.find_value(fn {s, i} ->
+      cond do
+        s.name not in names ->
+          {:error, s.at, "#{s.name} is no section of #{what}"}
+
+        Enum.any?(Enum.take(sections, i), &(&1.name == s.name)) ->
+          {:error, s.at, "#{s.name} is written twice"}
+
+        true ->
+          nil
+      end
+    end)
+  end
+
+  defp uc_required(sections) do
+    case Enum.find(["Primary actor", "Scope", "Level", "Main success scenario"], fn n ->
+           not Enum.any?(sections, &(&1.name == n))
+         end) do
+      nil -> :ok
+      missing -> {:error, 0, "this use case has no #{missing}"}
+    end
+  end
+
+  defp spans(lines) do
+    case block_spans(lines) do
+      {:ok, s} -> s
+      {:unclosed, i} -> [{i, length(lines) - 1}]
+    end
+  end
+
+  defp uc_parts(sections) do
+    sections
+    |> Enum.filter(&Map.has_key?(@uc_lines, &1.name))
+    |> Enum.flat_map(fn s ->
+      for {line, i, false} <- s.body, String.trim(line) != "", do: {line, i, @uc_lines[s.name]}
+    end)
+    |> Enum.reduce_while({:ok, []}, fn {line, i, kinds}, {:ok, acc} ->
+      case Enum.find_value(kinds, &uc_line(&1, line)) do
+        nil -> {:halt, {:error, i, "this line is none of the lines its section holds"}}
+        part -> {:cont, {:ok, acc ++ [part]}}
+      end
+    end)
+  end
+
+  defp uc_line(:step, line) do
+    case Regex.run(@step, line) do
+      [_, k, t] -> %{"kind" => "Step", "key" => k, "text" => t}
+      nil -> nil
+    end
+  end
+
+  defp uc_line(:extension, line) do
+    case Regex.run(@extension, line) do
+      [_, k, t] ->
+        %{"kind" => "Extension", "key" => k, "text" => String.replace_suffix(t, ":", "")}
+
+      nil ->
+        nil
+    end
+  end
+
+  defp uc_line(:interest, line) do
+    case Regex.run(@interest, line) do
+      [_, k, s, t] -> %{"kind" => "Interest", "key" => k, "stakeholder" => s, "text" => t}
+      nil -> nil
+    end
+  end
+
+  defp uc_line(:variation, line) do
+    case Regex.run(@variation, line) do
+      [_, k, t] -> %{"kind" => "Variation", "key" => "var " <> k, "text" => t}
+      nil -> nil
+    end
+  end
+end

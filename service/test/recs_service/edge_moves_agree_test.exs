@@ -1,0 +1,193 @@
+defmodule RecsService.EdgeMovesAgreeTest do
+  use RecsService.RelateCase, async: false
+
+  alias RecsService.Reads
+
+  setup %{writer: w} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    :ok
+  end
+
+  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  test "agreeing moves the edge to the successor's sections", %{writer: w, conn: c} do
+    {:ok, _} = agree(w, "TRF-2")
+    assert [%{"to" => "UC-3", "sections" => ["5"], "from" => "2", "rel" => "CITES"}] = Reads.cites(c, "UC-2")
+  end
+
+  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  test "agreeing rewrites the text where it cites the edge", %{writer: w, conn: c} do
+    {:ok, _} = agree(w, "TRF-2")
+
+    assert {:ok,
+            %{
+              record: %{"text" => "2. A reserved book is refused, as [[UC-3 §5]] says.\n"},
+              parts: [%{"text" => "A reserved book is refused, as [[UC-3 §5]] says."}]
+            }} = Reads.show(c, "UC-2")
+  end
+
+  # ADR-20261205-70qm §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  test "the move is kept on a node joined to the record, at the agreement's version", %{writer: w, conn: c} do
+    {:ok, %{version: v}} = agree(w, "TRF-2")
+
+    assert [
+             %{
+               "to" => "UC-1",
+               "edge_sections" => ["4"],
+               "successor" => "UC-3",
+               "sections" => ["5"],
+               "at" => at,
+               "cited" => ["[[UC-1 §4]]", "[[UC-1 §4]]"]
+             }
+           ] =
+             rows!(c, "MATCH (:Record {id: 'UC-2'})-[:EDGE_MOVE]->(m:EdgeMove) RETURN m {.*, at: toString(m.at)} AS m", %{})
+             |> Enum.map(& &1["m"])
+
+    assert RecsService.Stamp.nine(at) == v
+  end
+
+  # ADR-20261205-rpn5 §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
+  test "the record whose edge moved takes no successor, and check citations no longer lists it", %{writer: w, conn: c} do
+    {:ok, _} = agree(w, "TRF-2")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UC-2")
+    assert [] = Reads.check_citations(c)
+  end
+
+  # UC-20261205-h9yd §6: Agree to a proposal
+  test "what now needs attention leaves out the moved edge", %{writer: w} do
+    assert {:ok, %{attention: []}} = agree(w, "TRF-2")
+  end
+
+  # BR-20261203-5x6q §4: A proposal's records rest only on standing records and on one another
+  test "an edge of a record of another open proposal is not moved", %{writer: w, conn: c} do
+    {:ok, _} =
+      propose(
+        w,
+        draft("UC", "?lend", %{
+          "parts" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
+          "cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "1"}]
+        })
+      )
+
+    {:ok, _} = agree(w, "TRF-2")
+    assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-4")
+  end
+
+  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  test "a term's edge to its bounded context moves to the bounded context's successor", %{writer: w, conn: c} do
+    _ = standing!(w, [draft("BC", "?bc"), draft("UL", "?loan", %{"cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]})])
+
+    {:ok, %{proposal: p}} =
+      propose(w, draft("BC", "?bc2", %{"supersedes" => ["BC-1"]}),
+        moves: [%{"record" => "UL-1", "edge" => %{"to" => "BC-1", "rel" => "BELONGS_TO"}, "successor" => "?bc2"}]
+      )
+
+    {:ok, _} = agree(w, p)
+    assert [%{"to" => "BC-2", "rel" => "BELONGS_TO"}] = Reads.cites(c, "UL-1")
+  end
+
+  # UC-20261204-h6dt §2: Abandon a proposal
+  test "abandoning the proposal moves nothing", %{writer: w, conn: c} do
+    {:ok, _} = abandon(w, "TRF-2")
+    assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
+  end
+
+  # UC-20261205-h9yd §5: Agree to a proposal
+  test "an agreement whose held edge is gone is refused, and nothing is moved", %{writer: w, conn: c} do
+    _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_PART]->(:Part {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
+    assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")
+    assert {:ok, %{record: %{"text" => "2. A reserved book is refused, as [[UC-1 §4]] says.\n"}}} = Reads.show(c, "UC-2")
+    assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m")
+  end
+
+  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  test "two moves of one record in one agreement are made and undone", %{writer: w, conn: c} do
+    ids =
+      standing!(w, [
+        draft("UC", "?a", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}),
+        draft("UC", "?b", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "b"}]}),
+        draft("UC", "?x", %{
+          "text" => "1. See [[?a §1]].\n2. See [[?b §1]].\n",
+          "parts" => [%{"kind" => "Step", "key" => "1", "text" => "See [[?a §1]]."}, %{"kind" => "Step", "key" => "2", "text" => "See [[?b §1]]."}],
+          "cites" => [%{"to" => "?a", "sections" => ["1"], "from" => "1"}, %{"to" => "?b", "sections" => ["1"], "from" => "2"}]
+        })
+      ])
+
+    {a, b, x} = {ids["?a"], ids["?b"], ids["?x"]}
+    {:ok, %{ids: new}} = propose(w, [draft("UC", "?a2", %{"supersedes" => [a], "parts" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}),
+                                      draft("UC", "?b2", %{"supersedes" => [b], "parts" => [%{"kind" => "Step", "key" => "1", "text" => "b"}]})],
+                                 moves: [%{"record" => x, "edge" => %{"to" => a, "rel" => "CITES", "sections" => ["1"], "from" => "1"}, "successor" => "?a2", "sections" => ["1"]},
+                                         %{"record" => x, "edge" => %{"to" => b, "rel" => "CITES", "sections" => ["1"], "from" => "2"}, "successor" => "?b2", "sections" => ["1"]}])
+
+    {:ok, shown} = Reads.show(c, x)
+    before = %{text: shown.record["text"], parts: shown.parts}
+    edges_before = Reads.cites(c, x)
+    {:ok, _} = agree(w, "TRF-" <> trf(c, new["?a2"]))
+
+    a2 = new["?a2"]
+    b2 = new["?b2"]
+    {:ok, now} = Reads.show(c, x)
+    assert now.record["text"] == "1. See [[#{a2} §1]].\n2. See [[#{b2} §1]].\n"
+    assert [%{"to" => ^a2, "from" => "1"}, %{"to" => ^b2, "from" => "2"}] = Reads.cites(c, x)
+
+    moves =
+      rows!(c, "MATCH (:Record {id: $id})-[:EDGE_MOVE]->(m:EdgeMove) RETURN m {.*, at: toString(m.at)} AS m", %{id: x})
+      |> Enum.map(& &1["m"])
+
+    assert length(moves) == 2
+    record = %{text: now.record["text"], parts: now.parts, fields: %{}}
+    {edges, back} = RecsService.EdgeMoves.undo(Reads.cites(c, x), record, moves, "2000-01-01T00:00:00Z")
+    assert back.text == before.text
+    assert Enum.map(back.parts, & &1["text"]) == Enum.map(before.parts, & &1["text"])
+    assert Enum.map(edges, &{&1["to"], &1["sections"], &1["from"]}) == Enum.map(edges_before, &{&1["to"], &1["sections"], &1["from"]})
+  end
+
+  @rule "a_move_of_an_edge_acts_on_a_standing_record"
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "Mara's successor of the record agreed first: the acceptance is refused, naming it, and nothing is written", %{writer: w, conn: c} do
+    {:ok, %{proposal: mara}} =
+      propose(
+        w,
+        draft("UC", "?return2", %{
+          "title" => "Return a book",
+          "supersedes" => ["UC-2"],
+          "parts" => [%{"kind" => "Step", "key" => "2", "text" => "x"}],
+          "cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}]
+        })
+      )
+
+    {:ok, %{version: v}} = agree(w, mara)
+
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "status" => "Superseded", "version" => ^v, "successors" => [_]}]}]} =
+             agree(w, "TRF-2")
+
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UC-1")
+    assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m", %{})
+    assert [%{"s" => "Proposed"}] = rows!(c, "MATCH (:Proposal {id: 'TRF-2'})-[:PROPOSES]->(:Record {id: 'UC-3'}) RETURN 'Proposed' AS s")
+    assert [] = rows!(c, "MATCH (:Proposal {id: 'TRF-2'})-[:STATUS_CHANGE]->(s:StatusChange) RETURN s")
+    assert [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}] = Reads.cites(c, "UC-2")
+  end
+
+  # UC-20261205-h9yd §5a: Agree to a proposal
+  test "two proposals hold the move of one edge: the second agreed is refused by the rules, not malformed", %{writer: w} do
+    {:ok, %{proposal: second}} = propose(w, renew_successor(%{"title" => "Renew a loan again"}) |> Map.put("handle", "?renew3"), moves: [return_move(%{"successor" => "?renew3"})])
+    {:ok, %{version: v}} = agree(w, "TRF-2")
+
+    assert {:refused, [%{rule: "supersedes_standing", rows: [%{"superseded" => "UC-1", "status" => "Superseded", "version" => ^v}]}]} =
+             agree(w, second)
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "the record retired first: the acceptance is refused, naming the retirement and its reason", %{writer: w} do
+    :ok = retire!(w, "UC-2", "Returns are taken at the desk.")
+
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "status" => "Retired", "reason" => "Returns are taken at the desk.", "successors" => []}]}]} =
+             agree(w, "TRF-2")
+  end
+
+  defp trf(c, record) do
+    [%{"p" => p}] = rows!(c, "MATCH (q:Proposal)-[:PROPOSES]->(:Record {id: $id}) RETURN q.id AS p", %{id: record})
+    String.trim_leading(p, "TRF-")
+  end
+end

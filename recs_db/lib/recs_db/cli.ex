@@ -1,4 +1,7 @@
 defmodule RecsDb.CLI do
+  alias RecsDb.ProposalFile
+  alias RecsDb.RecordText
+
   @usage """
   usage: recs-db [--service URL] [--json] COMMAND
 
@@ -9,16 +12,20 @@ defmodule RecsDb.CLI do
     lineage ID
     projection KIND [--proposed] [--as-of STAMP]
     context USE-CASE [--as-of STAMP]
+    proposals           the open proposals
+    proposal TRF-N      a proposal, its records and retirements by name
+    proposal TRF-N --file PATH
+                        writes the proposal, each record's text, to PATH
     read CYPHER
   write (one record change each):
-    propose FILE        a JSON record, or a list of records
+    propose FILE        a proposal file
     supersede FILE      as propose; each record names what it supersedes
     revise FILE [--dry-run]
                         as propose, replacing a proposed record wholesale
-    accept ID... | abandon ID...
-    retire ID --reason SENTENCE
+    accept TRF-N | abandon TRF-N
+    retire ID --reason SENTENCE --title TITLE
   check:
-    check form FILE     the change propose would send, as a dry run
+    check form FILE     the proposal file propose would send, as a dry run
     check citations     standing records that cite one no longer standing
 
   The service is at --service, else RECS_SERVICE, else http://127.0.0.1:4790.
@@ -29,7 +36,7 @@ defmodule RecsDb.CLI do
   def run(argv, http) do
     {flags, args, invalid} =
       OptionParser.parse(argv,
-        strict: [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, json: :boolean, service: :string]
+        strict: [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, title: :string, json: :boolean, service: :string, file: :string]
       )
 
     if invalid != [] do
@@ -72,18 +79,59 @@ defmodule RecsDb.CLI do
     end
   end
 
-  defp command(["propose", file], f, http), do: send_records(file, f, http, false, false)
-  defp command(["supersede", file], f, http), do: send_records(file, f, http, false, true)
+  defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
+    do: send_proposal_file(file, f, http, false, cmd == "supersede")
+
   defp command(["revise", file], f, http), do: send_records(file, f, http, Map.get(f, :dry_run, false), false, "revise")
-  defp command(["check", "form", file], f, http), do: send_records(file, f, http, true, false)
+  defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  defp command([move | ids], f, http) when move in ~w(accept abandon) and ids != [],
-    do: change(http, Enum.map(ids, &%{"op" => move, "id" => &1}), f, false)
+  # UC-20261205-h9yd §5, §6: Agree to a proposal
+  # UC-20261204-h6dt §2: Abandon a proposal
+  # ADR-20261204-3ayh §Consequences: Send each record change as its smallest unique representation
+  defp command([move, trf], f, http) when move in ~w(accept abandon) do
+    op = if move == "accept", do: "agree", else: "abandon"
+    said = if move == "accept", do: "accepted", else: "abandoned"
 
-  defp command(["retire", id], %{reason: reason} = f, http),
-    do: change(http, [%{"op" => "retire", "id" => id, "reason" => reason}], f, false)
+    send_op(http, %{"op" => op, "proposal" => trf}, f, false, fn a ->
+      name(a["proposal"], a["title"]) <> " #{said} at #{a["version"]}\n" <> abandoned(a["abandoned"]) <> attention(a["attention"])
+    end)
+  end
 
-  defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE\n"}
+  # BR-20261204-69jk §1, §2: A proposal has a title
+  # ADR-20261204-3ayh §Consequences: Send each record change as its smallest unique representation
+  defp command(["retire", id], %{reason: reason, title: title} = f, http) do
+    send_op(http, %{"op" => "propose", "title" => title, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
+  end
+
+  defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  defp command(["proposals"], f, http) do
+    get(http, "/proposals", f, [], fn
+      [] -> "No open proposals.\n"
+      rows -> lines(rows, &(name(&1["id"], &1["title"]) <> " (proposes #{&1["records"]}, retires #{&1["retires"]})"))
+    end)
+  end
+
+  # UC-20261204-h940 §3: Review a proposal
+  # UI-20261205-fkzc: The reply that shows a proposal
+  defp command(["proposal", trf], %{file: path}, http) do
+    case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
+      {:ok, 200, p} ->
+        case ProposalFile.write_review(path, p) do
+          :ok -> {0, path <> "\n"}
+          {:error, message} -> {1, message <> "\n"}
+        end
+
+      other ->
+        failed(other)
+    end
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UC-20261204-h940 §1: Review a proposal
+  defp command(["proposal", trf], f, http) when not is_map_key(f, :file),
+    do: get(http, "/proposals/#{seg(trf)}", f, [], &proposal/1)
 
   defp command(["check", "citations"], f, http) do
     case http.(:get, path("/checks/citations", read_q(f)), nil) do
@@ -96,7 +144,46 @@ defmodule RecsDb.CLI do
 
   defp command(_, _, _), do: {2, @usage}
 
-  defp send_records(file, f, http, dry_run, superseding, op \\ "propose") do
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # UC-20261205-yjez §1: Send a proposal
+  defp send_proposal_file(file, f, http, dry_run, superseding) do
+    with {:ok, read} <- ProposalFile.read(file),
+         :ok <- names_what_it_supersedes(read, file, superseding),
+         :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
+      send_op(http, read.payload, f, dry_run, &proposed/1, done: &write_back(file, &1), file: file, headings: read.headings)
+    else
+      {:error, message} -> {2, message <> "\n"}
+      {:failed, other} -> failed(other)
+    end
+  end
+
+  defp write_back(file, answer) do
+    case ProposalFile.write_pairs(file, answer["proposal"], answer["ids"] || %{}) do
+      :ok -> :ok
+      {:error, _} -> {:error, name(answer["proposal"], answer["title"]) <> " was proposed, and #{file} was left as it was"}
+    end
+  end
+
+  defp names_what_it_supersedes(_read, _file, false), do: :ok
+
+  defp names_what_it_supersedes(read, file, true) do
+    case Enum.find(read.payload["records"], &(&1["supersedes"] == [])) do
+      nil -> :ok
+      r -> {:error, "#{file}:#{read.headings[r["handle"]]}: #{r["handle"]} names nothing it supersedes"}
+    end
+  end
+
+  defp lookup(http) do
+    fn id ->
+      case http.(:get, "/records/#{seg(id)}", nil) do
+        {:ok, 200, %{"record" => %{"title" => title}}} -> {:ok, title}
+        {:ok, 404, _} -> :none
+        other -> {:failed, other}
+      end
+    end
+  end
+
+  defp send_records(file, f, http, dry_run, superseding, op) do
     with {:ok, text} <- read_file(file),
          {:ok, decoded} <- decode(text) do
       records = List.wrap(decoded)
@@ -138,6 +225,50 @@ defmodule RecsDb.CLI do
     end
   end
 
+  defp send_op(http, op, f, dry_run, render, opts \\ []) do
+    done = Keyword.get(opts, :done, fn _ -> :ok end)
+
+    case http.(:post, "/changes", Map.put(op, "dry_run", dry_run)) do
+      {:ok, 200, %{"dry_run" => true} = answer} ->
+        {0, if(is_map_key(f, :json), do: JSON.encode!(answer) <> "\n", else: "The change would be applied; nothing was written.\n")}
+
+      {:ok, 200, answer} ->
+        out = if is_map_key(f, :json), do: JSON.encode!(answer) <> "\n", else: render.(answer)
+
+        case done.(answer) do
+          :ok -> {0, out}
+          {:error, message} when is_map_key(f, :json) -> IO.write(:stderr, message <> "\n") && {1, out}
+          {:error, message} -> {1, out <> message <> "\n"}
+        end
+
+      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals, Keyword.get(opts, :file), Keyword.get(opts, :headings, %{}))}
+      {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
+      other -> failed(other)
+    end
+  end
+
+  defp proposed(a), do: name(a["proposal"], a["title"]) <> " proposed at #{a["version"]}\n"
+
+  defp abandoned(nil), do: ""
+  defp abandoned([]), do: ""
+  defp abandoned(records), do: "Abandoned:\n" <> Enum.map_join(records, "", &("  " <> name(&1["id"], &1["title"]) <> "\n"))
+
+  defp attention(nil), do: ""
+  defp attention([]), do: ""
+
+  defp attention(items) do
+    "Now needs attention:\n" <>
+      Enum.map_join(items, "", fn o ->
+        "  " <> name(o["id"], o["title"]) <> " (#{o["status"]})\n" <>
+          Enum.map_join(o["records"], "", fn r ->
+            at = if r["part"], do: ", at #{r["part"]}", else: ""
+            rel = if r["rel"] == "BELONGS_TO", do: "belongs to", else: String.downcase(r["rel"])
+            "    " <> name(r["id"], r["title"]) <> at <> ", #{rel} it\n"
+          end) <>
+          Enum.map_join(o["proposals"], "", &("    " <> name(&1["id"], &1["title"]) <> "\n"))
+      end)
+  end
+
   defp get(http, base, f, q, render) do
     case http.(:get, path(base, q), nil) do
       {:ok, 200, answer} when is_map_key(f, :json) -> {0, JSON.encode!(answer) <> "\n"}
@@ -147,6 +278,8 @@ defmodule RecsDb.CLI do
   end
 
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
   defp failed({:error, reason}), do: {3, "cannot reach the service: #{inspect(reason)}\n"}
 
@@ -200,19 +333,50 @@ defmodule RecsDb.CLI do
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
 
+  # UI-20261205-fkzc: The reply that shows a proposal
+  defp moved(m) do
+    rel = m["rel"] |> String.downcase() |> String.replace("_", " ")
+
+    name(m["record"], m["title"]) <> " " <> rel <> " " <> m["to"] <> sections(m["edge_sections"]) <> ": " <> m["to_title"] <>
+      ", which moves to " <> m["successor"] <> sections(m["sections"]) <> ": " <> m["successor_title"]
+  end
+
+  defp proposal(p) do
+    last = List.last(p["history"]) || %{}
+    status = if p["status"], do: "#{p["status"]} at #{last["at"]}", else: "Open"
+
+    [
+      name(p["id"], p["title"]),
+      status,
+      if(p["records"] != [], do: ["Proposes:" | for(r <- p["records"], do: "  " <> name(r["id"], r["title"]) <> status_note(if(r["status"] == "Proposed", do: nil, else: r["status"])))], else: []),
+      if(p["retires"] != [], do: ["Retires:" | for(r <- p["retires"], do: "  " <> name(r["id"], r["title"]) <> ", because " <> r["reason"])], else: []),
+      if(p["moves"] not in [nil, []], do: ["Moves:" | for(m <- p["moves"], do: "  " <> moved(m))], else: [])
+    ]
+    |> List.flatten()
+    |> Enum.join("\n")
+    |> Kernel.<>("\n")
+  end
+
+  # ADR-20261205-w0s5 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp show(s) do
     r = s["record"]
+    text = &RecordText.fill(&1, s["cites"])
     last = List.last(s["history"]) || %{}
     reason = if last["reason"], do: ": " <> last["reason"], else: ""
 
+    renumbered = if s["renumbered_from"], do: ["#{s["renumbered_from"]} was renumbered #{name(r["id"], r["title"])}."], else: []
+
     [
+      renumbered,
       name(r["id"], r["title"]),
       "#{s["status"]} since #{last["at"]}#{reason}",
       for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at), do: "#{f}: #{field(r[f])}"),
       for(o <- s["supersedes"], do: "Supersedes " <> name(o["id"], o["title"])),
+      for(q <- s["proposals"] || [], do: proposed_by(q)),
       "",
-      r["text"],
-      if(s["parts"] != [], do: ["", for(p <- s["parts"], do: part(p))], else: []),
+      text.(r["text"]),
+      if(s["parts"] != [], do: ["", for(p <- s["parts"], do: part(p, text))], else: []),
       if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
     ]
     |> List.flatten()
@@ -220,12 +384,18 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
+  defp proposed_by(%{"rel" => "RETIRES"} = q), do: "Would be retired by " <> name(q["id"], q["title"]) <> open_note(q["status"])
+  defp proposed_by(q), do: "Proposed by " <> name(q["id"], q["title"]) <> open_note(q["status"])
+
+  defp open_note(nil), do: " (Open)"
+  defp open_note(status), do: status_note(status)
+
   defp field(v) when is_list(v), do: Enum.join(v, ", ")
   defp field(v), do: to_string(v)
 
-  defp part(p) do
+  defp part(p, text) do
     held = if p["stakeholder"], do: " (#{p["stakeholder"]})", else: ""
-    "#{p["kind"]} #{p["key"]}#{held}: #{p["text"]}"
+    "#{p["kind"]} #{p["key"]}#{held}: #{text.(p["text"])}"
   end
 
   defp lineage(%{"predecessors" => pre, "successors" => post}) do
@@ -238,6 +408,8 @@ defmodule RecsDb.CLI do
 
   defp context(c) do
     r = c["record"]
+    own = for t <- c["cited"], do: %{"to" => t["id"], "title" => t["title"]}
+    text = &RecordText.fill(&1, own)
 
     cited =
       for t <- c["cited"] do
@@ -245,24 +417,28 @@ defmodule RecsDb.CLI do
           "",
           name(t["id"], t["title"]) <> status_note(t["status"]),
           "  cited from " <> Enum.map_join(t["cited_from"], "; ", &((&1["from"] || "the record") <> sections(&1["sections"]))),
-          for(s <- t["sections"], do: "  " <> part(s)),
-          if(t["sections"] == [], do: ["  " <> t["text"]], else: []),
+          for(s <- t["sections"], do: "  " <> part(s, &RecordText.fill(&1, t["cites"]))),
+          if(t["sections"] == [], do: ["  " <> RecordText.fill(t["text"], t["cites"])], else: []),
           for(u <- t["uses"], do: "  uses " <> name(u["id"], u["title"]))
         ]
       end
 
-    [name(r["id"], r["title"]) <> status_note(c["status"]), "", r["text"], "", for(p <- c["parts"], do: part(p)), cited]
+    [name(r["id"], r["title"]) <> status_note(c["status"]), "", text.(r["text"]), "", for(p <- c["parts"], do: part(p, text)), cited]
     |> List.flatten()
     |> Enum.join("\n")
     |> Kernel.<>("\n")
   end
 
-  defp refused(refusals) do
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  defp refused(refusals, file \\ nil, headings \\ %{}) do
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->
         "  #{rule}\n" <>
           Enum.map_join(rows, "", fn row ->
-            "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(v || "none")}" end) <> "\n"
+            "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(v || "none")}" end) <> "\n" <>
+              Enum.map_join(Enum.sort(row), "", fn {_, v} ->
+                if is_binary(v) and Map.has_key?(headings, v), do: "      #{file}:#{headings[v]}\n", else: ""
+              end)
           end)
       end)
   end

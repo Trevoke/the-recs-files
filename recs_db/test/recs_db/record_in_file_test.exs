@@ -1,0 +1,230 @@
+defmodule RecsDb.RecordInFileTest do
+  use ExUnit.Case, async: true
+
+  alias RecsDb.RecordInFile
+
+  defp read(text) do
+    {:ok, _preamble, [chunk]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    RecordInFile.read(chunk, "f.org")
+  end
+
+  defp refused(text) do
+    assert {:error, message} = read(text)
+    message
+  end
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "a heading names the record by its handle, then its title" do
+    {:ok, r} = read("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:END:\nThe last day.\n")
+
+    assert %{
+             "handle" => "?expiry",
+             "title" => "Expiry date",
+             "kind" => "UL",
+             "text" => "The last day.\n"
+           } = r
+
+    refute Map.has_key?(r, "id")
+    assert r.line == 1
+  end
+
+  # IO-20261203-c0yv: A record is named in a file by its handle or its identifier
+  test "a heading names a record the records database holds by its identifier" do
+    {:ok, r} = read("* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
+    assert %{"id" => "EX-36", "title" => "Quote"} = r
+    refute Map.has_key?(r, "handle")
+  end
+
+  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  test "each edge becomes the record's cites and supersedes, sections without their §, the part after from" do
+    {:ok, r} =
+      read(
+        "* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UI\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\n"
+      )
+
+    assert r["supersedes"] == ["EX-3", "EX-4"]
+
+    assert r["cites"] == [
+             %{"to" => "EX-12", "rel" => "CITES", "sections" => ["1", "3"], "from" => "3a1"},
+             %{"to" => "EX-7", "rel" => "USES"},
+             %{"to" => "?loan", "rel" => "USES"}
+           ]
+  end
+
+  test "a term's bounded context is a BELONGS_TO edge" do
+    {:ok, r} =
+      read("* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:END:\nA price.\n")
+
+    assert r["cites"] == [%{"to" => "EX-2", "rel" => "BELONGS_TO"}]
+  end
+
+  test "edge names are read in any case, and the identifier drawn is kept but not as a member" do
+    {:ok, r} = read("* ?q Quote\n:Properties:\n:Kind: UL\n:identifier: UL-36\n:end:\nA price.\n")
+    assert r["kind"] == "UL"
+    assert r.identifier == "UL-36"
+    refute Map.has_key?(r, "identifier")
+  end
+
+  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  test "the text runs to the next heading outside a block, its trailing blank lines left out" do
+    text =
+      "* ?screen The review screen\n:PROPERTIES:\n:KIND: UI\n:END:\nIt lists:\n#+begin_src html\n* not a heading\n#+end_src\n\n" <>
+        "* ?next Next\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n"
+
+    {:ok, _, [first, _second]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    {:ok, r} = RecordInFile.read(first, "f.org")
+    assert r["text"] == "It lists:\n#+begin_src html\n* not a heading\n#+end_src\n"
+  end
+
+  test "a record of a category with no form for fields and parts has none" do
+    {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
+    assert {r["fields"], r["parts"]} == {%{}, []}
+  end
+
+  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  test "payload/1 gives only the members a record is sent with" do
+    {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-36\n:END:\nA price.\n")
+
+    assert RecordInFile.payload(r) ==
+             %{
+               "handle" => "?q",
+               "kind" => "UL",
+               "title" => "Quote",
+               "text" => "A price.\n",
+               "fields" => %{},
+               "parts" => [],
+               "cites" => [],
+               "supersedes" => []
+             }
+  end
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "an edge whose value is no citation is refused at its line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1 2\n:END:\n") ==
+             "f.org:4: USES holds a citation recs-db cannot read"
+  end
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "an edge name recs-db does not read is refused at its line" do
+    assert refused("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USE: ?quote\n:END:\n") ==
+             "f.org:4: USE is no edge name recs-db reads"
+  end
+
+  test "an edge name written twice is refused at its second line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1\n:uses: EX-2\n:END:\n") ==
+             "f.org:5: USES is written twice in this record"
+  end
+
+  test "a line in the edges that is no edge is refused at its line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\nUSES EX-1\n:END:\n") ==
+             "f.org:4: this line is no edge"
+  end
+
+  test "a record with no KIND is refused at its heading" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:USES: EX-1\n:END:\n") ==
+             "f.org:1: this record has no KIND"
+
+    assert refused("* ?q Q\nNo edges.\n") == "f.org:1: this record has no KIND"
+  end
+
+  test "a KIND that is no category's prefix is refused at its line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: XX\n:END:\n") ==
+             "f.org:3: XX is no category's prefix"
+  end
+
+  test "a feature or a user workflow is refused at its KIND line" do
+    assert refused("* ?export Export takes a saved filter\n:PROPERTIES:\n:KIND: F\n:END:\n") ==
+             "f.org:3: a record of KIND F is no longer drafted"
+
+    assert refused("* ?w W\n:PROPERTIES:\n:KIND: UW\n:END:\n") ==
+             "f.org:3: a record of KIND UW is no longer drafted"
+  end
+
+  defp records(text) do
+    {:ok, _, chunks} = RecordInFile.split(String.split(text, "\n"), "f.org")
+
+    Enum.map(chunks, fn c ->
+      {:ok, r} = RecordInFile.read(c, "f.org")
+      r
+    end)
+  end
+
+  test "a handle in an edge or in the text that heads a record of the file is read" do
+    rs =
+      records(
+        "* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nThe last day on which a ?quote can be accepted.\n"
+      )
+
+    assert :ok = RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "a handle in an edge that heads no record of the file is refused at the edge's line" do
+    rs = records("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nx\n")
+
+    assert {:error, "f.org:4: ?quote heads no record of this file"} =
+             RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "a handle in the text that heads no record of the file is refused at its line, but not inside a block" do
+    rs =
+      records(
+        "* ?e E\n:PROPERTIES:\n:KIND: UI\n:END:\n#+begin_src html\n<a href=\"?q\">\n#+end_src\nSee [[?quote]].\n"
+      )
+
+    assert {:error, "f.org:8: ?quote heads no record of this file"} =
+             RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "two records headed by one handle are refused at the second" do
+    rs =
+      records(
+        "* ?q A\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n* ?q B\n:PROPERTIES:\n:KIND: UL\n:END:\ny\n"
+      )
+
+    assert {:error, "f.org:6: ?q already heads a record of this file"} =
+             RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "a KIND fault on an earlier line is given before an edge-name fault on a later line" do
+    assert refused("* ?e E\n:PROPERTIES:\n:KIND: F\n:USE: ?q\n:END:\n") ==
+             "f.org:3: a record of KIND F is no longer drafted"
+  end
+
+  test "the earliest fault by line is given, a duplicate heading or an unheaded handle" do
+    rs =
+      records(
+        "* ?a A\n:PROPERTIES:\n:KIND: UL\n:USES: ?nope\n:END:\nx\n* ?b B\n:PROPERTIES:\n:KIND: UL\n:END:\ny\n* ?b C\n:PROPERTIES:\n:KIND: UL\n:END:\nz\n"
+      )
+
+    assert {:error, "f.org:4: ?nope heads no record of this file"} =
+             RecordInFile.check_handles(rs, "f.org")
+  end
+
+  test "a handle in an edge is read as the text reads it" do
+    rs = records("* ?e E\n:PROPERTIES:\n:KIND: UL\n:USES: x?quote\n:END:\ny\n")
+    assert :ok = RecordInFile.check_handles(rs, "f.org")
+  end
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "a use case in a file is sent with the fields and parts read out of its text" do
+    {:ok, r} =
+      read(
+        "* ?uc Renew a loan\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Main success scenario\n1. The borrower renews.\n"
+      )
+
+    assert r["fields"] == %{
+             "actor" => "Borrower",
+             "scope" => "The library",
+             "level" => "User goal"
+           }
+
+    assert r["parts"] == [%{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}]
+  end
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "a refusal of the text's form points at its line in the file" do
+    assert refused(
+             "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
+           ) == "f.org:11: Notes is no section of a use case"
+  end
+end

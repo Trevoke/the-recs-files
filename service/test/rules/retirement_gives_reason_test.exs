@@ -1,14 +1,10 @@
 defmodule RecsService.Rules.RetirementGivesReasonTest do
   use RecsService.RelateCase, async: false
 
-  alias RecsService.Writer
+  test "refuses a retirement whose reason is blank", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?http"))
 
-  test "refuses a retirement with no reason", %{writer: w} do
-    :ok = standing!(w, record("UL-20261015-jvrn"))
-
-    assert ["retirement_gives_reason"] ==
-             broken_rules(
-               Writer.apply_change(w, [%{"op" => "retire", "id" => "UL-20261015-jvrn"}])
-             )
+    assert {:refused, [%{rule: "retirement_gives_reason", rows: [%{"record" => "ADR-1"}]}]} =
+             propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "   "}], title: "Retire it")
   end
 end

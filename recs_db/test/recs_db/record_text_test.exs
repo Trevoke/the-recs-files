@@ -1,0 +1,321 @@
+defmodule RecsDb.RecordTextTest do
+  use ExUnit.Case, async: true
+
+  alias RecsDb.RecordText
+
+  defp form(kind, text, cites \\ []), do: RecordText.form(kind, String.split(text, "\n"), cites)
+
+  @uc """
+  ** Primary actor
+  Record keeper
+
+  ** Scope
+  The recs files
+
+  ** Level
+  User goal
+
+  ** Trigger
+  A record keeper sends a proposal for review.
+
+  ** Main success scenario
+  1. The record keeper asks the agent for a proposal.
+  2. The agent shows the record keeper the proposal.
+
+  ** Extensions
+  2a. The proposal does not stand:
+      2a1. The agent says so; the use case fails.
+  """
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a use case's fields are the bodies of their sections" do
+    assert {:ok, fields, _} = form("UC", @uc)
+
+    assert fields == %{
+             "actor" => "Record keeper",
+             "scope" => "The recs files",
+             "level" => "User goal",
+             "trigger" => "A record keeper sends a proposal for review."
+           }
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a use case's steps and extensions are its parts, an extension's text without its final colon" do
+    assert {:ok, _, parts} = form("UC", @uc)
+
+    assert parts == [
+             %{
+               "kind" => "Step",
+               "key" => "1",
+               "text" => "The record keeper asks the agent for a proposal."
+             },
+             %{
+               "kind" => "Step",
+               "key" => "2",
+               "text" => "The agent shows the record keeper the proposal."
+             },
+             %{"kind" => "Extension", "key" => "2a", "text" => "The proposal does not stand"},
+             %{
+               "kind" => "Step",
+               "key" => "2a1",
+               "text" => "The agent says so; the use case fails."
+             }
+           ]
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "an interest gives its key, its stakeholder and its text; a variation its key after var" do
+    text =
+      "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
+        "** Main success scenario\n1. x\n** Technology and data variations\nvar 1a. Over HTTP.\n"
+
+    assert {:ok, _, [interest, _step, variation]} = form("UC", text)
+
+    assert interest == %{
+             "kind" => "Interest",
+             "key" => "i1",
+             "stakeholder" => "Record keeper",
+             "text" => "wants the records to hold."
+           }
+
+    assert variation == %{"kind" => "Variation", "key" => "var 1a", "text" => "Over HTTP."}
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a field's lines are joined by a space, its backquotes taken out" do
+    text =
+      "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nL\n** Main success scenario\n1. x\n"
+
+    assert {:ok, %{"actor" => "Record keeper", "scope" => "The recs files"}, _} = form("UC", text)
+  end
+
+  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  test "no line of a block is read as a part" do
+    text =
+      "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
+
+    assert {:ok, _, [%{"key" => "1"}]} = form("UC", text)
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a use case with no Primary actor, Scope, Level or Main success scenario is refused" do
+    assert {:error, 0, "this use case has no Level"} =
+             form("UC", "** Primary actor\nA\n** Scope\nS\n** Main success scenario\n1. x\n")
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a section of a name a use case does not have is refused at its heading" do
+    assert {:error, 6, "Notes is no section of a use case"} =
+             form(
+               "UC",
+               "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
+             )
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a section written twice is refused at the second" do
+    assert {:error, 4, "Scope is written twice"} =
+             form(
+               "UC",
+               "** Primary actor\nA\n** Scope\nS\n** Scope\nT\n** Level\nL\n** Main success scenario\n1. x\n"
+             )
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line of the main success scenario that is no step is refused at its line" do
+    assert {:error, 7, "this line is none of the lines its section holds"} =
+             form(
+               "UC",
+               "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\nThe agent drafts.\n"
+             )
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line before the first section is refused" do
+    assert {:error, 0, "this line is in no section"} =
+             form(
+               "UC",
+               "Intro.\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n"
+             )
+  end
+
+  @head "** Primary actor\nA\n** Scope\nS\n** Level\nL\n"
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "the precondition, the minimal guarantee and the success guarantee are fields" do
+    text =
+      @head <>
+        "** Precondition\nThe proposal stands.\n** Minimal guarantee\nNothing is sent.\n** Success guarantee\nThe record keeper has the proposal.\n** Main success scenario\n1. x\n"
+
+    assert {:ok, fields, _} = form("UC", text)
+
+    assert Map.take(fields, ["precondition", "minimal_guarantee", "success_guarantee"]) == %{
+             "precondition" => "The proposal stands.",
+             "minimal_guarantee" => "Nothing is sent.",
+             "success_guarantee" => "The record keeper has the proposal."
+           }
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line of Extensions that is no step or extension is refused at its line" do
+    assert {:error, 9, "this line is none of the lines its section holds"} =
+             form("UC", @head <> "** Main success scenario\n1. x\n** Extensions\nIt fails.\n")
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line of Stakeholders and interests that is no interest is refused at its line" do
+    assert {:error, 7, "this line is none of the lines its section holds"} =
+             form(
+               "UC",
+               @head <>
+                 "** Stakeholders and interests\n- wants the records.\n** Main success scenario\n1. x\n"
+             )
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a line of Technology and data variations that is no variation is refused at its line" do
+    assert {:error, 9, "this line is none of the lines its section holds"} =
+             form(
+               "UC",
+               @head <>
+                 "** Main success scenario\n1. x\n** Technology and data variations\nOver HTTP.\n"
+             )
+  end
+
+  @br "Rule: Each term belongs to exactly one bounded context.\n\n1. The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\"\n"
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "a business rule's examples are its parts, from The one where to their last line" do
+    assert {:ok, %{}, [%{"kind" => "Example", "key" => "1", "text" => text}]} = form("BR", @br)
+
+    assert text ==
+             "The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\""
+  end
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "a business rule whose text does not open with Rule is refused at its first line" do
+    assert {:error, 0, "a business rule's text opens with \"Rule: \""} =
+             form("BR", "Each term belongs.\n")
+  end
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "two examples of one number are refused at the second" do
+    assert {:error, 5, "example 1 is numbered twice"} =
+             form("BR", "Rule: R.\n\n1. The one where a\nx\n\n1. The one where b\ny\n")
+  end
+
+  @adr "** Context\nOne shared queue lets one provider's outage hold up every other provider's retries.\n** Decision\nWe will retry each provider's failed jobs from one queue of its own.\n** Consequences\nA provider's outage holds up only its own retries.\n"
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "an architectural decision's three sections are its parts, keyed by their heading's word" do
+    assert {:ok, %{}, parts} = form("ADR", @adr)
+
+    assert parts == [
+             %{
+               "kind" => "Section",
+               "key" => "Context",
+               "text" =>
+                 "One shared queue lets one provider's outage hold up every other provider's retries."
+             },
+             %{
+               "kind" => "Section",
+               "key" => "Decision",
+               "text" => "We will retry each provider's failed jobs from one queue of its own."
+             },
+             %{
+               "kind" => "Section",
+               "key" => "Consequences",
+               "text" => "A provider's outage holds up only its own retries."
+             }
+           ]
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "a section missing is refused" do
+    assert {:error, 0, "this architectural decision has no Decision"} =
+             form("ADR", "** Context\nx\n** Consequences\ny\n")
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "sections out of order are refused at the first out of place" do
+    assert {:error, 0, "Decision is out of order: Context, Decision, Consequences"} =
+             form("ADR", "** Decision\nx\n** Context\ny\n** Consequences\nz\n")
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "a section of another name is refused at its heading" do
+    assert {:error, 2, "Options is no section of an architectural decision"} =
+             form("ADR", "** Context\nx\n** Options\ny\n** Decision\nz\n** Consequences\nw\n")
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "an architectural decision's section written twice is refused at the second" do
+    assert {:error, 2, "Context is written twice"} =
+             form("ADR", "** Context\nx\n** Context\ny\n** Decision\nz\n** Consequences\nw\n")
+  end
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "a business rule's example holding a block with a blank line and a numbered line stays whole" do
+    text =
+      "Rule: R.\n\n1. The one where a\n#+begin_example\n\n2. The one where b\n#+end_example\nz\n"
+
+    assert {:ok, %{}, [%{"key" => "1", "text" => example}]} = form("BR", text)
+    assert example == "The one where a\n#+begin_example\n\n2. The one where b\n#+end_example\nz"
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "a Decision heading inside a block of Context is no section" do
+    text =
+      "** Context\nx\n#+begin_example\n** Decision\n#+end_example\n** Decision\ny\n** Consequences\nz\n"
+
+    assert {:ok, %{}, [%{"key" => "Context", "text" => context} | _]} = form("ADR", text)
+    assert context == "x\n#+begin_example\n** Decision\n#+end_example"
+  end
+
+  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  test "an architectural decision's part text has no blank line before or after" do
+    text = "** Context\n\nx\n\n** Decision\n\ny\n\n** Consequences\n\nz\n\n"
+
+    assert {:ok, %{}, parts} = form("ADR", text)
+    assert Enum.map(parts, & &1["text"]) == ["x", "y", "z"]
+  end
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "a business rule's example followed by blank lines ends without them" do
+    assert {:ok, %{}, [%{"text" => "The one where a\nx"}]} =
+             form("BR", "Rule: R.\n\n1. The one where a\nx\n\n\n")
+  end
+
+  @dd "#+begin_src lean\nimport «?identifier»\n\n/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\nstructure Retirement where\n  /-- The identifier of the record to retire. -/\n  record : Identifier\n  /-- Why the proposal retires the record. -/\n  reason : String\n  /-- The reason is not empty. -/\n  v1 : reason ≠ \"\"\n#+end_src\n"
+  @imports [%{"to" => "?identifier", "rel" => "IMPORTS"}]
+
+  test "a data description's invariants are its parts, each keyed by its field" do
+    assert {:ok, %{},
+            [%{"kind" => "Violation", "key" => "v1", "text" => "The reason is not empty."}]} =
+             form("DD", @dd, @imports)
+  end
+
+  test "blank lines outside the lean block are read as blank" do
+    assert {:ok, %{}, [%{"key" => "v1"}]} = form("DD", "\n" <> @dd <> "\n\n", @imports)
+  end
+
+  test "a data description with anything outside its lean block is refused at that line" do
+    assert {:error, 0, "a data description's text holds nothing outside its lean block"} =
+             form("DD", "Retirement.\n" <> @dd, @imports)
+  end
+
+  test "a data description with a second block is refused at its begin line" do
+    assert {:error, 12, "a data description's text is one lean block"} =
+             form("DD", @dd <> "#+begin_src lean\n#+end_src\n", @imports)
+  end
+
+  test "imports that do not name the records its IMPORTS edges name are refused at the block's begin line" do
+    assert {:error, 0, "the imports and the IMPORTS edges do not name the same records"} =
+             form("DD", @dd, [])
+  end
+
+  test "invariants not numbered 1, 2, 3 in order are refused at the first out of order" do
+    assert {:error, 10, "v2 is not numbered v1"} =
+             form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
+  end
+end

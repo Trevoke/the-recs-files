@@ -2,91 +2,305 @@ defmodule RecsService.Change do
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR F UW MSG BC)
   @part_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
   @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
-  @moves %{
-    "accept" => "Accepted",
-    "abandon" => "Abandoned",
-    "retire" => "Retired"
-  }
+  @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
+  @handle ~r/^\?[a-z0-9-]+$/
 
   def kinds, do: @kinds
   def part_kinds, do: @part_kinds
   def rels, do: @rels
 
-  def parse(ops) when is_list(ops) and ops != [] do
-    {parsed, errors} =
-      ops
-      |> Enum.with_index()
-      |> Enum.map(fn {op, i} -> op(op, i) end)
-      |> Enum.split_with(&match?({:ok, _}, &1))
+  # ADR-20261204-3ayh §Decision: Send each record change as its smallest unique representation
+  def parse_op(%{"op" => "propose"} = op), do: proposal_op(op, :propose)
+  def parse_op(%{"op" => "revise"} = op), do: proposal_op(op, :revise)
+  def parse_op(%{"op" => "agree"} = op), do: close_op(op, :agree)
+  def parse_op(%{"op" => "abandon"} = op), do: close_op(op, :abandon)
 
-    case errors do
-      [] -> {:ok, build(Enum.map(parsed, fn {:ok, op} -> op end))}
-      _ -> {:malformed, Enum.flat_map(errors, fn {:error, e} -> e end)}
+  def parse_op(op) when is_map(op),
+    do: {:malformed, [%{at: "change.op", problem: "a record change is propose, revise, agree or abandon"}]}
+
+  def parse_op(_), do: {:malformed, [%{at: "change", problem: "a record change is an object"}]}
+
+  defp close_op(op, tag) do
+    case op["proposal"] do
+      p when is_binary(p) and p != "" -> {:ok, %{op: tag, proposal: p}}
+      _ -> {:malformed, [%{at: "change.proposal", problem: "the proposal is named by its identifier"}]}
     end
   end
 
-  def parse(_),
-    do: {:malformed, [%{at: "ops", problem: "a change is a non-empty list of operations"}]}
+  defp proposal_op(op, tag) do
+    title = op["title"]
 
-  defp op(%{"op" => "propose", "record" => record}, i),
-    do: record(record, "ops[#{i}].record", :propose)
+    # BR-20261204-69jk: A proposal has a title
+    title_errors =
+      cond do
+        tag == :revise and is_nil(title) -> []
+        is_binary(title) and String.trim(title) != "" -> []
+        true -> [%{at: "change.title", problem: "a proposal has a title"}]
+      end
 
-  defp op(%{"op" => "revise", "record" => record}, i),
-    do: record(record, "ops[#{i}].record", :revise)
+    proposal_errors =
+      case {tag, op["proposal"]} do
+        {:propose, nil} -> []
+        {:revise, p} when is_binary(p) and p != "" -> []
+        {:propose, _} -> [%{at: "change.proposal", problem: "a new proposal has no identifier yet"}]
+        {:revise, _} -> [%{at: "change.proposal", problem: "the proposal is named by its identifier"}]
+      end
 
-  defp op(%{"op" => move, "id" => id} = op, i) when is_map_key(@moves, move) and is_binary(id) do
-    case Map.get(op, "reason") do
-      reason when is_nil(reason) or is_binary(reason) ->
-        {:ok, {:status, %{"id" => id, "status" => @moves[move], "reason" => reason}}}
+    {records, record_errors} = listed(op, "records", &proposed_record(&1, &2, tag))
+    {retires, retire_errors} = listed(op, "retires", &retirement/2)
+    {remove, remove_errors} = listed(op, "remove", &removal(&1, &2, tag))
+    {moves, move_errors} = listed_with_places(op, "moves", &move/2)
+    move_errors = move_errors ++ move_pairing_errors(moves, records, op["records"], tag)
+    moves = Enum.map(moves, &elem(&1, 1))
+
+    empty =
+      if tag == :propose and records == [] and retires == [] and record_errors == [] and retire_errors == [],
+        do: [%{at: "change", problem: "a proposal proposes or retires at least one record"}],
+        else: []
+
+    case title_errors ++ proposal_errors ++ record_errors ++ retire_errors ++ remove_errors ++ move_errors ++ empty do
+      [] ->
+        {:ok,
+         %{op: tag, proposal: op["proposal"], title: title, records: records, retires: retires, remove: remove, moves: moves}}
+
+      errors ->
+        {:malformed, errors}
+    end
+  end
+
+  defp listed(op, key, fun) do
+    {places, errors} = listed_with_places(op, key, fun)
+    {Enum.map(places, &elem(&1, 1)), errors}
+  end
+
+  defp listed_with_places(op, key, fun) do
+    case Map.get(op, key, []) do
+      items when is_list(items) ->
+        items
+        |> Enum.with_index()
+        |> Enum.reduce({[], []}, fn {item, i}, {vs, es} ->
+          case fun.(item, "change.#{key}[#{i}]") do
+            {:ok, v} -> {vs ++ [{i, v}], es}
+            {:error, e} -> {vs, es ++ e}
+          end
+        end)
 
       _ ->
-        {:error, [%{at: "ops[#{i}].reason", problem: "a reason is a string"}]}
+        {[], [%{at: "change.#{key}", problem: "#{key} are a list"}]}
     end
   end
 
-  defp op(_, i),
-    do:
-      {:error,
-       [
-         %{
-           at: "ops[#{i}]",
-           problem: "an operation is propose, revise, accept, abandon or retire"
-         }
-       ]}
+  defp retirement(%{"id" => id, "reason" => reason}, _at)
+       when is_binary(id) and id != "" and is_binary(reason) and reason != "",
+       do: {:ok, %{"id" => id, "reason" => reason}}
 
-  defp record(record, at, tag) when is_map(record) do
+  defp retirement(_, at),
+    do: {:error, [%{at: at, problem: "a retirement names a record and gives its reason"}]}
+
+  # DD-20261205-sm8f §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  defp move(move, at) when is_map(move) do
+    edge = move["edge"]
+
     errors =
       []
-      |> need_string(record, "id", at)
-      |> need_string(record, "title", at)
-      |> need_string(record, "text", at)
-      |> need_member(record, "kind", @kinds, at)
-      |> check_fields(record, at)
-      |> check_parts(record, at)
-      |> check_cites(record, at)
-      |> check_supersedes(record, at)
+      |> need_identifier(move, "record", at)
+      |> need_successor(move, at)
+      |> check_move_sections(move, at)
+      |> check_move_edge(edge, at)
+      |> Enum.reverse()
 
     case errors do
       [] ->
         {:ok,
-         {tag,
-          %{
-            "id" => record["id"],
-            "kind" => record["kind"],
-            "title" => record["title"],
-            "text" => record["text"],
-            "fields" => Map.get(record, "fields", %{}),
-            "parts" => Enum.with_index(Map.get(record, "parts", []), &normalize_part/2),
-            "cites" => Enum.map(Map.get(record, "cites", []), &normalize_cite(&1, record["id"])),
-            "supersedes" => Map.get(record, "supersedes", [])
-          }}}
+         %{
+           "record" => move["record"],
+           "edge" => %{
+             "to" => edge["to"],
+             "rel" => Map.get(edge, "rel", "CITES"),
+             "sections" => Map.get(edge, "sections", []),
+             "from" => edge["from"]
+           },
+           "successor" => move["successor"],
+           "sections" => Map.get(move, "sections", [])
+         }}
 
-      _ ->
-        {:error, Enum.reverse(errors)}
+      errors ->
+        {:error, errors}
     end
   end
 
-  defp record(_, at, _tag), do: {:error, [%{at: at, problem: "a record is an object"}]}
+  defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
+
+  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  defp need_identifier(errors, map, key, at) do
+    case map[key] do
+      id when is_binary(id) ->
+        if id =~ @identifier,
+          do: errors,
+          else: [%{at: "#{at}.#{key}", problem: "an identifier is a category's prefix in capitals, - and its number"} | errors]
+
+      _ ->
+        [%{at: "#{at}.#{key}", problem: "an identifier is a non-empty string"} | errors]
+    end
+  end
+
+  # IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  defp need_successor(errors, move, at) do
+    case move["successor"] do
+      s when is_binary(s) ->
+        if s =~ @handle or s =~ @identifier,
+          do: errors,
+          else: [%{at: "#{at}.successor", problem: "the successor is a handle or an identifier"} | errors]
+
+      _ ->
+        [%{at: "#{at}.successor", problem: "the successor is a handle or an identifier"} | errors]
+    end
+  end
+
+  defp check_move_sections(errors, move, at) do
+    case Map.get(move, "sections", []) do
+      s when is_list(s) ->
+        if Enum.all?(s, &(is_binary(&1) and &1 != "")),
+          do: errors,
+          else: [%{at: "#{at}.sections", problem: "sections are non-empty strings"} | errors]
+
+      _ ->
+        [%{at: "#{at}.sections", problem: "sections are a list"} | errors]
+    end
+  end
+
+  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  defp check_move_edge(errors, edge, at) when is_map(edge) do
+    eat = "#{at}.edge"
+    rel = Map.get(edge, "rel", "CITES")
+    sections = Map.get(edge, "sections", [])
+
+    errors
+    |> need_identifier(edge, "to", eat)
+    |> then(fn acc ->
+      if rel in @rels,
+        do: acc,
+        else: [%{at: "#{eat}.rel", problem: "one of " <> Enum.join(@rels, ", ")} | acc]
+    end)
+    |> then(fn acc ->
+      if is_list(sections) and Enum.all?(sections, &(is_binary(&1) and &1 != "")),
+        do: acc,
+        else: [%{at: "#{eat}.sections", problem: "sections are a list of non-empty strings"} | acc]
+    end)
+    |> then(fn acc ->
+      case Map.get(edge, "from") do
+        nil -> acc
+        f when is_binary(f) and f != "" -> acc
+        _ -> [%{at: "#{eat}.from", problem: "from is the key of a part of the record that holds the edge"} | acc]
+      end
+    end)
+    |> then(fn acc ->
+      if rel == "BELONGS_TO" and (sections not in [[], nil] or Map.get(edge, "from") != nil),
+        do: [%{at: eat, problem: "a BELONGS_TO edge has no sections and no from"} | acc],
+        else: acc
+    end)
+  end
+
+  defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
+
+  # DD-20261205-4a3p §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  defp move_pairing_errors(moves, records, raw_records, tag) do
+    dropped = dropped_handles(records, raw_records)
+
+    moves
+    |> Enum.reduce({[], MapSet.new()}, fn {i, m}, {errors, seen} ->
+      at = "change.moves[#{i}]"
+      key = {m["record"], m["edge"]}
+
+      cond do
+        MapSet.member?(seen, key) ->
+          {errors ++ [%{at: at, problem: "no edge is moved twice"}], seen}
+
+        successor_error?(m, records, tag) and not (tag == :propose and m["successor"] in dropped) ->
+          {errors ++ [%{at: "#{at}.successor", problem: successor_problem(tag)}], MapSet.put(seen, key)}
+
+        true ->
+          {errors, MapSet.put(seen, key)}
+      end
+    end)
+    |> elem(0)
+  end
+
+  defp dropped_handles(records, raw) when is_list(raw) do
+    kept = Enum.map(records, & &1["handle"])
+
+    for r <- raw, is_map(r), is_binary(r["handle"]), r["handle"] not in kept, do: r["handle"]
+  end
+
+  defp dropped_handles(_, _), do: []
+
+  defp successor_error?(m, records, :propose) do
+    not Enum.any?(records, fn r ->
+      r["handle"] == m["successor"] and m["edge"]["to"] in r["supersedes"]
+    end)
+  end
+
+  defp successor_error?(_m, _records, :revise), do: false
+
+  defp successor_problem(:propose),
+    do: "the successor is the handle of a record of the proposal that supersedes the record the edge names"
+
+  defp successor_problem(:revise), do: "the successor is an identifier, or the handle of a record the revision adds"
+
+  defp removal(id, _at, :revise) when is_binary(id) and id != "", do: {:ok, id}
+  defp removal(_, at, :revise), do: {:error, [%{at: at, problem: "an identifier is a non-empty string"}]}
+  defp removal(_, at, :propose), do: {:error, [%{at: at, problem: "a new proposal removes nothing"}]}
+
+  defp proposed_record(record, at, tag) when is_map(record) do
+    name_errors =
+      case {tag, record["handle"], record["id"]} do
+        {_, h, nil} when is_binary(h) and h != "" ->
+          if h =~ ~r/^\?[a-z0-9-]+$/,
+            do: [],
+            else: [%{at: "#{at}.handle", problem: "a handle is a ? and lowercase letters, digits and hyphens"}]
+
+        {:revise, nil, id} when is_binary(id) and id != "" ->
+          []
+
+        {:propose, _, _} ->
+          [%{at: "#{at}.handle", problem: "a new record is named by a handle"}]
+
+        {:revise, _, _} ->
+          [%{at: at, problem: "a record is named by its identifier, or by a handle if it is new"}]
+      end
+
+    case name_errors ++ body_errors(record, at) do
+      [] -> {:ok, normalize(record) |> Map.put("handle", record["handle"])}
+      errors -> {:error, errors}
+    end
+  end
+
+  defp proposed_record(_, at, _), do: {:error, [%{at: at, problem: "a record is an object"}]}
+
+  defp body_errors(record, at) do
+    []
+    |> need_string(record, "title", at)
+    |> need_string(record, "text", at)
+    |> need_member(record, "kind", @kinds, at)
+    |> check_fields(record, at)
+    |> check_parts(record, at)
+    |> check_cites(record, at)
+    |> check_supersedes(record, at)
+    |> Enum.reverse()
+  end
+
+  defp normalize(record) do
+    %{
+      "id" => record["id"],
+      "kind" => record["kind"],
+      "title" => record["title"],
+      "text" => record["text"],
+      "fields" => Map.get(record, "fields", %{}),
+      "parts" => Enum.with_index(Map.get(record, "parts", []), &normalize_part/2),
+      "cites" => Enum.map(Map.get(record, "cites", []), &normalize_cite(&1, record["id"])),
+      "supersedes" => Map.get(record, "supersedes", [])
+    }
+  end
 
   defp normalize_part(part, i) do
     %{
@@ -261,33 +475,5 @@ defmodule RecsService.Change do
       _ ->
         [%{at: "#{at}.supersedes", problem: "supersedes is a list of identifiers"} | errors]
     end
-  end
-
-  defp build(ops) do
-    proposed = for {:propose, r} <- ops, do: r
-    revised = for {:revise, r} <- ops, do: r
-    records = proposed ++ revised
-    status = for {:status, s} <- ops, do: s
-    cites = Enum.flat_map(records, & &1["cites"])
-    supersedes = for r <- records, old <- r["supersedes"], do: %{"new" => r["id"], "old" => old}
-
-    references =
-      Enum.map(cites, &%{"record" => &1["from"], "referenced" => &1["to"]}) ++
-        Enum.map(supersedes, &%{"record" => &1["new"], "referenced" => &1["old"]}) ++
-        Enum.map(status, &%{"record" => &1["id"], "referenced" => &1["id"]})
-
-    %{
-      records: proposed,
-      revisions: revised,
-      status: status,
-      params: %{
-        "ids" => Enum.map(records, & &1["id"]),
-        "revised" => Enum.map(revised, & &1["id"]),
-        "cites" => cites,
-        "supersedes" => supersedes,
-        "status" => status,
-        "references" => references
-      }
-    }
   end
 end

@@ -2,23 +2,20 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
   use RecsService.RelateCase, async: false
 
   setup %{writer: w} do
-    :ok =
+    %{"?br" => "BR-1"} =
       standing!(
         w,
-        record("BR-20261128-aaaa", %{
+        draft("BR", "?br", %{
           "parts" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
         })
       )
+
+    :ok
   end
 
   test "takes a citation of a section the cited record has", %{writer: w} do
     assert {:ok, _} =
-             propose(
-               w,
-               record("UC-20261128-aaaa", %{
-                 "cites" => [%{"to" => "BR-20261128-aaaa", "sections" => ["1"]}]
-               })
-             )
+             propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"]}]}))
   end
 
   test "refuses a citation of a section the cited record lacks", %{writer: w} do
@@ -26,32 +23,19 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
             [
               %{
                 rule: "cited_section_exists",
-                rows: [
-                  %{
-                    "record" => "UC-20261128-aaaa",
-                    "referenced" => "BR-20261128-aaaa",
-                    "section" => "2"
-                  }
-                ]
+                rows: [%{"record" => "UC-1", "referenced" => "BR-1", "section" => "2"}]
               }
             ]} =
              propose(
                w,
-               record("UC-20261128-aaaa", %{
-                 "cites" => [%{"to" => "BR-20261128-aaaa", "sections" => ["1", "2"]}]
-               })
+               draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "sections" => ["1", "2"]}]})
              )
   end
 
   test "refuses a citation from a part the citing record lacks", %{writer: w} do
     assert ["citing_part_exists"] ==
              broken_rules(
-               propose(
-                 w,
-                 record("UC-20261128-aaaa", %{
-                   "cites" => [%{"to" => "BR-20261128-aaaa", "from" => "4"}]
-                 })
-               )
+               propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "from" => "4"}]}))
              )
   end
 end

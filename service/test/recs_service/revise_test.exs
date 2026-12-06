@@ -3,31 +3,32 @@ defmodule RecsService.ReviseTest do
 
   alias RecsService.Reads
 
-  @uw "UW-20261015-jvrn"
-  @f "F-20261015-3avc"
-  @f2 "F-20261015-3avd"
-  @old "F-20261015-3ave"
-
   defp part(key, text), do: %{"kind" => "Requirement", "key" => key, "text" => text}
+
+  defp replacement(id, extra \\ %{}) do
+    kind = id |> String.split("-") |> hd()
+    Map.merge(%{"id" => id, "kind" => kind, "title" => "Title of #{id}", "text" => "Text of #{id}"}, extra)
+  end
 
   test "a revision replaces title, text, fields, parts, citations and supersedes wholesale", %{
     writer: w,
     conn: c
   } do
-    :ok = standing!(w, [record(@f, %{"parts" => [part("s1", "One")]}), record(@old)])
+    %{"?f" => "F-1", "?old" => "F-2"} =
+      standing!(w, [draft("F", "?f", %{"parts" => [part("s1", "One")]}), draft("F", "?old")])
 
     first =
-      record(@uw, %{
+      draft("UW", "?uw", %{
         "fields" => %{"goal" => "old goal"},
         "parts" => [%{"kind" => "Step", "key" => "step1", "text" => "old step"}],
-        "cites" => [%{"to" => @f, "sections" => ["s1"]}],
+        "cites" => [%{"to" => "F-1", "sections" => ["s1"]}],
         "supersedes" => []
       })
 
-    {:ok, %{stamp: s1}} = propose(w, first)
+    {:ok, %{version: s1, proposal: "TRF-2"}} = propose(w, first)
 
     second =
-      record(@uw, %{
+      replacement("UW-1", %{
         "title" => "New title",
         "text" => "New text",
         "fields" => %{"summary" => "new"},
@@ -36,10 +37,10 @@ defmodule RecsService.ReviseTest do
         "supersedes" => []
       })
 
-    assert {:ok, %{stamp: s2}} = revise(w, second)
+    assert {:ok, %{version: s2}} = revise(w, "TRF-2", %{"records" => [second]})
     assert s2 > s1
 
-    assert {:ok, shown} = Reads.show(c, @uw, [])
+    assert {:ok, shown} = Reads.show(c, "UW-1", [])
     assert shown.record["title"] == "New title"
     assert shown.record["text"] == "New text"
     assert shown.record["summary"] == "new"
@@ -52,74 +53,75 @@ defmodule RecsService.ReviseTest do
   end
 
   test "a revision can cite and supersede anew", %{writer: w, conn: c} do
-    :ok = standing!(w, [record(@f, %{"parts" => [part("s1", "One")]}), record(@old)])
-    {:ok, _} = propose(w, record(@f2))
+    %{"?f" => "F-1", "?old" => "F-2"} =
+      standing!(w, [draft("F", "?f", %{"parts" => [part("s1", "One")]}), draft("F", "?old")])
+
+    {:ok, %{proposal: "TRF-2"}} = propose(w, draft("F", "?f2"))
 
     {:ok, _} =
-      revise(
-        w,
-        record(@f2, %{"cites" => [%{"to" => @f, "sections" => ["s1"]}], "supersedes" => [@old]})
-      )
+      revise(w, "TRF-2", %{
+        "records" => [replacement("F-3", %{"cites" => [%{"to" => "F-1", "sections" => ["s1"]}], "supersedes" => ["F-2"]})]
+      })
 
     assert [%{"n" => 1}] =
-             rows!(
-               c,
-               "MATCH (:Record {id:'#{@f2}'})-[e:CITES]->(:Record {id:'#{@f}'}) RETURN count(e) AS n"
-             )
+             rows!(c, "MATCH (:Record {id: 'F-3'})-[e:CITES]->(:Record {id: 'F-1'}) RETURN count(e) AS n")
 
     assert [%{"n" => 1}] =
-             rows!(
-               c,
-               "MATCH (:Record {id:'#{@f2}'})-[e:SUPERSEDES]->(:Record {id:'#{@old}'}) RETURN count(e) AS n"
-             )
+             rows!(c, "MATCH (:Record {id: 'F-3'})-[e:SUPERSEDES]->(:Record {id: 'F-2'}) RETURN count(e) AS n")
 
-    {:ok, _} = revise(w, record(@f2))
+    {:ok, _} = revise(w, "TRF-2", %{"records" => [replacement("F-3")]})
 
     assert [%{"n" => 0}] =
-             rows!(c, "MATCH (:Record {id:'#{@f2}'})-[e]->(:Record) RETURN count(e) AS n")
+             rows!(c, "MATCH (:Record {id: 'F-3'})-[e]->(:Record) RETURN count(e) AS n")
   end
 
   test "a revision is held to the rules a proposal is", %{writer: w} do
-    :ok = standing!(w, record(@old))
-    {:ok, _} = propose(w, record(@f))
+    %{"?old" => "F-1"} = standing!(w, draft("F", "?old"))
+    {:ok, %{proposal: "TRF-2"}} = propose(w, draft("F", "?f"))
 
     assert ["cited_section_exists"] ==
              broken_rules(
-               revise(w, record(@f, %{"cites" => [%{"to" => @old, "sections" => ["s1"]}]}))
+               revise(w, "TRF-2", %{"records" => [replacement("F-2", %{"cites" => [%{"to" => "F-1", "sections" => ["s1"]}]})]})
              )
 
     assert ["referenced_record_exists"] ==
-             broken_rules(revise(w, record(@f, %{"cites" => [%{"to" => "F-20261015-zzzz"}]})))
+             broken_rules(revise(w, "TRF-2", %{"records" => [replacement("F-2", %{"cites" => [%{"to" => "F-404"}]})]}))
 
-    assert ["identifier_form"] == broken_rules(revise(w, record(@f, %{"kind" => "UW"})))
+    assert ["identifier_form"] ==
+             broken_rules(revise(w, "TRF-2", %{"records" => [replacement("F-2", %{"kind" => "UW"})]}))
   end
 
   test "a refused revision leaves the proposal as it was", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, record(@f))
+    {:ok, _} = propose(w, draft("F", "?f"))
 
     {:refused, _} =
-      revise(w, record(@f, %{"title" => "Lost", "cites" => [%{"to" => "F-20261015-zzzz"}]}))
+      revise(w, "TRF-1", %{
+        "records" => [replacement("F-1", %{"title" => "Lost", "cites" => [%{"to" => "F-404"}]})]
+      })
 
-    assert {:ok, %{record: %{"title" => "Title of " <> _}}} = Reads.show(c, @f, [])
+    assert {:ok, %{record: %{"title" => "Title of " <> _}}} = Reads.show(c, "F-1", [])
   end
 
   test "a revision adds no status change", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, record(@f))
-    {:ok, _} = revise(w, record(@f, %{"title" => "Again"}))
+    {:ok, _} = propose(w, draft("F", "?f"))
+    {:ok, _} = revise(w, "TRF-1", %{"records" => [replacement("F-1", %{"title" => "Again"})]})
 
     assert [%{"n" => 1}] =
-             rows!(c, "MATCH (:Record {id:'#{@f}'})-[:STATUS_CHANGE]->(s) RETURN count(s) AS n")
+             rows!(c, "MATCH (:Record {id: 'F-1'})-[:STATUS_CHANGE]->(s) RETURN count(s) AS n")
   end
 
   test "a revised proposal can be accepted", %{writer: w} do
-    {:ok, _} = propose(w, record(@f))
-    {:ok, _} = revise(w, record(@f, %{"title" => "Again"}))
-    assert {:ok, _} = accept(w, @f)
+    {:ok, _} = propose(w, draft("F", "?f"))
+    {:ok, _} = revise(w, "TRF-1", %{"records" => [replacement("F-1", %{"title" => "Again"})]})
+    assert {:ok, _} = agree(w, "TRF-1")
   end
 
   test "a dry-run revision writes nothing", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, record(@f))
-    assert {:ok, %{dry_run: true}} = revise(w, record(@f, %{"title" => "Dry"}), dry_run: true)
-    assert {:ok, %{record: %{"title" => "Title of " <> _}}} = Reads.show(c, @f, [])
+    {:ok, _} = propose(w, draft("F", "?f"))
+
+    assert {:ok, %{dry_run: true}} =
+             revise(w, "TRF-1", %{"records" => [replacement("F-1", %{"title" => "Dry"})]}, dry_run: true)
+
+    assert {:ok, %{record: %{"title" => "Title of " <> _}}} = Reads.show(c, "F-1", [])
   end
 end

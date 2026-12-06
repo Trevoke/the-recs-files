@@ -1,0 +1,12 @@
+#+TITLE: Define a quote
+
+* ?quote Quote
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: EX-2
+:END:
+The price offered for a set of line items, valid until its expiry date.
+
+* Retire EX-4 Use pub/sub for job notifications
+Job notifications are sent by email,
+and no broker carries them.

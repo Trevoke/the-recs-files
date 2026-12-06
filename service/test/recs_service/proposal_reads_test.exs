@@ -1,0 +1,71 @@
+defmodule RecsService.ProposalReadsTest do
+  use RecsService.RelateCase, async: false
+  import Plug.Test
+
+  alias RecsService.{Reads, Web}
+
+  defp get(ctx, path) do
+    conn = Web.call(conn(:get, path), Web.init(writer: ctx.writer, relate: ctx.conn))
+    {conn.status, JSON.decode!(conn.resp_body)}
+  end
+
+  test "the open proposals, each with how many records it proposes and retires", %{writer: w, conn: c} do
+    _ = standing!(w, draft("ADR", "?http"))
+    {:ok, _} = propose(w, [draft("UL", "?a"), draft("UL", "?b")], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
+    assert [%{"id" => "TRF-2", "title" => "Define a quote", "records" => 2, "retires" => 1}] = Reads.proposals(c)
+  end
+
+  test "one proposal: its status, its records by record name, its retirements with reasons", %{writer: w, conn: c} do
+    _ = standing!(w, draft("ADR", "?http"))
+    {:ok, _} = propose(w, draft("UL", "?a", %{"title" => "Quote"}), retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
+
+    assert {:ok, %{"id" => "TRF-2", "title" => "Define a quote", "status" => nil,
+                   "records" => [%{"id" => "UL-1", "title" => "Quote", "status" => "Proposed"}],
+                   "retires" => [%{"id" => "ADR-1", "reason" => "Gone."}]}} = Reads.proposal(c, "TRF-2")
+  end
+
+  test "one proposal with each record's text, for review", %{writer: w, conn: c} do
+    {:ok, _} = propose(w, draft("UL", "?a", %{"text" => "A price offered."}))
+    assert {:ok, %{"records" => [%{"id" => "UL-1", "text" => "A price offered.", "parts" => [], "cites" => []}]}} = Reads.proposal(c, "TRF-1", text: true)
+  end
+
+  test "a read of proposals as of a version is refused, and so is the proposed projection's", ctx do
+    assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/proposals?as_of=2026-12-01T00:00:00.000000000Z")
+    assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/proposals/TRF-1?as_of=2026-12-01T00:00:00.000000000Z")
+    assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/projections/UL?proposed=true&as_of=2026-12-01T00:00:00.000000000Z")
+  end
+
+  test "a proposal that does not exist is not found", ctx do
+    assert {404, %{"error" => "no proposal TRF-99"}} = get(ctx, "/proposals/TRF-99")
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "an agreed proposal leaves the open proposals and stays readable, Accepted, with its history", %{writer: w, conn: c} do
+    {:ok, _} = propose(w, draft("UL", "?a", %{"title" => "Quote"}), title: "Define a quote")
+    {:ok, _} = agree(w, "TRF-1")
+
+    assert [] = Reads.proposals(c)
+
+    assert {:ok, %{"status" => "Accepted", "history" => [_ | _], "records" => [%{"id" => "UL-1", "status" => "Accepted"}]}} =
+             Reads.proposal(c, "TRF-1")
+  end
+
+  # UI-20261205-fkzc: The reply that shows a proposal
+  test "one proposal gives each edge it moves, by the records' names", %{writer: w, conn: c} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    assert {:ok, %{"moves" => [%{"record" => "UC-2", "title" => "Return a book", "rel" => "CITES", "from" => "2",
+                                 "to" => "UC-1", "to_title" => "Renew a loan", "edge_sections" => ["4"],
+                                 "successor" => "UC-3", "successor_title" => "Renew a loan", "sections" => ["5"]}]}} = Reads.proposal(c, "TRF-2")
+    assert [%{"id" => "TRF-2", "moves" => 1}] = Reads.proposals(c)
+    assert {:ok, %{"moves" => []}} = Reads.proposal(c, "TRF-1")
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "an accepted proposal still gives the edges it moved", %{writer: w, conn: c} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    {:ok, _} = agree(w, "TRF-2")
+    assert {:ok, %{"moves" => [%{"record" => "UC-2", "to" => "UC-1"}]}} = Reads.proposal(c, "TRF-2")
+  end
+end

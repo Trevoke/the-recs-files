@@ -21,8 +21,12 @@ defmodule RecsService.Web do
 
   defp route(conn, "POST", ["changes"], o) do
     case conn.body_params do
-      %{"ops" => ops} = body ->
-        case Writer.apply_change(o.writer, ops, dry_run: body["dry_run"] == true) do
+      # ADR-20261204-3ayh §Decision: Send each record change as its smallest unique representation
+      # ADR-20261203-462c §Decision: Pass each version between the service and its clients as a string, to the nanosecond
+      %{"op" => _} = body ->
+        op = Map.delete(body, "dry_run")
+
+        case Writer.apply_change(o.writer, op, dry_run: body["dry_run"] == true) do
           {:ok, done} -> reply(conn, 200, done)
           {:refused, refusals} -> reply(conn, 409, %{"refused" => refusals})
           {:malformed, problems} -> reply(conn, 400, %{"malformed" => problems})
@@ -31,19 +35,24 @@ defmodule RecsService.Web do
 
       _ ->
         reply(conn, 400, %{
-          "malformed" => [%{at: "body", problem: "a record change is an object with ops"}]
+          "malformed" => [%{at: "body", problem: "a record change is an object with op"}]
         })
     end
   end
 
   defp route(conn, "GET", ["records", id], o) do
+    {id, former} = Reads.resolve(o.relate, id)
+
     case Reads.show(o.relate, id, read_opts(conn)) do
-      {:ok, shown} -> reply(conn, 200, shown)
+      {:ok, shown} when is_nil(former) -> reply(conn, 200, shown)
+      {:ok, shown} -> reply(conn, 200, Map.put(shown, :renumbered_from, former))
       :not_found -> reply(conn, 404, %{"error" => "no record #{id}"})
     end
   end
 
   defp route(conn, "GET", ["records", id, "context"], o) do
+    {id, _} = Reads.resolve(o.relate, id)
+
     case Reads.context(o.relate, id, read_opts(conn)) do
       {:ok, ctx} -> reply(conn, 200, ctx)
       :not_found -> reply(conn, 404, %{"error" => "no record #{id}"})
@@ -53,6 +62,7 @@ defmodule RecsService.Web do
   defp route(conn, "GET", ["records", id, read], o)
        when read in ~w(cites cited-by uses lineage) do
     opts = read_opts(conn)
+    {id, _} = Reads.resolve(o.relate, id)
 
     answer =
       case read do
@@ -76,12 +86,39 @@ defmodule RecsService.Web do
     end
   end
 
-  defp route(conn, "GET", ["projections", kind], o) do
-    if kind in RecsService.Change.kinds() do
-      proposed = conn.query_params["proposed"] in ~w(1 true)
-      reply(conn, 200, Reads.projection(o.relate, kind, [proposed: proposed] ++ read_opts(conn)))
+  @now_only %{"error" => "proposals are read only as they are now"}
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  defp route(conn, "GET", ["proposals"], o) do
+    if conn.query_params["as_of"],
+      do: reply(conn, 400, @now_only),
+      else: reply(conn, 200, Reads.proposals(o.relate))
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  defp route(conn, "GET", ["proposals", id], o) do
+    if conn.query_params["as_of"] do
+      reply(conn, 400, @now_only)
     else
-      reply(conn, 404, %{"error" => "no projection of kind #{kind}"})
+      case Reads.proposal(o.relate, id, text: conn.query_params["text"] in ~w(1 true)) do
+        {:ok, p} -> reply(conn, 200, p)
+        :not_found -> reply(conn, 404, %{"error" => "no proposal #{id}"})
+      end
+    end
+  end
+
+  defp route(conn, "GET", ["projections", kind], o) do
+    proposed = conn.query_params["proposed"] in ~w(1 true)
+
+    cond do
+      kind not in RecsService.Change.kinds() ->
+        reply(conn, 404, %{"error" => "no projection of kind #{kind}"})
+
+      proposed and conn.query_params["as_of"] ->
+        reply(conn, 400, @now_only)
+
+      true ->
+        reply(conn, 200, Reads.projection(o.relate, kind, [proposed: proposed] ++ read_opts(conn)))
     end
   end
 

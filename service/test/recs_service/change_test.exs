@@ -1,0 +1,133 @@
+defmodule RecsService.ChangeTest do
+  use ExUnit.Case, async: true
+
+  alias RecsService.Change
+
+  defp draft(handle), do: %{"handle" => handle, "kind" => "UL", "title" => "Quote", "text" => "A price offered."}
+
+  test "a proposal is parsed with its title, records by handle and retirements" do
+    assert {:ok, %{op: :propose, title: "Define a quote", records: [r], retires: [%{"id" => "ADR-4", "reason" => "Gone."}]}} =
+             Change.parse_op(%{"op" => "propose", "title" => "Define a quote", "records" => [draft("?q")],
+                               "retires" => [%{"id" => "ADR-4", "reason" => "Gone."}]})
+
+    assert r["handle"] == "?q"
+    assert r["id"] == nil
+  end
+
+  test "a proposal under no title is malformed" do
+    assert {:malformed, [%{at: "change.title"}]} = Change.parse_op(%{"op" => "propose", "records" => [draft("?q")]})
+    assert {:malformed, [%{at: "change.title"}]} = Change.parse_op(%{"op" => "propose", "title" => "  ", "records" => [draft("?q")]})
+  end
+
+  test "a new record is named by a handle, not an identifier" do
+    assert {:malformed, problems} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [Map.put(draft(nil), "id", "UL-3")]})
+
+    assert Enum.any?(problems, &(&1.at == "change.records[0].handle"))
+    assert {:malformed, _} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("UL-3")]})
+  end
+
+  test "a handle is a question mark and lowercase letters, digits and hyphens" do
+    assert {:ok, _} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("?quote-2")]})
+
+    for bad <- ["quote", "?", "?Quote", "?a_b", "?a b"] do
+      assert {:malformed, problems} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft(bad)]})
+      assert Enum.any?(problems, &(&1.at == "change.records[0].handle"))
+    end
+  end
+
+  test "a retirement gives a reason" do
+    assert {:malformed, [%{at: "change.retires[0]"}]} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "retires" => [%{"id" => "ADR-4"}]})
+  end
+
+  test "a proposal proposes or retires at least one record" do
+    assert {:malformed, [%{at: "change"}]} = Change.parse_op(%{"op" => "propose", "title" => "t"})
+  end
+
+  test "an agreement and an abandonment name the proposal" do
+    assert {:ok, %{op: :agree, proposal: "TRF-2"}} = Change.parse_op(%{"op" => "agree", "proposal" => "TRF-2"})
+    assert {:ok, %{op: :abandon, proposal: "TRF-2"}} = Change.parse_op(%{"op" => "abandon", "proposal" => "TRF-2"})
+    assert {:malformed, [%{at: "change.proposal"}]} = Change.parse_op(%{"op" => "agree"})
+  end
+
+  test "a revision names records by identifier or handle, and what it removes" do
+    assert {:ok, %{op: :revise, proposal: "TRF-2", title: nil, records: [a, b], remove: ["UL-9"]}} =
+             Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2",
+                               "records" => [Map.put(draft(nil), "id", "UL-3"), draft("?n")],
+                               "remove" => ["UL-9"]})
+
+    assert {a["id"], b["handle"]} == {"UL-3", "?n"}
+    assert {:malformed, [%{at: "change.op"}]} = Change.parse_op(%{"op" => "accept", "id" => "UL-3"})
+  end
+
+  defp succ(handle, supersedes), do: Map.merge(draft(handle), %{"kind" => "UC", "supersedes" => supersedes})
+
+  defp mv(overrides \\ %{}),
+    do: Map.merge(%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "sections" => ["4"], "from" => "2"}, "successor" => "?n", "sections" => ["5"]}, overrides)
+
+  defp moving(moves, records \\ [succ("?n", ["UC-1"])]),
+    do: Change.parse_op(%{"op" => "propose", "title" => "t", "records" => records, "moves" => moves})
+
+  test "a proposal's moves are parsed in order, the edge's kind CITES where absent" do
+    assert {:ok, %{moves: [%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
+                             "successor" => "?n", "sections" => ["5"]}]}} = moving([mv()])
+  end
+
+  test "a proposal with no moves member moves no edge" do
+    assert {:ok, %{moves: []}} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("?q")]})
+  end
+
+  test "an edge that names a handle is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].edge.to"}]} = moving([mv(%{"edge" => %{"to" => "?n", "sections" => ["4"]}})])
+  end
+
+  test "a supersession is no edge that moves" do
+    assert {:malformed, [%{at: "change.moves[0].edge.rel"}]} = moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "SUPERSEDES"}})])
+  end
+
+  test "an edge moved twice is malformed" do
+    assert {:malformed, [%{at: "change.moves[1]"}]} = moving([mv(), mv(%{"sections" => ["6"]})])
+  end
+
+  test "a move to a record of the proposal that does not supersede the record the edge names is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv()], [succ("?n", ["UC-7"])])
+    assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv(%{"successor" => "?absent"})])
+  end
+
+  test "a BELONGS_TO edge has no sections and no part" do
+    assert {:malformed, [%{at: "change.moves[0].edge"}]} =
+             moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "sections" => ["1"]}})])
+  end
+
+  test "a revision's moves name their successor by identifier or by a handle it adds" do
+    assert {:ok, %{op: :revise, moves: [%{"successor" => "UC-3"}]}} =
+             Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "UC-3"})]})
+  end
+
+  test "a duplicate is reported at its place in the list, whatever came before it" do
+    bad = mv(%{"edge" => %{"to" => "?n"}})
+    assert {:malformed, errors} = moving([bad, mv(), mv(%{"sections" => ["6"]})])
+    assert "change.moves[2]" in Enum.map(errors, & &1.at)
+    refute "change.moves[1]" in Enum.map(errors, & &1.at)
+  end
+
+  test "a move to a malformed record of the proposal has only the record's errors" do
+    broken = Map.delete(succ("?n", ["UC-1"]), "title")
+    assert {:malformed, [%{at: "change.records[0].title"}]} = moving([mv()], [broken])
+  end
+
+  test "a revision's successor that is neither an identifier nor a handle is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].successor"}]} =
+             Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "uc-3"})]})
+  end
+
+  test "a BELONGS_TO edge with a part and no sections is malformed" do
+    assert {:malformed, [%{at: "change.moves[0].edge"}]} =
+             moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "from" => "2"}})])
+  end
+
+  test "an identifier is a prefix and a number or a dated number" do
+    assert {:malformed, [%{at: "change.moves[0].record"}]} = moving([mv(%{"record" => "UC-abc"})])
+  end
+end

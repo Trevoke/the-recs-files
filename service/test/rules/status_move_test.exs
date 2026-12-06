@@ -2,64 +2,61 @@ defmodule RecsService.Rules.StatusMoveTest do
   use RecsService.RelateCase, async: false
 
   alias RecsService.Writer
-  @id "UL-20261015-jvrn"
-
-  defp move(w, op, id \\ @id),
-    do: Writer.apply_change(w, [%{"op" => op, "id" => id, "reason" => "Reason."}])
 
   test "a proposed record may be accepted or abandoned", %{writer: w} do
-    for {op, n} <- [{"accept", "a"}, {"abandon", "b"}] do
-      id = "UL-20261015-jvr#{n}"
-      {:ok, _} = propose(w, record(id))
-      assert {:ok, _} = move(w, op, id)
-    end
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?accepted"))
+    {:ok, %{proposal: "TRF-2"}} = propose(w, draft("UL", "?abandoned"))
+    assert {:ok, _} = agree(w, "TRF-1")
+    assert {:ok, _} = abandon(w, "TRF-2")
   end
 
   test "abandon moves a proposed record to Abandoned", %{writer: w, conn: conn} do
-    {:ok, _} = propose(w, record(@id))
-    {:ok, _} = move(w, "abandon")
-    rows = rows!(conn, "MATCH (:Record {id: $id})-[:STATUS_CHANGE]->(s:StatusChange) RETURN s.status AS status", %{"id" => @id})
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?term"))
+    {:ok, _} = abandon(w, "TRF-1")
+    rows = rows!(conn, "MATCH (:Record {id: $id})-[:STATUS_CHANGE]->(s:StatusChange) RETURN s.status AS status", %{"id" => "UL-1"})
     assert "Abandoned" in Enum.map(rows, & &1["status"])
   end
 
   test "there is no reject operation", %{writer: w} do
-    {:ok, _} = propose(w, record(@id))
-    assert {:malformed, _} = move(w, "reject")
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?term"))
+    assert {:malformed, _} = Writer.apply_change(w, %{"op" => "reject", "proposal" => "TRF-1"})
   end
 
   test "there is no withdraw operation", %{writer: w} do
-    {:ok, _} = propose(w, record(@id))
-    assert {:malformed, _} = move(w, "withdraw")
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?term"))
+    assert {:malformed, _} = Writer.apply_change(w, %{"op" => "withdraw", "proposal" => "TRF-1"})
   end
 
-  test "an accepted record may be retired", %{writer: w} do
-    :ok = standing!(w, record(@id))
-    assert {:ok, _} = move(w, "retire")
+  test "an accepted record may be retired", %{writer: w, conn: conn} do
+    %{"?term" => "UL-1"} = standing!(w, draft("UL", "?term"))
+    assert :ok = retire!(w, "UL-1", "Reason.")
+
+    rows = rows!(conn, "MATCH (:Record {id: $id})-[:STATUS_CHANGE]->(s:StatusChange) RETURN s.status AS status", %{"id" => "UL-1"})
+    assert "Retired" in Enum.map(rows, & &1["status"])
   end
 
-  test "refuses accepting a record twice", %{writer: w} do
-    :ok = standing!(w, record(@id))
+  test "refuses accepting a record twice", %{conn: c} do
+    seed_chain(c, "UL-1", ["Proposed", "Accepted", "Accepted"])
 
-    assert {:refused,
-            [
-              %{
-                rule: "status_move",
-                rows: [%{"record" => @id, "before" => "Accepted", "status" => "Accepted"}]
-              }
-            ]} =
-             move(w, "accept")
+    assert [%{"record" => "UL-1", "before" => "Accepted", "status" => "Accepted"}] =
+             rule_rows(c, "status_move", %{"stamp" => stamp(3)})
   end
 
-  test "refuses retiring a proposed record", %{writer: w} do
-    {:ok, _} = propose(w, record(@id))
-    assert ["status_move"] == broken_rules(move(w, "retire"))
+  test "refuses retiring a proposed record", %{conn: c} do
+    seed_chain(c, "UL-1", ["Proposed", "Retired"])
+
+    assert [%{"record" => "UL-1", "before" => "Proposed", "status" => "Retired"}] =
+             rule_rows(c, "status_move", %{"stamp" => stamp(2)})
   end
 
-  test "refuses any move out of an abandoned record", %{writer: w} do
-    {:ok, _} = propose(w, record(@id))
-    {:ok, _} = move(w, "abandon")
+  test "refuses any move out of an abandoned record", %{conn: c} do
+    for {op, n} <- Enum.with_index(~w(Accepted Retired Abandoned), 1) do
+      id = "UL-#{n}"
+      seed_chain(c, id, ["Proposed", "Abandoned", op])
 
-    for op <- ~w(accept retire abandon),
-        do: assert(["status_move"] == broken_rules(move(w, op)), op)
+      assert [%{"record" => ^id, "before" => "Abandoned", "status" => ^op}] =
+               rule_rows(c, "status_move", %{"stamp" => stamp(3)}) |> Enum.filter(&(&1["record"] == id)),
+             op
+    end
   end
 end
