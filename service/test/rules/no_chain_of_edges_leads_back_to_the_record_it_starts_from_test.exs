@@ -45,4 +45,21 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     _ = standing!(w, draft("ADR", "?db", %{"title" => "Run one database"}))
     assert {:ok, _} = propose(w, draft("ADR", "?db2", Map.merge(citing(["ADR-1"]), %{"title" => "Run one database", "supersedes" => ["ADR-1"]})))
   end
+
+  # BR-28: No chain of edges leads back to the record it starts from
+  test "a held move of an edge counts as the edge it will become", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?db", %{"title" => "Run one database"}))
+    _ = standing!(w, draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres")))
+    successor = draft("ADR", "?db2", Map.merge(citing(["ADR-2"]), %{"title" => "Run one database", "supersedes" => ["ADR-1"]}))
+    move = %{"record" => "ADR-2", "edge" => %{"to" => "ADR-1", "rel" => "CITES", "sections" => [], "from" => nil}, "successor" => "?db2", "sections" => []}
+    assert [%{"record" => "ADR-3", "chain" => ["ADR-3", "ADR-2", "ADR-1"]}] = rule_rows_of(propose(w, successor, moves: [move]))
+  end
+
+  # BR-28: No chain of edges leads back to the record it starts from
+  test "a record another proposal proposes is not a link of a chain", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?db", %{"title" => "Run one database"}))
+    {:ok, _} = propose(w, draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres")))
+    successor = draft("ADR", "?db2", Map.merge(citing(["ADR-2"]), %{"title" => "Run one database", "supersedes" => ["ADR-1"]}))
+    refute @rule in broken_rules(propose(w, successor))
+  end
 end

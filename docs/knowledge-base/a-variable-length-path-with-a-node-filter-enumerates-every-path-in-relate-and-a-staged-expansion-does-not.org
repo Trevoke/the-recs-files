@@ -1,0 +1,31 @@
+#+TITLE: A variable-length path with a node filter enumerates every path in Relate, and a staged expansion does not
+
+*What it establishes.* In the Relate bundled at =.relate/bin/relate=, a
+match =(r)-[:HAS_PART|CITES|USES|CALLS|IMPORTS|BELONGS_TO*1..]->(back)= whose
+node filter sits in =WHERE= (=all(n IN nodes(path) WHERE ...)=) walks every
+simple path of the graph before the filter applies. The same holds for
+=shortestPath= with that =WHERE=; =shortestPath= from a node to itself is
+refused (=ShortestPathCommonEndNodes=). An expansion written as a fixed number of
+stages, each one keeping the first chain that reaches a record and skipping
+records already reached, costs time in proportion to the edges walked.
+
+*On the sources.* Runs on 2026-12-06 against a copy of the live store made
+with =relate clone= (370 records), through the records service on a free
+port, timing a dry-run proposal of one new record that cites N standing
+records, with the rule of BR-28 in place.
+
+#+begin_example
+single match, N = 50, a user interface citing user interfaces, I/O formats and decisions:
+  no answer after 20 s (the run was stopped)
+shortestPath over 66 decisions with the node filter in WHERE:
+  no answer after 120 s (the run was stopped)
+
+ten stages, whole proposal, ms (N = 0 / 10 / 50 / all that stand of the kinds it may cite):
+  use case          16 / 13 / 20 / 57
+  decision          10 / 12 / 19 / 35
+  user interface    10 / 13 / 23 / 45
+  business rule     12 / 13 / 21 / 55
+successors of the terms cited most (523, 439, 390, 221 citers): 11 ms each
+#+end_example
+
+The stages stop at ten records beyond the one the chain starts from.
