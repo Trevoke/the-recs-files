@@ -82,7 +82,7 @@ defmodule RecsService.Migration do
   end
 
   # ADR-20261205-w0s5 §Decision
-  def plan(rows, grouping, titles, placed, edits \\ []) do
+  def plan(rows, grouping, titles, placed, edits \\ [], resolutions \\ []) do
     numbers = numbers(rows.records)
     by_record = Enum.group_by(rows.statuses, & &1["id"])
     latest = Map.new(by_record, fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
@@ -114,7 +114,8 @@ defmodule RecsService.Migration do
     case group_problems ++ title_problems ++ link_problems ++ edit_list.problems do
       [] ->
         {:ok, %{numbers: numbers, proposals: proposals, links: links, sequences: sequences,
-                edits: edit_list.edits, left_out: edit_list.left_out, retargeted: edit_list.retargeted}}
+                edits: edit_list.edits, left_out: edit_list.left_out, retargeted: edit_list.retargeted,
+                rows: rows, resolutions: resolutions}}
 
       problems ->
         {:stop, problems}
@@ -234,6 +235,49 @@ defmodule RecsService.Migration do
     "BC" => []
   }
 
+  # ADR-20261205-rpn5 §Decision, §Consequences
+  # BR-20261205-712e §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
+  def unedged(places, rows, numbers) do
+    old = Map.new(numbers, fn {o, n} -> {n, o} end)
+    latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
+    successors = Enum.group_by(Map.get(rows, :supersedes, []), & &1["old"], & &1["new"])
+
+    Enum.map(places, fn %{record: record, id: id} ->
+      cond do
+        latest[old[record]] != "Accepted" -> :left
+        not Map.has_key?(old, id) -> :text
+        true -> standing_successor(old[id], latest, successors) |> pointed(record, numbers)
+      end
+    end)
+  end
+
+  defp standing_successor(id, latest, successors) do
+    case latest[id] do
+      "Accepted" ->
+        {:ok, id}
+
+      "Superseded" ->
+        case Map.get(successors, id, []) do
+          [one] -> standing_successor(one, latest, successors)
+          [] -> {:ask, "retired"}
+          _ -> {:ask, "two or more successors"}
+        end
+
+      _ ->
+        {:ask, "retired"}
+    end
+  end
+
+  defp pointed({:ask, reason}, _record, _numbers), do: {:ask, reason}
+
+  defp pointed({:ok, successor}, record, numbers) do
+    from = kind_of(record)
+    to = kind_of(numbers[successor])
+    if from == to or to in Map.get(@points_to, from, []), do: {:edge, numbers[successor]}, else: {:ask, "category"}
+  end
+
+  defp kind_of(id), do: id |> String.split("-") |> hd()
+
   def read(conn) do
     q = fn cypher ->
       {:ok, rows} = Relate.query(conn, cypher)
@@ -251,20 +295,39 @@ defmodule RecsService.Migration do
   end
 
   # ADR-20261205-w0s5 §Decision
+  defp prepare(tx, plan) do
+    [%{"n" => n}] = Relate.query!(tx, "MATCH (x) WHERE x:Proposal OR x:Sequence RETURN count(x) AS n")
+    if n > 0, do: Relate.rollback(tx, :already_migrated)
+
+    [%{"last" => clock}] = Relate.query!(tx, "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last")
+    pairs = Enum.map(plan.numbers, fn {old, new} -> %{"old" => old, "new" => new} end)
+
+    Relate.query!(tx, "UNWIND $pairs AS x MATCH (r:Record {id: x.old}) SET r.id = x.new, r.former_id = x.old", %{pairs: pairs})
+    repoint_records(tx, plan.numbers)
+    repoint_parts(tx, plan.numbers)
+    repoint_reasons(tx, plan.numbers)
+    apply_edits(tx, plan.edits)
+    clock
+  end
+
+  # ADR-20261205-w0s5 §Decision
+  def draft_unedged(conn, plan) do
+    Relate.transaction(conn, fn tx ->
+      prepare(tx, plan)
+      Relate.rollback(tx, {:drafted, tx |> gather() |> places(plan) |> Enum.map(&Map.take(&1, [:record, :id, :offset, :outcome]))})
+    end)
+    |> case do
+      {:error, {:drafted, places}} -> {:ok, places}
+      {:error, :already_migrated} -> {:stop, :already_migrated}
+      {:error, other} -> {:stop, other}
+    end
+  end
+
+  # ADR-20261205-w0s5 §Decision
   def run(conn, plan) do
     Relate.transaction(conn, fn tx ->
-      [%{"n" => n}] = Relate.query!(tx, "MATCH (x) WHERE x:Proposal OR x:Sequence RETURN count(x) AS n")
-      if n > 0, do: Relate.rollback(tx, :already_migrated)
-
-      [%{"last" => clock}] = Relate.query!(tx, "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last")
-      pairs = Enum.map(plan.numbers, fn {old, new} -> %{"old" => old, "new" => new} end)
-
-      Relate.query!(tx, "UNWIND $pairs AS x MATCH (r:Record {id: x.old}) SET r.id = x.new, r.former_id = x.old", %{pairs: pairs})
-      repoint_records(tx, plan.numbers)
-      repoint_parts(tx, plan.numbers)
-      repoint_reasons(tx, plan.numbers)
-      apply_edits(tx, plan.edits)
-      {cited, left} = cite_records(tx)
+      clock = prepare(tx, plan)
+      {cited, left, unedged} = cite_records(tx, plan)
 
       Relate.query!(
         tx,
@@ -312,7 +375,7 @@ defmodule RecsService.Migration do
         %{s: Enum.map(plan.sequences, fn {k, v} -> %{"prefix" => k, "last" => v} end)})
 
       case problems_after(tx, plan, clock) do
-        [] -> Map.merge(counts(tx, plan), %{cited_as_edges: cited, left: length(left), left_places: left})
+        [] -> Map.merge(counts(tx, plan), Map.merge(unedged, %{cited_as_edges: cited, left: length(left), left_places: left}))
         problems -> Relate.rollback(tx, {:after, problems})
       end
     end)
@@ -326,8 +389,7 @@ defmodule RecsService.Migration do
   @identifier_props ["id", "former_id"]
   @skipped ~w(id kind title recorded_at former_id)
 
-  # ADR-20261205-w0s5 §Decision
-  defp cite_records(tx) do
+  defp gather(tx) do
     edges =
       Relate.query!(
         tx,
@@ -341,31 +403,119 @@ defmodule RecsService.Migration do
       |> Map.new(&{&1["id"], &1["edges"]})
 
     records = Relate.query!(tx, "MATCH (r:Record) RETURN r.id AS id, properties(r) AS props ORDER BY id")
-    parts = Relate.query!(tx, "MATCH (r:Record)-[:HAS_PART]->(p:Part) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text")
+    parts = Relate.query!(tx, "MATCH (r:Record)-[:HAS_PART]->(p:Part) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text ORDER BY id, ord")
 
     text_changes =
       for %{"id" => id, "props" => props} <- records,
           {field, value} <- props,
           field not in @skipped,
           is_binary(value) do
-        {id, {:record, field}, value}
+        %{id: id, where: {:record, field}, value: value}
       end
 
-    part_changes = for %{"id" => id, "text" => text} = part <- parts, is_binary(text), do: {id, {:part, part}, text}
+    part_changes = for %{"id" => id, "text" => text} = part <- parts, is_binary(text), do: %{id: id, where: {:part, part}, value: text}
 
-    {writes, cited, left} =
-      Enum.reduce(text_changes ++ part_changes, {[], 0, []}, fn {id, where, value}, {writes, cited, left} ->
-        ids = Map.get(edges, id, [])
-        {new, n, places} = cite_as_edges(value, ids, Map.new(ids, &{&1, &1}))
-        writes = if new == value, do: writes, else: [{id, where, new} | writes]
-        {writes, cited + n, left ++ Enum.map(places, &%{record: id, id: &1.id})}
+    texts = Enum.with_index(text_changes ++ part_changes, fn t, i -> Map.put(t, :ix, i) end)
+    %{edges: edges, parts: Enum.group_by(parts, & &1["id"]), texts: texts}
+  end
+
+  defp places(g, plan) do
+    placed =
+      Enum.flat_map(g.texts, fn t ->
+        ids = Map.get(g.edges, t.id, [])
+        {_, _, left} = cite_as_edges(t.value, ids, Map.new(ids, &{&1, &1}))
+        Enum.map(left, &Map.merge(&1, %{record: t.id, ix: t.ix}))
       end)
 
-    for {id, {:record, field}, new} <- writes do
+    Enum.zip_with(placed, unedged(placed, plan.rows, plan.numbers), &Map.put(&1, :outcome, &2))
+  end
+
+  defp place_at(text, offset) do
+    at = byte_size(String.slice(text, 0, offset))
+
+    case Regex.run(@citation, text, return: :index, offset: at) do
+      [{^at, len}] -> {at, len}
+      _ -> nil
+    end
+  end
+
+  defp edge_form(successor, []), do: "[[" <> successor <> "]]"
+  defp edge_form(successor, sections), do: "[[" <> successor <> " §" <> Enum.join(sections, ", §") <> "]]"
+
+  defp part_spans(text, parts) do
+    {spans, _} =
+      Enum.map_reduce(parts, 0, fn part, from ->
+        case is_binary(part["text"]) and part["text"] != "" and :binary.match(text, part["text"], scope: {from, byte_size(text) - from}) do
+          {at, len} -> {{part, at, at + len}, at + len}
+          _ -> {nil, from}
+        end
+      end)
+
+    Enum.reject(spans, &is_nil/1)
+  end
+
+  defp holder(%{where: {:part, part}}, _offset, _parts), do: part
+
+  defp holder(%{where: {:record, "text"}, value: value, id: id}, offset, parts) do
+    at = byte_size(String.slice(value, 0, offset))
+
+    case Enum.find(part_spans(value, Map.get(parts, id, [])), fn {_part, a, b} -> at >= a and at < b end) do
+      {part, _, _} -> part
+      nil -> nil
+    end
+  end
+
+  defp holder(_text, _offset, _parts), do: nil
+
+  # ADR-20261205-w0s5 §Decision
+  # ADR-20261205-rpn5 §Decision
+  defp cite_records(tx, plan) do
+    g = gather(tx)
+    placed = places(g, plan)
+    resolutions = Map.get(plan, :resolutions, [])
+    key = fn r -> {r["record"], r["id"], r["offset"]} end
+    asked = for p <- placed, match?({tag, _} when tag in [:edge, :ask], p.outcome), do: p
+    resolved = Map.new(resolutions, &{key.(&1), &1})
+    holds = MapSet.new(asked, &{&1.record, &1.id, &1.offset})
+
+    problems =
+      (for(p <- asked, not Map.has_key?(resolved, {p.record, p.id, p.offset}), do: %{problem: :unresolved, record: p.record, id: p.id, offset: p.offset}) ++
+         for(r <- resolutions, not MapSet.member?(holds, key.(r)), do: %{problem: :unmatched, record: r["record"], id: r["id"], offset: r["offset"]}))
+      |> Enum.uniq()
+
+    if problems != [], do: Relate.rollback(tx, {:unedged, problems})
+
+    by_text = Enum.group_by(asked, & &1.ix)
+
+    {writes, cited, edges} =
+      Enum.reduce(g.texts, {[], 0, []}, fn t, {writes, cited, edges} ->
+        ids = Map.get(g.edges, t.id, [])
+        mine = Enum.sort_by(Map.get(by_text, t.ix, []), & &1.offset, :desc)
+
+        replaced =
+          Enum.reduce(mine, t.value, fn p, text ->
+            r = resolved[{p.record, p.id, p.offset}]
+            {at, len} = place_at(text, p.offset)
+            binary_part(text, 0, at) <> edge_form(r["successor"], r["sections"]) <> binary_part(text, at + len, byte_size(text) - at - len)
+          end)
+
+        {new, n, _} = cite_as_edges(replaced, ids, Map.new(ids, &{&1, &1}))
+        writes = if new == t.value, do: writes, else: [{t, new} | writes]
+
+        made =
+          for p <- mine do
+            r = resolved[{p.record, p.id, p.offset}]
+            {t.id, holder(t, p.offset, g.parts), r["successor"], r["sections"]}
+          end
+
+        {writes, cited + n, edges ++ made}
+      end)
+
+    for {%{id: id, where: {:record, field}}, new} <- writes do
       Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.`#{field}` = $v", %{id: id, v: new})
     end
 
-    for {id, {:part, part}, new} <- writes do
+    for {%{id: id, where: {:part, part}}, new} <- writes do
       Relate.query!(
         tx,
         "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
@@ -373,7 +523,35 @@ defmodule RecsService.Migration do
       )
     end
 
-    {cited, left}
+    written = edges |> Enum.uniq() |> Enum.map(&write_cites(tx, &1)) |> Enum.sum()
+    left = for p <- placed, p.outcome in [:text, :left], do: %{record: p.record, id: p.id, offset: p.offset}
+    outcomes = Enum.frequencies_by(placed, & &1.outcome)
+
+    {cited, left, %{unedged_edges: written, unedged_text: Map.get(outcomes, :text, 0), unedged_left: Map.get(outcomes, :left, 0)}}
+  end
+
+  defp write_cites(tx, {record, part, successor, sections}) do
+    params = %{record: record, to: successor, sections: sections}
+
+    {source, params} =
+      case part do
+        nil -> {"(s:Record {id: $record})", params}
+        part -> {"(:Record {id: $record})-[:HAS_PART]->(s:Part {kind: $kind, key: $key, order: $ord})", Map.merge(params, %{kind: part["kind"], key: part["key"], ord: part["ord"]})}
+      end
+
+    case Relate.query!(tx, "MATCH #{source}, (t:Record {id: $to}) RETURN count(t) AS n", params) do
+      [%{"n" => 1}] -> :ok
+      _ -> Relate.rollback(tx, {:unedged, [%{problem: :no_successor, record: record, to: successor}]})
+    end
+
+    case Relate.query!(tx, "MATCH #{source}-[e:CITES]->(:Record {id: $to}) WHERE coalesce(e.sections, []) = $sections RETURN count(e) AS n", params) do
+      [%{"n" => 0}] ->
+        Relate.query!(tx, "MATCH #{source}, (t:Record {id: $to}) CREATE (s)-[:CITES {sections: $sections}]->(t)", params)
+        1
+
+      _ ->
+        0
+    end
   end
 
   defp changed(props, numbers) do

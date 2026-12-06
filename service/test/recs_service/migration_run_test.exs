@@ -5,7 +5,7 @@ defmodule RecsService.MigrationRunTest do
 
   defp seed!(c), do: RecsService.MigrationStore.seed!(c)
 
-  @titles %{"2026-11-28T00:00:00.000000000Z" => "Name Record management", "2026-11-28T01:00:00.000000000Z" => "Define a term", "2026-11-28T03:00:00.000000000Z" => "Retire the old decision"}
+  @titles %{"2026-11-28T00:00:00.000000000Z" => "Name Record management", "2026-11-28T01:00:00.000000000Z" => "Define a term", "2026-11-28T03:00:00.000000000Z" => "Retire the old decision", "2026-11-28T04:00:00.000000000Z" => "Grow"}
   @grouping [%{"heading" => "Record management", "term" => "UL-20261015-aaaa"}]
 
   defp migrate!(c) do
@@ -126,5 +126,43 @@ defmodule RecsService.MigrationRunTest do
     seed!(c)
     grow!(c)
     assert {:ok, %{cited_as_edges: 5, left: 1, left_places: [%{record: "ADR-1", id: "BR-20261202-zz9q"}]}} = migrate!(c)
+  end
+
+  defp plan_with(c, resolutions) do
+    RecsService.MigrationStore.grow_unedged!(c)
+    {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @titles, %{}, [], resolutions)
+    plan
+  end
+
+  defp resolution(offset \\ 6), do: %{"record" => "UC-1", "id" => "IO-1", "offset" => offset, "successor" => "IO-3", "sections" => []}
+
+  test "a vetted place is written as the edge to the successor that stands, from the part that holds it", %{conn: c} do
+    seed!(c)
+    {:ok, counts} = Migration.run(c, plan_with(c, [resolution()]))
+    assert {:ok, %{record: %{"text" => "2. as [[IO-3]] gives it\n"}, parts: [%{"text" => "2. as [[IO-3]] gives it\n"}]}} = Reads.show(c, "UC-1")
+    assert [%{"to" => "IO-3", "rel" => "CITES", "from" => "2"}] = Reads.cites(c, "UC-1")
+    assert %{unedged_edges: 1, unedged_text: 0, unedged_left: 1} = counts
+  end
+
+  test "a vetted place with sections is written with them", %{conn: c} do
+    seed!(c)
+    {:ok, _} = Migration.run(c, plan_with(c, [%{resolution() | "sections" => ["1", "2"]}]))
+    assert {:ok, %{record: %{"text" => "2. as [[IO-3 §1, §2]] gives it\n"}}} = Reads.show(c, "UC-1")
+    assert [%{"sections" => ["1", "2"]}] = Reads.cites(c, "UC-1")
+  end
+
+  test "a standing record's place with no resolution stops the migration, and nothing is written", %{conn: c} do
+    seed!(c)
+    assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, []))
+    assert [%{problem: :unresolved, record: "UC-1", id: "IO-1", offset: 6}] = problems
+    assert [] = rows!(c, "MATCH (p:Proposal) RETURN p", %{})
+  end
+
+  test "a resolution whose record does not hold the id at the offset stops the migration, naming it", %{conn: c} do
+    seed!(c)
+    assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, [resolution(), resolution(7)]))
+    assert [%{problem: :unmatched, record: "UC-1", id: "IO-1", offset: 7}] = problems
+    assert [] = rows!(c, "MATCH (p:Proposal) RETURN p", %{})
+    assert [%{"id" => "UC-20261015-rrrr"}] = rows!(c, "MATCH (r:Record:UC) RETURN r.id AS id", %{})
   end
 end

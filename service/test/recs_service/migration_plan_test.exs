@@ -238,4 +238,61 @@ defmodule RecsService.MigrationPlanTest do
     assert {"as [[UC-7 §2]] in UTF-8 and ISO-8601, IO-9 left", 1, [%{id: "IO-9", offset: 39}]} =
              Migration.cite_as_edges("as `UC-7 §2: T` in UTF-8 and ISO-8601, IO-9 left", ["UC-7"], %{"UC-7" => "UC-7"})
   end
+
+  defp unedged_rows do
+    %{
+    records: for(id <- ~w(IO-20261203-pppp IO-20261204-gggg IO-20261205-jjjj IO-20261205-kkkk IO-20261204-ssss ADR-20261015-dddd ADR-20261128-eeee ADR-20261128-hhhh UC-20261015-aaaa), do: rec(id)),
+    statuses: [
+      st("IO-20261203-pppp", "Superseded", "2026-11-28T01:00:00Z"),
+      st("IO-20261204-gggg", "Superseded", "2026-11-28T01:00:00Z"),
+      st("IO-20261205-jjjj", "Accepted", "2026-11-28T01:00:00Z"),
+      st("IO-20261205-kkkk", "Accepted", "2026-11-28T01:00:00Z"),
+      st("IO-20261204-ssss", "Retired", "2026-11-28T01:00:00Z"),
+      st("ADR-20261015-dddd", "Superseded", "2026-11-28T01:00:00Z"),
+      st("ADR-20261128-eeee", "Accepted", "2026-11-28T01:00:00Z"),
+      st("ADR-20261128-hhhh", "Accepted", "2026-11-28T01:00:00Z"),
+      st("UC-20261015-aaaa", "Accepted", "2026-11-28T01:00:00Z")
+    ],
+    supersedes: [
+      %{"new" => "IO-20261204-gggg", "old" => "IO-20261203-pppp"},
+      %{"new" => "IO-20261205-jjjj", "old" => "IO-20261204-gggg"},
+      %{"new" => "ADR-20261128-eeee", "old" => "ADR-20261015-dddd"},
+      %{"new" => "ADR-20261128-hhhh", "old" => "ADR-20261015-dddd"}
+    ]
+    }
+  end
+  @unedged_numbers %{
+    "IO-20261203-pppp" => "IO-1", "IO-20261204-gggg" => "IO-2", "IO-20261205-jjjj" => "IO-3", "IO-20261205-kkkk" => "IO-4",
+    "IO-20261204-ssss" => "IO-5", "ADR-20261015-dddd" => "ADR-1", "ADR-20261128-eeee" => "ADR-2", "ADR-20261128-hhhh" => "ADR-3",
+    "UC-20261015-aaaa" => "UC-1"
+  }
+  defp unedged(record, id), do: Migration.unedged([%{record: record, id: id, offset: 3}], unedged_rows(), @unedged_numbers)
+
+  test "a standing record's place leads, one successor at a step, to the successor that stands" do
+    assert [{:edge, "IO-3"}] = unedged("IO-4", "IO-1")
+  end
+
+  test "a place that names a standing record leads to it" do
+    assert [{:edge, "IO-3"}] = unedged("IO-4", "IO-3")
+  end
+
+  test "a chain that splits is asked about" do
+    assert [{:ask, "two or more successors"}] = unedged("IO-4", "ADR-1")
+  end
+
+  test "a chain that ends in a retired record is asked about" do
+    assert [{:ask, "retired"}] = unedged("IO-4", "IO-5")
+  end
+
+  test "a successor of a category the record's category does not point to is asked about" do
+    assert [{:ask, "category"}] = unedged("IO-4", "UC-1")
+  end
+
+  test "a made-up identifier stays as text" do
+    assert [:text] = unedged("IO-4", "BR-20261202-zz9q")
+  end
+
+  test "a withdrawn record's place is left" do
+    assert [:left] = unedged("IO-1", "IO-2")
+  end
 end

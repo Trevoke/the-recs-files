@@ -7,7 +7,7 @@ defmodule Mix.Tasks.Recs.Migrate do
 
   @repo Path.expand("../../../..", __DIR__)
 
-  @switches [store: :string, docs: :string, titles: :string, edits: :string, pairs: :string, draft_titles: :string]
+  @switches [store: :string, docs: :string, titles: :string, edits: :string, pairs: :string, draft_titles: :string, draft_unedged: :string, unedged: :string]
 
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
 
@@ -26,6 +26,7 @@ defmodule Mix.Tasks.Recs.Migrate do
 
       case opts.mode do
         {:draft, out} -> draft_titles(rows, grouping, out)
+        {:draft_unedged, out} -> draft_unedged(conn, rows, grouping, opts, out)
         :migrate -> migrate(conn, rows, grouping, opts)
       end
     end)
@@ -44,17 +45,22 @@ defmodule Mix.Tasks.Recs.Migrate do
     unless File.regular?(ul), do: Mix.raise("--docs: #{ul} does not exist")
 
     mode =
-      case Keyword.fetch(opts, :draft_titles) do
-        {:ok, out} ->
+      case {Keyword.fetch(opts, :draft_titles), Keyword.fetch(opts, :draft_unedged)} do
+        {{:ok, out}, _} ->
           {:draft, out}
 
-        :error ->
+        {:error, {:ok, out}} ->
+          unless Keyword.has_key?(opts, :titles), do: Mix.raise("--titles (or --draft-titles) is required")
+          for key <- [:titles, :edits, :unedged], path = opts[key], not File.regular?(path), do: Mix.raise("--#{key}: #{path} does not exist")
+          {:draft_unedged, out}
+
+        {:error, :error} ->
           for key <- [:titles, :pairs], not Keyword.has_key?(opts, key), do: Mix.raise("--#{key} (or --draft-titles) is required")
-          for key <- [:titles, :edits], path = opts[key], not File.regular?(path), do: Mix.raise("--#{key}: #{path} does not exist")
+          for key <- [:titles, :edits, :unedged], path = opts[key], not File.regular?(path), do: Mix.raise("--#{key}: #{path} does not exist")
           :migrate
       end
 
-    %{store: store, ul: ul, mode: mode, titles: opts[:titles], edits: opts[:edits], pairs: opts[:pairs]}
+    %{store: store, ul: ul, mode: mode, titles: opts[:titles], edits: opts[:edits], pairs: opts[:pairs], unedged: opts[:unedged]}
   end
 
   defp grouping(path) do
@@ -119,11 +125,42 @@ defmodule Mix.Tasks.Recs.Migrate do
     end
   end
 
+  defp draft_unedged(conn, rows, grouping, opts, out) do
+    edits = if opts.edits, do: opts.edits |> File.read!() |> JSON.decode!(), else: []
+
+    case Migration.plan(rows, grouping, titles(opts.titles), %{}, edits) do
+      {:stop, problems} ->
+        stop(problems, lookup(rows, %{}), edits)
+
+      {:ok, plan} ->
+        names = lookup(rows, plan.numbers)
+
+        case Migration.draft_unedged(conn, plan) do
+          {:ok, places} ->
+            lines = places |> Enum.flat_map(&draft_line/1) |> Enum.uniq()
+            File.write!(out, Enum.map_join(lines, &(&1 <> "\n")))
+            Mix.shell().info("#{length(lines)} unedged places written to #{out}")
+
+          {:stop, {:after, problems}} ->
+            stop(problems, names, edits)
+
+          {:stop, reason} ->
+            stop([reason], names, edits)
+        end
+    end
+  end
+
+  defp draft_line(%{outcome: {:edge, successor}} = p), do: ["edge #{p.record} #{p.id} #{p.offset} #{successor}"]
+  defp draft_line(%{outcome: {:ask, reason}} = p), do: ["ask #{p.record} #{p.id} #{p.offset}: #{reason}"]
+  defp draft_line(%{outcome: :text} = p), do: ["text #{p.record} #{p.id} #{p.offset}"]
+  defp draft_line(%{outcome: :left}), do: []
+
   defp migrate(conn, rows, grouping, opts) do
     edits = if opts.edits, do: opts.edits |> File.read!() |> JSON.decode!(), else: []
+    resolutions = if opts.unedged, do: opts.unedged |> File.read!() |> JSON.decode!(), else: []
     titles = titles(opts.titles)
 
-    case Migration.plan(rows, grouping, titles, %{}, edits) do
+    case Migration.plan(rows, grouping, titles, %{}, edits, resolutions) do
       {:stop, problems} ->
         stop(problems, lookup(rows, %{}), edits)
 
@@ -137,6 +174,9 @@ defmodule Mix.Tasks.Recs.Migrate do
             report(counts, names)
 
           {:stop, {:after, problems}} ->
+            stop(problems, names, edits)
+
+          {:stop, {:unedged, problems}} ->
             stop(problems, names, edits)
 
           {:stop, reason} ->
@@ -177,6 +217,9 @@ defmodule Mix.Tasks.Recs.Migrate do
     Enum.each(counts, fn
       {:left_places, places} -> Enum.each(places, &Mix.shell().info("left #{names[&1.record]} #{&1.id}"))
       {:cited_as_edges, n} -> Mix.shell().info("cited as edges #{n}")
+      {:unedged_edges, n} -> Mix.shell().info("unedged edges #{n}")
+      {:unedged_text, n} -> Mix.shell().info("unedged text #{n}")
+      {:unedged_left, n} -> Mix.shell().info("unedged left #{n}")
       {key, map} when is_map(map) -> Enum.each(map, fn {k, n} -> Mix.shell().info("#{key} #{k} #{n}") end)
       {key, n} -> Mix.shell().info("#{key} #{n}")
     end)

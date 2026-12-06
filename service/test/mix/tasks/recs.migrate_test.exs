@@ -150,4 +150,61 @@ defmodule Mix.Tasks.Recs.MigrateTest do
 
     assert File.ls!(store) == []
   end
+
+  defp grown(store), do: with_store(store, fn conn -> seed!(conn); grow_unedged!(conn) end)
+
+  defp grown_titles(dir) do
+    path = Path.join(dir, "titles.tsv")
+
+    File.write!(path, """
+    2026-11-28T00:00:00.000000000Z\tName Record management
+    2026-11-28T01:00:00.000000000Z\tDefine a term
+    2026-11-28T03:00:00.000000000Z\tRetire the old decision
+    2026-11-28T04:00:00.000000000Z\tGrow
+    """)
+
+    path
+  end
+
+  test "--draft-unedged writes a line to each standing place and writes nothing to the store", %{store: store, docs: docs, dir: dir} do
+    grown(store)
+    out = Path.join(dir, "unedged.txt")
+    capture_io(fn -> Mix.Tasks.Recs.Migrate.run(["--store", store, "--docs", docs, "--titles", grown_titles(dir), "--draft-unedged", out]) end)
+
+    assert File.read!(out) == "edge UC-1 IO-1 6 IO-3\n"
+    assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 0
+    assert count(store, "MATCH (r:Record {id: 'UC-20261015-rrrr'}) RETURN count(r) AS n") == 1
+  end
+
+  test "--unedged migrates with the resolutions and prints the counts", %{store: store, docs: docs, dir: dir} do
+    grown(store)
+    file = Path.join(dir, "unedged.json")
+    File.write!(file, JSON.encode!([%{"record" => "UC-1", "id" => "IO-1", "offset" => 6, "successor" => "IO-3", "sections" => []}]))
+
+    out =
+      capture_io(fn ->
+        Mix.Tasks.Recs.Migrate.run(["--store", store, "--docs", docs, "--titles", grown_titles(dir), "--pairs", Path.join(dir, "p"), "--unedged", file])
+      end)
+
+    assert out =~ "unedged edges 1\n"
+    assert out =~ "unedged text 0\n"
+    assert out =~ "unedged left 1\n"
+    assert count(store, "MATCH (:Record {id: 'UC-1'})-[:HAS_PART]->(:Part {key: '2'})-[:CITES]->(:Record {id: 'IO-3'}) RETURN count(*) AS n") == 1
+  end
+
+  test "a resolution that matches no place stops the run, naming the record", %{store: store, docs: docs, dir: dir} do
+    grown(store)
+    file = Path.join(dir, "unedged.json")
+    File.write!(file, JSON.encode!([%{"record" => "UC-1", "id" => "IO-1", "offset" => 7, "successor" => "IO-3", "sections" => []}]))
+
+    out =
+      capture_io(fn ->
+        assert_raise Mix.Error, ~r/stops before writing/, fn ->
+          Mix.Tasks.Recs.Migrate.run(["--store", store, "--docs", docs, "--titles", grown_titles(dir), "--pairs", Path.join(dir, "p"), "--unedged", file])
+        end
+      end)
+
+    assert out =~ "unmatched: id IO-1: First; offset 7; record UC-1: Reach a thing\n"
+    assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 0
+  end
 end
