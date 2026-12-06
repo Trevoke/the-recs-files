@@ -180,8 +180,12 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
     {:ok, %{version: v}} = agree(w, mara)
 
-    assert {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "status" => "Superseded", "version" => ^v, "successors" => [_]}]}]} =
-             agree(w, "TRF-2")
+    assert {:refused,
+            [
+              %{rule: @rule, rows: [%{"record" => "UC-2", "status" => "Superseded", "version" => ^v, "successors" => [_]}]},
+              %{rule: "a_proposal_moves_each_edge_of_a_standing_record_to_a_record_it_supersedes",
+                rows: [%{"record" => "UC-4", "part" => "2", "rel" => "CITES", "superseded" => "UC-1", "sections" => ["4"], "successors" => ["UC-3"]}]}
+            ]} = agree(w, "TRF-2")
 
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UC-1")
     assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m", %{})
