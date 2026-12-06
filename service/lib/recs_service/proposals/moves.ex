@@ -186,18 +186,24 @@ defmodule RecsService.Proposals.Moves do
       %{id: id}
     )
     |> Enum.with_index()
-    |> Enum.each(fn {move, order} -> make(tx, move, order, version) end)
+    |> Enum.flat_map(fn {move, order} -> make(tx, move, order, version) end)
+  end
+
+  def unmatched(unmatched) do
+    for order <- unmatched,
+        do: %{at: "proposal.moves[#{order}]", problem: "the record holds the edge and the successor stands"}
   end
 
   defp make(tx, move, order, version) do
     if shift_edge(tx, move) == [] do
-      Relate.rollback(tx, {:malformed, [%{at: "proposal.moves[#{order}]", problem: "the record holds the edge and the successor stands"}]})
+      [order]
+    else
+      {record, holders} = read_record(tx, move)
+      {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders)
+      write_back(tx, move, record, rewritten)
+      keep(tx, move, places, order, version)
+      []
     end
-
-    {record, holders} = read_record(tx, move)
-    {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders)
-    write_back(tx, move, record, rewritten)
-    keep(tx, move, places, order, version)
   end
 
   defp shift_edge(tx, move) do

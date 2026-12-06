@@ -112,7 +112,7 @@ defmodule RecsService.Proposals do
 
     RecordWrites.supersede(tx, accepted, version)
     held = Moves.records(tx, id)
-    Moves.agree(tx, id, version)
+    unmatched = Moves.agree(tx, id, version)
 
     retires =
       Relate.query!(
@@ -141,6 +141,7 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: id, title: title, ids: %{}, abandoned: []},
+      unmatched: unmatched,
       params: params(id, "agree", [], [], [], retires, supersedes: supersedes, held: held)
     }
   end

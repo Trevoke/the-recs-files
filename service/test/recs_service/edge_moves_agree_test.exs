@@ -164,13 +164,25 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UC-1")
     assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m", %{})
+    assert [%{"s" => "Proposed"}] = rows!(c, "MATCH (:Proposal {id: 'TRF-2'})-[:PROPOSES]->(:Record {id: 'UC-3'}) RETURN 'Proposed' AS s")
+    assert [] = rows!(c, "MATCH (:Proposal {id: 'TRF-2'})-[:STATUS_CHANGE]->(s:StatusChange) RETURN s")
+    assert [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}] = Reads.cites(c, "UC-2")
+  end
+
+  # UC-20261205-h9yd §5a: Agree to a proposal
+  test "two proposals hold the move of one edge: the second agreed is refused by the rules, not malformed", %{writer: w} do
+    {:ok, %{proposal: second}} = propose(w, renew_successor(%{"title" => "Renew a loan again"}) |> Map.put("handle", "?renew3"), moves: [return_move(%{"successor" => "?renew3"})])
+    {:ok, %{version: v}} = agree(w, "TRF-2")
+
+    assert {:refused, [%{rule: "supersedes_standing", rows: [%{"superseded" => "UC-1", "status" => "Superseded", "version" => ^v}]}]} =
+             agree(w, second)
   end
 
   # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "the record retired first: the acceptance is refused, naming the retirement and its reason", %{writer: w} do
     :ok = retire!(w, "UC-2", "Returns are taken at the desk.")
 
-    assert {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "status" => "Retired", "reason" => "Returns are taken at the desk."}]}]} =
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "status" => "Retired", "reason" => "Returns are taken at the desk.", "successors" => []}]}]} =
              agree(w, "TRF-2")
   end
 

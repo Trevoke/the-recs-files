@@ -37,9 +37,11 @@ defmodule RecsService.Writer do
         [%{"t" => t}] = Relate.query!(tx, @stamp)
         version = RecsService.Stamp.nine(t)
         done = RecsService.Proposals.write(tx, change, version)
+        unmatched = Map.get(done, :unmatched, [])
         params = Map.merge(done.params, %{"stamp" => version, "version" => version})
 
         case Rules.check(tx, state.rules, params) do
+          [] when unmatched != [] -> Relate.rollback(tx, {:malformed, RecsService.Proposals.Moves.unmatched(unmatched)})
           [] when dry_run -> Relate.rollback(tx, {:dry_run, version})
           [] -> Map.put(done.answer, :version, version)
           refusals -> Relate.rollback(tx, {:refused, refusals})
