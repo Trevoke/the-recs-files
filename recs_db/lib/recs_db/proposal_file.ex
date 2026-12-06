@@ -135,6 +135,9 @@ defmodule RecsDb.ProposalFile do
       end
     end)
     |> case do
+      {:ok, []} ->
+        {:error, {at + 1, "the move of #{id} gives no edge"}}
+
       {:ok, moves} ->
         {:ok,
          {:move, %{id: id, name: id, title: List.first(title, ""), line: at + 1, moves: moves}}}

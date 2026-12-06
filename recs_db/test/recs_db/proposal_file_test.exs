@@ -187,4 +187,19 @@ defmodule RecsDb.ProposalFileTest do
 
     assert {:error, "#{p}:5: ?nowhere heads no record of this file"} == ProposalFile.read(p)
   end
+
+  test "a Move with no drawer is refused at its heading line" do
+    p = file("#+TITLE: T\n\n* Move EX-5 Return a book\nx\n")
+    assert {:error, "#{p}:3: the move of EX-5 gives no edge"} == ProposalFile.read(p)
+  end
+
+  test "a Move with a drawer of no edge line is refused at its heading line" do
+    p = file("#+TITLE: T\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:END:\n")
+    assert {:error, "#{p}:3: the move of EX-5 gives no edge"} == ProposalFile.read(p)
+  end
+
+  test "a Move line that is no move of an edge is refused at the line" do
+    p = moving(":CITES: EX-3 §4 from 2 ?renew §5")
+    assert {:error, "#{p}:19: this line is no move of an edge"} == ProposalFile.read(p)
+  end
 end
