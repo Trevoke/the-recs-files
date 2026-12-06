@@ -9,6 +9,8 @@ defmodule RecsDb.CLI do
     lineage ID
     projection KIND [--proposed] [--as-of STAMP]
     context USE-CASE [--as-of STAMP]
+    proposals           the open proposals
+    proposal TRF-N      a proposal, its records and retirements by name
     read CYPHER
   write (one record change each):
     propose FILE        a JSON record, or a list of records
@@ -96,6 +98,18 @@ defmodule RecsDb.CLI do
   end
 
   defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
+
+  # UC-20261204-h940 §1: Review a proposal
+  defp command(["proposals"], f, http) do
+    get(http, "/proposals", f, [], fn
+      [] -> "No open proposals.\n"
+      rows -> lines(rows, &(name(&1["id"], &1["title"]) <> " (proposes #{&1["records"]}, retires #{&1["retires"]})"))
+    end)
+  end
+
+  # UC-20261204-h940 §1: Review a proposal
+  defp command(["proposal", trf], f, http) when not is_map_key(f, :file),
+    do: get(http, "/proposals/#{seg(trf)}", f, [], &proposal/1)
 
   defp command(["check", "citations"], f, http) do
     case http.(:get, path("/checks/citations", read_q(f)), nil) do
@@ -244,6 +258,21 @@ defmodule RecsDb.CLI do
   defp status_note("Accepted"), do: ""
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
+
+  defp proposal(p) do
+    last = List.last(p["history"]) || %{}
+    status = if p["status"], do: "#{p["status"]} at #{last["at"]}", else: "Open"
+
+    [
+      name(p["id"], p["title"]),
+      status,
+      if(p["records"] != [], do: ["Proposes:" | for(r <- p["records"], do: "  " <> name(r["id"], r["title"]) <> status_note(if(r["status"] == "Proposed", do: nil, else: r["status"])))], else: []),
+      if(p["retires"] != [], do: ["Retires:" | for(r <- p["retires"], do: "  " <> name(r["id"], r["title"]) <> ", because " <> r["reason"])], else: [])
+    ]
+    |> List.flatten()
+    |> Enum.join("\n")
+    |> Kernel.<>("\n")
+  end
 
   defp show(s) do
     r = s["record"]
