@@ -19,9 +19,9 @@ defmodule RecsService.MigrationRunTest do
     assert {:ok, _counts} = migrate!(c)
     assert {:ok, %{record: r, parts: [p]}} = Reads.show(c, "ADR-1")
     assert r["former_id"] == "ADR-20261015-cccc"
-    assert r["text"] == "Uses UL-1, not BR-20261202-zz9q."
-    assert r["used_by"] == "UL-1 §1"
-    assert p["text"] == "See UL-1."
+    assert r["text"] == "Uses [[UL-1]], not BR-20261202-zz9q."
+    assert r["used_by"] == "[[UL-1 §1]]"
+    assert p["text"] == "See [[UL-1]]."
   end
 
   test "each past proposal is a node at its own versions, outside the clock", %{conn: c} do
@@ -92,5 +92,39 @@ defmodule RecsService.MigrationRunTest do
     assert %{problem: :edge_out_of_category, record: "BC-1", to: "UL-1", rel: "USES"} in problems
     assert [%{"n" => 0}] = rows!(c, "MATCH (p:Proposal) RETURN count(p) AS n")
     assert [%{"id" => "BC-20261202-rngh"}] = rows!(c, "MATCH (b:Record:BC) RETURN b.id AS id")
+  end
+
+  defp grow!(c) do
+    rows!(c, """
+    MATCH (t:Record {id: 'UL-20261015-aaaa'})
+    CREATE (u:Record:ADR {id: 'ADR-20261015-eeee', kind: 'ADR', title: 'Other', text: 'Cites `UL-20261015-aaaa: Term`.', recorded_at: datetime('2026-11-28T01:00:00.000000000Z')})
+    CREATE (u)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T01:00:00.000000000Z')})
+    CREATE (u)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T02:00:00.000000000Z')})
+    CREATE (u)-[:HAS_PART]->(:Part:Section {kind: 'Section', key: 'Context', text: 'Also `UL-20261015-aaaa: Term`.', order: 0})
+    CREATE (u)-[:USES {sections: []}]->(t)
+    """)
+  end
+
+  test "each citation is rewritten as an edge in double brackets, in the text and in its parts", %{conn: c} do
+    seed!(c)
+    grow!(c)
+    assert {:ok, _} = migrate!(c)
+    assert {:ok, %{record: r, parts: [p]}} = Reads.show(c, "ADR-2")
+    assert r["text"] == "Cites [[UL-1]]."
+    assert p["text"] == "Also [[UL-1]]."
+  end
+
+  test "read as of a point before the migration, the record shows the rewritten text", %{conn: c} do
+    seed!(c)
+    grow!(c)
+    assert {:ok, _} = migrate!(c)
+    assert {:ok, %{record: r}} = Reads.show(c, "ADR-2", as_of: "2026-11-28T03:00:00.000000000Z")
+    assert r["text"] == "Cites [[UL-1]]."
+  end
+
+  test "the counts give the citations rewritten and the places left", %{conn: c} do
+    seed!(c)
+    grow!(c)
+    assert {:ok, %{cited_as_edges: 5, left: 1, left_places: [%{record: "ADR-1", id: "BR-20261202-zz9q"}]}} = migrate!(c)
   end
 end

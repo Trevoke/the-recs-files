@@ -175,6 +175,8 @@ defmodule Mix.Tasks.Recs.Migrate do
 
   defp report(counts) do
     Enum.each(counts, fn
+      {:left_places, places} -> Enum.each(places, &Mix.shell().info("left #{&1.record} #{&1.id}"))
+      {:cited_as_edges, n} -> Mix.shell().info("cited as edges #{n}")
       {key, map} when is_map(map) -> Enum.each(map, fn {k, n} -> Mix.shell().info("#{key} #{k} #{n}") end)
       {key, n} -> Mix.shell().info("#{key} #{n}")
     end)

@@ -233,4 +233,9 @@ defmodule RecsService.MigrationPlanTest do
     assert {"[[UC-7]] IO-20261203-aaaa [[BR-3]] IO-20261203-bbbb", 2, [%{id: "IO-20261203-aaaa", offset: 17}, %{id: "IO-20261203-bbbb", offset: 51}]} =
              cite("UC-20261205-h9yd IO-20261203-aaaa BR-20261203-8rrx IO-20261203-bbbb")
   end
+
+  test "a numbered identifier is rewritten, and a prefix that is no record kind is neither rewritten nor listed" do
+    assert {"as [[UC-7 §2]] in UTF-8 and ISO-8601, IO-9 left", 1, [%{id: "IO-9", offset: 39}]} =
+             Migration.cite_as_edges("as `UC-7 §2: T` in UTF-8 and ISO-8601, IO-9 left", ["UC-7"], %{"UC-7" => "UC-7"})
+  end
 end

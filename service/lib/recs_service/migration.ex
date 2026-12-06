@@ -20,7 +20,8 @@ defmodule RecsService.Migration do
   # ADR-20261205-fpbt §Decision: A record's text cites each of its edges without the record name of the record it names
   # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
-  @id "[A-Z]+-\\d{8}-[0-9a-z]{4}"
+  @kinds ~w(UC UI BR PERF IO DD SG ADR UL BC F UW MSG)
+  @id "(?:#{Enum.join(@kinds, "|")})-(?:\\d{8}-[0-9a-z]{4}|\\d+)"
   @token "§[^\\s,:`\\]]+"
   @sections "(?:\\s+#{@token}(?:,\\s+#{@token})*)?"
   @bare "§[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*"
@@ -63,7 +64,8 @@ defmodule RecsService.Migration do
     {IO.iodata_to_binary(Enum.reverse([rest | pieces])), rewritten, Enum.reverse(left)}
   end
 
-  defp existing_edge?(place), do: Regex.match?(~r/^\[\[[A-Z]+-\d{8}-[0-9a-z]{4}(?:\s|\]\])/u, place)
+  @existing Regex.compile!("^\\[\\[#{@id}(?:\\s|\\]\\])", "u")
+  defp existing_edge?(place), do: Regex.match?(@existing, place)
 
   defp number(numbers, id) do
     case numbers do
@@ -262,6 +264,7 @@ defmodule RecsService.Migration do
       repoint_parts(tx, plan.numbers)
       repoint_reasons(tx, plan.numbers)
       apply_edits(tx, plan.edits)
+      {cited, left} = cite_records(tx)
 
       Relate.query!(
         tx,
@@ -309,7 +312,7 @@ defmodule RecsService.Migration do
         %{s: Enum.map(plan.sequences, fn {k, v} -> %{"prefix" => k, "last" => v} end)})
 
       case problems_after(tx, plan, clock) do
-        [] -> counts(tx, plan)
+        [] -> Map.merge(counts(tx, plan), %{cited_as_edges: cited, left: length(left), left_places: left})
         problems -> Relate.rollback(tx, {:after, problems})
       end
     end)
@@ -321,6 +324,58 @@ defmodule RecsService.Migration do
   end
 
   @identifier_props ["id", "former_id"]
+  @own ~w(id kind title text recorded_at former_id)
+
+  # ADR-20261205-w0s5 §Decision
+  defp cite_records(tx) do
+    edges =
+      Relate.query!(
+        tx,
+        """
+        MATCH (a:Record)-[:HAS_PART*0..1]->()-[e]->(b:Record)
+        WHERE type(e) IN $types
+        RETURN a.id AS id, collect(DISTINCT b.id) AS edges
+        """,
+        %{types: @edge_types ++ ["SUPERSEDES"]}
+      )
+      |> Map.new(&{&1["id"], &1["edges"]})
+
+    records = Relate.query!(tx, "MATCH (r:Record) RETURN r.id AS id, properties(r) AS props ORDER BY id")
+    parts = Relate.query!(tx, "MATCH (r:Record)-[:HAS_PART]->(p:Part) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text")
+
+    text_changes =
+      for %{"id" => id, "props" => props} <- records,
+          {field, value} <- props,
+          field not in ~w(id kind title recorded_at former_id),
+          is_binary(value) do
+        {id, {:record, field}, value}
+      end
+
+    part_changes = for %{"id" => id, "text" => text} = part <- parts, is_binary(text), do: {id, {:part, part}, text}
+
+    {writes, cited, left} =
+      Enum.reduce(text_changes ++ part_changes, {[], 0, []}, fn {id, where, value}, {writes, cited, left} ->
+        ids = Map.get(edges, id, [])
+        {new, n, places} = cite_as_edges(value, ids, Map.new(ids, &{&1, &1}))
+        writes = if new == value, do: writes, else: [{id, where, new} | writes]
+        {writes, cited + n, left ++ Enum.map(places, &%{record: id, id: &1.id})}
+      end)
+
+    for {id, {:record, field}, new} <- writes do
+      if field not in @own or field == "text",
+        do: Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.`#{field}` = $v", %{id: id, v: new})
+    end
+
+    for {id, {:part, part}, new} <- writes do
+      Relate.query!(
+        tx,
+        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
+        %{id: id, kind: part["kind"], key: part["key"], ord: part["ord"], text: new}
+      )
+    end
+
+    {cited, left}
+  end
 
   defp changed(props, numbers) do
     for {k, v} <- props,
