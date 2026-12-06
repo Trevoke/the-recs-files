@@ -4,7 +4,7 @@ defmodule RecsDb.ProposalFileTest do
   alias RecsDb.ProposalFile
 
   defp file(text) do
-    path = Path.join(System.tmp_dir!(), "proposal-#{System.unique_integer([:positive])}")
+    path = RecsDb.TestTmp.path("proposal")
     File.write!(path, text)
     path
   end
@@ -235,8 +235,7 @@ defmodule RecsDb.ProposalFileTest do
   end
 
   test "write_pairs leaves the file as it was when it cannot write a temporary file beside it" do
-    dir = Path.join(System.tmp_dir!(), "pairs-#{System.unique_integer([:positive])}")
-    File.mkdir!(dir)
+    dir = RecsDb.TestTmp.dir()
     p = Path.join(dir, "f.org")
     File.write!(p, "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n")
     File.chmod!(dir, 0o555)
@@ -260,7 +259,7 @@ defmodule RecsDb.ProposalFileTest do
   end
 
   defp review(p) do
-    path = Path.join(System.tmp_dir!(), "review-#{System.unique_integer([:positive])}")
+    path = RecsDb.TestTmp.path("review")
     :ok = ProposalFile.write_review(path, Map.merge(%{"records" => [], "retires" => [], "moves" => []}, p))
     File.read!(path)
   end

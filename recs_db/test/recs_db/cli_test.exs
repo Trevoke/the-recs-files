@@ -197,7 +197,7 @@ defmodule RecsDb.CLITest do
   end
 
   test "revise sends the records in a file as one record change of revisions" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
+    path = RecsDb.TestTmp.path("revision.json")
     File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
 
     {0, out} = CLI.run(["revise", path], fake([{{:post, "/changes"}, {200, %{"stamp" => "2026-11-28T05:31:12.896550442Z"}}}]))
@@ -206,7 +206,7 @@ defmodule RecsDb.CLITest do
   end
 
   test "revise --dry-run sends the revision as a dry run" do
-    path = Path.join(System.tmp_dir!(), "recs-db-#{System.unique_integer([:positive])}.json")
+    path = RecsDb.TestTmp.path("revision.json")
     File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
     {0, out} = CLI.run(["revise", path, "--dry-run"], fake([]) |> always(200, %{"stamp" => "s", "dry_run" => true}))
     assert out =~ "nothing was written"
@@ -216,7 +216,7 @@ defmodule RecsDb.CLITest do
   @ex4 {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Use pub/sub for job notifications"}}}}
 
   defp copy(fixture) do
-    path = Path.join(System.tmp_dir!(), "#{fixture}-#{System.unique_integer([:positive])}")
+    path = RecsDb.TestTmp.path(fixture)
     File.cp!(Path.join("test/fixtures", fixture), path)
     path
   end
@@ -544,7 +544,7 @@ defmodule RecsDb.CLITest do
   end
 
   test "proposal --file writes the review file and prints its path" do
-    path = Path.join(System.tmp_dir!(), "review-#{System.unique_integer([:positive])}")
+    path = RecsDb.TestTmp.path("review")
 
     p = %{"id" => "TRF-7", "title" => "Define a quote", "status" => nil, "history" => [],
           "records" => [%{"id" => "EX-36", "title" => "Quote", "kind" => "UL", "status" => "Proposed",
