@@ -1,4 +1,5 @@
 #+TITLE: Refuse a revision's added record that carries an identifier, and a name that is no identifier
+#+PROPOSAL: TRF-103
 
 * ?revision-file A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
 :PROPERTIES:
@@ -6,6 +7,7 @@
 :SUPERSEDES: IO-59
 :CITES: ADR-80 §Context, §Consequences; IO-13; IO-56; IO-57
 :USES: UL-1; UL-6; UL-9; UL-20; UL-25; UL-26; UL-27; UL-40; UL-41; UL-43; UL-44; UL-46
+:IDENTIFIER: IO-61
 :END:
 Grammar (ABNF, RFC 5234). record and h1 are as [[IO-56]] gives them, identifier as [[IO-13]] gives it, retirement as [[IO-57]] gives it, move as [[IO-57]] gives it.
 

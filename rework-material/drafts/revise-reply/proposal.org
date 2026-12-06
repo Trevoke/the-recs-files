@@ -1,10 +1,12 @@
 #+TITLE: Give recs-db's reply to a revision
+#+PROPOSAL: TRF-102
 
 * ?revision-reply The reply recs-db gives when a proposal is revised
 :PROPERTIES:
 :KIND: UI
 :CITES: IO-59
 :USES: UL-1; UL-25; UL-29; UL-33; UL-38; UL-40
+:IDENTIFIER: UI-27
 :END:
 recs-db replies to a revision the service has made with the proposal's record name and the version the revision was made at, then, where the revision abandoned records, the record name of each record it abandoned, one to a line, under 'Abandoned:'. Say '[record name of the proposal] revised at [version]', and, where it abandoned records, 'Abandoned:' and, for each, '  [record name of the record]'.
 
@@ -30,6 +32,7 @@ Example, a revision that added a record, its file left as it was:
 :CALLS: UC-76 from 2; UC-74 from 3; UC-84 from 4; UC-80 from 4a1
 :CITES: ?revision-reply from 4; BR-55 from 4c; BR-55
 :USES: UL-6 from 1; UL-40 from 1; UL-41 from 1; UL-1 from 2; UL-3 from 2; UL-41 from 2; UL-35 from 3; UL-40 from 3; UL-41 from 3; UL-41 from 4; UL-10 from 4a; UL-20 from 4a; UL-10 from 4a1; UL-40 from 4a1; UL-41 from 4a1; UL-1 from 4c; UL-33 from 4c; UL-40 from 4c; UL-31
+:IDENTIFIER: UC-85
 :END:
 ** Primary actor
 Record keeper

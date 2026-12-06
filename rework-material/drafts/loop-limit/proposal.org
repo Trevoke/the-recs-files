@@ -1,10 +1,12 @@
 #+TITLE: Check for a chain of edges leading back to its start up to eleven edges long
+#+PROPOSAL: TRF-104
 
 * ?loop-limit Check for a chain of edges leading back to its start up to eleven edges long, and let a longer one through
 :PROPERTIES:
 :KIND: ADR
 :CITES: ADR-74 §Decision
 :USES: UL-1; UL-39; UL-40; UL-46
+:IDENTIFIER: ADR-84
 :END:
 ** Context
 The service runs on every record change the write rule that no chain of
