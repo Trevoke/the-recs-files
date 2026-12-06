@@ -202,4 +202,23 @@ defmodule RecsDb.ProposalFileTest do
     p = moving(":CITES: EX-3 §4 from 2 ?renew §5")
     assert {:error, "#{p}:19: this line is no move of an edge"} == ProposalFile.read(p)
   end
+
+  @titles [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 10}]
+
+  test "a title the records database holds passes" do
+    assert :ok =
+             ProposalFile.check_titles(@titles, "f.org", fn "EX-4" ->
+               {:ok, "Use pub/sub for job notifications"}
+             end)
+  end
+
+  test "a title the records database does not hold for its identifier is refused at its heading" do
+    assert {:error, "f.org:10: the records database holds EX-4 as Serve over HTTP"} =
+             ProposalFile.check_titles(@titles, "f.org", fn "EX-4" -> {:ok, "Serve over HTTP"} end)
+  end
+
+  test "an identifier the records database does not hold is refused at its heading" do
+    assert {:error, "f.org:10: the records database holds no EX-4"} =
+             ProposalFile.check_titles(@titles, "f.org", fn _ -> :none end)
+  end
 end

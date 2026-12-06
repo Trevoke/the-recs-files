@@ -178,6 +178,25 @@ defmodule RecsDb.ProposalFile do
         do: {mv.line, "#{mv["successor"]} heads no record of this file"}
   end
 
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  def check_titles(titles, path, lookup) do
+    Enum.reduce_while(titles, :ok, fn %{id: id, title: title, line: line}, :ok ->
+      case lookup.(id) do
+        {:ok, ^title} ->
+          {:cont, :ok}
+
+        {:ok, held} ->
+          {:halt, {:error, "#{path}:#{line}: the records database holds #{id} as #{held}"}}
+
+        :none ->
+          {:halt, {:error, "#{path}:#{line}: the records database holds no #{id}"}}
+
+        {:failed, _} = failed ->
+          {:halt, failed}
+      end
+    end)
+  end
+
   defp read_of(base, items) do
     %{
       payload:
