@@ -477,6 +477,7 @@ defmodule RecsService.Reads do
             "kind" => target.record["kind"],
             "status" => target.status,
             "text" => target.record["text"],
+            "cites" => target.cites,
             "cited_from" => Enum.map(edges, &Map.take(&1, ["from", "rel", "sections"])),
             "sections" => Enum.filter(target.parts, &MapSet.member?(wanted, &1["key"])),
             "uses" =>

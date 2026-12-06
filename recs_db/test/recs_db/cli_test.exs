@@ -52,6 +52,48 @@ defmodule RecsDb.CLITest do
     assert out =~ "2 cites BR-20261128-aaaa §1, §3: A term is defined once"
   end
 
+  defp shown(text, cites), do: @term |> put_in(["record", "text"], text) |> Map.put("cites", cites)
+
+  test "show writes each edge in the text with the citation of the record it names" do
+    s = shown("A reserved book is refused, as [[EX-12 §2]] says.\n", [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2"], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says."
+  end
+
+  test "an edge with no sections is shown with the record name alone" do
+    s = shown("See [[EX-7]].\n", [%{"to" => "EX-7", "title" => "Loan", "sections" => [], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "See [[EX-7][EX-7: Loan]]."
+  end
+
+  test "text inside a block is shown as it is" do
+    text = "#+begin_src lean\n[[EX-12 §2]]\n#+end_src\n[[EX-12 §2, §3]]\n"
+    s = shown(text, [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2", "3"], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "#+begin_src lean\n[[EX-12 §2]]\n#+end_src\n[[EX-12 §2, §3][EX-12 §2, §3: Renew a loan]]"
+  end
+
+  test "show --as-of fills in from the edges the service gave as of that version" do
+    s = shown("As [[EX-15 §3]] says.\n", [%{"to" => "EX-15", "title" => "Renew a loan again", "sections" => ["3"], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5", "--as-of", "V"], fake([{{:get, "/records/EX-5?as_of=V"}, {200, s}}]))
+    assert out =~ "As [[EX-15 §3][EX-15 §3: Renew a loan again]] says."
+  end
+
+  test "context writes each edge in the texts with the citation of the record it names" do
+    c = %{
+      "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "Follows [[EX-12 §2]].\n"},
+      "status" => "Accepted",
+      "parts" => [],
+      "cited" => [
+        %{"id" => "EX-12", "title" => "Renew a loan", "status" => "Accepted", "text" => "Rests on [[EX-3]].\n", "cites" => [%{"to" => "EX-3", "title" => "Loan"}], "cited_from" => [%{"from" => nil, "sections" => ["2"]}], "sections" => [], "uses" => []}
+      ]
+    }
+
+    {0, out} = CLI.run(["context", "UC-1"], fake([{{:get, "/records/UC-1/context"}, {200, c}}]))
+    assert out =~ "Follows [[EX-12 §2][EX-12 §2: Renew a loan]]."
+    assert out =~ "Rests on [[EX-3][EX-3: Loan]]."
+  end
+
   test "a record not in the store is said to be missing, by its identifier" do
     assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([]))
     assert out =~ "UC-20261128-zzzz"

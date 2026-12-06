@@ -251,6 +251,16 @@ defmodule RecsService.ReadsTest do
     assert [%{"id" => @term}] = cited["uses"]
   end
 
+  test "context gives each cited record the edges of its own, with their titles", %{writer: w, conn: c} do
+    seed(w)
+    {:ok, ctx} = Reads.context(c, @uc)
+    {:ok, rule} = Reads.show(c, @rule)
+
+    assert [%{"cites" => cites}] = ctx.cited
+    assert cites == rule.cites
+    assert Enum.any?(cites, &(&1["to"] == @term and is_binary(&1["title"])))
+  end
+
   test "a Cypher read is never written", %{writer: w, conn: c} do
     seed(w)
     assert {:ok, [%{"n" => 3}]} = Reads.read(c, "MATCH (r:Record) RETURN count(r) AS n")
