@@ -64,7 +64,12 @@ defmodule RecsDb.ProposalFile do
   defp outlines(chunks),
     do: for(c <- chunks, not retirement?(c), not move?(c), not removal?(c), do: RecordInFile.outline(c))
 
-  defp revises(%{"REVISES" => %{value: p}} = kept) when p != "", do: {:ok, kept["REVISES"]}
+  defp revises(%{"REVISES" => %{value: p, line: line} = kept}) when p != "" do
+    if RecordInFile.identifier?(p),
+      do: {:ok, kept},
+      else: {:error, {line, "#{p} is no identifier"}}
+  end
+
   defp revises(_), do: {:error, {1, "this file has no #+REVISES"}}
 
   defp named_twice(items) do
@@ -82,7 +87,13 @@ defmodule RecsDb.ProposalFile do
   end
 
   defp added_with_identifier(items),
-    do: for({:record, r} <- items, r["handle"], r.identifier, do: {r.line, "#{r.name} carries an identifier already"})
+    do:
+      for(
+        {:record, r} <- items,
+        r["handle"],
+        r.identifier,
+        do: {Enum.find_value(r.edges, &(&1.name == "IDENTIFIER" && &1.line)), "#{r.name} carries an identifier already"}
+      )
 
   defp file_faults({kept, faults}),
     do: faults ++ errors([not_sent(kept), title(kept)])
@@ -142,7 +153,7 @@ defmodule RecsDb.ProposalFile do
     [id | _] = String.split(rest, " ", parts: 2)
 
     case Enum.find(lines, fn {l, _} -> String.trim(l) != "" end) do
-      nil -> {:ok, {:remove, %{id: id, name: id, line: at + 1}}}
+      nil -> if RecordInFile.identifier?(id), do: {:ok, {:remove, %{id: id, name: id, line: at + 1}}}, else: {:error, {at + 1, "#{id} is no identifier"}}
       {_, i} -> {:error, {i + 1, "a removal has no text under it"}}
     end
   end

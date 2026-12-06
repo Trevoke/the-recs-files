@@ -366,6 +366,21 @@ defmodule RecsDb.ProposalFileTest do
 
   test "a record the file adds that already carries an identifier is refused at its line" do
     p = file("#+REVISES: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-36\n:END:\nx\n")
-    assert {:error, "#{p}:3: ?quote carries an identifier already"} == ProposalFile.read_revision(p)
+    assert {:error, "#{p}:6: ?quote carries an identifier already"} == ProposalFile.read_revision(p)
+  end
+
+  test "a keyword the revision file does not read is refused at its line" do
+    p = file("#+REVISES: TRF-7\n#+PROPOSAL: TRF-7\n\n* Remove EX-4\n")
+    assert {:error, "#{p}:2: PROPOSAL is no keyword this file reads"} == ProposalFile.read_revision(p)
+  end
+
+  test "a revises that is no identifier is refused at its line" do
+    p = file("#+TITLE: T\n#+REVISES: quote\n\n* Remove EX-4\n")
+    assert {:error, "#{p}:2: quote is no identifier"} == ProposalFile.read_revision(p)
+  end
+
+  test "a removal of a name that is no identifier is refused at its line" do
+    p = file("#+REVISES: TRF-7\n\n* Remove ?x\n")
+    assert {:error, "#{p}:3: ?x is no identifier"} == ProposalFile.read_revision(p)
   end
 end
