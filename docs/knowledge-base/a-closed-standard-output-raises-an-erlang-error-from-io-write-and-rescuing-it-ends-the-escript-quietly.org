@@ -1,0 +1,29 @@
+* A closed standard output raises an ErlangError from IO.write, and rescuing it ends the escript quietly
+
+Established by a run on 2026-12-06, Elixir 1.19.5 on OTP (stdlib 7.2), with the built escript `recs_db/recs-db`.
+
+When the reader of a pipe exits early, `IO.write(:stdio, out)` raises an ErlangError (`:terminated`, "the device has terminated") from `:io.put_chars(:standard_io, ...)`, and the logger prints `Writer crashed (:epipe)` and `Failed to write log message to stdout, trying stderr`. The BEAM does not die of SIGPIPE; the write returns an error that Elixir raises. Rescuing `ErlangError` around the write leaves stderr empty, and `System.halt(code)` after it gives the exit code the command had.
+
+Run, before the rescue:
+
+#+begin_example
+$ ./recs-db show ADR-64 | head -1
+ADR-64: Migrate the records once: ...
+Failed to write log message to stdout, trying stderr
+
+08:31:35.966 [error] Writer crashed (:epipe)
+** (ErlangError) Erlang error: :terminated:
+
+  * 1st argument: the device has terminated
+
+    (stdlib 7.2) io.erl:202: :io.put_chars(:standard_io, "ADR-64: ..." <> ...)
+    (recs_db 0.1.0) lib/recs_db/main.ex:5: RecsDb.Main.main/1
+#+end_example
+
+Run, after the rescue:
+
+#+begin_example
+$ ./recs-db show ADR-64 | head -1 | cut -c1-30; echo "rc=${pipestatus[1]}"
+ADR-64: Migrate the records on
+rc=0
+#+end_example
