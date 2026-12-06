@@ -66,14 +66,14 @@ defmodule RecsService.Reads do
     %{text: record["text"], parts: parts, fields: record |> Map.drop(@own) |> Map.filter(fn {_, v} -> is_binary(v) end)}
   end
 
-  defp state(conn, id, opts) do
+  defp state(conn, id) do
     [%{"record" => record}] = rows(conn, "MATCH (r:Record {id: $id}) RETURN r {.*} AS record", %{id: id})
 
     parts =
       rows(
         conn,
         "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) RETURN p.key AS key, p.text AS text ORDER BY p.order",
-        %{id: id, p: p(opts)}
+        %{id: id}
       )
 
     stood(record, parts)
@@ -184,7 +184,7 @@ defmodule RecsService.Reads do
         {record, parts, edges} =
           case moves_after(conn, opts, [id]) do
             moves when moves == %{} ->
-              {record, parts, cites(conn, id, opts)}
+              {record, parts, current_cites(conn, id, opts)}
 
             %{^id => moves} ->
               {edges, back} = turned(conn, id, opts, moves, stood(record, parts))
@@ -229,7 +229,7 @@ defmodule RecsService.Reads do
 
   def cites(conn, id, opts \\ []) do
     case moves_after(conn, opts, [id]) do
-      %{^id => moves} -> conn |> turned(id, opts, moves, state(conn, id, opts)) |> elem(0) |> edge_order()
+      %{^id => moves} -> conn |> turned(id, opts, moves, state(conn, id)) |> elem(0) |> edge_order()
       _ -> current_cites(conn, id, opts)
     end
   end
@@ -295,7 +295,7 @@ defmodule RecsService.Reads do
 
     for r <- moved,
         [head] <- [rows(conn, "MATCH (r:Record {id: $r}) WHERE r.recorded_at <= datetime($p)\n#{status_of("r", "status")}RETURN r.title AS title, r.kind AS kind, status", %{r: r, p: p(opts)})],
-        {edge, _} <- [turned(conn, r, opts, moves[r], state(conn, r, opts))],
+        {edge, _} <- [turned(conn, r, opts, moves[r], state(conn, r))],
         e <- edge,
         e["to"] == id and e["rel"] in rels do
       %{"from" => r, "title" => head["title"], "kind" => head["kind"], "rel" => e["rel"], "sections" => e["sections"], "part" => e["from"], "status" => head["status"]}
@@ -418,7 +418,7 @@ defmodule RecsService.Reads do
     for {r, held} <- moves,
         [head] <- [rows(conn, "MATCH (r:Record {id: $r}) WHERE r.recorded_at <= datetime($p)\n#{status_of("r", "status")}RETURN r.title AS title, status", %{r: r, p: p(opts)})],
         head["status"] == "Accepted",
-        {edges, _} <- [turned(conn, r, opts, held, state(conn, r, opts))],
+        {edges, _} <- [turned(conn, r, opts, held, state(conn, r))],
         e <- edges,
         e["status"] not in [nil, "Accepted"] do
       %{
