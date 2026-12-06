@@ -242,14 +242,14 @@ defmodule RecsDb.RecordInFileTest do
            ) == "f.org:11: Notes is no section of a use case"
   end
 
-  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
-  test "a handle in an import line of a lean block that heads no record of the file is refused at its line" do
-    text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:IMPORTS: ?base\n:END:\n#+begin_src lean\nimport «?base»\n\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
+  # IO-62: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "a handle in the line citing a data description's IMPORTS edges that heads no record of the file is refused at its line" do
+    text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:IMPORTS: ?base\n:END:\n[[?base]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
 
     assert {:error, "f.org:4: ?base heads no record of this file"} =
              RecordInFile.check_handles(records(text), "f.org")
 
-    assert {7, "?base heads no record of this file"} =
+    assert {6, "?base heads no record of this file"} =
              RecordInFile.handle_fault(Enum.map(records(text), &Map.put(&1, :edges, [])))
 
     assert :ok =
@@ -261,14 +261,8 @@ defmodule RecsDb.RecordInFileTest do
     assert :ok = RecordInFile.check_handles(records(text), "f.org")
   end
 
-  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
-  test "an import line of a block that is not lean is plain text" do
-    text = "* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\n#+begin_src json\nimport «?base»\n#+end_src\n"
-    assert :ok = RecordInFile.check_handles(records(text), "f.org")
-  end
-
   test "the fault given is the one at the lowest line of the text" do
-    text = "* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\n#+begin_src lean\nimport «?a»\n#+end_src\nSee [[?b]].\n"
-    assert {:error, "f.org:6: ?a heads no record of this file"} = RecordInFile.check_handles(records(text), "f.org")
+    text = "* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\nSee [[?b]].\nAnd [[?a]].\n"
+    assert {:error, "f.org:5: ?b heads no record of this file"} = RecordInFile.check_handles(records(text), "f.org")
   end
 end

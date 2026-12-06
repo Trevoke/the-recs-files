@@ -293,11 +293,31 @@ defmodule RecsDb.CLITest do
   end
 
   # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  test "a refusal that names a handle points at the line of its record's heading" do
+  # UI-25: The reply that tells the record keeper why a write rule refused a change
+  test "a refusal that names a handle names it by its handle and title, and points at the line of its heading" do
     path = copy("define-a-quote")
     refused = %{"refused" => [%{"rule" => "cited_section_exists", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
-    assert out =~ "    record: ?quote, referenced: EX-2\n      #{path}:3\n"
+    assert out =~ "    record: ?quote: Quote, referenced: EX-2\n      #{path}:3\n"
+  end
+
+  # UI-25: The reply that tells the record keeper why a write rule refused a change
+  test "a refusal that names a section of a handle names it by the handle, the section and the title" do
+    path = copy("move-proposal")
+    ex5 = {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
+    refused = %{"refused" => [%{"rule" => "a_proposals_records_rest_only_on_standing_records_and_on_one_another",
+                                "rows" => [%{"record" => "?renew", "part" => "5", "rel" => "CITES", "cited" => "EX-12"}]}]}
+    {1, out} = CLI.run(["propose", path], fake([ex5, {{:post, "/changes"}, {409, refused}}]))
+    assert out =~ "    cited: EX-12, part: 5, record: ?renew §5: Renew a loan, rel: CITES\n      #{path}:3\n"
+  end
+
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  test "a refusal that names a handle in a list points at the line of its heading" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from",
+                                "rows" => [%{"record" => "EX-2", "chain" => ["?quote", "EX-2"]}]}]}
+    {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert out =~ "    chain: ?quote: Quote, EX-2, record: EX-2\n      #{path}:3\n"
   end
 
   test "a dry run leaves the proposal file as it was" do

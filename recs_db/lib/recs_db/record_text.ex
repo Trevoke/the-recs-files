@@ -177,7 +177,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-62: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   def form("DD", lines, cites) do
     spans = spans(lines)
 
@@ -218,10 +218,9 @@ defmodule RecsDb.RecordText do
       else: List.first(outside)
   end
 
-  defp lean(inner, b, cites) do
+  defp lean(inner, b, _cites) do
     indexed = Enum.with_index(inner, b + 1)
-    imports = for {line, _} <- indexed, [_, n] <- [Regex.run(~r/^import «(.+)»$/u, line)], do: n
-    imported = for c <- cites, c["rel"] == "IMPORTS", do: c["to"]
+    import_line = Enum.find(indexed, fn {line, _} -> Regex.match?(~r/^import «.+»$/u, line) end)
 
     invariants =
       for {{doc, _}, {line, i}} <- Enum.zip(indexed, Enum.drop(indexed, 1)),
@@ -230,8 +229,8 @@ defmodule RecsDb.RecordText do
           do: {n, text, i}
 
     cond do
-      Enum.sort(imports) != Enum.sort(imported) ->
-        {:error, b, "the imports and the IMPORTS edges do not name the same records"}
+      import_line ->
+        {:error, elem(import_line, 1), "a data description's block holds no import line"}
 
       bad =
           Enum.find(Enum.with_index(invariants, 1), fn {{n, _, _}, k} ->

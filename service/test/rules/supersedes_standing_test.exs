@@ -8,7 +8,7 @@ defmodule RecsService.Rules.SupersedesStandingTest do
             [
               %{
                 rule: "supersedes_standing",
-                rows: [%{"record" => "F-2", "superseded" => "F-1", "status" => "Proposed"}]
+                rows: [%{"record" => "?new", "superseded" => "F-1", "status" => "Proposed"}]
               }
             ]} =
              propose(w, draft("F", "?new", %{"supersedes" => ["F-1"]}))

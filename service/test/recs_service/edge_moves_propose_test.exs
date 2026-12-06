@@ -46,7 +46,7 @@ defmodule RecsService.EdgeMovesProposeTest do
 
   test "a move to a section its successor lacks is refused", %{writer: w} do
     _ = library!(w)
-    assert {:refused, [%{rule: "cited_section_exists", rows: [%{"record" => "UC-2", "referenced" => "UC-3", "section" => "9"}]}]} =
+    assert {:refused, [%{rule: "cited_section_exists", rows: [%{"record" => "UC-2", "referenced" => "?renew2", "section" => "9"}]}]} =
              propose(w, renew_successor(), moves: [return_move(%{"sections" => ["9"]})])
   end
 

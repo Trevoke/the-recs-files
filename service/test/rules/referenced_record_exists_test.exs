@@ -6,7 +6,7 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
             [
               %{
                 rule: "referenced_record_exists",
-                rows: [%{"record" => "UC-1", "referenced" => "BR-404"}]
+                rows: [%{"record" => "?uc", "referenced" => "BR-404"}]
               }
             ]} =
              propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-404"}]}))

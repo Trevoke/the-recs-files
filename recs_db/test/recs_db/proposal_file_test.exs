@@ -38,6 +38,15 @@ defmodule RecsDb.ProposalFileTest do
            }
   end
 
+  test "each handle's title is given" do
+    assert {:ok, %{handle_titles: %{"?quote" => "Quote"}}} = ProposalFile.read("test/fixtures/define-a-quote")
+  end
+
+  test "each handle a revision file adds is given with its title" do
+    p = file("#+REVISES: TRF-7\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:END:\nThe last day.\n")
+    assert {:ok, %{handle_titles: %{"?expiry" => "Expiry date"}}} = ProposalFile.read_revision(p)
+  end
+
   test "each retired record's title is given for checking, and each heading's line" do
     assert {:ok, %{titles: titles, headings: headings}} =
              ProposalFile.read("test/fixtures/define-a-quote")

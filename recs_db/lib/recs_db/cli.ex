@@ -90,7 +90,8 @@ defmodule RecsDb.CLI do
       send_op(http, read.payload, f, Map.get(f, :dry_run, false), &revised/1,
         done: &write_back_revision(file, &1),
         file: file,
-        headings: read.headings
+        headings: read.headings,
+        handle_titles: read.handle_titles
       )
     else
       {:error, message} -> {2, message <> "\n"}
@@ -165,7 +166,7 @@ defmodule RecsDb.CLI do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
-      send_op(http, read.payload, f, dry_run, &proposed/1, done: &write_back(file, &1), file: file, headings: read.headings)
+      send_op(http, read.payload, f, dry_run, &proposed/1, done: &write_back(file, &1), file: file, headings: read.headings, handle_titles: read.handle_titles)
     else
       {:error, message} -> {2, message <> "\n"}
       {:failed, other} -> failed(other)
@@ -221,7 +222,7 @@ defmodule RecsDb.CLI do
           {:error, message} -> {1, out <> message <> "\n"}
         end
 
-      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals, Keyword.get(opts, :file), Keyword.get(opts, :headings, %{}))}
+      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals, Keyword.get(opts, :file), Keyword.get(opts, :headings, %{}), Keyword.get(opts, :handle_titles, %{}))}
       {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
       other -> failed(other)
     end
@@ -412,18 +413,29 @@ defmodule RecsDb.CLI do
   end
 
   # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  defp refused(refusals, file, headings) do
+  # UI-25: The reply that tells the record keeper why a write rule refused a change
+  defp refused(refusals, file, headings, titles) do
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->
         "  #{rule}\n" <>
           Enum.map_join(rows, "", fn row ->
-            "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(v || "none")}" end) <> "\n" <>
+            "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(titled(k, v, row, titles) || "none")}" end) <> "\n" <>
               Enum.map_join(Enum.sort(row), "", fn {_, v} ->
-                if is_binary(v) and Map.has_key?(headings, v), do: "      #{file}:#{headings[v]}\n", else: ""
+                Enum.map_join(List.wrap(v), "", fn h ->
+                  if is_binary(h) and Map.has_key?(headings, h), do: "      #{file}:#{headings[h]}\n", else: ""
+                end)
               end)
           end)
       end)
   end
+
+  defp titled(k, v, row, titles) when is_binary(v) and is_map_key(titles, v) do
+    section = if k == "record" and row["part"], do: " §#{row["part"]}", else: ""
+    "#{v}#{section}: #{titles[v]}"
+  end
+
+  defp titled(_k, v, _row, titles) when is_list(v), do: Enum.map(v, &titled(nil, &1, %{}, titles))
+  defp titled(_k, v, _row, _titles), do: v
 
   defp malformed(problems) do
     "The change is malformed:\n" <> Enum.map_join(problems, "", &"  #{&1["at"]}: #{&1["problem"]}\n")

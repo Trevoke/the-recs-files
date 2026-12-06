@@ -18,13 +18,13 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
 
   test "the one where the cited record is in another proposal", %{writer: w} do
     {:ok, _} = propose(w, draft("BR", "?quote"), title: "Ola's")
-    assert [%{"record" => "UC-1", "part" => "3", "cited" => "BR-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
+    assert [%{"record" => "?uc", "part" => "3", "cited" => "BR-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
              rule_rows_of(propose(w, uc_citing("BR-1")))
   end
 
   test "the one where the called use case is in another proposal", %{writer: w} do
     {:ok, _} = propose(w, draft("UC", "?pay"), title: "Ola's")
-    assert [%{"record" => "UC-2", "part" => "3", "rel" => "CALLS", "cited" => "UC-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
+    assert [%{"record" => "?uc", "part" => "3", "rel" => "CALLS", "cited" => "UC-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
              rule_rows_of(propose(w, uc_citing("UC-1", "CALLS")))
   end
 

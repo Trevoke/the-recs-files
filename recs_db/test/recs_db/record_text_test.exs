@@ -286,7 +286,7 @@ defmodule RecsDb.RecordTextTest do
              form("BR", "Rule: R.\n\n1. The one where a\nx\n\n\n")
   end
 
-  @dd "#+begin_src lean\nimport «?identifier»\n\n/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\nstructure Retirement where\n  /-- The identifier of the record to retire. -/\n  record : Identifier\n  /-- Why the proposal retires the record. -/\n  reason : String\n  /-- The reason is not empty. -/\n  v1 : reason ≠ \"\"\n#+end_src\n"
+  @dd "#+begin_src lean\n/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\nstructure Retirement where\n  /-- The identifier of the record to retire. -/\n  record : Identifier\n  /-- Why the proposal retires the record. -/\n  reason : String\n  /-- The reason is not empty. -/\n  v1 : reason ≠ \"\"\n#+end_src\n"
   @imports [%{"to" => "?identifier", "rel" => "IMPORTS"}]
 
   test "a data description's invariants are its parts, each keyed by its field" do
@@ -305,21 +305,27 @@ defmodule RecsDb.RecordTextTest do
   end
 
   test "a data description with a second block is refused at its begin line" do
-    assert {:error, 12, "a data description's text is one lean block"} =
+    assert {:error, 10, "a data description's text is one lean block"} =
              form("DD", @dd <> "#+begin_src lean\n#+end_src\n", @imports)
   end
 
-  test "imports that do not name the records its IMPORTS edges name are refused at the block's begin line" do
-    assert {:error, 0, "the imports and the IMPORTS edges do not name the same records"} =
-             form("DD", @dd, [])
+  # IO-62: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "an import line in the block is refused at its line" do
+    with_import = String.replace(@dd, "#+begin_src lean\n", "#+begin_src lean\nimport «DD-5»\n")
+
+    assert {:error, 1, "a data description's block holds no import line"} =
+             form("DD", with_import, @imports)
+
+    assert {:error, 2, "a data description's block holds no import line"} =
+             form("DD", "[[DD-5]]\n" <> with_import, @imports)
   end
 
   test "invariants not numbered 1, 2, 3 in order are refused at the first out of order" do
-    assert {:error, 10, "v2 is not numbered v1"} =
+    assert {:error, 8, "v2 is not numbered v1"} =
              form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
   end
 
-  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-62: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "a data description's line of citations before its block is accepted" do
     assert {:ok, %{}, [%{"key" => "v1"}]} =
              form("DD", "[[ADR-76 §Decision]]\n" <> @dd, @imports)
@@ -329,7 +335,7 @@ defmodule RecsDb.RecordTextTest do
   end
 
   test "a data description's invariant after a line of citations is refused at its own line" do
-    assert {:error, 11, "v2 is not numbered v1"} =
+    assert {:error, 9, "v2 is not numbered v1"} =
              form(
                "DD",
                "[[ADR-76 §Decision]]\n" <> String.replace(@dd, "v1 : reason", "v2 : reason"),
@@ -338,7 +344,7 @@ defmodule RecsDb.RecordTextTest do
   end
 
   test "a data description's line of citations after its block is refused at that line" do
-    assert {:error, 12, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
+    assert {:error, 10, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
              form("DD", @dd <> "[[ADR-76 §Decision]]\n", @imports)
   end
 
@@ -355,13 +361,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", "[[ADR-76 §Decision]],[[IO-58]]\n" <> @dd, @imports)
   end
 
-  test "a data description's import line is read as the citation of one IMPORTS edge, a line of citations or none" do
-    two = String.replace(@dd, "import «?identifier»\n", "import «?identifier»\nimport «DD-5»\n")
-    both = @imports ++ [%{"to" => "DD-5", "rel" => "IMPORTS"}]
-
-    assert {:ok, %{}, [_]} = form("DD", "[[IO-58]]\n" <> two, both)
-
-    assert {:error, 1, "the imports and the IMPORTS edges do not name the same records"} =
-             form("DD", "[[IO-58]]\n" <> two, @imports)
+  test "a data description's line of citations holds its IMPORTS edges, handles among them" do
+    assert {:ok, %{}, [%{"key" => "v1"}]} = form("DD", "[[ADR-76 §Decision]], [[DD-25]], [[?identifier]]\n" <> @dd, @imports)
   end
 end
