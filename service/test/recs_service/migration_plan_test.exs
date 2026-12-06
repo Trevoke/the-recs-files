@@ -1,0 +1,101 @@
+defmodule RecsService.MigrationPlanTest do
+  use ExUnit.Case, async: true
+
+  alias RecsService.Migration
+
+  @rows %{
+    records: [
+      %{"id" => "UL-20261015-bbbb", "kind" => "UL"},
+      %{"id" => "UL-20261015-aaaa", "kind" => "UL"},
+      %{"id" => "ADR-20261015-cccc", "kind" => "ADR"},
+      %{"id" => "BC-20261202-rngh", "kind" => "BC", "title" => "Record management"}
+    ],
+    statuses: [
+      %{"id" => "UL-20261015-aaaa", "status" => "Proposed", "at" => "2026-11-28T01:00:00.000000000Z", "reason" => nil},
+      %{"id" => "UL-20261015-bbbb", "status" => "Proposed", "at" => "2026-11-28T01:00:00.000000000Z", "reason" => nil},
+      %{"id" => "UL-20261015-aaaa", "status" => "Accepted", "at" => "2026-11-28T02:00:00.000000000Z", "reason" => nil},
+      %{"id" => "UL-20261015-bbbb", "status" => "Accepted", "at" => "2026-11-28T02:00:00.000000000Z", "reason" => nil},
+      %{"id" => "ADR-20261015-cccc", "status" => "Proposed", "at" => "2026-11-28T00:00:00.000000000Z", "reason" => nil},
+      %{"id" => "ADR-20261015-cccc", "status" => "Accepted", "at" => "2026-11-28T00:30:00.000000000Z", "reason" => nil},
+      %{"id" => "ADR-20261015-cccc", "status" => "Retired", "at" => "2026-11-28T03:00:00.000000000Z", "reason" => "Gone."},
+      %{"id" => "BC-20261202-rngh", "status" => "Proposed", "at" => "2026-11-28T00:00:00.000000000Z", "reason" => nil},
+      %{"id" => "BC-20261202-rngh", "status" => "Accepted", "at" => "2026-11-28T00:30:00.000000000Z", "reason" => nil}
+    ],
+    belongs: []
+  }
+
+  @grouping [%{"heading" => "Record management", "term" => "UL-20261015-aaaa"}, %{"heading" => "Record management", "term" => "UL-20261015-bbbb"}]
+  @titles %{"2026-11-28T00:00:00.000000000Z" => "First", "2026-11-28T01:00:00.000000000Z" => "Two terms", "2026-11-28T03:00:00.000000000Z" => "Retire it"}
+
+  test "records are numbered within each kind in the order of their old identifiers" do
+    {:ok, plan} = Migration.plan(@rows, @grouping, @titles, %{})
+    assert plan.numbers == %{"UL-20261015-aaaa" => "UL-1", "UL-20261015-bbbb" => "UL-2", "ADR-20261015-cccc" => "ADR-1", "BC-20261202-rngh" => "BC-1"}
+  end
+
+  test "each group proposed at one version and accepted whole is a proposal, numbered in the order of its versions; a direct retirement is one too" do
+    {:ok, plan} = Migration.plan(@rows, @grouping, @titles, %{})
+
+    assert [
+             %{id: "TRF-1", title: "First", made_at: "2026-11-28T00:00:00.000000000Z", agreed_at: "2026-11-28T00:30:00.000000000Z", records: ["ADR-1", "BC-1"], retires: []},
+             %{id: "TRF-2", title: "Two terms", records: ["UL-1", "UL-2"]},
+             %{id: "TRF-3", title: "Retire it", made_at: "2026-11-28T03:00:00.000000000Z", agreed_at: "2026-11-28T03:00:00.000000000Z", records: [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}]}
+           ] = plan.proposals
+  end
+
+  test "a group not accepted whole at one version stops the plan" do
+    statuses = Enum.map(@rows.statuses, fn
+      %{"id" => "UL-20261015-bbbb", "status" => "Accepted"} = s -> %{s | "at" => "2026-11-28T02:30:00.000000000Z"}
+      s -> s
+    end)
+
+    assert {:stop, [%{problem: :not_accepted_whole, at: "2026-11-28T01:00:00.000000000Z"}]} =
+             Migration.plan(%{@rows | statuses: statuses}, @grouping, @titles, %{})
+  end
+
+  test "a proposal with no agreed title stops the plan" do
+    assert {:stop, [%{problem: :no_title, at: "2026-11-28T03:00:00.000000000Z"}]} =
+             Migration.plan(@rows, @grouping, Map.delete(@titles, "2026-11-28T03:00:00.000000000Z"), %{})
+  end
+
+  test "each standing term with no bounded context is linked, from the grouping or as placed; sequences end at each kind's count" do
+    {:ok, plan} = Migration.plan(@rows, [hd(@grouping)], @titles, %{"UL-20261015-bbbb" => "Record management"})
+    assert plan.links == [%{"term" => "UL-1", "bc" => "BC-1"}, %{"term" => "UL-2", "bc" => "BC-1"}]
+    assert plan.sequences == %{"ADR" => 1, "BC" => 1, "UL" => 2, "TRF" => 3}
+  end
+
+  test "repointing replaces each mapped old identifier and leaves any other" do
+    assert "UL-1 and BR-20261202-zz9q" == Migration.repoint("UL-20261015-aaaa and BR-20261202-zz9q", %{"UL-20261015-aaaa" => "UL-1"})
+  end
+
+  @edit_rows %{
+    records: [%{"id" => "UL-20261015-aaaa", "kind" => "UL"}, %{"id" => "UL-20261015-bbbb", "kind" => "UL"}, %{"id" => "UL-20261015-cccc", "kind" => "UL"}],
+    statuses: [
+      %{"id" => "UL-20261015-aaaa", "status" => "Accepted", "at" => "2026-11-28T01:00:00.000000000Z", "reason" => nil},
+      %{"id" => "UL-20261015-aaaa", "status" => "Superseded", "at" => "2026-11-28T02:00:00.000000000Z", "reason" => nil},
+      %{"id" => "UL-20261015-bbbb", "status" => "Accepted", "at" => "2026-11-28T02:00:00.000000000Z", "reason" => nil},
+      %{"id" => "UL-20261015-cccc", "status" => "Accepted", "at" => "2026-11-28T01:00:00.000000000Z", "reason" => nil}
+    ],
+    supersedes: [%{"new" => "UL-20261015-bbbb", "old" => "UL-20261015-aaaa"}]
+  }
+  @edit_numbers %{"UL-20261015-aaaa" => "UL-1", "UL-20261015-bbbb" => "UL-2", "UL-20261015-cccc" => "UL-3"}
+
+  test "an edit-list entry whose record no longer stands is left out, naming the record's standing successors" do
+    e = %{"record" => "UL-20261015-aaaa", "action" => "drop", "rel" => "USES", "to" => "UL-20261015-cccc", "sections" => [], "from" => nil}
+    assert %{edits: [], left_out: [%{entry: 0, record: "UL-1", status: "Superseded", successors: ["UL-2"]}], retargeted: [], problems: []} =
+             Migration.edit_list([e], @edit_rows, @edit_numbers)
+  end
+
+  test "an add from a standing record to one superseded since points at its standing successor, renumbered, its text repointed" do
+    e = %{"record" => "UL-20261015-cccc", "action" => "add", "rel" => "USES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil,
+          "text" => [%{"old" => "A UL-20261015-aaaa.", "new" => "A UL-20261015-bbbb."}]}
+    assert %{edits: [%{"entry" => 0, "record" => "UL-3", "to" => "UL-2", "text" => [%{"old" => "A UL-1.", "new" => "A UL-2."}]}],
+             retargeted: [%{entry: 0, record: "UL-3", from: "UL-1", to: "UL-2"}], left_out: [], problems: []} =
+             Migration.edit_list([e], @edit_rows, @edit_numbers)
+  end
+
+  test "an add that points at a record with no one standing successor stops the plan" do
+    rows = %{@edit_rows | supersedes: []}
+    e = %{"record" => "UL-20261015-cccc", "action" => "add", "rel" => "USES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil}
+    assert %{problems: [%{problem: :no_single_successor, entry: 0, to: "UL-1", successors: []}]} = Migration.edit_list([e], rows, @edit_numbers)
+  end
+end
