@@ -7,7 +7,7 @@ defmodule Mix.Tasks.Recs.Migrate do
 
   @repo Path.expand("../../../..", __DIR__)
 
-  @switches [store: :string, docs: :string, titles: :string, edits: :string, pairs: :string, draft_titles: :string, draft_unedged: :string, unedged: :string]
+  @switches [store: :string, docs: :string, titles: :string, edits: :string, pairs: :string, draft_titles: :string, draft_unedged: :string, unedged: :string, moves: :string]
 
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
 
@@ -51,16 +51,16 @@ defmodule Mix.Tasks.Recs.Migrate do
 
         {:error, {:ok, out}} ->
           unless Keyword.has_key?(opts, :titles), do: Mix.raise("--titles (or --draft-titles) is required")
-          for key <- [:titles, :edits, :unedged], path = opts[key], not File.regular?(path), do: Mix.raise("--#{key}: #{path} does not exist")
+          for key <- [:titles, :edits, :unedged, :moves], path = opts[key], not File.regular?(path), do: Mix.raise("--#{key}: #{path} does not exist")
           {:draft_unedged, out}
 
         {:error, :error} ->
           for key <- [:titles, :pairs], not Keyword.has_key?(opts, key), do: Mix.raise("--#{key} (or --draft-titles) is required")
-          for key <- [:titles, :edits, :unedged], path = opts[key], not File.regular?(path), do: Mix.raise("--#{key}: #{path} does not exist")
+          for key <- [:titles, :edits, :unedged, :moves], path = opts[key], not File.regular?(path), do: Mix.raise("--#{key}: #{path} does not exist")
           :migrate
       end
 
-    %{store: store, ul: ul, mode: mode, titles: opts[:titles], edits: opts[:edits], pairs: opts[:pairs], unedged: opts[:unedged]}
+    %{store: store, ul: ul, mode: mode, titles: opts[:titles], edits: opts[:edits], pairs: opts[:pairs], unedged: opts[:unedged], moves: opts[:moves]}
   end
 
   defp grouping(path) do
@@ -160,15 +160,17 @@ defmodule Mix.Tasks.Recs.Migrate do
   defp migrate(conn, rows, grouping, opts) do
     edits = if opts.edits, do: opts.edits |> File.read!() |> JSON.decode!(), else: []
     resolutions = if opts.unedged, do: opts.unedged |> File.read!() |> JSON.decode!(), else: []
+    moves = if opts.moves, do: opts.moves |> File.read!() |> JSON.decode!(), else: []
     titles = titles(opts.titles)
 
-    case Migration.plan(rows, grouping, titles, %{}, edits, resolutions) do
+    case Migration.plan(rows, grouping, titles, %{}, edits, resolutions, moves) do
       {:stop, problems} ->
         stop(problems, lookup(rows, %{}), edits)
 
       {:ok, plan} ->
         names = lookup(rows, plan.numbers)
         report_edits(plan, edits, names)
+        if opts.moves, do: Mix.shell().info("moving #{plan.proposals |> Enum.map(&length(&1.moves)) |> Enum.sum()} edges")
 
         case Migration.run(conn, plan) do
           {:ok, counts} ->
@@ -179,6 +181,9 @@ defmodule Mix.Tasks.Recs.Migrate do
             stop(problems, names, edits)
 
           {:stop, {:unedged, problems}} ->
+            stop(problems, names, edits)
+
+          {:stop, {:moves, problems}} ->
             stop(problems, names, edits)
 
           {:stop, reason} ->
@@ -240,8 +245,16 @@ defmodule Mix.Tasks.Recs.Migrate do
 
   defp describe(%{problem: problem} = p, names, edits) do
     {entry, rest} = Map.pop(p, :entry)
+    {move, rest} = Map.pop(rest, :move)
     rest = rest |> Map.delete(:problem) |> Enum.sort()
-    head = if entry, do: "entry #{entry} #{entry(edits, entry, names)}: ", else: ""
+
+    head =
+      cond do
+        entry -> "entry #{entry} #{entry(edits, entry, names)}: "
+        move -> "move #{move}: "
+        true -> ""
+      end
+
     tail = if rest == [], do: "", else: ": " <> Enum.map_join(rest, "; ", fn {k, v} -> "#{words(k)} #{value(v, names)}" end)
     head <> words(problem) <> tail
   end

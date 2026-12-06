@@ -40,6 +40,41 @@ defmodule RecsService.MigrationStore do
 
   def grow_unedged!(conn), do: {:ok, _} = Relate.query(conn, @grown)
 
+  @moved """
+  CREATE (dddd:Record:ADR {id: 'ADR-20261015-dddd', kind: 'ADR', title: 'Decide', text: 'Decides.', recorded_at: datetime('2026-11-28T04:00:00.000000000Z')})
+  CREATE (ffff:Record:ADR {id: 'ADR-20261015-ffff', kind: 'ADR', title: 'Rest', text: 'Intro.\nCites `ADR-20261015-dddd §Decision` here.\n', recorded_at: datetime('2026-11-28T04:00:00.000000000Z')})
+  CREATE (eeee:Record:ADR {id: 'ADR-20261128-eeee', kind: 'ADR', title: 'Decide again', text: 'Decides again.', recorded_at: datetime('2026-11-28T06:00:00.000000000Z')})
+  CREATE (ffff)-[:HAS_PART]->(part:Part:Section {kind: 'Section', key: 'Context', text: 'Cites `ADR-20261015-dddd §Decision` here.\n', order: 0})
+  CREATE (part)-[:CITES {sections: ['Decision']}]->(dddd)
+  CREATE (eeee)-[:SUPERSEDES {sections: []}]->(dddd)
+  CREATE (dddd)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T04:00:00.000000000Z')})
+  CREATE (ffff)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T04:00:00.000000000Z')})
+  CREATE (dddd)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T05:00:00.000000000Z')})
+  CREATE (ffff)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T05:00:00.000000000Z')})
+  CREATE (eeee)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T06:00:00.000000000Z')})
+  CREATE (eeee)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T07:00:00.000000000Z')})
+  CREATE (dddd)-[:STATUS_CHANGE]->(:StatusChange {status: 'Superseded', at: datetime('2026-11-28T07:00:00.000000000Z')})
+  """
+
+  def grow_moved!(conn), do: {:ok, _} = Relate.query(conn, @moved)
+
+  @moved_twice """
+  MATCH (ffff:Record {id: 'ADR-20261015-ffff'})-[:HAS_PART]->(part:Part {key: 'Context'}), (eeee:Record {id: 'ADR-20261128-eeee'})
+  CREATE (hhhh:Record:ADR {id: 'ADR-20261015-hhhh', kind: 'ADR', title: 'Decide other', text: 'Decides other.', recorded_at: datetime('2026-11-28T04:00:00.000000000Z')})
+  CREATE (iiii:Record:ADR {id: 'ADR-20261128-iiii', kind: 'ADR', title: 'Decide other again', text: 'Decides other again.', recorded_at: datetime('2026-11-28T06:30:00.000000000Z')})
+  SET ffff.text = 'Intro.\nCites `ADR-20261015-dddd §Decision` and `ADR-20261015-hhhh §Decision` here.\n',
+      part.text = 'Cites `ADR-20261015-dddd §Decision` and `ADR-20261015-hhhh §Decision` here.\n'
+  CREATE (part)-[:CITES {sections: ['Decision']}]->(hhhh)
+  CREATE (iiii)-[:SUPERSEDES {sections: []}]->(hhhh)
+  CREATE (hhhh)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T04:00:00.000000000Z')})
+  CREATE (hhhh)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T05:00:00.000000000Z')})
+  CREATE (iiii)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T06:30:00.000000000Z')})
+  CREATE (iiii)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T06:45:00.000000000Z')})
+  CREATE (hhhh)-[:STATUS_CHANGE]->(:StatusChange {status: 'Superseded', at: datetime('2026-11-28T06:45:00.000000000Z')})
+  """
+
+  def grow_moved_twice!(conn), do: {:ok, _} = Relate.query(conn, @moved_twice)
+
   def with_store(store, fun) do
     port = RecsService.RelateCase.free_port()
     {:ok, relate} = RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil)

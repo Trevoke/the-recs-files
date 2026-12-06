@@ -159,6 +159,62 @@ defmodule RecsService.MigrationPlanTest do
     assert [a1, a2, a3] == [t.(1), t.(2), t.(3)]
   end
 
+  @moved_rows %{
+    records: @rows.records ++ for(id <- ~w(ADR-20261015-dddd ADR-20261015-ffff ADR-20261128-eeee ADR-20261015-gggg), do: %{"id" => id, "kind" => "ADR"}),
+    statuses:
+      @rows.statuses ++
+        [
+          %{"id" => "ADR-20261015-dddd", "status" => "Proposed", "at" => "2026-11-28T04:00:00.000000000Z", "reason" => nil},
+          %{"id" => "ADR-20261015-ffff", "status" => "Proposed", "at" => "2026-11-28T04:00:00.000000000Z", "reason" => nil},
+          %{"id" => "ADR-20261015-dddd", "status" => "Accepted", "at" => "2026-11-28T05:00:00.000000000Z", "reason" => nil},
+          %{"id" => "ADR-20261015-ffff", "status" => "Accepted", "at" => "2026-11-28T05:00:00.000000000Z", "reason" => nil},
+          %{"id" => "ADR-20261128-eeee", "status" => "Proposed", "at" => "2026-11-28T06:00:00.000000000Z", "reason" => nil},
+          %{"id" => "ADR-20261128-eeee", "status" => "Accepted", "at" => "2026-11-28T07:00:00.000000000Z", "reason" => nil},
+          %{"id" => "ADR-20261015-dddd", "status" => "Superseded", "at" => "2026-11-28T07:00:00.000000000Z", "reason" => nil}
+        ],
+    belongs: [],
+    supersedes: [%{"new" => "ADR-20261128-eeee", "old" => "ADR-20261015-dddd"}]
+  }
+  @moved_titles Map.merge(@titles, %{"2026-11-28T04:00:00.000000000Z" => "Rest", "2026-11-28T06:00:00.000000000Z" => "Move"})
+  @move %{
+    "record" => "ADR-20261015-ffff",
+    "part" => "Context",
+    "rel" => "CITES",
+    "from" => %{"to" => "ADR-20261015-dddd", "sections" => ["Decision"]},
+    "to" => %{"to" => "ADR-20261128-eeee", "sections" => ["Decision"]}
+  }
+
+  defp moved(moves), do: Migration.plan(@moved_rows, @grouping, @moved_titles, %{}, [], [], moves)
+
+  test "each move is held by the past proposal whose record it moves to, in the new identifiers" do
+    {:ok, plan} = moved([@move])
+
+    assert [%{id: "TRF-5", records: ["ADR-5"], moves: [held]}] = Enum.filter(plan.proposals, &(&1.moves != []))
+
+    assert held == %{
+             "record" => "ADR-3",
+             "rel" => "CITES",
+             "from" => "Context",
+             "to" => "ADR-2",
+             "edge_sections" => ["Decision"],
+             "successor" => "ADR-5",
+             "sections" => ["Decision"]
+           }
+  end
+
+  test "a move to a record no past proposal holds, or that does not supersede the record the edge names, stops the plan" do
+    no_supersede = put_in(@move, ["to", "to"], "ADR-20261015-cccc")
+    no_proposal = put_in(@move, ["to", "to"], "ADR-20261015-gggg")
+    unknown = put_in(@move, ["to", "to"], "ADR-20261015-zzzz")
+
+    assert {:stop, [%{move: 0, problem: :does_not_supersede}, %{move: 1, problem: :no_proposal}, %{move: 2, problem: :unknown_record}]} =
+             moved([no_supersede, no_proposal, unknown])
+  end
+
+  test "an edge moved twice stops the plan" do
+    assert {:stop, [%{move: 1, problem: :moved_twice}]} = moved([@move, @move])
+  end
+
   @numbers %{"UC-20261205-h9yd" => "UC-7", "BR-20261203-8rrx" => "BR-3", "ADR-20261205-fpbt" => "ADR-12"}
   defp cite(text, edges \\ ["UC-20261205-h9yd", "BR-20261203-8rrx", "ADR-20261205-fpbt"]), do: Migration.cite_as_edges(text, edges, @numbers)
 

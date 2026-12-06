@@ -82,7 +82,9 @@ defmodule RecsService.Migration do
   end
 
   # ADR-20261205-w0s5 §Decision
-  def plan(rows, grouping, titles, placed, edits \\ [], resolutions \\ []) do
+  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # DD-20261205-4a3p §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  def plan(rows, grouping, titles, placed, edits \\ [], resolutions \\ [], moves \\ []) do
     numbers = numbers(rows.records)
     by_record = Enum.group_by(rows.statuses, & &1["id"])
     latest = Map.new(by_record, fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
@@ -98,7 +100,9 @@ defmodule RecsService.Migration do
       entries
       |> Enum.sort_by(& &1.made_at)
       |> Enum.with_index(1)
-      |> Enum.map(fn {e, n} -> Map.merge(e, %{id: "TRF-#{n}", title: titles[e.made_at]}) end)
+      |> Enum.map(fn {e, n} -> Map.merge(e, %{id: "TRF-#{n}", title: titles[e.made_at], moves: []}) end)
+
+    {proposals, move_problems} = hold_moves(proposals, moves, rows, numbers)
 
     title_problems = for p <- proposals, p.title in [nil, ""], do: %{problem: :no_title, at: p.made_at}
 
@@ -111,7 +115,7 @@ defmodule RecsService.Migration do
 
     edit_list = edit_list(edits, rows, numbers)
 
-    case group_problems ++ title_problems ++ link_problems ++ edit_list.problems do
+    case group_problems ++ title_problems ++ link_problems ++ edit_list.problems ++ move_problems do
       [] ->
         {:ok, %{numbers: numbers, proposals: proposals, links: links, sequences: sequences,
                 edits: edit_list.edits, left_out: edit_list.left_out, retargeted: edit_list.retargeted,
@@ -120,6 +124,47 @@ defmodule RecsService.Migration do
       problems ->
         {:stop, problems}
     end
+  end
+
+  defp hold_moves(proposals, moves, rows, numbers) do
+    supersedes = MapSet.new(Map.get(rows, :supersedes, []), &{&1["new"], &1["old"]})
+
+    {held, problems, _seen} =
+      moves
+      |> Enum.with_index()
+      |> Enum.reduce({%{}, [], MapSet.new()}, fn {m, i}, {held, problems, seen} ->
+        named = m["from"]["to"]
+        successor = m["to"]["to"]
+        key = {m["record"], m["rel"], m["part"], named, Enum.sort(m["from"]["sections"])}
+        proposal = Enum.find(proposals, &(numbers[successor] in &1.records))
+
+        problem =
+          cond do
+            Enum.any?([m["record"], named, successor], &(not Map.has_key?(numbers, &1))) -> :unknown_record
+            proposal == nil -> :no_proposal
+            not MapSet.member?(supersedes, {successor, named}) -> :does_not_supersede
+            MapSet.member?(seen, key) -> :moved_twice
+            true -> nil
+          end
+
+        if problem do
+          {held, problems ++ [%{move: i, problem: problem}], seen}
+        else
+          move = %{
+            "record" => numbers[m["record"]],
+            "rel" => m["rel"],
+            "from" => m["part"],
+            "to" => numbers[named],
+            "edge_sections" => m["from"]["sections"],
+            "successor" => numbers[successor],
+            "sections" => m["to"]["sections"]
+          }
+
+          {Map.update(held, proposal.id, [move], &(&1 ++ [move])), problems, MapSet.put(seen, key)}
+        end
+      end)
+
+    {Enum.map(proposals, &Map.put(&1, :moves, Map.get(held, &1.id, []))), problems}
   end
 
   # ADR-20261205-w0s5 §Decision, §Consequences
@@ -358,6 +403,8 @@ defmodule RecsService.Migration do
         %{ps: Enum.map(plan.proposals, &%{"id" => &1.id, "records" => &1.records})}
       )
 
+      make_moves(tx, plan.proposals)
+
       Relate.query!(
         tx,
         """
@@ -392,6 +439,36 @@ defmodule RecsService.Migration do
       {:error, :already_migrated} -> {:stop, :already_migrated}
       {:error, other} -> {:stop, other}
     end
+  end
+
+  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-20261205-70qm §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  defp make_moves(tx, proposals) do
+    held = for %{moves: [_ | _]} = p <- proposals, do: p
+
+    for p <- held, do: RecsService.Proposals.Moves.hold(tx, p.id, Enum.map(p.moves, &held/1), 0)
+
+    unmatched =
+      held
+      |> Enum.sort_by(& &1.agreed_at)
+      |> Enum.flat_map(fn p ->
+        p.moves
+        |> Enum.with_index()
+        |> Enum.flat_map(fn {m, order} ->
+          for _ <- RecsService.Proposals.Moves.make(tx, m, order, p.agreed_at), do: %{proposal: p.id, move: order, problem: :edge_not_found}
+        end)
+      end)
+
+    if unmatched != [], do: Relate.rollback(tx, {:moves, unmatched})
+  end
+
+  defp held(m) do
+    %{
+      "record" => m["record"],
+      "edge" => %{"rel" => m["rel"], "from" => m["from"], "to" => m["to"], "sections" => m["edge_sections"]},
+      "successor" => m["successor"],
+      "sections" => m["sections"]
+    }
   end
 
   @identifier_props ["id", "former_id"]

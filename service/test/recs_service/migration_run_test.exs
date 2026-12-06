@@ -183,4 +183,104 @@ defmodule RecsService.MigrationRunTest do
     seed!(c)
     assert {:stop, {:unedged, [%{problem: :successor_out_of_category, record: "UC-1", successor: "BC-1"}]}} = Migration.run(c, plan_with(c, [%{resolution() | "successor" => "BC-1"}]))
   end
+
+  @moved_titles Map.merge(@titles, %{"2026-11-28T06:00:00.000000000Z" => "Move"})
+  @move %{
+    "record" => "ADR-20261015-ffff",
+    "part" => "Context",
+    "rel" => "CITES",
+    "from" => %{"to" => "ADR-20261015-dddd", "sections" => ["Decision"]},
+    "to" => %{"to" => "ADR-20261128-eeee", "sections" => ["Decision"]}
+  }
+
+  defp migrate_moved!(c) do
+    seed!(c)
+    RecsService.MigrationStore.grow_moved!(c)
+    {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @moved_titles, %{}, [], [], [@move])
+    {:ok, _} = Migration.run(c, plan)
+  end
+
+  test "the edge is moved at the version that accepted its proposal, with its node", %{conn: c} do
+    migrate_moved!(c)
+    assert [%{"to" => "ADR-4", "sections" => ["Decision"], "from" => "Context"}] = Reads.cites(c, "ADR-3")
+    assert {:ok, %{record: %{"text" => "Intro.\nCites [[ADR-4 §Decision]] here.\n"}}} = Reads.show(c, "ADR-3")
+
+    assert {:ok, %{"history" => [%{"at" => agreed}]}} = Reads.proposal(c, "TRF-5")
+    assert [%{"at" => at}] = rows!(c, "MATCH (:Record {id: 'ADR-3'})-[:EDGE_MOVE]->(m:EdgeMove) RETURN toString(m.at) AS at")
+    assert RecsService.Stamp.nine(at) == agreed
+    assert agreed == "2026-11-28T07:00:00.000000000Z"
+  end
+
+  test "the past proposal holds the move", %{conn: c} do
+    migrate_moved!(c)
+
+    assert {:ok, %{"moves" => [%{"record" => "ADR-3", "rel" => "CITES", "from" => "Context", "to" => "ADR-2", "edge_sections" => ["Decision"], "successor" => "ADR-4", "sections" => ["Decision"]}]}} =
+             Reads.proposal(c, "TRF-5")
+  end
+
+  test "read as of before that version, the edge names the record it named", %{conn: c} do
+    migrate_moved!(c)
+    assert [%{"to" => "ADR-2"}] = Reads.cites(c, "ADR-3", as_of: "2026-11-28T06:00:00.000000000Z")
+  end
+
+  test "an edge a move names that the record does not hold, as the move names it, stops the migration, and nothing is written", %{conn: c} do
+    seed!(c)
+    RecsService.MigrationStore.grow_moved!(c)
+    {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @moved_titles, %{}, [], [], [put_in(@move, ["from", "sections"], ["Consequences"])])
+    assert {:stop, {:moves, [%{move: 0, problem: :edge_not_found}]}} = Migration.run(c, plan)
+    assert [%{"n" => 0}] = rows!(c, "MATCH (p:Proposal) RETURN count(p) AS n")
+  end
+
+  test "read as of before the version that accepted the proposal, the record shows its old text and edge; as of that version, the new", %{conn: c} do
+    migrate_moved!(c)
+    assert {:ok, %{record: %{"text" => "Intro.\nCites [[ADR-2 §Decision]] here.\n"}}} = Reads.show(c, "ADR-3", as_of: "2026-11-28T06:59:59.999999999Z")
+    assert [%{"to" => "ADR-2"}] = Reads.cites(c, "ADR-3", as_of: "2026-11-28T06:59:59.999999999Z")
+    assert {:ok, %{record: %{"text" => "Intro.\nCites [[ADR-4 §Decision]] here.\n"}}} = Reads.show(c, "ADR-3", as_of: "2026-11-28T07:00:00.000000000Z")
+    assert [%{"to" => "ADR-4"}] = Reads.cites(c, "ADR-3", as_of: "2026-11-28T07:00:00.000000000Z")
+  end
+
+  defp move_of(record, named, successor, sections),
+    do: %{"record" => record, "part" => "Context", "rel" => "CITES", "from" => %{"to" => named, "sections" => ["Decision"]}, "to" => %{"to" => successor, "sections" => sections}}
+
+  defp twice_titles, do: Map.put(@moved_titles, "2026-11-28T06:30:00.000000000Z", "Move again")
+
+  test "two proposals on one record, agreed in the opposite order to their making, are undone latest version first", %{conn: c} do
+    seed!(c)
+    RecsService.MigrationStore.grow_moved!(c)
+    RecsService.MigrationStore.grow_moved_twice!(c)
+
+    moves = [
+      move_of("ADR-20261015-ffff", "ADR-20261015-dddd", "ADR-20261128-eeee", []),
+      move_of("ADR-20261015-ffff", "ADR-20261015-hhhh", "ADR-20261128-iiii", [])
+    ]
+
+    {:ok, plan} = Migration.plan(Migration.read(c), @grouping, twice_titles(), %{}, [], [], moves)
+    assert {:ok, _} = Migration.run(c, plan)
+    prefix = "Intro.\nCites "
+    assert {:ok, %{record: %{"text" => now}}} = Reads.show(c, "ADR-3")
+    assert now == prefix <> "[[ADR-5]] and [[ADR-6]] here.\n"
+    assert {:ok, %{record: %{"text" => between}}} = Reads.show(c, "ADR-3", as_of: "2026-11-28T06:50:00.000000000Z")
+    assert between == prefix <> "[[ADR-2 §Decision]] and [[ADR-6]] here.\n"
+    assert {:ok, %{record: %{"text" => before}}} = Reads.show(c, "ADR-3", as_of: "2026-11-28T06:40:00.000000000Z")
+    assert before == prefix <> "[[ADR-2 §Decision]] and [[ADR-4 §Decision]] here.\n"
+  end
+
+  test "two moves on one record in one proposal are undone, and a read before the agreement gives the original text", %{conn: c} do
+    seed!(c)
+    RecsService.MigrationStore.grow_moved!(c)
+    RecsService.MigrationStore.grow_moved_twice!(c)
+    rows!(c, "MATCH (e:Record {id: 'ADR-20261128-eeee'}), (h:Record {id: 'ADR-20261015-hhhh'}) CREATE (e)-[:SUPERSEDES {sections: []}]->(h)")
+
+    moves = [
+      move_of("ADR-20261015-ffff", "ADR-20261015-dddd", "ADR-20261128-eeee", []),
+      move_of("ADR-20261015-ffff", "ADR-20261015-hhhh", "ADR-20261128-eeee", ["Decision"])
+    ]
+
+    {:ok, plan} = Migration.plan(Migration.read(c), @grouping, twice_titles(), %{}, [], [], moves)
+    assert {:ok, _} = Migration.run(c, plan)
+    assert {:ok, %{record: %{"text" => now}}} = Reads.show(c, "ADR-3")
+    assert now == "Intro.\nCites [[ADR-5]] and [[ADR-5 §Decision]] here.\n"
+    assert {:ok, %{record: %{"text" => before}}} = Reads.show(c, "ADR-3", as_of: "2026-11-28T06:59:00.000000000Z")
+    assert before == "Intro.\nCites [[ADR-2 §Decision]] and [[ADR-4 §Decision]] here.\n"
+  end
 end

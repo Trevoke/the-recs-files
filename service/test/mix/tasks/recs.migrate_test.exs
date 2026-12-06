@@ -207,4 +207,68 @@ defmodule Mix.Tasks.Recs.MigrateTest do
     assert out =~ "unmatched: id IO-1: First; offset 16; record UC-1: Reach a thing\n"
     assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 0
   end
+
+  defp moved_titles(dir) do
+    path = Path.join(dir, "titles.tsv")
+
+    File.write!(path, """
+    2026-11-28T00:00:00.000000000Z\tName Record management
+    2026-11-28T01:00:00.000000000Z\tDefine a term
+    2026-11-28T03:00:00.000000000Z\tRetire the old decision
+    2026-11-28T04:00:00.000000000Z\tRest
+    2026-11-28T06:00:00.000000000Z\tMove
+    """)
+
+    path
+  end
+
+  @move %{
+    "record" => "ADR-20261015-ffff",
+    "part" => "Context",
+    "rel" => "CITES",
+    "from" => %{"to" => "ADR-20261015-dddd", "sections" => ["Decision"]},
+    "to" => %{"to" => "ADR-20261128-eeee", "sections" => ["Decision"]}
+  }
+
+  defp moving(store), do: with_store(store, fn conn -> seed!(conn); grow_moved!(conn) end)
+
+  test "--moves migrates the store, prints the edges it moves and moves them", %{store: store, docs: docs, dir: dir} do
+    moving(store)
+    file = Path.join(dir, "moves.json")
+    File.write!(file, JSON.encode!([@move]))
+
+    out =
+      capture_io(fn ->
+        Mix.Tasks.Recs.Migrate.run(["--store", store, "--docs", docs, "--titles", moved_titles(dir), "--pairs", Path.join(dir, "p"), "--moves", file])
+      end)
+
+    assert out =~ "moving 1 edges\n"
+    assert count(store, "MATCH (:Record {id: 'ADR-3'})-[:EDGE_MOVE]->(:EdgeMove) RETURN count(*) AS n") == 1
+    assert count(store, "MATCH (:Record {id: 'ADR-3'})-[:HAS_PART]->(:Part)-[:CITES]->(:Record {id: 'ADR-4'}) RETURN count(*) AS n") == 1
+  end
+
+  test "without --moves no edge moves", %{store: store, docs: docs, dir: dir} do
+    moving(store)
+
+    out = capture_io(fn -> Mix.Tasks.Recs.Migrate.run(["--store", store, "--docs", docs, "--titles", moved_titles(dir), "--pairs", Path.join(dir, "p")]) end)
+
+    refute out =~ "moving"
+    assert count(store, "MATCH (:EdgeMove) RETURN count(*) AS n") == 0
+  end
+
+  test "a move the plan stops on is printed with its index", %{store: store, docs: docs, dir: dir} do
+    moving(store)
+    file = Path.join(dir, "moves.json")
+    File.write!(file, JSON.encode!([@move, @move]))
+
+    out =
+      capture_io(fn ->
+        assert_raise Mix.Error, ~r/stops before writing/, fn ->
+          Mix.Tasks.Recs.Migrate.run(["--store", store, "--docs", docs, "--titles", moved_titles(dir), "--pairs", Path.join(dir, "p"), "--moves", file])
+        end
+      end)
+
+    assert out == "move 1: moved twice\n"
+    assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 0
+  end
 end
