@@ -1,0 +1,347 @@
+[
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 437,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 820,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 1267,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "ADR-5",
+  "offset": 1605,
+  "successor": "ADR-63",
+  "sections": []
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 2165,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "UW-9",
+  "offset": 2532,
+  "successor": "UW-9",
+  "sections": [
+   "3"
+  ]
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 2950,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 3130,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 3544,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 3657,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 3712,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 3899,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 4051,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 4108,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 4608,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 4657,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 4949,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 4998,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-15",
+  "offset": 5401,
+  "successor": "F-15",
+  "sections": []
+ },
+ {
+  "record": "F-19",
+  "id": "F-15",
+  "offset": 5450,
+  "successor": "F-15",
+  "sections": [
+   "2"
+  ]
+ },
+ {
+  "record": "F-19",
+  "id": "F-15",
+  "offset": 6518,
+  "successor": "F-15",
+  "sections": []
+ },
+ {
+  "record": "F-19",
+  "id": "F-15",
+  "offset": 6600,
+  "successor": "F-15",
+  "sections": []
+ },
+ {
+  "record": "F-19",
+  "id": "F-15",
+  "offset": 6710,
+  "successor": "F-15",
+  "sections": [
+   "2"
+  ]
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 6825,
+  "text": true
+ },
+ {
+  "record": "F-19",
+  "id": "F-18",
+  "offset": 6995,
+  "text": true
+ },
+ {
+  "record": "IO-42",
+  "id": "IO-37",
+  "offset": 73,
+  "successor": "IO-45",
+  "sections": []
+ },
+ {
+  "record": "IO-42",
+  "id": "IO-37",
+  "offset": 1087,
+  "successor": "IO-45",
+  "sections": []
+ },
+ {
+  "record": "IO-42",
+  "id": "IO-15",
+  "offset": 1609,
+  "successor": "IO-48",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-13",
+  "offset": 1240,
+  "successor": "DD-20",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-7",
+  "offset": 1377,
+  "successor": "DD-16",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-3",
+  "offset": 1462,
+  "successor": "DD-15",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-1",
+  "offset": 2304,
+  "successor": "DD-14",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "IO-30",
+  "offset": 2825,
+  "successor": "IO-47",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-13",
+  "offset": 3379,
+  "successor": "DD-20",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-7",
+  "offset": 3397,
+  "successor": "DD-16",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-3",
+  "offset": 3415,
+  "successor": "DD-15",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-1",
+  "offset": 3433,
+  "successor": "DD-14",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-8",
+  "offset": 3451,
+  "successor": "DD-17",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-11",
+  "offset": 3469,
+  "successor": "DD-18",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "IO-15",
+  "offset": 3533,
+  "successor": "IO-48",
+  "sections": []
+ },
+ {
+  "record": "IO-45",
+  "id": "DD-13",
+  "offset": 5695,
+  "successor": "DD-20",
+  "sections": []
+ },
+ {
+  "record": "IO-46",
+  "id": "IO-30",
+  "offset": 35,
+  "successor": "IO-47",
+  "sections": []
+ },
+ {
+  "record": "IO-48",
+  "id": "IO-30",
+  "offset": 47,
+  "successor": "IO-47",
+  "sections": []
+ },
+ {
+  "record": "IO-48",
+  "id": "IO-30",
+  "offset": 1929,
+  "successor": "IO-47",
+  "sections": []
+ },
+ {
+  "record": "IO-52",
+  "id": "IO-30",
+  "offset": 47,
+  "successor": "IO-47",
+  "sections": []
+ },
+ {
+  "record": "IO-52",
+  "id": "IO-15",
+  "offset": 131,
+  "successor": "IO-48",
+  "sections": []
+ },
+ {
+  "record": "IO-52",
+  "id": "IO-30",
+  "offset": 1868,
+  "successor": "IO-47",
+  "sections": []
+ },
+ {
+  "record": "IO-52",
+  "id": "IO-15",
+  "offset": 1889,
+  "successor": "IO-48",
+  "sections": []
+ },
+ {
+  "record": "UC-46",
+  "id": "BR-34",
+  "offset": 832,
+  "successor": "BR-41",
+  "sections": []
+ },
+ {
+  "record": "UC-70",
+  "id": "BR-35",
+  "offset": 1124,
+  "successor": "BR-42",
+  "sections": []
+ },
+ {
+  "record": "UC-73",
+  "id": "BR-34",
+  "offset": 2748,
+  "successor": "BR-41",
+  "sections": []
+ }
+]
