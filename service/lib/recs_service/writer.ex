@@ -40,7 +40,9 @@ defmodule RecsService.Writer do
         unmatched = Map.get(done, :unmatched, [])
         params = Map.merge(done.params, %{"stamp" => version, "version" => version})
 
-        case Rules.check(tx, state.rules, params) do
+        handles = Map.new(done.answer.ids, fn {handle, id} -> {id, handle} end)
+
+        case Rules.check(tx, state.rules, params, handles) do
           [] when unmatched != [] -> Relate.rollback(tx, {:malformed, RecsService.Proposals.Moves.unmatched(unmatched)})
           [] when dry_run -> Relate.rollback(tx, {:dry_run, version})
           [] -> Map.put(done.answer, :version, version)

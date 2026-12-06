@@ -11,7 +11,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     _ = standing!(w, draft("IO", "?date", %{"title" => "The date format"}))
     _ = standing!(w, draft("IO", "?export", Map.put(citing(["IO-1"]), "title", "The loan export")))
     successor = draft("IO", "?date2", Map.merge(citing(["IO-2"]), %{"title" => "The date format", "supersedes" => ["IO-1"]}))
-    assert [%{"record" => "IO-3", "chain" => ["IO-3", "IO-2", "IO-1"]}] = rule_rows_of(propose(w, successor))
+    assert [%{"record" => "?date2", "chain" => ["?date2", "IO-2", "IO-1"]}] = rule_rows_of(propose(w, successor))
   end
 
   # BR-28 §2: No chain of edges leads back to the record it starts from
@@ -20,7 +20,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     _ = standing!(w, draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres")))
     _ = standing!(w, draft("ADR", "?retry", Map.put(citing(["ADR-2"]), "title", "Retry from one queue")))
     successor = draft("ADR", "?db2", Map.merge(citing(["ADR-3"]), %{"title" => "Run one database", "supersedes" => ["ADR-1"]}))
-    assert [%{"record" => "ADR-4", "chain" => ["ADR-4", "ADR-3", "ADR-2", "ADR-1"]}] = rule_rows_of(propose(w, successor))
+    assert [%{"record" => "?db2", "chain" => ["?db2", "ADR-3", "ADR-2", "ADR-1"]}] = rule_rows_of(propose(w, successor))
   end
 
   # BR-28 §3: No chain of edges leads back to the record it starts from
@@ -52,7 +52,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     _ = standing!(w, draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres")))
     successor = draft("ADR", "?db2", Map.merge(citing(["ADR-2"]), %{"title" => "Run one database", "supersedes" => ["ADR-1"]}))
     move = %{"record" => "ADR-2", "edge" => %{"to" => "ADR-1", "rel" => "CITES", "sections" => [], "from" => nil}, "successor" => "?db2", "sections" => []}
-    assert [%{"record" => "ADR-3", "chain" => ["ADR-3", "ADR-2", "ADR-1"]}] = rule_rows_of(propose(w, successor, moves: [move]))
+    assert [%{"record" => "?db2", "chain" => ["?db2", "ADR-2", "ADR-1"]}] = rule_rows_of(propose(w, successor, moves: [move]))
   end
 
   # BR-28: No chain of edges leads back to the record it starts from
@@ -74,8 +74,8 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     move = fn record, to, successor -> %{"record" => record, "edge" => %{"to" => to, "rel" => "CITES", "sections" => [], "from" => nil}, "successor" => successor, "sections" => []} end
 
     assert [
-             %{"record" => "ADR-5", "chain" => ["ADR-5", "ADR-4", "ADR-6", "ADR-3", "ADR-1"]},
-             %{"record" => "ADR-6", "chain" => ["ADR-6", "ADR-3", "ADR-5", "ADR-4", "ADR-2"]}
+             %{"record" => "?s2", "chain" => ["?s2", "ADR-4", "?s3", "ADR-3", "ADR-1"]},
+             %{"record" => "?s3", "chain" => ["?s3", "ADR-3", "?s2", "ADR-4", "ADR-2"]}
            ] =
              rule_rows_of(propose(w, [s2, s3], moves: [move.("ADR-3", "ADR-1", "?s2"), move.("ADR-4", "ADR-2", "?s3")]))
   end

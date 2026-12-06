@@ -23,7 +23,7 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
             [
               %{
                 rule: "cited_section_exists",
-                rows: [%{"record" => "UC-1", "referenced" => "BR-1", "section" => "2"}]
+                rows: [%{"record" => "?uc", "referenced" => "BR-1", "section" => "2"}]
               }
             ]} =
              propose(
@@ -37,5 +37,12 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
              broken_rules(
                propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "from" => "4"}]}))
              )
+  end
+
+  test "a revision refused for a record it adds names that record by its handle", %{writer: w} do
+    {:ok, %{proposal: trf}} = propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"]}]}))
+
+    assert {:refused, [%{rule: "cited_section_exists", rows: [%{"record" => "?more", "referenced" => "BR-1", "section" => "2"}]}]} =
+             revise(w, trf, %{"records" => [draft("UC", "?more", %{"cites" => [%{"to" => "BR-1", "sections" => ["2"]}]})]})
   end
 end

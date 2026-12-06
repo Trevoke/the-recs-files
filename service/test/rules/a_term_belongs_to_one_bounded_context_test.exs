@@ -42,7 +42,7 @@ defmodule RecsService.Rules.ATermBelongsToOneBoundedContextTest do
   end
 
   test "refuses a term proposed with no bounded context", %{writer: w} do
-    assert {:refused, [%{rule: @rule, rows: [%{"record" => "UL-1"}]}]} =
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "?quote"}]}]} =
              propose(w, draft("UL", "?quote"))
   end
 
