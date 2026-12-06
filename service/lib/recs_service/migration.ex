@@ -17,6 +17,74 @@ defmodule RecsService.Migration do
   def repoint(list, numbers) when is_list(list), do: Enum.map(list, &repoint(&1, numbers))
   def repoint(other, _numbers), do: other
 
+  # ADR-20261205-w0s5 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-20261205-fpbt §Decision: A record's text cites each of its edges without the record name of the record it names
+  # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  @id "[A-Z]+-\\d{8}-[0-9a-z]{4}"
+  @token "§[^\\s,:`\\]]+"
+  @sections "(?:\\s+#{@token}(?:,\\s+#{@token})*)?"
+  @citation Regex.compile!(
+              "\\[\\[[^\\[\\]]*\\]\\[#{@id}#{@sections}(?::[^\\]]*)?\\]\\]" <>
+                "|`#{@id}#{@sections}:\\s[^`]*`" <>
+                "|`#{@id}#{@sections}`" <>
+                "|\\b#{@id}\\b(?: §[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*)?",
+              "u"
+            )
+  @named Regex.compile!("(#{@id})(#{@sections})", "u")
+
+  def cite_as_edges(text, edges, numbers) do
+    blocks = text_blocks(text)
+
+    places =
+      @citation
+      |> Regex.scan(text, return: :index)
+      |> Enum.map(fn [{at, len}] -> {at, len} end)
+      |> Enum.reject(fn {at, _} -> Enum.any?(blocks, fn {a, b} -> at >= a and at < b end) end)
+
+    {pieces, rewritten, left, cursor} =
+      Enum.reduce(places, {[], 0, [], 0}, fn {at, len}, {pieces, rewritten, left, cursor} ->
+        place = binary_part(text, at, len)
+        [_, id, sections] = Regex.run(@named, place)
+        kept = binary_part(text, cursor, at - cursor)
+
+        if id in edges do
+          {[edge(Map.fetch!(numbers, id), sections), kept | pieces], rewritten + 1, left, at + len}
+        else
+          offset = length(String.to_charlist(binary_part(text, 0, at)))
+          {[place, kept | pieces], rewritten, [%{id: id, offset: offset} | left], at + len}
+        end
+      end)
+
+    rest = binary_part(text, cursor, byte_size(text) - cursor)
+    {IO.iodata_to_binary(Enum.reverse([rest | pieces])), rewritten, Enum.reverse(left)}
+  end
+
+  defp edge(number, ""), do: "[[" <> number <> "]]"
+
+  defp edge(number, sections) do
+    kept = sections |> String.split(~r/,?\s+§/, trim: true) |> Enum.join(", §")
+    "[[" <> number <> " §" <> kept <> "]]"
+  end
+
+  defp text_blocks(text) do
+    {ranges, open, _} =
+      text
+      |> String.split("\n")
+      |> Enum.reduce({[], nil, 0}, fn line, {acc, open, at} ->
+        next = at + byte_size(line) + 1
+        lower = String.downcase(line)
+
+        cond do
+          open == nil and String.starts_with?(lower, "#+begin_") -> {acc, at, next}
+          open != nil and String.starts_with?(lower, "#+end_") -> {[{open, next} | acc], nil, next}
+          true -> {acc, open, next}
+        end
+      end)
+
+    if open, do: [{open, byte_size(text)} | ranges], else: ranges
+  end
+
   # ADR-20261205-w0s5 §Decision
   def plan(rows, grouping, titles, placed, edits \\ []) do
     numbers = numbers(rows.records)

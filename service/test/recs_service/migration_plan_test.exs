@@ -158,4 +158,37 @@ defmodule RecsService.MigrationPlanTest do
     assert {:stop, [%{at: a1}, %{at: a2}, %{at: a3}]} = Migration.plan(rows, [], %{}, %{})
     assert [a1, a2, a3] == [t.(1), t.(2), t.(3)]
   end
+
+  @numbers %{"UC-20261205-h9yd" => "UC-7", "BR-20261203-8rrx" => "BR-3", "ADR-20261205-fpbt" => "ADR-12"}
+  defp cite(text, edges \\ ["UC-20261205-h9yd", "BR-20261203-8rrx", "ADR-20261205-fpbt"]), do: Migration.cite_as_edges(text, edges, @numbers)
+
+  test "a record name in backticks becomes the edge, with its sections and no title" do
+    assert {"- 5a1: [[BR-3]]; [[UC-7 §5, §6]]\n", 2, []} =
+             cite("- 5a1: `BR-20261203-8rrx: A successor replaces only a standing record`; `UC-20261205-h9yd §5, §6: Agree to a proposal`\n")
+  end
+
+  test "a record name wrapped over two lines is one citation" do
+    assert {"as [[ADR-12]] found.", 1, []} = cite("as `ADR-20261205-fpbt: A record refers to another\nrecord by an org link to its file` found.")
+  end
+
+  test "an org link becomes the edge" do
+    assert {"as [[ADR-12]] says", 1, []} = cite("as [[./adr-x.org][ADR-20261205-fpbt: A record's text cites each of its edges without the record name of the record it names]] says")
+  end
+
+  test "a bare identifier, and one in backticks alone, become the edge" do
+    assert {"as [[UC-7 §2b]] gives; [[BR-3]]", 2, []} = cite("as UC-20261205-h9yd §2b gives; `BR-20261203-8rrx`")
+  end
+
+  test "a place inside a block is left to renumbering" do
+    text = "#+begin_src lean\nimport «BR-20261203-8rrx»\n#+end_src\n"
+    assert {^text, 0, []} = cite(text)
+  end
+
+  test "a place naming a record the record has no edge to is left, and listed" do
+    assert {"as IO-20261203-ptjt gives", 0, [%{id: "IO-20261203-ptjt", offset: 3}]} = cite("as IO-20261203-ptjt gives")
+  end
+
+  test "a text that names no record is unchanged" do
+    assert {"Nothing cited.", 0, []} = cite("Nothing cited.")
+  end
 end
