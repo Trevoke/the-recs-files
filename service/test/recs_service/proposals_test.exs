@@ -230,6 +230,7 @@ defmodule RecsService.ProposalsTest do
   test "an agreement answers its withdrawn records in identifier order", %{writer: w} do
     _ = standing!(w, draft("BR", "?a"))
     _ = standing!(w, draft("BR", "?b"))
+    _ = standing!(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1"}, %{"to" => "BR-2"}]}))
     {:ok, %{proposal: p}} = propose(w, draft("BR", "?new", %{"supersedes" => ["BR-2", "BR-1"]}))
 
     assert {:ok, %{attention: [%{"id" => "BR-1"}, %{"id" => "BR-2"}]}} = agree(w, p)

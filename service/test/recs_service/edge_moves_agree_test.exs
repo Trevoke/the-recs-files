@@ -55,8 +55,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   # UC-20261205-h9yd §6: Agree to a proposal
   test "what now needs attention leaves out the moved edge", %{writer: w} do
-    assert {:ok, %{attention: [%{"id" => "UC-1", "status" => "Superseded", "records" => [], "proposals" => []}]}} =
-             agree(w, "TRF-2")
+    assert {:ok, %{attention: []}} = agree(w, "TRF-2")
   end
 
   # BR-20261203-5x6q §4: A proposal's records rest only on standing records and on one another

@@ -329,7 +329,8 @@ defmodule RecsService.Reads do
         %{id: proposal}
       )
 
-    Enum.map(withdrawn, fn o ->
+    withdrawn
+    |> Enum.map(fn o ->
       records =
         cited_by(conn, o["id"])
         |> Enum.map(&%{"id" => &1["from"], "title" => &1["title"], "rel" => &1["rel"], "part" => &1["part"]})
@@ -353,6 +354,7 @@ defmodule RecsService.Reads do
 
       Map.merge(o, %{"records" => records, "proposals" => proposals})
     end)
+    |> Enum.reject(&(&1["records"] == [] and &1["proposals"] == []))
   end
 
   # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
