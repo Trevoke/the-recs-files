@@ -1,0 +1,78 @@
+#+TITLE: Give recs-db's reply to a revision
+
+* ?revision-reply The reply recs-db gives when a proposal is revised
+:PROPERTIES:
+:KIND: UI
+:CITES: IO-59
+:USES: UL-1; UL-25; UL-29; UL-33; UL-38; UL-40
+:END:
+recs-db replies to a revision the service has made with the proposal's record name and the version the revision was made at, then, where the revision abandoned records, the record name of each record it abandoned, one to a line, under 'Abandoned:'. Say '[record name of the proposal] revised at [version]', and, where it abandoned records, 'Abandoned:' and, for each, '  [record name of the record]'.
+
+Where recs-db cannot then write into the revision file the identifier drawn for each record the revision adds, as [[IO-59]] gives, it adds a line that names the proposal and the file it left as it was. Say '[record name of the proposal] was revised, and [path of the file] was left as it was'.
+
+Each record name in it is written in plain text, as TRF-7: Define a quote is.
+
+Example, a revision that removed a record:
+
+    TRF-7: Define a quote revised at 2026-12-06T09:58:01.204117350Z
+    Abandoned:
+      EX-36: Quote
+
+Example, a revision that added a record, its file left as it was:
+
+    TRF-7: Define a quote revised at 2026-12-06T09:58:01.204117350Z
+    TRF-7: Define a quote was revised, and proposals/quote.org was left as it was
+
+* ?revise Revise a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-70
+:CALLS: UC-76 from 2; UC-74 from 3; UC-84 from 4; UC-80 from 4a1
+:CITES: ?revision-reply from 4; BR-55 from 4c; BR-55
+:USES: UL-6 from 1; UL-40 from 1; UL-41 from 1; UL-1 from 2; UL-3 from 2; UL-41 from 2; UL-35 from 3; UL-40 from 3; UL-41 from 3; UL-41 from 4; UL-10 from 4a; UL-20 from 4a; UL-10 from 4a1; UL-40 from 4a1; UL-41 from 4a1; UL-1 from 4c; UL-33 from 4c; UL-40 from 4c; UL-31
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.
+
+** Main success scenario
+1. The record keeper tells the agent what to change in the proposal.
+2. The agent _drafts a record in its category's form_ for each record the record keeper changes.
+3. The agent _finds what the proposal now changes_.
+4. The agent _sends the proposal_, revised, and gives the record keeper recs-db's reply, as [[?revision-reply]] gives.
+
+** Extensions
+4a. The revision is refused because a record the proposal supersedes or retires no longer stands:
+    4a1. The agent _validates the proposal against the standing records_; back to 1.
+4b. A write rule refuses the revision: back to 2.
+4c. The revision removes a record from the proposal: the recs files mark that record Abandoned; the use case succeeds.
+
+** Business rules
+- 4c: [[BR-55]]
+
+* Move UC-78 Review a proposal
+:PROPERTIES:
+:CALLS: UC-70 from 4a to ?revise
+:END:
+
+* Move UC-83 Agree to a proposal
+:PROPERTIES:
+:CALLS: UC-70 from 3a to ?revise; UC-70 from 4a1 to ?revise; UC-70 from 5b2 to ?revise; UC-70 from 5c3 to ?revise
+:END:

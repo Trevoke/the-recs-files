@@ -1,0 +1,32 @@
+#+TITLE: Check for a chain of edges leading back to its start up to eleven edges long
+
+* ?loop-limit Check for a chain of edges leading back to its start up to eleven edges long, and let a longer one through
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-74 §Decision
+:USES: UL-1; UL-39; UL-40; UL-46
+:END:
+** Context
+The service runs on every record change the write rule that no chain of
+edges leads back to the record it starts from, as it runs every write rule,
+as [[ADR-74 §Decision]] gives. On a copy of the store of 370 records, on
+2026-12-06, a check of chains of every length gave no answer within 20
+seconds for a proposal of one record that cites fifty, since Relate walks
+every path before it filters them; a check in ten fixed stages answered a
+whole proposal in 10 to 57 milliseconds, its time in proportion to the edges
+it walked. The knowledge base gives the runs under "A variable-length path
+with a node filter enumerates every path in Relate, and a staged expansion
+does not".
+
+The service could check chains of every length, or chains up to a fixed
+number of edges.
+** Decision
+We will have the service check for a chain of edges leading back to the
+record it starts from up to eleven edges long, the first edge from that
+record and one for each of ten stages, and let a longer one through.
+** Consequences
+The check answers a proposal in tens of milliseconds, however many records
+it cites. A chain of twelve edges or more that leads back to the record it
+starts from is written, and no write rule refuses it. Checking longer chains
+takes a successor of this decision, and each edge more adds a stage to every
+check.

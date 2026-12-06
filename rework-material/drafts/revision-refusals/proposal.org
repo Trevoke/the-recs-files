@@ -1,0 +1,91 @@
+#+TITLE: Refuse a revision's added record that carries an identifier, and a name that is no identifier
+
+* ?revision-file A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-59
+:CITES: ADR-80 §Context, §Consequences; IO-13; IO-56; IO-57
+:USES: UL-1; UL-6; UL-9; UL-20; UL-25; UL-26; UL-27; UL-40; UL-41; UL-43; UL-44; UL-46
+:END:
+Grammar (ABNF, RFC 5234). record and h1 are as [[IO-56]] gives them, identifier as [[IO-13]] gives it, retirement as [[IO-57]] gives it, move as [[IO-57]] gives it.
+
+    revision-file = keywords 1*(record / retirement / move / removal)
+    removal       = h1 "Remove" SP identifier [SP title] LF
+    keywords      = "#+REVISES: " identifier LF ["#+TITLE: " title LF]
+
+Each part:
+- revises: the identifier of the open proposal the file revises. It has no default.
+- title: the proposal's new title. Absent, the title stays.
+- record headed by an identifier: replaces that record of the proposal whole.
+- record headed by a handle: added to the proposal.
+- retirement: added to the proposal, or, where the proposal already retires that record, its reason reworded.
+- move: replaces every move the proposal holds of that record's edges, or, where it holds none, is added; it names the record it moves to by its identifier, or, where the file adds that record, by its handle.
+- removal: removes that record from the proposal, or, where the proposal retires that record, that retirement, or, where it moves edges of that record, those moves.
+What the file does not name stays as the proposal holds it, as [[ADR-80 §Context, §Consequences]] gives.
+
+The revision file is read by recs-db, and written by the agent or the record keeper. Like the proposal file, it carries no version of its form.
+
+The writer writes a removal with no text under it, and names a record once in the file.
+
+recs-db, reading:
+- reads keyword names in any case, and the words Retire, Move and Remove as written;
+- sends revises, the title where there is one, and each record, retirement, move and removal, in the order the file holds them;
+- refuses the whole file, and sends nothing, where it has no revises, a revises or a removal whose name is no identifier, a keyword it does not read, a removal with text under it, one identifier named twice, or any of the faults [[IO-56]] and [[IO-57]] refuse; pointing at the line;
+- refuses the whole file, and sends nothing, where a record headed by a handle carries an IDENTIFIER, pointing at its :IDENTIFIER: line;
+- once the service answers, writes into each added record's edges an IDENTIFIER, as in a proposal file, and changes nothing else.
+
+Example:
+
+    #+REVISES: TRF-7
+
+    * EX-36 Quote
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :END:
+    The price offered for a set of line items, valid for thirty days.
+
+    * Remove EX-4 Use pub/sub for job notifications
+
+TRF-7 keeps its title, EX-36 takes the new wording, and the proposal no longer retires EX-4.
+
+Example, a new title and a reworded reason:
+
+    #+REVISES: TRF-7
+    #+TITLE: Define a quote and stop the broker
+
+    * Retire EX-4 Use pub/sub for job notifications
+    Job notifications are sent by email.
+    The broker is switched off on 1 March.
+
+TRF-7 takes the new title, and its retirement of EX-4 the new reason, over two lines; its records stay as they were.
+
+Example, a move to other sections:
+
+    #+REVISES: TRF-9
+
+    * Move EX-5 Return a book
+    :PROPERTIES:
+    :CITES: EX-3 §4 from 2 to EX-13 §6
+    :END:
+
+TRF-9 now moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 6 of EX-13, the record it proposes; its other moves of edges of EX-5, if any, are gone.
+
+Example, refused:
+
+    #+REVISES: TRF-7
+
+    * ?expiry Expiry date
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :IDENTIFIER: EX-37
+    :END:
+    The last day on which a quote can be accepted.
+
+?expiry carries the IDENTIFIER recs-db wrote when the file was sent, so the file was sent once already; recs-db refuses it, pointing at the line of :IDENTIFIER:, rather than add the record to TRF-7 a second time.
+
+* Move UC-84 Send a proposal
+:PROPERTIES:
+:CITES: IO-59 from 1 to ?revision-file
+:END:
