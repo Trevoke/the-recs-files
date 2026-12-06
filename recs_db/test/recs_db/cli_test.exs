@@ -285,6 +285,19 @@ defmodule RecsDb.CLITest do
     assert out == "proposals are read only as they are now\n"
   end
 
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "show names each proposal that proposes or would retire the record, with its status" do
+    shown =
+      Map.put(@term, "proposals", [
+        %{"id" => "TRF-14", "title" => "Renew a loan", "rel" => "PROPOSES", "status" => nil},
+        %{"id" => "TRF-15", "title" => "Drop a term", "rel" => "RETIRES", "status" => "Abandoned"}
+      ])
+
+    {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
+    assert out =~ "Proposed by TRF-14: Renew a loan\n"
+    assert out =~ "Would be retired by TRF-15: Drop a term (Abandoned)\n"
+  end
+
   defp always(_fake, status, answer) do
     me = self()
 
