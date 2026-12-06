@@ -1,0 +1,8 @@
+#+TITLE: Retire UW-2 and F-3: a redefinition is an ordinary record change
+#+SOURCE_RECORD: UW-2
+
+* Retire UW-2 Redefine a term
+A redefinition supersedes the term's record like any other record, as ADR-76 §Consequences: Each term and each bounded context is a record of its own, gives, so it runs through UC-82: Supersede an accepted record, UC-74: Find what a proposal changes, and UC-86: Agree to a proposal, and no use case of its own.
+
+* Retire F-3 Falsified sentences are found with their replacements
+Its requirements are carried or fall away: finding each sentence a change falsifies by UC-74 §5: Find what a proposal changes, the wording that replaces it by UC-74 §6, and no such sentence in a withdrawn record, an abandoned record or a plan by BR-22: Withdrawn records, abandoned records and plans hold no invalidated sentence; a term whose meaning a change moves is named by no step of its own, since a redefinition is an ordinary record change; and a record that uses a term is found by its uses edge to that term, not by a search for the word.
