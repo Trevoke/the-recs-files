@@ -1,4 +1,5 @@
 #+TITLE: Cite each edge in the text of the record that holds it
+#+PROPOSAL: TRF-101
 
 * ?adr-37 Run relate serve as the one writer of the records database
 :PROPERTIES:
@@ -6,6 +7,7 @@
 :SUPERSEDES: ADR-37
 :CITES: ADR-47 §Consequences from Context
 :USES: UL-1 from Consequences; UL-1 from Context; UL-39 from Context; UL-41 from Context; UL-6 from Context
+:IDENTIFIER: ADR-67
 :END:
 ** Context
 Relate lets one connection open a store for writing, whether the second opener
@@ -40,6 +42,7 @@ holds the store.
 :SUPERSEDES: ADR-38
 :CITES: ADR-47 §Decision from Context
 :USES: UL-1 from Context; UL-23 from Context; UL-9 from Context
+:IDENTIFIER: ADR-68
 :END:
 ** Context
 The records, their projections and the knowledge base have been written in
@@ -78,6 +81,7 @@ written on one line however long it runs.
 :SUPERSEDES: ADR-40
 :CITES: ?adr-46 §Consequences from Consequences; ?adr-48 §Consequences from Consequences; ?adr-48 §Decision from Context; ADR-7 §Decision from Consequences
 :USES: UL-1 from Consequences; UL-1 from Context; UL-11 from Context; UL-25 from Consequences; UL-3 from Consequences; UL-3 from Context; UL-31 from Consequences; UL-31 from Decision; UL-35 from Consequences; UL-35 from Context; UL-39 from Consequences; UL-39 from Context; UL-41 from Consequences; UL-41 from Context; UL-6 from Consequences; UL-6 from Context
+:IDENTIFIER: ADR-69
 :END:
 ** Context
 The record keeper directs record changes in their own words and agrees to
@@ -135,6 +139,7 @@ runs an LLM agent, and the model's time, which we accept.
 :SUPERSEDES: ADR-41
 :CITES: ?adr-42 §Consequences from Context; ?adr-46 §Consequences from Context; ?adr-55 §Decision from Context
 :USES: UL-1 from Context; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision
+:IDENTIFIER: ADR-70
 :END:
 ** Context
 Each version is a time to the nanosecond, and two versions can differ in their
@@ -167,6 +172,7 @@ strings.
 :SUPERSEDES: ADR-42
 :CITES: ?adr-37 §Consequences from Context; ?adr-50 §Consequences from Context
 :USES: UL-1 from Consequences; UL-1 from Context; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision; UL-39 from Context; UL-39 from Decision
+:IDENTIFIER: ADR-71
 :END:
 ** Context
 Each record change needs a version no earlier change has, and the versions
@@ -205,6 +211,7 @@ made as the host's clock is to the time, which we accept.
 :SUPERSEDES: ADR-43
 :CITES: ?adr-37 §Decision, §Consequences from Context; ADR-47 §Decision from Context
 :USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-39 from Consequences; UL-39 from Context; UL-39 from Decision; UL-41 from Context; UL-6 from Context
+:IDENTIFIER: ADR-72
 :END:
 ** Context
 The record keeper may be a team: teammates and their agents read the one graph
@@ -246,6 +253,7 @@ adopts the recs files runs the service.
 :SUPERSEDES: ADR-46
 :CITES: ?adr-43 §Decision from Context
 :USES: UL-41 from Consequences; UL-41 from Context
+:IDENTIFIER: ADR-73
 :END:
 ** Context
 recs-db runs on each teammate's machine and finds the service at an address it
@@ -272,6 +280,7 @@ surface would be one more to add.
 :SUPERSEDES: ADR-48
 :CITES: ?adr-37 §Consequences from Context; ?adr-43 §Consequences from Context
 :USES: UL-1 from Context; UL-25 from Context; UL-26 from Context; UL-3 from Context; UL-39 from Consequences; UL-39 from Context; UL-39 from Decision; UL-9 from Context
+:IDENTIFIER: ADR-74
 :END:
 ** Context
 The write rules are what every record change must meet: that an identifier has
@@ -301,6 +310,7 @@ of one needs the service running, a cost we accept.
 :SUPERSEDES: ADR-50
 :CITES: ?adr-43 §Decision from Context; ?adr-63 §Consequences from Context; ADR-47 §Consequences from Context; ADR-65 §Decision from Context
 :USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-20 from Consequences; UL-35 from Context; UL-38 from Consequences; UL-38 from Decision; UL-39 from Consequences; UL-39 from Context; UL-39 from Decision; UL-40 from Consequences; UL-7 from Context
+:IDENTIFIER: ADR-75
 :END:
 ** Context
 Each record change was once written as one commit that held nothing else, so
@@ -343,6 +353,7 @@ reasons for retiring are what the records say of why.
 :SUPERSEDES: ADR-51
 :CITES: ?adr-63 §Decision from Context; ADR-47 §Decision from Context
 :USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; UL-22 from Context; UL-23 from Consequences; UL-23 from Context; UL-23 from Decision; UL-25 from Consequences; UL-25 from Context; UL-27 from Consequences; UL-29 from Consequences; UL-3 from Decision; UL-46; UL-7 from Context
+:IDENTIFIER: ADR-76
 :END:
 ** Context
 The ubiquitous language was once kept as one file of terms without
@@ -377,6 +388,7 @@ have no edge, and the projection cannot group them until they are linked.
 :SUPERSEDES: ADR-55
 :CITES: ?adr-43 §Decision from Context
 :USES: UL-1 from Context; UL-39 from Context; UL-6 from Context
+:IDENTIFIER: ADR-77
 :END:
 ** Context
 The service is the only client of the writing =relate serve=, as [[?adr-43 §Decision]] gives, and answers the
@@ -415,6 +427,7 @@ on Windows, which we accept for now.
 :SUPERSEDES: ADR-56
 :CITES: ADR-65 §Consequences from Consequences
 :USES: UL-1 from Context; UL-1 from Decision; UL-10 from Consequences; UL-17 from Consequences; UL-19 from Consequences; UL-20 from Consequences; UL-20 from Context; UL-22 from Consequences; UL-22 from Context; UL-22 from Decision; UL-33 from Consequences; UL-36 from Consequences; UL-37 from Consequences; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision; UL-39 from Context; UL-40 from Consequences; UL-40 from Context; UL-40 from Decision; UL-43; UL-46; UL-6 from Context
+:IDENTIFIER: ADR-78
 :END:
 ** Context
 A proposal is one or more record changes submitted together for the record
@@ -468,6 +481,7 @@ which we accept.
 :SUPERSEDES: ADR-58
 :CITES: ?adr-43 §Decision from Context; ?adr-56 §Decision from Context
 :USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-23 from Consequences; UL-25 from Consequences; UL-25 from Context; UL-25 from Decision; UL-3 from Consequences; UL-3 from Context; UL-3 from Decision; UL-33 from Consequences; UL-38 from Consequences; UL-39 from Consequences; UL-39 from Context; UL-40 from Consequences; UL-40 from Context; UL-40 from Decision; UL-44; UL-46; UL-6 from Context; UL-7 from Consequences
+:IDENTIFIER: ADR-79
 :END:
 ** Context
 The identifier of the record this one replaces, a category's prefix, the
@@ -510,6 +524,7 @@ sequential numbering, and his rule that an identity is never reused.
 :SUPERSEDES: ADR-59
 :CITES: ?adr-40 §Consequences from Context; ?adr-56 §Decision from Context
 :USES: UL-1 from Context; UL-20 from Consequences; UL-20 from Context; UL-25 from Consequences; UL-25 from Context; UL-31 from Consequences; UL-35 from Consequences; UL-38 from Consequences; UL-39 from Consequences; UL-39 from Context; UL-39 from Decision; UL-40 from Consequences; UL-40 from Context; UL-41 from Consequences; UL-41 from Context; UL-43; UL-6 from Consequences; UL-6 from Context
+:IDENTIFIER: ADR-80
 :END:
 ** Context
 The record keeper works through an LLM agent, which holds only what fits its
@@ -554,6 +569,7 @@ through an LLM agent; without one, there would be no tokens to save.
 :SUPERSEDES: ADR-62
 :CITES: ?adr-56 §Decision from Decision; ?adr-63 §Decision from Context; ADR-61 §Decision from Context
 :USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-10 from Consequences; UL-10 from Context; UL-10 from Decision; UL-15 from Context; UL-15 from Decision; UL-19 from Consequences; UL-19 from Context; UL-19 from Decision; UL-20 from Consequences; UL-22 from Context; UL-22 from Decision; UL-26 from Consequences; UL-26 from Decision; UL-3 from Consequences; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision; UL-40 from Consequences; UL-40 from Decision; UL-41 from Consequences; UL-46 from Consequences; UL-46 from Context; UL-46 from Decision; UL-6 from Consequences; UL-7 from Consequences; UL-7 from Context; UL-7 from Decision; UL-8 from Consequences; UL-8 from Decision; UL-9 from Context; UL-9 from Decision
+:IDENTIFIER: ADR-81
 :END:
 ** Context
 Every change to what an accepted record says supersedes it, as [[?adr-63 §Decision]] gives. A record with an
@@ -608,6 +624,7 @@ stands; the proposal is revised against the successor.
 :SUPERSEDES: ADR-63
 :CITES: ADR-47 §Decision, §Consequences from Context
 :USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-17 from Context; UL-22 from Consequences; UL-22 from Context; UL-22 from Decision; UL-24 from Consequences; UL-24 from Context; UL-25 from Consequences; UL-27 from Context; UL-27 from Decision; UL-35 from Consequences; UL-39 from Consequences; UL-46 from Consequences; UL-6 from Context; UL-7 from Consequences; UL-7 from Context; UL-9 from Context
+:IDENTIFIER: ADR-82
 :END:
 ** Context
 An accepted record's text is what the record keeper agreed to, and records,
@@ -646,6 +663,7 @@ record, so one record change can supersede many records.
 :SUPERSEDES: ADR-64
 :CITES: ?adr-42 §Decision from Consequences; ?adr-42 §Decision from Context; ?adr-51 §Decision, §Consequences from Decision; ?adr-56 §Decision from Context; ?adr-58 §Decision from Context; ?adr-63 §Decision from Consequences; ?adr-63 §Decision from Context; ADR-61 §Decision from Decision; ADR-65 §Consequences from Consequences
 :USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-13 from Consequences; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; UL-19 from Consequences; UL-20 from Consequences; UL-20 from Context; UL-20 from Decision; UL-22 from Consequences; UL-22 from Context; UL-23 from Consequences; UL-23 from Context; UL-25 from Consequences; UL-25 from Context; UL-25 from Decision; UL-29 from Consequences; UL-29 from Context; UL-29 from Decision; UL-3 from Consequences; UL-31 from Decision; UL-33 from Decision; UL-35 from Decision; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision; UL-39 from Decision; UL-40 from Consequences; UL-40 from Context; UL-40 from Decision; UL-41 from Decision; UL-43; UL-46; UL-6 from Consequences; UL-7 from Context; UL-9 from Consequences
+:IDENTIFIER: ADR-83
 :END:
 ** Context
 Measured on 2026-12-01, the records database held 121 records, each
@@ -721,6 +739,7 @@ direction.
 :SUPERSEDES: BR-24
 :CITES: UI-25 from 2
 :USES: UL-15; UL-17; UL-40
+:IDENTIFIER: BR-46
 :END:
 Rule: Each proposed record is proposed by one proposal only.
 
@@ -740,6 +759,7 @@ Then the recs files refuse the revision, naming Mara's proposal, as [[UI-25]] gi
 :SUPERSEDES: BR-25
 :CITES: UI-17 from 2; UI-17 from 3; UI-25 from 4
 :USES: UL-36; UL-37; UL-39; UL-40
+:IDENTIFIER: BR-47
 :END:
 Rule: A proposal takes one status, Accepted or Abandoned, and keeps it.
 
@@ -769,6 +789,7 @@ Then the recs files refuse the revision, as [[UI-25]] gives
 :SUPERSEDES: BR-26
 :CITES: UI-25 from 2; UI-25 from 3; UI-25 from 7
 :USES: UL-10; UL-15; UL-19; UL-20; UL-40; UL-46; UL-7; UL-9
+:IDENTIFIER: BR-48
 :END:
 Rule: Leaving out each edge from a record to a record it supersedes, a record of a proposal has edges only to standing records and records of its own proposal.
 
@@ -816,6 +837,7 @@ Then the recs files refuse the proposal, naming Ola's proposal, as [[UI-25]] giv
 :SUPERSEDES: BR-29
 :CITES: UI-15 from 2; UI-15 from 3; UI-15 from 5; UI-25 from 4
 :USES: UL-10; UL-17; UL-19; UL-20; UL-40; UL-43; UL-7
+:IDENTIFIER: BR-49
 :END:
 Rule: Only a standing record is superseded.
 
@@ -853,6 +875,7 @@ Then the recs files refuse to accept it, naming Mara's retirement and its reason
 :SUPERSEDES: BR-31
 :CITES: UI-25 from 2; UI-25 from 3; UI-25 from 4
 :USES: UL-1; UL-26; UL-9
+:IDENTIFIER: BR-50
 :END:
 Rule: A citation joins only sections and records that exist.
 
@@ -882,6 +905,7 @@ Then the recs files refuse the proposal, naming step 7, as [[UI-25]] gives
 :SUPERSEDES: BR-33
 :CITES: UI-25 from 2; UI-25 from 4
 :USES: UL-17; UL-19; UL-20; UL-22; UL-33
+:IDENTIFIER: BR-51
 :END:
 Rule: A record's status moves from Proposed to Accepted or Abandoned, and from Accepted to Superseded or Retired.
 
@@ -911,6 +935,7 @@ Then the recs files refuse the move, as [[UI-25]] gives
 :SUPERSEDES: BR-37
 :CITES: UI-15 from 2; UI-15 from 3; UI-25 from 4
 :USES: UL-10; UL-17; UL-20; UL-40; UL-43; UL-7
+:IDENTIFIER: BR-52
 :END:
 Rule: Only a standing record is retired.
 
@@ -943,6 +968,7 @@ Then the recs files refuse the proposal, as [[UI-25]] gives
 :SUPERSEDES: BR-40
 :CITES: DD-16 §v4; UI-25 from 2; UI-25 from 3; UI-25 from 5
 :USES: UL-15; UL-40
+:IDENTIFIER: BR-53
 :END:
 Rule: Each term belongs to exactly one bounded context, as [[DD-16 §v4]] gives.
 
@@ -977,6 +1003,7 @@ Then the recs files refuse the revision, naming "Quote", as [[UI-25]] gives
 :SUPERSEDES: BR-41
 :CITES: UI-25 from 2
 :USES: UL-17; UL-22; UL-39
+:IDENTIFIER: BR-54
 :END:
 Rule: A record takes at most one status change in a record change.
 
@@ -995,6 +1022,7 @@ Then the recs files refuse the record change, as [[UI-25]] gives
 :KIND: BR
 :SUPERSEDES: BR-42
 :USES: UL-10; UL-15; UL-17; UL-25; UL-33; UL-40; UL-43
+:IDENTIFIER: BR-55
 :END:
 Rule: A revision that removes a record from its proposal abandons that record.
 
@@ -1019,6 +1047,7 @@ Then "Serve the records service over HTTP" still stands
 :SUPERSEDES: BR-43
 :CITES: DD-20 §v1; UI-25 from 2
 :USES: UL-10; UL-20; UL-25; UL-40
+:IDENTIFIER: BR-56
 :END:
 Rule: Every proposal has a title, as [[DD-20 §v1]] gives.
 
@@ -1038,6 +1067,7 @@ Then the recs files refuse the proposal, as [[UI-25]] gives
 :SUPERSEDES: IO-45
 :CITES: ?adr-46 §Decision; ?adr-59 §Decision, §Consequences; ?io-47; ?io-48; DD-14; DD-15; DD-16; DD-17; DD-18; DD-20; DD-21; IO-13
 :USES: UL-1; UL-10; UL-15; UL-25; UL-26; UL-27; UL-3; UL-40; UL-43; UL-44; UL-45; UL-46
+:IDENTIFIER: IO-55
 :END:
 Format: JSON (RFC 8259): one object, the body of recs-db's POST to the service's /changes, as [[?adr-46 §Decision]] gives, of content type application/json.
 
@@ -1120,6 +1150,7 @@ Example, refused:
 :SUPERSEDES: IO-47
 :CITES: ?adr-51 §Decision; ?adr-58 §Consequences; ?io-49; IO-13; IO-31; IO-32; IO-50; IO-51; IO-53
 :USES: UL-1; UL-15; UL-19; UL-25; UL-26; UL-27; UL-3; UL-44; UL-46; UL-7; UL-9
+:IDENTIFIER: IO-56
 :END:
 Grammar (ABNF, RFC 5234), for a record in a file written in org mode. name, identifier and prefix are as [[IO-13]] gives them, block as [[IO-32]] gives it, and cited as [[?io-49]] gives it.
 
@@ -1236,6 +1267,7 @@ Example, a UI record whose text holds HTML in a block:
 :SUPERSEDES: IO-48
 :CITES: ?adr-58 §Decision, §Consequences; ?adr-59 §Decision, §Consequences; ?io-47; IO-13
 :USES: UL-1; UL-10; UL-19; UL-20; UL-22; UL-25; UL-26; UL-27; UL-40; UL-41; UL-43; UL-44; UL-46; UL-6; UL-7; UL-9
+:IDENTIFIER: IO-57
 :END:
 Grammar (ABNF, RFC 5234). record and h1 are as [[?io-47]] gives them, identifier as [[IO-13]] gives it.
 
@@ -1323,6 +1355,7 @@ The proposal supersedes EX-3 with the use case drafted as ?renew, and the edge b
 :SUPERSEDES: IO-49
 :CITES: ?adr-62 §Decision; ADR-61 §Decision; IO-13; IO-32
 :USES: UL-1; UL-10; UL-19; UL-25; UL-26; UL-27; UL-29; UL-38; UL-40; UL-44; UL-46; UL-9
+:IDENTIFIER: IO-58
 :END:
 Grammar (ABNF, RFC 5234), for an edge written in a record's text, in org mode. name is as [[IO-13]] gives it.
 
@@ -1377,6 +1410,7 @@ Example, in a proposal file, an edge to a record of the same file:
 :SUPERSEDES: IO-52
 :CITES: ?adr-59 §Context, §Consequences; ?io-47; ?io-48; IO-13
 :USES: UL-1; UL-20; UL-25; UL-26; UL-27; UL-40; UL-41; UL-43; UL-44; UL-46; UL-6; UL-9
+:IDENTIFIER: IO-59
 :END:
 Grammar (ABNF, RFC 5234). record and h1 are as [[?io-47]] gives them, identifier as [[IO-13]] gives it, retirement as [[?io-48]] gives it, move as [[?io-48]] gives it.
 
@@ -1447,6 +1481,7 @@ TRF-9 now moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 6 
 :SUPERSEDES: IO-54
 :CITES: ?adr-41 §Decision; ?adr-48 §Decision; ?adr-58 §Decision; ?io-45; ?io-48
 :USES: UL-1; UL-25; UL-27; UL-38; UL-40; UL-44
+:IDENTIFIER: IO-60
 :END:
 Format: JSON (RFC 8259): one object, the body of the service's answer to [[?io-45]], of content type application/json. The HTTP status tells which object it is:
 
@@ -1501,6 +1536,7 @@ The use case drafted as ?renew would cite, at its step 3, EX-12, which another c
 :SUPERSEDES: UC-22
 :CITES: BR-10 from 2a1; BR-18 from 2a2; BR-7 from 2a1; IO-31 from 1; IO-31 from 2b; IO-50 from 1; IO-51 from 1; IO-53 from 1
 :USES: UL-1 from 2; UL-1 from var 2; UL-15 from 2a; UL-3 from 1; UL-3 from 2; UL-31; UL-40 from 2a3; UL-41 from 1; UL-41 from 2; UL-41 from 2a1; UL-41 from 2a3; UL-41 from 2b1; UL-41 from var 2b; UL-6 from var 2; UL-6 from var 2b
+:IDENTIFIER: UC-76
 :END:
 ** Primary actor
 Record keeper
@@ -1538,6 +1574,7 @@ var 2b. The recs files compile the Lean, or the record keeper compiles it on the
 :SUPERSEDES: UC-46
 :CITES: ?br-25 from 2a; ?br-33 from 2a; ?br-41; ?br-41 from 2a; UI-17 from 2a
 :USES: UL-10; UL-20; UL-31; UL-33; UL-33 from 2; UL-37; UL-37 from 2; UL-40 from 1; UL-40 from 2; UL-41 from 1; UL-41 from 2a; UL-6 from 1
+:IDENTIFIER: UC-77
 :END:
 ** Primary actor
 Record keeper
@@ -1577,6 +1614,7 @@ The proposal and every record it proposes are Abandoned; every record it would r
 :CITES: ?ui-24 from 3; IO-46 from 3
 :USES: UL-1 from 3a; UL-10 from 2; UL-10 from 2a; UL-10 from 4d; UL-31; UL-35 from 3; UL-40 from 1; UL-40 from 2a; UL-40 from 3; UL-40 from 3a1; UL-40 from 4; UL-40 from 4a; UL-40 from 4b; UL-40 from 4c; UL-40 from 4d; UL-41 from 1; UL-41 from 2; UL-41 from 2a; UL-41 from 3; UL-41 from 3a1; UL-41 from 3a2; UL-6 from 1
 :CALLS: ?uc-46 from 4b; ?uc-69 from 2; ?uc-73 from 4; UC-70 from 4a; UC-74 from 3a1
+:IDENTIFIER: UC-78
 :END:
 ** Primary actor
 Record keeper
@@ -1623,6 +1661,7 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 :CITES: ?adr-40 §Context from 2; ?adr-40 §Context from 4; ?adr-40 §Context from 5; BR-3 from 3
 :USES: UL-1 from 3a1; UL-1 from 3a2; UL-1 from 3a2a; UL-1 from 4; UL-10 from 3; UL-10 from 3a; UL-10 from 6a; UL-11 from 2; UL-11 from 2a; UL-17 from 6; UL-22 from 3a2; UL-3 from 2; UL-3 from 2a2; UL-3 from 4; UL-31; UL-35 from 5; UL-40 from 5; UL-40 from 6a; UL-41 from 1; UL-41 from 2; UL-41 from 2a1; UL-41 from 3; UL-41 from 3a1; UL-41 from 4; UL-41 from 5; UL-41 from 6; UL-6 from 1; UL-6 from 3a1; UL-6 from 3a2; UL-6 from 3a2a
 :CALLS: ?uc-22 from 4; ?uc-72 from 3a2; ?uc-75 from 6; UC-74 from 5
+:IDENTIFIER: UC-79
 :END:
 ** Primary actor
 Record keeper
@@ -1672,6 +1711,7 @@ The proposal is made: the record proposed, with a successor proposed for each re
 :CITES: ?br-29 from 1a1; ?br-37 from 1a1; BR-3 from 1a2; UI-15 from 1a1; UI-23 from 2a1; UI-23 from 2b1
 :USES: UL-1 from 2a1; UL-1 from 2b1; UL-10 from 1; UL-10 from 1a; UL-10 from 1a2; UL-19 from 2b1; UL-20 from 1; UL-20 from 1a; UL-31; UL-35 from 2a1; UL-40 from 1; UL-40 from 2; UL-40 from 2a; UL-40 from 2b; UL-40 from 2b1; UL-41 from 1; UL-41 from 1a1; UL-41 from 1a2; UL-41 from 2; UL-41 from 2a1; UL-41 from 2b1; UL-46 from 2; UL-46 from 2b; UL-46 from 2b1; UL-7 from 2; UL-7 from 2a
 :CALLS: UC-74 from 2
+:IDENTIFIER: UC-80
 :END:
 ** Primary actor
 Record keeper
@@ -1709,6 +1749,7 @@ The proposal is open.
 :CITES: ?adr-40 §Context from 4; ?br-37 from 2; DD-15 §v1 from 1a1; UI-15 from 2a1
 :USES: UL-1 from 1; UL-1 from 1a1; UL-1 from 2a; UL-1 from 2a1; UL-1 from 3; UL-1 from 3a; UL-1 from 3a2; UL-1 from 5a; UL-10 from 1; UL-10 from 2; UL-10 from 2a; UL-10 from 5a; UL-17 from 5; UL-19 from 5a; UL-20 from 5a; UL-22 from 3a2; UL-31; UL-40 from 4; UL-40 from 5a; UL-41 from 1; UL-41 from 1a1; UL-41 from 2; UL-41 from 2a1; UL-41 from 3; UL-41 from 3a1; UL-41 from 4; UL-41 from 5; UL-6 from 1; UL-6 from 1a; UL-6 from 1a1; UL-6 from 3a1; UL-6 from 3a2
 :CALLS: ?uc-72 from 3a2; ?uc-75 from 5; UC-74 from 4
+:IDENTIFIER: UC-81
 :END:
 ** Primary actor
 Record keeper
@@ -1757,6 +1798,7 @@ The proposal is made: the record's retirement proposed with its reason, with a s
 :CITES: ?adr-40 §Context from 3; ?adr-40 §Context from 4; ?br-29 from 2; UI-15 from 2a1
 :USES: UL-1 from 2a; UL-1 from 2a1; UL-1 from 3a; UL-1 from 5a; UL-10 from 1; UL-10 from 2; UL-10 from 2a; UL-10 from 5a; UL-10 from var 1; UL-17 from 5; UL-19 from 1; UL-19 from 5a; UL-3 from 3; UL-3 from 3a1; UL-31; UL-40 from 4; UL-40 from 5a; UL-41 from 1; UL-41 from 2; UL-41 from 2a1; UL-41 from 3; UL-41 from 3a1; UL-41 from 4; UL-41 from 5; UL-6 from 1; UL-6 from var 1; UL-7 from 3; UL-7 from 3a1; UL-7 from var 1
 :CALLS: ?uc-22 from 3; ?uc-22 from 3a1; ?uc-75 from 5; UC-74 from 4
+:IDENTIFIER: UC-82
 :END:
 ** Primary actor
 Record keeper
@@ -1805,6 +1847,7 @@ var 1. The record keeper names one standing record, or several that one successo
 :CITES: ?adr-50 §Decision from 5; ?br-25 from 5b1; ?br-26 from 5c1; ?br-29 from 5a1; ?br-33 from 5b1; ?br-37 from 5a1; ?br-41; ?br-41 from 5b1; ?ui-24 from 2; UI-25 from 5b1
 :USES: UL-1 from 5c; UL-1 from 5c2; UL-10 from 4; UL-10 from 4a; UL-10 from 5a; UL-10 from 5c; UL-10 from 6; UL-19; UL-19 from 6; UL-19 from 6a; UL-20; UL-20 from 5a; UL-20 from 6; UL-20 from 6a; UL-22 from 4a2; UL-22 from 5; UL-31; UL-35 from 2; UL-36; UL-40 from 1; UL-40 from 1a; UL-40 from 2; UL-40 from 3a; UL-40 from 3b; UL-40 from 3c; UL-40 from 4a; UL-40 from 4a1; UL-40 from 4a2; UL-40 from 5; UL-40 from 5c; UL-40 from 5c3; UL-40 from 6; UL-40 from 6a; UL-41 from 1; UL-41 from 2; UL-41 from 4; UL-41 from 5b1; UL-41 from 5c2; UL-41 from 6; UL-41 from 7; UL-46 from 5c; UL-46 from 5c2; UL-46 from 6; UL-46 from 6a; UL-6 from 1; UL-6 from 5c2; UL-6 from 7
 :CALLS: ?uc-46 from 3b; ?uc-69 from 4; UC-70 from 3a; UC-70 from 4a1; UC-70 from 5b2; UC-70 from 5c3
+:IDENTIFIER: UC-83
 :END:
 ** Primary actor
 Record keeper
@@ -1867,6 +1910,7 @@ The proposal is Accepted: every record it proposes stands, every record it super
 :SUPERSEDES: UC-75
 :CITES: ?br-24 from 2b1; ?br-26 from 2b1; ?br-29 from 2a1; ?br-31 from 2b1; ?br-33 from 2b1; ?br-37 from 2a1; ?br-41 from 2b1; ?br-43 from 2b1; ?io-45 from 1; ?io-48 from 1; ?io-52 from 1; BR-27 from 2b1; BR-28 from 2b1; UI-15 from 2a2; UI-25 from 2b1
 :USES: UL-1 from 1; UL-1 from 2a; UL-1 from 2a2; UL-1 from 2b1; UL-10 from 2a; UL-10 from 2a2; UL-19 from 2a; UL-20 from 2a; UL-31; UL-40 from 1; UL-40 from 2; UL-40 from 2a; UL-40 from 2a1; UL-40 from 2b; UL-41 from 1; UL-41 from 2a2; UL-41 from 2b1; UL-43 from 1; UL-46 from 1; UL-6 from 2b1; UL-7 from 1
+:IDENTIFIER: UC-84
 :END:
 ** Primary actor
 Record keeper
@@ -1904,6 +1948,7 @@ The proposal is made, or revised: it holds each record, each retirement with its
 :SUPERSEDES: UI-24
 :CITES: IO-46
 :USES: UL-17; UL-20; UL-26; UL-29; UL-35; UL-40; UL-43; UL-46; UL-7; UL-9
+:IDENTIFIER: UI-26
 :END:
 When the proposal is shown, the reply:
 - opens by saying what the change proposes and retires. Say 'This change proposes [number of records].' Where it also retires records, say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'
