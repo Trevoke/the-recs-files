@@ -91,4 +91,13 @@ defmodule RecsDb.ProposalFileTest do
 
     assert {:error, "#{p}:6: ?nowhere heads no record of this file"} == ProposalFile.read(p)
   end
+
+  test "a handle headed by a record that cannot be read is not reported as heading nothing" do
+    p =
+      file(
+        "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:USES: ?b\n:END:\nx\n\n* ?b B\n:PROPERTIES:\n:KIND: ZZ\n:END:\nx\n"
+      )
+
+    assert {:error, "#{p}:12: ZZ is no category's prefix"} == ProposalFile.read(p)
+  end
 end

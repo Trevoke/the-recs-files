@@ -106,13 +106,16 @@ defmodule RecsDb.RecordInFile do
   def check_handles(records, path) do
     headed = for r <- records, r["handle"], into: MapSet.new(), do: r["handle"]
 
-    faults =
-      Enum.reject([headed_once(records), Enum.find_value(records, &unheaded(&1, headed))], &is_nil/1)
-
-    case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
+    case handle_fault(records, headed) do
       nil -> :ok
       {line, message} -> {:error, "#{path}:#{line}: #{message}"}
     end
+  end
+
+  def handle_fault(records, headed) do
+    [headed_once(records), Enum.find_value(records, &unheaded(&1, headed))]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.min_by(&elem(&1, 0), fn -> nil end)
   end
 
   defp headed_once(records) do
