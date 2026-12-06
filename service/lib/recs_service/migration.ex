@@ -1,5 +1,5 @@
 defmodule RecsService.Migration do
-  alias RecsService.{Ordering, Stamp}
+  alias RecsService.{Ordering, Relate, Stamp}
 
   @dated ~r/\b[A-Z]+-\d{8}-[0-9a-z]{4}\b/
 
@@ -151,5 +151,366 @@ defmodule RecsService.Migration do
       {:ok, l}, {ls, ps} -> {ls ++ [l], ps}
       {:error, p}, {ls, ps} -> {ls, ps ++ [p]}
     end)
+  end
+
+  @edge_types ~w(CITES USES CALLS IMPORTS BELONGS_TO)
+  @withdrawn_free ~w(F UW)
+
+  # BR-20261203-5ybq: A record has edges only to its own category and the categories its category points to
+  @points_to %{
+    "UC" => ~w(UI BR PERF IO DD ADR UL),
+    "UI" => ~w(SG IO DD ADR UL),
+    "BR" => ~w(UI IO DD ADR UL),
+    "IO" => ~w(DD ADR UL),
+    "DD" => ~w(ADR UL),
+    "SG" => ~w(UL),
+    "PERF" => ~w(UL),
+    "ADR" => ~w(UL),
+    "UL" => ~w(BC),
+    "BC" => []
+  }
+
+  def read(conn) do
+    q = fn cypher ->
+      {:ok, rows} = Relate.query(conn, cypher)
+      rows
+    end
+
+    %{
+      records: q.("MATCH (r:Record) RETURN r.id AS id, r.kind AS kind, r.title AS title ORDER BY id"),
+      statuses:
+        q.("MATCH (r:Record)-[:STATUS_CHANGE]->(s:StatusChange) RETURN r.id AS id, s.status AS status, toString(s.at) AS at, s.reason AS reason ORDER BY s.at")
+        |> Enum.map(&Map.update!(&1, "at", fn at -> Stamp.nine(at) end)),
+      belongs: q.("MATCH (t:Record)-[:BELONGS_TO]->(b:Record) RETURN t.id AS term, b.id AS bc"),
+      supersedes: q.("MATCH (n:Record)-[:SUPERSEDES]->(o:Record) RETURN n.id AS new, o.id AS old")
+    }
+  end
+
+  # ADR-20261205-w0s5 §Decision
+  def run(conn, plan) do
+    Relate.transaction(conn, fn tx ->
+      [%{"n" => n}] = Relate.query!(tx, "MATCH (x) WHERE x:Proposal OR x:Sequence RETURN count(x) AS n")
+      if n > 0, do: Relate.rollback(tx, :already_migrated)
+
+      [%{"last" => clock}] = Relate.query!(tx, "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last")
+      pairs = Enum.map(plan.numbers, fn {old, new} -> %{"old" => old, "new" => new} end)
+
+      Relate.query!(tx, "UNWIND $pairs AS x MATCH (r:Record {id: x.old}) SET r.id = x.new, r.former_id = x.old", %{pairs: pairs})
+      repoint_records(tx, plan.numbers)
+      repoint_parts(tx, plan.numbers)
+      repoint_reasons(tx, plan.numbers)
+      apply_edits(tx, plan.edits)
+
+      Relate.query!(
+        tx,
+        """
+        UNWIND $ps AS p
+        CREATE (n:Proposal {id: p.id, title: p.title, recorded_at: datetime(p.made_at)})
+        CREATE (n)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime(p.agreed_at)})
+        """,
+        %{ps: Enum.map(plan.proposals, &%{"id" => &1.id, "title" => &1.title, "made_at" => &1.made_at, "agreed_at" => &1.agreed_at})}
+      )
+
+      Relate.query!(
+        tx,
+        """
+        UNWIND $ps AS p
+        UNWIND p.records AS rid
+        MATCH (n:Proposal {id: p.id}), (r:Record {id: rid})
+        CREATE (n)-[:PROPOSES]->(r)
+        """,
+        %{ps: Enum.map(plan.proposals, &%{"id" => &1.id, "records" => &1.records})}
+      )
+
+      Relate.query!(
+        tx,
+        """
+        UNWIND $ps AS p
+        UNWIND p.retires AS x
+        MATCH (n:Proposal {id: p.id}), (r:Record {id: x.id})
+        CREATE (n)-[:RETIRES {reason: x.reason}]->(r)
+        """,
+        %{ps: Enum.map(plan.proposals, &%{"id" => &1.id, "retires" => &1.retires})}
+      )
+
+      Relate.query!(
+        tx,
+        """
+        UNWIND $links AS l
+        MATCH (t:Record {id: l["term"]}), (b:Record {id: l["bc"]})
+        CREATE (t)-[:BELONGS_TO {sections: []}]->(b)
+        """,
+        %{links: plan.links}
+      )
+
+      Relate.query!(tx, "UNWIND $s AS s CREATE (:Sequence {prefix: s.prefix, last: s.last})",
+        %{s: Enum.map(plan.sequences, fn {k, v} -> %{"prefix" => k, "last" => v} end)})
+
+      case problems_after(tx, plan, clock) do
+        [] -> counts(tx, plan)
+        problems -> Relate.rollback(tx, {:after, problems})
+      end
+    end)
+    |> case do
+      {:ok, counts} -> {:ok, counts}
+      {:error, :already_migrated} -> {:stop, :already_migrated}
+      {:error, other} -> {:stop, other}
+    end
+  end
+
+  @identifier_props ["id", "former_id"]
+
+  defp changed(props, numbers) do
+    for {k, v} <- props,
+        k not in @identifier_props,
+        is_binary(v) or (is_list(v) and Enum.all?(v, &is_binary/1)),
+        new = repoint(v, numbers),
+        new != v,
+        into: %{},
+        do: {k, new}
+  end
+
+  defp repoint_records(tx, numbers) do
+    changes =
+      for %{"id" => id, "props" => props} <- Relate.query!(tx, "MATCH (r:Record) RETURN r.id AS id, properties(r) AS props"),
+          changed = changed(props, numbers),
+          changed != %{},
+          do: %{"id" => id, "changed" => changed}
+
+    if changes != [], do: Relate.query!(tx, "UNWIND $cs AS c MATCH (r:Record {id: c.id}) SET r += c.changed", %{cs: changes})
+  end
+
+  defp repoint_parts(tx, numbers) do
+    changes =
+      for %{"text" => text} = part <-
+            Relate.query!(tx, "MATCH (r:Record)-[:HAS_PART]->(p:Part) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text"),
+          new = repoint(text, numbers),
+          new != text,
+          do: Map.put(part, "text", new)
+
+    if changes != [],
+      do:
+        Relate.query!(
+          tx,
+          "UNWIND $cs AS c MATCH (:Record {id: c.id})-[:HAS_PART]->(p:Part {kind: c.kind, key: c.key, order: c.ord}) SET p.text = c.text",
+          %{cs: changes}
+        )
+  end
+
+  defp repoint_reasons(tx, numbers) do
+    changes =
+      for %{"reason" => reason} = s <-
+            Relate.query!(tx, "MATCH (r:Record)-[:STATUS_CHANGE]->(s:StatusChange) WHERE s.reason IS NOT NULL RETURN r.id AS id, toString(s.at) AS at, s.reason AS reason"),
+          new = repoint(reason, numbers),
+          new != reason,
+          do: Map.put(s, "reason", new)
+
+    if changes != [],
+      do:
+        Relate.query!(
+          tx,
+          "UNWIND $cs AS c MATCH (:Record {id: c.id})-[:STATUS_CHANGE]->(s:StatusChange) WHERE s.at = datetime(c.at) SET s.reason = c.reason",
+          %{cs: changes}
+        )
+  end
+
+  # ADR-20261205-w0s5 §Decision
+  defp apply_edits(tx, edits) do
+    Enum.each(edits, fn e ->
+      case apply_edit(tx, e) do
+        :ok -> :ok
+        {:error, reason} -> Relate.rollback(tx, {:edit_list, e["entry"], reason})
+      end
+    end)
+  end
+
+  @source "(r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e]->(:Record {id: $to})"
+  @source_where "type(e) = $rel AND coalesce(e.sections, []) = $sections AND ((src:Part AND src.key = $from) OR (src = r AND $from IS NULL))"
+
+  defp apply_edit(tx, %{"action" => "drop"} = e) do
+    params = Map.take(e, ["record", "to", "rel", "sections", "from"])
+
+    case Relate.query!(tx, "MATCH #{@source} WHERE #{@source_where} RETURN count(e) AS n", params) do
+      [%{"n" => 1}] ->
+        Relate.query!(tx, "MATCH #{@source} WHERE #{@source_where} DELETE e", params)
+        apply_text(tx, e)
+
+      _ ->
+        {:error, :edge_not_found}
+    end
+  end
+
+  defp apply_edit(tx, %{"action" => "add", "rel" => rel} = e) when rel in @edge_types do
+    params = %{record: e["record"], to: e["to"], sections: e["sections"], from: e["from"]}
+
+    rows =
+      if e["from"] do
+        Relate.query!(
+          tx,
+          "MATCH (:Record {id: $record})-[:HAS_PART]->(p:Part {key: $from}), (t:Record {id: $to}) CREATE (p)-[x:#{rel} {sections: $sections}]->(t) RETURN count(x) AS n",
+          params
+        )
+      else
+        Relate.query!(
+          tx,
+          "MATCH (r:Record {id: $record}), (t:Record {id: $to}) CREATE (r)-[x:#{rel} {sections: $sections}]->(t) RETURN count(x) AS n",
+          params
+        )
+      end
+
+    case rows do
+      [%{"n" => n}] when n > 0 -> apply_text(tx, e)
+      _ -> {:error, :part_not_found}
+    end
+  end
+
+  defp apply_edit(tx, %{"action" => "remove-field", "field" => field} = e) do
+    if Regex.match?(~r/^[a-z_]+$/, field) do
+      case Relate.query!(tx, "MATCH (r:Record {id: $record}) WHERE r.`#{field}` IS NOT NULL REMOVE r.`#{field}` RETURN count(r) AS n", %{record: e["record"]}) do
+        [%{"n" => 1}] -> apply_text(tx, e)
+        _ -> {:error, :field_not_found}
+      end
+    else
+      {:error, :field_not_found}
+    end
+  end
+
+  defp apply_edit(_tx, _e), do: {:error, :unknown_action}
+
+  defp apply_text(tx, %{"text" => texts, "record" => record}) when texts != [] do
+    [%{"text" => text}] = Relate.query!(tx, "MATCH (r:Record {id: $id}) RETURN r.text AS text", %{id: record})
+    parts = Relate.query!(tx, "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) RETURN p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text", %{id: record})
+
+    Enum.reduce_while(texts, {text, parts}, fn %{"old" => old, "new" => new}, {text, parts} ->
+      if length(String.split(text, old)) - 1 == 1 do
+        {:cont, {String.replace(text, old, new), Enum.map(parts, &Map.update!(&1, "text", fn t -> String.replace(t, old, new) end))}}
+      else
+        {:halt, :text_not_found_once}
+      end
+    end)
+    |> case do
+      :text_not_found_once ->
+        {:error, :text_not_found_once}
+
+      {text, parts} ->
+        Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.text = $text", %{id: record, text: text})
+
+        Enum.each(parts, fn part ->
+          Relate.query!(
+            tx,
+            "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
+            %{id: record, kind: part["kind"], key: part["key"], ord: part["ord"], text: part["text"]}
+          )
+        end)
+
+        :ok
+    end
+  end
+
+  defp apply_text(_tx, _e), do: :ok
+
+  defp standing_ids(tx) do
+    Relate.query!(tx, "MATCH (r:Record)-[:STATUS_CHANGE]->(s:StatusChange) RETURN r.id AS id, s.status AS status, toString(s.at) AS at")
+    |> Enum.group_by(& &1["id"])
+    |> Enum.filter(fn {_id, ss} -> List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"] == "Accepted" end)
+    |> MapSet.new(fn {id, _} -> id end)
+  end
+
+  defp standing_edges(tx, standing) do
+    Relate.query!(
+      tx,
+      """
+      MATCH (a:Record)-[:HAS_PART*0..1]->()-[e]->(b:Record)
+      WHERE type(e) IN $types
+      RETURN DISTINCT a.id AS a, a.kind AS a_kind, b.id AS b, b.kind AS b_kind, type(e) AS rel
+      """,
+      %{types: @edge_types}
+    )
+    |> Enum.filter(&MapSet.member?(standing, &1["a"]))
+  end
+
+  defp breaking?(e), do: e["a_kind"] != e["b_kind"] and e["b_kind"] not in Map.get(@points_to, e["a_kind"], [])
+
+  defp loops(edges, standing) do
+    graph = :digraph.new()
+
+    try do
+      for e <- edges, MapSet.member?(standing, e["b"]) do
+        :digraph.add_vertex(graph, e["a"])
+        :digraph.add_vertex(graph, e["b"])
+        :digraph.add_edge(graph, e["a"], e["b"])
+      end
+
+      :digraph_utils.cyclic_strong_components(graph)
+    after
+      :digraph.delete(graph)
+    end
+  end
+
+  # ADR-20261205-w0s5 §Consequences
+  defp problems_after(tx, plan, clock) do
+    standing = standing_ids(tx)
+    edges = standing_edges(tx, standing)
+    kinds = Map.new(edges, &{&1["a"], &1["a_kind"]}) |> Map.merge(Map.new(edges, &{&1["b"], &1["b_kind"]}))
+
+    dated =
+      for %{"id" => id} <- Relate.query!(tx, "MATCH (r:Record) WHERE r.id =~ '.*-[0-9]{8}-[0-9a-z]{4}' RETURN r.id AS id"),
+          do: %{problem: :dated_identifier, record: id}
+
+    proposes =
+      for %{"id" => id, "n" => n} <-
+            Relate.query!(tx, "MATCH (r:Record) OPTIONAL MATCH (p:Proposal)-[x:PROPOSES]->(r) RETURN r.id AS id, count(x) AS n"),
+          n != 1,
+          do: %{problem: :proposes, record: id, count: n}
+
+    belongs =
+      for %{"id" => id, "n" => n} <-
+            Relate.query!(tx, "MATCH (r:Record {kind: 'UL'}) OPTIONAL MATCH (r)-[x:BELONGS_TO]->(:Record) RETURN r.id AS id, count(x) AS n"),
+          MapSet.member?(standing, id),
+          n != 1,
+          do: %{problem: :bounded_contexts, term: id, count: n}
+
+    old_left =
+      for %{"id" => id, "texts" => texts} <-
+            Relate.query!(tx, "MATCH (r:Record) OPTIONAL MATCH (r)-[:HAS_PART]->(p:Part) WITH r, collect(p.text) AS ptexts RETURN r.id AS id, [r.text] + ptexts AS texts"),
+          Enum.any?(texts, fn t -> is_binary(t) and Regex.scan(@dated, t) |> Enum.any?(fn [old] -> Map.has_key?(plan.numbers, old) end) end),
+          do: %{problem: :old_identifier, record: id}
+
+    clock_moved =
+      case Relate.query!(tx, "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last") do
+        [%{"last" => ^clock}] -> []
+        _ -> [%{problem: :clock_moved}]
+      end
+
+    breaking =
+      for e <- edges, breaking?(e), e["a_kind"] not in @withdrawn_free,
+          do: %{problem: :edge_out_of_category, record: e["a"], to: e["b"], rel: e["rel"]}
+
+    looping =
+      for component <- loops(edges, standing),
+          Enum.any?(component, &(kinds[&1] not in @withdrawn_free)),
+          do: %{problem: :loop, records: Enum.sort_by(component, &Ordering.key/1)}
+
+    dated ++ proposes ++ belongs ++ old_left ++ clock_moved ++ breaking ++ looping
+  end
+
+  defp counts(tx, plan) do
+    one = fn cypher -> [%{"n" => n}] = Relate.query!(tx, cypher); n end
+    standing = standing_ids(tx)
+    edges = standing_edges(tx, standing)
+    kept = for e <- edges, breaking?(e), do: e
+    kinds = Map.new(edges, &{&1["a"], &1["a_kind"]}) |> Map.merge(Map.new(edges, &{&1["b"], &1["b_kind"]}))
+
+    %{
+      records: Relate.query!(tx, "MATCH (r:Record) RETURN r.kind AS kind, count(r) AS n ORDER BY kind") |> Map.new(&{&1["kind"], &1["n"]}),
+      proposals: one.("MATCH (p:Proposal) RETURN count(p) AS n"),
+      proposes: one.("MATCH (:Proposal)-[x:PROPOSES]->() RETURN count(x) AS n"),
+      retires: one.("MATCH (:Proposal)-[x:RETIRES]->() RETURN count(x) AS n"),
+      belongs_to: one.("MATCH (:Record)-[x:BELONGS_TO]->(:Record) RETURN count(x) AS n"),
+      sequences: one.("MATCH (s:Sequence) RETURN count(s) AS n"),
+      edits_applied: length(plan.edits),
+      kept_edges: length(kept),
+      kept_loops: length(for c <- loops(edges, standing), Enum.all?(c, &(kinds[&1] in @withdrawn_free)), do: c)
+    }
   end
 end
