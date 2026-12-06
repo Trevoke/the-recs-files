@@ -1,4 +1,5 @@
 #+TITLE: Compose a data description's import lines from its imports edges
+#+PROPOSAL: TRF-108
 
 * ?io-62 A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
 :PROPERTIES:
@@ -6,6 +7,7 @@
 :SUPERSEDES: IO-62
 :CITES: IO-13; IO-32; ?io-63
 :USES: UL-1; UL-9; UL-26; UL-43; UL-44; UL-45; UL-46
+:IDENTIFIER: IO-64
 :END:
 Grammar (ABNF, RFC 5234), for the text of a record whose KIND is DD, and for its Lean file. A block is as [[IO-32]] gives it, and cited as [[?io-63]] gives it.
 
@@ -96,6 +98,7 @@ Example, the Lean file of the record above, once ?identifier is drawn as EX-20:
 :SUPERSEDES: IO-63
 :CITES: ADR-61 §Decision; ADR-81 §Decision; IO-13; IO-32
 :USES: UL-1; UL-9; UL-10; UL-19; UL-25; UL-26; UL-27; UL-29; UL-38; UL-40; UL-44; UL-46
+:IDENTIFIER: IO-65
 :END:
 Grammar (ABNF, RFC 5234), for an edge written in a record's text, in org mode. name is as [[IO-13]] gives it.
 
@@ -151,6 +154,7 @@ Example, in a proposal file, an edge to a record of the same file:
 :CITES: ADR-76 §Decision
 :IMPORTS: DD-25; ?dd-26
 :USES: UL-1; UL-9; UL-15; UL-17; UL-19; UL-25; UL-26; UL-40; UL-44; UL-46
+:IDENTIFIER: DD-29
 :END:
 [[ADR-76 §Decision]], [[DD-25]], [[?dd-26]]
 #+begin_src lean
@@ -191,6 +195,7 @@ def Edge.isBelongsTo : Edge → Bool
 :CITES: ADR-78 §Decision
 :IMPORTS: ?dd-26
 :USES: UL-1; UL-20; UL-25; UL-40; UL-43
+:IDENTIFIER: DD-30
 :END:
 [[ADR-78 §Decision]], [[?dd-26]]
 #+begin_src lean
@@ -210,6 +215,7 @@ structure Retirement where
 :SUPERSEDES: DD-24
 :IMPORTS: DD-5; DD-25; ?dd-22
 :USES: UL-1; UL-3; UL-15; UL-17; UL-27; UL-40; UL-44; UL-46
+:IDENTIFIER: DD-31
 :END:
 [[DD-5]], [[DD-25]], [[?dd-22]]
 #+begin_src lean
@@ -242,6 +248,7 @@ structure ProposedRecord where
 :CITES: ADR-79 §Decision
 :IMPORTS: DD-5
 :USES: UL-1; UL-3; UL-25
+:IDENTIFIER: DD-32
 :END:
 [[ADR-79 §Decision]], [[DD-5]]
 #+begin_src lean
@@ -262,6 +269,7 @@ structure Identifier where
 :CITES: ADR-78 §Decision
 :IMPORTS: DD-25; ?dd-22; ?dd-24; ?dd-23; ?dd-28
 :USES: UL-1; UL-7; UL-10; UL-19; UL-25; UL-27; UL-40; UL-43; UL-44; UL-46
+:IDENTIFIER: DD-33
 :END:
 [[ADR-78 §Decision]], [[DD-25]], [[?dd-22]], [[?dd-24]], [[?dd-23]], [[?dd-28]]
 #+begin_src lean
@@ -298,6 +306,7 @@ structure Proposal where
 :CITES: ADR-81 §Decision
 :IMPORTS: ?dd-22; DD-25; ?dd-26
 :USES: UL-1; UL-7; UL-10; UL-19; UL-25; UL-26; UL-40; UL-44; UL-46
+:IDENTIFIER: DD-34
 :END:
 [[ADR-81 §Decision]], [[?dd-22]], [[DD-25]], [[?dd-26]]
 #+begin_src lean
