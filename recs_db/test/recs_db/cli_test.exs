@@ -246,6 +246,18 @@ defmodule RecsDb.CLITest do
     refute_received {:request, :post, _, _}
   end
 
+  test "a retired record the records database does not hold is refused at its line before sending" do
+    path = copy("define-a-quote")
+    assert {2, "#{path}:10: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no EX-4"}}}]))
+    refute_received {:request, :post, _, _}
+  end
+
+  test "a service that errors on the title lookup fails the propose before sending" do
+    path = copy("define-a-quote")
+    assert {1, "the service answered 500: {\"error\":\"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, %{"error" => "boom"}}}]))
+    refute_received {:request, :post, _, _}
+  end
+
   test "supersede refuses a record that names nothing it supersedes, before sending" do
     path = copy("define-a-quote")
     assert {2, "#{path}:3: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))
