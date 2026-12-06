@@ -152,9 +152,12 @@ defmodule RecsDb.ProposalFile do
   defp item(%{heading: "* Remove " <> rest, at: at, lines: lines}, :revise) do
     [id | _] = String.split(rest, " ", parts: 2)
 
-    case Enum.find(lines, fn {l, _} -> String.trim(l) != "" end) do
-      nil -> if RecordInFile.identifier?(id), do: {:ok, {:remove, %{id: id, name: id, line: at + 1}}}, else: {:error, {at + 1, "#{id} is no identifier"}}
-      {_, i} -> {:error, {i + 1, "a removal has no text under it"}}
+    text = Enum.find(lines, fn {l, _} -> String.trim(l) != "" end)
+
+    cond do
+      not RecordInFile.identifier?(id) -> {:error, {at + 1, "#{id} is no identifier"}}
+      text == nil -> {:ok, {:remove, %{id: id, name: id, line: at + 1}}}
+      true -> {:error, {elem(text, 1) + 1, "a removal has no text under it"}}
     end
   end
 

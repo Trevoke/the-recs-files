@@ -383,4 +383,9 @@ defmodule RecsDb.ProposalFileTest do
     p = file("#+REVISES: TRF-7\n\n* Remove ?x\n")
     assert {:error, "#{p}:3: ?x is no identifier"} == ProposalFile.read_revision(p)
   end
+
+  test "a removal of a non-identifier with text under it is refused at its heading" do
+    p = file("#+REVISES: TRF-7\n\n* Remove ?x\nBecause.\n")
+    assert {:error, "#{p}:3: ?x is no identifier"} == ProposalFile.read_revision(p)
+  end
 end
