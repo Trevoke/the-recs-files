@@ -131,6 +131,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - A redefinition does not list a UL term's uses first unless the record keeper asks; step 4 of =UW-20261014-c2yr: Redefine a term= (its search) remains the check.
 
 - recs-db refuses a revision file whose added record already carries an identifier (record keeper, 2026-12-06).
+- A write rule's refusal names a record of the refused proposal by its handle, not by the identifier the service drew for it, so recs-db points at its heading in the proposal file (record keeper, 2026-12-06, over recs-db mapping the identifier back to the handle).
 - The text of the service's 400 reply to a malformed proposal is the foreman's to draft, for the record keeper's agreement (record keeper, 2026-12-06).
 - recs-db lists the open proposals; each is listed by the one record that is the source of the proposal, not by every record the decision made necessary as its second-order effects (record keeper, 2026-12-06: "a proposal can have multiple records that are like the second order effect of the changes required in the records by the decision we want to make"). The word for that record is not yet agreed.
 - A retirement's reason is more of a changelog; the record keeper's hunch is that no edge is made from it, since a reason may rest on records in more than one way (record keeper, 2026-12-06, being explored).
