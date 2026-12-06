@@ -142,19 +142,19 @@ defmodule RecsService.ReadsTest do
     writer: w,
     conn: c
   } do
-    for n <- 1..10, do: standing!(w, draft("F", "?f#{n}", %{"title" => "Feature #{n}"}))
+    for n <- 1..10, do: standing!(w, draft("UI", "?ui#{n}", %{"title" => "Screen #{n}"}))
 
     standing!(
       w,
       draft("UC", "?uc", %{
-        "title" => "Cite features",
+        "title" => "Cite screens",
         "parts" => [%{"kind" => "Step", "key" => "1", "text" => "Cite"}],
-        "cites" => for(n <- [10, 2], do: %{"to" => "F-#{n}", "from" => "1"})
+        "cites" => for(n <- [10, 2], do: %{"to" => "UI-#{n}", "from" => "1"})
       })
     )
 
     assert {:ok, %{cited: cited}} = Reads.context(c, "UC-1")
-    assert ["F-2", "F-10"] == Enum.map(cited, & &1["id"])
+    assert ["UI-2", "UI-10"] == Enum.map(cited, & &1["id"])
   end
 
   test "projection gives the proposed records of a kind when asked", %{writer: w, conn: c} do
@@ -179,11 +179,11 @@ defmodule RecsService.ReadsTest do
     writer: w,
     conn: c
   } do
-    standing!(w, draft("F", "?old"))
-    standing!(w, draft("UC", "?uc", %{"cites" => [%{"to" => @old}]}))
-    standing!(w, draft("F", "?new", %{"supersedes" => [@old]}))
+    standing!(w, draft("UI", "?old"))
+    standing!(w, draft("UC", "?uc", %{"cites" => [%{"to" => "UI-1"}]}))
+    standing!(w, draft("UI", "?new", %{"supersedes" => ["UI-1"]}))
 
-    assert [%{"from" => @uc, "to" => @old, "status" => "Superseded", "successors" => [@new]}] =
+    assert [%{"from" => @uc, "to" => "UI-1", "status" => "Superseded", "successors" => ["UI-2"]}] =
              Reads.check_citations(c)
   end
 

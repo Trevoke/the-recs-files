@@ -280,6 +280,8 @@ defmodule RecsService.Migration do
     "BC" => []
   }
 
+  def points_to, do: @points_to
+
   # ADR-20261205-rpn5 §Decision, §Consequences
   # BR-20261205-712e §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
   def unedged(places, rows, numbers) do

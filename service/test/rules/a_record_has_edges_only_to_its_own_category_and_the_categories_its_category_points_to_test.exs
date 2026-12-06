@@ -1,0 +1,50 @@
+defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesItsCategoryPointsToTest do
+  use RecsService.RelateCase, async: false
+
+  @rule "a_record_has_edges_only_to_its_own_category_and_the_categories_its_category_points_to"
+
+  defp rule_rows_of({:refused, refusals}), do: Enum.find(refusals, &(&1.rule == @rule)).rows
+
+  defp renew_a_loan,
+    do: draft("UC", "?renew", %{"title" => "Renew a loan", "parts" => [%{"kind" => "Step", "key" => "3", "text" => "The borrower renews."}]})
+
+  setup %{writer: w} do
+    _ = standing!(w, renew_a_loan())
+    _ = standing!(w, draft("UI", "?screen", %{"title" => "The renewal screen"}))
+    :ok
+  end
+
+  # BR-27 §1: A record has edges only to its own category and the categories its category points to
+  test "the one where a use case step cites the screen it shows", %{writer: w} do
+    successor = Map.merge(renew_a_loan(), %{"handle" => "?renew2", "supersedes" => ["UC-1"],
+                                             "cites" => [%{"from" => "3", "to" => "UI-1", "rel" => "CITES", "sections" => []}]})
+    assert {:ok, _} = propose(w, successor)
+  end
+
+  # BR-27 §2: A record has edges only to its own category and the categories its category points to
+  test "the one where a user interface cites the step it serves", %{writer: w} do
+    successor = draft("UI", "?screen2", %{"title" => "The renewal screen", "supersedes" => ["UI-1"],
+                                         "cites" => [%{"from" => nil, "to" => "UC-1", "rel" => "CITES", "sections" => ["3"]}]})
+    assert [%{"record" => "UI-2", "part" => nil, "rel" => "CITES", "cited" => "UC-1", "kind" => "UI", "cited_kind" => "UC"}] =
+             rule_rows_of(propose(w, successor))
+  end
+
+  # BR-27 §3: A record has edges only to its own category and the categories its category points to
+  test "the one where an architectural decision cites another", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?http", %{"title" => "Serve the catalogue over HTTP"}))
+    assert {:ok, _} = propose(w, draft("ADR", "?next", %{"cites" => [%{"from" => nil, "to" => "ADR-1", "rel" => "CITES", "sections" => []}]}))
+  end
+
+  # BR-27 §1: A record has edges only to its own category and the categories its category points to
+  test "the rule's table is the migration's table" do
+    source = File.read!(Path.join(RecsService.Rules.dir(), @rule <> ".cypher"))
+    [_, body] = Regex.run(~r/\{(UC: .*?BC: \[\])\} AS points_to/s, source)
+
+    table =
+      Map.new(Regex.scan(~r/(\w+): \[([^\]]*)\]/, body), fn [_, kind, list] ->
+        {kind, list |> String.split(~r/[^A-Z]+/, trim: true)}
+      end)
+
+    assert table == RecsService.Migration.points_to()
+  end
+end

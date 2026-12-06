@@ -124,16 +124,16 @@ defmodule RecsService.ProposalsTest do
   test "a revision adds a record by handle, and a replaced record may cite it", %{writer: w, conn: c} do
     {:ok, _} = propose(w, [term("?a")])
 
-    assert {:ok, %{ids: %{"?b" => "BR-1"}}} =
+    assert {:ok, %{ids: %{"?b" => "UL-2"}}} =
              revise(w, "TRF-1", %{"records" => [
-               draft("BR", "?b"),
+               term("?b"),
                %{"id" => "UL-1", "kind" => "UL", "title" => "Quote", "text" => "See ?b.", "cites" => [%{"to" => "?b"}, %{"to" => "BC-99", "rel" => "BELONGS_TO"}]}
              ]})
 
-    assert [%{"id" => "BR-1"}, %{"id" => "UL-1"}] =
+    assert [%{"id" => "UL-1"}, %{"id" => "UL-2"}] =
              rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[:PROPOSES]->(r) RETURN r.id AS id ORDER BY id")
 
-    assert {:ok, %{record: %{"text" => "See BR-1."}}} = Reads.show(c, "UL-1")
+    assert {:ok, %{record: %{"text" => "See UL-2."}}} = Reads.show(c, "UL-1")
   end
 
   test "a record a revision removes is Abandoned, and the agreement leaves it so", %{writer: w, conn: c} do
@@ -171,7 +171,7 @@ defmodule RecsService.ProposalsTest do
     _ = standing!(w, draft("BR", "?old"))
     _ = standing!(w, draft("UC", "?uc", %{"parts" => [%{"kind" => "Step", "key" => "3", "text" => "x"}],
                                           "cites" => [%{"to" => "BR-1", "from" => "3"}]}))
-    {:ok, %{proposal: other}} = propose(w, draft("UI", "?ui", %{"cites" => [%{"to" => "BR-1"}]}), title: "Other")
+    {:ok, %{proposal: other}} = propose(w, draft("UC", "?other", %{"cites" => [%{"to" => "BR-1"}]}), title: "Other")
     {:ok, %{proposal: p}} = propose(w, draft("BR", "?new", %{"supersedes" => ["BR-1"]}))
 
     assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Superseded", "records" => records, "proposals" => [%{"id" => ^other, "title" => "Other"}]}]}} =
