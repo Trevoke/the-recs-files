@@ -1,7 +1,7 @@
 defmodule RecsDb.ProposalFile do
   alias RecsDb.RecordInFile
 
-  # IO-48: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   def read(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
@@ -26,7 +26,7 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
-  # IO-52: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-59: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   def read_revision(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
@@ -199,7 +199,7 @@ defmodule RecsDb.ProposalFile do
 
   @moved ~w(BELONGS_TO CITES USES CALLS IMPORTS)
 
-  # IO-48: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   defp move(%{at: at, lines: lines}, rest) do
     [id | title] = String.split(rest, " ", parts: 2)
 
@@ -263,7 +263,7 @@ defmodule RecsDb.ProposalFile do
         do: {mv.line, "#{mv["successor"]} heads no record of this file"}
   end
 
-  # IO-48: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   def check_titles(titles, path, lookup) do
     Enum.reduce_while(titles, :ok, fn %{id: id, title: title, line: line}, :ok ->
       case lookup.(id) do
@@ -282,7 +282,7 @@ defmodule RecsDb.ProposalFile do
     end)
   end
 
-  # IO-48: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   def write_pairs(path, proposal, ids) do
     with {:ok, contents} <- File.read(path),
          lines = String.split(contents, "\n"),

@@ -53,12 +53,12 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   def edge_names(line), do: for([_, name, _] <- Regex.scan(@edge, line), do: name)
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
-  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   def fill(text, _edges) when text in [nil, ""], do: text || ""
 
   def fill(text, edges) do

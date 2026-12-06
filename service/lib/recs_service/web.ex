@@ -21,8 +21,8 @@ defmodule RecsService.Web do
 
   defp route(conn, "POST", ["changes"], o) do
     case conn.body_params do
-      # ADR-59 §Decision: Send each record change as its smallest unique representation
-      # ADR-41 §Decision: Pass each version between the service and its clients as a string, to the nanosecond
+      # ADR-80 §Decision: Send each record change as its smallest unique representation
+      # ADR-70 §Decision: Pass each version between the service and its clients as a string, to the nanosecond
       %{"op" => _} = body ->
         op = Map.delete(body, "dry_run")
 
@@ -88,14 +88,14 @@ defmodule RecsService.Web do
 
   @now_only %{"error" => "proposals are read only as they are now"}
 
-  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp route(conn, "GET", ["proposals"], o) do
     if conn.query_params["as_of"],
       do: reply(conn, 400, @now_only),
       else: reply(conn, 200, Reads.proposals(o.relate))
   end
 
-  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp route(conn, "GET", ["proposals", id], o) do
     if conn.query_params["as_of"] do
       reply(conn, 400, @now_only)

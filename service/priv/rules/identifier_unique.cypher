@@ -1,4 +1,4 @@
-// ADR-58 §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws
+// ADR-79 §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws
 UNWIND $ids AS id
 WITH DISTINCT id
 OPTIONAL MATCH (r:Record {id: id})

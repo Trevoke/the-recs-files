@@ -9,7 +9,7 @@ defmodule RecsService.Change do
   def part_kinds, do: @part_kinds
   def rels, do: @rels
 
-  # ADR-59 §Decision: Send each record change as its smallest unique representation
+  # ADR-80 §Decision: Send each record change as its smallest unique representation
   def parse_op(%{"op" => "propose"} = op), do: proposal_op(op, :propose)
   def parse_op(%{"op" => "revise"} = op), do: proposal_op(op, :revise)
   def parse_op(%{"op" => "agree"} = op), do: close_op(op, :agree)
@@ -30,7 +30,7 @@ defmodule RecsService.Change do
   defp proposal_op(op, tag) do
     title = op["title"]
 
-    # BR-43: A proposal has a title
+    # BR-56: A proposal has a title
     title_errors =
       cond do
         tag == :revise and is_nil(title) -> []
@@ -131,7 +131,7 @@ defmodule RecsService.Change do
 
   defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
 
-  # IO-45: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
   defp need_identifier(errors, map, key, at) do
     case map[key] do
       id when is_binary(id) ->
@@ -144,7 +144,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-52: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-59: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   defp need_successor(errors, move, at) do
     case move["successor"] do
       s when is_binary(s) ->
@@ -169,7 +169,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-45: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
   defp check_move_edge(errors, edge, at) when is_map(edge) do
     eat = "#{at}.edge"
     rel = Map.get(edge, "rel", "CITES")

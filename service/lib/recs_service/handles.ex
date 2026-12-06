@@ -2,7 +2,7 @@ defmodule RecsService.Handles do
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @edge ~r/\[\[(\?[^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/
 
-  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-32: A block is read whole, from its begin line to its end line
   def replace_edges(text, ids) when is_binary(text) do
     text
@@ -31,7 +31,7 @@ defmodule RecsService.Handles do
     end)
   end
 
-  # ADR-58 §Consequences: Number each kind of record, and proposals, from a sequence of its own that the service draws
+  # ADR-79 §Consequences: Number each kind of record, and proposals, from a sequence of its own that the service draws
   def bind(record, ids) do
     id = record["id"] || Map.fetch!(ids, record["handle"])
 

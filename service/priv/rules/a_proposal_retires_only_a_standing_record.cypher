@@ -1,4 +1,4 @@
-// BR-37: A proposal retires only a standing record
+// BR-52: A proposal retires only a standing record
 UNWIND $retires AS x
 MATCH (o:Record {id: x.id})
 CALL (o) {

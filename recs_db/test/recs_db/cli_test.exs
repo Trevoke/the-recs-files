@@ -283,7 +283,7 @@ defmodule RecsDb.CLITest do
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote")
   end
 
-  # IO-48: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   test "a refusal that names a retired record points at its heading's line" do
     path = copy("define-a-quote")
     refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record",
@@ -292,7 +292,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    proposal: TRF-7, retired: EX-4, status: Retired\n      #{path}:10\n"
   end
 
-  # IO-48: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   test "a refusal that names a handle points at the line of its record's heading" do
     path = copy("define-a-quote")
     refused = %{"refused" => [%{"rule" => "cited_section_exists", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
@@ -351,7 +351,7 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}}
   end
 
-  # UC-73 §5: Agree to a proposal
+  # UC-83 §5: Agree to a proposal
   test "accept sends the agreement of one proposal and prints its name and version" do
     answer = %{"version" => "2026-12-03T09:58:01.204117350Z", "proposal" => "TRF-14", "title" => "Define a quote", "attention" => []}
     {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
@@ -359,7 +359,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote accepted at 2026-12-03T09:58:01.204117350Z\n"
   end
 
-  # UC-73 §6: Agree to a proposal
+  # UC-83 §6: Agree to a proposal
   test "accept prints what now needs attention, by record name" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -375,7 +375,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    TRF-15: Other\n"
   end
 
-  # UC-73 §6: Agree to a proposal
+  # UC-83 §6: Agree to a proposal
   test "accept prints a term's bounded context edge as belongs to it" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -393,14 +393,14 @@ defmodule RecsDb.CLITest do
     assert out == "The change would be applied; nothing was written.\n"
   end
 
-  # UC-73 §5b1: Agree to a proposal
+  # UC-83 §5b1: Agree to a proposal
   test "a refused accept prints the rule that refused it and what it found" do
     refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
     {1, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {409, refused}}]))
     assert out == "The service refused the change:\n  a_proposal_is_accepted_or_abandoned_once\n    proposal: TRF-14, status: Abandoned\n"
   end
 
-  # UC-46 §2: Abandon a proposal
+  # UC-77 §2: Abandon a proposal
   test "abandon sends the abandonment of one proposal and names each record abandoned" do
     answer = %{"version" => "V", "proposal" => "TRF-14", "title" => "Define a quote", "abandoned" => [%{"id" => "UL-36", "title" => "Quote"}, %{"id" => "UL-37", "title" => "Offer"}]}
     {0, out} = CLI.run(["abandon", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
@@ -469,20 +469,20 @@ defmodule RecsDb.CLITest do
     assert out =~ "usage"
   end
 
-  # ADR-64 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   test "show of an old identifier says the record was renumbered" do
     shown = Map.put(put_in(@term, ["record", "id"], "UL-30"), "renumbered_from", "UL-20261015-jvrn")
     {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
     assert out =~ "UL-20261015-jvrn was renumbered UL-30: Term.\nUL-30: Term\n"
   end
 
-  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "a read the service refuses prints the service's reason" do
     {1, out} = CLI.run(["projection", "UL", "--proposed", "--as-of", "V"], fake([]) |> always(400, %{"error" => "proposals are read only as they are now"}))
     assert out == "proposals are read only as they are now\n"
   end
 
-  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "show names each proposal that proposes or would retire the record, with its status" do
     shown =
       Map.put(@term, "proposals", [
@@ -506,21 +506,21 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "proposals lists each open proposal by name, with what it proposes and retires" do
     rows = [%{"id" => "TRF-14", "title" => "Define a quote", "records" => 2, "retires" => 1}]
     {0, out} = CLI.run(["proposals"], fake([{{:get, "/proposals"}, {200, rows}}]))
     assert out == "TRF-14: Define a quote (proposes 2, retires 1)\n"
   end
 
-  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "no open proposal is said so" do
     {0, out} = CLI.run(["proposals"], fake([{{:get, "/proposals"}, {200, []}}]))
     assert out == "No open proposals.\n"
   end
 
-  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UC-47 §1: Review a proposal
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UC-78 §1: Review a proposal
   test "proposal shows its status, its records and retirements by record name, with no text" do
     p = %{"id" => "TRF-14", "title" => "Define a quote", "status" => nil, "history" => [],
           "records" => [%{"id" => "UL-36", "title" => "Quote", "kind" => "UL", "status" => "Proposed"}],
@@ -530,8 +530,8 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote\nOpen\nProposes:\n  UL-36: Quote\nRetires:\n  ADR-4: Serve over HTTP, because Gone.\n"
   end
 
-  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UC-47 §1: Review a proposal
+  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UC-78 §1: Review a proposal
   test "proposal shows an Accepted proposal's status at its last history entry, and a record's status that is not Proposed" do
     p = %{"id" => "TRF-14", "title" => "Define a quote", "status" => "Accepted",
           "history" => [%{"status" => "Accepted", "at" => "2026-12-05T10:00:00.000000001Z"}],
@@ -542,7 +542,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote\nAccepted at 2026-12-05T10:00:00.000000001Z\nProposes:\n  UL-36: Quote\n  UL-37: Offer (Superseded)\n"
   end
 
-  # UI-24: The reply that shows a proposal
+  # UI-26: The reply that shows a proposal
   test "proposal prints each edge it moves, by the records' names and the sections they move to" do
     p = %{"id" => "TRF-14", "title" => "Renew a loan", "status" => nil, "history" => [], "records" => [], "retires" => [],
           "moves" => [%{"record" => "EX-5", "title" => "Return a book", "rel" => "CITES", "from" => "2", "to" => "EX-3", "to_title" => "Renew a loan",

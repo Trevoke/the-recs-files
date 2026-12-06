@@ -18,7 +18,7 @@ defmodule RecsService.Migration do
   def repoint(other, _numbers), do: other
 
   # ADR-61 §Decision: A record's text cites each of its edges without the record name of the record it names
-  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-32: A block is read whole, from its begin line to its end line
   @kinds RecsService.Change.kinds()
   @id "(?:#{Enum.join(@kinds, "|")})-\\d{8}-[0-9a-z]{4}"
@@ -36,7 +36,7 @@ defmodule RecsService.Migration do
             )
   @named Regex.compile!("(#{@id})(#{@sections})", "u")
 
-  # ADR-64 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   def cite_as_edges(text, edges, numbers) do
     blocks = RecsService.EdgeMoves.blocks(text)
 
@@ -81,8 +81,8 @@ defmodule RecsService.Migration do
     "[[" <> number <> " §" <> kept <> "]]"
   end
 
-  # ADR-64 §Decision
-  # ADR-62 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   # DD-20 §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
   def plan(rows, grouping, titles, placed, edits \\ [], resolutions \\ [], moves \\ []) do
     numbers = numbers(rows.records)
@@ -167,7 +167,7 @@ defmodule RecsService.Migration do
     {Enum.map(proposals, &Map.put(&1, :moves, Map.get(held, &1.id, []))), problems}
   end
 
-  # ADR-64 §Decision, §Consequences
+  # ADR-83 §Decision, §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   def edit_list(edits, rows, numbers) do
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
     successors = Enum.group_by(Map.get(rows, :supersedes, []), & &1["old"], & &1["new"])
@@ -213,7 +213,7 @@ defmodule RecsService.Migration do
     |> Map.update("text", [], fn ts -> Enum.map(ts, &Map.take(&1, ["old", "new"])) end)
   end
 
-  # ADR-64 §Consequences
+  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp numbers(records) do
     records
     |> Enum.group_by(& &1["kind"])
@@ -242,7 +242,7 @@ defmodule RecsService.Migration do
     |> then(fn {gs, ps} -> {gs, Enum.sort_by(ps, & &1.at)} end)
   end
 
-  # ADR-51 §Decision
+  # ADR-76 §Decision: Each term and each bounded context is a record of its own
   defp links(rows, grouping, placed, numbers, latest) do
     linked = MapSet.new(rows.belongs, & &1["term"])
     bc_by_title = for r <- rows.records, r["kind"] == "BC", latest[r["id"]] == "Accepted", into: %{}, do: {r["title"], r["id"]}
@@ -282,7 +282,7 @@ defmodule RecsService.Migration do
 
   def points_to, do: @points_to
 
-  # ADR-62 §Decision, §Consequences
+  # ADR-81 §Decision, §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
   # BR-45 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
   def unedged(places, rows, numbers) do
     old = Map.new(numbers, fn {o, n} -> {n, o} end)
@@ -347,7 +347,7 @@ defmodule RecsService.Migration do
     }
   end
 
-  # ADR-64 §Decision
+  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp prepare(tx, plan) do
     [%{"n" => n}] = Relate.query!(tx, "MATCH (x) WHERE x:Proposal OR x:Sequence RETURN count(x) AS n")
     if n > 0, do: Relate.rollback(tx, :already_migrated)
@@ -363,7 +363,7 @@ defmodule RecsService.Migration do
     e |> Map.update!("record", &old[&1]) |> Map.update("to", nil, &(&1 && old[&1]))
   end
 
-  # ADR-64 §Decision
+  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp renumber_records(tx, numbers) do
     pairs = Enum.map(numbers, fn {old, new} -> %{"old" => old, "new" => new} end)
     Relate.query!(tx, "UNWIND $pairs AS x MATCH (r:Record {id: x.old}) SET r.id = x.new, r.former_id = x.old", %{pairs: pairs})
@@ -372,7 +372,7 @@ defmodule RecsService.Migration do
     repoint_reasons(tx, numbers)
   end
 
-  # ADR-64 §Decision
+  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   def draft_unedged(conn, plan) do
     Relate.transaction(conn, fn tx ->
       prepare(tx, plan)
@@ -385,7 +385,7 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-64 §Decision
+  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   def run(conn, plan) do
     Relate.transaction(conn, fn tx ->
       clock = prepare(tx, plan)
@@ -451,7 +451,7 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-62 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   # ADR-60 §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   defp make_moves(tx, proposals) do
     held = for %{moves: [_ | _]} = p <- proposals, do: p
@@ -555,7 +555,7 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-64 §Consequences
+  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp pointed?(record, successor) do
     from = kind_of(record)
     to = kind_of(successor)
@@ -590,8 +590,8 @@ defmodule RecsService.Migration do
 
   defp holder(_text, _offset, _parts), do: nil
 
-  # ADR-64 §Decision
-  # ADR-62 §Decision
+  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   defp cite_records(tx, plan) do
     g = gather(tx)
     placed = places(g, plan)
@@ -746,7 +746,7 @@ defmodule RecsService.Migration do
         )
   end
 
-  # ADR-64 §Decision
+  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp apply_edits(tx, edits) do
     Enum.each(edits, fn e ->
       case apply_edit(tx, e) do
@@ -880,7 +880,7 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-64 §Consequences
+  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp problems_after(tx, plan, clock) do
     standing = standing_ids(tx)
     edges = standing_edges(tx, standing)

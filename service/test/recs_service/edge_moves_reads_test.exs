@@ -10,7 +10,7 @@ defmodule RecsService.EdgeMovesReadsTest do
     %{made: made, agreed: agreed}
   end
 
-  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   test "show as of before the agreement gives the edge and the text as they stood", %{conn: c, made: made} do
     assert {:ok,
             %{
@@ -20,7 +20,7 @@ defmodule RecsService.EdgeMovesReadsTest do
             }} = Reads.show(c, "UC-2", as_of: made)
   end
 
-  # ADR-62 §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-81 §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
   test "show now gives the moved edge", %{conn: c} do
     assert {:ok, %{cites: [%{"to" => "UC-3", "sections" => ["5"]}]}} = Reads.show(c, "UC-2")
   end

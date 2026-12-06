@@ -1,4 +1,4 @@
-# IO-47: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+# IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
 defmodule RecsDb.RecordInFile do
   alias RecsDb.RecordText
 
@@ -83,7 +83,7 @@ defmodule RecsDb.RecordInFile do
     Map.merge(handle, %{line: at + 1, edges: edges, text_lines: text_lines})
   end
 
-  # IO-45: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
   def payload(record), do: Map.reject(record, fn {k, _} -> is_atom(k) end)
 
   def citation(value) do
@@ -114,8 +114,8 @@ defmodule RecsDb.RecordInFile do
 
   @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
 
-  # IO-47: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
-  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-13: A record is named in a file by its handle or its identifier
   # IO-32: A block is read whole, from its begin line to its end line
   def check_handles(records, path) do
