@@ -1,6 +1,7 @@
-# Proposal: keep the history of edge moves in a decision of its own
+# Proposal: keep the history of edge moves in a decision of its own (accepted)
 
 Record keeper, 2026-12-05: "draft the split"; agreed as drafted, 2026-12-06.
+Proposed at 2026-12-06T13:09:00.103358136Z, accepted at 2026-12-06T13:09:08.714136049Z.
 It breaks the loop the migration's moves would close among ADR-20261204-15qf,
 ADR-20261205-70qm and ADR-20261205-rpn5 (BR-20261203-6c5x).
 
