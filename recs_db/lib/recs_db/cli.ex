@@ -207,6 +207,8 @@ defmodule RecsDb.CLI do
   end
 
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
   defp failed({:error, reason}), do: {3, "cannot reach the service: #{inspect(reason)}\n"}
 
@@ -275,16 +277,22 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
+  # ADR-20261205-w0s5 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp show(s) do
     r = s["record"]
     last = List.last(s["history"]) || %{}
     reason = if last["reason"], do: ": " <> last["reason"], else: ""
 
+    renumbered = if s["renumbered_from"], do: ["#{s["renumbered_from"]} was renumbered #{r["id"]}."], else: []
+
     [
+      renumbered,
       name(r["id"], r["title"]),
       "#{s["status"]} since #{last["at"]}#{reason}",
       for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at), do: "#{f}: #{field(r[f])}"),
       for(o <- s["supersedes"], do: "Supersedes " <> name(o["id"], o["title"])),
+      for(q <- s["proposals"] || [], do: proposed_by(q)),
       "",
       r["text"],
       if(s["parts"] != [], do: ["", for(p <- s["parts"], do: part(p))], else: []),
@@ -294,6 +302,9 @@ defmodule RecsDb.CLI do
     |> Enum.join("\n")
     |> Kernel.<>("\n")
   end
+
+  defp proposed_by(%{"rel" => "RETIRES"} = q), do: "Would be retired by " <> name(q["id"], q["title"]) <> status_note(q["status"])
+  defp proposed_by(q), do: "Proposed by " <> name(q["id"], q["title"]) <> status_note(q["status"])
 
   defp field(v) when is_list(v), do: Enum.join(v, ", ")
   defp field(v), do: to_string(v)

@@ -272,6 +272,19 @@ defmodule RecsDb.CLITest do
     assert out =~ "usage"
   end
 
+  # ADR-20261205-w0s5 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  test "show of an old identifier says the record was renumbered" do
+    shown = Map.put(put_in(@term, ["record", "id"], "UL-30"), "renumbered_from", "UL-20261015-jvrn")
+    {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
+    assert out =~ "UL-20261015-jvrn was renumbered UL-30.\nUL-30: Term\n"
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "a read the service refuses prints the service's reason" do
+    {1, out} = CLI.run(["projection", "UL", "--proposed", "--as-of", "V"], fake([]) |> always(400, %{"error" => "proposals are read only as they are now"}))
+    assert out == "proposals are read only as they are now\n"
+  end
+
   defp always(_fake, status, answer) do
     me = self()
 
