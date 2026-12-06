@@ -394,7 +394,9 @@ defmodule RecsDb.ProposalFile do
           kind in [:retire, :move],
           do: %{id: r.id, title: r.title, line: r.line}
         ),
-      headings: Map.new(for({kind, r} <- items, kind in [:record, :retire], do: {r.name, r.line}))
+      headings: Map.new(for({kind, r} <- items, kind in [:record, :retire], do: {r.name, r.line})),
+      # UI-25: The reply that tells the record keeper why a write rule refused a change
+      handle_titles: Map.new(for({:record, r} <- items, String.starts_with?(r.name, "?"), do: {r.name, r["title"]}))
     }
   end
 end
