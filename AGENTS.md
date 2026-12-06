@@ -12,16 +12,15 @@ goes out of date when they move on and it does not, and bringing it back is
 theirs to direct. Make no record change on your own; make one only at the
 record keeper's direction.
 
-## The projections
+## The record kinds
 
-This project keeps these projections.
+The records are kept in the records store, behind the service, and read with
+`recs-db`. A kind's standing (accepted) records are what
+`./recs-db projection KIND` lists, run from `recs_db/`; `--proposed` lists the
+proposals instead. The kinds are UC, BR, DD, IO, UI, PERF, SG, UL, ADR, F, UW
+and BC.
 
 - **Vision** — `docs/vision.org`, a single file: no projection, no identifiers
-- **Ubiquitous language** (UL) — `docs/ubiquitous-language.org`
-- **Architectural decisions** (ADR) — `docs/architectural-decisions.org`
-- **Features** (F) — `docs/features.org`
-- **User workflows** (UW) — `docs/user-workflows.org`
-- **Message catalog** (MSG) — `docs/message-catalog.org`
 
 Where a category borrows its form, the knowledge base records the source, so
 the borrowing can be checked:
@@ -36,17 +35,26 @@ the borrowing can be checked:
 This project's realization modality is skill text: the `recs-*` skills under
 `skills/`, checked by the evals under `evals/`.
 
-## The Relate Graph Database (`recs-db`)
+## The records store (`recs-db`)
 
-This project uses an embedded property-graph database powered by Relate (`.relate_recs.rl`) for fast queriability, native Lucene full-text search, and local vector embeddings.
+`recs-db` is run from `recs_db/` as `./recs-db`, against the service on
+`127.0.0.1:4790`; run with no arguments it prints its usage. Its read commands:
 
-The CLI tool `bin/recs-db` (and `skills/scripts/recs-db`) provides:
-- `recs-db search "<query>" [--mode hybrid|semantic|lexical]`: Hybrid semantic vector and full-text search across all records.
-- `recs-db blast-radius <ID>`: Second-order impact analysis across all incoming/outgoing graph relationships.
-- `recs-db context <ID>`: 1-hop and 2-hop neighborhood of a workflow or feature for plan context.
-- `recs-db lineage <ID>`: Traverses the `:SUPERSEDES` DAG backwards to reveal predecessor history.
-- `recs-db stale-citations`: Audits the codebase and records for references to superseded record IDs.
-- `recs-db sync`: Re-parses `docs/` and updates the Relate database and vector embeddings.
+- `show ID`: a record, its text and its status.
+- `search WORDS`: the records whose text holds the words.
+- `uses ID`, `cites ID`, `cited-by ID`: the edges of a record.
+- `lineage ID`: the records a record supersedes, and its successors.
+- `context USE-CASE`: the neighbourhood of a use case.
+- `projection KIND`: the standing records of a kind; `--proposed` lists its proposals.
+- `proposals`, `proposal TRF-N`: the open proposals and a proposal.
+- `check form FILE`, `check citations`: a proposal file as a dry run, and the standing records that cite one no longer standing.
+
+If `curl -s 127.0.0.1:4790/projections/ADR` answers nothing, start the service
+from `service/`:
+
+```
+RECS_RELATE_BIN=$PWD/../.relate/bin/relate nohup mix run --no-halt </dev/null >"${TMPDIR:-/tmp}/recs-service.log" 2>&1 &
+```
 
 ## Making a record change
 
@@ -96,81 +104,12 @@ X-1: Use pub/sub for job notifications
 X-1: The job notifies by message and keeps none
 ```
 
-A record lives in a file of its own under its category's directory —
-`docs/features/f-20261026-kzx5-<slug>.org` — headed `* F-20261026-kzx5 <title>`, the slug made from
-the title. The projection, `docs/features.org`, lists every standing or
-proposed record as `- F-20261026-kzx5 :: [[./features/f-20261026-kzx5-<slug>.org][<title>]]`,
-in identifier order, beside the projection's preamble and any section that belongs to
-the projection rather than to one record. A record's status, and the records a
-successor supersedes, are properties in its drawer, `:STATUS:` and
-`:SUPERSEDES:`. A proposed record's line sits under a `* Proposed` heading at the
-end of the projection. A record's file, its line in the projection, and its
-heading carry the same title.
-
-A heading, a property, a projection line, a table row and a `#+` keyword line
-are each written on one line, however long it runs; prose may wrap. A record's
-drawer holds each property once. A record refers to another record by an org link to its file, its description the record name, and the link sits whole on
-one line.
-
-Good:
-```org
-* ADR-12 Retry each provider's failed jobs from one queue of its own
-:PROPERTIES:
-:STATUS: Proposed
-:SUPERSEDES: [[./adr-4-retry-every-failed-job-from-one-shared-queue.org][ADR-4: Retry every failed job from one shared queue]], [[./adr-5-retry-a-failed-job-three-times-before-giving-up.org][ADR-5: Retry a failed job three times before giving up]]
-:END:
-** Context
-The shared queue lets one provider's outage hold up every other provider's
-retries, as
-[[./adr-4-retry-every-failed-job-from-one-shared-queue.org][ADR-4: Retry every failed job from one shared queue]]
-found.
-```
-```org
-- ADR-12 :: [[./architectural-decisions/adr-12-retry-each-providers-failed-jobs-from-one-queue-of-its-own.org][Retry each provider's failed jobs from one queue of its own]]
-```
-
-Bad: the heading wrapped. Org reads "from one queue of its own" as body text,
-and the drawer as no longer the record's, so its status is lost:
-```org
-* ADR-12 Retry each provider's failed jobs
-  from one queue of its own
-:PROPERTIES:
-```
-
-Bad: a property wrapped. Org rejects the whole drawer, status included:
-```org
-:SUPERSEDES: [[./adr-4-retry-every-failed-job-from-one-shared-queue.org][ADR-4: Retry
-  every failed job from one shared queue]]
-```
-
-Bad: a property repeated. Org keeps only the last, and ADR-4 is lost:
-```org
-:SUPERSEDES: [[./adr-4-retry-every-failed-job-from-one-shared-queue.org][ADR-4: Retry every failed job from one shared queue]]
-:SUPERSEDES: [[./adr-5-retry-a-failed-job-three-times-before-giving-up.org][ADR-5: Retry a failed job three times before giving up]]
-```
-
-Bad: a record referred to in plain text, and wrapped. No search for the title finds it:
-```org
-The shared queue lets one provider's outage hold up the rest, as ADR-4: Retry
-every failed job from one shared queue found.
-```
-
-Bad: a projection line wrapped. The title no longer matches the heading:
-```org
-- ADR-12 :: [[./architectural-decisions/adr-12-retry-each-providers-failed-jobs-from-one-queue-of-its-own.org][Retry each
-  provider's failed jobs from one queue of its own]]
-```
-
-A new record is written to its file with `:STATUS: Proposed` and its line under
-`* Proposed`, committed alone, and then shown to the record keeper with every
-sentence it falsifies and the wording that replaces each: they agree to a file
-that exists. Nothing stands before they agree. Accepting it, once they have,
-marks it Accepted, moves its line out from under `* Proposed` and writes the
-replacements, in a commit of its own.
-
-A record change is committed on its own, and a proposal in a commit before the
-one that accepts or rejects it (`ADR-20261015-70tz: A record change is one commit of its
-own`).
+A record change is a proposal file: see `rework-material/drafts/*/proposal.org`
+for its form, and run `./recs-db check form FILE` as its dry run. The proposal
+file is committed alone, then sent with `recs-db propose`, and shown to the
+record keeper with every sentence it falsifies and the wording that replaces
+each: they agree to a proposal that exists. Nothing stands before they agree.
+Once they have, `recs-db accept TRF-n` accepts it, in a commit of its own.
 
 ## A feature record's form
 
@@ -271,11 +210,12 @@ architectural decision records.
 
 A ubiquitous language record may refer to other ubiquitous language records.
 
-## Records are read from disk
+## Records are read through recs-db
 
-A record's text is in its own file, and is read from there.
+A record's text is in the records store, and is read from there with
+`./recs-db show ID`.
 
-Open a record's file before you cite a section of it, measure code, a test, a
+Open a record with `show` before you cite a section of it, measure code, a test, a
 plan or a design against it, assert its text, propose a change to it, or frame
 a question to the record keeper with it. Its title tells you which records bear on the
 work; it is never the evidence that something conforms. Open each record that
@@ -285,7 +225,7 @@ work is opened to find out.
 
 Whatever this file inlines is what a session and every subagent it dispatches
 carry for the rest of it. A session that changes a record therefore carries a stale
-copy of it from the moment it saves. Cite what the file on disk says
+copy of it from the moment it saves. Cite what the store says
 rather than what this one quotes.
 
 # Which category a record belongs in
