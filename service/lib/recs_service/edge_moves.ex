@@ -170,7 +170,7 @@ defmodule RecsService.EdgeMoves do
   defp sections(""), do: []
   defp sections(" §" <> rest), do: String.split(rest, ", §")
 
-  defp blocks(s) do
+  def blocks(s) do
     {ranges, open, _} =
       s
       |> String.split("\n")

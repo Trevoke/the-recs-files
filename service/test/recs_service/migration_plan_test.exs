@@ -191,4 +191,46 @@ defmodule RecsService.MigrationPlanTest do
   test "a text that names no record is unchanged" do
     assert {"Nothing cited.", 0, []} = cite("Nothing cited.")
   end
+
+  test "a bare identifier takes every section written after it" do
+    assert {"as [[UC-7 §2, §3]] and [[UC-7 §2, §3, §4a]] hold", 2, []} =
+             cite("as UC-20261205-h9yd §2, §3 and UC-20261205-h9yd §2, §3, §4a hold")
+  end
+
+  test "a bare section at a sentence end leaves the full stop" do
+    assert {"see [[UC-7 §3]].", 1, []} = cite("see UC-20261205-h9yd §3.")
+  end
+
+  test "an edge already written is left, and running twice changes nothing" do
+    text = "as [[UC-20261205-h9yd §2]] and [[BR-20261203-8rrx]] say"
+    assert {^text, 0, []} = cite(text)
+    {once, _, _} = cite("as `UC-20261205-h9yd §2: X` say")
+    assert {^once, 0, []} = cite(once)
+  end
+
+  test "an identifier in the edges with no number raises, naming it" do
+    assert_raise ArgumentError, ~r/UC-20261205-zzzz/, fn -> cite("as UC-20261205-zzzz", ["UC-20261205-zzzz"]) end
+  end
+
+  test "an org link and a record name inside a block are untouched, and an unknown one is not listed" do
+    text = "#+begin_src lean\n[[./x.org][UC-20261205-h9yd: T]] `BR-20261203-8rrx: T` IO-20261203-ptjt\n#+end_src\n"
+    assert {^text, 0, []} = cite(text)
+  end
+
+  test "an unknown identifier written as an org link with sections is listed" do
+    assert {_, 0, [%{id: "IO-20261203-ptjt", offset: 3}]} = cite("as [[./x.org][IO-20261203-ptjt §2: T]] ok")
+  end
+
+  test "sections wrapped over lines are one list" do
+    assert {"as [[UC-7 §1, §3]] ok", 1, []} = cite("as `UC-20261205-h9yd §1,\n§3: T` ok")
+  end
+
+  test "an offset counts codepoints after multibyte text" do
+    assert {_, 0, [%{id: "IO-20261203-ptjt", offset: 6}]} = cite("é«»é« IO-20261203-ptjt")
+  end
+
+  test "rewritten and left places come in the order of the text" do
+    assert {"[[UC-7]] IO-20261203-aaaa [[BR-3]] IO-20261203-bbbb", 2, [%{id: "IO-20261203-aaaa", offset: 17}, %{id: "IO-20261203-bbbb", offset: 51}]} =
+             cite("UC-20261205-h9yd IO-20261203-aaaa BR-20261203-8rrx IO-20261203-bbbb")
+  end
 end
