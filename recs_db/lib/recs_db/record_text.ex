@@ -1,6 +1,6 @@
 defmodule RecsDb.RecordText do
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  @edge ~r/\[\[([^\s\[\]§]+)((?: §[^,\]]+(?:, §[^,\]]+)*)?)\]\]/
+  @edge ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/
 
   # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
   def block_spans(lines) do

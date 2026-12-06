@@ -79,6 +79,46 @@ defmodule RecsDb.CLITest do
     assert out =~ "As [[EX-15 §3][EX-15 §3: Renew a loan again]] says."
   end
 
+  defp edge(to, title), do: %{"to" => to, "title" => title, "sections" => [], "rel" => "CITES"}
+
+  test "a citation of a record that is not among the edges is shown as it is" do
+    s = shown("See [[EX-9 §1]] and [[EX-7]].\n", [edge("EX-7", "Loan")])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "See [[EX-9 §1]] and [[EX-7][EX-7: Loan]]."
+  end
+
+  test "an unclosed block runs to the end of the text, and the text before it is filled" do
+    s = shown("Before [[EX-7]].\n#+begin_src lean\n[[EX-7]]\n", [edge("EX-7", "Loan")])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "Before [[EX-7][EX-7: Loan]].\n#+begin_src lean\n[[EX-7]]\n"
+  end
+
+  test "show fills the text of a part" do
+    s = Map.put(shown("x\n", [edge("EX-7", "Loan")]), "parts", [%{"kind" => "Step", "key" => "1", "text" => "Follow [[EX-7]]", "stakeholder" => nil}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "Step 1: Follow [[EX-7][EX-7: Loan]]"
+  end
+
+  test "a section holds no space, so a citation with one is shown as it is" do
+    s = shown("See [[EX-7 §2 3]].\n", [edge("EX-7", "Loan")])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "See [[EX-7 §2 3]]."
+  end
+
+  test "context fills the text of a section of a cited record" do
+    c = %{
+      "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "x\n"},
+      "status" => "Accepted",
+      "parts" => [],
+      "cited" => [
+        %{"id" => "EX-12", "title" => "Renew a loan", "status" => "Accepted", "text" => "t", "cites" => [edge("EX-3", "Loan")], "cited_from" => [%{"from" => nil, "sections" => ["2"]}], "sections" => [%{"kind" => "Step", "key" => "2", "text" => "Rests on [[EX-3]]", "stakeholder" => nil}], "uses" => []}
+      ]
+    }
+
+    {0, out} = CLI.run(["context", "UC-1"], fake([{{:get, "/records/UC-1/context"}, {200, c}}]))
+    assert out =~ "Step 2: Rests on [[EX-3][EX-3: Loan]]"
+  end
+
   test "context writes each edge in the texts with the citation of the record it names" do
     c = %{
       "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "Follows [[EX-12 §2]].\n"},
