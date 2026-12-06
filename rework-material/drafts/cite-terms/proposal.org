@@ -1,0 +1,291 @@
+#+TITLE: Cite each term where a sentence uses it, with the word the sentence says
+#+SOURCE_RECORD: ?adr-61
+
+* ?adr-61 A record's text cites each of its edges without the record name of the record it names, and a term with the word its sentence says
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-61
+:CITES: ADR-85 §Consequences from Consequences
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-7 from Consequences; UL-9 from Consequences; UL-9 from Context; UL-9 from Decision; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; UL-25 from Consequences; UL-25 from Decision; UL-26 from Decision; UL-27 from Consequences; UL-27 from Context; UL-27 from Decision; UL-29 from Consequences; UL-29 from Context; UL-29 from Decision; UL-35 from Consequences; UL-40 from Consequences; UL-46 from Consequences; UL-46 from Context; UL-46 from Decision
+:END:
+** Context
+A record refers to other records in its text: a use case's step to the
+business rule it follows, a decision to the decisions it rests on. Each such
+citation is one of the record's edges, written where the text cites it. A
+citation written with its record name holds the title the cited record had
+when it was written. Written as plain text, a record name wrapped across two
+lines is found by no search for it, and a title holds commas. In org mode,
+text in double brackets ends where its brackets close, and a link may carry
+a description after its target.
+
+A record's sentences also use terms, each use one of its uses edges, and a
+sentence says a term in whatever form it needs: lend, lent, a loan. Held as
+an edge alone, a use names no sentence that makes it, and a sentence that
+still says a renamed term's old word reads as if it said the new one.
+
+The text could hold each citation's record name as it was written; or it
+could hold each edge without a record name, the record name filled in from
+the record the edge names wherever the text is shown. A term's uses could be
+held as edges alone; or each could be cited where its sentence uses it, with
+the word the sentence says.
+** Decision
+We will write each edge in a record's text, where the text cites it, in
+double brackets, with the identifier of the record it names and the sections
+it means, and no title, and recs-db will fill in the record name of that
+record wherever it shows the text. We will write each uses edge where a
+sentence uses the term, in double brackets, with the term's identifier and,
+as its description, the word as the sentence says it, and recs-db will show
+that word. A record that uses a term has a uses edge to it. What a record's
+text cites in double brackets is one of the record's edges.
+** Consequences
+The text a reader is shown names each record it cites by its record name,
+and each term it uses by the word its sentence says. A search of the stored
+text for a record's title finds no citation of it; a search for its
+identifier finds each citation of it, and each sentence that uses it. An
+edge the text cites is an edge the record has, so the text and the edges
+cannot part.
+
+A uses edge moved to a term's successor keeps its word. A sentence that
+still says a renamed term's old word is an invalidated sentence, replaced by
+a successor of the record that holds it, in the proposal that renames the
+term, as [[ADR-85 §Consequences]] gives.
+
+* ?io-65 An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's with the word its sentence says, in double brackets
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-65
+:CITES: ?adr-61 §Decision; ADR-81 §Decision; IO-13; IO-32
+:USES: UL-1; UL-9; UL-10; UL-15; UL-19; UL-25; UL-26; UL-27; UL-29; UL-35; UL-38; UL-40; UL-44; UL-46
+:END:
+Grammar (ABNF, RFC 5234), for an edge written in a record's text, in org mode. name is as [[IO-13]] gives it.
+
+    cited        = "[[" name [SP section *(", " section)] "]]"
+    used         = "[[" name "][" word "]]"
+    section      = "§" 1*(VCHAR except "," and "]")
+    word         = 1*((VCHAR except "[" and "]") / SP)
+
+VCHAR is as [[IO-32]] gives it.
+
+Each part of an edge written in a record's text:
+- name: the record the edge names: a record of the same proposal by its handle, any other by its identifier. It has no default.
+- section: each section of that record the edge means. Without sections it means the whole record.
+- word: in a uses edge, the term as the sentence says it, in whatever form the sentence needs. It has no default.
+
+The writer:
+- writes each edge where the record's text cites it, as cited gives, on one line; what the text cites so is one of the record's edges, as [[?adr-61 §Decision]] gives;
+- writes each uses edge where a sentence uses the term, as used gives, on one line, and a uses edge to each term a sentence uses, as [[?adr-61 §Decision]] gives;
+- writes no record name, title or description in an edge written as cited gives.
+
+recs-db:
+- sends the text as it holds each edge; the service replaces a handle in it with the identifier it draws for that handle, and leaves a word as it is;
+- wherever it shows a record's text, in show, the review file and context, writes each edge written as cited gives with the citation of the record it names as its description, and each written as used gives as the text holds it, the text as it stood at the version read;
+- reads no edge inside a block, as [[IO-32]] gives it.
+
+The service:
+- where it moves an edge, rewrites its name and sections, wherever the text cites it, to the record and sections the edge moves to, as [[ADR-81]] gives, and never rewrites a word.
+
+Example, as the text holds it:
+
+#+begin_example
+    A reserved book is refused, as [[EX-12 §2]] says.
+#+end_example
+
+Shown:
+
+#+begin_example
+    A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.
+#+end_example
+
+Shown after `EX-12: Renew a loan` is superseded by `EX-15: Renew a loan`, which refuses a reserved book at its §3, and the edge is moved:
+
+#+begin_example
+    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan]] says.
+#+end_example
+
+Example, a term used, as the text holds it and as it is shown:
+
+#+begin_example
+    The library [[EX-13][lent]] the book to Ola on 1 October.
+#+end_example
+
+Shown after `EX-13: Lend` is superseded by `EX-21: Lend`, and the edge is moved:
+
+#+begin_example
+    The library [[EX-21][lent]] the book to Ola on 1 October.
+#+end_example
+
+The word stays lent. Had the successor renamed the term, the sentence would be an invalidated sentence, and the record that holds it would take a successor in that proposal.
+
+Example, in a proposal file, an edge to a record of the same file, and a term of the same file used:
+
+#+begin_example
+    A [[?loan][loan]] lasts as long as [[?loan-period]] says.
+#+end_example
+
+* ?io-56 A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-56
+:CITES: ADR-76 §Decision; ADR-79 §Consequences; IO-13; IO-32; IO-50; IO-51; IO-53; IO-64; ?io-65
+:USES: UL-1; UL-3; UL-7; UL-9; UL-15; UL-19; UL-25; UL-26; UL-27; UL-44; UL-46
+:END:
+Grammar (ABNF, RFC 5234), for a record in a file written in org mode. name, identifier and prefix are as [[IO-13]] gives them, block as [[IO-32]] gives it, and cited as [[?io-65]] gives it.
+
+    record       = heading edges text
+    heading      = h1 name SP title LF
+    title        = 1*(VCHAR / SP)
+    edge         = edge-name ":" SP value
+    edge-name    = "KIND" / "SUPERSEDES" / "BELONGS_TO" / "CITES" / "USES"
+                   / "CALLS" / "IMPORTS" / "IDENTIFIER"
+    citation     = name [SP section *(", " section)] [SP "from" SP part-key]
+    section      = "§" 1*(VCHAR except ",")
+    part-key     = 1*VCHAR
+    text         = 1*(line / block)  ; up to the next h1 line outside a block, or the end of the file
+    h1           = "* "
+    edges        = ":PROPERTIES:" LF 1*(":" edge-name ":" SP value LF) ":END:" LF
+
+VCHAR is as [[IO-32]] gives it. Keywords and property keys are read in any case, as org reads them: =#+title:= and =:Kind:= are =#+TITLE:= and =:KIND:=.
+
+The value each edge takes:
+
+    KIND         = prefix
+    SUPERSEDES   = identifier *(", " identifier)
+    BELONGS_TO   = name
+    CITES, USES, CALLS, IMPORTS = citation *("; " citation)
+    IDENTIFIER   = identifier
+
+Each part of a record:
+- name: the record's handle or identifier, as [[IO-13]] gives them. It has no default.
+- title: the record's title, the rest of the heading line. It has no default.
+- KIND: the prefix of the record's category. It has no default.
+- SUPERSEDES: each record the record supersedes. Absent, it supersedes none.
+- BELONGS_TO: the bounded context a term belongs to, as [[ADR-76 §Decision]] gives. Absent, the record belongs to none.
+- CITES, USES, CALLS, IMPORTS: the record's edges of that kind, each a citation. Absent, the record has none of that kind.
+- citation: the record cited, then each section of it the edge means, then, where one part of the citing record holds the edge, "from" and that part's key. Without sections it means the whole record; without "from" the whole citing record holds it.
+- IDENTIFIER: the identifier the service drew for the record's handle, as [[ADR-79 §Consequences]] gives. Absent, the service has not yet answered.
+- text: the record in its category's form, each citation in it one of its edges, written as [[?io-65]] gives it. A use case's fields and parts are read from it as [[IO-53]] gives, a business rule's parts as [[IO-50]] gives, an architectural decision's as [[IO-51]] gives, a data description's as [[IO-64]] gives; a record of any other category has no fields and no parts. It has no default.
+
+The writer:
+- writes each heading and each edge on one line, however long it runs;
+- writes each edge name once in a record, and KIND in every record;
+- names each record as [[IO-13]] gives it;
+- writes no IDENTIFIER: recs-db writes it;
+- writes a text artifact of the record in a block, as [[IO-32]] gives it.
+
+recs-db, reading:
+- reads edge names in any case;
+- reads the edges in any order, and keeps the records in the order the file holds them when it sends them;
+- reads a block whole, as [[IO-32]] gives it: no line of a block is a heading or an edge, whatever it begins with;
+- sends the text as the file holds it, blocks and all, with the fields and parts it reads out of it;
+- refuses the whole file, and sends nothing, where a record has an edge name it does not read, no KIND, a KIND that is no category's prefix, an edge name twice, or a line in its edges that is no edge; where two records are headed by one handle; where a handle in an edge or a text heads no record of the file; or where a record has KIND F or UW, since features and user workflows are no longer drafted, pointing at its :KIND: line;
+- points each refusal at its place: the file's path, a colon and the number of the line, counted from 1.
+
+Example, a new term:
+
+#+begin_example
+    * ?expiry Expiry date
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :USES: ?quote
+    :END:
+    The last day on which a [[?quote][quote]] can be accepted.
+#+end_example
+
+A new term, Expiry date, in the bounded context EX-2. Its text cites the term its file heads ?quote where its sentence uses it, with the word quote, and its USES names it; the service replaces the handle in both with the identifier it draws for ?quote, and leaves the word as it is.
+
+Example, a successor whose step cites two sections:
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :CITES: EX-12 §1, §3 from 3a1
+    :USES: EX-7
+    :END:
+
+EX-3 is superseded by the use case drafted as ?renew; its step 3a1 cites examples 1 and 3 of EX-12, and the use case as a whole uses EX-7. Its text is left out here.
+
+Example, refused:
+
+    * ?expiry Expiry date
+    :PROPERTIES:
+    :KIND: UL
+    :USE: ?quote
+    :END:
+
+USE is no edge name recs-db reads, so it refuses the file, pointing at the line of :USE:, rather than send a term with no edge to ?quote.
+
+Example, a feature, refused:
+
+    * ?export Export takes a saved filter
+    :PROPERTIES:
+    :KIND: F
+    :END:
+
+recs-db refuses the file, pointing at the line of :KIND: F: a feature is no longer drafted, and what it would say goes into records of other kinds.
+
+Example, a UI record whose text holds HTML in a block:
+
+    * ?review-screen The review screen
+    :PROPERTIES:
+    :Kind: UI
+    :END:
+    The review screen lists the proposal's records:
+    #+begin_src html
+    <ol>
+    2. not a step
+    </ol>
+    #+end_src
+
+:Kind: is read as KIND. The line "2. not a step" is inside a block, as [[IO-32]] gives it; the record is sent with the block in its text.
+
+* Move ADR-81 Move each edge that says what a record rests on to the successor of the record it names, in place
+:PROPERTIES:
+:CITES: ADR-61 §Decision from Context to ?adr-61 §Decision
+:END:
+
+* Move ADR-83 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+:PROPERTIES:
+:CITES: ADR-61 §Decision from Decision to ?adr-61 §Decision
+:END:
+
+* Move IO-46 A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves
+:PROPERTIES:
+:CITES: IO-56 to ?io-56; IO-65 to ?io-65
+:END:
+
+* Move IO-50 A business rule's text opens with its rule and numbers its examples
+:PROPERTIES:
+:CITES: IO-65 to ?io-65
+:END:
+
+* Move IO-51 An architectural decision's text holds its context, decision and consequences, in that order
+:PROPERTIES:
+:CITES: IO-65 to ?io-65
+:END:
+
+* Move IO-53 A use case's text gives its fields and parts by its section headings and the keys of its lines
+:PROPERTIES:
+:CITES: IO-65 to ?io-65
+:END:
+
+* Move IO-61 A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+:PROPERTIES:
+:CITES: IO-56 to ?io-56
+:END:
+
+* Move IO-64 A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+:PROPERTIES:
+:CITES: IO-65 to ?io-65
+:END:
+
+* Move IO-66 A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+:PROPERTIES:
+:CITES: IO-56 to ?io-56
+:END:
+
+* Move IO-67 A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+:PROPERTIES:
+:CITES: IO-56 to ?io-56
+:END:
