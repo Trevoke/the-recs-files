@@ -103,6 +103,51 @@ defmodule RecsDb.RecordText do
     end
   end
 
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  def form("BR", ["Rule: " <> _ | rest] = lines, _cites) do
+    spans = spans(lines)
+
+    rest
+    |> Enum.with_index(1)
+    |> Enum.chunk_while(
+      [],
+      fn {line, i}, acc ->
+        if String.trim(line) == "" and not in_block?(spans, i),
+          do: {:cont, Enum.reverse(acc), []},
+          else: {:cont, [{line, i} | acc]}
+      end,
+      fn acc -> {:cont, Enum.reverse(acc), []} end
+    )
+    |> Enum.reject(&(&1 == []))
+    |> Enum.reduce_while({:ok, []}, fn [{first, i} | more], {:ok, acc} ->
+      case Regex.run(~r/^(\d+)\. (The one where .*)$/, first) do
+        [_, key, head] ->
+          if Enum.any?(acc, &(&1["key"] == key)),
+            do: {:halt, {:error, i, "example #{key} is numbered twice"}},
+            else:
+              {:cont,
+               {:ok,
+                acc ++
+                  [
+                    %{
+                      "kind" => "Example",
+                      "key" => key,
+                      "text" => Enum.join([head | Enum.map(more, &elem(&1, 0))], "\n")
+                    }
+                  ]}}
+
+        nil ->
+          {:cont, {:ok, acc}}
+      end
+    end)
+    |> case do
+      {:ok, parts} -> {:ok, %{}, parts}
+      error -> error
+    end
+  end
+
+  def form("BR", _lines, _cites), do: {:error, 0, "a business rule's text opens with \"Rule: \""}
+
   def form(_kind, _lines, _cites), do: {:ok, %{}, []}
 
   defp field_text(body) do

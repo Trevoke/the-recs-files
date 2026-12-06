@@ -181,4 +181,26 @@ defmodule RecsDb.RecordTextTest do
                  "** Main success scenario\n1. x\n** Technology and data variations\nOver HTTP.\n"
              )
   end
+
+  @br "Rule: Each term belongs to exactly one bounded context.\n\n1. The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\"\n"
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "a business rule's examples are its parts, from The one where to their last line" do
+    assert {:ok, %{}, [%{"kind" => "Example", "key" => "1", "text" => text}]} = form("BR", @br)
+
+    assert text ==
+             "The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\""
+  end
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "a business rule whose text does not open with Rule is refused at its first line" do
+    assert {:error, 0, "a business rule's text opens with \"Rule: \""} =
+             form("BR", "Each term belongs.\n")
+  end
+
+  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  test "two examples of one number are refused at the second" do
+    assert {:error, 5, "example 1 is numbered twice"} =
+             form("BR", "Rule: R.\n\n1. The one where a\nx\n\n1. The one where b\ny\n")
+  end
 end
