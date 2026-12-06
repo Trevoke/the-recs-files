@@ -54,4 +54,6 @@ defmodule RecsDb.RecordText do
       end
     end)
   end
+
+  def form(_kind, _lines, _cites), do: {:ok, %{}, []}
 end

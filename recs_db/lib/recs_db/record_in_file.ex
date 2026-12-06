@@ -1,0 +1,176 @@
+# IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+defmodule RecsDb.RecordInFile do
+  alias RecsDb.RecordText
+
+  @rels ~w(CITES USES CALLS IMPORTS)
+  @handle ~r/^\?[a-z0-9-]+$/
+  @identifier ~r/^[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4})$/
+
+  def handle?(name), do: name =~ @handle
+  def identifier?(name), do: name =~ @identifier
+
+  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  def split(lines, path) do
+    case RecordText.block_spans(lines) do
+      {:unclosed, i} ->
+        {:error, "#{path}:#{i + 1}: this block has no end line"}
+
+      {:ok, spans} ->
+        {preamble, chunks} =
+          lines
+          |> Enum.with_index()
+          |> Enum.reduce({[], []}, fn {line, i}, {pre, chunks} ->
+            cond do
+              String.starts_with?(line, "* ") and not RecordText.in_block?(spans, i) ->
+                {pre, [%{at: i, heading: line, lines: []} | chunks]}
+
+              chunks == [] ->
+                {[{line, i} | pre], chunks}
+
+              true ->
+                [c | rest] = chunks
+                {pre, [%{c | lines: [{line, i} | c.lines]} | rest]}
+            end
+          end)
+
+        {:ok, Enum.reverse(preamble), chunks |> Enum.reverse() |> Enum.map(&%{&1 | lines: Enum.reverse(&1.lines)})}
+    end
+  end
+
+  def read(%{at: at, heading: "* " <> heading, lines: lines}, path) do
+    {name, title} =
+      case String.split(heading, " ", parts: 2) do
+        [n, t] -> {n, t}
+        [n] -> {n, ""}
+      end
+
+    with {:ok, edges, text_lines} <- drawer(lines, path),
+         {:ok, kind} <- kind(edges, at, path),
+         {:ok, cites, supersedes} <- cites(edges, path),
+         {:ok, fields, parts} <- form(kind, text_lines, cites, at, path) do
+      named = if handle?(name), do: %{"handle" => name}, else: %{"id" => name}
+
+      {:ok,
+       Map.merge(named, %{
+         "kind" => kind,
+         "title" => title,
+         "text" => text(text_lines),
+         "fields" => fields,
+         "parts" => parts,
+         "cites" => cites,
+         "supersedes" => supersedes,
+         :name => name,
+         :line => at + 1,
+         :identifier => value(edges, "IDENTIFIER"),
+         :edges => edges,
+         :text_lines => text_lines
+       })}
+    end
+  end
+
+  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  def payload(record), do: Map.reject(record, fn {k, _} -> is_atom(k) end)
+
+  def citation(value) do
+    {main, from} =
+      case String.split(value, " from ", parts: 2) do
+        [m, f] -> {m, f}
+        [m] -> {m, nil}
+      end
+
+    case String.split(main, " ", parts: 2) do
+      [name] ->
+        {:ok, cite(name, [], from)}
+
+      [name, sections] ->
+        sections = String.split(sections, ", ")
+
+        if Enum.all?(sections, &(&1 =~ ~r/^§[^,\s]+$/)),
+          do: {:ok, cite(name, Enum.map(sections, &String.trim_leading(&1, "§")), from)},
+          else: :error
+    end
+  end
+
+  defp cite(name, sections, from) do
+    %{"to" => name}
+    |> then(&if(sections == [], do: &1, else: Map.put(&1, "sections", sections)))
+    |> then(&if(from, do: Map.put(&1, "from", from), else: &1))
+  end
+
+  defp drawer([{first, _} | rest] = lines, path) do
+    if String.upcase(first) == ":PROPERTIES:" do
+      {inside, after_end} = Enum.split_while(rest, fn {l, _} -> String.upcase(l) != ":END:" end)
+
+      with {:ok, edges} <- edge_lines(inside, path), do: {:ok, edges, Enum.drop(after_end, 1)}
+    else
+      {:ok, [], lines}
+    end
+  end
+
+  defp drawer([], _path), do: {:ok, [], []}
+
+  defp edge_lines(inside, _path) do
+    edges =
+      for {line, i} <- inside,
+          [_, name, value] <- [Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line)] do
+        %{name: String.upcase(name), value: String.trim(value), line: i + 1}
+      end
+
+    {:ok, edges}
+  end
+
+  defp kind(edges, _at, _path), do: {:ok, value(edges, "KIND")}
+
+  defp value(edges, name), do: Enum.find_value(edges, &(&1.name == name && &1.value))
+
+  defp cites(edges, path) do
+    Enum.reduce_while(edges, {:ok, [], []}, fn
+      %{name: "SUPERSEDES", value: v}, {:ok, c, _} ->
+        {:cont, {:ok, c, String.split(v, ", ")}}
+
+      %{name: "BELONGS_TO", value: v}, {:ok, c, s} ->
+        {:cont, {:ok, c ++ [%{"to" => v, "rel" => "BELONGS_TO"}], s}}
+
+      %{name: rel, value: v, line: line}, {:ok, c, s} when rel in @rels ->
+        v
+        |> String.split("; ")
+        |> Enum.map(&citation/1)
+        |> then(fn list ->
+          if :error in list,
+            do: {:halt, {:error, "#{path}:#{line}: #{rel} holds a citation recs-db cannot read"}},
+            else: {:cont, {:ok, c ++ Enum.map(list, fn {:ok, ci} -> Map.put(ci, "rel", rel) end), s}}
+        end)
+
+      _, acc ->
+        {:cont, acc}
+    end)
+  end
+
+  defp text(lines) do
+    lines
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.reverse()
+    |> Enum.drop_while(&(String.trim(&1) == ""))
+    |> Enum.reverse()
+    |> case do
+      [] -> ""
+      ls -> Enum.join(ls, "\n") <> "\n"
+    end
+  end
+
+  defp form(kind, text_lines, cites, at, path) do
+    case RecordText.form(kind, Enum.map(text_lines, &elem(&1, 0)), cites) do
+      {:ok, fields, parts} ->
+        {:ok, fields, parts}
+
+      {:error, i, message} ->
+        line =
+          case Enum.at(text_lines, i) do
+            {_, n} -> n + 1
+            nil -> at + 1
+          end
+
+        {:error, "#{path}:#{line}: #{message}"}
+    end
+  end
+end

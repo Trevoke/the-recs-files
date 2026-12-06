@@ -1,0 +1,86 @@
+defmodule RecsDb.RecordInFileTest do
+  use ExUnit.Case, async: true
+
+  alias RecsDb.RecordInFile
+
+  defp read(text) do
+    {:ok, _preamble, [chunk]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    RecordInFile.read(chunk, "f.org")
+  end
+
+  defp refused(text) do
+    assert {:error, message} = read(text)
+    message
+  end
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "a heading names the record by its handle, then its title" do
+    {:ok, r} = read("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:END:\nThe last day.\n")
+    assert %{"handle" => "?expiry", "title" => "Expiry date", "kind" => "UL", "text" => "The last day.\n"} = r
+    refute Map.has_key?(r, "id")
+    assert r.line == 1
+  end
+
+  # IO-20261203-c0yv: A record is named in a file by its handle or its identifier
+  test "a heading names a record the records database holds by its identifier" do
+    {:ok, r} = read("* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
+    assert %{"id" => "EX-36", "title" => "Quote"} = r
+    refute Map.has_key?(r, "handle")
+  end
+
+  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  test "each edge becomes the record's cites and supersedes, sections without their §, the part after from" do
+    {:ok, r} =
+      read("* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UI\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\n")
+
+    assert r["supersedes"] == ["EX-3", "EX-4"]
+
+    assert r["cites"] == [
+             %{"to" => "EX-12", "rel" => "CITES", "sections" => ["1", "3"], "from" => "3a1"},
+             %{"to" => "EX-7", "rel" => "USES"},
+             %{"to" => "?loan", "rel" => "USES"}
+           ]
+  end
+
+  test "a term's bounded context is a BELONGS_TO edge" do
+    {:ok, r} = read("* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:END:\nA price.\n")
+    assert r["cites"] == [%{"to" => "EX-2", "rel" => "BELONGS_TO"}]
+  end
+
+  test "edge names are read in any case, and the identifier drawn is kept but not as a member" do
+    {:ok, r} = read("* ?q Quote\n:Properties:\n:Kind: UL\n:identifier: UL-36\n:end:\nA price.\n")
+    assert r["kind"] == "UL"
+    assert r.identifier == "UL-36"
+    refute Map.has_key?(r, "identifier")
+  end
+
+  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  test "the text runs to the next heading outside a block, its trailing blank lines left out" do
+    text =
+      "* ?screen The review screen\n:PROPERTIES:\n:KIND: UI\n:END:\nIt lists:\n#+begin_src html\n* not a heading\n#+end_src\n\n" <>
+        "* ?next Next\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n"
+
+    {:ok, _, [first, _second]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    {:ok, r} = RecordInFile.read(first, "f.org")
+    assert r["text"] == "It lists:\n#+begin_src html\n* not a heading\n#+end_src\n"
+  end
+
+  test "a record of a category with no form for fields and parts has none" do
+    {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
+    assert {r["fields"], r["parts"]} == {%{}, []}
+  end
+
+  # IO-20261205-1dbe: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  test "payload/1 gives only the members a record is sent with" do
+    {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-36\n:END:\nA price.\n")
+
+    assert RecordInFile.payload(r) ==
+             %{"handle" => "?q", "kind" => "UL", "title" => "Quote", "text" => "A price.\n",
+               "fields" => %{}, "parts" => [], "cites" => [], "supersedes" => []}
+  end
+
+  # IO-20261205-5j1p: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "an edge whose value is no citation is refused at its line" do
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1 2\n:END:\n") == "f.org:4: USES holds a citation recs-db cannot read"
+  end
+end
