@@ -1,4 +1,5 @@
 #+TITLE: Name a record of a refused proposal by its handle
+#+PROPOSAL: TRF-100
 
 * ?answer The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle
 :PROPERTIES:
@@ -6,6 +7,7 @@
 :SUPERSEDES: IO-42
 :CITES: ADR-41 §Decision; ADR-48 §Decision; ADR-58 §Decision; IO-45; IO-48
 :USES: UL-1; UL-25; UL-27; UL-38; UL-40; UL-44
+:IDENTIFIER: IO-54
 :END:
 Format: JSON (RFC 8259): one object, the body of the service's answer to [[IO-45]], of content type application/json. The HTTP status tells which object it is:
 
@@ -59,6 +61,7 @@ The use case drafted as ?renew would cite, at its step 3, EX-12, which another c
 :KIND: UI
 :SUPERSEDES: UI-11
 :USES: UL-9; UL-27; UL-29; UL-44
+:IDENTIFIER: UI-25
 :END:
 The reply gives, for each rule that refused, the rule by the record name of the business rule it holds, then each thing it found, one to a line, each record by its record name and each section by its citation. It names a record the refused change proposes under a handle by its handle and its title, and a section of it by that handle, the section and the title, as `?renew §3: Renew a loan` is written. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
 
