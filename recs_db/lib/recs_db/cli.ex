@@ -99,7 +99,7 @@ defmodule RecsDb.CLI do
 
   defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
 
-  # UC-20261204-h940 §1: Review a proposal
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp command(["proposals"], f, http) do
     get(http, "/proposals", f, [], fn
       [] -> "No open proposals.\n"
@@ -107,6 +107,7 @@ defmodule RecsDb.CLI do
     end)
   end
 
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   # UC-20261204-h940 §1: Review a proposal
   defp command(["proposal", trf], f, http) when not is_map_key(f, :file),
     do: get(http, "/proposals/#{seg(trf)}", f, [], &proposal/1)

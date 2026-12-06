@@ -281,19 +281,20 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  # UC-20261204-h940 §1: Review a proposal
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "proposals lists each open proposal by name, with what it proposes and retires" do
     rows = [%{"id" => "TRF-14", "title" => "Define a quote", "records" => 2, "retires" => 1}]
     {0, out} = CLI.run(["proposals"], fake([{{:get, "/proposals"}, {200, rows}}]))
     assert out == "TRF-14: Define a quote (proposes 2, retires 1)\n"
   end
 
-  # UC-20261204-h940 §1: Review a proposal
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "no open proposal is said so" do
     {0, out} = CLI.run(["proposals"], fake([{{:get, "/proposals"}, {200, []}}]))
     assert out == "No open proposals.\n"
   end
 
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   # UC-20261204-h940 §1: Review a proposal
   test "proposal shows its status, its records and retirements by record name, with no text" do
     p = %{"id" => "TRF-14", "title" => "Define a quote", "status" => nil, "history" => [],
@@ -302,5 +303,17 @@ defmodule RecsDb.CLITest do
 
     {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, p}}]))
     assert out == "TRF-14: Define a quote\nOpen\nProposes:\n  UL-36: Quote\nRetires:\n  ADR-4: Serve over HTTP, because Gone.\n"
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UC-20261204-h940 §1: Review a proposal
+  test "proposal shows an Accepted proposal's status at its last history entry, and a record's status that is not Proposed" do
+    p = %{"id" => "TRF-14", "title" => "Define a quote", "status" => "Accepted",
+          "history" => [%{"status" => "Accepted", "at" => "2026-12-05T10:00:00.000000001Z"}],
+          "records" => [%{"id" => "UL-36", "title" => "Quote", "kind" => "UL", "status" => "Accepted"}, %{"id" => "UL-37", "title" => "Offer", "kind" => "UL", "status" => "Superseded"}],
+          "retires" => []}
+
+    {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, p}}]))
+    assert out == "TRF-14: Define a quote\nAccepted at 2026-12-05T10:00:00.000000001Z\nProposes:\n  UL-36: Quote\n  UL-37: Offer (Superseded)\n"
   end
 end
