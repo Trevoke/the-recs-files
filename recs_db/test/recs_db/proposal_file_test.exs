@@ -221,4 +221,16 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "f.org:10: the records database holds no EX-4"} =
              ProposalFile.check_titles(@titles, "f.org", fn _ -> :none end)
   end
+
+  test "write_pairs writes nothing into a block or into a Move's edges" do
+    p =
+      file(
+        "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n"
+      )
+
+    assert :ok = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"})
+
+    assert File.read!(p) ==
+             "#+TITLE: T\n#+PROPOSAL: TRF-2\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:IDENTIFIER: UI-4\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n"
+  end
 end

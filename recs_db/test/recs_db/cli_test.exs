@@ -258,6 +258,22 @@ defmodule RecsDb.CLITest do
     refute_received {:request, :post, _, _}
   end
 
+  test "propose writes the proposal keyword under the title and each record's identifier into its edges" do
+    path = copy("define-a-quote")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+    {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}]))
+
+    assert File.read!(path) ==
+             "#+TITLE: Define a quote\n#+PROPOSAL: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:IDENTIFIER: UL-36\n:END:\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
+  end
+
+  test "a refused proposal changes nothing in the file" do
+    path = copy("define-a-quote")
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+    {1, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+    assert File.read!(path) == File.read!("test/fixtures/define-a-quote")
+  end
+
   test "supersede refuses a record that names nothing it supersedes, before sending" do
     path = copy("define-a-quote")
     assert {2, "#{path}:3: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))

@@ -133,7 +133,7 @@ defmodule RecsDb.CLI do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
-      send_op(http, read.payload, f, dry_run, &proposed/1)
+      send_op(http, read.payload, f, dry_run, &proposed/1, done: &ProposalFile.write_pairs(file, &1["proposal"], &1["ids"] || %{}))
     else
       {:error, message} -> {2, message <> "\n"}
       {:failed, other} -> failed(other)
@@ -201,11 +201,21 @@ defmodule RecsDb.CLI do
     end
   end
 
-  defp send_op(http, op, f, dry_run, render) do
+  defp send_op(http, op, f, dry_run, render, opts \\ []) do
+    done = Keyword.get(opts, :done, fn _ -> :ok end)
+
     case http.(:post, "/changes", Map.put(op, "dry_run", dry_run)) do
-      {:ok, 200, answer} when is_map_key(f, :json) -> {0, JSON.encode!(answer) <> "\n"}
-      {:ok, 200, %{"dry_run" => true}} -> {0, "The change would be applied; nothing was written.\n"}
-      {:ok, 200, answer} -> {0, render.(answer)}
+      {:ok, 200, %{"dry_run" => true} = answer} ->
+        {0, if(is_map_key(f, :json), do: JSON.encode!(answer) <> "\n", else: "The change would be applied; nothing was written.\n")}
+
+      {:ok, 200, answer} ->
+        out = if is_map_key(f, :json), do: JSON.encode!(answer) <> "\n", else: render.(answer)
+
+        case done.(answer) do
+          :ok -> {0, out}
+          {:error, message} -> {1, out <> message <> "\n"}
+        end
+
       {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals)}
       {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
       other -> failed(other)

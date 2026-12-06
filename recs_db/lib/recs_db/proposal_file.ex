@@ -197,6 +197,49 @@ defmodule RecsDb.ProposalFile do
     end)
   end
 
+  # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  def write_pairs(path, proposal, ids) do
+    with {:ok, contents} <- File.read(path),
+         lines = String.split(contents, "\n"),
+         {:ok, spans} <- RecsDb.RecordText.block_spans(lines),
+         {out, _} =
+           Enum.flat_map_reduce(
+             Enum.with_index(lines),
+             %{titled: proposal == nil, record: nil},
+             &pair_line(&1, &2, proposal, ids, spans)
+           ),
+         :ok <- File.write(path, Enum.join(out, "\n")) do
+      :ok
+    else
+      {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
+      {:unclosed, _} -> {:error, "cannot write #{path}: a block has no end line"}
+    end
+  end
+
+  defp pair_line({line, i}, st, proposal, ids, spans) do
+    block = RecsDb.RecordText.in_block?(spans, i)
+
+    cond do
+      block ->
+        {[line], st}
+
+      not st.titled and line =~ ~r/^#\+title:/i ->
+        {[line, "#+PROPOSAL: #{proposal}"], %{st | titled: true}}
+
+      String.starts_with?(line, "* ") ->
+        {[line], %{st | record: line |> String.split(" ") |> Enum.at(1)}}
+
+      String.upcase(line) == ":END:" and Map.has_key?(ids, st.record) ->
+        {[":IDENTIFIER: #{ids[st.record]}", line], %{st | record: nil}}
+
+      String.upcase(line) == ":END:" ->
+        {[line], %{st | record: nil}}
+
+      true ->
+        {[line], st}
+    end
+  end
+
   defp read_of(base, items) do
     %{
       payload:
