@@ -49,4 +49,23 @@ defmodule RecsService.ProposalReadsTest do
     assert {:ok, %{"status" => "Accepted", "history" => [_ | _], "records" => [%{"id" => "UL-1", "status" => "Accepted"}]}} =
              Reads.proposal(c, "TRF-1")
   end
+
+  # UI-20261205-fkzc: The reply that shows a proposal
+  test "one proposal gives each edge it moves, by the records' names", %{writer: w, conn: c} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    assert {:ok, %{"moves" => [%{"record" => "UC-2", "title" => "Return a book", "rel" => "CITES", "from" => "2",
+                                 "to" => "UC-1", "to_title" => "Renew a loan", "edge_sections" => ["4"],
+                                 "successor" => "UC-3", "successor_title" => "Renew a loan", "sections" => ["5"]}]}} = Reads.proposal(c, "TRF-2")
+    assert [%{"id" => "TRF-2", "moves" => 1}] = Reads.proposals(c)
+    assert {:ok, %{"moves" => []}} = Reads.proposal(c, "TRF-1")
+  end
+
+  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  test "an accepted proposal still gives the edges it moved", %{writer: w, conn: c} do
+    _ = library!(w)
+    {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
+    {:ok, _} = agree(w, "TRF-2")
+    assert {:ok, %{"moves" => [%{"record" => "UC-2", "to" => "UC-1"}]}} = Reads.proposal(c, "TRF-2")
+  end
 end

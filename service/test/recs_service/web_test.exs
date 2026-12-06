@@ -165,4 +165,11 @@ defmodule RecsService.WebTest do
     {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [draft("UL", "?a")]})
     assert {200, %{"proposals" => [%{"id" => ^p, "rel" => "PROPOSES"}]}} = call(ctx, :get, "/records/UL-1")
   end
+
+  # UI-20261205-fkzc: The reply that shows a proposal
+  test "a proposal is shown with the edges it moves", ctx do
+    _ = library!(ctx.writer)
+    {:ok, _} = propose(ctx.writer, renew_successor(), moves: [return_move()])
+    assert {200, %{"moves" => [%{"record" => "UC-2", "to" => "UC-1", "successor" => "UC-3", "sections" => ["5"]}]}} = call(ctx, :get, "/proposals/TRF-2")
+  end
 end

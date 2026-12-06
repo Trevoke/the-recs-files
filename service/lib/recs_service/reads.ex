@@ -548,7 +548,9 @@ defmodule RecsService.Reads do
       #{status_of("r", "rs")}
       WITH p, count(CASE WHEN rs = 'Proposed' THEN r END) AS records
       OPTIONAL MATCH (p)-[:RETIRES]->(o:Record)
-      RETURN p.id AS id, p.title AS title, records, count(o) AS retires
+      WITH p, records, count(o) AS retires
+      CALL (p) { OPTIONAL MATCH (p)-[:MOVES]->(m:EdgeMove) RETURN count(m) AS moves }
+      RETURN p.id AS id, p.title AS title, records, retires, moves
       ORDER BY #{Ordering.cypher("p.id")}
       """,
       %{p: @end_of_time}
@@ -586,12 +588,28 @@ defmodule RecsService.Reads do
         retires =
           rows(conn, "MATCH (:Proposal {id: $id})-[e:RETIRES]->(o:Record) RETURN o.id AS id, o.title AS title, e.reason AS reason ORDER BY #{Ordering.cypher("id")}", %{id: id})
 
+        # UI-20261205-fkzc: The reply that shows a proposal
+        moves =
+          rows(
+            conn,
+            """
+            MATCH (:Proposal {id: $id})-[h:MOVES]->(m:EdgeMove)
+            MATCH (r:Record {id: m.record})
+            MATCH (t:Record {id: m.to})
+            MATCH (s:Record {id: m.successor})
+            RETURN m.record AS record, r.title AS title, m.rel AS rel, m.from AS from, m.to AS to, t.title AS to_title,
+                   m.edge_sections AS edge_sections, m.successor AS successor, s.title AS successor_title, m.sections AS sections
+            ORDER BY h.order
+            """,
+            %{id: id}
+          )
+
         last = List.last(history)
 
         {:ok,
          p
          |> Map.update!("recorded_at", &Stamp.nine/1)
-         |> Map.merge(%{"status" => last && last["status"], "history" => history, "records" => records, "retires" => retires})}
+         |> Map.merge(%{"status" => last && last["status"], "history" => history, "records" => records, "retires" => retires, "moves" => moves})}
     end
   end
 
