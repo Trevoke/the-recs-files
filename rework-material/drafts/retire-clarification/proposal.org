@@ -1,0 +1,79 @@
+#+TITLE: Retire clarification
+#+SOURCE_RECORD: UL-24
+
+* Retire UL-24 Clarification
+ADR-82 §Decision: Every change to what an accepted record says supersedes it, makes every change to what an accepted record says a new record that supersedes it, so no accepted record is edited in place and the term names nothing.
+
+* Retire F-10 A clarification comes with an assessment of the record's intent
+ADR-82 §Decision: Every change to what an accepted record says supersedes it, makes every change to what an accepted record says a new record that supersedes it, so no in-place edit of a record is left to assess.
+
+* Retire UW-3 Clarify a record
+ADR-82 §Decision: Every change to what an accepted record says supersedes it, makes every change to what an accepted record says a new record that supersedes it, so the record keeper has no in-place edit of a record to ask for.
+
+* ?adr-82 Every change to what an accepted record says supersedes it
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-82
+:CITES: ADR-47 §Decision, §Consequences from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-17 from Context; UL-22 from Consequences; UL-22 from Context; UL-22 from Decision; UL-25 from Consequences; UL-27 from Context; UL-27 from Decision; UL-35 from Consequences; UL-39 from Consequences; UL-46 from Consequences; UL-6 from Context; UL-7 from Consequences; UL-7 from Context; UL-9 from Context
+:END:
+** Context
+An accepted record's text is what the record keeper agreed to, and records,
+code and plans cite it. The record this one replaces let an accepted record
+be edited in place, where the record keeper decided that
+its intent was kept, and the earlier wording stayed in the git history of
+the record's file. The records are now in the records database, which no git
+history shows, and Relate keeps no history of a store, as [[ADR-47 §Decision, §Consequences]] gives, so an edit in place
+leaves no earlier wording anywhere. Some changes only bring an accepted
+record's wording, or its title, closer to its intent. Nygard's records are
+never edited; a superseded one stays, and points at its successor. A
+proposed record is a decision still being shaped, and no decision rests on
+it.
+
+An accepted record could still be edited in place where its intent is kept,
+its earlier wording then lost; or every change to it could be a new record
+that supersedes it, the old one kept beside it.
+** Decision
+We will make every change to what an accepted record says, its title and
+its wording included, as a new record that supersedes it, and never edit
+what an accepted record says in place.
+** Consequences
+An accepted record's status, and where its edges point, wherever its
+text cites them too, are the only things about it that change once it is
+written. Every accepted record the project has had stays readable, beside
+what replaced it.
+
+A change to an accepted record's wording alone, a
+typo included, takes a new identifier, a cost we accept. An invalidated
+sentence held in an accepted record is replaced by a successor of that
+record, so one record change can supersede many records.
+
+* Move ADR-65 Keep the history of the records as the time each record was written and a node for each status change
+:PROPERTIES:
+:CITES: ADR-82 §Consequences from Context to ?adr-82 §Consequences
+:END:
+
+* Move ADR-75 Write each record change to the records database under a version of its own
+:PROPERTIES:
+:CITES: ADR-82 §Consequences from Context to ?adr-82 §Consequences
+:END:
+
+* Move ADR-76 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:CITES: ADR-82 §Decision from Context to ?adr-82 §Decision
+:END:
+
+* Move ADR-81 Move each edge that says what a record rests on to the successor of the record it names, in place
+:PROPERTIES:
+:CITES: ADR-82 §Decision from Context to ?adr-82 §Decision
+:END:
+
+* Move ADR-83 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+:PROPERTIES:
+:CITES: ADR-82 §Decision from Consequences to ?adr-82 §Decision; ADR-82 §Decision from Context to ?adr-82 §Decision
+:END:
+
+* Move F-19 The agent cites a record
+:PROPERTIES:
+:CITES: ADR-82 from 2 to ?adr-82
+:END:
