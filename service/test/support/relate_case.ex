@@ -46,6 +46,19 @@ defmodule RecsService.RelateCase do
     )
   end
 
+  def seed_bounded_context(conn) do
+    seed_record(conn, "BC-99", "BC", 1)
+    seed_status(conn, "BC-99", "Accepted", 1)
+  end
+
+  def term(handle, overrides \\ %{}) do
+    draft(
+      "UL",
+      handle,
+      Map.update(overrides, "cites", [%{"to" => "BC-99", "rel" => "BELONGS_TO"}], &[%{"to" => "BC-99", "rel" => "BELONGS_TO"} | &1])
+    )
+  end
+
   def propose(writer, records, opts \\ []) do
     RecsService.Writer.apply_change(
       writer,

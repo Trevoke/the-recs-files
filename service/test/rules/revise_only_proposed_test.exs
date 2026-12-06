@@ -1,20 +1,22 @@
 defmodule RecsService.Rules.ReviseOnlyProposedTest do
   use RecsService.RelateCase, async: false
 
+  setup %{conn: conn}, do: seed_bounded_context(conn)
+
   defp revised(id, extra \\ %{}) do
     Map.merge(
-      %{"id" => id, "kind" => hd(String.split(id, "-")), "title" => "Title of #{id}", "text" => "Text of #{id}"},
+      %{"id" => id, "kind" => hd(String.split(id, "-")), "title" => "Title of #{id}", "text" => "Text of #{id}", "cites" => [%{"to" => "BC-99", "rel" => "BELONGS_TO"}]},
       extra
     )
   end
 
   test "a proposed record may be revised", %{writer: w} do
-    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?term"))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, term("?term"))
     assert {:ok, _} = revise(w, "TRF-1", %{"records" => [revised("UL-1", %{"title" => "New title"})]})
   end
 
   test "refuses revising an accepted record", %{writer: w} do
-    %{"?term" => "UL-1"} = standing!(w, draft("UL", "?term"))
+    %{"?term" => "UL-1"} = standing!(w, term("?term"))
 
     assert {:refused,
             [
@@ -25,18 +27,18 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
   end
 
   test "refuses revising an abandoned or retired record", %{writer: w} do
-    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?abandoned"))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, term("?abandoned"))
     {:ok, _} = abandon(w, "TRF-1")
     assert ["a_proposal_is_accepted_or_abandoned_once", "revise_only_proposed"] == broken_rules(revise(w, "TRF-1", %{"records" => [revised("UL-1")]}))
 
-    %{"?retired" => "UL-2"} = standing!(w, draft("UL", "?retired"))
+    %{"?retired" => "UL-2"} = standing!(w, term("?retired"))
     :ok = retire!(w, "UL-2", "Gone.")
 
     assert ["a_proposal_is_accepted_or_abandoned_once", "revise_only_proposed"] == broken_rules(revise(w, "TRF-2", %{"records" => [revised("UL-2")]}))
   end
 
   test "refuses revising a record that does not exist", %{writer: w} do
-    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UL", "?term"))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, term("?term"))
 
     assert {:refused,
             [

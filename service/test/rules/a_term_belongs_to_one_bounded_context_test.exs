@@ -39,7 +39,19 @@ defmodule RecsService.Rules.ATermBelongsToOneBoundedContextTest do
              ])
   end
 
-  test "takes a term with no bounded context", %{writer: w} do
-    assert {:ok, _} = propose(w, [draft("UL", "?ul")])
+  test "refuses a term proposed with no bounded context", %{writer: w} do
+    assert {:refused, [%{rule: "a_term_belongs_to_one_bounded_context", rows: [%{"record" => "UL-1"}]}]} =
+             propose(w, draft("UL", "?quote"))
+  end
+
+  test "refuses a term revised to belong to no bounded context", %{writer: w} do
+    {:ok, _} = propose(w, [draft("BC", "?bc"), draft("UL", "?quote", belongs("?bc"))])
+
+    assert ["a_term_belongs_to_one_bounded_context"] ==
+             broken_rules(
+               revise(w, "TRF-1", %{
+                 "records" => [%{"id" => "UL-1", "kind" => "UL", "title" => "Quote", "text" => "A price."}]
+               })
+             )
   end
 end

@@ -24,7 +24,7 @@ defmodule RecsService.Rules.BelongsToRunsFromTermToBoundedContextTest do
 
   test "refuses a belongs-to edge to a record that is not a bounded context", %{writer: w} do
     assert ["belongs_to_runs_from_term_to_bounded_context"] ==
-             broken_rules(propose(w, [draft("UL", "?other"), draft("UL", "?ul", belongs("?other"))]))
+             broken_rules(propose(w, [draft("BC", "?bc"), draft("UL", "?other", belongs("?bc")), draft("UL", "?ul", belongs("?other"))]))
   end
 
   test "revising a term replaces its belongs-to edge", %{writer: w, conn: c} do

@@ -1,6 +1,8 @@
 defmodule RecsService.ReadsTest do
   use RecsService.RelateCase, async: false
 
+  setup %{conn: conn}, do: seed_bounded_context(conn)
+
   alias RecsService.Reads
 
   @term "UL-1"
@@ -13,7 +15,7 @@ defmodule RecsService.ReadsTest do
     %{"?term" => @term} =
       standing!(
         w,
-        draft("UL", "?term", %{"title" => "Term", "text" => "A word defined within one bounded context."})
+        term("?term", %{"title" => "Term", "text" => "A word defined within one bounded context."})
       )
 
     %{"?rule" => @rule} =
@@ -89,7 +91,7 @@ defmodule RecsService.ReadsTest do
   end
 
   test "search leaves out records that are not standing unless asked", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, draft("UL", "?category", %{"title" => "Category"}))
+    {:ok, _} = propose(w, term("?category", %{"title" => "Category"}))
     assert [] == Reads.search(c, "category")
     assert ["UL-1"] == Enum.map(Reads.search(c, "category", all: true), & &1["id"])
   end
@@ -190,27 +192,27 @@ defmodule RecsService.ReadsTest do
     @t2 "UL-2"
 
     test "a use of a superseded term with a standing successor is stale", %{writer: w, conn: c} do
-      standing!(w, draft("UL", "?t1"))
+      standing!(w, term("?t1"))
       standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
-      standing!(w, draft("UL", "?t2", %{"supersedes" => [@t1]}))
+      standing!(w, term("?t2", %{"supersedes" => [@t1]}))
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES", "status" => "Superseded"}] =
                Reads.check_citations(c)
     end
 
     test "a use of a term superseded twice is stale", %{writer: w, conn: c} do
-      standing!(w, draft("UL", "?t1"))
+      standing!(w, term("?t1"))
       standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
-      standing!(w, draft("UL", "?t2", %{"supersedes" => [@t1]}))
-      standing!(w, draft("UL", "?t3", %{"supersedes" => [@t2]}))
+      standing!(w, term("?t2", %{"supersedes" => [@t1]}))
+      standing!(w, term("?t3", %{"supersedes" => [@t2]}))
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
     end
 
     test "a use of a term whose successor is retired is stale", %{writer: w, conn: c} do
-      standing!(w, draft("UL", "?t1"))
+      standing!(w, term("?t1"))
       standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]}))
-      standing!(w, draft("UL", "?t2", %{"supersedes" => [@t1]}))
+      standing!(w, term("?t2", %{"supersedes" => [@t1]}))
 
       :ok = retire!(w, @t2, "no longer needed")
 
@@ -218,14 +220,14 @@ defmodule RecsService.ReadsTest do
     end
 
     test "a citation of a superseded term is still stale", %{writer: w, conn: c} do
-      standing!(w, draft("UL", "?t1"))
+      standing!(w, term("?t1"))
       standing!(w, draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "CITES"}]}))
-      standing!(w, draft("UL", "?t2", %{"supersedes" => [@t1]}))
+      standing!(w, term("?t2", %{"supersedes" => [@t1]}))
       assert [%{"from" => @rule, "to" => @t1, "rel" => "CITES"}] = Reads.check_citations(c)
     end
 
     test "a use of a proposed term is stale as before", %{writer: w, conn: c} do
-      {:ok, _} = propose(w, draft("UL", "?t1"))
+      {:ok, _} = propose(w, term("?t1"))
       seed_record(c, @rule, "BR", 8)
       seed_status(c, @rule, "Accepted", 9)
       rows!(c, "MATCH (a:Record {id: $a}), (b:Record {id: $b}) CREATE (a)-[:USES {sections: []}]->(b)", %{"a" => @rule, "b" => @t1})
@@ -263,14 +265,14 @@ defmodule RecsService.ReadsTest do
 
   test "a Cypher read is never written", %{writer: w, conn: c} do
     seed(w)
-    assert {:ok, [%{"n" => 3}]} = Reads.read(c, "MATCH (r:Record) RETURN count(r) AS n")
+    assert {:ok, [%{"n" => 4}]} = Reads.read(c, "MATCH (r:Record) RETURN count(r) AS n")
     assert {:ok, _} = Reads.read(c, "CREATE (:Record {id:'X'}) RETURN 1 AS one")
-    assert [%{"n" => 3}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
+    assert [%{"n" => 4}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
     assert {:error, _} = Reads.read(c, "THIS IS NOT CYPHER")
   end
 
   test "show names the proposal that proposed a record, and its status", %{writer: w, conn: c} do
-    _ = standing!(w, draft("UL", "?a"), title: "Define a quote")
+    _ = standing!(w, term("?a"), title: "Define a quote")
 
     assert {:ok, %{proposals: [%{"id" => "TRF-1", "title" => "Define a quote", "rel" => "PROPOSES", "status" => "Accepted"}]}} =
              Reads.show(c, "UL-1")

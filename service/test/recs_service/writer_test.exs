@@ -1,13 +1,15 @@
 defmodule RecsService.WriterTest do
   use RecsService.RelateCase, async: false
 
+  setup %{conn: conn}, do: seed_bounded_context(conn)
+
   alias RecsService.Writer
 
   test "a proposed record is recorded with its stamp and a Proposed status change", %{
     writer: w,
     conn: c
   } do
-    {:ok, %{version: stamp}} = propose(w, draft("UL", "?term"))
+    {:ok, %{version: stamp}} = propose(w, term("?term"))
 
     assert [
              %{
@@ -28,18 +30,18 @@ defmodule RecsService.WriterTest do
   end
 
   test "the stamp carries nanoseconds as a string", %{writer: w} do
-    {:ok, %{version: stamp}} = propose(w, draft("UL", "?term"))
+    {:ok, %{version: stamp}} = propose(w, term("?term"))
     assert stamp =~ ~r/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{9}Z$/
   end
 
   test "every record and status change in one change shares one stamp", %{writer: w, conn: c} do
-    {:ok, %{version: stamp}} = propose(w, [draft("UL", "?a"), draft("UL", "?b")])
+    {:ok, %{version: stamp}} = propose(w, [term("?a"), term("?b")])
 
     assert [%{"n" => 1, "same" => true}] =
              rows!(
                c,
                """
-               MATCH (r:Record)-[:STATUS_CHANGE]->(s) WITH collect(DISTINCT r.recorded_at) + collect(DISTINCT s.at) AS ats
+               MATCH (r:Record)-[:STATUS_CHANGE]->(s) WHERE r.id <> 'BC-99' WITH collect(DISTINCT r.recorded_at) + collect(DISTINCT s.at) AS ats
                UNWIND ats AS at WITH DISTINCT at RETURN count(at) AS n, collect(at)[0] = datetime($stamp) AS same
                """,
                %{stamp: stamp}
@@ -49,7 +51,7 @@ defmodule RecsService.WriterTest do
   test "stamps strictly increase from change to change", %{writer: w} do
     stamps =
       for n <- 1..5 do
-        {:ok, %{version: s}} = propose(w, draft("UL", "?term#{n}"))
+        {:ok, %{version: s}} = propose(w, term("?term#{n}"))
         s
       end
 
@@ -63,14 +65,14 @@ defmodule RecsService.WriterTest do
       "MATCH (k:Clock {id:'recs'}) SET k.last = datetime('2999-01-01T00:00:00.000000000Z')"
     )
 
-    {:ok, %{version: stamp}} = propose(w, draft("UL", "?term"))
+    {:ok, %{version: stamp}} = propose(w, term("?term"))
     assert stamp == "2999-01-01T00:00:00.000000001Z"
   end
 
   test "changes sent at once are applied one at a time, each with its own stamp", %{writer: w} do
     results =
       1..8
-      |> Enum.map(fn n -> Task.async(fn -> propose(w, draft("UL", "?term#{n}")) end) end)
+      |> Enum.map(fn n -> Task.async(fn -> propose(w, term("?term#{n}")) end) end)
       |> Enum.map(&Task.await(&1, 30_000))
 
     stamps = for {:ok, %{version: s}} <- results, do: s
@@ -80,24 +82,24 @@ defmodule RecsService.WriterTest do
 
   test "a change that breaks a write rule leaves the store unchanged", %{writer: w, conn: c} do
     [%{"last" => before}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
-    assert {:refused, _} = propose(w, [draft("UL", "?a"), draft("UL", "?b", %{"cites" => [%{"to" => "BR-404"}]})])
-    assert [%{"n" => 0}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
+    assert {:refused, _} = propose(w, [term("?a"), term("?b", %{"cites" => [%{"to" => "BR-404"}]})])
+    assert [%{"n" => 1}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
     assert [%{"last" => ^before}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
   end
 
   test "a refusal names each broken rule and what broke it", %{writer: w} do
     assert {:refused, [%{rule: "referenced_record_exists", rows: [%{"referenced" => "BR-404"}]}]} =
-             propose(w, draft("UL", "?a", %{"cites" => [%{"to" => "BR-404"}]}))
+             propose(w, term("?a", %{"cites" => [%{"to" => "BR-404"}]}))
   end
 
   test "a dry run reports what the change would do and writes nothing", %{writer: w, conn: c} do
-    assert {:ok, %{version: _, dry_run: true}} = propose(w, draft("UL", "?term"), dry_run: true)
-    assert [%{"n" => 0}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
+    assert {:ok, %{version: _, dry_run: true}} = propose(w, term("?term"), dry_run: true)
+    assert [%{"n" => 1}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
   end
 
   test "a malformed change is refused before it reaches the store", %{writer: w} do
     assert {:malformed, [_ | _]} = Writer.apply_change(w, %{"op" => "frobnicate"})
-    assert {:malformed, [_ | _]} = propose(w, draft("UL", "?term", %{"kind" => "Nope"}))
+    assert {:malformed, [_ | _]} = propose(w, term("?term", %{"kind" => "Nope"}))
     assert {:malformed, [_ | _]} = Writer.apply_change(w, [])
   end
 
@@ -183,7 +185,7 @@ defmodule RecsService.WriterTest do
 
   test "a citation may be a use of a term, a call or an import", %{writer: w, conn: c} do
     %{"?ul" => "UL-1", "?uc" => "UC-1", "?dd" => "DD-1"} =
-      standing!(w, [draft("UL", "?ul"), draft("UC", "?uc"), draft("DD", "?dd")])
+      standing!(w, [term("?ul"), draft("UC", "?uc"), draft("DD", "?dd")])
 
     {:ok, _} =
       propose(
@@ -230,7 +232,7 @@ defmodule RecsService.WriterTest do
   end
 
   test "a retirement carries its reason", %{writer: w, conn: c} do
-    %{"?term" => "UL-1"} = standing!(w, draft("UL", "?term"))
+    %{"?term" => "UL-1"} = standing!(w, term("?term"))
     :ok = retire!(w, "UL-1", "Nothing uses it.")
 
     assert [%{"reason" => "Nothing uses it."}] =
