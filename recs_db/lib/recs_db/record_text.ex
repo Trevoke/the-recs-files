@@ -173,7 +173,65 @@ defmodule RecsDb.RecordText do
     end
   end
 
+  # IO-20261203-t2t9: A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  def form("DD", lines, cites) do
+    spans = spans(lines)
+
+    outside =
+      for {line, i} <- Enum.with_index(lines),
+          not in_block?(spans, i),
+          String.trim(line) != "",
+          do: i
+
+    case {spans, outside} do
+      {[{b, e}], []} ->
+        if String.downcase(String.trim(Enum.at(lines, b))) == "#+begin_src lean",
+          do: lean(Enum.slice(lines, (b + 1)..(e - 1)//1), b, cites),
+          else: {:error, b, "a data description's text is one lean block"}
+
+      {[], _} ->
+        {:error, 0, "a data description's text is one lean block"}
+
+      {[_, {b2, _} | _], _} ->
+        {:error, b2, "a data description's text is one lean block"}
+
+      {_, [i | _]} ->
+        {:error, i, "a data description's text holds nothing outside its lean block"}
+    end
+  end
+
   def form(_kind, _lines, _cites), do: {:ok, %{}, []}
+
+  defp lean(inner, b, cites) do
+    indexed = Enum.with_index(inner, b + 1)
+    imports = for {line, _} <- indexed, [_, n] <- [Regex.run(~r/^import «(.+)»$/u, line)], do: n
+    imported = for c <- cites, c["rel"] == "IMPORTS", do: c["to"]
+
+    invariants =
+      for {{doc, _}, {line, i}} <- Enum.zip(indexed, Enum.drop(indexed, 1)),
+          [_, text] <- [Regex.run(~r/^  \/-- (.*) -\/$/u, doc)],
+          [_, n] <- [Regex.run(~r/^  v(\d+) : /, line)],
+          do: {n, text, i}
+
+    cond do
+      Enum.sort(imports) != Enum.sort(imported) ->
+        {:error, b, "the imports and the IMPORTS edges do not name the same records"}
+
+      bad =
+          Enum.find(Enum.with_index(invariants, 1), fn {{n, _, _}, k} ->
+            n != Integer.to_string(k)
+          end) ->
+        {{n, _, i}, k} = bad
+        {:error, i, "v#{n} is not numbered v#{k}"}
+
+      true ->
+        {:ok, %{},
+         for(
+           {n, text, _} <- invariants,
+           do: %{"kind" => "Violation", "key" => "v" <> n, "text" => text}
+         )}
+    end
+  end
 
   defp body_text(body) do
     body

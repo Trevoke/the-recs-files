@@ -285,4 +285,37 @@ defmodule RecsDb.RecordTextTest do
     assert {:ok, %{}, [%{"text" => "The one where a\nx"}]} =
              form("BR", "Rule: R.\n\n1. The one where a\nx\n\n\n")
   end
+
+  @dd "#+begin_src lean\nimport «?identifier»\n\n/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\nstructure Retirement where\n  /-- The identifier of the record to retire. -/\n  record : Identifier\n  /-- Why the proposal retires the record. -/\n  reason : String\n  /-- The reason is not empty. -/\n  v1 : reason ≠ \"\"\n#+end_src\n"
+  @imports [%{"to" => "?identifier", "rel" => "IMPORTS"}]
+
+  test "a data description's invariants are its parts, each keyed by its field" do
+    assert {:ok, %{},
+            [%{"kind" => "Violation", "key" => "v1", "text" => "The reason is not empty."}]} =
+             form("DD", @dd, @imports)
+  end
+
+  test "blank lines outside the lean block are read as blank" do
+    assert {:ok, %{}, [%{"key" => "v1"}]} = form("DD", "\n" <> @dd <> "\n\n", @imports)
+  end
+
+  test "a data description with anything outside its lean block is refused at that line" do
+    assert {:error, 0, "a data description's text holds nothing outside its lean block"} =
+             form("DD", "Retirement.\n" <> @dd, @imports)
+  end
+
+  test "a data description with a second block is refused at its begin line" do
+    assert {:error, 12, "a data description's text is one lean block"} =
+             form("DD", @dd <> "#+begin_src lean\n#+end_src\n", @imports)
+  end
+
+  test "imports that do not name the records its IMPORTS edges name are refused at the block's begin line" do
+    assert {:error, 0, "the imports and the IMPORTS edges do not name the same records"} =
+             form("DD", @dd, [])
+  end
+
+  test "invariants not numbered 1, 2, 3 in order are refused at the first out of order" do
+    assert {:error, 10, "v2 is not numbered v1"} =
+             form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
+  end
 end
