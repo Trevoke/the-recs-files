@@ -175,6 +175,20 @@ defmodule RecsDb.RecordInFileTest do
              RecordInFile.check_handles(rs, "f.org")
   end
 
+  test "a bare handle in the text, in prose or in a block, is plain text; a handle in an edge that heads no record is refused" do
+    plain =
+      records(
+        "* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\nA ?quote is a price.\n#+begin_src json\n{\"ids\": {\"?quote\": \"UL-36\"}}\n[[?quote]]\n#+end_src\n"
+      )
+
+    assert :ok = RecordInFile.check_handles(plain, "f.org")
+
+    edge = records("* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\nA ?quote is a price, see [[?quote §2]].\n")
+
+    assert {:error, "f.org:5: ?quote heads no record of this file"} =
+             RecordInFile.check_handles(edge, "f.org")
+  end
+
   test "two records headed by one handle are refused at the second" do
     rs =
       records(

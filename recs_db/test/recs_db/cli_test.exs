@@ -196,21 +196,30 @@ defmodule RecsDb.CLITest do
     assert out == "no projection of kind XYZ\n"
   end
 
-  test "revise sends the records in a file as one record change of revisions" do
-    path = RecsDb.TestTmp.path("revision.json")
-    File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
+  test "revise sends the revision file as one revise operation and prints its name, version and what it abandoned" do
+    path = copy("revision-replace")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
+    {0, out} = CLI.run(["revise", path], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert out == "TRF-7: Define a quote revised at V\n"
 
-    {0, out} = CLI.run(["revise", path], fake([{{:post, "/changes"}, {200, %{"stamp" => "2026-11-28T05:31:12.896550442Z"}}}]))
-    assert out =~ "2026-11-28T05:31:12.896550442Z"
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "revise", "record" => %{"id" => "UL-20261015-jvrn"}}], "dry_run" => false}}
+    assert_received {:request, :post, "/changes",
+                     %{"op" => "revise", "proposal" => "TRF-7", "records" => [%{"id" => "EX-36"}], "remove" => ["EX-4"], "dry_run" => false}}
   end
 
-  test "revise --dry-run sends the revision as a dry run" do
-    path = RecsDb.TestTmp.path("revision.json")
-    File.write!(path, JSON.encode!(%{"id" => "UL-20261015-jvrn"}))
-    {0, out} = CLI.run(["revise", path, "--dry-run"], fake([]) |> always(200, %{"stamp" => "s", "dry_run" => true}))
+  test "revise --dry-run sends the revision as a dry run and writes nothing into the file" do
+    path = copy("revision-replace")
+    {0, out} = CLI.run(["revise", path, "--dry-run"], fake([{{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
     assert out =~ "nothing was written"
-    assert_received {:request, :post, "/changes", %{"ops" => [%{"op" => "revise"}], "dry_run" => true}}
+    assert_received {:request, :post, "/changes", %{"op" => "revise", "dry_run" => true}}
+    assert File.read!(path) == File.read!("test/fixtures/revision-replace")
+  end
+
+  test "revise writes the identifier drawn for each record it adds into its edges, and no proposal keyword" do
+    path = RecsDb.TestTmp.path("revision-added")
+    File.write!(path, "#+REVISES: TRF-7\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:END:\nThe last day.\n")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?expiry" => "UL-37"}, "abandoned" => []}
+    {0, _} = CLI.run(["revise", path], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert File.read!(path) == "#+REVISES: TRF-7\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-37\n:END:\nThe last day.\n"
   end
 
   @ex4 {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Use pub/sub for job notifications"}}}}

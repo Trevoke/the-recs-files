@@ -1,0 +1,10 @@
+#+REVISES: TRF-7
+
+* EX-36 Quote
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: EX-2
+:END:
+The price offered for a set of line items, valid for thirty days.
+
+* Remove EX-4 Use pub/sub for job notifications

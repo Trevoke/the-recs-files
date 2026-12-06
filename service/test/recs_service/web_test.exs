@@ -1,5 +1,7 @@
 defmodule RecsService.WebTest do
   use RecsService.RelateCase, async: false
+
+  setup %{conn: conn}, do: seed_bounded_context(conn)
   import Plug.Test
   import Plug.Conn
 
@@ -21,7 +23,7 @@ defmodule RecsService.WebTest do
   end
 
   defp propose_body(kind, handle, extra \\ %{}),
-    do: %{"op" => "propose", "title" => "A proposal", "records" => [draft(kind, handle, extra)]}
+    do: %{"op" => "propose", "title" => "A proposal", "records" => [if(kind == "UL", do: term(handle, extra), else: draft(kind, handle, extra))]}
 
   test "a record change is applied and answered with its stamp", ctx do
     assert {200, %{"version" => version}} = call(ctx, :post, "/changes", propose_body("UL", "?term"))
@@ -54,7 +56,7 @@ defmodule RecsService.WebTest do
   end
 
   test "a record is shown, as of now or as of a stamp", ctx do
-    standing!(ctx.writer, draft("UL", "?term", %{"title" => "Term"}))
+    standing!(ctx.writer, term("?term", %{"title" => "Term"}))
 
     assert {200,
             %{"record" => %{"title" => "Term"}, "status" => "Accepted", "history" => [first, _]}} =
@@ -69,7 +71,7 @@ defmodule RecsService.WebTest do
   end
 
   test "named reads answer by path", ctx do
-    standing!(ctx.writer, draft("UL", "?term", %{"title" => "Term"}))
+    standing!(ctx.writer, term("?term", %{"title" => "Term"}))
 
     standing!(ctx.writer, draft("BR", "?rule", %{"cites" => [%{"to" => "UL-1", "rel" => "USES"}]}))
 
@@ -93,12 +95,12 @@ defmodule RecsService.WebTest do
   end
 
   test "a Cypher read answers rows and writes nothing", ctx do
-    assert {200, %{"rows" => [%{"n" => 0}]}} =
+    assert {200, %{"rows" => [%{"n" => 1}]}} =
              call(ctx, :post, "/read", %{"cypher" => "MATCH (r:Record) RETURN count(r) AS n"})
 
     assert {200, _} = call(ctx, :post, "/read", %{"cypher" => "CREATE (:Record {id:'X'})"})
 
-    assert {200, %{"rows" => [%{"n" => 0}]}} =
+    assert {200, %{"rows" => [%{"n" => 1}]}} =
              call(ctx, :post, "/read", %{"cypher" => "MATCH (r:Record) RETURN count(r) AS n"})
 
     assert {400, %{"error" => _}} = call(ctx, :post, "/read", %{"cypher" => "THIS IS NOT CYPHER"})
@@ -112,8 +114,8 @@ defmodule RecsService.WebTest do
   end
 
   test "a projection answers by kind, standing or proposed", ctx do
-    standing!(ctx.writer, draft("UL", "?term", %{"title" => "Term"}))
-    {:ok, _} = propose(ctx.writer, draft("UL", "?category", %{"title" => "Category"}))
+    standing!(ctx.writer, term("?term", %{"title" => "Term"}))
+    {:ok, _} = propose(ctx.writer, term("?category", %{"title" => "Category"}))
 
     assert {200, [%{"id" => "UL-1", "title" => "Term"}]} =
              call(ctx, :get, "/projections/UL")
@@ -135,7 +137,7 @@ defmodule RecsService.WebTest do
     assert {200, %{"version" => v, "proposal" => "TRF-1", "title" => "Define a quote", "ids" => %{"?q" => "UL-1"}}} =
              call(ctx, :post, "/changes", %{
                "op" => "propose", "title" => "Define a quote",
-               "records" => [%{"handle" => "?q", "kind" => "UL", "title" => "Quote", "text" => "A price."}]
+               "records" => [term("?q", %{"title" => "Quote", "text" => "A price."})]
              })
 
     assert v =~ ~r/\.\d{9}Z$/
@@ -152,17 +154,17 @@ defmodule RecsService.WebTest do
 
   # UC-20261205-h9yd §6: Agree to a proposal
   test "an agreement's answer carries what now needs attention", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [draft("UL", "?a")]})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [term("?a")]})
     assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})
   end
 
   test "an abandonment's answer names the records it abandoned", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [draft("UL", "?a")]})
-    assert {200, %{"abandoned" => [%{"id" => "UL-1", "title" => "Title of UL-1"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [term("?a")]})
+    assert {200, %{"abandoned" => [%{"id" => "UL-1", "title" => "Title of ?a"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
   end
 
   test "a shown record names its proposals", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [draft("UL", "?a")]})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [term("?a")]})
     assert {200, %{"proposals" => [%{"id" => ^p, "rel" => "PROPOSES"}]}} = call(ctx, :get, "/records/UL-1")
   end
 

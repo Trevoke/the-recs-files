@@ -21,7 +21,7 @@ defmodule RecsDb.CLI do
     propose FILE        a proposal file
     supersede FILE      as propose; each record names what it supersedes
     revise FILE [--dry-run]
-                        as propose, replacing a proposed record wholesale
+                        a revision file
     accept TRF-N | abandon TRF-N
     retire ID --reason SENTENCE --title TITLE
   check:
@@ -82,7 +82,22 @@ defmodule RecsDb.CLI do
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, false, cmd == "supersede")
 
-  defp command(["revise", file], f, http), do: send_records(file, f, http, Map.get(f, :dry_run, false), false, "revise")
+  # IO-52: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # UC-70 §4, §4c: Revise a proposal
+  defp command(["revise", file], f, http) do
+    with {:ok, read} <- ProposalFile.read_revision(file),
+         :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
+      send_op(http, read.payload, f, Map.get(f, :dry_run, false), &revised/1,
+        done: &write_back_revision(file, &1),
+        file: file,
+        headings: read.headings
+      )
+    else
+      {:error, message} -> {2, message <> "\n"}
+      {:failed, other} -> failed(other)
+    end
+  end
+
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
   # UC-20261205-h9yd §5, §6: Agree to a proposal
@@ -164,6 +179,13 @@ defmodule RecsDb.CLI do
     end
   end
 
+  defp write_back_revision(file, answer) do
+    case ProposalFile.write_pairs(file, nil, answer["ids"] || %{}) do
+      :ok -> :ok
+      {:error, _} -> {:error, name(answer["proposal"], answer["title"]) <> " was revised, and #{file} was left as it was"}
+    end
+  end
+
   defp names_what_it_supersedes(_read, _file, false), do: :ok
 
   defp names_what_it_supersedes(read, file, true) do
@@ -180,48 +202,6 @@ defmodule RecsDb.CLI do
         {:ok, 404, _} -> :none
         other -> {:failed, other}
       end
-    end
-  end
-
-  defp send_records(file, f, http, dry_run, superseding, op) do
-    with {:ok, text} <- read_file(file),
-         {:ok, decoded} <- decode(text) do
-      records = List.wrap(decoded)
-      missing = if superseding, do: Enum.filter(records, &(Map.get(&1, "supersedes", []) == [])), else: []
-
-      case missing do
-        [] -> change(http, Enum.map(records, &%{"op" => op, "record" => &1}), f, dry_run)
-        _ -> {2, "supersede: #{Enum.map_join(missing, ", ", &(&1["id"] || "a record"))} names nothing it supersedes\n"}
-      end
-    else
-      {:error, message} -> {2, message <> "\n"}
-    end
-  end
-
-  defp read_file("-"), do: {:ok, IO.read(:stdio, :eof)}
-
-  defp read_file(file) do
-    case File.read(file) do
-      {:ok, text} -> {:ok, text}
-      {:error, reason} -> {:error, "cannot read #{file}: #{:file.format_error(reason)}"}
-    end
-  end
-
-  defp decode(text) do
-    case JSON.decode(text) do
-      {:ok, decoded} -> {:ok, decoded}
-      {:error, error} -> {:error, "not JSON: #{inspect(error)}"}
-    end
-  end
-
-  defp change(http, ops, f, dry_run) do
-    case http.(:post, "/changes", %{"ops" => ops, "dry_run" => dry_run}) do
-      {:ok, 200, answer} when is_map_key(f, :json) -> {0, JSON.encode!(answer) <> "\n"}
-      {:ok, 200, %{"dry_run" => true, "stamp" => _}} -> {0, "The change would be applied; nothing was written.\n"}
-      {:ok, 200, %{"stamp" => stamp}} -> {0, "Applied at #{stamp}\n"}
-      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals)}
-      {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
-      other -> failed(other)
     end
   end
 
@@ -246,6 +226,8 @@ defmodule RecsDb.CLI do
       other -> failed(other)
     end
   end
+
+  defp revised(a), do: name(a["proposal"], a["title"]) <> " revised at #{a["version"]}\n" <> abandoned(a["abandoned"])
 
   defp proposed(a), do: name(a["proposal"], a["title"]) <> " proposed at #{a["version"]}\n"
 
@@ -430,7 +412,7 @@ defmodule RecsDb.CLI do
   end
 
   # IO-20261205-825k: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  defp refused(refusals, file \\ nil, headings \\ %{}) do
+  defp refused(refusals, file, headings) do
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->
         "  #{rule}\n" <>

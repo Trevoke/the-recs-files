@@ -1,0 +1,87 @@
+* A raw file on /dev/stdout gives the cause of a failed write, which IO.write hides behind :terminated
+
+Established by a run on 2026-12-06, Elixir 1.19.5 on OTP (stdlib 7.2), with the built escript `recs_db/recs-db`.
+
+When the reader of a pipe exits early, `IO.write(:stdio, out)` raises an ErlangError (`:terminated`, "the device has terminated") from `:io.put_chars(:standard_io, ...)`, and the logger prints `Writer crashed (:epipe)` and `Failed to write log message to stdout, trying stderr`. The BEAM does not die of SIGPIPE; the write returns an error that Elixir raises. `System.halt(code)` after a rescued write gives the exit code the command had.
+
+Run, before any rescue:
+
+#+begin_example
+$ ./recs-db show ADR-64 | head -1
+ADR-64: Migrate the records once: ...
+Failed to write log message to stdout, trying stderr
+
+08:31:35.966 [error] Writer crashed (:epipe)
+** (ErlangError) Erlang error: :terminated:
+
+  * 1st argument: the device has terminated
+
+    (stdlib 7.2) io.erl:202: :io.put_chars(:standard_io, "ADR-64: ..." <> ...)
+    (recs_db 0.1.0) lib/recs_db/main.ex:5: RecsDb.Main.main/1
+#+end_example
+
+Run, with every `ErlangError` rescued. The logger line races the halt: it reached stderr in one run in six of the built escript, and in every run of the test that started a fresh `elixir`, so a rescue does not make stderr empty:
+
+#+begin_example
+$ ./recs-db show ADR-64 | head -1 | cut -c1-30; echo "rc=${pipestatus[1]}"
+ADR-64: Migrate the records on
+rc=0
+#+end_example
+
+Which errors the write raised. This script, `t.exs`, run with stdout to a closed pipe, to a full device and to a closed descriptor:
+
+#+begin_src elixir
+try do
+  IO.write(:stdio, String.duplicate("x", 100000))
+  IO.puts(:stderr, "no raise")
+rescue
+  e -> IO.puts(:stderr, "raised " <> inspect(e, printable_limit: 10) <> " orig=" <> inspect(e.original))
+end
+#+end_src
+
+The commands, with `elixir t.exs` writing its stderr to the terminal:
+
+#+begin_example
+$ elixir t.exs | head -c1 >/dev/null
+[error] Writer crashed (:epipe)
+raised %ErlangError{original: :terminated, reason: nil} orig=:terminated
+
+$ elixir t.exs >/dev/full
+[error] Writer crashed (:enospc)
+raised %ErlangError{original: :terminated, reason: nil} orig=:terminated
+
+$ elixir t.exs >&-
+no raise
+#+end_example
+
+The write raises `:terminated` for a closed pipe and for a full device alike, and the cause (`:epipe`, `:enospc`) reaches only the logger line, which is printed or not depending on whether the escript halts first. A rescue of `:terminated` therefore cannot tell the two apart, and leaves the logger line on stderr in some runs.
+
+A raw file opened on `/dev/stdout` with `[:append, :raw, :binary]` gives the cause itself from `:file.write/2`, and no logger line: `{:error, :epipe}` for the closed pipe, `{:error, :enospc}` for `/dev/full`, `:ok` to a pipe that is read. `:append` leaves what a file redirect already holds (`t4.exs` below, run as `(printf 'abc\n'; elixir t4.exs) > out`, leaves `abc` then `def`); `:write` truncates it. `{:fd, 0, 1}` is refused with `{:error, :badarg}`.
+
+`t4.exs`, which prints the result of the write to stderr:
+
+#+begin_src elixir
+{:ok, f} = :file.open(~c"/dev/stdout", [:append, :raw, :binary])
+IO.puts(:stderr, inspect(:file.write(f, "def\n")))
+#+end_src
+
+#+begin_example
+$ (printf 'abc\n'; elixir t4.exs) > out; cat out
+:ok
+abc
+def
+$ elixir t4.exs >/dev/full
+{:error, :enospc}
+$ elixir t4.exs | head -c0
+{:error, :epipe}
+#+end_example
+
+Matching the cause, in `recs_db/lib/recs_db/main.ex`:
+
+#+begin_src elixir
+case :file.write(device, out) do
+  :ok -> :ok
+  {:error, :epipe} -> :ok
+  {:error, reason} -> raise File.Error, reason: reason, action: "write", path: "/dev/stdout"
+end
+#+end_src

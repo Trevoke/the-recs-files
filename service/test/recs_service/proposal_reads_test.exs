@@ -1,5 +1,7 @@
 defmodule RecsService.ProposalReadsTest do
   use RecsService.RelateCase, async: false
+
+  setup %{conn: conn}, do: seed_bounded_context(conn)
   import Plug.Test
 
   alias RecsService.{Reads, Web}
@@ -11,13 +13,13 @@ defmodule RecsService.ProposalReadsTest do
 
   test "the open proposals, each with how many records it proposes and retires", %{writer: w, conn: c} do
     _ = standing!(w, draft("ADR", "?http"))
-    {:ok, _} = propose(w, [draft("UL", "?a"), draft("UL", "?b")], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
+    {:ok, _} = propose(w, [term("?a"), term("?b")], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
     assert [%{"id" => "TRF-2", "title" => "Define a quote", "records" => 2, "retires" => 1}] = Reads.proposals(c)
   end
 
   test "one proposal: its status, its records by record name, its retirements with reasons", %{writer: w, conn: c} do
     _ = standing!(w, draft("ADR", "?http"))
-    {:ok, _} = propose(w, draft("UL", "?a", %{"title" => "Quote"}), retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
+    {:ok, _} = propose(w, term("?a", %{"title" => "Quote"}), retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
 
     assert {:ok, %{"id" => "TRF-2", "title" => "Define a quote", "status" => nil,
                    "records" => [%{"id" => "UL-1", "title" => "Quote", "status" => "Proposed"}],
@@ -25,8 +27,8 @@ defmodule RecsService.ProposalReadsTest do
   end
 
   test "one proposal with each record's text, for review", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, draft("UL", "?a", %{"text" => "A price offered."}))
-    assert {:ok, %{"records" => [%{"id" => "UL-1", "text" => "A price offered.", "parts" => [], "cites" => []}]}} = Reads.proposal(c, "TRF-1", text: true)
+    {:ok, _} = propose(w, term("?a", %{"text" => "A price offered."}))
+    assert {:ok, %{"records" => [%{"id" => "UL-1", "text" => "A price offered.", "parts" => [], "cites" => [_]}]}} = Reads.proposal(c, "TRF-1", text: true)
   end
 
   test "a read of proposals as of a version is refused, and so is the proposed projection's", ctx do
@@ -41,7 +43,7 @@ defmodule RecsService.ProposalReadsTest do
 
   # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "an agreed proposal leaves the open proposals and stays readable, Accepted, with its history", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, draft("UL", "?a", %{"title" => "Quote"}), title: "Define a quote")
+    {:ok, _} = propose(w, term("?a", %{"title" => "Quote"}), title: "Define a quote")
     {:ok, _} = agree(w, "TRF-1")
 
     assert [] = Reads.proposals(c)

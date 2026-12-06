@@ -1,5 +1,7 @@
 defmodule RecsService.FormerIdTest do
   use RecsService.RelateCase, async: false
+
+  setup %{conn: conn}, do: seed_bounded_context(conn)
   import Plug.Test
 
   alias RecsService.{Reads, Web}
@@ -10,8 +12,8 @@ defmodule RecsService.FormerIdTest do
   end
 
   setup %{writer: w, conn: c} do
-    _ = standing!(w, draft("UL", "?a", %{"title" => "Term"}))
-    _ = standing!(w, draft("UL", "?b", %{"supersedes" => ["UL-1"]}))
+    _ = standing!(w, term("?a", %{"title" => "Term"}))
+    _ = standing!(w, term("?b", %{"supersedes" => ["UL-1"]}))
     rows!(c, "MATCH (r:Record {id: 'UL-1'}) SET r.former_id = 'UL-20261015-jvrn'")
     :ok
   end

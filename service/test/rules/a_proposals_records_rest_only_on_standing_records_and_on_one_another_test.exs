@@ -1,6 +1,8 @@
 defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAnotherTest do
   use RecsService.RelateCase, async: false
 
+  setup %{conn: conn}, do: seed_bounded_context(conn)
+
   @rule "a_proposals_records_rest_only_on_standing_records_and_on_one_another"
 
   defp rule_rows_of(result), do: Enum.find(elem(result, 1), &(&1.rule == @rule)).rows
@@ -40,9 +42,9 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
   end
 
   test "the one where a term Mara's use case uses is superseded first", %{writer: w} do
-    _ = standing!(w, draft("UL", "?proposal"))
+    _ = standing!(w, term("?proposal"))
     {:ok, %{proposal: mara}} = propose(w, uc_citing("UL-1", "USES", "2"))
-    _ = standing!(w, draft("UL", "?successor", %{"supersedes" => ["UL-1"]}))
+    _ = standing!(w, term("?successor", %{"supersedes" => ["UL-1"]}))
     assert [%{"part" => "2", "rel" => "USES", "cited" => "UL-1", "successors" => ["UL-2"]}] = rule_rows_of(agree(w, mara))
   end
 
