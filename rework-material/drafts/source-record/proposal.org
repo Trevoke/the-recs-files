@@ -1,11 +1,13 @@
 #+TITLE: Name a proposal's source record in its file, and list each open proposal by it
 #+SOURCE_RECORD: ?io-57
+#+PROPOSAL: TRF-109
 
 * ?source-record Source record
 :PROPERTIES:
 :KIND: UL
 :BELONGS_TO: BC-1
 :USES: UL-1; UL-40
+:IDENTIFIER: UL-47
 :END:
 The one record, among those a proposal proposes or retires, whose change is the decision the proposal is made for.
 
@@ -15,6 +17,7 @@ The one record, among those a proposal proposes or retires, whose change is the 
 :SUPERSEDES: IO-57
 :CITES: ADR-79 §Decision, §Consequences; ADR-80 §Decision, §Consequences; IO-13; IO-56
 :USES: UL-1; UL-6; UL-7; UL-9; UL-10; UL-19; UL-20; UL-22; UL-25; UL-26; UL-27; UL-40; UL-41; UL-43; UL-44; UL-46; ?source-record
+:IDENTIFIER: IO-66
 :END:
 Grammar (ABNF, RFC 5234). record and h1 are as [[IO-56]] gives them, identifier and name as [[IO-13]] gives them.
 
@@ -129,6 +132,7 @@ No record of the file is headed ?renewal, and the file retires no record; recs-d
 :SUPERSEDES: IO-55
 :CITES: ADR-73 §Decision; ADR-80 §Decision, §Consequences; DD-25; DD-29; DD-30; DD-31; DD-32; ?dd-33; DD-34; IO-13; IO-56; ?io-57
 :USES: UL-1; UL-3; UL-10; UL-15; UL-25; UL-26; UL-27; UL-40; UL-43; UL-44; UL-45; UL-46; ?source-record
+:IDENTIFIER: IO-67
 :END:
 Format: JSON (RFC 8259): one object, the body of recs-db's POST to the service's /changes, as [[ADR-73 §Decision]] gives, of content type application/json.
 
@@ -221,6 +225,7 @@ The proposal retires EX-4 and names EX-5 as its source record, which breaks v8 o
 :CITES: ADR-78 §Decision
 :IMPORTS: DD-25; DD-29; DD-31; DD-30; DD-32; DD-34
 :USES: UL-1; UL-7; UL-10; UL-19; UL-25; UL-27; UL-40; UL-43; UL-44; UL-46; ?source-record
+:IDENTIFIER: DD-35
 :END:
 [[ADR-78 §Decision]], [[DD-25]], [[DD-29]], [[DD-31]], [[DD-30]], [[DD-32]], [[DD-34]]
 #+begin_src lean
@@ -258,6 +263,7 @@ structure Proposal where
 :PROPERTIES:
 :KIND: UI
 :USES: UL-1; UL-25; UL-27; UL-29; UL-40; ?source-record
+:IDENTIFIER: UI-29
 :END:
 recs-db lists the open proposals, one to a line, in the order of their identifiers: the proposal's record name, the record name of its source record, and how many records it proposes and retires. Say '[record name of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'. Where no proposal is open, it says so. Say 'No open proposals.'
 
