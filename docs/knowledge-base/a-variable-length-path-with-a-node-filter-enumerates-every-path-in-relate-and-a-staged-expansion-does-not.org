@@ -20,7 +20,7 @@ single match, N = 50, a user interface citing user interfaces, I/O formats and d
 shortestPath over 66 decisions with the node filter in WHERE:
   no answer after 120 s (the run was stopped)
 
-ten stages, whole proposal, ms (N = 0 / 10 / 50 / all that stand of the kinds it may cite):
+ten stages with held moves, whole proposal, ms (N = 0 / 10 / 50 / all that stand of the kinds it may cite):
   use case          16 / 13 / 20 / 57
   decision          10 / 12 / 19 / 35
   user interface    10 / 13 / 23 / 45
@@ -28,4 +28,4 @@ ten stages, whole proposal, ms (N = 0 / 10 / 50 / all that stand of the kinds it
 successors of the terms cited most (523, 439, 390, 221 citers): 11 ms each
 #+end_example
 
-The stages stop at ten records beyond the one the chain starts from.
+A chain is found when it has at most eleven edges: the first from the record it starts from, and one for each of the ten stages.

@@ -25,8 +25,15 @@ WITH standing, own, r, targets, frontier, [f IN frontier | f.id] AS seen,
      head([f IN frontier WHERE f.id IN targets | f.chain]) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }
@@ -34,8 +41,15 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }
@@ -43,8 +57,15 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }
@@ -52,8 +73,15 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }
@@ -61,8 +89,15 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }
@@ -70,8 +105,15 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }
@@ -79,8 +121,15 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }
@@ -88,8 +137,15 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }
@@ -97,8 +153,15 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }
@@ -106,8 +169,15 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 CALL (frontier, seen, standing, own) {
   UNWIND frontier AS f
-  MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
-  WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
+  CALL (f) {
+    MATCH (:Record {id: f.id})-[:HAS_PART*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
+    RETURN n
+    UNION
+    MATCH (:Proposal {id: $proposal})-[:MOVES]->(m:EdgeMove {record: f.id})
+    MATCH (n:Record {id: m.successor})
+    RETURN n
+  }
+  WITH f, n WHERE (n.id IN standing OR n.id IN own) AND NOT n.id IN seen
   WITH n.id AS id, head(collect(f.chain + n.id)) AS chain
   RETURN collect({id: id, chain: chain}) AS next
 }

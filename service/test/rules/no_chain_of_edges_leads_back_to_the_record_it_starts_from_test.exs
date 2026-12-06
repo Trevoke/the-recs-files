@@ -62,4 +62,21 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     successor = draft("ADR", "?db2", Map.merge(citing(["ADR-2"]), %{"title" => "Run one database", "supersedes" => ["ADR-1"]}))
     refute @rule in broken_rules(propose(w, successor))
   end
+
+  # BR-28: No chain of edges leads back to the record it starts from
+  test "a loop that needs two held moves is refused", %{writer: w} do
+    _ = standing!(w, draft("ADR", "?o2", %{"title" => "Run one database"}))
+    _ = standing!(w, draft("ADR", "?o3", %{"title" => "Queue jobs in Postgres"}))
+    _ = standing!(w, draft("ADR", "?x", Map.put(citing(["ADR-1"]), "title", "Retry from one queue")))
+    _ = standing!(w, draft("ADR", "?y", Map.put(citing(["ADR-2"]), "title", "Back off between retries")))
+    s2 = draft("ADR", "?s2", Map.merge(citing(["ADR-4"]), %{"title" => "Run one database", "supersedes" => ["ADR-1"]}))
+    s3 = draft("ADR", "?s3", Map.merge(citing(["ADR-3"]), %{"title" => "Queue jobs in Postgres", "supersedes" => ["ADR-2"]}))
+    move = fn record, to, successor -> %{"record" => record, "edge" => %{"to" => to, "rel" => "CITES", "sections" => [], "from" => nil}, "successor" => successor, "sections" => []} end
+
+    assert [
+             %{"record" => "ADR-5", "chain" => ["ADR-5", "ADR-4", "ADR-6", "ADR-3", "ADR-1"]},
+             %{"record" => "ADR-6", "chain" => ["ADR-6", "ADR-3", "ADR-5", "ADR-4", "ADR-2"]}
+           ] =
+             rule_rows_of(propose(w, [s2, s3], moves: [move.("ADR-3", "ADR-1", "?s2"), move.("ADR-4", "ADR-2", "?s3")]))
+  end
 end
