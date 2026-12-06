@@ -133,10 +133,17 @@ defmodule RecsDb.CLI do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
-      send_op(http, read.payload, f, dry_run, &proposed/1, done: &ProposalFile.write_pairs(file, &1["proposal"], &1["ids"] || %{}))
+      send_op(http, read.payload, f, dry_run, &proposed/1, done: &write_back(file, &1))
     else
       {:error, message} -> {2, message <> "\n"}
       {:failed, other} -> failed(other)
+    end
+  end
+
+  defp write_back(file, answer) do
+    case ProposalFile.write_pairs(file, answer["proposal"], answer["ids"] || %{}) do
+      :ok -> :ok
+      {:error, _} -> {:error, name(answer["proposal"], answer["title"]) <> " was proposed, and #{file} was left as it was"}
     end
   end
 
@@ -213,6 +220,7 @@ defmodule RecsDb.CLI do
 
         case done.(answer) do
           :ok -> {0, out}
+          {:error, message} when is_map_key(f, :json) -> IO.write(:stderr, message <> "\n") && {1, out}
           {:error, message} -> {1, out <> message <> "\n"}
         end
 

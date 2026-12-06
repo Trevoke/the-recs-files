@@ -208,11 +208,24 @@ defmodule RecsDb.ProposalFile do
              %{titled: proposal == nil, record: nil},
              &pair_line(&1, &2, proposal, ids, spans)
            ),
-         :ok <- File.write(path, Enum.join(out, "\n")) do
+         :ok <- replace(path, Enum.join(out, "\n")) do
       :ok
     else
       {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
       {:unclosed, _} -> {:error, "cannot write #{path}: a block has no end line"}
+    end
+  end
+
+  defp replace(path, contents) do
+    temporary = "#{path}.#{System.unique_integer([:positive])}.tmp"
+
+    with :ok <- File.write(temporary, contents),
+         :ok <- File.rename(temporary, path) do
+      :ok
+    else
+      {:error, _} = error ->
+        File.rm(temporary)
+        error
     end
   end
 

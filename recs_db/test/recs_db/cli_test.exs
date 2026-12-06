@@ -274,6 +274,44 @@ defmodule RecsDb.CLITest do
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote")
   end
 
+  test "a dry run leaves the proposal file as it was" do
+    path = copy("define-a-quote")
+    {0, _} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
+    assert File.read!(path) == File.read!("test/fixtures/define-a-quote")
+  end
+
+  defp unwritable_after_post(path, answer) do
+    fn method, p, body ->
+      if method == :post do
+        File.rm!(path)
+        File.mkdir!(path)
+        {:ok, 200, answer}
+      else
+        fake([@ex4]).(method, p, body)
+      end
+    end
+  end
+
+  @made %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+
+  test "a write-back that fails says the proposal was made and the file was left as it was" do
+    path = copy("define-a-quote")
+    {1, out} = CLI.run(["propose", path], unwritable_after_post(path, @made))
+    assert out == "TRF-7: Define a quote proposed at V\nTRF-7: Define a quote was proposed, and #{path} was left as it was\n"
+  end
+
+  test "with --json a failed write-back keeps the JSON alone on stdout and tells stderr" do
+    path = copy("define-a-quote")
+
+    err =
+      ExUnit.CaptureIO.capture_io(:stderr, fn ->
+        assert {1, out} = CLI.run(["--json", "propose", path], unwritable_after_post(path, @made))
+        assert JSON.decode!(out) == @made
+      end)
+
+    assert err == "TRF-7: Define a quote was proposed, and #{path} was left as it was\n"
+  end
+
   test "supersede refuses a record that names nothing it supersedes, before sending" do
     path = copy("define-a-quote")
     assert {2, "#{path}:3: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))

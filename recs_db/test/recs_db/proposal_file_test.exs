@@ -233,4 +233,29 @@ defmodule RecsDb.ProposalFileTest do
     assert File.read!(p) ==
              "#+TITLE: T\n#+PROPOSAL: TRF-2\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:IDENTIFIER: UI-4\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n"
   end
+
+  test "write_pairs leaves the file as it was when it cannot write a temporary file beside it" do
+    dir = Path.join(System.tmp_dir!(), "pairs-#{System.unique_integer([:positive])}")
+    File.mkdir!(dir)
+    p = Path.join(dir, "f.org")
+    File.write!(p, "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n")
+    File.chmod!(dir, 0o555)
+    on_exit(fn -> File.chmod!(dir, 0o755) end)
+
+    assert {:error, "cannot write " <> _} =
+             ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"})
+
+    assert File.read!(p) == "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n"
+  end
+
+  test "write_pairs gives no IDENTIFIER to a record whose handle the ids do not hold" do
+    p =
+      file(
+        "#+TITLE: T\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n\n* ?b B\n:PROPERTIES:\n:KIND: UI\n:END:\ny\n"
+      )
+
+    assert :ok = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"})
+    assert File.read!(p) =~ ":KIND: UI\n:IDENTIFIER: UI-4\n:END:\nx\n"
+    assert File.read!(p) =~ "* ?b B\n:PROPERTIES:\n:KIND: UI\n:END:\ny\n"
+  end
 end
