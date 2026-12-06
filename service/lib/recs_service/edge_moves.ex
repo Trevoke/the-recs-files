@@ -1,7 +1,7 @@
 defmodule RecsService.EdgeMoves do
   # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
-  # ADR-82 §Consequences: Every change to what an accepted record says supersedes it
+  # ADR-85 §Consequences: Every change to what an accepted record says supersedes it
   # IO-32: A block is read whole, from its begin line to its end line
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
 
