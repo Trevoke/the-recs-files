@@ -11,7 +11,7 @@ defmodule Mix.Tasks.Recs.Migrate do
 
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
 
-  # ADR-20261205-w0s5 §Consequences
+  # ADR-64 §Consequences
   @impl true
   def run(args) do
     opts = options(args)

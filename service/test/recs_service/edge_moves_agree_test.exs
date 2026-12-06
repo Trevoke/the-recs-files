@@ -9,13 +9,13 @@ defmodule RecsService.EdgeMovesAgreeTest do
     :ok
   end
 
-  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-62 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   test "agreeing moves the edge to the successor's sections", %{writer: w, conn: c} do
     {:ok, _} = agree(w, "TRF-2")
     assert [%{"to" => "UC-3", "sections" => ["5"], "from" => "2", "rel" => "CITES"}] = Reads.cites(c, "UC-2")
   end
 
-  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-62 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   test "agreeing rewrites the text where it cites the edge", %{writer: w, conn: c} do
     {:ok, _} = agree(w, "TRF-2")
 
@@ -26,7 +26,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
             }} = Reads.show(c, "UC-2")
   end
 
-  # ADR-20261205-70qm §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-60 §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   test "the move is kept on a node joined to the record, at the agreement's version", %{writer: w, conn: c} do
     {:ok, %{version: v}} = agree(w, "TRF-2")
 
@@ -46,19 +46,19 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert RecsService.Stamp.nine(at) == v
   end
 
-  # ADR-20261205-rpn5 §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-62 §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
   test "the record whose edge moved takes no successor, and check citations no longer lists it", %{writer: w, conn: c} do
     {:ok, _} = agree(w, "TRF-2")
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UC-2")
     assert [] = Reads.check_citations(c)
   end
 
-  # UC-20261205-h9yd §6: Agree to a proposal
+  # UC-73 §6: Agree to a proposal
   test "what now needs attention leaves out the moved edge", %{writer: w} do
     assert {:ok, %{attention: []}} = agree(w, "TRF-2")
   end
 
-  # BR-20261203-5x6q §4: A proposal's records rest only on standing records and on one another
+  # BR-26 §4: A proposal's records rest only on standing records and on one another
   test "an edge of a record of another open proposal is not moved", %{writer: w, conn: c} do
     {:ok, _} =
       propose(
@@ -73,7 +73,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-4")
   end
 
-  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-62 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   test "a term's edge to its bounded context moves to the bounded context's successor", %{writer: w, conn: c} do
     _ = standing!(w, [draft("BC", "?bc"), draft("UL", "?loan", %{"cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]})])
 
@@ -86,13 +86,13 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "BC-2", "rel" => "BELONGS_TO"}] = Reads.cites(c, "UL-1")
   end
 
-  # UC-20261204-h6dt §2: Abandon a proposal
+  # UC-46 §2: Abandon a proposal
   test "abandoning the proposal moves nothing", %{writer: w, conn: c} do
     {:ok, _} = abandon(w, "TRF-2")
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
   end
 
-  # UC-20261205-h9yd §5: Agree to a proposal
+  # UC-73 §5: Agree to a proposal
   test "an agreement whose held edge is gone is refused, and nothing is moved", %{writer: w, conn: c} do
     _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_PART]->(:Part {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
     assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")
@@ -100,7 +100,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m")
   end
 
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   test "two moves of one record in one agreement are made and undone", %{writer: w, conn: c} do
     ids =
       standing!(w, [
@@ -144,7 +144,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   @rule "a_move_of_an_edge_acts_on_a_standing_record"
 
-  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "Mara's successor of the record agreed first: the acceptance is refused, naming it, and nothing is written", %{writer: w, conn: c} do
     {:ok, %{proposal: mara}} =
       propose(
@@ -169,7 +169,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}] = Reads.cites(c, "UC-2")
   end
 
-  # UC-20261205-h9yd §5a: Agree to a proposal
+  # UC-73 §5a: Agree to a proposal
   test "two proposals hold the move of one edge: the second agreed is refused by the rules, not malformed", %{writer: w} do
     {:ok, %{proposal: second}} = propose(w, renew_successor(%{"title" => "Renew a loan again"}) |> Map.put("handle", "?renew3"), moves: [return_move(%{"successor" => "?renew3"})])
     {:ok, %{version: v}} = agree(w, "TRF-2")
@@ -178,7 +178,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
              agree(w, second)
   end
 
-  # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "the record retired first: the acceptance is refused, naming the retirement and its reason", %{writer: w} do
     :ok = retire!(w, "UC-2", "Returns are taken at the desk.")
 

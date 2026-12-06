@@ -102,7 +102,7 @@ defmodule RecsService.EdgeMovesTest do
 
   @whole %{@move | "from" => nil}
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   test "a two-line field whose citation is on the second line is rewritten with the text" do
     before = %{text: "** Success guarantee\nIt is kept,\nas [[UC-1 §4]] says.\n", parts: [], fields: %{"success_guarantee" => "It is kept, as [[UC-1 §4]] says."}}
     {now, places} = EdgeMoves.rewrite(before, @whole, [])
@@ -111,7 +111,7 @@ defmodule RecsService.EdgeMovesTest do
     assert Enum.any?(places, &(&1.key == "field:success_guarantee"))
   end
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   test "a field whose text has backquotes taken out is rewritten with the text" do
     before = %{text: "** Scope\nThe `lib` as [[UC-1 §4]] says.\n", parts: [], fields: %{"scope" => "The lib as [[UC-1 §4]] says."}}
     {now, _} = EdgeMoves.rewrite(before, @whole, [])
@@ -119,19 +119,19 @@ defmodule RecsService.EdgeMovesTest do
     assert now.text == "** Scope\nThe `lib` as [[UC-3 §5]] says.\n"
   end
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   test "a field that cites nothing of the edge and is not found is left alone" do
     record = %{text: "** Scope\nThe library.\n", parts: [], fields: %{"scope" => "somewhere else"}}
     assert {^record, []} = EdgeMoves.rewrite(record, @whole, [])
   end
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   test "a field that cites the edge and is not found raises" do
     record = %{text: "** Scope\n[[UC-1 §4]]\n", parts: [], fields: %{"scope" => "elsewhere [[UC-1 §4]]"}}
     assert_raise ArgumentError, fn -> EdgeMoves.rewrite(record, @whole, []) end
   end
 
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   test "the fields found through their form are turned back with the text" do
     before = %{
       text: "** Scope\nThe `lib`,\nas [[UC-1 §4]] says.\n",

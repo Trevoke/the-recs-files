@@ -7,7 +7,7 @@ defmodule RecsService.Sequence do
   RETURN s.last AS n
   """
 
-  # ADR-20261204-2p6t §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws
+  # ADR-58 §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws
   def draw(tx, prefix) do
     [%{"n" => n}] = Relate.query!(tx, @draw, %{prefix: prefix})
     n

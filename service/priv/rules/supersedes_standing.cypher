@@ -1,4 +1,4 @@
-// BR-20261203-8rrx: A successor replaces only a standing record
+// BR-29: A successor replaces only a standing record
 UNWIND $supersedes AS s
 MATCH (o:Record {id: s.old})
 CALL (o) {

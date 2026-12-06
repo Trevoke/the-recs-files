@@ -14,7 +14,7 @@ defmodule RecsService.Proposals.Moves do
 
   def bind(moves, ids), do: Enum.map(moves, &Map.update!(&1, "successor", fn s -> Map.get(ids, s, s) end))
 
-  # IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-52: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   def revise(tx, id, moves, remove) do
     unmoved = drop(tx, id, Enum.uniq(Enum.map(moves, & &1["record"]) ++ remove))
     hold(tx, id, moves, next_order(tx, id))
@@ -22,8 +22,8 @@ defmodule RecsService.Proposals.Moves do
     unmoved
   end
 
-  # DD-20261205-sm8f: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
-  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # DD-21: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  # ADR-62 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   def check(_tx, [], _withdrawn, _place), do: :ok
 
   def check(tx, moves, withdrawn, {label, offset}) do
@@ -93,7 +93,7 @@ defmodule RecsService.Proposals.Moves do
     n
   end
 
-  # DD-20261205-4a3p §v6: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  # DD-20 §v6: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
   defp check_held(tx, id, sent) do
     case held(tx, id) do
       [] ->
@@ -172,8 +172,8 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.any?()
   end
 
-  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # ADR-20261205-70qm §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-62 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-60 §Decision: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   def agree(tx, id, version) do
     tx
     |> Relate.query!(

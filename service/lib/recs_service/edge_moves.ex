@@ -1,9 +1,9 @@
 defmodule RecsService.EdgeMoves do
-  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
-  # ADR-20261205-s1v8 §Consequences: Every change to what an accepted record says supersedes it
-  # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-62 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # ADR-63 §Consequences: Every change to what an accepted record says supersedes it
+  # IO-32: A block is read whole, from its begin line to its end line
+  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
 
   @cited ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/u
 
@@ -94,7 +94,7 @@ defmodule RecsService.EdgeMoves do
     to_string(before ++ String.to_charlist(cited) ++ Enum.drop(rest, width))
   end
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   defp normalized(text) do
     {chars, _} =
       for(<<c::utf8 <- text>>, do: <<c::utf8>>)

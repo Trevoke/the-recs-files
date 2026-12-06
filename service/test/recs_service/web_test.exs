@@ -131,8 +131,8 @@ defmodule RecsService.WebTest do
     assert error =~ "XYZ"
   end
 
-  # ADR-20261204-3ayh §Decision: Send each record change as its smallest unique representation
-  # ADR-20261203-462c §Decision: Pass each version between the service and its clients as a string, to the nanosecond
+  # ADR-59 §Decision: Send each record change as its smallest unique representation
+  # ADR-41 §Decision: Pass each version between the service and its clients as a string, to the nanosecond
   test "a proposal operation is answered with its version, proposal and identifiers", ctx do
     assert {200, %{"version" => v, "proposal" => "TRF-1", "title" => "Define a quote", "ids" => %{"?q" => "UL-1"}}} =
              call(ctx, :post, "/changes", %{
@@ -152,7 +152,7 @@ defmodule RecsService.WebTest do
     assert {404, %{"error" => _}} = call(ctx, :get, "/nowhere")
   end
 
-  # UC-20261205-h9yd §6: Agree to a proposal
+  # UC-73 §6: Agree to a proposal
   test "an agreement's answer carries what now needs attention", ctx do
     {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "records" => [term("?a")]})
     assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})
@@ -168,7 +168,7 @@ defmodule RecsService.WebTest do
     assert {200, %{"proposals" => [%{"id" => ^p, "rel" => "PROPOSES"}]}} = call(ctx, :get, "/records/UL-1")
   end
 
-  # UI-20261205-fkzc: The reply that shows a proposal
+  # UI-24: The reply that shows a proposal
   test "a proposal is shown with the edges it moves", ctx do
     _ = library!(ctx.writer)
     {:ok, _} = propose(ctx.writer, renew_successor(), moves: [return_move()])

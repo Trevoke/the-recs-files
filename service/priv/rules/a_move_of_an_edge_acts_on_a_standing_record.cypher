@@ -1,5 +1,5 @@
-// UC-20261205-h9yd §5a: Agree to a proposal
-// ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+// UC-73 §5a: Agree to a proposal
+// ADR-56 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
 UNWIND $moves AS m
 MATCH (r:Record {id: m.record})
 CALL (r) {

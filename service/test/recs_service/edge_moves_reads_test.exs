@@ -10,7 +10,7 @@ defmodule RecsService.EdgeMovesReadsTest do
     %{made: made, agreed: agreed}
   end
 
-  # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   test "show as of before the agreement gives the edge and the text as they stood", %{conn: c, made: made} do
     assert {:ok,
             %{
@@ -20,12 +20,12 @@ defmodule RecsService.EdgeMovesReadsTest do
             }} = Reads.show(c, "UC-2", as_of: made)
   end
 
-  # ADR-20261205-rpn5 §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-62 §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
   test "show now gives the moved edge", %{conn: c} do
     assert {:ok, %{cites: [%{"to" => "UC-3", "sections" => ["5"]}]}} = Reads.show(c, "UC-2")
   end
 
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   test "cited-by follows the edge as it stood", %{conn: c, made: made} do
     assert [%{"from" => "UC-2"}] = Reads.cited_by(c, "UC-1", as_of: made)
     assert [] = Reads.cited_by(c, "UC-1", all: true)
@@ -33,17 +33,17 @@ defmodule RecsService.EdgeMovesReadsTest do
     assert [%{"from" => "UC-2", "sections" => ["5"]}] = Reads.cited_by(c, "UC-3")
   end
 
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   test "check citations as of the agreement lists nothing for the moved edge", %{conn: c, agreed: agreed} do
     assert [] = Reads.check_citations(c, as_of: agreed)
   end
 
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   test "context as of before the agreement shows the record the edge named then", %{conn: c, made: made} do
     assert {:ok, %{cited: [%{"id" => "UC-1"}]}} = Reads.context(c, "UC-2", as_of: made)
   end
 
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   test "a read as of a version after every move reads no move", %{conn: c, agreed: agreed} do
     assert {:ok, %{cites: [%{"to" => "UC-3"}]}} = Reads.show(c, "UC-2", as_of: agreed)
   end
@@ -71,7 +71,7 @@ defmodule RecsService.EdgeMovesStaleReadsTest do
     %{made: made, agreed: agreed}
   end
 
-  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  # ADR-60 §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
   test "check citations as of before the agreement lists the unmoved stale edge once and not the moved one", %{conn: c, made: made, agreed: agreed} do
     assert [%{"from" => "UC-3", "to" => "UC-1", "to_title" => "Hold a book", "status" => "Retired", "successors" => []}] =
              rows = Reads.check_citations(c, as_of: made)

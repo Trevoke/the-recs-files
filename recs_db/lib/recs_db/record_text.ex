@@ -58,7 +58,7 @@ defmodule RecsDb.RecordText do
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
-  # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-49: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   def fill(text, _edges) when text in [nil, ""], do: text || ""
 
   def fill(text, edges) do
@@ -87,7 +87,7 @@ defmodule RecsDb.RecordText do
     end)
   end
 
-  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
   def form("UC", lines, _cites) do
     with {:ok, sections} <- h2_sections(lines),
          :ok <- uc_names(sections),
@@ -107,7 +107,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-20261205-b6ym: A business rule's text opens with its rule and numbers its examples
+  # IO-50: A business rule's text opens with its rule and numbers its examples
   def form("BR", ["Rule: " <> _ | rest] = lines, _cites) do
     spans = spans(lines)
 
@@ -152,7 +152,7 @@ defmodule RecsDb.RecordText do
 
   def form("BR", _lines, _cites), do: {:error, 0, "a business rule's text opens with \"Rule: \""}
 
-  # IO-20261205-nka4: An architectural decision's text holds its context, decision and consequences, in that order
+  # IO-51: An architectural decision's text holds its context, decision and consequences, in that order
   def form("ADR", lines, _cites) do
     with {:ok, sections} <- h2_sections(lines),
          nil <- named_once(sections, @adr, "an architectural decision") do
@@ -176,7 +176,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-20261203-t2t9: A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-31: A data description's text is one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   def form("DD", lines, cites) do
     spans = spans(lines)
 
