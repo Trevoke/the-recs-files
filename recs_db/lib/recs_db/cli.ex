@@ -82,8 +82,8 @@ defmodule RecsDb.CLI do
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, false, cmd == "supersede")
 
-  # IO-59: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
-  # UC-70 §4, §4c: Revise a proposal
+  # IO-61: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # UC-85 §4, §4c: Revise a proposal
   defp command(["revise", file], f, http) do
     with {:ok, read} <- ProposalFile.read_revision(file),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
@@ -101,7 +101,7 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-83 §5, §6: Agree to a proposal
+  # UC-86 §5, §6: Agree to a proposal
   # UC-77 §2: Abandon a proposal
   # ADR-80 §Consequences: Send each record change as its smallest unique representation
   defp command([move, trf], f, http) when move in ~w(accept abandon) do

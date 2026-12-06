@@ -2,7 +2,7 @@ defmodule RecsService.Handles do
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @edge ~r/\[\[(\?[^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/
 
-  # IO-63: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-32: A block is read whole, from its begin line to its end line
   def replace_edges(text, ids) when is_binary(text) do
     text

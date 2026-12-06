@@ -309,7 +309,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", @dd <> "#+begin_src lean\n#+end_src\n", @imports)
   end
 
-  # IO-62: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-64: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "an import line in the block is refused at its line" do
     with_import = String.replace(@dd, "#+begin_src lean\n", "#+begin_src lean\nimport «DD-5»\n")
 
@@ -325,7 +325,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
   end
 
-  # IO-62: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-64: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "a data description's line of citations before its block is accepted" do
     assert {:ok, %{}, [%{"key" => "v1"}]} =
              form("DD", "[[ADR-76 §Decision]]\n" <> @dd, @imports)

@@ -28,7 +28,7 @@ defmodule RecsService.Proposals do
     }
   end
 
-  # UC-70 §4, §4c: Revise a proposal
+  # UC-85 §4, §4c: Revise a proposal
   def write(tx, %{op: :revise, proposal: id} = c, version) do
     {added, replaced} = Enum.split_with(c.records, &(&1["handle"] != nil))
     ids = draw(tx, added)
@@ -92,7 +92,7 @@ defmodule RecsService.Proposals do
   """
 
   # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UC-83 §5: Agree to a proposal
+  # UC-86 §5: Agree to a proposal
   def write(tx, %{op: :agree, proposal: id}, version) do
     title = close(tx, id, "Accepted", version)
 

@@ -97,7 +97,7 @@ defmodule RecsService.Change do
   defp retirement(_, at),
     do: {:error, [%{at: at, problem: "a retirement names a record and gives its reason"}]}
 
-  # DD-21 §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  # DD-34 §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
   defp move(move, at) when is_map(move) do
     edge = move["edge"]
 
@@ -144,7 +144,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-59: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-61: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   defp need_successor(errors, move, at) do
     case move["successor"] do
       s when is_binary(s) ->
@@ -203,7 +203,7 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
-  # DD-20 §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  # DD-33 §v6, §v7: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
   defp move_pairing_errors(moves, records, raw_records, tag) do
     dropped = dropped_handles(records, raw_records)
 

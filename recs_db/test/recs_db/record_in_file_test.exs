@@ -242,7 +242,7 @@ defmodule RecsDb.RecordInFileTest do
            ) == "f.org:11: Notes is no section of a use case"
   end
 
-  # IO-62: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-64: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "a handle in the line citing a data description's IMPORTS edges that heads no record of the file is refused at its line" do
     text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:IMPORTS: ?base\n:END:\n[[?base]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
 

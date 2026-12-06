@@ -115,7 +115,7 @@ defmodule RecsDb.RecordInFile do
   @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
 
   # IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
-  # IO-58: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-13: A record is named in a file by its handle or its identifier
   # IO-32: A block is read whole, from its begin line to its end line
   def check_handles(records, path) do
