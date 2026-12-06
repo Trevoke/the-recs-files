@@ -11,6 +11,7 @@ defmodule RecsService.EdgeMoves do
     spans = part_spans(record)
     held = held_spans(spans, move, holders)
     text_blocks = blocks(record.text)
+    normal = normalized(record.text)
 
     text_found =
       record.text
@@ -24,7 +25,7 @@ defmodule RecsService.EdgeMoves do
       record.parts
       |> Enum.zip(spans)
       |> Enum.map(fn {%{"key" => k, "text" => s} = part, {_, start, _}} ->
-        {s2, places} = apply_places(s, "part:" <> k, decided(s, move, [start], moved), move)
+        {s2, places} = apply_places(s, "part:" <> k, decided(s, move, [fn a -> start + a end], moved), move)
         {Map.put(part, "text", s2), places}
       end)
       |> Enum.unzip()
@@ -33,7 +34,8 @@ defmodule RecsService.EdgeMoves do
       record.fields
       |> Enum.sort()
       |> Enum.map(fn {name, s} ->
-        {s2, places} = apply_places(s, "field:" <> name, decided(s, move, starts(record.text, s), moved), move)
+        found = if citations(s, move) == [], do: [], else: decided(s, move, placements(record.text, normal, s), moved)
+        {s2, places} = apply_places(s, "field:" <> name, found, move)
         {{name, s2}, places}
       end)
       |> Enum.unzip()
@@ -91,17 +93,43 @@ defmodule RecsService.EdgeMoves do
     to_string(before ++ String.to_charlist(cited) ++ Enum.drop(rest, width))
   end
 
-  defp starts(text, s) do
-    case :binary.matches(text, s) do
-      [] -> raise ArgumentError, "a field is a verbatim span of the record's text"
-      found -> Enum.map(found, &elem(&1, 0))
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  defp normalized(text) do
+    {chars, _} =
+      for(<<c::utf8 <- text>>, do: <<c::utf8>>)
+      |> Enum.map_reduce(0, fn ch, at -> {{ch, at}, at + byte_size(ch)} end)
+
+    {kept, _} =
+      chars
+      |> Enum.flat_map(fn
+        {"\n", at} -> [{" ", at}]
+        {"`", _} -> []
+        other -> [other]
+      end)
+      |> Enum.map_reduce(0, fn {ch, at}, n -> {{ch, at, n}, n + byte_size(ch)} end)
+
+    string = Enum.map_join(kept, fn {ch, _, _} -> ch end)
+
+    map =
+      Map.new(Enum.flat_map(kept, fn {ch, at, n} -> for j <- 0..(byte_size(ch) - 1), do: {n + j, at + j} end))
+
+    {string, map}
+  end
+
+  defp placements(text, {string, map}, s) do
+    verbatim = for {at, _} <- :binary.matches(text, s), do: fn a -> at + a end
+    read = for {at, _} <- :binary.matches(string, s), do: fn a -> Map.fetch!(map, at + a) end
+
+    case verbatim ++ read do
+      [] -> raise ArgumentError, "a field that cites the edge is a span of the record's text, as its form gives it"
+      found -> found
     end
   end
 
-  defp decided(s, move, starts, moved) do
+  defp decided(s, move, placements, moved) do
     cites = citations(s, move)
 
-    case starts |> Enum.map(fn st -> Enum.filter(cites, fn {at, _} -> MapSet.member?(moved, st + at) end) end) |> Enum.uniq() do
+    case placements |> Enum.map(fn place -> Enum.filter(cites, fn {at, _} -> MapSet.member?(moved, place.(at)) end) end) |> Enum.uniq() do
       [found] -> found
       _ -> raise ArgumentError, "a span of the record's text that occurs twice is decided differently"
     end

@@ -100,6 +100,51 @@ defmodule RecsService.EdgeMovesTest do
     end
   end
 
+  @whole %{@move | "from" => nil}
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a two-line field whose citation is on the second line is rewritten with the text" do
+    before = %{text: "** Success guarantee\nIt is kept,\nas [[UC-1 §4]] says.\n", parts: [], fields: %{"success_guarantee" => "It is kept, as [[UC-1 §4]] says."}}
+    {now, places} = EdgeMoves.rewrite(before, @whole, [])
+    assert now.text == "** Success guarantee\nIt is kept,\nas [[UC-3 §5]] says.\n"
+    assert now.fields["success_guarantee"] == "It is kept, as [[UC-3 §5]] says."
+    assert Enum.any?(places, &(&1.key == "field:success_guarantee"))
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a field whose text has backquotes taken out is rewritten with the text" do
+    before = %{text: "** Scope\nThe `lib` as [[UC-1 §4]] says.\n", parts: [], fields: %{"scope" => "The lib as [[UC-1 §4]] says."}}
+    {now, _} = EdgeMoves.rewrite(before, @whole, [])
+    assert now.fields["scope"] == "The lib as [[UC-3 §5]] says."
+    assert now.text == "** Scope\nThe `lib` as [[UC-3 §5]] says.\n"
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a field that cites nothing of the edge and is not found is left alone" do
+    record = %{text: "** Scope\nThe library.\n", parts: [], fields: %{"scope" => "somewhere else"}}
+    assert {^record, []} = EdgeMoves.rewrite(record, @whole, [])
+  end
+
+  # IO-20261205-t426: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  test "a field that cites the edge and is not found raises" do
+    record = %{text: "** Scope\n[[UC-1 §4]]\n", parts: [], fields: %{"scope" => "elsewhere [[UC-1 §4]]"}}
+    assert_raise ArgumentError, fn -> EdgeMoves.rewrite(record, @whole, []) end
+  end
+
+  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  test "the fields found through their form are turned back with the text" do
+    before = %{
+      text: "** Scope\nThe `lib`,\nas [[UC-1 §4]] says.\n",
+      parts: [],
+      fields: %{"scope" => "The lib, as [[UC-1 §4]] says."}
+    }
+
+    {now, places} = EdgeMoves.rewrite(before, @whole, [])
+    move = %{hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], places) | "from" => nil}
+    {_, back} = EdgeMoves.undo([%{"to" => "UC-3", "rel" => "CITES", "sections" => ["5"], "from" => nil}], now, [move], "2026-12-06T00:00:00Z")
+    assert back == before
+  end
+
   defp hist(at, order, to, es, succ, s, places \\ []),
     do: %{"at" => at, "order" => order, "rel" => "CITES", "from" => "2", "to" => to, "edge_sections" => es, "successor" => succ, "sections" => s,
           "keys" => Enum.map(places, & &1.key), "offsets" => Enum.map(places, & &1.offset), "cited" => Enum.map(places, & &1.cited)}
