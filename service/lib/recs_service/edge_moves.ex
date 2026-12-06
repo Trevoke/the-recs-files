@@ -25,7 +25,7 @@ defmodule RecsService.EdgeMoves do
       record.parts
       |> Enum.zip(spans)
       |> Enum.map(fn {%{"key" => k, "text" => s} = part, {_, start, _}} ->
-        {s2, places} = apply_places(s, "part:" <> k, decided(s, move, [fn a -> start + a end], moved), move)
+        {s2, places} = apply_places(s, "part:" <> k, decided(citations(s, move), [fn a -> start + a end], moved), move)
         {Map.put(part, "text", s2), places}
       end)
       |> Enum.unzip()
@@ -34,7 +34,8 @@ defmodule RecsService.EdgeMoves do
       record.fields
       |> Enum.sort()
       |> Enum.map(fn {name, s} ->
-        found = if citations(s, move) == [], do: [], else: decided(s, move, placements(record.text, normal, s), moved)
+        cites = citations(s, move)
+        found = if cites == [], do: [], else: decided(cites, placements(record.text, normal, s), moved)
         {s2, places} = apply_places(s, "field:" <> name, found, move)
         {{name, s2}, places}
       end)
@@ -126,9 +127,7 @@ defmodule RecsService.EdgeMoves do
     end
   end
 
-  defp decided(s, move, placements, moved) do
-    cites = citations(s, move)
-
+  defp decided(cites, placements, moved) do
     case placements |> Enum.map(fn place -> Enum.filter(cites, fn {at, _} -> MapSet.member?(moved, place.(at)) end) end) |> Enum.uniq() do
       [found] -> found
       _ -> raise ArgumentError, "a span of the record's text that occurs twice is decided differently"

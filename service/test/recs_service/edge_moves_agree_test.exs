@@ -91,4 +91,59 @@ defmodule RecsService.EdgeMovesAgreeTest do
     {:ok, _} = abandon(w, "TRF-2")
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
   end
+
+  # UC-20261205-h9yd §5: Agree to a proposal
+  test "an agreement whose held edge is gone is refused, and nothing is moved", %{writer: w, conn: c} do
+    _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_PART]->(:Part {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
+    assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")
+    assert {:ok, %{record: %{"text" => "2. A reserved book is refused, as [[UC-1 §4]] says.\n"}}} = Reads.show(c, "UC-2")
+    assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m")
+  end
+
+  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
+  test "two moves of one record in one agreement are made and undone", %{writer: w, conn: c} do
+    ids =
+      standing!(w, [
+        draft("UC", "?a", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}),
+        draft("UC", "?b", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "b"}]}),
+        draft("UC", "?x", %{
+          "text" => "1. See [[?a §1]].\n2. See [[?b §1]].\n",
+          "parts" => [%{"kind" => "Step", "key" => "1", "text" => "See [[?a §1]]."}, %{"kind" => "Step", "key" => "2", "text" => "See [[?b §1]]."}],
+          "cites" => [%{"to" => "?a", "sections" => ["1"], "from" => "1"}, %{"to" => "?b", "sections" => ["1"], "from" => "2"}]
+        })
+      ])
+
+    {a, b, x} = {ids["?a"], ids["?b"], ids["?x"]}
+    {:ok, %{ids: new}} = propose(w, [draft("UC", "?a2", %{"supersedes" => [a], "parts" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}),
+                                      draft("UC", "?b2", %{"supersedes" => [b], "parts" => [%{"kind" => "Step", "key" => "1", "text" => "b"}]})],
+                                 moves: [%{"record" => x, "edge" => %{"to" => a, "rel" => "CITES", "sections" => ["1"], "from" => "1"}, "successor" => "?a2", "sections" => ["1"]},
+                                         %{"record" => x, "edge" => %{"to" => b, "rel" => "CITES", "sections" => ["1"], "from" => "2"}, "successor" => "?b2", "sections" => ["1"]}])
+
+    {:ok, shown} = Reads.show(c, x)
+    before = %{text: shown.record["text"], parts: shown.parts}
+    edges_before = Reads.cites(c, x)
+    {:ok, _} = agree(w, "TRF-" <> trf(c, new["?a2"]))
+
+    a2 = new["?a2"]
+    b2 = new["?b2"]
+    {:ok, now} = Reads.show(c, x)
+    assert now.record["text"] == "1. See [[#{a2} §1]].\n2. See [[#{b2} §1]].\n"
+    assert [%{"to" => ^a2, "from" => "1"}, %{"to" => ^b2, "from" => "2"}] = Reads.cites(c, x)
+
+    moves =
+      rows!(c, "MATCH (:Record {id: $id})-[:EDGE_MOVE]->(m:EdgeMove) RETURN m {.*, at: toString(m.at)} AS m", %{id: x})
+      |> Enum.map(& &1["m"])
+
+    assert length(moves) == 2
+    record = %{text: now.record["text"], parts: now.parts, fields: %{}}
+    {edges, back} = RecsService.EdgeMoves.undo(Reads.cites(c, x), record, moves, "2000-01-01T00:00:00Z")
+    assert back.text == before.text
+    assert Enum.map(back.parts, & &1["text"]) == Enum.map(before.parts, & &1["text"])
+    assert Enum.map(edges, &{&1["to"], &1["sections"], &1["from"]}) == Enum.map(edges_before, &{&1["to"], &1["sections"], &1["from"]})
+  end
+
+  defp trf(c, record) do
+    [%{"p" => p}] = rows!(c, "MATCH (q:Proposal)-[:PROPOSES]->(:Record {id: $id}) RETURN q.id AS p", %{id: record})
+    String.trim_leading(p, "TRF-")
+  end
 end

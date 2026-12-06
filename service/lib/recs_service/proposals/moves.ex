@@ -184,7 +184,10 @@ defmodule RecsService.Proposals.Moves do
   end
 
   defp make(tx, move, order, version) do
-    shift_edge(tx, move)
+    if shift_edge(tx, move) == [] do
+      Relate.rollback(tx, {:malformed, [%{at: "proposal.moves[#{order}]", problem: "the record holds the edge and the successor stands"}]})
+    end
+
     {record, holders} = read_record(tx, move)
     {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders)
     write_back(tx, move, record, rewritten)
@@ -203,6 +206,7 @@ defmodule RecsService.Proposals.Moves do
       MATCH (n:Record {id: $successor})
       DELETE e
       CREATE (src)-[:#{move["rel"]} {sections: $sections}]->(n)
+      RETURN 1 AS moved
       """,
       Map.take(move, ["record", "from", "to", "edge_sections", "successor", "sections"])
       |> Map.new(fn {k, v} -> {String.to_atom(k), v} end)
