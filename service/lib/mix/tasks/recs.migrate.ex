@@ -134,7 +134,7 @@ defmodule Mix.Tasks.Recs.Migrate do
         case Migration.run(conn, plan) do
           {:ok, counts} ->
             File.write!(opts.pairs, plan.numbers |> Enum.sort() |> Enum.map_join(fn {old, new} -> "#{old}\t#{new}\n" end))
-            report(counts)
+            report(counts, names)
 
           {:stop, {:after, problems}} ->
             stop(problems, names, edits)
@@ -173,9 +173,9 @@ defmodule Mix.Tasks.Recs.Migrate do
     Mix.shell().info("applying #{length(plan.edits)} entries")
   end
 
-  defp report(counts) do
+  defp report(counts, names) do
     Enum.each(counts, fn
-      {:left_places, places} -> Enum.each(places, &Mix.shell().info("left #{&1.record} #{&1.id}"))
+      {:left_places, places} -> Enum.each(places, &Mix.shell().info("left #{names[&1.record]} #{&1.id}"))
       {:cited_as_edges, n} -> Mix.shell().info("cited as edges #{n}")
       {key, map} when is_map(map) -> Enum.each(map, fn {k, n} -> Mix.shell().info("#{key} #{k} #{n}") end)
       {key, n} -> Mix.shell().info("#{key} #{n}")

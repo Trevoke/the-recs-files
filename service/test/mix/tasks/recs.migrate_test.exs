@@ -96,7 +96,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
     assert out =~ "proposals 3"
     assert out =~ "cited as edges 3\n"
     assert out =~ "left 1\n"
-    assert out =~ "left ADR-1 BR-20261202-zz9q\n"
+    assert out =~ "left ADR-1: Old BR-20261202-zz9q\n"
     assert File.read!(pairs) == "ADR-20261015-cccc\tADR-1\nBC-20261202-rngh\tBC-1\nUL-20261015-aaaa\tUL-1\n"
     assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 3
   end

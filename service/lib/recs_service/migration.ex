@@ -20,7 +20,7 @@ defmodule RecsService.Migration do
   # ADR-20261205-fpbt §Decision: A record's text cites each of its edges without the record name of the record it names
   # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
-  @kinds ~w(UC UI BR PERF IO DD SG ADR UL BC F UW MSG)
+  @kinds RecsService.Change.kinds()
   @id "(?:#{Enum.join(@kinds, "|")})-(?:\\d{8}-[0-9a-z]{4}|\\d+)"
   @token "§[^\\s,:`\\]]+"
   @sections "(?:\\s+#{@token}(?:,\\s+#{@token})*)?"
@@ -324,7 +324,7 @@ defmodule RecsService.Migration do
   end
 
   @identifier_props ["id", "former_id"]
-  @own ~w(id kind title text recorded_at former_id)
+  @skipped ~w(id kind title recorded_at former_id)
 
   # ADR-20261205-w0s5 §Decision
   defp cite_records(tx) do
@@ -346,7 +346,7 @@ defmodule RecsService.Migration do
     text_changes =
       for %{"id" => id, "props" => props} <- records,
           {field, value} <- props,
-          field not in ~w(id kind title recorded_at former_id),
+          field not in @skipped,
           is_binary(value) do
         {id, {:record, field}, value}
       end
@@ -362,8 +362,7 @@ defmodule RecsService.Migration do
       end)
 
     for {id, {:record, field}, new} <- writes do
-      if field not in @own or field == "text",
-        do: Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.`#{field}` = $v", %{id: id, v: new})
+      Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.`#{field}` = $v", %{id: id, v: new})
     end
 
     for {id, {:part, part}, new} <- writes do
