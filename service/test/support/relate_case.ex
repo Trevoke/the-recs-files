@@ -62,12 +62,20 @@ defmodule RecsService.RelateCase do
       %{
         "op" => "propose",
         "title" => Keyword.get(opts, :title, "A proposal"),
+        "source" => Keyword.get_lazy(opts, :source, fn -> source_of(records, opts) end),
         "records" => List.wrap(records),
         "retires" => Keyword.get(opts, :retires, []),
         "moves" => Keyword.get(opts, :moves, [])
       },
       Keyword.take(opts, [:dry_run])
     )
+  end
+
+  defp source_of(records, opts) do
+    case List.wrap(records) do
+      [%{"handle" => handle} | _] -> handle
+      [] -> opts |> Keyword.get(:retires, []) |> List.first(%{}) |> Map.get("id")
+    end
   end
 
   def library!(writer) do

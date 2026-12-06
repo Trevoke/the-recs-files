@@ -113,10 +113,11 @@ defmodule RecsDb.CLI do
     end)
   end
 
+  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
   # BR-56 §1, §2: A proposal has a title
   # ADR-80 §Consequences: Send each record change as its smallest unique representation
   defp command(["retire", id], %{reason: reason, title: title} = f, http) do
-    send_op(http, %{"op" => "propose", "title" => title, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
+    send_op(http, %{"op" => "propose", "title" => title, "source" => id, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
   end
 
   defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
@@ -125,7 +126,7 @@ defmodule RecsDb.CLI do
   defp command(["proposals"], f, http) do
     get(http, "/proposals", f, [], fn
       [] -> "No open proposals.\n"
-      rows -> lines(rows, &(name(&1["id"], &1["title"]) <> " (proposes #{&1["records"]}, retires #{&1["retires"]})"))
+      rows -> lines(rows, &(name(&1["id"], &1["title"]) <> ", for " <> name(&1["source"], &1["source_title"]) <> " (proposes #{&1["records"]}, retires #{&1["retires"]})"))
     end)
   end
 

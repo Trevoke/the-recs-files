@@ -7,42 +7,67 @@ defmodule RecsService.ChangeTest do
 
   test "a proposal is parsed with its title, records by handle and retirements" do
     assert {:ok, %{op: :propose, title: "Define a quote", records: [r], retires: [%{"id" => "ADR-4", "reason" => "Gone."}]}} =
-             Change.parse_op(%{"op" => "propose", "title" => "Define a quote", "records" => [draft("?q")],
+             Change.parse_op(%{"op" => "propose", "title" => "Define a quote", "source" => "?q", "records" => [draft("?q")],
                                "retires" => [%{"id" => "ADR-4", "reason" => "Gone."}]})
 
     assert r["handle"] == "?q"
     assert r["id"] == nil
   end
 
+  # IO-55: A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+  test "a proposal is parsed with its source record, a handle of its records or the identifier of a retirement" do
+    assert {:ok, %{source: "?q"}} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q", "records" => [draft("?q")]})
+
+    assert {:ok, %{source: "ADR-4"}} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "ADR-4", "retires" => [%{"id" => "ADR-4", "reason" => "Gone."}]})
+  end
+
+  # DD-33: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  test "a proposal under no source record is malformed" do
+    assert {:malformed, [%{at: "change.source"}]} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("?q")]})
+    assert {:malformed, [%{at: "change.source"}]} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "", "records" => [draft("?q")]})
+  end
+
+  # DD-33: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  test "a source record that is none of the proposal's is malformed" do
+    assert {:malformed, [%{at: "change.source"}]} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "EX-5", "retires" => [%{"id" => "ADR-4", "reason" => "Gone."}]})
+
+    assert {:malformed, [%{at: "change.source"}]} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?other", "records" => [draft("?q")]})
+  end
+
   test "a proposal under no title is malformed" do
-    assert {:malformed, [%{at: "change.title"}]} = Change.parse_op(%{"op" => "propose", "records" => [draft("?q")]})
-    assert {:malformed, [%{at: "change.title"}]} = Change.parse_op(%{"op" => "propose", "title" => "  ", "records" => [draft("?q")]})
+    assert {:malformed, [%{at: "change.title"}]} = Change.parse_op(%{"op" => "propose", "source" => "?q", "records" => [draft("?q")]})
+    assert {:malformed, [%{at: "change.title"}]} = Change.parse_op(%{"op" => "propose", "title" => "  ", "source" => "?q", "records" => [draft("?q")]})
   end
 
   test "a new record is named by a handle, not an identifier" do
     assert {:malformed, problems} =
-             Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [Map.put(draft(nil), "id", "UL-3")]})
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q", "records" => [Map.put(draft(nil), "id", "UL-3")]})
 
     assert Enum.any?(problems, &(&1.at == "change.records[0].handle"))
-    assert {:malformed, _} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("UL-3")]})
+    assert {:malformed, _} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q", "records" => [draft("UL-3")]})
   end
 
   test "a handle is a question mark and lowercase letters, digits and hyphens" do
-    assert {:ok, _} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("?quote-2")]})
+    assert {:ok, _} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?quote-2", "records" => [draft("?quote-2")]})
 
     for bad <- ["quote", "?", "?Quote", "?a_b", "?a b"] do
-      assert {:malformed, problems} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft(bad)]})
+      assert {:malformed, problems} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => bad, "records" => [draft(bad)]})
       assert Enum.any?(problems, &(&1.at == "change.records[0].handle"))
     end
   end
 
   test "a retirement gives a reason" do
     assert {:malformed, [%{at: "change.retires[0]"}]} =
-             Change.parse_op(%{"op" => "propose", "title" => "t", "retires" => [%{"id" => "ADR-4"}]})
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "ADR-4", "retires" => [%{"id" => "ADR-4"}]})
   end
 
   test "a proposal proposes or retires at least one record" do
-    assert {:malformed, [%{at: "change"}]} = Change.parse_op(%{"op" => "propose", "title" => "t"})
+    assert {:malformed, problems} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q"})
+    assert Enum.any?(problems, &(&1.at == "change"))
   end
 
   test "an agreement and an abandonment name the proposal" do
@@ -67,7 +92,7 @@ defmodule RecsService.ChangeTest do
     do: Map.merge(%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "sections" => ["4"], "from" => "2"}, "successor" => "?n", "sections" => ["5"]}, overrides)
 
   defp moving(moves, records \\ [succ("?n", ["UC-1"])]),
-    do: Change.parse_op(%{"op" => "propose", "title" => "t", "records" => records, "moves" => moves})
+    do: Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?n", "records" => records, "moves" => moves})
 
   test "a proposal's moves are parsed in order, the edge's kind CITES where absent" do
     assert {:ok, %{moves: [%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
@@ -75,7 +100,7 @@ defmodule RecsService.ChangeTest do
   end
 
   test "a proposal with no moves member moves no edge" do
-    assert {:ok, %{moves: []}} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("?q")]})
+    assert {:ok, %{moves: []}} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q", "records" => [draft("?q")]})
   end
 
   test "an edge that names a handle is malformed" do

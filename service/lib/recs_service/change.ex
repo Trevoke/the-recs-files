@@ -58,13 +58,38 @@ defmodule RecsService.Change do
         do: [%{at: "change", problem: "a proposal proposes or retires at least one record"}],
         else: []
 
-    case title_errors ++ proposal_errors ++ record_errors ++ retire_errors ++ remove_errors ++ move_errors ++ empty do
+    source_errors = if tag == :propose, do: source_errors(op["source"], records, retires, record_errors ++ retire_errors == []), else: []
+
+    case title_errors ++ proposal_errors ++ source_errors ++ record_errors ++ retire_errors ++ remove_errors ++ move_errors ++ empty do
       [] ->
         {:ok,
-         %{op: tag, proposal: op["proposal"], title: title, records: records, retires: retires, remove: remove, moves: moves}}
+         %{
+           op: tag,
+           proposal: op["proposal"],
+           title: title,
+           source: op["source"],
+           records: records,
+           retires: retires,
+           remove: remove,
+           moves: moves
+         }}
 
       errors ->
         {:malformed, errors}
+    end
+  end
+
+  # DD-33: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+  defp source_errors(source, records, retires, listed?) do
+    cond do
+      not (is_binary(source) and source != "") ->
+        [%{at: "change.source", problem: "a proposal has a source record"}]
+
+      not listed? or source in Enum.map(records, & &1["handle"]) or source in Enum.map(retires, & &1["id"]) ->
+        []
+
+      true ->
+        [%{at: "change.source", problem: "the source record is one of the proposal's records, by its handle, or a record it retires, by its identifier"}]
     end
   end
 

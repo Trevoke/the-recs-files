@@ -244,20 +244,20 @@ defmodule RecsDb.CLITest do
   test "a file recs-db refuses is not sent, and the refusal points at its line" do
     path = copy("define-a-quote")
     File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: F"))
-    assert {2, "#{path}:5: a record of KIND F is no longer drafted\n"} == CLI.run(["propose", path], fake([]))
+    assert {2, "#{path}:6: a record of KIND F is no longer drafted\n"} == CLI.run(["propose", path], fake([]))
     refute_received {:request, :post, _, _}
   end
 
   test "a retired record whose title the records database does not hold is refused before sending" do
     path = copy("define-a-quote")
     held = {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Serve over HTTP"}}}}
-    assert {2, "#{path}:10: the records database holds EX-4 as Serve over HTTP\n"} == CLI.run(["propose", path], fake([held]))
+    assert {2, "#{path}:11: the records database holds EX-4 as Serve over HTTP\n"} == CLI.run(["propose", path], fake([held]))
     refute_received {:request, :post, _, _}
   end
 
   test "a retired record the records database does not hold is refused at its line before sending" do
     path = copy("define-a-quote")
-    assert {2, "#{path}:10: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no EX-4"}}}]))
+    assert {2, "#{path}:11: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no EX-4"}}}]))
     refute_received {:request, :post, _, _}
   end
 
@@ -273,7 +273,7 @@ defmodule RecsDb.CLITest do
     {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}]))
 
     assert File.read!(path) ==
-             "#+TITLE: Define a quote\n#+PROPOSAL: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:IDENTIFIER: UL-36\n:END:\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
+             "#+TITLE: Define a quote\n#+SOURCE_RECORD: ?quote\n#+PROPOSAL: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:IDENTIFIER: UL-36\n:END:\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
   end
 
   test "a refused proposal changes nothing in the file" do
@@ -289,7 +289,7 @@ defmodule RecsDb.CLITest do
     refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record",
                                 "rows" => [%{"proposal" => "TRF-7", "retired" => "EX-4", "status" => "Retired"}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
-    assert out =~ "    proposal: TRF-7, retired: EX-4, status: Retired\n      #{path}:10\n"
+    assert out =~ "    proposal: TRF-7, retired: EX-4, status: Retired\n      #{path}:11\n"
   end
 
   # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
@@ -298,7 +298,7 @@ defmodule RecsDb.CLITest do
     path = copy("define-a-quote")
     refused = %{"refused" => [%{"rule" => "cited_section_exists", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
-    assert out =~ "    record: ?quote: Quote, referenced: EX-2\n      #{path}:3\n"
+    assert out =~ "    record: ?quote: Quote, referenced: EX-2\n      #{path}:4\n"
   end
 
   # UI-25: The reply that tells the record keeper why a write rule refused a change
@@ -308,7 +308,7 @@ defmodule RecsDb.CLITest do
     refused = %{"refused" => [%{"rule" => "a_proposals_records_rest_only_on_standing_records_and_on_one_another",
                                 "rows" => [%{"record" => "?renew", "part" => "5", "rel" => "CITES", "cited" => "EX-12"}]}]}
     {1, out} = CLI.run(["propose", path], fake([ex5, {{:post, "/changes"}, {409, refused}}]))
-    assert out =~ "    cited: EX-12, part: 5, record: ?renew §5: Renew a loan, rel: CITES\n      #{path}:3\n"
+    assert out =~ "    cited: EX-12, part: 5, record: ?renew §5: Renew a loan, rel: CITES\n      #{path}:4\n"
   end
 
   # IO-57: A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
@@ -317,7 +317,7 @@ defmodule RecsDb.CLITest do
     refused = %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from",
                                 "rows" => [%{"record" => "EX-2", "chain" => ["?quote", "EX-2"]}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
-    assert out =~ "    chain: ?quote: Quote, EX-2, record: EX-2\n      #{path}:3\n"
+    assert out =~ "    chain: ?quote: Quote, EX-2, record: EX-2\n      #{path}:4\n"
   end
 
   test "a dry run leaves the proposal file as it was" do
@@ -360,7 +360,7 @@ defmodule RecsDb.CLITest do
 
   test "supersede refuses a record that names nothing it supersedes, before sending" do
     path = copy("define-a-quote")
-    assert {2, "#{path}:3: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))
+    assert {2, "#{path}:4: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))
     refute_received {:request, :post, _, _}
   end
 
@@ -438,7 +438,7 @@ defmodule RecsDb.CLITest do
     {0, out} = CLI.run(["retire", "ADR-4", "--reason", "No longer holds.", "--title", "Stop serving over HTTP"], fake([{{:post, "/changes"}, {200, answer}}]))
 
     assert_received {:request, :post, "/changes",
-                     %{"op" => "propose", "title" => "Stop serving over HTTP", "records" => [],
+                     %{"op" => "propose", "title" => "Stop serving over HTTP", "source" => "ADR-4", "records" => [],
                        "retires" => [%{"id" => "ADR-4", "reason" => "No longer holds."}]}}
 
     assert out == "TRF-15: Stop serving over HTTP proposed at V\n"
@@ -527,10 +527,17 @@ defmodule RecsDb.CLITest do
   end
 
   # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  test "proposals lists each open proposal by name, with what it proposes and retires" do
-    rows = [%{"id" => "TRF-14", "title" => "Define a quote", "records" => 2, "retires" => 1}]
+  test "proposals lists each open proposal by name, with its source record by name and what it proposes and retires" do
+    rows = [
+      %{"id" => "TRF-7", "title" => "Define a quote", "source" => "EX-36", "source_title" => "Quote", "records" => 1, "retires" => 0},
+      %{"id" => "TRF-9", "title" => "Stop sending job notifications over pub/sub", "source" => "EX-4", "source_title" => "Use pub/sub for job notifications", "records" => 0, "retires" => 1}
+    ]
+
     {0, out} = CLI.run(["proposals"], fake([{{:get, "/proposals"}, {200, rows}}]))
-    assert out == "TRF-14: Define a quote (proposes 2, retires 1)\n"
+
+    assert out ==
+             "TRF-7: Define a quote, for EX-36: Quote (proposes 1, retires 0)\n" <>
+               "TRF-9: Stop sending job notifications over pub/sub, for EX-4: Use pub/sub for job notifications (proposes 0, retires 1)\n"
   end
 
   # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
