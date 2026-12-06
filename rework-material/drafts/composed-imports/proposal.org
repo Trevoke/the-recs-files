@@ -1,0 +1,367 @@
+#+TITLE: Compose a data description's import lines from its imports edges
+
+* ?io-62 A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-62
+:CITES: IO-13; IO-32; ?io-63
+:USES: UL-1; UL-9; UL-26; UL-43; UL-44; UL-45; UL-46
+:END:
+Grammar (ABNF, RFC 5234), for the text of a record whose KIND is DD, and for its Lean file. A block is as [[IO-32]] gives it, and cited as [[?io-63]] gives it.
+
+    dd-text    = [cites] "#+begin_src lean" LF lean "#+end_src" LF
+    cites      = cited *(", " cited) LF
+    lean       = 1*line                   ; Lean 4 source, as Lean's grammar gives it
+    invariant  = docstring 2SP "v" key " : " 1*(VCHAR / SP) LF
+    key        = 1*DIGIT
+    docstring  = 2SP "/-- " 1*(VCHAR / SP) " -/" LF
+    lean-file  = [1*import LF] lean
+    import     = "import «" identifier "»" LF   ; identifier as [[IO-13]] gives it
+
+Each part:
+- Violation: each invariant of the type, a field of its structure named v and a number: its key that name (v1, v2…), its text the invariant's docstring, between "/-- " and " -/". A citation names it as a section, §v2.
+A data description has no fields; one with no invariant has no parts.
+
+The writer:
+- writes the Lean in one block of language lean, and outside it only, where the record cites a record or imports a data description, one line before it that cites each of its CITES and IMPORTS edges, as [[?io-63]] gives;
+- writes an IMPORTS edge to each data description the type is built from, and no import line in the block;
+- defines one type: a structure, a thing made of named fields, or an inductive, a thing that is one of several cases;
+- opens the type's docstring with what the type is, in the indicative ("A retirement is …"), and gives each field and each case a docstring of one sentence that says what it is;
+- writes each invariant of the type as a field named v and its number, numbered from 1 in order, its type the proposition that holds, its docstring the invariant in one sentence;
+- may define, after the type, a function on it that an invariant or another data description names, with a docstring of one sentence;
+- writes no comment but a docstring.
+
+recs-db, reading:
+- reads the block's invariants, and nothing else of the Lean;
+- refuses a data description whose text holds anything outside its one lean block but one line of citations before it, whose block holds an import line, or whose invariants are not numbered 1, 2, 3… in order; pointing at the line.
+
+A data description's Lean file, as lean-file gives it, is an import line for each of the record's IMPORTS edges, naming the record the edge names by its identifier, in the order the line before the block cites them, then the Lean of its block.
+
+Whether the Lean compiles is not read from the text; compiling the Lean file tells.
+
+Example:
+
+#+begin_example
+    [[?identifier]]
+    #+begin_src lean
+    /-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/
+    structure Retirement where
+      /-- The identifier of the record to retire. -/
+      record : Identifier
+      /-- Why the proposal retires the record. -/
+      reason : String
+      /-- The reason is not empty. -/
+      v1 : reason ≠ ""
+    #+end_src
+#+end_example
+
+One type, Retirement, built from the data description drafted as ?identifier, which the line before the block cites as the record's one IMPORTS edge; one Violation, key v1, "The reason is not empty.", cited as §v1.
+
+Example, with a CITES edge and an IMPORTS edge:
+
+#+begin_example
+    [[EX-12 §Decision]], [[?identifier]]
+    #+begin_src lean
+    /-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/
+    structure Retirement where
+      /-- The identifier of the record to retire. -/
+      record : Identifier
+      /-- Why the proposal retires the record. -/
+      reason : String
+      /-- The reason is not empty. -/
+      v1 : reason ≠ ""
+    #+end_src
+#+end_example
+
+The line before the block cites EX-12 §Decision, the record's one CITES edge, and ?identifier, its one IMPORTS edge; the block is the type Retirement, as in the example above.
+
+Example, the Lean file of the record above, once ?identifier is drawn as EX-20:
+
+#+begin_example
+    import «EX-20»
+
+    /-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/
+    structure Retirement where
+      /-- The identifier of the record to retire. -/
+      record : Identifier
+      /-- Why the proposal retires the record. -/
+      reason : String
+      /-- The reason is not empty. -/
+      v1 : reason ≠ ""
+#+end_example
+
+* ?io-63 An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-63
+:CITES: ADR-61 §Decision; ADR-81 §Decision; IO-13; IO-32
+:USES: UL-1; UL-9; UL-10; UL-19; UL-25; UL-26; UL-27; UL-29; UL-38; UL-40; UL-44; UL-46
+:END:
+Grammar (ABNF, RFC 5234), for an edge written in a record's text, in org mode. name is as [[IO-13]] gives it.
+
+    cited        = "[[" name [SP section *(", " section)] "]]"
+    section      = "§" 1*(VCHAR except "," and "]")
+
+VCHAR is as [[IO-32]] gives it.
+
+Each part of an edge written in a record's text:
+- name: the record the edge names: a record of the same proposal by its handle, any other by its identifier. It has no default.
+- section: each section of that record the edge means. Without sections it means the whole record.
+
+The writer:
+- writes each edge where the record's text cites it, as cited gives, on one line; what the text cites so is one of the record's edges, as [[ADR-61 §Decision]] gives;
+- writes no record name, title or description in it.
+
+recs-db:
+- sends the text as it holds each edge; the service replaces a handle in it with the identifier it draws for that handle;
+- wherever it shows a record's text, in show, the review file and context, writes each edge where the text cites it with the citation of the record it names as its description, the text as it stood at the version read;
+- reads no edge inside a block, as [[IO-32]] gives it.
+
+The service:
+- where it moves an edge, rewrites its name and sections, wherever the text cites it, to the record and sections the edge moves to, as [[ADR-81]] gives.
+
+Example, as the text holds it:
+
+#+begin_example
+    A reserved book is refused, as [[EX-12 §2]] says.
+#+end_example
+
+Shown:
+
+#+begin_example
+    A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.
+#+end_example
+
+Shown after `EX-12: Renew a loan` is superseded by `EX-15: Renew a loan`, which refuses a reserved book at its §3, and the edge is moved:
+
+#+begin_example
+    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan]] says.
+#+end_example
+
+Example, in a proposal file, an edge to a record of the same file:
+
+#+begin_example
+    A loan lasts as long as [[?loan-period]] says.
+#+end_example
+
+* ?dd-22 An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-22
+:CITES: ADR-76 §Decision
+:IMPORTS: DD-25; ?dd-26
+:USES: UL-1; UL-9; UL-15; UL-17; UL-19; UL-25; UL-26; UL-40; UL-44; UL-46
+:END:
+[[ADR-76 §Decision]], [[DD-25]], [[?dd-26]]
+#+begin_src lean
+/-- An edge of a proposed record links it to a record it names: a record of the same proposal, by its handle, or a record the records database holds, by its identifier. -/
+inductive Edge where
+  /-- The proposed record supersedes the record it names. -/
+  | supersedes (record : Identifier)
+  /-- The proposed term belongs to the bounded context it names. -/
+  | belongsTo (context : Handle ⊕ Identifier)
+  /-- The proposed record cites the record it names, at the sections listed, from the part of its own whose key is given. -/
+  | cites (record : Handle ⊕ Identifier) (sections : List String) (part : Option String)
+  /-- The proposed record uses the term it names, at the sections listed, from the part of its own whose key is given. -/
+  | uses (term : Handle ⊕ Identifier) (sections : List String) (part : Option String)
+  /-- The proposed use case calls the use case it names, at the sections listed, from the part of its own whose key is given. -/
+  | calls (useCase : Handle ⊕ Identifier) (sections : List String) (part : Option String)
+  /-- The proposed data description imports the data description it names, at the sections listed, from the part of its own whose key is given. -/
+  | imports (description : Handle ⊕ Identifier) (sections : List String) (part : Option String)
+
+/-- The record an edge names. -/
+def Edge.target : Edge → Handle ⊕ Identifier
+  | .supersedes r => .inr r
+  | .belongsTo c => c
+  | .cites r _ _ => r
+  | .uses t _ _ => t
+  | .calls u _ _ => u
+  | .imports d _ _ => d
+
+/-- Whether an edge is a term's link to its bounded context. -/
+def Edge.isBelongsTo : Edge → Bool
+  | .belongsTo _ => true
+  | _ => false
+#+end_src
+
+* ?dd-23 A retirement is the identifier of a record a proposal would retire, and the reason
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-23
+:CITES: ADR-78 §Decision
+:IMPORTS: ?dd-26
+:USES: UL-1; UL-20; UL-25; UL-40; UL-43
+:END:
+[[ADR-78 §Decision]], [[?dd-26]]
+#+begin_src lean
+/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/
+structure Retirement where
+  /-- The identifier of the record to retire. -/
+  record : Identifier
+  /-- Why the proposal retires the record. -/
+  reason : String
+  /-- The reason is not empty. -/
+  v1 : reason ≠ ""
+#+end_src
+
+* ?dd-24 A proposed record is a handle, a category other than a feature or a user workflow, a title, a text and edges
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-24
+:IMPORTS: DD-5; DD-25; ?dd-22
+:USES: UL-1; UL-3; UL-15; UL-17; UL-27; UL-40; UL-44; UL-46
+:END:
+[[DD-5]], [[DD-25]], [[?dd-22]]
+#+begin_src lean
+/-- A proposed record is a record as a proposal proposes it: its handle, category, title, text and edges. -/
+structure ProposedRecord where
+  /-- The handle the proposal names the record by. -/
+  handle : Handle
+  /-- The record's category. -/
+  category : Category
+  /-- The record's title. -/
+  title : String
+  /-- The record in its category's form. -/
+  text : String
+  /-- The record's edges, in the order they were written. -/
+  edges : List Edge
+  /-- The title is not empty. -/
+  v1 : title ≠ ""
+  /-- The text is not empty. -/
+  v2 : text ≠ ""
+  /-- The record is neither a feature nor a user workflow. -/
+  v3 : category ≠ .f ∧ category ≠ .uw
+  /-- A term belongs to exactly one bounded context. -/
+  v4 : category = .ul → (edges.filter Edge.isBelongsTo).length = 1
+#+end_src
+
+* ?dd-26 An identifier is a record's category and a number from that category's own sequence
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-26
+:CITES: ADR-79 §Decision
+:IMPORTS: DD-5
+:USES: UL-1; UL-3; UL-25
+:END:
+[[ADR-79 §Decision]], [[DD-5]]
+#+begin_src lean
+/-- An identifier is what tells one record from every other: its category and a number from that category's own sequence. -/
+structure Identifier where
+  /-- The record's category, whose prefix the identifier opens with. -/
+  category : Category
+  /-- The number the service drew from the category's sequence. -/
+  number : Nat
+  /-- The number is 1 or more. -/
+  v1 : 0 < number
+#+end_src
+
+* ?dd-27 A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-27
+:CITES: ADR-78 §Decision
+:IMPORTS: DD-25; ?dd-22; ?dd-24; ?dd-23; ?dd-28
+:USES: UL-1; UL-7; UL-10; UL-19; UL-25; UL-27; UL-40; UL-43; UL-44; UL-46
+:END:
+[[ADR-78 §Decision]], [[DD-25]], [[?dd-22]], [[?dd-24]], [[?dd-23]], [[?dd-28]]
+#+begin_src lean
+/-- A proposal is its title, the records it proposes, the records it would retire and the edges it moves. -/
+structure Proposal where
+  /-- The proposal's title. -/
+  title : String
+  /-- Each record the proposal proposes, in the order it was written. -/
+  records : List ProposedRecord
+  /-- Each record the proposal would retire, in the order it was written. -/
+  retirements : List Retirement
+  /-- Each edge of a standing record the proposal moves, in the order it was written. -/
+  moves : List EdgeMove
+  /-- The title is not empty. -/
+  v1 : title ≠ ""
+  /-- The proposal proposes or retires at least one record. -/
+  v2 : records ≠ [] ∨ retirements ≠ []
+  /-- No two of its records have one handle. -/
+  v3 : (records.map ProposedRecord.handle).Nodup
+  /-- No record is retired twice. -/
+  v4 : (retirements.map Retirement.record).Nodup
+  /-- Each handle an edge names is the handle of one of its records. -/
+  v5 : ∀ r ∈ records, ∀ e ∈ r.edges, ∀ h : Handle, e.target = .inl h → ∃ s ∈ records, s.handle = h
+  /-- Each move of an edge goes to one of its records, which supersedes the record the edge names. -/
+  v6 : ∀ m ∈ moves, ∃ s ∈ records, s.handle = m.successor ∧ ∃ i : Identifier, m.edge.target = .inr i ∧ Edge.supersedes i ∈ s.edges
+  /-- No edge is moved twice. -/
+  v7 : (moves.map (fun m => (m.record, m.edge))).Nodup
+#+end_src
+
+* ?dd-28 A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-28
+:CITES: ADR-81 §Decision
+:IMPORTS: ?dd-22; DD-25; ?dd-26
+:USES: UL-1; UL-7; UL-10; UL-19; UL-25; UL-26; UL-40; UL-44; UL-46
+:END:
+[[ADR-81 §Decision]], [[?dd-22]], [[DD-25]], [[?dd-26]]
+#+begin_src lean
+/-- A move of an edge is an edge of a standing record that a proposal moves to a record it proposes, and the sections of that record the edge moves to. -/
+structure EdgeMove where
+  /-- The identifier of the standing record that holds the edge. -/
+  record : Identifier
+  /-- The edge as it stands, naming the record the proposal supersedes. -/
+  edge : Edge
+  /-- The handle of the record of the proposal that the edge moves to. -/
+  successor : Handle
+  /-- Each section of that record the edge moves to. Empty, the whole record. -/
+  sections : List String
+  /-- The edge names a record by its identifier. -/
+  v1 : ∃ i : Identifier, edge.target = .inr i
+  /-- The edge is no supersession. -/
+  v2 : ∀ i : Identifier, edge ≠ .supersedes i
+#+end_src
+* Move IO-56 A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+:PROPERTIES:
+:CITES: IO-62 to ?io-62; IO-63 to ?io-63
+:END:
+
+* Move IO-46 A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves
+:PROPERTIES:
+:CITES: IO-63 to ?io-63
+:END:
+
+* Move IO-50 A business rule's text opens with its rule and numbers its examples
+:PROPERTIES:
+:CITES: IO-63 to ?io-63
+:END:
+
+* Move IO-51 An architectural decision's text holds its context, decision and consequences, in that order
+:PROPERTIES:
+:CITES: IO-63 to ?io-63
+:END:
+
+* Move IO-53 A use case's text gives its fields and parts by its section headings and the keys of its lines
+:PROPERTIES:
+:CITES: IO-63 to ?io-63
+:END:
+
+* Move UC-76 Draft a record in its category's form
+:PROPERTIES:
+:CITES: IO-62 from 1 to ?io-62; IO-62 from 2b to ?io-62
+:END:
+
+* Move IO-55 A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+:PROPERTIES:
+:CITES: DD-22 to ?dd-22; DD-23 to ?dd-23; DD-24 to ?dd-24; DD-26 to ?dd-26; DD-27 to ?dd-27; DD-28 to ?dd-28
+:END:
+
+* Move UC-81 Retire an accepted record
+:PROPERTIES:
+:CITES: DD-23 §v1 from 1a1 to ?dd-23 §v1
+:END:
+
+* Move BR-53 A term belongs to one bounded context
+:PROPERTIES:
+:CITES: DD-24 §v4 to ?dd-24 §v4
+:END:
+
+* Move BR-56 A proposal has a title
+:PROPERTIES:
+:CITES: DD-27 §v1 to ?dd-27 §v1
+:END:

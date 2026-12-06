@@ -1,0 +1,9 @@
+#+TITLE: Define a proposal's source record
+
+* ?source-record Source record
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: BC-1
+:USES: UL-1; UL-40
+:END:
+The one record of a proposal that records the decision the proposal is made for.
