@@ -85,10 +85,10 @@ defmodule RecsService.MigrationPlanTest do
              Migration.edit_list([e], @edit_rows, @edit_numbers)
   end
 
-  test "an add from a standing record to one superseded since points at its standing successor, renumbered, its text repointed" do
+  test "an add from a standing record to one superseded since points at its standing successor, renumbered, its text as written" do
     e = %{"record" => "UL-20261015-cccc", "action" => "add", "rel" => "USES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil,
           "text" => [%{"old" => "A UL-20261015-aaaa.", "new" => "A UL-20261015-bbbb."}]}
-    assert %{edits: [%{"entry" => 0, "record" => "UL-3", "to" => "UL-2", "text" => [%{"old" => "A UL-1.", "new" => "A UL-2."}]}],
+    assert %{edits: [%{"entry" => 0, "record" => "UL-3", "to" => "UL-2", "text" => [%{"old" => "A UL-20261015-aaaa.", "new" => "A UL-20261015-bbbb."}]}],
              retargeted: [%{entry: 0, record: "UL-3", from: "UL-1", to: "UL-2"}], left_out: [], problems: []} =
              Migration.edit_list([e], @edit_rows, @edit_numbers)
   end
@@ -290,9 +290,9 @@ defmodule RecsService.MigrationPlanTest do
              cite("UC-20261205-h9yd IO-20261203-aaaa BR-20261203-8rrx IO-20261203-bbbb")
   end
 
-  test "a numbered identifier is rewritten, and a prefix that is no record kind is neither rewritten nor listed" do
-    assert {"as [[UC-7 §2]] in UTF-8 and ISO-8601, IO-9 left", 1, [%{id: "IO-9", offset: 39}]} =
-             Migration.cite_as_edges("as `UC-7 §2: T` in UTF-8 and ISO-8601, IO-9 left", ["UC-7"], %{"UC-7" => "UC-7"})
+  test "a numbered identifier is neither rewritten nor listed, and neither is a prefix that is no record kind" do
+    text = "as `UC-7 §2: T` in UTF-8 and ISO-8601, IO-9 left"
+    assert {^text, 0, []} = Migration.cite_as_edges(text, ["UC-7"], %{"UC-7" => "UC-7"})
   end
 
   defp unedged_rows do

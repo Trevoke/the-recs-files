@@ -47,7 +47,7 @@ defmodule RecsService.MigrationRunTest do
     assert {:stop, :already_migrated} = Migration.run(c, plan)
   end
 
-  test "the edit list is applied in place, after the renumbering; an entry whose record no longer stands is left out", %{conn: c} do
+  test "the edit list is applied in place, before the renumbering; an entry whose record no longer stands is left out", %{conn: c} do
     seed!(c)
     rows!(c, """
     MATCH (bc:Record {id: 'BC-20261202-rngh'}), (t:Record {id: 'UL-20261015-aaaa'})
@@ -128,6 +128,27 @@ defmodule RecsService.MigrationRunTest do
     assert {:ok, %{cited_as_edges: 5, left: 1, left_places: [%{record: "ADR-1", id: "BR-20261202-zz9q"}]}} = migrate!(c)
   end
 
+  # ADR-20261205-w0s5 §Consequences
+  test "a made-up numbered identifier in an old text stays text, and only the dated citation of the record it collides with becomes the edge", %{conn: c} do
+    seed!(c)
+    rows!(c, "MATCH (r:Record {id: 'ADR-20261015-cccc'}) SET r.text = 'Uses UL-20261015-aaaa and the made-up UL-1.'")
+    assert {:ok, %{left_places: left}} = migrate!(c)
+    assert {:ok, %{record: r}} = Reads.show(c, "ADR-1")
+    assert r["text"] == "Uses [[UL-1]] and the made-up UL-1."
+    assert [] = for(%{id: "UL-1"} = p <- left, do: p)
+  end
+
+  # ADR-20261205-w0s5 §Consequences
+  test "an edit-list entry whose text holds an old dated identifier applies to the original text", %{conn: c} do
+    seed!(c)
+    grow!(c)
+    edits = [%{"record" => "ADR-20261015-eeee", "action" => "add", "rel" => "CITES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil, "text" => [%{"old" => "Cites `UL-20261015-aaaa: Term`.", "new" => "Names `UL-20261015-aaaa: Term`."}]}]
+    {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @titles, %{}, edits)
+    assert {:ok, _} = Migration.run(c, plan)
+    assert {:ok, %{record: r}} = Reads.show(c, "ADR-2")
+    assert r["text"] == "Names [[UL-1]]."
+  end
+
   defp plan_with(c, resolutions) do
     RecsService.MigrationStore.grow_unedged!(c)
     {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @titles, %{}, [], resolutions)
@@ -142,6 +163,15 @@ defmodule RecsService.MigrationRunTest do
     assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as [[IO-3]] gives it\n"}, parts: [%{"text" => "2. as [[IO-3]] gives it\n"}]}} = Reads.show(c, "UC-1")
     assert [%{"to" => "IO-3", "rel" => "CITES", "from" => "2"}] = Reads.cites(c, "UC-1")
     assert %{unedged_edges: 1, unedged_text: 0, unedged_left: 1} = counts
+  end
+
+  test "a drafted place names its record and identifier by their new identifiers, its offset in the original text, and its resolution is written", %{conn: c} do
+    seed!(c)
+    plan = plan_with(c, [])
+    assert {:ok, places} = Migration.draft_unedged(c, plan)
+    assert [%{record: "UC-1", id: "IO-1", offset: 15, key: "", outcome: {:edge, "IO-3"}}] = Enum.filter(places, &(&1.record == "UC-1" and &1.key == ""))
+    assert {:ok, _} = Migration.run(c, %{plan | resolutions: [resolution()]})
+    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as [[IO-3]] gives it\n"}}} = Reads.show(c, "UC-1")
   end
 
   test "a vetted place with sections is written with them", %{conn: c} do

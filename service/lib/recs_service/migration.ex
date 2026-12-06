@@ -21,7 +21,7 @@ defmodule RecsService.Migration do
   # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
   @kinds RecsService.Change.kinds()
-  @id "(?:#{Enum.join(@kinds, "|")})-(?:\\d{8}-[0-9a-z]{4}|\\d+)"
+  @id "(?:#{Enum.join(@kinds, "|")})-\\d{8}-[0-9a-z]{4}"
   @token "§[^\\s,:`\\]]+"
   @sections "(?:\\s+#{@token}(?:,\\s+#{@token})*)?"
   @bare "§[A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*"
@@ -210,7 +210,7 @@ defmodule RecsService.Migration do
     |> Map.put("entry", i)
     |> Map.update!("record", &numbers[&1])
     |> Map.update("to", nil, &(&1 && numbers[&1]))
-    |> Map.update("text", [], fn ts -> Enum.map(ts, &%{"old" => repoint(&1["old"], numbers), "new" => repoint(&1["new"], numbers)}) end)
+    |> Map.update("text", [], fn ts -> Enum.map(ts, &Map.take(&1, ["old", "new"])) end)
   end
 
   # ADR-20261205-w0s5 §Consequences
@@ -351,14 +351,23 @@ defmodule RecsService.Migration do
     if n > 0, do: Relate.rollback(tx, :already_migrated)
 
     [%{"last" => clock}] = Relate.query!(tx, "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last")
-    pairs = Enum.map(plan.numbers, fn {old, new} -> %{"old" => old, "new" => new} end)
 
-    Relate.query!(tx, "UNWIND $pairs AS x MATCH (r:Record {id: x.old}) SET r.id = x.new, r.former_id = x.old", %{pairs: pairs})
-    repoint_records(tx, plan.numbers)
-    repoint_parts(tx, plan.numbers)
-    repoint_reasons(tx, plan.numbers)
-    apply_edits(tx, plan.edits)
+    old = Map.new(plan.numbers, fn {o, n} -> {n, o} end)
+    apply_edits(tx, Enum.map(plan.edits, &named_by_old(&1, old)))
     clock
+  end
+
+  defp named_by_old(e, old) do
+    e |> Map.update!("record", &old[&1]) |> Map.update("to", nil, &(&1 && old[&1]))
+  end
+
+  # ADR-20261205-w0s5 §Decision
+  defp renumber_records(tx, numbers) do
+    pairs = Enum.map(numbers, fn {old, new} -> %{"old" => old, "new" => new} end)
+    Relate.query!(tx, "UNWIND $pairs AS x MATCH (r:Record {id: x.old}) SET r.id = x.new, r.former_id = x.old", %{pairs: pairs})
+    repoint_records(tx, numbers)
+    repoint_parts(tx, numbers)
+    repoint_reasons(tx, numbers)
   end
 
   # ADR-20261205-w0s5 §Decision
@@ -379,6 +388,7 @@ defmodule RecsService.Migration do
     Relate.transaction(conn, fn tx ->
       clock = prepare(tx, plan)
       {cited, left, unedged} = cite_records(tx, plan)
+      renumber_records(tx, plan.numbers)
 
       Relate.query!(
         tx,
@@ -513,7 +523,7 @@ defmodule RecsService.Migration do
       Enum.flat_map(g.texts, fn t ->
         ids = Map.get(g.edges, t.id, [])
         {_, _, left} = cite_as_edges(t.value, ids, Map.new(ids, &{&1, &1}))
-        Enum.map(left, &Map.merge(&1, %{record: t.id, ix: t.ix, key: t.key, where: t.where}))
+        Enum.map(left, &Map.merge(&1, %{old: &1.id, id: Map.get(plan.numbers, &1.id, &1.id), record: plan.numbers[t.id], held_by: t.id, ix: t.ix, key: t.key, where: t.where}))
       end)
 
     placed = Enum.zip_with(placed, unedged(placed, plan.rows, plan.numbers), &Map.put(&1, :outcome, &2))
@@ -522,8 +532,8 @@ defmodule RecsService.Migration do
   end
 
   defp counterpart(%{where: {:part, part}} = p, g, index) do
-    with %{} = text <- Enum.find(g.texts, &(&1.id == p.record and &1.where == {:record, "text"})),
-         {_, at, _} <- Enum.find(part_spans(text.value, Map.get(g.parts, p.record, [])), fn {s, _, _} -> s["key"] == part["key"] and s["ord"] == part["ord"] end),
+    with %{} = text <- Enum.find(g.texts, &(&1.id == p.held_by and &1.where == {:record, "text"})),
+         {_, at, _} <- Enum.find(part_spans(text.value, Map.get(g.parts, p.held_by, [])), fn {s, _, _} -> s["key"] == part["key"] and s["ord"] == part["ord"] end),
          offset = codepoints(binary_part(text.value, 0, at)) + p.offset,
          true <- MapSet.member?(index, {p.record, p.id, offset}) do
       offset
@@ -590,6 +600,7 @@ defmodule RecsService.Migration do
     resolved = Map.new(resolutions, &{key.(&1), &1})
     resolution_of = fn p -> resolved[{p.record, p.id, p.via || p.offset, if(p.via, do: "", else: p.key)}] end
     holds = MapSet.new(asked, &{&1.record, &1.id, &1.offset, &1.key})
+    old = Map.new(plan.numbers, fn {o, n} -> {n, o} end)
     standing = standing_ids(tx)
 
     shown = fn base, k -> if k == "", do: base, else: Map.put(base, :key, k) end
@@ -597,8 +608,8 @@ defmodule RecsService.Migration do
     problems =
       (for(p <- asked, not Map.has_key?(resolved, {p.record, p.id, p.offset, p.key}), do: shown.(%{problem: :unresolved, record: p.record, id: p.id, offset: p.offset}, p.key)) ++
          for(r <- resolutions, not MapSet.member?(holds, key.(r)), do: shown.(%{problem: :unmatched, record: r["record"], id: r["id"], offset: r["offset"]}, elem(key.(r), 3))) ++
-         for(r <- resolutions, MapSet.member?(holds, key.(r)), not MapSet.member?(standing, r["successor"]), do: %{problem: :successor_not_standing, record: r["record"], successor: r["successor"]}) ++
-         for(r <- resolutions, MapSet.member?(holds, key.(r)), MapSet.member?(standing, r["successor"]), not pointed?(r["record"], r["successor"]),
+         for(r <- resolutions, MapSet.member?(holds, key.(r)), not MapSet.member?(standing, old[r["successor"]]), do: %{problem: :successor_not_standing, record: r["record"], successor: r["successor"]}) ++
+         for(r <- resolutions, MapSet.member?(holds, key.(r)), MapSet.member?(standing, old[r["successor"]]), not pointed?(r["record"], r["successor"]),
              do: %{problem: :successor_out_of_category, record: r["record"], successor: r["successor"]}))
       |> Enum.uniq()
 
@@ -618,13 +629,13 @@ defmodule RecsService.Migration do
             binary_part(text, 0, at) <> edge_form(r["successor"], r["sections"]) <> binary_part(text, at + len, byte_size(text) - at - len)
           end)
 
-        {new, n, _} = cite_as_edges(replaced, ids, Map.new(ids, &{&1, &1}))
+        {new, n, _} = cite_as_edges(replaced, ids, plan.numbers)
         writes = if new == t.value, do: writes, else: [{t, new} | writes]
 
         made =
           for p <- mine do
             r = resolution_of.(p)
-            {t.id, holder(t, p.offset, g.parts), r["successor"], r["sections"]}
+            {t.id, holder(t, p.offset, g.parts), old[r["successor"]], r["sections"]}
           end
 
         {writes, cited + n, edges ++ made}
