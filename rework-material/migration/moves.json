@@ -1,0 +1,579 @@
+[
+ {
+  "record": "ADR-20261203-r04a",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "ADR-20261203-t91j",
+  "part": "Context",
+  "rel": "CITES",
+  "from": {
+   "to": "ADR-20261203-m6dh",
+   "sections": [
+    "Consequences"
+   ]
+  },
+  "to": {
+   "to": "ADR-20261205-s1v8",
+   "sections": [
+    "Consequences"
+   ]
+  }
+ },
+ {
+  "record": "ADR-20261203-t91j",
+  "part": "Context",
+  "rel": "CITES",
+  "from": {
+   "to": "ADR-20261203-w8q6",
+   "sections": [
+    "Decision"
+   ]
+  },
+  "to": {
+   "to": "ADR-20261205-70qm",
+   "sections": [
+    "Decision"
+   ]
+  }
+ },
+ {
+  "record": "ADR-20261203-tjg9",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "ADR-20261203-tjg9",
+  "part": "Context",
+  "rel": "CITES",
+  "from": {
+   "to": "ADR-20261203-m6dh",
+   "sections": [
+    "Decision"
+   ]
+  },
+  "to": {
+   "to": "ADR-20261205-s1v8",
+   "sections": [
+    "Decision"
+   ]
+  }
+ },
+ {
+  "record": "ADR-20261204-15qf",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "ADR-20261204-15qf",
+  "part": "Consequences",
+  "rel": "CITES",
+  "from": {
+   "to": "ADR-20261203-w8q6",
+   "sections": [
+    "Consequences"
+   ]
+  },
+  "to": {
+   "to": "ADR-20261205-70qm",
+   "sections": [
+    "Consequences"
+   ]
+  }
+ },
+ {
+  "record": "ADR-20261204-15qf",
+  "part": "Context",
+  "rel": "CITES",
+  "from": {
+   "to": "ADR-20261203-w8q6",
+   "sections": [
+    "Decision"
+   ]
+  },
+  "to": {
+   "to": "ADR-20261205-70qm",
+   "sections": [
+    "Decision"
+   ]
+  }
+ },
+ {
+  "record": "ADR-20261204-2p6t",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261203-5x6q",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261203-5ybq",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261203-6c5x",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261204-425a",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "DD-20261204-d1p2",
+   "sections": [
+    "v4"
+   ]
+  },
+  "to": {
+   "to": "DD-20261205-4a3p",
+   "sections": [
+    "v4"
+   ]
+  }
+ },
+ {
+  "record": "BR-20261204-66qx",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-fkka",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-qk7r",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261204-69jk",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "DD-20261204-d1p2",
+   "sections": [
+    "v1"
+   ]
+  },
+  "to": {
+   "to": "DD-20261205-4a3p",
+   "sections": [
+    "v1"
+   ]
+  }
+ },
+ {
+  "record": "BR-20261204-69jk",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-f3ky",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-3y5e",
+   "sections": []
+  }
+ },
+ {
+  "record": "BR-20261204-69jk",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-f7p1",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-825k",
+   "sections": []
+  }
+ },
+ {
+  "record": "DD-20261204-6wqv",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "DD-20261204-9p6y",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "IO-20261203-c0yv",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "IO-20261203-t2t9",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "IO-20261203-tjhx",
+  "part": null,
+  "rel": "USES",
+  "from": {
+   "to": "UL-20261203-40yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UL-20261205-6e7v",
+   "sections": []
+  }
+ },
+ {
+  "record": "IO-20261204-gcr3",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-f7p1",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-825k",
+   "sections": []
+  }
+ },
+ {
+  "record": "IO-20261204-gcr3",
+  "part": null,
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-h318",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-1dbe",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261203-4y25",
+  "part": "1",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261203-cmbh",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-nka4",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261203-4y25",
+  "part": "1",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261203-e2xj",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-t426",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261203-4y25",
+  "part": "1",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261203-f1t3",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-b6ym",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-h940",
+  "part": "2",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-14yg",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-4thk",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-h940",
+  "part": "3",
+  "rel": "CITES",
+  "from": {
+   "to": "IO-20261204-f3ky",
+   "sections": []
+  },
+  "to": {
+   "to": "IO-20261205-3y5e",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-h940",
+  "part": "3",
+  "rel": "CITES",
+  "from": {
+   "to": "UI-20261204-jcbd",
+   "sections": []
+  },
+  "to": {
+   "to": "UI-20261205-fkzc",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-h940",
+  "part": "3a1",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-zh3z",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-wa17",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-h940",
+  "part": "4",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-hq4t",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-h9yd",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-h940",
+  "part": "4a",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-j36c",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-75td",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-hdbh",
+  "part": "1",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-j5a3",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-1hf3",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-hdbh",
+  "part": "2b1",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-hq4t",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-h9yd",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-hdbh",
+  "part": "var 1",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-j3qn",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-dtxd",
+   "sections": []
+  }
+ },
+ {
+  "record": "UC-20261204-hdbh",
+  "part": "var 1",
+  "rel": "CALLS",
+  "from": {
+   "to": "UC-20261204-jaef",
+   "sections": []
+  },
+  "to": {
+   "to": "UC-20261205-f51k",
+   "sections": []
+  }
+ },
+ {
+  "record": "ADR-20261205-w0s5",
+  "part": "Consequences",
+  "rel": "CITES",
+  "from": {
+   "to": "ADR-20261205-70qm",
+   "sections": [
+    "Consequences"
+   ]
+  },
+  "to": {
+   "to": "ADR-20261206-2kbq",
+   "sections": [
+    "Consequences"
+   ]
+  }
+ },
+ {
+  "record": "ADR-20261204-15qf",
+  "part": "Context",
+  "rel": "CITES",
+  "from": {
+   "to": "ADR-20261205-70qm",
+   "sections": [
+    "Decision"
+   ]
+  },
+  "to": {
+   "to": "ADR-20261206-2kbq",
+   "sections": [
+    "Decision"
+   ]
+  }
+ },
+ {
+  "record": "ADR-20261204-15qf",
+  "part": "Consequences",
+  "rel": "CITES",
+  "from": {
+   "to": "ADR-20261205-70qm",
+   "sections": [
+    "Consequences"
+   ]
+  },
+  "to": {
+   "to": "ADR-20261206-2kbq",
+   "sections": [
+    "Consequences"
+   ]
+  }
+ },
+ {
+  "record": "ADR-20261203-t91j",
+  "part": "Context",
+  "rel": "CITES",
+  "from": {
+   "to": "ADR-20261205-70qm",
+   "sections": [
+    "Decision"
+   ]
+  },
+  "to": {
+   "to": "ADR-20261206-2kbq",
+   "sections": [
+    "Decision"
+   ]
+  }
+ }
+]
