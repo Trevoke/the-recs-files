@@ -99,4 +99,48 @@ defmodule RecsService.EdgeMovesTest do
       EdgeMoves.rewrite(%{text: "x", parts: [%{"key" => "2", "text" => "absent"}], fields: %{}}, @move, ["2"])
     end
   end
+
+  defp hist(at, order, to, es, succ, s, places \\ []),
+    do: %{"at" => at, "order" => order, "rel" => "CITES", "from" => "2", "to" => to, "edge_sections" => es, "successor" => succ, "sections" => s,
+          "keys" => Enum.map(places, & &1.key), "offsets" => Enum.map(places, & &1.offset), "cited" => Enum.map(places, & &1.cited)}
+  @edge %{"to" => "UC-3", "rel" => "CITES", "sections" => ["5"], "from" => "2"}
+  @plain %{text: "", parts: [], fields: %{}}
+
+  test "read as of before the move, the edge names what it named" do
+    {[e], _} = EdgeMoves.undo([@edge], @plain, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"])], "2026-12-06T00:00:00Z")
+    assert %{"to" => "UC-1", "sections" => ["4"]} = e
+  end
+
+  test "a move at or before the version read is kept" do
+    {[e], _} = EdgeMoves.undo([@edge], @plain, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"])], "2026-12-07T10:00:00Z")
+    assert e == @edge
+  end
+
+  test "two moves of one edge are undone latest first" do
+    moves = [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"]), hist("2026-12-08T10:00:00Z", 0, "UC-3", ["5"], "UC-5", ["2"])]
+    edge = %{@edge | "to" => "UC-5", "sections" => ["2"]}
+    assert {[%{"to" => "UC-3"}], _} = EdgeMoves.undo([edge], @plain, moves, "2026-12-07T12:00:00Z")
+    assert {[%{"to" => "UC-1"}], _} = EdgeMoves.undo([edge], @plain, moves, "2026-12-06T00:00:00Z")
+  end
+
+  test "the text is turned back where the move rewrote it" do
+    before = rec([{"2", "A reserved book is refused, as [[UC-1 §4]] says."}])
+    {now, places} = EdgeMoves.rewrite(before, @move, ["2"])
+    {_, back} = EdgeMoves.undo([@edge], now, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], places)], "2026-12-06T00:00:00Z")
+    assert back == before
+  end
+
+  test "two moves at one version are undone in reverse order" do
+    before = rec([{"2", "[[UC-1 §4]] [[UC-2 §1]]"}])
+    m2 = %{@move | "to" => "UC-2", "edge_sections" => ["1"], "successor" => "UC-4", "sections" => []}
+    {mid, p1} = EdgeMoves.rewrite(before, @move, ["2"])
+    {now, p2} = EdgeMoves.rewrite(mid, m2, ["2"])
+    moves = [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], p1), hist("2026-12-07T10:00:00Z", 1, "UC-2", ["1"], "UC-4", [], p2)]
+    assert {_, ^before} = EdgeMoves.undo([], now, moves, "2026-12-06T00:00:00Z")
+  end
+
+  test "an edge no move touches is as it stands" do
+    other = %{@edge | "to" => "UC-9"}
+    assert {[^other], _} = EdgeMoves.undo([other], @plain, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"])], "2026-12-06T00:00:00Z")
+  end
 end

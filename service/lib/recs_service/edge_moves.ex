@@ -3,6 +3,7 @@ defmodule RecsService.EdgeMoves do
   # IO-20261205-azj6: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
   # ADR-20261205-s1v8 §Consequences: Every change to what an accepted record says supersedes it
   # IO-20261203-tjhx: A block is read whole, from its begin line to its end line
+  # ADR-20261205-70qm §Consequences: Keep the history of the records as the time each record was written and a node for each status change and each move of an edge
 
   @cited ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/u
 
@@ -39,6 +40,55 @@ defmodule RecsService.EdgeMoves do
 
     places = text_places ++ List.flatten(part_places) ++ List.flatten(field_places)
     {%{record | text: text, parts: parts, fields: Map.merge(record.fields, Map.new(fields))}, places}
+  end
+
+  def undo(edges, record, moves, p) do
+    since = RecsService.Stamp.nine(p)
+
+    moves
+    |> Enum.filter(&(RecsService.Stamp.nine(&1["at"]) > since))
+    |> Enum.sort_by(&{RecsService.Stamp.nine(&1["at"]), &1["order"]}, :desc)
+    |> Enum.reduce({edges, record}, fn move, {edges, record} -> {turn_edge(edges, move), turn_text(record, move)} end)
+  end
+
+  defp turn_edge(edges, move) do
+    case Enum.find_index(edges, &moved_edge?(&1, move)) do
+      nil -> edges
+      i -> List.update_at(edges, i, &(&1 |> Map.put("to", move["to"]) |> Map.put("sections", move["edge_sections"])))
+    end
+  end
+
+  defp moved_edge?(edge, move) do
+    edge["rel"] == move["rel"] and edge["from"] == move["from"] and edge["to"] == move["successor"] and
+      Enum.sort(edge["sections"] || []) == Enum.sort(move["sections"] || [])
+  end
+
+  defp turn_text(record, move) do
+    places =
+      [move["keys"], move["offsets"], move["cited"]]
+      |> Enum.zip()
+      |> Enum.sort_by(fn {_, offset, _} -> offset end, :desc)
+
+    Enum.reduce(places, record, fn {key, offset, cited}, record -> turn_place(record, key, offset, cited, form(move)) end)
+  end
+
+  defp turn_place(record, "", offset, cited, form), do: %{record | text: put_back(record.text, offset, cited, form)}
+
+  defp turn_place(record, "part:" <> key, offset, cited, form) do
+    parts = Enum.map(record.parts, fn %{"key" => k} = part -> if k == key, do: Map.update!(part, "text", &put_back(&1, offset, cited, form)), else: part end)
+    %{record | parts: parts}
+  end
+
+  defp turn_place(record, "field:" <> name, offset, cited, form),
+    do: %{record | fields: Map.update!(record.fields, name, &put_back(&1, offset, cited, form))}
+
+  defp put_back(s, offset, cited, form) do
+    {before, rest} = s |> String.to_charlist() |> Enum.split(offset)
+    width = length(String.to_charlist(form))
+
+    if Enum.take(rest, width) != String.to_charlist(form), do: raise(ArgumentError, "a rewritten edge stands at its offset")
+
+    to_string(before ++ String.to_charlist(cited) ++ Enum.drop(rest, width))
   end
 
   defp starts(text, s) do
