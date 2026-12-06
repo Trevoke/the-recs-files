@@ -284,7 +284,7 @@ defmodule RecsDb.CLI do
     last = List.last(s["history"]) || %{}
     reason = if last["reason"], do: ": " <> last["reason"], else: ""
 
-    renumbered = if s["renumbered_from"], do: ["#{s["renumbered_from"]} was renumbered #{r["id"]}."], else: []
+    renumbered = if s["renumbered_from"], do: ["#{s["renumbered_from"]} was renumbered #{name(r["id"], r["title"])}."], else: []
 
     [
       renumbered,
@@ -303,8 +303,11 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  defp proposed_by(%{"rel" => "RETIRES"} = q), do: "Would be retired by " <> name(q["id"], q["title"]) <> status_note(q["status"])
-  defp proposed_by(q), do: "Proposed by " <> name(q["id"], q["title"]) <> status_note(q["status"])
+  defp proposed_by(%{"rel" => "RETIRES"} = q), do: "Would be retired by " <> name(q["id"], q["title"]) <> open_note(q["status"])
+  defp proposed_by(q), do: "Proposed by " <> name(q["id"], q["title"]) <> open_note(q["status"])
+
+  defp open_note(nil), do: " (Open)"
+  defp open_note(status), do: status_note(status)
 
   defp field(v) when is_list(v), do: Enum.join(v, ", ")
   defp field(v), do: to_string(v)

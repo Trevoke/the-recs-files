@@ -276,7 +276,7 @@ defmodule RecsDb.CLITest do
   test "show of an old identifier says the record was renumbered" do
     shown = Map.put(put_in(@term, ["record", "id"], "UL-30"), "renumbered_from", "UL-20261015-jvrn")
     {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
-    assert out =~ "UL-20261015-jvrn was renumbered UL-30.\nUL-30: Term\n"
+    assert out =~ "UL-20261015-jvrn was renumbered UL-30: Term.\nUL-30: Term\n"
   end
 
   # ADR-20261204-15qf §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
@@ -290,11 +290,13 @@ defmodule RecsDb.CLITest do
     shown =
       Map.put(@term, "proposals", [
         %{"id" => "TRF-14", "title" => "Renew a loan", "rel" => "PROPOSES", "status" => nil},
+        %{"id" => "TRF-13", "title" => "Keep a loan", "rel" => "PROPOSES", "status" => "Accepted"},
         %{"id" => "TRF-15", "title" => "Drop a term", "rel" => "RETIRES", "status" => "Abandoned"}
       ])
 
     {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
-    assert out =~ "Proposed by TRF-14: Renew a loan\n"
+    assert out =~ "Proposed by TRF-14: Renew a loan (Open)\n"
+    assert out =~ "Proposed by TRF-13: Keep a loan\n"
     assert out =~ "Would be retired by TRF-15: Drop a term (Abandoned)\n"
   end
 
