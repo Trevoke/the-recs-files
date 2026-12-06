@@ -411,11 +411,12 @@ their own records and need not work out which records, which parts of them,
 or which situation you mean.
 
 The frame runs in this order:
+- the relevant element(s) of the vision
 - the user workflow the situation is in, cited with the step or extension
   that applies, or each of them where it is in more than one; where no user
   workflow holds it, say so;
 - each other record that bears, cited with the sections that do;
-- the situation, stated in the words the records have for it;
+- the business rule, stated in the words the records have for it;
 - an example of it: a phrase starting "The one where" that says what sets
   its case apart, then the state its case starts from (the facts that hold
   before the first step, or the artifact the case works on, shown as it
