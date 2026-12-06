@@ -1,5 +1,6 @@
 #+TITLE: Retire UW-2 and F-3: a redefinition is an ordinary record change
 #+SOURCE_RECORD: UW-2
+#+PROPOSAL: TRF-112
 
 * Retire UW-2 Redefine a term
 A redefinition supersedes the term's record like any other record, as ADR-76 §Consequences: Each term and each bounded context is a record of its own, gives, so it runs through UC-82: Supersede an accepted record, UC-74: Find what a proposal changes, and UC-86: Agree to a proposal, and no use case of its own.
