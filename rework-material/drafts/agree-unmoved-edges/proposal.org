@@ -1,0 +1,106 @@
+#+TITLE: Refuse agreement to a proposal that leaves a standing record's edge on a record it supersedes
+
+* ?unmoved-edge A proposal moves each edge of a standing record to a record it supersedes
+:PROPERTIES:
+:KIND: BR
+:CITES: UI-25 from 2; UI-25 from 3
+:USES: UL-7; UL-10; UL-19; UL-40; UL-46
+:END:
+Rule: Leaving out the edges of each record the proposal supersedes, a proposal is accepted only while it holds a move of each edge of a standing record to a record it supersedes.
+
+1. The one where the move is held
+Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and moves that edge to step 5 of its successor
+When Ola agrees to her proposal
+Then step 2 of "Return a book" cites step 5 of the successor
+
+2. The one where the move is missing
+Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and holds no move of that edge
+When Ola agrees to her proposal
+Then the recs files refuse to accept it, naming "Return a book", the edge at its step 2, and "Renew a loan", as [[UI-25]] gives
+
+3. The one where Mara's use case is accepted after Ola proposed
+Given Ola's proposal supersedes "Renew a loan", and moves each edge of a standing record to it
+  And Mara's use case "Pay a fine", whose step 3 cites "Renew a loan", has since been accepted
+When Ola agrees to her proposal
+Then the recs files refuse to accept it, naming "Pay a fine", the edge at its step 3, and "Renew a loan", as [[UI-25]] gives
+
+4. The one where the record takes a successor in the proposal
+Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes both, and holds no move of that edge
+When Ola agrees to her proposal
+Then "Return a book" and "Renew a loan" are superseded
+
+* ?agree Agree to a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-83
+:CITES: UI-26 from 2; ADR-75 §Decision from 5; BR-49 from 5a1; BR-52 from 5a1; BR-47 from 5b1; BR-51 from 5b1; BR-54 from 5b1; ?unmoved-edge from 5b1; UI-25 from 5b1; BR-48 from 5c1; BR-54
+:USES: UL-6 from 1; UL-40 from 1; UL-41 from 1; UL-40 from 1a; UL-35 from 2; UL-40 from 2; UL-41 from 2; UL-40 from 3a; UL-40 from 3b; UL-40 from 3c; UL-10 from 4; UL-41 from 4; UL-10 from 4a; UL-40 from 4a; UL-40 from 4a1; UL-22 from 4a2; UL-40 from 4a2; UL-22 from 5; UL-40 from 5; UL-10 from 5a; UL-20 from 5a; UL-41 from 5b1; UL-1 from 5c; UL-10 from 5c; UL-40 from 5c; UL-46 from 5c; UL-1 from 5c2; UL-6 from 5c2; UL-41 from 5c2; UL-46 from 5c2; UL-40 from 5c3; UL-10 from 6; UL-19 from 6; UL-20 from 6; UL-40 from 6; UL-41 from 6; UL-46 from 6; UL-19 from 6a; UL-20 from 6a; UL-40 from 6a; UL-46 from 6a; UL-6 from 7; UL-41 from 7; UL-19; UL-20; UL-31; UL-36
+:CALLS: UC-85 from 3a; UC-77 from 3b; UC-80 from 4; UC-85 from 4a1; UC-85 from 5b2; UC-85 from 5c3
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.
+- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.
+
+** Main success scenario
+1. The record keeper asks the agent for a proposal to agree to.
+2. The agent shows the record keeper the proposal, as [[UI-26]] gives, with each sentence it invalidates and its replacement.
+3. The record keeper agrees.
+4. The agent _validates the proposal against the standing records_.
+5. The recs files accept the proposal whole, as [[ADR-75 §Decision]] gives.
+6. The recs files give the agent each standing record and each open proposal that has, or holds a record that has, an edge to a record the proposal superseded or retired.
+7. The agent shows the record keeper what now needs attention.
+
+** Extensions
+1a. A review has just shown the proposal: continue at 3.
+3a. The record keeper _revises the proposal_; back to 2.
+3b. The record keeper _abandons the proposal_; the use case fails.
+3c. The record keeper defers: the use case fails; the proposal stays open.
+4a. The proposal does not hold against the standing records:
+    4a1. The record keeper _revises the proposal_; back to 2.
+    4a2. The record keeper agrees to accept the proposal; continue at 5.
+5a. A record the proposal supersedes or retires no longer stands:
+    5a1. The recs files refuse the acceptance; back to 4.
+5b. A write rule refuses the acceptance:
+    5b1. The agent tells the record keeper each rule that refused it and what it found, as [[UI-25]] gives.
+    5b2. The record keeper _revises the proposal_; back to 2.
+5c. A record of the proposal has an edge to a record that no longer stands and that it does not supersede:
+    5c1. The recs files refuse the acceptance.
+    5c2. The agent tells the record keeper each edge that refused it and what the records now say of the record it names.
+    5c3. The record keeper _revises the proposal_; back to 2.
+6a. No standing record and no open proposal has, or holds a record that has, an edge to a record the proposal superseded or retired: the use case succeeds.
+
+** Business rules
+- 5a1: [[BR-49]]; [[BR-52]]
+- 5b1: [[BR-51]]; [[BR-54]]; [[BR-47]]; [[?unmoved-edge]]
+- 5c1: [[BR-48]]
+
+* Move UC-48 Change the standing records
+:PROPERTIES:
+:CALLS: UC-83 from 2b1 to ?agree
+:END:
+
+* Move UC-78 Review a proposal
+:PROPERTIES:
+:CALLS: UC-83 from 4 to ?agree
+:END:
