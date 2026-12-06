@@ -1,0 +1,666 @@
+{
+ "set": [
+  "ADR-37",
+  "ADR-38",
+  "ADR-40",
+  "ADR-41",
+  "ADR-42",
+  "ADR-43",
+  "ADR-46",
+  "ADR-48",
+  "ADR-50",
+  "ADR-51",
+  "ADR-55",
+  "ADR-56",
+  "ADR-58",
+  "ADR-59",
+  "ADR-62",
+  "ADR-63",
+  "ADR-64",
+  "BR-24",
+  "BR-25",
+  "BR-26",
+  "BR-29",
+  "BR-31",
+  "BR-33",
+  "BR-37",
+  "BR-40",
+  "BR-41",
+  "BR-42",
+  "BR-43",
+  "IO-45",
+  "IO-47",
+  "IO-48",
+  "IO-49",
+  "IO-52",
+  "IO-54",
+  "UC-22",
+  "UC-46",
+  "UC-47",
+  "UC-68",
+  "UC-69",
+  "UC-71",
+  "UC-72",
+  "UC-73",
+  "UC-75",
+  "UI-24"
+ ],
+ "log": {
+  "ADR-37": [
+   [
+    "fails at once with =storage locked=",
+    ", as [[ADR-47 §Consequences]] gives",
+    "a"
+   ]
+  ],
+  "ADR-38": [
+   [
+    "the records move to the records database",
+    ", as [[ADR-47 §Decision]] gives",
+    "a"
+   ]
+  ],
+  "ADR-40": [
+   [
+    "the decision that it speak in the ubiquitous language",
+    "[[ADR-7 §Decision]]",
+    "r"
+   ],
+   [
+    "The write rules, held in the service",
+    ", as [[ADR-48 §Decision]] gives",
+    "a"
+   ],
+   [
+    "and asks for the records, through recs-db's commands",
+    ", as [[ADR-46 §Consequences]] gives",
+    "a"
+   ],
+   [
+    "refuse what it sends that breaks them, whatever it read",
+    ", as [[ADR-48 §Consequences]] gives",
+    "a"
+   ]
+  ],
+  "ADR-41": [
+   [
+    "two versions can differ in their last digit alone",
+    ", as [[ADR-42 §Consequences]] gives",
+    "a"
+   ],
+   [
+    "The service is written in Elixir",
+    ", as [[ADR-55 §Decision]] gives",
+    "a"
+   ],
+   [
+    "=curl= included, reaches it",
+    ", as [[ADR-46 §Consequences]] gives",
+    "a"
+   ]
+  ],
+  "ADR-42": [
+   [
+    "Each record change needs a version no earlier change has, and the versions order the changes",
+    ", as [[ADR-50 §Consequences]] gives",
+    "a"
+   ],
+   [
+    "Two transactions that write one node conflict, and one must be retried",
+    ", as [[ADR-37 §Consequences]] gives",
+    "a"
+   ]
+  ],
+  "ADR-43": [
+   [
+    "read the one graph of the records",
+    ", as [[ADR-47 §Decision]] gives,",
+    "a"
+   ],
+   [
+    "one failing and having to be retried",
+    ", as [[ADR-37 §Decision, §Consequences]] gives",
+    "a"
+   ]
+  ],
+  "ADR-46": [
+   [
+    "and a team shares one service",
+    ", as [[ADR-43 §Decision]] gives",
+    "a"
+   ]
+  ],
+  "ADR-48": [
+   [
+    "which cannot write beside the writing =relate serve=",
+    ", as [[ADR-37 §Consequences]] gives",
+    "a"
+   ],
+   [
+    "which every record change sent to it passes through",
+    ", as [[ADR-43 §Consequences]] gives",
+    "a"
+   ]
+  ],
+  "ADR-50": [
+   [
+    "which no git history shows",
+    ", as [[ADR-47 §Consequences]] gives",
+    "a"
+   ],
+   [
+    "however many records it writes, as one transaction",
+    ", as [[ADR-43 §Decision]] gives",
+    "a"
+   ],
+   [
+    "the records that hold the sentences it invalidates",
+    ", as [[ADR-63 §Consequences]] gives",
+    "a"
+   ],
+   [
+    "and each status change the time it was made",
+    ", as [[ADR-65 §Decision]] gives",
+    "a"
+   ]
+  ],
+  "ADR-51": [
+   [
+    "which the records database does not keep",
+    ", as [[ADR-47 §Decision]] gives",
+    "a"
+   ],
+   [
+    "is a new record that supersedes it",
+    ", as [[ADR-63 §Decision]] gives",
+    "a"
+   ]
+  ],
+  "ADR-55": [
+   [
+    "The service is the only client of the writing =relate serve=",
+    ", as [[ADR-43 §Decision]] gives,",
+    "a"
+   ]
+  ],
+  "ADR-56": [
+   [
+    "replaced their wording and no decision",
+    "replaced their wording and, as [[ADR-65 §Consequences]] gives, no decision",
+    "r"
+   ]
+  ],
+  "ADR-58": [
+   [
+    "which applies each record change in turn",
+    ", as [[ADR-43 §Decision]] gives",
+    "a"
+   ],
+   [
+    "A proposal is now a node of its own",
+    ", as [[ADR-56 §Decision]] gives,",
+    "a"
+   ]
+  ],
+  "ADR-59": [
+   [
+    "takes the model's time",
+    ", as [[ADR-40 §Consequences]] gives",
+    "a"
+   ],
+   [
+    "for an agreement or an abandonment, the proposal's identifier",
+    ", as [[ADR-56 §Decision]] gives",
+    "a"
+   ]
+  ],
+  "ADR-62": [
+   [
+    "Every change to what an accepted record says supersedes it",
+    ", as [[ADR-63 §Decision]] gives",
+    "a"
+   ],
+   [
+    "one of its edges, written where the text cites it",
+    ", as [[ADR-61 §Decision]] gives",
+    "a"
+   ],
+   [
+    "A supersede edge, a proposal's edges",
+    ", as [[ADR-56 §Decision]] gives them,",
+    "a"
+   ]
+  ],
+  "ADR-63": [
+   [
+    "and Relate keeps no history of a store",
+    ", as [[ADR-47 §Decision, §Consequences]] gives,",
+    "a"
+   ]
+  ],
+  "ADR-64": [
+   [
+    "and no proposal node.",
+    "and no proposal node of [[ADR-56 §Decision]].",
+    "r"
+   ],
+   [
+    "beside the new ones,",
+    "beside the new ones of [[ADR-58 §Decision]],",
+    "r"
+   ],
+   [
+    "Every change to what an accepted record says supersedes it, and every version comes through the clock node.",
+    "Every change to what an accepted record says supersedes it, as [[ADR-63 §Decision]] gives, and every version comes through the clock node, as [[ADR-42 §Decision]] gives.",
+    "r"
+   ],
+   [
+    "as an edge in double brackets that holds no record name",
+    ", as [[ADR-61 §Decision]] decides",
+    "a"
+   ],
+   [
+    "an edge to the bounded context that projection grouped it under",
+    ", as [[ADR-51 §Decision, §Consequences]] decides,",
+    "a"
+   ],
+   [
+    "departs from two decisions, once.",
+    "departs from two decisions, [[ADR-63 §Decision]] and [[ADR-42 §Decision]], once.",
+    "r"
+   ],
+   [
+    "Read as of a point before the migration",
+    ", as [[ADR-65 §Consequences]] gives,",
+    "a"
+   ]
+  ],
+  "BR-24": [
+   [
+    "Then the recs files refuse the revision, naming Mara's proposal",
+    "Then the recs files refuse the revision, naming Mara's proposal, as [[UI-25]] gives",
+    "ex"
+   ]
+  ],
+  "BR-25": [
+   [
+    "Then the recs files refuse, naming the change that accepted it",
+    "Then the recs files refuse, naming the change that accepted it, as [[UI-17]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse, naming the change that abandoned it",
+    "Then the recs files refuse, naming the change that abandoned it, as [[UI-17]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the revision",
+    "Then the recs files refuse the revision, as [[UI-25]] gives",
+    "ex"
+   ]
+  ],
+  "BR-26": [
+   [
+    "Then the recs files refuse the proposal, naming Ola's proposal",
+    "Then the recs files refuse the proposal, naming Ola's proposal, as [[UI-25]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the proposal, naming \"Only accepted records count in a decision\"",
+    "Then the recs files refuse the proposal, naming \"Only accepted records count in a decision\", as [[UI-25]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the proposal, naming Ola's proposal",
+    "Then the recs files refuse the proposal, naming Ola's proposal, as [[UI-25]] gives",
+    "ex"
+   ]
+  ],
+  "BR-29": [
+   [
+    "Then the recs files refuse the proposal, naming Mara's successor",
+    "Then the recs files refuse the proposal, naming Mara's successor, as [[UI-15]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse to accept it, naming Mara's successor",
+    "Then the recs files refuse to accept it, naming Mara's successor, as [[UI-15]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the proposal",
+    "Then the recs files refuse the proposal, as [[UI-25]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse to accept it, naming Mara's retirement and its reason",
+    "Then the recs files refuse to accept it, naming Mara's retirement and its reason, as [[UI-15]] gives",
+    "ex"
+   ]
+  ],
+  "BR-31": [
+   [
+    "Then the recs files refuse the proposal, naming step 7",
+    "Then the recs files refuse the proposal, naming step 7, as [[UI-25]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the proposal, naming BR-20261202-zz9q",
+    "Then the recs files refuse the proposal, naming BR-20261202-zz9q, as [[UI-25]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the proposal, naming step 7",
+    "Then the recs files refuse the proposal, naming step 7, as [[UI-25]] gives",
+    "ex"
+   ]
+  ],
+  "BR-33": [
+   [
+    "Then the recs files refuse the move",
+    "Then the recs files refuse the move, as [[UI-25]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the move",
+    "Then the recs files refuse the move, as [[UI-25]] gives",
+    "ex"
+   ]
+  ],
+  "BR-37": [
+   [
+    "Then the recs files refuse to accept it, naming Mara's retirement",
+    "Then the recs files refuse to accept it, naming Mara's retirement, as [[UI-15]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse to accept it, naming Mara's successor",
+    "Then the recs files refuse to accept it, naming Mara's successor, as [[UI-15]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the proposal",
+    "Then the recs files refuse the proposal, as [[UI-25]] gives",
+    "ex"
+   ]
+  ],
+  "BR-40": [
+   [
+    "Rule: Each term belongs to exactly one bounded context",
+    ", as [[DD-16 §v4]] gives",
+    "a"
+   ],
+   [
+    "Then the recs files refuse the proposal, naming \"Quote\"",
+    "Then the recs files refuse the proposal, naming \"Quote\", as [[UI-25]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the proposal, naming \"Quote\"",
+    "Then the recs files refuse the proposal, naming \"Quote\", as [[UI-25]] gives",
+    "ex"
+   ],
+   [
+    "Then the recs files refuse the revision, naming \"Quote\"",
+    "Then the recs files refuse the revision, naming \"Quote\", as [[UI-25]] gives",
+    "ex"
+   ]
+  ],
+  "BR-41": [
+   [
+    "Then the recs files refuse the record change",
+    "Then the recs files refuse the record change, as [[UI-25]] gives",
+    "ex"
+   ]
+  ],
+  "BR-43": [
+   [
+    "Rule: Every proposal has a title",
+    ", as [[DD-20 §v1]] gives",
+    "a"
+   ],
+   [
+    "Then the recs files refuse the proposal",
+    "Then the recs files refuse the proposal, as [[UI-25]] gives",
+    "ex"
+   ]
+  ],
+  "IO-45": [
+   [
+    "the body of recs-db's POST to the service's /changes",
+    ", as [[ADR-46 §Decision]] gives,",
+    "a"
+   ],
+   [
+    "and reason, the reason",
+    ", as [[ADR-59 §Decision, §Consequences]] gives",
+    "a"
+   ]
+  ],
+  "IO-47": [
+   [
+    "- IDENTIFIER: the identifier the service drew for the record's handle",
+    ", as [[ADR-58 §Consequences]] gives",
+    "a"
+   ],
+   [
+    "- BELONGS_TO: the bounded context a term belongs to",
+    ", as [[ADR-51 §Decision]] gives",
+    "a"
+   ]
+  ],
+  "IO-48": [
+   [
+    "writes the title, and heads each record by a handle",
+    ", as [[ADR-58 §Decision, §Consequences]] gives,",
+    "a"
+   ],
+   [
+    "each retirement's identifier and reason",
+    ", as [[ADR-59 §Decision, §Consequences]] gives,",
+    "a"
+   ]
+  ],
+  "IO-49": [
+   [
+    "what the text cites so is one of the record's edges",
+    ", as [[ADR-61 §Decision]] gives",
+    "a"
+   ]
+  ],
+  "IO-52": [
+   [
+    "What the file does not name stays as the proposal holds it",
+    ", as [[ADR-59 §Context, §Consequences]] gives",
+    "a"
+   ]
+  ],
+  "IO-54": [
+   [
+    "TRF, \"-\" and a number",
+    ", as [[ADR-58 §Decision]] gives",
+    "a"
+   ],
+   [
+    "each write rule that refused the proposal",
+    ", as [[ADR-48 §Decision]] gives",
+    "a"
+   ]
+  ],
+  "UC-22": [
+   [
+    "the template and the examples for the record's category",
+    ", whose form [[IO-53]], [[IO-50]], [[IO-51]] or [[IO-31]] gives",
+    "a"
+   ],
+   [
+    "a data description whose Lean does not compile:",
+    "a data description whose Lean, as [[IO-31]] gives it, does not compile:",
+    "r"
+   ]
+  ],
+  "UC-46": [
+   [
+    "each rule that refused it and what it found",
+    ", as [[UI-17]] gives",
+    "a"
+   ]
+  ],
+  "UC-47": [
+   [
+    "3. The agent shows the record keeper the proposal",
+    ", as [[UI-24]] and [[IO-46]] give,",
+    "a"
+   ]
+  ],
+  "UC-68": [
+   [
+    "2. The agent places it in a category by the placement tests",
+    ", as [[ADR-40 §Context]] gives",
+    "a"
+   ],
+   [
+    "4. The agent _drafts the record in its category's form_",
+    ", as [[ADR-40 §Context]] gives",
+    "a"
+   ],
+   [
+    "5. The agent _finds what the proposal changes_",
+    ", as [[ADR-40 §Context]] gives",
+    "a"
+   ]
+  ],
+  "UC-69": [
+   [
+    "1a1. The agent names the record and the change that took it out of standing",
+    ", as [[UI-15]] gives",
+    "a"
+   ],
+   [
+    "each sentence the proposal invalidates in that record",
+    ", as [[UI-23]] gives",
+    "a"
+   ],
+   [
+    "the edge, and the record the proposal supersedes",
+    ", as [[UI-23]] gives",
+    "a"
+   ]
+  ],
+  "UC-71": [
+   [
+    "why the record no longer holds",
+    ", as [[DD-15 §v1]] gives",
+    "a"
+   ],
+   [
+    "2a1. The agent names the record and the change that took it out of standing",
+    ", as [[UI-15]] gives",
+    "a"
+   ],
+   [
+    "4. The agent _finds what the proposal changes_",
+    ", as [[ADR-40 §Context]] gives",
+    "a"
+   ]
+  ],
+  "UC-72": [
+   [
+    "2a1. The agent names the record and the change that took it out of standing",
+    ", as [[UI-15]] gives",
+    "a"
+   ],
+   [
+    "3. The agent _drafts the successor in its category's form_",
+    ", as [[ADR-40 §Context]] gives",
+    "a"
+   ],
+   [
+    "4. The agent _finds what the proposal changes_",
+    ", as [[ADR-40 §Context]] gives",
+    "a"
+   ]
+  ],
+  "UC-73": [
+   [
+    "2. The agent shows the record keeper the proposal",
+    ", as [[UI-24]] gives,",
+    "a"
+   ],
+   [
+    "5. The recs files accept the proposal whole",
+    ", as [[ADR-50 §Decision]] gives",
+    "a"
+   ],
+   [
+    "5b1. The agent tells the record keeper each rule that refused it and what it found",
+    ", as [[UI-25]] gives",
+    "a"
+   ]
+  ],
+  "UC-75": [
+   [
+    "1. The agent sends the proposal, or the revision of an open proposal:",
+    "1. The agent sends the proposal, as [[IO-48]] and [[IO-45]] give, or the revision of an open proposal, as [[IO-52]] gives:",
+    "r"
+   ],
+   [
+    "2a2. The agent names the record and the change that took it out of standing",
+    ", as [[UI-15]] gives",
+    "a"
+   ],
+   [
+    "2b1. The agent tells the record keeper each rule that refused it and what it found",
+    ", as [[UI-25]] gives",
+    "a"
+   ]
+  ],
+  "UI-24": [
+   [
+    "the path of the file recs-db wrote with the proposal and each record's text",
+    ", as [[IO-46]] gives",
+    "a"
+   ]
+  ]
+ },
+ "uncited": [],
+ "counts": {
+  "dropped": 7,
+  "moves": 24
+ },
+ "moved_from": [
+  "ADR-65",
+  "ADR-66",
+  "DD-14",
+  "DD-15",
+  "DD-17",
+  "DD-18",
+  "DD-20",
+  "DD-21",
+  "F-19",
+  "IO-46",
+  "IO-50",
+  "IO-51",
+  "IO-53",
+  "UC-48",
+  "UC-70"
+ ],
+ "wrapped": [
+  [
+   "IO-49",
+   "    A reserved book is refused, as [[EX-12 §2]] says."
+  ],
+  [
+   "IO-49",
+   "    A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says."
+  ],
+  [
+   "IO-49",
+   "    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan]] says."
+  ],
+  [
+   "IO-49",
+   "    A loan lasts as long as [[?loan-period]] says."
+  ]
+ ]
+}

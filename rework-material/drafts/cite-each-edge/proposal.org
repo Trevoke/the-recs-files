@@ -1,0 +1,2080 @@
+#+TITLE: Cite each edge in the text of the record that holds it
+
+* ?adr-37 Run relate serve as the one writer of the records database
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-37
+:CITES: ADR-47 §Consequences from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-39 from Context; UL-41 from Context; UL-6 from Context
+:END:
+** Context
+Relate lets one connection open a store for writing, whether the second opener
+is another process or the same one, and the second fails at once with
+=storage locked=, as [[ADR-47 §Consequences]] gives. The record keeper may be a team, whose teammates and their
+agents read the records and send record changes from more than one machine.
+
+Three openers can hold the records database for writing. A process that opens
+it in-process, through the =relate= Python package, writes for itself alone,
+and others reach the records only through that process. =relate run=, which
+runs a Relate extension, opens the store itself and drives it over MCP on
+standard input and output, for the one extension it runs. =relate serve= opens
+the store in a process of its own and serves it over Bolt, MCP and HTTP to any
+client that reaches its address, behind one =--auth= credential; it runs in
+the foreground until a signal, and Relate ships nothing that starts or
+restarts it.
+** Decision
+We will run =relate serve --bolt= as the one writer of the records database.
+** Consequences
+Any client that reaches its address can read and write the records over Bolt,
+from any machine. Several clients can hold write transactions at once, and two
+transactions that write one node conflict: one fails with
+=Neo.TransientError.Transaction.Outdated= and must be retried, and a long
+transaction beside a steady stream of short ones keeps losing the conflict.
+Whatever starts =relate serve= must also restart it. A Relate extension cannot
+write beside it, since =relate run= is refused while a writing =relate serve=
+holds the store.
+
+* ?adr-38 Write the knowledge base in org
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-38
+:CITES: ADR-47 §Decision from Context
+:USES: UL-1 from Context; UL-23 from Context; UL-9 from Context
+:END:
+** Context
+The records, their projections and the knowledge base have been written in
+org, and the records move to the records database, as [[ADR-47 §Decision]] gives. The knowledge base holds
+what the project has established about its subject and its tools, each entry
+under a heading that says what it establishes, and is cited by that heading.
+Its entries are files in the repository.
+
+An entry carries the code that shows what it establishes and the output a run
+of that code produced, and the entries hold code in several languages: shell,
+Python, Elixir and Cypher. An entry's output is the output of its code only
+while the code is rerun whenever what it measures changes.
+
+Org has source blocks, each holding code in a named language; org-babel, in
+Emacs, runs a block in any language it is set up for and writes the result
+into the file under the block. An org file is plain text, which any editor
+opens. Markdown's fenced blocks hold code and output as text, and CommonMark
+defines no way to run one. A Jupyter notebook runs its cells and keeps each
+output with its cell, in a JSON file run by one kernel, and so in one
+language; an editor shows it as JSON.
+** Decision
+We will write the knowledge base in org, with an entry's code in source
+blocks.
+** Consequences
+An entry's code is run where it stands, in whichever of its languages, and its
+output is written beside it in the same file. Running it takes Emacs with
+org-babel; reading it takes any editor, and a reader without Emacs reruns the
+code by hand. Views that render only markdown show org less well, a cost we
+accept. Org ends a heading, a property, a table row and a keyword line at the
+end of the line, and breaks a link's target at a line break, so each is
+written on one line however long it runs.
+
+* ?adr-40 Ship the recs files as skills
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-40
+:CITES: ?adr-46 §Consequences from Consequences; ?adr-48 §Consequences from Consequences; ?adr-48 §Decision from Context; ADR-7 §Decision from Consequences
+:USES: UL-1 from Consequences; UL-1 from Context; UL-11 from Context; UL-25 from Consequences; UL-3 from Consequences; UL-3 from Context; UL-31 from Consequences; UL-31 from Decision; UL-35 from Consequences; UL-35 from Context; UL-39 from Consequences; UL-39 from Context; UL-41 from Consequences; UL-41 from Context; UL-6 from Consequences; UL-6 from Context
+:END:
+** Context
+The record keeper directs record changes in their own words and agrees to
+each before it stands, and may reword a draft, ask a question back, or
+decline. A record change needs judgement over prose: placing a record in its
+category by the placement tests, drafting it in its category's form, and
+finding every sentence it invalidates across the records. The write rules,
+held in the service, as [[?adr-48 §Decision]] gives, check a record change's form, not that judgement.
+
+The record keeper works through an LLM agent of their own, in the harness
+and on the model they run it with, beside instructions of their own: it
+reads and writes prose, follows instructions written as prose, runs
+recs-db's commands, and holds only what fits its context window, and what it
+does with one instruction varies from run to run.
+
+What the recs files do could ship as written guidance the record keeper
+reads and applies by hand, every placement, draft and search for invalidated
+sentences then theirs; as a program that sends a language model prompts
+fixed in its code, one step after another, which asks the record keeper what
+its steps ask, in their order, has no step for a reply its steps did not
+foresee, and changes only with a change to the program; or as skills,
+instructions in prose that the agent loads when the work needs them.
+** Decision
+We will ship what the recs files do as skills.
+** Consequences
+The record keeper directs and agrees in conversation, in their own words,
+and the agent places, drafts and finds the invalidated sentences that the
+record keeper reads before agreeing. The use cases name the record keeper as
+their primary actor, the agent for the work the skills instruct, and the
+recs files for what the write rules enforce and the reads they answer. We
+choose none of the harness, the model or the record keeper's own
+instructions, and what the agent does changes with each of them and with the
+skills' text, and is shown only by running it. The skills recommend, and
+only the write rules bind: the agent sends record changes, and asks for the
+records, through recs-db's commands, as [[?adr-46 §Consequences]] gives, and the write rules refuse what it
+sends that breaks them, whatever it read, as [[?adr-48 §Consequences]] gives. The skills recommend against a
+record change the record keeper has not asked for, and cannot prevent one; a
+record change the agent sends is the record keeper's. A misplaced record, or
+an invalidated sentence the agent missed, breaks no write rule, and only the
+record keeper, reading the change, can catch it, a risk we accept.
+
+A project's records can outgrow the agent's context window, so the skills
+have it read them in bounded reads, the ubiquitous language in two tiers
+among them. Each category's template ships in a skill's =assets/= and its
+examples in that skill's =references/=, loaded when needed. A word it coins
+or drifts to is one no one agreed to, and characters it is asked to draw at
+random repeat; [[ADR-7 §Decision]] answers
+the first, and the decision that the service draw each identifier's number
+the second. Each record change made through the skills takes a harness that
+runs an LLM agent, and the model's time, which we accept.
+
+* ?adr-41 Pass each version between the service and its clients as a string, to the nanosecond
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-41
+:CITES: ?adr-42 §Consequences from Context; ?adr-46 §Consequences from Context; ?adr-55 §Decision from Context
+:USES: UL-1 from Context; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision
+:END:
+** Context
+Each version is a time to the nanosecond, and two versions can differ in their
+last digit alone, as [[?adr-42 §Consequences]] gives. A version leaves the service in its answers, and comes back
+in a client's request, as the point of the records a read names. The service
+is written in Elixir, as [[?adr-55 §Decision]] gives, and any HTTP client, =curl= included, reaches it, as [[?adr-46 §Consequences]] gives.
+Elixir's =DateTime= and Python's =datetime= each keep six digits of a
+second, and an HTTP request and its answer carry text. Relate's =toString()=
+on a datetime drops the trailing zeros of its fraction.
+
+A version could be cut to microseconds, which Elixir and Python both hold as a
+time, and which makes versions that differ below a microsecond equal; or kept
+to the nanosecond and passed as a string, which every client carries whole
+and neither Elixir nor Python reads as a time.
+** Decision
+We will keep each version to the nanosecond, and pass it between the service
+and its clients as a string.
+** Consequences
+A version goes out to a client and back to the service with every digit, and
+versions that differ below a microsecond stay apart. A client that reads a
+version as an Elixir =DateTime= or a Python =datetime= loses its last three
+digits, so a client compares versions as strings of one spelling. Relate gives
+one version more than one spelling, so the service gives every version it
+returns one spelling, and compares versions as datetimes in Cypher, not as
+strings.
+
+* ?adr-42 Take each record change's version from Relate's clock, through one clock node
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-42
+:CITES: ?adr-37 §Consequences from Context; ?adr-50 §Consequences from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision; UL-39 from Context; UL-39 from Decision
+:END:
+** Context
+Each record change needs a version no earlier change has, and the versions
+order the changes, as [[?adr-50 §Consequences]] gives. Relate numbers each committed write =relate:<n>=; the
+number has gaps, only a committed write returns it, so a change cannot carry
+its own, no procedure reads it, and a copied store carries on its source's
+sequence, so one number names a different commit in each copy. Relate's
+=datetime.statement()= reads the host's wall clock, one instant pinned when
+the statement starts, to the nanosecond. A wall clock can step back, and two
+transactions can commit in the other order from the one their statements
+started in. Two transactions that write one node conflict, and one must be
+retried, as [[?adr-37 §Consequences]] gives.
+
+A version could be the commit number, which a change cannot write into its own
+records; the wall clock read alone, which can go back and need not follow
+commit order; or the wall clock read through one node that holds the last
+version, which every change reads and sets.
+** Decision
+We will take each record change's version from =datetime.statement()= in the
+change's own transaction, through one clock node that holds the last version:
+the change takes the clock's reading, or the last version plus one nanosecond
+where the reading has not passed it, and sets the clock node to it.
+** Consequences
+Each version is a UTC time to the nanosecond, and two versions can differ in
+their last digit alone. Versions strictly increase even when the wall clock
+steps back; while it is behind, each version is one nanosecond past the last.
+Every change writes the clock node, so two changes written at once conflict,
+and version order follows commit order. A point of the records reads as a date
+and a time of day. A copy of the store carries the clock node, and its
+versions go on from the last. A version is as close to the time its change was
+made as the host's clock is to the time, which we accept.
+
+* ?adr-43 Manage concurrent access to the records through a service we ship
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-43
+:CITES: ?adr-37 §Decision, §Consequences from Context; ADR-47 §Decision from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-39 from Consequences; UL-39 from Context; UL-39 from Decision; UL-41 from Context; UL-6 from Context
+:END:
+** Context
+The record keeper may be a team: teammates and their agents read the one graph
+of the records, as [[ADR-47 §Decision]] gives, and propose record changes to it at the same time, and a record
+change can write several records and status changes at once. =relate serve= is
+the one writer of the records database, and two transactions that write one
+node conflict, one failing and having to be retried, as [[?adr-37 §Decision, §Consequences]] gives. A long transaction beside
+a steady stream of short writes kept losing the conflict, and committed only
+once they stopped, 31 seconds in the longest run.
+
+Each client of =relate serve= could send its own record changes, each as a
+transaction, and retry its own conflicts; a long record change then retries
+for as long as short ones keep committing, and every client carries its own
+retry. A service in front of =relate serve= as its only client receives every
+record change, and decides the order between those sent at the same time.
+** Decision
+We will put a service, shipped with the recs files, in front of the writing
+=relate serve= as its only client, and have it apply each record change,
+however many records it writes, as one transaction.
+** Consequences
+A record change is written whole or not at all. Conflicts between record
+changes sent at the same time are the service's to manage, and no client
+retries. A record change is checked against the records as they stand when the
+service applies it. Every record change a client sends passes through the
+service.
+
+The service answers the reads its clients send it. A read writes nothing and
+conflicts with nothing, so a project may read the records by other means, a
+read-only follower of the store for one; writing them by other means is the
+project's own affair.
+
+The service is one more process to run, and no client changes the records
+while it is down, a cost we accept for one service a team shares. Every project that
+adopts the recs files runs the service.
+
+* ?adr-46 Serve the records service over HTTP
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-46
+:CITES: ?adr-43 §Decision from Context
+:USES: UL-41 from Consequences; UL-41 from Context
+:END:
+** Context
+recs-db runs on each teammate's machine and finds the service at an address it
+is configured with, and a team shares one service, as [[?adr-43 §Decision]] gives. The skills name recs-db's
+commands, and an agent runs them.
+
+The service could take requests over HTTP, which any HTTP client sends from
+any machine that reaches it; over MCP, whose tools an agent's harness calls
+itself, with no recs-db between; or over Bolt, which carries Cypher
+statements, as =relate serve= does.
+** Decision
+We will serve the service's requests over HTTP.
+** Consequences
+recs-db is an HTTP client of the service, and any HTTP client, =curl=
+included, reaches the service from any machine that reaches its address.
+Nothing but the network fences it, since the service has no authentication or
+TLS for now, a risk we accept while it is reached only from inside the
+network. An agent reaches the service through recs-db's commands, and an MCP
+surface would be one more to add.
+
+* ?adr-48 Hold the write rules in the records service
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-48
+:CITES: ?adr-37 §Consequences from Context; ?adr-43 §Consequences from Context
+:USES: UL-1 from Context; UL-25 from Context; UL-26 from Context; UL-3 from Context; UL-39 from Consequences; UL-39 from Context; UL-39 from Decision; UL-9 from Context
+:END:
+** Context
+The write rules are what every record change must meet: that an identifier has
+its category's form and is unique, that a citation names a record, and
+sections of it, that exist, that a status moves only as the statuses allow,
+and the like. Record changes come from each teammate's recs-db, at whatever
+version that teammate installed, and may be sent by hand.
+
+A rule could run in each client, where each teammate's copy applies the rule
+its version holds and a change sent by hand meets none; in a Relate extension,
+which cannot write beside the writing =relate serve=, as [[?adr-37 §Consequences]] gives; or in the service, which
+every record change sent to it passes through, as [[?adr-43 §Consequences]] gives.
+** Decision
+We will hold the write rules in the service, and run them on every record
+change it applies.
+** Consequences
+Every record change the service applies meets the same write rules, whatever
+client sent it, a change sent by hand included. A project that writes the
+records by other means meets none of them, which is its own affair. recs-db holds no rule of its own, so a rule changes
+in the service alone, and no teammate's recs-db is updated for it. A record
+change is checked only by sending it to the service, so even a dry run
+of one needs the service running, a cost we accept.
+
+* ?adr-50 Write each record change to the records database under a version of its own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-50
+:CITES: ?adr-43 §Decision from Context; ?adr-63 §Consequences from Context; ADR-47 §Consequences from Context; ADR-65 §Decision from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-20 from Consequences; UL-35 from Context; UL-38 from Consequences; UL-38 from Decision; UL-39 from Consequences; UL-39 from Context; UL-39 from Decision; UL-40 from Consequences; UL-7 from Context
+:END:
+** Context
+Each record change was once written as one commit that held nothing else, so
+every change to the truth had a single point in time, found in the history
+by its commit. The records are now in the records database, which no git
+history shows, as [[ADR-47 §Consequences]] gives, and the service applies each record change, however many
+records it writes, as one transaction, as [[?adr-43 §Decision]] gives. A record change writes one or more
+records and the status changes it makes, often with successors to the
+records that hold the sentences it invalidates, as [[?adr-63 §Consequences]] gives. Each record carries the time
+it was written, and each status change the time it was made, as [[ADR-65 §Decision]] gives. Relate pins one
+instant for each statement, so two statements of one transaction read two
+instants.
+
+Each record and status change could carry the instant its own statement
+read, so that one change carries several times and nothing groups them; a
+change node could be written with each change, numbered and linked to all it
+wrote; or every record and status change of one change could carry one time,
+the same for all of them.
+** Decision
+We will write each record change under one version of its own, carried as the
+time of every record it writes and of every status change it makes.
+** Consequences
+No two record changes share a version, and the versions order the changes, so
+each change needs a version no earlier change has. A change is everything
+recorded at its version, and is found by it; the records before it are those
+recorded before its version, and after it, those recorded at it or before. The
+version of the latest change is the version of the records, and the point of
+the records a read names is a version. No change node is kept, so a change
+carries nothing of its own beyond its version, and who sent it is recorded
+nowhere, which we accept.
+
+Records and proposals are numbered beside the versions, each from a sequence
+of its own. People name a change by the proposal it made, revised, agreed to
+or abandoned, as they name a pull request, and a proposal's title and its
+reasons for retiring are what the records say of why.
+
+* ?adr-51 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-51
+:CITES: ?adr-63 §Decision from Context; ADR-47 §Decision from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; UL-22 from Context; UL-23 from Consequences; UL-23 from Context; UL-23 from Decision; UL-25 from Consequences; UL-25 from Context; UL-27 from Consequences; UL-29 from Consequences; UL-3 from Decision; UL-46; UL-7 from Context
+:END:
+** Context
+The ubiquitous language was once kept as one file of terms without
+identifiers. A redefinition changes what a term means, and every sentence
+that uses the term reads differently after it. Every change to an accepted
+record is a new record that supersedes it, as [[?adr-63 §Decision]] gives, and a term without an identifier
+could not be superseded. A term is defined within one bounded context, and
+one word can name a different concept in each. A term's bounded context was
+held only by the projection heading the term was listed under, which the
+records database does not keep, as [[ADR-47 §Decision]] gives.
+
+A bounded context could be a ubiquitous language record, as a term is; a
+property on each term, naming it; or a record of its own kind, to which each
+term is linked by an edge.
+** Decision
+We will keep each term as a ubiquitous language record, and each bounded
+context as a record of its own kind, prefix BC, and link each term to its
+bounded context by an edge. The ubiquitous language projection lists the
+terms grouped under their bounded contexts.
+** Consequences
+A redefinition supersedes the term's record like any other record, with no
+exception, and so does a rename. A term is cited by its record name. A
+bounded context has an identifier, a title and a definition of its own, and
+is superseded like any other record. A term's bounded context is read by
+following its edge, and a term that moves to another bounded context is
+superseded by one linked to that one. The terms written before this decision
+have no edge, and the projection cannot group them until they are linked.
+
+* ?adr-55 Write the records service in Elixir
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-55
+:CITES: ?adr-43 §Decision from Context
+:USES: UL-1 from Context; UL-39 from Context; UL-6 from Context
+:END:
+** Context
+The service is the only client of the writing =relate serve=, as [[?adr-43 §Decision]] gives, and answers the
+reads its clients send it: it applies record changes from several clients, each as one transaction,
+while it answers reads beside them, and it starts and restarts =relate serve=
+where it runs it. It embeds the records' text with the model its release pins,
+runs on Linux first and macOS second, and ships, as recs-db does, as a single
+binary per platform with nothing else installed to run it.
+
+Concurrency and parallelism are tricky to get right. It is the record keeper's
+view that Erlang and Elixir build in patterns and tooling that make them close
+to trivial: processes that share nothing and pass messages, supervisors that
+restart a failed process, and the GenServer.
+
+This project's recs-db so far is Python, reading an embedded store through the
+=relate= Python package, and the embedding models were measured in PyTorch.
+Python reaches =relate serve= through the Neo4j Python driver, which refuses
+the default Bolt greeting of =relate serve= unless =RELATE_IDENTITY= is set.
+Elixir, on OTP, reaches =relate serve= over Bolt through boltx 0.0.6, and runs
+an embedding model through Bumblebee with Nx on EXLA, or through Ortex.
+** Decision
+We will write the service in Elixir, on OTP.
+** Consequences
+The service starts =relate serve= under a supervisor, which restarts it when
+it exits. Whoever changes the service works in Elixir. Every host that runs
+the service runs the Erlang runtime, which a release can carry with it. The
+service reaches Relate through boltx, a library at version 0.0.6, a risk we
+accept. The embedding model runs in the service's own process through
+Bumblebee with Nx on EXLA, which compiles its native code with g++ on first
+install and runs natively on Linux and macOS only, so the service does not run
+on Windows, which we accept for now.
+
+* ?adr-56 Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-56
+:CITES: ADR-65 §Consequences from Consequences
+:USES: UL-1 from Context; UL-1 from Decision; UL-10 from Consequences; UL-17 from Consequences; UL-19 from Consequences; UL-20 from Consequences; UL-20 from Context; UL-22 from Consequences; UL-22 from Context; UL-22 from Decision; UL-33 from Consequences; UL-36 from Consequences; UL-37 from Consequences; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision; UL-39 from Context; UL-40 from Consequences; UL-40 from Context; UL-40 from Decision; UL-43; UL-46; UL-6 from Context
+:END:
+** Context
+A proposal is one or more record changes submitted together for the record
+keeper's agreement, and agreeing to it accepts it whole. The records
+database held nothing that grouped the records of one proposal but the version
+they were proposed at, and an acceptance or an abandonment named any set of
+records, so it could take part of one proposal, or parts of two. A
+retirement proposes no new record, and was written at once, so it could not
+wait for the record keeper's agreement. The record keepers are a team, and
+two of them can have proposals open at once.
+
+A retirement could wait as a pending status change on the record it retires;
+as a record of its own that, once accepted, retires the record it names; or
+a proposal could be a node of its own, with an edge to each record it
+proposes and an edge, carrying the reason, to each accepted record it would
+retire.
+** Decision
+We will hold each proposal as a node, with an edge to each record it
+proposes and an edge, carrying the reason, to each accepted record it would
+retire, and agree to it or abandon it whole, under one version.
+** Consequences
+At an agreement's version the proposal is Accepted, every record it proposes
+is accepted, every record those supersede is superseded, and every record it
+retires is retired. Abandoning a proposal marks it Abandoned and every
+record it proposes abandoned, and leaves each record it would retire
+standing. A retirement takes effect only when its proposal is agreed to;
+until then the record stands, and no read of the standing records changes. A
+proposal's Accepted and Abandoned are its own, in the proposal context,
+beside a record's.
+
+Proposals are independent: each proposed record belongs to one proposal, and,
+leaving out each edge from a record to a record it supersedes, a proposal's
+records have edges only to standing records and one another, so abandoning or
+revising one proposal never touches a record another needs. A
+change that needs another proposal's proposed record is a proposal that
+holds that record itself. Two open proposals may act on one accepted record;
+the first agreed to wins, and the other is refused at its agreement. A
+revision replaces a proposed record whole and keeps no earlier wording, and
+a record it removes from the proposal is abandoned.
+
+An Accepted or Abandoned proposal keeps its edges and its reasons, so which
+proposal accepted a record, and when, stays readable. Proposals are read
+only as they are now: a read of proposals as of an earlier point is refused,
+since a revision has replaced their wording and, as [[ADR-65 §Consequences]] gives, no decision rests on them.
+Each proposal is one more node, and each of its moves one more write rule,
+which we accept.
+
+* ?adr-58 Number each kind of record, and proposals, from a sequence of its own that the service draws
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-58
+:CITES: ?adr-43 §Decision from Context; ?adr-56 §Decision from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-23 from Consequences; UL-25 from Consequences; UL-25 from Context; UL-25 from Decision; UL-3 from Consequences; UL-3 from Context; UL-3 from Decision; UL-33 from Consequences; UL-38 from Consequences; UL-39 from Consequences; UL-39 from Context; UL-40 from Consequences; UL-40 from Context; UL-40 from Decision; UL-44; UL-46; UL-6 from Context; UL-7 from Consequences
+:END:
+** Context
+The identifier of the record this one replaces, a category's prefix, the
+date a record was drafted and four random characters, answered records
+drafted apart: two branches drafting at once took the same next number,
+which only someone who sees every record of a category can know. Records are
+now written only through the service, the one writer, which applies each
+record change in turn, as [[?adr-43 §Decision]] gives. A proposal is now a node of its own, as [[?adr-56 §Decision]] gives, and needs an
+identifier. Record keepers talk about records and proposals, and type their
+identifiers, as people talk about a pull request by its number; a dated
+identifier runs to sixteen characters or more.
+
+An identifier could stay dated and random, a proposal taking the same form;
+one sequence could number every record and proposal together; or each
+category, and the proposals, could have a sequence of its own, from which
+the service draws the next number.
+** Decision
+We will identify each record by its category's prefix and the next number of
+that category's own sequence, and each proposal by the prefix TRF and the
+next number of the proposals' sequence, the service drawing each number when
+it writes the record or the proposal, and never drawing it again.
+** Consequences
+An identifier is short to say and to type: UC-1, BR-12, TRF-13. Only the
+service knows the next number, so a draft cannot know its records' numbers:
+it names each new record by a handle of its own, which the service replaces,
+in the records' text and edges, with the number it draws. A successor of
+another category takes its own category's next number. A projection in
+identifier order lists its records in the order they were proposed.
+
+A refused change draws no number, and an abandoned record keeps its number,
+so a sequence has a gap for each abandoned record. The identifier no longer
+says when a record was drafted; its version does. A copy of the store carries
+its sequences on, so two copies written apart draw the same numbers, as they
+already carry one clock on, which we accept. The identifier keeps Nygard's
+sequential numbering, and his rule that an identity is never reused.
+
+* ?adr-59 Send each record change as its smallest unique representation
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-59
+:CITES: ?adr-40 §Consequences from Context; ?adr-56 §Decision from Context
+:USES: UL-1 from Context; UL-20 from Consequences; UL-20 from Context; UL-25 from Consequences; UL-25 from Context; UL-31 from Consequences; UL-35 from Consequences; UL-38 from Consequences; UL-39 from Consequences; UL-39 from Context; UL-39 from Decision; UL-40 from Consequences; UL-40 from Context; UL-41 from Consequences; UL-41 from Context; UL-43; UL-6 from Consequences; UL-6 from Context
+:END:
+** Context
+The record keeper works through an LLM agent, which holds only what fits its
+context window, and every word it reads or writes takes the model's time, as [[?adr-40 §Consequences]] gives. A
+proposal's text runs long: the 28 records of one accepted proposal ran to
+2,769 lines as sent to the service. A record change that carries a
+proposal's whole text passes it through the agent's context window each time
+it is sent, and a revision that resends the whole proposal passes it through
+once more, though it changes one record. recs-db runs where the agent runs,
+and sends the service every record change.
+
+recs-db could send each record change with the whole text of the proposal it
+acts on, the service working out what changed; or it could send the smallest
+representation that tells that change apart from every other: for a
+revision, the records replaced or added, each retirement added or reworded,
+and each record or retirement removed, named; for a retirement, the record's
+identifier and the reason; for an agreement or an abandonment, the
+proposal's identifier, as [[?adr-56 §Decision]] gives.
+** Decision
+We will have recs-db send each record change to the service as the smallest
+unique representation of that change.
+** Consequences
+No record change sends what the service already holds: a revision sends only
+what it changes, the retirement of one record is its identifier and its
+reason, and an agreement or an abandonment is the proposal's identifier.
+What need pass through the agent is identifiers, titles, versions and
+refusals, so a proposal's text need not pass through it once it is drafted.
+Each feature of recs-db and the skills is built under this constraint, how a
+proposal reaches recs-db and how the record keeper reads a proposal at
+review among them.
+
+The service tells each representation from every other, and refuses one it
+cannot read as a whole change, so each kind of record change has a
+representation of its own to keep, a cost we accept. The agent still reads
+the records it needs to find what a proposal invalidates, which no
+representation spares it. This decision rests on the record keeper working
+through an LLM agent; without one, there would be no tokens to save.
+
+* ?adr-62 Move each edge that says what a record rests on to the successor of the record it names, in place
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-62
+:CITES: ?adr-56 §Decision from Decision; ?adr-63 §Decision from Context; ADR-61 §Decision from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-10 from Consequences; UL-10 from Context; UL-10 from Decision; UL-15 from Context; UL-15 from Decision; UL-19 from Consequences; UL-19 from Context; UL-19 from Decision; UL-20 from Consequences; UL-22 from Context; UL-22 from Decision; UL-26 from Consequences; UL-26 from Decision; UL-3 from Consequences; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision; UL-40 from Consequences; UL-40 from Decision; UL-41 from Consequences; UL-46 from Consequences; UL-46 from Context; UL-46 from Decision; UL-6 from Consequences; UL-7 from Consequences; UL-7 from Context; UL-7 from Decision; UL-8 from Consequences; UL-8 from Decision; UL-9 from Context; UL-9 from Decision
+:END:
+** Context
+Every change to what an accepted record says supersedes it, as [[?adr-63 §Decision]] gives. A record with an
+edge to a superseded record took a successor of its own, if only to point
+that edge at the record that replaced it: one changed sentence of one
+decision superseded 29 records, 28 of them only for an edge. A record rests
+on what the records it cites, uses, calls or imports say, and a term on the
+bounded context it belongs to; each citation in a record's text is
+one of its edges, written where the text cites it, as [[ADR-61 §Decision]] gives. The records are read as they stand far more often
+than as they stood at an earlier version.
+
+An edge could keep naming the record it was written to, the record that
+holds it taking a successor; it could name the record and every successor
+after it, and find the one that stands each time it is read; or it could be
+moved, in place, to the successor.
+** Decision
+When a proposal that supersedes a record with one successor is accepted, we
+will move each cites, uses, calls and imports edge of a standing record that
+names it, and each edge from a standing term to it as the term's bounded
+context, to that successor and the sections of it that carry what the record
+rests on, as the proposal holds them, and rewrite the record's text where
+it cites that edge, in place, at the version that accepts the proposal. That version records where
+each edge it moves pointed before, and the text it rewrites, as it stood. A
+supersede edge, a proposal's edges, as [[?adr-56 §Decision]] gives them, and the edges of a withdrawn record or
+of a record of an open proposal are never moved.
+** Consequences
+An edge names what stands, and a read of the standing records follows it
+with no calculation; a read as of an earlier version looks up each move of
+an edge made after it, and only such a read pays for it. A record's text
+names what its edges name, as of any version. A withdrawn record's edges are
+as they were at the version that withdrew it.
+
+A record with an edge to a record that a proposal supersedes with two or
+more successors, or with a successor of a category the record's category
+does not point to, or with a successor none of whose sections carries what
+the record rests on, takes a successor in that proposal, with the edges the
+record keeper or their agent says it has: none, one or several. A record
+with an edge to a record a proposal retires takes a successor without that
+edge. A record whose edges only move takes no successor.
+
+A proposal holds each edge it moves, with the successor and sections the
+agent found for it, so the record keeper reads each move of an edge before
+it stands, and a proposal that lacks one is refused at its validation.
+
+A record of an open proposal keeps each edge it was written with, and
+agreeing to the proposal is refused while one names a record that no longer
+stands; the proposal is revised against the successor.
+
+* ?adr-63 Every change to what an accepted record says supersedes it
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-63
+:CITES: ADR-47 §Decision, §Consequences from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-17 from Context; UL-22 from Consequences; UL-22 from Context; UL-22 from Decision; UL-24 from Consequences; UL-24 from Context; UL-25 from Consequences; UL-27 from Context; UL-27 from Decision; UL-35 from Consequences; UL-39 from Consequences; UL-46 from Consequences; UL-6 from Context; UL-7 from Consequences; UL-7 from Context; UL-9 from Context
+:END:
+** Context
+An accepted record's text is what the record keeper agreed to, and records,
+code and plans cite it. The record this one replaces let an accepted record
+be edited in place as a clarification, where the record keeper decided that
+its intent was kept, and the earlier wording stayed in the git history of
+the record's file. The records are now in the records database, which no git
+history shows, and Relate keeps no history of a store, as [[ADR-47 §Decision, §Consequences]] gives, so an edit in place
+leaves no earlier wording anywhere. Some changes only bring an accepted
+record's wording, or its title, closer to its intent. Nygard's records are
+never edited; a superseded one stays, and points at its successor. A
+proposed record is a decision still being shaped, and no decision rests on
+it.
+
+An accepted record could still be edited in place where its intent is kept,
+its earlier wording then lost; or every change to it could be a new record
+that supersedes it, the old one kept beside it.
+** Decision
+We will make every change to what an accepted record says, its title and
+its wording included, as a new record that supersedes it, and never edit
+what an accepted record says in place.
+** Consequences
+An accepted record's status, and where its edges point, wherever its
+text cites them too, are the only things about it that change once it is
+written. Every accepted record the project has had stays readable, beside
+what replaced it.
+
+There is no clarification. A change to an accepted record's wording alone, a
+typo included, takes a new identifier, a cost we accept. An invalidated
+sentence held in an accepted record is replaced by a successor of that
+record, so one record change can supersede many records.
+
+* ?adr-64 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-64
+:CITES: ?adr-42 §Decision from Consequences; ?adr-42 §Decision from Context; ?adr-51 §Decision, §Consequences from Decision; ?adr-56 §Decision from Context; ?adr-58 §Decision from Context; ?adr-63 §Decision from Consequences; ?adr-63 §Decision from Context; ADR-61 §Decision from Decision; ADR-65 §Consequences from Consequences
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-13 from Consequences; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; UL-19 from Consequences; UL-20 from Consequences; UL-20 from Context; UL-20 from Decision; UL-22 from Consequences; UL-22 from Context; UL-23 from Consequences; UL-23 from Context; UL-25 from Consequences; UL-25 from Context; UL-25 from Decision; UL-29 from Consequences; UL-29 from Context; UL-29 from Decision; UL-3 from Consequences; UL-31 from Decision; UL-33 from Decision; UL-35 from Decision; UL-38 from Consequences; UL-38 from Context; UL-38 from Decision; UL-39 from Decision; UL-40 from Consequences; UL-40 from Context; UL-40 from Decision; UL-41 from Decision; UL-43; UL-46; UL-6 from Consequences; UL-7 from Context; UL-9 from Consequences
+:END:
+** Context
+Measured on 2026-12-01, the records database held 121 records, each
+identified by the date it was drafted and four random characters, and no proposal node of [[?adr-56 §Decision]]. Each of 82 groups of records proposed at one version had been
+accepted whole at one later version, and one record had been retired directly,
+its reason on its status change. Old identifiers stood in the text of 36
+records, in 54 parts of 24 records and in the fields of 3; edges join nodes,
+and carry none. No term had an edge to its bounded context: the projection
+the records were kept in before grouped the terms under their bounded
+contexts, and the records database kept no grouping. Each citation in a
+record's text held the record name it was written with. Every change to what an accepted record says supersedes it, as [[?adr-63 §Decision]] gives, and every version comes through the clock node, as [[?adr-42 §Decision]] gives.
+
+The dated identifiers could be kept beside the new ones of [[?adr-58 §Decision]], each record keeping
+the identifier it was written with; every record could be superseded by a
+successor carrying its new identifier, which doubles the store; or one
+migration could renumber every record where it stands and write each past
+proposal as a node at the versions it was made and agreed to at.
+
+Measured on 2026-12-03, 834 citations, uses, calls, imports and belongings
+joined standing records. 55 joined a record to a category its category does
+not point to: 43 from records of the categories still drafted, and 12 from
+features and user workflows. Seven groups of records cited one another in a
+loop, one of them two user workflows. A record holding such a citation could
+take a successor, and with it every record that cites it, which supersedes
+most of the standing records again; or the migration could bring each
+citation into the categories each category points to where it stands, as it
+renumbers.
+** Decision
+We will run one migration that writes a proposal node for each past
+proposal, and one for the direct retirement, at their original versions and
+outside the clock node, renumbers every record in place, replacing each old
+identifier in the records' text and fields with its new one, rewrites each
+citation in the records' text as an edge in double brackets that holds no
+record name, as [[ADR-61 §Decision]] decides, gives each standing term in place an edge to the bounded context that projection grouped it
+under, as [[?adr-51 §Decision, §Consequences]] decides, gives the six terms written since their edges, as the record keeper placed
+them: Proposal and Invalidated sentence to the proposal context, and Record
+change, Agent, Abandoned (a record's) and Recs files to Record management,
+and brings each standing record's citations, uses, calls, imports and
+belongings into the categories its category points to, with no loop, in
+place: one the categories forbid is written the other way, from the record
+they let cite, where it means the same written that way, and dropped where it
+does not, each with the sentence of the record's text that names it. A
+feature's and a user workflow's are left as they are.
+** Consequences
+The migration departs from two decisions, [[?adr-63 §Decision]] and [[?adr-42 §Decision]], once. It changes accepted records
+without superseding them, when it renumbers them, when it rewrites their
+citations as edges in double brackets, when it gives each term
+an edge to its bounded context, and when it writes a citation the other way or drops
+it; and it writes versions that do not come through the clock node. After it, every change to what an accepted record says supersedes
+it and every version comes through the clock node, as before, and the migration is no
+precedent for either.
+
+Proposals are numbered TRF-1 onwards in the order of their versions, and
+records within each category in the order of their old identifiers, so each
+projection keeps its order; superseded and retired records are numbered too.
+No status change of a record is written, and the clock node stays where it
+was. Read as of a point before the migration, as [[ADR-65 §Consequences]] gives, a record shows its new
+identifier and its repointed text; its old identifier stays findable, and
+its text as it held the old identifiers and record names is not kept, which
+we accept. The
+pairs of old and new identifiers are written to a file, so that a sweep
+outside the records reads them without the service. Each citation written
+the other way or dropped, and each sentence that changes with it, is listed
+record by record in an edit list the migration reads, as it reads the
+titles of the past proposals. A feature or a user workflow keeps citations
+the categories forbid until records of other categories replace it. Citations of old
+identifiers outside the records are left to sweeps, at the record keeper's
+direction.
+
+* ?br-24 A proposed record belongs to one proposal
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-24
+:CITES: UI-25 from 2
+:USES: UL-15; UL-17; UL-40
+:END:
+Rule: Each proposed record is proposed by one proposal only.
+
+1. The one where Ola proposes her own record
+Given no record "Quote" exists
+When Ola proposes the term "Quote" in her proposal
+Then "Quote" is proposed by Ola's proposal
+
+2. The one where Ola adds Mara's proposed record
+Given Mara's open proposal proposes the term "Quote"
+When Ola revises her own proposal to add "Quote"
+Then the recs files refuse the revision, naming Mara's proposal, as [[UI-25]] gives
+
+* ?br-25 A proposal is accepted or abandoned once
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-25
+:CITES: UI-17 from 2; UI-17 from 3; UI-25 from 4
+:USES: UL-36; UL-37; UL-39; UL-40
+:END:
+Rule: A proposal takes one status, Accepted or Abandoned, and keeps it.
+
+1. The one where an open proposal is agreed to
+Given Ola's proposal "Serve the records service over MCP" is open
+When Ola agrees to it
+Then the proposal is Accepted
+
+2. The one where an accepted proposal is abandoned
+Given Ola's proposal "Serve the records service over MCP" is Accepted
+When Mara abandons it
+Then the recs files refuse, naming the change that accepted it, as [[UI-17]] gives
+
+3. The one where an abandoned proposal is agreed to
+Given Ola's proposal "Serve the records service over MCP" is Abandoned
+When Mara agrees to it
+Then the recs files refuse, naming the change that abandoned it, as [[UI-17]] gives
+
+4. The one where an accepted proposal is revised
+Given Ola's proposal "Serve the records service over MCP" is Accepted
+When Mara revises it
+Then the recs files refuse the revision, as [[UI-25]] gives
+
+* ?br-26 A proposal's records rest only on standing records and on one another
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-26
+:CITES: UI-25 from 2; UI-25 from 3; UI-25 from 7
+:USES: UL-10; UL-15; UL-19; UL-20; UL-40; UL-46; UL-7; UL-9
+:END:
+Rule: Leaving out each edge from a record to a record it supersedes, a record of a proposal has edges only to standing records and records of its own proposal.
+
+1. The one where the cited record stands
+Given the business rule "Only standing records count in a decision" stands
+When Mara proposes a use case whose step 3 cites it
+Then the recs files propose it
+
+2. The one where the cited record is in another proposal
+Given Ola's open proposal proposes the business rule "A quote expires after thirty days"
+When Mara proposes a use case whose step 3 cites it
+Then the recs files refuse the proposal, naming Ola's proposal, as [[UI-25]] gives
+
+3. The one where the cited record was superseded before Mara proposed
+Given "Only standing records count in a decision" is superseded by "Only accepted records count in a decision"
+When Mara proposes a use case whose step 3 cites "Only standing records count in a decision"
+Then the recs files refuse the proposal, naming "Only accepted records count in a decision", as [[UI-25]] gives
+
+4. The one where Ola's successor is agreed to before Mara's use case
+Given Mara's open proposal holds a use case whose step 3 cites "Only standing records count in a decision"
+  And Ola's proposal of its successor "Only accepted records count in a decision" has since been agreed to
+When Mara agrees to her proposal
+Then the recs files refuse to accept it, naming the citation at step 3 and "Only accepted records count in a decision"
+
+5. The one where a term Mara's use case uses is superseded first
+Given Mara's open proposal holds a use case whose step 2 uses the term "Proposal"
+  And Ola's successor to "Proposal" has since been accepted
+When Mara agrees to her proposal
+Then the recs files refuse to accept it, naming the use of "Proposal" at step 2 and Ola's successor
+
+6. The one where the cited record is retired first
+Given Mara's open proposal holds a use case whose step 3 cites "Only standing records count in a decision"
+  And Ola's proposal to retire that rule, because "Every decision rests on the standing records by their definition", has since been agreed to
+When Mara agrees to her proposal
+Then the recs files refuse to accept it, naming the citation at step 3 and the reason the rule was retired
+
+7. The one where the called use case is in another proposal
+Given Ola's open proposal proposes the use case "Pay a fine"
+When Mara proposes a use case whose step 3 calls it
+Then the recs files refuse the proposal, naming Ola's proposal, as [[UI-25]] gives
+
+* ?br-29 A successor replaces only a standing record
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-29
+:CITES: UI-15 from 2; UI-15 from 3; UI-15 from 5; UI-25 from 4
+:USES: UL-10; UL-17; UL-19; UL-20; UL-40; UL-43; UL-7
+:END:
+Rule: Only a standing record is superseded.
+
+1. The one where the record stands
+Given the architectural decision "Serve the records service over HTTP" stands
+  And Ola has proposed a successor to it
+When Ola agrees to her proposal
+Then "Serve the records service over HTTP" is superseded
+
+2. The one where Mara's successor is accepted first
+Given "Serve the records service over HTTP" is superseded by Mara's successor
+When Ola proposes her own successor to it
+Then the recs files refuse the proposal, naming Mara's successor, as [[UI-15]] gives
+
+3. The one where Mara's successor is accepted before Ola agrees
+Given Ola has proposed a successor to "Serve the records service over HTTP"
+  And Mara's successor to it has since been accepted
+When Ola agrees to her proposal
+Then the recs files refuse to accept it, naming Mara's successor, as [[UI-15]] gives
+
+4. The one where the record is only proposed
+Given the architectural decision "Serve the records service over MCP" is proposed
+When Ola proposes a successor to it
+Then the recs files refuse the proposal, as [[UI-25]] gives
+
+5. The one where Mara's retirement is agreed to before Ola agrees
+Given Ola has proposed a successor to "Serve the records service over HTTP"
+  And Mara's proposal to retire it has since been agreed to
+When Ola agrees to her proposal
+Then the recs files refuse to accept it, naming Mara's retirement and its reason, as [[UI-15]] gives
+
+* ?br-31 No citation joins a missing record or section
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-31
+:CITES: UI-25 from 2; UI-25 from 3; UI-25 from 4
+:USES: UL-1; UL-26; UL-9
+:END:
+Rule: A citation joins only sections and records that exist.
+
+1. The one where the cited step exists
+Given the user workflow "Rename a term" has steps 1 to 6
+When Ola proposes a UI record that cites its step 5
+Then the recs files propose it
+
+2. The one where the cited step does not exist
+Given the user workflow "Rename a term" has steps 1 to 6
+When Ola proposes a UI record that cites its step 7
+Then the recs files refuse the proposal, naming step 7, as [[UI-25]] gives
+
+3. The one where the cited record was never written
+Given no record BR-20261202-zz9q exists
+When Ola proposes a use case that cites BR-20261202-zz9q
+Then the recs files refuse the proposal, naming BR-20261202-zz9q, as [[UI-25]] gives
+
+4. The one where the citing step does not exist
+Given Ola's use case has steps 1 to 5
+When Ola proposes it with a citation from its step 7
+Then the recs files refuse the proposal, naming step 7, as [[UI-25]] gives
+
+* ?br-33 Only a proposed or an accepted record changes status
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-33
+:CITES: UI-25 from 2; UI-25 from 4
+:USES: UL-17; UL-19; UL-20; UL-22; UL-33
+:END:
+Rule: A record's status moves from Proposed to Accepted or Abandoned, and from Accepted to Superseded or Retired.
+
+1. The one where a proposed record is accepted
+Given the architectural decision "Serve the records service over MCP" is Proposed
+When Ola accepts it
+Then its status moves to Accepted
+
+2. The one where an abandoned record is accepted
+Given "Serve the records service over MCP" is Abandoned
+When Ola accepts it
+Then the recs files refuse the move, as [[UI-25]] gives
+
+3. The one where an accepted record is retired
+Given the architectural decision "Serve the records service over HTTP" is Accepted
+When Ola retires it
+Then its status moves to Retired
+
+4. The one where a proposed record is retired
+Given "Serve the records service over MCP" is Proposed
+When Ola retires it
+Then the recs files refuse the move, as [[UI-25]] gives
+
+* ?br-37 A proposal retires only a standing record
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-37
+:CITES: UI-15 from 2; UI-15 from 3; UI-25 from 4
+:USES: UL-10; UL-17; UL-20; UL-40; UL-43; UL-7
+:END:
+Rule: Only a standing record is retired.
+
+1. The one where the record stands
+Given the architectural decision "Serve the records service over HTTP" stands
+  And Ola has proposed to retire it
+When Ola agrees to her proposal
+Then "Serve the records service over HTTP" is retired
+
+2. The one where Mara's retirement is agreed to first
+Given Ola and Mara have each proposed to retire "Serve the records service over HTTP"
+  And Mara's proposal has since been agreed to
+When Ola agrees to her proposal
+Then the recs files refuse to accept it, naming Mara's retirement, as [[UI-15]] gives
+
+3. The one where Mara's successor is accepted before Ola agrees
+Given Ola has proposed to retire "Serve the records service over HTTP"
+  And Mara's successor to it has since been accepted
+When Ola agrees to her proposal
+Then the recs files refuse to accept it, naming Mara's successor, as [[UI-15]] gives
+
+4. The one where the record is only proposed
+Given the architectural decision "Serve the records service over MCP" is proposed
+When Ola proposes to retire it
+Then the recs files refuse the proposal, as [[UI-25]] gives
+
+* ?br-40 A term belongs to one bounded context
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-40
+:CITES: DD-16 §v4; UI-25 from 2; UI-25 from 3; UI-25 from 5
+:USES: UL-15; UL-40
+:END:
+Rule: Each term belongs to exactly one bounded context, as [[DD-16 §v4]] gives.
+
+1. The one where Ola proposes a term in one bounded context
+Given the bounded context "Sales" stands
+When Ola proposes the term "Quote" in "Sales"
+Then the recs files make the proposal, and "Quote" belongs to "Sales"
+
+2. The one where Ola proposes a term in no bounded context
+Given the bounded context "Sales" stands
+When Ola proposes the term "Quote" in no bounded context
+Then the recs files refuse the proposal, naming "Quote", as [[UI-25]] gives
+
+3. The one where Ola proposes a term in two bounded contexts
+Given the bounded contexts "Sales" and "Shipping" stand
+When Ola proposes the term "Quote" in both "Sales" and "Shipping"
+Then the recs files refuse the proposal, naming "Quote", as [[UI-25]] gives
+
+4. The one where Mara proposes the same word in another bounded context
+Given the term "Quote" belongs to "Sales", and the bounded context "Shipping" stands
+When Mara proposes a term "Quote" in "Shipping"
+Then the recs files make the proposal, and the two terms "Quote" each belong to their own bounded context
+
+5. The one where Ola revises a term out of its bounded context
+Given Ola's open proposal proposes the term "Quote" in "Sales"
+When Ola revises the proposal so that "Quote" is in no bounded context
+Then the recs files refuse the revision, naming "Quote", as [[UI-25]] gives
+
+* ?br-41 One status change per record per record change
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-41
+:CITES: UI-25 from 2
+:USES: UL-17; UL-22; UL-39
+:END:
+Rule: A record takes at most one status change in a record change.
+
+1. The one where Ola accepts in a later record change
+Given Ola proposed "Serve the records service over MCP" in one record change
+When Ola accepts it in a later record change
+Then it takes its status change to Accepted
+
+2. The one where Ola proposes and accepts at once
+Given no record "Serve the records service over MCP" exists
+When Ola proposes it and accepts it in one record change
+Then the recs files refuse the record change, as [[UI-25]] gives
+
+* ?br-42 A record a revision removes from its proposal is abandoned
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-42
+:USES: UL-10; UL-15; UL-17; UL-25; UL-33; UL-40; UL-43
+:END:
+Rule: A revision that removes a record from its proposal abandons that record.
+
+1. The one where Ola removes a record
+Given Ola's open proposal proposes the business rule "A quote expires after thirty days" and the term "Quote"
+When Ola revises the proposal, removing "A quote expires after thirty days"
+Then "A quote expires after thirty days" is Abandoned, and its identifier stays taken
+
+2. The one where Ola rewords a record
+Given Ola's open proposal proposes the term "Quote"
+When Ola revises the proposal, rewording "Quote"
+Then "Quote" stays proposed, in its new wording
+
+3. The one where Ola removes a retirement
+Given Ola's open proposal would retire "Serve the records service over HTTP"
+When Ola revises the proposal, removing that retirement
+Then "Serve the records service over HTTP" still stands
+
+* ?br-43 A proposal has a title
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-43
+:CITES: DD-20 §v1; UI-25 from 2
+:USES: UL-10; UL-20; UL-25; UL-40
+:END:
+Rule: Every proposal has a title, as [[DD-20 §v1]] gives.
+
+1. The one where Ola proposes with a title
+Given the architectural decision "Serve the records service over HTTP" stands
+When Ola proposes to retire it, under the title "Stop serving the records over HTTP"
+Then the recs files make the proposal, and its name carries "Stop serving the records over HTTP"
+
+2. The one where Ola proposes with no title
+Given the architectural decision "Serve the records service over HTTP" stands
+When Ola proposes to retire it, under no title
+Then the recs files refuse the proposal, as [[UI-25]] gives
+
+* ?io-45 A proposal is sent to the service as one JSON object of its title, its records, its retirements and the edges it moves
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-45
+:CITES: ?adr-46 §Decision; ?adr-59 §Decision, §Consequences; ?io-47; ?io-48; DD-14; DD-15; DD-16; DD-17; DD-18; DD-20; DD-21; IO-13
+:USES: UL-1; UL-10; UL-15; UL-25; UL-26; UL-27; UL-3; UL-40; UL-43; UL-44; UL-45; UL-46
+:END:
+Format: JSON (RFC 8259): one object, the body of recs-db's POST to the service's /changes, as [[?adr-46 §Decision]] gives, of content type application/json.
+
+    {"op": "propose",
+     "title": string,
+     "records": [record, ...],
+     "retires": [retirement, ...],
+     "moves": [move, ...],
+     "dry_run": true or false}
+
+    record     = {"handle": handle, "kind": prefix, "title": string, "text": string,
+                  "fields": {name: string or [string, ...], ...},
+                  "parts": [{"kind": string, "key": string, "text": string, "stakeholder": string}, ...],
+                  "cites": [{"to": handle or identifier, "rel": rel, "sections": [string, ...], "from": string}, ...],
+                  "supersedes": [identifier, ...]}
+    retirement = {"id": identifier, "reason": string}
+    move       = {"record": identifier, "edge": edge, "successor": handle, "sections": [string, ...]}
+    edge       = {"to": identifier, "rel": rel, "sections": [string, ...], "from": string}
+    rel        = "CITES" / "USES" / "CALLS" / "IMPORTS" / "BELONGS_TO"
+
+A handle is written "?" and its name, an identifier its category's prefix, "-" and its number, a prefix in capitals, as [[IO-13]] gives them.
+
+Each member, and what it spells of the proposal, [[DD-20]]:
+- op: "propose". It has no default.
+- title: the proposal's title. It has no default.
+- records: each proposed record, [[DD-16]], in the proposal's order. Absent, none.
+- retires: each retirement, [[DD-15]]: id, the identifier of the record to retire, and reason, the reason, as [[?adr-59 §Decision, §Consequences]] gives. Absent, none.
+- moves: each edge of a standing record the proposal moves, [[DD-21]]: record, the identifier of the record that holds the edge; edge, the edge as it stands, its members as a record's cites gives them; successor, the handle of the record of the proposal the edge moves to; sections, each section of that record the edge moves to, without its §, absent none, for the whole record. Absent, none.
+- dry_run: true has the service check the proposal and write nothing. Absent, false. It is no part of the proposal.
+
+Each member of a record:
+- handle, kind, title, text: the record's handle, its category's prefix, its title, and its text, in org, each handle in it written as above. None has a default.
+- cites: each of the record's edges, [[DD-14]], but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own part that holds the edge, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.
+- supersedes: the identifier each supersession edge names. Absent, none.
+- fields and parts: what recs-db reads out of the text by the record's category, as [[?io-47]] gives; a part with its kind (Interest, Step, Extension, Variation, Example, Section or Violation), its key, its text, and an interest's stakeholder. They are no part of the proposal: the text holds them. Absent, none.
+
+recs-db writes the records, retirements and moves in the order the proposal file holds them, and no member that is not listed here.
+
+The service reads the members in any order. It refuses an object with a member it does not read, a member of another type than this record gives, or a value that breaks an invariant of [[DD-20]], [[DD-16]], [[DD-15]], [[DD-14]], [[DD-17]], [[DD-18]] or [[DD-21]].
+
+Example, the proposal of [[?io-48]]'s example, as recs-db sends it:
+
+    {"op": "propose", "title": "Define a quote",
+     "records": [{"handle": "?quote", "kind": "UL", "title": "Quote",
+                  "text": "The price offered for a set of line items, valid until its expiry date.\n",
+                  "fields": {}, "parts": [],
+                  "cites": [{"to": "EX-2", "rel": "BELONGS_TO"}],
+                  "supersedes": []}],
+     "retires": [{"id": "EX-4", "reason": "Job notifications are sent by email,\nand no broker carries them.\n"}],
+     "dry_run": false}
+
+The proposal Define a quote proposes the term drafted as ?quote, in the bounded context EX-2, and retires EX-4 for a reason of two lines.
+
+Example, a successor whose step cites two examples:
+
+    {"op": "propose", "title": "Renew loans for a fixed period",
+     "records": [{"handle": "?renew", "kind": "UC", "title": "Renew a loan",
+                  "text": "** Primary actor\nBorrower\n...",
+                  "fields": {"actor": "Borrower", ...},
+                  "parts": [..., {"kind": "Step", "key": "3a1", "text": "The library refuses the renewal."}],
+                  "cites": [{"to": "EX-12", "sections": ["1", "3"], "from": "3a1"},
+                            {"to": "EX-7", "rel": "USES"}],
+                  "supersedes": ["EX-3"]}],
+     "moves": [{"record": "EX-5", "edge": {"to": "EX-3", "sections": ["4"], "from": "2"},
+                "successor": "?renew", "sections": ["5"]}]}
+
+?renew supersedes EX-3; its step 3a1 cites examples 1 and 3 of EX-12, the first edge's rel being CITES by default, and the use case as a whole uses EX-7. The edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. With no retires and no dry_run, it retires nothing and the service writes it. The rest of its text, fields and parts is left out here.
+
+Example, refused:
+
+    {"op": "propose", "title": "Define a quote",
+     "records": [{"handle": "?quote", "kind": "UL", "title": "Quote", "text": "A price offered.\n",
+                  "cites": [{"to": "EX-2", "rel": "BELONGS_TO"}, {"to": "?expiry", "rel": "USES"}]}]}
+
+?expiry heads no record of the proposal, which breaks v5 of [[DD-20]]; the service refuses the proposal and writes nothing.
+
+* ?io-47 A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-47
+:CITES: ?adr-51 §Decision; ?adr-58 §Consequences; ?io-49; IO-13; IO-31; IO-32; IO-50; IO-51; IO-53
+:USES: UL-1; UL-15; UL-19; UL-25; UL-26; UL-27; UL-3; UL-44; UL-46; UL-7; UL-9
+:END:
+Grammar (ABNF, RFC 5234), for a record in a file written in org mode. name, identifier and prefix are as [[IO-13]] gives them, block as [[IO-32]] gives it, and cited as [[?io-49]] gives it.
+
+    record       = heading edges text
+    heading      = h1 name SP title LF
+    title        = 1*(VCHAR / SP)
+    edge         = edge-name ":" SP value
+    edge-name    = "KIND" / "SUPERSEDES" / "BELONGS_TO" / "CITES" / "USES"
+                   / "CALLS" / "IMPORTS" / "IDENTIFIER"
+    citation     = name [SP section *(", " section)] [SP "from" SP part-key]
+    section      = "§" 1*(VCHAR except ",")
+    part-key     = 1*VCHAR
+    text         = 1*(line / block)  ; up to the next h1 line outside a block, or the end of the file
+    h1           = "* "
+    edges        = ":PROPERTIES:" LF 1*(":" edge-name ":" SP value LF) ":END:" LF
+
+VCHAR is as [[IO-32]] gives it. Keywords and property keys are read in any case, as org reads them: =#+title:= and =:Kind:= are =#+TITLE:= and =:KIND:=.
+
+The value each edge takes:
+
+    KIND         = prefix
+    SUPERSEDES   = identifier *(", " identifier)
+    BELONGS_TO   = name
+    CITES, USES, CALLS, IMPORTS = citation *("; " citation)
+    IDENTIFIER   = identifier
+
+Each part of a record:
+- name: the record's handle or identifier, as [[IO-13]] gives them. It has no default.
+- title: the record's title, the rest of the heading line. It has no default.
+- KIND: the prefix of the record's category. It has no default.
+- SUPERSEDES: each record the record supersedes. Absent, it supersedes none.
+- BELONGS_TO: the bounded context a term belongs to, as [[?adr-51 §Decision]] gives. Absent, the record belongs to none.
+- CITES, USES, CALLS, IMPORTS: the record's edges of that kind, each a citation. Absent, the record has none of that kind.
+- citation: the record cited, then each section of it the edge means, then, where one part of the citing record holds the edge, "from" and that part's key. Without sections it means the whole record; without "from" the whole citing record holds it.
+- IDENTIFIER: the identifier the service drew for the record's handle, as [[?adr-58 §Consequences]] gives. Absent, the service has not yet answered.
+- text: the record in its category's form, each citation in it one of its edges, written as [[?io-49]] gives it. A use case's fields and parts are read from it as [[IO-53]] gives, a business rule's parts as [[IO-50]] gives, an architectural decision's as [[IO-51]] gives, a data description's as [[IO-31]] gives; a record of any other category has no fields and no parts. It has no default.
+
+The writer:
+- writes each heading and each edge on one line, however long it runs;
+- writes each edge name once in a record, and KIND in every record;
+- names each record as [[IO-13]] gives it;
+- writes no IDENTIFIER: recs-db writes it;
+- writes a text artifact of the record in a block, as [[IO-32]] gives it.
+
+recs-db, reading:
+- reads edge names in any case;
+- reads the edges in any order, and keeps the records in the order the file holds them when it sends them;
+- reads a block whole, as [[IO-32]] gives it: no line of a block is a heading or an edge, whatever it begins with;
+- sends the text as the file holds it, blocks and all, with the fields and parts it reads out of it;
+- refuses the whole file, and sends nothing, where a record has an edge name it does not read, no KIND, a KIND that is no category's prefix, an edge name twice, or a line in its edges that is no edge; where two records are headed by one handle; where a handle in an edge or a text heads no record of the file; or where a record has KIND F or UW, since features and user workflows are no longer drafted, pointing at its :KIND: line;
+- points each refusal at its place: the file's path, a colon and the number of the line, counted from 1.
+
+Example, a new term:
+
+    * ?expiry Expiry date
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :USES: ?quote
+    :END:
+    The last day on which a ?quote can be accepted.
+
+A new term, Expiry date, in the bounded context EX-2. Its text and its USES name the term its file heads ?quote; the service replaces both with the identifier it draws for ?quote.
+
+Example, a successor whose step cites two sections:
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :CITES: EX-12 §1, §3 from 3a1
+    :USES: EX-7
+    :END:
+
+EX-3 is superseded by the use case drafted as ?renew; its step 3a1 cites examples 1 and 3 of EX-12, and the use case as a whole uses EX-7. Its text is left out here.
+
+Example, refused:
+
+    * ?expiry Expiry date
+    :PROPERTIES:
+    :KIND: UL
+    :USE: ?quote
+    :END:
+
+USE is no edge name recs-db reads, so it refuses the file, pointing at the line of :USE:, rather than send a term with no edge to ?quote.
+
+Example, a feature, refused:
+
+    * ?export Export takes a saved filter
+    :PROPERTIES:
+    :KIND: F
+    :END:
+
+recs-db refuses the file, pointing at the line of :KIND: F: a feature is no longer drafted, and what it would say goes into records of other kinds.
+
+Example, a UI record whose text holds HTML in a block:
+
+    * ?review-screen The review screen
+    :PROPERTIES:
+    :Kind: UI
+    :END:
+    The review screen lists the proposal's records:
+    #+begin_src html
+    <ol>
+    2. not a step
+    </ol>
+    #+end_src
+
+:Kind: is read as KIND. The line "2. not a step" is inside a block, as [[IO-32]] gives it; the record is sent with the block in its text.
+
+* ?io-48 A proposal file holds the proposal's title, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-48
+:CITES: ?adr-58 §Decision, §Consequences; ?adr-59 §Decision, §Consequences; ?io-47; IO-13
+:USES: UL-1; UL-10; UL-19; UL-20; UL-22; UL-25; UL-26; UL-27; UL-40; UL-41; UL-43; UL-44; UL-46; UL-6; UL-7; UL-9
+:END:
+Grammar (ABNF, RFC 5234). record and h1 are as [[?io-47]] gives them, identifier as [[IO-13]] gives it.
+
+    proposal-file = keywords 1*(record / retirement / move)
+    retirement    = h1 "Retire" SP identifier SP title LF reason
+    reason        = 1*line           ; every line up to the next h1 line or the end of the file
+    move          = h1 "Move" SP identifier SP title LF ":PROPERTIES:" LF 1*(":" edge-name ":" SP moved *("; " moved) LF) ":END:" LF
+    moved         = citation SP "to" SP name [SP section *(", " section)]
+    keywords      = "#+TITLE: " title LF ["#+PROPOSAL: " identifier LF]
+
+Each part:
+- title: the proposal's title. It has no default.
+- proposal: the proposal's identifier, which the service drew. Absent, the proposal has not been sent.
+- record: each record the proposal proposes, headed by its handle.
+- retirement: each accepted record the proposal would retire: its identifier, its title, and the reason, on one line or more. Neither has a default.
+- move: each standing record whose edges the proposal moves: its identifier and title, then, under the name of each edge's kind, BELONGS_TO, CITES, USES, CALLS or IMPORTS, each edge as it stands, a citation naming the record the proposal supersedes, then "to" and the record of the file and the sections it moves to. edge-name, citation, section and name are as [[?io-47]] gives them. None has a default.
+
+The proposal file is read by recs-db, and written by the agent or the record keeper. It carries no version of its form: its form is this record's, and a change to it is this record's successor.
+
+The writer:
+- writes the title, and heads each record by a handle, as [[?adr-58 §Decision, §Consequences]] gives,;
+- writes the retired record's title, and the title of a record whose edges move, as the records database holds it, for the person who reads the file;
+- writes no proposal keyword: recs-db writes it.
+
+recs-db, reading:
+- reads keyword names in any case, as [[?io-47]] gives, and the word Retire as written;
+- sends the title, each record, each retirement's identifier and reason, as [[?adr-59 §Decision, §Consequences]] gives, and each move of an edge, in the order the file holds them;
+- refuses the whole file, and sends nothing, where it has no title, a keyword it does not read, a proposal keyword already, a record headed by an identifier, a retirement with no reason, a retirement or a move whose title is not the one the records database holds for its identifier, a move under an edge name other than BELONGS_TO, CITES, USES, CALLS or IMPORTS, or a move to a name that heads no record of the file; pointing at the line;
+- once the service answers, writes the proposal keyword under the title, and into each record's edges an IDENTIFIER, the identifier drawn for its handle, and changes nothing else in the file.
+
+A refusal of the service that names a handle, or a retired record's identifier, recs-db points at the line of that record's heading.
+
+Example, once the service has answered:
+
+    #+TITLE: Define a quote
+    #+PROPOSAL: TRF-7
+
+    * ?quote Quote
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :IDENTIFIER: UL-36
+    :END:
+    The price offered for a set of line items, valid until its expiry date.
+
+    * Retire EX-4 Use pub/sub for job notifications
+    Job notifications are sent by email,
+    and no broker carries them.
+
+The proposal TRF-7, Define a quote, proposes the term UL-36, Quote, drafted as ?quote, and retires EX-4 for a reason written over two lines.
+
+Example, a file sent twice, refused:
+
+    #+TITLE: Renew loans for a fixed period
+    #+PROPOSAL: TRF-9
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :END:
+
+The file carries a proposal keyword, so it was sent once already, as TRF-9; recs-db refuses to send it again, pointing at line 2. A change to TRF-9 goes in a revision file.
+
+Example, a successor and an edge it moves:
+
+    #+TITLE: Renew loans for a fixed period
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :END:
+
+    * Move EX-5 Return a book
+    :PROPERTIES:
+    :CITES: EX-3 §4 from 2 to ?renew §5
+    :END:
+
+The proposal supersedes EX-3 with the use case drafted as ?renew, and the edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. The text of ?renew is left out here.
+
+* ?io-49 An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-49
+:CITES: ?adr-62 §Decision; ADR-61 §Decision; IO-13; IO-32
+:USES: UL-1; UL-10; UL-19; UL-25; UL-26; UL-27; UL-29; UL-38; UL-40; UL-44; UL-46; UL-9
+:END:
+Grammar (ABNF, RFC 5234), for an edge written in a record's text, in org mode. name is as [[IO-13]] gives it.
+
+    cited        = "[[" name [SP section *(", " section)] "]]"
+    section      = "§" 1*(VCHAR except "," and "]")
+
+VCHAR is as [[IO-32]] gives it.
+
+Each part of an edge written in a record's text:
+- name: the record the edge names: a record of the same proposal by its handle, any other by its identifier. It has no default.
+- section: each section of that record the edge means. Without sections it means the whole record.
+
+The writer:
+- writes each edge where the record's text cites it, as cited gives, on one line; what the text cites so is one of the record's edges, as [[ADR-61 §Decision]] gives;
+- writes no record name, title or description in it.
+
+recs-db:
+- sends the text as it holds each edge; the service replaces a handle in it with the identifier it draws for that handle;
+- wherever it shows a record's text, in show, the review file and context, writes each edge where the text cites it with the citation of the record it names as its description, the text as it stood at the version read;
+- reads no edge inside a block, as [[IO-32]] gives it.
+
+The service:
+- where it moves an edge, rewrites its name and sections, wherever the text cites it, to the record and sections the edge moves to, as [[?adr-62]] gives.
+
+Example, as the text holds it:
+
+#+begin_example
+    A reserved book is refused, as [[EX-12 §2]] says.
+#+end_example
+
+Shown:
+
+#+begin_example
+    A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says.
+#+end_example
+
+Shown after `EX-12: Renew a loan` is superseded by `EX-15: Renew a loan`, which refuses a reserved book at its §3, and the edge is moved:
+
+#+begin_example
+    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan]] says.
+#+end_example
+
+Example, in a proposal file, an edge to a record of the same file:
+
+#+begin_example
+    A loan lasts as long as [[?loan-period]] says.
+#+end_example
+
+* ?io-52 A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-52
+:CITES: ?adr-59 §Context, §Consequences; ?io-47; ?io-48; IO-13
+:USES: UL-1; UL-20; UL-25; UL-26; UL-27; UL-40; UL-41; UL-43; UL-44; UL-46; UL-6; UL-9
+:END:
+Grammar (ABNF, RFC 5234). record and h1 are as [[?io-47]] gives them, identifier as [[IO-13]] gives it, retirement as [[?io-48]] gives it, move as [[?io-48]] gives it.
+
+    revision-file = keywords 1*(record / retirement / move / removal)
+    removal       = h1 "Remove" SP identifier [SP title] LF
+    keywords      = "#+REVISES: " identifier LF ["#+TITLE: " title LF]
+
+Each part:
+- revises: the identifier of the open proposal the file revises. It has no default.
+- title: the proposal's new title. Absent, the title stays.
+- record headed by an identifier: replaces that record of the proposal whole.
+- record headed by a handle: added to the proposal.
+- retirement: added to the proposal, or, where the proposal already retires that record, its reason reworded.
+- move: replaces every move the proposal holds of that record's edges, or, where it holds none, is added; it names the record it moves to by its identifier, or, where the file adds that record, by its handle.
+- removal: removes that record from the proposal, or, where the proposal retires that record, that retirement, or, where it moves edges of that record, those moves.
+What the file does not name stays as the proposal holds it, as [[?adr-59 §Context, §Consequences]] gives.
+
+The revision file is read by recs-db, and written by the agent or the record keeper. Like the proposal file, it carries no version of its form.
+
+The writer writes a removal with no text under it, and names a record once in the file.
+
+recs-db, reading:
+- reads keyword names in any case, and the words Retire, Move and Remove as written;
+- sends revises, the title where there is one, and each record, retirement, move and removal, in the order the file holds them;
+- refuses the whole file, and sends nothing, where it has no revises, a keyword it does not read, a removal with text under it, one identifier named twice, or any of the faults [[?io-47]] and [[?io-48]] refuse; pointing at the line;
+- once the service answers, writes into each added record's edges an IDENTIFIER, as in a proposal file, and changes nothing else.
+
+Example:
+
+    #+REVISES: TRF-7
+
+    * EX-36 Quote
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :END:
+    The price offered for a set of line items, valid for thirty days.
+
+    * Remove EX-4 Use pub/sub for job notifications
+
+TRF-7 keeps its title, EX-36 takes the new wording, and the proposal no longer retires EX-4.
+
+Example, a new title and a reworded reason:
+
+    #+REVISES: TRF-7
+    #+TITLE: Define a quote and stop the broker
+
+    * Retire EX-4 Use pub/sub for job notifications
+    Job notifications are sent by email.
+    The broker is switched off on 1 March.
+
+TRF-7 takes the new title, and its retirement of EX-4 the new reason, over two lines; its records stay as they were.
+
+Example, a move to other sections:
+
+    #+REVISES: TRF-9
+
+    * Move EX-5 Return a book
+    :PROPERTIES:
+    :CITES: EX-3 §4 from 2 to EX-13 §6
+    :END:
+
+TRF-9 now moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 6 of EX-13, the record it proposes; its other moves of edges of EX-5, if any, are gone.
+
+* ?io-54 The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-54
+:CITES: ?adr-41 §Decision; ?adr-48 §Decision; ?adr-58 §Decision; ?io-45; ?io-48
+:USES: UL-1; UL-25; UL-27; UL-38; UL-40; UL-44
+:END:
+Format: JSON (RFC 8259): one object, the body of the service's answer to [[?io-45]], of content type application/json. The HTTP status tells which object it is:
+
+    200  {"version": version, "proposal": identifier, "title": string, "ids": {handle: identifier, ...}}
+    200  {"version": version, "dry_run": true}
+    400  {"malformed": [{"at": string, "problem": string}, ...]}
+    409  {"refused": [{"rule": string, "rows": [{column: value, ...}, ...]}, ...]}
+    503  {"error": string}
+
+Each member:
+- version: the version of the record change, as [[?adr-41 §Decision]] gives it: a time in UTC, RFC 3339, to the nanosecond, e.g. "2026-12-03T14:24:27.171941374Z".
+- proposal: the identifier the service drew for the proposal, TRF, "-" and a number, as [[?adr-58 §Decision]] gives, e.g. "TRF-7".
+- title: the proposal's title, as it was sent.
+- ids: each handle of the proposal, with the identifier the service drew for its record.
+- dry_run: true: the service checked the proposal and wrote nothing; version is the one the change would have taken.
+- malformed: each place where the object does not hold the form of [[?io-45]]: at, the member's path from "change", e.g. "change.records[0].handle"; problem, what is wrong there.
+- refused: each write rule that refused the proposal, as [[?adr-48 §Decision]] gives: rule, its name; rows, what it found, each row an object of the rule's own columns, each value in it that is an identifier the service drew for a handle of the proposal written as that handle.
+- error: why the service could not apply the change.
+Only a 200 without dry_run makes a proposal; every other answer writes nothing.
+
+recs-db, reading: on a 200 without dry_run, writes the proposal's identifier and each record's identifier into the proposal file, as [[?io-48]] gives; on any other answer, changes nothing in the file.
+
+Example, made:
+
+    {"version": "2026-12-03T14:24:27.171941374Z", "proposal": "TRF-7", "title": "Define a quote", "ids": {"?quote": "UL-36"}}
+
+The service made the proposal TRF-7, Define a quote, under that version, and drew UL-36 for the record drafted as ?quote.
+
+Example, checked only:
+
+    {"version": "2026-12-03T14:24:27.171941374Z", "dry_run": true}
+
+The proposal would be made under that version; nothing was written, and no identifier was drawn.
+
+Example, refused:
+
+    {"refused": [{"rule": "a_proposal_retires_only_a_standing_record",
+                  "rows": [{"proposal": "TRF-7", "retired": "EX-4", "status": "Retired", "version": "2026-11-30T09:12:00.000000000Z", "reason": "Job notifications are sent by email."}]}]}
+
+The proposal would retire EX-4, which another change retired under that version, for that reason; nothing was written.
+
+Example, refused, naming a record of the proposal:
+
+    {"refused": [{"rule": "a_proposals_records_rest_only_on_standing_records_and_on_one_another",
+                  "rows": [{"record": "?renew", "part": "3", "rel": "CITES", "cited": "EX-12", "status": "Superseded", "version": "2026-11-30T09:12:00.000000000Z", "reason": null, "successors": ["EX-15"], "proposal": null}]}]}
+
+The use case drafted as ?renew would cite, at its step 3, EX-12, which another change superseded by EX-15 under that version; the row names the use case by its handle, and recs-db points at its heading in the proposal file, as [[?io-48]] gives; nothing was written.
+
+* ?uc-22 Draft a record in its category's form
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-22
+:CITES: BR-10 from 2a1; BR-18 from 2a2; BR-7 from 2a1; IO-31 from 1; IO-31 from 2b; IO-50 from 1; IO-51 from 1; IO-53 from 1
+:USES: UL-1 from 2; UL-1 from var 2; UL-15 from 2a; UL-3 from 1; UL-3 from 2; UL-31; UL-40 from 2a3; UL-41 from 1; UL-41 from 2; UL-41 from 2a1; UL-41 from 2a3; UL-41 from 2b1; UL-41 from var 2b; UL-6 from var 2; UL-6 from var 2b
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The recs files give the agent the template and the examples for the record's category, whose form [[IO-53]], [[IO-50]], [[IO-51]] or [[IO-31]] gives.
+2. The agent drafts the record in its category's form from them.
+
+** Extensions
+2a. The record needs a term the ubiquitous language does not define:
+    2a1. The agent offers candidate words, built from terms the ubiquitous language already defines.
+    2a2. The record keeper agrees to one.
+    2a3. The agent drafts its ubiquitous language record into the proposal; continue at 2.
+2b. The record is a data description whose Lean, as [[IO-31]] gives it, does not compile:
+    2b1. The agent shows the record keeper each record that does not compile; back to 2.
+
+** Technology and data variations
+var 2. The record keeper drafts the record by hand, from the same template and examples.
+var 2'. The record is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.
+var 2b. The recs files compile the Lean, or the record keeper compiles it on their side, the agent helping.
+
+** Business rules
+- 2a1: [[BR-10]]; [[BR-7]]
+- 2a2: [[BR-18]]
+
+* ?uc-46 Abandon a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-46
+:CITES: ?br-25 from 2a; ?br-33 from 2a; ?br-41; ?br-41 from 2a; UI-17 from 2a
+:USES: UL-10; UL-20; UL-31; UL-33; UL-33 from 2; UL-37; UL-37 from 2; UL-40 from 1; UL-40 from 2; UL-41 from 1; UL-41 from 2a; UL-6 from 1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal and every record it proposes are Abandoned; every record it would retire still stands.
+
+** Stakeholders and interests
+- i1. Record keeper – wants a proposal they will not agree to closed, so that it never stands.
+
+** Main success scenario
+1. The record keeper tells the agent which proposal to abandon.
+2. The recs files mark the proposal and every record it proposes Abandoned.
+
+** Extensions
+2a. A write rule refuses it: the agent tells the record keeper each rule that refused it and what it found, as [[UI-17]] gives; the use case fails.
+
+** Business rules
+- 2a: [[?br-33]]; [[?br-41]]; [[?br-25]]
+
+* ?uc-47 Review a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-47
+:CITES: ?ui-24 from 3; IO-46 from 3
+:USES: UL-1 from 3a; UL-10 from 2; UL-10 from 2a; UL-10 from 4d; UL-31; UL-35 from 3; UL-40 from 1; UL-40 from 2a; UL-40 from 3; UL-40 from 3a1; UL-40 from 4; UL-40 from 4a; UL-40 from 4b; UL-40 from 4c; UL-40 from 4d; UL-41 from 1; UL-41 from 2; UL-41 from 2a; UL-41 from 3; UL-41 from 3a1; UL-41 from 3a2; UL-6 from 1
+:CALLS: ?uc-46 from 4b; ?uc-69 from 2; ?uc-73 from 4; UC-70 from 4a; UC-74 from 3a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.
+- i2. Record keeper – wants to read the proposal at the level of detail they choose.
+
+** Main success scenario
+1. The record keeper asks the agent for a proposal.
+2. The agent _validates the proposal against the standing records_.
+3. The agent shows the record keeper the proposal, as [[?ui-24]] and [[IO-46]] give, with each sentence it invalidates and its replacement.
+4. The record keeper _agrees to the proposal_.
+
+** Extensions
+2a. The proposal does not hold against the standing records: the agent shows the record keeper what it found; continue at 3.
+3a. The record keeper asks for a record's second-order effects:
+    3a1. The agent _finds what the proposal changes_.
+    3a2. The agent shows the record keeper what changes because of it, and what changes because of that; continue at 4.
+4a. The record keeper _revises the proposal_; back to 2.
+4b. The record keeper _abandons the proposal_; the use case succeeds.
+4c. The record keeper defers: the use case succeeds; the proposal stays open.
+4d. The proposal does not stand: the use case succeeds.
+
+* ?uc-68 Create a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-68
+:CITES: ?adr-40 §Context from 2; ?adr-40 §Context from 4; ?adr-40 §Context from 5; BR-3 from 3
+:USES: UL-1 from 3a1; UL-1 from 3a2; UL-1 from 3a2a; UL-1 from 4; UL-10 from 3; UL-10 from 3a; UL-10 from 6a; UL-11 from 2; UL-11 from 2a; UL-17 from 6; UL-22 from 3a2; UL-3 from 2; UL-3 from 2a2; UL-3 from 4; UL-31; UL-35 from 5; UL-40 from 5; UL-40 from 6a; UL-41 from 1; UL-41 from 2; UL-41 from 2a1; UL-41 from 3; UL-41 from 3a1; UL-41 from 4; UL-41 from 5; UL-41 from 6; UL-6 from 1; UL-6 from 3a1; UL-6 from 3a2; UL-6 from 3a2a
+:CALLS: ?uc-22 from 4; ?uc-72 from 3a2; ?uc-75 from 6; UC-74 from 5
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.
+- i2. Record keeper – wants no other record keeper's change lost or overwritten.
+
+** Main success scenario
+1. The record keeper tells the agent what is to be recorded.
+2. The agent places it in a category by the placement tests, as [[?adr-40 §Context]] gives.
+3. The agent validates that no standing record already decides it.
+4. The agent _drafts the record in its category's form_, as [[?adr-40 §Context]] gives.
+5. The agent _finds what the proposal changes_, as [[?adr-40 §Context]] gives.
+6. The agent _sends the proposal_.
+
+** Extensions
+2a. The placement tests do not settle the category:
+    2a1. The agent shows the record keeper what each test found.
+    2a2. The record keeper picks the category; continue at 3.
+3a. A standing record already decides it:
+    3a1. The agent shows the record keeper that record.
+    3a2. The record keeper _supersedes the accepted record_; the use case succeeds.
+    3a2a. The record keeper leaves that record as it is: the use case fails.
+6a. The proposal is refused because a record it supersedes no longer stands: back to 3.
+6b. A write rule refuses the proposal: back to 4.
+
+** Business rules
+- 3: [[BR-3]]
+
+* ?uc-69 Validate a proposal against the standing records
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-69
+:CITES: ?br-29 from 1a1; ?br-37 from 1a1; BR-3 from 1a2; UI-15 from 1a1; UI-23 from 2a1; UI-23 from 2b1
+:USES: UL-1 from 2a1; UL-1 from 2b1; UL-10 from 1; UL-10 from 1a; UL-10 from 1a2; UL-19 from 2b1; UL-20 from 1; UL-20 from 1a; UL-31; UL-35 from 2a1; UL-40 from 1; UL-40 from 2; UL-40 from 2a; UL-40 from 2b; UL-40 from 2b1; UL-41 from 1; UL-41 from 1a1; UL-41 from 1a2; UL-41 from 2; UL-41 from 2a1; UL-41 from 2b1; UL-46 from 2; UL-46 from 2b; UL-46 from 2b1; UL-7 from 2; UL-7 from 2a
+:CALLS: UC-74 from 2
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Precondition
+The proposal is open.
+
+** Main success scenario
+1. The agent validates that each record the proposal supersedes or retires still stands.
+2. The agent _finds what the proposal changes_, validating that the proposal holds each successor drafted and each move of an edge given.
+
+** Extensions
+1a. A record the proposal supersedes or retires no longer stands:
+    1a1. The agent names the record and the change that took it out of standing, as [[UI-15]] gives.
+    1a2. The agent validates that no standing record already decides what the proposal records; the use case fails.
+2a. A successor drafted at 2 is not in the proposal:
+    2a1. The agent names the record it would succeed, and each sentence the proposal invalidates in that record, as [[UI-23]] gives; the use case fails.
+2b. A move of an edge given at 2 is not in the proposal:
+    2b1. The agent names the record that holds the edge, the edge, and the record the proposal supersedes, as [[UI-23]] gives; the use case fails.
+
+** Business rules
+- 1a1: [[?br-29]]; [[?br-37]]
+- 1a2: [[BR-3]]
+
+* ?uc-71 Retire an accepted record
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-71
+:CITES: ?adr-40 §Context from 4; ?br-37 from 2; DD-15 §v1 from 1a1; UI-15 from 2a1
+:USES: UL-1 from 1; UL-1 from 1a1; UL-1 from 2a; UL-1 from 2a1; UL-1 from 3; UL-1 from 3a; UL-1 from 3a2; UL-1 from 5a; UL-10 from 1; UL-10 from 2; UL-10 from 2a; UL-10 from 5a; UL-17 from 5; UL-19 from 5a; UL-20 from 5a; UL-22 from 3a2; UL-31; UL-40 from 4; UL-40 from 5a; UL-41 from 1; UL-41 from 1a1; UL-41 from 2; UL-41 from 2a1; UL-41 from 3; UL-41 from 3a1; UL-41 from 4; UL-41 from 5; UL-6 from 1; UL-6 from 1a; UL-6 from 1a1; UL-6 from 3a1; UL-6 from 3a2
+:CALLS: ?uc-72 from 3a2; ?uc-75 from 5; UC-74 from 4
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes, and each edge it moves.
+
+** Stakeholders and interests
+- i1. Record keeper – wants a standing record that no longer holds taken out of the standing records with the reason why, with every sentence its retirement invalidates found.
+- i2. Record keeper – wants no other record keeper's change lost or overwritten.
+
+** Main success scenario
+1. The record keeper tells the agent which standing record no longer holds, and why.
+2. The agent validates that the record still stands.
+3. The agent validates that nothing replaces the record.
+4. The agent _finds what the proposal changes_, as [[?adr-40 §Context]] gives.
+5. The agent _sends the proposal_.
+
+** Extensions
+1a. The record keeper gives no reason:
+    1a1. The agent asks the record keeper why the record no longer holds, as [[DD-15 §v1]] gives; continue at 2.
+2a. The record no longer stands:
+    2a1. The agent names the record and the change that took it out of standing, as [[UI-15]] gives; the use case fails.
+3a. Something replaces the record:
+    3a1. The agent shows the record keeper what replaces it.
+    3a2. The record keeper _supersedes the accepted record_; the use case fails.
+5a. The proposal is refused because a record it supersedes or retires no longer stands: back to 2.
+5b. A write rule refuses the proposal: back to 4.
+
+** Business rules
+- 2: [[?br-37]]
+
+* ?uc-72 Supersede an accepted record
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-72
+:CITES: ?adr-40 §Context from 3; ?adr-40 §Context from 4; ?br-29 from 2; UI-15 from 2a1
+:USES: UL-1 from 2a; UL-1 from 2a1; UL-1 from 3a; UL-1 from 5a; UL-10 from 1; UL-10 from 2; UL-10 from 2a; UL-10 from 5a; UL-10 from var 1; UL-17 from 5; UL-19 from 1; UL-19 from 5a; UL-3 from 3; UL-3 from 3a1; UL-31; UL-40 from 4; UL-40 from 5a; UL-41 from 1; UL-41 from 2; UL-41 from 2a1; UL-41 from 3; UL-41 from 3a1; UL-41 from 4; UL-41 from 5; UL-6 from 1; UL-6 from var 1; UL-7 from 3; UL-7 from 3a1; UL-7 from var 1
+:CALLS: ?uc-22 from 3; ?uc-22 from 3a1; ?uc-75 from 5; UC-74 from 4
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made: the successor proposed, with a successor proposed for each record it changes, and each edge it moves.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what has changed in what a standing record decides drafted as its successor, with every sentence it invalidates found.
+- i2. Record keeper – wants no other record keeper's change lost or overwritten.
+
+** Main success scenario
+1. The record keeper tells the agent which standing record to supersede, and what has changed in what it decides.
+2. The agent validates that the record still stands.
+3. The agent _drafts the successor in its category's form_, as [[?adr-40 §Context]] gives.
+4. The agent _finds what the proposal changes_, as [[?adr-40 §Context]] gives.
+5. The agent _sends the proposal_.
+
+** Extensions
+2a. The record no longer stands:
+    2a1. The agent names the record and the change that took it out of standing, as [[UI-15]] gives; the use case fails.
+3a. Only part of what the record decides has changed:
+    3a1. The agent _drafts a successor in its category's form_ for the part that still holds, carried over in its own words; continue at 4.
+5a. The proposal is refused because a record it supersedes no longer stands: back to 2.
+5b. A write rule refuses the proposal: back to 3.
+
+** Technology and data variations
+var 1. The record keeper names one standing record, or several that one successor replaces.
+
+** Business rules
+- 2: [[?br-29]]
+
+* ?uc-73 Agree to a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-73
+:CITES: ?adr-50 §Decision from 5; ?br-25 from 5b1; ?br-26 from 5c1; ?br-29 from 5a1; ?br-33 from 5b1; ?br-37 from 5a1; ?br-41; ?br-41 from 5b1; ?ui-24 from 2; UI-25 from 5b1
+:USES: UL-1 from 5c; UL-1 from 5c2; UL-10 from 4; UL-10 from 4a; UL-10 from 5a; UL-10 from 5c; UL-10 from 6; UL-19; UL-19 from 6; UL-19 from 6a; UL-20; UL-20 from 5a; UL-20 from 6; UL-20 from 6a; UL-22 from 4a2; UL-22 from 5; UL-31; UL-35 from 2; UL-36; UL-40 from 1; UL-40 from 1a; UL-40 from 2; UL-40 from 3a; UL-40 from 3b; UL-40 from 3c; UL-40 from 4a; UL-40 from 4a1; UL-40 from 4a2; UL-40 from 5; UL-40 from 5c; UL-40 from 5c3; UL-40 from 6; UL-40 from 6a; UL-41 from 1; UL-41 from 2; UL-41 from 4; UL-41 from 5b1; UL-41 from 5c2; UL-41 from 6; UL-41 from 7; UL-46 from 5c; UL-46 from 5c2; UL-46 from 6; UL-46 from 6a; UL-6 from 1; UL-6 from 5c2; UL-6 from 7
+:CALLS: ?uc-46 from 3b; ?uc-69 from 4; UC-70 from 3a; UC-70 from 4a1; UC-70 from 5b2; UC-70 from 5c3
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.
+- i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.
+
+** Main success scenario
+1. The record keeper asks the agent for a proposal to agree to.
+2. The agent shows the record keeper the proposal, as [[?ui-24]] gives, with each sentence it invalidates and its replacement.
+3. The record keeper agrees.
+4. The agent _validates the proposal against the standing records_.
+5. The recs files accept the proposal whole, as [[?adr-50 §Decision]] gives.
+6. The recs files give the agent each standing record and each open proposal that has, or holds a record that has, an edge to a record the proposal superseded or retired.
+7. The agent shows the record keeper what now needs attention.
+
+** Extensions
+1a. A review has just shown the proposal: continue at 3.
+3a. The record keeper _revises the proposal_; back to 2.
+3b. The record keeper _abandons the proposal_; the use case fails.
+3c. The record keeper defers: the use case fails; the proposal stays open.
+4a. The proposal does not hold against the standing records:
+    4a1. The record keeper _revises the proposal_; back to 2.
+    4a2. The record keeper agrees to accept the proposal; continue at 5.
+5a. A record the proposal supersedes or retires no longer stands:
+    5a1. The recs files refuse the acceptance; back to 4.
+5b. A write rule refuses the acceptance:
+    5b1. The agent tells the record keeper each rule that refused it and what it found, as [[UI-25]] gives.
+    5b2. The record keeper _revises the proposal_; back to 2.
+5c. A record of the proposal has an edge to a record that no longer stands and that it does not supersede:
+    5c1. The recs files refuse the acceptance.
+    5c2. The agent tells the record keeper each edge that refused it and what the records now say of the record it names.
+    5c3. The record keeper _revises the proposal_; back to 2.
+6a. No standing record and no open proposal has, or holds a record that has, an edge to a record the proposal superseded or retired: the use case succeeds.
+
+** Business rules
+- 5a1: [[?br-29]]; [[?br-37]]
+- 5b1: [[?br-33]]; [[?br-41]]; [[?br-25]]
+- 5c1: [[?br-26]]
+
+* ?uc-75 Send a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-75
+:CITES: ?br-24 from 2b1; ?br-26 from 2b1; ?br-29 from 2a1; ?br-31 from 2b1; ?br-33 from 2b1; ?br-37 from 2a1; ?br-41 from 2b1; ?br-43 from 2b1; ?io-45 from 1; ?io-48 from 1; ?io-52 from 1; BR-27 from 2b1; BR-28 from 2b1; UI-15 from 2a2; UI-25 from 2b1
+:USES: UL-1 from 1; UL-1 from 2a; UL-1 from 2a2; UL-1 from 2b1; UL-10 from 2a; UL-10 from 2a2; UL-19 from 2a; UL-20 from 2a; UL-31; UL-40 from 1; UL-40 from 2; UL-40 from 2a; UL-40 from 2a1; UL-40 from 2b; UL-41 from 1; UL-41 from 2a2; UL-41 from 2b1; UL-43 from 1; UL-46 from 1; UL-6 from 2b1; UL-7 from 1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made, or revised: it holds each record, each retirement with its reason, each successor drafted and each edge it moves.
+
+** Main success scenario
+1. The agent sends the proposal, as [[?io-48]] and [[?io-45]] give, or the revision of an open proposal, as [[?io-52]] gives: each record, each retirement with its reason, each successor drafted and each move of an edge given.
+2. The recs files make the proposal, or revise it.
+
+** Extensions
+2a. A record the proposal supersedes or retires no longer stands:
+    2a1. The recs files refuse the proposal.
+    2a2. The agent names the record and the change that took it out of standing, as [[UI-15]] gives; the use case fails.
+2b. A write rule refuses the proposal:
+    2b1. The agent tells the record keeper each rule that refused it and what it found, as [[UI-25]] gives; the use case fails.
+
+** Business rules
+- 2a1: [[?br-29]]; [[?br-37]]
+- 2b1: [[?br-31]]; [[?br-33]]; [[?br-41]]; [[?br-24]]; [[?br-26]]; [[?br-43]]; [[BR-27]]; [[BR-28]]
+
+* ?ui-24 The reply that shows a proposal
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-24
+:CITES: IO-46
+:USES: UL-17; UL-20; UL-26; UL-29; UL-35; UL-40; UL-43; UL-46; UL-7; UL-9
+:END:
+When the proposal is shown, the reply:
+- opens by saying what the change proposes and retires. Say 'This change proposes [number of records].' Where it also retires records, say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'
+- gives each proposed record by its record name;
+- then gives each retirement: the record name of the record it retires, then its reason quoted exactly in a code block. Say 'Retires [record name of the record it retires]:'
+- then gives the path of the file recs-db wrote with the proposal and each record's text, as [[IO-46]] gives. Say 'The proposal, with each record's text, is in [path].'
+- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;
+- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records.'
+- then, under 'Moved edges', gives each edge the proposal moves, one to a line: the record name of the record that holds it, the edge's kind, the citation of the record it names, and the citation of the record and sections it moves to. Say '[record name of the record that holds it] [cites, uses, calls, imports or belongs to] [citation of the record it names], which moves to [citation of the record and sections it moves to].' Where the proposal moves no edge, it gives neither;
+- then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'
+- marks a title or a word not yet agreed by '(candidate)' after it;
+- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'
+
+When the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'
+
+Each citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.
+
+Example, for a proposal of three records and a retirement, one of the records a successor for an invalidated sentence and one a successor whose only change is its edge, that moves one edge:
+
+    This change proposes three records and retires one record.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)
+    `EX-15: Withdraw a book`
+
+    Retires `EX-16: Print a receipt for every loan`:
+
+        The library emails each borrower the details of every loan.
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    Invalidated sentences
+
+    `EX-12: The reply that tells a librarian a book is no longer on the shelf` says:
+
+        '[title] was withdrawn on [date].'
+
+    It becomes, in `EX-11: The reply that tells a librarian a book was withdrawn`:
+
+        '[title] was withdrawn on [date], because [reason].'
+
+    Moved edges
+
+    `EX-17: Shelve a returned book` cites `EX-12: The reply that tells a librarian a book is no longer on the shelf`, which moves to `EX-11: The reply that tells a librarian a book was withdrawn`.
+
+    `EX-15: Withdraw a book` changes only its edge to `EX-16: Print a receipt for every loan`.
+
+    Agree, revise, defer or abandon?
+
+Example, for a proposal of one record that invalidates no sentence:
+
+    This change proposes one record.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    This change does not invalidate standing records.
+
+    Agree, revise, defer or abandon?
+
+Example, for a proposal that retires one record and invalidates no sentence:
+
+    This change retires one record.
+
+    Retires `EX-16: Print a receipt for every loan`:
+
+        The library emails each borrower the details of every loan.
+
+    The proposal, with each record's text, is in proposals/loan-receipts.org.
+
+    This change does not invalidate standing records.
+
+    Agree, revise, defer or abandon?
+
+Example, shown again after a revision added a successor:
+
+    This change also invalidates a sentence of `EX-13: The reply that tells a librarian why a loan was refused`, which was not shown before. `EX-14: The reply that tells a librarian why a loan was refused` is added to hold its replacement.
+
+    This change proposes three records.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)
+    `EX-14: The reply that tells a librarian why a loan was refused` (added)
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    Invalidated sentences
+
+    `EX-13: The reply that tells a librarian why a loan was refused` says:
+
+        'The loan was not made. Back to [citation of the step].'
+
+    It becomes, in `EX-14: The reply that tells a librarian why a loan was refused`:
+
+        'The loan was not made, and the book stays on the shelf. Back to [citation of the step].'
+
+    Agree, revise, defer or abandon?
+
+* Move ADR-65 Keep the history of the records as the time each record was written and a node for each status change
+:PROPERTIES:
+:CITES: ADR-63 §Consequences from Context to ?adr-63 §Consequences
+:END:
+
+* Move ADR-66 Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+:PROPERTIES:
+:CITES: ADR-62 §Decision from Context to ?adr-62 §Decision
+:END:
+
+* Move DD-14 An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports
+:PROPERTIES:
+:CITES: ADR-51 §Decision to ?adr-51 §Decision
+:END:
+
+* Move DD-15 A retirement is the identifier of a record a proposal would retire, and the reason
+:PROPERTIES:
+:CITES: ADR-56 §Decision to ?adr-56 §Decision
+:END:
+
+* Move DD-17 A handle is a name of lowercase letters, digits and hyphens for a record a proposal proposes
+:PROPERTIES:
+:CITES: ADR-58 §Consequences to ?adr-58 §Consequences
+:END:
+
+* Move DD-18 An identifier is a record's category and a number from that category's own sequence
+:PROPERTIES:
+:CITES: ADR-58 §Decision from v1 to ?adr-58 §Decision
+:END:
+
+* Move DD-20 A proposal is its title, the records it proposes, the records it would retire and the edges it moves
+:PROPERTIES:
+:CITES: ADR-56 §Decision to ?adr-56 §Decision
+:END:
+
+* Move DD-21 A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+:PROPERTIES:
+:CITES: ADR-62 §Decision to ?adr-62 §Decision
+:END:
+
+* Move F-19 The agent cites a record
+:PROPERTIES:
+:CITES: ADR-63 from 2 to ?adr-63
+:END:
+
+* Move IO-46 A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves
+:PROPERTIES:
+:CITES: IO-47 to ?io-47; IO-49 to ?io-49
+:END:
+
+* Move IO-50 A business rule's text opens with its rule and numbers its examples
+:PROPERTIES:
+:CITES: IO-49 to ?io-49
+:END:
+
+* Move IO-51 An architectural decision's text holds its context, decision and consequences, in that order
+:PROPERTIES:
+:CITES: IO-49 to ?io-49
+:END:
+
+* Move IO-53 A use case's text gives its fields and parts by its section headings and the keys of its lines
+:PROPERTIES:
+:CITES: IO-49 to ?io-49
+:END:
+
+* Move UC-48 Change the standing records
+:PROPERTIES:
+:CALLS: UC-47 from 2 to ?uc-47; UC-68 from 1 to ?uc-68; UC-71 from var 1 to ?uc-71; UC-72 from var 1 to ?uc-72; UC-73 from 2b1 to ?uc-73
+:END:
+
+* Move UC-70 Revise a proposal
+:PROPERTIES:
+:CITES: BR-42 from 4c to ?br-42; BR-42 to ?br-42
+:CALLS: UC-22 from 2 to ?uc-22; UC-69 from 4a1 to ?uc-69; UC-75 from 4 to ?uc-75
+:END:
