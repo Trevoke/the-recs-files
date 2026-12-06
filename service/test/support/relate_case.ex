@@ -52,11 +52,8 @@ defmodule RecsService.RelateCase do
   end
 
   def term(handle, overrides \\ %{}) do
-    draft(
-      "UL",
-      handle,
-      Map.update(overrides, "cites", [%{"to" => "BC-99", "rel" => "BELONGS_TO"}], &[%{"to" => "BC-99", "rel" => "BELONGS_TO"} | &1])
-    )
+    belongs = %{"to" => "BC-99", "rel" => "BELONGS_TO"}
+    draft("UL", handle, Map.update(overrides, "cites", [belongs], &[belongs | &1]))
   end
 
   def propose(writer, records, opts \\ []) do
