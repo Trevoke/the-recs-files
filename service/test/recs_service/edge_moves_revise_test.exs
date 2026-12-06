@@ -48,6 +48,18 @@ defmodule RecsService.EdgeMovesReviseTest do
              revise(w, "TRF-2", %{"moves" => [%{"record" => "UC-5", "edge" => %{"to" => "UC-1", "from" => "9"}, "successor" => "UC-3"}]})
   end
 
+  test "an abandoned record withdraws nothing, so removing the successor faults the held move at its successor only", %{writer: w} do
+    {:ok, _} = revise(w, "TRF-2", %{"remove" => ["UC-2"]})
+    {:ok, _} = revise(w, "TRF-2", %{"records" => [draft("UC", "?r", %{"supersedes" => ["UC-2"]})]})
+    assert {:ok, _} = revise(w, "TRF-2", %{"remove" => ["UC-4"], "moves" => [return_move(%{"successor" => "UC-3"})]})
+    assert {:malformed, [%{at: "proposal.moves[0].successor"}]} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
+  end
+
+  test "a held move whose record the revision now withdraws is reported at its place in the proposal", %{writer: w} do
+    assert {:malformed, [%{at: "proposal.moves[0].record"}]} =
+             revise(w, "TRF-2", %{"records" => [draft("UC", "?r", %{"supersedes" => ["UC-2"]})]})
+  end
+
   test "a revision of the title alone keeps the moves", %{writer: w, conn: c} do
     {:ok, _} = revise(w, "TRF-2", %{"title" => "Renew loans for a fixed period"})
     assert [%{"record" => "UC-2"}] = held(c, "TRF-2")

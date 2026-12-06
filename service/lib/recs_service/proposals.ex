@@ -1,4 +1,5 @@
 defmodule RecsService.Proposals do
+  alias RecsService.Proposals.Moves
   alias RecsService.{Handles, RecordWrites, Relate, Sequence}
 
   # ADR-20261204-15qf §Decision: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
@@ -6,8 +7,8 @@ defmodule RecsService.Proposals do
     trf = "TRF-#{Sequence.draw(tx, "TRF")}"
     ids = draw(tx, c.records)
     records = Enum.map(c.records, &Handles.bind(&1, ids))
-    moves = bind_moves(c.moves, ids)
-    check_moves(tx, moves, Enum.flat_map(records, & &1["supersedes"]) ++ Enum.map(c.retires, & &1["id"]))
+    moves = Moves.bind(c.moves, ids)
+    Moves.check(tx, moves, Enum.flat_map(records, & &1["supersedes"]) ++ Enum.map(c.retires, & &1["id"]), {"change.moves", 0})
 
     Relate.query!(
       tx,
@@ -19,7 +20,7 @@ defmodule RecsService.Proposals do
     Enum.each(records, &RecordWrites.cite(tx, &1))
     link(tx, trf, Enum.map(records, & &1["id"]))
     set_retires(tx, trf, c.retires)
-    hold_moves(tx, trf, moves)
+    Moves.hold(tx, trf, moves, 0)
 
     %{
       answer: %{proposal: trf, title: c.title, ids: ids, abandoned: []},
@@ -61,10 +62,8 @@ defmodule RecsService.Proposals do
 
     set_retires(tx, id, c.retires)
 
-    moves = bind_moves(c.moves, ids)
-    unmoved = drop_moves(tx, id, Enum.uniq(Enum.map(moves, & &1["record"]) ++ c.remove))
-    hold_moves(tx, id, moves, next_order(tx, id))
-    check_held_moves(tx, id, length(moves))
+    moves = Moves.bind(c.moves, ids)
+    unmoved = Moves.revise(tx, id, moves, c.remove)
 
     title =
       case Relate.query!(tx, "MATCH (p:Proposal {id: $id}) RETURN p.title AS title", %{id: id}) do
@@ -183,184 +182,6 @@ defmodule RecsService.Proposals do
       [%{"title" => title}] -> title
       [] -> nil
     end
-  end
-
-  defp bind_moves(moves, ids), do: Enum.map(moves, &Map.update!(&1, "successor", fn s -> Map.get(ids, s, s) end))
-
-  # DD-20261205-sm8f: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
-  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  defp check_moves(tx, moves, withdrawn, place \\ &"change.moves[#{&1}]")
-  defp check_moves(_tx, [], _withdrawn, _place), do: :ok
-
-  defp check_moves(tx, moves, withdrawn, place) do
-    errors =
-      moves
-      |> Enum.with_index()
-      |> Enum.flat_map(fn {m, i} ->
-        cond do
-          not standing?(tx, m["record"]) or m["record"] in withdrawn ->
-            [%{at: place.(i) <> ".record", problem: "a move of an edge is an edge of a standing record the proposal does not withdraw"}]
-
-          not holds_edge?(tx, m) ->
-            [%{at: place.(i) <> ".edge", problem: "the record does not hold the edge"}]
-
-          true ->
-            []
-        end
-      end)
-
-    if errors != [], do: Relate.rollback(tx, {:malformed, errors}), else: :ok
-  end
-
-  defp standing?(tx, id) do
-    tx
-    |> Relate.query!(
-      """
-      MATCH (r:Record {id: $id})
-      CALL (r) {
-        OPTIONAL MATCH (r)-[:STATUS_CHANGE]->(x:StatusChange)
-        RETURN x.status AS now
-        ORDER BY x.at DESC
-        LIMIT 1
-      }
-      RETURN now
-      """,
-      %{id: id}
-    )
-    |> Enum.any?(&(&1["now"] == "Accepted"))
-  end
-
-  defp holds_edge?(tx, %{"record" => record, "edge" => edge}) do
-    tx
-    |> Relate.query!(
-      """
-      MATCH (r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e]->(:Record {id: $to})
-      WHERE type(e) = $rel
-        AND ((src = r AND $from IS NULL) OR (src:Part AND src.key = $from))
-        AND all(s IN $sections WHERE s IN coalesce(e.sections, []))
-        AND all(s IN coalesce(e.sections, []) WHERE s IN $sections)
-      RETURN e LIMIT 1
-      """,
-      %{record: record, to: edge["to"], rel: edge["rel"], from: edge["from"], sections: edge["sections"]}
-    )
-    |> Enum.any?()
-  end
-
-  # IO-20261205-qk7r: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
-  defp drop_moves(tx, id, records) do
-    dropped =
-      tx
-      |> Relate.query!(
-        "MATCH (:Proposal {id: $id})-[:MOVES]->(m:EdgeMove) WHERE m.record IN $records RETURN DISTINCT m.record AS record",
-        %{id: id, records: records}
-      )
-      |> Enum.map(& &1["record"])
-
-    Relate.query!(
-      tx,
-      "MATCH (:Proposal {id: $id})-[:MOVES]->(m:EdgeMove) WHERE m.record IN $records DETACH DELETE m",
-      %{id: id, records: records}
-    )
-
-    dropped
-  end
-
-  defp next_order(tx, id) do
-    [%{"n" => n}] =
-      Relate.query!(tx, "MATCH (:Proposal {id: $id})-[h:MOVES]->() RETURN coalesce(max(h.order), -1) + 1 AS n", %{id: id})
-
-    n
-  end
-
-  # DD-20261205-4a3p §v6: A proposal is its title, the records it proposes, the records it would retire and the edges it moves
-  defp check_held_moves(tx, id, sent) do
-    held =
-      tx
-      |> Relate.query!(
-        """
-        MATCH (:Proposal {id: $id})-[h:MOVES]->(m:EdgeMove)
-        RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS sections, m.successor AS successor
-        ORDER BY h.order
-        """,
-        %{id: id}
-      )
-      |> Enum.map(fn m ->
-        %{
-          "record" => m["record"],
-          "edge" => %{"to" => m["to"], "rel" => m["rel"], "sections" => m["sections"], "from" => m["from"]},
-          "successor" => m["successor"]
-        }
-      end)
-
-    withdrawn =
-      tx
-      |> Relate.query!(
-        """
-        MATCH (:Proposal {id: $id})-[:PROPOSES]->(:Record)-[:SUPERSEDES]->(o:Record) RETURN o.id AS id
-        UNION
-        MATCH (:Proposal {id: $id})-[:RETIRES]->(o:Record) RETURN o.id AS id
-        """,
-        %{id: id}
-      )
-      |> Enum.map(& &1["id"])
-
-    first_sent = length(held) - sent
-    place = fn i -> if i >= first_sent, do: "change.moves[#{i - first_sent}]", else: "proposal.moves[#{i}]" end
-
-    check_moves(tx, held, withdrawn, place)
-
-    errors =
-      for {m, i} <- Enum.with_index(held), not successor_supersedes?(tx, id, m) do
-        %{at: place.(i) <> ".successor", problem: "the successor is a record of the proposal that supersedes the record the edge names"}
-      end
-
-    if errors != [], do: Relate.rollback(tx, {:malformed, errors}), else: :ok
-  end
-
-  defp successor_supersedes?(tx, id, %{"successor" => successor, "edge" => %{"to" => to}}) do
-    tx
-    |> Relate.query!(
-      "MATCH (:Proposal {id: $id})-[:PROPOSES]->(s:Record {id: $successor})-[:SUPERSEDES]->(:Record {id: $to})
-      CALL (s) {
-        OPTIONAL MATCH (s)-[:STATUS_CHANGE]->(x:StatusChange)
-        RETURN x.status AS now
-        ORDER BY x.at DESC
-        LIMIT 1
-      }
-      WITH s, now WHERE now = 'Proposed'
-      RETURN s.id AS id",
-      %{id: id, successor: successor, to: to}
-    )
-    |> Enum.any?()
-  end
-
-  defp hold_moves(tx, trf, moves, start \\ 0)
-  defp hold_moves(_tx, _trf, [], _start), do: :ok
-
-  defp hold_moves(tx, trf, moves, start) do
-    moves
-    |> Enum.with_index(start)
-    |> Enum.each(fn {m, i} ->
-      Relate.query!(
-        tx,
-        """
-        MATCH (p:Proposal {id: $id})
-        CREATE (p)-[:MOVES {order: $order}]->(m:EdgeMove {record: $record, rel: $rel, to: $to, edge_sections: $edge_sections, successor: $successor, sections: $sections})
-        SET m.from = $from
-        """,
-        %{
-          id: trf,
-          order: i,
-          record: m["record"],
-          rel: m["edge"]["rel"],
-          from: m["edge"]["from"],
-          to: m["edge"]["to"],
-          edge_sections: m["edge"]["sections"],
-          successor: m["successor"],
-          sections: m["sections"]
-        }
-      )
-    end)
   end
 
   # ADR-20261204-2p6t §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws
