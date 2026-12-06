@@ -241,4 +241,23 @@ defmodule RecsDb.RecordInFileTest do
              "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
            ) == "f.org:11: Notes is no section of a use case"
   end
+
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "a handle in an import line of a lean block that heads no record of the file is refused at its line" do
+    text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:IMPORTS: ?base\n:END:\n#+begin_src lean\nimport «?base»\n\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
+
+    assert {:error, "f.org:4: ?base heads no record of this file"} =
+             RecordInFile.check_handles(records(text), "f.org")
+
+    assert {7, "?base heads no record of this file"} =
+             RecordInFile.handle_fault(Enum.map(records(text), &Map.put(&1, :edges, [])))
+
+    assert :ok =
+             RecordInFile.check_handles(records(text <> "* ?base B\n:PROPERTIES:\n:KIND: DD\n:END:\n#+begin_src lean\nstructure B where\n  x : Nat\n#+end_src\n"), "f.org")
+  end
+
+  test "a handle elsewhere in a lean block is plain text" do
+    text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:END:\n#+begin_src lean\n/-- About ?base. -/\nstructure A where\n  x : Nat\n#+end_src\n"
+    assert :ok = RecordInFile.check_handles(records(text), "f.org")
+  end
 end

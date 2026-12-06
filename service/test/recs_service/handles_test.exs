@@ -11,6 +11,15 @@ defmodule RecsService.HandlesTest do
              Handles.replace_edges(text, ids)
   end
 
+  # IO-31: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "a handle is replaced in an import line of a lean block, and nowhere else in a block" do
+    ids = %{"?dd-17" => "DD-9"}
+    text = "#+begin_src lean\nimport «?dd-17»\nimport «DD-5»\n/-- See ?dd-17 «?dd-17». -/\n#+end_src\nimport «?dd-17»\n#+begin_src json\nimport «?dd-17»\n#+end_src\n"
+
+    assert "#+begin_src lean\nimport «DD-9»\nimport «DD-5»\n/-- See ?dd-17 «?dd-17». -/\n#+end_src\nimport «?dd-17»\n#+begin_src json\nimport «?dd-17»\n#+end_src\n" ==
+             Handles.replace_edges(text, ids)
+  end
+
   test "a record is bound: its identifier, text, fields, parts, citations and supersessions" do
     record = %{
       "handle" => "?r", "id" => nil, "kind" => "BR", "title" => "Uses ?t", "text" => "See [[?t]], not ?t.",

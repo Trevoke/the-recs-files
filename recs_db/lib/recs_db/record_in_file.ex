@@ -158,7 +158,11 @@ defmodule RecsDb.RecordInFile do
       for {{line, i}, j} <- Enum.with_index(r.text_lines), not RecordText.in_block?(spans, j),
           h <- RecordText.edge_names(line), String.starts_with?(h, "?"), not MapSet.member?(headed, h), do: {i + 1, "#{h} heads no record of this file"}
 
-    List.first(in_edges ++ in_text)
+    in_imports =
+      for {{line, i}, j} <- Enum.with_index(r.text_lines), RecordText.in_block?(spans, j),
+          [_, h] <- [Regex.run(~r/^import «(\?[^»]+)»$/u, line)], not MapSet.member?(headed, h), do: {i + 1, "#{h} heads no record of this file"}
+
+    List.first(in_edges ++ in_text ++ in_imports)
   end
 
   defp earliest(fault, kind) do
