@@ -54,6 +54,7 @@ defmodule RecsService.Writer do
         {:ok, done} -> {:ok, done}
         {:error, {:dry_run, version}} -> {:ok, %{version: version, dry_run: true}}
         {:error, {:refused, refusals}} -> {:refused, refusals}
+        {:error, {:malformed, errors}} -> {:malformed, errors}
         {:error, other} -> {:error, other}
       end
 

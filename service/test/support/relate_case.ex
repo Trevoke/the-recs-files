@@ -53,10 +53,31 @@ defmodule RecsService.RelateCase do
         "op" => "propose",
         "title" => Keyword.get(opts, :title, "A proposal"),
         "records" => List.wrap(records),
-        "retires" => Keyword.get(opts, :retires, [])
+        "retires" => Keyword.get(opts, :retires, []),
+        "moves" => Keyword.get(opts, :moves, [])
       },
       Keyword.take(opts, [:dry_run])
     )
+  end
+
+  def library!(writer) do
+    standing!(writer, [
+      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. The library refuses a reserved book.\n",
+                              "parts" => [%{"kind" => "Step", "key" => "4", "text" => "The library refuses a reserved book."}]}),
+      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. A reserved book is refused, as [[?renew §4]] says.\n",
+                               "parts" => [%{"kind" => "Step", "key" => "2", "text" => "A reserved book is refused, as [[?renew §4]] says."}],
+                               "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "2"}]})
+    ])
+  end
+
+  def renew_successor(overrides \\ %{}) do
+    draft("UC", "?renew2", Map.merge(%{"title" => "Renew a loan", "supersedes" => ["UC-1"], "text" => "5. The library refuses a reserved book.\n",
+                                       "parts" => [%{"kind" => "Step", "key" => "5", "text" => "The library refuses a reserved book."}]}, overrides))
+  end
+
+  def return_move(overrides \\ %{}) do
+    Map.merge(%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
+                "successor" => "?renew2", "sections" => ["5"]}, overrides)
   end
 
   def revise(writer, proposal, changes, opts \\ []) when is_binary(proposal),

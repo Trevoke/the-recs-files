@@ -6,6 +6,8 @@ defmodule RecsService.Proposals do
     trf = "TRF-#{Sequence.draw(tx, "TRF")}"
     ids = draw(tx, c.records)
     records = Enum.map(c.records, &Handles.bind(&1, ids))
+    moves = bind_moves(c.moves, ids)
+    check_moves(tx, moves, records, c.retires)
 
     Relate.query!(
       tx,
@@ -17,10 +19,11 @@ defmodule RecsService.Proposals do
     Enum.each(records, &RecordWrites.cite(tx, &1))
     link(tx, trf, Enum.map(records, & &1["id"]))
     set_retires(tx, trf, c.retires)
+    hold_moves(tx, trf, moves)
 
     %{
       answer: %{proposal: trf, title: c.title, ids: ids, abandoned: []},
-      params: params(trf, "propose", records, [], [], c.retires)
+      params: params(trf, "propose", records, [], [], c.retires, nil, [], moves)
     }
   end
 
@@ -173,6 +176,96 @@ defmodule RecsService.Proposals do
     end
   end
 
+  defp bind_moves(moves, ids), do: Enum.map(moves, &Map.update!(&1, "successor", fn s -> Map.get(ids, s, s) end))
+
+  # DD-20261205-sm8f: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  # ADR-20261205-rpn5 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  defp check_moves(_tx, [], _records, _retires), do: :ok
+
+  defp check_moves(tx, moves, records, retires) do
+    withdrawn = Enum.flat_map(records, & &1["supersedes"]) ++ Enum.map(retires, & &1["id"])
+
+    errors =
+      moves
+      |> Enum.with_index()
+      |> Enum.flat_map(fn {m, i} ->
+        cond do
+          not standing?(tx, m["record"]) or m["record"] in withdrawn ->
+            [%{at: "change.moves[#{i}].record", problem: "a move of an edge is an edge of a standing record the proposal does not withdraw"}]
+
+          not holds_edge?(tx, m) ->
+            [%{at: "change.moves[#{i}].edge", problem: "the record does not hold the edge"}]
+
+          true ->
+            []
+        end
+      end)
+
+    if errors != [], do: Relate.rollback(tx, {:malformed, errors}), else: :ok
+  end
+
+  defp standing?(tx, id) do
+    tx
+    |> Relate.query!(
+      """
+      MATCH (r:Record {id: $id})
+      CALL (r) {
+        OPTIONAL MATCH (r)-[:STATUS_CHANGE]->(x:StatusChange)
+        RETURN x.status AS now
+        ORDER BY x.at DESC
+        LIMIT 1
+      }
+      RETURN now
+      """,
+      %{id: id}
+    )
+    |> Enum.any?(&(&1["now"] == "Accepted"))
+  end
+
+  defp holds_edge?(tx, %{"record" => record, "edge" => edge}) do
+    tx
+    |> Relate.query!(
+      """
+      MATCH (r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e]->(:Record {id: $to})
+      WHERE type(e) = $rel
+        AND ((src = r AND $from IS NULL) OR (src:Part AND src.key = $from))
+        AND all(s IN $sections WHERE s IN coalesce(e.sections, []))
+        AND all(s IN coalesce(e.sections, []) WHERE s IN $sections)
+      RETURN e LIMIT 1
+      """,
+      %{record: record, to: edge["to"], rel: edge["rel"], from: edge["from"], sections: edge["sections"]}
+    )
+    |> Enum.any?()
+  end
+
+  defp hold_moves(_tx, _trf, []), do: :ok
+
+  defp hold_moves(tx, trf, moves) do
+    moves
+    |> Enum.with_index()
+    |> Enum.each(fn {m, i} ->
+      Relate.query!(
+        tx,
+        """
+        MATCH (p:Proposal {id: $id})
+        CREATE (p)-[:MOVES {order: $order}]->(m:EdgeMove {record: $record, rel: $rel, to: $to, edge_sections: $edge_sections, successor: $successor, sections: $sections})
+        SET m.from = $from
+        """,
+        %{
+          id: trf,
+          order: i,
+          record: m["record"],
+          rel: m["edge"]["rel"],
+          from: m["edge"]["from"],
+          to: m["edge"]["to"],
+          edge_sections: m["edge"]["sections"],
+          successor: m["successor"],
+          sections: m["sections"]
+        }
+      )
+    end)
+  end
+
   # ADR-20261204-2p6t §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws
   defp draw(tx, records) do
     for r <- records, r["handle"] != nil, into: %{},
@@ -211,8 +304,11 @@ defmodule RecsService.Proposals do
     )
   end
 
-  def params(proposal, op, written, revised, removed, retires, supersedes \\ nil, unretired \\ []) do
-    cites = Enum.flat_map(written, & &1["cites"])
+  def params(proposal, op, written, revised, removed, retires, supersedes \\ nil, unretired \\ [], moves \\ []) do
+    cites =
+      Enum.flat_map(written, & &1["cites"]) ++
+        Enum.map(moves, &%{"from" => &1["record"], "to" => &1["successor"], "sections" => &1["sections"]})
+
     supersedes = supersedes || for r <- written, old <- r["supersedes"], do: %{"new" => r["id"], "old" => old}
     new_ids = for r <- written, r["id"] not in revised, do: r["id"]
 
