@@ -7,52 +7,52 @@
 :CITES: ?ui-25 from 2; ?ui-25 from 3; ?ui-25 from 4; ?ui-25 from 5; ?ui-25 from 6
 :USES: UL-1; ?ul-10; UL-15; ?ul-17; ?ul-26; ?ul-40; ?ul-46; ?ul-48
 :END:
-Rule: A [[?ul-40][proposal]] is made, or revised, only while the text of each [[UL-1][record]] it [[?ul-17][proposes]] [[?ul-48][cites]] in double brackets, outside a block, each [[UL-15][term]] and each use case that record has a uses or calls [[?ul-46][edge]] to: in the [[?ul-26][section]] the edge goes from, or anywhere in its text where the edge goes from the whole record. A term counts as cited where the words of a call's double brackets in that section say it, and where a use case's field or an interest's stakeholder says it.
+Rule: A [[?ul-40][proposal]] is made, or revised, only while the text of each [[UL-1][record]] it [[?ul-17][proposes]] [[?ul-48][cites]] in double brackets, outside a block, each [[UL-15][term]] and each use case that record has a uses or calls [[?ul-46][edge]] to: in the [[?ul-26][section]] the edge goes from, or anywhere in its text where the edge goes from the whole record. A term counts as cited where the words of a call's double brackets in that section say it, and where a use case's field says it.
 
 1. The one where the term used is cited
 Given the term "Quote" [[?ul-10][stands]]
 When Ola proposes the term "Expiry date", which uses "Quote", and whose text cites "Quote" in double brackets with the word quote
-Then the recs files propose it
+Then the system proposes it
 
 2. The one where the term used is not cited
 Given the term "Quote" stands
 When Ola proposes the term "Expiry date", which uses "Quote", and whose text says quote with no double brackets
-Then the recs files refuse the proposal, naming "Expiry date" and "Quote", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Expiry date" and "Quote", as [[?ui-25]] gives
 
 3. The one where the step that calls a use case does not cite it
 Given the use case "Renew a loan" stands
 When Ola proposes the use case "Return a book", whose step 3 calls "Renew a loan" and says renews the loan with no double brackets
-Then the recs files refuse the proposal, naming "Return a book", its step 3 and "Renew a loan", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Return a book", its step 3 and "Renew a loan", as [[?ui-25]] gives
 
 4. The one where another section cites the term
 Given the term "Loan" stands
 When Ola proposes the use case "Return a book", whose step 2 has a uses edge to "Loan", and whose text cites "Loan" in double brackets at its step 1 only
-Then the recs files refuse the proposal, naming "Return a book", its step 2 and "Loan", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Return a book", its step 2 and "Loan", as [[?ui-25]] gives
 
 5. The one where the citation is inside a block
 Given the term "Quote" stands
 When Ola proposes the UI record "The quote screen", which uses "Quote", and whose text cites "Quote" in double brackets only inside a block
-Then the recs files refuse the proposal, naming "The quote screen" and "Quote", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "The quote screen" and "Quote", as [[?ui-25]] gives
 
 6. The one where a revision adds the edge
 Given Ola's open proposal holds the term "Expiry date", which uses "Quote" and cites it in double brackets
 When Ola revises "Expiry date" so that it also uses the term "Loan period", and its text does not cite "Loan period" in double brackets
-Then the recs files refuse the revision, naming "Expiry date" and "Loan period", as [[?ui-25]] gives
+Then the system refuses the revision, naming "Expiry date" and "Loan period", as [[?ui-25]] gives
 
 7. The one where a standing record uses a term it does not cite
 Given the standing use case "Return a book" uses the term "Loan", and its text does not cite "Loan" in double brackets
 When Ola proposes the use case "Pay a fine", whose text cites "Return a book" in double brackets, and which has an edge to it
-Then the recs files propose it
+Then the system proposes it
 
 8. The one where the term is said inside a call's double brackets
 Given the term "Loan" and the use case "Renew a loan" stand
 When Ola proposes the use case "Return a book", whose step 3 has a uses edge to "Loan" and a calls edge to "Renew a loan", cites "Renew a loan" in double brackets with the words renews the loan, and says loan nowhere else
-Then the recs files propose it
+Then the system proposes it
 
 9. The one where a use case's field says the term
 Given the term "Borrower" stands
 When Ola proposes the use case "Return a book", which uses "Borrower", whose primary actor is Borrower, and whose text cites "Borrower" in no double brackets
-Then the recs files propose it
+Then the system proposes it
 
 * ?adr-4 A plan keeps the citations it was written with
 :PROPERTIES:
@@ -78,23 +78,23 @@ its reader follows the withdrawn record's status to its [[?ul-7][successor]]. Ev
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-7
-:USES: UL-1 from Context; UL-1 from Decision; ?ul-6 from Consequences; ?ul-6 from Context; ?ul-6 from Decision; ?ul-41 from Consequences; ?ul-41 from Context; ?ul-41 from Decision
+:USES: UL-1 from Context; UL-1 from Decision; UL-6 from Consequences; UL-6 from Context; UL-6 from Decision; ?ul-41 from Consequences; ?ul-41 from Context; ?ul-41 from Decision
 :END:
 ** Context
-The [[?ul-6][record keeper]] and the system meet through the [[?ul-41][agent]]. A word the agent
+The [[UL-6][record keeper]] and the system meet through the [[?ul-41][agent]]. A word the agent
 coins, or a synonym it drifts to, is one the record keeper never agreed to
 and no [[UL-1][record]] defines.
 ** Decision
 We will have the skills tell the [[?ul-41][agent]] to speak in the ubiquitous
-language: in what it says to the [[?ul-6][record keeper]], in what it writes into
+language: in what it says to the [[UL-6][record keeper]], in what it writes into
 [[UL-1][records]], and in the names it gives in the system.
 ** Consequences
 The ubiquitous language is a clear thread for the conversation between
-the [[?ul-6][record keeper]] and the system, through the [[?ul-41][agent]]. A word the agent
+the [[UL-6][record keeper]] and the system, through the [[?ul-41][agent]]. A word the agent
 needs and the ubiquitous language lacks is proposed before it is used.
 
 
-* ?adr-8 The recs files live apart from any project that uses them
+* ?adr-8 The system lives apart from any project that uses it
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-8
@@ -106,7 +106,7 @@ working any project can use. Inside Stone they carried Stone's vocabulary.
 Each project that adopts them has its own [[UL-1][records]], its own words and its
 own paths.
 ** Decision
-We will keep the recs files in a repository of their own, and keep each
+We will keep the system in a repository of its own, and keep each
 project's facts in that project's AGENTS.md, seeded from the one
 recs-kickstart carries.
 ** Consequences
@@ -169,10 +169,10 @@ of the prototype that must hold is raised as a record change.
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-14
-:USES: UL-1 from Context; ?ul-6 from Context; ?ul-41 from Consequences; ?ul-41 from Context; ?ul-41 from Decision
+:USES: UL-1 from Context; UL-6 from Context; ?ul-41 from Consequences; ?ul-41 from Context; ?ul-41 from Decision
 :END:
 ** Context
-An eval's question is what the [[?ul-6][record keeper]] asks the [[?ul-41][agent]] in a case. The
+An eval's question is what the [[UL-6][record keeper]] asks the [[?ul-41][agent]] in a case. The
 agent that writes this project's skill text works in the project's tree, so
 any question kept there is one it can read, and text written by an agent
 that has read the questions fits them rather than the [[UL-1][records]]. An
@@ -211,7 +211,7 @@ What cites a record, or a section of it, and what cites that in turn, is asked
 of the graph to find what a [[?ul-39][record change]] affects and what several questions
 lead back to.
 
-The recs files have kept this graph in plain text: each record an org file,
+The system has kept this graph in plain text: each record an org file,
 its status and the records it supersedes in a property drawer, each citation
 an org link in its text. Plain text opens in any editor and diffs in git. What
 cites a record is found there by searching the text for its [[?ul-25][identifier]], one
@@ -243,7 +243,7 @@ which no line break in its text can lose.
 A record is read and written through a client of the records database; no
 editor, diff or git history shows it, a cost we accept. Relate keeps no
 history of a store, so the history of the records is kept in the graph or not
-at all. Every project that adopts the recs files keeps its records in a Relate
+at all. Every project that adopts the system keeps its records in a Relate
 database, and takes Relate as a dependency. Relate lets one connection open a
 store for writing and refuses a second with =storage locked=, so every write
 to the records goes through one opener.
@@ -330,12 +330,12 @@ they stood. No copy of a record is kept.
 :KIND: ADR
 :SUPERSEDES: ADR-67
 :CITES: ?adr-47 §Consequences from Context
-:USES: UL-1 from Consequences; UL-1 from Context; ?ul-6 from Context; ?ul-39 from Context; ?ul-41 from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-6 from Context; ?ul-39 from Context; ?ul-41 from Context
 :END:
 ** Context
 Relate lets one connection open a store for writing, whether the second opener
 is another process or the same one, and the second fails at once with
-=storage locked=, as [[?adr-47 §Consequences]] gives. The [[?ul-6][record keeper]] may be a team, whose teammates and their
+=storage locked=, as [[?adr-47 §Consequences]] gives. The [[UL-6][record keeper]] may be a team, whose teammates and their
 [[?ul-41][agents]] read the [[UL-1][records]] and send [[?ul-39][record changes]] from more than one machine.
 
 Three openers can hold the records database for writing. A process that opens
@@ -399,15 +399,15 @@ end of the line, and breaks a link's target at a line break, so each is
 written on one line however long it runs.
 
 
-* ?adr-69 Ship the recs files as skills
+* ?adr-69 Ship the system as skills
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-69
 :CITES: ?adr-7 §Decision from Consequences; ?adr-73 §Consequences from Consequences; ?adr-74 §Consequences from Consequences; ?adr-74 §Decision from Context
-:USES: UL-1 from Consequences; UL-1 from Context; ?ul-3 from Consequences; ?ul-3 from Context; ?ul-6 from Consequences; ?ul-6 from Context; ?ul-10 from Context; ?ul-11 from Context; ?ul-25 from Consequences; ?ul-35 from Consequences; ?ul-35 from Context; ?ul-39 from Consequences; ?ul-39 from Context; ?ul-41 from Consequences; ?ul-41 from Context
+:USES: UL-1 from Consequences; UL-1 from Context; ?ul-3 from Consequences; ?ul-3 from Context; UL-6 from Consequences; UL-6 from Context; ?ul-10 from Context; ?ul-11 from Context; ?ul-25 from Consequences; ?ul-35 from Consequences; ?ul-35 from Context; ?ul-39 from Consequences; ?ul-39 from Context; ?ul-41 from Consequences; ?ul-41 from Context
 :END:
 ** Context
-The [[?ul-6][record keeper]] directs [[?ul-39][record changes]] in their own words and agrees to
+The [[UL-6][record keeper]] directs [[?ul-39][record changes]] in their own words and agrees to
 each before it [[?ul-10][stands]], and may reword a draft, ask a question back, or
 decline. A record change needs judgement over prose: placing a [[UL-1][record]] in its
 [[?ul-3][category]] by the [[?ul-11][placement tests]], drafting it in its category's form, and
@@ -420,7 +420,7 @@ reads and writes prose, follows instructions written as prose, runs
 recs-db's commands, and holds only what fits its context window, and what it
 does with one instruction varies from run to run.
 
-What the recs files do could ship as written guidance the record keeper
+What the system does could ship as written guidance the record keeper
 reads and applies by hand, every placement, draft and search for invalidated
 sentences then theirs; as a program that sends a language model prompts
 fixed in its code, one step after another, which asks the record keeper what
@@ -428,13 +428,12 @@ its steps ask, in their order, has no step for a reply its steps did not
 foresee, and changes only with a change to the program; or as skills,
 instructions in prose that the agent loads when the work needs them.
 ** Decision
-We will ship what the recs files do as skills.
+We will ship what the system does as skills.
 ** Consequences
-The [[?ul-6][record keeper]] directs and agrees in conversation, in their own words,
+The [[UL-6][record keeper]] directs and agrees in conversation, in their own words,
 and the [[?ul-41][agent]] places, drafts and finds the [[?ul-35][invalidated sentences]] that the
 record keeper reads before agreeing. The use cases name the record keeper as
-their primary actor, the agent for the work the skills instruct, and the
-recs files for what the write rules enforce and the reads they answer. We
+their primary actor, the agent for the work the skills instruct, and the system for what the write rules enforce and the reads they answer. We
 choose none of the harness, the model or the record keeper's own
 instructions, and what the agent does changes with each of them and with the
 skills' text, and is shown only by running it. The skills recommend, and
@@ -534,10 +533,10 @@ made as the host's clock is to the time, which we accept.
 :KIND: ADR
 :SUPERSEDES: ADR-72
 :CITES: ?adr-47 §Decision from Context; ?adr-67 §Decision, §Consequences from Context
-:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; ?ul-6 from Context; ?ul-10 from Consequences; ?ul-17 from Context; ?ul-39 from Consequences; ?ul-39 from Context; ?ul-39 from Decision; ?ul-41 from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-6 from Context; ?ul-10 from Consequences; ?ul-17 from Context; ?ul-39 from Consequences; ?ul-39 from Context; ?ul-39 from Decision; ?ul-41 from Context
 :END:
 ** Context
-The [[?ul-6][record keeper]] may be a team: teammates and their [[?ul-41][agents]] read the one graph
+The [[UL-6][record keeper]] may be a team: teammates and their [[?ul-41][agents]] read the one graph
 of the [[UL-1][records]], as [[?adr-47 §Decision]] gives, and [[?ul-17][propose]] [[?ul-39][record changes]] to it at the same time, and a record
 change can write several records and status changes at once. =relate serve= is
 the one writer of the records database, and two transactions that write one
@@ -551,7 +550,7 @@ for as long as short ones keep committing, and every client carries its own
 retry. A service in front of =relate serve= as its only client receives every
 record change, and decides the order between those sent at the same time.
 ** Decision
-We will put a service, shipped with the recs files, in front of the writing
+We will put a service, shipped with the system, in front of the writing
 =relate serve= as its only client, and have it apply each [[?ul-39][record change]],
 however many [[UL-1][records]] it writes, as one transaction.
 ** Consequences
@@ -568,7 +567,7 @@ project's own affair.
 
 The service is one more process to run, and no client changes the records
 while it is down, a cost we accept for one service a team shares. Every project that
-adopts the recs files runs the service.
+adopts the system runs the service.
 
 
 * ?adr-73 Serve the records service over HTTP
@@ -675,7 +674,7 @@ reasons for [[?ul-20][retiring]] are what the records say of why.
 :KIND: ADR
 :SUPERSEDES: ADR-77
 :CITES: ?adr-72 §Decision from Context
-:USES: UL-1 from Context; ?ul-6 from Context; ?ul-39 from Context
+:USES: UL-1 from Context; UL-6 from Context; ?ul-39 from Context
 :END:
 ** Context
 The service is the only client of the writing =relate serve=, as [[?adr-72 §Decision]] gives, and answers the
@@ -685,7 +684,7 @@ where it runs it. It embeds the [[UL-1][records']] text with the model its relea
 runs on Linux first and macOS second, and ships, as recs-db does, as a single
 binary per platform with nothing else installed to run it.
 
-Concurrency and parallelism are tricky to get right. It is the [[?ul-6][record keeper's]]
+Concurrency and parallelism are tricky to get right. It is the [[UL-6][record keeper's]]
 view that Erlang and Elixir build in patterns and tooling that make them close
 to trivial: processes that share nothing and pass messages, supervisors that
 restart a failed process, and the GenServer.
@@ -714,7 +713,7 @@ on Windows, which we accept for now.
 :KIND: ADR
 :SUPERSEDES: ADR-78
 :CITES: ?adr-65 §Consequences from Consequences
-:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; ?ul-6 from Context; ?ul-10 from Consequences; ?ul-17 from Consequences; ?ul-17 from Context; ?ul-17 from Decision; ?ul-19 from Consequences; ?ul-20 from Consequences; ?ul-20 from Context; ?ul-20 from Decision; ?ul-22 from Consequences; ?ul-22 from Context; ?ul-22 from Decision; ?ul-33 from Consequences; ?ul-33 from Decision; ?ul-36 from Consequences; ?ul-37 from Consequences; ?ul-38 from Consequences; ?ul-38 from Context; ?ul-38 from Decision; ?ul-39 from Context; ?ul-40 from Consequences; ?ul-40 from Context; ?ul-40 from Decision; ?ul-43; ?ul-46
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-6 from Context; ?ul-10 from Consequences; ?ul-17 from Consequences; ?ul-17 from Context; ?ul-17 from Decision; ?ul-19 from Consequences; ?ul-20 from Consequences; ?ul-20 from Context; ?ul-20 from Decision; ?ul-22 from Consequences; ?ul-22 from Context; ?ul-22 from Decision; ?ul-33 from Consequences; ?ul-33 from Decision; ?ul-36 from Consequences; ?ul-37 from Consequences; ?ul-38 from Consequences; ?ul-38 from Context; ?ul-38 from Decision; ?ul-39 from Context; ?ul-40 from Consequences; ?ul-40 from Context; ?ul-40 from Decision; ?ul-43; ?ul-46
 :END:
 ** Context
 A [[?ul-40][proposal]] is one or more [[?ul-39][record changes]] submitted together for the record
@@ -723,7 +722,7 @@ database held nothing that grouped the records of one proposal but the [[?ul-38]
 they were [[?ul-17][proposed]] at, and an acceptance or an abandonment named any set of
 records, so it could take part of one proposal, or parts of two. A
 [[?ul-43][retirement]] proposes no new record, and was written at once, so it could not
-wait for the [[?ul-6][record keeper's]] agreement. The record keepers are a team, and
+wait for the [[UL-6][record keeper's]] agreement. The record keepers are a team, and
 two of them can have proposals open at once.
 
 A retirement could wait as a pending status change on the record it [[?ul-20][retires]];
@@ -768,7 +767,7 @@ which we accept.
 :KIND: ADR
 :SUPERSEDES: ADR-79
 :CITES: ?adr-72 §Decision from Context; ?adr-78 §Decision from Context
-:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; ?ul-3 from Consequences; ?ul-3 from Context; ?ul-3 from Decision; ?ul-6 from Context; ?ul-7 from Consequences; ?ul-17 from Consequences; ?ul-23 from Consequences; ?ul-25 from Consequences; ?ul-25 from Context; ?ul-25 from Decision; ?ul-33 from Consequences; ?ul-38 from Consequences; ?ul-39 from Consequences; ?ul-39 from Context; ?ul-40 from Consequences; ?ul-40 from Context; ?ul-40 from Decision; ?ul-44; ?ul-46
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; ?ul-3 from Consequences; ?ul-3 from Context; ?ul-3 from Decision; UL-6 from Context; ?ul-7 from Consequences; ?ul-17 from Consequences; ?ul-23 from Consequences; ?ul-25 from Consequences; ?ul-25 from Context; ?ul-25 from Decision; ?ul-33 from Consequences; ?ul-38 from Consequences; ?ul-39 from Consequences; ?ul-39 from Context; ?ul-40 from Consequences; ?ul-40 from Context; ?ul-40 from Decision; ?ul-44; ?ul-46
 :END:
 ** Context
 The [[?ul-25][identifier]] of the [[UL-1][record]] this one replaces, a [[?ul-3][category's]] prefix, the
@@ -777,7 +776,7 @@ drafted apart: two branches drafting at once took the same next number,
 which only someone who sees every record of a category can know. Records are
 now written only through the service, the one writer, which applies each
 [[?ul-39][record change]] in turn, as [[?adr-72 §Decision]] gives. A [[?ul-40][proposal]] is now a node of its own, as [[?adr-78 §Decision]] gives, and needs an
-identifier. [[?ul-6][Record keepers]] talk about records and proposals, and type their
+identifier. [[UL-6][Record keepers]] talk about records and proposals, and type their
 identifiers, as people talk about a pull request by its number; a dated
 identifier runs to sixteen characters or more.
 
@@ -811,10 +810,10 @@ sequential numbering, and his rule that an identity is never reused.
 :KIND: ADR
 :SUPERSEDES: ADR-80
 :CITES: ?adr-69 §Consequences from Context; ?adr-78 §Decision from Context
-:USES: UL-1 from Consequences; UL-1 from Context; ?ul-6 from Consequences; ?ul-6 from Context; ?ul-25 from Consequences; ?ul-25 from Context; ?ul-27 from Consequences; ?ul-35 from Consequences; ?ul-36 from Context; ?ul-38 from Consequences; ?ul-39 from Consequences; ?ul-39 from Context; ?ul-39 from Decision; ?ul-40 from Consequences; ?ul-40 from Context; ?ul-41 from Consequences; ?ul-41 from Context; ?ul-43; ?ul-43 from Consequences; ?ul-43 from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-6 from Consequences; UL-6 from Context; ?ul-25 from Consequences; ?ul-25 from Context; ?ul-27 from Consequences; ?ul-35 from Consequences; ?ul-36 from Context; ?ul-38 from Consequences; ?ul-39 from Consequences; ?ul-39 from Context; ?ul-39 from Decision; ?ul-40 from Consequences; ?ul-40 from Context; ?ul-41 from Consequences; ?ul-41 from Context; ?ul-43; ?ul-43 from Consequences; ?ul-43 from Context
 :END:
 ** Context
-The [[?ul-6][record keeper]] works through an LLM [[?ul-41][agent]], which holds only what fits its
+The [[UL-6][record keeper]] works through an LLM [[?ul-41][agent]], which holds only what fits its
 context window, and every word it reads or writes takes the model's time, as [[?adr-69 §Consequences]] gives. A
 [[?ul-40][proposal's]] text runs long: the 28 [[UL-1][records]] of one [[?ul-36][accepted]] proposal ran to
 2,769 lines as sent to the service. A [[?ul-39][record change]] that carries a
@@ -840,7 +839,7 @@ reason, and an agreement or an abandonment is the [[?ul-40][proposal's]] identif
 What need pass through the [[?ul-41][agent]] is identifiers, [[?ul-27][titles]], [[?ul-38][versions]] and
 refusals, so a proposal's text need not pass through it once it is drafted.
 Each feature of recs-db and the skills is built under this constraint, how a
-proposal reaches recs-db and how the [[?ul-6][record keeper]] reads a proposal at
+proposal reaches recs-db and how the [[UL-6][record keeper]] reads a proposal at
 review among them.
 
 The service tells each representation from every other, and refuses one it
@@ -856,7 +855,7 @@ through an LLM agent; without one, there would be no tokens to save.
 :KIND: ADR
 :SUPERSEDES: ADR-81
 :CITES: ?adr-78 §Decision from Decision; ?adr-85 §Decision from Context; ?adr-86 §Decision from Context
-:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; ?ul-3 from Consequences; ?ul-6 from Consequences; ?ul-7 from Consequences; ?ul-7 from Context; ?ul-7 from Decision; ?ul-8 from Consequences; ?ul-8 from Decision; ?ul-10 from Consequences; ?ul-10 from Context; ?ul-10 from Decision; UL-15 from Context; UL-15 from Decision; ?ul-19 from Consequences; ?ul-19 from Context; ?ul-19 from Decision; ?ul-20 from Consequences; ?ul-22 from Context; ?ul-22 from Decision; ?ul-26 from Consequences; ?ul-26 from Decision; ?ul-36 from Decision; ?ul-38 from Consequences; ?ul-38 from Context; ?ul-38 from Decision; ?ul-40 from Consequences; ?ul-40 from Decision; ?ul-41 from Consequences; ?ul-46 from Consequences; ?ul-46 from Context; ?ul-46 from Decision; ?ul-48 from Context; ?ul-48 from Decision
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; ?ul-3 from Consequences; UL-6 from Consequences; ?ul-7 from Consequences; ?ul-7 from Context; ?ul-7 from Decision; ?ul-8 from Consequences; ?ul-8 from Decision; ?ul-10 from Consequences; ?ul-10 from Context; ?ul-10 from Decision; UL-15 from Context; UL-15 from Decision; ?ul-19 from Consequences; ?ul-19 from Context; ?ul-19 from Decision; ?ul-20 from Consequences; ?ul-22 from Context; ?ul-22 from Decision; ?ul-26 from Consequences; ?ul-26 from Decision; ?ul-36 from Decision; ?ul-38 from Consequences; ?ul-38 from Context; ?ul-38 from Decision; ?ul-40 from Consequences; ?ul-40 from Decision; ?ul-41 from Consequences; ?ul-46 from Consequences; ?ul-46 from Context; ?ul-46 from Decision; ?ul-48 from Context; ?ul-48 from Decision
 :END:
 ** Context
 Every change to what an [[?ul-22][accepted]] [[UL-1][record]] says [[?ul-19][supersedes]] it, as [[?adr-85 §Decision]] gives. A record with an
@@ -893,7 +892,7 @@ A record with an edge to a record that a [[?ul-40][proposal]] [[?ul-19][supersed
 more [[?ul-7][successors]], or with a successor of a [[?ul-3][category]] the record's category
 does not point to, or with a successor none of whose [[?ul-26][sections]] carries what
 the record rests on, takes a successor in that proposal, with the edges the
-[[?ul-6][record keeper]] or their [[?ul-41][agent]] says it has: none, one or several. A record
+[[UL-6][record keeper]] or their [[?ul-41][agent]] says it has: none, one or several. A record
 with an edge to a record a proposal [[?ul-20][retires]] takes a successor without that
 edge. A record whose edges only move takes no successor.
 
@@ -911,7 +910,7 @@ stands; the proposal is revised against the successor.
 :KIND: ADR
 :SUPERSEDES: ADR-83
 :CITES: ?adr-65 §Consequences from Consequences; ?adr-71 §Decision from Consequences; ?adr-71 §Decision from Context; ?adr-78 §Decision from Context; ?adr-79 §Decision from Context; ?adr-85 §Decision from Consequences; ?adr-85 §Decision from Context; ?adr-86 §Decision from Decision; ?adr-87 §Decision, §Consequences from Decision
-:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; ?ul-3 from Consequences; ?ul-3 from Context; ?ul-3 from Decision; ?ul-6 from Consequences; ?ul-6 from Decision; ?ul-7 from Context; ?ul-10 from Decision; ?ul-13 from Consequences; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; ?ul-17 from Context; ?ul-19 from Consequences; ?ul-19 from Context; ?ul-20 from Consequences; ?ul-20 from Context; ?ul-20 from Decision; ?ul-22 from Consequences; ?ul-22 from Context; ?ul-23 from Consequences; ?ul-23 from Context; ?ul-23 from Decision; ?ul-25 from Consequences; ?ul-25 from Context; ?ul-25 from Decision; ?ul-26 from Context; ?ul-29 from Consequences; ?ul-29 from Context; ?ul-29 from Decision; ?ul-33 from Decision; ?ul-35 from Decision; ?ul-38 from Consequences; ?ul-38 from Context; ?ul-38 from Decision; ?ul-39 from Decision; ?ul-40 from Consequences; ?ul-40 from Context; ?ul-40 from Decision; ?ul-41 from Decision; ?ul-46; ?ul-48 from Consequences; ?ul-48 from Context; ?ul-48 from Decision
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; ?ul-3 from Consequences; ?ul-3 from Context; ?ul-3 from Decision; UL-6 from Consequences; UL-6 from Decision; ?ul-7 from Context; ?ul-10 from Decision; ?ul-13 from Consequences; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; ?ul-17 from Context; ?ul-19 from Consequences; ?ul-19 from Context; ?ul-20 from Consequences; ?ul-20 from Context; ?ul-20 from Decision; ?ul-22 from Consequences; ?ul-22 from Context; ?ul-23 from Consequences; ?ul-23 from Context; ?ul-23 from Decision; ?ul-25 from Consequences; ?ul-25 from Context; ?ul-25 from Decision; ?ul-26 from Context; ?ul-29 from Consequences; ?ul-29 from Context; ?ul-29 from Decision; ?ul-33 from Decision; ?ul-35 from Decision; ?ul-38 from Consequences; ?ul-38 from Context; ?ul-38 from Decision; ?ul-39 from Decision; ?ul-40 from Consequences; ?ul-40 from Context; ?ul-40 from Decision; ?ul-41 from Decision; ?ul-46; ?ul-48 from Consequences; ?ul-48 from Context; ?ul-48 from Decision
 :END:
 ** Context
 Measured on 2026-12-01, the [[UL-1][records]] database held 121 records, each
@@ -946,7 +945,7 @@ outside the clock node, renumbers every record in place, replacing each old
 [[?ul-25][identifier]] in the records' text and fields with its new one, rewrites each
 [[?ul-48][citation]] in the records' text as an edge in double brackets that holds no
 [[?ul-29][record name]], as [[?adr-86 §Decision]] decides, gives each standing [[UL-15][term]] in place an edge to the bounded context that [[?ul-23][projection]] grouped it
-under, as [[?adr-87 §Decision, §Consequences]] decides, gives the six terms written since their edges, as the [[?ul-6][record keeper]] placed
+under, as [[?adr-87 §Decision, §Consequences]] decides, gives the six terms written since their edges, as the [[UL-6][record keeper]] placed
 them: Proposal and [[?ul-35][Invalidated sentence]] to the proposal context, and [[?ul-39][Record change]], [[?ul-41][Agent]], [[?ul-33][Abandoned]] (a record's) and Recs files to Record management,
 and brings each [[?ul-10][standing record's]] citations, uses, calls, imports and
 belongings into the [[?ul-3][categories]] its category points to, with no loop, in
@@ -977,7 +976,7 @@ the other way or dropped, and each sentence that changes with it, is listed
 record by record in an edit list the migration reads, as it reads the
 titles of the past proposals. A feature or a user workflow keeps citations
 the categories forbid until records of other categories replace it. Citations of old
-identifiers outside the records are left to sweeps, at the [[?ul-6][record keeper's]]
+identifiers outside the records are left to sweeps, at the [[UL-6][record keeper's]]
 direction.
 
 
@@ -1019,10 +1018,10 @@ check.
 :KIND: ADR
 :SUPERSEDES: ADR-85
 :CITES: ?adr-47 §Decision, §Consequences from Context
-:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; ?ul-6 from Context; ?ul-7 from Consequences; ?ul-7 from Context; ?ul-17 from Context; ?ul-19 from Consequences; ?ul-19 from Context; ?ul-19 from Decision; ?ul-22 from Consequences; ?ul-22 from Context; ?ul-22 from Decision; ?ul-25 from Consequences; ?ul-27 from Context; ?ul-27 from Decision; ?ul-35 from Consequences; ?ul-39 from Consequences; ?ul-46 from Consequences; ?ul-48 from Consequences; ?ul-48 from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-6 from Context; ?ul-7 from Consequences; ?ul-7 from Context; ?ul-17 from Context; ?ul-19 from Consequences; ?ul-19 from Context; ?ul-19 from Decision; ?ul-22 from Consequences; ?ul-22 from Context; ?ul-22 from Decision; ?ul-25 from Consequences; ?ul-27 from Context; ?ul-27 from Decision; ?ul-35 from Consequences; ?ul-39 from Consequences; ?ul-46 from Consequences; ?ul-48 from Consequences; ?ul-48 from Context
 :END:
 ** Context
-An [[?ul-22][accepted]] [[UL-1][record's]] text is what the [[?ul-6][record keeper]] agreed to, and records,
+An [[?ul-22][accepted]] [[UL-1][record's]] text is what the [[UL-6][record keeper]] agreed to, and records,
 code and plans [[?ul-48][cite]] it. The record this one replaces let an accepted record
 be edited in place, where the record keeper decided that
 its intent was kept, and the earlier wording stayed in the git history of
@@ -1196,9 +1195,9 @@ Then "projection" is not among them
 :PROPERTIES:
 :KIND: BR
 :SUPERSEDES: BR-18
-:USES: UL-1; ?ul-6; UL-15; ?ul-41
+:USES: UL-1; UL-6; UL-15; ?ul-41
 :END:
-Rule: A new [[UL-15][term]] enters a [[UL-1][record]] only once the [[?ul-6][record keeper]] agrees to it.
+Rule: A new [[UL-15][term]] enters a [[UL-1][record]] only once the [[UL-6][record keeper]] agrees to it.
 
 1. The one where Ola agrees to a word
 Given the [[?ul-41][agent]] offered "record history" and "status log" for the history of one record's status
@@ -1307,7 +1306,7 @@ Then "Quote" is proposed by Ola's proposal
 2. The one where Ola adds Mara's proposed record
 Given Mara's open proposal proposes the term "Quote"
 When Ola revises her own proposal to add "Quote"
-Then the recs files refuse the revision, naming Mara's proposal, as [[?ui-25]] gives
+Then the system refuses the revision, naming Mara's proposal, as [[?ui-25]] gives
 
 
 * ?br-47 A proposal is accepted or abandoned once
@@ -1327,17 +1326,17 @@ Then the proposal is Accepted
 2. The one where an accepted proposal is abandoned
 Given Ola's proposal "Serve the records service over MCP" is [[?ul-22][Accepted]]
 When Mara [[?ul-33][abandons]] it
-Then the recs files refuse, naming the [[?ul-39][change]] that accepted it, as [[?ui-17]] gives
+Then the system refuses, naming the [[?ul-39][change]] that accepted it, as [[?ui-17]] gives
 
 3. The one where an abandoned proposal is agreed to
 Given Ola's proposal "Serve the records service over MCP" is Abandoned
 When Mara agrees to it
-Then the recs files refuse, naming the change that abandoned it, as [[?ui-17]] gives
+Then the system refuses, naming the change that abandoned it, as [[?ui-17]] gives
 
 4. The one where an accepted proposal is revised
 Given Ola's proposal "Serve the records service over MCP" is Accepted
 When Mara revises it
-Then the recs files refuse the revision, as [[?ui-25]] gives
+Then the system refuses the revision, as [[?ui-25]] gives
 
 
 * ?br-48 A proposal's records rest only on standing records and on one another
@@ -1352,40 +1351,40 @@ Rule: Leaving out each [[?ul-46][edge]] from a [[UL-1][record]] to a record it [
 1. The one where the [[?ul-48][cited]] record stands
 Given the business rule "Only standing records count in a decision" stands
 When Mara [[?ul-17][proposes]] a use case whose step 3 cites it
-Then the recs files propose it
+Then the system proposes it
 
 2. The one where the cited record is in another proposal
 Given Ola's open proposal proposes the business rule "A quote expires after thirty days"
 When Mara proposes a use case whose step 3 cites it
-Then the recs files refuse the proposal, naming Ola's proposal, as [[?ui-25]] gives
+Then the system refuses the proposal, naming Ola's proposal, as [[?ui-25]] gives
 
 3. The one where the cited record was superseded before Mara proposed
 Given "Only standing records count in a decision" is superseded by "Only accepted records count in a decision"
 When Mara proposes a use case whose step 3 cites "Only standing records count in a decision"
-Then the recs files refuse the proposal, naming "Only accepted records count in a decision", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Only accepted records count in a decision", as [[?ui-25]] gives
 
 4. The one where Ola's [[?ul-7][successor]] is agreed to before Mara's use case
 Given Mara's open proposal holds a use case whose step 3 cites "Only standing records count in a decision"
   And Ola's proposal of its successor "Only accepted records count in a decision" has since been agreed to
 When Mara agrees to her proposal
-Then the recs files refuse to [[?ul-36][accept]] it, naming the citation at step 3 and "Only accepted records count in a decision"
+Then the system refuses to [[?ul-36][accept]] it, naming the citation at step 3 and "Only accepted records count in a decision"
 
 5. The one where a [[UL-15][term]] Mara's use case uses is superseded first
 Given Mara's open proposal holds a use case whose step 2 uses the term "Proposal"
   And Ola's successor to "Proposal" has since been accepted
 When Mara agrees to her proposal
-Then the recs files refuse to accept it, naming the use of "Proposal" at step 2 and Ola's successor
+Then the system refuses to accept it, naming the use of "Proposal" at step 2 and Ola's successor
 
 6. The one where the cited record is [[?ul-20][retired]] first
 Given Mara's open proposal holds a use case whose step 3 cites "Only standing records count in a decision"
   And Ola's proposal to retire that rule, because "Every decision rests on the standing records by their definition", has since been agreed to
 When Mara agrees to her proposal
-Then the recs files refuse to accept it, naming the citation at step 3 and the reason the rule was retired
+Then the system refuses to accept it, naming the citation at step 3 and the reason the rule was retired
 
 7. The one where the called use case is in another proposal
 Given Ola's open proposal proposes the use case "Pay a fine"
 When Mara proposes a use case whose step 3 calls it
-Then the recs files refuse the proposal, naming Ola's proposal, as [[?ui-25]] gives
+Then the system refuses the proposal, naming Ola's proposal, as [[?ui-25]] gives
 
 
 * ?br-49 A successor replaces only a standing record
@@ -1406,24 +1405,24 @@ Then "Serve the records service over HTTP" is superseded
 2. The one where Mara's successor is [[?ul-22][accepted]] first
 Given "Serve the records service over HTTP" is superseded by Mara's successor
 When Ola proposes her own successor to it
-Then the recs files refuse the proposal, naming Mara's successor, as [[?ui-15]] gives
+Then the system refuses the proposal, naming Mara's successor, as [[?ui-15]] gives
 
 3. The one where Mara's successor is accepted before Ola agrees
 Given Ola has proposed a successor to "Serve the records service over HTTP"
   And Mara's successor to it has since been accepted
 When Ola agrees to her proposal
-Then the recs files refuse to [[?ul-36][accept]] it, naming Mara's successor, as [[?ui-15]] gives
+Then the system refuses to [[?ul-36][accept]] it, naming Mara's successor, as [[?ui-15]] gives
 
 4. The one where the record is only proposed
 Given the architectural decision "Serve the records service over MCP" is proposed
 When Ola proposes a successor to it
-Then the recs files refuse the proposal, as [[?ui-25]] gives
+Then the system refuses the proposal, as [[?ui-25]] gives
 
 5. The one where Mara's [[?ul-43][retirement]] is agreed to before Ola agrees
 Given Ola has proposed a successor to "Serve the records service over HTTP"
   And Mara's proposal to [[?ul-20][retire]] it has since been agreed to
 When Ola agrees to her proposal
-Then the recs files refuse to accept it, naming Mara's retirement and its reason, as [[?ui-15]] gives
+Then the system refuses to accept it, naming Mara's retirement and its reason, as [[?ui-15]] gives
 
 
 * ?br-50 No citation joins a missing record or section
@@ -1438,22 +1437,22 @@ Rule: A [[?ul-48][citation]] joins only [[?ul-26][sections]] and [[UL-1][records
 1. The one where the cited step exists
 Given the user workflow "Rename a term" has steps 1 to 6
 When Ola [[?ul-17][proposes]] a UI record that cites its step 5
-Then the recs files propose it
+Then the system proposes it
 
 2. The one where the cited step does not exist
 Given the user workflow "Rename a term" has steps 1 to 6
 When Ola proposes a UI record that cites its step 7
-Then the recs files refuse the [[?ul-40][proposal]], naming step 7, as [[?ui-25]] gives
+Then the system refuses the [[?ul-40][proposal]], naming step 7, as [[?ui-25]] gives
 
 3. The one where the cited record was never written
 Given no record BR-20261202-zz9q exists
 When Ola proposes a use case that cites BR-20261202-zz9q
-Then the recs files refuse the proposal, naming BR-20261202-zz9q, as [[?ui-25]] gives
+Then the system refuses the proposal, naming BR-20261202-zz9q, as [[?ui-25]] gives
 
 4. The one where the citing step does not exist
 Given Ola's use case has steps 1 to 5
 When Ola proposes it with a citation from its step 7
-Then the recs files refuse the proposal, naming step 7, as [[?ui-25]] gives
+Then the system refuses the proposal, naming step 7, as [[?ui-25]] gives
 
 
 * ?br-51 Only a proposed or an accepted record changes status
@@ -1473,7 +1472,7 @@ Then its status moves to Accepted
 2. The one where an abandoned record is accepted
 Given "Serve the records service over MCP" is Abandoned
 When Ola accepts it
-Then the recs files refuse the move, as [[?ui-25]] gives
+Then the system refuses the move, as [[?ui-25]] gives
 
 3. The one where an accepted record is retired
 Given the architectural decision "Serve the records service over HTTP" is Accepted
@@ -1483,7 +1482,7 @@ Then its status moves to Retired
 4. The one where a proposed record is retired
 Given "Serve the records service over MCP" is Proposed
 When Ola retires it
-Then the recs files refuse the move, as [[?ui-25]] gives
+Then the system refuses the move, as [[?ui-25]] gives
 
 
 * ?br-52 A proposal retires only a standing record
@@ -1505,18 +1504,18 @@ Then "Serve the records service over HTTP" is retired
 Given Ola and Mara have each proposed to retire "Serve the records service over HTTP"
   And Mara's proposal has since been agreed to
 When Ola agrees to her proposal
-Then the recs files refuse to [[?ul-36][accept]] it, naming Mara's retirement, as [[?ui-15]] gives
+Then the system refuses to [[?ul-36][accept]] it, naming Mara's retirement, as [[?ui-15]] gives
 
 3. The one where Mara's [[?ul-7][successor]] is [[?ul-22][accepted]] before Ola agrees
 Given Ola has proposed to retire "Serve the records service over HTTP"
   And Mara's successor to it has since been accepted
 When Ola agrees to her proposal
-Then the recs files refuse to accept it, naming Mara's successor, as [[?ui-15]] gives
+Then the system refuses to accept it, naming Mara's successor, as [[?ui-15]] gives
 
 4. The one where the record is only proposed
 Given the architectural decision "Serve the records service over MCP" is proposed
 When Ola proposes to retire it
-Then the recs files refuse the proposal, as [[?ui-25]] gives
+Then the system refuses the proposal, as [[?ui-25]] gives
 
 
 * ?br-53 A term belongs to one bounded context
@@ -1531,27 +1530,27 @@ Rule: Each [[UL-15][term]] belongs to exactly one bounded context, as [[?dd-31 �
 1. The one where Ola [[?ul-17][proposes]] a term in one bounded context
 Given the bounded context "Sales" [[?ul-10][stands]]
 When Ola proposes the term "Quote" in "Sales"
-Then the recs files make the [[?ul-40][proposal]], and "Quote" belongs to "Sales"
+Then the system makes the [[?ul-40][proposal]], and "Quote" belongs to "Sales"
 
 2. The one where Ola proposes a term in no bounded context
 Given the bounded context "Sales" stands
 When Ola proposes the term "Quote" in no bounded context
-Then the recs files refuse the proposal, naming "Quote", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Quote", as [[?ui-25]] gives
 
 3. The one where Ola proposes a term in two bounded contexts
 Given the bounded contexts "Sales" and "Shipping" stand
 When Ola proposes the term "Quote" in both "Sales" and "Shipping"
-Then the recs files refuse the proposal, naming "Quote", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Quote", as [[?ui-25]] gives
 
 4. The one where Mara proposes the same word in another bounded context
 Given the term "Quote" belongs to "Sales", and the bounded context "Shipping" stands
 When Mara proposes a term "Quote" in "Shipping"
-Then the recs files make the proposal, and the two terms "Quote" each belong to their own bounded context
+Then the system makes the proposal, and the two terms "Quote" each belong to their own bounded context
 
 5. The one where Ola revises a term out of its bounded context
 Given Ola's open proposal proposes the term "Quote" in "Sales"
 When Ola revises the proposal so that "Quote" is in no bounded context
-Then the recs files refuse the revision, naming "Quote", as [[?ui-25]] gives
+Then the system refuses the revision, naming "Quote", as [[?ui-25]] gives
 
 
 * ?br-54 One status change per record per record change
@@ -1571,7 +1570,7 @@ Then it takes its status change to Accepted
 2. The one where Ola proposes and accepts at once
 Given no record "Serve the records service over MCP" exists
 When Ola proposes it and accepts it in one record change
-Then the recs files refuse the record change, as [[?ui-25]] gives
+Then the system refuses the record change, as [[?ui-25]] gives
 
 
 * ?br-55 A record a revision removes from its proposal is abandoned
@@ -1610,12 +1609,12 @@ Rule: Every [[?ul-40][proposal]] has a title, as [[?dd-35 §v1]] gives.
 1. The one where Ola [[?ul-17][proposes]] with a title
 Given the architectural decision "Serve the records service over HTTP" [[?ul-10][stands]]
 When Ola proposes to [[?ul-20][retire]] it, under the title "Stop serving the records over HTTP"
-Then the recs files make the proposal, and its name carries "Stop serving the records over HTTP"
+Then the system makes the proposal, and its name carries "Stop serving the records over HTTP"
 
 2. The one where Ola proposes with no title
 Given the architectural decision "Serve the records service over HTTP" stands
 When Ola proposes to retire it, under no title
-Then the recs files refuse the proposal, as [[?ui-25]] gives
+Then the system refuses the proposal, as [[?ui-25]] gives
 
 
 * ?br-57 A proposal moves each edge of a standing record to a record it supersedes
@@ -1637,13 +1636,13 @@ Then step 2 of "Return a book" cites step 5 of the successor
 Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
   And Ola's proposal supersedes "Renew a loan", and holds no move of that edge
 When Ola agrees to her proposal
-Then the recs files refuse to accept it, naming "Return a book", the edge at its step 2, and "Renew a loan", as [[?ui-25]] gives
+Then the system refuses to accept it, naming "Return a book", the edge at its step 2, and "Renew a loan", as [[?ui-25]] gives
 
 3. The one where Mara's use case is [[?ul-22][accepted]] after Ola [[?ul-17][proposed]]
 Given Ola's proposal supersedes "Renew a loan", and moves each edge of a standing record to it
   And Mara's use case "Pay a fine", whose step 3 cites "Renew a loan", has since been accepted
 When Ola agrees to her proposal
-Then the recs files refuse to accept it, naming "Pay a fine", the edge at its step 3, and "Renew a loan", as [[?ui-25]] gives
+Then the system refuses to accept it, naming "Pay a fine", the edge at its step 3, and "Renew a loan", as [[?ui-25]] gives
 
 4. The one where the record takes a successor in the proposal
 Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
@@ -1703,32 +1702,32 @@ Rule: A [[?ul-40][proposal]] is made, or revised, only while the text of each [[
 1. The one where the [[UL-15][term]] cited is one of the record's edges
 Given the term "Quote" [[?ul-10][stands]]
 When Ola proposes the term "Expiry date", whose text cites "Quote" in double brackets with the word quote, and which uses "Quote"
-Then the recs files propose it
+Then the system proposes it
 
 2. The one where the record holds no edge to the term its text cites
 Given the term "Quote" stands
 When Ola proposes the term "Expiry date", whose text cites "Quote" in double brackets with the word quote, and which holds no edge to "Quote"
-Then the recs files refuse the proposal, naming "Expiry date" and "Quote", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Expiry date" and "Quote", as [[?ui-25]] gives
 
 3. The one where the cited record is of the same proposal
 Given no term "Quote" stands
 When Ola proposes the terms "Quote" and "Expiry date", whose text cites "Quote" by its [[?ul-44][handle]] in double brackets, and which holds no edge to it
-Then the recs files refuse the proposal, naming "Expiry date" and "Quote" by their handles, as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Expiry date" and "Quote" by their handles, as [[?ui-25]] gives
 
 4. The one where a revision adds the citation
 Given Ola's open proposal holds the term "Expiry date", which uses "Quote"
 When Ola revises "Expiry date" so that its text also cites the term "Loan period" in double brackets, and holds no edge to "Loan period"
-Then the recs files refuse the revision, naming "Expiry date" and "Loan period", as [[?ui-25]] gives
+Then the system refuses the revision, naming "Expiry date" and "Loan period", as [[?ui-25]] gives
 
 5. The one where the citation is inside a block
 Given the term "Quote" stands
 When Ola proposes the UI record "The quote screen", whose text shows a citation of "Quote" in double brackets inside a block, and which holds no edge to "Quote"
-Then the recs files propose it
+Then the system proposes it
 
 6. The one where a standing record's text cites a record it has no edge to
 Given the standing use case "Return a book" cites "Renew a loan" in double brackets in its text, and holds no edge to it
 When Ola proposes the use case "Pay a fine", whose text cites "Return a book" in double brackets, and which has an edge to it
-Then the recs files propose it
+Then the system proposes it
 
 
 * ?dd-5 A category is one of the kinds of record, named by its prefix
@@ -1805,13 +1804,13 @@ inductive Edge where
   /-- The proposed term belongs to the bounded context it names. -/
   | belongsTo (context : Handle ⊕ Identifier)
   /-- The proposed record cites the record it names, at the sections listed, from the section of its own whose key is given. -/
-  | cites (record : Handle ⊕ Identifier) (sections : List String) (part : Option String)
+  | cites (record : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
   /-- The proposed record uses the term it names, at the sections listed, from the section of its own whose key is given. -/
-  | uses (term : Handle ⊕ Identifier) (sections : List String) (part : Option String)
+  | uses (term : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
   /-- The proposed use case calls the use case it names, at the sections listed, from the section of its own whose key is given. -/
-  | calls (useCase : Handle ⊕ Identifier) (sections : List String) (part : Option String)
+  | calls (useCase : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
   /-- The proposed data description imports the data description it names, at the sections listed, from the section of its own whose key is given. -/
-  | imports (description : Handle ⊕ Identifier) (sections : List String) (part : Option String)
+  | imports (description : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
 
 /-- The record an edge names. -/
 def Edge.target : Edge → Handle ⊕ Identifier
@@ -2050,7 +2049,7 @@ The block has a begin line and no end line, so recs-db refuses the file, pointin
 :KIND: IO
 :SUPERSEDES: IO-46
 :CITES: ?io-13; ?io-68; ?io-70
-:USES: UL-1; ?ul-6; ?ul-10; ?ul-17; ?ul-20; ?ul-25; ?ul-26; ?ul-27; ?ul-29; ?ul-33; ?ul-36; ?ul-37; ?ul-40; ?ul-43; ?ul-46; ?ul-48
+:USES: UL-1; UL-6; ?ul-10; ?ul-17; ?ul-20; ?ul-25; ?ul-26; ?ul-27; ?ul-29; ?ul-33; ?ul-36; ?ul-37; ?ul-40; ?ul-43; ?ul-46; ?ul-48
 :END:
 Grammar (ABNF, RFC 5234). h1 is as [[?io-70]] gives it, [[?ul-25][identifier]] as [[?io-13]] gives it.
 
@@ -2120,7 +2119,7 @@ Example, an abandoned proposal:
     ** Primary actor
     Borrower
 
-The [[?ul-6][record keeper]] [[?ul-33][abandoned]] TRF-10, and EX-13 with it; the file still shows what it proposed.
+The [[UL-6][record keeper]] [[?ul-33][abandoned]] TRF-10, and EX-13 with it; the file still shows what it proposed.
 
 
 * ?io-50 A business rule's text opens with its rule and numbers its examples
@@ -2153,7 +2152,7 @@ Example:
     1. The one where Ola proposes a term in no bounded context
     Given the bounded context "Sales" stands
     When Ola proposes the term "Quote" in no bounded context
-    Then the recs files refuse the proposal, naming "Quote"
+    Then the system refuses the proposal, naming "Quote"
 
 One Example, key 1, its text the four lines from "The one where".
 
@@ -2215,7 +2214,7 @@ Grammar (ABNF, RFC 5234), for the text of a [[UL-1][record]] whose KIND is UC. h
     variation     = "var " variation-key ". " text LF
     variation-key = 1*DIGIT *%x61-7A *"'"
 
-Each field, the body of its section with its lines joined by a space and its backquotes taken out:
+Each field, the body of its [[?ul-26][section]] with its lines joined by a space and its backquotes taken out:
 - actor: "Primary actor". It has no default.
 - scope: "Scope". It has no default.
 - level: "Level". It has no default.
@@ -2224,7 +2223,7 @@ Each field, the body of its section with its lines joined by a space and its bac
 - minimal_guarantee: "Minimal guarantee". Absent, none.
 - success_guarantee: "Success guarantee". Absent, none.
 
-Each [[?ul-26][section]]:
+Within its sections, a use case's text has a section of its own for each interest, step, extension and variation:
 - Interest: each interest line of "Stakeholders and interests"; its key, its stakeholder and its text.
 - Step: each step line of "Main success scenario", and each step line of "Extensions" whose key ends in a digit.
 - Extension: each extension line of "Extensions", whose key ends in a letter; its text without a final colon.
@@ -2320,7 +2319,7 @@ The use case drafted as ?renew would [[?ul-48][cite]], at its step 3, EX-12, whi
 :KIND: IO
 :SUPERSEDES: IO-61
 :CITES: ?adr-80 §Context, §Consequences; ?io-13; ?io-66; ?io-70
-:USES: UL-1; ?ul-6; ?ul-17; ?ul-20; ?ul-25; ?ul-26; ?ul-27; ?ul-40; ?ul-41; ?ul-43; ?ul-44; ?ul-46; ?ul-48
+:USES: UL-1; UL-6; ?ul-17; ?ul-20; ?ul-25; ?ul-26; ?ul-27; ?ul-40; ?ul-41; ?ul-43; ?ul-44; ?ul-46; ?ul-48
 :END:
 Grammar (ABNF, RFC 5234). [[UL-1][record]] and h1 are as [[?io-70]] gives them, [[?ul-25][identifier]] as [[?io-13]] gives it, [[?ul-43][retirement]] as [[?io-66]] gives it, move as [[?io-66]] gives it.
 
@@ -2338,7 +2337,7 @@ Each part:
 - removal: removes that record from the proposal, or, where the proposal retires that record, that retirement, or, where it moves edges of that record, those moves.
 What the file does not name stays as the proposal holds it, as [[?adr-80 §Context, §Consequences]] gives.
 
-The revision file is read by recs-db, and written by the [[?ul-41][agent]] or the [[?ul-6][record keeper]]. Like the proposal file, it carries no version of its form.
+The revision file is read by recs-db, and written by the [[?ul-41][agent]] or the [[UL-6][record keeper]]. Like the proposal file, it carries no version of its form.
 
 The writer writes a removal with no text under it, and names a record once in the file.
 
@@ -2406,7 +2405,7 @@ Example, refused:
 :KIND: IO
 :SUPERSEDES: IO-66
 :CITES: ?adr-79 §Decision, §Consequences; ?adr-80 §Decision, §Consequences; ?io-13; ?io-70
-:USES: UL-1; ?ul-6; ?ul-7; ?ul-10; UL-15; ?ul-17; ?ul-19; ?ul-20; ?ul-22; ?ul-25; ?ul-26; ?ul-27; ?ul-40; ?ul-41; ?ul-43; ?ul-44; ?ul-46; ?ul-47; ?ul-48
+:USES: UL-1; UL-6; ?ul-7; ?ul-10; UL-15; ?ul-17; ?ul-19; ?ul-20; ?ul-22; ?ul-25; ?ul-26; ?ul-27; ?ul-40; ?ul-41; ?ul-43; ?ul-44; ?ul-46; ?ul-47; ?ul-48
 :END:
 Grammar (ABNF, RFC 5234). [[UL-1][record]] and h1 are as [[?io-70]] gives them, [[?ul-25][identifier]] and name as [[?io-13]] gives them.
 
@@ -2425,7 +2424,7 @@ Each part:
 - [[?ul-43][retirement]]: each [[?ul-22][accepted]] record the proposal would retire: its identifier, its title, and the reason, on one line or more. Neither has a default.
 - move: each [[?ul-10][standing record]] whose [[?ul-46][edges]] the proposal moves: its identifier and title, then, under the name of each edge's kind, BELONGS_TO, [[?ul-48][CITES]], USES, CALLS or IMPORTS, each edge as it stands, a citation naming the record the proposal [[?ul-19][supersedes]], then "to" and the record of the file and the [[?ul-26][sections]] it moves to. edge-name, citation, section and name are as [[?io-70]] gives them. None has a default.
 
-The proposal file is read by recs-db, and written by the [[?ul-41][agent]] or the [[?ul-6][record keeper]]. It carries no version of its form: its form is this record's, and a change to it is this record's [[?ul-7][successor]].
+The proposal file is read by recs-db, and written by the [[?ul-41][agent]] or the [[UL-6][record keeper]]. It carries no version of its form: its form is this record's, and a change to it is this record's [[?ul-7][successor]].
 
 The writer:
 - writes the title, names the source record under it, and heads each record by a handle, as [[?adr-79 §Decision, §Consequences]] gives,;
@@ -2556,7 +2555,7 @@ Each member, and what it spells of the [[?ul-40][proposal]], [[?dd-35]]:
 
 Each member of a record:
 - handle, kind, title, text: the record's handle, its category's prefix, its title, and its text, in org, each handle in it written as above. None has a default.
-- cites: each of the record's edges, [[?dd-29]], but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own part that holds the edge, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.
+- cites: each of the record's edges, [[?dd-29]], but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own section the edge goes from, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.
 - [[?ul-19][supersedes]]: the identifier each supersession edge names. Absent, none.
 - fields and parts: what recs-db reads out of the text by the record's category, as [[?io-70]] gives; a section with its kind (Interest, Step, Extension, Variation, Example, Section or Violation), its key, its text, and an interest's stakeholder. They are no part of the proposal: the text holds them. Absent, none.
 
@@ -2811,9 +2810,9 @@ Grammar (ABNF, RFC 5234), for a [[UL-1][record]] in a file written in org mode. 
     edge         = edge-name ":" SP value
     edge-name    = "KIND" / "SUPERSEDES" / "BELONGS_TO" / "CITES" / "USES"
                    / "CALLS" / "IMPORTS" / "IDENTIFIER"
-    citation     = name [SP section *(", " section)] [SP "from" SP part-key]
+    citation     = name [SP section *(", " section)] [SP "from" SP section-key]
     section      = "§" 1*(VCHAR except ",")
-    part-key     = 1*VCHAR
+    section-key  = 1*VCHAR
     text         = 1*(line / block)  ; up to the next h1 line outside a block, or the end of the file
     h1           = "* "
     edges        = ":PROPERTIES:" LF 1*(":" edge-name ":" SP value LF) ":END:" LF
@@ -2837,7 +2836,7 @@ Each part of a record:
 - CITES, USES, CALLS, IMPORTS: the record's edges of that kind, each a citation. Absent, the record has none of that kind.
 - citation: the record cited, then each [[?ul-26][section]] of it the edge means, then, where one section of the citing record holds the edge, "from" and that section's key. Without sections it means the whole record; without "from" the whole citing record holds it.
 - IDENTIFIER: the identifier the service drew for the record's handle, as [[?adr-79 §Consequences]] gives. Absent, the service has not yet answered.
-- text: the record in its category's form, each citation in it one of its edges, written as [[?io-68]] gives it. A use case's fields and sections are read from it as [[?io-53]] gives, a business rule's sections as [[?io-50]] gives, an architectural decision's as [[?io-51]] gives, a data description's as [[?io-69]] gives; a record of any other category has no fields and no parts. It has no default.
+- text: the record in its category's form, each citation in it one of its edges, written as [[?io-68]] gives it. A use case's fields and sections are read from it as [[?io-53]] gives, a business rule's sections as [[?io-50]] gives, an architectural decision's as [[?io-51]] gives, a data description's as [[?io-69]] gives; a record of any other category has no fields and no sections. It has no default.
 
 The writer:
 - writes each heading and each edge on one line, however long it runs;
@@ -2919,7 +2918,7 @@ Example, a UI record whose text holds HTML in a block:
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-48
-:USES: UL-1 from i1; UL-1 from i2; UL-1 from var 1; ?ul-6; ?ul-6 from 1; ?ul-6 from 2; ?ul-6 from 2b1; ?ul-6 from i1; ?ul-6 from i2; ?ul-10; ?ul-10 from i2; ?ul-22 from var 1; ?ul-37 from 2a; ?ul-37 from 2b1a; ?ul-40 from 1; ?ul-40 from 2; ?ul-40 from 2a; ?ul-40 from 2b; ?ul-40 from 2b1; ?ul-40 from 2b1a; ?ul-40 from 2b1b; ?ul-40 from var 1
+:USES: UL-1 from i1; UL-1 from i2; UL-1 from var 1; UL-6; UL-6 from 1; UL-6 from 2; UL-6 from 2b1; UL-6 from i2; ?ul-10; ?ul-10 from i2; ?ul-22 from var 1; ?ul-37 from 2a; ?ul-37 from 2b1a; ?ul-40 from 1; ?ul-40 from 2; ?ul-40 from 2a; ?ul-40 from 2b; ?ul-40 from 2b1; ?ul-40 from 2b1a; ?ul-40 from 2b1b; ?ul-40 from var 1
 :CALLS: ?uc-78 from 2; ?uc-79 from 1; ?uc-81 from var 1; ?uc-82 from var 1; ?uc-86 from 2b1
 :END:
 ** Primary actor
@@ -2939,16 +2938,16 @@ The standing records hold what the record keepers agreed to.
 
 ** Stakeholders and interests
 - i1. Record keeper – wants the [[UL-1][records]] to hold what they agreed to, and nothing that contradicts it.
-- i2. Record keeper – wants no other [[?ul-6][record keeper's]] change lost or overwritten, and nothing to stand that was agreed against [[UL-1][records]] that no longer [[?ul-10][stand]].
+- i2. Record keeper – wants no other [[UL-6][record keeper's]] change lost or overwritten, and nothing to stand that was agreed against [[UL-1][records]] that no longer [[?ul-10][stand]].
 
 ** Main success scenario
-1. The [[?ul-6][record keeper]] [[?uc-79][creates a proposal]].
-2. The [[?ul-6][record keeper]] [[?uc-78][reviews the proposal]].
+1. The [[UL-6][record keeper]] [[?uc-79][creates a proposal]].
+2. The [[UL-6][record keeper]] [[?uc-78][reviews the proposal]].
 
 ** Extensions
 2a. The [[?ul-40][proposal]] is [[?ul-37][abandoned]]: the use case fails.
 2b. The [[?ul-40][proposal]] is deferred:
-    2b1. The [[?ul-6][record keeper]] [[?uc-86][agrees to the proposal]] in a sitting of its own.
+    2b1. The [[UL-6][record keeper]] [[?uc-86][agrees to the proposal]] in a sitting of its own.
     2b1a. The [[?ul-40][proposal]] is [[?ul-37][abandoned]]: the use case fails.
     2b1b. The [[?ul-40][proposal]] is deferred again: back to 2b1.
 
@@ -2961,7 +2960,7 @@ var 1. The [[?ul-40][proposal]] adds a [[UL-1][record]], [[?uc-82][supersedes an
 :KIND: UC
 :SUPERSEDES: UC-74
 :CITES: ?br-22 from 5; ?br-58 from 7; ?br-58 from 8
-:USES: UL-1 from 1; UL-1 from 3; UL-1 from 4; UL-1 from 5; UL-1 from 7; UL-1 from 8; UL-1 from 8a; UL-1 from 8a1; UL-1 from 8a2; UL-1 from 8b; UL-1 from 8b1; UL-1 from 8c; UL-1 from 8c1; ?ul-3 from 8b; ?ul-6; ?ul-6 from 8c1; ?ul-6 from 8c2; ?ul-7 from 7; ?ul-7 from 8; ?ul-7 from 8a2; ?ul-7 from 8b; ?ul-7 from 8b1; ?ul-7 from 8c; ?ul-7 from 8c1; ?ul-7 from 8c2; ?ul-10 from 2; ?ul-10 from 8; ?ul-19 from 1; ?ul-19 from 7; ?ul-19 from 8; ?ul-19 from 8a; ?ul-19 from 8c1; ?ul-20 from 1; ?ul-20 from 7; ?ul-26 from 8; ?ul-26 from 8a1; ?ul-26 from 8b; ?ul-26 from 8c; ?ul-26 from 8c2; ?ul-35 from 5; ?ul-35 from 5a; ?ul-35 from 6; ?ul-35 from 7; ?ul-40 from 1; ?ul-40 from 2; ?ul-40 from 3; ?ul-40 from 5; ?ul-40 from 5a; ?ul-40 from 7; ?ul-40 from 8; ?ul-40 from 8a; ?ul-40 from 8c1; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 3; ?ul-41 from 4; ?ul-41 from 5; ?ul-41 from 6; ?ul-41 from 7; ?ul-41 from 8; ?ul-41 from 8a1; ?ul-41 from 8a2; ?ul-41 from 8b1; ?ul-41 from 8c; ?ul-41 from 8c1; ?ul-46 from 1; ?ul-46 from 4; ?ul-46 from 7; ?ul-46 from 8; ?ul-46 from 8a; ?ul-46 from 8a2; ?ul-48 from 8c1
+:USES: UL-1 from 1; UL-1 from 3; UL-1 from 4; UL-1 from 5; UL-1 from 7; UL-1 from 8; UL-1 from 8a; UL-1 from 8a1; UL-1 from 8a2; UL-1 from 8b; UL-1 from 8b1; UL-1 from 8c; UL-1 from 8c1; ?ul-3 from 8b; UL-6; UL-6 from 8c1; UL-6 from 8c2; ?ul-7 from 7; ?ul-7 from 8; ?ul-7 from 8a2; ?ul-7 from 8b; ?ul-7 from 8b1; ?ul-7 from 8c; ?ul-7 from 8c1; ?ul-7 from 8c2; ?ul-10 from 2; ?ul-10 from 8; ?ul-19 from 1; ?ul-19 from 7; ?ul-19 from 8; ?ul-19 from 8a; ?ul-19 from 8c1; ?ul-20 from 1; ?ul-20 from 7; ?ul-26 from 8; ?ul-26 from 8a1; ?ul-26 from 8b; ?ul-26 from 8c; ?ul-26 from 8c2; ?ul-35 from 5; ?ul-35 from 5a; ?ul-35 from 6; ?ul-35 from 7; ?ul-40 from 1; ?ul-40 from 2; ?ul-40 from 3; ?ul-40 from 5; ?ul-40 from 5a; ?ul-40 from 7; ?ul-40 from 8; ?ul-40 from 8a; ?ul-40 from 8c1; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 3; ?ul-41 from 4; ?ul-41 from 5; ?ul-41 from 6; ?ul-41 from 7; ?ul-41 from 8; ?ul-41 from 8a1; ?ul-41 from 8a2; ?ul-41 from 8b1; ?ul-41 from 8c; ?ul-41 from 8c1; ?ul-46 from 1; ?ul-46 from 4; ?ul-46 from 7; ?ul-46 from 8; ?ul-46 from 8a; ?ul-46 from 8a2; ?ul-48 from 8c1
 :END:
 ** Primary actor
 Record keeper
@@ -2990,8 +2989,8 @@ Subfunction
 8b. The [[?ul-7][successor]] is of a [[?ul-3][category]] the [[UL-1][record's]] category does not point to, or none of its [[?ul-26][sections]] carries what the record rests on:
     8b1. The [[?ul-41][agent]] drafts a [[?ul-7][successor]] for the [[UL-1][record]]; back to 8.
 8c. The [[?ul-41][agent]] cannot tell which [[?ul-7][successor]], or which of its [[?ul-26][sections]], carries what a [[UL-1][record]] rests on:
-    8c1. The [[?ul-41][agent]] shows the [[?ul-6][record keeper]] the [[UL-1][record's]] [[?ul-48][citation]] of the record the [[?ul-40][proposal]] [[?ul-19][supersedes]], with each of its [[?ul-7][successors]].
-    8c2. The [[?ul-6][record keeper]] says which [[?ul-7][successor]] and [[?ul-26][sections]] carry it, or that none does; back to 8.
+    8c1. The [[?ul-41][agent]] shows the [[UL-6][record keeper]] the [[UL-1][record's]] [[?ul-48][citation]] of the record the [[?ul-40][proposal]] [[?ul-19][supersedes]], with each of its [[?ul-7][successors]].
+    8c2. The [[UL-6][record keeper]] says which [[?ul-7][successor]] and [[?ul-26][sections]] carry it, or that none does; back to 8.
 
 ** Business rules
 - 5: [[?br-22]]
@@ -3003,7 +3002,7 @@ Subfunction
 :KIND: UC
 :SUPERSEDES: UC-76
 :CITES: ?br-7 from 2a1; ?br-10 from 2a1; ?br-18 from 2a2; ?io-50 from 1; ?io-51 from 1; ?io-53 from 1; ?io-69 from 1; ?io-69 from 2b
-:USES: UL-1 from 1; UL-1 from 2; UL-1 from 2a; UL-1 from 2a3; UL-1 from 2b; UL-1 from 2b1; UL-1 from var 2; UL-1 from var 2'; ?ul-3 from 1; ?ul-3 from 2; ?ul-6; ?ul-6 from 2a2; ?ul-6 from 2b1; ?ul-6 from var 2; ?ul-6 from var 2b; UL-15 from 2a; UL-15 from 2a1; ?ul-40 from 2a3; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 2a3; ?ul-41 from 2b1; ?ul-41 from var 2b
+:USES: UL-1 from 1; UL-1 from 2; UL-1 from 2a; UL-1 from 2a3; UL-1 from 2b; UL-1 from 2b1; UL-1 from var 2; UL-1 from var 2'; ?ul-3 from 1; ?ul-3 from 2; UL-6; UL-6 from 2a2; UL-6 from 2b1; UL-6 from var 2; UL-6 from var 2b; UL-15 from 2a; UL-15 from 2a1; ?ul-40 from 2a3; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 2a3; ?ul-41 from 2b1; ?ul-41 from var 2b
 :END:
 ** Primary actor
 Record keeper
@@ -3021,15 +3020,15 @@ Subfunction
 ** Extensions
 2a. The [[UL-1][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
     2a1. The [[?ul-41][agent]] offers candidate words, built from [[UL-15][terms]] the ubiquitous language already defines.
-    2a2. The [[?ul-6][record keeper]] agrees to one.
+    2a2. The [[UL-6][record keeper]] agrees to one.
     2a3. The [[?ul-41][agent]] drafts its ubiquitous language [[UL-1][record]] into the [[?ul-40][proposal]]; continue at 2.
 2b. The [[UL-1][record]] is a data description whose Lean, as [[?io-69]] gives it, does not compile:
-    2b1. The [[?ul-41][agent]] shows the [[?ul-6][record keeper]] each [[UL-1][record]] that does not compile; back to 2.
+    2b1. The [[?ul-41][agent]] shows the [[UL-6][record keeper]] each [[UL-1][record]] that does not compile; back to 2.
 
 ** Technology and data variations
-var 2. The [[?ul-6][record keeper]] drafts the [[UL-1][record]] by hand, from the same template and examples.
+var 2. The [[UL-6][record keeper]] drafts the [[UL-1][record]] by hand, from the same template and examples.
 var 2'. The [[UL-1][record]] is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.
-var 2b. The system compiles the Lean, or the [[?ul-6][record keeper]] compiles it on their side, the [[?ul-41][agent]] helping.
+var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it on their side, the [[?ul-41][agent]] helping.
 
 ** Business rules
 - 2a1: [[?br-10]]; [[?br-7]]
@@ -3041,7 +3040,7 @@ var 2b. The system compiles the Lean, or the [[?ul-6][record keeper]] compiles i
 :KIND: UC
 :SUPERSEDES: UC-77
 :CITES: ?br-47 from 2a; ?br-51 from 2a; ?br-54; ?br-54 from 2a; ?ui-17 from 2a
-:USES: UL-1; UL-1 from 2; ?ul-6; ?ul-6 from 1; ?ul-6 from 2a; ?ul-6 from i1; ?ul-10; ?ul-17; ?ul-17 from 2; ?ul-20; ?ul-33; ?ul-33 from 2; ?ul-37; ?ul-37 from 2; ?ul-40; ?ul-40 from 1; ?ul-40 from 2; ?ul-40 from i1; ?ul-41 from 1; ?ul-41 from 2a
+:USES: UL-1; UL-1 from 2; UL-6; UL-6 from 1; UL-6 from 2a; ?ul-10; ?ul-17; ?ul-17 from 2; ?ul-20; ?ul-33; ?ul-33 from 2; ?ul-37; ?ul-37 from 2; ?ul-40; ?ul-40 from 1; ?ul-40 from 2; ?ul-40 from i1; ?ul-41 from 1; ?ul-41 from 2a
 :END:
 ** Primary actor
 Record keeper
@@ -3065,11 +3064,11 @@ The proposal and every record it proposes are Abandoned; every record it would r
 - i1. Record keeper – wants a [[?ul-40][proposal]] they will not agree to closed, so that it never stands.
 
 ** Main success scenario
-1. The [[?ul-6][record keeper]] tells the [[?ul-41][agent]] which [[?ul-40][proposal]] to abandon.
+1. The [[UL-6][record keeper]] tells the [[?ul-41][agent]] which [[?ul-40][proposal]] to abandon.
 2. The system marks the [[?ul-40][proposal]] [[?ul-37][Abandoned]], and every [[UL-1][record]] it [[?ul-17][proposes]] [[?ul-33][Abandoned]].
 
 ** Extensions
-2a. A write rule refuses it: the [[?ul-41][agent]] tells the [[?ul-6][record keeper]] each rule that refused it and what it found, as [[?ui-17]] gives; the use case fails.
+2a. A write rule refuses it: the [[?ul-41][agent]] tells the [[UL-6][record keeper]] each rule that refused it and what it found, as [[?ui-17]] gives; the use case fails.
 
 ** Business rules
 - 2a: [[?br-51]]; [[?br-54]]; [[?br-47]]
@@ -3080,7 +3079,7 @@ The proposal and every record it proposes are Abandoned; every record it would r
 :KIND: UC
 :SUPERSEDES: UC-78
 :CITES: ?io-46 from 3; ?ui-30 from 3
-:USES: UL-1; UL-1 from 3a; UL-1 from i1; ?ul-6; ?ul-6 from 1; ?ul-6 from 2a; ?ul-6 from 3; ?ul-6 from 3a; ?ul-6 from 3a2; ?ul-6 from 4; ?ul-6 from 4a; ?ul-6 from 4b; ?ul-6 from 4c; ?ul-6 from i1; ?ul-6 from i2; ?ul-10; ?ul-10 from 2; ?ul-10 from 2a; ?ul-10 from 4d; ?ul-10 from i1; ?ul-35; ?ul-35 from 3; ?ul-40; ?ul-40 from 1; ?ul-40 from 2a; ?ul-40 from 3; ?ul-40 from 3a1; ?ul-40 from 4; ?ul-40 from 4a; ?ul-40 from 4b; ?ul-40 from 4c; ?ul-40 from 4d; ?ul-40 from i1; ?ul-40 from i2; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 2a; ?ul-41 from 3; ?ul-41 from 3a1; ?ul-41 from 3a2
+:USES: UL-1; UL-1 from 3a; UL-1 from i1; UL-6; UL-6 from 1; UL-6 from 2a; UL-6 from 3; UL-6 from 3a; UL-6 from 3a2; UL-6 from 4; UL-6 from 4a; UL-6 from 4b; UL-6 from 4c; ?ul-10; ?ul-10 from 2; ?ul-10 from 2a; ?ul-10 from 4d; ?ul-10 from i1; ?ul-35; ?ul-35 from 3; ?ul-40; ?ul-40 from 1; ?ul-40 from 2a; ?ul-40 from 3; ?ul-40 from 3a1; ?ul-40 from 4; ?ul-40 from 4a; ?ul-40 from 4b; ?ul-40 from 4c; ?ul-40 from 4d; ?ul-40 from i1; ?ul-40 from i2; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 2a; ?ul-41 from 3; ?ul-41 from 3a1; ?ul-41 from 3a2
 :CALLS: ?uc-74 from 3a1; ?uc-77 from 4b; ?uc-80 from 2; ?uc-85 from 4a; ?uc-86 from 4
 :END:
 ** Primary actor
@@ -3106,19 +3105,19 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 - i2. Record keeper – wants to read the [[?ul-40][proposal]] at the level of detail they choose.
 
 ** Main success scenario
-1. The [[?ul-6][record keeper]] asks the [[?ul-41][agent]] for a [[?ul-40][proposal]].
+1. The [[UL-6][record keeper]] asks the [[?ul-41][agent]] for a [[?ul-40][proposal]].
 2. The [[?ul-41][agent]] [[?uc-80][validates the proposal against the standing records]].
-3. The [[?ul-41][agent]] shows the [[?ul-6][record keeper]] the [[?ul-40][proposal]], as [[?ui-30]] and [[?io-46]] give, with each sentence it [[?ul-35][invalidates]] and its replacement.
-4. The [[?ul-6][record keeper]] [[?uc-86][agrees to the proposal]].
+3. The [[?ul-41][agent]] shows the [[UL-6][record keeper]] the [[?ul-40][proposal]], as [[?ui-30]] and [[?io-46]] give, with each sentence it [[?ul-35][invalidates]] and its replacement.
+4. The [[UL-6][record keeper]] [[?uc-86][agrees to the proposal]].
 
 ** Extensions
-2a. The [[?ul-40][proposal]] does not hold against the [[?ul-10][standing records]]: the [[?ul-41][agent]] shows the [[?ul-6][record keeper]] what it found; continue at 3.
-3a. The [[?ul-6][record keeper]] asks for a [[UL-1][record's]] second-order effects:
+2a. The [[?ul-40][proposal]] does not hold against the [[?ul-10][standing records]]: the [[?ul-41][agent]] shows the [[UL-6][record keeper]] what it found; continue at 3.
+3a. The [[UL-6][record keeper]] asks for a [[UL-1][record's]] second-order effects:
     3a1. The [[?ul-41][agent]] [[?uc-74][finds what the proposal changes]].
-    3a2. The [[?ul-41][agent]] shows the [[?ul-6][record keeper]] what changes because of it, and what changes because of that; continue at 4.
-4a. The [[?ul-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
-4b. The [[?ul-6][record keeper]] [[?uc-77][abandons the proposal]]; the use case succeeds.
-4c. The [[?ul-6][record keeper]] defers: the use case succeeds; the [[?ul-40][proposal]] stays open.
+    3a2. The [[?ul-41][agent]] shows the [[UL-6][record keeper]] what changes because of it, and what changes because of that; continue at 4.
+4a. The [[UL-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
+4b. The [[UL-6][record keeper]] [[?uc-77][abandons the proposal]]; the use case succeeds.
+4c. The [[UL-6][record keeper]] defers: the use case succeeds; the [[?ul-40][proposal]] stays open.
 4d. The [[?ul-40][proposal]] does not [[?ul-10][stand]]: the use case succeeds.
 
 
@@ -3127,7 +3126,7 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 :KIND: UC
 :SUPERSEDES: UC-79
 :CITES: ?adr-69 §Context from 2; ?adr-69 §Context from 4; ?adr-69 §Context from 5; ?br-3 from 3
-:USES: UL-1; UL-1 from 3a1; UL-1 from 3a2; UL-1 from 3a2a; UL-1 from 4; UL-1 from 6a; UL-1 from i1; ?ul-3 from 2; ?ul-3 from 2a; ?ul-3 from 2a2; ?ul-3 from 4; ?ul-3 from i1; ?ul-6; ?ul-6 from 1; ?ul-6 from 2a1; ?ul-6 from 2a2; ?ul-6 from 3a1; ?ul-6 from 3a2; ?ul-6 from 3a2a; ?ul-6 from i1; ?ul-6 from i2; ?ul-7; ?ul-10; ?ul-10 from 3; ?ul-10 from 3a; ?ul-10 from 6a; ?ul-11 from 2; ?ul-11 from 2a; ?ul-17; ?ul-19 from 6a; ?ul-22 from 3a2; ?ul-35 from i1; ?ul-40; ?ul-40 from 5; ?ul-40 from 6a; ?ul-40 from 6b; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 3; ?ul-41 from 3a1; ?ul-41 from 4; ?ul-41 from 5; ?ul-41 from 6; ?ul-46
+:USES: UL-1; UL-1 from 3a1; UL-1 from 3a2; UL-1 from 3a2a; UL-1 from 4; UL-1 from 6a; UL-1 from i1; ?ul-3 from 2; ?ul-3 from 2a; ?ul-3 from 2a2; ?ul-3 from 4; ?ul-3 from i1; UL-6; UL-6 from 1; UL-6 from 2a1; UL-6 from 2a2; UL-6 from 3a1; UL-6 from 3a2; UL-6 from 3a2a; UL-6 from i2; ?ul-7; ?ul-10; ?ul-10 from 3; ?ul-10 from 3a; ?ul-10 from 6a; ?ul-11 from 2; ?ul-11 from 2a; ?ul-17; ?ul-19 from 6a; ?ul-22 from 3a2; ?ul-35 from i1; ?ul-40; ?ul-40 from 5; ?ul-40 from 6a; ?ul-40 from 6b; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 3; ?ul-41 from 3a1; ?ul-41 from 4; ?ul-41 from 5; ?ul-41 from 6; ?ul-46
 :CALLS: ?uc-74 from 5; ?uc-76 from 4; ?uc-82 from 3a2; ?uc-87 from 6
 :END:
 ** Primary actor
@@ -3147,10 +3146,10 @@ The proposal is made: the record proposed, with a successor proposed for each re
 
 ** Stakeholders and interests
 - i1. Record keeper – wants what they mean drafted as a [[UL-1][record]] in its [[?ul-3][category's]] form, with every sentence it [[?ul-35][invalidates]] found.
-- i2. Record keeper – wants no other [[?ul-6][record keeper's]] change lost or overwritten.
+- i2. Record keeper – wants no other [[UL-6][record keeper's]] change lost or overwritten.
 
 ** Main success scenario
-1. The [[?ul-6][record keeper]] tells the [[?ul-41][agent]] what is to be recorded.
+1. The [[UL-6][record keeper]] tells the [[?ul-41][agent]] what is to be recorded.
 2. The [[?ul-41][agent]] places it in a [[?ul-3][category]] by the [[?ul-11][placement tests]], as [[?adr-69 §Context]] gives.
 3. The [[?ul-41][agent]] validates that no [[?ul-10][standing record]] already decides it.
 4. The [[?ul-41][agent]] [[?uc-76][drafts the record in its category's form]], as [[?adr-69 §Context]] gives.
@@ -3159,12 +3158,12 @@ The proposal is made: the record proposed, with a successor proposed for each re
 
 ** Extensions
 2a. The [[?ul-11][placement tests]] do not settle the [[?ul-3][category]]:
-    2a1. The [[?ul-41][agent]] shows the [[?ul-6][record keeper]] what each test found.
-    2a2. The [[?ul-6][record keeper]] picks the [[?ul-3][category]]; continue at 3.
+    2a1. The [[?ul-41][agent]] shows the [[UL-6][record keeper]] what each test found.
+    2a2. The [[UL-6][record keeper]] picks the [[?ul-3][category]]; continue at 3.
 3a. A [[?ul-10][standing record]] already decides it:
-    3a1. The [[?ul-41][agent]] shows the [[?ul-6][record keeper]] that [[UL-1][record]].
-    3a2. The [[?ul-6][record keeper]] [[?uc-82][supersedes the accepted record]]; the use case succeeds.
-    3a2a. The [[?ul-6][record keeper]] leaves that [[UL-1][record]] as it is: the use case fails.
+    3a1. The [[?ul-41][agent]] shows the [[UL-6][record keeper]] that [[UL-1][record]].
+    3a2. The [[UL-6][record keeper]] [[?uc-82][supersedes the accepted record]]; the use case succeeds.
+    3a2a. The [[UL-6][record keeper]] leaves that [[UL-1][record]] as it is: the use case fails.
 6a. The [[?ul-40][proposal]] is refused because a [[UL-1][record]] it [[?ul-19][supersedes]] no longer [[?ul-10][stands]]: back to 3.
 6b. A write rule refuses the [[?ul-40][proposal]]: back to 4.
 
@@ -3177,7 +3176,7 @@ The proposal is made: the record proposed, with a successor proposed for each re
 :KIND: UC
 :SUPERSEDES: UC-80
 :CITES: ?br-3 from 1a2; ?br-49 from 1a1; ?br-52 from 1a1; ?ui-15 from 1a1; ?ui-23 from 2a1; ?ui-23 from 2b1
-:USES: UL-1 from 1; UL-1 from 1a; UL-1 from 1a1; UL-1 from 1a2; UL-1 from 2a1; UL-1 from 2b1; ?ul-6; ?ul-7 from 2; ?ul-7 from 2a; ?ul-10 from 1; ?ul-10 from 1a; ?ul-10 from 1a1; ?ul-10 from 1a2; ?ul-19 from 1; ?ul-19 from 1a; ?ul-19 from 2b1; ?ul-20 from 1; ?ul-20 from 1a; ?ul-35 from 2a1; ?ul-40; ?ul-40 from 1; ?ul-40 from 1a; ?ul-40 from 1a2; ?ul-40 from 2; ?ul-40 from 2a; ?ul-40 from 2a1; ?ul-40 from 2b; ?ul-40 from 2b1; ?ul-41 from 1; ?ul-41 from 1a1; ?ul-41 from 1a2; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 2b1; ?ul-46 from 2; ?ul-46 from 2b; ?ul-46 from 2b1
+:USES: UL-1 from 1; UL-1 from 1a; UL-1 from 1a1; UL-1 from 1a2; UL-1 from 2a1; UL-1 from 2b1; UL-6; ?ul-7 from 2; ?ul-7 from 2a; ?ul-10 from 1; ?ul-10 from 1a; ?ul-10 from 1a1; ?ul-10 from 1a2; ?ul-19 from 1; ?ul-19 from 1a; ?ul-19 from 2b1; ?ul-20 from 1; ?ul-20 from 1a; ?ul-35 from 2a1; ?ul-40; ?ul-40 from 1; ?ul-40 from 1a; ?ul-40 from 1a2; ?ul-40 from 2; ?ul-40 from 2a; ?ul-40 from 2a1; ?ul-40 from 2b; ?ul-40 from 2b1; ?ul-41 from 1; ?ul-41 from 1a1; ?ul-41 from 1a2; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 2b1; ?ul-46 from 2; ?ul-46 from 2b; ?ul-46 from 2b1
 :CALLS: ?uc-74 from 2
 :END:
 ** Primary actor
@@ -3215,7 +3214,7 @@ The proposal is open.
 :KIND: UC
 :SUPERSEDES: UC-81
 :CITES: ?adr-69 §Context from 4; ?br-52 from 2; ?dd-30 §v1 from 1a1; ?ui-15 from 2a1
-:USES: UL-1; UL-1 from 1a1; UL-1 from 2; UL-1 from 2a; UL-1 from 2a1; UL-1 from 3; UL-1 from 3a; UL-1 from 3a2; UL-1 from 5a; ?ul-6; ?ul-6 from 1; ?ul-6 from 1a; ?ul-6 from 1a1; ?ul-6 from 3a1; ?ul-6 from 3a2; ?ul-6 from i1; ?ul-6 from i2; ?ul-7; ?ul-10; ?ul-10 from 1; ?ul-10 from 2; ?ul-10 from 2a; ?ul-10 from 2a1; ?ul-10 from 5a; ?ul-10 from i1; ?ul-17; ?ul-19 from 5a; ?ul-20 from 5a; ?ul-22 from 3a2; ?ul-35 from i1; ?ul-40; ?ul-40 from 4; ?ul-40 from 5a; ?ul-40 from 5b; ?ul-41 from 1; ?ul-41 from 1a1; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 3; ?ul-41 from 3a1; ?ul-41 from 4; ?ul-41 from 5; ?ul-43; ?ul-43 from i1; ?ul-46
+:USES: UL-1; UL-1 from 1a1; UL-1 from 2; UL-1 from 2a; UL-1 from 2a1; UL-1 from 3; UL-1 from 3a; UL-1 from 3a2; UL-1 from 5a; UL-6; UL-6 from 1; UL-6 from 1a; UL-6 from 1a1; UL-6 from 3a1; UL-6 from 3a2; UL-6 from i2; ?ul-7; ?ul-10; ?ul-10 from 1; ?ul-10 from 2; ?ul-10 from 2a; ?ul-10 from 2a1; ?ul-10 from 5a; ?ul-10 from i1; ?ul-17; ?ul-19 from 5a; ?ul-20 from 5a; ?ul-22 from 3a2; ?ul-35 from i1; ?ul-40; ?ul-40 from 4; ?ul-40 from 5a; ?ul-40 from 5b; ?ul-41 from 1; ?ul-41 from 1a1; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 3; ?ul-41 from 3a1; ?ul-41 from 4; ?ul-41 from 5; ?ul-43; ?ul-43 from i1; ?ul-46
 :CALLS: ?uc-74 from 4; ?uc-82 from 3a2; ?uc-87 from 5
 :END:
 ** Primary actor
@@ -3235,23 +3234,23 @@ The proposal is made: the record's retirement proposed with its reason, with a s
 
 ** Stakeholders and interests
 - i1. Record keeper – wants a [[?ul-10][standing record]] that no longer holds taken out of the standing records with the reason why, with every sentence its [[?ul-43][retirement]] [[?ul-35][invalidates]] found.
-- i2. Record keeper – wants no other [[?ul-6][record keeper's]] change lost or overwritten.
+- i2. Record keeper – wants no other [[UL-6][record keeper's]] change lost or overwritten.
 
 ** Main success scenario
-1. The [[?ul-6][record keeper]] tells the [[?ul-41][agent]] which [[?ul-10][standing record]] no longer holds, and why.
+1. The [[UL-6][record keeper]] tells the [[?ul-41][agent]] which [[?ul-10][standing record]] no longer holds, and why.
 2. The [[?ul-41][agent]] validates that the [[UL-1][record]] still [[?ul-10][stands]].
 3. The [[?ul-41][agent]] validates that nothing replaces the [[UL-1][record]].
 4. The [[?ul-41][agent]] [[?uc-74][finds what the proposal changes]], as [[?adr-69 §Context]] gives.
 5. The [[?ul-41][agent]] [[?uc-87][sends the proposal]].
 
 ** Extensions
-1a. The [[?ul-6][record keeper]] gives no reason:
-    1a1. The [[?ul-41][agent]] asks the [[?ul-6][record keeper]] why the [[UL-1][record]] no longer holds, as [[?dd-30 §v1]] gives; continue at 2.
+1a. The [[UL-6][record keeper]] gives no reason:
+    1a1. The [[?ul-41][agent]] asks the [[UL-6][record keeper]] why the [[UL-1][record]] no longer holds, as [[?dd-30 §v1]] gives; continue at 2.
 2a. The [[UL-1][record]] no longer [[?ul-10][stands]]:
     2a1. The [[?ul-41][agent]] names the [[UL-1][record]] and the change that took it out of [[?ul-10][standing]], as [[?ui-15]] gives; the use case fails.
 3a. Something replaces the [[UL-1][record]]:
-    3a1. The [[?ul-41][agent]] shows the [[?ul-6][record keeper]] what replaces it.
-    3a2. The [[?ul-6][record keeper]] [[?uc-82][supersedes the accepted record]]; the use case fails.
+    3a1. The [[?ul-41][agent]] shows the [[UL-6][record keeper]] what replaces it.
+    3a2. The [[UL-6][record keeper]] [[?uc-82][supersedes the accepted record]]; the use case fails.
 5a. The [[?ul-40][proposal]] is refused because a [[UL-1][record]] it [[?ul-19][supersedes]] or [[?ul-20][retires]] no longer [[?ul-10][stands]]: back to 2.
 5b. A write rule refuses the [[?ul-40][proposal]]: back to 4.
 
@@ -3264,7 +3263,7 @@ The proposal is made: the record's retirement proposed with its reason, with a s
 :KIND: UC
 :SUPERSEDES: UC-82
 :CITES: ?adr-69 §Context from 3; ?adr-69 §Context from 4; ?br-49 from 2; ?ui-15 from 2a1
-:USES: UL-1; UL-1 from 2; UL-1 from 2a; UL-1 from 2a1; UL-1 from 3a; UL-1 from 5a; ?ul-3 from 3; ?ul-3 from 3a1; ?ul-6; ?ul-6 from 1; ?ul-6 from i1; ?ul-6 from i2; ?ul-6 from var 1; ?ul-7; ?ul-7 from 3; ?ul-7 from 3a1; ?ul-7 from i1; ?ul-7 from var 1; ?ul-10; ?ul-10 from 1; ?ul-10 from 2; ?ul-10 from 2a; ?ul-10 from 2a1; ?ul-10 from 5a; ?ul-10 from i1; ?ul-10 from var 1; ?ul-17; ?ul-19 from 1; ?ul-19 from 5a; ?ul-35 from i1; ?ul-40; ?ul-40 from 4; ?ul-40 from 5a; ?ul-40 from 5b; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 3; ?ul-41 from 3a1; ?ul-41 from 4; ?ul-41 from 5; ?ul-46
+:USES: UL-1; UL-1 from 2; UL-1 from 2a; UL-1 from 2a1; UL-1 from 3a; UL-1 from 5a; ?ul-3 from 3; ?ul-3 from 3a1; UL-6; UL-6 from 1; UL-6 from i2; UL-6 from var 1; ?ul-7; ?ul-7 from 3; ?ul-7 from 3a1; ?ul-7 from i1; ?ul-7 from var 1; ?ul-10; ?ul-10 from 1; ?ul-10 from 2; ?ul-10 from 2a; ?ul-10 from 2a1; ?ul-10 from 5a; ?ul-10 from i1; ?ul-10 from var 1; ?ul-17; ?ul-19 from 1; ?ul-19 from 5a; ?ul-35 from i1; ?ul-40; ?ul-40 from 4; ?ul-40 from 5a; ?ul-40 from 5b; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 2a1; ?ul-41 from 3; ?ul-41 from 3a1; ?ul-41 from 4; ?ul-41 from 5; ?ul-46
 :CALLS: ?uc-74 from 4; ?uc-76 from 3; ?uc-76 from 3a1; ?uc-87 from 5
 :END:
 ** Primary actor
@@ -3284,10 +3283,10 @@ The proposal is made: the successor proposed, with a successor proposed for each
 
 ** Stakeholders and interests
 - i1. Record keeper – wants what has changed in what a [[?ul-10][standing record]] decides drafted as its [[?ul-7][successor]], with every sentence it [[?ul-35][invalidates]] found.
-- i2. Record keeper – wants no other [[?ul-6][record keeper's]] change lost or overwritten.
+- i2. Record keeper – wants no other [[UL-6][record keeper's]] change lost or overwritten.
 
 ** Main success scenario
-1. The [[?ul-6][record keeper]] tells the [[?ul-41][agent]] which [[?ul-10][standing record]] to [[?ul-19][supersede]], and what has changed in what it decides.
+1. The [[UL-6][record keeper]] tells the [[?ul-41][agent]] which [[?ul-10][standing record]] to [[?ul-19][supersede]], and what has changed in what it decides.
 2. The [[?ul-41][agent]] validates that the [[UL-1][record]] still [[?ul-10][stands]].
 3. The [[?ul-41][agent]] [[?uc-76][drafts the successor in its category's form]], as [[?adr-69 §Context]] gives.
 4. The [[?ul-41][agent]] [[?uc-74][finds what the proposal changes]], as [[?adr-69 §Context]] gives.
@@ -3302,7 +3301,7 @@ The proposal is made: the successor proposed, with a successor proposed for each
 5b. A write rule refuses the [[?ul-40][proposal]]: back to 3.
 
 ** Technology and data variations
-var 1. The [[?ul-6][record keeper]] names one [[?ul-10][standing record]], or several that one [[?ul-7][successor]] replaces.
+var 1. The [[UL-6][record keeper]] names one [[?ul-10][standing record]], or several that one [[?ul-7][successor]] replaces.
 
 ** Business rules
 - 2: [[?br-49]]
@@ -3313,7 +3312,7 @@ var 1. The [[?ul-6][record keeper]] names one [[?ul-10][standing record]], or se
 :KIND: UC
 :SUPERSEDES: UC-85
 :CITES: ?br-55; ?br-55 from 4c; ?ui-28 from 4
-:USES: UL-1; UL-1 from 2; UL-1 from 4a; UL-1 from 4c; ?ul-3 from 2; ?ul-6; ?ul-6 from 1; ?ul-6 from 2; ?ul-6 from 4; ?ul-6 from i1; ?ul-7; ?ul-10; ?ul-10 from 4a; ?ul-10 from 4a1; ?ul-17; ?ul-19 from 4a; ?ul-20 from 4a; ?ul-33 from 4c; ?ul-40; ?ul-40 from 1; ?ul-40 from 3; ?ul-40 from 4a; ?ul-40 from 4a1; ?ul-40 from 4c; ?ul-40 from i1; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 3; ?ul-41 from 4; ?ul-41 from 4a1; ?ul-46
+:USES: UL-1; UL-1 from 2; UL-1 from 4a; UL-1 from 4c; ?ul-3 from 2; UL-6; UL-6 from 1; UL-6 from 2; UL-6 from 4; ?ul-7; ?ul-10; ?ul-10 from 4a; ?ul-10 from 4a1; ?ul-17; ?ul-19 from 4a; ?ul-20 from 4a; ?ul-33 from 4c; ?ul-40; ?ul-40 from 1; ?ul-40 from 3; ?ul-40 from 4a; ?ul-40 from 4a1; ?ul-40 from 4c; ?ul-40 from i1; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 3; ?ul-41 from 4; ?ul-41 from 4a1; ?ul-46
 :CALLS: ?uc-74 from 3; ?uc-76 from 2; ?uc-80 from 4a1; ?uc-87 from 4
 :END:
 ** Primary actor
@@ -3338,10 +3337,10 @@ The proposal holds the revised records, with a successor proposed for each recor
 - i1. Record keeper – wants the [[?ul-40][proposal]] to say what they now mean before anyone agrees to it.
 
 ** Main success scenario
-1. The [[?ul-6][record keeper]] tells the [[?ul-41][agent]] what to change in the [[?ul-40][proposal]].
-2. The [[?ul-41][agent]] [[?uc-76][drafts a record in its category's form]] for each [[UL-1][record]] the [[?ul-6][record keeper]] changes.
+1. The [[UL-6][record keeper]] tells the [[?ul-41][agent]] what to change in the [[?ul-40][proposal]].
+2. The [[?ul-41][agent]] [[?uc-76][drafts a record in its category's form]] for each [[UL-1][record]] the [[UL-6][record keeper]] changes.
 3. The [[?ul-41][agent]] [[?uc-74][finds what the proposal now changes]].
-4. The [[?ul-41][agent]] [[?uc-87][sends the proposal]], revised, and gives the [[?ul-6][record keeper]] recs-db's reply, as [[?ui-28]] gives.
+4. The [[?ul-41][agent]] [[?uc-87][sends the proposal]], revised, and gives the [[UL-6][record keeper]] recs-db's reply, as [[?ui-28]] gives.
 
 ** Extensions
 4a. The revision is refused because a [[UL-1][record]] the [[?ul-40][proposal]] [[?ul-19][supersedes]] or [[?ul-20][retires]] no longer [[?ul-10][stands]]:
@@ -3358,7 +3357,7 @@ The proposal holds the revised records, with a successor proposed for each recor
 :KIND: UC
 :SUPERSEDES: UC-86
 :CITES: ?adr-75 §Decision from 5; ?br-47 from 5b1; ?br-48 from 5c1; ?br-49 from 5a1; ?br-51 from 5b1; ?br-52 from 5a1; ?br-54; ?br-54 from 5b1; ?br-57 from 5b1; ?ui-25 from 5b1; ?ui-30 from 2
-:USES: UL-1; UL-1 from 5a; UL-1 from 5c; UL-1 from 5c2; UL-1 from 6; UL-1 from 6a; UL-1 from i2; ?ul-6; ?ul-6 from 1; ?ul-6 from 2; ?ul-6 from 3; ?ul-6 from 3a; ?ul-6 from 3b; ?ul-6 from 3c; ?ul-6 from 4a1; ?ul-6 from 4a2; ?ul-6 from 5b1; ?ul-6 from 5b2; ?ul-6 from 5c2; ?ul-6 from 5c3; ?ul-6 from 7; ?ul-6 from i1; ?ul-6 from i2; ?ul-10; ?ul-10 from 4; ?ul-10 from 4a; ?ul-10 from 5a; ?ul-10 from 5c; ?ul-10 from 6; ?ul-10 from 6a; ?ul-10 from i1; ?ul-10 from i2; ?ul-17; ?ul-19; ?ul-19 from 6; ?ul-19 from 6a; ?ul-20; ?ul-20 from 5a; ?ul-20 from 6; ?ul-20 from 6a; ?ul-35 from 2; ?ul-36; ?ul-36 from 4a2; ?ul-36 from 5; ?ul-39; ?ul-40; ?ul-40 from 1; ?ul-40 from 1a; ?ul-40 from 2; ?ul-40 from 3a; ?ul-40 from 3b; ?ul-40 from 3c; ?ul-40 from 4a; ?ul-40 from 4a1; ?ul-40 from 4a2; ?ul-40 from 5; ?ul-40 from 5a; ?ul-40 from 5c; ?ul-40 from 5c3; ?ul-40 from 6; ?ul-40 from 6a; ?ul-40 from i1; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 4; ?ul-41 from 5b1; ?ul-41 from 5c2; ?ul-41 from 6; ?ul-41 from 7; ?ul-46; ?ul-46 from 5c; ?ul-46 from 5c2; ?ul-46 from 6; ?ul-46 from 6a
+:USES: UL-1; UL-1 from 5a; UL-1 from 5c; UL-1 from 5c2; UL-1 from 6; UL-1 from 6a; UL-1 from i2; UL-6; UL-6 from 1; UL-6 from 2; UL-6 from 3; UL-6 from 3a; UL-6 from 3b; UL-6 from 3c; UL-6 from 4a1; UL-6 from 4a2; UL-6 from 5b1; UL-6 from 5b2; UL-6 from 5c2; UL-6 from 5c3; UL-6 from 7; ?ul-10; ?ul-10 from 4; ?ul-10 from 4a; ?ul-10 from 5a; ?ul-10 from 5c; ?ul-10 from 6; ?ul-10 from 6a; ?ul-10 from i1; ?ul-10 from i2; ?ul-17; ?ul-19; ?ul-19 from 6; ?ul-19 from 6a; ?ul-20; ?ul-20 from 5a; ?ul-20 from 6; ?ul-20 from 6a; ?ul-35 from 2; ?ul-36; ?ul-36 from 4a2; ?ul-36 from 5; ?ul-39; ?ul-40; ?ul-40 from 1; ?ul-40 from 1a; ?ul-40 from 2; ?ul-40 from 3a; ?ul-40 from 3b; ?ul-40 from 3c; ?ul-40 from 4a; ?ul-40 from 4a1; ?ul-40 from 4a2; ?ul-40 from 5; ?ul-40 from 5a; ?ul-40 from 5c; ?ul-40 from 5c3; ?ul-40 from 6; ?ul-40 from 6a; ?ul-40 from i1; ?ul-41 from 1; ?ul-41 from 2; ?ul-41 from 4; ?ul-41 from 5b1; ?ul-41 from 5c2; ?ul-41 from 6; ?ul-41 from 7; ?ul-46; ?ul-46 from 5c; ?ul-46 from 5c2; ?ul-46 from 6; ?ul-46 from 6a
 :CALLS: ?uc-77 from 3b; ?uc-80 from 4; ?uc-85 from 3a; ?uc-85 from 4a1; ?uc-85 from 5b2; ?uc-85 from 5c3
 :END:
 ** Primary actor
@@ -3384,31 +3383,31 @@ The proposal is Accepted: every record it proposes stands, every record it super
 - i2. Record keeper – wants nothing to [[?ul-10][stand]] that was agreed against [[UL-1][records]] that no longer stand.
 
 ** Main success scenario
-1. The [[?ul-6][record keeper]] asks the [[?ul-41][agent]] for a [[?ul-40][proposal]] to agree to.
-2. The [[?ul-41][agent]] shows the [[?ul-6][record keeper]] the [[?ul-40][proposal]], as [[?ui-30]] gives, with each sentence it [[?ul-35][invalidates]] and its replacement.
-3. The [[?ul-6][record keeper]] agrees.
+1. The [[UL-6][record keeper]] asks the [[?ul-41][agent]] for a [[?ul-40][proposal]] to agree to.
+2. The [[?ul-41][agent]] shows the [[UL-6][record keeper]] the [[?ul-40][proposal]], as [[?ui-30]] gives, with each sentence it [[?ul-35][invalidates]] and its replacement.
+3. The [[UL-6][record keeper]] agrees.
 4. The [[?ul-41][agent]] [[?uc-80][validates the proposal against the standing records]].
 5. The system [[?ul-36][accepts]] the [[?ul-40][proposal]] whole, as [[?adr-75 §Decision]] gives.
 6. The system gives the [[?ul-41][agent]] each [[?ul-10][standing record]] and each open [[?ul-40][proposal]] that has, or holds a [[UL-1][record]] that has, an [[?ul-46][edge]] to a record the proposal [[?ul-19][superseded]] or [[?ul-20][retired]].
-7. The [[?ul-41][agent]] shows the [[?ul-6][record keeper]] what now needs attention.
+7. The [[?ul-41][agent]] shows the [[UL-6][record keeper]] what now needs attention.
 
 ** Extensions
 1a. A review has just shown the [[?ul-40][proposal]]: continue at 3.
-3a. The [[?ul-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
-3b. The [[?ul-6][record keeper]] [[?uc-77][abandons the proposal]]; the use case fails.
-3c. The [[?ul-6][record keeper]] defers: the use case fails; the [[?ul-40][proposal]] stays open.
+3a. The [[UL-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
+3b. The [[UL-6][record keeper]] [[?uc-77][abandons the proposal]]; the use case fails.
+3c. The [[UL-6][record keeper]] defers: the use case fails; the [[?ul-40][proposal]] stays open.
 4a. The [[?ul-40][proposal]] does not hold against the [[?ul-10][standing records]]:
-    4a1. The [[?ul-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
-    4a2. The [[?ul-6][record keeper]] agrees to [[?ul-36][accept]] the [[?ul-40][proposal]]; continue at 5.
+    4a1. The [[UL-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
+    4a2. The [[UL-6][record keeper]] agrees to [[?ul-36][accept]] the [[?ul-40][proposal]]; continue at 5.
 5a. A [[UL-1][record]] the [[?ul-40][proposal]] supersedes or [[?ul-20][retires]] no longer [[?ul-10][stands]]:
     5a1. The system refuses the acceptance; back to 4.
 5b. A write rule refuses the acceptance:
-    5b1. The [[?ul-41][agent]] tells the [[?ul-6][record keeper]] each rule that refused it and what it found, as [[?ui-25]] gives.
-    5b2. The [[?ul-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
+    5b1. The [[?ul-41][agent]] tells the [[UL-6][record keeper]] each rule that refused it and what it found, as [[?ui-25]] gives.
+    5b2. The [[UL-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
 5c. A [[UL-1][record]] of the [[?ul-40][proposal]] has an [[?ul-46][edge]] to a record that no longer [[?ul-10][stands]] and that it does not supersede:
     5c1. The system refuses the acceptance.
-    5c2. The [[?ul-41][agent]] tells the [[?ul-6][record keeper]] each [[?ul-46][edge]] that refused it and what the [[UL-1][records]] now say of the record it names.
-    5c3. The [[?ul-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
+    5c2. The [[?ul-41][agent]] tells the [[UL-6][record keeper]] each [[?ul-46][edge]] that refused it and what the [[UL-1][records]] now say of the record it names.
+    5c3. The [[UL-6][record keeper]] [[?uc-85][revises the proposal]]; back to 2.
 6a. No [[?ul-10][standing record]] and no open [[?ul-40][proposal]] has, or holds a [[UL-1][record]] that has, an [[?ul-46][edge]] to a record the proposal [[?ul-19][superseded]] or [[?ul-20][retired]]: the use case succeeds.
 
 ** Business rules
@@ -3422,7 +3421,7 @@ The proposal is Accepted: every record it proposes stands, every record it super
 :KIND: UC
 :SUPERSEDES: UC-87
 :CITES: ?br-27 from 2b1; ?br-28 from 2b1; ?br-46 from 2b1; ?br-48 from 2b1; ?br-49 from 2a1; ?br-50 from 2b1; ?br-51 from 2b1; ?br-52 from 2a1; ?br-54 from 2b1; ?br-56 from 2b1; ?br-59 from 2b1; ?edge-cited from 2b1; ?io-61 from 1; ?io-66 from 1; ?io-67 from 1; ?ui-15 from 2a2; ?ui-25 from 2b1
-:USES: UL-1; UL-1 from 1; UL-1 from 2a; UL-1 from 2a2; ?ul-6; ?ul-6 from 2b1; ?ul-7; ?ul-7 from 1; ?ul-10; ?ul-10 from 2a; ?ul-10 from 2a2; ?ul-19 from 2a; ?ul-20 from 2a; ?ul-40; ?ul-40 from 1; ?ul-40 from 2; ?ul-40 from 2a; ?ul-40 from 2a1; ?ul-40 from 2b; ?ul-41 from 1; ?ul-41 from 2a2; ?ul-41 from 2b1; ?ul-43; ?ul-43 from 1; ?ul-46; ?ul-46 from 1
+:USES: UL-1; UL-1 from 1; UL-1 from 2a; UL-1 from 2a2; UL-6; UL-6 from 2b1; ?ul-7; ?ul-7 from 1; ?ul-10; ?ul-10 from 2a; ?ul-10 from 2a2; ?ul-19 from 2a; ?ul-20 from 2a; ?ul-40; ?ul-40 from 1; ?ul-40 from 2; ?ul-40 from 2a; ?ul-40 from 2a1; ?ul-40 from 2b; ?ul-41 from 1; ?ul-41 from 2a2; ?ul-41 from 2b1; ?ul-43; ?ul-43 from 1; ?ul-46; ?ul-46 from 1
 :END:
 ** Primary actor
 Record keeper
@@ -3448,7 +3447,7 @@ The proposal is made, or revised: it holds each record, each retirement with its
     2a1. The system refuses the [[?ul-40][proposal]].
     2a2. The [[?ul-41][agent]] names the [[UL-1][record]] and the change that took it out of [[?ul-10][standing]], as [[?ui-15]] gives; the use case fails.
 2b. A write rule refuses the [[?ul-40][proposal]]:
-    2b1. The [[?ul-41][agent]] tells the [[?ul-6][record keeper]] each rule that refused it and what it found, as [[?ui-25]] gives; the use case fails.
+    2b1. The [[?ul-41][agent]] tells the [[UL-6][record keeper]] each rule that refused it and what it found, as [[?ui-25]] gives; the use case fails.
 
 ** Business rules
 - 2a1: [[?br-49]]; [[?br-52]]
@@ -3459,9 +3458,9 @@ The proposal is made, or revised: it holds each record, each retirement with its
 :PROPERTIES:
 :KIND: UI
 :SUPERSEDES: UI-15
-:USES: UL-1; ?ul-6; ?ul-7; ?ul-10; ?ul-20; ?ul-29; ?ul-38; ?ul-40; ?ul-48
+:USES: UL-1; UL-6; ?ul-7; ?ul-10; ?ul-20; ?ul-29; ?ul-38; ?ul-40; ?ul-48
 :END:
-The reply names the [[UL-1][record]] that no longer [[?ul-10][stands]], by its [[?ul-29][record name]], and the change that took it out of standing, by its [[?ul-38][version]], with the record name of each [[?ul-7][successor]] that change wrote in its place, or the word [[?ul-20][retired]]. It makes plain that the cause is that other change, and what became of the [[?ul-6][record keeper's]] own. Say '[record name] was superseded by [record name of each successor] in the change of [version].' or, for a retired record, '[record name] was retired in the change of [version].' Where the record keeper's change makes a [[?ul-40][proposal]], then say 'The records are as they were.' Where the proposal is open, then say 'Your change is left as it was proposed.'
+The reply names the [[UL-1][record]] that no longer [[?ul-10][stands]], by its [[?ul-29][record name]], and the change that took it out of standing, by its [[?ul-38][version]], with the record name of each [[?ul-7][successor]] that change wrote in its place, or the word [[?ul-20][retired]]. It makes plain that the cause is that other change, and what became of the [[UL-6][record keeper's]] own. Say '[record name] was superseded by [record name of each successor] in the change of [version].' or, for a retired record, '[record name] was retired in the change of [version].' Where the record keeper's change makes a [[?ul-40][proposal]], then say 'The records are as they were.' Where the proposal is open, then say 'Your change is left as it was proposed.'
 
 Both end with the step the work goes back to, by its [[?ul-48][citation]]. Say 'Back to [citation of the step].'
 
@@ -3596,7 +3595,7 @@ Example, two open proposals, one that proposes a [[UL-15][term]] and one that on
 :KIND: UI
 :SUPERSEDES: UI-30
 :CITES: ?io-46
-:USES: UL-1; ?ul-6; ?ul-7; ?ul-17; ?ul-20; ?ul-26; ?ul-27; ?ul-29; ?ul-35; ?ul-40; ?ul-41; ?ul-43; ?ul-46; ?ul-48
+:USES: UL-1; UL-6; ?ul-7; ?ul-17; ?ul-20; ?ul-26; ?ul-27; ?ul-29; ?ul-35; ?ul-40; ?ul-41; ?ul-43; ?ul-46; ?ul-48
 :END:
 When the [[?ul-40][proposal]] is shown, the reply:
 - opens by saying what the change [[?ul-17][proposes]] and [[?ul-20][retires]]. Say 'This change proposes [number of records].' Where it also retires [[UL-1][records]], say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'
@@ -3607,7 +3606,7 @@ When the [[?ul-40][proposal]] is shown, the reply:
 - where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records.'
 - then, under 'Moved edges', gives each [[?ul-46][edge]] the proposal moves, one to a line: the record name of the record that holds it, the edge's kind, the citation of the record it names, and the citation of the record and [[?ul-26][sections]] it moves to. Say '[record name of the record that holds it] [cites, uses, calls, imports or belongs to] [citation of the record it names], which moves to [citation of the record and sections it moves to].' Where the proposal moves no edge, it gives neither;
 - then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'
-- then, under 'Set aside', gives each record the [[?ul-41][agent]] set aside from the records found to be related to the proposal, one to a line: its record name, and in one line why it was set aside, so the [[?ul-6][record keeper]] can bring it back by revising the proposal. Say '[record name of the record set aside]: [why it was set aside].' Where the agent set none aside, it gives neither;
+- then, under 'Set aside', gives each record the [[?ul-41][agent]] set aside from the records found to be related to the proposal, one to a line: its record name, and in one line why it was set aside, so the [[UL-6][record keeper]] can bring it back by revising the proposal. Say '[record name of the record set aside]: [why it was set aside].' Where the agent set none aside, it gives neither;
 - marks a [[?ul-27][title]] or a word not yet agreed by '(candidate)' after it;
 - ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'
 
@@ -3707,20 +3706,10 @@ Example, shown again after a revision added a successor:
 :KIND: UL
 :SUPERSEDES: UL-3
 :BELONGS_TO: BC-2
-:USES: UL-1; ?ul-25
+:USES: UL-1
 :END:
 The kind a [[UL-1][record]] is. It gives the record its form and the prefix of its
-[[?ul-25][identifier]].
-
-
-* ?ul-6 Record keeper
-:PROPERTIES:
-:KIND: UL
-:SUPERSEDES: UL-6
-:BELONGS_TO: BC-2
-:USES: ?ul-39
-:END:
-The person or team who directs a project's [[?ul-39][record changes]].
+identifier.
 
 
 * ?ul-7 Successor
@@ -3791,9 +3780,9 @@ The form a project's [[?ul-18][realization]] takes: code, skill text, or other w
 :KIND: UL
 :SUPERSEDES: UL-17
 :BELONGS_TO: BC-2
-:USES: UL-1
+:USES: UL-1; UL-6
 :END:
-The status of a [[UL-1][record]] written for the record keeper's agreement, before
+The status of a [[UL-1][record]] written for the [[UL-6][record keeper's]] agreement, before
 they have given it.
 
 
@@ -3835,9 +3824,9 @@ written.
 :KIND: UL
 :SUPERSEDES: UL-22
 :BELONGS_TO: BC-2
-:USES: UL-1
+:USES: UL-1; UL-6
 :END:
-The status of a [[UL-1][record]] the record keeper has agreed to.
+The status of a [[UL-1][record]] the [[UL-6][record keeper]] has agreed to.
 
 
 * ?ul-23 Projection
@@ -3856,10 +3845,10 @@ The listing of every [[?ul-10][standing]] or [[?ul-17][proposed]] [[UL-1][record
 :KIND: UL
 :SUPERSEDES: UL-25
 :BELONGS_TO: BC-2
-:USES: UL-1; ?ul-29
+:USES: UL-1; ?ul-3; ?ul-29
 :END:
 The part of a [[?ul-29][record name]] that tells one [[UL-1][record]] from every other: its
-category's prefix, then what is unique to it in that category. A record's
+[[?ul-3][category's]] prefix, then what is unique to it in that category. A record's
 file, heading, projection line and every citation of it carry it.
 
 
@@ -3868,9 +3857,9 @@ file, heading, projection line and every citation of it carry it.
 :KIND: UL
 :SUPERSEDES: UL-26
 :BELONGS_TO: BC-2
-:USES: UL-1; ?ul-48
+:USES: UL-1
 :END:
-A part of a [[UL-1][record]] that a [[?ul-48][citation]] can refer to.
+A part of a [[UL-1][record]] that a citation can refer to.
 
 
 * ?ul-27 Title
@@ -3929,9 +3918,9 @@ A sentence that a [[?ul-39][record change]] makes untrue.
 :KIND: UL
 :SUPERSEDES: UL-36
 :BELONGS_TO: BC-1
-:USES: UL-1; ?ul-6; ?ul-17; ?ul-22; ?ul-40
+:USES: UL-1; UL-6; ?ul-17; ?ul-22; ?ul-40
 :END:
-The status of a [[?ul-40][proposal]] the [[?ul-6][record keeper]] has agreed to, every [[UL-1][record]] it [[?ul-17][proposes]] [[?ul-22][accepted]] with it.
+The status of a [[?ul-40][proposal]] the [[UL-6][record keeper]] has agreed to, every [[UL-1][record]] it [[?ul-17][proposes]] [[?ul-22][accepted]] with it.
 
 
 * ?ul-37 Abandoned
@@ -3969,9 +3958,9 @@ The time a set of [[UL-1][record]] and status changes is written together.
 :KIND: UL
 :SUPERSEDES: UL-40
 :BELONGS_TO: BC-1
-:USES: ?ul-6; ?ul-39
+:USES: UL-6; ?ul-39
 :END:
-One or more [[?ul-39][record changes]] submitted together for the [[?ul-6][record keeper's]] agreement.
+One or more [[?ul-39][record changes]] submitted together for the [[UL-6][record keeper's]] agreement.
 
 
 * ?ul-41 Agent
@@ -3979,9 +3968,9 @@ One or more [[?ul-39][record changes]] submitted together for the [[?ul-6][recor
 :KIND: UL
 :SUPERSEDES: UL-41
 :BELONGS_TO: BC-2
-:USES: ?ul-6; ?ul-39
+:USES: UL-6; ?ul-39
 :END:
-The LLM agent that the [[?ul-6][record keeper]] runs and the recs files instruct, which drafts [[?ul-39][record changes]] and sends them at the record keeper's direction.
+The LLM agent that the [[UL-6][record keeper]] runs and the system instructs, which drafts [[?ul-39][record changes]] and sends them at the record keeper's direction.
 
 
 * ?ul-43 Retirement
@@ -4039,9 +4028,9 @@ The one [[UL-1][record]], among those a [[?ul-40][proposal]] [[?ul-17][proposes]
 :KIND: UL
 :SUPERSEDES: UL-48
 :BELONGS_TO: BC-2
-:USES: UL-1; ?ul-25; ?ul-28; ?ul-29
+:USES: UL-1; ?ul-25; ?ul-26; ?ul-28; ?ul-29
 :END:
-A [[?ul-28][reference]] to a [[UL-1][record]] by its [[?ul-29][record name]], with any sections it means
+A [[?ul-28][reference]] to a [[UL-1][record]] by its [[?ul-29][record name]], with any [[?ul-26][sections]] it means
 written after its [[?ul-25][identifier]], or by its identifier and the words a sentence
 says for it; or to a heading of the knowledge base.
 

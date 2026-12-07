@@ -58,7 +58,9 @@ w('## Rewordings, by ruling')
 w('')
 NAMES = {'4': 'unsaid-terms.md, REWORD and BRACKET AS IS', '4, 6': 'unsaid-terms.md, and the system for the recs files',
          '4, 9': 'unsaid-terms.md, and the term for its synonym', '5': 'UI-15 says the proposal', '6': 'a use case\'s steps say "the system"',
-         '9': 'a record says "category", never "kind"', '10': 'a record says "section", never "part"'}
+         '9': 'a record says "category", never "kind"', '10': 'a record says "section", never "part"',
+         '6b': 'every other record says "the system" for the recs files (2026-12-07)',
+         '10b': 'the Lean field, the grammar\'s rule and the sections left say "section" (2026-12-07)'}
 for k, v in sorted(byr.items()):
     w('### Ruling %s: %s (%d)' % (k, NAMES.get(k, ''), len(v)))
     w('')
@@ -109,6 +111,12 @@ w('')
 for i in P:
     for c in R[i]['counted']: w('- %s %s to %s: by a %s, "%s"' % (rn(i), at(c['part']), rn(c['to']), "call's bracket" if c['how'] == 'call' else 'field', c['word']))
 w('')
+w("## A stakeholder's name that says a term, with no edge from the interest (2026-12-07: it does not count as citing a term)")
+w('')
+w('No edge is added for these; each is listed rather than left out silently.')
+for i in P:
+    for x in R[i].get('stake', []): w('- %s %s, %s: %s' % (rn(i), at(x['part']), rn(x['to']), x['line']))
+w('')
 w('## Held edges not found')
 w('')
 for i in P:
@@ -127,12 +135,9 @@ w('')
 w('## Questions')
 w('')
 for q in [
-    'Pairs with no clear broader term, each left as the draft first met it: Category uses Identifier (Identifier has no edge to Category); Projection uses Identifier (Identifier has no edge to Projection); Citation uses Identifier (provisional; Identifier has no edge to Citation); Section uses Citation (Citation has no edge to Section); Successor uses Superseded (Superseded has no edge to Successor); Record keeper uses Record change, which Proposed and Accepted use (Proposed and Accepted have no edge to Record keeper). Which way does each go?',
-    '`IO-53` says "section" for the heading of a use case\'s text (its h2) and, by ruling 10, for a step or an extension: one word, two things. Its h2 use is left unbracketed (doubtful).',
-    'Ruling 3 names a use case\'s field; this draft counts an interest\'s stakeholder name the same way (the new rule says so too). Agreed?',
-    'Records outside the use cases still say "the recs files" for the system, unbracketed and with no edge: the business rules\' examples (and the new rule\'s, kept so), ADR-8, ADR-47, ADR-69, ADR-72, IO-50, UL-41. Reword to "the system" too?',
-    '`ADR-83 §Decision`, reworded as unsaid-terms.md gives ("the record retired directly"), no longer says Retirement, so its edge to `UL-43` is dropped. Keep the edge with "retirement" instead?',
-    'Synonyms not reworded, read as not meaning a category or a section (listed above under the rewordings): a different reading?',
+    '`IO-67` and `IO-60` say "parts" for a member of the JSON the service reads ("fields and parts", `"parts": [...]`, `"part": "3"`): the member\'s name is the wire form, so it is left as it is. Rename the member to "sections" too?',
+    '`ADR-83 §Context` names the past term "Recs files" among those the migration moved to Record management; left as it is, since it names the term rather than the system.',
+    '`IO-53`\'s example keeps "The recs files" as its Scope, as a use case\'s Scope does.',
 ]:
     w('- ' + q)
 w('')

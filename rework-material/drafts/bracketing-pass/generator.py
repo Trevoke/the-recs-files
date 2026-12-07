@@ -91,7 +91,7 @@ REWORDS = [
     R('IO-70', '9', 'goes into records of other kinds.', 'goes into records of other categories.', force='UL-3'),
     # ruling 10: a step, an extension, an interest, a variation, an example, a violation are sections
     R('IO-53', '10', 'TITLE', "A use case's text gives its fields and sections by its section headings and the keys of its lines"),
-    R('IO-53', '10', 'Each part:', 'Each [[UL-26][section]]:', keep=True),
+    R('IO-53', '10', 'Each part:', "Within its sections, a use case's text has a section of its own for each interest, step, extension and variation:", force='UL-26'),
     R('IO-50', '10', 'Each part:', 'Each [[UL-26][section]]:'),
     R('IO-51', '10', 'Each part:', 'Each [[UL-26][section]]:'),
     R('IO-69', '10', 'Each part:', 'Each [[UL-26][section]]:'),
@@ -104,14 +104,34 @@ REWORDS = [
     R('IO-67', '10', 'a part with its kind (Interest', 'a section with its kind (Interest', force='UL-26'),
     R('ADR-83', '10', 'in 54 parts of 24 records', 'in 54 sections of 24 records', force='UL-26'),
     R('DD-29', '10', 'from the part of its own whose key is given', 'from the section of its own whose key is given', n=4, force='UL-26'),
+    # 2026-12-07: the Lean field, the grammar's rule, and the sections left
+    R('DD-29', '10b', '(part : Option String)', '(fromSection : Option String)', n=4),
+    R('IO-70', '10b', 'SP "from" SP part-key]', 'SP "from" SP section-key]'),
+    R('IO-70', '10b', 'part-key     = 1*VCHAR', 'section-key  = 1*VCHAR'),
+    R('IO-70', '10b', 'has no fields and no parts.', 'has no fields and no sections.', force='UL-26'),
+    R('IO-67', '10b', "the key of the record's own part that holds the edge", "the key of the record's own section the edge goes from", force='UL-26'),
+    # 2026-12-07: every other record says "the system" for the recs files
+    R('ADR-8', '6b', 'keep the recs files in a repository of their own', 'keep the system in a repository of its own'),
+    R('ADR-47', '6b', 'The recs files have kept this graph', 'The system has kept this graph'),
+    R('ADR-47', '6b', 'adopts the recs files keeps', 'adopts the system keeps'),
+    R('ADR-69', '6b', 'What the recs files do could ship', 'What the system does could ship'),
+    R('ADR-69', '6b', 'ship what the recs files do as skills', 'ship what the system does as skills'),
+    R('ADR-69', '6b', 'and the recs files for what the write rules enforce', 'and the system for what the write rules enforce'),
+    R('ADR-72', '6b', 'shipped with the recs files,', 'shipped with the system,'),
+    R('ADR-72', '6b', 'adopts the recs files runs the service.', 'adopts the system runs the service.'),
+    R('ADR-8', '6b', 'TITLE', 'The system lives apart from any project that uses it'),
+    R('ADR-69', '6b', 'TITLE', 'Ship the system as skills'),
+    R('UL-41', '6b', 'the recs files instruct,', 'the system instructs,'),
 ]
+# 2026-12-07: a business rule's example says "the system": (words, its wording), in every record that says them
+REWORDS_ALL = [('the recs files refuse', 'the system refuses'), ('the recs files propose', 'the system proposes'), ('the recs files make', 'the system makes')]
 # Ruling 8: the narrower term uses the broader; the broader has no edge back.
 FORBID = {('UL-1', 'UL-3'): 'UL-3', ('UL-1', 'UL-25'): 'UL-25', ('UL-1', 'UL-27'): 'UL-27', ('UL-28', 'UL-48'): 'UL-48',
-          ('UL-29', 'UL-25'): 'UL-25', ('UL-29', 'UL-27'): 'UL-27'}
-# Citation uses Reference (a citation is a reference), so the loop through Identifier is broken at Identifier's edge to Citation, a pair with no clear broader term.
-PROVISIONAL = {('UL-25', 'UL-48'): 'provisional, for the record keeper: Citation uses Reference, so Identifier has no edge to Citation, a pair with no clear broader term'}
-# A pair with no clear broader term keeps the direction the draft first took, for the record keeper to settle.
-UNSETTLED = [('UL-3', 'UL-25'), ('UL-23', 'UL-25'), ('UL-25', 'UL-48'), ('UL-26', 'UL-48'), ('UL-7', 'UL-19'), ('UL-6', 'UL-17'), ('UL-6', 'UL-22'), ('UL-6', 'UL-39')]
+          ('UL-29', 'UL-25'): 'UL-25', ('UL-29', 'UL-27'): 'UL-27',
+          # 2026-12-07: the record keeper's answer on the pairs
+          ('UL-3', 'UL-25'): 'UL-25', ('UL-25', 'UL-23'): 'UL-23', ('UL-25', 'UL-48'): 'UL-48', ('UL-26', 'UL-48'): 'UL-48',
+          ('UL-19', 'UL-7'): 'UL-7', ('UL-6', 'UL-17'): 'UL-17', ('UL-6', 'UL-22'): 'UL-22', ('UL-6', 'UL-36'): 'UL-36', ('UL-6', 'UL-39'): 'UL-39'}
+PROVISIONAL = {}
 
 # ================================================================== term forms
 VERBS = {
@@ -259,7 +279,6 @@ DOUBT = {
     ('IO-46', None, 'UL-38'): "a version of the file's form, not a version of the records",
     ('IO-61', None, 'UL-38'): "a version of the file's form, not a version of the records",
     ('IO-66', None, 'UL-38'): "a version of the file's form, not a version of the records",
-    ('IO-53', None, 'UL-26'): "a section under a heading of the use case's text (its h2), which no citation refers to",
     ('ADR-75', 'Consequences', 'UL-27'): "a proposal's title; the term is a record's title",
     ('ADR-83', 'Consequences', 'UL-27'): "the titles of past proposals; the term is a record's title",
     ('BR-56', None, 'UL-27'): "a proposal's title; the term is a record's title",
@@ -299,7 +318,8 @@ def occurrences(rid, rec, terms, TF, multi):
             for m in rx(ws).finditer(t):
                 a, b = m.start(), m.end()
                 occ.append(dict(T=T, a=a, b=b, word=m.group(0), kind=kind, zone=max(z[a:b]),
-                                call=any(u0 <= a and b <= u1 for u0, u1 in calls), nl='\n' in m.group(0)))
+                                call=any(u0 <= a and b <= u1 for u0, u1 in calls), nl='\n' in m.group(0),
+                                stake=rec['kind'] == 'UC' and max(z[a:b]) == 3 and bool(INTEREST.match(t[t.rfind('\n', 0, a) + 1:]))))
     longs = [o for o in occ if o['T'] in multi]
     for o in occ:
         o['inside'] = next((l['T'] for l in longs if l['T'] != o['T'] and l['a'] <= o['a'] and o['b'] <= l['b'] and (l['b'] - l['a']) > (o['b'] - o['a'])), None)
@@ -313,7 +333,7 @@ def place(rid, rec, parts, edges, terms, TF, multi, H, titles, loops):
     t = rec['text']; kind = rec['kind']
     occ = occurrences(rid, rec, terms, TF, multi)
     spans = holder_spans(rec, parts)
-    out = dict(placed=[], counted=[], notfound=[], added=[], doubtful=[], calls=[])
+    out = dict(placed=[], counted=[], notfound=[], added=[], doubtful=[], calls=[], stake=[])
     used = set(); ins = []
     held = [e for e in edges if e['rel'] == 'USES']
     for e in [e for e in edges if e['rel'] == 'CALLS']:
@@ -349,9 +369,10 @@ def place(rid, rec, parts, edges, terms, TF, multi, H, titles, loops):
         if not free:
             if any(o['call'] for o in cand):
                 out['counted'].append(dict(to=T, part=h, how='call', word=next(o['word'] for o in cand if o['call']))); continue
-            if any(o['zone'] == 3 for o in cand):
-                out['counted'].append(dict(to=T, part=h, how='field', word=next(o['word'] for o in cand if o['zone'] == 3))); continue
-            if not cand: why = 'no form of the word in the ' + ('section' if h else 'text')
+            if any(o['zone'] == 3 and not o['stake'] for o in cand):
+                out['counted'].append(dict(to=T, part=h, how='field', word=next(o['word'] for o in cand if o['zone'] == 3 and not o['stake']))); continue
+            if any(o['stake'] for o in cand) and not any(o['zone'] == 0 for o in cand): why = "only in an interest's stakeholder, which does not count as citing it"
+            elif not cand: why = 'no form of the word in the ' + ('section' if h else 'text')
             elif ok: why = 'its only word is cited for the other term of that word'
             elif any(o['inside'] for o in cand): why = 'only inside the longer term ' + next(o['inside'] for o in cand if o['inside'])
             elif any(o['zone'] == 1 for o in cand): why = 'only inside quotes'
@@ -368,7 +389,7 @@ def place(rid, rec, parts, edges, terms, TF, multi, H, titles, loops):
     for e in held: has[e['to']].add(e['part'])
     groups = collections.OrderedDict()
     for o in sorted(occ, key=lambda o: o['a']):
-        if o['inside'] or o['call'] or o['zone'] == 2 or (o['a'], o['b']) in used: continue
+        if o['inside'] or o['call'] or o['zone'] == 2 or o['stake'] or (o['a'], o['b']) in used: continue
         T = o['T']
         h = None if o['zone'] == 3 and not INTEREST.match(t[t.rfind('\n', 0, o['a']) + 1:]) else edge_holder(kind, spans, o['a'])
         if None in has[T] or h in has[T] or (h, T) in marked: continue
@@ -394,6 +415,12 @@ def place(rid, rec, parts, edges, terms, TF, multi, H, titles, loops):
         else:
             v, w, o = vs[0]
             out['doubtful'].append(dict(to=T, part=h, word=o['word'], why=w, line=line(o), n=len(vs)))
+    out['stake'] = []
+    for o in occ:
+        if not o['stake'] or o['inside']: continue
+        h = edge_holder(kind, spans, o['a'])
+        if None in has[o['T']] or h in has[o['T']] or any(x['to'] == o['T'] and x['part'] == h for x in out['added']): continue
+        out['stake'].append(dict(to=o['T'], part=h, word=o['word'], line=line(o)))
     new = t
     for a, b, r in sorted(ins, key=lambda x: -x[0]):
         new = new[:a] + r + new[b:]
@@ -424,52 +451,52 @@ def dd_line(rid, rec, edges, terms, TF, H, out):
 # ================================================================== the new business rule (ruling 12)
 NEW = '?edge-cited'
 NEW_TITLE = "A proposed record's text cites in double brackets each term it uses and each use case it calls"
-NEW_TEXT = '''Rule: A proposal is made, or revised, only while the text of each record it proposes cites in double brackets, outside a block, each term and each use case that record has a uses or calls edge to: in the section the edge goes from, or anywhere in its text where the edge goes from the whole record. A term counts as cited where the words of a call's double brackets in that section say it, and where a use case's field or an interest's stakeholder says it.
+NEW_TEXT = '''Rule: A proposal is made, or revised, only while the text of each record it proposes cites in double brackets, outside a block, each term and each use case that record has a uses or calls edge to: in the section the edge goes from, or anywhere in its text where the edge goes from the whole record. A term counts as cited where the words of a call's double brackets in that section say it, and where a use case's field says it.
 
 1. The one where the term used is cited
 Given the term "Quote" stands
 When Ola proposes the term "Expiry date", which uses "Quote", and whose text cites "Quote" in double brackets with the word quote
-Then the recs files propose it
+Then the system proposes it
 
 2. The one where the term used is not cited
 Given the term "Quote" stands
 When Ola proposes the term "Expiry date", which uses "Quote", and whose text says quote with no double brackets
-Then the recs files refuse the proposal, naming "Expiry date" and "Quote", as [[UI-25]] gives
+Then the system refuses the proposal, naming "Expiry date" and "Quote", as [[UI-25]] gives
 
 3. The one where the step that calls a use case does not cite it
 Given the use case "Renew a loan" stands
 When Ola proposes the use case "Return a book", whose step 3 calls "Renew a loan" and says renews the loan with no double brackets
-Then the recs files refuse the proposal, naming "Return a book", its step 3 and "Renew a loan", as [[UI-25]] gives
+Then the system refuses the proposal, naming "Return a book", its step 3 and "Renew a loan", as [[UI-25]] gives
 
 4. The one where another section cites the term
 Given the term "Loan" stands
 When Ola proposes the use case "Return a book", whose step 2 has a uses edge to "Loan", and whose text cites "Loan" in double brackets at its step 1 only
-Then the recs files refuse the proposal, naming "Return a book", its step 2 and "Loan", as [[UI-25]] gives
+Then the system refuses the proposal, naming "Return a book", its step 2 and "Loan", as [[UI-25]] gives
 
 5. The one where the citation is inside a block
 Given the term "Quote" stands
 When Ola proposes the UI record "The quote screen", which uses "Quote", and whose text cites "Quote" in double brackets only inside a block
-Then the recs files refuse the proposal, naming "The quote screen" and "Quote", as [[UI-25]] gives
+Then the system refuses the proposal, naming "The quote screen" and "Quote", as [[UI-25]] gives
 
 6. The one where a revision adds the edge
 Given Ola's open proposal holds the term "Expiry date", which uses "Quote" and cites it in double brackets
 When Ola revises "Expiry date" so that it also uses the term "Loan period", and its text does not cite "Loan period" in double brackets
-Then the recs files refuse the revision, naming "Expiry date" and "Loan period", as [[UI-25]] gives
+Then the system refuses the revision, naming "Expiry date" and "Loan period", as [[UI-25]] gives
 
 7. The one where a standing record uses a term it does not cite
 Given the standing use case "Return a book" uses the term "Loan", and its text does not cite "Loan" in double brackets
 When Ola proposes the use case "Pay a fine", whose text cites "Return a book" in double brackets, and which has an edge to it
-Then the recs files propose it
+Then the system proposes it
 
 8. The one where the term is said inside a call's double brackets
 Given the term "Loan" and the use case "Renew a loan" stand
 When Ola proposes the use case "Return a book", whose step 3 has a uses edge to "Loan" and a calls edge to "Renew a loan", cites "Renew a loan" in double brackets with the words renews the loan, and says loan nowhere else
-Then the recs files propose it
+Then the system proposes it
 
 9. The one where a use case's field says the term
 Given the term "Borrower" stands
 When Ola proposes the use case "Return a book", which uses "Borrower", whose primary actor is Borrower, and whose text cites "Borrower" in no double brackets
-Then the recs files propose it'''
+Then the system proposes it'''
 NEW_EDGES = [dict(rel='CITES', to='UI-25', s=[], part=p) for p in ('2', '3', '4', '5', '6')] + \
             [dict(rel='USES', to=u, s=[], part=None) for u in ('UL-1', 'UL-10', 'UL-15', 'UL-26', 'UL-40', 'UL-46')]
 
@@ -481,7 +508,8 @@ def prepare(i, rec, edges, standing):
     """The record with the rulings applied: its title and text reworded, its edges edited."""
     text = rec['text'] or ''; title = rec['title']
     applied = []; force = []
-    for r in [r for r in REWORDS if r['rec'] == i]:
+    gen = [R(i, '6b', o, n_, n=len(ws_pattern(o).findall(text))) for o, n_ in REWORDS_ALL if ws_pattern(o).search(text)]
+    for r in [r for r in REWORDS if r['rec'] == i] + gen:
         if r['old'] == 'TITLE':
             applied.append(dict(r, before=title, after=r['new'])); title = r['new']; continue
         p = ws_pattern(r['old'])

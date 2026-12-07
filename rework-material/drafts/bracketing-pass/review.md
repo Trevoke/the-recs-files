@@ -9,13 +9,13 @@ Draft of 2026-12-07, revised with the record keeper's rulings of 2026-12-06 and 
 
 ## Counts
 
-- Successors: 122 (ADR 28, BR 21, DD 8, IO 13, UC 12, UI 7, UL 33), the new business rule `?edge-cited`, and the retirement of `UL-31: Recs files`.
-- Held uses edges cited: 917 (of them 21 by a rewording's bracket). Calls edges cited: 32.
+- Successors: 121 (ADR 28, BR 21, DD 8, IO 13, UC 12, UI 7, UL 32), the new business rule `?edge-cited`, and the retirement of `UL-31: Recs files`.
+- Held uses edges cited: 917 (of them 20 by a rewording's bracket). Calls edges cited: 32.
 - Held uses edges counted, with no bracket of their own (ruling 2, 3): 31 by a call's bracket, 2 by a field.
-- Uses edges added: 374 — 225 for a noun, 81 for a verb (ruling 7), 68 for a field (ruling 3, no bracket); and 5 for a rewording's term.
+- Uses edges added: 365 — 226 for a noun, 81 for a verb (ruling 7), 58 for a field (ruling 3, no bracket); and 5 for a rewording's term.
 - Edges dropped: 29 (17 to `UL-31`, 12 by unsaid-terms.md). Edges moved to another term: 6.
-- Rewordings beyond adding brackets: 48 (ruling 10: 17, ruling 4: 10, ruling 4, 6: 1, ruling 4, 9: 2, ruling 5: 3, ruling 6: 11, ruling 9: 4).
-- Doubtful uses, not added: 70 (12 of them for BR-28 or ruling 8). Held edges not found: 0.
+- Rewordings beyond adding brackets: 108 (ruling 10: 17, ruling 10b: 8, ruling 4: 10, ruling 4, 6: 1, ruling 4, 9: 2, ruling 5: 3, ruling 6: 11, ruling 6b: 52, ruling 9: 4).
+- Doubtful uses, not added: 69 (11 of them for BR-28 or ruling 8). Held edges not found: 0.
 - Moves of edges of standing records outside the proposal: `F-19: The agent cites a record`: ADR-85 from 2 to ?adr-85.
 
 ## The new business rule
@@ -25,52 +25,52 @@ Draft of 2026-12-07, revised with the record keeper's rulings of 2026-12-06 and 
 - 2b1: [[?br-50]]; [[?br-51]]; [[?br-54]]; [[?br-46]]; [[?br-48]]; [[?br-56]]; [[?br-27]]; [[?br-28]]; [[?br-59]]; [[?edge-cited]]
 ```
 ```
-Rule: A [[?ul-40][proposal]] is made, or revised, only while the text of each [[UL-1][record]] it [[?ul-17][proposes]] [[?ul-48][cites]] in double brackets, outside a block, each [[UL-15][term]] and each use case that record has a uses or calls [[?ul-46][edge]] to: in the [[?ul-26][section]] the edge goes from, or anywhere in its text where the edge goes from the whole record. A term counts as cited where the words of a call's double brackets in that section say it, and where a use case's field or an interest's stakeholder says it.
+Rule: A [[?ul-40][proposal]] is made, or revised, only while the text of each [[UL-1][record]] it [[?ul-17][proposes]] [[?ul-48][cites]] in double brackets, outside a block, each [[UL-15][term]] and each use case that record has a uses or calls [[?ul-46][edge]] to: in the [[?ul-26][section]] the edge goes from, or anywhere in its text where the edge goes from the whole record. A term counts as cited where the words of a call's double brackets in that section say it, and where a use case's field says it.
 
 1. The one where the term used is cited
 Given the term "Quote" [[?ul-10][stands]]
 When Ola proposes the term "Expiry date", which uses "Quote", and whose text cites "Quote" in double brackets with the word quote
-Then the recs files propose it
+Then the system proposes it
 
 2. The one where the term used is not cited
 Given the term "Quote" stands
 When Ola proposes the term "Expiry date", which uses "Quote", and whose text says quote with no double brackets
-Then the recs files refuse the proposal, naming "Expiry date" and "Quote", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Expiry date" and "Quote", as [[?ui-25]] gives
 
 3. The one where the step that calls a use case does not cite it
 Given the use case "Renew a loan" stands
 When Ola proposes the use case "Return a book", whose step 3 calls "Renew a loan" and says renews the loan with no double brackets
-Then the recs files refuse the proposal, naming "Return a book", its step 3 and "Renew a loan", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Return a book", its step 3 and "Renew a loan", as [[?ui-25]] gives
 
 4. The one where another section cites the term
 Given the term "Loan" stands
 When Ola proposes the use case "Return a book", whose step 2 has a uses edge to "Loan", and whose text cites "Loan" in double brackets at its step 1 only
-Then the recs files refuse the proposal, naming "Return a book", its step 2 and "Loan", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "Return a book", its step 2 and "Loan", as [[?ui-25]] gives
 
 5. The one where the citation is inside a block
 Given the term "Quote" stands
 When Ola proposes the UI record "The quote screen", which uses "Quote", and whose text cites "Quote" in double brackets only inside a block
-Then the recs files refuse the proposal, naming "The quote screen" and "Quote", as [[?ui-25]] gives
+Then the system refuses the proposal, naming "The quote screen" and "Quote", as [[?ui-25]] gives
 
 6. The one where a revision adds the edge
 Given Ola's open proposal holds the term "Expiry date", which uses "Quote" and cites it in double brackets
 When Ola revises "Expiry date" so that it also uses the term "Loan period", and its text does not cite "Loan period" in double brackets
-Then the recs files refuse the revision, naming "Expiry date" and "Loan period", as [[?ui-25]] gives
+Then the system refuses the revision, naming "Expiry date" and "Loan period", as [[?ui-25]] gives
 
 7. The one where a standing record uses a term it does not cite
 Given the standing use case "Return a book" uses the term "Loan", and its text does not cite "Loan" in double brackets
 When Ola proposes the use case "Pay a fine", whose text cites "Return a book" in double brackets, and which has an edge to it
-Then the recs files propose it
+Then the system proposes it
 
 8. The one where the term is said inside a call's double brackets
 Given the term "Loan" and the use case "Renew a loan" stand
 When Ola proposes the use case "Return a book", whose step 3 has a uses edge to "Loan" and a calls edge to "Renew a loan", cites "Renew a loan" in double brackets with the words renews the loan, and says loan nowhere else
-Then the recs files propose it
+Then the system proposes it
 
 9. The one where a use case's field says the term
 Given the term "Borrower" stands
 When Ola proposes the use case "Return a book", which uses "Borrower", whose primary actor is Borrower, and whose text cites "Borrower" in no double brackets
-Then the recs files propose it
+Then the system proposes it
 ```
 
 ## Rewordings, by ruling
@@ -125,7 +125,7 @@ Then the recs files propose it
 `IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines`
 ```
 - Each part:
-+ Each [[UL-26][section]]:
++ Within its sections, a use case's text has a section of its own for each interest, step, extension and variation:
 ```
 `IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves`
 ```
@@ -161,6 +161,49 @@ Then the recs files propose it
 ```
 - - sends the text as the file holds it, blocks and all, with the fields and parts it reads out of it;
 + - sends the text as the file holds it, blocks and all, with the fields and sections it reads out of it;
+```
+
+### Ruling 10b: the Lean field, the grammar's rule and the sections left say "section" (2026-12-07) (8)
+
+`DD-29: An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports`
+```
+- | imports (description : Handle ⊕ Identifier) (sections : List String) (part : Option String)
++ | imports (description : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+```
+`DD-29: An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports`
+```
+- | calls (useCase : Handle ⊕ Identifier) (sections : List String) (part : Option String)
++ | calls (useCase : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+```
+`DD-29: An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports`
+```
+- | uses (term : Handle ⊕ Identifier) (sections : List String) (part : Option String)
++ | uses (term : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+```
+`DD-29: An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports`
+```
+- | cites (record : Handle ⊕ Identifier) (sections : List String) (part : Option String)
++ | cites (record : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+```
+`IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves`
+```
+- - cites: each of the record's edges, [[DD-29]], but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own part that holds the edge, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.
++ - cites: each of the record's edges, [[DD-29]], but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own section the edge goes from, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.
+```
+`IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text`
+```
+- citation     = name [SP section *(", " section)] [SP "from" SP part-key]
++ citation     = name [SP section *(", " section)] [SP "from" SP section-key]
+```
+`IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text`
+```
+- part-key     = 1*VCHAR
++ section-key  = 1*VCHAR
+```
+`IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text`
+```
+- - text: the record in its category's form, each citation in it one of its edges, written as [[IO-68]] gives it. A use case's fields and sections are read from it as [[IO-53]] gives, a business rule's sections as [[IO-50]] gives, an architectural decision's as [[IO-51]] gives, a data description's as [[IO-69]] gives; a record of any other category has no fields and no parts. It has no default.
++ - text: the record in its category's form, each citation in it one of its edges, written as [[IO-68]] gives it. A use case's fields and sections are read from it as [[IO-53]] gives, a business rule's sections as [[IO-50]] gives, an architectural decision's as [[IO-51]] gives, a data description's as [[IO-69]] gives; a record of any other category has no fields and no sections. It has no default.
 ```
 
 ### Ruling 4: unsaid-terms.md, REWORD and BRACKET AS IS (10)
@@ -313,6 +356,270 @@ Then the recs files propose it
 + 2a1. The system refuses the proposal.
 ```
 
+### Ruling 6b: every other record says "the system" for the recs files (2026-12-07) (52)
+
+`ADR-8: The recs files live apart from any project that uses them`
+```
+- We will keep the recs files in a repository of their own, and keep each
++ We will keep the system in a repository of its own, and keep each
+```
+`ADR-8: The recs files live apart from any project that uses them`, its title
+```
+- The recs files live apart from any project that uses them
++ The system lives apart from any project that uses it
+```
+`ADR-47: Store the graph of the records in a Relate database`
+```
+- The recs files have kept this graph in plain text: each record an org file,
++ The system has kept this graph in plain text: each record an org file,
+```
+`ADR-47: Store the graph of the records in a Relate database`
+```
+- at all. Every project that adopts the recs files keeps its records in a Relate
++ at all. Every project that adopts the system keeps its records in a Relate
+```
+`ADR-69: Ship the recs files as skills`
+```
+- What the recs files do could ship as written guidance the record keeper
++ What the system does could ship as written guidance the record keeper
+```
+`ADR-69: Ship the recs files as skills`
+```
+- We will ship what the recs files do as skills.
++ We will ship what the system does as skills.
+```
+`ADR-69: Ship the recs files as skills`
+```
+- their primary actor, the agent for the work the skills instruct, and the
+recs files for what the write rules enforce and the reads they answer. We
++ their primary actor, the agent for the work the skills instruct, and the system for what the write rules enforce and the reads they answer. We
+```
+`ADR-69: Ship the recs files as skills`, its title
+```
+- Ship the recs files as skills
++ Ship the system as skills
+```
+`ADR-72: Manage concurrent access to the records through a service we ship`
+```
+- We will put a service, shipped with the recs files, in front of the writing
++ We will put a service, shipped with the system, in front of the writing
+```
+`ADR-72: Manage concurrent access to the records through a service we ship`
+```
+- adopts the recs files runs the service.
++ adopts the system runs the service.
+```
+`BR-46: A proposed record belongs to one proposal`
+```
+- Then the recs files refuse the revision, naming Mara's proposal, as [[UI-25]] gives
++ Then the system refuses the revision, naming Mara's proposal, as [[UI-25]] gives
+```
+`BR-47: A proposal is accepted or abandoned once`
+```
+- Then the recs files refuse the revision, as [[UI-25]] gives
++ Then the system refuses the revision, as [[UI-25]] gives
+```
+`BR-47: A proposal is accepted or abandoned once`
+```
+- Then the recs files refuse, naming the change that abandoned it, as [[UI-17]] gives
++ Then the system refuses, naming the change that abandoned it, as [[UI-17]] gives
+```
+`BR-47: A proposal is accepted or abandoned once`
+```
+- Then the recs files refuse, naming the [[UL-39][change]] that accepted it, as [[UI-17]] gives
++ Then the system refuses, naming the [[UL-39][change]] that accepted it, as [[UI-17]] gives
+```
+`BR-48: A proposal's records rest only on standing records and on one another`
+```
+- Then the recs files refuse the proposal, naming Ola's proposal, as [[UI-25]] gives
++ Then the system refuses the proposal, naming Ola's proposal, as [[UI-25]] gives
+```
+`BR-48: A proposal's records rest only on standing records and on one another`
+```
+- Then the recs files refuse to accept it, naming the citation at step 3 and the reason the rule was retired
++ Then the system refuses to accept it, naming the citation at step 3 and the reason the rule was retired
+```
+`BR-48: A proposal's records rest only on standing records and on one another`
+```
+- Then the recs files refuse to accept it, naming the use of "Proposal" at step 2 and Ola's successor
++ Then the system refuses to accept it, naming the use of "Proposal" at step 2 and Ola's successor
+```
+`BR-48: A proposal's records rest only on standing records and on one another`
+```
+- Then the recs files refuse to accept it, naming the citation at step 3 and "Only accepted records count in a decision"
++ Then the system refuses to accept it, naming the citation at step 3 and "Only accepted records count in a decision"
+```
+`BR-48: A proposal's records rest only on standing records and on one another`
+```
+- Then the recs files refuse the proposal, naming "Only accepted records count in a decision", as [[UI-25]] gives
++ Then the system refuses the proposal, naming "Only accepted records count in a decision", as [[UI-25]] gives
+```
+`BR-48: A proposal's records rest only on standing records and on one another`
+```
+- Then the recs files refuse the proposal, naming Ola's proposal, as [[UI-25]] gives
++ Then the system refuses the proposal, naming Ola's proposal, as [[UI-25]] gives
+```
+`BR-48: A proposal's records rest only on standing records and on one another`
+```
+- Then the recs files propose it
++ Then the system proposes it
+```
+`BR-49: A successor replaces only a standing record`
+```
+- Then the recs files refuse to accept it, naming Mara's retirement and its reason, as [[UI-15]] gives
++ Then the system refuses to accept it, naming Mara's retirement and its reason, as [[UI-15]] gives
+```
+`BR-49: A successor replaces only a standing record`
+```
+- Then the recs files refuse the proposal, as [[UI-25]] gives
++ Then the system refuses the proposal, as [[UI-25]] gives
+```
+`BR-49: A successor replaces only a standing record`
+```
+- Then the recs files refuse to accept it, naming Mara's successor, as [[UI-15]] gives
++ Then the system refuses to accept it, naming Mara's successor, as [[UI-15]] gives
+```
+`BR-49: A successor replaces only a standing record`
+```
+- Then the recs files refuse the proposal, naming Mara's successor, as [[UI-15]] gives
++ Then the system refuses the proposal, naming Mara's successor, as [[UI-15]] gives
+```
+`BR-50: No citation joins a missing record or section`
+```
+- Then the recs files refuse the proposal, naming step 7, as [[UI-25]] gives
++ Then the system refuses the proposal, naming step 7, as [[UI-25]] gives
+```
+`BR-50: No citation joins a missing record or section`
+```
+- Then the recs files refuse the proposal, naming BR-20261202-zz9q, as [[UI-25]] gives
++ Then the system refuses the proposal, naming BR-20261202-zz9q, as [[UI-25]] gives
+```
+`BR-50: No citation joins a missing record or section`
+```
+- Then the recs files refuse the proposal, naming step 7, as [[UI-25]] gives
++ Then the system refuses the proposal, naming step 7, as [[UI-25]] gives
+```
+`BR-50: No citation joins a missing record or section`
+```
+- Then the recs files propose it
++ Then the system proposes it
+```
+`BR-51: Only a proposed or an accepted record changes status`
+```
+- Then the recs files refuse the move, as [[UI-25]] gives
++ Then the system refuses the move, as [[UI-25]] gives
+```
+`BR-51: Only a proposed or an accepted record changes status`
+```
+- Then the recs files refuse the move, as [[UI-25]] gives
++ Then the system refuses the move, as [[UI-25]] gives
+```
+`BR-52: A proposal retires only a standing record`
+```
+- Then the recs files refuse the proposal, as [[UI-25]] gives
++ Then the system refuses the proposal, as [[UI-25]] gives
+```
+`BR-52: A proposal retires only a standing record`
+```
+- Then the recs files refuse to accept it, naming Mara's successor, as [[UI-15]] gives
++ Then the system refuses to accept it, naming Mara's successor, as [[UI-15]] gives
+```
+`BR-52: A proposal retires only a standing record`
+```
+- Then the recs files refuse to accept it, naming Mara's retirement, as [[UI-15]] gives
++ Then the system refuses to accept it, naming Mara's retirement, as [[UI-15]] gives
+```
+`BR-53: A term belongs to one bounded context`
+```
+- Then the recs files refuse the revision, naming "Quote", as [[UI-25]] gives
++ Then the system refuses the revision, naming "Quote", as [[UI-25]] gives
+```
+`BR-53: A term belongs to one bounded context`
+```
+- Then the recs files refuse the proposal, naming "Quote", as [[UI-25]] gives
++ Then the system refuses the proposal, naming "Quote", as [[UI-25]] gives
+```
+`BR-53: A term belongs to one bounded context`
+```
+- Then the recs files refuse the proposal, naming "Quote", as [[UI-25]] gives
++ Then the system refuses the proposal, naming "Quote", as [[UI-25]] gives
+```
+`BR-53: A term belongs to one bounded context`
+```
+- Then the recs files make the proposal, and the two terms "Quote" each belong to their own bounded context
++ Then the system makes the proposal, and the two terms "Quote" each belong to their own bounded context
+```
+`BR-53: A term belongs to one bounded context`
+```
+- Then the recs files make the proposal, and "Quote" belongs to "Sales"
++ Then the system makes the proposal, and "Quote" belongs to "Sales"
+```
+`BR-54: One status change per record per record change`
+```
+- Then the recs files refuse the record change, as [[UI-25]] gives
++ Then the system refuses the record change, as [[UI-25]] gives
+```
+`BR-56: A proposal has a title`
+```
+- Then the recs files refuse the proposal, as [[UI-25]] gives
++ Then the system refuses the proposal, as [[UI-25]] gives
+```
+`BR-56: A proposal has a title`
+```
+- Then the recs files make the proposal, and its name carries "Stop serving the records over HTTP"
++ Then the system makes the proposal, and its name carries "Stop serving the records over HTTP"
+```
+`BR-57: A proposal moves each edge of a standing record to a record it supersedes`
+```
+- Then the recs files refuse to accept it, naming "Pay a fine", the edge at its step 3, and "Renew a loan", as [[UI-25]] gives
++ Then the system refuses to accept it, naming "Pay a fine", the edge at its step 3, and "Renew a loan", as [[UI-25]] gives
+```
+`BR-57: A proposal moves each edge of a standing record to a record it supersedes`
+```
+- Then the recs files refuse to accept it, naming "Return a book", the edge at its step 2, and "Renew a loan", as [[UI-25]] gives
++ Then the system refuses to accept it, naming "Return a book", the edge at its step 2, and "Renew a loan", as [[UI-25]] gives
+```
+`BR-59: A proposed record's text cites in double brackets only records it has an edge to`
+```
+- Then the recs files refuse the revision, naming "Expiry date" and "Loan period", as [[UI-25]] gives
++ Then the system refuses the revision, naming "Expiry date" and "Loan period", as [[UI-25]] gives
+```
+`BR-59: A proposed record's text cites in double brackets only records it has an edge to`
+```
+- Then the recs files refuse the proposal, naming "Expiry date" and "Quote" by their handles, as [[UI-25]] gives
++ Then the system refuses the proposal, naming "Expiry date" and "Quote" by their handles, as [[UI-25]] gives
+```
+`BR-59: A proposed record's text cites in double brackets only records it has an edge to`
+```
+- Then the recs files refuse the proposal, naming "Expiry date" and "Quote", as [[UI-25]] gives
++ Then the system refuses the proposal, naming "Expiry date" and "Quote", as [[UI-25]] gives
+```
+`BR-59: A proposed record's text cites in double brackets only records it has an edge to`
+```
+- Then the recs files propose it
++ Then the system proposes it
+```
+`BR-59: A proposed record's text cites in double brackets only records it has an edge to`
+```
+- Then the recs files propose it
++ Then the system proposes it
+```
+`BR-59: A proposed record's text cites in double brackets only records it has an edge to`
+```
+- Then the recs files propose it
++ Then the system proposes it
+```
+`IO-50: A business rule's text opens with its rule and numbers its examples`
+```
+- Then the recs files refuse the proposal, naming "Quote"
++ Then the system refuses the proposal, naming "Quote"
+```
+`UL-41: Agent`
+```
+- The LLM agent that the record keeper runs and the recs files instruct, which drafts record changes and sends them at the record keeper's direction.
++ The LLM agent that the record keeper runs and the system instructs, which drafts record changes and sends them at the record keeper's direction.
+```
+
 ### Ruling 9: a record says "category", never "kind" (4)
 
 `ADR-79: Number each kind of record, and proposals, from a sequence of its own that the service draws`, its title
@@ -425,10 +732,10 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `BR-28: No chain of edges leads back to the record it starts from` from the whole record to `UL-17: Proposed`, "proposes": When Ola proposes a successor of "The date format" that cites "The loan export"
 - `BR-47: A proposal is accepted or abandoned once` from the whole record to `UL-33: Abandoned`, "abandons": When Mara abandons it
 - `BR-48: A proposal's records rest only on standing records and on one another` from the whole record to `UL-17: Proposed`, "proposes": When Mara proposes a use case whose step 3 cites it
-- `BR-48: A proposal's records rest only on standing records and on one another` from the whole record to `UL-36: Accepted`, "accept": Then the recs files refuse to accept it, naming the citation at step 3 and "Only accepted records count in a decision"
-- `BR-49: A successor replaces only a standing record` from the whole record to `UL-36: Accepted`, "accept": Then the recs files refuse to accept it, naming Mara's successor, as [[UI-15]] gives
+- `BR-48: A proposal's records rest only on standing records and on one another` from the whole record to `UL-36: Accepted`, "accept": Then the system refuses to accept it, naming the citation at step 3 and "Only accepted records count in a decision"
+- `BR-49: A successor replaces only a standing record` from the whole record to `UL-36: Accepted`, "accept": Then the system refuses to accept it, naming Mara's successor, as [[UI-15]] gives
 - `BR-50: No citation joins a missing record or section` from the whole record to `UL-17: Proposed`, "proposes": When Ola proposes a UI record that cites its step 5
-- `BR-52: A proposal retires only a standing record` from the whole record to `UL-36: Accepted`, "accept": Then the recs files refuse to accept it, naming Mara's retirement, as [[UI-15]] gives
+- `BR-52: A proposal retires only a standing record` from the whole record to `UL-36: Accepted`, "accept": Then the system refuses to accept it, naming Mara's retirement, as [[UI-15]] gives
 - `BR-53: A term belongs to one bounded context` from the whole record to `UL-17: Proposed`, "proposes": 1. The one where Ola proposes a term in one bounded context
 - `BR-53: A term belongs to one bounded context` from the whole record to `UL-10: Standing record`, "stands": Given the bounded context "Sales" stands
 - `BR-55: A record a revision removes from its proposal is abandoned` from the whole record to `UL-20: Retired`, "retire": Given Ola's open proposal would retire "Serve the records service over HTTP"
@@ -543,7 +850,7 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `BR-48: A proposal's records rest only on standing records and on one another` from the whole record to `UL-1: Record`, "record": Rule: Leaving out each edge from a record to a record it supersedes, a record of a proposal has edges only to standing records and records of its own proposal.
 - `BR-49: A successor replaces only a standing record` from the whole record to `UL-1: Record`, "record": 1. The one where the record stands
 - `BR-49: A successor replaces only a standing record` from the whole record to `UL-22: Accepted`, "accepted": 2. The one where Mara's successor is accepted first
-- `BR-50: No citation joins a missing record or section` from the whole record to `UL-40: Proposal`, "proposal": Then the recs files refuse the proposal, naming step 7, as [[UI-25]] gives
+- `BR-50: No citation joins a missing record or section` from the whole record to `UL-40: Proposal`, "proposal": Then the system refuses the proposal, naming step 7, as [[UI-25]] gives
 - `BR-51: Only a proposed or an accepted record changes status` from the whole record to `UL-1: Record`, "record's": Rule: A record's status moves from Proposed to Accepted or Abandoned, and from Accepted to Superseded or Retired.
 - `BR-52: A proposal retires only a standing record` from the whole record to `UL-1: Record`, "record": 1. The one where the record stands
 - `BR-52: A proposal retires only a standing record` from the whole record to `UL-22: Accepted`, "accepted": 3. The one where Mara's successor is accepted before Ola agrees
@@ -653,8 +960,6 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UI-29: The reply that lists the open proposals, each by its source record` from the whole record to `UL-15: Term`, "term": Example, two open proposals, one that proposes a term and one that only retires a decision:
 - `UI-30: The reply that shows a proposal` from the whole record to `UL-27: Title`, "title": - marks a title or a word not yet agreed by '(candidate)' after it;
 - `UL-3: Category` from the whole record to `UL-1: Record`, "record": The kind a record is. It gives the record its form and the prefix of its
-- `UL-3: Category` from the whole record to `UL-25: Identifier`, "identifier": identifier.
-- `UL-6: Record keeper` from the whole record to `UL-39: Record change`, "record changes": The person or team who directs a project's record changes.
 - `UL-7: Successor` from the whole record to `UL-1: Record`, "record": A record that replaces one or more superseded records.
 - `UL-7: Successor` from the whole record to `UL-19: Superseded`, "superseded": A record that replaces one or more superseded records.
 - `UL-8: Withdrawn` from the whole record to `UL-22: Accepted`, "accepted": An accepted record that no longer holds.
@@ -670,20 +975,22 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UL-13: Sweep` from the whole record to `UL-48: Citation`, "citations": a record's citations, into every sentence it reaches.
 - `UL-14: Realization modality` from the whole record to `UL-18: Realization`, "realization": The form a project's realization takes: code, skill text, or other work.
 - `UL-17: Proposed` from the whole record to `UL-1: Record`, "record": The status of a record written for the record keeper's agreement, before
+- `UL-17: Proposed` from the whole record to `UL-6: Record keeper`, "record keeper's": The status of a record written for the record keeper's agreement, before
 - `UL-18: Realization` from the whole record to `UL-1: Record`, "records": records say.
 - `UL-19: Superseded` from the whole record to `UL-8: Withdrawn`, "withdrawn": The status of a withdrawn record that one or more successors replace. Its
 - `UL-19: Superseded` from the whole record to `UL-1: Record`, "record": The status of a withdrawn record that one or more successors replace. Its
 - `UL-20: Retired` from the whole record to `UL-8: Withdrawn`, "withdrawn": The status of a withdrawn record that nothing replaces. Its text stands as
 - `UL-20: Retired` from the whole record to `UL-1: Record`, "record": The status of a withdrawn record that nothing replaces. Its text stands as
 - `UL-22: Accepted` from the whole record to `UL-1: Record`, "record": The status of a record the record keeper has agreed to.
+- `UL-22: Accepted` from the whole record to `UL-6: Record keeper`, "record keeper": The status of a record the record keeper has agreed to.
 - `UL-23: Projection` from the whole record to `UL-17: Proposed`, "proposed": The listing of every standing or proposed record in one category, in
 - `UL-23: Projection` from the whole record to `UL-1: Record`, "record": The listing of every standing or proposed record in one category, in
 - `UL-23: Projection` from the whole record to `UL-3: Category`, "category": The listing of every standing or proposed record in one category, in
 - `UL-23: Projection` from the whole record to `UL-25: Identifier`, "identifier": identifier order, named after the category.
 - `UL-25: Identifier` from the whole record to `UL-29: Record name`, "record name": The part of a record name that tells one record from every other: its
 - `UL-25: Identifier` from the whole record to `UL-1: Record`, "record": The part of a record name that tells one record from every other: its
+- `UL-25: Identifier` from the whole record to `UL-3: Category`, "category's": category's prefix, then what is unique to it in that category. A record's
 - `UL-26: Section` from the whole record to `UL-1: Record`, "record": A part of a record that a citation can refer to.
-- `UL-26: Section` from the whole record to `UL-48: Citation`, "citation": A part of a record that a citation can refer to.
 - `UL-27: Title` from the whole record to `UL-1: Record`, "record": The words that state what a record is about, which its heading carries
 - `UL-27: Title` from the whole record to `UL-25: Identifier`, "identifier": after its identifier.
 - `UL-28: Reference` from the whole record to `UL-1: Record`, "record": A mention of a record in what is said: by its record name, its identifier,
@@ -701,27 +1008,24 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UL-48: Citation` from the whole record to `UL-28: Reference`, "reference": A reference to a record by its record name, with any sections it means
 - `UL-48: Citation` from the whole record to `UL-1: Record`, "record": A reference to a record by its record name, with any sections it means
 - `UL-48: Citation` from the whole record to `UL-29: Record name`, "record name": A reference to a record by its record name, with any sections it means
+- `UL-48: Citation` from the whole record to `UL-26: Section`, "sections": A reference to a record by its record name, with any sections it means
 - `UL-48: Citation` from the whole record to `UL-25: Identifier`, "identifier": written after its identifier, or by its identifier and the words a sentence
 
 ## Edges added for a field, with no bracket (ruling 3)
 
 - `UC-48: Change the standing records` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-48: Change the standing records` from the whole record to `UL-10: Standing record`, "standing records": Whatever the outcome, the standing records are exactly those the record keepers agreed to.
-- `UC-48: Change the standing records` from i1 to `UL-6: Record keeper`, "Record keeper": - i1. Record keeper – wants the records to hold what they agreed to, and nothing that contradicts it.
 - `UC-74: Find what a proposal changes` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-76: Draft a record in its category's form` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-77: Abandon a proposal` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-77: Abandon a proposal` from the whole record to `UL-40: Proposal`, "proposal": The proposal is open.
 - `UC-77: Abandon a proposal` from the whole record to `UL-1: Record`, "record": The proposal and every record it proposes are Abandoned; every record it would retire still stands.
 - `UC-77: Abandon a proposal` from the whole record to `UL-17: Proposed`, "proposes": The proposal and every record it proposes are Abandoned; every record it would retire still stands.
-- `UC-77: Abandon a proposal` from i1 to `UL-6: Record keeper`, "Record keeper": - i1. Record keeper – wants a proposal they will not agree to closed, so that it never stands.
 - `UC-78: Review a proposal` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-78: Review a proposal` from the whole record to `UL-40: Proposal`, "proposal": The proposal is open.
 - `UC-78: Review a proposal` from the whole record to `UL-10: Standing record`, "standing records": Whatever the outcome, the standing records are exactly those the record keepers agreed to.
 - `UC-78: Review a proposal` from the whole record to `UL-35: Invalidated sentence`, "invalidates": The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.
 - `UC-78: Review a proposal` from the whole record to `UL-1: Record`, "records": The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.
-- `UC-78: Review a proposal` from i1 to `UL-6: Record keeper`, "Record keeper": - i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.
-- `UC-78: Review a proposal` from i2 to `UL-6: Record keeper`, "Record keeper": - i2. Record keeper – wants to read the proposal at the level of detail they choose.
 - `UC-79: Create a proposal` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-79: Create a proposal` from the whole record to `UL-10: Standing record`, "standing records": The standing records are as they were.
 - `UC-79: Create a proposal` from the whole record to `UL-40: Proposal`, "proposal": The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves.
@@ -729,7 +1033,6 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UC-79: Create a proposal` from the whole record to `UL-17: Proposed`, "proposed": The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves.
 - `UC-79: Create a proposal` from the whole record to `UL-7: Successor`, "successor": The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves.
 - `UC-79: Create a proposal` from the whole record to `UL-46: Edge`, "edge": The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves.
-- `UC-79: Create a proposal` from i1 to `UL-6: Record keeper`, "Record keeper": - i1. Record keeper – wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.
 - `UC-80: Validate a proposal against the standing records` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-80: Validate a proposal against the standing records` from the whole record to `UL-40: Proposal`, "proposal": The proposal is open.
 - `UC-81: Retire an accepted record` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
@@ -740,7 +1043,6 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UC-81: Retire an accepted record` from the whole record to `UL-17: Proposed`, "proposed": The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes, and each edge it moves.
 - `UC-81: Retire an accepted record` from the whole record to `UL-7: Successor`, "successor": The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes, and each edge it moves.
 - `UC-81: Retire an accepted record` from the whole record to `UL-46: Edge`, "edge": The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes, and each edge it moves.
-- `UC-81: Retire an accepted record` from i1 to `UL-6: Record keeper`, "Record keeper": - i1. Record keeper – wants a standing record that no longer holds taken out of the standing records with the reason why, with every sentence its retirement invalidates found.
 - `UC-82: Supersede an accepted record` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-82: Supersede an accepted record` from the whole record to `UL-10: Standing record`, "standing records": The standing records are as they were.
 - `UC-82: Supersede an accepted record` from the whole record to `UL-40: Proposal`, "proposal": The proposal is made: the successor proposed, with a successor proposed for each record it changes, and each edge it moves.
@@ -748,7 +1050,6 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UC-82: Supersede an accepted record` from the whole record to `UL-17: Proposed`, "proposed": The proposal is made: the successor proposed, with a successor proposed for each record it changes, and each edge it moves.
 - `UC-82: Supersede an accepted record` from the whole record to `UL-1: Record`, "record": The proposal is made: the successor proposed, with a successor proposed for each record it changes, and each edge it moves.
 - `UC-82: Supersede an accepted record` from the whole record to `UL-46: Edge`, "edge": The proposal is made: the successor proposed, with a successor proposed for each record it changes, and each edge it moves.
-- `UC-82: Supersede an accepted record` from i1 to `UL-6: Record keeper`, "Record keeper": - i1. Record keeper – wants what has changed in what a standing record decides drafted as its successor, with every sentence it invalidates found.
 - `UC-85: Revise a proposal` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-85: Revise a proposal` from the whole record to `UL-40: Proposal`, "proposal": The proposal is open.
 - `UC-85: Revise a proposal` from the whole record to `UL-10: Standing record`, "standing records": The standing records are as they were.
@@ -756,7 +1057,6 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UC-85: Revise a proposal` from the whole record to `UL-7: Successor`, "successor": The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move.
 - `UC-85: Revise a proposal` from the whole record to `UL-17: Proposed`, "proposed": The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move.
 - `UC-85: Revise a proposal` from the whole record to `UL-46: Edge`, "edge": The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move.
-- `UC-85: Revise a proposal` from i1 to `UL-6: Record keeper`, "Record keeper": - i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.
 - `UC-86: Agree to a proposal` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-86: Agree to a proposal` from the whole record to `UL-40: Proposal`, "proposal": The proposal is open.
 - `UC-86: Agree to a proposal` from the whole record to `UL-10: Standing record`, "standing records": Whatever the outcome, the standing records are exactly those the record keepers agreed to.
@@ -764,8 +1064,6 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UC-86: Agree to a proposal` from the whole record to `UL-17: Proposed`, "proposes": The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
 - `UC-86: Agree to a proposal` from the whole record to `UL-46: Edge`, "edge": The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
 - `UC-86: Agree to a proposal` from the whole record to `UL-39: Record change`, "record change": The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
-- `UC-86: Agree to a proposal` from i1 to `UL-6: Record keeper`, "Record keeper": - i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.
-- `UC-86: Agree to a proposal` from i2 to `UL-6: Record keeper`, "Record keeper": - i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.
 - `UC-87: Send a proposal` from the whole record to `UL-6: Record keeper`, "Record keeper": Record keeper
 - `UC-87: Send a proposal` from the whole record to `UL-10: Standing record`, "standing records": The standing records are as they were.
 - `UC-87: Send a proposal` from the whole record to `UL-40: Proposal`, "proposal": The proposal is made, or revised: it holds each record, each retirement with its reason, each successor drafted and each edge it moves.
@@ -810,23 +1108,36 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UC-86: Agree to a proposal` from 4a1 to `UL-40: Proposal`: by a call's bracket, "proposal"
 - `UC-86: Agree to a proposal` from 5c3 to `UL-40: Proposal`: by a call's bracket, "proposal"
 
+## A stakeholder's name that says a term, with no edge from the interest (2026-12-07: it does not count as citing a term)
+
+No edge is added for these; each is listed rather than left out silently.
+- `UC-48: Change the standing records` from i1, `UL-6: Record keeper`: - i1. Record keeper – wants the records to hold what they agreed to, and nothing that contradicts it.
+- `UC-77: Abandon a proposal` from i1, `UL-6: Record keeper`: - i1. Record keeper – wants a proposal they will not agree to closed, so that it never stands.
+- `UC-78: Review a proposal` from i1, `UL-6: Record keeper`: - i1. Record keeper – wants to weigh the proposal against the records as they now stand before anyone agrees to it.
+- `UC-78: Review a proposal` from i2, `UL-6: Record keeper`: - i2. Record keeper – wants to read the proposal at the level of detail they choose.
+- `UC-79: Create a proposal` from i1, `UL-6: Record keeper`: - i1. Record keeper – wants what they mean drafted as a record in its category's form, with every sentence it invalidates found.
+- `UC-81: Retire an accepted record` from i1, `UL-6: Record keeper`: - i1. Record keeper – wants a standing record that no longer holds taken out of the standing records with the reason why, with every sentence its retirement invalidates found.
+- `UC-82: Supersede an accepted record` from i1, `UL-6: Record keeper`: - i1. Record keeper – wants what has changed in what a standing record decides drafted as its successor, with every sentence it invalidates found.
+- `UC-85: Revise a proposal` from i1, `UL-6: Record keeper`: - i1. Record keeper – wants the proposal to say what they now mean before anyone agrees to it.
+- `UC-86: Agree to a proposal` from i1, `UL-6: Record keeper`: - i1. Record keeper – wants the proposal to stand whole, as they agreed to it, or not at all.
+- `UC-86: Agree to a proposal` from i2, `UL-6: Record keeper`: - i2. Record keeper – wants nothing to stand that was agreed against records that no longer stand.
+
 ## Held edges not found
 
 
 ## Uses between terms left out: BR-28 and ruling 8
 
-- `UL-17: Proposed` to `UL-6: Record keeper`, "record keeper's": would close a loop of edges, which BR-28 refuses: UL-17 → UL-6 → UL-39 → UL-17
-- `UL-19: Superseded` to `UL-7: Successor`, "successors": would close a loop of edges, which BR-28 refuses: UL-19 → UL-7 → UL-19
-- `UL-22: Accepted` to `UL-6: Record keeper`, "record keeper": would close a loop of edges, which BR-28 refuses: UL-22 → UL-6 → UL-39 → UL-22
-- `UL-25: Identifier` to `UL-3: Category`, "category's": would close a loop of edges, which BR-28 refuses: UL-25 → UL-3 → UL-25
-- `UL-25: Identifier` to `UL-23: Projection`, "projection": would close a loop of edges, which BR-28 refuses: UL-25 → UL-23 → UL-25
-- `UL-25: Identifier` to `UL-48: Citation`, "citation": provisional, for the record keeper: Citation uses Reference, so Identifier has no edge to Citation, a pair with no clear broader term
+- `UL-3: Category` to `UL-25: Identifier`, "identifier": ruling 8: the narrower term uses the broader, so UL-3 has no edge to UL-25
+- `UL-19: Superseded` to `UL-7: Successor`, "successors": ruling 8: the narrower term uses the broader, so UL-19 has no edge to UL-7
+- `UL-25: Identifier` to `UL-23: Projection`, "projection": ruling 8: the narrower term uses the broader, so UL-25 has no edge to UL-23
+- `UL-25: Identifier` to `UL-48: Citation`, "citation": ruling 8: the narrower term uses the broader, so UL-25 has no edge to UL-48
+- `UL-26: Section` to `UL-48: Citation`, "citation": ruling 8: the narrower term uses the broader, so UL-26 has no edge to UL-48
 - `UL-29: Record name` to `UL-25: Identifier`, "identifier": ruling 8: the narrower term uses the broader, so UL-29 has no edge to UL-25
 - `UL-29: Record name` to `UL-27: Title`, "title": ruling 8: the narrower term uses the broader, so UL-29 has no edge to UL-27
-- `UL-48: Citation` to `UL-26: Section`, "sections": would close a loop of edges, which BR-28 refuses: UL-48 → UL-26 → UL-48
 - `UL-1: Record` to `UL-25: Identifier`, "identifier": ruling 8: the narrower term uses the broader, so UL-1 has no edge to UL-25
 - `UL-1: Record` to `UL-27: Title`, "title": ruling 8: the narrower term uses the broader, so UL-1 has no edge to UL-27
 - `UL-1: Record` to `UL-3: Category`, "category": ruling 8: the narrower term uses the broader, so UL-1 has no edge to UL-3
+- `UL-6: Record keeper` to `UL-39: Record change`, "record changes": ruling 8: the narrower term uses the broader, so UL-6 has no edge to UL-39
 
 ## Doubtful uses, not added
 
@@ -883,18 +1194,15 @@ Reason: "Recs files is the name of the system the records describe, not a term."
 - `UI-28: The reply recs-db gives when a proposal is revised` from the whole record to `UL-37: Abandoned`, "Abandoned": inside quotes — recs-db replies to a revision the service has made with the proposal's record name and the version the revision was made at, then, where the revision abandoned records, the record name of each record it abandoned, one to a line, under 'Abandoned:'. Say '[record name of the proposal] revised at [version]', and, where it abandoned records, 'Abandoned:' and, for each, '  [record name of the record]'.
 - `UI-30: The reply that shows a proposal` from the whole record to `UL-10: Standing record`, "standing records": inside quotes — - where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records.'
 - `UI-30: The reply that shows a proposal` from the whole record to `UL-19: Superseded`, "supersedes": inside quotes — - then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'
-- `UI-30: The reply that shows a proposal` from the whole record to `UL-33: Abandoned`, "abandon": inside quotes — - ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'
 - `UI-30: The reply that shows a proposal` from the whole record to `UL-37: Abandoned`, "abandon": inside quotes — - ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'
+- `UI-30: The reply that shows a proposal` from the whole record to `UL-33: Abandoned`, "abandon": inside quotes — - ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'
 - `UL-19: Superseded` from the whole record to `UL-10: Standing record`, "stands": the verb does not carry the term's meaning — text stands as written.
 - `UL-20: Retired` from the whole record to `UL-10: Standing record`, "stands": the verb does not carry the term's meaning — The status of a withdrawn record that nothing replaces. Its text stands as
 - `UL-33: Abandoned` from the whole record to `UL-10: Standing record`, "stands": the verb does not carry the term's meaning — The status of a proposed record that was not accepted. Its text stands as written and its identifier stays taken.
 
 ## Questions
 
-- Pairs with no clear broader term, each left as the draft first met it: Category uses Identifier (Identifier has no edge to Category); Projection uses Identifier (Identifier has no edge to Projection); Citation uses Identifier (provisional; Identifier has no edge to Citation); Section uses Citation (Citation has no edge to Section); Successor uses Superseded (Superseded has no edge to Successor); Record keeper uses Record change, which Proposed and Accepted use (Proposed and Accepted have no edge to Record keeper). Which way does each go?
-- `IO-53` says "section" for the heading of a use case's text (its h2) and, by ruling 10, for a step or an extension: one word, two things. Its h2 use is left unbracketed (doubtful).
-- Ruling 3 names a use case's field; this draft counts an interest's stakeholder name the same way (the new rule says so too). Agreed?
-- Records outside the use cases still say "the recs files" for the system, unbracketed and with no edge: the business rules' examples (and the new rule's, kept so), ADR-8, ADR-47, ADR-69, ADR-72, IO-50, UL-41. Reword to "the system" too?
-- `ADR-83 §Decision`, reworded as unsaid-terms.md gives ("the record retired directly"), no longer says Retirement, so its edge to `UL-43` is dropped. Keep the edge with "retirement" instead?
-- Synonyms not reworded, read as not meaning a category or a section (listed above under the rewordings): a different reading?
+- `IO-67` and `IO-60` say "parts" for a member of the JSON the service reads ("fields and parts", `"parts": [...]`, `"part": "3"`): the member's name is the wire form, so it is left as it is. Rename the member to "sections" too?
+- `ADR-83 §Context` names the past term "Recs files" among those the migration moved to Record management; left as it is, since it names the term rather than the system.
+- `IO-53`'s example keeps "The recs files" as its Scope, as a use case's Scope does.
 
