@@ -7,10 +7,10 @@ A rename supersedes the term's record like any other record, as ADR-115 §Conseq
 * ?br-spelling No two terms of one bounded context are spelled alike
 :PROPERTIES:
 :KIND: BR
-:CITES: UI-34 from 2; UI-34 from 4; UI-34 from 6
+:CITES: UI-34 from 2; UI-34 from 4; UI-34 from 6; UI-34 from 7
 :USES: UL-15; UL-50; UL-52; UL-69; UL-73
 :END:
-Rule: Two [[UL-15][terms]] spelled alike never [[UL-52][stand]] in one bounded context.
+Rule: Two [[UL-15][terms]] spelled alike, whatever their case, never [[UL-52][stand]] in one bounded context.
 
 1. The one where Ola renames a term to a spelling its bounded context does not have
 Given the term "Quote" belongs to "Sales", and no term of "Sales" is spelled "Offer"
@@ -42,11 +42,48 @@ Given Ola's open proposal and Mara's open proposal each propose a term "Offer" i
 When Ola's proposal is [[UL-69][accepted]], and then Mara agrees to hers
 Then the system refuses the acceptance of Mara's proposal, naming "Offer", as [[UI-34]] gives
 
+7. The one where the spelling differs only in case
+Given the term "Offer" belongs to "Sales"
+When Ola proposes a new term "offer" in "Sales"
+Then the system refuses the proposal, naming "offer", as [[UI-34]] gives
+
+* ?br-63 Words their bounded context already has are not offered as candidates
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-63
+:USES: UL-1; UL-15; UL-74
+:END:
+Rule: A candidate for a new [[UL-15][term]] is a word that no term of its bounded context is spelled as, whatever its case.
+
+1. The one where the word is not yet defined
+Given the bounded context "Archive" has the term "Record" and no term spelled "record history"
+  And Ola's [[UL-1][record]] needs a word, in "Archive", for the history of one record's status
+When the [[UL-74][agent]] offers candidate words
+Then "record history" can be among them
+
+2. The one where the word is already defined in the bounded context
+Given the bounded context "Archive" has the term "Projection"
+  And Ola's record needs a word, in "Archive", for the history of one record's status
+When the agent offers candidate words
+Then "projection" is not among them
+
+3. The one where another bounded context has the word
+Given the term "Lead", the metal, belongs to "Materials", and no term of "Sales" is spelled "lead"
+  And Ola's record needs a word, in "Sales", for a person who may buy
+When the agent offers candidate words
+Then "lead" can be among them
+
+4. The one where the word differs only in case
+Given the term "Offer" belongs to "Sales"
+  And Ola's record needs a word, in "Sales", for a discount given at checkout
+When the agent offers candidate words
+Then neither "offer" nor "Offer" is among them
+
 * ?uc-draft Draft a record in its category's form
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-90
-:CITES: IO-74 from 1; IO-75 from 1; IO-76 from 1; IO-82 from 1; BR-62 from 2a1; BR-63 from 2a1; BR-64 from 2a2; IO-82 from 2b; ?br-spelling from 2c1; BR-63 from 2c1; BR-62 from 2c1; BR-64 from 2c2
+:CITES: IO-74 from 1; IO-75 from 1; IO-76 from 1; IO-82 from 1; BR-62 from 2a1; ?br-63 from 2a1; BR-64 from 2a2; IO-82 from 2b; ?br-spelling from 2c1; ?br-63 from 2c1; BR-62 from 2c1; BR-64 from 2c2
 :USES: UL-1 from 1; UL-49 from 1; UL-74 from 1; UL-1 from 2; UL-49 from 2; UL-74 from 2; UL-1 from 2a; UL-15 from 2a; UL-15 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-1 from 2a3; UL-73 from 2a3; UL-74 from 2a3; UL-1 from 2b; UL-1 from 2b1; UL-6 from 2b1; UL-74 from 2b1; UL-1 from var 2; UL-6 from var 2; UL-1 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-1 from 2c; UL-15 from 2c; UL-15 from 2c1; UL-6 from 2c1; UL-74 from 2c1; UL-6 from 2c2; UL-6
 :END:
 ** Primary actor
@@ -79,16 +116,16 @@ var 2'. The [[UL-1][record]] is a use case, a business rule, a data description 
 var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it on their side, the [[UL-74][agent]] helping.
 
 ** Business rules
-- 2a1: [[BR-63]]; [[BR-62]]
+- 2a1: [[?br-63]]; [[BR-62]]
 - 2a2: [[BR-64]]
-- 2c1: [[?br-spelling]]; [[BR-63]]; [[BR-62]]
+- 2c1: [[?br-spelling]]; [[?br-63]]; [[BR-62]]
 - 2c2: [[BR-64]]
 
 * ?uc-send Send a proposal
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-99
-:CITES: IO-78 from 1; IO-79 from 1; IO-80 from 1; BR-71 from 2a1; BR-74 from 2a1; UI-31 from 2a2; BR-60 from 2b1; BR-66 from 2b1; BR-67 from 2b1; BR-68 from 2b1; BR-70 from 2b1; BR-72 from 2b1; BR-73 from 2b1; BR-76 from 2b1; BR-78 from 2b1; BR-81 from 2b1; ?br-spelling from 2b1; UI-34 from 2b1
+:CITES: IO-78 from 1; IO-79 from 1; IO-80 from 1; BR-71 from 2a1; BR-74 from 2a1; UI-31 from 2a2; BR-60 from 2b1; BR-66 from 2b1; BR-67 from 2b1; BR-68 from 2b1; BR-70 from 2b1; BR-72 from 2b1; BR-73 from 2b1; BR-76 from 2b1; BR-78 from 2b1; BR-81 from 2b1; ?br-spelling from 2b1; BR-75 from 2b1; UI-34 from 2b1
 :USES: UL-1 from 1; UL-50 from 1; UL-73 from 1; UL-74 from 1; UL-75 from 1; UL-78 from 1; UL-73 from 2; UL-1 from 2a; UL-52 from 2a; UL-58 from 2a; UL-59 from 2a; UL-73 from 2a; UL-73 from 2a1; UL-1 from 2a2; UL-52 from 2a2; UL-74 from 2a2; UL-73 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-1; UL-6; UL-50; UL-52; UL-73; UL-75; UL-78
 :END:
 ** Primary actor
@@ -119,7 +156,7 @@ The proposal is made, or revised: it holds each record, each retirement with its
 
 ** Business rules
 - 2a1: [[BR-71]]; [[BR-74]]
-- 2b1: [[BR-72]]; [[BR-73]]; [[BR-76]]; [[BR-68]]; [[BR-70]]; [[BR-78]]; [[BR-66]]; [[BR-67]]; [[BR-81]]; [[BR-60]]; [[?br-spelling]]
+- 2b1: [[BR-72]]; [[BR-73]]; [[BR-76]]; [[BR-68]]; [[BR-70]]; [[BR-78]]; [[BR-66]]; [[BR-67]]; [[BR-81]]; [[BR-60]]; [[?br-spelling]]; [[BR-75]]
 
 * ?uc-agree Agree to a proposal
 :PROPERTIES:
