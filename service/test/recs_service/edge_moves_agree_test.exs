@@ -86,7 +86,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "BC-2", "rel" => "BELONGS_TO"}] = Reads.cites(c, "UL-1")
   end
 
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "an imports edge moves to the successor, and its citation in the text with it", %{writer: w, conn: c} do
     ids = standing!(w, draft("DD", "?base"))

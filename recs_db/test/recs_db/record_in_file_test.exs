@@ -13,7 +13,7 @@ defmodule RecsDb.RecordInFileTest do
     message
   end
 
-  # IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
   test "a heading names the record by its handle, then its title" do
     {:ok, r} = read("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:END:\nThe last day.\n")
 
@@ -98,13 +98,13 @@ defmodule RecsDb.RecordInFileTest do
              }
   end
 
-  # IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
   test "an edge whose value is no citation is refused at its line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1 2\n:END:\n") ==
              "f.org:4: USES holds a citation recs-db cannot read"
   end
 
-  # IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
   test "an edge name recs-db does not read is refused at its line" do
     assert refused("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USE: ?quote\n:END:\n") ==
              "f.org:4: USE is no edge name recs-db reads"
@@ -219,7 +219,7 @@ defmodule RecsDb.RecordInFileTest do
     assert :ok = RecordInFile.check_handles(rs, "f.org")
   end
 
-  # IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
   test "a use case in a file is sent with the fields and parts read out of its text" do
     {:ok, r} =
       read(
@@ -235,14 +235,14 @@ defmodule RecsDb.RecordInFileTest do
     assert r["parts"] == [%{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}]
   end
 
-  # IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
   test "a refusal of the text's form points at its line in the file" do
     assert refused(
              "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
            ) == "f.org:11: Notes is no section of a use case"
   end
 
-  # IO-64: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "a handle in the line citing a data description's IMPORTS edges that heads no record of the file is refused at its line" do
     text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:IMPORTS: ?base\n:END:\n[[?base]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
 

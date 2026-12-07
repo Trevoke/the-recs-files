@@ -213,7 +213,7 @@ defmodule RecsService.MigrationRunTest do
     rows!(c, "MATCH (k:Record {id: 'IO-20261206-kkkk'}), (p:Record {id: 'IO-20261203-pppp'}) CREATE (k)-[:SUPERSEDES {sections: []}]->(p)")
   end
 
-  # BR-45 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
+  # BR-58 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
   test "an asking place resolved to text stays as written, writes no edge, and is counted and listed as left", %{conn: c} do
     seed!(c)
     second_successor!(c)

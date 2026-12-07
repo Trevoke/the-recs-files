@@ -17,8 +17,8 @@ defmodule RecsService.Migration do
   def repoint(list, numbers) when is_list(list), do: Enum.map(list, &repoint(&1, numbers))
   def repoint(other, _numbers), do: other
 
-  # ADR-61 §Decision: A record's text cites each of its edges without the record name of the record it names
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # ADR-86 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-32: A block is read whole, from its begin line to its end line
   @kinds RecsService.Change.kinds()
   @id "(?:#{Enum.join(@kinds, "|")})-\\d{8}-[0-9a-z]{4}"
@@ -242,7 +242,7 @@ defmodule RecsService.Migration do
     |> then(fn {gs, ps} -> {gs, Enum.sort_by(ps, & &1.at)} end)
   end
 
-  # ADR-76 §Decision: Each term and each bounded context is a record of its own
+  # ADR-87 §Decision: Each term and each bounded context is a record of its own
   defp links(rows, grouping, placed, numbers, latest) do
     linked = MapSet.new(rows.belongs, & &1["term"])
     bc_by_title = for r <- rows.records, r["kind"] == "BC", latest[r["id"]] == "Accepted", into: %{}, do: {r["title"], r["id"]}
@@ -283,7 +283,7 @@ defmodule RecsService.Migration do
   def points_to, do: @points_to
 
   # ADR-81 §Decision, §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # BR-45 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
+  # BR-58 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
   def unedged(places, rows, numbers) do
     old = Map.new(numbers, fn {o, n} -> {n, o} end)
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)

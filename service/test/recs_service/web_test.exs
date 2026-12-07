@@ -168,7 +168,7 @@ defmodule RecsService.WebTest do
     assert {200, %{"proposals" => [%{"id" => ^p, "rel" => "PROPOSES"}]}} = call(ctx, :get, "/records/UL-1")
   end
 
-  # UI-26: The reply that shows a proposal
+  # UI-30: The reply that shows a proposal
   test "a proposal is shown with the edges it moves", ctx do
     _ = library!(ctx.writer)
     {:ok, _} = propose(ctx.writer, renew_successor(), moves: [return_move()])

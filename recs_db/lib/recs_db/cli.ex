@@ -132,7 +132,7 @@ defmodule RecsDb.CLI do
   end
 
   # UC-78 §3: Review a proposal
-  # UI-26: The reply that shows a proposal
+  # UI-30: The reply that shows a proposal
   defp command(["proposal", trf], %{file: path}, http) do
     case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
       {:ok, 200, p} ->
@@ -163,7 +163,7 @@ defmodule RecsDb.CLI do
   defp command(_, _, _), do: {2, @usage}
 
   # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  # UC-84 §1: Send a proposal
+  # UC-87 §1: Send a proposal
   defp send_proposal_file(file, f, http, dry_run, superseding) do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),
@@ -318,7 +318,7 @@ defmodule RecsDb.CLI do
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
 
-  # UI-26: The reply that shows a proposal
+  # UI-30: The reply that shows a proposal
   defp moved(m) do
     rel = m["rel"] |> String.downcase() |> String.replace("_", " ")
 

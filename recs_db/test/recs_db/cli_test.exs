@@ -569,7 +569,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote\nAccepted at 2026-12-05T10:00:00.000000001Z\nProposes:\n  UL-36: Quote\n  UL-37: Offer (Superseded)\n"
   end
 
-  # UI-26: The reply that shows a proposal
+  # UI-30: The reply that shows a proposal
   test "proposal prints each edge it moves, by the records' names and the sections they move to" do
     p = %{"id" => "TRF-14", "title" => "Renew a loan", "status" => nil, "history" => [], "records" => [], "retires" => [],
           "moves" => [%{"record" => "EX-5", "title" => "Return a book", "rel" => "CITES", "from" => "2", "to" => "EX-3", "to_title" => "Renew a loan",
