@@ -1,155 +1,140 @@
 #!/usr/bin/env python3
 # Writes review.md from gen.json (written by generator.py).
-import json, os, collections, re
+import json, os, collections, re, sys
 D = os.path.dirname(os.path.abspath(__file__))
 g = json.load(open(os.path.join(D, 'gen.json')))
 T = g['titles']; K = g['kinds']; R = g['res']; P = g['P']
+CHECK = sys.argv[1] if len(sys.argv) > 1 else '(not run)'
 def key(i):
-    p, n = i.rsplit('-', 1); return (p, int(n))
-def rn(i): return '`%s: %s`' % (i, T[i])
-def at(p): return ('at ' + p) if p else 'whole record'
-L = []
-w = L.append
-
-placed = sum(len(o['placed']) for o in R.values()); calls = sum(len(o['calls']) for o in R.values())
-added = sum(len(o['added']) for o in R.values()); doubt = sum(len(o['doubtful']) for o in R.values()) + sum(len(v) for v in g['doubt_outside'].values())
-nf = sum(len(o['notfound']) for o in R.values())
-moved = sum(len(set(v)) for m in g['moves'].values() for v in m.values())
-only_added = [i for i in P if not any(x for x in (R[i]['placed'], R[i]['calls'], R[i]['notfound']))]
+    p, n = i.lstrip('?').upper().rsplit('-', 1); return (p, int(n)) if n.isdigit() else (p, 0)
+def rn(i): return '`%s: %s`' % (i, T.get(i, '?'))
+def at(p): return ('from ' + p) if p else 'from the whole record'
+L = []; w = L.append
+S = lambda k: sum(len(o[k]) for o in R.values())
+LOOPY = lambda x: 'loop' in x['why'] or 'ruling 8' in x['why'] or 'provisional' in x['why']
+added = [(i, a) for i in P for a in R[i]['added']]
+doubt = [(i, x) for i in P for x in R[i]['doubtful']] + [(i, x) for i, xs in g['doubt_outside'].items() for x in xs]
+dropped = [(i, d) for i, ds in g['dropped'].items() for d in ds]
+moved = [(i, m) for i, ms in g['moved'].items() for m in ms]
+reword_edges = [(i, e) for i, es in g['reword_edges'].items() for e in es]
+rewords = [(i, r) for i, rs in g['rewords'].items() for r in rs]
+byr = collections.defaultdict(list)
+for i, r in rewords: byr[r['ruling']].append((i, r))
 
 w('# The bracketing pass: review')
 w('')
-w('Draft of 2026-12-07 for rework.org\'s item "A record\'s text cites a term in brackets", its remaining part: the bracketing pass, one proposal, drafted by a script, as TRF-101 was. `generator.py` reads the live store (recs-db read commands only) and writes `proposal.org` and `gen.json`; this file is written from `gen.json` by `review.py`; `verify.py` checks the proposal.')
+w("Draft of 2026-12-07, revised with the record keeper's rulings of 2026-12-06 and 2026-12-07 (rework.org, \"A record's text cites a term in brackets\") and unsaid-terms.md's verdicts. `generator.py` reads the live store (read commands only) and writes `proposal.org` and `gen.json`; `review.py` writes this file; `verify.py` checks the proposal.")
 w('')
-w('Checks:')
-w('- `./recs-db check form proposal.org`: "The change would be applied; nothing was written." (4,050 lines, 125 records, about a second; nothing in its size broke.) A copy with one bracket naming a record it has no edge to is refused by `a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to`, so the dry run does apply BR-59.')
-w('- `verify.py`: no bracket outside a block names a record its record has no edge to; every uses and calls edge is bracketed, in the text of the part that holds it, except those listed under "Held terms not found"; with the brackets taken out, each text is the text that stands, but for the underlines of the calls, UC-74\'s repair and UC-87\'s added citation.')
-w('- The edges added close no loop (BR-28); those that would are listed with the doubtful ones.')
+w('## Checks')
+w('')
+w('- `./recs-db check form proposal.org`: "%s"' % CHECK)
+w('- `verify.py`: no bracket outside a block names a record its record has no edge to; no bracket or edge names `UL-31`; each uses and calls edge is cited in the section it goes from (anywhere in the text for a whole-record edge), or counted by a call\'s bracket or a field, or listed below; no term is bracketed twice in one section; with the brackets taken out, each text is the standing text with the rewordings listed below applied.')
 w('')
 w('## Counts')
 w('')
 by = collections.Counter(K[i] for i in P)
-w('- Successors: %d, by category: %s; and the new business rule, `?edge-cited`. %d of the successors are records that held no uses or calls edge and take one here: %s.' % (
-    len(P), ', '.join('%s %d' % (k, by[k]) for k in ['ADR', 'BR', 'DD', 'IO', 'UC', 'UI', 'UL']), len(only_added), ', '.join(only_added)))
-pk = collections.Counter();
-for i in P: pk[K[i]] += len(R[i]['placed'])
-w('- Uses edges cited where the record already held them: %d (%s). A part that holds two edges to one term is one bracket.' % (placed, ', '.join('%s %d' % (k, pk[k]) for k in ['ADR', 'BR', 'DD', 'IO', 'UC', 'UI', 'UL'])))
-w('- Calls edges cited, the underlined phrase as the words: %d, in 8 use cases. No underline is left.' % calls)
-w('- Uses edges added, each cited: %d. Doubtful uses not added: %d. Held edges not found in their text: %d.' % (added, doubt, nf))
-w('- Moves: %d edge of %d standing record outside the proposal (%s); every other edge into a superseded record is held by a record that itself takes a successor, whose edge names the successor\'s handle (BR-57 example 4).' % (moved, len(g['moves']), ', '.join(rn(s) for s in g['moves'])))
-w('- Standing records outside the proposal, the features and user workflows aside: `ADR-9`, `UL-29` (each read; every use found is doubtful), and the three bounded contexts.')
-w('')
-w('How a bracket is placed: one bracket per edge, at the first use of the term in the part that holds the edge (in the whole text for an edge the record holds), preferring prose to quotes and fields, the noun to a verb form, and, for the two Accepted and the two Abandoned, a word whose sentence is about a record or a proposal as the edge says. A data description cites its uses in its citation line, after its cites and before its imports, with the word its docstrings say (IO-69). A bracket that would have spanned a line break joins the two lines (%d places).' % sum(1 for i in P for p in R[i]['placed'] if p['nl']))
+w('- Successors: %d (%s), the new business rule `?edge-cited`, and the retirement of %s.' % (len(P), ', '.join('%s %d' % (k, by[k]) for k in sorted(by)), rn('UL-31')))
+w('- Held uses edges cited: %d (of them %d by a rewording\'s bracket). Calls edges cited: %d.' % (S('placed'), sum(1 for o in R.values() for p in o['placed'] if p['word'] == '(rewording)'), S('calls')))
+cc = collections.Counter(c['how'] for o in R.values() for c in o['counted'])
+w('- Held uses edges counted, with no bracket of their own (ruling 2, 3): %d by a call\'s bracket, %d by a field.' % (cc['call'], cc['field']))
+ah = collections.Counter(a['how'] for i, a in added)
+w('- Uses edges added: %d — %d for a noun, %d for a verb (ruling 7), %d for a field (ruling 3, no bracket); and %d for a rewording\'s term.' % (len(added), ah['noun'], ah['verb'], ah['field'], len(reword_edges)))
+w('- Edges dropped: %d (%d to `UL-31`, %d by unsaid-terms.md). Edges moved to another term: %d.' % (len(dropped), sum(1 for i, d in dropped if d['to'] == 'UL-31'), sum(1 for i, d in dropped if d['to'] != 'UL-31'), len(moved)))
+w('- Rewordings beyond adding brackets: %d (%s).' % (len(rewords), ', '.join('ruling %s: %d' % (k, len(v)) for k, v in sorted(byr.items()))))
+w('- Doubtful uses, not added: %d (%d of them for BR-28 or ruling 8). Held edges not found: %d.' % (len(doubt), sum(1 for i, x in doubt if LOOPY(x)), S('notfound')))
+w('- Moves of edges of standing records outside the proposal: %s.' % '; '.join('%s: %s' % (rn(s), '; '.join(v for vs in m.values() for v in vs)) for s, m in g['moves'].items()))
 w('')
 w('## The new business rule')
 w('')
-w('`?edge-cited`: "A proposed record\'s text cites in double brackets each term it uses and each use case it calls". A new business rule, not a successor to `BR-59: A proposed record\'s text cites in double brackets only records it has an edge to`: the two refuse different proposals for different reasons to change. BR-59 refuses a bracket with no edge; this refuses an edge with no bracket. Which brackets count as an edge (a citation inside a block does not, BR-59 §5) and which edges need a bracket (uses and calls; cites and imports could be added later) change apart, and one record holding both would have two reasons to change. UC-87\'s successor adds it to step 2b1\'s Business rules line, with a cites edge from 2b1:')
-w('')
+w('`?edge-cited: %s`, the proposal\'s source record. `UC-87 §2b1: Propose a record change` cites it beside `BR-59`:' % "A proposed record's text cites in double brackets each term it uses and each use case it calls")
 w('```')
 w([l for l in g['after']['UC-87'].split('\n') if l.startswith('- 2b1:')][0])
 w('```')
-w('')
-w('Its text, as the proposal holds it:')
-w('')
 w('```')
 w(g['new']['text'])
 w('```')
 w('')
-w('It is the proposal\'s source record (`#+SOURCE_RECORD: ?edge-cited`). Its code comes after the agreement.')
+w('## Rewordings, by ruling')
 w('')
-w('## UC-74\'s repair')
-w('')
-w('`?uc-74` writes its Business rules line `- 7, 8: [[?br-58]]`: BR-45\'s bracket repaired to BR-58, which this proposal also supersedes, so the handle. Its cites edges from 7 and 8 already name BR-58.')
-w('')
-w('## Every added edge')
-w('')
-w('Each a uses edge the record did not hold, for a word its sentence uses in the term\'s meaning, cited at that word. Use cases and decisions hold it from the part the word is in; other categories from the whole record, as they hold their uses edges now. "n" counts the uses of the term the edge covers there.')
-w('')
-for i in sorted(P, key=key):
-    if not R[i]['added']: continue
-    w('### %s' % rn(i))
-    for a in R[i]['added']:
-        w('- %s, %s, "%s" (n=%d): %s' % (rn(a['to']), at(a['part']), a['word'].replace('\n', ' '), a['n'], a['line']))
+NAMES = {'4': 'unsaid-terms.md, REWORD and BRACKET AS IS', '4, 6': 'unsaid-terms.md, and the system for the recs files',
+         '4, 9': 'unsaid-terms.md, and the term for its synonym', '5': 'UI-15 says the proposal', '6': 'a use case\'s steps say "the system"',
+         '9': 'a record says "category", never "kind"', '10': 'a record says "section", never "part"'}
+for k, v in sorted(byr.items()):
+    w('### Ruling %s: %s (%d)' % (k, NAMES.get(k, ''), len(v)))
     w('')
-w('## Held terms not found')
-w('')
-w('An edge the record holds whose term no word of the part (or text) says, in any form, outside brackets, blocks and code. Not forced: the edge may be wrong, or the word may be one the records do not own. Left unbracketed in the proposal.')
-w('')
-why = collections.defaultdict(list)
-for i in sorted(P, key=key):
-    for x in R[i]['notfound']:
-        why[re.sub(r'cited for (UL|UC)-\d+$', 'cited for the other term of that word', x['why'])].append((i, x))
-for k, xs in why.items():
-    w('### %s (%d)' % (k[0].upper() + k[1:], len(xs)))
-    for i, x in xs:
-        w('- %s, %s: %s%s' % (rn(i), at(x['part']), rn(x['to']), (' (words found: %s)' % ', '.join(x['forms'])) if x['forms'] else ''))
+    for i, r in v:
+        w('%s%s' % (rn(i), ', its title' if r['old'] == 'TITLE' else ''))
+        w('```')
+        w('- ' + r['before'].strip()); w('+ ' + r['after'].strip())
+        w('```')
     w('')
-w('## Edges whose word reads as the other status')
+w('Not reworded, read as not a synonym: UL-3 "The kind a record is" and DD-5 (they define Category); ADR-80 "kind of record change", ADR-9, IO-66, IO-67, UI-30 (an edge\'s kind, a JSON member); ADR-69 "draft" (the agent drafts). "Part" kept where it is not a record\'s section: UL-26\'s definition, IO-13, IO-46, IO-61, IO-66, IO-68, IO-70 "Each part of a record:" (parts of a name, a file, an edge), ADR-11, ADR-78, ADR-86, UC-82 3a/3a1, UI-30, UL-25, the Lean field `part` and the grammar\'s `part-key`.')
 w('')
-w('The record holds the edge to one Accepted or Abandoned, but the only word for it reads as the other one\'s: a record\'s status (UL-22, UL-33) or a proposal\'s (UL-36, UL-37). Bracketed as the edge says; the edge may be wrong.')
+w('## Retired: `UL-31: Recs files`')
 w('')
-for i in sorted(P, key=key):
-    for p in R[i]['placed']:
-        if p['homonym']: w('- %s, %s: %s, "%s"' % (rn(i), at(p['part']), rn(p['to']), p['word']))
+w('Reason: "Recs files is the name of the system the records describe, not a term." Each use case\'s Scope keeps "The recs files", with no bracket and no edge. No standing record outside the proposal holds an edge to it (%d).' % len(g['leftover_retired']))
 w('')
-w('## Held edges cited at a verb, or in a field')
+w('## Edges dropped')
 w('')
-vb = collections.Counter(); fl = []
+for i, d in sorted(dropped, key=lambda x: key(x[0])):
+    w('- %s %s to %s: %s' % (rn(i), at(d['part']), rn(d['to']), d['why']))
+w('')
+w('## Edges moved to the term the sentence means')
+w('')
+for i, m in moved:
+    w('- %s %s: %s → %s' % (rn(i), at(m['part']), rn(m['to']), rn(m['new'])))
+w('')
+w('## Edges added for a rewording\'s term')
+w('')
+for i, e in reword_edges:
+    w('- %s %s to %s' % (rn(i), at(e['part']), rn(e['to'])))
+w('')
+w('## Edges added for a verb (ruling 7)')
+w('')
+for i, a in added:
+    if a['how'] == 'verb': w('- %s %s to %s, "%s": %s' % (rn(i), at(a['part']), rn(a['to']), a['word'], a['line']))
+w('')
+w('## Edges added for a noun')
+w('')
+for i, a in added:
+    if a['how'] == 'noun': w('- %s %s to %s, "%s": %s' % (rn(i), at(a['part']), rn(a['to']), a['word'].replace('\n', ' '), a['line']))
+w('')
+w('## Edges added for a field, with no bracket (ruling 3)')
+w('')
+for i, a in added:
+    if a['how'] == 'field': w('- %s %s to %s, "%s": %s' % (rn(i), at(a['part']), rn(a['to']), a['word'], a['line']))
+w('')
+w('## Held edges counted with no bracket of their own (rulings 2, 3)')
+w('')
 for i in P:
-    for p in R[i]['placed']:
-        if p['verb']: vb[T[p['to']]] += 1
-        if p['zone']: fl.append((i, p))
-w('Cited at a verb form of the term, the only form the part says: %s.' % ', '.join('%s %d' % kv for kv in vb.most_common()))
+    for c in R[i]['counted']: w('- %s %s to %s: by a %s, "%s"' % (rn(i), at(c['part']), rn(c['to']), "call's bracket" if c['how'] == 'call' else 'field', c['word']))
 w('')
-w('Cited in a use case\'s scope, or inside quotes, the only place the text says it:')
-for i, p in sorted(fl, key=lambda x: key(x[0])):
-    w('- %s, %s: %s, "%s"' % (rn(i), at(p['part']), rn(p['to']), p['word']))
+w('## Held edges not found')
+w('')
+for i in P:
+    for x in R[i]['notfound']: w('- %s %s to %s: %s %s' % (rn(i), at(x['part']), rn(x['to']), x['why'], x['forms']))
+w('')
+w('## Uses between terms left out: BR-28 and ruling 8')
+w('')
+for i, x in doubt:
+    if LOOPY(x): w('- %s to %s, "%s": %s' % (rn(i), rn(x['to']), x['word'], x['why']))
 w('')
 w('## Doubtful uses, not added')
 w('')
-dd = collections.defaultdict(list)
-for i in sorted(P, key=key):
-    for x in R[i]['doubtful']: dd[x['why'] if 'loop' not in x['why'] else 'would close a loop of edges, which BR-28 refuses'].append((i, x))
-for i, xs in sorted(g['doubt_outside'].items(), key=lambda kv: key(kv[0])):
-    for x in xs: dd[x['why'] if 'loop' not in x['why'] else 'would close a loop of edges, which BR-28 refuses'].append((i, x))
-for k in sorted(dd, key=lambda k: -len(dd[k])):
-    xs = dd[k]
-    w('### %s (%d)' % (k[0].upper() + k[1:], len(xs)))
-    for i, x in xs:
-        extra = (' — ' + x['why'].split(': ', 1)[1]) if 'loop' in x['why'] else ''
-        w('- %s, %s: %s, "%s": %s%s' % (rn(i), at(x['part']), rn(x['to']), x['word'].replace('\n', ' '), x['line'], extra))
-    w('')
-loops_n = len(dd.get('would close a loop of edges, which BR-28 refuses', []))
+for i, x in sorted(doubt, key=lambda x: key(x[0])):
+    if not LOOPY(x): w('- %s %s to %s, "%s": %s — %s' % (rn(i), at(x['part']), rn(x['to']), x['word'].replace('\n', ' '), x['why'], x['line']))
+w('')
 w('## Questions')
 w('')
 for q in [
-    'One bracket per edge, at the first use in the part that holds it, as this draft does; or a bracket at every sentence that uses the term? `ADR-86: A record\'s text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says` says "each uses edge where a sentence uses the term", which reads either way.',
-    'A term used only inside a call\'s phrase (31 uses edges, under "Held terms not found"): IO-68\'s description takes no bracket, so the term cannot be cited inside the call\'s. Keep the edge unbracketed, drop it, or let the new rule count the call\'s bracket as citing it?',
-    'The %d other held edges not found (no form of the word in the part, or only inside a longer term or a block): drop each edge, or keep it unbracketed?' % (nf - sum(1 for i in P for x in R[i]['notfound'] if 'underlined' in x['why'])),
-    'The edges whose word reads as the other status (UL-22/UL-36, UL-33/UL-37): move each to the other term?',
-    'Definitions in a circle: %d uses between terms are left out because each would close a loop that BR-28 refuses (Record and Identifier, Record and Title, Successor and Superseded, Citation and Reference...). Which direction does the record keeper keep, or does a term\'s definition not count as a use?' % loops_n,
-    'A use case\'s primary actor "Record keeper" and each stakeholder\'s name are left unbracketed (doubtful): bracket them, which puts a bracket in the actor field and the stakeholder\'s name, or not?',
-    'Verb forms (stands, cites, supersedes, invalidates...) are cited where the record already holds the edge and they are its only word, but never added where it does not (listed as doubtful). Is a verb a use of a status or of Standing record, Citation, Invalidated sentence?',
-    'The source record is the new business rule, `?edge-cited`, the one record whose change is a decision; the rest carry out `ADR-86` (itself taking a successor here). Agreed?',
-    'The belongs-to edge stays uncited (the foreman\'s reading, not yet ruled).',
+    'Pairs with no clear broader term, each left as the draft first met it: Category uses Identifier (Identifier has no edge to Category); Projection uses Identifier (Identifier has no edge to Projection); Citation uses Identifier (provisional; Identifier has no edge to Citation); Section uses Citation (Citation has no edge to Section); Successor uses Superseded (Superseded has no edge to Successor); Record keeper uses Record change, which Proposed and Accepted use (Proposed and Accepted have no edge to Record keeper). Which way does each go?',
+    '`IO-53` says "section" for the heading of a use case\'s text (its h2) and, by ruling 10, for a step or an extension: one word, two things. Its h2 use is left unbracketed (doubtful).',
+    'Ruling 3 names a use case\'s field; this draft counts an interest\'s stakeholder name the same way (the new rule says so too). Agreed?',
+    'Records outside the use cases still say "the recs files" for the system, unbracketed and with no edge: the business rules\' examples (and the new rule\'s, kept so), ADR-8, ADR-47, ADR-69, ADR-72, IO-50, UL-41. Reword to "the system" too?',
+    '`ADR-83 §Decision`, reworded as unsaid-terms.md gives ("the record retired directly"), no longer says Retirement, so its edge to `UL-43` is dropped. Keep the edge with "retirement" instead?',
+    'Synonyms not reworded, read as not meaning a category or a section (listed above under the rewordings): a different reading?',
 ]:
     w('- ' + q)
 w('')
-w('## Ten records, before and after')
-w('')
-SAMPLE = ['UC-74', 'UC-48', 'ADR-86', 'ADR-4', 'BR-59', 'DD-29', 'IO-61', 'UI-15', 'UL-1', 'UL-39']
-for i in SAMPLE:
-    if i not in P: continue
-    w('### %s' % rn(i))
-    w('')
-    w('Before:')
-    w('```')
-    w(g['before'][i].rstrip('\n'))
-    w('```')
-    w('After:')
-    w('```')
-    w(g['after'][i].rstrip('\n'))
-    w('```')
-    w('')
 open(os.path.join(D, 'review.md'), 'w').write('\n'.join(L) + '\n')
 print('review.md', len(L), 'lines')
