@@ -2,6 +2,8 @@ defmodule RecsService.RelateProcess do
   use GenServer
   require Logger
 
+  alias RecsService.{Relate, Schema}
+
   def start_link(opts) do
     case Keyword.get(opts, :name, __MODULE__) do
       nil -> GenServer.start_link(__MODULE__, opts)
@@ -10,6 +12,49 @@ defmodule RecsService.RelateProcess do
   end
 
   def os_pid(server), do: GenServer.call(server, :os_pid)
+
+  def with_store(store, fun) do
+    trapping = Process.flag(:trap_exit, true)
+    port = free_port()
+
+    try do
+      relate =
+        case start_link(bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil) do
+          {:ok, relate} -> relate
+          {:error, {:relate_serve_did_not_start, output}} -> Mix.raise(not_started(store, output))
+          {:error, other} -> Mix.raise("relate serve did not start: #{inspect(other)}")
+        end
+
+      try do
+        %{start: {m, f, a}} = Relate.child_spec(address: "bolt://127.0.0.1:#{port}", name: nil)
+        {:ok, conn} = apply(m, f, a)
+
+        try do
+          :ok = Schema.ensure(conn)
+          fun.(conn)
+        after
+          GenServer.stop(conn)
+        end
+      after
+        GenServer.stop(relate)
+      end
+    after
+      Process.flag(:trap_exit, trapping)
+    end
+  end
+
+  defp not_started(store, output) do
+    if output =~ ~r/storage locked/i,
+      do: "#{store}: storage locked; a running service holds it, stop it first",
+      else: "relate serve did not start: #{output}"
+  end
+
+  defp free_port do
+    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
+    {:ok, port} = :inet.port(socket)
+    :gen_tcp.close(socket)
+    port
+  end
 
   @impl true
   def init(opts) do

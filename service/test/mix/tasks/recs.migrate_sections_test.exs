@@ -31,6 +31,18 @@ defmodule Mix.Tasks.Recs.MigrateSectionsTest do
     assert_raise Mix.Error, ~r/does not exist/, fn -> Mix.Tasks.Recs.MigrateSections.run(["--store", store]) end
   end
 
+  test "a store a running service holds is refused", %{store: store} do
+    File.mkdir_p!(store)
+    port = RecsService.RelateCase.free_port()
+    {:ok, relate} = RecsService.RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil)
+
+    try do
+      assert_raise Mix.Error, ~r/storage locked/, fn -> Mix.Tasks.Recs.MigrateSections.run(["--store", store]) end
+    after
+      GenServer.stop(relate)
+    end
+  end
+
   test "a store of parts is migrated to sections, and a second run changes nothing", %{store: store} do
     with_store(store, fn conn -> {:ok, _} = Relate.query(conn, @parts) end)
 
