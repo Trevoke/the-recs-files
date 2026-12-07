@@ -7,8 +7,13 @@ workflows/skills-realization/.leash/
 .venv/
 *.rl
 *.rl.*
-.relate*
+/.relate*
 __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
+
+# Records store: lock, writer and auth token files stay out
+.cypherlite.lock
+.cypherlite.writer
+*.auth-token
