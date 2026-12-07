@@ -1,7 +1,8 @@
 defmodule RecsDb.RecordText do
-  @cites_line ~r/^\[\[[^\s\[\]§]+(?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?\]\](?:, \[\[[^\s\[\]§]+(?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?\]\])*$/u
+  @one_edge "(?:\\[\\[[^\\s\\[\\]§]+(?: §[^\\s,\\]]+(?:, §[^\\s,\\]]+)*)?\\]\\]|\\[\\[[^\\s\\[\\]§]+\\]\\[[^\\[\\]\\r\\n]+\\]\\])"
+  @cites_line Regex.compile!("^#{@one_edge}(?:, #{@one_edge})*$", "u")
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  @edge ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/
+  @edge ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
 
   @uc_fields [
     {"Primary actor", "actor"},
@@ -54,12 +55,20 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
-  def edge_names(line), do: for([_, name, _] <- Regex.scan(@edge, line), do: name)
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  def edge_names(line) do
+    for match <- Regex.scan(@edge, line) do
+      case match do
+        [_, "", "", name, _] -> name
+        [_, name | _] -> name
+      end
+    end
+  end
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-86 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
   def fill(text, _edges) when text in [nil, ""], do: text || ""
 
   def fill(text, edges) do
@@ -80,11 +89,15 @@ defmodule RecsDb.RecordText do
   end
 
   defp fill_line(line, titles) do
-    Regex.replace(@edge, line, fn whole, name, sections ->
-      case titles do
-        %{^name => title} -> "[[#{name}#{sections}][#{name}#{sections}: #{title}]]"
-        _ -> whole
-      end
+    Regex.replace(@edge, line, fn
+      whole, "", "", _name, _description ->
+        whole
+
+      whole, name, sections, _, _ ->
+        case titles do
+          %{^name => title} -> "[[#{name}#{sections}][#{name}#{sections}: #{title}]]"
+          _ -> whole
+        end
     end)
   end
 
@@ -177,7 +190,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-64: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   def form("DD", lines, _cites) do
     spans = spans(lines)
 

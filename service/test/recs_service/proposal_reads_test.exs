@@ -62,7 +62,7 @@ defmodule RecsService.ProposalReadsTest do
              Reads.proposal(c, "TRF-1")
   end
 
-  # UI-26: The reply that shows a proposal
+  # UI-30: The reply that shows a proposal
   test "one proposal gives each edge it moves, by the records' names", %{writer: w, conn: c} do
     _ = library!(w)
     {:ok, _} = propose(w, renew_successor(), moves: [return_move()])

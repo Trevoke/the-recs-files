@@ -86,7 +86,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "BC-2", "rel" => "BELONGS_TO"}] = Reads.cites(c, "UL-1")
   end
 
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "an imports edge moves to the successor, and its citation in the text with it", %{writer: w, conn: c} do
     ids = standing!(w, draft("DD", "?base"))
@@ -107,6 +107,45 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert {:ok, %{record: %{"text" => ^text}}} = Reads.show(c, importer, as_of: made)
   end
 
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  test "a uses edge moves to the term's successor, and its citation in the text keeps its words", %{writer: w, conn: c} do
+    bc = standing!(w, draft("BC", "?bc"))["?bc"]
+    belongs = [%{"to" => bc, "rel" => "BELONGS_TO"}]
+    lend = standing!(w, draft("UL", "?lend", %{"title" => "Lend", "cites" => belongs}))["?lend"]
+    text = "The library [[#{lend}][lent]] the book to Ola on 1 October.\n"
+    loan = standing!(w, draft("UL", "?loan", %{"title" => "Loan", "text" => text, "cites" => belongs ++ [%{"to" => lend, "rel" => "USES"}]}))["?loan"]
+
+    {:ok, %{ids: new, version: made}} =
+      propose(w, draft("UL", "?lend2", %{"title" => "Lend", "supersedes" => [lend], "cites" => belongs}),
+        moves: [%{"record" => loan, "edge" => %{"to" => lend, "rel" => "USES"}, "successor" => "?lend2"}]
+      )
+
+    {:ok, _} = agree(w, "TRF-" <> trf(c, new["?lend2"]))
+    lend2 = new["?lend2"]
+    assert [%{"to" => ^lend2, "rel" => "USES"}] = Enum.filter(Reads.cites(c, loan), &(&1["rel"] == "USES"))
+    assert {:ok, %{record: %{"text" => now}}} = Reads.show(c, loan)
+    assert now == "The library [[#{lend2}][lent]] the book to Ola on 1 October.\n"
+    assert {:ok, %{record: %{"text" => ^text}}} = Reads.show(c, loan, as_of: made)
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "a proposed term's text keeps the words of a described edge to a term of the same proposal", %{writer: w, conn: c} do
+    ids =
+      standing!(w, [
+        draft("BC", "?bc"),
+        draft("UL", "?quote", %{"title" => "Quote", "cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]}),
+        draft("UL", "?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[?quote][quote]] can be accepted.\n",
+                                 "cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}, %{"to" => "?quote", "rel" => "USES"}]})
+      ])
+
+    quote = ids["?quote"]
+    assert {:ok, %{record: %{"text" => text}}} = Reads.show(c, ids["?expiry"])
+    assert text == "The last day on which a [[#{quote}][quote]] can be accepted.\n"
+  end
+
   # UC-77 §2: Abandon a proposal
   test "abandoning the proposal moves nothing", %{writer: w, conn: c} do
     {:ok, _} = abandon(w, "TRF-2")
@@ -119,6 +158,50 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")
     assert {:ok, %{record: %{"text" => "2. A reserved book is refused, as [[UC-1 §4]] says.\n"}}} = Reads.show(c, "UC-2")
     assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m")
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  test "a move rewrites the edge in the text outside the part that holds it, and a read before gives it as it stood", %{writer: w, conn: c} do
+    rule = standing!(w, draft("BR", "?rule"))["?rule"]
+    steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}, %{"kind" => "Step", "key" => "8", "text" => "The agent gives."}]
+    text = "7. The agent drafts.\n8. The agent gives.\n\n** Business rules\n- 7, 8: [[#{rule}]]\n"
+    cites = [%{"to" => rule, "from" => "7"}, %{"to" => rule, "from" => "8"}]
+    holder = standing!(w, draft("UC", "?holder", %{"text" => text, "parts" => steps, "cites" => cites}))["?holder"]
+
+    moves = for from <- ["7", "8"], do: %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => from}, "successor" => "?rule2"}
+    {:ok, %{ids: new, version: made}} = propose(w, draft("BR", "?rule2", %{"supersedes" => [rule]}), moves: moves)
+    {:ok, _} = agree(w, "TRF-" <> trf(c, new["?rule2"]))
+
+    rule2 = new["?rule2"]
+    assert {:ok, %{record: %{"text" => now}}} = Reads.show(c, holder)
+    assert now == String.replace(text, "[[#{rule}]]", "[[#{rule2}]]")
+    assert {:ok, %{record: %{"text" => ^text}}} = Reads.show(c, holder, as_of: made)
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  test "a part's edge moved leaves the citation outside the parts where the record holds a whole-record edge of the same record", %{writer: w, conn: c} do
+    rule = standing!(w, draft("BR", "?rule"))["?rule"]
+    steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}]
+    text = "7. The agent drafts.\n\n** Business rules\n- 7: [[#{rule}]]\n"
+    cites = [%{"to" => rule, "from" => "7"}, %{"to" => rule}]
+    holder = standing!(w, draft("UC", "?holder", %{"text" => text, "parts" => steps, "cites" => cites}))["?holder"]
+
+    moves = [
+      %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => "7"}, "successor" => "?rule2"},
+      %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES"}, "successor" => "?rule2"}
+    ]
+
+    {:ok, %{ids: new}} = propose(w, draft("BR", "?rule2", %{"supersedes" => [rule]}), moves: moves)
+    {:ok, _} = agree(w, "TRF-" <> trf(c, new["?rule2"]))
+
+    assert {:ok, %{record: %{"text" => now}}} = Reads.show(c, holder)
+    assert now == String.replace(text, "[[#{rule}]]", "[[#{new["?rule2"]}]]")
+
+    assert [%{"from" => "7", "n" => 0}, %{"from" => nil, "n" => 1}] =
+             rows!(c, "MATCH (:Record {id: $id})-[:EDGE_MOVE]->(m:EdgeMove) RETURN m.from AS from, size(m.cited) AS n ORDER BY m.from", %{id: holder})
   end
 
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote

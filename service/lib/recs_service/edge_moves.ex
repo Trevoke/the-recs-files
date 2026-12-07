@@ -1,15 +1,33 @@
 defmodule RecsService.EdgeMoves do
   # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-85 §Consequences: Every change to what an accepted record says supersedes it
   # IO-32: A block is read whole, from its begin line to its end line
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
 
-  @cited ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/u
+  @cited ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
+  @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
+  @described ~r/^\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]$/u
 
-  def rewrite(record, move, holders) do
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-32: A block is read whole, from its begin line to its end line
+  def names(text) do
+    ranges = blocks(text)
+
+    @cited
+    |> Regex.scan(text, return: :index)
+    |> Enum.reject(fn [{at, _} | _] -> in_ranges?(ranges, at) end)
+    |> Enum.map(fn
+      [_, {n, nl} | _] when n >= 0 -> binary_part(text, n, nl)
+      [_, _, _, {n, nl} | _] -> binary_part(text, n, nl)
+    end)
+    |> Enum.filter(&Regex.match?(~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/, &1))
+    |> Enum.uniq()
+  end
+
+  def rewrite(record, move, holders, whole_edge? \\ false) do
     spans = part_spans(record)
-    held = held_spans(spans, move, holders)
+    held = held_spans(spans, move, holders, whole_edge?)
     text_blocks = blocks(record.text)
     normal = normalized(record.text)
 
@@ -72,7 +90,7 @@ defmodule RecsService.EdgeMoves do
       |> Enum.zip()
       |> Enum.sort_by(fn {_, offset, _} -> offset end, :desc)
 
-    Enum.reduce(places, record, fn {key, offset, cited}, record -> turn_place(record, key, offset, cited, form(move)) end)
+    Enum.reduce(places, record, fn {key, offset, cited}, record -> turn_place(record, key, offset, cited, form(move, cited)) end)
   end
 
   defp turn_place(record, "", offset, cited, form), do: %{record | text: put_back(record.text, offset, cited, form)}
@@ -148,10 +166,15 @@ defmodule RecsService.EdgeMoves do
     spans
   end
 
-  defp held_spans(spans, %{"from" => nil}, holders), do: {:outside, for({k, a, b} <- spans, k in holders, do: {a, b})}
-  defp held_spans(spans, %{"from" => from}, _), do: {:inside, for({k, a, b} <- spans, k == from, do: {a, b})}
+  defp held_spans(spans, %{"from" => nil}, holders, _), do: {:outside, for({k, a, b} <- spans, k in holders, do: {a, b})}
 
-  defp inside?({:inside, ranges}, at), do: in_ranges?(ranges, at)
+  defp held_spans(spans, %{"from" => from}, _, true), do: {:inside, for({k, a, b} <- spans, k == from, do: {a, b}), nil}
+
+  defp held_spans(spans, %{"from" => from}, _, false),
+    do: {:inside, for({k, a, b} <- spans, k == from, do: {a, b}), for({_, a, b} <- spans, do: {a, b})}
+
+  defp inside?({:inside, ranges, nil}, at), do: in_ranges?(ranges, at)
+  defp inside?({:inside, ranges, parts}, at), do: in_ranges?(ranges, at) or not in_ranges?(parts, at)
   defp inside?({:outside, ranges}, at), do: not in_ranges?(ranges, at)
 
   defp in_ranges?(ranges, at), do: Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)
@@ -161,11 +184,18 @@ defmodule RecsService.EdgeMoves do
 
     @cited
     |> Regex.scan(s, return: :index)
-    |> Enum.filter(fn [_, {n, nl}, {sa, sl}] ->
-      binary_part(s, n, nl) == move["to"] and MapSet.new(sections(binary_part(s, sa, sl))) == wanted
+    |> Enum.flat_map(fn
+      [{at, len}, {n, nl}, {sa, sl}] ->
+        if not described?(move) and binary_part(s, n, nl) == move["to"] and MapSet.new(sections(binary_part(s, sa, sl))) == wanted,
+          do: [{at, len}],
+          else: []
+
+      [{at, len}, _, _, {n, nl}, _] ->
+        if described?(move) and binary_part(s, n, nl) == move["to"] and MapSet.size(wanted) == 0, do: [{at, len}], else: []
     end)
-    |> Enum.map(fn [{at, len} | _] -> {at, len} end)
   end
+
+  defp described?(move), do: move["rel"] in ["USES", "CALLS"]
 
   defp sections(""), do: []
   defp sections(" §" <> rest), do: String.split(rest, ", §")
@@ -176,35 +206,39 @@ defmodule RecsService.EdgeMoves do
       |> String.split("\n")
       |> Enum.reduce({[], nil, 0}, fn line, {acc, open, at} ->
         next = at + byte_size(line) + 1
-        lower = String.downcase(line)
-
-        cond do
-          open == nil and String.starts_with?(lower, "#+begin_") -> {acc, at, next}
-          open != nil and String.starts_with?(lower, "#+end_") -> {[{open, next} | acc], nil, next}
-          true -> {acc, open, next}
+        case {open, Regex.run(@begin, line)} do
+          {nil, [_, name]} -> {acc, {at, String.downcase(name)}, next}
+          {{start, name}, _} -> if String.downcase(String.trim_trailing(line)) == "#+end_" <> name, do: {[{start, next} | acc], nil, next}, else: {acc, open, next}
+          _ -> {acc, open, next}
         end
       end)
 
-    if open, do: [{open, byte_size(s)} | ranges], else: ranges
+    if open, do: [{elem(open, 0), byte_size(s)} | ranges], else: ranges
   end
 
   defp apply_places(s, key, found, move) do
-    new = form(move)
-
     rewritten =
       found
       |> Enum.reverse()
       |> Enum.reduce(s, fn {at, len}, acc ->
-        binary_part(acc, 0, at) <> new <> binary_part(acc, at + len, byte_size(acc) - at - len)
+        binary_part(acc, 0, at) <> form(move, binary_part(s, at, len)) <> binary_part(acc, at + len, byte_size(acc) - at - len)
       end)
 
     {places, _} =
       Enum.map_reduce(found, 0, fn {at, len}, delta ->
-        place = %{key: key, offset: length(String.to_charlist(binary_part(rewritten, 0, at + delta))), cited: binary_part(s, at, len)}
-        {place, delta + byte_size(new) - len}
+        cited = binary_part(s, at, len)
+        place = %{key: key, offset: length(String.to_charlist(binary_part(rewritten, 0, at + delta))), cited: cited}
+        {place, delta + byte_size(form(move, cited)) - len}
       end)
 
     {rewritten, places}
+  end
+
+  defp form(move, cited) do
+    case Regex.run(@described, cited) do
+      [_, description] -> "[[" <> move["successor"] <> "][" <> description <> "]]"
+      nil -> form(move)
+    end
   end
 
   defp form(%{"successor" => successor, "sections" => []}), do: "[[" <> successor <> "]]"

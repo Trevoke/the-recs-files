@@ -10,7 +10,7 @@ defmodule RecsService.EdgeMovesReadsTest do
     %{made: made, agreed: agreed}
   end
 
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   test "show as of before the agreement gives the edge and the text as they stood", %{conn: c, made: made} do
     assert {:ok,
             %{

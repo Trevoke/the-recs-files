@@ -309,7 +309,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", @dd <> "#+begin_src lean\n#+end_src\n", @imports)
   end
 
-  # IO-64: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "an import line in the block is refused at its line" do
     with_import = String.replace(@dd, "#+begin_src lean\n", "#+begin_src lean\nimport «DD-5»\n")
 
@@ -325,13 +325,28 @@ defmodule RecsDb.RecordTextTest do
              form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
   end
 
-  # IO-64: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "a data description's line of citations before its block is accepted" do
     assert {:ok, %{}, [%{"key" => "v1"}]} =
              form("DD", "[[ADR-76 §Decision]]\n" <> @dd, @imports)
 
     assert {:ok, %{}, [%{"key" => "v1"}]} =
              form("DD", "[[ADR-76 §Decision]], [[IO-58]], [[EX-12 §1, §3]]\n" <> @dd, @imports)
+  end
+
+  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  test "a data description's line of citations accepts a described edge, its words holding a comma" do
+    assert {:ok, %{}, [%{"key" => "v1"}]} =
+             form("DD", "[[EX-31][proposal]], [[?identifier]]\n" <> @dd, @imports)
+
+    assert {:ok, %{}, [%{"key" => "v1"}]} =
+             form("DD", "[[EX-12 §Decision]], [[EX-31][a proposal, revised]], [[DD-25]]\n" <> @dd, @imports)
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "a described edge with sections in the line of citations is refused at that line" do
+    assert {:error, 0, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
+             form("DD", "[[EX-31 §1][proposal]]\n" <> @dd, @imports)
   end
 
   test "a data description's invariant after a line of citations is refused at its own line" do

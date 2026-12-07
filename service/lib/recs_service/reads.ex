@@ -590,7 +590,7 @@ defmodule RecsService.Reads do
         retires =
           rows(conn, "MATCH (:Proposal {id: $id})-[e:RETIRES]->(o:Record) RETURN o.id AS id, o.title AS title, e.reason AS reason ORDER BY #{Ordering.cypher("id")}", %{id: id})
 
-        # UI-26: The reply that shows a proposal
+        # UI-30: The reply that shows a proposal
         moves =
           rows(
             conn,

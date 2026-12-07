@@ -1,8 +1,8 @@
 defmodule RecsService.Handles do
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  @edge ~r/\[\[(\?[^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/
+  @edge ~r/\[\[(?:(\?[^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|(\?[^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
 
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-32: A block is read whole, from its begin line to its end line
   def replace_edges(text, ids) when is_binary(text) do
     text
@@ -23,11 +23,18 @@ defmodule RecsService.Handles do
   def replace_edges(other, _ids), do: other
 
   defp edges_in(line, ids) do
-    Regex.replace(@edge, line, fn whole, name, sections ->
-      case ids do
-        %{^name => id} -> "[[#{id}#{sections}]]"
-        _ -> whole
-      end
+    Regex.replace(@edge, line, fn
+      whole, "", "", name, description ->
+        case ids do
+          %{^name => id} -> "[[#{id}][#{description}]]"
+          _ -> whole
+        end
+
+      whole, name, sections, _, _ ->
+        case ids do
+          %{^name => id} -> "[[#{id}#{sections}]]"
+          _ -> whole
+        end
     end)
   end
 

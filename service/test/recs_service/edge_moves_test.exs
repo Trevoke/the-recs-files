@@ -215,7 +215,7 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "UC-1", "sections" => ["4"]}], ^before} = EdgeMoves.undo([edge], now, moves, "2026-12-06T00:00:00Z")
   end
 
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "an imports edge's citation in the line before the block is rewritten to the successor, and read as of before the move it is as it was" do
     text = "[[ADR-81 §Decision]], [[DD-1]], [[DD-4]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
@@ -232,11 +232,105 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "DD-1"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
   end
 
-  # IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   test "a citation inside a block is left as written" do
     text = "#+begin_src lean\n[[DD-1]]\n#+end_src\n"
     move = %{"from" => nil, "rel" => "IMPORTS", "to" => "DD-1", "edge_sections" => [], "successor" => "DD-3", "sections" => []}
     record = %{text: text, parts: [], fields: %{}}
     assert {^record, []} = EdgeMoves.rewrite(record, move, [])
+  end
+
+  @uses %{"from" => nil, "rel" => "USES", "to" => "UL-13", "edge_sections" => [], "successor" => "UL-130", "sections" => []}
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-86 §Consequences: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
+  test "a uses edge's described citation is rewritten to the successor, its words kept, and a cited edge to the same record is left" do
+    text = "The library [[UL-13][lent]] the book; a [[UL-13][loan]] lasts as [[UL-13]] says.\n"
+    {r, places} = EdgeMoves.rewrite(%{text: text, parts: [], fields: %{}}, @uses, [])
+    assert r.text == "The library [[UL-130][lent]] the book; a [[UL-130][loan]] lasts as [[UL-13]] says.\n"
+    assert [%{cited: "[[UL-13][lent]]", offset: 12}, %{cited: "[[UL-13][loan]]", offset: 41}] = places
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "a cites edge's move leaves a described citation of the same record, and a uses edge's move leaves a cited one" do
+    text = "As [[UL-13]] says, the library [[UL-13][lent]] it.\n"
+    record = %{text: text, parts: [], fields: %{}}
+    cites = %{@uses | "rel" => "CITES"}
+    {r, _} = EdgeMoves.rewrite(record, cites, [])
+    assert r.text == "As [[UL-130]] says, the library [[UL-13][lent]] it.\n"
+    {r, _} = EdgeMoves.rewrite(record, @uses, [])
+    assert r.text == "As [[UL-13]] says, the library [[UL-130][lent]] it.\n"
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  test "a part's edge moved beside a whole-record edge of the same record leaves the citation outside the parts" do
+    record = rec([{"2", "see [[UC-1 §4]] here"}])
+    record = %{record | text: "Intro [[UC-1 §4]].\n" <> record.text}
+    move = Map.put(@move, "rel", "CITES")
+    {r, _} = EdgeMoves.rewrite(record, move, ["2"], true)
+    assert r.text == "Intro [[UC-1 §4]].\n2. see [[UC-3 §5]] here\n"
+    {r, _} = EdgeMoves.rewrite(record, move, ["2"], false)
+    assert r.text == "Intro [[UC-3 §5]].\n2. see [[UC-3 §5]] here\n"
+  end
+
+  # IO-32: A block is read whole, from its begin line to its end line
+  test "a note block is no block, and an edge in it is read; a quote block ends at its own end line" do
+    move = %{"from" => nil, "rel" => "CITES", "to" => "UC-1", "edge_sections" => [], "successor" => "UC-3", "sections" => []}
+    {r, _} = EdgeMoves.rewrite(%{text: "#+begin_note\n[[UC-1]]\n#+end_note\n", parts: [], fields: %{}}, move, [])
+    assert r.text == "#+begin_note\n[[UC-3]]\n#+end_note\n"
+    text = "#+begin_quote\n[[UC-1]]\n#+end_example\n[[UC-1]]\n#+end_quote\n[[UC-1]]\n"
+    {r, _} = EdgeMoves.rewrite(%{text: text, parts: [], fields: %{}}, move, [])
+    assert r.text == "#+begin_quote\n[[UC-1]]\n#+end_example\n[[UC-1]]\n#+end_quote\n[[UC-3]]\n"
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "a described citation is not the edge of a move that names sections" do
+    text = "The library [[UL-13][lent]] it.\n"
+    record = %{text: text, parts: [], fields: %{}}
+    assert {^record, []} = EdgeMoves.rewrite(record, %{@uses | "edge_sections" => ["2"]}, [])
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "a calls edge's described citation in a step is rewritten in the text and the part" do
+    move = %{"from" => "3", "rel" => "CALLS", "to" => "UC-30", "edge_sections" => [], "successor" => "UC-31", "sections" => []}
+    {r, _} = EdgeMoves.rewrite(rec([{"3", "The agent [[UC-30][validates the proposal against the standing records]]."}]), move, ["3"])
+    assert r.text == "3. The agent [[UC-31][validates the proposal against the standing records]].\n"
+    assert [%{"text" => "The agent [[UC-31][validates the proposal against the standing records]]."}] = r.parts
+  end
+
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "a described citation rewritten by a move is read as of before it as it was" do
+    text = "The library [[UL-9][lent]] the book, as [[UL-9][lent]] says.\n"
+    before = %{text: text, parts: [], fields: %{}}
+    move = %{@uses | "to" => "UL-9", "successor" => "UL-21"}
+    {now, places} = EdgeMoves.rewrite(before, move, [])
+    assert now.text == "The library [[UL-21][lent]] the book, as [[UL-21][lent]] says.\n"
+
+    hist =
+      Map.merge(move, %{
+        "at" => "2026-12-07T10:00:00Z",
+        "order" => 0,
+        "keys" => Enum.map(places, & &1.key),
+        "offsets" => Enum.map(places, & &1.offset),
+        "cited" => Enum.map(places, & &1.cited)
+      })
+
+    edge = %{"to" => "UL-21", "rel" => "USES", "sections" => [], "from" => nil}
+    assert {[%{"to" => "UL-9"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-32: A block is read whole, from its begin line to its end line
+  test "the names a text cites in double brackets, in either form, once each, and none inside a block" do
+    text = "A [[UL-36][quote]] and [[UC-84 §2b1]], [[UL-36]] again.\n#+begin_example\n[[UL-99][x]]\n#+end_example\n"
+    assert ["UL-36", "UC-84"] == EdgeMoves.names(text)
+  end
+
+  # IO-13: A record is named in a file by its handle or its identifier
+  test "the names read are IO-13's handles and both forms of identifier, and no other" do
+    text = "[[?expiry]] [[EX-20261203-tjhx]] [[ex-5]] [[?Expiry]] [[EXAMPL-5]] [[EX-20261203-TJHX]] [[EX-12]]\n"
+    assert ["?expiry", "EX-20261203-tjhx", "EX-12"] == EdgeMoves.names(text)
   end
 end
