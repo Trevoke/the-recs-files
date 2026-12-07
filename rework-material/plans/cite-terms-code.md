@@ -600,9 +600,9 @@ EOF
 
 ### Task 7: A write rule refuses a proposed record whose text cites in double brackets a record it has no edge to
 
-**Precondition:** the record keeper has agreed to `rework-material/drafts/bracket-has-edge/proposal.org` and it is accepted. It is not at the time of writing (rework.org, 2026-12-07: "A write rule of the service refuses a proposal whose record's text cites in double brackets a record it has no edge to"). Read the accepted records with `recs-db show`, and write `BR-N` and `UC-M` below as the identifiers the service drew for `?bracket-edge` and `?send`. If the draft is not accepted, or is accepted with other wording, STOP: this task is written against the draft. Tasks 2-6 come first: the rule reads both of `IO-68`'s forms through Task 5's `@cited`.
+**Precondition:** the record keeper has agreed to `rework-material/drafts/bracket-has-edge/proposal.org` and it is accepted. It is not at the time of writing (rework.org, 2026-12-07: "A write rule of the service refuses a proposal whose record's text cites in double brackets a record it has no edge to"). Read the accepted records with `recs-db show`, and write `BR-59` and `UC-87` below as the identifiers the service drew for `?bracket-edge` and `?send`. If the draft is not accepted, or is accepted with other wording, STOP: this task is written against the draft. Tasks 2-6 come first: the rule reads both of `IO-68`'s forms through Task 5's `@cited`.
 
-**Records:** `BR-N: A proposed record's text cites in double brackets only records it has an edge to` (the draft's `?bracket-edge`; its rule and examples 1-6); `UC-M §2b1: Send a proposal` (the draft's `?send`, which cites it at 2b1); `ADR-86 §Decision, §Consequences: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says` ("What a record's text cites in double brackets is one of the record's edges"; "the text and the edges cannot part"); `IO-68: An edge is written ...` (`cited` and `described`; "reads no edge inside a block"); `IO-32: A block is read whole, from its begin line to its end line`; `ADR-74 §Decision: Hold the write rules in the records service`; `UI-25: The reply that tells the record keeper why a write rule refused a change` (a record of the refused proposal named by its handle).
+**Records:** `BR-59: A proposed record's text cites in double brackets only records it has an edge to` (the draft's `?bracket-edge`; its rule and examples 1-6); `UC-87 §2b1: Send a proposal` (the draft's `?send`, which cites it at 2b1); `ADR-86 §Decision, §Consequences: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says` ("What a record's text cites in double brackets is one of the record's edges"; "the text and the edges cannot part"); `IO-68: An edge is written ...` (`cited` and `described`; "reads no edge inside a block"); `IO-32: A block is read whole, from its begin line to its end line`; `ADR-74 §Decision: Hold the write rules in the records service`; `UI-25: The reply that tells the record keeper why a write rule refused a change` (a record of the refused proposal named by its handle).
 
 The other direction (each uses and calls edge cited in brackets) is not in this task: it comes with the bracketing pass (rework.org, 2026-12-07).
 
@@ -626,7 +626,7 @@ In `edge_moves_test.exs`, with comment lines citing `IO-68: An edge is written .
   end
 ```
 
-The rule's test file is headed by a comment line citing `BR-N: A proposed record's text cites in double brackets only records it has an edge to`, with `use RecsService.RelateCase, async: false`, `@rule "a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to"`, `setup %{conn: c}, do: seed_bounded_context(c)`, and a private `revised/2` as `test/rules/revise_only_proposed_test.exs:6-11` writes it. Each test has the comment line `# BR-N §k: A proposed record's text cites in double brackets only records it has an edge to` for its example k:
+The rule's test file is headed by a comment line citing `BR-59: A proposed record's text cites in double brackets only records it has an edge to`, with `use RecsService.RelateCase, async: false`, `@rule "a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to"`, `setup %{conn: c}, do: seed_bounded_context(c)`, and a private `revised/2` as `test/rules/revise_only_proposed_test.exs:6-11` writes it. Each test has the comment line `# BR-59 §k: A proposed record's text cites in double brackets only records it has an edge to` for its example k:
 
 ```elixir
   defp quote!(w), do: standing!(w, term("?quote", %{"title" => "Quote"}))["?quote"]
@@ -719,8 +719,8 @@ Agreement and abandonment pass `written = []`, so the list is empty there.
 The rule file:
 
 ```cypher
-// BR-N: A proposed record's text cites in double brackets only records it has an edge to
-// UC-M §2b1: Send a proposal
+// BR-59: A proposed record's text cites in double brackets only records it has an edge to
+// UC-87 §2b1: Send a proposal
 UNWIND $brackets AS b
 MATCH (r:Record {id: b.record})
 WHERE NOT EXISTS {
@@ -747,7 +747,7 @@ git add service/priv/rules/a_proposed_records_text_cites_in_double_brackets_only
 git commit -F - <<'EOF'
 Refuse a proposed record whose text cites a record it has no edge to
 
-BR-N, cited by UC-M §2b1: the service reads the names each written
+BR-59, cited by UC-87 §2b1: the service reads the names each written
 record's text cites in double brackets, outside blocks, in both of
 IO-68's forms, and refuses a propose or a revise where one is none
 of that record's edges. Standing records' texts are not read.
@@ -835,3 +835,16 @@ Final: service 407, recs-db 191.
 - The bracketing pass itself (one proposal of about 94 successors).
 - The writer's side of `IO-68` and `IO-69`, and the 'Set aside' part of `UI-30`, in the `recs-*` skill text.
 - `skills/recs-writing-records/SKILL.md:23, :112` name `UL-9` as an old-numbering illustration (`UL-9: Deadline`), not as `UL-9: Citation`; skill text, outside this plan's modality.
+
+### Task 9: A move rewrites an edge wherever the record's text cites it
+
+**Defect** (found 2026-12-07): `IO-68` says a move rewrites the edge "wherever the text cites it". TRF-114 moved `UC-74`'s step 7 and 8 cites edges from `BR-45` to `BR-58`, yet `UC-74`'s Business rules line still reads `- 7, 8: [[BR-45]]`: the move nodes show nothing rewritten there. The rewrite reaches only the text of the part that holds the edge.
+
+**Records:** `IO-68` (a move rewrites the identifier, and sections where it names them, wherever the text cites the edge; never a description); `ADR-81 §Decision` ("rewrite the record's text where it cites that edge, in place"); `ADR-86 §Consequences`.
+
+1. Use `recs-systematic-debugging`: find where `EdgeMoves.rewrite` limits itself to the holding part's text; confirm against the UC-74 case.
+2. RED: a test against Relate: a use case whose step 7 holds a cites edge to a business rule, and whose Business rules section (another part) also cites it in brackets; a proposal supersedes the rule; after agreement both places name the successor, and an as-of read before the move gives both as they stood.
+3. GREEN: the minimal change; the move node records each text it rewrote, so `undo` puts each back.
+4. Measure, read only (GET reads or recs-db, never a write to 4790): every standing record whose text cites in double brackets a record that is not standing (or not one of its edges). List them in the report, one line each. Do NOT repair the store: how stale texts are repaired is the record keeper's to decide.
+
+**Expected:** service +1 test over Task 8's count.
