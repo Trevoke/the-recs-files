@@ -4,11 +4,11 @@
 
 **Goal:** recs-db and the records service read, show, bind and move an edge written as `IO-68`'s `described` gives it (`[[EX-13][lent]]`) as they already do one written as `cited` gives it (`[[EX-12 §2]]`), keeping its description as written; and the code's citations of the eight records `TRF-114` superseded point at their successors.
 
-**Architecture:** Two regular expressions and four functions read a record's text today, and each matches only the `cited` form, so a `described` edge passes through all of them as plain text. Each takes a second alternative for `described` (`[[name][description]]`, no sections): recs-db's `RecordText.@edge` (so `edge_names`, hence `RecordInFile.check_handles`, reads its handle, and `fill` leaves it as written) and `RecordText.@cites_line` (a data description's citation line); the service's `Handles.@edge` (a drawn identifier replaces the handle, the description stays) and `EdgeMoves.@cited` (a move rewrites the identifier, the description stays, and the as-of read puts the old identifier back the same way). No schema, rule or HTTP shape changes; an `EdgeMove` node's `cited` already keeps the text it rewrote, from which the undo reads the description.
+**Architecture:** Two regular expressions and four functions read a record's text today, and each matches only the `cited` form, so a `described` edge passes through all of them as plain text. Each takes a second alternative for `described` (`[[name][description]]`, no sections): recs-db's `RecordText.@edge` (so `edge_names`, hence `RecordInFile.check_handles`, reads its handle, and `fill` leaves it as written) and `RecordText.@cites_line` (a data description's citation line); the service's `Handles.@edge` (a drawn identifier replaces the handle, the description stays) and `EdgeMoves.@cited` (a move rewrites the identifier, the description stays, and the as-of read puts the old identifier back the same way). No schema or HTTP shape changes; an `EdgeMove` node's `cited` already keeps the text it rewrote, from which the undo reads the description. One write rule is added (Task 7): the service reads the names each record a propose or a revise writes cites in double brackets, outside blocks, passes them to the rule as a parameter, and the rule refuses one that is none of that record's edges.
 
 **Tech Stack:** Elixir 1.19 / OTP 28, ExUnit; the records service (`service/`, Plug + Bandit, Boltx to `relate serve`, Relate 1.2.0); recs-db, an escript (`recs_db/`).
 
-Source: `TRF-114: Cite each term a sentence uses and each use case a step calls, with the words the sentence says`, accepted 2026-12-07T00:21:51Z; `rework.org`, the sub-items of "A record's text cites a term in brackets"; `rework-material/drafts/cite-terms/impact.md` (c). Code read on branch `congruence` at 36d5475. Records read from the live store with `recs-db show|proposal` on 2026-12-06. Test counts measured at 36d5475: service 392, recs-db 186.
+Source: `TRF-114: Cite each term a sentence uses and each use case a step calls, with the words the sentence says`, accepted 2026-12-07T00:21:51Z; `rework.org`, the sub-items of "A record's text cites a term in brackets", among them the ruling of 2026-12-07 for a write rule (Task 7), drafted in `rework-material/drafts/bracket-has-edge/proposal.org` and not yet agreed; `rework-material/drafts/cite-terms/impact.md` (c). Code read on branch `congruence` at 36d5475. Records read from the live store with `recs-db show|proposal` on 2026-12-06. Test counts measured at 36d5475: service 392, recs-db 186.
 
 ---
 
@@ -33,7 +33,7 @@ Source: `TRF-114: Cite each term a sentence uses and each use case a step calls,
 - `RecordText.fill` already leaves `[[EX-13][lent]]` as written, but only because `@edge` misses it (impact.md (c)). Task 2 makes it read the form and still leave it.
 - A `described` edge with sections (`[[EX-12 §2][words]]`) is no edge of either form: the grammar gives `described` no sections. That is also the form recs-db shows a `cited` edge in (`[[EX-12 §2][EX-12 §2: Renew a loan]]`), so a shown edge with sections is never read back as an edge.
 - `migration.ex`'s citation regexes ran once (`ADR-83`), and stay.
-- No check that a record's brackets and its edges agree: no `TRF-114` record gives recs-db or the service one. It is the question in `cite-terms-code-questions.md`.
+- No check that each uses or calls edge is cited in brackets: that direction comes with the bracketing pass (rework.org, 2026-12-07). The other direction, each bracket one of the record's edges, is Task 7's write rule.
 
 ### Approaches weighed
 
@@ -46,8 +46,8 @@ Source: `TRF-114: Cite each term a sentence uses and each use case a step calls,
 The pass (rework.org: one proposal, about 94 successors, drafted by script and reviewed as `TRF-101` was) needs, before it can be sent:
 - recs-db to read `[[?h][words]]` as an edge, so a successor bracketing a term the same proposal drafts is checked for its handle (Task 2), and a data description's citation line with a USES edge is accepted (Task 3);
 - the service to replace those handles and keep the words (Task 4);
-- the agreement's moves to rewrite identifiers in `described` edges, keeping the words, and the as-of reads to undo them (Tasks 5-7): once the pass is agreed, every later supersession of a term moves `described` edges;
-- `rework-material/drafts/cite-terms/generator.py` reads texts and edges from the live store (GET only) and writes a proposal file; `cite-each-edge/verify.py` and `review.py` are the `TRF-101` precedents for checking a generated file. If the record keeper rules for a check (the question), the pass's file is what it would first run against.
+- the agreement's moves to rewrite identifiers in `described` edges, keeping the words, and the as-of reads to undo them (Tasks 5, 6 and 8): once the pass is agreed, every later supersession of a term moves `described` edges;
+- `rework-material/drafts/cite-terms/generator.py` reads texts and edges from the live store (GET only) and writes a proposal file; `cite-each-edge/verify.py` and `review.py` are the `TRF-101` precedents for checking a generated file. Task 7's write rule runs against the pass's file when it is sent, so the generator writes an edge for each bracket it writes.
 
 ---
 
@@ -69,7 +69,7 @@ The ubiquitous language is in the records database, read with `cd recs_db && ./r
 
 Words the accepted records use as they use them, and no term: **cited** and **described**, the two forms of an edge in `IO-68`'s grammar, and **description**, its part; **uses edge**, **calls edge**, **imports edge** (`ADR-86`, `IO-69`); **move** of an edge (`ADR-81`, `DD-28`); **block** (`IO-32`); **as of** a version (recs-db's `--as-of`).
 
-Names in code this plan introduces, each an implementation name and no term: none. The new regex alternative lives in the existing `@edge`, `@cited` and `@cites_line` attributes; `EdgeMoves.form/2` is a second arity of `form/1`.
+Names in code this plan introduces, each an implementation name and no term: `EdgeMoves.names/1` and the rule parameter `"brackets"` (Task 7). The new regex alternative lives in the existing `@edge`, `@cited` and `@cites_line` attributes; `EdgeMoves.form/2` is a second arity of `form/1`.
 
 Use them exactly, in code, tests and commit messages. Coin nothing; where a task seems to need a word not listed here, stop and ask.
 
@@ -78,7 +78,7 @@ Use them exactly, in code, tests and commit messages. Coin nothing; where a task
 - The records database at `/home/stag/.local/share/recs/store`, and the service running on port 4790 against it. No task restarts that service on this plan's code. Read records only with `cd recs_db && ./recs-db show|cites|cited-by|uses|lineage|proposal ID` in the main tree; never `propose`, `supersede`, `revise`, `accept`, `abandon` or `retire`.
 - `rework.org`, `docs/`, `AGENTS.md`, `CONTRIBUTING.md`, `skills/`, `.claude/skills/`, `evals/`.
 - `rework-material/drafts/`, and this plan and its questions file.
-- `service/priv/rules/*.cypher`: no query changes. Task 1 changes one comment line in one file.
+- `service/priv/rules/*.cypher`: no query changes to an existing file. Task 1 changes one comment line in one file; Task 7 adds one file.
 - `service/lib/recs_service/migration.ex` and `service/lib/mix/tasks/recs.migrate.ex`: Task 1 changes comment lines only.
 - Test fixtures that hold a record identifier as data, not as a citation: `"[[ADR-76 §Decision]]"` in `recs_db/test/recs_db/record_text_test.exs:331-365`, `"UL-9"` in `service/test/recs_service/change_test.exs:80-83`. They are text a test feeds in; no sweep touches them.
 
@@ -89,7 +89,7 @@ No record is written by an executor. If any task seems to require changing a rec
 Read before executing any task, in this order, with `cd recs_db && ./recs-db show ID`:
 
 1. `ADR-86 §Decision, §Consequences: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says` — a uses and a calls edge written with the words its sentence says; recs-db shows those words; a moved edge keeps them.
-2. `IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets` — the grammar (`cited`, `described`, `description`), what recs-db and the service each do, and its four examples. Tasks 2-7.
+2. `IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets` — the grammar (`cited`, `described`, `description`), what recs-db and the service each do, and its four examples. Tasks 2-8.
 3. `IO-32: A block is read whole, from its begin line to its end line` — VCHAR is any character but a line break and a space; no edge is read in a block.
 4. `IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered` — the `cites` line and its third example. Task 3.
 5. `IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text` — "recs-db, reading" and the example "a new term". Task 2.
@@ -98,10 +98,13 @@ Read before executing any task, in this order, with `cd recs_db && ./recs-db sho
 8. `BR-58: An updated edge goes to the successor and sections that carry what its record rests on` — examples 3 and 5.
 9. `UI-30: The reply that shows a proposal` and `UC-78 §3: Review a proposal` — Task 1's repointed sites, and why 'Set aside' is not code.
 10. `ADR-87 §Decision: Each term and each bounded context is a record of its own`, `UL-48: Citation` — Task 1's repointed sites.
+11. Once accepted, the records of `rework-material/drafts/bracket-has-edge/proposal.org`: the business rule `?bracket-edge` ("A proposed record's text cites in double brackets only records it has an edge to") and `?send`, the successor of `UC-84: Send a proposal` that cites it at 2b1 — Task 7. Also `ADR-74 §Decision: Hold the write rules in the records service` and `UL-46: Edge`.
 
 ## Cataloged-Text Ordering
 
 No task writes text a message catalog or UI record holds. Task 2's refusal of a `described` edge whose handle heads no record of the file is the refusal `IO-70` already gives and recs-db already words ("?quote heads no record of this file"); the test asserts that existing wording.
+
+Task 7's refusal is a write rule's, replied as `UI-25: The reply that tells the record keeper why a write rule refused a change` gives, which recs-db already renders for every rule; its rows carry `record` and `cited`, and no text is added.
 
 ---
 
@@ -595,7 +598,165 @@ EOF
 
 ---
 
-### Task 7: Agreeing moves a term's uses edge, keeps its words, and reads as it stood before
+### Task 7: A write rule refuses a proposed record whose text cites in double brackets a record it has no edge to
+
+**Precondition:** the record keeper has agreed to `rework-material/drafts/bracket-has-edge/proposal.org` and it is accepted. It is not at the time of writing (rework.org, 2026-12-07: "A write rule of the service refuses a proposal whose record's text cites in double brackets a record it has no edge to"). Read the accepted records with `recs-db show`, and write `BR-N` and `UC-M` below as the identifiers the service drew for `?bracket-edge` and `?send`. If the draft is not accepted, or is accepted with other wording, STOP: this task is written against the draft. Tasks 2-6 come first: the rule reads both of `IO-68`'s forms through Task 5's `@cited`.
+
+**Records:** `BR-N: A proposed record's text cites in double brackets only records it has an edge to` (the draft's `?bracket-edge`; its rule and examples 1-6); `UC-M §2b1: Send a proposal` (the draft's `?send`, which cites it at 2b1); `ADR-86 §Decision, §Consequences: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says` ("What a record's text cites in double brackets is one of the record's edges"; "the text and the edges cannot part"); `IO-68: An edge is written ...` (`cited` and `described`; "reads no edge inside a block"); `IO-32: A block is read whole, from its begin line to its end line`; `ADR-74 §Decision: Hold the write rules in the records service`; `UI-25: The reply that tells the record keeper why a write rule refused a change` (a record of the refused proposal named by its handle).
+
+The other direction (each uses and calls edge cited in brackets) is not in this task: it comes with the bracketing pass (rework.org, 2026-12-07).
+
+**How the service has the text and the edges at rule time.** `Proposals.write/3` (`service/lib/recs_service/proposals.ex:6-29` propose, `:32-80` revise) binds each handle in a record's text to its drawn identifier (`Handles.bind`, `:9`), writes the record with its text (`RecordWrites.create`, `record_writes.ex:8`, `Record.text`; a part's text is `Part.text`, `:71`) and its edges (`RecordWrites.cite`), all in one transaction, and returns `params/7` (`:228-262`); `Writer` then runs `Rules.check(tx, state.rules, params, handles)` (`writer.ex:45`) in that same transaction, so each rule sees the written text and edges, and `Rules.spell` (`rules.ex:22-30`) writes each drawn identifier in a row back as its handle. Relate's Cypher has `=~` (a `recs-db read` with `r.text =~ '(?s).*\\[\\[.*'` returned 213 records, 2026-12-07) but no function that returns each match, so the names each text cites in double brackets are read in Elixir, outside blocks, and passed to the rule as a parameter, as `references` is. A use case's, a business rule's and an architectural decision's parts are read out of the record's text (`IO-70: A record in a file is ...`, "text"), so the record's text alone is read.
+
+**Where the rule must not fire.** Measured on the live store with a GET read on 2026-12-07 (`recs-db --json read` of each record's latest status, its text, and its edges from the record or a part, `SUPERSEDES` included; then a scan of each Accepted or Proposed text, outside blocks, for both forms): of 136 Accepted records and no Proposed one, one text cites in double brackets a record it has no edge to: `UC-74: Find what a proposal changes`, whose Business rules line reads `- 7, 8: [[BR-45]]` while its edges from steps 7 and 8 were moved to `BR-58` when `TRF-114` was agreed (each of those `EdgeMove` nodes has `cited: []`: the move rewrote nothing, since the line lies outside steps 7 and 8). So the rule reads only the texts of the records a propose or a revise writes: never a standing record's, never at agreement or abandonment (`params/7` is given no written records there, so the parameter is empty), and never at migration (`recs.migrate` writes through no rule). Example 6 of the business rule is this case. The `UC-74` text is listed as open in `cite-terms-code-questions.md`.
+
+**Files:**
+- Create: `service/priv/rules/a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to.cypher` (named from the agreed title, as the other rule files are)
+- Modify: `service/lib/recs_service/edge_moves.ex` (a public `names/1` beside `blocks/1`); `service/lib/recs_service/proposals.ex:228-262` (`params/7`: a `"brackets"` key)
+- Test: `service/test/rules/a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to_test.exs` (new); `service/test/recs_service/edge_moves_test.exs` (one test, at its end)
+
+**Step 1: Write the failing tests**
+
+In `edge_moves_test.exs`, with comment lines citing `IO-68: An edge is written ...` and `IO-32: A block is read whole, from its begin line to its end line`:
+
+```elixir
+  test "the names a text cites in double brackets, in either form, once each, and none inside a block" do
+    text = "A [[UL-36][quote]] and [[UC-84 §2b1]], [[UL-36]] again.\n#+begin_example\n[[UL-99][x]]\n#+end_example\n"
+    assert ["UL-36", "UC-84"] == EdgeMoves.names(text)
+  end
+```
+
+The rule's test file is headed by a comment line citing `BR-N: A proposed record's text cites in double brackets only records it has an edge to`, with `use RecsService.RelateCase, async: false`, `@rule "a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to"`, `setup %{conn: c}, do: seed_bounded_context(c)`, and a private `revised/2` as `test/rules/revise_only_proposed_test.exs:6-11` writes it. Each test has the comment line `# BR-N §k: A proposed record's text cites in double brackets only records it has an edge to` for its example k:
+
+```elixir
+  defp quote!(w), do: standing!(w, term("?quote", %{"title" => "Quote"}))["?quote"]
+
+  test "the one where the term cited is one of the record's edges", %{writer: w} do
+    q = quote!(w)
+
+    assert {:ok, _} =
+             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n",
+                                          "cites" => [%{"to" => q, "rel" => "USES"}]}))
+  end
+
+  test "the one where the record holds no edge to the term its text cites", %{writer: w} do
+    q = quote!(w)
+
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "?expiry", "cited" => ^q}]}]} =
+             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n"}))
+  end
+
+  test "the one where the cited record is of the same proposal", %{writer: w} do
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "?expiry", "cited" => "?quote"}]}]} =
+             propose(w, [term("?quote", %{"title" => "Quote"}),
+                         term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[?quote][quote]] can be accepted.\n"})])
+  end
+
+  test "the one where a revision adds the citation", %{writer: w} do
+    q = quote!(w)
+    period = standing!(w, term("?period", %{"title" => "Loan period"}))["?period"]
+    uses = [%{"to" => "BC-99", "rel" => "BELONGS_TO"}, %{"to" => q, "rel" => "USES"}]
+
+    {:ok, %{proposal: ola, ids: %{"?expiry" => expiry}}} =
+      propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "A [[#{q}][quote]].\n", "cites" => [%{"to" => q, "rel" => "USES"}]}))
+
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => ^expiry, "cited" => ^period}]}]} =
+             revise(w, ola, %{"records" => [revised(expiry, %{"title" => "Expiry date", "text" => "A [[#{q}][quote]], within the [[#{period}][loan period]].\n", "cites" => uses})]})
+  end
+
+  test "the one where the citation is inside a block", %{writer: w} do
+    q = quote!(w)
+
+    assert {:ok, _} =
+             propose(w, draft("UI", "?screen", %{"title" => "The quote screen", "text" => "#+begin_example\nA [[#{q}][quote]].\n#+end_example\n"}))
+  end
+
+  test "the one where a standing record's text cites a record it has no edge to", %{writer: w, conn: c} do
+    %{"?renew" => renew, "?return" => return} = library!(w)
+    rows!(c, "MATCH (r:Record {id: $id})-[:HAS_PART]->(:Part)-[e:CITES]->(:Record {id: $renew}) DELETE e", %{"id" => return, "renew" => renew})
+
+    assert {:ok, _} =
+             propose(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "3. Ola pays, as [[#{return}]] says.\n",
+                                               "parts" => [%{"kind" => "Step", "key" => "3", "text" => "Ola pays, as [[#{return}]] says."}],
+                                               "cites" => [%{"to" => return, "from" => "3"}]}))
+  end
+```
+
+Example 6's setup removes the standing record's edge directly, as `seed_record` writes outside the writer, since no proposal can make such a record once the rule stands; `library!`'s `Return a book` keeps `[[?renew §4]]`, drawn, in its text. Read each `{:refused, ...}` in full on its first run: where another rule also refuses, the fixture is wrong, not the rule.
+
+**Step 2: Run to see them fail**
+
+Run: `cd service && RECS_RELATE_BIN=... mix test test/recs_service/edge_moves_test.exs test/rules/a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to_test.exs`
+Expected: the `names/1` test fails (`undefined function`); the tests of examples 2, 3 and 4 fail (`{:ok, _}` where a refusal is asserted); examples 1, 5 and 6 pass, and guard Step 3.
+
+**Step 3: Implement**
+
+`edge_moves.ex`, beside `blocks/1`, with comment lines citing `IO-68: An edge is written ...` and `IO-32: A block is read whole, from its begin line to its end line`. `@cited` is Task 5's, whose name is group 1 in `cited` and group 3 in `described`:
+
+```elixir
+  def names(text) do
+    ranges = blocks(text)
+
+    @cited
+    |> Regex.scan(text, return: :index)
+    |> Enum.reject(fn [{at, _} | _] -> in_ranges?(ranges, at) end)
+    |> Enum.map(fn
+      [_, {n, nl} | _] when n >= 0 -> binary_part(text, n, nl)
+      [_, _, _, {n, nl} | _] -> binary_part(text, n, nl)
+    end)
+    |> Enum.uniq()
+  end
+```
+
+`proposals.ex`, `params/7`, one more key in the map it returns (with `EdgeMoves` added to the module's `alias RecsService.{...}` line):
+
+```elixir
+      "brackets" => for(r <- written, name <- EdgeMoves.names(r["text"]), do: %{"record" => r["id"], "cited" => name}),
+```
+
+Agreement and abandonment pass `written = []`, so the list is empty there.
+
+The rule file:
+
+```cypher
+// BR-N: A proposed record's text cites in double brackets only records it has an edge to
+// UC-M §2b1: Send a proposal
+UNWIND $brackets AS b
+MATCH (r:Record {id: b.record})
+WHERE NOT EXISTS {
+  MATCH (r)-[:HAS_PART*0..1]->()-[e]->(:Record {id: b.cited})
+  WHERE type(e) IN ['SUPERSEDES', 'CITES', 'USES', 'CALLS', 'IMPORTS', 'BELONGS_TO']
+}
+RETURN r.id AS record, b.cited AS cited
+ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), split(cited, '-')[0], toInteger(split(cited, '-')[1])
+```
+
+`SUPERSEDES` is among the edges, as `UL-46: Edge` defines one ("from a record to a record it supersedes, cites, uses, calls or imports; from a term to the bounded context it belongs to"). A bracket naming a record that exists nowhere has no edge either, so this rule names it.
+
+**Step 4: Run the tests**
+
+Run: `cd service && RECS_RELATE_BIN=... mix test`
+Expected: `406 tests, 0 failures`. Any other test that now fails sends a text citing in double brackets a record it holds no edge to (`test/recs_service/edge_moves_propose_test.exs`, `proposals_test.exs` and `edge_moves_agree_test.exs` hold bracketed texts): read it, and where the test asserts nothing about that bracket, give its fixture the edge, never weakening the rule; name each such fixture in the commit message. Tasks 4 and 8 already give each bracket they send its edge.
+
+The live service on port 4790 runs this rule only once restarted on this code, which no task here does. Once it is, `cd recs_db && ./recs-db proposals` lists any open proposal whose texts it would refuse at its next revision (none was open on 2026-12-07), and the bracketing pass's file is first dry-run with `./recs-db check form FILE`.
+
+**Step 5: Commit**
+
+```bash
+git add service/priv/rules/a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to.cypher service/lib/recs_service/edge_moves.ex service/lib/recs_service/proposals.ex service/test/rules/a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to_test.exs service/test/recs_service/edge_moves_test.exs
+git commit -F - <<'EOF'
+Refuse a proposed record whose text cites a record it has no edge to
+
+BR-N, cited by UC-M §2b1: the service reads the names each written
+record's text cites in double brackets, outside blocks, in both of
+IO-68's forms, and refuses a propose or a revise where one is none
+of that record's edges. Standing records' texts are not read.
+EOF
+```
+
+---
+
+### Task 8: Agreeing moves a term's uses edge, keeps its words, and reads as it stood before
 
 **Records:** `ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place`; `IO-68: An edge is written ...` (its example "a term used", shown after `EX-13: Lend` is superseded by `EX-21: Lend`); `BR-58 §3: An updated edge goes to the successor and sections that carry what its record rests on`.
 
@@ -634,7 +795,7 @@ Expected: PASS on Tasks 5 and 6 (this test joins them through `Proposals` and `R
 **Step 3: Run all suites**
 
 Run: both suites.
-Expected: service `400 tests, 0 failures`; recs-db `191 tests, 0 failures`.
+Expected: service `407 tests, 0 failures`; recs-db `191 tests, 0 failures`.
 
 **Step 4: Commit**
 
@@ -662,13 +823,15 @@ EOF
 | 4 | 395 | 191 |
 | 5 | 398 | 191 |
 | 6 | 399 | 191 |
-| 7 | 400 | 191 |
+| 7 | 406 | 191 |
+| 8 | 407 | 191 |
 
-Final: service 400, recs-db 191.
+Final: service 407, recs-db 191.
 
 ## Not in this plan
 
-- A check that a record's brackets and its edges agree: `cite-terms-code-questions.md`, the question.
+- A check that each uses or calls edge is cited in brackets: it comes with the bracketing pass (rework.org, 2026-12-07).
+- The text of `UC-74: Find what a proposal changes`, which still cites `BR-45` in its Business rules line, and the move that left it so: `cite-terms-code-questions.md`, "Also open".
 - The bracketing pass itself (one proposal of about 94 successors).
 - The writer's side of `IO-68` and `IO-69`, and the 'Set aside' part of `UI-30`, in the `recs-*` skill text.
 - `skills/recs-writing-records/SKILL.md:23, :112` name `UL-9` as an old-numbering illustration (`UL-9: Deadline`), not as `UL-9: Citation`; skill text, outside this plan's modality.

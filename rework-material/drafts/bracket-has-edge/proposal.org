@@ -1,0 +1,97 @@
+#+TITLE: Refuse a proposal whose record's text cites in double brackets a record it has no edge to
+#+SOURCE_RECORD: ?bracket-edge
+
+* ?bracket-edge A proposed record's text cites in double brackets only records it has an edge to
+:PROPERTIES:
+:KIND: BR
+:CITES: UI-25 from 2; UI-25 from 3; UI-25 from 4
+:USES: UL-1; UL-10; UL-15; UL-40; UL-44; UL-46
+:END:
+Rule: A proposal is made, or revised, only while the text of each record it proposes cites in double brackets, outside a block, only records that record has an edge to.
+
+1. The one where the term cited is one of the record's edges
+Given the term "Quote" stands
+When Ola proposes the term "Expiry date", whose text cites "Quote" in double brackets with the word quote, and which uses "Quote"
+Then the recs files propose it
+
+2. The one where the record holds no edge to the term its text cites
+Given the term "Quote" stands
+When Ola proposes the term "Expiry date", whose text cites "Quote" in double brackets with the word quote, and which holds no edge to "Quote"
+Then the recs files refuse the proposal, naming "Expiry date" and "Quote", as [[UI-25]] gives
+
+3. The one where the cited record is of the same proposal
+Given no term "Quote" stands
+When Ola proposes the terms "Quote" and "Expiry date", whose text cites "Quote" by its handle in double brackets, and which holds no edge to it
+Then the recs files refuse the proposal, naming "Expiry date" and "Quote" by their handles, as [[UI-25]] gives
+
+4. The one where a revision adds the citation
+Given Ola's open proposal holds the term "Expiry date", which uses "Quote"
+When Ola revises "Expiry date" so that its text also cites the term "Loan period" in double brackets, and holds no edge to "Loan period"
+Then the recs files refuse the revision, naming "Expiry date" and "Loan period", as [[UI-25]] gives
+
+5. The one where the citation is inside a block
+Given the term "Quote" stands
+When Ola proposes the UI record "The quote screen", whose text shows a citation of "Quote" in double brackets inside a block, and which holds no edge to "Quote"
+Then the recs files propose it
+
+6. The one where a standing record's text cites a record it has no edge to
+Given the standing use case "Return a book" cites "Renew a loan" in double brackets in its text, and holds no edge to it
+When Ola proposes the use case "Pay a fine", whose text cites "Return a book" in double brackets, and which has an edge to it
+Then the recs files propose it
+
+* ?send Send a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-84
+:CITES: IO-61 from 1; IO-66 from 1; IO-67 from 1; BR-49 from 2a1; BR-52 from 2a1; UI-15 from 2a2; BR-27 from 2b1; BR-28 from 2b1; BR-46 from 2b1; BR-48 from 2b1; BR-50 from 2b1; BR-51 from 2b1; BR-54 from 2b1; BR-56 from 2b1; ?bracket-edge from 2b1; UI-25 from 2b1
+:USES: UL-1 from 1; UL-7 from 1; UL-40 from 1; UL-41 from 1; UL-43 from 1; UL-46 from 1; UL-40 from 2; UL-1 from 2a; UL-10 from 2a; UL-19 from 2a; UL-20 from 2a; UL-40 from 2a; UL-40 from 2a1; UL-1 from 2a2; UL-10 from 2a2; UL-41 from 2a2; UL-40 from 2b; UL-1 from 2b1; UL-6 from 2b1; UL-41 from 2b1; UL-31
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made, or revised: it holds each record, each retirement with its reason, each successor drafted and each edge it moves.
+
+** Main success scenario
+1. The agent sends the proposal, as [[IO-66]] and [[IO-67]] give, or the revision of an open proposal, as [[IO-61]] gives: each record, each retirement with its reason, each successor drafted and each move of an edge given.
+2. The recs files make the proposal, or revise it.
+
+** Extensions
+2a. A record the proposal supersedes or retires no longer stands:
+    2a1. The recs files refuse the proposal.
+    2a2. The agent names the record and the change that took it out of standing, as [[UI-15]] gives; the use case fails.
+2b. A write rule refuses the proposal:
+    2b1. The agent tells the record keeper each rule that refused it and what it found, as [[UI-25]] gives; the use case fails.
+
+** Business rules
+- 2a1: [[BR-49]]; [[BR-52]]
+- 2b1: [[BR-50]]; [[BR-51]]; [[BR-54]]; [[BR-46]]; [[BR-48]]; [[BR-56]]; [[BR-27]]; [[BR-28]]; [[?bracket-edge]]
+
+* Move UC-79 Create a proposal
+:PROPERTIES:
+:CALLS: UC-84 from 6 to ?send
+:END:
+
+* Move UC-81 Retire an accepted record
+:PROPERTIES:
+:CALLS: UC-84 from 5 to ?send
+:END:
+
+* Move UC-82 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-84 from 5 to ?send
+:END:
+
+* Move UC-85 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-84 from 4 to ?send
+:END:
