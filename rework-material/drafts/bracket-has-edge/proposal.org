@@ -1,11 +1,13 @@
 #+TITLE: Refuse a proposal whose record's text cites in double brackets a record it has no edge to
 #+SOURCE_RECORD: ?bracket-edge
+#+PROPOSAL: TRF-115
 
 * ?bracket-edge A proposed record's text cites in double brackets only records it has an edge to
 :PROPERTIES:
 :KIND: BR
 :CITES: UI-25 from 2; UI-25 from 3; UI-25 from 4
 :USES: UL-1; UL-10; UL-15; UL-40; UL-44; UL-46
+:IDENTIFIER: BR-59
 :END:
 Rule: A proposal is made, or revised, only while the text of each record it proposes cites in double brackets, outside a block, only records that record has an edge to.
 
@@ -45,6 +47,7 @@ Then the recs files propose it
 :SUPERSEDES: UC-84
 :CITES: IO-61 from 1; IO-66 from 1; IO-67 from 1; BR-49 from 2a1; BR-52 from 2a1; UI-15 from 2a2; BR-27 from 2b1; BR-28 from 2b1; BR-46 from 2b1; BR-48 from 2b1; BR-50 from 2b1; BR-51 from 2b1; BR-54 from 2b1; BR-56 from 2b1; ?bracket-edge from 2b1; UI-25 from 2b1
 :USES: UL-1 from 1; UL-7 from 1; UL-40 from 1; UL-41 from 1; UL-43 from 1; UL-46 from 1; UL-40 from 2; UL-1 from 2a; UL-10 from 2a; UL-19 from 2a; UL-20 from 2a; UL-40 from 2a; UL-40 from 2a1; UL-1 from 2a2; UL-10 from 2a2; UL-41 from 2a2; UL-40 from 2b; UL-1 from 2b1; UL-6 from 2b1; UL-41 from 2b1; UL-31
+:IDENTIFIER: UC-87
 :END:
 ** Primary actor
 Record keeper
