@@ -1,5 +1,6 @@
 #+TITLE: Answer a question the agent raises calls nothing, and each stop for the record keeper's decision calls it
 #+SOURCE_RECORD: ?uc-answer
+#+PROPOSAL: TRF-119
 
 * ?uc-answer Answer a question the agent raises
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: UC-103
 :CITES: UI-38 from 1a1; UI-38 from 1b1; UI-38 from 1c1; UI-38 from 2a1; UI-38 from 3a1; UI-38 from 4a1; ADR-89 §Decision from 6; UI-38 from 6; UI-38 from 7; UI-38 from 8; BR-82 from 3b; UI-38 from 3b1; BR-83 from 3b1; BR-62 from 3b1; BR-64 from 3b1
 :USES: UL-74 from 1; UL-74 from 1a1; UL-6 from 1b; UL-74 from 1b; UL-74 from 1b1; UL-6 from 1c; UL-6 from 1c1; UL-74 from 1c1; UL-74 from 2; UL-74 from 2a1; UL-15 from 3; UL-74 from 3; UL-15 from 3a; UL-15 from 3a1; UL-74 from 3a1; UL-74 from 4; UL-74 from 4a1; UL-1 from 5; UL-63 from 5; UL-74 from 5; UL-1 from 6; UL-6 from 6; UL-74 from 6; UL-74 from 7; UL-74 from 8; UL-6 from 9; UL-72 from 9a; UL-6 from 9b; UL-1 from 9b1; UL-63 from 9b1; UL-74 from 9b1; UL-6 from 9c; UL-6 from 9c1; UL-74 from 9c1; UL-6 from 9d; UL-74 from 9d1; UL-1 from i1; UL-63 from i1; UL-74 from i1; UL-74 from i2; UL-1 from i3; UL-62 from i3; UL-64 from i3; UL-65 from i3; UL-1 from i4; UL-63 from i4; UL-80 from i4; UL-1; UL-6; UL-63; UL-74; UL-80; UL-1 from 3b; UL-15 from 3b; UL-74 from 3b1; UL-15 from 3b1; UL-74 from 9a1
+:IDENTIFIER: UC-104
 :END:
 ** Primary actor
 Record keeper
@@ -78,6 +80,7 @@ The record keeper decides the question from the records cited, and the agent kno
 :CITES: BR-65 from 5; BR-80 from 7; BR-80 from 8
 :USES: UL-1 from 1; UL-58 from 1; UL-59 from 1; UL-73 from 1; UL-74 from 1; UL-78 from 1; UL-52 from 2; UL-73 from 2; UL-74 from 2; UL-1 from 3; UL-73 from 3; UL-74 from 3; UL-1 from 4; UL-74 from 4; UL-78 from 4; UL-1 from 5; UL-68 from 5; UL-73 from 5; UL-74 from 5; UL-68 from 5a; UL-73 from 5a; UL-68 from 6; UL-74 from 6; UL-1 from 7; UL-50 from 7; UL-58 from 7; UL-59 from 7; UL-68 from 7; UL-73 from 7; UL-74 from 7; UL-78 from 7; UL-1 from 8; UL-50 from 8; UL-52 from 8; UL-58 from 8; UL-63 from 8; UL-73 from 8; UL-74 from 8; UL-78 from 8; UL-1 from 8a; UL-58 from 8a; UL-73 from 8a; UL-78 from 8a; UL-1 from 8a1; UL-63 from 8a1; UL-74 from 8a1; UL-1 from 8a2; UL-50 from 8a2; UL-74 from 8a2; UL-78 from 8a2; UL-1 from 8b; UL-49 from 8b; UL-50 from 8b; UL-63 from 8b; UL-1 from 8b1; UL-50 from 8b1; UL-74 from 8b1; UL-1 from 8c; UL-50 from 8c; UL-63 from 8c; UL-74 from 8c; UL-6; UL-74 from 8c1; UL-6 from 8c1; UL-50 from 8c1; UL-63 from 8c1; UL-1 from 8c1; UL-80 from 8c1; UL-73 from 8c1; UL-58 from 8c1
 :CALLS: ?uc-answer from 8c1
+:IDENTIFIER: UC-105
 :END:
 ** Primary actor
 Record keeper
@@ -119,6 +122,7 @@ Subfunction
 :CITES: ADR-99 §Context from 2; BR-61 from 3; ADR-99 §Context from 4; ADR-99 §Context from 5
 :USES: UL-6 from 1; UL-74 from 1; UL-49 from 2; UL-53 from 2; UL-74 from 2; UL-49 from 2a; UL-53 from 2a; UL-52 from 3; UL-74 from 3; UL-52 from 3a; UL-1 from 3a2; UL-6 from 3a2; UL-60 from 3a2; UL-1 from 3a2a; UL-6 from 3a2a; UL-1 from 4; UL-49 from 4; UL-74 from 4; UL-73 from 5; UL-74 from 5; UL-74 from 6; UL-1 from 6a; UL-52 from 6a; UL-58 from 6a; UL-73 from 6a; UL-73 from 6b; UL-1 from i1; UL-49 from i1; UL-68 from i1; UL-6 from i2; UL-1; UL-6; UL-50; UL-52; UL-56; UL-73; UL-78; UL-74 from 2a1; UL-6 from 2a1; UL-49 from 2a1; UL-74 from 3a1; UL-6 from 3a1; UL-1 from 3a1
 :CALLS: UC-96 from 3a2; ?uc-draft from 4; ?uc-find from 5; UC-101 from 6; ?uc-answer from 2a1; ?uc-answer from 3a1
+:IDENTIFIER: UC-106
 :END:
 ** Primary actor
 Record keeper
@@ -167,6 +171,7 @@ The proposal is made: the record proposed, with a successor proposed for each re
 :CITES: DD-39 §v1 from 1a1; BR-74 from 2; UI-31 from 2a1; ADR-99 §Context from 4
 :USES: UL-6 from 1; UL-52 from 1; UL-74 from 1; UL-6 from 1a; UL-1 from 1a1; UL-6 from 1a1; UL-74 from 1a1; UL-1 from 2; UL-52 from 2; UL-74 from 2; UL-1 from 2a; UL-52 from 2a; UL-1 from 2a1; UL-52 from 2a1; UL-74 from 2a1; UL-1 from 3; UL-74 from 3; UL-1 from 3a; UL-1 from 3a2; UL-6 from 3a2; UL-60 from 3a2; UL-73 from 4; UL-74 from 4; UL-74 from 5; UL-1 from 5a; UL-52 from 5a; UL-58 from 5a; UL-59 from 5a; UL-73 from 5a; UL-73 from 5b; UL-52 from i1; UL-68 from i1; UL-75 from i1; UL-6 from i2; UL-1; UL-6; UL-50; UL-52; UL-56; UL-73; UL-75; UL-78; UL-74 from 3a1; UL-6 from 3a1; UL-1 from 3a1
 :CALLS: UC-96 from 3a2; ?uc-find from 4; UC-101 from 5; ?uc-answer from 1a1; ?uc-answer from 3a1
+:IDENTIFIER: UC-107
 :END:
 ** Primary actor
 Record keeper
@@ -215,6 +220,7 @@ The proposal is made: the record's retirement proposed with its reason, with a s
 :CITES: IO-74 from 1; IO-75 from 1; IO-76 from 1; IO-82 from 1; IO-82 from 2b; BR-82 from 2c
 :USES: UL-1 from 1; UL-49 from 1; UL-74 from 1; UL-1 from 2; UL-49 from 2; UL-74 from 2; UL-1 from 2a; UL-15 from 2a; UL-1 from 2b; UL-1 from 2b1; UL-6 from 2b1; UL-74 from 2b1; UL-1 from 2c; UL-15 from 2c; UL-1 from var 2; UL-6 from var 2; UL-1 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6; UL-74 from 2a1; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a2; UL-1 from 2a2; UL-73 from 2a2; UL-74 from 2c1; UL-6 from 2c1; UL-1 from 2c1; UL-15 from 2c1
 :CALLS: ?uc-answer from 2a1; ?uc-answer from 2c1
+:IDENTIFIER: UC-108
 :END:
 ** Primary actor
 Record keeper
@@ -253,6 +259,7 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 :CITES: UI-37 from 2; ADR-105 §Decision from 5; BR-71 from 5a1; BR-74 from 5a1; BR-69 from 5b1; BR-73 from 5b1; BR-76 from 5b1; BR-79 from 5b1; BR-82 from 5b1; UI-34 from 5b1; BR-70 from 5c1; BR-76
 :USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-73 from 1a; UL-6 from 2; UL-68 from 2; UL-73 from 2; UL-74 from 2; UL-6 from 3; UL-6 from 3a; UL-73 from 3a; UL-6 from 3b; UL-73 from 3b; UL-6 from 3c; UL-73 from 3c; UL-52 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-69 from 5; UL-73 from 5; UL-1 from 5a; UL-52 from 5a; UL-59 from 5a; UL-73 from 5a; UL-6 from 5b1; UL-74 from 5b1; UL-6 from 5b2; UL-1 from 5c; UL-52 from 5c; UL-73 from 5c; UL-78 from 5c; UL-1 from 5c2; UL-6 from 5c2; UL-74 from 5c2; UL-78 from 5c2; UL-6 from 5c3; UL-73 from 5c3; UL-1 from 6; UL-52 from 6; UL-58 from 6; UL-59 from 6; UL-73 from 6; UL-74 from 6; UL-78 from 6; UL-1 from 6a; UL-52 from 6a; UL-58 from 6a; UL-59 from 6a; UL-73 from 6a; UL-78 from 6a; UL-6 from 7; UL-74 from 7; UL-52 from i1; UL-73 from i1; UL-1 from i2; UL-52 from i2; UL-1; UL-6; UL-52; UL-56; UL-58; UL-59; UL-69; UL-72; UL-73; UL-78; UL-74 from 4a1; UL-6 from 4a1; UL-73 from 4a1; UL-69 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-69 from 4a2a; UL-73 from 4a2a
 :CALLS: UC-97 from 3a; UC-91 from 3b; UC-94 from 4; UC-97 from 5b2; UC-97 from 5c3; ?uc-answer from 4a1; UC-97 from 4a2
+:IDENTIFIER: UC-109
 :END:
 ** Primary actor
 Record keeper
