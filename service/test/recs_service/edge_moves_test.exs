@@ -285,4 +285,11 @@ defmodule RecsService.EdgeMovesTest do
     edge = %{"to" => "UL-21", "rel" => "USES", "sections" => [], "from" => nil}
     assert {[%{"to" => "UL-13"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
   end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-32: A block is read whole, from its begin line to its end line
+  test "the names a text cites in double brackets, in either form, once each, and none inside a block" do
+    text = "A [[UL-36][quote]] and [[UC-84 §2b1]], [[UL-36]] again.\n#+begin_example\n[[UL-99][x]]\n#+end_example\n"
+    assert ["UL-36", "UC-84"] == EdgeMoves.names(text)
+  end
 end

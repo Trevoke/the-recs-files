@@ -8,6 +8,22 @@ defmodule RecsService.EdgeMoves do
   @cited ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
   @described ~r/^\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]$/u
 
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-32: A block is read whole, from its begin line to its end line
+  def names(text) do
+    ranges = blocks(text)
+
+    @cited
+    |> Regex.scan(text, return: :index)
+    |> Enum.reject(fn [{at, _} | _] -> in_ranges?(ranges, at) end)
+    |> Enum.map(fn
+      [_, {n, nl} | _] when n >= 0 -> binary_part(text, n, nl)
+      [_, _, _, {n, nl} | _] -> binary_part(text, n, nl)
+    end)
+    |> Enum.filter(&Regex.match?(~r/^(\?\S+|[A-Z]+-\d+)$/u, &1))
+    |> Enum.uniq()
+  end
+
   def rewrite(record, move, holders) do
     spans = part_spans(record)
     held = held_spans(spans, move, holders)

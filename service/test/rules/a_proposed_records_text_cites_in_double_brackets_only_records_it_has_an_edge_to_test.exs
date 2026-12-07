@@ -1,0 +1,79 @@
+# BR-59: A proposed record's text cites in double brackets only records it has an edge to
+defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecordsItHasAnEdgeToTest do
+  use RecsService.RelateCase, async: false
+
+  @rule "a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to"
+
+  setup %{conn: c}, do: seed_bounded_context(c)
+
+  defp revised(id, extra) do
+    Map.merge(
+      %{"id" => id, "kind" => hd(String.split(id, "-")), "title" => "Title of #{id}", "text" => "Text of #{id}"},
+      extra
+    )
+  end
+
+  defp quote!(w), do: standing!(w, term("?quote", %{"title" => "Quote"}))["?quote"]
+
+  # BR-59 §1: A proposed record's text cites in double brackets only records it has an edge to
+  test "the one where the term cited is one of the record's edges", %{writer: w} do
+    q = quote!(w)
+
+    assert {:ok, _} =
+             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n",
+                                          "cites" => [%{"to" => q, "rel" => "USES"}]}))
+  end
+
+  # BR-59 §2: A proposed record's text cites in double brackets only records it has an edge to
+  test "the one where the record holds no edge to the term its text cites", %{writer: w} do
+    q = quote!(w)
+
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "?expiry", "cited" => ^q}]}]} =
+             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n"}))
+  end
+
+  # BR-59 §3: A proposed record's text cites in double brackets only records it has an edge to
+  test "the one where the cited record is of the same proposal", %{writer: w} do
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "?expiry", "cited" => "?quote"}]}]} =
+             propose(w, [term("?quote", %{"title" => "Quote"}),
+                         term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[?quote][quote]] can be accepted.\n"})])
+  end
+
+  # BR-59 §4: A proposed record's text cites in double brackets only records it has an edge to
+  test "the one where a revision adds the citation", %{writer: w} do
+    q = quote!(w)
+    period = standing!(w, term("?period", %{"title" => "Loan period"}))["?period"]
+    uses = [%{"to" => "BC-99", "rel" => "BELONGS_TO"}, %{"to" => q, "rel" => "USES"}]
+
+    {:ok, %{proposal: ola, ids: %{"?expiry" => expiry}}} =
+      propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "A [[#{q}][quote]].\n", "cites" => [%{"to" => q, "rel" => "USES"}]}))
+
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => ^expiry, "cited" => ^period}]}]} =
+             revise(w, ola, %{"records" => [revised(expiry, %{"title" => "Expiry date", "text" => "A [[#{q}][quote]], within the [[#{period}][loan period]].\n", "cites" => uses})]})
+  end
+
+  # BR-59 §5: A proposed record's text cites in double brackets only records it has an edge to
+  test "the one where the citation is inside a block", %{writer: w} do
+    q = quote!(w)
+
+    assert {:ok, _} =
+             propose(w, draft("UI", "?screen", %{"title" => "The quote screen", "text" => "#+begin_example\nA [[#{q}][quote]].\n#+end_example\n"}))
+  end
+
+  # BR-59 §6: A proposed record's text cites in double brackets only records it has an edge to
+  test "the one where a standing record's text cites a record it has no edge to", %{writer: w, conn: c} do
+    %{"?renew" => renew, "?return" => return} = library!(w)
+    rows!(c, "MATCH (r:Record {id: $id})-[:HAS_PART]->(:Part)-[e:CITES]->(:Record {id: $renew}) DELETE e", %{"id" => return, "renew" => renew})
+
+    assert {:ok, _} =
+             propose(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "3. Ola pays, as [[#{return}]] says.\n",
+                                               "parts" => [%{"kind" => "Step", "key" => "3", "text" => "Ola pays, as [[#{return}]] says."}],
+                                               "cites" => [%{"to" => return, "from" => "3"}]}))
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "the one where the text links a knowledge base heading and holds no edge for it", %{writer: w} do
+    assert {:ok, _} =
+             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "Read [[file:docs/knowledge-base/evans-ubiquitous-language.org::*Citation][the heading]].\n"}))
+  end
+end

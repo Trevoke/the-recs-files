@@ -1,6 +1,6 @@
 defmodule RecsService.Proposals do
   alias RecsService.Proposals.Moves
-  alias RecsService.{Handles, RecordWrites, Relate, Sequence}
+  alias RecsService.{EdgeMoves, Handles, RecordWrites, Relate, Sequence}
 
   # ADR-78 §Decision: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   def write(tx, %{op: :propose} = c, version) do
@@ -250,6 +250,7 @@ defmodule RecsService.Proposals do
       "supersedes" => supersedes,
       "retires" => retires,
       "status" => [],
+      "brackets" => for(r <- written, name <- EdgeMoves.names(r["text"] || ""), do: %{"record" => r["id"], "cited" => name}),
       "references" =>
         [%{"record" => proposal, "referenced" => proposal}] ++
           Enum.map(cites, &%{"record" => &1["from"], "referenced" => &1["to"]}) ++
