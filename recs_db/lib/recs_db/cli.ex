@@ -432,7 +432,7 @@ defmodule RecsDb.CLI do
   end
 
   defp titled(k, v, row, titles) when is_binary(v) and is_map_key(titles, v) do
-    section = if k == "record" and row["part"], do: " §#{row["part"]}", else: ""
+    section = if k == "record" and row["section"], do: " §#{row["section"]}", else: ""
     "#{v}#{section}: #{titles[v]}"
   end
 

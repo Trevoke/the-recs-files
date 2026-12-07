@@ -29,7 +29,7 @@ defmodule RecsService.HandlesTest do
       "handle" => "?r", "id" => nil, "kind" => "BR", "title" => "Uses ?t", "text" => "See [[?t]], not ?t.",
       "fields" => %{"used_by" => "[[?t §2]]", "list" => ["[[?t]]"]},
       "sections" => [%{"kind" => "Example", "key" => "1", "text" => "[[?t]] here", "order" => 0, "stakeholder" => nil}],
-      "cites" => [%{"from" => nil, "to" => "?t", "part" => nil, "rel" => "USES", "sections" => []}],
+      "cites" => [%{"from" => nil, "to" => "?t", "section" => nil, "rel" => "USES", "sections" => []}],
       "supersedes" => ["?t", "BR-1"]
     }
 
@@ -45,7 +45,7 @@ defmodule RecsService.HandlesTest do
 
   test "a record named by its identifier keeps it" do
     record = %{"handle" => nil, "id" => "UL-3", "title" => "t", "text" => "[[?n]]", "fields" => %{}, "sections" => [],
-               "cites" => [%{"from" => "UL-3", "to" => "?n", "part" => nil, "rel" => "CITES", "sections" => []}],
+               "cites" => [%{"from" => "UL-3", "to" => "?n", "section" => nil, "rel" => "CITES", "sections" => []}],
                "supersedes" => []}
 
     bound = Handles.bind(record, %{"?n" => "UL-4"})

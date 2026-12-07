@@ -341,7 +341,7 @@ defmodule RecsService.Change do
     %{
       "from" => from,
       "to" => cite["to"],
-      "part" => cite["from"],
+      "section" => cite["from"],
       "rel" => Map.get(cite, "rel", "CITES"),
       "sections" => Map.get(cite, "sections", [])
     }

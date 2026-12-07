@@ -114,8 +114,8 @@ defmodule RecsService.RecordWrites do
         UNWIND $cites AS c
         MATCH (r:Record {id: c.from})
         MATCH (t:Record {id: c.to})
-        OPTIONAL MATCH (r)-[:HAS_PART]->(fp:Part {key: c.part})
-        WITH r, t, c, CASE WHEN c.part IS NULL THEN r ELSE fp END AS source
+        OPTIONAL MATCH (r)-[:HAS_PART]->(fp:Part {key: c.section})
+        WITH r, t, c, CASE WHEN c.section IS NULL THEN r ELSE fp END AS source
         WHERE source IS NOT NULL
         CREATE (source)-[:#{rel} {sections: c.sections}]->(t)
         """,

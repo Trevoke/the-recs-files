@@ -316,9 +316,9 @@ defmodule RecsDb.CLITest do
     path = copy("move-proposal")
     ex5 = {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
     refused = %{"refused" => [%{"rule" => "a_proposals_records_rest_only_on_standing_records_and_on_one_another",
-                                "rows" => [%{"record" => "?renew", "part" => "5", "rel" => "CITES", "cited" => "EX-12"}]}]}
+                                "rows" => [%{"record" => "?renew", "section" => "5", "rel" => "CITES", "cited" => "EX-12"}]}]}
     {1, out} = CLI.run(["propose", path], fake([ex5, {{:post, "/changes"}, {409, refused}}]))
-    assert out =~ "    cited: EX-12, part: 5, record: ?renew §5: Renew a loan, rel: CITES\n      #{path}:4\n"
+    assert out =~ "    cited: EX-12, record: ?renew §5: Renew a loan, rel: CITES, section: 5\n      #{path}:4\n"
   end
 
   # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves

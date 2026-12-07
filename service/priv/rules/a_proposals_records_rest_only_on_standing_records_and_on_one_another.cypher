@@ -33,6 +33,6 @@ CALL (t) {
   OPTIONAL MATCH (q:Proposal)-[:PROPOSES]->(t)
   RETURN q.id AS proposal LIMIT 1
 }
-RETURN r.id AS record, CASE WHEN src:Part THEN src.key ELSE null END AS part, type(e) AS rel,
+RETURN r.id AS record, CASE WHEN src:Part THEN src.key ELSE null END AS section, type(e) AS rel,
        t.id AS cited, status, toString(at) AS version, reason, successors, proposal
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), part, split(cited, '-')[0], toInteger(split(cited, '-')[1])
+ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), section, split(cited, '-')[0], toInteger(split(cited, '-')[1])

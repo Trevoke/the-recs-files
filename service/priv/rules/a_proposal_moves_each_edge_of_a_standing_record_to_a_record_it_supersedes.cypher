@@ -26,6 +26,6 @@ CALL (old) {
   WITH n ORDER BY split(n.id, '-')[0], toInteger(split(n.id, '-')[1])
   RETURN [s IN collect(n.id) WHERE s IS NOT NULL] AS successors
 }
-RETURN r.id AS record, CASE WHEN src:Part THEN src.key ELSE null END AS part, type(e) AS rel,
+RETURN r.id AS record, CASE WHEN src:Part THEN src.key ELSE null END AS section, type(e) AS rel,
        old.id AS superseded, e.sections AS sections, successors
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), part, split(superseded, '-')[0], toInteger(split(superseded, '-')[1])
+ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), section, split(superseded, '-')[0], toInteger(split(superseded, '-')[1])

@@ -23,7 +23,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
     {:ok, %{proposal: ola}} = propose(w, renew_successor())
 
     assert {:refused,
-            [%{rule: @rule, rows: [%{"record" => "UC-2", "part" => "2", "rel" => "CITES", "superseded" => "UC-1", "sections" => ["4"], "successors" => ["UC-3"]}]}]} =
+            [%{rule: @rule, rows: [%{"record" => "UC-2", "section" => "2", "rel" => "CITES", "superseded" => "UC-1", "sections" => ["4"], "successors" => ["UC-3"]}]}]} =
              agree(w, ola)
 
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UC-1")
@@ -39,7 +39,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
                                           "cites" => [%{"to" => "UC-1", "from" => "3"}]}), title: "Mara's")
 
     assert {:refused,
-            [%{rule: @rule, rows: [%{"record" => "UC-4", "part" => "3", "rel" => "CITES", "superseded" => "UC-1", "sections" => [], "successors" => ["UC-3"]}]}]} =
+            [%{rule: @rule, rows: [%{"record" => "UC-4", "section" => "3", "rel" => "CITES", "superseded" => "UC-1", "sections" => [], "successors" => ["UC-3"]}]}]} =
              agree(w, ola)
   end
 

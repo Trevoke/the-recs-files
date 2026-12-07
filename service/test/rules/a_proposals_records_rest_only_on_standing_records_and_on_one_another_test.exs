@@ -18,13 +18,13 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
 
   test "the one where the cited record is in another proposal", %{writer: w} do
     {:ok, _} = propose(w, draft("BR", "?quote"), title: "Ola's")
-    assert [%{"record" => "?uc", "part" => "3", "cited" => "BR-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
+    assert [%{"record" => "?uc", "section" => "3", "cited" => "BR-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
              rule_rows_of(propose(w, uc_citing("BR-1")))
   end
 
   test "the one where the called use case is in another proposal", %{writer: w} do
     {:ok, _} = propose(w, draft("UC", "?pay"), title: "Ola's")
-    assert [%{"record" => "?uc", "part" => "3", "rel" => "CALLS", "cited" => "UC-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
+    assert [%{"record" => "?uc", "section" => "3", "rel" => "CALLS", "cited" => "UC-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
              rule_rows_of(propose(w, uc_citing("UC-1", "CALLS")))
   end
 
@@ -38,14 +38,14 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
     _ = standing!(w, draft("BR", "?standing"))
     {:ok, %{proposal: mara}} = propose(w, uc_citing("BR-1"))
     _ = standing!(w, draft("BR", "?accepted", %{"supersedes" => ["BR-1"]}))
-    assert [%{"record" => "UC-1", "part" => "3", "cited" => "BR-1", "successors" => ["BR-2"]}] = rule_rows_of(agree(w, mara))
+    assert [%{"record" => "UC-1", "section" => "3", "cited" => "BR-1", "successors" => ["BR-2"]}] = rule_rows_of(agree(w, mara))
   end
 
   test "the one where a term Mara's use case uses is superseded first", %{writer: w} do
     _ = standing!(w, term("?proposal"))
     {:ok, %{proposal: mara}} = propose(w, uc_citing("UL-1", "USES", "2"))
     _ = standing!(w, term("?successor", %{"supersedes" => ["UL-1"]}))
-    assert [%{"part" => "2", "rel" => "USES", "cited" => "UL-1", "successors" => ["UL-2"]}] = rule_rows_of(agree(w, mara))
+    assert [%{"section" => "2", "rel" => "USES", "cited" => "UL-1", "successors" => ["UL-2"]}] = rule_rows_of(agree(w, mara))
   end
 
   test "the one where the cited record is retired first", %{writer: w} do
