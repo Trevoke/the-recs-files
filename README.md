@@ -58,6 +58,8 @@ cd recs_db
 
 The records live in a Relate store, by default `~/.local/share/recs/store`
 (`RECS_STORE` overrides it). They are no longer org files under `docs/`.
+The store is a directory store, not a single `.rl` file, and it sits
+outside the repository.
 
 - `service/` is the records service, in Elixir. It supervises `relate serve`
   from `.relate/bin/relate` as the one writer of the store, holds the write
