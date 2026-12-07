@@ -59,6 +59,7 @@ w('')
 NAMES = {'4': 'unsaid-terms.md, REWORD and BRACKET AS IS', '4, 6': 'unsaid-terms.md, and the system for the recs files',
          '4, 9': 'unsaid-terms.md, and the term for its synonym', '5': 'UI-15 says the proposal', '6': 'a use case\'s steps say "the system"',
          '9': 'a record says "category", never "kind"', '10': 'a record says "section", never "part"',
+         '10c': 'the JSON members say "sections" and "section" (2026-12-07)',
          '6b': 'every other record says "the system" for the recs files (2026-12-07)',
          '10b': 'the Lean field, the grammar\'s rule and the sections left say "section" (2026-12-07)'}
 for k, v in sorted(byr.items()):
@@ -135,7 +136,6 @@ w('')
 w('## Questions')
 w('')
 for q in [
-    '`IO-67` and `IO-60` say "parts" for a member of the JSON the service reads ("fields and parts", `"parts": [...]`, `"part": "3"`): the member\'s name is the wire form, so it is left as it is. Rename the member to "sections" too?',
     '`ADR-83 §Context` names the past term "Recs files" among those the migration moved to Record management; left as it is, since it names the term rather than the system.',
     '`IO-53`\'s example keeps "The recs files" as its Scope, as a use case\'s Scope does.',
 ]:

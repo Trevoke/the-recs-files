@@ -110,6 +110,11 @@ REWORDS = [
     R('IO-70', '10b', 'part-key     = 1*VCHAR', 'section-key  = 1*VCHAR'),
     R('IO-70', '10b', 'has no fields and no parts.', 'has no fields and no sections.', force='UL-26'),
     R('IO-67', '10b', "the key of the record's own part that holds the edge", "the key of the record's own section the edge goes from", force='UL-26'),
+    # 2026-12-07: the JSON member says "sections" and "section"
+    R('IO-67', '10c', '"parts": [', '"sections": [', n=3),
+    R('IO-67', '10c', '- fields and parts:', '- fields and sections:'),
+    R('IO-67', '10c', 'The rest of its text, fields and parts is left out here.', 'The rest of its text, fields and sections is left out here.'),
+    R('IO-60', '10c', '"part": "3"', '"section": "3"'),
     # 2026-12-07: every other record says "the system" for the recs files
     R('ADR-8', '6b', 'keep the recs files in a repository of their own', 'keep the system in a repository of its own'),
     R('ADR-47', '6b', 'The recs files have kept this graph', 'The system has kept this graph'),

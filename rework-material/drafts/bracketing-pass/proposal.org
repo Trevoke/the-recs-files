@@ -2309,7 +2309,7 @@ The proposal would [[?ul-20][retire]] EX-4, which another change retired under t
 Example, refused, naming a record of the proposal:
 
     {"refused": [{"rule": "a_proposals_records_rest_only_on_standing_records_and_on_one_another",
-                  "rows": [{"record": "?renew", "part": "3", "rel": "CITES", "cited": "EX-12", "status": "Superseded", "version": "2026-11-30T09:12:00.000000000Z", "reason": null, "successors": ["EX-15"], "proposal": null}]}]}
+                  "rows": [{"record": "?renew", "section": "3", "rel": "CITES", "cited": "EX-12", "status": "Superseded", "version": "2026-11-30T09:12:00.000000000Z", "reason": null, "successors": ["EX-15"], "proposal": null}]}]}
 
 The use case drafted as ?renew would [[?ul-48][cite]], at its step 3, EX-12, which another change [[?ul-19][superseded]] by EX-15 under that version; the row names the use case by its handle, and recs-db points at its heading in the proposal file, as [[?io-66]] gives; nothing was written.
 
@@ -2534,7 +2534,7 @@ Format: JSON (RFC 8259): one object, the body of recs-db's POST to the service's
 
     record     = {"handle": handle, "kind": prefix, "title": string, "text": string,
                   "fields": {name: string or [string, ...], ...},
-                  "parts": [{"kind": string, "key": string, "text": string, "stakeholder": string}, ...],
+                  "sections": [{"kind": string, "key": string, "text": string, "stakeholder": string}, ...],
                   "cites": [{"to": handle or identifier, "rel": rel, "sections": [string, ...], "from": string}, ...],
                   "supersedes": [identifier, ...]}
     retirement = {"id": identifier, "reason": string}
@@ -2557,7 +2557,7 @@ Each member of a record:
 - handle, kind, title, text: the record's handle, its category's prefix, its title, and its text, in org, each handle in it written as above. None has a default.
 - cites: each of the record's edges, [[?dd-29]], but a supersession: to, the record the edge names; rel, the edge's kind, absent CITES; sections, each section the edge means, without its §, absent none, for the whole record; from, the key of the record's own section the edge goes from, absent, the whole record. A BELONGS_TO edge has no sections and no from. Absent, the record has no such edge.
 - [[?ul-19][supersedes]]: the identifier each supersession edge names. Absent, none.
-- fields and parts: what recs-db reads out of the text by the record's category, as [[?io-70]] gives; a section with its kind (Interest, Step, Extension, Variation, Example, Section or Violation), its key, its text, and an interest's stakeholder. They are no part of the proposal: the text holds them. Absent, none.
+- fields and sections: what recs-db reads out of the text by the record's category, as [[?io-70]] gives; a section with its kind (Interest, Step, Extension, Variation, Example, Section or Violation), its key, its text, and an interest's stakeholder. They are no part of the proposal: the text holds them. Absent, none.
 
 recs-db writes the records, retirements and moves in the order the proposal file holds them, and no member that is not listed here. Where it sends a retirement alone, from its retire command, source is the identifier of the record it retires.
 
@@ -2568,7 +2568,7 @@ Example, the proposal of [[?io-66]]'s example, as recs-db sends it:
     {"op": "propose", "title": "Define a quote", "source": "?quote",
      "records": [{"handle": "?quote", "kind": "UL", "title": "Quote",
                   "text": "The price offered for a set of line items, valid until its expiry date.\n",
-                  "fields": {}, "parts": [],
+                  "fields": {}, "sections": [],
                   "cites": [{"to": "EX-2", "rel": "BELONGS_TO"}],
                   "supersedes": []}],
      "retires": [{"id": "EX-4", "reason": "Job notifications are sent by email,\nand no broker carries them.\n"}],
@@ -2582,14 +2582,14 @@ Example, a successor whose step cites two examples:
      "records": [{"handle": "?renew", "kind": "UC", "title": "Renew a loan",
                   "text": "** Primary actor\nBorrower\n...",
                   "fields": {"actor": "Borrower", ...},
-                  "parts": [..., {"kind": "Step", "key": "3a1", "text": "The library refuses the renewal."}],
+                  "sections": [..., {"kind": "Step", "key": "3a1", "text": "The library refuses the renewal."}],
                   "cites": [{"to": "EX-12", "sections": ["1", "3"], "from": "3a1"},
                             {"to": "EX-7", "rel": "USES"}],
                   "supersedes": ["EX-3"]}],
      "moves": [{"record": "EX-5", "edge": {"to": "EX-3", "sections": ["4"], "from": "2"},
                 "successor": "?renew", "sections": ["5"]}]}
 
-?renew supersedes EX-3; its step 3a1 cites examples 1 and 3 of EX-12, the first edge's rel being CITES by default, and the use case as a whole uses EX-7. The edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. With no retires and no dry_run, it retires nothing and the service writes it. The rest of its text, fields and parts is left out here.
+?renew supersedes EX-3; its step 3a1 cites examples 1 and 3 of EX-12, the first edge's rel being CITES by default, and the use case as a whole uses EX-7. The edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. With no retires and no dry_run, it retires nothing and the service writes it. The rest of its text, fields and sections is left out here.
 
 Example, refused:
 

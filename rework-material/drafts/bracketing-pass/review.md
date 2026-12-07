@@ -14,7 +14,7 @@ Draft of 2026-12-07, revised with the record keeper's rulings of 2026-12-06 and 
 - Held uses edges counted, with no bracket of their own (ruling 2, 3): 31 by a call's bracket, 2 by a field.
 - Uses edges added: 365 — 226 for a noun, 81 for a verb (ruling 7), 58 for a field (ruling 3, no bracket); and 5 for a rewording's term.
 - Edges dropped: 29 (17 to `UL-31`, 12 by unsaid-terms.md). Edges moved to another term: 6.
-- Rewordings beyond adding brackets: 108 (ruling 10: 17, ruling 10b: 8, ruling 4: 10, ruling 4, 6: 1, ruling 4, 9: 2, ruling 5: 3, ruling 6: 11, ruling 6b: 52, ruling 9: 4).
+- Rewordings beyond adding brackets: 114 (ruling 10: 17, ruling 10b: 8, ruling 10c: 6, ruling 4: 10, ruling 4, 6: 1, ruling 4, 9: 2, ruling 5: 3, ruling 6: 11, ruling 6b: 52, ruling 9: 4).
 - Doubtful uses, not added: 69 (11 of them for BR-28 or ruling 8). Held edges not found: 0.
 - Moves of edges of standing records outside the proposal: `F-19: The agent cites a record`: ADR-85 from 2 to ?adr-85.
 
@@ -204,6 +204,39 @@ Then the system proposes it
 ```
 - - text: the record in its category's form, each citation in it one of its edges, written as [[IO-68]] gives it. A use case's fields and sections are read from it as [[IO-53]] gives, a business rule's sections as [[IO-50]] gives, an architectural decision's as [[IO-51]] gives, a data description's as [[IO-69]] gives; a record of any other category has no fields and no parts. It has no default.
 + - text: the record in its category's form, each citation in it one of its edges, written as [[IO-68]] gives it. A use case's fields and sections are read from it as [[IO-53]] gives, a business rule's sections as [[IO-50]] gives, an architectural decision's as [[IO-51]] gives, a data description's as [[IO-69]] gives; a record of any other category has no fields and no sections. It has no default.
+```
+
+### Ruling 10c: the JSON members say "sections" and "section" (2026-12-07) (6)
+
+`IO-60: The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle`
+```
+- "rows": [{"record": "?renew", "part": "3", "rel": "CITES", "cited": "EX-12", "status": "Superseded", "version": "2026-11-30T09:12:00.000000000Z", "reason": null, "successors": ["EX-15"], "proposal": null}]}]}
++ "rows": [{"record": "?renew", "section": "3", "rel": "CITES", "cited": "EX-12", "status": "Superseded", "version": "2026-11-30T09:12:00.000000000Z", "reason": null, "successors": ["EX-15"], "proposal": null}]}]}
+```
+`IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves`
+```
+- "parts": [..., {"kind": "Step", "key": "3a1", "text": "The library refuses the renewal."}],
++ "sections": [..., {"kind": "Step", "key": "3a1", "text": "The library refuses the renewal."}],
+```
+`IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves`
+```
+- "fields": {}, "parts": [],
++ "fields": {}, "sections": [],
+```
+`IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves`
+```
+- "parts": [{"kind": string, "key": string, "text": string, "stakeholder": string}, ...],
++ "sections": [{"kind": string, "key": string, "text": string, "stakeholder": string}, ...],
+```
+`IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves`
+```
+- - fields and parts: what recs-db reads out of the text by the record's category, as [[IO-70]] gives; a section with its kind (Interest, Step, Extension, Variation, Example, Section or Violation), its key, its text, and an interest's stakeholder. They are no part of the proposal: the text holds them. Absent, none.
++ - fields and sections: what recs-db reads out of the text by the record's category, as [[IO-70]] gives; a section with its kind (Interest, Step, Extension, Variation, Example, Section or Violation), its key, its text, and an interest's stakeholder. They are no part of the proposal: the text holds them. Absent, none.
+```
+`IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves`
+```
+- ?renew supersedes EX-3; its step 3a1 cites examples 1 and 3 of EX-12, the first edge's rel being CITES by default, and the use case as a whole uses EX-7. The edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. With no retires and no dry_run, it retires nothing and the service writes it. The rest of its text, fields and parts is left out here.
++ ?renew supersedes EX-3; its step 3a1 cites examples 1 and 3 of EX-12, the first edge's rel being CITES by default, and the use case as a whole uses EX-7. The edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. With no retires and no dry_run, it retires nothing and the service writes it. The rest of its text, fields and sections is left out here.
 ```
 
 ### Ruling 4: unsaid-terms.md, REWORD and BRACKET AS IS (10)
@@ -1202,7 +1235,6 @@ No edge is added for these; each is listed rather than left out silently.
 
 ## Questions
 
-- `IO-67` and `IO-60` say "parts" for a member of the JSON the service reads ("fields and parts", `"parts": [...]`, `"part": "3"`): the member's name is the wire form, so it is left as it is. Rename the member to "sections" too?
 - `ADR-83 §Context` names the past term "Recs files" among those the migration moved to Record management; left as it is, since it names the term rather than the system.
 - `IO-53`'s example keeps "The recs files" as its Scope, as a use case's Scope does.
 
