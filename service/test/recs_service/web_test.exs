@@ -73,7 +73,7 @@ defmodule RecsService.WebTest do
   test "named reads answer by path", ctx do
     standing!(ctx.writer, term("?term", %{"title" => "Term"}))
 
-    standing!(ctx.writer, draft("BR", "?rule", %{"cites" => [%{"to" => "UL-1", "rel" => "USES"}]}))
+    standing!(ctx.writer, draft("BR", "?rule", %{"text" => "A [[UL-1][word]].", "cites" => [%{"to" => "UL-1", "rel" => "USES"}]}))
 
     assert {200, [%{"from" => "BR-1"}]} =
              call(ctx, :get, "/records/UL-1/uses")

@@ -323,14 +323,14 @@ defmodule RecsService.EdgeMovesTest do
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-72: A block is read whole, from its begin line to its end line
-  test "the names a text cites in double brackets, in either form, once each, and none inside a block" do
+  test "brackets gives the record each double bracket outside a block names, in either form, the first time it is named" do
     text = "A [[UL-36][quote]] and [[UC-84 §2b1]], [[UL-36]] again.\n#+begin_example\n[[UL-99][x]]\n#+end_example\n"
     record = %{"id" => "X-1", "text" => text, "sections" => []}
     assert ["UL-36", "UC-84"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()
   end
 
   # IO-71: A record is named in a file by its handle or its identifier
-  test "the names read are IO-13's handles and both forms of identifier, and no other" do
+  test "brackets gives the record a bracket names by IO-13's handle or by either form of identifier, and no other" do
     text = "[[?expiry]] [[EX-20261203-tjhx]] [[ex-5]] [[?Expiry]] [[EXAMPL-5]] [[EX-20261203-TJHX]] [[EX-12]]\n"
     record = %{"id" => "X-1", "text" => text, "sections" => []}
     assert ["?expiry", "EX-20261203-tjhx", "EX-12"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()

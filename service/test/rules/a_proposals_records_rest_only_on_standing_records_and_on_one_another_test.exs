@@ -7,9 +7,11 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
 
   defp rule_rows_of(result), do: Enum.find(elem(result, 1), &(&1.rule == @rule)).rows
 
-  defp uc_citing(id, rel \\ "CITES", key \\ "3"),
-    do: draft("UC", "?uc", %{"sections" => [%{"kind" => "Step", "key" => key, "text" => "x"}],
-                              "cites" => [%{"to" => id, "from" => key, "rel" => rel}]})
+  defp uc_citing(id, rel \\ "CITES", key \\ "3") do
+    step = if rel == "CITES", do: "x", else: "The [[#{id}][record]] is named."
+    draft("UC", "?uc", %{"text" => "#{key}. #{step}\n", "sections" => [%{"kind" => "Step", "key" => key, "text" => step}],
+                         "cites" => [%{"to" => id, "from" => key, "rel" => rel}]})
+  end
 
   test "the one where the cited record stands", %{writer: w} do
     _ = standing!(w, draft("BR", "?standing"))

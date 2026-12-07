@@ -31,15 +31,15 @@ defmodule RecsService.ProposalsTest do
       propose(w, [
         term("?term"),
         draft("BR", "?rule", %{
-          "text" => "Rule: [[?term]] is used.",
-          "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where [[?term]] is used"}],
+          "text" => "Rule: [[?term][term]] is used.",
+          "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where [[?term][term]] is used"}],
           "cites" => [%{"to" => "?term", "rel" => "USES"}]
         })
       ])
 
     assert {:ok, shown} = Reads.show(c, "BR-1")
-    assert shown.record["text"] == "Rule: [[UL-1]] is used."
-    assert [%{"text" => "The one where [[UL-1]] is used"}] = shown.sections
+    assert shown.record["text"] == "Rule: [[UL-1][term]] is used."
+    assert [%{"text" => "The one where [[UL-1][term]] is used"}] = shown.sections
     assert [%{"to" => "UL-1", "rel" => "USES"}] = shown.cites
   end
 
@@ -180,7 +180,7 @@ defmodule RecsService.ProposalsTest do
 
   test "an agreement answers each use case that calls what it superseded", %{writer: w} do
     _ = standing!(w, draft("UC", "?old"))
-    {:ok, %{proposal: p}} = propose(w, [draft("UC", "?caller", %{"sections" => [%{"kind" => "Step", "key" => "2", "text" => "x"}], "cites" => [%{"to" => "UC-1", "from" => "2", "rel" => "CALLS"}]}), draft("UC", "?new", %{"supersedes" => ["UC-1"]})])
+    {:ok, %{proposal: p}} = propose(w, [draft("UC", "?caller", %{"text" => "2. Ola [[UC-1][agrees]].\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => "Ola [[UC-1][agrees]]."}], "cites" => [%{"to" => "UC-1", "from" => "2", "rel" => "CALLS"}]}), draft("UC", "?new", %{"supersedes" => ["UC-1"]})])
 
     assert {:ok, %{attention: [%{"id" => "UC-1", "status" => "Superseded", "records" => [%{"id" => "UC-2", "section" => "2", "rel" => "CALLS"}]}]}} =
              agree(w, p)
@@ -229,5 +229,13 @@ defmodule RecsService.ProposalsTest do
     {:ok, %{proposal: p}} = propose(w, [draft("BR", "?new", %{"supersedes" => ["BR-2", "BR-1"]}), draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1"}, %{"to" => "BR-2"}]})])
 
     assert {:ok, %{attention: [%{"id" => "BR-1"}, %{"id" => "BR-2"}]}} = agree(w, p)
+  end
+
+  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  test "a field that is empty, whatever its empty form, is not given to the rules", %{} do
+    record = %{"id" => "UC-1", "fields" => %{"actor" => "Borrower", "a" => "", "b" => [], "c" => nil, "d" => %{}}, "cites" => [], "supersedes" => [], "text" => "", "sections" => []}
+
+    assert [%{"record" => "UC-1", "field" => "actor"}] =
+             RecsService.Proposals.params("TRF-1", "propose", [record], [], [], [])["fields"]
   end
 end

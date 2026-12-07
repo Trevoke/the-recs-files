@@ -252,7 +252,7 @@ defmodule RecsService.Proposals do
       "status" => [],
       "brackets" => Enum.flat_map(written, &EdgeMoves.brackets/1),
       "fields" =>
-        for(r <- written, {name, value} <- r["fields"] || %{}, value not in ["", []],
+        for(r <- written, {name, value} <- r["fields"] || %{}, value not in ["", [], nil, %{}],
             do: %{"record" => r["id"], "field" => name}),
       "references" =>
         [%{"record" => proposal, "referenced" => proposal}] ++

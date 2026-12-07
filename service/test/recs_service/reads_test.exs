@@ -23,6 +23,7 @@ defmodule RecsService.ReadsTest do
         w,
         draft("BR", "?rule", %{
           "title" => "A term is defined once",
+          "text" => "Text of ?rule, about a [[UL-1][term]].",
           "sections" => [
             %{"kind" => "Example", "key" => "1", "text" => "The one where the word is taken"}
           ],
@@ -207,7 +208,7 @@ defmodule RecsService.ReadsTest do
 
     test "a use of a superseded term with a standing successor is stale", %{writer: w, conn: c} do
       standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]})])
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})])
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES", "status" => "Superseded"}] =
                Reads.check_citations(c)
@@ -215,7 +216,7 @@ defmodule RecsService.ReadsTest do
 
     test "a use of a term superseded twice is stale", %{writer: w, conn: c} do
       standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]})])
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})])
       standing!(w, term("?t3", %{"supersedes" => [@t2]}))
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
@@ -223,7 +224,7 @@ defmodule RecsService.ReadsTest do
 
     test "a use of a term whose successor is retired is stale", %{writer: w, conn: c} do
       standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]})])
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})])
 
       :ok = retire!(w, @t2, "no longer needed")
 

@@ -191,6 +191,7 @@ defmodule RecsService.WriterTest do
       propose(
         w,
         draft("UC", "?new", %{
+          "text" => "Ola [[UC-1][renames]] the [[UL-1][term]]; see [[DD-1]].",
           "cites" => [
             %{"to" => "UL-1", "rel" => "USES"},
             %{"to" => "UC-1", "rel" => "CALLS"},
