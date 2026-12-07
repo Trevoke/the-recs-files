@@ -85,6 +85,9 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - Any text an LLM produces for the user, recs-db output included, names a record by its title or record name, never by its identifier alone.
 
 ** Framing a question
+- A question is framed by narrowing the context, layer by layer, down to the layer the question is about and no further: the vision; then, if the question is below it, the use case and its step, saying what in the vision makes it a question; then the bounded context and its terms (what the words mean); then the business rule; then, as far as it matters, the I/O, UI and data description records. A question about the vision stops at the vision (record keeper, 2026-12-07).
+- The heart of the question is the business rule: the agent says which rule it takes the situation to be about, how it understands the rule to apply, and where it is unsure. The frame is the agent's best understanding, not a given: each layer is stated so the record keeper can refute it (wrong use case, wrong rule, the example makes no sense) or answer and complete it directly (record keeper, 2026-12-07).
+- The example is presented as example mapping, as the illustration of the rule in the situation; how it is presented is a UI matter (the reply and the question card), not an I/O record, which holds a schema. In the UW-9 draft: option (a), F-27 The agent writes an example retires naming the question card; a business rule's own examples stay as IO-74 has them (record keeper, 2026-12-07, over a successor of IO-74 and over a new I/O record for an example's form).
 - [ ] The framing example is a complete Wynne-style card, replacing numbered steps: "The one where…", a =Rule:= line, Given/And, When, Then/And.
 - [ ] An undecided outcome is written as labelled options =(a) … | (b) …=, not a bare =?= line.
 - [ ] A choice between options puts the options in the Given and plays out the Then under each.
