@@ -1,12 +1,12 @@
-#+TITLE: Cite each term where a sentence uses it, with the word the sentence says
+#+TITLE: Cite each term a sentence uses and each use case a step calls, with the words the sentence says
 #+SOURCE_RECORD: ?adr-61
 
-* ?adr-61 A record's text cites each of its edges without the record name of the record it names, and a term with the word its sentence says
+* ?adr-61 A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-61
 :CITES: ADR-85 §Consequences from Consequences
-:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-7 from Consequences; UL-9 from Consequences; UL-9 from Context; UL-9 from Decision; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; UL-25 from Consequences; UL-25 from Decision; UL-26 from Decision; UL-27 from Consequences; UL-27 from Context; UL-27 from Decision; UL-29 from Consequences; UL-29 from Context; UL-29 from Decision; UL-35 from Consequences; UL-40 from Consequences; UL-46 from Consequences; UL-46 from Context; UL-46 from Decision
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-7 from Consequences; ?ul-9 from Consequences; ?ul-9 from Context; ?ul-9 from Decision; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; UL-25 from Consequences; UL-25 from Decision; UL-26 from Decision; UL-27 from Consequences; UL-27 from Context; UL-27 from Decision; UL-29 from Consequences; UL-29 from Context; UL-29 from Decision; UL-35 from Consequences; UL-40 from Consequences; UL-46 from Consequences; UL-46 from Context; UL-46 from Decision
 :END:
 ** Context
 A record refers to other records in its text: a use case's step to the
@@ -19,70 +19,119 @@ text in double brackets ends where its brackets close, and a link may carry
 a description after its target.
 
 A record's sentences also use terms, each use one of its uses edges, and a
-sentence says a term in whatever form it needs: lend, lent, a loan. Held as
-an edge alone, a use names no sentence that makes it, and a sentence that
-still says a renamed term's old word reads as if it said the new one.
+sentence says a term in whatever form it needs: lend, lent, a loan. A use
+case's step calls another use case in a phrase of its own: validates the
+proposal against the standing records. Held as an edge alone, a use names
+no sentence that makes it, and a sentence that still says a renamed term's
+old word reads as if it said the new one; a call marked by underlining the
+step's phrase names no use case in the text.
 
 The text could hold each citation's record name as it was written; or it
 could hold each edge without a record name, the record name filled in from
 the record the edge names wherever the text is shown. A term's uses could be
-held as edges alone; or each could be cited where its sentence uses it, with
-the word the sentence says.
+held as edges alone, and a call marked by an underlined phrase; or each
+could be cited where its sentence uses the term or calls the use case, with
+the words the sentence says.
 ** Decision
 We will write each edge in a record's text, where the text cites it, in
 double brackets, with the identifier of the record it names and the sections
 it means, and no title, and recs-db will fill in the record name of that
 record wherever it shows the text. We will write each uses edge where a
-sentence uses the term, in double brackets, with the term's identifier and,
-as its description, the word as the sentence says it, and recs-db will show
-that word. A record that uses a term has a uses edge to it. What a record's
-text cites in double brackets is one of the record's edges.
+sentence uses the term, and each calls edge where a step calls the use case,
+in double brackets, with the identifier of the record it names and, as its
+description, the words the sentence says for it, and recs-db will show those
+words. A record that uses a term has a uses edge to it. What a record's text
+cites in double brackets is one of the record's edges.
 ** Consequences
 The text a reader is shown names each record it cites by its record name,
-and each term it uses by the word its sentence says. A search of the stored
-text for a record's title finds no citation of it; a search for its
-identifier finds each citation of it, and each sentence that uses it. An
-edge the text cites is an edge the record has, so the text and the edges
-cannot part.
+and each term it uses and each use case it calls by the words its sentence
+says. A search of the stored text for a record's title finds no citation of
+it; a search for its identifier finds each citation of it, each sentence
+that uses it and each step that calls it. An edge the text cites is an edge
+the record has, so the text and the edges cannot part.
 
-A uses edge moved to a term's successor keeps its word. A sentence that
-still says a renamed term's old word is an invalidated sentence, replaced by
-a successor of the record that holds it, in the proposal that renames the
-term, as [[ADR-85 §Consequences]] gives.
+An edge moved to a successor keeps its words. A sentence that still says a
+renamed term's old word is an invalidated sentence, replaced by a successor
+of the record that holds it, in the proposal that renames the term, as
+[[ADR-85 §Consequences]] gives.
 
-* ?io-65 An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's with the word its sentence says, in double brackets
+* ?ul-9 Citation
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-9
+:BELONGS_TO: BC-2
+:END:
+A reference to a record by its record name, with any sections it means
+written after its identifier, or by its identifier and the words a sentence
+says for it; or to a heading of the knowledge base.
+
+* ?adr-76 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-76
+:CITES: ?adr-61 §Decision from Consequences; ADR-47 §Decision from Context; ADR-85 §Decision from Context
+:USES: UL-1 from Consequences; UL-1 from Context; UL-1 from Decision; UL-3 from Decision; UL-7 from Context; ?ul-9 from Consequences; UL-15 from Consequences; UL-15 from Context; UL-15 from Decision; UL-22 from Context; UL-23 from Consequences; UL-23 from Context; UL-23 from Decision; UL-25 from Consequences; UL-25 from Context; UL-27 from Consequences; UL-29 from Consequences; UL-46
+:END:
+** Context
+The ubiquitous language was once kept as one file of terms without
+identifiers. A redefinition changes what a term means, and every sentence
+that uses the term reads differently after it. Every change to an accepted
+record is a new record that supersedes it, as [[ADR-85 §Decision]] gives, and a term without an identifier
+could not be superseded. A term is defined within one bounded context, and
+one word can name a different concept in each. A term's bounded context was
+held only by the projection heading the term was listed under, which the
+records database does not keep, as [[ADR-47 §Decision]] gives.
+
+A bounded context could be a ubiquitous language record, as a term is; a
+property on each term, naming it; or a record of its own kind, to which each
+term is linked by an edge.
+** Decision
+We will keep each term as a ubiquitous language record, and each bounded
+context as a record of its own kind, prefix BC, and link each term to its
+bounded context by an edge. The ubiquitous language projection lists the
+terms grouped under their bounded contexts.
+** Consequences
+A redefinition supersedes the term's record like any other record, with no
+exception, and so does a rename. A term is cited by its record name, or, where a record's text uses it, by the words its sentence says, as [[?adr-61 §Decision]] gives. A
+bounded context has an identifier, a title and a definition of its own, and
+is superseded like any other record. A term's bounded context is read by
+following its edge, and a term that moves to another bounded context is
+superseded by one linked to that one. The terms written before this decision
+have no edge, and the projection cannot group them until they are linked.
+
+* ?io-65 An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
 :PROPERTIES:
 :KIND: IO
 :SUPERSEDES: IO-65
 :CITES: ?adr-61 §Decision; ADR-81 §Decision; IO-13; IO-32
-:USES: UL-1; UL-9; UL-10; UL-15; UL-19; UL-25; UL-26; UL-27; UL-29; UL-35; UL-38; UL-40; UL-44; UL-46
+:USES: UL-1; ?ul-9; UL-10; UL-15; UL-19; UL-25; UL-26; UL-27; UL-29; UL-35; UL-38; UL-40; UL-44; UL-46
 :END:
 Grammar (ABNF, RFC 5234), for an edge written in a record's text, in org mode. name is as [[IO-13]] gives it.
 
     cited        = "[[" name [SP section *(", " section)] "]]"
-    used         = "[[" name "][" word "]]"
+    described    = "[[" name "][" description "]]"
     section      = "§" 1*(VCHAR except "," and "]")
-    word         = 1*((VCHAR except "[" and "]") / SP)
+    description  = 1*((VCHAR except "[" and "]") / SP)
 
 VCHAR is as [[IO-32]] gives it.
 
 Each part of an edge written in a record's text:
 - name: the record the edge names: a record of the same proposal by its handle, any other by its identifier. It has no default.
 - section: each section of that record the edge means. Without sections it means the whole record.
-- word: in a uses edge, the term as the sentence says it, in whatever form the sentence needs. It has no default.
+- description: in a uses edge, the words the sentence says for the term it uses; in a calls edge, the words the step says for the use case it calls; each in whatever form the sentence needs. It has no default.
 
 The writer:
 - writes each edge where the record's text cites it, as cited gives, on one line; what the text cites so is one of the record's edges, as [[?adr-61 §Decision]] gives;
-- writes each uses edge where a sentence uses the term, as used gives, on one line, and a uses edge to each term a sentence uses, as [[?adr-61 §Decision]] gives;
+- writes each uses edge where a sentence uses the term, and each calls edge where a step calls the use case, as described gives, on one line, and a uses edge to each term a sentence uses, as [[?adr-61 §Decision]] gives;
 - writes no record name, title or description in an edge written as cited gives.
 
 recs-db:
-- sends the text as it holds each edge; the service replaces a handle in it with the identifier it draws for that handle, and leaves a word as it is;
-- wherever it shows a record's text, in show, the review file and context, writes each edge written as cited gives with the citation of the record it names as its description, and each written as used gives as the text holds it, the text as it stood at the version read;
+- sends the text as it holds each edge; the service replaces a handle in it with the identifier it draws for that handle, and leaves a description as it is;
+- wherever it shows a record's text, in show, the review file and context, writes each edge written as cited gives with the citation of the record it names as its description, and each written as described gives as the text holds it, the text as it stood at the version read;
 - reads no edge inside a block, as [[IO-32]] gives it.
 
 The service:
-- where it moves an edge, rewrites its name and sections, wherever the text cites it, to the record and sections the edge moves to, as [[ADR-81]] gives, and never rewrites a word.
+- where it moves an edge, rewrites its name and sections, wherever the text cites it, to the record and sections the edge moves to, as [[ADR-81]] gives, and never rewrites a description.
 
 Example, as the text holds it:
 
@@ -114,7 +163,13 @@ Shown after `EX-13: Lend` is superseded by `EX-21: Lend`, and the edge is moved:
     The library [[EX-21][lent]] the book to Ola on 1 October.
 #+end_example
 
-The word stays lent. Had the successor renamed the term, the sentence would be an invalidated sentence, and the record that holds it would take a successor in that proposal.
+The description stays lent. Had the successor renamed the term, the sentence would be an invalidated sentence, and the record that holds it would take a successor in that proposal.
+
+Example, a step that calls a use case:
+
+#+begin_example
+    3. The agent [[EX-30][validates the proposal against the standing records]].
+#+end_example
 
 Example, in a proposal file, an edge to a record of the same file, and a term of the same file used:
 
@@ -122,12 +177,120 @@ Example, in a proposal file, an edge to a record of the same file, and a term of
     A [[?loan][loan]] lasts as long as [[?loan-period]] says.
 #+end_example
 
+* ?io-64 A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-64
+:CITES: IO-13; IO-32; ?io-65
+:USES: UL-1; ?ul-9; UL-15; UL-26; UL-43; UL-44; UL-45; UL-46
+:END:
+Grammar (ABNF, RFC 5234), for the text of a record whose KIND is DD, and for its Lean file. A block is as [[IO-32]] gives it, and cited and described as [[?io-65]] gives them.
+
+    dd-text    = [cites] "#+begin_src lean" LF lean "#+end_src" LF
+    cites      = (cited / described) *(", " (cited / described)) LF
+    lean       = 1*line                   ; Lean 4 source, as Lean's grammar gives it
+    invariant  = docstring 2SP "v" key " : " 1*(VCHAR / SP) LF
+    key        = 1*DIGIT
+    docstring  = 2SP "/-- " 1*(VCHAR / SP) " -/" LF
+    lean-file  = [1*import LF] lean
+    import     = "import «" identifier "»" LF   ; identifier as [[IO-13]] gives it
+
+Each part:
+- Violation: each invariant of the type, a field of its structure named v and a number: its key that name (v1, v2…), its text the invariant's docstring, between "/-- " and " -/". A citation names it as a section, §v2.
+A data description has no fields; one with no invariant has no parts.
+
+The writer:
+- writes the Lean in one block of language lean, and outside it only, where the record cites a record, uses a term or imports a data description, one line before it that cites each of its CITES, USES and IMPORTS edges, as [[?io-65]] gives: a USES edge as described gives, with the words its docstrings say for the term, and no edge in a docstring;
+- writes an IMPORTS edge to each data description the type is built from, and no import line in the block;
+- defines one type: a structure, a thing made of named fields, or an inductive, a thing that is one of several cases;
+- opens the type's docstring with what the type is, in the indicative ("A retirement is …"), and gives each field and each case a docstring of one sentence that says what it is;
+- writes each invariant of the type as a field named v and its number, numbered from 1 in order, its type the proposition that holds, its docstring the invariant in one sentence;
+- may define, after the type, a function on it that an invariant or another data description names, with a docstring of one sentence;
+- writes no comment but a docstring.
+
+recs-db, reading:
+- reads the block's invariants, and nothing else of the Lean;
+- refuses a data description whose text holds anything outside its one lean block but one line of citations before it, whose block holds an import line, or whose invariants are not numbered 1, 2, 3… in order; pointing at the line.
+
+A data description's Lean file, as lean-file gives it, is an import line for each of the record's IMPORTS edges, naming the record the edge names by its identifier, in the order the line before the block cites them, then the Lean of its block.
+
+Whether the Lean compiles is not read from the text; compiling the Lean file tells.
+
+Example:
+
+#+begin_example
+    [[?identifier]]
+    #+begin_src lean
+    /-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/
+    structure Retirement where
+      /-- The identifier of the record to retire. -/
+      record : Identifier
+      /-- Why the proposal retires the record. -/
+      reason : String
+      /-- The reason is not empty. -/
+      v1 : reason ≠ ""
+    #+end_src
+#+end_example
+
+One type, Retirement, built from the data description drafted as ?identifier, which the line before the block cites as the record's one IMPORTS edge; one Violation, key v1, "The reason is not empty.", cited as §v1.
+
+Example, with a CITES edge and an IMPORTS edge:
+
+#+begin_example
+    [[EX-12 §Decision]], [[?identifier]]
+    #+begin_src lean
+    /-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/
+    structure Retirement where
+      /-- The identifier of the record to retire. -/
+      record : Identifier
+      /-- Why the proposal retires the record. -/
+      reason : String
+      /-- The reason is not empty. -/
+      v1 : reason ≠ ""
+    #+end_src
+#+end_example
+
+The line before the block cites EX-12 §Decision, the record's one CITES edge, and ?identifier, its one IMPORTS edge; the block is the type Retirement, as in the example above.
+
+Example, with a USES edge and an IMPORTS edge:
+
+#+begin_example
+    [[EX-31][proposal]], [[?identifier]]
+    #+begin_src lean
+    /-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/
+    structure Retirement where
+      /-- The identifier of the record to retire. -/
+      record : Identifier
+      /-- Why the proposal retires the record. -/
+      reason : String
+      /-- The reason is not empty. -/
+      v1 : reason ≠ ""
+    #+end_src
+#+end_example
+
+The line before the block cites EX-31, the term its docstrings say proposal for, the record's one USES edge, and ?identifier, its one IMPORTS edge; the docstrings hold no edge.
+
+Example, the Lean file of the record above, once ?identifier is drawn as EX-20:
+
+#+begin_example
+    import «EX-20»
+
+    /-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/
+    structure Retirement where
+      /-- The identifier of the record to retire. -/
+      record : Identifier
+      /-- Why the proposal retires the record. -/
+      reason : String
+      /-- The reason is not empty. -/
+      v1 : reason ≠ ""
+#+end_example
+
 * ?io-56 A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
 :PROPERTIES:
 :KIND: IO
 :SUPERSEDES: IO-56
-:CITES: ADR-76 §Decision; ADR-79 §Consequences; IO-13; IO-32; IO-50; IO-51; IO-53; IO-64; ?io-65
-:USES: UL-1; UL-3; UL-7; UL-9; UL-15; UL-19; UL-25; UL-26; UL-27; UL-44; UL-46
+:CITES: ?adr-76 §Decision; ADR-79 §Consequences; IO-13; IO-32; IO-50; IO-51; IO-53; ?io-64; ?io-65
+:USES: UL-1; UL-3; UL-7; ?ul-9; UL-15; UL-19; UL-25; UL-26; UL-27; UL-44; UL-46
 :END:
 Grammar (ABNF, RFC 5234), for a record in a file written in org mode. name, identifier and prefix are as [[IO-13]] gives them, block as [[IO-32]] gives it, and cited as [[?io-65]] gives it.
 
@@ -159,11 +322,11 @@ Each part of a record:
 - title: the record's title, the rest of the heading line. It has no default.
 - KIND: the prefix of the record's category. It has no default.
 - SUPERSEDES: each record the record supersedes. Absent, it supersedes none.
-- BELONGS_TO: the bounded context a term belongs to, as [[ADR-76 §Decision]] gives. Absent, the record belongs to none.
+- BELONGS_TO: the bounded context a term belongs to, as [[?adr-76 §Decision]] gives. Absent, the record belongs to none.
 - CITES, USES, CALLS, IMPORTS: the record's edges of that kind, each a citation. Absent, the record has none of that kind.
 - citation: the record cited, then each section of it the edge means, then, where one part of the citing record holds the edge, "from" and that part's key. Without sections it means the whole record; without "from" the whole citing record holds it.
 - IDENTIFIER: the identifier the service drew for the record's handle, as [[ADR-79 §Consequences]] gives. Absent, the service has not yet answered.
-- text: the record in its category's form, each citation in it one of its edges, written as [[?io-65]] gives it. A use case's fields and parts are read from it as [[IO-53]] gives, a business rule's parts as [[IO-50]] gives, an architectural decision's as [[IO-51]] gives, a data description's as [[IO-64]] gives; a record of any other category has no fields and no parts. It has no default.
+- text: the record in its category's form, each citation in it one of its edges, written as [[?io-65]] gives it. A use case's fields and parts are read from it as [[IO-53]] gives, a business rule's parts as [[IO-50]] gives, an architectural decision's as [[IO-51]] gives, a data description's as [[?io-64]] gives; a record of any other category has no fields and no parts. It has no default.
 
 The writer:
 - writes each heading and each edge on one line, however long it runs;
@@ -240,52 +403,295 @@ Example, a UI record whose text holds HTML in a block:
 
 :Kind: is read as KIND. The line "2. not a step" is inside a block, as [[IO-32]] gives it; the record is sent with the block in its text.
 
+* ?ui-26 The reply that shows a proposal
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-26
+:CITES: IO-46
+:USES: UL-1; UL-6; UL-7; ?ul-9; UL-17; UL-20; UL-26; UL-29; UL-35; UL-40; UL-41; UL-43; UL-46
+:END:
+When the proposal is shown, the reply:
+- opens by saying what the change proposes and retires. Say 'This change proposes [number of records].' Where it also retires records, say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'
+- gives each proposed record by its record name;
+- then gives each retirement: the record name of the record it retires, then its reason quoted exactly in a code block. Say 'Retires [record name of the record it retires]:'
+- then gives the path of the file recs-db wrote with the proposal and each record's text, as [[IO-46]] gives. Say 'The proposal, with each record's text, is in [path].'
+- then, under 'Invalidated sentences', gives each invalidated sentence: the citation of its record, the sentence quoted exactly in a code block, the wording that replaces it in a code block, and the record name of the successor that holds it;
+- where the change invalidates no sentence, says so in place of that part. Say 'This change does not invalidate standing records.'
+- then, under 'Moved edges', gives each edge the proposal moves, one to a line: the record name of the record that holds it, the edge's kind, the citation of the record it names, and the citation of the record and sections it moves to. Say '[record name of the record that holds it] [cites, uses, calls, imports or belongs to] [citation of the record it names], which moves to [citation of the record and sections it moves to].' Where the proposal moves no edge, it gives neither;
+- then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'
+- then, under 'Set aside', gives each record the agent set aside from the records found to be related to the proposal, one to a line: its record name, and in one line why it was set aside, so the record keeper can bring it back by revising the proposal. Say '[record name of the record set aside]: [why it was set aside].' Where the agent set none aside, it gives neither;
+- marks a title or a word not yet agreed by '(candidate)' after it;
+- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'
+
+When the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'
+
+Each citation in it is written as `EX-1 §2: A loan is renewed at most twice` is.
+
+Example, for a proposal of three records and a retirement, one of the records a successor for an invalidated sentence and one a successor whose only change is its edge, that moves one edge and sets one record aside:
+
+    This change proposes three records and retires one record.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)
+    `EX-15: Withdraw a book`
+
+    Retires `EX-16: Print a receipt for every loan`:
+
+        The library emails each borrower the details of every loan.
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    Invalidated sentences
+
+    `EX-12: The reply that tells a librarian a book is no longer on the shelf` says:
+
+        '[title] was withdrawn on [date].'
+
+    It becomes, in `EX-11: The reply that tells a librarian a book was withdrawn`:
+
+        '[title] was withdrawn on [date], because [reason].'
+
+    Moved edges
+
+    `EX-17: Shelve a returned book` cites `EX-12: The reply that tells a librarian a book is no longer on the shelf`, which moves to `EX-11: The reply that tells a librarian a book was withdrawn`.
+
+    `EX-15: Withdraw a book` changes only its edge to `EX-16: Print a receipt for every loan`.
+
+    Set aside
+
+    `EX-18: Fine a late book`: it fines a loan, and a withdrawn book is on no loan.
+
+    Agree, revise, defer or abandon?
+
+Example, for a proposal of one record that invalidates no sentence:
+
+    This change proposes one record.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    This change does not invalidate standing records.
+
+    Agree, revise, defer or abandon?
+
+Example, for a proposal that retires one record and invalidates no sentence:
+
+    This change retires one record.
+
+    Retires `EX-16: Print a receipt for every loan`:
+
+        The library emails each borrower the details of every loan.
+
+    The proposal, with each record's text, is in proposals/loan-receipts.org.
+
+    This change does not invalidate standing records.
+
+    Agree, revise, defer or abandon?
+
+Example, shown again after a revision added a successor:
+
+    This change also invalidates a sentence of `EX-13: The reply that tells a librarian why a loan was refused`, which was not shown before. `EX-14: The reply that tells a librarian why a loan was refused` is added to hold its replacement.
+
+    This change proposes three records.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)
+    `EX-14: The reply that tells a librarian why a loan was refused` (added)
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    Invalidated sentences
+
+    `EX-13: The reply that tells a librarian why a loan was refused` says:
+
+        'The loan was not made. Back to [citation of the step].'
+
+    It becomes, in `EX-14: The reply that tells a librarian why a loan was refused`:
+
+        'The loan was not made, and the book stays on the shelf. Back to [citation of the step].'
+
+    Agree, revise, defer or abandon?
+
+* ?br-45 An updated edge goes to the successor and sections that carry what its record rests on
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-45
+:USES: UL-1; UL-3; UL-7; ?ul-9; UL-10; UL-19; UL-20; UL-26; UL-35; UL-40; UL-46
+:END:
+Rule: An edge of a standing record to a record the proposal supersedes with one successor moves to that successor, naming the successor's sections that carry what the record rests on, read against that successor. A successor drafted for a record whose edge names a record the proposal retires, or supersedes with two or more successors, with a successor of a category the record's category does not point to, or with a successor none of whose sections carries what the record rests on, has that edge instead to each successor that carries it, naming the sections that carry it; where no successor carries it, the successor drafted has no such edge.
+
+1. The one where the cited step moves
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`, which refuses a reserved book
+  And Ola's proposal supersedes `EX-3: Renew a loan` with `EX-9: Renew a loan`, which refuses a reserved book at its step 5
+When the agent finds what Ola's proposal changes
+Then the edge of step 2 of `EX-5: Return a book` moves to step 5 of `EX-9: Renew a loan`, and `EX-5: Return a book` takes no successor
+
+2. The one where the cited record is split in two
+Given step 3 of `EX-5: Return a book` cites `EX-4: A loan lasts 14 days and renews twice` for the date the book is due
+  And Ola's proposal supersedes `EX-4: A loan lasts 14 days and renews twice` with `EX-11: A loan lasts 14 days` and `EX-12: A loan renews twice`
+When the agent drafts the successor of `EX-5: Return a book`
+Then its step 3 cites `EX-11: A loan lasts 14 days`, and not `EX-12: A loan renews twice`
+
+3. The one where the used term is superseded
+Given step 1 of `EX-5: Return a book` uses the term `EX-2: Loan`
+  And Ola's proposal supersedes `EX-2: Loan` with `EX-13: Loan`
+When the agent finds what Ola's proposal changes
+Then the edge of step 1 of `EX-5: Return a book` moves to `EX-13: Loan`, and `EX-5: Return a book` takes no successor
+
+4. The one where the cited record is retired
+Given step 4 of `EX-5: Return a book` cites `EX-6: A late book is fined`
+  And Ola's proposal retires `EX-6: A late book is fined`
+When the agent drafts the successor of `EX-5: Return a book`
+Then its step 4 has no edge to `EX-6: A late book is fined`
+
+5. The one where the used term is renamed
+Given step 1 of `EX-5: Return a book` says "loan", citing `EX-2: Loan`
+  And Ola's proposal supersedes `EX-2: Loan` with `EX-13: Lending`
+When the agent finds what Ola's proposal changes
+Then the edge of step 1 of `EX-5: Return a book` moves to `EX-13: Lending`, the sentence of step 1 that says "loan" is invalidated, and `EX-5: Return a book` takes a successor whose step 1 says "lending", citing `EX-13: Lending`
+
+* Move ADR-47 Store the graph of the records in a Relate database
+:PROPERTIES:
+:USES: UL-9 from Context to ?ul-9; UL-9 from Decision to ?ul-9
+:END:
+
+* Move ADR-68 Write the knowledge base in org
+:PROPERTIES:
+:USES: UL-9 from Context to ?ul-9
+:END:
+
+* Move ADR-74 Hold the write rules in the records service
+:PROPERTIES:
+:USES: UL-9 from Context to ?ul-9
+:END:
+
 * Move ADR-81 Move each edge that says what a record rests on to the successor of the record it names, in place
 :PROPERTIES:
 :CITES: ADR-61 §Decision from Context to ?adr-61 §Decision
+:USES: UL-9 from Context to ?ul-9; UL-9 from Decision to ?ul-9
 :END:
 
 * Move ADR-83 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
 :PROPERTIES:
-:CITES: ADR-61 §Decision from Decision to ?adr-61 §Decision
+:CITES: ADR-61 §Decision from Decision to ?adr-61 §Decision; ADR-76 §Decision, §Consequences from Decision to ?adr-76 §Decision, §Consequences
+:USES: UL-9 from Consequences to ?ul-9
+:END:
+
+* Move ADR-85 Every change to what an accepted record says supersedes it
+:PROPERTIES:
+:USES: UL-9 from Context to ?ul-9
+:END:
+
+* Move BR-27 A record has edges only to its own category and the categories its category points to
+:PROPERTIES:
+:USES: UL-9 to ?ul-9
+:END:
+
+* Move BR-28 No chain of edges leads back to the record it starts from
+:PROPERTIES:
+:USES: UL-9 to ?ul-9
+:END:
+
+* Move BR-48 A proposal's records rest only on standing records and on one another
+:PROPERTIES:
+:USES: UL-9 to ?ul-9
+:END:
+
+* Move BR-50 No citation joins a missing record or section
+:PROPERTIES:
+:USES: UL-9 to ?ul-9
+:END:
+
+* Move DD-29 An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports
+:PROPERTIES:
+:CITES: ADR-76 §Decision to ?adr-76 §Decision
+:USES: UL-9 to ?ul-9
 :END:
 
 * Move IO-46 A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves
 :PROPERTIES:
 :CITES: IO-56 to ?io-56; IO-65 to ?io-65
+:USES: UL-9 to ?ul-9
 :END:
 
 * Move IO-50 A business rule's text opens with its rule and numbers its examples
 :PROPERTIES:
 :CITES: IO-65 to ?io-65
+:USES: UL-9 to ?ul-9
 :END:
 
 * Move IO-51 An architectural decision's text holds its context, decision and consequences, in that order
 :PROPERTIES:
 :CITES: IO-65 to ?io-65
+:USES: UL-9 to ?ul-9
 :END:
 
 * Move IO-53 A use case's text gives its fields and parts by its section headings and the keys of its lines
 :PROPERTIES:
 :CITES: IO-65 to ?io-65
+:USES: UL-9 to ?ul-9
 :END:
 
 * Move IO-61 A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
 :PROPERTIES:
 :CITES: IO-56 to ?io-56
-:END:
-
-* Move IO-64 A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
-:PROPERTIES:
-:CITES: IO-65 to ?io-65
+:USES: UL-9 to ?ul-9
 :END:
 
 * Move IO-66 A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
 :PROPERTIES:
 :CITES: IO-56 to ?io-56
+:USES: UL-9 to ?ul-9
 :END:
 
 * Move IO-67 A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
 :PROPERTIES:
 :CITES: IO-56 to ?io-56
+:END:
+
+* Move UC-74 Find what a proposal changes
+:PROPERTIES:
+:CITES: BR-45 from 7 to ?br-45; BR-45 from 8 to ?br-45
+:USES: UL-9 from 8c1 to ?ul-9
+:END:
+
+* Move UC-76 Draft a record in its category's form
+:PROPERTIES:
+:CITES: IO-64 from 1 to ?io-64; IO-64 from 2b to ?io-64
+:END:
+
+* Move UC-78 Review a proposal
+:PROPERTIES:
+:CITES: UI-26 from 3 to ?ui-26
+:END:
+
+* Move UC-86 Agree to a proposal
+:PROPERTIES:
+:CITES: UI-26 from 2 to ?ui-26
+:END:
+
+* Move UI-15 The reply that tells the record keeper a record no longer stands
+:PROPERTIES:
+:USES: UL-9 to ?ul-9
+:END:
+
+* Move UI-17 The reply that tells the record keeper the proposal is already accepted or abandoned
+:PROPERTIES:
+:USES: UL-9 to ?ul-9
+:END:
+
+* Move UI-23 The reply that tells the record keeper a proposal lacks a successor or the move of an edge
+:PROPERTIES:
+:USES: UL-9 to ?ul-9
+:END:
+
+* Move UI-25 The reply that tells the record keeper why a write rule refused a change
+:PROPERTIES:
+:USES: UL-9 to ?ul-9
+:END:
+
+* Move UL-46 Edge
+:PROPERTIES:
+:USES: UL-9 to ?ul-9
 :END:

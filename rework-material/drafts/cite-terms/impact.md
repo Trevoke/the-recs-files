@@ -1,98 +1,104 @@
-# Cite each term where a sentence uses it: impact
+# Cite each term a sentence uses and each use case a step calls: impact
 
-Draft of 2026-12-06 for rework.org's three lines starting "A record's text cites a term in brackets" (3b0ab8f). `proposal.org` beside this file passes `./recs-db check form` ("The change would be applied; nothing was written."). Measured against the live store at 127.0.0.1:4790, GET reads only.
+Draft of 2026-12-06 for rework.org's item "A record's text cites a term in brackets" and its sub-items, committed up to 773800e. `proposal.org` is written by `generator.py`, which takes the texts and edges read from the live store (127.0.0.1:4790, GET reads only). `./recs-db check form proposal.org` reads "The change would be applied; nothing was written."
 
-## (a) Sentences the ruling falsifies, and their replacements
+Order (record keeper): this change is agreed as drafted, with its own records unbracketed; then the code reads `[[id][words]]` and a move keeps the words; then the bracketing pass runs as one proposal.
+
+## (a) Successors, each sentence falsified and its replacement
 
 ### `ADR-61: A record's text cites each of its edges without the record name of the record it names` -> `?adr-61` (source record)
-
-No standing record says outright that uses edges stay out of the text. ADR-61 says each edge is written "where the text cites it", which leaves a term's uses out. TRF-101 then brought only CITES edges into the text (`cite-each-edge/generator.py` checks `rel == 'CITES'` alone). That practice is what leaves uses edges out. The successor's title gains ", and a term with the word its sentence says".
-
+New title: "A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says".
 - Context, before: "In org mode, text in double brackets ends where its brackets close."
-  after: "In org mode, text in double brackets ends where its brackets close, and a link may carry a description after its target."
-- Context, added: "A record's sentences also use terms, each use one of its uses edges, and a sentence says a term in whatever form it needs: lend, lent, a loan. Held as an edge alone, a use names no sentence that makes it, and a sentence that still says a renamed term's old word reads as if it said the new one."
-- Context, options, added: "A term's uses could be held as edges alone; or each could be cited where its sentence uses it, with the word the sentence says."
-- Decision, added: "We will write each uses edge where a sentence uses the term, in double brackets, with the term's identifier and, as its description, the word as the sentence says it, and recs-db will show that word. A record that uses a term has a uses edge to it."
+  after: "... ends where its brackets close, and a link may carry a description after its target."
+- Context, added: "A record's sentences also use terms, each use one of its uses edges, and a sentence says a term in whatever form it needs: lend, lent, a loan. A use case's step calls another use case in a phrase of its own: validates the proposal against the standing records. Held as an edge alone, a use names no sentence that makes it, and a sentence that still says a renamed term's old word reads as if it said the new one; a call marked by underlining the step's phrase names no use case in the text."
+- Context, options, added: "A term's uses could be held as edges alone, and a call marked by an underlined phrase; or each could be cited where its sentence uses the term or calls the use case, with the words the sentence says."
+- Decision, added: "We will write each uses edge where a sentence uses the term, and each calls edge where a step calls the use case, in double brackets, with the identifier of the record it names and, as its description, the words the sentence says for it, and recs-db will show those words. A record that uses a term has a uses edge to it."
 - Consequences, before: "The text a reader is shown names each record it cites by its record name. ... a search for its identifier finds each citation of it."
-  after: "The text a reader is shown names each record it cites by its record name, and each term it uses by the word its sentence says. ... a search for its identifier finds each citation of it, and each sentence that uses it."
-- Consequences, added (ruling 2): "A uses edge moved to a term's successor keeps its word. A sentence that still says a renamed term's old word is an invalidated sentence, replaced by a successor of the record that holds it, in the proposal that renames the term, as [[ADR-85 §Consequences]] gives."
+  after: "... by its record name, and each term it uses and each use case it calls by the words its sentence says. ... finds each citation of it, each sentence that uses it and each step that calls it."
+- Consequences, added: "An edge moved to a successor keeps its words. A sentence that still says a renamed term's old word is an invalidated sentence, replaced by a successor of the record that holds it, in the proposal that renames the term, as [[ADR-85 §Consequences]] gives."
+
+### `UL-9: Citation` -> `?ul-9`
+- before: "A reference to a record by its record name, with any sections it means written after its identifier, or to a heading of the knowledge base."
+- after: "A reference to a record by its record name, with any sections it means written after its identifier, or by its identifier and the words a sentence says for it; or to a heading of the knowledge base."
+
+### `ADR-76: Each term and each bounded context is a record of its own` -> `?adr-76`
+- Consequences, before: "A term is cited by its record name."
+  after: "A term is cited by its record name, or, where a record's text uses it, by the words its sentence says, as [[?adr-61 §Decision]] gives."
 
 ### `IO-65: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, in double brackets` -> `?io-65`
-
-- Grammar: gains `used = "[[" name "][" word "]]"` and `word = 1*((VCHAR except "[" and "]") / SP)`. Parts gain "word: in a uses edge, the term as the sentence says it, in whatever form the sentence needs. It has no default."
+New title: "... and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets".
+- Grammar: adds `described = "[[" name "][" description "]]"` and `description = 1*((VCHAR except "[" and "]") / SP)`. A new part reads "description: in a uses edge, the words the sentence says for the term it uses; in a calls edge, the words the step says for the use case it calls; each in whatever form the sentence needs. It has no default."
 - Writer, before: "writes no record name, title or description in it."
-  after: "writes each uses edge where a sentence uses the term, as used gives, on one line, and a uses edge to each term a sentence uses ...; writes no record name, title or description in an edge written as cited gives."
-- recs-db, before: "the service replaces a handle in it with the identifier it draws for that handle;"
-  after: "... and leaves a word as it is;"
-- recs-db, before: "writes each edge where the text cites it with the citation of the record it names as its description"
-  after: "writes each edge written as cited gives with the citation of the record it names as its description, and each written as used gives as the text holds it"
-- Service, before: "rewrites its name and sections, wherever the text cites it, to the record and sections the edge moves to, as [[ADR-81]] gives."
-  after: "... as [[ADR-81]] gives, and never rewrites a word." (ruling 2)
-- Examples: a new one, `The library [[EX-13][lent]] the book to Ola on 1 October.`, shown after the edge moves to `EX-21: Lend` with the word unchanged. The proposal-file example becomes `A [[?loan][loan]] lasts as long as [[?loan-period]] says.`
-- The edge to ADR-61 §Decision now names `?adr-61 §Decision`.
+  after: "writes each uses edge where a sentence uses the term, and each calls edge where a step calls the use case, as described gives, on one line, and a uses edge to each term a sentence uses ...; writes no record name, title or description in an edge written as cited gives."
+- recs-db: the service "leaves a description as it is" when it replaces a handle. An edge written as described is shown as the text holds it.
+- Service: "... as [[ADR-81]] gives, and never rewrites a description."
+- Examples, added: `The library [[EX-13][lent]] the book to Ola on 1 October.`, then the same sentence after the edge moves to `EX-21: Lend`; a step `3. The agent [[EX-30][validates the proposal against the standing records]].`; and `A [[?loan][loan]] lasts as long as [[?loan-period]] says.`
+
+### `IO-64: A data description's text is a line citing its edges, ...` -> `?io-64`
+- Grammar, before: `cites = cited *(", " cited) LF`. After: `cites = (cited / described) *(", " (cited / described)) LF`.
+- Writer, before: "where the record cites a record or imports a data description, one line before it that cites each of its CITES and IMPORTS edges, as [[IO-65]] gives;"
+  after: "where the record cites a record, uses a term or imports a data description, one line before it that cites each of its CITES, USES and IMPORTS edges, as [[?io-65]] gives: a USES edge as described gives, with the words its docstrings say for the term, and no edge in a docstring;"
+- Example, added: the line `[[EX-31][proposal]], [[?identifier]]` before the block.
 
 ### `IO-56: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text` -> `?io-56`
+- Example "a new term", before: `The last day on which a ?quote can be accepted.` and "Its text and its USES name the term ...; the service replaces both".
+  after: `The last day on which a [[?quote][quote]] can be accepted.`, wrapped in `#+begin_example`, and "Its text cites the term its file heads ?quote where its sentence uses it, with the word quote, and its USES names it; the service replaces the handle in both ... and leaves the word as it is."
+- The wrapping is still needed. Outside a block, `[[?quote][quote]]` will be read as an edge to a handle that heads no record of the file once recs-db reads the form.
 
-- Example "a new term", before: `The last day on which a ?quote can be accepted.` / "Its text and its USES name the term its file heads ?quote; the service replaces both with the identifier it draws for ?quote."
-  after: `The last day on which a [[?quote][quote]] can be accepted.` / "Its text cites the term its file heads ?quote where its sentence uses it, with the word quote, and its USES names it; the service replaces the handle in both with the identifier it draws for ?quote, and leaves the word as it is."
-- The example is now wrapped in `#+begin_example`. Outside a block, `[[?quote][quote]]` would be read as an edge to a handle that heads no record of the file. Once recs-db reads the used form, it would refuse the file for that.
-- Its two citations of IO-65 become `?io-65`. Nothing else changes.
+### `UI-26: The reply that shows a proposal` -> `?ui-26` (the new item; UC-74 §3 stays)
+- Added after the item about successors whose only change is their edge: "- then, under 'Set aside', gives each record the agent set aside from the records found to be related to the proposal, one to a line: its record name, and in one line why it was set aside, so the record keeper can bring it back by revising the proposal. Say '[record name of the record set aside]: [why it was set aside].' Where the agent set none aside, it gives neither;"
+- First example: gains "Set aside" and `` `EX-18: Fine a late book`: it fines a loan, and a withdrawn book is on no loan. ``. Its lead-in now ends "that moves one edge and sets one record aside".
 
-### Moves in the proposal (the edges only, no successor)
+### `BR-45: An updated edge goes to the successor and sections that carry what its record rests on` -> `?br-45`
+- The rule and examples 1-4 stand as they are. Added:
+  ```
+  5. The one where the used term is renamed
+  Given step 1 of `EX-5: Return a book` says "loan", citing `EX-2: Loan`
+    And Ola's proposal supersedes `EX-2: Loan` with `EX-13: Lending`
+  When the agent finds what Ola's proposal changes
+  Then the edge of step 1 of `EX-5: Return a book` moves to `EX-13: Lending`, the sentence of step 1 that says "loan" is invalidated, and `EX-5: Return a book` takes a successor whose step 1 says "lending", citing `EX-13: Lending`
+  ```
+- The example writes the citation as BR-45's other examples do, not as `[[EX-2][loan]]`. A bracket in BR-45's text, outside a block, would be read as an edge to a record that does not exist once recs-db reads the form.
 
-The edges of `ADR-81` (Context) and `ADR-83` (Decision) to ADR-61 §Decision move to `?adr-61 §Decision`. The edges of IO-46, IO-50, IO-51, IO-53 and IO-64 to IO-65 move to `?io-65`. The edges of IO-46, IO-61, IO-66 and IO-67 to IO-56 move to `?io-56`.
+### The underlined call form
+No standing record defines it. It appears only in the knowledge base (`docs/knowledge-base/cockburn-use-cases.org`: Cockburn underlines or italicises a called use case's name), which records the source and stays. `IO-53` already says each citation in a use case's text is written as IO-65 gives, so it stands. The 32 underlined phrases in 8 use cases (UC-48, UC-78 to UC-82, UC-85, UC-86) are brought in by the bracketing pass.
 
-### Read and found standing (not falsified)
+### A belongs-to edge
+The foreman's reading, not yet ruled: a belongs-to edge sits in no sentence, so it is left uncited. No record of this draft says so.
 
-- `ADR-81: Move each edge that says what a record rests on to the successor of the record it names, in place`: it rewrites "the record's text where it cites that edge". It says nothing about a word, and "A record whose edges only move takes no successor" still holds. The rename case is ADR-85's.
-- `ADR-85: Every change to what an accepted record says supersedes it`: its Consequences already carry ruling 2 ("where its edges point, wherever its text cites them too, are the only things about it that change"; "An invalidated sentence held in an accepted record is replaced by a successor").
-- `BR-45: An updated edge goes to the successor and sections that carry what its record rests on`, example 3: the successor is `EX-13: Loan`, which keeps the word, so moving the edge with no successor is right under the ruling.
-- `UC-74: Find what a proposal changes` §5-§7 and `UC-82: Supersede an accepted record`: the ruling rests on them as they stand. UC-74 §3 is raised under questions.
-- `DD-29: An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports`: it says nothing about text.
-- `UL-15: Term` and `UL-46: Edge`: not falsified.
-- `IO-67`'s refused example: its text "A price offered." does not cite its uses of `?expiry`, but the example shows a refusal for another reason and says nothing about text. Left alone.
+### Moves
+27 standing records have 43 edges moved:
+- 33 uses edges to UL-9 move to `?ul-9`.
+- The cites edges of ADR-81 and ADR-83 to ADR-61 move to `?adr-61`.
+- ADR-83 and DD-29 to ADR-76 move to `?adr-76`.
+- IO-46, IO-50, IO-51 and IO-53 to IO-65 move to `?io-65`; IO-64's own edge to IO-65 becomes `?io-65` in its successor.
+- IO-46, IO-61, IO-66 and IO-67 to IO-56 move to `?io-56`.
+- UC-76 §1, §2b to IO-64 move to `?io-64`.
+- UC-78 §3 and UC-86 §2 to UI-26 move to `?ui-26`.
+- UC-74 §7, §8 to BR-45 move to `?br-45`.
 
-### Candidates left out pending a question (see (d))
+Edges between records of the proposal name each other's handles.
 
-- `ADR-76: Each term and each bounded context is a record of its own`, Consequences: "A term is cited by its record name." This is falsified if a bracketed term use is a citation (Q1). The replacement would be: "A term is cited by its record name, and a record's text cites it where a sentence uses it, with the word the sentence says."
-- `IO-64: A data description's text is a line citing its edges ...`: "one line before it that cites each of its CITES and IMPORTS edges". A data description's sentences are docstrings inside its Lean block, and no edge is read there (Q2).
+### Read and found standing
+`ADR-81`, `ADR-85`, `UC-74` (§3 stays, by ruling), `UC-82`, `DD-29`, `IO-53`, `UL-15`, `UL-46`.
 
-## (b) Size of the bracketing pass
+## (b) Size of the bracketing pass (re-measured)
 
-Standing records: 137. Of them, 94 hold uses edges, 955 uses edges in all: 576 held by a part and 379 by the whole record. That is 620 distinct record-term pairs over 34 terms. None is cited in brackets today.
+Of 137 standing records, 94 hold uses or calls edges: 955 uses edges (576 held by a part, 379 by the whole record; 620 record-term pairs over 34 terms) and 32 calls edges in 8 use cases, 987 in all. None is bracketed today. By kind, the uses edges are: ADR 286 in 22 records, BR 91 in 20, DD 53 in 8, IO 107 in 13, UC 337 in 12, UI 45 in 7, UL 36 in 12.
 
-| Kind | Records with uses edges | Uses edges |
-|---|---|---|
-| ADR | 22 of 29 | 286 |
-| BR | 20 of 20 | 91 |
-| DD | 8 of 8 | 53 |
-| IO | 13 of 13 | 107 |
-| UC | 12 of 12 | 337 |
-| UI | 7 of 7 | 45 |
-| UL | 12 of 36 | 36 |
-
-43 standing records hold no uses edge: 7 ADR, 24 UL, 3 BC, 5 F and 4 UW. Whether any of them uses a term without an edge ("a record that uses a term without an edge gets one") cannot be measured without reading each one. Most-used terms: Record (121), Proposal (112), Agent (85), Standing record (53), Edge (50), Record keeper (41), Successor (38), Retired (36).
-
-Each of the 94 records takes a successor in the pass, every edge into them moves, and each pair needs at least one place in the text, possibly several.
+The pass leaves out the standing features and user workflows (9 records). The remaining 34 standing records with no uses edge (7 ADR, 24 UL, 3 BC) are read by a subagent for a term used with no edge, as the ruling directs. This draft's eight successors are in the pass too; `?ul-9` holds no uses edge, as UL-9 did not.
 
 ## (c) What the service and recs-db would need (for a later plan)
 
-- recs-db `RecordText` `@edge`/`edge_names` and `@cites_line` (`recs_db/lib/recs_db/record_text.ex`): read `[[name][word]]` as an edge. Today the regex misses it, so `check_handles` (`record_in_file.ex:159`) never checks a handle in that form.
-- recs-db `fill_line` (`record_text.ex`): leave a used edge as the text holds it. It does so today only because the regex misses the form, so a test is needed.
-- Service `Handles` `@edge` (`service/lib/recs_service/handles.ex:3`): replace a handle in `[[?h][word]]` with its drawn identifier and keep the word.
-- Service `EdgeMoves` `@cited` (`service/lib/recs_service/edge_moves.ex:8`), `rewrite` and `undo`/`turn_text`: rewrite the identifier of a moved uses edge in `[[UL-n][word]]` and never the word. An as-of read must undo the move the same way. Today a move would leave the text naming the superseded term.
-- No write rule checks that a record's edges and its text's bracketed edges agree, in either direction, so uses edges are not exempted anywhere. `service/priv/rules/` has no such rule, and `change.ex` `check_cites` checks only the edges' shape. The one check was offline, in TRF-101's generator, and covered CITES only. Candidate check: each USES edge held by a part, or by the record, has a bracketed citation of its target in that part's text, and each bracketed identifier is an edge of the record. Whether it is a write rule (ADR-74) or a recs-db check is the record keeper's call.
-- The migration's `@edge_types` and the loop and unmoved-edge rules already treat USES like the other edges. No change there.
-- The bracketing pass itself needs a generator like `cite-each-edge/generator.py` that places each pair in its sentence.
+- recs-db `RecordText` (`recs_db/lib/recs_db/record_text.ex`): `@edge`/`edge_names` and `@cites_line` read `[[name][words]]`. With that, `check_handles` (`record_in_file.ex:159`) checks a handle in that form, and a data description's cites line accepts it.
+- recs-db `fill_line`: leave an edge written as described as the text holds it. It does so today only because the regex misses the form.
+- Service `Handles` `@edge` (`service/lib/recs_service/handles.ex:3`): replace a handle in `[[?h][words]]` and keep the words.
+- Service `EdgeMoves` `@cited` (`edge_moves.ex:8`), `rewrite` and `undo`/`turn_text`: move the identifier, never the words. An as-of read undoes the move the same way.
+- No rule checks that a record's edges and its text's brackets agree, in either direction. `service/priv/rules/` has none, and `change.ex` `check_cites` checks the edges' shape only. TRF-101's offline check covered CITES alone. Candidate check: each uses and calls edge is bracketed in the text of the part that holds it, and each bracketed identifier is one of the record's edges. Whether it is a write rule or a recs-db check is the record keeper's call.
+- The bracketing pass needs a generator like `cite-each-edge/generator.py`, plus a subagent per record for terms used with no edge.
 
 ## (d) Questions
 
-1. `UL-9: Citation` is "a reference to a record by its record name". A bracketed term use is shown as a word, not as the term's record name. Is a term use in brackets a citation, which would need a successor to UL-9, or a reference (`UL-28: Reference`)? The answer decides whether ADR-76's "A term is cited by its record name" is falsified, and whether "cites" is the right verb in `?adr-61`.
-2. `IO-64` data descriptions: 8 standing data descriptions hold 53 uses edges, and their sentences are docstrings inside the Lean block, where no edge is read (`IO-32`, `IO-65`). Should the line before the block also cite each USES edge, should docstrings bracket terms (narrowing the block rule), or should data descriptions hold no uses edges?
-3. The ruling says "as it cites every other edge". Calls edges are not bracketed today: UC-82 §3-§5 marks a called use case by an underlined phrase and the edge. A term's BELONGS_TO is not cited in its text either. Do calls and belongs-to edges come under the same rule, or stay as they are?
-4. Should this proposal's own successors already bracket their term uses? They are drafted without brackets, like every standing record until the pass. Until the service changes in (c), a bracketed handle would not be replaced and a bracketed identifier would not move.
-5. `UC-74 §3: Find what a proposal changes` reads "The agent vets that list, keeping each record that bears on the proposal". Ruling 3 makes what is related the record keeper's to determine. Is §3 invalidated (the record keeper vets), or does the record keeper's determination come when they review the proposal?
-6. `BR-45` holds no example of a renamed term. Is one wanted ("The one where the used term is renamed": the using record takes a successor)? Adding it supersedes BR-45, and the case belongs to UC-74 §5-§7 rather than to BR-45's rule about edges.
-7. The bracketing pass: should it be one proposal of 94 successors, as TRF-101 was? Are the standing features and user workflows (9 records, no uses edges) in it, given they are no longer drafted?
-
-Also open: `UW-4: Rename a term` still stands, while a rename is now an ordinary proposal by ruling 2, as UW-2 became one.
+1. "Set aside" is the heading in `?ui-26`, from the ruling's own words; no term defines it. Is it the heading the record keeper wants?
+2. `?ul-9` reads "by its identifier and the words a sentence says for it". Is that the wording, and should UL-9's successor take uses edges of its own now (Reference, Record name, Section, Identifier), or wait for the pass?
+3. In `?io-65` and `?io-64` the grammar names the new form `described`, with a part `description`, which is org's word for a link's text and the word IO-65 already used. Agreed?
