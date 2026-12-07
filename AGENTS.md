@@ -342,93 +342,110 @@ Bad: "The successor to `X-8: Frobnicate the widgets` adds a new §3"
 
 ## Framing a question
 
-When the work — a plan, a feature, a brainstorm — comes to a
-situation that needs the record keeper's decision, one no record settles,
-stop and bring it to them framed from the records. The frame gives them the
-question's context, bounded, and a concrete case of it, so they answer from
-their own records and need not work out which records, which parts of them,
-or which situation you mean.
+When the work comes to a situation that needs the record keeper's decision,
+one no record settles, or the record keeper asks about one, you are in
+`UC-104: Answer a question the agent raises`; the reply is
+`UI-38: The reply that brings the record keeper a question`. Open both with
+`./recs-db show` before you frame a question.
 
-The frame runs in this order:
-- the relevant element(s) of the vision
-- the user workflow the situation is in, cited with the step or extension
-  that applies, or each of them where it is in more than one; where no user
-  workflow holds it, say so;
-- each other record that bears, cited with the sections that do;
-- the business rule, stated in the words the records have for it;
-- an example of it: a phrase starting "The one where" that says what sets
-  its case apart, then the state its case starts from (the facts that hold
-  before the first step, or the artifact the case works on, shown as it
-  stands), then numbered steps, each one thing an actor or the system does,
-  with concrete actors, values and dates. The citations above it are enough,
-  so the steps carry none;
-- the question, pointed at the step whose outcome no record settles.
+A question narrows its context layer by layer, from the vision down to the
+layer the question is about, and no further. Each layer is your best
+understanding, stated so the record keeper can refute that layer or answer it
+directly. The layers, in order:
+- the vision: what in it the situation bears on, quoted. A question about the
+  vision goes from here to the question.
+- each use case the situation is in, by the citation of its step or extension,
+  then the situation and what in the vision makes it a question; where no use
+  case holds it, say so.
+- the bounded context and each term the situation's words are, each cited
+  with its bounded context. A question about what a term means goes from here
+  to the question.
+- the business rule, the heart of the question: which rule you take the
+  situation to be about, how you understand it to apply, and where you are
+  unsure. Where no standing business rule holds it, give the rule it needs in
+  your own words, marked "(candidate)".
+- as far as they matter, each I/O, UI and data description record that bears,
+  cited with its sections.
 
+Then the example, as one question card,
+`SG-1: A question card illustrates the rule in the situation as a named case played out in Given, When and Then`;
+then the question, pointed at what the card's Then leaves open; then each other
+situation found, on an `Also open:` line of its own. Each citation is written
+as `SG-2: A citation gives a record's record name, with every section a sentence means after its identifier, in backticks, on one line`
+and `SG-3: A reply cites a record and each of its sections the first time it refers to them, and refers to them again in words that make plain which is meant`
+give.
+
+Good:
 ```
-We are in `UW-X §3: Frobnicate a widget`.
-- §3: the user frobnicates the widget they whirled
+The vision: "Every workshop knows which widgets it can frobnicate today."
 
-`X-8 §1, §2: Frobnicate the widgets`
-- §1: frobnicates a whirled widget on request
-- §2: refuses a reserved widget with `MSG-4: A reserved widget cannot be frobnicated`
+We are in `X-3 §2: Frobnicate a widget`.
+- §2: the user frobnicates a widget they whirled
 
-The situation: no record says what the user is told about a reservation that
-takes away their frobnication.
+The situation: Ola frobnicates widget 17 a fourth time, a question because no
+record says how many frobnications a widget allows.
 
-The one where Mara reserves Ola's whirled widget
-Ola has widget 17 whirled since 3 March at 09:00.
-1. Mara reserves widget 17 on 3 March at 09:30.
-2. Ola asks to frobnicate widget 17 on 3 March at 10:00.
-3. The system refuses with `MSG-4: A reserved widget cannot be frobnicated`.
+The words: `X-40: Widget` (Workshop), `X-42: Frobnication` (Workshop)
 
-Question: at step 1, is Ola told that Mara's reservation ends her frobnication,
-or only at step 3?
+The rule: a widget is frobnicated at most a set number of times (candidate).
+I take it to apply to every frobnication of one widget; I am unsure whether the
+record keeper sets the number or it is fixed.
+
+The one where Ola frobnicates widget 17 a fourth time
+Rule: A widget is frobnicated at most a set number of times (candidate).
+Given Ola frobnicated widget 17 on 3, 4 and 5 March
+  And the options are:
+      (a) the limit is fixed at three frobnications
+      (b) the record keeper sets the limit, at five
+When Ola frobnicates widget 17 on 6 March at 10:00
+Then (a) the system refuses the frobnication
+   | (b) the system frobnicates widget 17
+
+Question: at the Then, (a) or (b)?
 
 Also open: no record says how long a reservation holds a widget.
 ```
 
-Where the decision is a choice between options, the one example is played out
-under each option in turn, with the same actors, values and dates:
-
+Good, for a question about what a term means:
 ```
-The one where Ola frobnicates a widget a fourth time
-Ola has frobnicated widget 17 three times, on 3, 4 and 5 March at 10:00.
+The vision: "Every workshop knows which widgets it can frobnicate today."
 
-Under a fixed limit of three:
-1. Ola asks to frobnicate widget 17 on 6 March at 10:00.
-2. The system refuses with `MSG-6: This widget has reached its frobnication limit`.
+No use case holds this situation.
 
-Under a limit the record keeper sets at five:
-1. Ola asks to frobnicate widget 17 on 6 March at 10:00.
-2. The system frobnicates widget 17.
+The situation: two records say "hold", a question because two words for one
+concept would let the records contradict one another.
+
+The words: `X-41: Hold` (Workshop), `X-43: Reservation` (Workshop)
+
+Question: are a hold and a reservation one concept?
 ```
 
-Only the option changes between the two, and with it the outcome of step 2.
+Bad: a question that opens on a requirement, a refusal or a line of code; it
+skips the layers that say why any of it matters.
+Bad: "The one where Ola's fourth frobnication is refused", a card named by its
+outcome.
+Bad: "Then the system ?", an outcome no record settles written as a bare
+question mark in place of labelled options.
+Bad: a frame that gives the I/O records under a question about what a term
+means; it goes past the layer the question is about.
 
-One situation at a time: the one the work stops on, or the one the record
-keeper's question is about. Each other situation found on the way is listed
-as open, in one sentence that says what it is about, with no example, as the
-`Also open:` line above; the record keeper picks which to frame next. A
-question of theirs that is about no such situation gets the facts it asked
-for, with each situation found that the work does not stop on listed as open,
+One situation at a time: the one the record keeper's question is about, or,
+where it is about none, the one the work stops on. Each other situation is
+listed as open, in one sentence that says what it is about, with no example;
+the record keeper picks which to frame next. A question of theirs that is about
+no situation gets what it asked for, with each situation found listed as open,
 and none framed.
 
-The workflow comes first because it is what the user is trying to achieve; the
-other records are what constrain it. A question that opens on a feature, a
-message, or a line of code has skipped the part that says why any of it
-matters, and asks the record keeper to reconstruct it. The situation is named
-with the records' word for it; the mechanism that serves it — a loop, a field,
-which function calls which — comes after the situation, named as serving it,
-where it is what the question is about.
-
 Then wait: act on nothing the question leaves to the record keeper before they
-answer, and if they cannot answer from what you brought, bring the record, the
-section or the example that is missing.
+answer. If they cannot answer from what you brought, bring the record, the
+section or the example that is missing. If they refute a layer, find it again
+from what they said, and each layer below it.
 
 Never write a new term into any file — a record, a design document, a sketch, a
-comment — before the record keeper has agreed to that specific word. Propose candidates,
-wait, and then sweep the agreed word everywhere in one pass. Check each
-candidate against words the taxonomy already owns.
+comment — before the record keeper has agreed to that specific word. Propose
+candidates built from terms the ubiquitous language already defines, none
+spelled like a term of its bounded context, wait, and then sweep the agreed
+word everywhere in one pass.
 
 # How to work on the realization
 
