@@ -30,7 +30,12 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
   - UW-4 cites no feature record, so no feature dissolves under it; it is converted next, first by a subagent unassisted, to see how obvious a conversion now is, and the record keeper assesses the draft (record keeper, 2026-12-07).
   - UW-4 Rename a term: a spelling that clashes with a term of the same bounded context is refused by the service, as a write rule, since the check is mechanical; the agent says so when it checks the new spelling; the rule is stated in the records as a business rule (record keeper, 2026-12-07).
   - UW-4 Rename a term: how a rename reaches the code is the realization flow's (to become the reification flow), parked for a later use case of it; on the records side a rename is an ordinary record change, so UW-4 goes as UW-2 went (option (a)), over a use case that ends once the code says the new spelling (record keeper, 2026-12-07).
-  - [ ] Code: the write rule refusing a term spelled like a standing term of the same bounded context, once its business rule is accepted.
+  - UW-4 draft (cb7c88e): its retirement, business rule, three successors and examples 1-6 are as the record keeper wants (record keeper, 2026-12-07).
+  - Two terms are spelled alike whatever their case: "Offer" and "offer" clash (record keeper, 2026-12-07).
+  - A word is ruled out only within its own bounded context: "lead" (to drive forward) in one bounded context and "lead" (the metal) in another both stand; BR-63 takes a successor that says so (record keeper, 2026-12-07).
+  - The spelling rule binds every new term: a rename is a new term, so adding a term and renaming one to a spelling its bounded context has are the same refusal (record keeper, 2026-12-07).
+  - UC-99 Send a proposal names BR-75 A term belongs to one bounded context among the write rules it runs, in its successor in the UW-4 proposal (record keeper, 2026-12-07).
+  - [ ] Code: the write rule refusing a term spelled like a standing term of the same bounded context, whatever the case, once its business rule is accepted.
 - =ADR-20261026-77gd= (date plus four characters as the identifier) is kept for production. The prototype's =BR-1=-style identifiers were trial only.
 - [X] =ADR-20261015-0v6s= (records in org) is superseded: records are stored in Relate. Done: TRF-79.
 - [-] This project's own 14 feature records dissolve too, as dogfooding. Done: TRF-96, TRF-110, TRF-111. Remaining: the six standing features (F-3, F-6, F-9, F-19, F-26, F-27).
