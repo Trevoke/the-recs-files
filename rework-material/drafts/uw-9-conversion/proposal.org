@@ -1,5 +1,6 @@
 #+TITLE: Answer a question the agent raises becomes a use case that narrows a question to its layer; F-26, F-19 and F-27 dissolve into its reply and the style guide records it cites
 #+SOURCE_RECORD: ?uc-answer
+#+PROPOSAL: TRF-118
 
 * ?uc-answer Answer a question the agent raises
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CITES: ?ui-question from 6; ADR-89 §Decision from 6; ?ui-question from 7; ?ui-question from 8; ?ui-question from 1a1; ?ui-question from 1b1; ?ui-question from 1c1; ?ui-question from 2a1; ?ui-question from 3a1; ?ui-question from 4a1; BR-83 from 3b1; BR-62 from 3b1; BR-64 from 3b2
 :USES: UL-1 from i1; UL-63 from i1; UL-74 from i1; UL-74 from i2; UL-1 from i3; UL-65 from i3; UL-64 from i3; UL-62 from i3; UL-80 from i4; UL-1 from i4; UL-63 from i4; UL-74 from 1; UL-74 from 2; UL-74 from 3; UL-15 from 3; UL-74 from 4; UL-74 from 5; UL-1 from 5; UL-63 from 5; UL-74 from 6; UL-6 from 6; UL-1 from 6; UL-74 from 7; UL-74 from 8; UL-6 from 9; UL-74 from 1a1; UL-74 from 1b; UL-6 from 1b; UL-74 from 1b1; UL-6 from 1c; UL-74 from 1c1; UL-6 from 1c1; UL-74 from 2a1; UL-15 from 3a; UL-74 from 3a1; UL-15 from 3a1; UL-1 from 3b; UL-74 from 3b1; UL-6 from 3b2; UL-74 from 4a1; UL-72 from 9a; UL-74 from 9a1; UL-6 from 9a2; UL-6 from 9b; UL-74 from 9b1; UL-1 from 9b1; UL-63 from 9b1; UL-6 from 9c; UL-74 from 9c1; UL-6 from 9c1; UL-6 from 9d; UL-74 from 9d1; UL-1; UL-6; UL-63; UL-74; UL-80
 :CALLS: UC-93 from 9a2; UC-96 from 9a2
+:IDENTIFIER: UC-103
 :END:
 ** Primary actor
 Record keeper
@@ -79,6 +81,7 @@ The record keeper decides the question from the records cited, and the agent kno
 :KIND: UI
 :CITES: ?sg-cite-when; ?sg-citation; ?sg-card
 :USES: UL-1; UL-6; UL-15; UL-63; UL-74; UL-80
+:IDENTIFIER: UI-38
 :END:
 When the [[UL-74][agent]] brings the [[UL-6][record keeper]] a question, the reply narrows its context layer by layer, from the vision down to the layer the question is about, and no further. At each layer it states the agent's understanding, so that the record keeper can refute that layer or answer it directly. The reply:
 - opens with what in the vision the situation bears on, quoted. Say 'The vision: [the element of the vision].' Where the question is about the vision, the reply goes from there to the question.
@@ -137,6 +140,7 @@ Example, for a question about what a word means:
 :PROPERTIES:
 :KIND: SG
 :USES: UL-1; UL-6
+:IDENTIFIER: SG-1
 :END:
 Present the example the [[UL-6][record keeper]] decides from as one card, the illustration of the rule in the situation, in this order:
 - its name: a phrase that starts "The one where" and says what sets its case apart, in words understood without the rest of the card, and never its outcome;
@@ -170,6 +174,7 @@ The first gives its outcome in its name; the second is not understood without th
 :PROPERTIES:
 :KIND: SG
 :USES: UL-1; UL-15; UL-62; UL-63; UL-64; UL-66; UL-80
+:IDENTIFIER: SG-2
 :END:
 Write a [[UL-80][citation]] as the [[UL-1][record's]] [[UL-66][record name]], as the record carries it, with every [[UL-63][section]] of it that a sentence means written after the [[UL-62][identifier]], together, each written out, in the record's order. Set each citation, and each [[UL-64][title]] a record is referred to by, in backticks, and write each citation on one line, with no line break inside it. Give a [[UL-15][term]] with its bounded context after its citation, in parentheses.
 
@@ -189,6 +194,7 @@ Not recommended:
 :KIND: SG
 :CITES: ?sg-citation
 :USES: UL-1; UL-6; UL-62; UL-63; UL-64; UL-65; UL-80
+:IDENTIFIER: SG-3
 :END:
 In a reply to the [[UL-6][record keeper]]:
 - the first time the reply [[UL-65][refers]] to a [[UL-1][record]], other than in the words the record keeper used for it, give its [[UL-80][citation]];

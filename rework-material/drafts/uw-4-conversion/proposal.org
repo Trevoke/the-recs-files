@@ -1,5 +1,6 @@
 #+TITLE: Retire UW-4: a rename is an ordinary record change, refused where its bounded context already has the spelling
 #+SOURCE_RECORD: UW-4
+#+PROPOSAL: TRF-117
 
 * Retire UW-4 Rename a term
 A rename supersedes the term's record like any other record, as ADR-115 §Consequences: Each term and each bounded context is a record of its own, gives, so it runs through Supersede an accepted record, Find what a proposal changes and Agree to a proposal, and no use case of its own; a spelling that a term of the same bounded context already has is refused by the business rule No two terms of one bounded context are spelled alike, which Draft a record in its category's form names to the record keeper; carrying an accepted rename into the realization is the realization flow's.
@@ -9,6 +10,7 @@ A rename supersedes the term's record like any other record, as ADR-115 §Conseq
 :KIND: BR
 :CITES: UI-34 from 2; UI-34 from 4; UI-34 from 6; UI-34 from 7
 :USES: UL-15; UL-50; UL-52; UL-69; UL-73
+:IDENTIFIER: BR-82
 :END:
 Rule: Two [[UL-15][terms]] spelled alike, whatever their case, never [[UL-52][stand]] in one bounded context.
 
@@ -52,6 +54,7 @@ Then the system refuses the proposal, naming "offer", as [[UI-34]] gives
 :KIND: BR
 :SUPERSEDES: BR-63
 :USES: UL-1; UL-15; UL-74
+:IDENTIFIER: BR-83
 :END:
 Rule: A candidate for a new [[UL-15][term]] is a word that no term of its bounded context is spelled as, whatever its case.
 
@@ -85,6 +88,7 @@ Then neither "offer" nor "Offer" is among them
 :SUPERSEDES: UC-90
 :CITES: IO-74 from 1; IO-75 from 1; IO-76 from 1; IO-82 from 1; BR-62 from 2a1; ?br-63 from 2a1; BR-64 from 2a2; IO-82 from 2b; ?br-spelling from 2c1; ?br-63 from 2c1; BR-62 from 2c1; BR-64 from 2c2
 :USES: UL-1 from 1; UL-49 from 1; UL-74 from 1; UL-1 from 2; UL-49 from 2; UL-74 from 2; UL-1 from 2a; UL-15 from 2a; UL-15 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-1 from 2a3; UL-73 from 2a3; UL-74 from 2a3; UL-1 from 2b; UL-1 from 2b1; UL-6 from 2b1; UL-74 from 2b1; UL-1 from var 2; UL-6 from var 2; UL-1 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-1 from 2c; UL-15 from 2c; UL-15 from 2c1; UL-6 from 2c1; UL-74 from 2c1; UL-6 from 2c2; UL-6
+:IDENTIFIER: UC-100
 :END:
 ** Primary actor
 Record keeper
@@ -127,6 +131,7 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 :SUPERSEDES: UC-99
 :CITES: IO-78 from 1; IO-79 from 1; IO-80 from 1; BR-71 from 2a1; BR-74 from 2a1; UI-31 from 2a2; BR-60 from 2b1; BR-66 from 2b1; BR-67 from 2b1; BR-68 from 2b1; BR-70 from 2b1; BR-72 from 2b1; BR-73 from 2b1; BR-76 from 2b1; BR-78 from 2b1; BR-81 from 2b1; ?br-spelling from 2b1; BR-75 from 2b1; UI-34 from 2b1
 :USES: UL-1 from 1; UL-50 from 1; UL-73 from 1; UL-74 from 1; UL-75 from 1; UL-78 from 1; UL-73 from 2; UL-1 from 2a; UL-52 from 2a; UL-58 from 2a; UL-59 from 2a; UL-73 from 2a; UL-73 from 2a1; UL-1 from 2a2; UL-52 from 2a2; UL-74 from 2a2; UL-73 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-1; UL-6; UL-50; UL-52; UL-73; UL-75; UL-78
+:IDENTIFIER: UC-101
 :END:
 ** Primary actor
 Record keeper
@@ -165,6 +170,7 @@ The proposal is made, or revised: it holds each record, each retirement with its
 :CITES: UI-37 from 2; ADR-105 §Decision from 5; BR-71 from 5a1; BR-74 from 5a1; BR-69 from 5b1; BR-73 from 5b1; BR-76 from 5b1; BR-79 from 5b1; ?br-spelling from 5b1; UI-34 from 5b1; BR-70 from 5c1; BR-76
 :USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-73 from 1a; UL-6 from 2; UL-68 from 2; UL-73 from 2; UL-74 from 2; UL-6 from 3; UL-6 from 3a; UL-73 from 3a; UL-6 from 3b; UL-73 from 3b; UL-6 from 3c; UL-73 from 3c; UL-52 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-6 from 4a1; UL-73 from 4a1; UL-6 from 4a2; UL-69 from 4a2; UL-73 from 4a2; UL-69 from 5; UL-73 from 5; UL-1 from 5a; UL-52 from 5a; UL-59 from 5a; UL-73 from 5a; UL-6 from 5b1; UL-74 from 5b1; UL-6 from 5b2; UL-1 from 5c; UL-52 from 5c; UL-73 from 5c; UL-78 from 5c; UL-1 from 5c2; UL-6 from 5c2; UL-74 from 5c2; UL-78 from 5c2; UL-6 from 5c3; UL-73 from 5c3; UL-1 from 6; UL-52 from 6; UL-58 from 6; UL-59 from 6; UL-73 from 6; UL-74 from 6; UL-78 from 6; UL-1 from 6a; UL-52 from 6a; UL-58 from 6a; UL-59 from 6a; UL-73 from 6a; UL-78 from 6a; UL-6 from 7; UL-74 from 7; UL-52 from i1; UL-73 from i1; UL-1 from i2; UL-52 from i2; UL-1; UL-6; UL-52; UL-56; UL-58; UL-59; UL-69; UL-72; UL-73; UL-78
 :CALLS: UC-97 from 3a; UC-91 from 3b; UC-94 from 4; UC-97 from 4a1; UC-97 from 5b2; UC-97 from 5c3
+:IDENTIFIER: UC-102
 :END:
 ** Primary actor
 Record keeper
