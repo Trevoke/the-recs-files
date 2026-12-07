@@ -22,7 +22,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert {:ok,
             %{
               record: %{"text" => "2. A reserved book is refused, as [[UC-3 §5]] says.\n"},
-              parts: [%{"text" => "A reserved book is refused, as [[UC-3 §5]] says."}]
+              sections: [%{"text" => "A reserved book is refused, as [[UC-3 §5]] says."}]
             }} = Reads.show(c, "UC-2")
   end
 
@@ -224,7 +224,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
                                          %{"record" => x, "edge" => %{"to" => b, "rel" => "CITES", "sections" => ["1"], "from" => "2"}, "successor" => "?b2", "sections" => ["1"]}])
 
     {:ok, shown} = Reads.show(c, x)
-    before = %{text: shown.record["text"], parts: shown.parts}
+    before = %{text: shown.record["text"], parts: shown.sections}
     edges_before = Reads.cites(c, x)
     {:ok, _} = agree(w, "TRF-" <> trf(c, new["?a2"]))
 
@@ -239,7 +239,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
       |> Enum.map(& &1["m"])
 
     assert length(moves) == 2
-    record = %{text: now.record["text"], parts: now.parts, fields: %{}}
+    record = %{text: now.record["text"], parts: now.sections, fields: %{}}
     {edges, back} = RecsService.EdgeMoves.undo(Reads.cites(c, x), record, moves, "2000-01-01T00:00:00Z")
     assert back.text == before.text
     assert Enum.map(back.parts, & &1["text"]) == Enum.map(before.parts, & &1["text"])

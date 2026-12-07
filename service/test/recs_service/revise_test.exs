@@ -10,7 +10,7 @@ defmodule RecsService.ReviseTest do
     Map.merge(%{"id" => id, "kind" => kind, "title" => "Title of #{id}", "text" => "Text of #{id}"}, extra)
   end
 
-  test "a revision replaces title, text, fields, parts, citations and supersedes wholesale", %{
+  test "a revision replaces title, text, fields, sections, citations and supersedes wholesale", %{
     writer: w,
     conn: c
   } do
@@ -46,7 +46,7 @@ defmodule RecsService.ReviseTest do
     assert shown.record["summary"] == "new"
     refute Map.has_key?(shown.record, "goal")
     assert shown.record["recorded_at"] == s2
-    assert [%{"key" => "step9"}] = shown.parts
+    assert [%{"key" => "step9"}] = shown.sections
     assert shown.cites == []
     assert shown.status == "Proposed"
     assert [%{"status" => "Proposed"}] = shown.history

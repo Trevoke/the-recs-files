@@ -23,7 +23,7 @@ defmodule RecsDb.CLITest do
       %{"status" => "Proposed", "at" => "2026-11-28T05:31:12.896550442Z", "reason" => nil},
       %{"status" => "Accepted", "at" => "2026-11-28T05:31:13.000000001Z", "reason" => nil}
     ],
-    "parts" => [],
+    "sections" => [],
     "cites" => [],
     "supersedes" => []
   }
@@ -40,11 +40,11 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :get, "/records/UL-20261015-jvrn?as_of=2026-11-28T05%3A31%3A12.896550442Z", nil}
   end
 
-  test "show cites each cited record by record name with its sections, from the part that cites it" do
+  test "show cites each cited record by record name with its sections, from the section that cites it" do
     shown =
       @term
       |> put_in(["record", "kind"], "UC")
-      |> Map.put("parts", [%{"kind" => "Step", "key" => "2", "text" => "Agent checks the spelling", "stakeholder" => nil}])
+      |> Map.put("sections", [%{"kind" => "Step", "key" => "2", "text" => "Agent checks the spelling", "stakeholder" => nil}])
       |> Map.put("cites", [%{"to" => "BR-20261128-aaaa", "title" => "A term is defined once", "rel" => "CITES", "sections" => ["1", "3"], "from" => "2", "status" => "Accepted"}])
 
     {0, out} = CLI.run(["show", "X"], fake([]) |> always(200, shown))
@@ -103,8 +103,8 @@ defmodule RecsDb.CLITest do
     assert out =~ "Before [[EX-7][EX-7: Loan]].\n#+begin_src lean\n[[EX-7]]\n"
   end
 
-  test "show fills the text of a part" do
-    s = Map.put(shown("x\n", [edge("EX-7", "Loan")]), "parts", [%{"kind" => "Step", "key" => "1", "text" => "Follow [[EX-7]]", "stakeholder" => nil}])
+  test "show fills the text of a section" do
+    s = Map.put(shown("x\n", [edge("EX-7", "Loan")]), "sections", [%{"kind" => "Step", "key" => "1", "text" => "Follow [[EX-7]]", "stakeholder" => nil}])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
     assert out =~ "Step 1: Follow [[EX-7][EX-7: Loan]]"
   end
@@ -119,7 +119,7 @@ defmodule RecsDb.CLITest do
     c = %{
       "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "x\n"},
       "status" => "Accepted",
-      "parts" => [],
+      "sections" => [],
       "cited" => [
         %{"id" => "EX-12", "title" => "Renew a loan", "status" => "Accepted", "text" => "t", "cites" => [edge("EX-3", "Loan")], "cited_from" => [%{"from" => nil, "sections" => ["2"]}], "sections" => [%{"kind" => "Step", "key" => "2", "text" => "Rests on [[EX-3]]", "stakeholder" => nil}], "uses" => []}
       ]
@@ -133,7 +133,7 @@ defmodule RecsDb.CLITest do
     c = %{
       "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "Follows [[EX-12 §2]].\n"},
       "status" => "Accepted",
-      "parts" => [],
+      "sections" => [],
       "cited" => [
         %{"id" => "EX-12", "title" => "Renew a loan", "status" => "Accepted", "text" => "Rests on [[EX-3]].\n", "cites" => [%{"to" => "EX-3", "title" => "Loan"}], "cited_from" => [%{"from" => nil, "sections" => ["2"]}], "sections" => [], "uses" => []}
       ]
@@ -150,18 +150,18 @@ defmodule RecsDb.CLITest do
   end
 
   test "search lists each record by record name" do
-    hits = [%{"id" => "UL-20261015-jvrn", "title" => "Term", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "parts" => []}]
+    hits = [%{"id" => "UL-20261015-jvrn", "title" => "Term", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "sections" => []}]
     {0, out} = CLI.run(["search", "bounded", "context"], fake([]) |> always(200, hits))
     assert out == "UL-20261015-jvrn: Term\n"
     assert_received {:request, :get, "/search?q=bounded+context", nil}
   end
 
   test "uses, cites and cited-by list records by record name" do
-    rows = [%{"from" => "BR-20261128-aaaa", "title" => "A term is defined once", "part" => nil, "sections" => [], "rel" => "USES", "status" => "Accepted"}]
+    rows = [%{"from" => "BR-20261128-aaaa", "title" => "A term is defined once", "section" => nil, "sections" => [], "rel" => "USES", "status" => "Accepted"}]
     {0, out} = CLI.run(["uses", "UL-20261015-jvrn"], fake([]) |> always(200, rows))
     assert out == "BR-20261128-aaaa: A term is defined once\n"
 
-    cited = [%{"from" => "UC-20261128-aaaa", "title" => "Rename a term", "part" => "2", "sections" => ["1"], "rel" => "CITES", "status" => "Accepted"}]
+    cited = [%{"from" => "UC-20261128-aaaa", "title" => "Rename a term", "section" => "2", "sections" => ["1"], "rel" => "CITES", "status" => "Accepted"}]
     {0, out} = CLI.run(["cited-by", "BR-20261128-aaaa"], fake([]) |> always(200, cited))
     assert out == "UC-20261128-aaaa: Rename a term, at 2, cites §1\n"
   end
@@ -394,7 +394,7 @@ defmodule RecsDb.CLITest do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
       "attention" => [%{"id" => "BR-3", "title" => "Old rule", "status" => "Superseded",
-                        "records" => [%{"id" => "UC-2", "title" => "Agree", "rel" => "CITES", "part" => "5"}],
+                        "records" => [%{"id" => "UC-2", "title" => "Agree", "rel" => "CITES", "section" => "5"}],
                         "proposals" => [%{"id" => "TRF-15", "title" => "Other"}]}]
     }
 
@@ -410,7 +410,7 @@ defmodule RecsDb.CLITest do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
       "attention" => [%{"id" => "BC-1", "title" => "Core domain", "status" => "Superseded",
-                        "records" => [%{"id" => "UL-4", "title" => "Quote", "rel" => "BELONGS_TO", "part" => nil}],
+                        "records" => [%{"id" => "UL-4", "title" => "Quote", "rel" => "BELONGS_TO", "section" => nil}],
                         "proposals" => []}]
     }
 
@@ -469,7 +469,7 @@ defmodule RecsDb.CLITest do
 
   test "check citations lists each standing record citing one no longer standing, with its successors" do
     rows = [
-      %{"from" => "UC-20261128-aaaa", "title" => "Rename a term", "part" => "3", "rel" => "CITES", "sections" => ["2"],
+      %{"from" => "UC-20261128-aaaa", "title" => "Rename a term", "section" => "3", "rel" => "CITES", "sections" => ["2"],
         "to" => "F-20261014-bhn8", "to_title" => "A superseded record names its successor", "status" => "Superseded",
         "successors" => ["F-20261027-jtb9"]}
     ]
@@ -594,7 +594,7 @@ defmodule RecsDb.CLITest do
 
     p = %{"id" => "TRF-7", "title" => "Define a quote", "status" => nil, "history" => [],
           "records" => [%{"id" => "EX-36", "title" => "Quote", "kind" => "UL", "status" => "Proposed",
-                          "text" => "The price offered for a set of line items, valid until its expiry date.\n", "parts" => [], "cites" => []}],
+                          "text" => "The price offered for a set of line items, valid until its expiry date.\n", "sections" => [], "cites" => []}],
           "retires" => [%{"id" => "EX-4", "title" => "Use pub/sub for job notifications", "reason" => "Job notifications are sent by email,\nand no broker carries them.\n"}],
           "moves" => []}
 

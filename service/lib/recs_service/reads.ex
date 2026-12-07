@@ -170,7 +170,7 @@ defmodule RecsService.Reads do
           )
           |> Enum.map(&Map.update!(&1, "at", fn at -> Stamp.nine(at) end))
 
-        parts =
+        sections =
           rows(
             conn,
             """
@@ -181,23 +181,23 @@ defmodule RecsService.Reads do
             params
           )
 
-        {record, parts, edges} =
+        {record, sections, edges} =
           case moves_after(conn, opts, [id]) do
             moves when moves == %{} ->
-              {record, parts, current_cites(conn, id, opts)}
+              {record, sections, current_cites(conn, id, opts)}
 
             %{^id => moves} ->
-              {edges, back} = turned(conn, id, opts, moves, stood(record, parts))
+              {edges, back} = turned(conn, id, opts, moves, stood(record, sections))
 
               {record |> Map.merge(back.fields) |> Map.put("text", back.text),
-               Enum.zip_with(parts, back.parts, &Map.put(&1, "text", &2["text"])), edge_order(edges)}
+               Enum.zip_with(sections, back.parts, &Map.put(&1, "text", &2["text"])), edge_order(edges)}
           end
 
         shown = %{
           record: record,
           status: status,
           history: history,
-          parts: parts,
+          sections: sections,
           cites: edges,
           supersedes: supersedes(conn, id, opts)
         }
@@ -284,7 +284,7 @@ defmodule RecsService.Reads do
     moved = touching(conn, id, opts)
 
     (current_citing(conn, id, rels, opts, moved) ++ stood_citing(conn, id, rels, opts, moved))
-    |> Enum.sort_by(&{Ordering.key(&1["from"]), is_nil(&1["part"]), &1["part"]})
+    |> Enum.sort_by(&{Ordering.key(&1["from"]), is_nil(&1["section"]), &1["section"]})
     |> standing(opts, "status")
   end
 
@@ -298,7 +298,7 @@ defmodule RecsService.Reads do
         {edge, _} <- [turned(conn, r, opts, moves[r], state(conn, r))],
         e <- edge,
         e["to"] == id and e["rel"] in rels do
-      %{"from" => r, "title" => head["title"], "kind" => head["kind"], "rel" => e["rel"], "sections" => e["sections"], "part" => e["from"], "status" => head["status"]}
+      %{"from" => r, "title" => head["title"], "kind" => head["kind"], "rel" => e["rel"], "sections" => e["sections"], "section" => e["from"], "status" => head["status"]}
     end
   end
 
@@ -310,8 +310,8 @@ defmodule RecsService.Reads do
       WHERE type(e) IN $rels AND r.recorded_at <= datetime($p) AND NOT r.id IN $moved
       #{status_of("r", "status")}
       RETURN r.id AS from, r.title AS title, r.kind AS kind, type(e) AS rel, e.sections AS sections,
-             CASE WHEN src:Section THEN src.key ELSE null END AS part, status
-      ORDER BY #{Ordering.cypher("from")}, part
+             CASE WHEN src:Section THEN src.key ELSE null END AS section, status
+      ORDER BY #{Ordering.cypher("from")}, section
       """,
       %{id: id, p: p(opts), rels: rels, moved: moved}
     )
@@ -331,19 +331,19 @@ defmodule RecsService.Reads do
         CALL db.index.fulltext.queryNodes('recordSearch', $q) YIELD node, score
         WITH node AS r, score WHERE r.recorded_at <= datetime($p)
         #{status_of("r", "status")}
-        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, score, null AS part
+        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, score, null AS section
         """,
         params
       )
 
-    parts =
+    sections =
       rows(
         conn,
         """
         CALL db.index.fulltext.queryNodes('sectionSearch', $q) YIELD node, score
         MATCH (r:Record)-[:HAS_SECTION]->(node) WHERE r.recorded_at <= datetime($p)
         #{status_of("r", "status")}
-        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, score, node.key AS part
+        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, score, node.key AS section
         """,
         params
       )
@@ -354,12 +354,12 @@ defmodule RecsService.Reads do
         """
         MATCH (r:Record {former_id: $q}) WHERE r.recorded_at <= datetime($p)
         #{status_of("r", "status")}
-        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, 1.0e9 AS score, null AS part
+        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, 1.0e9 AS score, null AS section
         """,
         params
       )
 
-    (former ++ records ++ parts)
+    (former ++ records ++ sections)
     |> standing(opts, "status")
     |> Enum.group_by(& &1["id"])
     |> Enum.map(fn {_, hits} ->
@@ -367,10 +367,10 @@ defmodule RecsService.Reads do
 
       Map.put(
         best,
-        "parts",
-        hits |> Enum.map(& &1["part"]) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+        "sections",
+        hits |> Enum.map(& &1["section"]) |> Enum.reject(&is_nil/1) |> Enum.uniq()
       )
-      |> Map.delete("part")
+      |> Map.delete("section")
     end)
     |> Enum.sort_by(&{-&1["score"], Ordering.key(&1["id"])})
     |> Enum.take(Keyword.get(opts, :limit, 20))
@@ -411,7 +411,7 @@ defmodule RecsService.Reads do
     moves = moves_after(conn, opts, :all)
 
     (stale_edges(conn, opts, Map.keys(moves)) ++ stood_stale(conn, opts, moves))
-    |> Enum.sort_by(&{Ordering.key(&1["from"]), is_nil(&1["part"]), &1["part"], Ordering.key(&1["to"])})
+    |> Enum.sort_by(&{Ordering.key(&1["from"]), is_nil(&1["section"]), &1["section"], Ordering.key(&1["to"])})
   end
 
   defp stood_stale(conn, opts, moves) do
@@ -424,7 +424,7 @@ defmodule RecsService.Reads do
       %{
         "from" => r,
         "title" => head["title"],
-        "part" => e["from"],
+        "section" => e["from"],
         "rel" => e["rel"],
         "sections" => e["sections"],
         "to" => e["to"],
@@ -453,10 +453,10 @@ defmodule RecsService.Reads do
       WITH r, src, e, t, status WHERE status <> 'Accepted'
       OPTIONAL MATCH (n:Record)-[:SUPERSEDES]->(t)
       WITH r, src, e, t, status, n ORDER BY #{Ordering.cypher("n.id")}
-      RETURN r.id AS from, r.title AS title, CASE WHEN src:Section THEN src.key ELSE null END AS part,
+      RETURN r.id AS from, r.title AS title, CASE WHEN src:Section THEN src.key ELSE null END AS section,
              type(e) AS rel, e.sections AS sections, t.id AS to, t.title AS to_title, status,
              [x IN collect(n.id) WHERE x IS NOT NULL] AS successors
-      ORDER BY #{Ordering.cypher("from")}, part, #{Ordering.cypher("to")}
+      ORDER BY #{Ordering.cypher("from")}, section, #{Ordering.cypher("to")}
       """,
       %{p: p(opts), rels: @citing, skip: skip}
     )
@@ -479,7 +479,7 @@ defmodule RecsService.Reads do
             "text" => target.record["text"],
             "cites" => target.cites,
             "cited_from" => Enum.map(edges, &Map.take(&1, ["from", "rel", "sections"])),
-            "sections" => Enum.filter(target.parts, &MapSet.member?(wanted, &1["key"])),
+            "sections" => Enum.filter(target.sections, &MapSet.member?(wanted, &1["key"])),
             "uses" =>
               for(
                 c <- target.cites,
@@ -490,7 +490,7 @@ defmodule RecsService.Reads do
         end)
         |> Enum.sort_by(&Ordering.key(&1["id"]))
 
-      {:ok, %{record: shown.record, status: shown.status, parts: shown.parts, cited: cited}}
+      {:ok, %{record: shown.record, status: shown.status, sections: shown.sections, cited: cited}}
     end
   end
 
@@ -513,7 +513,7 @@ defmodule RecsService.Reads do
     |> Enum.map(fn o ->
       records =
         cited_by(conn, o["id"])
-        |> Enum.map(&%{"id" => &1["from"], "title" => &1["title"], "rel" => &1["rel"], "part" => &1["part"]})
+        |> Enum.map(&%{"id" => &1["from"], "title" => &1["title"], "rel" => &1["rel"], "section" => &1["section"]})
 
       proposals =
         rows(
@@ -584,7 +584,7 @@ defmodule RecsService.Reads do
 
         records =
           if Keyword.get(opts, :text, false),
-            do: Enum.map(records, fn r -> {:ok, s} = show(conn, r["id"]); Map.merge(r, %{"text" => s.record["text"], "parts" => s.parts, "cites" => s.cites}) end),
+            do: Enum.map(records, fn r -> {:ok, s} = show(conn, r["id"]); Map.merge(r, %{"text" => s.record["text"], "sections" => s.sections, "cites" => s.cites}) end),
             else: records
 
         retires =

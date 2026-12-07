@@ -5,7 +5,7 @@ defmodule RecsDb.MainTest do
     "record" => %{"id" => "UL-20261015-jvrn", "kind" => "UL", "title" => "Term", "text" => String.duplicate("A word.\n", 50_000)},
     "status" => "Accepted",
     "history" => [],
-    "parts" => [],
+    "sections" => [],
     "cites" => [],
     "supersedes" => []
   }

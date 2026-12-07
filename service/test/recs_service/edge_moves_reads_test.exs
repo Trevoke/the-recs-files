@@ -15,7 +15,7 @@ defmodule RecsService.EdgeMovesReadsTest do
     assert {:ok,
             %{
               record: %{"text" => "2. A reserved book is refused, as [[UC-1 §4]] says.\n"},
-              parts: [%{"text" => "A reserved book is refused, as [[UC-1 §4]] says."}],
+              sections: [%{"text" => "A reserved book is refused, as [[UC-1 §4]] says."}],
               cites: [%{"to" => "UC-1", "sections" => ["4"], "title" => "Renew a loan"}]
             }} = Reads.show(c, "UC-2", as_of: made)
   end

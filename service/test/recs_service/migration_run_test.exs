@@ -19,10 +19,10 @@ defmodule RecsService.MigrationRunTest do
     Migration.run(c, plan)
   end
 
-  test "every record is renumbered in place, its old identifier kept, its text, parts and fields repointed", %{conn: c} do
+  test "every record is renumbered in place, its old identifier kept, its text, sections and fields repointed", %{conn: c} do
     seed!(c)
     assert {:ok, _counts} = migrate!(c)
-    assert {:ok, %{record: r, parts: [p]}} = Reads.show(c, "ADR-1")
+    assert {:ok, %{record: r, sections: [p]}} = Reads.show(c, "ADR-1")
     assert r["former_id"] == "ADR-20261015-cccc"
     assert r["text"] == "Uses [[UL-1]], not BR-20261202-zz9q."
     assert r["used_by"] == "[[UL-1 §1]]"
@@ -110,12 +110,12 @@ defmodule RecsService.MigrationRunTest do
     """)
   end
 
-  test "each citation is rewritten as an edge in double brackets, in the text and in its parts", %{conn: c} do
+  test "each citation is rewritten as an edge in double brackets, in the text and in its sections", %{conn: c} do
     seed!(c)
     grow!(c)
     sections!(c)
     assert {:ok, _} = migrate!(c)
-    assert {:ok, %{record: r, parts: [p]}} = Reads.show(c, "ADR-2")
+    assert {:ok, %{record: r, sections: [p]}} = Reads.show(c, "ADR-2")
     assert r["text"] == "Cites [[UL-1]]."
     assert p["text"] == "Also [[UL-1]]."
   end
@@ -167,10 +167,10 @@ defmodule RecsService.MigrationRunTest do
 
   defp resolution(offset \\ 15), do: %{"record" => "UC-1", "id" => "IO-1", "offset" => offset, "successor" => "IO-3", "sections" => []}
 
-  test "a vetted place is written as the edge to the successor that stands, from the part that holds it", %{conn: c} do
+  test "a vetted place is written as the edge to the successor that stands, from the section that holds it", %{conn: c} do
     seed!(c)
     {:ok, counts} = Migration.run(c, plan_with(c, [resolution()]))
-    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as [[IO-3]] gives it\n"}, parts: [%{"text" => "2. as [[IO-3]] gives it\n"}]}} = Reads.show(c, "UC-1")
+    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as [[IO-3]] gives it\n"}, sections: [%{"text" => "2. as [[IO-3]] gives it\n"}]}} = Reads.show(c, "UC-1")
     assert [%{"to" => "IO-3", "rel" => "CITES", "from" => "2"}] = Reads.cites(c, "UC-1")
     assert %{unedged_edges: 1, unedged_text: 0, unedged_left: 1} = counts
   end
@@ -229,7 +229,7 @@ defmodule RecsService.MigrationRunTest do
     second_successor!(c)
     text = %{"record" => "UC-1", "id" => "IO-1", "offset" => 15, "text" => true}
     assert {:ok, %{unedged_edges: 0, unedged_text: 1, left_places: left}} = Migration.run(c, plan_with(c, [text]))
-    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as IO-1 gives it\n"}, parts: [%{"text" => "2. as IO-1 gives it\n"}]}} = Reads.show(c, "UC-1")
+    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as IO-1 gives it\n"}, sections: [%{"text" => "2. as IO-1 gives it\n"}]}} = Reads.show(c, "UC-1")
     assert [] = Reads.cites(c, "UC-1")
     assert %{record: "UC-1", id: "IO-1", offset: 15} in left
   end

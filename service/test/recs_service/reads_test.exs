@@ -44,14 +44,14 @@ defmodule RecsService.ReadsTest do
       )
   end
 
-  test "show gives a record with its status, history, parts and citations", %{writer: w, conn: c} do
+  test "show gives a record with its status, history, sections and citations", %{writer: w, conn: c} do
     seed(w)
     {:ok, shown} = Reads.show(c, @uc)
 
     assert shown.record["title"] == "Rename a term"
     assert shown.status == "Accepted"
     assert Enum.map(shown.history, & &1["status"]) == ["Proposed", "Accepted"]
-    assert Enum.map(shown.parts, & &1["key"]) == ["1", "2"]
+    assert Enum.map(shown.sections, & &1["key"]) == ["1", "2"]
 
     assert [
              %{
@@ -68,13 +68,13 @@ defmodule RecsService.ReadsTest do
     assert :not_found = Reads.show(c, "UC-20261128-zzzz")
   end
 
-  test "cited_by gives what cites a record, from which part and which sections", %{
+  test "cited_by gives what cites a record, from which section and which sections", %{
     writer: w,
     conn: c
   } do
     seed(w)
 
-    assert [%{"from" => @uc, "title" => "Rename a term", "part" => "2", "sections" => ["1"]}] =
+    assert [%{"from" => @uc, "title" => "Rename a term", "section" => "2", "sections" => ["1"]}] =
              Reads.cited_by(c, @rule)
   end
 
@@ -83,11 +83,12 @@ defmodule RecsService.ReadsTest do
     assert [%{"from" => @rule, "title" => "A term is defined once"}] = Reads.uses(c, @term)
   end
 
-  test "search finds standing records by title, text and part", %{writer: w, conn: c} do
+  test "search finds standing records by title, text and section", %{writer: w, conn: c} do
     seed(w)
     assert @uc in Enum.map(Reads.search(c, "rename"), & &1["id"])
     assert @term in Enum.map(Reads.search(c, "bounded"), & &1["id"])
     assert @uc in Enum.map(Reads.search(c, "spelling"), & &1["id"])
+    assert [%{"id" => @uc, "sections" => ["2"]}] = Enum.filter(Reads.search(c, "spelling"), &(&1["id"] == @uc))
   end
 
   test "search leaves out records that are not standing unless asked", %{writer: w, conn: c} do
@@ -186,6 +187,20 @@ defmodule RecsService.ReadsTest do
              Reads.check_citations(c)
   end
 
+  test "check_citations gives the section that cites a record no longer standing", %{writer: w, conn: c} do
+    standing!(w, draft("UI", "?old"))
+
+    standing!(w, [
+      draft("UI", "?new", %{"supersedes" => ["UI-1"]}),
+      draft("UC", "?uc", %{
+        "sections" => [%{"kind" => "Step", "key" => "1", "text" => "Record keeper looks"}],
+        "cites" => [%{"to" => "UI-1", "from" => "1"}]
+      })
+    ])
+
+    assert [%{"from" => @uc, "to" => "UI-1", "section" => "1"}] = Reads.check_citations(c)
+  end
+
   describe "check_citations on a use of a term" do
     @t1 "UL-1"
     @t2 "UL-2"
@@ -230,13 +245,13 @@ defmodule RecsService.ReadsTest do
     end
   end
 
-  test "context gives a use case, its parts, and the records they cite with the sections cited",
+  test "context gives a use case, its sections, and the records they cite with the sections cited",
        %{writer: w, conn: c} do
     seed(w)
     {:ok, ctx} = Reads.context(c, @uc)
 
     assert ctx.record["id"] == @uc
-    assert Enum.map(ctx.parts, & &1["key"]) == ["1", "2"]
+    assert Enum.map(ctx.sections, & &1["key"]) == ["1", "2"]
 
     assert [
              %{

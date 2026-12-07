@@ -26,7 +26,7 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{proposal: "TRF-2", ids: %{"?d" => "UL-3"}}} = propose(w, [term("?d")])
   end
 
-  test "handles are replaced in text, parts and edges", %{writer: w, conn: c} do
+  test "handles are replaced in text, sections and edges", %{writer: w, conn: c} do
     {:ok, _} =
       propose(w, [
         term("?term"),
@@ -39,7 +39,7 @@ defmodule RecsService.ProposalsTest do
 
     assert {:ok, shown} = Reads.show(c, "BR-1")
     assert shown.record["text"] == "Rule: [[UL-1]] is used."
-    assert [%{"text" => "The one where [[UL-1]] is used"}] = shown.parts
+    assert [%{"text" => "The one where [[UL-1]] is used"}] = shown.sections
     assert [%{"to" => "UL-1", "rel" => "USES"}] = shown.cites
   end
 
@@ -175,14 +175,14 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Superseded", "records" => records, "proposals" => [%{"id" => ^other, "title" => "Other"}]}]}} =
              agree(w, p)
 
-    assert [%{"id" => "UC-2", "part" => "3", "rel" => "CITES"}] == Enum.map(records, &Map.take(&1, ["id", "part", "rel"]))
+    assert [%{"id" => "UC-2", "section" => "3", "rel" => "CITES"}] == Enum.map(records, &Map.take(&1, ["id", "section", "rel"]))
   end
 
   test "an agreement answers each use case that calls what it superseded", %{writer: w} do
     _ = standing!(w, draft("UC", "?old"))
     {:ok, %{proposal: p}} = propose(w, [draft("UC", "?caller", %{"sections" => [%{"kind" => "Step", "key" => "2", "text" => "x"}], "cites" => [%{"to" => "UC-1", "from" => "2", "rel" => "CALLS"}]}), draft("UC", "?new", %{"supersedes" => ["UC-1"]})])
 
-    assert {:ok, %{attention: [%{"id" => "UC-1", "status" => "Superseded", "records" => [%{"id" => "UC-2", "part" => "2", "rel" => "CALLS"}]}]}} =
+    assert {:ok, %{attention: [%{"id" => "UC-1", "status" => "Superseded", "records" => [%{"id" => "UC-2", "section" => "2", "rel" => "CALLS"}]}]}} =
              agree(w, p)
   end
 

@@ -50,7 +50,7 @@ defmodule RecsDb.CLI do
 
   defp command(["search" | words], f, http) when words != [] do
     q = [{"q", Enum.join(words, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
-    get(http, "/search", f, q, &lines(&1, fn h -> name(h["id"], h["title"]) <> parts_hit(h["parts"]) end))
+    get(http, "/search", f, q, &lines(&1, fn h -> name(h["id"], h["title"]) <> parts_hit(h["sections"]) end))
   end
 
   defp command([read, id], f, http) when read in ~w(uses cited-by),
@@ -246,7 +246,7 @@ defmodule RecsDb.CLI do
       Enum.map_join(items, "", fn o ->
         "  " <> name(o["id"], o["title"]) <> " (#{o["status"]})\n" <>
           Enum.map_join(o["records"], "", fn r ->
-            at = if r["part"], do: ", at #{r["part"]}", else: ""
+            at = if r["section"], do: ", at #{r["section"]}", else: ""
             rel = if r["rel"] == "BELONGS_TO", do: "belongs to", else: String.downcase(r["rel"])
             "    " <> name(r["id"], r["title"]) <> at <> ", #{rel} it\n"
           end) <>
@@ -295,7 +295,7 @@ defmodule RecsDb.CLI do
   defp lines(rows, fun), do: Enum.map_join(rows, "", &(fun.(&1) <> "\n"))
 
   defp citing(r) do
-    at = if r["part"], do: ", at #{r["part"]}", else: ""
+    at = if r["section"], do: ", at #{r["section"]}", else: ""
     cites = if r["sections"] not in [nil, []], do: ", cites" <> sections(r["sections"]), else: ""
     name(r["from"], r["title"]) <> at <> cites <> status_note(r["status"])
   end
@@ -307,7 +307,7 @@ defmodule RecsDb.CLI do
   end
 
   defp stale(r) do
-    at = if r["part"], do: ", at #{r["part"]}", else: ""
+    at = if r["section"], do: ", at #{r["section"]}", else: ""
     succ = if r["successors"] == [], do: "", else: "; superseded by " <> Enum.join(r["successors"], ", ")
 
     name(r["from"], r["title"]) <> at <> ", cites " <> r["to"] <> sections(r["sections"]) <> ": " <>
@@ -361,7 +361,7 @@ defmodule RecsDb.CLI do
       for(q <- s["proposals"] || [], do: proposed_by(q)),
       "",
       text.(r["text"]),
-      if(s["parts"] != [], do: ["", for(p <- s["parts"], do: part(p, text))], else: []),
+      if(s["sections"] != [], do: ["", for(p <- s["sections"], do: part(p, text))], else: []),
       if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
     ]
     |> List.flatten()
@@ -408,7 +408,7 @@ defmodule RecsDb.CLI do
         ]
       end
 
-    [name(r["id"], r["title"]) <> status_note(c["status"]), "", text.(r["text"]), "", for(p <- c["parts"], do: part(p, text)), cited]
+    [name(r["id"], r["title"]) <> status_note(c["status"]), "", text.(r["text"]), "", for(p <- c["sections"], do: part(p, text)), cited]
     |> List.flatten()
     |> Enum.join("\n")
     |> Kernel.<>("\n")

@@ -38,7 +38,7 @@ defmodule RecsService.ProposalReadsTest do
 
   test "one proposal with each record's text, for review", %{writer: w, conn: c} do
     {:ok, _} = propose(w, term("?a", %{"text" => "A price offered."}))
-    assert {:ok, %{"records" => [%{"id" => "UL-1", "text" => "A price offered.", "parts" => [], "cites" => [_]}]}} = Reads.proposal(c, "TRF-1", text: true)
+    assert {:ok, %{"records" => [%{"id" => "UL-1", "text" => "A price offered.", "sections" => [], "cites" => [_]}]}} = Reads.proposal(c, "TRF-1", text: true)
   end
 
   test "a read of proposals as of a version is refused, and so is the proposed projection's", ctx do
