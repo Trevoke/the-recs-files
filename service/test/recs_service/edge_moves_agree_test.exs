@@ -107,6 +107,22 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert {:ok, %{record: %{"text" => ^text}}} = Reads.show(c, importer, as_of: made)
   end
 
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  test "a proposed term's text keeps the words of a described edge to a term of the same proposal", %{writer: w, conn: c} do
+    ids =
+      standing!(w, [
+        draft("BC", "?bc"),
+        draft("UL", "?quote", %{"title" => "Quote", "cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]}),
+        draft("UL", "?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[?quote][quote]] can be accepted.\n",
+                                 "cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}, %{"to" => "?quote", "rel" => "USES"}]})
+      ])
+
+    quote = ids["?quote"]
+    assert {:ok, %{record: %{"text" => text}}} = Reads.show(c, ids["?expiry"])
+    assert text == "The last day on which a [[#{quote}][quote]] can be accepted.\n"
+  end
+
   # UC-77 §2: Abandon a proposal
   test "abandoning the proposal moves nothing", %{writer: w, conn: c} do
     {:ok, _} = abandon(w, "TRF-2")

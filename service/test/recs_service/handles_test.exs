@@ -11,6 +11,19 @@ defmodule RecsService.HandlesTest do
              Handles.replace_edges(text, ids)
   end
 
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "a handle in a described edge is replaced and its description kept, a handle in the description and in a block left" do
+    ids = %{"?quote" => "UL-36"}
+    text = "A [[?quote][quote]] or [[?quote][the ?quote]], and [[?quote §2][quote]].\n#+begin_example\n[[?quote][quote]]\n#+end_example"
+
+    assert "A [[UL-36][quote]] or [[UL-36][the ?quote]], and [[?quote §2][quote]].\n#+begin_example\n[[?quote][quote]]\n#+end_example" ==
+             Handles.replace_edges(text, ids)
+  end
+
+  test "a described edge naming an identifier is left as written" do
+    assert "[[UL-3][quote]]" == Handles.replace_edges("[[UL-3][quote]]", %{"?quote" => "UL-36"})
+  end
+
   test "a record is bound: its identifier, text, fields, parts, citations and supersessions" do
     record = %{
       "handle" => "?r", "id" => nil, "kind" => "BR", "title" => "Uses ?t", "text" => "See [[?t]], not ?t.",
