@@ -63,7 +63,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
   # BR-81 §6: A proposed record's text cites in double brackets only records it has an edge to
   test "the one where a standing record's text cites a record it has no edge to", %{writer: w, conn: c} do
     %{"?renew" => renew, "?return" => return} = library!(w)
-    rows!(c, "MATCH (r:Record {id: $id})-[:HAS_PART]->(:Part)-[e:CITES]->(:Record {id: $renew}) DELETE e", %{"id" => return, "renew" => renew})
+    rows!(c, "MATCH (r:Record {id: $id})-[:HAS_SECTION]->(:Section)-[e:CITES]->(:Record {id: $renew}) DELETE e", %{"id" => return, "renew" => renew})
 
     assert {:ok, _} =
              propose(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "3. Ola pays, as [[#{return}]] says.\n",

@@ -3,7 +3,7 @@
 UNWIND $brackets AS b
 MATCH (r:Record {id: b.record})
 WHERE NOT EXISTS {
-  MATCH (r)-[:HAS_PART*0..1]->()-[e]->(:Record {id: b.cited})
+  MATCH (r)-[:HAS_SECTION*0..1]->()-[e]->(:Record {id: b.cited})
   WHERE type(e) IN ['SUPERSEDES', 'CITES', 'USES', 'CALLS', 'IMPORTS', 'BELONGS_TO']
 }
 RETURN r.id AS record, b.cited AS cited

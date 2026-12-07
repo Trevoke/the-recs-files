@@ -489,7 +489,7 @@ defmodule RecsService.Migration do
       Relate.query!(
         tx,
         """
-        MATCH (a:Record)-[:HAS_PART*0..1]->()-[e]->(b:Record)
+        MATCH (a:Record)-[:HAS_SECTION*0..1]->()-[e]->(b:Record)
         WHERE type(e) IN $types
         RETURN a.id AS id, collect(DISTINCT b.id) AS edges
         """,
@@ -498,7 +498,7 @@ defmodule RecsService.Migration do
       |> Map.new(&{&1["id"], &1["edges"]})
 
     records = Relate.query!(tx, "MATCH (r:Record) RETURN r.id AS id, properties(r) AS props ORDER BY id")
-    parts = Relate.query!(tx, "MATCH (r:Record)-[:HAS_PART]->(p:Part) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text ORDER BY id, ord")
+    parts = Relate.query!(tx, "MATCH (r:Record)-[:HAS_SECTION]->(p:Section) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text ORDER BY id, ord")
 
     text_changes =
       for %{"id" => id, "props" => props} <- records,
@@ -508,7 +508,7 @@ defmodule RecsService.Migration do
         %{id: id, where: {:record, field}, value: value, key: record_key(field)}
       end
 
-    part_changes = for %{"id" => id, "text" => text} = part <- parts, is_binary(text), do: %{id: id, where: {:part, part}, value: text, key: "part:" <> to_string(part["key"])}
+    part_changes = for %{"id" => id, "text" => text} = part <- parts, is_binary(text), do: %{id: id, where: {:part, part}, value: text, key: "section:" <> to_string(part["key"])}
 
     texts = Enum.with_index(text_changes ++ part_changes, fn t, i -> Map.put(t, :ix, i) end)
     %{edges: edges, parts: Enum.group_by(parts, & &1["id"]), texts: texts}
@@ -655,7 +655,7 @@ defmodule RecsService.Migration do
     for {%{id: id, where: {:part, part}}, new} <- writes do
       Relate.query!(
         tx,
-        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
+        "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
         %{id: id, kind: part["kind"], key: part["key"], ord: part["ord"], text: new}
       )
     end
@@ -674,7 +674,7 @@ defmodule RecsService.Migration do
     {source, params} =
       case part do
         nil -> {"(s:Record {id: $record})", params}
-        part -> {"(:Record {id: $record})-[:HAS_PART]->(s:Part {kind: $kind, key: $key, order: $ord})", Map.merge(params, %{kind: part["kind"], key: part["key"], ord: part["ord"]})}
+        part -> {"(:Record {id: $record})-[:HAS_SECTION]->(s:Section {kind: $kind, key: $key, order: $ord})", Map.merge(params, %{kind: part["kind"], key: part["key"], ord: part["ord"]})}
       end
 
     case Relate.query!(tx, "MATCH #{source}, (t:Record {id: $to}) RETURN count(t) AS n", params) do
@@ -715,7 +715,7 @@ defmodule RecsService.Migration do
   defp repoint_parts(tx, numbers) do
     changes =
       for %{"text" => text} = part <-
-            Relate.query!(tx, "MATCH (r:Record)-[:HAS_PART]->(p:Part) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text"),
+            Relate.query!(tx, "MATCH (r:Record)-[:HAS_SECTION]->(p:Section) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text"),
           new = repoint(text, numbers),
           new != text,
           do: Map.put(part, "text", new)
@@ -724,7 +724,7 @@ defmodule RecsService.Migration do
       do:
         Relate.query!(
           tx,
-          "UNWIND $cs AS c MATCH (:Record {id: c.id})-[:HAS_PART]->(p:Part {kind: c.kind, key: c.key, order: c.ord}) SET p.text = c.text",
+          "UNWIND $cs AS c MATCH (:Record {id: c.id})-[:HAS_SECTION]->(p:Section {kind: c.kind, key: c.key, order: c.ord}) SET p.text = c.text",
           %{cs: changes}
         )
   end
@@ -756,8 +756,8 @@ defmodule RecsService.Migration do
     end)
   end
 
-  @source "(r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e]->(:Record {id: $to})"
-  @source_where "type(e) = $rel AND coalesce(e.sections, []) = $sections AND ((src:Part AND src.key = $from) OR (src = r AND $from IS NULL))"
+  @source "(r:Record {id: $record})-[:HAS_SECTION*0..1]->(src)-[e]->(:Record {id: $to})"
+  @source_where "type(e) = $rel AND coalesce(e.sections, []) = $sections AND ((src:Section AND src.key = $from) OR (src = r AND $from IS NULL))"
 
   defp apply_edit(tx, %{"action" => "drop"} = e) do
     params = Map.take(e, ["record", "to", "rel", "sections", "from"])
@@ -779,7 +779,7 @@ defmodule RecsService.Migration do
       if e["from"] do
         Relate.query!(
           tx,
-          "MATCH (:Record {id: $record})-[:HAS_PART]->(p:Part {key: $from}), (t:Record {id: $to}) CREATE (p)-[x:#{rel} {sections: $sections}]->(t) RETURN count(x) AS n",
+          "MATCH (:Record {id: $record})-[:HAS_SECTION]->(p:Section {key: $from}), (t:Record {id: $to}) CREATE (p)-[x:#{rel} {sections: $sections}]->(t) RETURN count(x) AS n",
           params
         )
       else
@@ -811,7 +811,7 @@ defmodule RecsService.Migration do
 
   defp apply_text(tx, %{"text" => texts, "record" => record}) when texts != [] do
     [%{"text" => text}] = Relate.query!(tx, "MATCH (r:Record {id: $id}) RETURN r.text AS text", %{id: record})
-    parts = Relate.query!(tx, "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) RETURN p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text", %{id: record})
+    parts = Relate.query!(tx, "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section) RETURN p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text", %{id: record})
 
     Enum.reduce_while(texts, {text, parts}, fn %{"old" => old, "new" => new}, {text, parts} ->
       if length(String.split(text, old)) - 1 == 1 do
@@ -830,7 +830,7 @@ defmodule RecsService.Migration do
         Enum.each(parts, fn part ->
           Relate.query!(
             tx,
-            "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
+            "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
             %{id: record, kind: part["kind"], key: part["key"], ord: part["ord"], text: part["text"]}
           )
         end)
@@ -852,7 +852,7 @@ defmodule RecsService.Migration do
     Relate.query!(
       tx,
       """
-      MATCH (a:Record)-[:HAS_PART*0..1]->()-[e]->(b:Record)
+      MATCH (a:Record)-[:HAS_SECTION*0..1]->()-[e]->(b:Record)
       WHERE type(e) IN $types
       RETURN DISTINCT a.id AS a, a.kind AS a_kind, b.id AS b, b.kind AS b_kind, type(e) AS rel
       """,
@@ -905,7 +905,7 @@ defmodule RecsService.Migration do
 
     old_left =
       for %{"id" => id, "texts" => texts} <-
-            Relate.query!(tx, "MATCH (r:Record) OPTIONAL MATCH (r)-[:HAS_PART]->(p:Part) WITH r, collect(p.text) AS ptexts RETURN r.id AS id, [r.text] + ptexts AS texts"),
+            Relate.query!(tx, "MATCH (r:Record) OPTIONAL MATCH (r)-[:HAS_SECTION]->(p:Section) WITH r, collect(p.text) AS ptexts RETURN r.id AS id, [r.text] + ptexts AS texts"),
           Enum.any?(texts, fn t -> is_binary(t) and Regex.scan(@dated, t) |> Enum.any?(fn [old] -> Map.has_key?(plan.numbers, old) end) end),
           do: %{problem: :old_identifier, record: id}
 

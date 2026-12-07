@@ -116,13 +116,13 @@ defmodule RecsService.WriterTest do
       )
 
     assert [
-             %{"key" => "1", "l" => ["Part", "Step"]},
-             %{"key" => "2a", "l" => ["Extension", "Part"]}
+             %{"key" => "1", "l" => ["Section", "Step"]},
+             %{"key" => "2a", "l" => ["Extension", "Section"]}
            ] =
              rows!(
                c,
                """
-               MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part)
+               MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section)
                WITH p, labels(p) AS l UNWIND l AS x WITH p, x ORDER BY x
                RETURN p.key AS key, collect(x) AS l ORDER BY key
                """,
@@ -178,7 +178,7 @@ defmodule RecsService.WriterTest do
 
     assert [%{"key" => "3", "sections" => ["1"]}] =
              rows!(c, """
-             MATCH (:Record {id: 'UC-1'})-[:HAS_PART]->(p:Step)-[e:CITES]->(:Record {id: 'BR-1'})
+             MATCH (:Record {id: 'UC-1'})-[:HAS_SECTION]->(p:Step)-[e:CITES]->(:Record {id: 'BR-1'})
              RETURN p.key AS key, e.sections AS sections
              """)
   end

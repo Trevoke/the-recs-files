@@ -8,7 +8,7 @@ CALL (r) {
   LIMIT 1
 }
 WITH p, r, now WHERE now = 'Proposed' OR (now = 'Accepted' AND $op = 'agree')
-MATCH (r)-[:HAS_PART*0..1]->(src)-[e]->(t:Record)
+MATCH (r)-[:HAS_SECTION*0..1]->(src)-[e]->(t:Record)
 WHERE type(e) IN ['CITES', 'USES', 'CALLS', 'IMPORTS', 'BELONGS_TO']
 OPTIONAL MATCH (p)-[own:PROPOSES]->(t)
 WITH r, src, e, t, own WHERE own IS NULL
@@ -33,6 +33,6 @@ CALL (t) {
   OPTIONAL MATCH (q:Proposal)-[:PROPOSES]->(t)
   RETURN q.id AS proposal LIMIT 1
 }
-RETURN r.id AS record, CASE WHEN src:Part THEN src.key ELSE null END AS section, type(e) AS rel,
+RETURN r.id AS record, CASE WHEN src:Section THEN src.key ELSE null END AS section, type(e) AS rel,
        t.id AS cited, status, toString(at) AS version, reason, successors, proposal
 ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), section, split(cited, '-')[0], toInteger(split(cited, '-')[1])

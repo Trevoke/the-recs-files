@@ -189,7 +189,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
     assert out =~ "unedged edges 1\n"
     assert out =~ "unedged text 0\n"
     assert out =~ "unedged left 1\n"
-    assert count(store, "MATCH (:Record {id: 'UC-1'})-[:HAS_PART]->(:Part {key: '2'})-[:CITES]->(:Record {id: 'IO-3'}) RETURN count(*) AS n") == 1
+    assert count(store, "MATCH (:Record {id: 'UC-1'})-[:HAS_SECTION]->(:Section {key: '2'})-[:CITES]->(:Record {id: 'IO-3'}) RETURN count(*) AS n") == 1
   end
 
   test "a resolution that matches no place stops the run, naming the record", %{store: store, docs: docs, dir: dir} do
@@ -244,7 +244,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
 
     assert out =~ "moving 1 edges\n"
     assert count(store, "MATCH (:Record {id: 'ADR-3'})-[:EDGE_MOVE]->(:EdgeMove) RETURN count(*) AS n") == 1
-    assert count(store, "MATCH (:Record {id: 'ADR-3'})-[:HAS_PART]->(:Part)-[:CITES]->(:Record {id: 'ADR-4'}) RETURN count(*) AS n") == 1
+    assert count(store, "MATCH (:Record {id: 'ADR-3'})-[:HAS_SECTION]->(:Section)-[:CITES]->(:Record {id: 'ADR-4'}) RETURN count(*) AS n") == 1
   end
 
   test "without --moves no edge moves", %{store: store, docs: docs, dir: dir} do

@@ -56,9 +56,9 @@ defmodule RecsService.Proposals.Moves do
     tx
     |> Relate.query!(
       """
-      MATCH (r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e]->(:Record {id: $to})
+      MATCH (r:Record {id: $record})-[:HAS_SECTION*0..1]->(src)-[e]->(:Record {id: $to})
       WHERE type(e) = $rel
-        AND ((src = r AND $from IS NULL) OR (src:Part AND src.key = $from))
+        AND ((src = r AND $from IS NULL) OR (src:Section AND src.key = $from))
         AND all(s IN $sections WHERE s IN coalesce(e.sections, []))
         AND all(s IN coalesce(e.sections, []) WHERE s IN $sections)
       RETURN e LIMIT 1
@@ -210,8 +210,8 @@ defmodule RecsService.Proposals.Moves do
     Relate.query!(
       tx,
       """
-      MATCH (r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e:#{move["rel"]}]->(:Record {id: $to})
-      WHERE ((src = r AND $from IS NULL) OR (src:Part AND src.key = $from))
+      MATCH (r:Record {id: $record})-[:HAS_SECTION*0..1]->(src)-[e:#{move["rel"]}]->(:Record {id: $to})
+      WHERE ((src = r AND $from IS NULL) OR (src:Section AND src.key = $from))
         AND all(s IN $edge_sections WHERE s IN coalesce(e.sections, []))
         AND all(s IN coalesce(e.sections, []) WHERE s IN $edge_sections)
       WITH src, e LIMIT 1
@@ -234,7 +234,7 @@ defmodule RecsService.Proposals.Moves do
     parts =
       Relate.query!(
         tx,
-        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) RETURN p.key AS key, p.text AS text, p.order AS order ORDER BY p.order",
+        "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section) RETURN p.key AS key, p.text AS text, p.order AS order ORDER BY p.order",
         %{id: move["record"]}
       )
 
@@ -242,7 +242,7 @@ defmodule RecsService.Proposals.Moves do
       tx
       |> Relate.query!(
         """
-        MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part)-[e]->(:Record {id: $to})
+        MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section)-[e]->(:Record {id: $to})
         RETURN DISTINCT p.key AS key
         """,
         %{id: move["record"], to: move["to"]}
@@ -270,7 +270,7 @@ defmodule RecsService.Proposals.Moves do
     for {old, new} <- Enum.zip(record.parts, rewritten.parts), new["text"] != old["text"] do
       Relate.query!(
         tx,
-        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {order: $order}) SET p.text = $text",
+        "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section {order: $order}) SET p.text = $text",
         %{id: move["record"], order: new["order"], text: new["text"]}
       )
     end

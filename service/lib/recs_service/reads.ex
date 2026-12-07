@@ -72,7 +72,7 @@ defmodule RecsService.Reads do
     parts =
       rows(
         conn,
-        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) RETURN p.key AS key, p.text AS text ORDER BY p.order",
+        "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section) RETURN p.key AS key, p.text AS text ORDER BY p.order",
         %{id: id}
       )
 
@@ -83,11 +83,11 @@ defmodule RecsService.Reads do
     rows(
       conn,
       """
-      MATCH (:Record {id: $id})-[:HAS_PART*0..1]->(src)-[e]->(t:Record)
+      MATCH (:Record {id: $id})-[:HAS_SECTION*0..1]->(src)-[e]->(t:Record)
       WHERE type(e) IN $rels
       #{status_of("t", "status")}
       RETURN t.id AS to, t.title AS title, type(e) AS rel, e.sections AS sections,
-             CASE WHEN src:Part THEN src.key ELSE null END AS from, status, t.recorded_at <= datetime($p) AS visible
+             CASE WHEN src:Section THEN src.key ELSE null END AS from, status, t.recorded_at <= datetime($p) AS visible
       """,
       %{id: id, p: p(opts), rels: @citing}
     )
@@ -174,7 +174,7 @@ defmodule RecsService.Reads do
           rows(
             conn,
             """
-            MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part)
+            MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section)
             OPTIONAL MATCH (p)-[:HELD_BY]->(s:Stakeholder)
             RETURN p.kind AS kind, p.key AS key, p.text AS text, s.name AS stakeholder ORDER BY p.order
             """,
@@ -238,11 +238,11 @@ defmodule RecsService.Reads do
     rows(
       conn,
       """
-      MATCH (r:Record {id: $id})-[:HAS_PART*0..1]->(src)-[e]->(t:Record)
+      MATCH (r:Record {id: $id})-[:HAS_SECTION*0..1]->(src)-[e]->(t:Record)
       WHERE type(e) IN $rels AND t.recorded_at <= datetime($p)
       #{status_of("t", "status")}
       RETURN t.id AS to, t.title AS title, type(e) AS rel, e.sections AS sections,
-             CASE WHEN src:Part THEN src.key ELSE null END AS from, status
+             CASE WHEN src:Section THEN src.key ELSE null END AS from, status
       ORDER BY from, #{Ordering.cypher("to")}
       """,
       %{id: id, p: p(opts), rels: @citing}
@@ -306,11 +306,11 @@ defmodule RecsService.Reads do
     rows(
       conn,
       """
-      MATCH (r:Record)-[:HAS_PART*0..1]->(src)-[e]->(:Record {id: $id})
+      MATCH (r:Record)-[:HAS_SECTION*0..1]->(src)-[e]->(:Record {id: $id})
       WHERE type(e) IN $rels AND r.recorded_at <= datetime($p) AND NOT r.id IN $moved
       #{status_of("r", "status")}
       RETURN r.id AS from, r.title AS title, r.kind AS kind, type(e) AS rel, e.sections AS sections,
-             CASE WHEN src:Part THEN src.key ELSE null END AS part, status
+             CASE WHEN src:Section THEN src.key ELSE null END AS part, status
       ORDER BY #{Ordering.cypher("from")}, part
       """,
       %{id: id, p: p(opts), rels: rels, moved: moved}
@@ -340,8 +340,8 @@ defmodule RecsService.Reads do
       rows(
         conn,
         """
-        CALL db.index.fulltext.queryNodes('partSearch', $q) YIELD node, score
-        MATCH (r:Record)-[:HAS_PART]->(node) WHERE r.recorded_at <= datetime($p)
+        CALL db.index.fulltext.queryNodes('sectionSearch', $q) YIELD node, score
+        MATCH (r:Record)-[:HAS_SECTION]->(node) WHERE r.recorded_at <= datetime($p)
         #{status_of("r", "status")}
         RETURN r.id AS id, r.title AS title, r.kind AS kind, status, score, node.key AS part
         """,
@@ -445,7 +445,7 @@ defmodule RecsService.Reads do
     rows(
       conn,
       """
-      MATCH (r:Record)-[:HAS_PART*0..1]->(src)-[e]->(t:Record)
+      MATCH (r:Record)-[:HAS_SECTION*0..1]->(src)-[e]->(t:Record)
       WHERE type(e) IN $rels AND r.recorded_at <= datetime($p) AND NOT r.id IN $skip
       #{status_of("r", "citing_status")}
       WITH r, src, e, t, citing_status WHERE citing_status = 'Accepted'
@@ -453,7 +453,7 @@ defmodule RecsService.Reads do
       WITH r, src, e, t, status WHERE status <> 'Accepted'
       OPTIONAL MATCH (n:Record)-[:SUPERSEDES]->(t)
       WITH r, src, e, t, status, n ORDER BY #{Ordering.cypher("n.id")}
-      RETURN r.id AS from, r.title AS title, CASE WHEN src:Part THEN src.key ELSE null END AS part,
+      RETURN r.id AS from, r.title AS title, CASE WHEN src:Section THEN src.key ELSE null END AS part,
              type(e) AS rel, e.sections AS sections, t.id AS to, t.title AS to_title, status,
              [x IN collect(n.id) WHERE x IS NOT NULL] AS successors
       ORDER BY #{Ordering.cypher("from")}, part, #{Ordering.cypher("to")}
@@ -523,7 +523,7 @@ defmodule RecsService.Reads do
           CALL (q) { OPTIONAL MATCH (q)-[:STATUS_CHANGE]->(s:StatusChange) RETURN count(s) AS closed }
           WITH q WHERE closed = 0
           OPTIONAL MATCH (q)-[ret:RETIRES]->(:Record {id: $id})
-          OPTIONAL MATCH (q)-[:PROPOSES]->(:Record)-[:HAS_PART*0..1]->()-[e]->(:Record {id: $id})
+          OPTIONAL MATCH (q)-[:PROPOSES]->(:Record)-[:HAS_SECTION*0..1]->()-[e]->(:Record {id: $id})
           WHERE type(e) IN $rels OR type(e) = 'SUPERSEDES'
           WITH q, count(ret) + count(e) AS links WHERE links > 0
           RETURN q.id AS id, q.title AS title

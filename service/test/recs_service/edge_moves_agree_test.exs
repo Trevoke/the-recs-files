@@ -154,7 +154,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   # UC-98 §5: Agree to a proposal
   test "an agreement whose held edge is gone is refused, and nothing is moved", %{writer: w, conn: c} do
-    _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_PART]->(:Part {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
+    _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_SECTION]->(:Section {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
     assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")
     assert {:ok, %{record: %{"text" => "2. A reserved book is refused, as [[UC-1 §4]] says.\n"}}} = Reads.show(c, "UC-2")
     assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m")

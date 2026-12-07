@@ -7,7 +7,7 @@ defmodule RecsService.Schema do
     "CREATE RANGE INDEX record_former_id IF NOT EXISTS FOR (r:Record) ON (r.former_id)",
     "CREATE RANGE INDEX record_recorded_at IF NOT EXISTS FOR (r:Record) ON (r.recorded_at)",
     "CREATE FULLTEXT INDEX recordSearch IF NOT EXISTS FOR (n:Record) ON EACH [n.title, n.text]",
-    "CREATE FULLTEXT INDEX partSearch IF NOT EXISTS FOR (n:Part) ON EACH [n.key, n.text]"
+    "CREATE FULLTEXT INDEX sectionSearch IF NOT EXISTS FOR (n:Section) ON EACH [n.key, n.text]"
   ]
 
   def ensure(conn) do

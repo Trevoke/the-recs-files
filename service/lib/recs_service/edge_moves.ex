@@ -43,7 +43,7 @@ defmodule RecsService.EdgeMoves do
       record.parts
       |> Enum.zip(spans)
       |> Enum.map(fn {%{"key" => k, "text" => s} = part, {_, start, _}} ->
-        {s2, places} = apply_places(s, "part:" <> k, decided(citations(s, move), [fn a -> start + a end], moved), move)
+        {s2, places} = apply_places(s, "section:" <> k, decided(citations(s, move), [fn a -> start + a end], moved), move)
         {Map.put(part, "text", s2), places}
       end)
       |> Enum.unzip()
@@ -95,7 +95,7 @@ defmodule RecsService.EdgeMoves do
 
   defp turn_place(record, "", offset, cited, form), do: %{record | text: put_back(record.text, offset, cited, form)}
 
-  defp turn_place(record, "part:" <> key, offset, cited, form) do
+  defp turn_place(record, "section:" <> key, offset, cited, form) do
     parts = Enum.map(record.parts, fn %{"key" => k} = part -> if k == key, do: Map.update!(part, "text", &put_back(&1, offset, cited, form)), else: part end)
     %{record | parts: parts}
   end

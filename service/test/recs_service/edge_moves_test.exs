@@ -8,7 +8,7 @@ defmodule RecsService.EdgeMovesTest do
                                         parts: Enum.map(parts, fn {k, s} -> %{"key" => k, "text" => s} end), fields: fields}
 
   test "the edge is rewritten where the part that holds it cites it, in the text and the part" do
-    {r, [%{key: "", offset: 34, cited: "[[UC-1 §4]]"}, %{key: "part:2", offset: 31, cited: "[[UC-1 §4]]"}]} =
+    {r, [%{key: "", offset: 34, cited: "[[UC-1 §4]]"}, %{key: "section:2", offset: 31, cited: "[[UC-1 §4]]"}]} =
       EdgeMoves.rewrite(rec([{"2", "A reserved book is refused, as [[UC-1 §4]] says."}]), @move, ["2"])
     assert r.text == "2. A reserved book is refused, as [[UC-3 §5]] says.\n"
     assert [%{"text" => "A reserved book is refused, as [[UC-3 §5]] says."}] = r.parts

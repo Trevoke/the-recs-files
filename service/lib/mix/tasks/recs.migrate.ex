@@ -22,6 +22,7 @@ defmodule Mix.Tasks.Recs.Migrate do
     grouping = grouping(opts.ul)
 
     with_store(opts.store, fn conn ->
+      {:ok, _} = RecsService.SectionMigration.run(conn)
       rows = Migration.read(conn)
 
       case opts.mode do
