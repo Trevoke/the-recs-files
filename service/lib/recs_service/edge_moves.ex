@@ -5,7 +5,8 @@ defmodule RecsService.EdgeMoves do
   # IO-32: A block is read whole, from its begin line to its end line
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
 
-  @cited ~r/\[\[([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\]/u
+  @cited ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
+  @described ~r/^\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]$/u
 
   def rewrite(record, move, holders) do
     spans = part_spans(record)
@@ -161,10 +162,15 @@ defmodule RecsService.EdgeMoves do
 
     @cited
     |> Regex.scan(s, return: :index)
-    |> Enum.filter(fn [_, {n, nl}, {sa, sl}] ->
-      binary_part(s, n, nl) == move["to"] and MapSet.new(sections(binary_part(s, sa, sl))) == wanted
+    |> Enum.flat_map(fn
+      [{at, len}, {n, nl}, {sa, sl}] ->
+        if binary_part(s, n, nl) == move["to"] and MapSet.new(sections(binary_part(s, sa, sl))) == wanted,
+          do: [{at, len}],
+          else: []
+
+      [{at, len}, _, _, {n, nl}, _] ->
+        if binary_part(s, n, nl) == move["to"] and MapSet.size(wanted) == 0, do: [{at, len}], else: []
     end)
-    |> Enum.map(fn [{at, len} | _] -> {at, len} end)
   end
 
   defp sections(""), do: []
@@ -189,22 +195,28 @@ defmodule RecsService.EdgeMoves do
   end
 
   defp apply_places(s, key, found, move) do
-    new = form(move)
-
     rewritten =
       found
       |> Enum.reverse()
       |> Enum.reduce(s, fn {at, len}, acc ->
-        binary_part(acc, 0, at) <> new <> binary_part(acc, at + len, byte_size(acc) - at - len)
+        binary_part(acc, 0, at) <> form(move, binary_part(s, at, len)) <> binary_part(acc, at + len, byte_size(acc) - at - len)
       end)
 
     {places, _} =
       Enum.map_reduce(found, 0, fn {at, len}, delta ->
-        place = %{key: key, offset: length(String.to_charlist(binary_part(rewritten, 0, at + delta))), cited: binary_part(s, at, len)}
-        {place, delta + byte_size(new) - len}
+        cited = binary_part(s, at, len)
+        place = %{key: key, offset: length(String.to_charlist(binary_part(rewritten, 0, at + delta))), cited: cited}
+        {place, delta + byte_size(form(move, cited)) - len}
       end)
 
     {rewritten, places}
+  end
+
+  defp form(move, cited) do
+    case Regex.run(@described, cited) do
+      [_, description] -> "[[" <> move["successor"] <> "][" <> description <> "]]"
+      nil -> form(move)
+    end
   end
 
   defp form(%{"successor" => successor, "sections" => []}), do: "[[" <> successor <> "]]"

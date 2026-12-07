@@ -239,4 +239,30 @@ defmodule RecsService.EdgeMovesTest do
     record = %{text: text, parts: [], fields: %{}}
     assert {^record, []} = EdgeMoves.rewrite(record, move, [])
   end
+
+  @uses %{"from" => nil, "rel" => "USES", "to" => "UL-13", "edge_sections" => [], "successor" => "UL-21", "sections" => []}
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-86 §Consequences: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
+  test "a uses edge's described citation is rewritten to the successor, its words kept, beside a cited edge to the same record" do
+    text = "The library [[UL-13][lent]] the book; a [[UL-13][loan]] lasts as [[UL-13]] says.\n"
+    {r, places} = EdgeMoves.rewrite(%{text: text, parts: [], fields: %{}}, @uses, [])
+    assert r.text == "The library [[UL-21][lent]] the book; a [[UL-21][loan]] lasts as [[UL-21]] says.\n"
+    assert [%{cited: "[[UL-13][lent]]"}, %{cited: "[[UL-13][loan]]"}, %{cited: "[[UL-13]]"}] = places
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "a described citation is not the edge of a move that names sections" do
+    text = "The library [[UL-13][lent]] it.\n"
+    record = %{text: text, parts: [], fields: %{}}
+    assert {^record, []} = EdgeMoves.rewrite(record, %{@uses | "edge_sections" => ["2"]}, [])
+  end
+
+  # BR-58 §3: An updated edge goes to the successor and sections that carry what its record rests on
+  test "a calls edge's described citation in a step is rewritten in the text and the part" do
+    move = %{"from" => "3", "rel" => "CALLS", "to" => "UC-30", "edge_sections" => [], "successor" => "UC-31", "sections" => []}
+    {r, _} = EdgeMoves.rewrite(rec([{"3", "The agent [[UC-30][validates the proposal against the standing records]]."}]), move, ["3"])
+    assert r.text == "3. The agent [[UC-31][validates the proposal against the standing records]].\n"
+    assert [%{"text" => "The agent [[UC-31][validates the proposal against the standing records]]."}] = r.parts
+  end
 end
