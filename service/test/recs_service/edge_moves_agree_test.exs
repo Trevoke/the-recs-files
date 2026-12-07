@@ -180,6 +180,30 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert {:ok, %{record: %{"text" => ^text}}} = Reads.show(c, holder, as_of: made)
   end
 
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  test "a part's edge moved leaves the citation outside the parts where the record holds a whole-record edge of the same record", %{writer: w, conn: c} do
+    rule = standing!(w, draft("BR", "?rule"))["?rule"]
+    steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}]
+    text = "7. The agent drafts.\n\n** Business rules\n- 7: [[#{rule}]]\n"
+    cites = [%{"to" => rule, "from" => "7"}, %{"to" => rule}]
+    holder = standing!(w, draft("UC", "?holder", %{"text" => text, "parts" => steps, "cites" => cites}))["?holder"]
+
+    moves = [
+      %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => "7"}, "successor" => "?rule2"},
+      %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES"}, "successor" => "?rule2"}
+    ]
+
+    {:ok, %{ids: new}} = propose(w, draft("BR", "?rule2", %{"supersedes" => [rule]}), moves: moves)
+    {:ok, _} = agree(w, "TRF-" <> trf(c, new["?rule2"]))
+
+    assert {:ok, %{record: %{"text" => now}}} = Reads.show(c, holder)
+    assert now == String.replace(text, "[[#{rule}]]", "[[#{new["?rule2"]}]]")
+
+    assert [%{"from" => "7", "n" => 0}, %{"from" => nil, "n" => 1}] =
+             rows!(c, "MATCH (:Record {id: $id})-[:EDGE_MOVE]->(m:EdgeMove) RETURN m.from AS from, size(m.cited) AS n ORDER BY m.from", %{id: holder})
+  end
+
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "two moves of one record in one agreement are made and undone", %{writer: w, conn: c} do
     ids =

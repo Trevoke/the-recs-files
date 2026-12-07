@@ -198,8 +198,8 @@ defmodule RecsService.Proposals.Moves do
     if shift_edge(tx, move) == [] do
       [order]
     else
-      {record, holders} = read_record(tx, move)
-      {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders)
+      {record, holders, whole_edge?} = read_record(tx, move)
+      {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders, whole_edge?)
       write_back(tx, move, record, rewritten)
       keep(tx, move, places, order, version)
       []
@@ -249,9 +249,17 @@ defmodule RecsService.Proposals.Moves do
       )
       |> Enum.map(& &1["key"])
 
+    whole_edge? =
+      Relate.query!(
+        tx,
+        "MATCH (:Record {id: $id})-[e:#{move["rel"]}]->(:Record {id: $to}) RETURN coalesce(e.sections, []) AS sections",
+        %{id: move["record"], to: move["to"]}
+      )
+      |> Enum.any?(&(Enum.sort(&1["sections"]) == Enum.sort(move["edge_sections"])))
+
     fields = props |> Map.drop(@own) |> Map.filter(fn {_, v} -> is_binary(v) end)
 
-    {%{text: props["text"], parts: parts, fields: fields}, holders}
+    {%{text: props["text"], parts: parts, fields: fields}, holders, whole_edge?}
   end
 
   defp write_back(tx, move, record, rewritten) do
