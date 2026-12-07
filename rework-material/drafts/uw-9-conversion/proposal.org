@@ -1,0 +1,223 @@
+#+TITLE: Answer a question the agent raises becomes a use case that narrows a question to its layer; F-26, F-19 and F-27 dissolve into its reply and the style guide records it cites
+#+SOURCE_RECORD: ?uc-answer
+
+* ?uc-answer Answer a question the agent raises
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UW-9
+:CITES: ?ui-question from 6; ADR-89 §Decision from 6; ?ui-question from 7; ?ui-question from 8; ?ui-question from 1a1; ?ui-question from 1b1; ?ui-question from 1c1; ?ui-question from 2a1; ?ui-question from 3a1; ?ui-question from 4a1; BR-83 from 3b1; BR-62 from 3b1; BR-64 from 3b2
+:USES: UL-1 from i1; UL-63 from i1; UL-74 from i1; UL-74 from i2; UL-1 from i3; UL-65 from i3; UL-64 from i3; UL-62 from i3; UL-80 from i4; UL-1 from i4; UL-63 from i4; UL-74 from 1; UL-74 from 2; UL-74 from 3; UL-15 from 3; UL-74 from 4; UL-74 from 5; UL-1 from 5; UL-63 from 5; UL-74 from 6; UL-6 from 6; UL-1 from 6; UL-74 from 7; UL-74 from 8; UL-6 from 9; UL-74 from 1a1; UL-74 from 1b; UL-6 from 1b; UL-74 from 1b1; UL-6 from 1c; UL-74 from 1c1; UL-6 from 1c1; UL-74 from 2a1; UL-15 from 3a; UL-74 from 3a1; UL-15 from 3a1; UL-1 from 3b; UL-74 from 3b1; UL-6 from 3b2; UL-74 from 4a1; UL-72 from 9a; UL-74 from 9a1; UL-6 from 9a2; UL-6 from 9b; UL-74 from 9b1; UL-1 from 9b1; UL-63 from 9b1; UL-6 from 9c; UL-74 from 9c1; UL-6 from 9c1; UL-6 from 9d; UL-74 from 9d1; UL-1; UL-6; UL-63; UL-74; UL-80
+:CALLS: UC-93 from 9a2; UC-96 from 9a2
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Trigger
+The agent's work comes to a situation that needs the record keeper's decision, and the agent stops; or the record keeper asks about one.
+
+** Minimal guarantee
+The agent acts on nothing the question leaves to the record keeper before they answer.
+
+** Success guarantee
+The record keeper decides the question from the records cited, and the agent knows which records and sections the answer rests on.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to answer from their own [[UL-1][records]], with the question's context given and bounded and a concrete case of it in front of them, so they need not work out which records, which [[UL-63][sections]] of them, or which situation the [[UL-74][agent]] means.
+- i2. Record keeper – wants each layer of the question stated as the [[UL-74][agent]] understands it, so they can refute any layer or answer it directly.
+- i3. Record keeper – wants each [[UL-1][record]] [[UL-65][referred to]] by its [[UL-64][title]]: by its [[UL-62][identifier]] alone, one record is impossible to tell from another.
+- i4. Record keeper – wants to be taken from each [[UL-80][citation]] to the [[UL-1][record]] and every [[UL-63][section]] it carries.
+
+** Main success scenario
+1. The [[UL-74][agent]] finds what in the vision the situation bears on.
+2. The [[UL-74][agent]] finds the use case the situation is in, or each of them where it is in more than one, and the step or extension of each that applies.
+3. The [[UL-74][agent]] finds the bounded context of the situation and the [[UL-15][terms]] its words are.
+4. The [[UL-74][agent]] finds the business rule it takes the situation to be about, how it understands the rule to apply, and where it is unsure.
+5. The [[UL-74][agent]] finds each I/O, UI and data description [[UL-1][record]] that bears on the situation, as far as it matters, and the [[UL-63][sections]] of each that do.
+6. The [[UL-74][agent]] brings the [[UL-6][record keeper]] its understanding of each layer, from the vision down to the layer the question is about and no further, in the words the [[UL-1][records]] have for it, as [[?ui-question]] and [[ADR-89 §Decision]] give.
+7. The [[UL-74][agent]] gives an example that illustrates the rule in the situation, as [[?ui-question]] gives.
+8. The [[UL-74][agent]] asks the question, as [[?ui-question]] gives, and waits.
+9. The [[UL-6][record keeper]] answers.
+
+** Extensions
+1a. The question is about the vision:
+    1a1. The [[UL-74][agent]] brings the vision and the situation, as [[?ui-question]] gives; continue at 8.
+1b. The [[UL-74][agent]] came to the situation while answering a question of the [[UL-6][record keeper's]] that is about no situation, and the work does not stop on it:
+    1b1. The [[UL-74][agent]] lists it as open, as [[?ui-question]] gives; the use case fails.
+1c. More than one situation needs the [[UL-6][record keeper's]] decision:
+    1c1. The [[UL-74][agent]] takes the one the [[UL-6][record keeper's]] question is about, or, where it is about none of them, the one the work stops on, and lists each other as open, as [[?ui-question]] gives; continue at 2.
+2a. No use case holds the situation:
+    2a1. The [[UL-74][agent]] says so, as [[?ui-question]] gives; continue at 3.
+3a. The question is about what a [[UL-15][term]] means:
+    3a1. The [[UL-74][agent]] brings its understanding of each layer down to the [[UL-15][terms]], as [[?ui-question]] gives; continue at 8.
+3b. The [[UL-1][records]] have no word for the situation:
+    3b1. The [[UL-74][agent]] offers candidate words.
+    3b2. The [[UL-6][record keeper]] agrees to one; continue at 3.
+4a. No standing business rule holds the situation:
+    4a1. The [[UL-74][agent]] states the rule it takes the situation to need, as [[?ui-question]] gives; continue at 5.
+9a. The answer needs a [[UL-72][record change]]:
+    9a1. The [[UL-74][agent]] says so.
+    9a2. The [[UL-6][record keeper]] [[UC-93][creates a proposal]] or [[UC-96][supersedes an accepted record]]; the use case succeeds.
+9b. The [[UL-6][record keeper]] cannot answer from what the question gives:
+    9b1. The [[UL-74][agent]] brings the [[UL-1][record]], the [[UL-63][section]] or the example that is missing; back to 8.
+9c. The [[UL-6][record keeper]] refutes a layer of the question:
+    9c1. The [[UL-74][agent]] finds that layer again from what the [[UL-6][record keeper]] said, and each layer below it; back to 6.
+9d. The [[UL-6][record keeper]] picks a situation listed as open:
+    9d1. The [[UL-74][agent]] takes it; back to 1.
+
+** Business rules
+- 3b1: [[BR-83]]; [[BR-62]]
+- 3b2: [[BR-64]]
+
+* ?ui-question The reply that brings the record keeper a question
+:PROPERTIES:
+:KIND: UI
+:CITES: ?sg-cite-when; ?sg-citation; ?sg-card
+:USES: UL-1; UL-6; UL-15; UL-63; UL-74; UL-80
+:END:
+When the [[UL-74][agent]] brings the [[UL-6][record keeper]] a question, the reply narrows its context layer by layer, from the vision down to the layer the question is about, and no further. At each layer it states the agent's understanding, so that the record keeper can refute that layer or answer it directly. The reply:
+- opens with what in the vision the situation bears on, quoted. Say 'The vision: [the element of the vision].' Where the question is about the vision, the reply goes from there to the question.
+- then gives each use case the situation is in, by the [[UL-80][citation]] of its step or extension, with what that step or extension says under it, as [[?sg-cite-when]] gives, and says what in the vision makes the situation a question. Say 'We are in [citation of the step or extension].' and 'The situation: [the situation], a question because [what in the vision makes it one].' Where no use case holds the situation, it says so in place of the first. Say 'No use case holds this situation.'
+- then gives the bounded context of the situation and each [[UL-15][term]] its words are, by its citation. Say 'The words: [citation of each term].' Where the question is about what a term means, the reply goes from there to the question.
+- then gives the business rule the agent takes the situation to be about, by its citation with every [[UL-63][section]] that bears, how the agent understands it to apply, and where the agent is unsure. Say 'The rule: [citation of the business rule]. I take it to apply as [how]; I am unsure [where].' Where no standing business rule holds the situation, it gives the rule the agent takes the situation to need, in its own words, marked '(candidate)'.
+- then, as far as they matter, gives each I/O, UI and data description [[UL-1][record]] that bears, by its citation with the sections that bear, each with what it says under it;
+- then gives the example that illustrates the rule in the situation, as [[?sg-card]] gives;
+- then asks the question, pointed at what the example's Then leaves open. Say 'Question: at the Then, [the question]?'
+- then lists each other situation found, one to a line, each in one sentence that says what it is about, with no example. Say 'Also open: [what the situation is about].' Where there is none, it gives neither.
+
+When the agent answers a question of the record keeper's that is about no situation, the reply gives what was asked for, then lists each situation found as open, as above, and brings none of them.
+
+Each citation in it is written as [[?sg-citation]] gives.
+
+Example, for a choice between two renewal limits:
+
+    The vision: "Every record keeper holds the whole truth of their system in records that never contradict one another."
+
+    We are in `EX-3 §2: Renew a loan`.
+    - §2: the borrower renews a loan they hold
+
+    The situation: Ola renews a loan a fourth time, a question because no record says how many renewals the library allows.
+
+    The words: `EX-40: Loan` (Lending), `EX-42: Renewal` (Lending)
+
+    The rule: `EX-8 §1: A loan is renewed at most a set number of times` (candidate). I take it to apply to every renewal of one loan; I am unsure whether the library sets the number or it is fixed.
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most a set number of times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+      And the options are:
+          (a) the limit is fixed at three renewals
+          (b) the library sets the limit, at five
+    When Ola renews Dune on 6 March at 10:00
+    Then (a) the library refuses the renewal
+       | (b) Dune is due on 20 March
+
+    Question: at the Then, (a) or (b)?
+
+    Also open: no record says how long a reservation holds a book.
+
+Example, for a question about what a word means:
+
+    The vision: "Every record keeper holds the whole truth of their system in records that never contradict one another."
+
+    No use case holds this situation.
+
+    The situation: two records say "hold", a question because two words for one concept would let the records contradict one another.
+
+    The words: `EX-41: Hold` (Lending), `EX-43: Reservation` (Lending)
+
+    Question: are a hold and a reservation one concept?
+
+* ?sg-card A question card illustrates the rule in the situation as a named case played out in Given, When and Then
+:PROPERTIES:
+:KIND: SG
+:USES: UL-1; UL-6
+:END:
+Present the example the [[UL-6][record keeper]] decides from as one card, the illustration of the rule in the situation, in this order:
+- its name: a phrase that starts "The one where" and says what sets its case apart, in words understood without the rest of the card, and never its outcome;
+- a "Rule:" line: the rule the agent takes the case to turn on, in the words the [[UL-1][records]] have for it, or in its own words marked "(candidate)" where no record holds it;
+- "Given", then "And" for each further fact: the state the case starts from, the facts that hold before its When, or the artifact it works on, shown as it stands;
+- "When": the one thing an actor or the system does;
+- "Then", then "And" for each further outcome: the outcome, which nothing else on the card gives.
+
+Give only what the rule turns on, with concrete actors, values and dates. Where the record keeper chooses between options, put the options in the Given, labelled (a), (b) and on, and play out the Then under each, written "(a) … | (b) …", with the same actors, values and dates, so that only the option and its outcome change. Write an outcome no record settles as labelled options, never as a bare question mark. Keep the card clear, compact and complete, in that order.
+
+Recommended:
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most a set number of times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+      And the options are:
+          (a) the limit is fixed at three renewals
+          (b) the library sets the limit, at five
+    When Ola renews Dune on 6 March at 10:00
+    Then (a) the library refuses the renewal
+       | (b) Dune is due on 20 March
+
+Not recommended:
+
+    The one where Ola's fourth renewal is refused
+    The one where loan 17 is renewed
+
+The first gives its outcome in its name; the second is not understood without the card.
+
+* ?sg-citation A citation gives a record's record name, with every section a sentence means after its identifier, in backticks, on one line
+:PROPERTIES:
+:KIND: SG
+:USES: UL-1; UL-15; UL-62; UL-63; UL-64; UL-66; UL-80
+:END:
+Write a [[UL-80][citation]] as the [[UL-1][record's]] [[UL-66][record name]], as the record carries it, with every [[UL-63][section]] of it that a sentence means written after the [[UL-62][identifier]], together, each written out, in the record's order. Set each citation, and each [[UL-64][title]] a record is referred to by, in backticks, and write each citation on one line, with no line break inside it. Give a [[UL-15][term]] with its bounded context after its citation, in parentheses.
+
+Recommended:
+
+    `EX-8 §1, §3: Frobnicate the widgets`
+    `EX-40: Loan` (Lending)
+
+Not recommended:
+
+    `EX-8 §3, §1: Frobnicate the widgets`
+    `EX-8 §1: Frobnicate the widgets` and `EX-8 §3: Frobnicate the widgets`, for one sentence
+    `EX-40: Loan`, with no bounded context
+
+* ?sg-cite-when A reply cites a record and each of its sections the first time it refers to them, and refers to them again in words that make plain which is meant
+:PROPERTIES:
+:KIND: SG
+:CITES: ?sg-citation
+:USES: UL-1; UL-6; UL-62; UL-63; UL-64; UL-65; UL-80
+:END:
+In a reply to the [[UL-6][record keeper]]:
+- the first time the reply [[UL-65][refers]] to a [[UL-1][record]], other than in the words the record keeper used for it, give its [[UL-80][citation]];
+- the first time it refers to a [[UL-63][section]] of a record, give that section in a citation, and set directly under that line, for each section it refers to, either a list item of its own giving § and the section's key, then what that section says, or a quote of that section;
+- refer again to a record the reply has cited by its citation, its [[UL-64][title]] or a description of it, and to a section it has cited by its citation, its record's title followed by the section, or a description of it; never by the [[UL-62][identifier]] alone;
+- where a record spoken of is not yet in the records database, refer to its sections by what they say, without numbers;
+- give a record's own words exactly as the record holds them, set in a code block, under the line that refers to what it quotes.
+
+Each citation is written as [[?sg-citation]] gives.
+
+Recommended:
+
+    I'll open `EX-8: Frobnicate the widgets`.
+
+    `EX-8 §2: Frobnicate the widgets` has no test yet.
+    - §2: refuses a reserved widget
+
+    `Frobnicate the widgets §2` is the one refusal the frobnication rule holds.
+
+Not recommended:
+
+    `EX-8` gets a successor, as the reply's first reference to the record
+    `EX-8 §2` has no test yet, after the reply cited `EX-8 §2: Frobnicate the widgets`
+
+* Retire F-26 The agent brings the record keeper at most one situation at a time, as an example played out in steps
+Its requirements are carried by the use case Answer a question the agent raises, the successor of UW-9, and The reply that brings the record keeper a question, which narrow a question from the vision down to its own layer: §1 by steps 2 and 6, §2 by extension 2a, §3 by steps 4 to 6, §4 by steps 3 and 6 with ADR-89 §Decision: The agent speaks in the ubiquitous language, §8 by the minimal guarantee and step 8, §9 by extension 9b, §10 and §11 by extension 1c and the reply's open line, and §12 by extension 1b; the example of §5, §6 and §7 is the illustration of the rule in the situation, step 7, presented as the style guide record A question card illustrates the rule in the situation as a named case played out in Given, When and Then gives, a Wynne card in place of numbered steps, at whose Then the question points.
+
+* Retire F-19 The agent cites a record
+Its requirements are rules for every reply, carried by two style guide records that a reply's UI record cites: A citation gives a record's record name, with every section a sentence means after its identifier, in backticks, on one line carries how a citation is written (§1's record name, §5, §7, §8), and A reply cites a record and each of its sections the first time it refers to them, and refers to them again in words that make plain which is meant carries when a reply cites (§1's first reference, §2, §3, §4, §6, §9, §10); each gives examples of its own on made-up records.
+
+* Retire F-27 The agent writes an example
+A question's example is presented as the style guide record A question card illustrates the rule in the situation as a named case played out in Given, When and Then gives, which carries §1 and §5 in its name, §2 in its Then alone, §3 in its Given, and from §4 only what the rule turns on, with concrete actors, values and dates; §4 otherwise speaks of a requirement of a feature record, and feature records are retired with EARS; a business rule's own examples are written as IO-74: A business rule's text opens with its rule and numbers its examples gives.

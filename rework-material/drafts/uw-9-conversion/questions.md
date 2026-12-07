@@ -1,0 +1,7 @@
+# Questions the records do not settle (UW-9 conversion)
+
+None open. Q1, whether `F-27: The agent writes an example` goes only to the question card, is answered in `rework.org` "Framing a question" (record keeper, 2026-12-07, c3f18d9): option (a). The card carries it as presentation; a business rule's own examples stay as `IO-74: A business rule's text opens with its rule and numbers its examples` has them; no I/O record for an example. The same rulings set the order of a question, narrowing from the vision to the question's own layer with the business rule at its heart. That closes the earlier Also-open item on the vision-first opening of `AGENTS.md`. `proposal.org` follows them.
+
+Also open, not framed:
+- No use case calls `Answer a question the agent raises` (candidate successor). `UC-89 §8c: Find what a proposal changes`, `UC-93 §2a: Create a proposal` and `UC-100 §2a, §2c: Draft a record in its category's form` each ask the record keeper without it.
+- `UI-31: The reply that tells the record keeper a record no longer stands`, `UI-32: The reply that tells the record keeper the proposal is already accepted or abandoned`, `UI-33: The reply that tells the record keeper a proposal lacks a successor or the move of an edge`, `UI-34: The reply that tells the record keeper why a write rule refused a change` and `UI-37: The reply that shows a proposal` each show how a citation is written in an example of their own, beside the new style guide record for it.
