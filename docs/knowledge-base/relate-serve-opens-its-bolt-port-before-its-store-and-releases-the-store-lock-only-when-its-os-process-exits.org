@@ -1,0 +1,45 @@
+#+TITLE: relate serve opens its Bolt port before its store and releases the store lock only when its OS process exits
+
+*What it establishes.* On Relate 1.2.0, =relate serve= binds its Bolt port
+before it opens the store, so on a store another serve holds, the port
+accepts TCP connections for a moment and then the process exits 1 with
+"storage locked". It prints =serve: Bolt listening on= only after the store
+is open. It also releases the store's writer lock only when its OS process
+exits: a SIGTERM sent and not waited for leaves the lock held for 1 to 2 ms
+on an idle machine, longer under load.
+
+*On the sources.* Two probe scripts run on Linux against the Relate 1.2.0
+binary on 2026-12-07, run from =service/= with the application not started
+(=mix run --no-start=), each opening ports and a store of its own.
+
+* A connection to the Bolt port is no sign that the store is open
+
+A serve holds the store; thirty more are started on it, each on a port of its
+own, and each is polled with a TCP connect until it exits.
+
+#+begin_src elixir
+{:ok, a} = RecsService.RelateProcess.start_link(bin: bin, store: store, port: free.(), name: nil)
+port = Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout,
+  args: ["serve", "--database", store, "--bolt", "#{q}", "--auth", "none"]])
+# poll: receive the exit status, or try :gen_tcp.connect to q; count the connects that succeed
+#+end_src
+
+#+begin_example
+[{1, 27, 5}, {1, 26, 5}, {1, 23, 4}, ...]
+#+end_example
+
+Each tuple is the exit status, the polls made, and the connects that
+succeeded: every second serve exited 1 after the port had accepted 4 or 5
+connections. The output of the first serve on the same store holds
+=serve: Bolt listening on bolt://127.0.0.1:PORT (auth: none)=; a refused one
+never prints it.
+
+* The store lock outlives SIGTERM by the time the process takes to exit
+
+A serve is started and stopped with =GenServer.stop=, whose =terminate=
+sent =kill -TERM= and returned; the OS process is read from =/proc/PID/stat=
+the moment the stop returns, and then each millisecond until it is gone
+(=exit_time.exs=). A second serve started on the same store straight after
+the stop was refused with "storage locked" in some runs (=exit_latency.exs=),
+more often with the machine busy. The fix waits for the port's
+=exit_status= after the SIGTERM before =terminate= returns.

@@ -76,7 +76,7 @@ defmodule RecsService.RelateProcess do
       ])
 
     {:os_pid, os_pid} = Port.info(os_port, :os_pid)
-    state = %{port: os_port, os_pid: os_pid, tcp: port, output: ""}
+    state = %{port: os_port, os_pid: os_pid, output: ""}
 
     case await_listening(state, 100) do
       {:ok, state} -> {:ok, state}
@@ -95,14 +95,12 @@ defmodule RecsService.RelateProcess do
         {:error, state}
     after
       0 ->
-        case :gen_tcp.connect(~c"127.0.0.1", state.tcp, [:binary, active: false], 100) do
-          {:ok, socket} ->
-            :gen_tcp.close(socket)
-            {:ok, state}
-
-          {:error, _} ->
-            Process.sleep(50)
-            await_listening(state, tries - 1)
+        # docs/knowledge-base: relate serve opens its Bolt port before its store and releases the store lock only when its OS process exits
+        if state.output =~ "serve: Bolt listening on" do
+          {:ok, state}
+        else
+          Process.sleep(50)
+          await_listening(state, tries - 1)
         end
     end
   end
@@ -123,8 +121,23 @@ defmodule RecsService.RelateProcess do
   def handle_info(_, state), do: {:noreply, state}
 
   @impl true
-  def terminate(_reason, %{os_pid: os_pid}) do
+  def terminate(_reason, %{port: nil}), do: :ok
+
+  def terminate(_reason, %{port: port, os_pid: os_pid}) do
+    # docs/knowledge-base: relate serve opens its Bolt port before its store and releases the store lock only when its OS process exits
     System.cmd("kill", ["-TERM", Integer.to_string(os_pid)], stderr_to_stdout: true)
-    :ok
+
+    receive do
+      {^port, {:exit_status, _}} -> :ok
+    after
+      5_000 ->
+        System.cmd("kill", ["-KILL", Integer.to_string(os_pid)], stderr_to_stdout: true)
+
+        receive do
+          {^port, {:exit_status, _}} -> :ok
+        after
+          5_000 -> :ok
+        end
+    end
   end
 end
