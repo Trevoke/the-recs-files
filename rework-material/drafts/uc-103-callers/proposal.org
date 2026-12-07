@@ -1,0 +1,337 @@
+#+TITLE: Answer a question the agent raises calls nothing, and each stop for the record keeper's decision calls it
+#+SOURCE_RECORD: ?uc-answer
+
+* ?uc-answer Answer a question the agent raises
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-103
+:CITES: UI-38 from 1a1; UI-38 from 1b1; UI-38 from 1c1; UI-38 from 2a1; UI-38 from 3a1; UI-38 from 4a1; ADR-89 §Decision from 6; UI-38 from 6; UI-38 from 7; UI-38 from 8; BR-82 from 3b; UI-38 from 3b1; BR-83 from 3b1; BR-62 from 3b1; BR-64 from 3b1
+:USES: UL-74 from 1; UL-74 from 1a1; UL-6 from 1b; UL-74 from 1b; UL-74 from 1b1; UL-6 from 1c; UL-6 from 1c1; UL-74 from 1c1; UL-74 from 2; UL-74 from 2a1; UL-15 from 3; UL-74 from 3; UL-15 from 3a; UL-15 from 3a1; UL-74 from 3a1; UL-74 from 4; UL-74 from 4a1; UL-1 from 5; UL-63 from 5; UL-74 from 5; UL-1 from 6; UL-6 from 6; UL-74 from 6; UL-74 from 7; UL-74 from 8; UL-6 from 9; UL-72 from 9a; UL-6 from 9b; UL-1 from 9b1; UL-63 from 9b1; UL-74 from 9b1; UL-6 from 9c; UL-6 from 9c1; UL-74 from 9c1; UL-6 from 9d; UL-74 from 9d1; UL-1 from i1; UL-63 from i1; UL-74 from i1; UL-74 from i2; UL-1 from i3; UL-62 from i3; UL-64 from i3; UL-65 from i3; UL-1 from i4; UL-63 from i4; UL-80 from i4; UL-1; UL-6; UL-63; UL-74; UL-80; UL-1 from 3b; UL-15 from 3b; UL-74 from 3b1; UL-15 from 3b1; UL-74 from 9a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Trigger
+The agent's work comes to a situation that needs the record keeper's decision, and the agent stops; or the record keeper asks about one.
+
+** Minimal guarantee
+The agent acts on nothing the question leaves to the record keeper before they answer.
+
+** Success guarantee
+The record keeper decides the question from the records cited, and the agent knows which records and sections the answer rests on.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to answer from their own [[UL-1][records]], with the question's context given and bounded and a concrete case of it in front of them, so they need not work out which records, which [[UL-63][sections]] of them, or which situation the [[UL-74][agent]] means.
+- i2. Record keeper – wants each layer of the question stated as the [[UL-74][agent]] understands it, so they can refute any layer or answer it directly.
+- i3. Record keeper – wants each [[UL-1][record]] [[UL-65][referred to]] by its [[UL-64][title]]: by its [[UL-62][identifier]] alone, one record is impossible to tell from another.
+- i4. Record keeper – wants to be taken from each [[UL-80][citation]] to the [[UL-1][record]] and every [[UL-63][section]] it carries.
+
+** Main success scenario
+1. The [[UL-74][agent]] finds what in the vision the situation bears on.
+2. The [[UL-74][agent]] finds the use case the situation is in, or each of them where it is in more than one, and the step or extension of each that applies.
+3. The [[UL-74][agent]] finds the bounded context of the situation and the [[UL-15][terms]] its words are.
+4. The [[UL-74][agent]] finds the business rule it takes the situation to be about, how it understands the rule to apply, and where it is unsure.
+5. The [[UL-74][agent]] finds each I/O, UI and data description [[UL-1][record]] that bears on the situation, as far as it matters, and the [[UL-63][sections]] of each that do.
+6. The [[UL-74][agent]] brings the [[UL-6][record keeper]] its understanding of each layer, from the vision down to the layer the question is about and no further, in the words the [[UL-1][records]] have for it, as [[UI-38]] and [[ADR-89 §Decision]] give.
+7. The [[UL-74][agent]] gives an example that illustrates the rule in the situation, as [[UI-38]] gives.
+8. The [[UL-74][agent]] asks the question, as [[UI-38]] gives, and waits.
+9. The [[UL-6][record keeper]] answers.
+
+** Extensions
+1a. The question is about the vision:
+    1a1. The [[UL-74][agent]] brings the vision and the situation, as [[UI-38]] gives; continue at 8.
+1b. The [[UL-74][agent]] came to the situation while answering a question of the [[UL-6][record keeper's]] that is about no situation, and the work does not stop on it:
+    1b1. The [[UL-74][agent]] lists it as open, as [[UI-38]] gives; the use case fails.
+1c. More than one situation needs the [[UL-6][record keeper's]] decision:
+    1c1. The [[UL-74][agent]] takes the one the [[UL-6][record keeper's]] question is about, or, where it is about none of them, the one the work stops on, and lists each other as open, as [[UI-38]] gives; continue at 2.
+2a. No use case holds the situation:
+    2a1. The [[UL-74][agent]] says so, as [[UI-38]] gives; continue at 3.
+3a. The question is about what a [[UL-15][term]] means:
+    3a1. The [[UL-74][agent]] brings its understanding of each layer down to the [[UL-15][terms]], as [[UI-38]] gives; continue at 8.
+3b. The [[UL-1][records]] have no word for the situation, or the word is spelled like another [[UL-15][term]] of its bounded context:
+    3b1. The [[UL-74][agent]] brings its understanding of each layer down to the [[UL-15][terms]], with candidate words built from terms the ubiquitous language already defines, as [[UI-38]] gives; continue at 8.
+4a. No standing business rule holds the situation:
+    4a1. The [[UL-74][agent]] states the rule it takes the situation to need, as [[UI-38]] gives; continue at 5.
+9a. The answer needs a [[UL-72][record change]]:
+    9a1. The [[UL-74][agent]] says so; the use case succeeds.
+9b. The [[UL-6][record keeper]] cannot answer from what the question gives:
+    9b1. The [[UL-74][agent]] brings the [[UL-1][record]], the [[UL-63][section]] or the example that is missing; back to 8.
+9c. The [[UL-6][record keeper]] refutes a layer of the question:
+    9c1. The [[UL-74][agent]] finds that layer again from what the [[UL-6][record keeper]] said, and each layer below it; back to 6.
+9d. The [[UL-6][record keeper]] picks a situation listed as open:
+    9d1. The [[UL-74][agent]] takes it; back to 1.
+
+** Business rules
+- 3b: [[BR-82]]
+- 3b1: [[BR-83]]; [[BR-62]]; [[BR-64]]
+
+* ?uc-find Find what a proposal changes
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-89
+:CITES: BR-65 from 5; BR-80 from 7; BR-80 from 8
+:USES: UL-1 from 1; UL-58 from 1; UL-59 from 1; UL-73 from 1; UL-74 from 1; UL-78 from 1; UL-52 from 2; UL-73 from 2; UL-74 from 2; UL-1 from 3; UL-73 from 3; UL-74 from 3; UL-1 from 4; UL-74 from 4; UL-78 from 4; UL-1 from 5; UL-68 from 5; UL-73 from 5; UL-74 from 5; UL-68 from 5a; UL-73 from 5a; UL-68 from 6; UL-74 from 6; UL-1 from 7; UL-50 from 7; UL-58 from 7; UL-59 from 7; UL-68 from 7; UL-73 from 7; UL-74 from 7; UL-78 from 7; UL-1 from 8; UL-50 from 8; UL-52 from 8; UL-58 from 8; UL-63 from 8; UL-73 from 8; UL-74 from 8; UL-78 from 8; UL-1 from 8a; UL-58 from 8a; UL-73 from 8a; UL-78 from 8a; UL-1 from 8a1; UL-63 from 8a1; UL-74 from 8a1; UL-1 from 8a2; UL-50 from 8a2; UL-74 from 8a2; UL-78 from 8a2; UL-1 from 8b; UL-49 from 8b; UL-50 from 8b; UL-63 from 8b; UL-1 from 8b1; UL-50 from 8b1; UL-74 from 8b1; UL-1 from 8c; UL-50 from 8c; UL-63 from 8c; UL-74 from 8c; UL-6; UL-74 from 8c1; UL-6 from 8c1; UL-50 from 8c1; UL-63 from 8c1; UL-1 from 8c1; UL-80 from 8c1; UL-73 from 8c1; UL-58 from 8c1
+:CALLS: ?uc-answer from 8c1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. Leaving out each [[UL-78][edge]] from a [[UL-1][record]] to a record it [[UL-58][supersedes]], the system gives the [[UL-74][agent]] each record that has an edge to a record the [[UL-73][proposal]] supersedes or [[UL-59][retires]], and each record that has an edge to those.
+2. The system gives the [[UL-74][agent]] a list of [[UL-52][standing records]] found to be related to the [[UL-73][proposal]].
+3. The [[UL-74][agent]] vets that list, keeping each [[UL-1][record]] that bears on the [[UL-73][proposal]].
+4. The [[UL-74][agent]] examines each [[UL-1][record]] given and kept, and follows the [[UL-78][edges]] on past a record that needs no change of its own.
+5. The [[UL-74][agent]] finds each sentence in the [[UL-1][records]] examined that the [[UL-73][proposal]] [[UL-68][invalidates]].
+6. The [[UL-74][agent]] drafts the wording that replaces each [[UL-68][invalidated sentence]].
+7. Leaving out each [[UL-78][edge]] from a [[UL-1][record]] to a record it [[UL-58][supersedes]], and each record the [[UL-73][proposal]] [[UL-59][retires]], the [[UL-74][agent]] drafts a [[UL-50][successor]] for each record that holds an [[UL-68][invalidated sentence]], and for each record that has an edge to a record the proposal retires, without that edge.
+8. For each [[UL-78][edge]] of a [[UL-52][standing record]] to a [[UL-1][record]] the [[UL-73][proposal]] [[UL-58][supersedes]], the [[UL-74][agent]] gives the [[UL-50][successor]] and the [[UL-63][sections]] of it that the edge moves to: those that carry what the record rests on.
+
+** Extensions
+5a. The [[UL-73][proposal]] [[UL-68][invalidates]] no sentence: continue at 7.
+8a. Two or more [[UL-1][records]] of the [[UL-73][proposal]] [[UL-58][supersede]] the record the [[UL-78][edge]] names:
+    8a1. The [[UL-74][agent]] says which of them, and which of their [[UL-63][sections]], carry what the [[UL-1][record]] rests on: none, one or several.
+    8a2. The [[UL-74][agent]] drafts a [[UL-50][successor]] for the [[UL-1][record]], with an [[UL-78][edge]] to each of them that carries it; back to 8.
+8b. The [[UL-50][successor]] is of a [[UL-49][category]] the [[UL-1][record's]] category does not point to, or none of its [[UL-63][sections]] carries what the record rests on:
+    8b1. The [[UL-74][agent]] drafts a [[UL-50][successor]] for the [[UL-1][record]]; back to 8.
+8c. The [[UL-74][agent]] cannot tell which [[UL-50][successor]], or which of its [[UL-63][sections]], carries what a [[UL-1][record]] rests on:
+    8c1. The [[UL-74][agent]] [[?uc-answer][asks the record keeper]] which [[UL-50][successor]] and [[UL-63][sections]] carry it, or whether none does, with the [[UL-1][record's]] [[UL-80][citation]] of the record the [[UL-73][proposal]] [[UL-58][supersedes]]; back to 8.
+
+** Business rules
+- 5: [[BR-65]]
+- 7, 8: [[BR-80]]
+
+* ?uc-create Create a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-93
+:CITES: ADR-99 §Context from 2; BR-61 from 3; ADR-99 §Context from 4; ADR-99 §Context from 5
+:USES: UL-6 from 1; UL-74 from 1; UL-49 from 2; UL-53 from 2; UL-74 from 2; UL-49 from 2a; UL-53 from 2a; UL-52 from 3; UL-74 from 3; UL-52 from 3a; UL-1 from 3a2; UL-6 from 3a2; UL-60 from 3a2; UL-1 from 3a2a; UL-6 from 3a2a; UL-1 from 4; UL-49 from 4; UL-74 from 4; UL-73 from 5; UL-74 from 5; UL-74 from 6; UL-1 from 6a; UL-52 from 6a; UL-58 from 6a; UL-73 from 6a; UL-73 from 6b; UL-1 from i1; UL-49 from i1; UL-68 from i1; UL-6 from i2; UL-1; UL-6; UL-50; UL-52; UL-56; UL-73; UL-78; UL-74 from 2a1; UL-6 from 2a1; UL-49 from 2a1; UL-74 from 3a1; UL-6 from 3a1; UL-1 from 3a1
+:CALLS: UC-96 from 3a2; ?uc-draft from 4; ?uc-find from 5; UC-101 from 6; ?uc-answer from 2a1; ?uc-answer from 3a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what they mean drafted as a [[UL-1][record]] in its [[UL-49][category's]] form, with every sentence it [[UL-68][invalidates]] found.
+- i2. Record keeper – wants no other [[UL-6][record keeper's]] change lost or overwritten.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] tells the [[UL-74][agent]] what is to be recorded.
+2. The [[UL-74][agent]] places it in a [[UL-49][category]] by the [[UL-53][placement tests]], as [[ADR-99 §Context]] gives.
+3. The [[UL-74][agent]] validates that no [[UL-52][standing record]] already decides it.
+4. The [[UL-74][agent]] [[?uc-draft][drafts the record in its category's form]], as [[ADR-99 §Context]] gives.
+5. The [[UL-74][agent]] [[?uc-find][finds what the proposal changes]], as [[ADR-99 §Context]] gives.
+6. The [[UL-74][agent]] [[UC-101][sends the proposal]].
+
+** Extensions
+2a. The [[UL-53][placement tests]] do not settle the [[UL-49][category]]:
+    2a1. The [[UL-74][agent]] [[?uc-answer][asks the record keeper]] which [[UL-49][category]] it goes in, with what each test found; continue at 3.
+3a. A [[UL-52][standing record]] already decides it:
+    3a1. The [[UL-74][agent]] [[?uc-answer][asks the record keeper]] whether to supersede that [[UL-1][record]].
+    3a2. The [[UL-6][record keeper]] [[UC-96][supersedes the accepted record]]; the use case succeeds.
+    3a2a. The [[UL-6][record keeper]] leaves that [[UL-1][record]] as it is: the use case fails.
+6a. The [[UL-73][proposal]] is refused because a [[UL-1][record]] it [[UL-58][supersedes]] no longer [[UL-52][stands]]: back to 3.
+6b. A write rule refuses the [[UL-73][proposal]]: back to 4.
+
+** Business rules
+- 3: [[BR-61]]
+
+* ?uc-retire Retire an accepted record
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-95
+:CITES: DD-39 §v1 from 1a1; BR-74 from 2; UI-31 from 2a1; ADR-99 §Context from 4
+:USES: UL-6 from 1; UL-52 from 1; UL-74 from 1; UL-6 from 1a; UL-1 from 1a1; UL-6 from 1a1; UL-74 from 1a1; UL-1 from 2; UL-52 from 2; UL-74 from 2; UL-1 from 2a; UL-52 from 2a; UL-1 from 2a1; UL-52 from 2a1; UL-74 from 2a1; UL-1 from 3; UL-74 from 3; UL-1 from 3a; UL-1 from 3a2; UL-6 from 3a2; UL-60 from 3a2; UL-73 from 4; UL-74 from 4; UL-74 from 5; UL-1 from 5a; UL-52 from 5a; UL-58 from 5a; UL-59 from 5a; UL-73 from 5a; UL-73 from 5b; UL-52 from i1; UL-68 from i1; UL-75 from i1; UL-6 from i2; UL-1; UL-6; UL-50; UL-52; UL-56; UL-73; UL-75; UL-78; UL-74 from 3a1; UL-6 from 3a1; UL-1 from 3a1
+:CALLS: UC-96 from 3a2; ?uc-find from 4; UC-101 from 5; ?uc-answer from 1a1; ?uc-answer from 3a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes, and each edge it moves.
+
+** Stakeholders and interests
+- i1. Record keeper – wants a [[UL-52][standing record]] that no longer holds taken out of the standing records with the reason why, with every sentence its [[UL-75][retirement]] [[UL-68][invalidates]] found.
+- i2. Record keeper – wants no other [[UL-6][record keeper's]] change lost or overwritten.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] tells the [[UL-74][agent]] which [[UL-52][standing record]] no longer holds, and why.
+2. The [[UL-74][agent]] validates that the [[UL-1][record]] still [[UL-52][stands]].
+3. The [[UL-74][agent]] validates that nothing replaces the [[UL-1][record]].
+4. The [[UL-74][agent]] [[?uc-find][finds what the proposal changes]], as [[ADR-99 §Context]] gives.
+5. The [[UL-74][agent]] [[UC-101][sends the proposal]].
+
+** Extensions
+1a. The [[UL-6][record keeper]] gives no reason:
+    1a1. The [[UL-74][agent]] [[?uc-answer][asks the record keeper]] why the [[UL-1][record]] no longer holds, as [[DD-39 §v1]] gives; continue at 2.
+2a. The [[UL-1][record]] no longer [[UL-52][stands]]:
+    2a1. The [[UL-74][agent]] names the [[UL-1][record]] and the change that took it out of [[UL-52][standing]], as [[UI-31]] gives; the use case fails.
+3a. Something replaces the [[UL-1][record]]:
+    3a1. The [[UL-74][agent]] [[?uc-answer][asks the record keeper]] whether to supersede the [[UL-1][record]], with what replaces it.
+    3a2. The [[UL-6][record keeper]] [[UC-96][supersedes the accepted record]]; the use case fails.
+5a. The [[UL-73][proposal]] is refused because a [[UL-1][record]] it [[UL-58][supersedes]] or [[UL-59][retires]] no longer [[UL-52][stands]]: back to 2.
+5b. A write rule refuses the [[UL-73][proposal]]: back to 4.
+
+** Business rules
+- 2: [[BR-74]]
+
+* ?uc-draft Draft a record in its category's form
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-100
+:CITES: IO-74 from 1; IO-75 from 1; IO-76 from 1; IO-82 from 1; IO-82 from 2b; BR-82 from 2c
+:USES: UL-1 from 1; UL-49 from 1; UL-74 from 1; UL-1 from 2; UL-49 from 2; UL-74 from 2; UL-1 from 2a; UL-15 from 2a; UL-1 from 2b; UL-1 from 2b1; UL-6 from 2b1; UL-74 from 2b1; UL-1 from 2c; UL-15 from 2c; UL-1 from var 2; UL-6 from var 2; UL-1 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6; UL-74 from 2a1; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a2; UL-1 from 2a2; UL-73 from 2a2; UL-74 from 2c1; UL-6 from 2c1; UL-1 from 2c1; UL-15 from 2c1
+:CALLS: ?uc-answer from 2a1; ?uc-answer from 2c1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The system gives the [[UL-74][agent]] the template and the examples for the [[UL-1][record's]] [[UL-49][category]], whose form [[IO-76]], [[IO-74]], [[IO-75]] or [[IO-82]] gives.
+2. The [[UL-74][agent]] drafts the [[UL-1][record]] in its [[UL-49][category's]] form from them.
+
+** Extensions
+2a. The [[UL-1][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
+    2a1. The [[UL-74][agent]] [[?uc-answer][asks the record keeper]] which word names the [[UL-15][term]].
+    2a2. The [[UL-74][agent]] drafts its ubiquitous language [[UL-1][record]] into the [[UL-73][proposal]]; continue at 2.
+2b. The [[UL-1][record]] is a data description whose Lean, as [[IO-82]] gives it, does not compile:
+    2b1. The [[UL-74][agent]] shows the [[UL-6][record keeper]] each [[UL-1][record]] that does not compile; back to 2.
+2c. The [[UL-1][record]] is a [[UL-15][term]] spelled like another term of its bounded context:
+    2c1. The [[UL-74][agent]] [[?uc-answer][asks the record keeper]] which word names the [[UL-1][record's]] [[UL-15][term]] in place of that spelling; back to 2.
+
+** Technology and data variations
+var 2. The [[UL-6][record keeper]] drafts the [[UL-1][record]] by hand, from the same template and examples.
+var 2'. The [[UL-1][record]] is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.
+var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it on their side, the [[UL-74][agent]] helping.
+
+** Business rules
+- 2c: [[BR-82]]
+
+* ?uc-agree Agree to a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-102
+:CITES: UI-37 from 2; ADR-105 §Decision from 5; BR-71 from 5a1; BR-74 from 5a1; BR-69 from 5b1; BR-73 from 5b1; BR-76 from 5b1; BR-79 from 5b1; BR-82 from 5b1; UI-34 from 5b1; BR-70 from 5c1; BR-76
+:USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-73 from 1a; UL-6 from 2; UL-68 from 2; UL-73 from 2; UL-74 from 2; UL-6 from 3; UL-6 from 3a; UL-73 from 3a; UL-6 from 3b; UL-73 from 3b; UL-6 from 3c; UL-73 from 3c; UL-52 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-69 from 5; UL-73 from 5; UL-1 from 5a; UL-52 from 5a; UL-59 from 5a; UL-73 from 5a; UL-6 from 5b1; UL-74 from 5b1; UL-6 from 5b2; UL-1 from 5c; UL-52 from 5c; UL-73 from 5c; UL-78 from 5c; UL-1 from 5c2; UL-6 from 5c2; UL-74 from 5c2; UL-78 from 5c2; UL-6 from 5c3; UL-73 from 5c3; UL-1 from 6; UL-52 from 6; UL-58 from 6; UL-59 from 6; UL-73 from 6; UL-74 from 6; UL-78 from 6; UL-1 from 6a; UL-52 from 6a; UL-58 from 6a; UL-59 from 6a; UL-73 from 6a; UL-78 from 6a; UL-6 from 7; UL-74 from 7; UL-52 from i1; UL-73 from i1; UL-1 from i2; UL-52 from i2; UL-1; UL-6; UL-52; UL-56; UL-58; UL-59; UL-69; UL-72; UL-73; UL-78; UL-74 from 4a1; UL-6 from 4a1; UL-73 from 4a1; UL-69 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-69 from 4a2a; UL-73 from 4a2a
+:CALLS: UC-97 from 3a; UC-91 from 3b; UC-94 from 4; UC-97 from 5b2; UC-97 from 5c3; ?uc-answer from 4a1; UC-97 from 4a2
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to [[UL-52][stand]] whole, as they agreed to it, or not at all.
+- i2. Record keeper – wants nothing to [[UL-52][stand]] that was agreed against [[UL-1][records]] that no longer stand.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] asks the [[UL-74][agent]] for a [[UL-73][proposal]] to agree to.
+2. The [[UL-74][agent]] shows the [[UL-6][record keeper]] the [[UL-73][proposal]], as [[UI-37]] gives, with each sentence it [[UL-68][invalidates]] and its replacement.
+3. The [[UL-6][record keeper]] agrees.
+4. The [[UL-74][agent]] [[UC-94][validates the proposal against the standing records]].
+5. The system [[UL-69][accepts]] the [[UL-73][proposal]] whole, as [[ADR-105 §Decision]] gives.
+6. The system gives the [[UL-74][agent]] each [[UL-52][standing record]] and each open [[UL-73][proposal]] that has, or holds a [[UL-1][record]] that has, an [[UL-78][edge]] to a record the proposal [[UL-58][superseded]] or [[UL-59][retired]].
+7. The [[UL-74][agent]] shows the [[UL-6][record keeper]] what now needs attention.
+
+** Extensions
+1a. A review has just shown the [[UL-73][proposal]]: continue at 3.
+3a. The [[UL-6][record keeper]] [[UC-97][revises the proposal]]; back to 2.
+3b. The [[UL-6][record keeper]] [[UC-91][abandons the proposal]]; the use case fails.
+3c. The [[UL-6][record keeper]] defers: the use case fails; the [[UL-73][proposal]] stays open.
+4a. The [[UL-73][proposal]] does not hold against the [[UL-52][standing records]]:
+    4a1. The [[UL-74][agent]] [[?uc-answer][asks the record keeper]] whether to revise the [[UL-73][proposal]] or [[UL-69][accept]] it as it stands, with what it found.
+    4a2. The [[UL-6][record keeper]] [[UC-97][revises the proposal]]; back to 2.
+    4a2a. The [[UL-6][record keeper]] agrees to [[UL-69][accept]] the [[UL-73][proposal]]; continue at 5.
+5a. A [[UL-1][record]] the [[UL-73][proposal]] supersedes or [[UL-59][retires]] no longer [[UL-52][stands]]:
+    5a1. The system refuses the acceptance; back to 4.
+5b. A write rule refuses the acceptance:
+    5b1. The [[UL-74][agent]] tells the [[UL-6][record keeper]] each rule that refused it and what it found, as [[UI-34]] gives.
+    5b2. The [[UL-6][record keeper]] [[UC-97][revises the proposal]]; back to 2.
+5c. A [[UL-1][record]] of the [[UL-73][proposal]] has an [[UL-78][edge]] to a record that no longer [[UL-52][stands]] and that it does not supersede:
+    5c1. The system refuses the acceptance.
+    5c2. The [[UL-74][agent]] tells the [[UL-6][record keeper]] each [[UL-78][edge]] that refused it and what the [[UL-1][records]] now say of the record it names.
+    5c3. The [[UL-6][record keeper]] [[UC-97][revises the proposal]]; back to 2.
+6a. No [[UL-52][standing record]] and no open [[UL-73][proposal]] has, or holds a [[UL-1][record]] that has, an [[UL-78][edge]] to a record the proposal [[UL-58][superseded]] or [[UL-59][retired]]: the use case succeeds.
+
+** Business rules
+- 5a1: [[BR-71]]; [[BR-74]]
+- 5b1: [[BR-73]]; [[BR-76]]; [[BR-69]]; [[BR-79]]; [[BR-82]]
+- 5c1: [[BR-70]]
+
+* Move UC-88 Change the standing records
+:PROPERTIES:
+:CALLS: UC-93 from 1 to ?uc-create; UC-95 from var 1 to ?uc-retire; UC-102 from 2b1 to ?uc-agree
+:END:
+
+* Move UC-92 Review a proposal
+:PROPERTIES:
+:CALLS: UC-89 from 3a1 to ?uc-find; UC-102 from 4 to ?uc-agree
+:END:
+
+* Move UC-94 Validate a proposal against the standing records
+:PROPERTIES:
+:CALLS: UC-89 from 2 to ?uc-find
+:END:
+
+* Move UC-96 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-89 from 4 to ?uc-find; UC-100 from 3 to ?uc-draft; UC-100 from 3a1 to ?uc-draft
+:END:
+
+* Move UC-97 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-89 from 3 to ?uc-find; UC-100 from 2 to ?uc-draft
+:END:
+
