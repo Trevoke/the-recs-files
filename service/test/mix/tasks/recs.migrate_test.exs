@@ -19,6 +19,8 @@ defmodule Mix.Tasks.Recs.MigrateTest do
 
   defp seeded(store), do: with_store(store, &seed!/1)
 
+  defp without_counts(out), do: String.replace(out, ~r/^(sections|has_section|edge_moves|properties|edge_properties): \d+\n/m, "")
+
   defp count(store, cypher) do
     with_store(store, fn conn ->
       {:ok, [%{"n" => n}]} = Relate.query(conn, cypher)
@@ -65,6 +67,17 @@ defmodule Mix.Tasks.Recs.MigrateTest do
     assert names =~ "ADR-1: Old" and names =~ "UL-1: Term"
     assert retire == ["2026-11-28T03:00:00.000000000Z", "Retire Old", "ADR-1: Old"]
     assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 0
+  end
+
+  test "a draft run relabels an old-shape store to sections and prints the counts", %{store: store, docs: docs, dir: dir} do
+    seeded(store)
+    out = Path.join(dir, "titles.tsv")
+    printed = capture_io(fn -> Mix.Tasks.Recs.Migrate.run(["--store", store, "--docs", docs, "--draft-titles", out]) end)
+
+    assert printed =~ "has_section: 1"
+    assert printed =~ "sections: 1"
+    assert count(store, "MATCH (p:Part) RETURN count(p) AS n") == 0
+    assert count(store, "MATCH ()-[h:HAS_SECTION]->() RETURN count(h) AS n") == 1
   end
 
   test "--titles, --edits and --pairs migrate the store, print the entry left out and write the pairs", %{store: store, docs: docs, dir: dir} do
@@ -121,7 +134,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
         end
       end)
 
-    assert out == "applying 1 entries\nentry 0 BC-1: Record management drop USES UL-1: Term: edge not found\n"
+    assert without_counts(out) == "applying 1 entries\nentry 0 BC-1: Record management drop USES UL-1: Term: edge not found\n"
     refute File.exists?(pairs)
     assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 0
   end
@@ -268,7 +281,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
         end
       end)
 
-    assert out == "move 1: moved twice\n"
+    assert without_counts(out) == "move 1: moved twice\n"
     assert count(store, "MATCH (p:Proposal) RETURN count(p) AS n") == 0
   end
 end

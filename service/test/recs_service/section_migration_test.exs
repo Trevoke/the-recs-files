@@ -35,7 +35,9 @@ defmodule RecsService.SectionMigrationTest do
     unmigrate!(c)
 
     assert {:ok, %{sections: s, has_section: h, edge_moves: m}} = SectionMigration.run(c)
-    assert s > 0 and h > 0 and m > 0
+    assert s > 0, "the migration relabels the store's parts"
+    assert h > 0, "the migration moves the store's HAS_PART edges"
+    assert m > 0, "the migration rewrites the keys of the store's edge moves"
     assert reads(c, before) == expected
     assert [%{"n" => 0}] = rows!(c, "MATCH (p:Part) RETURN count(p) AS n")
     assert [%{"n" => 0}] = rows!(c, "MATCH ()-[h:HAS_PART]->() RETURN count(h) AS n")

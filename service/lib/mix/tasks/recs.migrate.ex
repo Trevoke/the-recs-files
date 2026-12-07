@@ -22,7 +22,12 @@ defmodule Mix.Tasks.Recs.Migrate do
     grouping = grouping(opts.ul)
 
     with_store(opts.store, fn conn ->
-      {:ok, _} = RecsService.SectionMigration.run(conn)
+
+      case RecsService.SectionMigration.run(conn) do
+        {:ok, counts} -> Enum.each(Enum.sort(counts), fn {k, n} -> Mix.shell().info("#{k}: #{n}") end)
+        {:error, reason} -> Mix.raise("the migration did not run: #{inspect(reason)}")
+      end
+
       rows = Migration.read(conn)
 
       case opts.mode do
