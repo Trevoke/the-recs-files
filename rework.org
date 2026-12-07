@@ -28,6 +28,9 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
   - UW-4 Rename a term: no two terms spelled alike stand in one bounded context; a rename that would make two is refused (record keeper, 2026-12-07).
   - UW-4 Rename a term: a rename reaches the realization (the code) as well as the records; the term is ubiquitous because it stands in both (record keeper, 2026-12-07).
   - UW-4 cites no feature record, so no feature dissolves under it; it is converted next, first by a subagent unassisted, to see how obvious a conversion now is, and the record keeper assesses the draft (record keeper, 2026-12-07).
+  - UW-4 Rename a term: a spelling that clashes with a term of the same bounded context is refused by the service, as a write rule, since the check is mechanical; the agent says so when it checks the new spelling; the rule is stated in the records as a business rule (record keeper, 2026-12-07).
+  - UW-4 Rename a term: how a rename reaches the code is the realization flow's (to become the reification flow), parked for a later use case of it; on the records side a rename is an ordinary record change, so UW-4 goes as UW-2 went (option (a)), over a use case that ends once the code says the new spelling (record keeper, 2026-12-07).
+  - [ ] Code: the write rule refusing a term spelled like a standing term of the same bounded context, once its business rule is accepted.
 - =ADR-20261026-77gd= (date plus four characters as the identifier) is kept for production. The prototype's =BR-1=-style identifiers were trial only.
 - [X] =ADR-20261015-0v6s= (records in org) is superseded: records are stored in Relate. Done: TRF-79.
 - [-] This project's own 14 feature records dissolve too, as dogfooding. Done: TRF-96, TRF-110, TRF-111. Remaining: the six standing features (F-3, F-6, F-9, F-19, F-26, F-27).
@@ -303,6 +306,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 * Open
 
 * Improvements
+- [ ] A use case of the realization flow (the reification flow, once renamed) carries an accepted rename into the code, tests and skills; parked from UW-4 Rename a term (record keeper, 2026-12-07).
 Not matters of records: improvements to how the work is done.
 - Is a test named after the business rule example it checks ("The one where…")?
 - Plan just in time, from the records (2026-11-26). Instead of one giant plan for an implementation: compare the records with the realization (what is implemented, what is not, against the existing codebase) and find the most meaningful change to make first. Write a high-level task list the way pair programmers write tasks in Sharpie on 3x5 index cards; prioritize the cards and pick an order; only on reaching a card, work out the steps that make it real. Each card starts by checking the codebase for implemented records and citations of records, and doing the citation pass that fixes the comments, so the next level of planning already has that information. This keeps the code DRY: a given unit of representation of the domain is represented in only one place. It should fix much of what goes wrong with plans and with code implemented in several places.
