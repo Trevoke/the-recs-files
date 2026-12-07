@@ -181,6 +181,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
   - [ ] Improvement, later: an interest's stakeholder name counting as citing a term, like a field.
   - [ ] Improvement, later: a term in the proposal context for a proposal not yet sent (the record keeper's candidate: "draft"), the state before it is sent and becomes a proposal. Open: whether it is needed, and the word (record keeper, 2026-12-07).
   - [ ] Wherever the agent shows the record keeper a term, it gives the term's bounded context with it (record keeper, 2026-12-07). Where it goes: the record for how a question is framed, which does not stand yet (F-26 and UW-9 carry framing, still to be converted); meanwhile the agent does it in every reply.
+  - ADR-83 §Decision says "the record [[UL-20][retired]] directly" for "the direct retirement", and its edge to UL-43 Retirement is dropped (record keeper, 2026-12-07, over keeping "the direct retirement").
   - UC-74's stale =[[BR-45]]= in its Business rules line, left by a move made before the fix of 2026-12-06, is repaired by UC-74's successor in the bracketing pass (record keeper, 2026-12-06, over a successor now on its own, and over an in-place repair).
     - [X] The draft of 2026-12-06 with its business rule and UC-84's successor is agreed (record keeper, 2026-12-06). Done: TRF-115.
   - What is and is not related is the record keeper's to determine; the edges, the search and the vector search bring candidates (record keeper, 2026-12-06).
