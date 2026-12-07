@@ -29,14 +29,17 @@ defmodule RecsService.RelateProcess do
   end
 
   defp with_connection(relate, port, fun) do
-    %{start: {m, f, a}} = Relate.child_spec(address: "bolt://127.0.0.1:#{port}", name: nil)
-    {:ok, conn} = apply(m, f, a)
-
     try do
-      :ok = Schema.ensure(conn)
-      fun.(conn)
+      %{start: {m, f, a}} = Relate.child_spec(address: "bolt://127.0.0.1:#{port}", name: nil)
+      {:ok, conn} = apply(m, f, a)
+
+      try do
+        :ok = Schema.ensure(conn)
+        fun.(conn)
+      after
+        GenServer.stop(conn)
+      end
     after
-      GenServer.stop(conn)
       GenServer.stop(relate)
     end
   end
