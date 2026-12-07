@@ -1,5 +1,5 @@
 defmodule RecsService.RelateProcess do
-  use GenServer
+  use GenServer, shutdown: 12_000
   require Logger
 
   alias RecsService.{Relate, Schema}
@@ -78,9 +78,13 @@ defmodule RecsService.RelateProcess do
     {:os_pid, os_pid} = Port.info(os_port, :os_pid)
     state = %{port: os_port, os_pid: os_pid, output: ""}
 
-    case await_listening(state, 100) do
-      {:ok, state} -> {:ok, state}
-      {:error, state} -> {:stop, {:relate_serve_did_not_start, state.output}}
+    case await_listening(state, Keyword.get(opts, :tries, 100)) do
+      {:ok, state} ->
+        {:ok, state}
+
+      {:error, state} ->
+        stop_os_process(state)
+        {:stop, {:relate_serve_did_not_start, state.output}}
     end
   end
 
@@ -92,10 +96,10 @@ defmodule RecsService.RelateProcess do
         await_listening(%{state | output: state.output <> data}, tries)
 
       {port, {:exit_status, _}} when port == state.port ->
-        {:error, state}
+        {:error, %{state | port: nil}}
     after
       0 ->
-        # docs/knowledge-base: relate serve opens its Bolt port before its store and releases the store lock only when its OS process exits
+        # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: A connection to the Bolt port is no sign that the store is open
         if state.output =~ "serve: Bolt listening on" do
           {:ok, state}
         else
@@ -121,10 +125,15 @@ defmodule RecsService.RelateProcess do
   def handle_info(_, state), do: {:noreply, state}
 
   @impl true
-  def terminate(_reason, %{port: nil}), do: :ok
+  def terminate(_reason, state) do
+    stop_os_process(state)
+    :ok
+  end
 
-  def terminate(_reason, %{port: port, os_pid: os_pid}) do
-    # docs/knowledge-base: relate serve opens its Bolt port before its store and releases the store lock only when its OS process exits
+  defp stop_os_process(%{port: nil}), do: :ok
+
+  defp stop_os_process(%{port: port, os_pid: os_pid}) do
+    # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: The store lock outlives SIGTERM by the time the process takes to exit
     System.cmd("kill", ["-TERM", Integer.to_string(os_pid)], stderr_to_stdout: true)
 
     receive do

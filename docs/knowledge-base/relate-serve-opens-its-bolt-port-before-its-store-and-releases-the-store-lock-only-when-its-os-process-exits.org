@@ -4,42 +4,204 @@
 before it opens the store, so on a store another serve holds, the port
 accepts TCP connections for a moment and then the process exits 1 with
 "storage locked". It prints =serve: Bolt listening on= only after the store
-is open. It also releases the store's writer lock only when its OS process
-exits: a SIGTERM sent and not waited for leaves the lock held for 1 to 2 ms
-on an idle machine, longer under load.
+is open. It releases the store's writer lock only when its OS process
+exits, which comes 1.2 to 2.2 ms (idle) after SIGTERM is sent.
 
-*On the sources.* Two probe scripts run on Linux against the Relate 1.2.0
-binary on 2026-12-07, run from =service/= with the application not started
-(=mix run --no-start=), each opening ports and a store of its own.
+*On the sources.* Three probe scripts run on Linux against the Relate 1.2.0
+binary on 2026-12-07, each from =service/= with the application not
+started, as =mix run --no-start -e 'Application.ensure_all_started(:logger); Code.eval_file(System.argv() |> hd())' PROBE.exs=
+with =RECS_RELATE_BIN= set. The two that stop a serve ran against
+=service/lib/recs_service/relate_process.ex= at commit 4cc2ab6, whose
+=terminate= sends =kill -TERM= and returns.
 
 * A connection to the Bolt port is no sign that the store is open
 
 A serve holds the store; thirty more are started on it, each on a port of its
-own, and each is polled with a TCP connect until it exits.
+own, and each is polled with a TCP connect until it exits. Each tuple is the
+exit status, the polls made, and the connects that succeeded.
 
 #+begin_src elixir
+bin = System.fetch_env!("RECS_RELATE_BIN")
+dir = Path.join(System.tmp_dir!(), "recs-flake-probe-#{System.unique_integer([:positive])}")
+store = Path.join(dir, "store"); File.mkdir_p!(dir)
+free = fn -> {:ok, s} = :gen_tcp.listen(0, [reuseaddr: true]); {:ok, p} = :inet.port(s); :gen_tcp.close(s); p end
+Process.flag(:trap_exit, true)
 {:ok, a} = RecsService.RelateProcess.start_link(bin: bin, store: store, port: free.(), name: nil)
-port = Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout,
-  args: ["serve", "--database", store, "--bolt", "#{q}", "--auth", "none"]])
-# poll: receive the exit status, or try :gen_tcp.connect to q; count the connects that succeed
+res = for _ <- 1..30 do
+  q = free.()
+  port = Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout, args: ["serve", "--database", store, "--bolt", "#{q}", "--auth", "none"]])
+  poll = fn poll, n, hits ->
+    receive do
+      {^port, {:exit_status, s}} -> {s, n, hits}
+      {^port, {:data, _}} -> poll.(poll, n, hits)
+    after 0 ->
+      hit = match?({:ok, _}, :gen_tcp.connect(~c"127.0.0.1", q, [active: false], 50))
+      poll.(poll, n + 1, hits + if(hit, do: 1, else: 0))
+    end
+  end
+  poll.(poll, 0, 0)
+end
+IO.inspect(res, limit: :infinity)
+GenServer.stop(a); File.rm_rf(dir)
 #+end_src
 
 #+begin_example
-[{1, 27, 5}, {1, 26, 5}, {1, 23, 4}, ...]
+[
+  {1, 30, 5},
+  {1, 29, 5},
+  {1, 25, 5},
+  {1, 28, 6},
+  {1, 24, 5},
+  {1, 25, 6},
+  {1, 24, 5},
+  {1, 30, 6},
+  {1, 26, 4},
+  {1, 26, 6},
+  {1, 27, 5},
+  {1, 24, 5},
+  {1, 26, 6},
+  {1, 25, 5},
+  {1, 23, 5},
+  {1, 28, 5},
+  {1, 16, 0},
+  {1, 24, 4},
+  {1, 23, 4},
+  {1, 24, 4},
+  {1, 27, 5},
+  {1, 22, 5},
+  {1, 23, 4},
+  {1, 24, 5},
+  {1, 24, 5},
+  {1, 25, 4},
+  {1, 25, 6},
+  {1, 25, 4},
+  {1, 23, 4},
+  {1, 25, 5}
+]
 #+end_example
 
-Each tuple is the exit status, the polls made, and the connects that
-succeeded: every second serve exited 1 after the port had accepted 4 or 5
-connections. The output of the first serve on the same store holds
-=serve: Bolt listening on bolt://127.0.0.1:PORT (auth: none)=; a refused one
-never prints it.
+Every second serve exited 1 after its port had accepted connections: 29 of
+30 accepted 4 to 6 and one accepted none. A serve that opens the store
+prints the line this probe's refused ones never reach:
+
+#+begin_src sh
+relate serve --database store --bolt 17999 --auth none
+#+end_src
+
+#+begin_example
+serve: Bolt listening on bolt://127.0.0.1:17999 (auth: none)
+#+end_example
 
 * The store lock outlives SIGTERM by the time the process takes to exit
 
-A serve is started and stopped with =GenServer.stop=, whose =terminate=
-sent =kill -TERM= and returned; the OS process is read from =/proc/PID/stat=
-the moment the stop returns, and then each millisecond until it is gone
-(=exit_time.exs=). A second serve started on the same store straight after
-the stop was refused with "storage locked" in some runs (=exit_latency.exs=),
-more often with the machine busy. The fix waits for the port's
-=exit_status= after the SIGTERM before =terminate= returns.
+A serve is started and stopped with =GenServer.stop=, and the OS process's
+state is read from =/proc/PID/stat= the moment the stop returns, then each
+millisecond until it is gone. Each tuple is whether it was gone at once, and
+the microseconds until it was.
+
+#+begin_src elixir
+bin = System.fetch_env!("RECS_RELATE_BIN")
+dir = Path.join(System.tmp_dir!(), "recs-flake-probe-#{System.unique_integer([:positive])}")
+store = Path.join(dir, "store")
+File.mkdir_p!(dir)
+free = fn -> {:ok, s} = :gen_tcp.listen(0, [reuseaddr: true]); {:ok, p} = :inet.port(s); :gen_tcp.close(s); p end
+Process.flag(:trap_exit, true)
+gone = fn os -> case File.read("/proc/#{os}/stat") do {:ok, s} -> s =~ ~r/^\d+ \(.*\) Z/; _ -> true end end
+lat = for _ <- 1..20 do
+  {:ok, r} = RecsService.RelateProcess.start_link(bin: bin, store: store, port: free.(), name: nil)
+  os = RecsService.RelateProcess.os_pid(r)
+  GenServer.stop(r)
+  t0 = System.monotonic_time(:microsecond)
+  immediate = gone.(os)
+  w = fn w -> if gone.(os), do: System.monotonic_time(:microsecond) - t0, else: (:timer.sleep(1); w.(w)) end
+  {immediate, w.(w)}
+end
+IO.inspect(lat, limit: :infinity)
+File.rm_rf(dir)
+#+end_src
+
+#+begin_example
+[
+  false: 1282,
+  false: 1560,
+  false: 1471,
+  false: 1403,
+  false: 1287,
+  false: 1356,
+  false: 2182,
+  false: 1323,
+  false: 1327,
+  false: 2231,
+  false: 1385,
+  false: 1247,
+  false: 1214,
+  false: 1219,
+  false: 2122,
+  false: 1241,
+  false: 1335,
+  false: 1303,
+  false: 1336,
+  false: 2211
+]
+#+end_example
+
+The process was never gone when the stop returned, and was gone 1.2 to 2.2
+ms later. A second probe stops a serve and at once starts another on the
+same store; each tuple is the run, the microseconds the stop took, whether
+the stopped OS process was alive after the stop, and whether the second serve
+started.
+
+#+begin_src elixir
+bin = System.fetch_env!("RECS_RELATE_BIN")
+dir = Path.join(System.tmp_dir!(), "recs-flake-probe-#{System.unique_integer([:positive])}")
+store = Path.join(dir, "store")
+File.mkdir_p!(dir)
+free = fn -> {:ok, s} = :gen_tcp.listen(0, [reuseaddr: true]); {:ok, p} = :inet.port(s); :gen_tcp.close(s); p end
+Process.flag(:trap_exit, true)
+results =
+  for i <- 1..20 do
+    {:ok, r} = RecsService.RelateProcess.start_link(bin: bin, store: store, port: free.(), name: nil)
+    os = RecsService.RelateProcess.os_pid(r)
+    t0 = System.monotonic_time(:microsecond)
+    GenServer.stop(r)
+    t1 = System.monotonic_time(:microsecond)
+    # immediately try to start a second one, as the next with_store does
+    second = RecsService.RelateProcess.start_link(bin: bin, store: store, port: free.(), name: nil)
+    alive_after_stop = elem(System.cmd("kill", ["-0", "#{os}"], stderr_to_stdout: true), 1) == 0
+    case second do
+      {:ok, r2} -> GenServer.stop(r2); Process.sleep(500)
+      _ -> Process.sleep(500)
+    end
+    wait = fn wait, n -> if elem(System.cmd("kill", ["-0", "#{os}"], stderr_to_stdout: true), 1) == 0 and n < 200, do: (Process.sleep(5); wait.(wait, n+1)), else: n end
+    _ = wait.(wait, 0)
+    {i, t1 - t0, alive_after_stop, match?({:ok, _}, second), (case second do {:error, {_, o}} -> String.slice(o, 0, 120); _ -> "" end)}
+  end
+Enum.each(results, &IO.inspect/1)
+File.rm_rf(dir)
+#+end_src
+
+#+begin_example
+{1, 3423, false, true, ""}
+{2, 1248, false, true, ""}
+{3, 1550, false, true, ""}
+{4, 1426, false, true, ""}
+{5, 1384, false, true, ""}
+{6, 1546, false, true, ""}
+{7, 1406, false, true, ""}
+{8, 1684, false, true, ""}
+{9, 1308, false, true, ""}
+{10, 1544, false, true, ""}
+{11, 1344, false, true, ""}
+{12, 1745, false, true, ""}
+{13, 1428, false, true, ""}
+{14, 1418, false, true, ""}
+{15, 1382, false, true, ""}
+{16, 1333, false, true, ""}
+{17, 1368, false, true, ""}
+{18, 1365, false, true, ""}
+{19, 1403, false, true, ""}
+{20, 1456, false, true, ""}
+#+end_example
+
+The second serve started in all 20 runs: its own startup took longer than
+the first one's exit, so this probe does not show a refusal.

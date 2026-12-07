@@ -38,4 +38,29 @@ defmodule RecsService.RelateProcessTest do
       assert output =~ "storage locked"
     end
   end
+
+  test "a relate serve that never listens is stopped when the start fails", %{store: store} do
+    Process.flag(:trap_exit, true)
+    dir = Path.dirname(store)
+    pid_file = Path.join(dir, "silent.pid")
+    script = Path.join(dir, "silent.sh")
+    File.write!(script, "#!/bin/sh\necho $$ > #{pid_file}\nexec sleep 300\n")
+    File.chmod!(script, 0o755)
+
+    assert {:error, {:relate_serve_did_not_start, ""}} =
+             RecsService.RelateProcess.start_link(
+               bin: script,
+               store: Path.join(dir, "silent-store"),
+               port: free_port(),
+               tries: 3,
+               name: nil
+             )
+
+    os_pid = pid_file |> File.read!() |> String.trim()
+    assert {_, 1} = System.cmd("kill", ["-0", os_pid], stderr_to_stdout: true)
+  end
+
+  test "the child spec allows the shutdown its terminate can take" do
+    assert %{shutdown: 12_000} = RecsService.RelateProcess.child_spec([])
+  end
 end
