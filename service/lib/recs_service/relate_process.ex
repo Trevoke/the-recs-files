@@ -18,28 +18,26 @@ defmodule RecsService.RelateProcess do
     port = free_port()
 
     try do
-      relate =
-        case start_link(bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil) do
-          {:ok, relate} -> relate
-          {:error, {:relate_serve_did_not_start, output}} -> Mix.raise(not_started(store, output))
-          {:error, other} -> Mix.raise("relate serve did not start: #{inspect(other)}")
-        end
-
-      try do
-        %{start: {m, f, a}} = Relate.child_spec(address: "bolt://127.0.0.1:#{port}", name: nil)
-        {:ok, conn} = apply(m, f, a)
-
-        try do
-          :ok = Schema.ensure(conn)
-          fun.(conn)
-        after
-          GenServer.stop(conn)
-        end
-      after
-        GenServer.stop(relate)
+      case start_link(bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil) do
+        {:ok, relate} -> {:ok, with_connection(relate, port, fun)}
+        {:error, {:relate_serve_did_not_start, output}} -> {:error, not_started(store, output)}
+        {:error, other} -> {:error, "relate serve did not start: #{inspect(other)}"}
       end
     after
       Process.flag(:trap_exit, trapping)
+    end
+  end
+
+  defp with_connection(relate, port, fun) do
+    %{start: {m, f, a}} = Relate.child_spec(address: "bolt://127.0.0.1:#{port}", name: nil)
+    {:ok, conn} = apply(m, f, a)
+
+    try do
+      :ok = Schema.ensure(conn)
+      fun.(conn)
+    after
+      GenServer.stop(conn)
+      GenServer.stop(relate)
     end
   end
 

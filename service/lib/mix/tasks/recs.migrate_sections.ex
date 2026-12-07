@@ -26,5 +26,9 @@ defmodule Mix.Tasks.Recs.MigrateSections do
         {:error, reason} -> Mix.raise("the migration did not run: #{inspect(reason)}")
       end
     end)
+    |> case do
+      {:ok, result} -> result
+      {:error, message} -> Mix.raise(message)
+    end
   end
 end
