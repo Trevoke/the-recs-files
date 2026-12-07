@@ -108,6 +108,29 @@ defmodule RecsService.EdgeMovesAgreeTest do
   end
 
   # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  test "a uses edge moves to the term's successor, and its citation in the text keeps its words", %{writer: w, conn: c} do
+    bc = standing!(w, draft("BC", "?bc"))["?bc"]
+    belongs = [%{"to" => bc, "rel" => "BELONGS_TO"}]
+    lend = standing!(w, draft("UL", "?lend", %{"title" => "Lend", "cites" => belongs}))["?lend"]
+    text = "The library [[#{lend}][lent]] the book to Ola on 1 October.\n"
+    loan = standing!(w, draft("UL", "?loan", %{"title" => "Loan", "text" => text, "cites" => belongs ++ [%{"to" => lend, "rel" => "USES"}]}))["?loan"]
+
+    {:ok, %{ids: new, version: made}} =
+      propose(w, draft("UL", "?lend2", %{"title" => "Lend", "supersedes" => [lend], "cites" => belongs}),
+        moves: [%{"record" => loan, "edge" => %{"to" => lend, "rel" => "USES"}, "successor" => "?lend2"}]
+      )
+
+    {:ok, _} = agree(w, "TRF-" <> trf(c, new["?lend2"]))
+    lend2 = new["?lend2"]
+    assert [%{"to" => ^lend2, "rel" => "USES"}] = Enum.filter(Reads.cites(c, loan), &(&1["rel"] == "USES"))
+    assert {:ok, %{record: %{"text" => now}}} = Reads.show(c, loan)
+    assert now == "The library [[#{lend2}][lent]] the book to Ola on 1 October.\n"
+    assert {:ok, %{record: %{"text" => ^text}}} = Reads.show(c, loan, as_of: made)
+  end
+
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
   test "a proposed term's text keeps the words of a described edge to a term of the same proposal", %{writer: w, conn: c} do
     ids =
