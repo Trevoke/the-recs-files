@@ -73,7 +73,7 @@ defmodule RecsService.EdgeMoves do
       |> Enum.zip()
       |> Enum.sort_by(fn {_, offset, _} -> offset end, :desc)
 
-    Enum.reduce(places, record, fn {key, offset, cited}, record -> turn_place(record, key, offset, cited, form(move)) end)
+    Enum.reduce(places, record, fn {key, offset, cited}, record -> turn_place(record, key, offset, cited, form(move, cited)) end)
   end
 
   defp turn_place(record, "", offset, cited, form), do: %{record | text: put_back(record.text, offset, cited, form)}

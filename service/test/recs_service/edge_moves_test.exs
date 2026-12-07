@@ -265,4 +265,24 @@ defmodule RecsService.EdgeMovesTest do
     assert r.text == "3. The agent [[UC-31][validates the proposal against the standing records]].\n"
     assert [%{"text" => "The agent [[UC-31][validates the proposal against the standing records]]."}] = r.parts
   end
+
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "a described citation rewritten by a move is read as of before it as it was" do
+    text = "The library [[UL-13][lent]] the book, as [[UL-13]] says.\n"
+    before = %{text: text, parts: [], fields: %{}}
+    {now, places} = EdgeMoves.rewrite(before, @uses, [])
+
+    hist =
+      Map.merge(@uses, %{
+        "at" => "2026-12-07T10:00:00Z",
+        "order" => 0,
+        "keys" => Enum.map(places, & &1.key),
+        "offsets" => Enum.map(places, & &1.offset),
+        "cited" => Enum.map(places, & &1.cited)
+      })
+
+    edge = %{"to" => "UL-21", "rel" => "USES", "sections" => [], "from" => nil}
+    assert {[%{"to" => "UL-13"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
+  end
 end
