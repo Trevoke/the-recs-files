@@ -7,22 +7,36 @@ defmodule RecsService.EdgeMoves do
 
   @cited ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
+  @name ~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/
   @described ~r/^\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]$/u
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-72: A block is read whole, from its begin line to its end line
-  def names(text) do
+  def brackets(%{"id" => id} = record) do
+    whole = for {name, described} <- scan(record["text"] || ""), do: bracket(id, name, nil, described)
+
+    held =
+      for %{"key" => key} = section <- record["sections"] || [],
+          {name, described} <- scan(section["text"] || ""),
+          do: bracket(id, name, key, described)
+
+    Enum.uniq(whole ++ held)
+  end
+
+  defp bracket(id, name, section, described),
+    do: %{"record" => id, "cited" => name, "section" => section, "described" => described}
+
+  defp scan(text) do
     ranges = blocks(text)
 
     @cited
     |> Regex.scan(text, return: :index)
     |> Enum.reject(fn [{at, _} | _] -> in_ranges?(ranges, at) end)
     |> Enum.map(fn
-      [_, {n, nl} | _] when n >= 0 -> binary_part(text, n, nl)
-      [_, _, _, {n, nl} | _] -> binary_part(text, n, nl)
+      [_, {n, nl} | _] when n >= 0 -> {binary_part(text, n, nl), false}
+      [_, _, _, {n, nl} | _] -> {binary_part(text, n, nl), true}
     end)
-    |> Enum.filter(&Regex.match?(~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/, &1))
-    |> Enum.uniq()
+    |> Enum.filter(fn {name, _} -> Regex.match?(@name, name) end)
   end
 
   def rewrite(record, move, holders, whole_edge? \\ false) do

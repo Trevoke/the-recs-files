@@ -6,5 +6,5 @@ WHERE NOT EXISTS {
   MATCH (r)-[:HAS_SECTION*0..1]->()-[e]->(:Record {id: b.cited})
   WHERE type(e) IN ['SUPERSEDES', 'CITES', 'USES', 'CALLS', 'IMPORTS', 'BELONGS_TO']
 }
-RETURN r.id AS record, b.cited AS cited
+RETURN DISTINCT r.id AS record, b.cited AS cited
 ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), split(cited, '-')[0], toInteger(split(cited, '-')[1])

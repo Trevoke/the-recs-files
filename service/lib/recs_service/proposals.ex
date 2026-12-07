@@ -250,7 +250,10 @@ defmodule RecsService.Proposals do
       "supersedes" => supersedes,
       "retires" => retires,
       "status" => [],
-      "brackets" => for(r <- written, name <- EdgeMoves.names(r["text"] || ""), do: %{"record" => r["id"], "cited" => name}),
+      "brackets" => Enum.flat_map(written, &EdgeMoves.brackets/1),
+      "fields" =>
+        for(r <- written, {name, value} <- r["fields"] || %{}, value not in ["", []],
+            do: %{"record" => r["id"], "field" => name}),
       "references" =>
         [%{"record" => proposal, "referenced" => proposal}] ++
           Enum.map(cites, &%{"record" => &1["from"], "referenced" => &1["to"]}) ++

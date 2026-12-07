@@ -76,4 +76,13 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
     assert {:ok, _} =
              propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "Read [[file:docs/knowledge-base/evans-ubiquitous-language.org::*Citation][the heading]].\n"}))
   end
+
+  # BR-81: A proposed record's text cites in double brackets only records it has an edge to
+  test "the one where a record cites the same record in its text and its section is named once", %{writer: w} do
+    q = quote!(w)
+
+    assert {:refused, [%{rule: @rule, rows: [%{"record" => "?screen", "cited" => ^q}]}]} =
+             propose(w, draft("UC", "?screen", %{"title" => "Quote", "text" => "1. A [[#{q}][quote]].\n",
+                                                 "sections" => [%{"kind" => "Step", "key" => "1", "text" => "A [[#{q}][quote]]."}]}))
+  end
 end

@@ -325,12 +325,40 @@ defmodule RecsService.EdgeMovesTest do
   # IO-72: A block is read whole, from its begin line to its end line
   test "the names a text cites in double brackets, in either form, once each, and none inside a block" do
     text = "A [[UL-36][quote]] and [[UC-84 §2b1]], [[UL-36]] again.\n#+begin_example\n[[UL-99][x]]\n#+end_example\n"
-    assert ["UL-36", "UC-84"] == EdgeMoves.names(text)
+    record = %{"id" => "X-1", "text" => text, "sections" => []}
+    assert ["UL-36", "UC-84"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()
   end
 
   # IO-71: A record is named in a file by its handle or its identifier
   test "the names read are IO-13's handles and both forms of identifier, and no other" do
     text = "[[?expiry]] [[EX-20261203-tjhx]] [[ex-5]] [[?Expiry]] [[EXAMPL-5]] [[EX-20261203-TJHX]] [[EX-12]]\n"
-    assert ["?expiry", "EX-20261203-tjhx", "EX-12"] == EdgeMoves.names(text)
+    record = %{"id" => "X-1", "text" => text, "sections" => []}
+    assert ["?expiry", "EX-20261203-tjhx", "EX-12"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()
+  end
+
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-72: A block is read whole, from its begin line to its end line
+  test "each bracket outside a block is given with the section that holds it and whether it has words" do
+    record = %{"id" => "UC-5", "text" => "1. Ola [[UC-1][renews the loan]].\n2. See [[UL-3]].\n#+begin_example\n[[UL-4][x]]\n#+end_example\n",
+               "sections" => [%{"key" => "1", "text" => "Ola [[UC-1][renews the loan]]."}, %{"key" => "2", "text" => "See [[UL-3]]."}]}
+
+    assert EdgeMoves.brackets(record) == [
+             %{"record" => "UC-5", "cited" => "UC-1", "section" => nil, "described" => true},
+             %{"record" => "UC-5", "cited" => "UL-3", "section" => nil, "described" => false},
+             %{"record" => "UC-5", "cited" => "UC-1", "section" => "1", "described" => true},
+             %{"record" => "UC-5", "cited" => "UL-3", "section" => "2", "described" => false}
+           ]
+  end
+
+  # IO-72: A block is read whole, from its begin line to its end line
+  test "a bracket inside a section's block is not given for that section" do
+    record = %{"id" => "UI-2", "text" => "t", "sections" => [%{"key" => "Context", "text" => "#+begin_src\n[[UL-4][x]]\n#+end_src\n"}]}
+    assert EdgeMoves.brackets(record) == []
+  end
+
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  test "a bracket naming no record or handle is not given" do
+    record = %{"id" => "UL-9", "text" => "Read [[file:docs/x.org::*H][the heading]] and [[?quote][a quote]].\n", "sections" => []}
+    assert [%{"cited" => "?quote", "described" => true}] = EdgeMoves.brackets(record)
   end
 end
