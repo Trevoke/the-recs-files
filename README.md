@@ -3,88 +3,117 @@
 Skills for working with an AI agent on a codebase whose records are the
 source of truth.
 
-On a long-lived project, what the people decided, the words they use, and what
-the code does drift apart. An agent speeds that drift up: it coins terms,
-settles questions nobody asked it to settle, and leaves its reasons in places
-nobody reads. These skills make the agent keep the project's decisions as
-records, agreed with you before they stand, and build from them.
+`docs/vision.org` says what the project is for and whom it serves: the record
+keeper, the person or team whose job is to manage a project's records.
 
-> **Work in progress:** the `harness-rendering` branch renders each harness's
-> package from capability markers and a harness profile
-> (`ADR-20261019-71m6: Render each harness's package from capability markers and a harness profile`),
-> and adds an opencode package. It is not merged yet, and its evals have not
-> yet run against a model.
+> **Rework in progress:** the records are moving to a use-case-first shape,
+> stored in Relate. `rework.org` holds the record keeper's rulings for it.
+> Some skill text, such as the AGENTS.md seed, still describes the older
+> org-file records.
 
 ## The idea
 
-A project keeps **records**: short statements of what its system does and why,
-each about one thing, with an identifier and a title that states its
-substance. The records are the truth for the **realization**, whatever makes
-the system do what they say: code, skill text, or other work. The realization
-and its checks follow the records, and a comment in code is a citation of a
-record and nothing else. The people working on the project are the truth for
-the records: a record changes only at their direction, in words they have
-agreed to.
+A project keeps **records**: short statements of what its system does and
+why, each about one thing, with an identifier and a title that states its
+substance. The records are the source of truth for the **realization**. In
+this project the realization is skill text: the `recs-*` skills under
+`skills/`, checked by the evals under `evals/`. The record keepers are the
+source of truth for the records: a record changes only at their direction.
 
-Each record belongs to one **category**. A category's records are listed in
-its **projection**, and its form is borrowed from a published source, kept in
-`docs/knowledge-base/` so the borrowing can be checked:
+`AGENTS.md` says how an agent works with the records: how it cites them, how
+it frames a question for the record keeper, and which comments code may hold.
+Read it whole before working here.
 
-| Category | Holds | Form |
-|---|---|---|
-| Vision | What the system is for and the domain it works in | A single file |
-| Ubiquitous language (UL) | What a word means, grouped by bounded context | Evans |
-| User workflows (UW) | What a person is trying to achieve, step by step | Cockburn |
-| Features (F) | What a thing takes and produces, one requirement to a sentence | Mavin (EARS) |
-| Message catalog (MSG) | The exact text given on a refusal or failure | — |
-| Architectural decisions (ADR) | A pattern the code follows, and why | Nygard |
+## The record kinds
 
-A record's identifier is its category's prefix, the date it was drafted and
-four random characters, `ADR-20261026-kzx5`, so records written on two branches
-or in two projects never take the same one. It is cited with its title:
-`` `ADR-20261026-kzx5: Store inspection times in UTC` ``.
+Each record belongs to one **category**, named by the prefix of its
+identifier. A category's standing records are its **projection**. Use cases
+are the hub; most other categories are spokes that a use case's steps cite.
 
-## How it works
+| Prefix | Category |
+|---|---|
+| UC | Use case: what a person is trying to achieve, step by step, with extensions (Cockburn) |
+| BR | Business rule: one rule and its examples (Wynne's example mapping) |
+| DD | Data description |
+| IO | Input/output format |
+| UI | User interface: what the user is shown |
+| SG | Style guide: a rule that UI records cite |
+| PERF | Performance target on one use case |
+| UL | Ubiquitous language: what a term means (Evans) |
+| BC | Bounded context |
+| ADR | Architectural decision: a pattern the codebase follows, and why (Nygard) |
+| F | Feature (EARS): being retired |
+| UW | User workflow: being converted to use cases |
 
-1. You tell the agent what is to be recorded: a decision, a definition, a
-   workflow, a feature, or the text of a refusal.
-2. The agent places it in a category and checks whether a standing record
-   already decides it.
-3. It writes the record to disk as Proposed, commits it alone, and shows it to
-   you with every sentence elsewhere that the record makes false, each beside
-   the wording that replaces it.
-4. You agree, reword, or decline. On agreement the record is accepted, and
-   the replacements are written in one commit.
-5. Plans, code and tests cite the record from then on. A record is never
-   edited to mean something else: a changed decision is a new record that
-   supersedes the old one, and every citation moves to it.
+The sources of these forms are in `docs/knowledge-base/`. To see what stands
+now:
 
-Building follows the same records: brainstorming routes each decision to its
-category, a plan cites the records each task implements, and a review checks
-the work against them.
+```sh
+cd recs_db
+./recs-db projection UC
+./recs-db show UC-88
+```
+
+## The records store
+
+The records live in a Relate store, by default `~/.local/share/recs/store`
+(`RECS_STORE` overrides it). They are no longer org files under `docs/`.
+
+- `service/` is the records service, in Elixir. It supervises `relate serve`
+  from `.relate/bin/relate` as the one writer of the store, holds the write
+  rules as Cypher files in `service/priv/rules/`, and serves HTTP on
+  `127.0.0.1:4790`.
+- `recs_db/` is the `recs-db` client. Run `./recs-db` from `recs_db/`; with
+  no arguments it prints its usage.
+
+Start the service from `service/` with the command in `AGENTS.md`. Check that
+it answers with `curl -s 127.0.0.1:4790/projections/ADR`.
+
+`recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
+`lineage`, `projection`, `context`, `proposals` and `proposal`. It writes
+with `propose`, `supersede`, `revise`, `accept`, `abandon` and `retire`. It
+checks with `check form FILE` and `check citations`.
+
+## Changing the records
+
+A record change is a proposal, numbered `TRF-n`. In outline:
+
+1. The agent drafts a proposal file under `rework-material/drafts/` and runs
+   `./recs-db check form FILE` as a dry run.
+2. The proposal file is committed alone, then sent with `./recs-db propose`.
+3. The agent shows the record keeper the proposal, with each sentence it
+   invalidates and the wording that replaces it.
+4. Once the record keeper agrees, `./recs-db accept TRF-n` accepts it, in a
+   commit of its own.
+
+The records that govern this are the use cases, starting from
+`UC-88: Change the standing records`, with `UC-93: Create a proposal`,
+`UC-101: Send a proposal` and `UC-102: Agree to a proposal`. Read them with
+`./recs-db show`; each names the business rules its steps rest on.
 
 ## The skills
 
-- `recs-kickstart`: start here in an existing project. Interviews you,
-  analyzes its realization, and writes a thin first slice of records with your
-  agreement, plus the project's AGENTS.md.
-- `recs-writing-records`: creates, supersedes, retires and clarifies a record,
-  and sweeps a word across the codebase.
+- `recs-kickstart`: start here in an existing project. It writes a first
+  slice of records with the record keeper's agreement, and the project's
+  AGENTS.md from `skills/recs-kickstart/agents-seed.md`.
+- `recs-writing-records`: creates, supersedes and retires a record, and
+  sweeps an agreed term across the codebase.
 - `recs-brainstorming`, `recs-writing-plans`, `recs-executing-plans`,
   `recs-subagent-driven-development`, `recs-test-driven-development`,
   `recs-systematic-debugging`, `recs-requesting-code-review`,
   `recs-receiving-code-review`, `recs-verification-before-completion`,
   `recs-using-git-worktrees`, `recs-finishing-a-development-branch`: the
-  development flow, from brainstorming to a realization of the records,
-  reading and citing records at every step.
+  development flow, from brainstorming to a realization of the records.
 
-The skills are generic: a project's own facts live in its AGENTS.md, which
-`recs-kickstart` drafts from `skills/recs-kickstart/agents-seed.md`.
+The skills are generic: a project's own facts live in its AGENTS.md.
+
+`workflows/skills-realization/` holds the `recs-skills-*` flow for changing
+this project's own skill text; its README says how to set it up.
 
 ## Installing
 
-Each harness has a package of its own, published from this repository on each
-release:
+`packaging/build.mjs` builds a package for each harness, and pushing a `v*`
+tag publishes them:
 
 | Harness | Install |
 |---|---|
@@ -93,31 +122,25 @@ release:
 | pi | `pi install git:github.com/Trevoke/the-recs-files-pi@v<version>` |
 | Antigravity | `agy plugin install https://github.com/Trevoke/the-recs-files-agy` |
 
-The Claude Code and Antigravity packages carry the `recs-code-reviewer`
-subagent as well as the skills. Elsewhere, such as in opencode, copy (or link)
-`skills/recs-*` into a directory the harness reads skills from, such as a
-project's `.agents/skills`.
+Elsewhere, copy (or link) `skills/recs-*` into a directory the harness reads
+skills from. Then open a project and ask for `recs-kickstart`.
 
-Then open a project and ask for `recs-kickstart`.
+## Other directories
 
-## Status: 1.0.0-beta
+- `rework.org`: the record keeper's rulings for the ongoing rework.
+- `docs/knowledge-base/`: what the project has established about its sources
+  and its tools, each entry with where it came from.
+- `CONTRIBUTING.md`: writing and testing a skill, running the evals, and
+  releasing.
 
-Stable for 1.0: the categories and each category's form, and record management
-(creating, superseding, retiring and clarifying a record; renaming and
-redefining a term).
+## Tests
 
-May change before 1.0: how a record is identified and named on disk, which
-changed in this beta from numbers to dated identifiers; and the development
-flow skills, which may be split into a generic flow and a part for each
-realization modality.
+```sh
+(cd recs_db && mix test)
+(cd service && RECS_RELATE_BIN=$PWD/../.relate/bin/relate mix test)
+```
 
-The skills are evaluated on Claude Sonnet, GPT, Gemini and Qwen; see
-`CHANGELOG.md` for the results of each release.
-
-## Contributing
-
-Testing a change to a skill, running the evals and releasing are in
-`CONTRIBUTING.md`.
+The evals are in `CONTRIBUTING.md`.
 
 ## License
 
