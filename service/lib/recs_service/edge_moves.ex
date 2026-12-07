@@ -26,7 +26,7 @@ defmodule RecsService.EdgeMoves do
   end
 
   def rewrite(record, move, holders, whole_edge? \\ false) do
-    spans = part_spans(record)
+    spans = section_spans(record)
     held = held_spans(spans, move, holders, whole_edge?)
     text_blocks = blocks(record.text)
     normal = normalized(record.text)
@@ -39,12 +39,12 @@ defmodule RecsService.EdgeMoves do
     moved = MapSet.new(text_found, &elem(&1, 0))
     {text, text_places} = apply_places(record.text, "", text_found, move)
 
-    {parts, part_places} =
-      record.parts
+    {sections, section_places} =
+      record.sections
       |> Enum.zip(spans)
-      |> Enum.map(fn {%{"key" => k, "text" => s} = part, {_, start, _}} ->
+      |> Enum.map(fn {%{"key" => k, "text" => s} = section, {_, start, _}} ->
         {s2, places} = apply_places(s, "section:" <> k, decided(citations(s, move), [fn a -> start + a end], moved), move)
-        {Map.put(part, "text", s2), places}
+        {Map.put(section, "text", s2), places}
       end)
       |> Enum.unzip()
 
@@ -59,8 +59,8 @@ defmodule RecsService.EdgeMoves do
       end)
       |> Enum.unzip()
 
-    places = text_places ++ List.flatten(part_places) ++ List.flatten(field_places)
-    {%{record | text: text, parts: parts, fields: Map.merge(record.fields, Map.new(fields))}, places}
+    places = text_places ++ List.flatten(section_places) ++ List.flatten(field_places)
+    {%{record | text: text, sections: sections, fields: Map.merge(record.fields, Map.new(fields))}, places}
   end
 
   def undo(edges, record, moves, p) do
@@ -96,8 +96,8 @@ defmodule RecsService.EdgeMoves do
   defp turn_place(record, "", offset, cited, form), do: %{record | text: put_back(record.text, offset, cited, form)}
 
   defp turn_place(record, "section:" <> key, offset, cited, form) do
-    parts = Enum.map(record.parts, fn %{"key" => k} = part -> if k == key, do: Map.update!(part, "text", &put_back(&1, offset, cited, form)), else: part end)
-    %{record | parts: parts}
+    sections = Enum.map(record.sections, fn %{"key" => k} = section -> if k == key, do: Map.update!(section, "text", &put_back(&1, offset, cited, form)), else: section end)
+    %{record | sections: sections}
   end
 
   defp turn_place(record, "field:" <> name, offset, cited, form),
@@ -152,14 +152,14 @@ defmodule RecsService.EdgeMoves do
     end
   end
 
-  defp part_spans(%{text: text, parts: parts}) do
+  defp section_spans(%{text: text, sections: sections}) do
     {spans, _} =
-      Enum.map_reduce(parts, 0, fn %{"key" => k, "text" => s}, cursor ->
+      Enum.map_reduce(sections, 0, fn %{"key" => k, "text" => s}, cursor ->
         rest = binary_part(text, cursor, byte_size(text) - cursor)
 
         case :binary.match(rest, s) do
           {at, len} -> {{k, cursor + at, cursor + at + len}, cursor + at + len}
-          :nomatch -> raise ArgumentError, "a part is a verbatim span of the record's text"
+          :nomatch -> raise ArgumentError, "a section is a verbatim span of the record's text"
         end
       end)
 
@@ -174,7 +174,7 @@ defmodule RecsService.EdgeMoves do
     do: {:inside, for({k, a, b} <- spans, k == from, do: {a, b}), for({_, a, b} <- spans, do: {a, b})}
 
   defp inside?({:inside, ranges, nil}, at), do: in_ranges?(ranges, at)
-  defp inside?({:inside, ranges, parts}, at), do: in_ranges?(ranges, at) or not in_ranges?(parts, at)
+  defp inside?({:inside, ranges, sections}, at), do: in_ranges?(ranges, at) or not in_ranges?(sections, at)
   defp inside?({:outside, ranges}, at), do: not in_ranges?(ranges, at)
 
   defp in_ranges?(ranges, at), do: Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)

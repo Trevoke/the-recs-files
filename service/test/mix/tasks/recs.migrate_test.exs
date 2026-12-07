@@ -237,7 +237,7 @@ defmodule Mix.Tasks.Recs.MigrateTest do
 
   @move %{
     "record" => "ADR-20261015-ffff",
-    "part" => "Context",
+    "section" => "Context",
     "rel" => "CITES",
     "from" => %{"to" => "ADR-20261015-dddd", "sections" => ["Decision"]},
     "to" => %{"to" => "ADR-20261128-eeee", "sections" => ["Decision"]}

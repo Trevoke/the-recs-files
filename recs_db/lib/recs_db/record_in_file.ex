@@ -55,7 +55,7 @@ defmodule RecsDb.RecordInFile do
 
     with {:ok, kind} <- earliest(fault, kind(edges, at)),
          {:ok, cites, supersedes} <- cites(edges),
-         {:ok, fields, parts} <- form(kind, text_lines, cites, at) do
+         {:ok, fields, sections} <- form(kind, text_lines, cites, at) do
       named = if handle?(name), do: %{"handle" => name}, else: %{"id" => name}
 
       {:ok,
@@ -64,7 +64,7 @@ defmodule RecsDb.RecordInFile do
          "title" => title,
          "text" => text(text_lines),
          "fields" => fields,
-         "sections" => parts,
+         "sections" => sections,
          "cites" => cites,
          "supersedes" => supersedes,
          :name => name,
@@ -253,8 +253,8 @@ defmodule RecsDb.RecordInFile do
 
   defp form(kind, text_lines, cites, at) do
     case RecordText.form(kind, Enum.map(text_lines, &elem(&1, 0)), cites) do
-      {:ok, fields, parts} ->
-        {:ok, fields, parts}
+      {:ok, fields, sections} ->
+        {:ok, fields, sections}
 
       {:error, i, message} ->
         line =

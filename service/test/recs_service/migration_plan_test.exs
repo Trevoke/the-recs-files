@@ -178,7 +178,7 @@ defmodule RecsService.MigrationPlanTest do
   @moved_titles Map.merge(@titles, %{"2026-11-28T04:00:00.000000000Z" => "Rest", "2026-11-28T06:00:00.000000000Z" => "Move"})
   @move %{
     "record" => "ADR-20261015-ffff",
-    "part" => "Context",
+    "section" => "Context",
     "rel" => "CITES",
     "from" => %{"to" => "ADR-20261015-dddd", "sections" => ["Decision"]},
     "to" => %{"to" => "ADR-20261128-eeee", "sections" => ["Decision"]}

@@ -40,10 +40,10 @@ defmodule RecsDb.RecordTextTest do
   end
 
   # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
-  test "a use case's steps and extensions are its parts, an extension's text without its final colon" do
-    assert {:ok, _, parts} = form("UC", @uc)
+  test "a use case's steps and extensions are its sections, an extension's text without its final colon" do
+    assert {:ok, _, sections} = form("UC", @uc)
 
-    assert parts == [
+    assert sections == [
              %{
                "kind" => "Step",
                "key" => "1",
@@ -90,7 +90,7 @@ defmodule RecsDb.RecordTextTest do
   end
 
   # IO-72: A block is read whole, from its begin line to its end line
-  test "no line of a block is read as a part" do
+  test "no line of a block is read as a section" do
     text =
       "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
 
@@ -185,7 +185,7 @@ defmodule RecsDb.RecordTextTest do
   @br "Rule: Each term belongs to exactly one bounded context.\n\n1. The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\"\n"
 
   # IO-74: A business rule's text opens with its rule and numbers its examples
-  test "a business rule's examples are its parts, from The one where to their last line" do
+  test "a business rule's examples are its sections, from The one where to their last line" do
     assert {:ok, %{}, [%{"kind" => "Example", "key" => "1", "text" => text}]} = form("BR", @br)
 
     assert text ==
@@ -207,10 +207,10 @@ defmodule RecsDb.RecordTextTest do
   @adr "** Context\nOne shared queue lets one provider's outage hold up every other provider's retries.\n** Decision\nWe will retry each provider's failed jobs from one queue of its own.\n** Consequences\nA provider's outage holds up only its own retries.\n"
 
   # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
-  test "an architectural decision's three sections are its parts, keyed by their heading's word" do
-    assert {:ok, %{}, parts} = form("ADR", @adr)
+  test "an architectural decision's three headings are its sections, keyed by their heading's word" do
+    assert {:ok, %{}, sections} = form("ADR", @adr)
 
-    assert parts == [
+    assert sections == [
              %{
                "kind" => "Section",
                "key" => "Context",
@@ -273,11 +273,11 @@ defmodule RecsDb.RecordTextTest do
   end
 
   # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
-  test "an architectural decision's part text has no blank line before or after" do
+  test "an architectural decision's section text has no blank line before or after" do
     text = "** Context\n\nx\n\n** Decision\n\ny\n\n** Consequences\n\nz\n\n"
 
-    assert {:ok, %{}, parts} = form("ADR", text)
-    assert Enum.map(parts, & &1["text"]) == ["x", "y", "z"]
+    assert {:ok, %{}, sections} = form("ADR", text)
+    assert Enum.map(sections, & &1["text"]) == ["x", "y", "z"]
   end
 
   # IO-74: A business rule's text opens with its rule and numbers its examples
@@ -289,7 +289,7 @@ defmodule RecsDb.RecordTextTest do
   @dd "#+begin_src lean\n/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\nstructure Retirement where\n  /-- The identifier of the record to retire. -/\n  record : Identifier\n  /-- Why the proposal retires the record. -/\n  reason : String\n  /-- The reason is not empty. -/\n  v1 : reason ≠ \"\"\n#+end_src\n"
   @imports [%{"to" => "?identifier", "rel" => "IMPORTS"}]
 
-  test "a data description's invariants are its parts, each keyed by its field" do
+  test "a data description's invariants are its sections, each keyed by its field" do
     assert {:ok, %{},
             [%{"kind" => "Violation", "key" => "v1", "text" => "The reason is not empty."}]} =
              form("DD", @dd, @imports)

@@ -103,7 +103,7 @@ defmodule RecsService.WriterTest do
     assert {:malformed, [_ | _]} = Writer.apply_change(w, [])
   end
 
-  test "a record's parts are written with it, under their kind", %{writer: w, conn: c} do
+  test "a record's sections are written with it, under their kind", %{writer: w, conn: c} do
     {:ok, _} =
       propose(
         w,
@@ -131,7 +131,7 @@ defmodule RecsService.WriterTest do
   end
 
   test "an interest is linked to a stakeholder shared across records", %{writer: w, conn: c} do
-    parts = fn text ->
+    sections = fn text ->
       [
         %{
           "kind" => "Interest",
@@ -144,8 +144,8 @@ defmodule RecsService.WriterTest do
 
     {:ok, _} =
       propose(w, [
-        draft("UC", "?a", %{"sections" => parts.("wants one spelling")}),
-        draft("UC", "?b", %{"sections" => parts.("wants nothing lost")})
+        draft("UC", "?a", %{"sections" => sections.("wants one spelling")}),
+        draft("UC", "?b", %{"sections" => sections.("wants nothing lost")})
       ])
 
     assert [%{"n" => 1, "interests" => 2}] =
@@ -155,7 +155,7 @@ defmodule RecsService.WriterTest do
              """)
   end
 
-  test "a citation names the sections it cites, from the part that cites them", %{
+  test "a citation names the sections it cites, from the section that cites them", %{
     writer: w,
     conn: c
   } do

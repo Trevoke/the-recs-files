@@ -206,10 +206,10 @@ defmodule RecsService.MigrationRunTest do
     assert [%{"id" => "UC-20261015-rrrr"}] = rows!(c, "MATCH (r:Record:UC) RETURN r.id AS id", %{})
   end
 
-  test "a resolution of the part's key does not match a place in the record's text", %{conn: c} do
+  test "a resolution of the section's key does not match a place in the record's text", %{conn: c} do
     seed!(c)
-    assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, [Map.put(resolution(), "key", "part:2")]))
-    assert %{problem: :unmatched, record: "UC-1", id: "IO-1", offset: 15, key: "part:2"} in problems
+    assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, [Map.put(resolution(), "key", "section:2")]))
+    assert %{problem: :unmatched, record: "UC-1", id: "IO-1", offset: 15, key: "section:2"} in problems
     assert %{problem: :unresolved, record: "UC-1", id: "IO-1", offset: 15} in problems
   end
 
@@ -275,7 +275,7 @@ defmodule RecsService.MigrationRunTest do
   @moved_titles Map.merge(@titles, %{"2026-11-28T06:00:00.000000000Z" => "Move"})
   @move %{
     "record" => "ADR-20261015-ffff",
-    "part" => "Context",
+    "section" => "Context",
     "rel" => "CITES",
     "from" => %{"to" => "ADR-20261015-dddd", "sections" => ["Decision"]},
     "to" => %{"to" => "ADR-20261128-eeee", "sections" => ["Decision"]}
@@ -330,7 +330,7 @@ defmodule RecsService.MigrationRunTest do
   end
 
   defp move_of(record, named, successor, sections),
-    do: %{"record" => record, "part" => "Context", "rel" => "CITES", "from" => %{"to" => named, "sections" => ["Decision"]}, "to" => %{"to" => successor, "sections" => sections}}
+    do: %{"record" => record, "section" => "Context", "rel" => "CITES", "from" => %{"to" => named, "sections" => ["Decision"]}, "to" => %{"to" => successor, "sections" => sections}}
 
   defp twice_titles, do: Map.put(@moved_titles, "2026-11-28T06:30:00.000000000Z", "Move again")
 

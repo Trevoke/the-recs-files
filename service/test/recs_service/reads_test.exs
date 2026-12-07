@@ -68,7 +68,7 @@ defmodule RecsService.ReadsTest do
     assert :not_found = Reads.show(c, "UC-20261128-zzzz")
   end
 
-  test "cited_by gives what cites a record, from which section and which sections", %{
+  test "cited_by gives what cites a record, from which section, citing which sections", %{
     writer: w,
     conn: c
   } do

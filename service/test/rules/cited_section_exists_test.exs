@@ -32,7 +32,7 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
              )
   end
 
-  test "refuses a citation from a part the citing record lacks", %{writer: w} do
+  test "refuses a citation from a section the citing record lacks", %{writer: w} do
     assert ["citing_section_exists"] ==
              broken_rules(
                propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "from" => "4"}]}))

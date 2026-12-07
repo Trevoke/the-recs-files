@@ -103,21 +103,21 @@ defmodule RecsDb.RecordText do
 
   # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   def form("UC", lines, _cites) do
-    with {:ok, sections} <- h2_sections(lines),
-         :ok <- uc_names(sections),
-         :ok <- uc_required(sections),
-         {:ok, parts} <- uc_parts(sections) do
+    with {:ok, headings} <- h2_sections(lines),
+         :ok <- uc_names(headings),
+         :ok <- uc_required(headings),
+         {:ok, sections} <- uc_sections(headings) do
       fields =
         @uc_fields
         |> Enum.flat_map(fn {heading, field} ->
-          case Enum.find(sections, &(&1.name == heading)) do
+          case Enum.find(headings, &(&1.name == heading)) do
             nil -> []
             s -> [{field, field_text(s.body)}]
           end
         end)
         |> Map.new()
 
-      {:ok, fields, parts}
+      {:ok, fields, sections}
     end
   end
 
@@ -159,7 +159,7 @@ defmodule RecsDb.RecordText do
       end
     end)
     |> case do
-      {:ok, parts} -> {:ok, %{}, parts}
+      {:ok, sections} -> {:ok, %{}, sections}
       error -> error
     end
   end
@@ -310,8 +310,8 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  defp uc_names(sections) do
-    case named_once(sections, @uc_sections, "a use case") do
+  defp uc_names(headings) do
+    case named_once(headings, @uc_sections, "a use case") do
       nil -> :ok
       error -> error
     end
@@ -334,9 +334,9 @@ defmodule RecsDb.RecordText do
     end)
   end
 
-  defp uc_required(sections) do
+  defp uc_required(headings) do
     case Enum.find(["Primary actor", "Scope", "Level", "Main success scenario"], fn n ->
-           not Enum.any?(sections, &(&1.name == n))
+           not Enum.any?(headings, &(&1.name == n))
          end) do
       nil -> :ok
       missing -> {:error, 0, "this use case has no #{missing}"}
@@ -350,8 +350,8 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  defp uc_parts(sections) do
-    sections
+  defp uc_sections(headings) do
+    headings
     |> Enum.filter(&Map.has_key?(@uc_lines, &1.name))
     |> Enum.flat_map(fn s ->
       for {line, i, false} <- s.body, String.trim(line) != "", do: {line, i, @uc_lines[s.name]}
@@ -359,7 +359,7 @@ defmodule RecsDb.RecordText do
     |> Enum.reduce_while({:ok, []}, fn {line, i, kinds}, {:ok, acc} ->
       case Enum.find_value(kinds, &uc_line(&1, line)) do
         nil -> {:halt, {:error, i, "this line is none of the lines its section holds"}}
-        part -> {:cont, {:ok, acc ++ [part]}}
+        section -> {:cont, {:ok, acc ++ [section]}}
       end
     end)
   end

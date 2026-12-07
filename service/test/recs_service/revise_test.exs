@@ -3,7 +3,7 @@ defmodule RecsService.ReviseTest do
 
   alias RecsService.Reads
 
-  defp part(key, text), do: %{"kind" => "Requirement", "key" => key, "text" => text}
+  defp section(key, text), do: %{"kind" => "Requirement", "key" => key, "text" => text}
 
   defp replacement(id, extra \\ %{}) do
     kind = id |> String.split("-") |> hd()
@@ -15,7 +15,7 @@ defmodule RecsService.ReviseTest do
     conn: c
   } do
     %{"?f" => "F-1", "?old" => "F-2"} =
-      standing!(w, [draft("F", "?f", %{"sections" => [part("s1", "One")]}), draft("F", "?old")])
+      standing!(w, [draft("F", "?f", %{"sections" => [section("s1", "One")]}), draft("F", "?old")])
 
     first =
       draft("UW", "?uw", %{
@@ -54,7 +54,7 @@ defmodule RecsService.ReviseTest do
 
   test "a revision can cite and supersede anew", %{writer: w, conn: c} do
     %{"?f" => "F-1", "?old" => "F-2"} =
-      standing!(w, [draft("F", "?f", %{"sections" => [part("s1", "One")]}), draft("F", "?old")])
+      standing!(w, [draft("F", "?f", %{"sections" => [section("s1", "One")]}), draft("F", "?old")])
 
     {:ok, %{proposal: "TRF-2"}} = propose(w, draft("F", "?f2"))
 

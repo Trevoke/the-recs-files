@@ -62,21 +62,21 @@ defmodule RecsService.Reads do
     end
   end
 
-  defp stood(record, parts) do
-    %{text: record["text"], parts: parts, fields: record |> Map.drop(@own) |> Map.filter(fn {_, v} -> is_binary(v) end)}
+  defp stood(record, sections) do
+    %{text: record["text"], sections: sections, fields: record |> Map.drop(@own) |> Map.filter(fn {_, v} -> is_binary(v) end)}
   end
 
   defp state(conn, id) do
     [%{"record" => record}] = rows(conn, "MATCH (r:Record {id: $id}) RETURN r {.*} AS record", %{id: id})
 
-    parts =
+    sections =
       rows(
         conn,
         "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section) RETURN p.key AS key, p.text AS text ORDER BY p.order",
         %{id: id}
       )
 
-    stood(record, parts)
+    stood(record, sections)
   end
 
   defp edges_of(conn, id, opts) do
@@ -190,7 +190,7 @@ defmodule RecsService.Reads do
               {edges, back} = turned(conn, id, opts, moves, stood(record, sections))
 
               {record |> Map.merge(back.fields) |> Map.put("text", back.text),
-               Enum.zip_with(sections, back.parts, &Map.put(&1, "text", &2["text"])), edge_order(edges)}
+               Enum.zip_with(sections, back.sections, &Map.put(&1, "text", &2["text"])), edge_order(edges)}
           end
 
         shown = %{
@@ -336,7 +336,7 @@ defmodule RecsService.Reads do
         params
       )
 
-    sections =
+    section_hits =
       rows(
         conn,
         """
@@ -359,7 +359,7 @@ defmodule RecsService.Reads do
         params
       )
 
-    (former ++ records ++ sections)
+    (former ++ records ++ section_hits)
     |> standing(opts, "status")
     |> Enum.group_by(& &1["id"])
     |> Enum.map(fn {_, hits} ->

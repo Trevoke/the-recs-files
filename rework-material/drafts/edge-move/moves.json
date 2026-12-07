@@ -1,7 +1,7 @@
 [
  {
   "record": "ADR-20261203-r04a",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -14,7 +14,7 @@
  },
  {
   "record": "ADR-20261203-t91j",
-  "part": "Context",
+  "section": "Context",
   "rel": "CITES",
   "from": {
    "to": "ADR-20261203-m6dh",
@@ -31,7 +31,7 @@
  },
  {
   "record": "ADR-20261203-t91j",
-  "part": "Context",
+  "section": "Context",
   "rel": "CITES",
   "from": {
    "to": "ADR-20261203-w8q6",
@@ -48,7 +48,7 @@
  },
  {
   "record": "ADR-20261203-tjg9",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -61,7 +61,7 @@
  },
  {
   "record": "ADR-20261203-tjg9",
-  "part": "Context",
+  "section": "Context",
   "rel": "CITES",
   "from": {
    "to": "ADR-20261203-m6dh",
@@ -78,7 +78,7 @@
  },
  {
   "record": "ADR-20261204-15qf",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -91,7 +91,7 @@
  },
  {
   "record": "ADR-20261204-15qf",
-  "part": "Consequences",
+  "section": "Consequences",
   "rel": "CITES",
   "from": {
    "to": "ADR-20261203-w8q6",
@@ -108,7 +108,7 @@
  },
  {
   "record": "ADR-20261204-15qf",
-  "part": "Context",
+  "section": "Context",
   "rel": "CITES",
   "from": {
    "to": "ADR-20261203-w8q6",
@@ -125,7 +125,7 @@
  },
  {
   "record": "ADR-20261204-2p6t",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -138,7 +138,7 @@
  },
  {
   "record": "BR-20261203-5x6q",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -151,7 +151,7 @@
  },
  {
   "record": "BR-20261203-5ybq",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -164,7 +164,7 @@
  },
  {
   "record": "BR-20261203-6c5x",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -177,7 +177,7 @@
  },
  {
   "record": "BR-20261204-425a",
-  "part": null,
+  "section": null,
   "rel": "CITES",
   "from": {
    "to": "DD-20261204-d1p2",
@@ -194,7 +194,7 @@
  },
  {
   "record": "BR-20261204-66qx",
-  "part": null,
+  "section": null,
   "rel": "CITES",
   "from": {
    "to": "IO-20261204-fkka",
@@ -207,7 +207,7 @@
  },
  {
   "record": "BR-20261204-69jk",
-  "part": null,
+  "section": null,
   "rel": "CITES",
   "from": {
    "to": "DD-20261204-d1p2",
@@ -224,7 +224,7 @@
  },
  {
   "record": "BR-20261204-69jk",
-  "part": null,
+  "section": null,
   "rel": "CITES",
   "from": {
    "to": "IO-20261204-f3ky",
@@ -237,7 +237,7 @@
  },
  {
   "record": "BR-20261204-69jk",
-  "part": null,
+  "section": null,
   "rel": "CITES",
   "from": {
    "to": "IO-20261204-f7p1",
@@ -250,7 +250,7 @@
  },
  {
   "record": "DD-20261204-6wqv",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -263,7 +263,7 @@
  },
  {
   "record": "DD-20261204-9p6y",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -276,7 +276,7 @@
  },
  {
   "record": "IO-20261203-c0yv",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -289,7 +289,7 @@
  },
  {
   "record": "IO-20261203-t2t9",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -302,7 +302,7 @@
  },
  {
   "record": "IO-20261203-tjhx",
-  "part": null,
+  "section": null,
   "rel": "USES",
   "from": {
    "to": "UL-20261203-40yg",
@@ -315,7 +315,7 @@
  },
  {
   "record": "IO-20261204-gcr3",
-  "part": null,
+  "section": null,
   "rel": "CITES",
   "from": {
    "to": "IO-20261204-f7p1",
@@ -328,7 +328,7 @@
  },
  {
   "record": "IO-20261204-gcr3",
-  "part": null,
+  "section": null,
   "rel": "CITES",
   "from": {
    "to": "IO-20261204-h318",
@@ -341,7 +341,7 @@
  },
  {
   "record": "UC-20261203-4y25",
-  "part": "1",
+  "section": "1",
   "rel": "CITES",
   "from": {
    "to": "IO-20261203-cmbh",
@@ -354,7 +354,7 @@
  },
  {
   "record": "UC-20261203-4y25",
-  "part": "1",
+  "section": "1",
   "rel": "CITES",
   "from": {
    "to": "IO-20261203-e2xj",
@@ -367,7 +367,7 @@
  },
  {
   "record": "UC-20261203-4y25",
-  "part": "1",
+  "section": "1",
   "rel": "CITES",
   "from": {
    "to": "IO-20261203-f1t3",
@@ -380,7 +380,7 @@
  },
  {
   "record": "UC-20261204-h940",
-  "part": "2",
+  "section": "2",
   "rel": "CALLS",
   "from": {
    "to": "UC-20261204-14yg",
@@ -393,7 +393,7 @@
  },
  {
   "record": "UC-20261204-h940",
-  "part": "3",
+  "section": "3",
   "rel": "CITES",
   "from": {
    "to": "IO-20261204-f3ky",
@@ -406,7 +406,7 @@
  },
  {
   "record": "UC-20261204-h940",
-  "part": "3",
+  "section": "3",
   "rel": "CITES",
   "from": {
    "to": "UI-20261204-jcbd",
@@ -419,7 +419,7 @@
  },
  {
   "record": "UC-20261204-h940",
-  "part": "3a1",
+  "section": "3a1",
   "rel": "CALLS",
   "from": {
    "to": "UC-20261204-zh3z",
@@ -432,7 +432,7 @@
  },
  {
   "record": "UC-20261204-h940",
-  "part": "4",
+  "section": "4",
   "rel": "CALLS",
   "from": {
    "to": "UC-20261204-hq4t",
@@ -445,7 +445,7 @@
  },
  {
   "record": "UC-20261204-h940",
-  "part": "4a",
+  "section": "4a",
   "rel": "CALLS",
   "from": {
    "to": "UC-20261204-j36c",
@@ -458,7 +458,7 @@
  },
  {
   "record": "UC-20261204-hdbh",
-  "part": "1",
+  "section": "1",
   "rel": "CALLS",
   "from": {
    "to": "UC-20261204-j5a3",
@@ -471,7 +471,7 @@
  },
  {
   "record": "UC-20261204-hdbh",
-  "part": "2b1",
+  "section": "2b1",
   "rel": "CALLS",
   "from": {
    "to": "UC-20261204-hq4t",
@@ -484,7 +484,7 @@
  },
  {
   "record": "UC-20261204-hdbh",
-  "part": "var 1",
+  "section": "var 1",
   "rel": "CALLS",
   "from": {
    "to": "UC-20261204-j3qn",
@@ -497,7 +497,7 @@
  },
  {
   "record": "UC-20261204-hdbh",
-  "part": "var 1",
+  "section": "var 1",
   "rel": "CALLS",
   "from": {
    "to": "UC-20261204-jaef",

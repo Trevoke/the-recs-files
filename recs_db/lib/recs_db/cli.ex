@@ -50,7 +50,7 @@ defmodule RecsDb.CLI do
 
   defp command(["search" | words], f, http) when words != [] do
     q = [{"q", Enum.join(words, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
-    get(http, "/search", f, q, &lines(&1, fn h -> name(h["id"], h["title"]) <> parts_hit(h["sections"]) end))
+    get(http, "/search", f, q, &lines(&1, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end))
   end
 
   defp command([read, id], f, http) when read in ~w(uses cited-by),
@@ -289,8 +289,8 @@ defmodule RecsDb.CLI do
   defp sections(nil), do: ""
   defp sections(keys), do: " " <> Enum.map_join(keys, ", ", &("§" <> &1))
 
-  defp parts_hit([]), do: ""
-  defp parts_hit(parts), do: " (at " <> Enum.join(parts, ", ") <> ")"
+  defp sections_hit([]), do: ""
+  defp sections_hit(sections), do: " (at " <> Enum.join(sections, ", ") <> ")"
 
   defp lines(rows, fun), do: Enum.map_join(rows, "", &(fun.(&1) <> "\n"))
 
@@ -361,7 +361,7 @@ defmodule RecsDb.CLI do
       for(q <- s["proposals"] || [], do: proposed_by(q)),
       "",
       text.(r["text"]),
-      if(s["sections"] != [], do: ["", for(p <- s["sections"], do: part(p, text))], else: []),
+      if(s["sections"] != [], do: ["", for(p <- s["sections"], do: section(p, text))], else: []),
       if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
     ]
     |> List.flatten()
@@ -378,7 +378,7 @@ defmodule RecsDb.CLI do
   defp field(v) when is_list(v), do: Enum.join(v, ", ")
   defp field(v), do: to_string(v)
 
-  defp part(p, text) do
+  defp section(p, text) do
     held = if p["stakeholder"], do: " (#{p["stakeholder"]})", else: ""
     "#{p["kind"]} #{p["key"]}#{held}: #{text.(p["text"])}"
   end
@@ -402,13 +402,13 @@ defmodule RecsDb.CLI do
           "",
           name(t["id"], t["title"]) <> status_note(t["status"]),
           "  cited from " <> Enum.map_join(t["cited_from"], "; ", &((&1["from"] || "the record") <> sections(&1["sections"]))),
-          for(s <- t["sections"], do: "  " <> part(s, &RecordText.fill(&1, t["cites"]))),
+          for(s <- t["sections"], do: "  " <> section(s, &RecordText.fill(&1, t["cites"]))),
           if(t["sections"] == [], do: ["  " <> RecordText.fill(t["text"], t["cites"])], else: []),
           for(u <- t["uses"], do: "  uses " <> name(u["id"], u["title"]))
         ]
       end
 
-    [name(r["id"], r["title"]) <> status_note(c["status"]), "", text.(r["text"]), "", for(p <- c["sections"], do: part(p, text)), cited]
+    [name(r["id"], r["title"]) <> status_note(c["status"]), "", text.(r["text"]), "", for(p <- c["sections"], do: section(p, text)), cited]
     |> List.flatten()
     |> Enum.join("\n")
     |> Kernel.<>("\n")

@@ -24,7 +24,7 @@ defmodule RecsService.HandlesTest do
     assert "[[UL-3][quote]]" == Handles.replace_edges("[[UL-3][quote]]", %{"?quote" => "UL-36"})
   end
 
-  test "a record is bound: its identifier, text, fields, parts, citations and supersessions" do
+  test "a record is bound: its identifier, text, fields, sections, citations and supersessions" do
     record = %{
       "handle" => "?r", "id" => nil, "kind" => "BR", "title" => "Uses ?t", "text" => "See [[?t]], not ?t.",
       "fields" => %{"used_by" => "[[?t §2]]", "list" => ["[[?t]]"]},

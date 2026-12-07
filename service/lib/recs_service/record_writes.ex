@@ -62,15 +62,15 @@ defmodule RecsService.RecordWrites do
   def fill(tx, record, stamp) do
     record["sections"]
     |> Enum.group_by(& &1["kind"])
-    |> Enum.each(fn {kind, parts} ->
+    |> Enum.each(fn {kind, sections} ->
       Relate.query!(
         tx,
         """
         MATCH (r:Record {id: $id}) WHERE r.recorded_at = datetime($t)
-        UNWIND $parts AS p
+        UNWIND $sections AS p
         CREATE (r)-[:HAS_SECTION]->(:Section:#{kind} {kind: p.kind, key: p.key, text: p.text, order: p.order})
         """,
-        %{id: record["id"], t: stamp, parts: parts}
+        %{id: record["id"], t: stamp, sections: sections}
       )
     end)
 
@@ -81,12 +81,12 @@ defmodule RecsService.RecordWrites do
         tx,
         """
         MATCH (r:Record {id: $id}) WHERE r.recorded_at = datetime($t)
-        UNWIND $parts AS p
+        UNWIND $sections AS p
         MATCH (r)-[:HAS_SECTION]->(i:Section {key: p.key, kind: p.kind})
         MERGE (s:Stakeholder {name: p.stakeholder})
         CREATE (i)-[:HELD_BY]->(s)
         """,
-        %{id: record["id"], t: stamp, parts: interests}
+        %{id: record["id"], t: stamp, sections: interests}
       )
     end
 

@@ -1,12 +1,12 @@
 defmodule RecsService.Change do
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR F UW MSG BC)
-  @part_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
+  @section_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
   @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
   @handle ~r/^\?[a-z0-9-]+$/
 
   def kinds, do: @kinds
-  def part_kinds, do: @part_kinds
+  def section_kinds, do: @section_kinds
   def rels, do: @rels
 
   # ADR-109 §Decision: Send each record change as its smallest unique representation
@@ -308,7 +308,7 @@ defmodule RecsService.Change do
     |> need_string(record, "text", at)
     |> need_member(record, "kind", @kinds, at)
     |> check_fields(record, at)
-    |> check_parts(record, at)
+    |> check_sections(record, at)
     |> check_cites(record, at)
     |> check_supersedes(record, at)
     |> Enum.reverse()
@@ -321,19 +321,19 @@ defmodule RecsService.Change do
       "title" => record["title"],
       "text" => record["text"],
       "fields" => Map.get(record, "fields", %{}),
-      "sections" => Enum.with_index(Map.get(record, "sections", []), &normalize_part/2),
+      "sections" => Enum.with_index(Map.get(record, "sections", []), &normalize_section/2),
       "cites" => Enum.map(Map.get(record, "cites", []), &normalize_cite(&1, record["id"])),
       "supersedes" => Map.get(record, "supersedes", [])
     }
   end
 
-  defp normalize_part(part, i) do
+  defp normalize_section(section, i) do
     %{
-      "kind" => part["kind"],
-      "key" => part["key"],
-      "text" => Map.get(part, "text", ""),
-      "order" => Map.get(part, "order", i),
-      "stakeholder" => part["stakeholder"]
+      "kind" => section["kind"],
+      "key" => section["key"],
+      "text" => Map.get(section, "text", ""),
+      "order" => Map.get(section, "order", i),
+      "stakeholder" => section["stakeholder"]
     }
   end
 
@@ -399,20 +399,20 @@ defmodule RecsService.Change do
     end
   end
 
-  defp check_parts(errors, record, at) do
+  defp check_sections(errors, record, at) do
     case Map.get(record, "sections", []) do
-      parts when is_list(parts) ->
-        parts
+      sections when is_list(sections) ->
+        sections
         |> Enum.with_index()
         |> Enum.reduce(errors, fn
-          {part, i}, acc when is_map(part) ->
+          {section, i}, acc when is_map(section) ->
             pat = "#{at}.sections[#{i}]"
 
             acc
-            |> need_member(part, "kind", @part_kinds, pat)
-            |> need_string(part, "key", pat)
+            |> need_member(section, "kind", @section_kinds, pat)
+            |> need_string(section, "key", pat)
             |> then(fn acc ->
-              case {part["stakeholder"], part["kind"]} do
+              case {section["stakeholder"], section["kind"]} do
                 {nil, "Interest"} ->
                   [
                     %{at: "#{pat}.stakeholder", problem: "an interest names its stakeholder"}

@@ -954,10 +954,10 @@ for old, new in NEW.items():
     for c in rdb('cited-by', old, '--all'):
         if c['rel'] != 'SUPERSEDES' and c['status'] == 'Accepted' and c['from'] not in NEW:
             secs = c.get('sections') or []
-            moves.append({'record': c['from'], 'part': c.get('part') or None, 'rel': c['rel'],
+            moves.append({'record': c['from'], 'section': c.get('section') or None, 'rel': c['rel'],
                           'from': {'to': old, 'sections': secs},
                           'to': {'to': new, 'sections': KEEP.get((c['from'], old), secs)}})
-moves.sort(key=lambda m: (m['record'], m['part'] or '', m['from']['to']))
+moves.sort(key=lambda m: (m['record'], m['section'] or '', m['from']['to']))
 with open(S + '/moves.json', 'w') as f:
     json.dump(moves, f, indent=1, ensure_ascii=False)
     f.write('\n')

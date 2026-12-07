@@ -163,7 +163,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
-  test "a move rewrites the edge in the text outside the part that holds it, and a read before gives it as it stood", %{writer: w, conn: c} do
+  test "a move rewrites the edge in the text outside the section that holds it, and a read before gives it as it stood", %{writer: w, conn: c} do
     rule = standing!(w, draft("BR", "?rule"))["?rule"]
     steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}, %{"kind" => "Step", "key" => "8", "text" => "The agent gives."}]
     text = "7. The agent drafts.\n8. The agent gives.\n\n** Business rules\n- 7, 8: [[#{rule}]]\n"
@@ -182,7 +182,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  test "a part's edge moved leaves the citation outside the parts where the record holds a whole-record edge of the same record", %{writer: w, conn: c} do
+  test "a section's edge moved leaves the citation outside the sections where the record holds a whole-record edge of the same record", %{writer: w, conn: c} do
     rule = standing!(w, draft("BR", "?rule"))["?rule"]
     steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}]
     text = "7. The agent drafts.\n\n** Business rules\n- 7: [[#{rule}]]\n"
@@ -224,7 +224,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
                                          %{"record" => x, "edge" => %{"to" => b, "rel" => "CITES", "sections" => ["1"], "from" => "2"}, "successor" => "?b2", "sections" => ["1"]}])
 
     {:ok, shown} = Reads.show(c, x)
-    before = %{text: shown.record["text"], parts: shown.sections}
+    before = %{text: shown.record["text"], sections: shown.sections}
     edges_before = Reads.cites(c, x)
     {:ok, _} = agree(w, "TRF-" <> trf(c, new["?a2"]))
 
@@ -239,10 +239,10 @@ defmodule RecsService.EdgeMovesAgreeTest do
       |> Enum.map(& &1["m"])
 
     assert length(moves) == 2
-    record = %{text: now.record["text"], parts: now.sections, fields: %{}}
+    record = %{text: now.record["text"], sections: now.sections, fields: %{}}
     {edges, back} = RecsService.EdgeMoves.undo(Reads.cites(c, x), record, moves, "2000-01-01T00:00:00Z")
     assert back.text == before.text
-    assert Enum.map(back.parts, & &1["text"]) == Enum.map(before.parts, & &1["text"])
+    assert Enum.map(back.sections, & &1["text"]) == Enum.map(before.sections, & &1["text"])
     assert Enum.map(edges, &{&1["to"], &1["sections"], &1["from"]}) == Enum.map(edges_before, &{&1["to"], &1["sections"], &1["from"]})
   end
 

@@ -231,7 +231,7 @@ defmodule RecsService.Proposals.Moves do
     [%{"record" => props}] =
       Relate.query!(tx, "MATCH (r:Record {id: $id}) RETURN r {.*} AS record", %{id: move["record"]})
 
-    parts =
+    sections =
       Relate.query!(
         tx,
         "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section) RETURN p.key AS key, p.text AS text, p.order AS order ORDER BY p.order",
@@ -259,7 +259,7 @@ defmodule RecsService.Proposals.Moves do
 
     fields = props |> Map.drop(@own) |> Map.filter(fn {_, v} -> is_binary(v) end)
 
-    {%{text: props["text"], parts: parts, fields: fields}, holders, whole_edge?}
+    {%{text: props["text"], sections: sections, fields: fields}, holders, whole_edge?}
   end
 
   defp write_back(tx, move, record, rewritten) do
@@ -267,7 +267,7 @@ defmodule RecsService.Proposals.Moves do
       Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.text = $text", %{id: move["record"], text: rewritten.text})
     end
 
-    for {old, new} <- Enum.zip(record.parts, rewritten.parts), new["text"] != old["text"] do
+    for {old, new} <- Enum.zip(record.sections, rewritten.sections), new["text"] != old["text"] do
       Relate.query!(
         tx,
         "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section {order: $order}) SET p.text = $text",

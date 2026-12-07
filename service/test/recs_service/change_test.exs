@@ -120,7 +120,7 @@ defmodule RecsService.ChangeTest do
     assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv(%{"successor" => "?absent"})])
   end
 
-  test "a BELONGS_TO edge has no sections and no part" do
+  test "a BELONGS_TO edge has no sections and no from" do
     assert {:malformed, [%{at: "change.moves[0].edge"}]} =
              moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "sections" => ["1"]}})])
   end
@@ -147,7 +147,7 @@ defmodule RecsService.ChangeTest do
              Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "uc-3"})]})
   end
 
-  test "a BELONGS_TO edge with a part and no sections is malformed" do
+  test "a BELONGS_TO edge with a from and no sections is malformed" do
     assert {:malformed, [%{at: "change.moves[0].edge"}]} =
              moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "from" => "2"}})])
   end

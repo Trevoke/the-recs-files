@@ -36,7 +36,7 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
-  test "each edge becomes the record's cites and supersedes, sections without their §, the part after from" do
+  test "each edge becomes the record's cites and supersedes, sections without their §, the section after from" do
     {:ok, r} =
       read(
         "* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UI\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\n"
@@ -76,7 +76,7 @@ defmodule RecsDb.RecordInFileTest do
     assert r["text"] == "It lists:\n#+begin_src html\n* not a heading\n#+end_src\n"
   end
 
-  test "a record of a category with no form for fields and parts has none" do
+  test "a record of a category with no form for fields and sections has none" do
     {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
     assert {r["fields"], r["sections"]} == {%{}, []}
   end
@@ -240,7 +240,7 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
-  test "a use case in a file is sent with the fields and parts read out of its text" do
+  test "a use case in a file is sent with the fields and sections read out of its text" do
     {:ok, r} =
       read(
         "* ?uc Renew a loan\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Main success scenario\n1. The borrower renews.\n"
