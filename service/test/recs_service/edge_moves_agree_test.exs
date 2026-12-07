@@ -160,6 +160,26 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m")
   end
 
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  test "a move rewrites the edge in the text outside the part that holds it, and a read before gives it as it stood", %{writer: w, conn: c} do
+    rule = standing!(w, draft("BR", "?rule"))["?rule"]
+    steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}, %{"kind" => "Step", "key" => "8", "text" => "The agent gives."}]
+    text = "7. The agent drafts.\n8. The agent gives.\n\n** Business rules\n- 7, 8: [[#{rule}]]\n"
+    cites = [%{"to" => rule, "from" => "7"}, %{"to" => rule, "from" => "8"}]
+    holder = standing!(w, draft("UC", "?holder", %{"text" => text, "parts" => steps, "cites" => cites}))["?holder"]
+
+    moves = for from <- ["7", "8"], do: %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => from}, "successor" => "?rule2"}
+    {:ok, %{ids: new, version: made}} = propose(w, draft("BR", "?rule2", %{"supersedes" => [rule]}), moves: moves)
+    {:ok, _} = agree(w, "TRF-" <> trf(c, new["?rule2"]))
+
+    rule2 = new["?rule2"]
+    assert {:ok, %{record: %{"text" => now}}} = Reads.show(c, holder)
+    assert now == String.replace(text, "[[#{rule}]]", "[[#{rule2}]]")
+    assert {:ok, %{record: %{"text" => ^text}}} = Reads.show(c, holder, as_of: made)
+  end
+
   # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "two moves of one record in one agreement are made and undone", %{writer: w, conn: c} do
     ids =

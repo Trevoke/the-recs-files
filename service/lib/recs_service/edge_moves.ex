@@ -166,9 +166,10 @@ defmodule RecsService.EdgeMoves do
   end
 
   defp held_spans(spans, %{"from" => nil}, holders), do: {:outside, for({k, a, b} <- spans, k in holders, do: {a, b})}
-  defp held_spans(spans, %{"from" => from}, _), do: {:inside, for({k, a, b} <- spans, k == from, do: {a, b})}
+  defp held_spans(spans, %{"from" => from}, _),
+    do: {:inside, for({k, a, b} <- spans, k == from, do: {a, b}), for({_, a, b} <- spans, do: {a, b})}
 
-  defp inside?({:inside, ranges}, at), do: in_ranges?(ranges, at)
+  defp inside?({:inside, ranges, parts}, at), do: in_ranges?(ranges, at) or not in_ranges?(parts, at)
   defp inside?({:outside, ranges}, at), do: not in_ranges?(ranges, at)
 
   defp in_ranges?(ranges, at), do: Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)
