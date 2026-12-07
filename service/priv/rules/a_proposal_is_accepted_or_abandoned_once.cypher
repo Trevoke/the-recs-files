@@ -1,4 +1,4 @@
-// BR-47: A proposal is accepted or abandoned once
+// BR-69: A proposal is accepted or abandoned once
 MATCH (p:Proposal {id: $proposal})
 CALL (p) {
   OPTIONAL MATCH (p)-[:STATUS_CHANGE]->(b:StatusChange)

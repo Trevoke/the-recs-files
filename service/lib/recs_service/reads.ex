@@ -27,7 +27,7 @@ defmodule RecsService.Reads do
 
   @own ~w(id kind title text recorded_at former_id)
 
-  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   defp moves_after(conn, opts, ids) do
     if opts[:as_of] do
       {where, params} = if ids == :all, do: {"", %{}}, else: {" AND r.id IN $ids", %{ids: ids}}
@@ -132,7 +132,7 @@ defmodule RecsService.Reads do
   defp edge_order(edges),
     do: Enum.sort_by(edges, &{is_nil(&1["from"]), &1["from"], Ordering.key(&1["to"])})
 
-  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   def resolve(conn, id) do
     case rows(conn, "MATCH (r:Record) WHERE r.id = $id OR r.former_id = $id RETURN r.id AS id", %{id: id}) do
       [%{"id" => ^id}] -> {id, nil}
@@ -210,7 +210,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp proposals(conn, id) do
     rows(
       conn,
@@ -494,7 +494,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # UC-86 §6, §6a: Agree to a proposal
+  # UC-98 §6, §6a: Agree to a proposal
   def attention(conn, proposal) do
     withdrawn =
       rows(
@@ -537,7 +537,7 @@ defmodule RecsService.Reads do
     |> Enum.reject(&(&1["records"] == [] and &1["proposals"] == []))
   end
 
-  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   def proposals(conn) do
     rows(
       conn,
@@ -559,7 +559,7 @@ defmodule RecsService.Reads do
     )
   end
 
-  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   def proposal(conn, id, opts \\ []) do
     case rows(conn, "MATCH (p:Proposal {id: $id}) RETURN p.id AS id, p.title AS title, toString(p.recorded_at) AS recorded_at", %{id: id}) do
       [] ->
@@ -590,7 +590,7 @@ defmodule RecsService.Reads do
         retires =
           rows(conn, "MATCH (:Proposal {id: $id})-[e:RETIRES]->(o:Record) RETURN o.id AS id, o.title AS title, e.reason AS reason ORDER BY #{Ordering.cypher("id")}", %{id: id})
 
-        # UI-30: The reply that shows a proposal
+        # UI-37: The reply that shows a proposal
         moves =
           rows(
             conn,

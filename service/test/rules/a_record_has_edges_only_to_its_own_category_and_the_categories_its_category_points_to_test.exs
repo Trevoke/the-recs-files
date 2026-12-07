@@ -14,14 +14,14 @@ defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesI
     :ok
   end
 
-  # BR-27 §1: A record has edges only to its own category and the categories its category points to
+  # BR-66 §1: A record has edges only to its own category and the categories its category points to
   test "the one where a use case step cites the screen it shows", %{writer: w} do
     successor = Map.merge(renew_a_loan(), %{"handle" => "?renew2", "supersedes" => ["UC-1"],
                                              "cites" => [%{"from" => "3", "to" => "UI-1", "rel" => "CITES", "sections" => []}]})
     assert {:ok, _} = propose(w, successor)
   end
 
-  # BR-27 §2: A record has edges only to its own category and the categories its category points to
+  # BR-66 §2: A record has edges only to its own category and the categories its category points to
   test "the one where a user interface cites the step it serves", %{writer: w} do
     successor = draft("UI", "?screen2", %{"title" => "The renewal screen", "supersedes" => ["UI-1"],
                                          "cites" => [%{"from" => nil, "to" => "UC-1", "rel" => "CITES", "sections" => ["3"]}]})
@@ -29,13 +29,13 @@ defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesI
              rule_rows_of(propose(w, successor))
   end
 
-  # BR-27 §3: A record has edges only to its own category and the categories its category points to
+  # BR-66 §3: A record has edges only to its own category and the categories its category points to
   test "the one where an architectural decision cites another", %{writer: w} do
     _ = standing!(w, draft("ADR", "?http", %{"title" => "Serve the catalogue over HTTP"}))
     assert {:ok, _} = propose(w, draft("ADR", "?next", %{"cites" => [%{"from" => nil, "to" => "ADR-1", "rel" => "CITES", "sections" => []}]}))
   end
 
-  # BR-27 §1: A record has edges only to its own category and the categories its category points to
+  # BR-66 §1: A record has edges only to its own category and the categories its category points to
   test "the rule's table is the migration's table" do
     source = File.read!(Path.join(RecsService.Rules.dir(), @rule <> ".cypher"))
     [_, body] = Regex.run(~r/\{(UC: .*?BC: \[\])\} AS points_to/s, source)

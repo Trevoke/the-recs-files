@@ -1,5 +1,5 @@
-// BR-40 §2, §3, §5: A term belongs to one bounded context
-// ADR-87 §Decision: Each term and each bounded context is a record of its own
+// BR-75 §2, §3, §5: A term belongs to one bounded context
+// ADR-115 §Decision: Each term and each bounded context is a record of its own
 CALL {
   UNWIND $cites AS c
   WITH DISTINCT c.from AS id

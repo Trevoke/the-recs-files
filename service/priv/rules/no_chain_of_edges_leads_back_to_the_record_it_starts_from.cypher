@@ -1,4 +1,4 @@
-// BR-28: No chain of edges leads back to the record it starts from
+// BR-67: No chain of edges leads back to the record it starts from
 // A variable-length path with a node filter enumerates every path in Relate, and a staged expansion does not
 MATCH (s:Record)-[:STATUS_CHANGE]->(x:StatusChange)
 WHERE x.at <= datetime($version)

@@ -33,7 +33,7 @@ defmodule RecsDb.RecordText do
   @interest ~r/^- (i\d+)\. (.+?) – (.*)$/u
   @variation ~r/^var (\d+[a-z]*'*)\. (.*)$/
 
-  # IO-32: A block is read whole, from its begin line to its end line
+  # IO-72: A block is read whole, from its begin line to its end line
   def block_spans(lines) do
     lines
     |> Enum.with_index()
@@ -55,7 +55,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   def edge_names(line) do
     for match <- Regex.scan(@edge, line) do
       case match do
@@ -67,8 +67,8 @@ defmodule RecsDb.RecordText do
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # ADR-86 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-114 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
   def fill(text, _edges) when text in [nil, ""], do: text || ""
 
   def fill(text, edges) do
@@ -101,7 +101,7 @@ defmodule RecsDb.RecordText do
     end)
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   def form("UC", lines, _cites) do
     with {:ok, sections} <- h2_sections(lines),
          :ok <- uc_names(sections),
@@ -121,7 +121,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-50: A business rule's text opens with its rule and numbers its examples
+  # IO-74: A business rule's text opens with its rule and numbers its examples
   def form("BR", ["Rule: " <> _ | rest] = lines, _cites) do
     spans = spans(lines)
 
@@ -166,7 +166,7 @@ defmodule RecsDb.RecordText do
 
   def form("BR", _lines, _cites), do: {:error, 0, "a business rule's text opens with \"Rule: \""}
 
-  # IO-51: An architectural decision's text holds its context, decision and consequences, in that order
+  # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
   def form("ADR", lines, _cites) do
     with {:ok, sections} <- h2_sections(lines),
          nil <- named_once(sections, @adr, "an architectural decision") do
@@ -190,7 +190,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-82: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   def form("DD", lines, _cites) do
     spans = spans(lines)
 

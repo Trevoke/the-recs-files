@@ -9,7 +9,7 @@ defmodule RecsService.Change do
   def part_kinds, do: @part_kinds
   def rels, do: @rels
 
-  # ADR-80 §Decision: Send each record change as its smallest unique representation
+  # ADR-109 §Decision: Send each record change as its smallest unique representation
   def parse_op(%{"op" => "propose"} = op), do: proposal_op(op, :propose)
   def parse_op(%{"op" => "revise"} = op), do: proposal_op(op, :revise)
   def parse_op(%{"op" => "agree"} = op), do: close_op(op, :agree)
@@ -30,7 +30,7 @@ defmodule RecsService.Change do
   defp proposal_op(op, tag) do
     title = op["title"]
 
-    # BR-56: A proposal has a title
+    # BR-78: A proposal has a title
     title_errors =
       cond do
         tag == :revise and is_nil(title) -> []
@@ -79,7 +79,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # DD-35: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # DD-43: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   defp source_errors(source, records, retires, listed?) do
     cond do
       not (is_binary(source) and source != "") ->
@@ -122,7 +122,7 @@ defmodule RecsService.Change do
   defp retirement(_, at),
     do: {:error, [%{at: at, problem: "a retirement names a record and gives its reason"}]}
 
-  # DD-34 §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  # DD-42 §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
   defp move(move, at) when is_map(move) do
     edge = move["edge"]
 
@@ -156,7 +156,7 @@ defmodule RecsService.Change do
 
   defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
 
-  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   defp need_identifier(errors, map, key, at) do
     case map[key] do
       id when is_binary(id) ->
@@ -169,7 +169,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-61: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   defp need_successor(errors, move, at) do
     case move["successor"] do
       s when is_binary(s) ->
@@ -194,7 +194,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   defp check_move_edge(errors, edge, at) when is_map(edge) do
     eat = "#{at}.edge"
     rel = Map.get(edge, "rel", "CITES")
@@ -228,7 +228,7 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
-  # DD-35 §v6, §v7: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # DD-43 §v6, §v7: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   defp move_pairing_errors(moves, records, raw_records, tag) do
     dropped = dropped_handles(records, raw_records)
 

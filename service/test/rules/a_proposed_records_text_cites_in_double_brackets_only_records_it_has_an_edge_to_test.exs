@@ -1,4 +1,4 @@
-# BR-59: A proposed record's text cites in double brackets only records it has an edge to
+# BR-81: A proposed record's text cites in double brackets only records it has an edge to
 defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecordsItHasAnEdgeToTest do
   use RecsService.RelateCase, async: false
 
@@ -15,7 +15,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
 
   defp quote!(w), do: standing!(w, term("?quote", %{"title" => "Quote"}))["?quote"]
 
-  # BR-59 §1: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-81 §1: A proposed record's text cites in double brackets only records it has an edge to
   test "the one where the term cited is one of the record's edges", %{writer: w} do
     q = quote!(w)
 
@@ -24,7 +24,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
                                           "cites" => [%{"to" => q, "rel" => "USES"}]}))
   end
 
-  # BR-59 §2: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-81 §2: A proposed record's text cites in double brackets only records it has an edge to
   test "the one where the record holds no edge to the term its text cites", %{writer: w} do
     q = quote!(w)
 
@@ -32,14 +32,14 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
              propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n"}))
   end
 
-  # BR-59 §3: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-81 §3: A proposed record's text cites in double brackets only records it has an edge to
   test "the one where the cited record is of the same proposal", %{writer: w} do
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "?expiry", "cited" => "?quote"}]}]} =
              propose(w, [term("?quote", %{"title" => "Quote"}),
                          term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[?quote][quote]] can be accepted.\n"})])
   end
 
-  # BR-59 §4: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-81 §4: A proposed record's text cites in double brackets only records it has an edge to
   test "the one where a revision adds the citation", %{writer: w} do
     q = quote!(w)
     period = standing!(w, term("?period", %{"title" => "Loan period"}))["?period"]
@@ -52,7 +52,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
              revise(w, ola, %{"records" => [revised(expiry, %{"title" => "Expiry date", "text" => "A [[#{q}][quote]], within the [[#{period}][loan period]].\n", "cites" => uses})]})
   end
 
-  # BR-59 §5: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-81 §5: A proposed record's text cites in double brackets only records it has an edge to
   test "the one where the citation is inside a block", %{writer: w} do
     q = quote!(w)
 
@@ -60,7 +60,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
              propose(w, draft("UI", "?screen", %{"title" => "The quote screen", "text" => "#+begin_example\nA [[#{q}][quote]].\n#+end_example\n"}))
   end
 
-  # BR-59 §6: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-81 §6: A proposed record's text cites in double brackets only records it has an edge to
   test "the one where a standing record's text cites a record it has no edge to", %{writer: w, conn: c} do
     %{"?renew" => renew, "?return" => return} = library!(w)
     rows!(c, "MATCH (r:Record {id: $id})-[:HAS_PART]->(:Part)-[e:CITES]->(:Record {id: $renew}) DELETE e", %{"id" => return, "renew" => renew})
@@ -71,7 +71,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
                                                "cites" => [%{"to" => return, "from" => "3"}]}))
   end
 
-  # UL-48: Citation
+  # UL-80: Citation
   test "the one where the text links a knowledge base heading and holds no edge for it", %{writer: w} do
     assert {:ok, _} =
              propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "Read [[file:docs/knowledge-base/evans-ubiquitous-language.org::*Citation][the heading]].\n"}))

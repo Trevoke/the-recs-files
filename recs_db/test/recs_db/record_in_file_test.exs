@@ -13,7 +13,7 @@ defmodule RecsDb.RecordInFileTest do
     message
   end
 
-  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
   test "a heading names the record by its handle, then its title" do
     {:ok, r} = read("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:END:\nThe last day.\n")
 
@@ -28,14 +28,14 @@ defmodule RecsDb.RecordInFileTest do
     assert r.line == 1
   end
 
-  # IO-13: A record is named in a file by its handle or its identifier
+  # IO-71: A record is named in a file by its handle or its identifier
   test "a heading names a record the records database holds by its identifier" do
     {:ok, r} = read("* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
     assert %{"id" => "EX-36", "title" => "Quote"} = r
     refute Map.has_key?(r, "handle")
   end
 
-  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   test "each edge becomes the record's cites and supersedes, sections without their §, the part after from" do
     {:ok, r} =
       read(
@@ -65,7 +65,7 @@ defmodule RecsDb.RecordInFileTest do
     refute Map.has_key?(r, "identifier")
   end
 
-  # IO-32: A block is read whole, from its begin line to its end line
+  # IO-72: A block is read whole, from its begin line to its end line
   test "the text runs to the next heading outside a block, its trailing blank lines left out" do
     text =
       "* ?screen The review screen\n:PROPERTIES:\n:KIND: UI\n:END:\nIt lists:\n#+begin_src html\n* not a heading\n#+end_src\n\n" <>
@@ -81,7 +81,7 @@ defmodule RecsDb.RecordInFileTest do
     assert {r["fields"], r["parts"]} == {%{}, []}
   end
 
-  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   test "payload/1 gives only the members a record is sent with" do
     {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-36\n:END:\nA price.\n")
 
@@ -98,13 +98,13 @@ defmodule RecsDb.RecordInFileTest do
              }
   end
 
-  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
   test "an edge whose value is no citation is refused at its line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1 2\n:END:\n") ==
              "f.org:4: USES holds a citation recs-db cannot read"
   end
 
-  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
   test "an edge name recs-db does not read is refused at its line" do
     assert refused("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USE: ?quote\n:END:\n") ==
              "f.org:4: USE is no edge name recs-db reads"
@@ -189,8 +189,8 @@ defmodule RecsDb.RecordInFileTest do
              RecordInFile.check_handles(edge, "f.org")
   end
 
-  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   test "a handle in a described edge that heads a record of the file is read" do
     rs =
       records(
@@ -239,7 +239,7 @@ defmodule RecsDb.RecordInFileTest do
     assert :ok = RecordInFile.check_handles(rs, "f.org")
   end
 
-  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
   test "a use case in a file is sent with the fields and parts read out of its text" do
     {:ok, r} =
       read(
@@ -255,14 +255,14 @@ defmodule RecsDb.RecordInFileTest do
     assert r["parts"] == [%{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}]
   end
 
-  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
   test "a refusal of the text's form points at its line in the file" do
     assert refused(
              "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
            ) == "f.org:11: Notes is no section of a use case"
   end
 
-  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-82: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "a handle in the line citing a data description's IMPORTS edges that heads no record of the file is refused at its line" do
     text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:IMPORTS: ?base\n:END:\n[[?base]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
 

@@ -61,19 +61,19 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:1: this file has no #+TITLE"} == ProposalFile.read(p)
   end
 
-  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   test "a file with no source record is refused at its first line" do
     p = file("#+TITLE: T\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
     assert {:error, "#{p}:1: this file has no #+SOURCE_RECORD"} == ProposalFile.read(p)
   end
 
-  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   test "a source record that heads no record of the file and is retired by none is refused at its line" do
     p = file("#+TITLE: T\n#+SOURCE_RECORD: ?renewal\n\n* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UC\n:SUPERSEDES: EX-3\n:END:\n")
     assert {:error, "#{p}:2: ?renewal is the handle of no record of this file, and the identifier of none it retires"} == ProposalFile.read(p)
   end
 
-  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   test "a source record is the handle of a record of the file or the identifier of a record it retires, and is sent as source" do
     assert {:ok, %{payload: %{"source" => "?quote"}}} = ProposalFile.read("test/fixtures/define-a-quote")
 
@@ -252,7 +252,7 @@ defmodule RecsDb.ProposalFileTest do
              ProposalFile.check_titles(@titles, "f.org", fn _ -> :none end)
   end
 
-  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   test "write_pairs writes the proposal keyword under the source record" do
     p = file("#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n")
     assert :ok = ProposalFile.write_pairs(p, "TRF-2", %{})

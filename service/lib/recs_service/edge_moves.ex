@@ -1,16 +1,16 @@
 defmodule RecsService.EdgeMoves do
-  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # ADR-85 §Consequences: Every change to what an accepted record says supersedes it
-  # IO-32: A block is read whole, from its begin line to its end line
-  # ADR-66 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-113 §Consequences: Every change to what an accepted record says supersedes it
+  # IO-72: A block is read whole, from its begin line to its end line
+  # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
 
   @cited ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @described ~r/^\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]$/u
 
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # IO-32: A block is read whole, from its begin line to its end line
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-72: A block is read whole, from its begin line to its end line
   def names(text) do
     ranges = blocks(text)
 
@@ -112,7 +112,7 @@ defmodule RecsService.EdgeMoves do
     to_string(before ++ String.to_charlist(cited) ++ Enum.drop(rest, width))
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   defp normalized(text) do
     {chars, _} =
       for(<<c::utf8 <- text>>, do: <<c::utf8>>)
