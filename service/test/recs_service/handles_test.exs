@@ -11,7 +11,7 @@ defmodule RecsService.HandlesTest do
              Handles.replace_edges(text, ids)
   end
 
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   test "a handle in a described edge is replaced and its description kept, a handle in the description and in a block left" do
     ids = %{"?quote" => "UL-36"}
     text = "A [[?quote][quote]] or [[?quote][the ?quote]], and [[?quote §2][quote]].\n#+begin_example\n[[?quote][quote]]\n#+end_example"
@@ -24,12 +24,12 @@ defmodule RecsService.HandlesTest do
     assert "[[UL-3][quote]]" == Handles.replace_edges("[[UL-3][quote]]", %{"?quote" => "UL-36"})
   end
 
-  test "a record is bound: its identifier, text, fields, parts, citations and supersessions" do
+  test "a record is bound: its identifier, text, fields, sections, citations and supersessions" do
     record = %{
       "handle" => "?r", "id" => nil, "kind" => "BR", "title" => "Uses ?t", "text" => "See [[?t]], not ?t.",
       "fields" => %{"used_by" => "[[?t §2]]", "list" => ["[[?t]]"]},
-      "parts" => [%{"kind" => "Example", "key" => "1", "text" => "[[?t]] here", "order" => 0, "stakeholder" => nil}],
-      "cites" => [%{"from" => nil, "to" => "?t", "part" => nil, "rel" => "USES", "sections" => []}],
+      "sections" => [%{"kind" => "Example", "key" => "1", "text" => "[[?t]] here", "order" => 0, "stakeholder" => nil}],
+      "cites" => [%{"from" => nil, "to" => "?t", "section" => nil, "rel" => "USES", "sections" => []}],
       "supersedes" => ["?t", "BR-1"]
     }
 
@@ -38,14 +38,14 @@ defmodule RecsService.HandlesTest do
     assert bound["title"] == "Uses ?t"
     assert bound["text"] == "See [[UL-3]], not ?t."
     assert bound["fields"] == %{"used_by" => "[[UL-3 §2]]", "list" => ["[[UL-3]]"]}
-    assert [%{"text" => "[[UL-3]] here"}] = bound["parts"]
+    assert [%{"text" => "[[UL-3]] here"}] = bound["sections"]
     assert [%{"from" => "BR-7", "to" => "UL-3"}] = bound["cites"]
     assert bound["supersedes"] == ["UL-3", "BR-1"]
   end
 
   test "a record named by its identifier keeps it" do
-    record = %{"handle" => nil, "id" => "UL-3", "title" => "t", "text" => "[[?n]]", "fields" => %{}, "parts" => [],
-               "cites" => [%{"from" => "UL-3", "to" => "?n", "part" => nil, "rel" => "CITES", "sections" => []}],
+    record = %{"handle" => nil, "id" => "UL-3", "title" => "t", "text" => "[[?n]]", "fields" => %{}, "sections" => [],
+               "cites" => [%{"from" => "UL-3", "to" => "?n", "section" => nil, "rel" => "CITES", "sections" => []}],
                "supersedes" => []}
 
     bound = Handles.bind(record, %{"?n" => "UL-4"})

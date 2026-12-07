@@ -1,15 +1,15 @@
 defmodule RecsService.Change do
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR F UW MSG BC)
-  @part_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
+  @section_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
   @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
   @handle ~r/^\?[a-z0-9-]+$/
 
   def kinds, do: @kinds
-  def part_kinds, do: @part_kinds
+  def section_kinds, do: @section_kinds
   def rels, do: @rels
 
-  # ADR-80 §Decision: Send each record change as its smallest unique representation
+  # ADR-109 §Decision: Send each record change as its smallest unique representation
   def parse_op(%{"op" => "propose"} = op), do: proposal_op(op, :propose)
   def parse_op(%{"op" => "revise"} = op), do: proposal_op(op, :revise)
   def parse_op(%{"op" => "agree"} = op), do: close_op(op, :agree)
@@ -30,7 +30,7 @@ defmodule RecsService.Change do
   defp proposal_op(op, tag) do
     title = op["title"]
 
-    # BR-56: A proposal has a title
+    # BR-78: A proposal has a title
     title_errors =
       cond do
         tag == :revise and is_nil(title) -> []
@@ -79,7 +79,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # DD-35: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # DD-43: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   defp source_errors(source, records, retires, listed?) do
     cond do
       not (is_binary(source) and source != "") ->
@@ -122,7 +122,7 @@ defmodule RecsService.Change do
   defp retirement(_, at),
     do: {:error, [%{at: at, problem: "a retirement names a record and gives its reason"}]}
 
-  # DD-34 §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  # DD-42 §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
   defp move(move, at) when is_map(move) do
     edge = move["edge"]
 
@@ -156,7 +156,7 @@ defmodule RecsService.Change do
 
   defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
 
-  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   defp need_identifier(errors, map, key, at) do
     case map[key] do
       id when is_binary(id) ->
@@ -169,7 +169,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-61: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   defp need_successor(errors, move, at) do
     case move["successor"] do
       s when is_binary(s) ->
@@ -194,7 +194,7 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   defp check_move_edge(errors, edge, at) when is_map(edge) do
     eat = "#{at}.edge"
     rel = Map.get(edge, "rel", "CITES")
@@ -216,7 +216,7 @@ defmodule RecsService.Change do
       case Map.get(edge, "from") do
         nil -> acc
         f when is_binary(f) and f != "" -> acc
-        _ -> [%{at: "#{eat}.from", problem: "from is the key of a part of the record that holds the edge"} | acc]
+        _ -> [%{at: "#{eat}.from", problem: "from is the key of a section of the record the edge goes from"} | acc]
       end
     end)
     |> then(fn acc ->
@@ -228,7 +228,7 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
-  # DD-35 §v6, §v7: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # DD-43 §v6, §v7: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   defp move_pairing_errors(moves, records, raw_records, tag) do
     dropped = dropped_handles(records, raw_records)
 
@@ -308,7 +308,7 @@ defmodule RecsService.Change do
     |> need_string(record, "text", at)
     |> need_member(record, "kind", @kinds, at)
     |> check_fields(record, at)
-    |> check_parts(record, at)
+    |> check_sections(record, at)
     |> check_cites(record, at)
     |> check_supersedes(record, at)
     |> Enum.reverse()
@@ -321,19 +321,19 @@ defmodule RecsService.Change do
       "title" => record["title"],
       "text" => record["text"],
       "fields" => Map.get(record, "fields", %{}),
-      "parts" => Enum.with_index(Map.get(record, "parts", []), &normalize_part/2),
+      "sections" => Enum.with_index(Map.get(record, "sections", []), &normalize_section/2),
       "cites" => Enum.map(Map.get(record, "cites", []), &normalize_cite(&1, record["id"])),
       "supersedes" => Map.get(record, "supersedes", [])
     }
   end
 
-  defp normalize_part(part, i) do
+  defp normalize_section(section, i) do
     %{
-      "kind" => part["kind"],
-      "key" => part["key"],
-      "text" => Map.get(part, "text", ""),
-      "order" => Map.get(part, "order", i),
-      "stakeholder" => part["stakeholder"]
+      "kind" => section["kind"],
+      "key" => section["key"],
+      "text" => Map.get(section, "text", ""),
+      "order" => Map.get(section, "order", i),
+      "stakeholder" => section["stakeholder"]
     }
   end
 
@@ -341,7 +341,7 @@ defmodule RecsService.Change do
     %{
       "from" => from,
       "to" => cite["to"],
-      "part" => cite["from"],
+      "section" => cite["from"],
       "rel" => Map.get(cite, "rel", "CITES"),
       "sections" => Map.get(cite, "sections", [])
     }
@@ -399,20 +399,20 @@ defmodule RecsService.Change do
     end
   end
 
-  defp check_parts(errors, record, at) do
-    case Map.get(record, "parts", []) do
-      parts when is_list(parts) ->
-        parts
+  defp check_sections(errors, record, at) do
+    case Map.get(record, "sections", []) do
+      sections when is_list(sections) ->
+        sections
         |> Enum.with_index()
         |> Enum.reduce(errors, fn
-          {part, i}, acc when is_map(part) ->
-            pat = "#{at}.parts[#{i}]"
+          {section, i}, acc when is_map(section) ->
+            pat = "#{at}.sections[#{i}]"
 
             acc
-            |> need_member(part, "kind", @part_kinds, pat)
-            |> need_string(part, "key", pat)
+            |> need_member(section, "kind", @section_kinds, pat)
+            |> need_string(section, "key", pat)
             |> then(fn acc ->
-              case {part["stakeholder"], part["kind"]} do
+              case {section["stakeholder"], section["kind"]} do
                 {nil, "Interest"} ->
                   [
                     %{at: "#{pat}.stakeholder", problem: "an interest names its stakeholder"}
@@ -431,11 +431,11 @@ defmodule RecsService.Change do
             end)
 
           {_, i}, acc ->
-            [%{at: "#{at}.parts[#{i}]", problem: "a part is an object"} | acc]
+            [%{at: "#{at}.sections[#{i}]", problem: "a section is an object"} | acc]
         end)
 
       _ ->
-        [%{at: "#{at}.parts", problem: "parts are a list"} | errors]
+        [%{at: "#{at}.sections", problem: "sections are a list"} | errors]
     end
   end
 
@@ -476,7 +476,7 @@ defmodule RecsService.Change do
 
               _ ->
                 [
-                  %{at: "#{cat}.from", problem: "from is the key of a part of the citing record"}
+                  %{at: "#{cat}.from", problem: "from is the key of a section of the citing record"}
                   | acc
                 ]
             end

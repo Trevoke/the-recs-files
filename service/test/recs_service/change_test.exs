@@ -14,7 +14,7 @@ defmodule RecsService.ChangeTest do
     assert r["id"] == nil
   end
 
-  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   test "a proposal is parsed with its source record, a handle of its records or the identifier of a retirement" do
     assert {:ok, %{source: "?q"}} =
              Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q", "records" => [draft("?q")]})
@@ -23,13 +23,13 @@ defmodule RecsService.ChangeTest do
              Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "ADR-4", "retires" => [%{"id" => "ADR-4", "reason" => "Gone."}]})
   end
 
-  # DD-35: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # DD-43: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   test "a proposal under no source record is malformed" do
     assert {:malformed, [%{at: "change.source"}]} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("?q")]})
     assert {:malformed, [%{at: "change.source"}]} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "", "records" => [draft("?q")]})
   end
 
-  # DD-35: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # DD-43: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   test "a source record that is none of the proposal's is malformed" do
     assert {:malformed, [%{at: "change.source"}]} =
              Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "EX-5", "retires" => [%{"id" => "ADR-4", "reason" => "Gone."}]})
@@ -120,7 +120,14 @@ defmodule RecsService.ChangeTest do
     assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv(%{"successor" => "?absent"})])
   end
 
-  test "a BELONGS_TO edge has no sections and no part" do
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "a moved edge's from is the key of a section of the record the edge goes from" do
+    assert {:malformed, problems} = moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "CITES", "from" => ""}})])
+
+    assert %{at: "change.moves[0].edge.from", problem: "from is the key of a section of the record the edge goes from"} in problems
+  end
+
+  test "a BELONGS_TO edge has no sections and no from" do
     assert {:malformed, [%{at: "change.moves[0].edge"}]} =
              moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "sections" => ["1"]}})])
   end
@@ -147,12 +154,49 @@ defmodule RecsService.ChangeTest do
              Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "uc-3"})]})
   end
 
-  test "a BELONGS_TO edge with a part and no sections is malformed" do
+  test "a BELONGS_TO edge with a from and no sections is malformed" do
     assert {:malformed, [%{at: "change.moves[0].edge"}]} =
              moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "from" => "2"}})])
   end
 
   test "an identifier is a prefix and a number or a dated number" do
     assert {:malformed, [%{at: "change.moves[0].record"}]} = moving([mv(%{"record" => "UC-abc"})])
+  end
+
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "a record's sections are a list" do
+    assert {:malformed, problems} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a",
+               "records" => [%{"handle" => "?a", "kind" => "UL", "title" => "A", "text" => "a", "sections" => "x"}]})
+
+    assert %{at: "change.records[0].sections", problem: "sections are a list"} in problems
+  end
+
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "a section is an object" do
+    assert {:malformed, problems} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a",
+               "records" => [%{"handle" => "?a", "kind" => "UL", "title" => "A", "text" => "a", "sections" => ["x"]}]})
+
+    assert %{at: "change.records[0].sections[0]", problem: "a section is an object"} in problems
+  end
+
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "an edge's from is the key of a section" do
+    assert {:malformed, problems} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a",
+               "records" => [%{"handle" => "?a", "kind" => "UL", "title" => "A", "text" => "a", "cites" => [%{"to" => "UL-1", "from" => ""}]}]})
+
+    assert %{at: "change.records[0].cites[0].from", problem: "from is the key of a section of the citing record"} in problems
+  end
+
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "a record's sections are read from \"sections\"" do
+    {:ok, change} =
+      Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a",
+        "records" => [%{"handle" => "?a", "kind" => "UC", "title" => "A", "text" => "1. a\n",
+                        "sections" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}]})
+
+    assert [%{"sections" => [%{"key" => "1", "kind" => "Step", "order" => 0}]}] = change.records
   end
 end

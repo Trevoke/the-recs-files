@@ -7,9 +7,11 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
 
   defp rule_rows_of(result), do: Enum.find(elem(result, 1), &(&1.rule == @rule)).rows
 
-  defp uc_citing(id, rel \\ "CITES", key \\ "3"),
-    do: draft("UC", "?uc", %{"parts" => [%{"kind" => "Step", "key" => key, "text" => "x"}],
-                              "cites" => [%{"to" => id, "from" => key, "rel" => rel}]})
+  defp uc_citing(id, rel \\ "CITES", key \\ "3") do
+    step = if rel == "CITES", do: "x", else: "The [[#{id}][record]] is named."
+    draft("UC", "?uc", %{"text" => "#{key}. #{step}\n", "sections" => [%{"kind" => "Step", "key" => key, "text" => step}],
+                         "cites" => [%{"to" => id, "from" => key, "rel" => rel}]})
+  end
 
   test "the one where the cited record stands", %{writer: w} do
     _ = standing!(w, draft("BR", "?standing"))
@@ -18,13 +20,13 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
 
   test "the one where the cited record is in another proposal", %{writer: w} do
     {:ok, _} = propose(w, draft("BR", "?quote"), title: "Ola's")
-    assert [%{"record" => "?uc", "part" => "3", "cited" => "BR-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
+    assert [%{"record" => "?uc", "section" => "3", "cited" => "BR-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
              rule_rows_of(propose(w, uc_citing("BR-1")))
   end
 
   test "the one where the called use case is in another proposal", %{writer: w} do
     {:ok, _} = propose(w, draft("UC", "?pay"), title: "Ola's")
-    assert [%{"record" => "?uc", "part" => "3", "rel" => "CALLS", "cited" => "UC-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
+    assert [%{"record" => "?uc", "section" => "3", "rel" => "CALLS", "cited" => "UC-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
              rule_rows_of(propose(w, uc_citing("UC-1", "CALLS")))
   end
 
@@ -38,14 +40,14 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
     _ = standing!(w, draft("BR", "?standing"))
     {:ok, %{proposal: mara}} = propose(w, uc_citing("BR-1"))
     _ = standing!(w, draft("BR", "?accepted", %{"supersedes" => ["BR-1"]}))
-    assert [%{"record" => "UC-1", "part" => "3", "cited" => "BR-1", "successors" => ["BR-2"]}] = rule_rows_of(agree(w, mara))
+    assert [%{"record" => "UC-1", "section" => "3", "cited" => "BR-1", "successors" => ["BR-2"]}] = rule_rows_of(agree(w, mara))
   end
 
   test "the one where a term Mara's use case uses is superseded first", %{writer: w} do
     _ = standing!(w, term("?proposal"))
     {:ok, %{proposal: mara}} = propose(w, uc_citing("UL-1", "USES", "2"))
     _ = standing!(w, term("?successor", %{"supersedes" => ["UL-1"]}))
-    assert [%{"part" => "2", "rel" => "USES", "cited" => "UL-1", "successors" => ["UL-2"]}] = rule_rows_of(agree(w, mara))
+    assert [%{"section" => "2", "rel" => "USES", "cited" => "UL-1", "successors" => ["UL-2"]}] = rule_rows_of(agree(w, mara))
   end
 
   test "the one where the cited record is retired first", %{writer: w} do
@@ -64,6 +66,6 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
   end
 
   test "the one where a record cites another record of its own proposal", %{writer: w} do
-    assert {:ok, _} = propose(w, [draft("BR", "?rule"), draft("UC", "?uc", %{"parts" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "?rule", "from" => "3", "rel" => "CITES"}]})])
+    assert {:ok, _} = propose(w, [draft("BR", "?rule"), draft("UC", "?uc", %{"sections" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "?rule", "from" => "3", "rel" => "CITES"}]})])
   end
 end

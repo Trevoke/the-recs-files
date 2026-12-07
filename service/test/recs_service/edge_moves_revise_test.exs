@@ -15,14 +15,14 @@ defmodule RecsService.EdgeMovesReviseTest do
   end
 
   test "a move replaces every move the proposal holds of that record's edges", %{writer: w, conn: c} do
-    {:ok, _} = revise(w, "TRF-2", %{"records" => [renew_successor(%{"handle" => nil, "id" => "UC-3", "parts" => [
+    {:ok, _} = revise(w, "TRF-2", %{"records" => [renew_successor(%{"handle" => nil, "id" => "UC-3", "sections" => [
                  %{"kind" => "Step", "key" => "5", "text" => "a"}, %{"kind" => "Step", "key" => "6", "text" => "b"}]}) |> Map.delete("handle")],
                "moves" => [return_move(%{"successor" => "UC-3", "sections" => ["6"]})]})
     assert [%{"record" => "UC-2", "successor" => "UC-3", "sections" => ["6"]}] = held(c, "TRF-2")
   end
 
   test "a move of another record's edges is added", %{writer: w, conn: c} do
-    _ = standing!(w, draft("UC", "?lend", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
+    _ = standing!(w, draft("UC", "?lend", %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
                                             "cites" => [%{"to" => "UC-1", "from" => "1"}]}))
     {:ok, _} = revise(w, "TRF-2", %{"moves" => [%{"record" => "UC-4", "edge" => %{"to" => "UC-1", "from" => "1"}, "successor" => "UC-3"}]})
     assert ["UC-2", "UC-4"] = held(c, "TRF-2") |> Enum.map(& &1["record"])
@@ -40,7 +40,7 @@ defmodule RecsService.EdgeMovesReviseTest do
   end
 
   test "a fault in a move the revision sends is reported at its place in the revision", %{writer: w} do
-    lend = fn h -> draft("UC", h, %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "x"}], "cites" => [%{"to" => "UC-1", "from" => "1"}]}) end
+    lend = fn h -> draft("UC", h, %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}], "cites" => [%{"to" => "UC-1", "from" => "1"}]}) end
     _ = standing!(w, [lend.("?lend"), lend.("?lend2")])
     {:ok, _} = revise(w, "TRF-2", %{"moves" => [%{"record" => "UC-4", "edge" => %{"to" => "UC-1", "from" => "1"}, "successor" => "UC-3"}]})
 

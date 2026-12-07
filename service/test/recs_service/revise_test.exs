@@ -3,24 +3,24 @@ defmodule RecsService.ReviseTest do
 
   alias RecsService.Reads
 
-  defp part(key, text), do: %{"kind" => "Requirement", "key" => key, "text" => text}
+  defp section(key, text), do: %{"kind" => "Requirement", "key" => key, "text" => text}
 
   defp replacement(id, extra \\ %{}) do
     kind = id |> String.split("-") |> hd()
     Map.merge(%{"id" => id, "kind" => kind, "title" => "Title of #{id}", "text" => "Text of #{id}"}, extra)
   end
 
-  test "a revision replaces title, text, fields, parts, citations and supersedes wholesale", %{
+  test "a revision replaces title, text, fields, sections, citations and supersedes wholesale", %{
     writer: w,
     conn: c
   } do
     %{"?f" => "F-1", "?old" => "F-2"} =
-      standing!(w, [draft("F", "?f", %{"parts" => [part("s1", "One")]}), draft("F", "?old")])
+      standing!(w, [draft("F", "?f", %{"sections" => [section("s1", "One")]}), draft("F", "?old")])
 
     first =
       draft("UW", "?uw", %{
         "fields" => %{"goal" => "old goal"},
-        "parts" => [%{"kind" => "Step", "key" => "step1", "text" => "old step"}],
+        "sections" => [%{"kind" => "Step", "key" => "step1", "text" => "old step"}],
         "cites" => [%{"to" => "F-1", "sections" => ["s1"]}],
         "supersedes" => []
       })
@@ -32,7 +32,7 @@ defmodule RecsService.ReviseTest do
         "title" => "New title",
         "text" => "New text",
         "fields" => %{"summary" => "new"},
-        "parts" => [%{"kind" => "Step", "key" => "step9", "text" => "new step"}],
+        "sections" => [%{"kind" => "Step", "key" => "step9", "text" => "new step"}],
         "cites" => [],
         "supersedes" => []
       })
@@ -46,7 +46,7 @@ defmodule RecsService.ReviseTest do
     assert shown.record["summary"] == "new"
     refute Map.has_key?(shown.record, "goal")
     assert shown.record["recorded_at"] == s2
-    assert [%{"key" => "step9"}] = shown.parts
+    assert [%{"key" => "step9"}] = shown.sections
     assert shown.cites == []
     assert shown.status == "Proposed"
     assert [%{"status" => "Proposed"}] = shown.history
@@ -54,7 +54,7 @@ defmodule RecsService.ReviseTest do
 
   test "a revision can cite and supersede anew", %{writer: w, conn: c} do
     %{"?f" => "F-1", "?old" => "F-2"} =
-      standing!(w, [draft("F", "?f", %{"parts" => [part("s1", "One")]}), draft("F", "?old")])
+      standing!(w, [draft("F", "?f", %{"sections" => [section("s1", "One")]}), draft("F", "?old")])
 
     {:ok, %{proposal: "TRF-2"}} = propose(w, draft("F", "?f2"))
 

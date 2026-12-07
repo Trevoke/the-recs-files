@@ -2,8 +2,8 @@ defmodule RecsService.Handles do
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @edge ~r/\[\[(?:(\?[^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|(\?[^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
 
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # IO-32: A block is read whole, from its begin line to its end line
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-72: A block is read whole, from its begin line to its end line
   def replace_edges(text, ids) when is_binary(text) do
     text
     |> String.split("\n")
@@ -38,7 +38,7 @@ defmodule RecsService.Handles do
     end)
   end
 
-  # ADR-79 §Consequences: Number each kind of record, and proposals, from a sequence of its own that the service draws
+  # ADR-108 §Consequences: Number each category of record, and proposals, from a sequence of its own that the service draws
   def bind(record, ids) do
     id = record["id"] || Map.fetch!(ids, record["handle"])
 
@@ -46,7 +46,7 @@ defmodule RecsService.Handles do
     |> Map.put("id", id)
     |> Map.update!("text", &replace_edges(&1, ids))
     |> Map.update!("fields", &Map.new(&1, fn {k, v} -> {k, replace_edges(v, ids)} end))
-    |> Map.update!("parts", &Enum.map(&1, fn p -> Map.update!(p, "text", fn t -> replace_edges(t, ids) end) end))
+    |> Map.update!("sections", &Enum.map(&1, fn p -> Map.update!(p, "text", fn t -> replace_edges(t, ids) end) end))
     |> Map.update!("cites", &Enum.map(&1, fn c -> %{c | "from" => id, "to" => Map.get(ids, c["to"], c["to"])} end))
     |> Map.update!("supersedes", &Enum.map(&1, fn o -> Map.get(ids, o, o) end))
   end

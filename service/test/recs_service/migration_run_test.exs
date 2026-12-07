@@ -3,7 +3,12 @@ defmodule RecsService.MigrationRunTest do
 
   alias RecsService.{Migration, Reads}
 
-  defp seed!(c), do: RecsService.MigrationStore.seed!(c)
+  defp sections!(c), do: {:ok, _} = RecsService.SectionMigration.run(c)
+
+  defp seed!(c) do
+    RecsService.MigrationStore.seed!(c)
+    sections!(c)
+  end
 
   @titles %{"2026-11-28T00:00:00.000000000Z" => "Name Record management", "2026-11-28T01:00:00.000000000Z" => "Define a term", "2026-11-28T03:00:00.000000000Z" => "Retire the old decision", "2026-11-28T04:00:00.000000000Z" => "Grow"}
   @grouping [%{"heading" => "Record management", "term" => "UL-20261015-aaaa"}]
@@ -14,10 +19,10 @@ defmodule RecsService.MigrationRunTest do
     Migration.run(c, plan)
   end
 
-  test "every record is renumbered in place, its old identifier kept, its text, parts and fields repointed", %{conn: c} do
+  test "every record is renumbered in place, its old identifier kept, its text, sections and fields repointed", %{conn: c} do
     seed!(c)
     assert {:ok, _counts} = migrate!(c)
-    assert {:ok, %{record: r, parts: [p]}} = Reads.show(c, "ADR-1")
+    assert {:ok, %{record: r, sections: [p]}} = Reads.show(c, "ADR-1")
     assert r["former_id"] == "ADR-20261015-cccc"
     assert r["text"] == "Uses [[UL-1]], not BR-20261202-zz9q."
     assert r["used_by"] == "[[UL-1 §1]]"
@@ -105,11 +110,12 @@ defmodule RecsService.MigrationRunTest do
     """)
   end
 
-  test "each citation is rewritten as an edge in double brackets, in the text and in its parts", %{conn: c} do
+  test "each citation is rewritten as an edge in double brackets, in the text and in its sections", %{conn: c} do
     seed!(c)
     grow!(c)
+    sections!(c)
     assert {:ok, _} = migrate!(c)
-    assert {:ok, %{record: r, parts: [p]}} = Reads.show(c, "ADR-2")
+    assert {:ok, %{record: r, sections: [p]}} = Reads.show(c, "ADR-2")
     assert r["text"] == "Cites [[UL-1]]."
     assert p["text"] == "Also [[UL-1]]."
   end
@@ -117,6 +123,7 @@ defmodule RecsService.MigrationRunTest do
   test "read as of a point before the migration, the record shows the rewritten text", %{conn: c} do
     seed!(c)
     grow!(c)
+    sections!(c)
     assert {:ok, _} = migrate!(c)
     assert {:ok, %{record: r}} = Reads.show(c, "ADR-2", as_of: "2026-11-28T03:00:00.000000000Z")
     assert r["text"] == "Cites [[UL-1]]."
@@ -125,10 +132,11 @@ defmodule RecsService.MigrationRunTest do
   test "the counts give the citations rewritten and the places left", %{conn: c} do
     seed!(c)
     grow!(c)
+    sections!(c)
     assert {:ok, %{cited_as_edges: 5, left: 1, left_places: [%{record: "ADR-1", id: "BR-20261202-zz9q"}]}} = migrate!(c)
   end
 
-  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   test "a made-up numbered identifier in an old text stays text, and only the dated citation of the record it collides with becomes the edge", %{conn: c} do
     seed!(c)
     rows!(c, "MATCH (r:Record {id: 'ADR-20261015-cccc'}) SET r.text = 'Uses UL-20261015-aaaa and the made-up UL-1.'")
@@ -138,10 +146,11 @@ defmodule RecsService.MigrationRunTest do
     assert [] = for(%{id: "UL-1"} = p <- left, do: p)
   end
 
-  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   test "an edit-list entry whose text holds an old dated identifier applies to the original text", %{conn: c} do
     seed!(c)
     grow!(c)
+    sections!(c)
     edits = [%{"record" => "ADR-20261015-eeee", "action" => "add", "rel" => "CITES", "to" => "UL-20261015-aaaa", "sections" => [], "from" => nil, "text" => [%{"old" => "Cites `UL-20261015-aaaa: Term`.", "new" => "Names `UL-20261015-aaaa: Term`."}]}]
     {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @titles, %{}, edits)
     assert {:ok, _} = Migration.run(c, plan)
@@ -151,16 +160,17 @@ defmodule RecsService.MigrationRunTest do
 
   defp plan_with(c, resolutions) do
     RecsService.MigrationStore.grow_unedged!(c)
+    sections!(c)
     {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @titles, %{}, [], resolutions)
     plan
   end
 
   defp resolution(offset \\ 15), do: %{"record" => "UC-1", "id" => "IO-1", "offset" => offset, "successor" => "IO-3", "sections" => []}
 
-  test "a vetted place is written as the edge to the successor that stands, from the part that holds it", %{conn: c} do
+  test "a vetted place is written as the edge to the successor that stands, from the section that holds it", %{conn: c} do
     seed!(c)
     {:ok, counts} = Migration.run(c, plan_with(c, [resolution()]))
-    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as [[IO-3]] gives it\n"}, parts: [%{"text" => "2. as [[IO-3]] gives it\n"}]}} = Reads.show(c, "UC-1")
+    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as [[IO-3]] gives it\n"}, sections: [%{"text" => "2. as [[IO-3]] gives it\n"}]}} = Reads.show(c, "UC-1")
     assert [%{"to" => "IO-3", "rel" => "CITES", "from" => "2"}] = Reads.cites(c, "UC-1")
     assert %{unedged_edges: 1, unedged_text: 0, unedged_left: 1} = counts
   end
@@ -196,10 +206,10 @@ defmodule RecsService.MigrationRunTest do
     assert [%{"id" => "UC-20261015-rrrr"}] = rows!(c, "MATCH (r:Record:UC) RETURN r.id AS id", %{})
   end
 
-  test "a resolution of the part's key does not match a place in the record's text", %{conn: c} do
+  test "a resolution of the section's key does not match a place in the record's text", %{conn: c} do
     seed!(c)
-    assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, [Map.put(resolution(), "key", "part:2")]))
-    assert %{problem: :unmatched, record: "UC-1", id: "IO-1", offset: 15, key: "part:2"} in problems
+    assert {:stop, {:unedged, problems}} = Migration.run(c, plan_with(c, [Map.put(resolution(), "key", "section:2")]))
+    assert %{problem: :unmatched, record: "UC-1", id: "IO-1", offset: 15, key: "section:2"} in problems
     assert %{problem: :unresolved, record: "UC-1", id: "IO-1", offset: 15} in problems
   end
 
@@ -213,13 +223,13 @@ defmodule RecsService.MigrationRunTest do
     rows!(c, "MATCH (k:Record {id: 'IO-20261206-kkkk'}), (p:Record {id: 'IO-20261203-pppp'}) CREATE (k)-[:SUPERSEDES {sections: []}]->(p)")
   end
 
-  # BR-58 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
+  # BR-80 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
   test "an asking place resolved to text stays as written, writes no edge, and is counted and listed as left", %{conn: c} do
     seed!(c)
     second_successor!(c)
     text = %{"record" => "UC-1", "id" => "IO-1", "offset" => 15, "text" => true}
     assert {:ok, %{unedged_edges: 0, unedged_text: 1, left_places: left}} = Migration.run(c, plan_with(c, [text]))
-    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as IO-1 gives it\n"}, parts: [%{"text" => "2. as IO-1 gives it\n"}]}} = Reads.show(c, "UC-1")
+    assert {:ok, %{record: %{"text" => "1. cafe\u0301\n2. as IO-1 gives it\n"}, sections: [%{"text" => "2. as IO-1 gives it\n"}]}} = Reads.show(c, "UC-1")
     assert [] = Reads.cites(c, "UC-1")
     assert %{record: "UC-1", id: "IO-1", offset: 15} in left
   end
@@ -265,7 +275,7 @@ defmodule RecsService.MigrationRunTest do
   @moved_titles Map.merge(@titles, %{"2026-11-28T06:00:00.000000000Z" => "Move"})
   @move %{
     "record" => "ADR-20261015-ffff",
-    "part" => "Context",
+    "section" => "Context",
     "rel" => "CITES",
     "from" => %{"to" => "ADR-20261015-dddd", "sections" => ["Decision"]},
     "to" => %{"to" => "ADR-20261128-eeee", "sections" => ["Decision"]}
@@ -274,6 +284,7 @@ defmodule RecsService.MigrationRunTest do
   defp migrate_moved!(c) do
     seed!(c)
     RecsService.MigrationStore.grow_moved!(c)
+    sections!(c)
     {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @moved_titles, %{}, [], [], [@move])
     {:ok, _} = Migration.run(c, plan)
   end
@@ -304,6 +315,7 @@ defmodule RecsService.MigrationRunTest do
   test "an edge a move names that the record does not hold, as the move names it, stops the migration, and nothing is written", %{conn: c} do
     seed!(c)
     RecsService.MigrationStore.grow_moved!(c)
+    sections!(c)
     {:ok, plan} = Migration.plan(Migration.read(c), @grouping, @moved_titles, %{}, [], [], [put_in(@move, ["from", "sections"], ["Consequences"])])
     assert {:stop, {:moves, [%{move: 0, problem: :edge_not_found}]}} = Migration.run(c, plan)
     assert [%{"n" => 0}] = rows!(c, "MATCH (p:Proposal) RETURN count(p) AS n")
@@ -318,7 +330,7 @@ defmodule RecsService.MigrationRunTest do
   end
 
   defp move_of(record, named, successor, sections),
-    do: %{"record" => record, "part" => "Context", "rel" => "CITES", "from" => %{"to" => named, "sections" => ["Decision"]}, "to" => %{"to" => successor, "sections" => sections}}
+    do: %{"record" => record, "section" => "Context", "rel" => "CITES", "from" => %{"to" => named, "sections" => ["Decision"]}, "to" => %{"to" => successor, "sections" => sections}}
 
   defp twice_titles, do: Map.put(@moved_titles, "2026-11-28T06:30:00.000000000Z", "Move again")
 
@@ -326,6 +338,7 @@ defmodule RecsService.MigrationRunTest do
     seed!(c)
     RecsService.MigrationStore.grow_moved!(c)
     RecsService.MigrationStore.grow_moved_twice!(c)
+    sections!(c)
 
     moves = [
       move_of("ADR-20261015-ffff", "ADR-20261015-dddd", "ADR-20261128-eeee", []),
@@ -347,6 +360,7 @@ defmodule RecsService.MigrationRunTest do
     seed!(c)
     RecsService.MigrationStore.grow_moved!(c)
     RecsService.MigrationStore.grow_moved_twice!(c)
+    sections!(c)
     rows!(c, "MATCH (e:Record {id: 'ADR-20261128-eeee'}), (h:Record {id: 'ADR-20261015-hhhh'}) CREATE (e)-[:SUPERSEDES {sections: []}]->(h)")
 
     moves = [

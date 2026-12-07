@@ -103,12 +103,12 @@ defmodule RecsService.WriterTest do
     assert {:malformed, [_ | _]} = Writer.apply_change(w, [])
   end
 
-  test "a record's parts are written with it, under their kind", %{writer: w, conn: c} do
+  test "a record's sections are written with it, under their kind", %{writer: w, conn: c} do
     {:ok, _} =
       propose(
         w,
         draft("UW", "?uw", %{
-          "parts" => [
+          "sections" => [
             %{"kind" => "Step", "key" => "1", "text" => "Record keeper names the term"},
             %{"kind" => "Extension", "key" => "2a", "text" => "The spelling is taken"}
           ]
@@ -116,13 +116,13 @@ defmodule RecsService.WriterTest do
       )
 
     assert [
-             %{"key" => "1", "l" => ["Part", "Step"]},
-             %{"key" => "2a", "l" => ["Extension", "Part"]}
+             %{"key" => "1", "l" => ["Section", "Step"]},
+             %{"key" => "2a", "l" => ["Extension", "Section"]}
            ] =
              rows!(
                c,
                """
-               MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part)
+               MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section)
                WITH p, labels(p) AS l UNWIND l AS x WITH p, x ORDER BY x
                RETURN p.key AS key, collect(x) AS l ORDER BY key
                """,
@@ -131,7 +131,7 @@ defmodule RecsService.WriterTest do
   end
 
   test "an interest is linked to a stakeholder shared across records", %{writer: w, conn: c} do
-    parts = fn text ->
+    sections = fn text ->
       [
         %{
           "kind" => "Interest",
@@ -144,8 +144,8 @@ defmodule RecsService.WriterTest do
 
     {:ok, _} =
       propose(w, [
-        draft("UC", "?a", %{"parts" => parts.("wants one spelling")}),
-        draft("UC", "?b", %{"parts" => parts.("wants nothing lost")})
+        draft("UC", "?a", %{"sections" => sections.("wants one spelling")}),
+        draft("UC", "?b", %{"sections" => sections.("wants nothing lost")})
       ])
 
     assert [%{"n" => 1, "interests" => 2}] =
@@ -155,7 +155,7 @@ defmodule RecsService.WriterTest do
              """)
   end
 
-  test "a citation names the sections it cites, from the part that cites them", %{
+  test "a citation names the sections it cites, from the section that cites them", %{
     writer: w,
     conn: c
   } do
@@ -163,7 +163,7 @@ defmodule RecsService.WriterTest do
       standing!(
         w,
         draft("BR", "?br", %{
-          "parts" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
+          "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
         })
       )
 
@@ -171,14 +171,14 @@ defmodule RecsService.WriterTest do
       propose(
         w,
         draft("UC", "?uc", %{
-          "parts" => [%{"kind" => "Step", "key" => "3", "text" => "Agent checks"}],
+          "sections" => [%{"kind" => "Step", "key" => "3", "text" => "Agent checks"}],
           "cites" => [%{"to" => "BR-1", "from" => "3", "sections" => ["1"]}]
         })
       )
 
     assert [%{"key" => "3", "sections" => ["1"]}] =
              rows!(c, """
-             MATCH (:Record {id: 'UC-1'})-[:HAS_PART]->(p:Step)-[e:CITES]->(:Record {id: 'BR-1'})
+             MATCH (:Record {id: 'UC-1'})-[:HAS_SECTION]->(p:Step)-[e:CITES]->(:Record {id: 'BR-1'})
              RETURN p.key AS key, e.sections AS sections
              """)
   end
@@ -191,6 +191,7 @@ defmodule RecsService.WriterTest do
       propose(
         w,
         draft("UC", "?new", %{
+          "text" => "Ola [[UC-1][renames]] the [[UL-1][term]]; see [[DD-1]].",
           "cites" => [
             %{"to" => "UL-1", "rel" => "USES"},
             %{"to" => "UC-1", "rel" => "CALLS"},

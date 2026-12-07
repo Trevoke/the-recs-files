@@ -17,9 +17,9 @@ defmodule RecsService.Migration do
   def repoint(list, numbers) when is_list(list), do: Enum.map(list, &repoint(&1, numbers))
   def repoint(other, _numbers), do: other
 
-  # ADR-86 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # IO-32: A block is read whole, from its begin line to its end line
+  # ADR-114 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-72: A block is read whole, from its begin line to its end line
   @kinds RecsService.Change.kinds()
   @id "(?:#{Enum.join(@kinds, "|")})-\\d{8}-[0-9a-z]{4}"
   @token "§[^\\s,:`\\]]+"
@@ -36,7 +36,7 @@ defmodule RecsService.Migration do
             )
   @named Regex.compile!("(#{@id})(#{@sections})", "u")
 
-  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   def cite_as_edges(text, edges, numbers) do
     blocks = RecsService.EdgeMoves.blocks(text)
 
@@ -81,9 +81,9 @@ defmodule RecsService.Migration do
     "[[" <> number <> " §" <> kept <> "]]"
   end
 
-  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
-  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # DD-35 §v6, §v7: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # ADR-111 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # DD-43 §v6, §v7: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   def plan(rows, grouping, titles, placed, edits \\ [], resolutions \\ [], moves \\ []) do
     numbers = numbers(rows.records)
     by_record = Enum.group_by(rows.statuses, & &1["id"])
@@ -135,7 +135,7 @@ defmodule RecsService.Migration do
       |> Enum.reduce({%{}, [], MapSet.new()}, fn {m, i}, {held, problems, seen} ->
         named = m["from"]["to"]
         successor = m["to"]["to"]
-        key = {m["record"], m["rel"], m["part"], named, Enum.sort(m["from"]["sections"])}
+        key = {m["record"], m["rel"], m["section"], named, Enum.sort(m["from"]["sections"])}
         proposal = Enum.find(proposals, &(numbers[successor] in &1.records))
 
         problem =
@@ -153,7 +153,7 @@ defmodule RecsService.Migration do
           move = %{
             "record" => numbers[m["record"]],
             "rel" => m["rel"],
-            "from" => m["part"],
+            "from" => m["section"],
             "to" => numbers[named],
             "edge_sections" => m["from"]["sections"],
             "successor" => numbers[successor],
@@ -167,7 +167,7 @@ defmodule RecsService.Migration do
     {Enum.map(proposals, &Map.put(&1, :moves, Map.get(held, &1.id, []))), problems}
   end
 
-  # ADR-83 §Decision, §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Decision, §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   def edit_list(edits, rows, numbers) do
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
     successors = Enum.group_by(Map.get(rows, :supersedes, []), & &1["old"], & &1["new"])
@@ -213,7 +213,7 @@ defmodule RecsService.Migration do
     |> Map.update("text", [], fn ts -> Enum.map(ts, &Map.take(&1, ["old", "new"])) end)
   end
 
-  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp numbers(records) do
     records
     |> Enum.group_by(& &1["kind"])
@@ -242,7 +242,7 @@ defmodule RecsService.Migration do
     |> then(fn {gs, ps} -> {gs, Enum.sort_by(ps, & &1.at)} end)
   end
 
-  # ADR-87 §Decision: Each term and each bounded context is a record of its own
+  # ADR-115 §Decision: Each term and each bounded context is a record of its own
   defp links(rows, grouping, placed, numbers, latest) do
     linked = MapSet.new(rows.belongs, & &1["term"])
     bc_by_title = for r <- rows.records, r["kind"] == "BC", latest[r["id"]] == "Accepted", into: %{}, do: {r["title"], r["id"]}
@@ -266,7 +266,7 @@ defmodule RecsService.Migration do
   @edge_types ~w(CITES USES CALLS IMPORTS BELONGS_TO)
   @left_as_they_are ~w(F UW)
 
-  # BR-27: A record has edges only to its own category and the categories its category points to
+  # BR-66: A record has edges only to its own category and the categories its category points to
   @points_to %{
     "UC" => ~w(UI BR PERF IO DD ADR UL),
     "UI" => ~w(SG IO DD ADR UL),
@@ -282,8 +282,8 @@ defmodule RecsService.Migration do
 
   def points_to, do: @points_to
 
-  # ADR-81 §Decision, §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # BR-58 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
+  # ADR-110 §Decision, §Consequences: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # BR-80 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
   def unedged(places, rows, numbers) do
     old = Map.new(numbers, fn {o, n} -> {n, o} end)
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
@@ -347,7 +347,7 @@ defmodule RecsService.Migration do
     }
   end
 
-  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp prepare(tx, plan) do
     [%{"n" => n}] = Relate.query!(tx, "MATCH (x) WHERE x:Proposal OR x:Sequence RETURN count(x) AS n")
     if n > 0, do: Relate.rollback(tx, :already_migrated)
@@ -363,16 +363,16 @@ defmodule RecsService.Migration do
     e |> Map.update!("record", &old[&1]) |> Map.update("to", nil, &(&1 && old[&1]))
   end
 
-  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp renumber_records(tx, numbers) do
     pairs = Enum.map(numbers, fn {old, new} -> %{"old" => old, "new" => new} end)
     Relate.query!(tx, "UNWIND $pairs AS x MATCH (r:Record {id: x.old}) SET r.id = x.new, r.former_id = x.old", %{pairs: pairs})
     repoint_records(tx, numbers)
-    repoint_parts(tx, numbers)
+    repoint_sections(tx, numbers)
     repoint_reasons(tx, numbers)
   end
 
-  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   def draft_unedged(conn, plan) do
     Relate.transaction(conn, fn tx ->
       prepare(tx, plan)
@@ -385,7 +385,7 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   def run(conn, plan) do
     Relate.transaction(conn, fn tx ->
       clock = prepare(tx, plan)
@@ -451,8 +451,8 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # ADR-66 §Decision: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-96 §Decision: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   defp make_moves(tx, proposals) do
     held = for %{moves: [_ | _]} = p <- proposals, do: p
 
@@ -489,7 +489,7 @@ defmodule RecsService.Migration do
       Relate.query!(
         tx,
         """
-        MATCH (a:Record)-[:HAS_PART*0..1]->()-[e]->(b:Record)
+        MATCH (a:Record)-[:HAS_SECTION*0..1]->()-[e]->(b:Record)
         WHERE type(e) IN $types
         RETURN a.id AS id, collect(DISTINCT b.id) AS edges
         """,
@@ -498,7 +498,7 @@ defmodule RecsService.Migration do
       |> Map.new(&{&1["id"], &1["edges"]})
 
     records = Relate.query!(tx, "MATCH (r:Record) RETURN r.id AS id, properties(r) AS props ORDER BY id")
-    parts = Relate.query!(tx, "MATCH (r:Record)-[:HAS_PART]->(p:Part) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text ORDER BY id, ord")
+    sections = Relate.query!(tx, "MATCH (r:Record)-[:HAS_SECTION]->(p:Section) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text ORDER BY id, ord")
 
     text_changes =
       for %{"id" => id, "props" => props} <- records,
@@ -508,10 +508,10 @@ defmodule RecsService.Migration do
         %{id: id, where: {:record, field}, value: value, key: record_key(field)}
       end
 
-    part_changes = for %{"id" => id, "text" => text} = part <- parts, is_binary(text), do: %{id: id, where: {:part, part}, value: text, key: "part:" <> to_string(part["key"])}
+    section_changes = for %{"id" => id, "text" => text} = section <- sections, is_binary(text), do: %{id: id, where: {:section, section}, value: text, key: "section:" <> to_string(section["key"])}
 
-    texts = Enum.with_index(text_changes ++ part_changes, fn t, i -> Map.put(t, :ix, i) end)
-    %{edges: edges, parts: Enum.group_by(parts, & &1["id"]), texts: texts}
+    texts = Enum.with_index(text_changes ++ section_changes, fn t, i -> Map.put(t, :ix, i) end)
+    %{edges: edges, sections: Enum.group_by(sections, & &1["id"]), texts: texts}
   end
 
   defp record_key("text"), do: ""
@@ -533,9 +533,9 @@ defmodule RecsService.Migration do
     Enum.map(placed, &Map.put(&1, :via, counterpart(&1, g, index)))
   end
 
-  defp counterpart(%{where: {:part, part}} = p, g, index) do
+  defp counterpart(%{where: {:section, section}} = p, g, index) do
     with %{} = text <- Enum.find(g.texts, &(&1.id == p.held_by and &1.where == {:record, "text"})),
-         {_, at, _} <- Enum.find(part_spans(text.value, Map.get(g.parts, p.held_by, [])), fn {s, _, _} -> s["key"] == part["key"] and s["ord"] == part["ord"] end),
+         {_, at, _} <- Enum.find(section_spans(text.value, Map.get(g.sections, p.held_by, [])), fn {s, _, _} -> s["key"] == section["key"] and s["ord"] == section["ord"] end),
          offset = codepoints(binary_part(text.value, 0, at)) + p.offset,
          true <- MapSet.member?(index, {p.record, p.id, offset}) do
       offset
@@ -555,7 +555,7 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp pointed?(record, successor) do
     from = kind_of(record)
     to = kind_of(successor)
@@ -565,11 +565,11 @@ defmodule RecsService.Migration do
   defp edge_form(successor, []), do: "[[" <> successor <> "]]"
   defp edge_form(successor, sections), do: "[[" <> successor <> " §" <> Enum.join(sections, ", §") <> "]]"
 
-  defp part_spans(text, parts) do
+  defp section_spans(text, sections) do
     {spans, _} =
-      Enum.map_reduce(parts, 0, fn part, from ->
-        case is_binary(part["text"]) and part["text"] != "" and :binary.match(text, part["text"], scope: {from, byte_size(text) - from}) do
-          {at, len} -> {{part, at, at + len}, at + len}
+      Enum.map_reduce(sections, 0, fn section, from ->
+        case is_binary(section["text"]) and section["text"] != "" and :binary.match(text, section["text"], scope: {from, byte_size(text) - from}) do
+          {at, len} -> {{section, at, at + len}, at + len}
           _ -> {nil, from}
         end
       end)
@@ -577,21 +577,21 @@ defmodule RecsService.Migration do
     Enum.reject(spans, &is_nil/1)
   end
 
-  defp holder(%{where: {:part, part}}, _offset, _parts), do: part
+  defp holder(%{where: {:section, section}}, _offset, _sections), do: section
 
-  defp holder(%{where: {:record, "text"}, value: value, id: id}, offset, parts) do
+  defp holder(%{where: {:record, "text"}, value: value, id: id}, offset, sections) do
     at = byte_offset(value, offset)
 
-    case Enum.find(part_spans(value, Map.get(parts, id, [])), fn {_part, a, b} -> at >= a and at < b end) do
-      {part, _, _} -> part
+    case Enum.find(section_spans(value, Map.get(sections, id, [])), fn {_section, a, b} -> at >= a and at < b end) do
+      {section, _, _} -> section
       nil -> nil
     end
   end
 
-  defp holder(_text, _offset, _parts), do: nil
+  defp holder(_text, _offset, _sections), do: nil
 
-  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
-  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-111 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   defp cite_records(tx, plan) do
     g = gather(tx)
     placed = places(g, plan)
@@ -642,7 +642,7 @@ defmodule RecsService.Migration do
         made =
           for p <- mine do
             r = resolution_of.(p)
-            {t.id, holder(t, p.offset, g.parts), old[r["successor"]], r["sections"]}
+            {t.id, holder(t, p.offset, g.sections), old[r["successor"]], r["sections"]}
           end
 
         {writes, cited + n, edges ++ made}
@@ -652,11 +652,11 @@ defmodule RecsService.Migration do
       Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.`#{field}` = $v", %{id: id, v: new})
     end
 
-    for {%{id: id, where: {:part, part}}, new} <- writes do
+    for {%{id: id, where: {:section, section}}, new} <- writes do
       Relate.query!(
         tx,
-        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
-        %{id: id, kind: part["kind"], key: part["key"], ord: part["ord"], text: new}
+        "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
+        %{id: id, kind: section["kind"], key: section["key"], ord: section["ord"], text: new}
       )
     end
 
@@ -668,13 +668,13 @@ defmodule RecsService.Migration do
     {cited, left, %{unedged_edges: written, unedged_text: Map.get(outcomes, :text, 0), unedged_left: Map.get(outcomes, :left, 0)}}
   end
 
-  defp write_cites(tx, {record, part, successor, sections}) do
+  defp write_cites(tx, {record, from, successor, sections}) do
     params = %{record: record, to: successor, sections: sections}
 
     {source, params} =
-      case part do
+      case from do
         nil -> {"(s:Record {id: $record})", params}
-        part -> {"(:Record {id: $record})-[:HAS_PART]->(s:Part {kind: $kind, key: $key, order: $ord})", Map.merge(params, %{kind: part["kind"], key: part["key"], ord: part["ord"]})}
+        from -> {"(:Record {id: $record})-[:HAS_SECTION]->(s:Section {kind: $kind, key: $key, order: $ord})", Map.merge(params, %{kind: from["kind"], key: from["key"], ord: from["ord"]})}
       end
 
     case Relate.query!(tx, "MATCH #{source}, (t:Record {id: $to}) RETURN count(t) AS n", params) do
@@ -712,19 +712,19 @@ defmodule RecsService.Migration do
     if changes != [], do: Relate.query!(tx, "UNWIND $cs AS c MATCH (r:Record {id: c.id}) SET r += c.changed", %{cs: changes})
   end
 
-  defp repoint_parts(tx, numbers) do
+  defp repoint_sections(tx, numbers) do
     changes =
-      for %{"text" => text} = part <-
-            Relate.query!(tx, "MATCH (r:Record)-[:HAS_PART]->(p:Part) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text"),
+      for %{"text" => text} = section <-
+            Relate.query!(tx, "MATCH (r:Record)-[:HAS_SECTION]->(p:Section) RETURN r.id AS id, p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text"),
           new = repoint(text, numbers),
           new != text,
-          do: Map.put(part, "text", new)
+          do: Map.put(section, "text", new)
 
     if changes != [],
       do:
         Relate.query!(
           tx,
-          "UNWIND $cs AS c MATCH (:Record {id: c.id})-[:HAS_PART]->(p:Part {kind: c.kind, key: c.key, order: c.ord}) SET p.text = c.text",
+          "UNWIND $cs AS c MATCH (:Record {id: c.id})-[:HAS_SECTION]->(p:Section {kind: c.kind, key: c.key, order: c.ord}) SET p.text = c.text",
           %{cs: changes}
         )
   end
@@ -746,7 +746,7 @@ defmodule RecsService.Migration do
         )
   end
 
-  # ADR-83 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Decision: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp apply_edits(tx, edits) do
     Enum.each(edits, fn e ->
       case apply_edit(tx, e) do
@@ -756,8 +756,8 @@ defmodule RecsService.Migration do
     end)
   end
 
-  @source "(r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e]->(:Record {id: $to})"
-  @source_where "type(e) = $rel AND coalesce(e.sections, []) = $sections AND ((src:Part AND src.key = $from) OR (src = r AND $from IS NULL))"
+  @source "(r:Record {id: $record})-[:HAS_SECTION*0..1]->(src)-[e]->(:Record {id: $to})"
+  @source_where "type(e) = $rel AND coalesce(e.sections, []) = $sections AND ((src:Section AND src.key = $from) OR (src = r AND $from IS NULL))"
 
   defp apply_edit(tx, %{"action" => "drop"} = e) do
     params = Map.take(e, ["record", "to", "rel", "sections", "from"])
@@ -779,7 +779,7 @@ defmodule RecsService.Migration do
       if e["from"] do
         Relate.query!(
           tx,
-          "MATCH (:Record {id: $record})-[:HAS_PART]->(p:Part {key: $from}), (t:Record {id: $to}) CREATE (p)-[x:#{rel} {sections: $sections}]->(t) RETURN count(x) AS n",
+          "MATCH (:Record {id: $record})-[:HAS_SECTION]->(p:Section {key: $from}), (t:Record {id: $to}) CREATE (p)-[x:#{rel} {sections: $sections}]->(t) RETURN count(x) AS n",
           params
         )
       else
@@ -792,7 +792,7 @@ defmodule RecsService.Migration do
 
     case rows do
       [%{"n" => n}] when n > 0 -> apply_text(tx, e)
-      _ -> {:error, :part_not_found}
+      _ -> {:error, :section_not_found}
     end
   end
 
@@ -811,11 +811,11 @@ defmodule RecsService.Migration do
 
   defp apply_text(tx, %{"text" => texts, "record" => record}) when texts != [] do
     [%{"text" => text}] = Relate.query!(tx, "MATCH (r:Record {id: $id}) RETURN r.text AS text", %{id: record})
-    parts = Relate.query!(tx, "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) RETURN p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text", %{id: record})
+    sections = Relate.query!(tx, "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section) RETURN p.kind AS kind, p.key AS key, p.order AS ord, p.text AS text", %{id: record})
 
-    Enum.reduce_while(texts, {text, parts}, fn %{"old" => old, "new" => new}, {text, parts} ->
+    Enum.reduce_while(texts, {text, sections}, fn %{"old" => old, "new" => new}, {text, sections} ->
       if length(String.split(text, old)) - 1 == 1 do
-        {:cont, {String.replace(text, old, new), Enum.map(parts, &Map.update!(&1, "text", fn t -> String.replace(t, old, new) end))}}
+        {:cont, {String.replace(text, old, new), Enum.map(sections, &Map.update!(&1, "text", fn t -> String.replace(t, old, new) end))}}
       else
         {:halt, :text_not_found_once}
       end
@@ -824,14 +824,14 @@ defmodule RecsService.Migration do
       :text_not_found_once ->
         {:error, :text_not_found_once}
 
-      {text, parts} ->
+      {text, sections} ->
         Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.text = $text", %{id: record, text: text})
 
-        Enum.each(parts, fn part ->
+        Enum.each(sections, fn section ->
           Relate.query!(
             tx,
-            "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
-            %{id: record, kind: part["kind"], key: part["key"], ord: part["ord"], text: part["text"]}
+            "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section {kind: $kind, key: $key, order: $ord}) SET p.text = $text",
+            %{id: record, kind: section["kind"], key: section["key"], ord: section["ord"], text: section["text"]}
           )
         end)
 
@@ -852,7 +852,7 @@ defmodule RecsService.Migration do
     Relate.query!(
       tx,
       """
-      MATCH (a:Record)-[:HAS_PART*0..1]->()-[e]->(b:Record)
+      MATCH (a:Record)-[:HAS_SECTION*0..1]->()-[e]->(b:Record)
       WHERE type(e) IN $types
       RETURN DISTINCT a.id AS a, a.kind AS a_kind, b.id AS b, b.kind AS b_kind, type(e) AS rel
       """,
@@ -863,7 +863,7 @@ defmodule RecsService.Migration do
 
   defp breaking?(e), do: e["a_kind"] != e["b_kind"] and e["b_kind"] not in Map.get(@points_to, e["a_kind"], [])
 
-  # BR-28: No chain of edges leads back to the record it starts from
+  # BR-67: No chain of edges leads back to the record it starts from
   defp loops(edges, standing) do
     graph = :digraph.new()
 
@@ -880,7 +880,7 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
   defp problems_after(tx, plan, clock) do
     standing = standing_ids(tx)
     edges = standing_edges(tx, standing)
@@ -905,7 +905,7 @@ defmodule RecsService.Migration do
 
     old_left =
       for %{"id" => id, "texts" => texts} <-
-            Relate.query!(tx, "MATCH (r:Record) OPTIONAL MATCH (r)-[:HAS_PART]->(p:Part) WITH r, collect(p.text) AS ptexts RETURN r.id AS id, [r.text] + ptexts AS texts"),
+            Relate.query!(tx, "MATCH (r:Record) OPTIONAL MATCH (r)-[:HAS_SECTION]->(p:Section) WITH r, collect(p.text) AS ptexts RETURN r.id AS id, [r.text] + ptexts AS texts"),
           Enum.any?(texts, fn t -> is_binary(t) and Regex.scan(@dated, t) |> Enum.any?(fn [old] -> Map.has_key?(plan.numbers, old) end) end),
           do: %{problem: :old_identifier, record: id}
 

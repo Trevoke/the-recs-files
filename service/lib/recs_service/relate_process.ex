@@ -1,6 +1,8 @@
 defmodule RecsService.RelateProcess do
-  use GenServer
+  use GenServer, shutdown: 12_000
   require Logger
+
+  alias RecsService.{Relate, Schema}
 
   def start_link(opts) do
     case Keyword.get(opts, :name, __MODULE__) do
@@ -10,6 +12,50 @@ defmodule RecsService.RelateProcess do
   end
 
   def os_pid(server), do: GenServer.call(server, :os_pid)
+
+  def with_store(store, fun) do
+    trapping = Process.flag(:trap_exit, true)
+    port = free_port()
+
+    try do
+      case start_link(bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil) do
+        {:ok, relate} -> {:ok, with_connection(relate, port, fun)}
+        {:error, {:relate_serve_did_not_start, output}} -> {:error, not_started(store, output)}
+        {:error, other} -> {:error, "relate serve did not start: #{inspect(other)}"}
+      end
+    after
+      Process.flag(:trap_exit, trapping)
+    end
+  end
+
+  defp with_connection(relate, port, fun) do
+    try do
+      %{start: {m, f, a}} = Relate.child_spec(address: "bolt://127.0.0.1:#{port}", name: nil)
+      {:ok, conn} = apply(m, f, a)
+
+      try do
+        :ok = Schema.ensure(conn)
+        fun.(conn)
+      after
+        GenServer.stop(conn)
+      end
+    after
+      GenServer.stop(relate)
+    end
+  end
+
+  defp not_started(store, output) do
+    if output =~ ~r/storage locked/i,
+      do: "#{store}: storage locked; a running service holds it, stop it first",
+      else: "relate serve did not start: #{output}"
+  end
+
+  defp free_port do
+    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
+    {:ok, port} = :inet.port(socket)
+    :gen_tcp.close(socket)
+    port
+  end
 
   @impl true
   def init(opts) do
@@ -30,11 +76,15 @@ defmodule RecsService.RelateProcess do
       ])
 
     {:os_pid, os_pid} = Port.info(os_port, :os_pid)
-    state = %{port: os_port, os_pid: os_pid, tcp: port, output: ""}
+    state = %{port: os_port, os_pid: os_pid, output: ""}
 
-    case await_listening(state, 100) do
-      {:ok, state} -> {:ok, state}
-      {:error, state} -> {:stop, {:relate_serve_did_not_start, state.output}}
+    case await_listening(state, Keyword.get(opts, :tries, 100)) do
+      {:ok, state} ->
+        {:ok, state}
+
+      {:error, state} ->
+        stop_os_process(state)
+        {:stop, {:relate_serve_did_not_start, state.output}}
     end
   end
 
@@ -46,17 +96,15 @@ defmodule RecsService.RelateProcess do
         await_listening(%{state | output: state.output <> data}, tries)
 
       {port, {:exit_status, _}} when port == state.port ->
-        {:error, state}
+        {:error, %{state | port: nil}}
     after
       0 ->
-        case :gen_tcp.connect(~c"127.0.0.1", state.tcp, [:binary, active: false], 100) do
-          {:ok, socket} ->
-            :gen_tcp.close(socket)
-            {:ok, state}
-
-          {:error, _} ->
-            Process.sleep(50)
-            await_listening(state, tries - 1)
+        # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: A connection to the Bolt port is no sign that the store is open
+        if state.output =~ "serve: Bolt listening on" do
+          {:ok, state}
+        else
+          Process.sleep(50)
+          await_listening(state, tries - 1)
         end
     end
   end
@@ -77,8 +125,28 @@ defmodule RecsService.RelateProcess do
   def handle_info(_, state), do: {:noreply, state}
 
   @impl true
-  def terminate(_reason, %{os_pid: os_pid}) do
-    System.cmd("kill", ["-TERM", Integer.to_string(os_pid)], stderr_to_stdout: true)
+  def terminate(_reason, state) do
+    stop_os_process(state)
     :ok
+  end
+
+  defp stop_os_process(%{port: nil}), do: :ok
+
+  defp stop_os_process(%{port: port, os_pid: os_pid}) do
+    # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: The store lock outlives SIGTERM by the time the process takes to exit
+    System.cmd("kill", ["-TERM", Integer.to_string(os_pid)], stderr_to_stdout: true)
+
+    receive do
+      {^port, {:exit_status, _}} -> :ok
+    after
+      5_000 ->
+        System.cmd("kill", ["-KILL", Integer.to_string(os_pid)], stderr_to_stdout: true)
+
+        receive do
+          {^port, {:exit_status, _}} -> :ok
+        after
+          5_000 -> :ok
+        end
+    end
   end
 end

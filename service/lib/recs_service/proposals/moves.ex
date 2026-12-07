@@ -14,7 +14,7 @@ defmodule RecsService.Proposals.Moves do
 
   def bind(moves, ids), do: Enum.map(moves, &Map.update!(&1, "successor", fn s -> Map.get(ids, s, s) end))
 
-  # IO-61: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   def revise(tx, id, moves, remove) do
     unmoved = drop(tx, id, Enum.uniq(Enum.map(moves, & &1["record"]) ++ remove))
     hold(tx, id, moves, next_order(tx, id))
@@ -22,8 +22,8 @@ defmodule RecsService.Proposals.Moves do
     unmoved
   end
 
-  # DD-34: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
-  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # DD-42: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   def check(_tx, [], _withdrawn, _place), do: :ok
 
   def check(tx, moves, withdrawn, {label, offset}) do
@@ -56,9 +56,9 @@ defmodule RecsService.Proposals.Moves do
     tx
     |> Relate.query!(
       """
-      MATCH (r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e]->(:Record {id: $to})
+      MATCH (r:Record {id: $record})-[:HAS_SECTION*0..1]->(src)-[e]->(:Record {id: $to})
       WHERE type(e) = $rel
-        AND ((src = r AND $from IS NULL) OR (src:Part AND src.key = $from))
+        AND ((src = r AND $from IS NULL) OR (src:Section AND src.key = $from))
         AND all(s IN $sections WHERE s IN coalesce(e.sections, []))
         AND all(s IN coalesce(e.sections, []) WHERE s IN $sections)
       RETURN e LIMIT 1
@@ -93,7 +93,7 @@ defmodule RecsService.Proposals.Moves do
     n
   end
 
-  # DD-35 §v6: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # DD-43 §v6: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
   defp check_held(tx, id, sent) do
     case held(tx, id) do
       [] ->
@@ -172,8 +172,8 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.any?()
   end
 
-  # ADR-81 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # ADR-66 §Decision: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # ADR-96 §Decision: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   def agree(tx, id, version) do
     tx
     |> Relate.query!(
@@ -210,8 +210,8 @@ defmodule RecsService.Proposals.Moves do
     Relate.query!(
       tx,
       """
-      MATCH (r:Record {id: $record})-[:HAS_PART*0..1]->(src)-[e:#{move["rel"]}]->(:Record {id: $to})
-      WHERE ((src = r AND $from IS NULL) OR (src:Part AND src.key = $from))
+      MATCH (r:Record {id: $record})-[:HAS_SECTION*0..1]->(src)-[e:#{move["rel"]}]->(:Record {id: $to})
+      WHERE ((src = r AND $from IS NULL) OR (src:Section AND src.key = $from))
         AND all(s IN $edge_sections WHERE s IN coalesce(e.sections, []))
         AND all(s IN coalesce(e.sections, []) WHERE s IN $edge_sections)
       WITH src, e LIMIT 1
@@ -231,10 +231,10 @@ defmodule RecsService.Proposals.Moves do
     [%{"record" => props}] =
       Relate.query!(tx, "MATCH (r:Record {id: $id}) RETURN r {.*} AS record", %{id: move["record"]})
 
-    parts =
+    sections =
       Relate.query!(
         tx,
-        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) RETURN p.key AS key, p.text AS text, p.order AS order ORDER BY p.order",
+        "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section) RETURN p.key AS key, p.text AS text, p.order AS order ORDER BY p.order",
         %{id: move["record"]}
       )
 
@@ -242,7 +242,7 @@ defmodule RecsService.Proposals.Moves do
       tx
       |> Relate.query!(
         """
-        MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part)-[e]->(:Record {id: $to})
+        MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section)-[e]->(:Record {id: $to})
         RETURN DISTINCT p.key AS key
         """,
         %{id: move["record"], to: move["to"]}
@@ -259,7 +259,7 @@ defmodule RecsService.Proposals.Moves do
 
     fields = props |> Map.drop(@own) |> Map.filter(fn {_, v} -> is_binary(v) end)
 
-    {%{text: props["text"], parts: parts, fields: fields}, holders, whole_edge?}
+    {%{text: props["text"], sections: sections, fields: fields}, holders, whole_edge?}
   end
 
   defp write_back(tx, move, record, rewritten) do
@@ -267,10 +267,10 @@ defmodule RecsService.Proposals.Moves do
       Relate.query!(tx, "MATCH (r:Record {id: $id}) SET r.text = $text", %{id: move["record"], text: rewritten.text})
     end
 
-    for {old, new} <- Enum.zip(record.parts, rewritten.parts), new["text"] != old["text"] do
+    for {old, new} <- Enum.zip(record.sections, rewritten.sections), new["text"] != old["text"] do
       Relate.query!(
         tx,
-        "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part {order: $order}) SET p.text = $text",
+        "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section {order: $order}) SET p.text = $text",
         %{id: move["record"], order: new["order"], text: new["text"]}
       )
     end

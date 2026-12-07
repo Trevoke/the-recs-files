@@ -32,7 +32,7 @@ defmodule RecsService.EdgeMovesProposeTest do
 
   test "a move of an edge of a record that does not stand is malformed", %{writer: w} do
     _ = library!(w)
-    {:ok, _} = propose(w, draft("UC", "?lend", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
+    {:ok, _} = propose(w, draft("UC", "?lend", %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
                                                  "cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "1"}]}))
     assert {:malformed, [%{at: "change.moves[0].record"}]} =
              propose(w, renew_successor(), moves: [return_move(%{"record" => "UC-3", "edge" => %{"to" => "UC-1", "sections" => ["4"], "from" => "1"}})])
@@ -58,7 +58,7 @@ defmodule RecsService.EdgeMovesProposeTest do
 
   test "a move of an edge the whole record holds has no from", %{writer: w, conn: c} do
     _ = standing!(w, [
-      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. x\n", "parts" => [%{"kind" => "Step", "key" => "4", "text" => "x"}]}),
+      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. x\n", "sections" => [%{"kind" => "Step", "key" => "4", "text" => "x"}]}),
       draft("UC", "?return", %{"title" => "Return a book", "cites" => [%{"to" => "?renew", "sections" => ["4"]}]})
     ])
 
@@ -70,8 +70,8 @@ defmodule RecsService.EdgeMovesProposeTest do
   test "a move names the held edge's sections in any order", %{writer: w, conn: c} do
     _ = standing!(w, [
       draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "3. x\n4. y\n",
-                              "parts" => [%{"kind" => "Step", "key" => "3", "text" => "x"}, %{"kind" => "Step", "key" => "4", "text" => "y"}]}),
-      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. z\n", "parts" => [%{"kind" => "Step", "key" => "2", "text" => "z"}],
+                              "sections" => [%{"kind" => "Step", "key" => "3", "text" => "x"}, %{"kind" => "Step", "key" => "4", "text" => "y"}]}),
+      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. z\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => "z"}],
                                "cites" => [%{"to" => "?renew", "sections" => ["3", "4"], "from" => "2"}]})
     ])
 
@@ -82,10 +82,10 @@ defmodule RecsService.EdgeMovesProposeTest do
 
   test "two moves in one proposal are held in order", %{writer: w, conn: c} do
     _ = standing!(w, [
-      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. x\n", "parts" => [%{"kind" => "Step", "key" => "4", "text" => "x"}]}),
-      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. z\n", "parts" => [%{"kind" => "Step", "key" => "2", "text" => "z"}],
+      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. x\n", "sections" => [%{"kind" => "Step", "key" => "4", "text" => "x"}]}),
+      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. z\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => "z"}],
                                "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "2"}]}),
-      draft("UC", "?lend", %{"title" => "Lend a book", "text" => "1. z\n", "parts" => [%{"kind" => "Step", "key" => "1", "text" => "z"}],
+      draft("UC", "?lend", %{"title" => "Lend a book", "text" => "1. z\n", "sections" => [%{"kind" => "Step", "key" => "1", "text" => "z"}],
                              "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "1"}]})
     ])
 

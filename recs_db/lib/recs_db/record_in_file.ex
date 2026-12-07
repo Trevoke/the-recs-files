@@ -1,4 +1,4 @@
-# IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
+# IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
 defmodule RecsDb.RecordInFile do
   alias RecsDb.RecordText
 
@@ -9,7 +9,7 @@ defmodule RecsDb.RecordInFile do
   def handle?(name), do: name =~ @handle
   def identifier?(name), do: name =~ @identifier
 
-  # IO-32: A block is read whole, from its begin line to its end line
+  # IO-72: A block is read whole, from its begin line to its end line
   def split(lines, path) do
     case RecordText.block_spans(lines) do
       {:unclosed, i} ->
@@ -55,7 +55,7 @@ defmodule RecsDb.RecordInFile do
 
     with {:ok, kind} <- earliest(fault, kind(edges, at)),
          {:ok, cites, supersedes} <- cites(edges),
-         {:ok, fields, parts} <- form(kind, text_lines, cites, at) do
+         {:ok, fields, sections} <- form(kind, text_lines, cites, at) do
       named = if handle?(name), do: %{"handle" => name}, else: %{"id" => name}
 
       {:ok,
@@ -64,7 +64,7 @@ defmodule RecsDb.RecordInFile do
          "title" => title,
          "text" => text(text_lines),
          "fields" => fields,
-         "parts" => parts,
+         "sections" => sections,
          "cites" => cites,
          "supersedes" => supersedes,
          :name => name,
@@ -83,7 +83,7 @@ defmodule RecsDb.RecordInFile do
     Map.merge(handle, %{line: at + 1, edges: edges, text_lines: text_lines})
   end
 
-  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   def payload(record), do: Map.reject(record, fn {k, _} -> is_atom(k) end)
 
   def citation(value) do
@@ -114,10 +114,10 @@ defmodule RecsDb.RecordInFile do
 
   @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
 
-  # IO-70: A record in a file is a heading of its handle or identifier and its title, its kind and edges, and its text
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # IO-13: A record is named in a file by its handle or its identifier
-  # IO-32: A block is read whole, from its begin line to its end line
+  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-71: A record is named in a file by its handle or its identifier
+  # IO-72: A block is read whole, from its begin line to its end line
   def check_handles(records, path) do
     case handle_fault(records) do
       nil -> :ok
@@ -253,8 +253,8 @@ defmodule RecsDb.RecordInFile do
 
   defp form(kind, text_lines, cites, at) do
     case RecordText.form(kind, Enum.map(text_lines, &elem(&1, 0)), cites) do
-      {:ok, fields, parts} ->
-        {:ok, fields, parts}
+      {:ok, fields, sections} ->
+        {:ok, fields, sections}
 
       {:error, i, message} ->
         line =

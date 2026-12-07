@@ -25,7 +25,7 @@ defmodule RecsService.RecordWrites do
   def replace(tx, record, stamp) do
     Relate.query!(
       tx,
-      "MATCH (:Record {id: $id})-[:HAS_PART]->(p:Part) DETACH DELETE p",
+      "MATCH (:Record {id: $id})-[:HAS_SECTION]->(p:Section) DETACH DELETE p",
       %{id: record["id"]}
     )
 
@@ -60,33 +60,33 @@ defmodule RecsService.RecordWrites do
   end
 
   def fill(tx, record, stamp) do
-    record["parts"]
+    record["sections"]
     |> Enum.group_by(& &1["kind"])
-    |> Enum.each(fn {kind, parts} ->
+    |> Enum.each(fn {kind, sections} ->
       Relate.query!(
         tx,
         """
         MATCH (r:Record {id: $id}) WHERE r.recorded_at = datetime($t)
-        UNWIND $parts AS p
-        CREATE (r)-[:HAS_PART]->(:Part:#{kind} {kind: p.kind, key: p.key, text: p.text, order: p.order})
+        UNWIND $sections AS p
+        CREATE (r)-[:HAS_SECTION]->(:Section:#{kind} {kind: p.kind, key: p.key, text: p.text, order: p.order})
         """,
-        %{id: record["id"], t: stamp, parts: parts}
+        %{id: record["id"], t: stamp, sections: sections}
       )
     end)
 
-    interests = Enum.filter(record["parts"], &(&1["stakeholder"] != nil))
+    interests = Enum.filter(record["sections"], &(&1["stakeholder"] != nil))
 
     if interests != [] do
       Relate.query!(
         tx,
         """
         MATCH (r:Record {id: $id}) WHERE r.recorded_at = datetime($t)
-        UNWIND $parts AS p
-        MATCH (r)-[:HAS_PART]->(i:Part {key: p.key, kind: p.kind})
+        UNWIND $sections AS p
+        MATCH (r)-[:HAS_SECTION]->(i:Section {key: p.key, kind: p.kind})
         MERGE (s:Stakeholder {name: p.stakeholder})
         CREATE (i)-[:HELD_BY]->(s)
         """,
-        %{id: record["id"], t: stamp, parts: interests}
+        %{id: record["id"], t: stamp, sections: interests}
       )
     end
 
@@ -114,8 +114,8 @@ defmodule RecsService.RecordWrites do
         UNWIND $cites AS c
         MATCH (r:Record {id: c.from})
         MATCH (t:Record {id: c.to})
-        OPTIONAL MATCH (r)-[:HAS_PART]->(fp:Part {key: c.part})
-        WITH r, t, c, CASE WHEN c.part IS NULL THEN r ELSE fp END AS source
+        OPTIONAL MATCH (r)-[:HAS_SECTION]->(fp:Section {key: c.section})
+        WITH r, t, c, CASE WHEN c.section IS NULL THEN r ELSE fp END AS source
         WHERE source IS NOT NULL
         CREATE (source)-[:#{rel} {sections: c.sections}]->(t)
         """,

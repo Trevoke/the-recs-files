@@ -27,7 +27,7 @@ defmodule RecsDb.RecordTextTest do
       2a1. The agent says so; the use case fails.
   """
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a use case's fields are the bodies of their sections" do
     assert {:ok, fields, _} = form("UC", @uc)
 
@@ -39,11 +39,11 @@ defmodule RecsDb.RecordTextTest do
            }
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
-  test "a use case's steps and extensions are its parts, an extension's text without its final colon" do
-    assert {:ok, _, parts} = form("UC", @uc)
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
+  test "a use case's steps and extensions are its sections, an extension's text without its final colon" do
+    assert {:ok, _, sections} = form("UC", @uc)
 
-    assert parts == [
+    assert sections == [
              %{
                "kind" => "Step",
                "key" => "1",
@@ -63,7 +63,7 @@ defmodule RecsDb.RecordTextTest do
            ]
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "an interest gives its key, its stakeholder and its text; a variation its key after var" do
     text =
       "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
@@ -81,7 +81,7 @@ defmodule RecsDb.RecordTextTest do
     assert variation == %{"kind" => "Variation", "key" => "var 1a", "text" => "Over HTTP."}
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a field's lines are joined by a space, its backquotes taken out" do
     text =
       "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nL\n** Main success scenario\n1. x\n"
@@ -89,21 +89,21 @@ defmodule RecsDb.RecordTextTest do
     assert {:ok, %{"actor" => "Record keeper", "scope" => "The recs files"}, _} = form("UC", text)
   end
 
-  # IO-32: A block is read whole, from its begin line to its end line
-  test "no line of a block is read as a part" do
+  # IO-72: A block is read whole, from its begin line to its end line
+  test "no line of a block is read as a section" do
     text =
       "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
 
     assert {:ok, _, [%{"key" => "1"}]} = form("UC", text)
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a use case with no Primary actor, Scope, Level or Main success scenario is refused" do
     assert {:error, 0, "this use case has no Level"} =
              form("UC", "** Primary actor\nA\n** Scope\nS\n** Main success scenario\n1. x\n")
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a section of a name a use case does not have is refused at its heading" do
     assert {:error, 6, "Notes is no section of a use case"} =
              form(
@@ -112,7 +112,7 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a section written twice is refused at the second" do
     assert {:error, 4, "Scope is written twice"} =
              form(
@@ -121,7 +121,7 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a line of the main success scenario that is no step is refused at its line" do
     assert {:error, 7, "this line is none of the lines its section holds"} =
              form(
@@ -130,7 +130,7 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a line before the first section is refused" do
     assert {:error, 0, "this line is in no section"} =
              form(
@@ -141,7 +141,7 @@ defmodule RecsDb.RecordTextTest do
 
   @head "** Primary actor\nA\n** Scope\nS\n** Level\nL\n"
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "the precondition, the minimal guarantee and the success guarantee are fields" do
     text =
       @head <>
@@ -156,13 +156,13 @@ defmodule RecsDb.RecordTextTest do
            }
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a line of Extensions that is no step or extension is refused at its line" do
     assert {:error, 9, "this line is none of the lines its section holds"} =
              form("UC", @head <> "** Main success scenario\n1. x\n** Extensions\nIt fails.\n")
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a line of Stakeholders and interests that is no interest is refused at its line" do
     assert {:error, 7, "this line is none of the lines its section holds"} =
              form(
@@ -172,7 +172,7 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
-  # IO-53: A use case's text gives its fields and parts by its section headings and the keys of its lines
+  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
   test "a line of Technology and data variations that is no variation is refused at its line" do
     assert {:error, 9, "this line is none of the lines its section holds"} =
              form(
@@ -184,21 +184,21 @@ defmodule RecsDb.RecordTextTest do
 
   @br "Rule: Each term belongs to exactly one bounded context.\n\n1. The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\"\n"
 
-  # IO-50: A business rule's text opens with its rule and numbers its examples
-  test "a business rule's examples are its parts, from The one where to their last line" do
+  # IO-74: A business rule's text opens with its rule and numbers its examples
+  test "a business rule's examples are its sections, from The one where to their last line" do
     assert {:ok, %{}, [%{"kind" => "Example", "key" => "1", "text" => text}]} = form("BR", @br)
 
     assert text ==
              "The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\""
   end
 
-  # IO-50: A business rule's text opens with its rule and numbers its examples
+  # IO-74: A business rule's text opens with its rule and numbers its examples
   test "a business rule whose text does not open with Rule is refused at its first line" do
     assert {:error, 0, "a business rule's text opens with \"Rule: \""} =
              form("BR", "Each term belongs.\n")
   end
 
-  # IO-50: A business rule's text opens with its rule and numbers its examples
+  # IO-74: A business rule's text opens with its rule and numbers its examples
   test "two examples of one number are refused at the second" do
     assert {:error, 5, "example 1 is numbered twice"} =
              form("BR", "Rule: R.\n\n1. The one where a\nx\n\n1. The one where b\ny\n")
@@ -206,11 +206,11 @@ defmodule RecsDb.RecordTextTest do
 
   @adr "** Context\nOne shared queue lets one provider's outage hold up every other provider's retries.\n** Decision\nWe will retry each provider's failed jobs from one queue of its own.\n** Consequences\nA provider's outage holds up only its own retries.\n"
 
-  # IO-51: An architectural decision's text holds its context, decision and consequences, in that order
-  test "an architectural decision's three sections are its parts, keyed by their heading's word" do
-    assert {:ok, %{}, parts} = form("ADR", @adr)
+  # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
+  test "an architectural decision's three headings are its sections, keyed by their heading's word" do
+    assert {:ok, %{}, sections} = form("ADR", @adr)
 
-    assert parts == [
+    assert sections == [
              %{
                "kind" => "Section",
                "key" => "Context",
@@ -230,31 +230,31 @@ defmodule RecsDb.RecordTextTest do
            ]
   end
 
-  # IO-51: An architectural decision's text holds its context, decision and consequences, in that order
+  # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
   test "a section missing is refused" do
     assert {:error, 0, "this architectural decision has no Decision"} =
              form("ADR", "** Context\nx\n** Consequences\ny\n")
   end
 
-  # IO-51: An architectural decision's text holds its context, decision and consequences, in that order
+  # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
   test "sections out of order are refused at the first out of place" do
     assert {:error, 0, "Decision is out of order: Context, Decision, Consequences"} =
              form("ADR", "** Decision\nx\n** Context\ny\n** Consequences\nz\n")
   end
 
-  # IO-51: An architectural decision's text holds its context, decision and consequences, in that order
+  # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
   test "a section of another name is refused at its heading" do
     assert {:error, 2, "Options is no section of an architectural decision"} =
              form("ADR", "** Context\nx\n** Options\ny\n** Decision\nz\n** Consequences\nw\n")
   end
 
-  # IO-51: An architectural decision's text holds its context, decision and consequences, in that order
+  # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
   test "an architectural decision's section written twice is refused at the second" do
     assert {:error, 2, "Context is written twice"} =
              form("ADR", "** Context\nx\n** Context\ny\n** Decision\nz\n** Consequences\nw\n")
   end
 
-  # IO-50: A business rule's text opens with its rule and numbers its examples
+  # IO-74: A business rule's text opens with its rule and numbers its examples
   test "a business rule's example holding a block with a blank line and a numbered line stays whole" do
     text =
       "Rule: R.\n\n1. The one where a\n#+begin_example\n\n2. The one where b\n#+end_example\nz\n"
@@ -263,7 +263,7 @@ defmodule RecsDb.RecordTextTest do
     assert example == "The one where a\n#+begin_example\n\n2. The one where b\n#+end_example\nz"
   end
 
-  # IO-51: An architectural decision's text holds its context, decision and consequences, in that order
+  # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
   test "a Decision heading inside a block of Context is no section" do
     text =
       "** Context\nx\n#+begin_example\n** Decision\n#+end_example\n** Decision\ny\n** Consequences\nz\n"
@@ -272,15 +272,15 @@ defmodule RecsDb.RecordTextTest do
     assert context == "x\n#+begin_example\n** Decision\n#+end_example"
   end
 
-  # IO-51: An architectural decision's text holds its context, decision and consequences, in that order
-  test "an architectural decision's part text has no blank line before or after" do
+  # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
+  test "an architectural decision's section text has no blank line before or after" do
     text = "** Context\n\nx\n\n** Decision\n\ny\n\n** Consequences\n\nz\n\n"
 
-    assert {:ok, %{}, parts} = form("ADR", text)
-    assert Enum.map(parts, & &1["text"]) == ["x", "y", "z"]
+    assert {:ok, %{}, sections} = form("ADR", text)
+    assert Enum.map(sections, & &1["text"]) == ["x", "y", "z"]
   end
 
-  # IO-50: A business rule's text opens with its rule and numbers its examples
+  # IO-74: A business rule's text opens with its rule and numbers its examples
   test "a business rule's example followed by blank lines ends without them" do
     assert {:ok, %{}, [%{"text" => "The one where a\nx"}]} =
              form("BR", "Rule: R.\n\n1. The one where a\nx\n\n\n")
@@ -289,7 +289,7 @@ defmodule RecsDb.RecordTextTest do
   @dd "#+begin_src lean\n/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\nstructure Retirement where\n  /-- The identifier of the record to retire. -/\n  record : Identifier\n  /-- Why the proposal retires the record. -/\n  reason : String\n  /-- The reason is not empty. -/\n  v1 : reason ≠ \"\"\n#+end_src\n"
   @imports [%{"to" => "?identifier", "rel" => "IMPORTS"}]
 
-  test "a data description's invariants are its parts, each keyed by its field" do
+  test "a data description's invariants are its sections, each keyed by its field" do
     assert {:ok, %{},
             [%{"kind" => "Violation", "key" => "v1", "text" => "The reason is not empty."}]} =
              form("DD", @dd, @imports)
@@ -309,7 +309,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", @dd <> "#+begin_src lean\n#+end_src\n", @imports)
   end
 
-  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-82: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "an import line in the block is refused at its line" do
     with_import = String.replace(@dd, "#+begin_src lean\n", "#+begin_src lean\nimport «DD-5»\n")
 
@@ -325,7 +325,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
   end
 
-  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-82: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "a data description's line of citations before its block is accepted" do
     assert {:ok, %{}, [%{"key" => "v1"}]} =
              form("DD", "[[ADR-76 §Decision]]\n" <> @dd, @imports)
@@ -334,7 +334,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", "[[ADR-76 §Decision]], [[IO-58]], [[EX-12 §1, §3]]\n" <> @dd, @imports)
   end
 
-  # IO-69: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-82: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
   test "a data description's line of citations accepts a described edge, its words holding a comma" do
     assert {:ok, %{}, [%{"key" => "v1"}]} =
              form("DD", "[[EX-31][proposal]], [[?identifier]]\n" <> @dd, @imports)
@@ -343,7 +343,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", "[[EX-12 §Decision]], [[EX-31][a proposal, revised]], [[DD-25]]\n" <> @dd, @imports)
   end
 
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   test "a described edge with sections in the line of citations is refused at that line" do
     assert {:error, 0, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
              form("DD", "[[EX-31 §1][proposal]]\n" <> @dd, @imports)

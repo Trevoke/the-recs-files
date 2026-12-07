@@ -50,7 +50,7 @@ defmodule RecsDb.CLI do
 
   defp command(["search" | words], f, http) when words != [] do
     q = [{"q", Enum.join(words, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
-    get(http, "/search", f, q, &lines(&1, fn h -> name(h["id"], h["title"]) <> parts_hit(h["parts"]) end))
+    get(http, "/search", f, q, &lines(&1, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end))
   end
 
   defp command([read, id], f, http) when read in ~w(uses cited-by),
@@ -82,8 +82,8 @@ defmodule RecsDb.CLI do
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, false, cmd == "supersede")
 
-  # IO-61: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
-  # UC-85 §4, §4c: Revise a proposal
+  # IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # UC-97 §4, §4c: Revise a proposal
   defp command(["revise", file], f, http) do
     with {:ok, read} <- ProposalFile.read_revision(file),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
@@ -101,9 +101,9 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-86 §5, §6: Agree to a proposal
-  # UC-77 §2: Abandon a proposal
-  # ADR-80 §Consequences: Send each record change as its smallest unique representation
+  # UC-98 §5, §6: Agree to a proposal
+  # UC-91 §2: Abandon a proposal
+  # ADR-109 §Consequences: Send each record change as its smallest unique representation
   defp command([move, trf], f, http) when move in ~w(accept abandon) do
     op = if move == "accept", do: "agree", else: "abandon"
     said = if move == "accept", do: "accepted", else: "abandoned"
@@ -113,17 +113,17 @@ defmodule RecsDb.CLI do
     end)
   end
 
-  # IO-67: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
-  # BR-56 §1, §2: A proposal has a title
-  # ADR-80 §Consequences: Send each record change as its smallest unique representation
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # BR-78 §1, §2: A proposal has a title
+  # ADR-109 §Consequences: Send each record change as its smallest unique representation
   defp command(["retire", id], %{reason: reason, title: title} = f, http) do
     send_op(http, %{"op" => "propose", "title" => title, "source" => id, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
   end
 
   defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
 
-  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UI-29: The reply that lists the open proposals, each by its source record
+  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UI-36: The reply that lists the open proposals, each by its source record
   defp command(["proposals"], f, http) do
     get(http, "/proposals", f, [], fn
       [] -> "No open proposals.\n"
@@ -131,8 +131,8 @@ defmodule RecsDb.CLI do
     end)
   end
 
-  # UC-78 §3: Review a proposal
-  # UI-30: The reply that shows a proposal
+  # UC-92 §3: Review a proposal
+  # UI-37: The reply that shows a proposal
   defp command(["proposal", trf], %{file: path}, http) do
     case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
       {:ok, 200, p} ->
@@ -146,8 +146,8 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UC-78 §1: Review a proposal
+  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # UC-92 §1: Review a proposal
   defp command(["proposal", trf], f, http) when not is_map_key(f, :file),
     do: get(http, "/proposals/#{seg(trf)}", f, [], &proposal/1)
 
@@ -162,8 +162,8 @@ defmodule RecsDb.CLI do
 
   defp command(_, _, _), do: {2, @usage}
 
-  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  # UC-87 §1: Send a proposal
+  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # UC-99 §1: Send a proposal
   defp send_proposal_file(file, f, http, dry_run, superseding) do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),
@@ -246,7 +246,7 @@ defmodule RecsDb.CLI do
       Enum.map_join(items, "", fn o ->
         "  " <> name(o["id"], o["title"]) <> " (#{o["status"]})\n" <>
           Enum.map_join(o["records"], "", fn r ->
-            at = if r["part"], do: ", at #{r["part"]}", else: ""
+            at = if r["section"], do: ", at #{r["section"]}", else: ""
             rel = if r["rel"] == "BELONGS_TO", do: "belongs to", else: String.downcase(r["rel"])
             "    " <> name(r["id"], r["title"]) <> at <> ", #{rel} it\n"
           end) <>
@@ -263,7 +263,7 @@ defmodule RecsDb.CLI do
   end
 
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
-  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
   defp failed({:error, reason}), do: {3, "cannot reach the service: #{inspect(reason)}\n"}
@@ -289,13 +289,13 @@ defmodule RecsDb.CLI do
   defp sections(nil), do: ""
   defp sections(keys), do: " " <> Enum.map_join(keys, ", ", &("§" <> &1))
 
-  defp parts_hit([]), do: ""
-  defp parts_hit(parts), do: " (at " <> Enum.join(parts, ", ") <> ")"
+  defp sections_hit([]), do: ""
+  defp sections_hit(sections), do: " (at " <> Enum.join(sections, ", ") <> ")"
 
   defp lines(rows, fun), do: Enum.map_join(rows, "", &(fun.(&1) <> "\n"))
 
   defp citing(r) do
-    at = if r["part"], do: ", at #{r["part"]}", else: ""
+    at = if r["section"], do: ", at #{r["section"]}", else: ""
     cites = if r["sections"] not in [nil, []], do: ", cites" <> sections(r["sections"]), else: ""
     name(r["from"], r["title"]) <> at <> cites <> status_note(r["status"])
   end
@@ -307,7 +307,7 @@ defmodule RecsDb.CLI do
   end
 
   defp stale(r) do
-    at = if r["part"], do: ", at #{r["part"]}", else: ""
+    at = if r["section"], do: ", at #{r["section"]}", else: ""
     succ = if r["successors"] == [], do: "", else: "; superseded by " <> Enum.join(r["successors"], ", ")
 
     name(r["from"], r["title"]) <> at <> ", cites " <> r["to"] <> sections(r["sections"]) <> ": " <>
@@ -318,7 +318,7 @@ defmodule RecsDb.CLI do
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
 
-  # UI-30: The reply that shows a proposal
+  # UI-37: The reply that shows a proposal
   defp moved(m) do
     rel = m["rel"] |> String.downcase() |> String.replace("_", " ")
 
@@ -342,8 +342,8 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # ADR-83 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
-  # ADR-78 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp show(s) do
     r = s["record"]
     text = &RecordText.fill(&1, s["cites"])
@@ -361,7 +361,7 @@ defmodule RecsDb.CLI do
       for(q <- s["proposals"] || [], do: proposed_by(q)),
       "",
       text.(r["text"]),
-      if(s["parts"] != [], do: ["", for(p <- s["parts"], do: part(p, text))], else: []),
+      if(s["sections"] != [], do: ["", for(p <- s["sections"], do: section(p, text))], else: []),
       if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
     ]
     |> List.flatten()
@@ -378,7 +378,7 @@ defmodule RecsDb.CLI do
   defp field(v) when is_list(v), do: Enum.join(v, ", ")
   defp field(v), do: to_string(v)
 
-  defp part(p, text) do
+  defp section(p, text) do
     held = if p["stakeholder"], do: " (#{p["stakeholder"]})", else: ""
     "#{p["kind"]} #{p["key"]}#{held}: #{text.(p["text"])}"
   end
@@ -402,20 +402,20 @@ defmodule RecsDb.CLI do
           "",
           name(t["id"], t["title"]) <> status_note(t["status"]),
           "  cited from " <> Enum.map_join(t["cited_from"], "; ", &((&1["from"] || "the record") <> sections(&1["sections"]))),
-          for(s <- t["sections"], do: "  " <> part(s, &RecordText.fill(&1, t["cites"]))),
+          for(s <- t["sections"], do: "  " <> section(s, &RecordText.fill(&1, t["cites"]))),
           if(t["sections"] == [], do: ["  " <> RecordText.fill(t["text"], t["cites"])], else: []),
           for(u <- t["uses"], do: "  uses " <> name(u["id"], u["title"]))
         ]
       end
 
-    [name(r["id"], r["title"]) <> status_note(c["status"]), "", text.(r["text"]), "", for(p <- c["parts"], do: part(p, text)), cited]
+    [name(r["id"], r["title"]) <> status_note(c["status"]), "", text.(r["text"]), "", for(p <- c["sections"], do: section(p, text)), cited]
     |> List.flatten()
     |> Enum.join("\n")
     |> Kernel.<>("\n")
   end
 
-  # IO-66: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  # UI-25: The reply that tells the record keeper why a write rule refused a change
+  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # UI-34: The reply that tells the record keeper why a write rule refused a change
   defp refused(refusals, file, headings, titles) do
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->
@@ -432,7 +432,7 @@ defmodule RecsDb.CLI do
   end
 
   defp titled(k, v, row, titles) when is_binary(v) and is_map_key(titles, v) do
-    section = if k == "record" and row["part"], do: " §#{row["part"]}", else: ""
+    section = if k == "record" and row["section"], do: " §#{row["section"]}", else: ""
     "#{v}#{section}: #{titles[v]}"
   end
 

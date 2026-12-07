@@ -23,7 +23,8 @@ defmodule RecsService.ReadsTest do
         w,
         draft("BR", "?rule", %{
           "title" => "A term is defined once",
-          "parts" => [
+          "text" => "Text of ?rule, about a [[UL-1][term]].",
+          "sections" => [
             %{"kind" => "Example", "key" => "1", "text" => "The one where the word is taken"}
           ],
           "cites" => [%{"to" => @term, "rel" => "USES"}]
@@ -35,7 +36,7 @@ defmodule RecsService.ReadsTest do
         w,
         draft("UC", "?uc", %{
           "title" => "Rename a term",
-          "parts" => [
+          "sections" => [
             %{"kind" => "Step", "key" => "1", "text" => "Record keeper names the term"},
             %{"kind" => "Step", "key" => "2", "text" => "Agent checks the new spelling"}
           ],
@@ -44,14 +45,14 @@ defmodule RecsService.ReadsTest do
       )
   end
 
-  test "show gives a record with its status, history, parts and citations", %{writer: w, conn: c} do
+  test "show gives a record with its status, history, sections and citations", %{writer: w, conn: c} do
     seed(w)
     {:ok, shown} = Reads.show(c, @uc)
 
     assert shown.record["title"] == "Rename a term"
     assert shown.status == "Accepted"
     assert Enum.map(shown.history, & &1["status"]) == ["Proposed", "Accepted"]
-    assert Enum.map(shown.parts, & &1["key"]) == ["1", "2"]
+    assert Enum.map(shown.sections, & &1["key"]) == ["1", "2"]
 
     assert [
              %{
@@ -68,13 +69,13 @@ defmodule RecsService.ReadsTest do
     assert :not_found = Reads.show(c, "UC-20261128-zzzz")
   end
 
-  test "cited_by gives what cites a record, from which part and which sections", %{
+  test "cited_by gives what cites a record, from which section, citing which sections", %{
     writer: w,
     conn: c
   } do
     seed(w)
 
-    assert [%{"from" => @uc, "title" => "Rename a term", "part" => "2", "sections" => ["1"]}] =
+    assert [%{"from" => @uc, "title" => "Rename a term", "section" => "2", "sections" => ["1"]}] =
              Reads.cited_by(c, @rule)
   end
 
@@ -83,11 +84,12 @@ defmodule RecsService.ReadsTest do
     assert [%{"from" => @rule, "title" => "A term is defined once"}] = Reads.uses(c, @term)
   end
 
-  test "search finds standing records by title, text and part", %{writer: w, conn: c} do
+  test "search finds standing records by title, text and section", %{writer: w, conn: c} do
     seed(w)
     assert @uc in Enum.map(Reads.search(c, "rename"), & &1["id"])
     assert @term in Enum.map(Reads.search(c, "bounded"), & &1["id"])
     assert @uc in Enum.map(Reads.search(c, "spelling"), & &1["id"])
+    assert [%{"id" => @uc, "sections" => ["2"]}] = Enum.filter(Reads.search(c, "spelling"), &(&1["id"] == @uc))
   end
 
   test "search leaves out records that are not standing unless asked", %{writer: w, conn: c} do
@@ -148,7 +150,7 @@ defmodule RecsService.ReadsTest do
       w,
       draft("UC", "?uc", %{
         "title" => "Cite screens",
-        "parts" => [%{"kind" => "Step", "key" => "1", "text" => "Cite"}],
+        "sections" => [%{"kind" => "Step", "key" => "1", "text" => "Cite"}],
         "cites" => for(n <- [10, 2], do: %{"to" => "UI-#{n}", "from" => "1"})
       })
     )
@@ -186,13 +188,27 @@ defmodule RecsService.ReadsTest do
              Reads.check_citations(c)
   end
 
+  test "check_citations gives the section that cites a record no longer standing", %{writer: w, conn: c} do
+    standing!(w, draft("UI", "?old"))
+
+    standing!(w, [
+      draft("UI", "?new", %{"supersedes" => ["UI-1"]}),
+      draft("UC", "?uc", %{
+        "sections" => [%{"kind" => "Step", "key" => "1", "text" => "Record keeper looks"}],
+        "cites" => [%{"to" => "UI-1", "from" => "1"}]
+      })
+    ])
+
+    assert [%{"from" => @uc, "to" => "UI-1", "section" => "1"}] = Reads.check_citations(c)
+  end
+
   describe "check_citations on a use of a term" do
     @t1 "UL-1"
     @t2 "UL-2"
 
     test "a use of a superseded term with a standing successor is stale", %{writer: w, conn: c} do
       standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]})])
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})])
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES", "status" => "Superseded"}] =
                Reads.check_citations(c)
@@ -200,7 +216,7 @@ defmodule RecsService.ReadsTest do
 
     test "a use of a term superseded twice is stale", %{writer: w, conn: c} do
       standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]})])
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})])
       standing!(w, term("?t3", %{"supersedes" => [@t2]}))
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
@@ -208,7 +224,7 @@ defmodule RecsService.ReadsTest do
 
     test "a use of a term whose successor is retired is stale", %{writer: w, conn: c} do
       standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "USES"}]})])
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})])
 
       :ok = retire!(w, @t2, "no longer needed")
 
@@ -230,13 +246,13 @@ defmodule RecsService.ReadsTest do
     end
   end
 
-  test "context gives a use case, its parts, and the records they cite with the sections cited",
+  test "context gives a use case, its sections, and the records they cite with the sections cited",
        %{writer: w, conn: c} do
     seed(w)
     {:ok, ctx} = Reads.context(c, @uc)
 
     assert ctx.record["id"] == @uc
-    assert Enum.map(ctx.parts, & &1["key"]) == ["1", "2"]
+    assert Enum.map(ctx.sections, & &1["key"]) == ["1", "2"]
 
     assert [
              %{

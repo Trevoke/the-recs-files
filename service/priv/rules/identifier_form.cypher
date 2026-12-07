@@ -1,4 +1,4 @@
-// ADR-79 §Decision: Number each kind of record, and proposals, from a sequence of its own that the service draws
+// ADR-108 §Decision: Number each category of record, and proposals, from a sequence of its own that the service draws
 MATCH (n)
 WHERE (n:Record OR n:Proposal) AND n.recorded_at = datetime($stamp)
 WITH n, CASE WHEN n:Proposal THEN 'TRF' ELSE n.kind END AS prefix

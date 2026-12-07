@@ -18,8 +18,8 @@ defmodule RecsService.Rules do
         do: %{rule: name, rows: Enum.map(rows, &spell(&1, handles))}
   end
 
-  # IO-60: The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle
-  # ADR-70 §Consequences: Pass each version between the service and its clients as a string, to the nanosecond
+  # IO-77: The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle
+  # ADR-100 §Consequences: Pass each version between the service and its clients as a string, to the nanosecond
   defp spell(row, handles) do
     Map.new(row, fn
       {k, v} when k in ["version", "at"] and is_binary(v) -> {k, RecsService.Stamp.nine(v)}
