@@ -59,9 +59,9 @@ defmodule RecsService.EdgeMovesStaleReadsTest do
 
     standing!(w, [
       draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. The library refuses a reserved book.\n",
-                              "parts" => [%{"kind" => "Step", "key" => "4", "text" => "The library refuses a reserved book."}]}),
+                              "sections" => [%{"kind" => "Step", "key" => "4", "text" => "The library refuses a reserved book."}]}),
       draft("UC", "?return", %{"title" => "Return a book", "text" => "2. A reserved book is refused, as [[?renew §4]] says.\n",
-                               "parts" => [%{"kind" => "Step", "key" => "2", "text" => "A reserved book is refused, as [[?renew §4]] says."}],
+                               "sections" => [%{"kind" => "Step", "key" => "2", "text" => "A reserved book is refused, as [[?renew §4]] says."}],
                                "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "2"}, %{"to" => "UC-1", "from" => "2"}]})
     ])
 

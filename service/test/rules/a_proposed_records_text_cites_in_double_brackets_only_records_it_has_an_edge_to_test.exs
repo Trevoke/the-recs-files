@@ -67,7 +67,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
 
     assert {:ok, _} =
              propose(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "3. Ola pays, as [[#{return}]] says.\n",
-                                               "parts" => [%{"kind" => "Step", "key" => "3", "text" => "Ola pays, as [[#{return}]] says."}],
+                                               "sections" => [%{"kind" => "Step", "key" => "3", "text" => "Ola pays, as [[#{return}]] says."}],
                                                "cites" => [%{"to" => return, "from" => "3"}]}))
   end
 

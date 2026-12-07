@@ -8,7 +8,7 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
   defp rule_rows_of(result), do: Enum.find(elem(result, 1), &(&1.rule == @rule)).rows
 
   defp uc_citing(id, rel \\ "CITES", key \\ "3"),
-    do: draft("UC", "?uc", %{"parts" => [%{"kind" => "Step", "key" => key, "text" => "x"}],
+    do: draft("UC", "?uc", %{"sections" => [%{"kind" => "Step", "key" => key, "text" => "x"}],
                               "cites" => [%{"to" => id, "from" => key, "rel" => rel}]})
 
   test "the one where the cited record stands", %{writer: w} do
@@ -64,6 +64,6 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
   end
 
   test "the one where a record cites another record of its own proposal", %{writer: w} do
-    assert {:ok, _} = propose(w, [draft("BR", "?rule"), draft("UC", "?uc", %{"parts" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "?rule", "from" => "3", "rel" => "CITES"}]})])
+    assert {:ok, _} = propose(w, [draft("BR", "?rule"), draft("UC", "?uc", %{"sections" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "?rule", "from" => "3", "rel" => "CITES"}]})])
   end
 end

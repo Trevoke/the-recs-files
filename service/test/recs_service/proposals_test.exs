@@ -32,7 +32,7 @@ defmodule RecsService.ProposalsTest do
         term("?term"),
         draft("BR", "?rule", %{
           "text" => "Rule: [[?term]] is used.",
-          "parts" => [%{"kind" => "Example", "key" => "1", "text" => "The one where [[?term]] is used"}],
+          "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where [[?term]] is used"}],
           "cites" => [%{"to" => "?term", "rel" => "USES"}]
         })
       ])
@@ -170,7 +170,7 @@ defmodule RecsService.ProposalsTest do
   test "an agreement answers each standing record and open proposal that rests on what it superseded", %{writer: w} do
     _ = standing!(w, draft("BR", "?old"))
     {:ok, %{proposal: other}} = propose(w, draft("UC", "?other", %{"cites" => [%{"to" => "BR-1"}]}), title: "Other")
-    {:ok, %{proposal: p}} = propose(w, [draft("BR", "?new", %{"supersedes" => ["BR-1"]}), draft("UC", "?uc", %{"parts" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "BR-1", "from" => "3"}]})])
+    {:ok, %{proposal: p}} = propose(w, [draft("BR", "?new", %{"supersedes" => ["BR-1"]}), draft("UC", "?uc", %{"sections" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "BR-1", "from" => "3"}]})])
 
     assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Superseded", "records" => records, "proposals" => [%{"id" => ^other, "title" => "Other"}]}]}} =
              agree(w, p)
@@ -180,7 +180,7 @@ defmodule RecsService.ProposalsTest do
 
   test "an agreement answers each use case that calls what it superseded", %{writer: w} do
     _ = standing!(w, draft("UC", "?old"))
-    {:ok, %{proposal: p}} = propose(w, [draft("UC", "?caller", %{"parts" => [%{"kind" => "Step", "key" => "2", "text" => "x"}], "cites" => [%{"to" => "UC-1", "from" => "2", "rel" => "CALLS"}]}), draft("UC", "?new", %{"supersedes" => ["UC-1"]})])
+    {:ok, %{proposal: p}} = propose(w, [draft("UC", "?caller", %{"sections" => [%{"kind" => "Step", "key" => "2", "text" => "x"}], "cites" => [%{"to" => "UC-1", "from" => "2", "rel" => "CALLS"}]}), draft("UC", "?new", %{"supersedes" => ["UC-1"]})])
 
     assert {:ok, %{attention: [%{"id" => "UC-1", "status" => "Superseded", "records" => [%{"id" => "UC-2", "part" => "2", "rel" => "CALLS"}]}]}} =
              agree(w, p)

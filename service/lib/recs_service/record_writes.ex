@@ -60,7 +60,7 @@ defmodule RecsService.RecordWrites do
   end
 
   def fill(tx, record, stamp) do
-    record["parts"]
+    record["sections"]
     |> Enum.group_by(& &1["kind"])
     |> Enum.each(fn {kind, parts} ->
       Relate.query!(
@@ -74,7 +74,7 @@ defmodule RecsService.RecordWrites do
       )
     end)
 
-    interests = Enum.filter(record["parts"], &(&1["stakeholder"] != nil))
+    interests = Enum.filter(record["sections"], &(&1["stakeholder"] != nil))
 
     if interests != [] do
       Relate.query!(

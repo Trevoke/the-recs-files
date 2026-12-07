@@ -28,7 +28,7 @@ defmodule RecsService.HandlesTest do
     record = %{
       "handle" => "?r", "id" => nil, "kind" => "BR", "title" => "Uses ?t", "text" => "See [[?t]], not ?t.",
       "fields" => %{"used_by" => "[[?t §2]]", "list" => ["[[?t]]"]},
-      "parts" => [%{"kind" => "Example", "key" => "1", "text" => "[[?t]] here", "order" => 0, "stakeholder" => nil}],
+      "sections" => [%{"kind" => "Example", "key" => "1", "text" => "[[?t]] here", "order" => 0, "stakeholder" => nil}],
       "cites" => [%{"from" => nil, "to" => "?t", "part" => nil, "rel" => "USES", "sections" => []}],
       "supersedes" => ["?t", "BR-1"]
     }
@@ -38,13 +38,13 @@ defmodule RecsService.HandlesTest do
     assert bound["title"] == "Uses ?t"
     assert bound["text"] == "See [[UL-3]], not ?t."
     assert bound["fields"] == %{"used_by" => "[[UL-3 §2]]", "list" => ["[[UL-3]]"]}
-    assert [%{"text" => "[[UL-3]] here"}] = bound["parts"]
+    assert [%{"text" => "[[UL-3]] here"}] = bound["sections"]
     assert [%{"from" => "BR-7", "to" => "UL-3"}] = bound["cites"]
     assert bound["supersedes"] == ["UL-3", "BR-1"]
   end
 
   test "a record named by its identifier keeps it" do
-    record = %{"handle" => nil, "id" => "UL-3", "title" => "t", "text" => "[[?n]]", "fields" => %{}, "parts" => [],
+    record = %{"handle" => nil, "id" => "UL-3", "title" => "t", "text" => "[[?n]]", "fields" => %{}, "sections" => [],
                "cites" => [%{"from" => "UL-3", "to" => "?n", "part" => nil, "rel" => "CITES", "sections" => []}],
                "supersedes" => []}
 

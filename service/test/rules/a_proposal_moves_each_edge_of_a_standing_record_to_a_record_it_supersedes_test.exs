@@ -35,7 +35,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
     {:ok, %{proposal: ola}} = propose(w, renew_successor(), moves: [return_move()])
 
     %{"?fine" => "UC-4"} =
-      standing!(w, draft("UC", "?fine", %{"title" => "Pay a fine", "parts" => [%{"kind" => "Step", "key" => "3", "text" => "x"}],
+      standing!(w, draft("UC", "?fine", %{"title" => "Pay a fine", "sections" => [%{"kind" => "Step", "key" => "3", "text" => "x"}],
                                           "cites" => [%{"to" => "UC-1", "from" => "3"}]}), title: "Mara's")
 
     assert {:refused,

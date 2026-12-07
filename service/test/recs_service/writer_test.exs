@@ -108,7 +108,7 @@ defmodule RecsService.WriterTest do
       propose(
         w,
         draft("UW", "?uw", %{
-          "parts" => [
+          "sections" => [
             %{"kind" => "Step", "key" => "1", "text" => "Record keeper names the term"},
             %{"kind" => "Extension", "key" => "2a", "text" => "The spelling is taken"}
           ]
@@ -144,8 +144,8 @@ defmodule RecsService.WriterTest do
 
     {:ok, _} =
       propose(w, [
-        draft("UC", "?a", %{"parts" => parts.("wants one spelling")}),
-        draft("UC", "?b", %{"parts" => parts.("wants nothing lost")})
+        draft("UC", "?a", %{"sections" => parts.("wants one spelling")}),
+        draft("UC", "?b", %{"sections" => parts.("wants nothing lost")})
       ])
 
     assert [%{"n" => 1, "interests" => 2}] =
@@ -163,7 +163,7 @@ defmodule RecsService.WriterTest do
       standing!(
         w,
         draft("BR", "?br", %{
-          "parts" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
+          "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
         })
       )
 
@@ -171,7 +171,7 @@ defmodule RecsService.WriterTest do
       propose(
         w,
         draft("UC", "?uc", %{
-          "parts" => [%{"kind" => "Step", "key" => "3", "text" => "Agent checks"}],
+          "sections" => [%{"kind" => "Step", "key" => "3", "text" => "Agent checks"}],
           "cites" => [%{"to" => "BR-1", "from" => "3", "sections" => ["1"]}]
         })
       )

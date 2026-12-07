@@ -155,4 +155,41 @@ defmodule RecsService.ChangeTest do
   test "an identifier is a prefix and a number or a dated number" do
     assert {:malformed, [%{at: "change.moves[0].record"}]} = moving([mv(%{"record" => "UC-abc"})])
   end
+
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "a record's sections are a list" do
+    assert {:malformed, problems} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a",
+               "records" => [%{"handle" => "?a", "kind" => "UL", "title" => "A", "text" => "a", "sections" => "x"}]})
+
+    assert %{at: "change.records[0].sections", problem: "sections are a list"} in problems
+  end
+
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "a section is an object" do
+    assert {:malformed, problems} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a",
+               "records" => [%{"handle" => "?a", "kind" => "UL", "title" => "A", "text" => "a", "sections" => ["x"]}]})
+
+    assert %{at: "change.records[0].sections[0]", problem: "a section is an object"} in problems
+  end
+
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "an edge's from is the key of a section" do
+    assert {:malformed, problems} =
+             Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a",
+               "records" => [%{"handle" => "?a", "kind" => "UL", "title" => "A", "text" => "a", "cites" => [%{"to" => "UL-1", "from" => ""}]}]})
+
+    assert %{at: "change.records[0].cites[0].from", problem: "from is the key of a section of the citing record"} in problems
+  end
+
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "a record's sections are read from \"sections\"" do
+    {:ok, change} =
+      Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a",
+        "records" => [%{"handle" => "?a", "kind" => "UC", "title" => "A", "text" => "1. a\n",
+                        "sections" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}]})
+
+    assert [%{"sections" => [%{"key" => "1", "kind" => "Step", "order" => 0}]}] = change.records
+  end
 end

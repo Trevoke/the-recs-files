@@ -23,7 +23,7 @@ defmodule RecsService.ReadsTest do
         w,
         draft("BR", "?rule", %{
           "title" => "A term is defined once",
-          "parts" => [
+          "sections" => [
             %{"kind" => "Example", "key" => "1", "text" => "The one where the word is taken"}
           ],
           "cites" => [%{"to" => @term, "rel" => "USES"}]
@@ -35,7 +35,7 @@ defmodule RecsService.ReadsTest do
         w,
         draft("UC", "?uc", %{
           "title" => "Rename a term",
-          "parts" => [
+          "sections" => [
             %{"kind" => "Step", "key" => "1", "text" => "Record keeper names the term"},
             %{"kind" => "Step", "key" => "2", "text" => "Agent checks the new spelling"}
           ],
@@ -148,7 +148,7 @@ defmodule RecsService.ReadsTest do
       w,
       draft("UC", "?uc", %{
         "title" => "Cite screens",
-        "parts" => [%{"kind" => "Step", "key" => "1", "text" => "Cite"}],
+        "sections" => [%{"kind" => "Step", "key" => "1", "text" => "Cite"}],
         "cites" => for(n <- [10, 2], do: %{"to" => "UI-#{n}", "from" => "1"})
       })
     )

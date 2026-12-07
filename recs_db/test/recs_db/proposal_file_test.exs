@@ -24,7 +24,7 @@ defmodule RecsDb.ProposalFileTest do
                  "text" =>
                    "The price offered for a set of line items, valid until its expiry date.\n",
                  "fields" => %{},
-                 "parts" => [],
+                 "sections" => [],
                  "cites" => [%{"to" => "EX-2", "rel" => "BELONGS_TO"}],
                  "supersedes" => []
                }
@@ -361,7 +361,7 @@ defmodule RecsDb.ProposalFileTest do
              "records" => [
                %{"id" => "EX-36", "kind" => "UL", "title" => "Quote",
                  "text" => "The price offered for a set of line items, valid for thirty days.\n",
-                 "fields" => %{}, "parts" => [], "cites" => [%{"to" => "EX-2", "rel" => "BELONGS_TO"}], "supersedes" => []}
+                 "fields" => %{}, "sections" => [], "cites" => [%{"to" => "EX-2", "rel" => "BELONGS_TO"}], "supersedes" => []}
              ],
              "retires" => [],
              "moves" => [],

@@ -78,7 +78,7 @@ defmodule RecsDb.RecordInFileTest do
 
   test "a record of a category with no form for fields and parts has none" do
     {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
-    assert {r["fields"], r["parts"]} == {%{}, []}
+    assert {r["fields"], r["sections"]} == {%{}, []}
   end
 
   # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
@@ -92,7 +92,7 @@ defmodule RecsDb.RecordInFileTest do
                "title" => "Quote",
                "text" => "A price.\n",
                "fields" => %{},
-               "parts" => [],
+               "sections" => [],
                "cites" => [],
                "supersedes" => []
              }
@@ -252,7 +252,7 @@ defmodule RecsDb.RecordInFileTest do
              "level" => "User goal"
            }
 
-    assert r["parts"] == [%{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}]
+    assert r["sections"] == [%{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}]
   end
 
   # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text

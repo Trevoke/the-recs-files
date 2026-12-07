@@ -46,7 +46,7 @@ defmodule RecsService.Handles do
     |> Map.put("id", id)
     |> Map.update!("text", &replace_edges(&1, ids))
     |> Map.update!("fields", &Map.new(&1, fn {k, v} -> {k, replace_edges(v, ids)} end))
-    |> Map.update!("parts", &Enum.map(&1, fn p -> Map.update!(p, "text", fn t -> replace_edges(t, ids) end) end))
+    |> Map.update!("sections", &Enum.map(&1, fn p -> Map.update!(p, "text", fn t -> replace_edges(t, ids) end) end))
     |> Map.update!("cites", &Enum.map(&1, fn c -> %{c | "from" => id, "to" => Map.get(ids, c["to"], c["to"])} end))
     |> Map.update!("supersedes", &Enum.map(&1, fn o -> Map.get(ids, o, o) end))
   end

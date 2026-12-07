@@ -6,7 +6,7 @@ defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesI
   defp rule_rows_of({:refused, refusals}), do: Enum.find(refusals, &(&1.rule == @rule)).rows
 
   defp renew_a_loan,
-    do: draft("UC", "?renew", %{"title" => "Renew a loan", "parts" => [%{"kind" => "Step", "key" => "3", "text" => "The borrower renews."}]})
+    do: draft("UC", "?renew", %{"title" => "Renew a loan", "sections" => [%{"kind" => "Step", "key" => "3", "text" => "The borrower renews."}]})
 
   setup %{writer: w} do
     _ = standing!(w, renew_a_loan())

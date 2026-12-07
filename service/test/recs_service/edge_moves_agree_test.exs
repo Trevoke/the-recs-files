@@ -64,7 +64,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
       propose(
         w,
         draft("UC", "?lend", %{
-          "parts" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
+          "sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
           "cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "1"}]
         })
       )
@@ -168,7 +168,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}, %{"kind" => "Step", "key" => "8", "text" => "The agent gives."}]
     text = "7. The agent drafts.\n8. The agent gives.\n\n** Business rules\n- 7, 8: [[#{rule}]]\n"
     cites = [%{"to" => rule, "from" => "7"}, %{"to" => rule, "from" => "8"}]
-    holder = standing!(w, draft("UC", "?holder", %{"text" => text, "parts" => steps, "cites" => cites}))["?holder"]
+    holder = standing!(w, draft("UC", "?holder", %{"text" => text, "sections" => steps, "cites" => cites}))["?holder"]
 
     moves = for from <- ["7", "8"], do: %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => from}, "successor" => "?rule2"}
     {:ok, %{ids: new, version: made}} = propose(w, draft("BR", "?rule2", %{"supersedes" => [rule]}), moves: moves)
@@ -187,7 +187,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}]
     text = "7. The agent drafts.\n\n** Business rules\n- 7: [[#{rule}]]\n"
     cites = [%{"to" => rule, "from" => "7"}, %{"to" => rule}]
-    holder = standing!(w, draft("UC", "?holder", %{"text" => text, "parts" => steps, "cites" => cites}))["?holder"]
+    holder = standing!(w, draft("UC", "?holder", %{"text" => text, "sections" => steps, "cites" => cites}))["?holder"]
 
     moves = [
       %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => "7"}, "successor" => "?rule2"},
@@ -208,18 +208,18 @@ defmodule RecsService.EdgeMovesAgreeTest do
   test "two moves of one record in one agreement are made and undone", %{writer: w, conn: c} do
     ids =
       standing!(w, [
-        draft("UC", "?a", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}),
-        draft("UC", "?b", %{"parts" => [%{"kind" => "Step", "key" => "1", "text" => "b"}]}),
+        draft("UC", "?a", %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}),
+        draft("UC", "?b", %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "b"}]}),
         draft("UC", "?x", %{
           "text" => "1. See [[?a §1]].\n2. See [[?b §1]].\n",
-          "parts" => [%{"kind" => "Step", "key" => "1", "text" => "See [[?a §1]]."}, %{"kind" => "Step", "key" => "2", "text" => "See [[?b §1]]."}],
+          "sections" => [%{"kind" => "Step", "key" => "1", "text" => "See [[?a §1]]."}, %{"kind" => "Step", "key" => "2", "text" => "See [[?b §1]]."}],
           "cites" => [%{"to" => "?a", "sections" => ["1"], "from" => "1"}, %{"to" => "?b", "sections" => ["1"], "from" => "2"}]
         })
       ])
 
     {a, b, x} = {ids["?a"], ids["?b"], ids["?x"]}
-    {:ok, %{ids: new}} = propose(w, [draft("UC", "?a2", %{"supersedes" => [a], "parts" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}),
-                                      draft("UC", "?b2", %{"supersedes" => [b], "parts" => [%{"kind" => "Step", "key" => "1", "text" => "b"}]})],
+    {:ok, %{ids: new}} = propose(w, [draft("UC", "?a2", %{"supersedes" => [a], "sections" => [%{"kind" => "Step", "key" => "1", "text" => "a"}]}),
+                                      draft("UC", "?b2", %{"supersedes" => [b], "sections" => [%{"kind" => "Step", "key" => "1", "text" => "b"}]})],
                                  moves: [%{"record" => x, "edge" => %{"to" => a, "rel" => "CITES", "sections" => ["1"], "from" => "1"}, "successor" => "?a2", "sections" => ["1"]},
                                          %{"record" => x, "edge" => %{"to" => b, "rel" => "CITES", "sections" => ["1"], "from" => "2"}, "successor" => "?b2", "sections" => ["1"]}])
 
@@ -256,7 +256,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
         draft("UC", "?return2", %{
           "title" => "Return a book",
           "supersedes" => ["UC-2"],
-          "parts" => [%{"kind" => "Step", "key" => "2", "text" => "x"}],
+          "sections" => [%{"kind" => "Step", "key" => "2", "text" => "x"}],
           "cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}]
         })
       )

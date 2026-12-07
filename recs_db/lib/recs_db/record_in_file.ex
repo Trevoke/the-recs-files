@@ -64,7 +64,7 @@ defmodule RecsDb.RecordInFile do
          "title" => title,
          "text" => text(text_lines),
          "fields" => fields,
-         "parts" => parts,
+         "sections" => parts,
          "cites" => cites,
          "supersedes" => supersedes,
          :name => name,

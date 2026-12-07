@@ -6,7 +6,7 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
       standing!(
         w,
         draft("BR", "?br", %{
-          "parts" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
+          "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
         })
       )
 

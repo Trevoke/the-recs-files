@@ -216,7 +216,7 @@ defmodule RecsService.Change do
       case Map.get(edge, "from") do
         nil -> acc
         f when is_binary(f) and f != "" -> acc
-        _ -> [%{at: "#{eat}.from", problem: "from is the key of a part of the record that holds the edge"} | acc]
+        _ -> [%{at: "#{eat}.from", problem: "from is the key of a section of the record that holds the edge"} | acc]
       end
     end)
     |> then(fn acc ->
@@ -321,7 +321,7 @@ defmodule RecsService.Change do
       "title" => record["title"],
       "text" => record["text"],
       "fields" => Map.get(record, "fields", %{}),
-      "parts" => Enum.with_index(Map.get(record, "parts", []), &normalize_part/2),
+      "sections" => Enum.with_index(Map.get(record, "sections", []), &normalize_part/2),
       "cites" => Enum.map(Map.get(record, "cites", []), &normalize_cite(&1, record["id"])),
       "supersedes" => Map.get(record, "supersedes", [])
     }
@@ -400,13 +400,13 @@ defmodule RecsService.Change do
   end
 
   defp check_parts(errors, record, at) do
-    case Map.get(record, "parts", []) do
+    case Map.get(record, "sections", []) do
       parts when is_list(parts) ->
         parts
         |> Enum.with_index()
         |> Enum.reduce(errors, fn
           {part, i}, acc when is_map(part) ->
-            pat = "#{at}.parts[#{i}]"
+            pat = "#{at}.sections[#{i}]"
 
             acc
             |> need_member(part, "kind", @part_kinds, pat)
@@ -431,11 +431,11 @@ defmodule RecsService.Change do
             end)
 
           {_, i}, acc ->
-            [%{at: "#{at}.parts[#{i}]", problem: "a part is an object"} | acc]
+            [%{at: "#{at}.sections[#{i}]", problem: "a section is an object"} | acc]
         end)
 
       _ ->
-        [%{at: "#{at}.parts", problem: "parts are a list"} | errors]
+        [%{at: "#{at}.sections", problem: "sections are a list"} | errors]
     end
   end
 
@@ -476,7 +476,7 @@ defmodule RecsService.Change do
 
               _ ->
                 [
-                  %{at: "#{cat}.from", problem: "from is the key of a part of the citing record"}
+                  %{at: "#{cat}.from", problem: "from is the key of a section of the citing record"}
                   | acc
                 ]
             end

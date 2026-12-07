@@ -15,12 +15,12 @@ defmodule RecsService.ReviseTest do
     conn: c
   } do
     %{"?f" => "F-1", "?old" => "F-2"} =
-      standing!(w, [draft("F", "?f", %{"parts" => [part("s1", "One")]}), draft("F", "?old")])
+      standing!(w, [draft("F", "?f", %{"sections" => [part("s1", "One")]}), draft("F", "?old")])
 
     first =
       draft("UW", "?uw", %{
         "fields" => %{"goal" => "old goal"},
-        "parts" => [%{"kind" => "Step", "key" => "step1", "text" => "old step"}],
+        "sections" => [%{"kind" => "Step", "key" => "step1", "text" => "old step"}],
         "cites" => [%{"to" => "F-1", "sections" => ["s1"]}],
         "supersedes" => []
       })
@@ -32,7 +32,7 @@ defmodule RecsService.ReviseTest do
         "title" => "New title",
         "text" => "New text",
         "fields" => %{"summary" => "new"},
-        "parts" => [%{"kind" => "Step", "key" => "step9", "text" => "new step"}],
+        "sections" => [%{"kind" => "Step", "key" => "step9", "text" => "new step"}],
         "cites" => [],
         "supersedes" => []
       })
@@ -54,7 +54,7 @@ defmodule RecsService.ReviseTest do
 
   test "a revision can cite and supersede anew", %{writer: w, conn: c} do
     %{"?f" => "F-1", "?old" => "F-2"} =
-      standing!(w, [draft("F", "?f", %{"parts" => [part("s1", "One")]}), draft("F", "?old")])
+      standing!(w, [draft("F", "?f", %{"sections" => [part("s1", "One")]}), draft("F", "?old")])
 
     {:ok, %{proposal: "TRF-2"}} = propose(w, draft("F", "?f2"))
 
