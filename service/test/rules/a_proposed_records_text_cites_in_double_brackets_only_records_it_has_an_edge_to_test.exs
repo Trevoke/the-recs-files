@@ -71,7 +71,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
                                                "cites" => [%{"to" => return, "from" => "3"}]}))
   end
 
-  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # UL-48: Citation
   test "the one where the text links a knowledge base heading and holds no edge for it", %{writer: w} do
     assert {:ok, _} =
              propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "Read [[file:docs/knowledge-base/evans-ubiquitous-language.org::*Citation][the heading]].\n"}))

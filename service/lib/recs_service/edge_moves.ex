@@ -20,7 +20,7 @@ defmodule RecsService.EdgeMoves do
       [_, {n, nl} | _] when n >= 0 -> binary_part(text, n, nl)
       [_, _, _, {n, nl} | _] -> binary_part(text, n, nl)
     end)
-    |> Enum.filter(&Regex.match?(~r/^(\?\S+|[A-Z]+-\d+)$/u, &1))
+    |> Enum.filter(&Regex.match?(~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/, &1))
     |> Enum.uniq()
   end
 
