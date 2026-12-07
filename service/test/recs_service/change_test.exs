@@ -120,6 +120,13 @@ defmodule RecsService.ChangeTest do
     assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv(%{"successor" => "?absent"})])
   end
 
+  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  test "a moved edge's from is the key of a section of the record the edge goes from" do
+    assert {:malformed, problems} = moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "CITES", "from" => ""}})])
+
+    assert %{at: "change.moves[0].edge.from", problem: "from is the key of a section of the record the edge goes from"} in problems
+  end
+
   test "a BELONGS_TO edge has no sections and no from" do
     assert {:malformed, [%{at: "change.moves[0].edge"}]} =
              moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "sections" => ["1"]}})])

@@ -25,7 +25,14 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
   defp rows({:refused, refusals}), do: for(%{rule: @rule, rows: rows} <- refusals, row <- rows, do: row)
   defp rows(_), do: []
 
-  # BR-60 §1: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  defp refused_with(result, record, section, rel, cited),
+    do: rows(result) == [%{"record" => record, "section" => section, "rel" => rel, "cited" => cited}]
+
+  defp pay_fine!(w),
+    do: standing!(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "1. The borrower pays.\n",
+                                            "sections" => [%{"kind" => "Step", "key" => "1", "text" => "The borrower pays."}]}))["?fine"]
+
+  # BR-60 §1: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where the term used is cited", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
@@ -34,42 +41,46 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
                                           "cites" => [%{"to" => q, "rel" => "USES"}]}))
   end
 
-  # BR-60 §2: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60 §2: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where the term used is not cited", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
-    assert [%{"record" => "?expiry", "section" => nil, "rel" => "USES", "cited" => ^q}] =
-             rows(propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a quote can be accepted.\n",
-                                               "cites" => [%{"to" => q, "rel" => "USES"}]})))
+    assert refused_with(
+             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a quote can be accepted.\n",
+                                               "cites" => [%{"to" => q, "rel" => "USES"}]})),
+             "?expiry", nil, "USES", q)
   end
 
-  # BR-60 §3: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60 §3: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where the step that calls a use case does not cite it", %{writer: w} do
     renew = renew!(w)
 
-    assert [%{"record" => "?return", "section" => "3", "rel" => "CALLS", "cited" => ^renew}] =
-             rows(propose(w, return_book([{"3", "The borrower renews the loan."}], [%{"to" => renew, "rel" => "CALLS", "from" => "3"}])))
+    assert refused_with(
+             propose(w, return_book([{"3", "The borrower renews the loan."}], [%{"to" => renew, "rel" => "CALLS", "from" => "3"}])),
+             "?return", "3", "CALLS", renew)
   end
 
-  # BR-60 §4: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60 §4: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where another section cites the term", %{writer: w} do
     l = standing_term!(w, "?loan", "Loan")
 
-    assert [%{"record" => "?return", "section" => "2", "rel" => "USES", "cited" => ^l}] =
-             rows(propose(w, return_book([{"1", "The borrower brings the [[#{l}][loan]] back."}, {"2", "The library closes the loan."}],
-                                         [%{"to" => l, "rel" => "USES", "from" => "2"}])))
+    assert refused_with(
+             propose(w, return_book([{"1", "The borrower brings the [[#{l}][loan]] back."}, {"2", "The library closes the loan."}],
+                                         [%{"to" => l, "rel" => "USES", "from" => "2"}])),
+             "?return", "2", "USES", l)
   end
 
-  # BR-60 §5: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60 §5: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where the citation is inside a block", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
-    assert [%{"record" => "?screen", "section" => nil, "rel" => "USES", "cited" => ^q}] =
-             rows(propose(w, draft("UI", "?screen", %{"title" => "The quote screen", "text" => "#+begin_example\nA [[#{q}][quote]].\n#+end_example\n",
-                                                      "cites" => [%{"to" => q, "rel" => "USES"}]})))
+    assert refused_with(
+             propose(w, draft("UI", "?screen", %{"title" => "The quote screen", "text" => "#+begin_example\nA [[#{q}][quote]].\n#+end_example\n",
+                                                      "cites" => [%{"to" => q, "rel" => "USES"}]})),
+             "?screen", nil, "USES", q)
   end
 
-  # BR-60 §6: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60 §6: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where a revision adds the edge", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
     period = standing_term!(w, "?period", "Loan period")
@@ -79,11 +90,12 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
 
     uses = [%{"to" => "BC-99", "rel" => "BELONGS_TO"}, %{"to" => q, "rel" => "USES"}, %{"to" => period, "rel" => "USES"}]
 
-    assert [%{"record" => ^expiry, "section" => nil, "rel" => "USES", "cited" => ^period}] =
-             rows(revise(w, ola, %{"records" => [revised(expiry, %{"title" => "Expiry date", "text" => "A [[#{q}][quote]], within the loan period.\n", "cites" => uses})]}))
+    assert refused_with(
+             revise(w, ola, %{"records" => [revised(expiry, %{"title" => "Expiry date", "text" => "A [[#{q}][quote]], within the loan period.\n", "cites" => uses})]}),
+             expiry, nil, "USES", period)
   end
 
-  # BR-60 §7: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60 §7: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where a standing record uses a term it does not cite", %{writer: w, conn: c} do
     l = standing_term!(w, "?loan", "Loan")
     return = standing!(w, return_book([{"1", "The borrower brings the book back."}], []))["?return"]
@@ -95,7 +107,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
                                                "cites" => [%{"to" => return, "rel" => "CALLS", "from" => "3"}]}))
   end
 
-  # BR-60 §8: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60 §8: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where the term is said inside a call's double brackets", %{writer: w} do
     l = standing_term!(w, "?loan", "Loan")
     renew = renew!(w)
@@ -105,7 +117,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
                                     [%{"to" => l, "rel" => "USES", "from" => "3"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}]))
   end
 
-  # BR-60 §9: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60 §9: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where a use case's field says the term", %{writer: w} do
     b = standing_term!(w, "?borrower", "Borrower")
 
@@ -113,80 +125,86 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              propose(w, return_book([{"1", "The borrower brings the book back."}], [%{"to" => b, "rel" => "USES"}], %{"fields" => %{"actor" => "Borrower"}}))
   end
 
-  # BR-60: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "a field does not cite a term used from a section", %{writer: w} do
     b = standing_term!(w, "?borrower", "Borrower")
 
-    assert [%{"record" => "?return", "section" => "1", "rel" => "USES", "cited" => ^b}] =
-             rows(propose(w, return_book([{"1", "The borrower brings the book back."}], [%{"to" => b, "rel" => "USES", "from" => "1"}],
-                                         %{"fields" => %{"actor" => "Borrower"}})))
+    assert refused_with(
+             propose(w, return_book([{"1", "The borrower brings the book back."}], [%{"to" => b, "rel" => "USES", "from" => "1"}],
+                                         %{"fields" => %{"actor" => "Borrower"}})),
+             "?return", "1", "USES", b)
   end
 
-  # BR-60: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "a call's double brackets do not cite a term the whole use case uses", %{writer: w} do
     l = standing_term!(w, "?loan", "Loan")
     renew = renew!(w)
 
-    assert [%{"record" => "?return", "section" => nil, "rel" => "USES", "cited" => ^l}] =
-             rows(propose(w, return_book([{"3", "The borrower [[#{renew}][renews the loan]]."}],
-                                         [%{"to" => l, "rel" => "USES"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}])))
+    assert refused_with(
+             propose(w, return_book([{"3", "The borrower [[#{renew}][renews the loan]]."}],
+                                         [%{"to" => l, "rel" => "USES"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}])),
+             "?return", nil, "USES", l)
   end
 
-  # BR-60: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "another call's double brackets in the same step do not cite a called use case", %{writer: w} do
     renew = renew!(w)
-    fine = standing!(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "1. The borrower pays.\n",
-                                                "sections" => [%{"kind" => "Step", "key" => "1", "text" => "The borrower pays."}]}))["?fine"]
+    fine = pay_fine!(w)
 
-    assert [%{"record" => "?return", "section" => "3", "rel" => "CALLS", "cited" => ^fine}] =
-             rows(propose(w, return_book([{"3", "The borrower [[#{renew}][renews the loan and pays its fine]]."}],
-                                         [%{"to" => renew, "rel" => "CALLS", "from" => "3"}, %{"to" => fine, "rel" => "CALLS", "from" => "3"}])))
+    assert refused_with(
+             propose(w, return_book([{"3", "The borrower [[#{renew}][renews the loan and pays its fine]]."}],
+                                         [%{"to" => renew, "rel" => "CALLS", "from" => "3"}, %{"to" => fine, "rel" => "CALLS", "from" => "3"}])),
+             "?return", "3", "CALLS", fine)
   end
 
-  # BR-60: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "a use case's field does not cite a use case it calls", %{writer: w} do
     renew = renew!(w)
 
-    assert [%{"record" => "?return", "section" => nil, "rel" => "CALLS", "cited" => ^renew}] =
-             rows(propose(w, return_book([{"1", "The borrower brings the book back."}], [%{"to" => renew, "rel" => "CALLS"}],
-                                         %{"fields" => %{"actor" => "Borrower", "trigger" => "The borrower renews the loan"}})))
+    assert refused_with(
+             propose(w, return_book([{"1", "The borrower brings the book back."}], [%{"to" => renew, "rel" => "CALLS"}],
+                                         %{"fields" => %{"actor" => "Borrower", "trigger" => "The borrower renews the loan"}})),
+             "?return", nil, "CALLS", renew)
   end
 
-  # BR-60: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "a call's double brackets in another section do not cite a called use case", %{writer: w} do
     renew = renew!(w)
-    fine = standing!(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "1. The borrower pays.\n",
-                                                "sections" => [%{"kind" => "Step", "key" => "1", "text" => "The borrower pays."}]}))["?fine"]
+    fine = pay_fine!(w)
 
-    assert [%{"record" => "?return", "section" => "2", "rel" => "CALLS", "cited" => ^fine}] =
-             rows(propose(w, return_book([{"2", "The borrower pays the fine."}, {"3", "The borrower [[#{renew}][renews the loan]]."}],
-                                         [%{"to" => fine, "rel" => "CALLS", "from" => "2"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}])))
+    assert refused_with(
+             propose(w, return_book([{"2", "The borrower pays the fine."}, {"3", "The borrower [[#{renew}][renews the loan]]."}],
+                                         [%{"to" => fine, "rel" => "CALLS", "from" => "2"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}])),
+             "?return", "2", "CALLS", fine)
   end
 
-  # BR-60: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "a call's double brackets in another section do not cite the term", %{writer: w} do
     l = standing_term!(w, "?loan", "Loan")
     renew = renew!(w)
 
-    assert [%{"record" => "?return", "section" => "2", "rel" => "USES", "cited" => ^l}] =
-             rows(propose(w, return_book([{"2", "The library closes the loan."}, {"3", "The borrower [[#{renew}][renews the loan]]."}],
-                                         [%{"to" => l, "rel" => "USES", "from" => "2"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}])))
+    assert refused_with(
+             propose(w, return_book([{"2", "The library closes the loan."}, {"3", "The borrower [[#{renew}][renews the loan]]."}],
+                                         [%{"to" => l, "rel" => "USES", "from" => "2"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}])),
+             "?return", "2", "USES", l)
   end
 
-  # BR-60: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "double brackets without words do not cite a term", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
-    assert [%{"record" => "?expiry", "section" => nil, "rel" => "USES", "cited" => ^q}] =
-             rows(propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}]] can be accepted.\n",
-                                               "cites" => [%{"to" => q, "rel" => "USES"}]})))
+    assert refused_with(
+             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}]] can be accepted.\n",
+                                               "cites" => [%{"to" => q, "rel" => "USES"}]})),
+             "?expiry", nil, "USES", q)
   end
 
-  # BR-60: BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "double brackets without words do not cite a called use case", %{writer: w} do
     renew = renew!(w)
 
-    assert [%{"record" => "?return", "section" => "3", "rel" => "CALLS", "cited" => ^renew}] =
-             rows(propose(w, return_book([{"3", "The borrower renews, as [[#{renew}]] says."}], [%{"to" => renew, "rel" => "CALLS", "from" => "3"}])))
+    assert refused_with(
+             propose(w, return_book([{"3", "The borrower renews, as [[#{renew}]] says."}], [%{"to" => renew, "rel" => "CALLS", "from" => "3"}])),
+             "?return", "3", "CALLS", renew)
   end
 end

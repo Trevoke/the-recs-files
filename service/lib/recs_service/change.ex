@@ -216,7 +216,7 @@ defmodule RecsService.Change do
       case Map.get(edge, "from") do
         nil -> acc
         f when is_binary(f) and f != "" -> acc
-        _ -> [%{at: "#{eat}.from", problem: "from is the key of a section of the record that holds the edge"} | acc]
+        _ -> [%{at: "#{eat}.from", problem: "from is the key of a section of the record the edge goes from"} | acc]
       end
     end)
     |> then(fn acc ->

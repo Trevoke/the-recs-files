@@ -4,7 +4,7 @@ MATCH (r:Record) WHERE r.id IN $ids + $revised
 MATCH (r)-[:HAS_SECTION*0..1]->(src)-[e]->(t:Record)
 WHERE type(e) IN ['USES', 'CALLS']
 WITH r, src, type(e) AS rel, t, CASE WHEN src:Section THEN src.key ELSE null END AS section
-OPTIONAL MATCH (src)-[:CALLS]->(c:Record)
+OPTIONAL MATCH (src)-[:CALLS]->(c:Record) WHERE rel = 'USES'
 WITH r, rel, t, section, collect(c.id) AS called
 WITH r, rel, t, section, called,
      [b IN $brackets WHERE b.record = r.id AND b.described AND (section IS NULL OR b.section = section)] AS said
