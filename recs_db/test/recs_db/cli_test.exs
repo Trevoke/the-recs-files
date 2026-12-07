@@ -66,6 +66,16 @@ defmodule RecsDb.CLITest do
     assert out =~ "See [[EX-7][EX-7: Loan]]."
   end
 
+  # IO-68: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # ADR-86 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
+  test "a described edge is shown as the text holds it, beside a cited edge filled in" do
+    s = shown("The library [[EX-13][lent]] the book, as [[EX-12 §2]] says.\n",
+              [%{"to" => "EX-13", "title" => "Lend", "sections" => [], "rel" => "USES"},
+               %{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2"], "rel" => "CITES"}])
+    {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
+    assert out =~ "The library [[EX-13][lent]] the book, as [[EX-12 §2][EX-12 §2: Renew a loan]] says."
+  end
+
   test "text inside a block is shown as it is" do
     text = "#+begin_src lean\n[[EX-12 §2]]\n#+end_src\n[[EX-12 §2, §3]]\n"
     s = shown(text, [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2", "3"], "rel" => "CITES"}])
