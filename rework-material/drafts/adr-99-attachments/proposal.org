@@ -1,5 +1,6 @@
 #+TITLE: Keep each category's template and examples as attachments in the knowledge base
 #+SOURCE_RECORD: ?adr-99
+#+PROPOSAL: TRF-130
 
 * ?adr-99 Ship the system as skills
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: ADR-99
 :CITES: ADR-104 §Decision from Context; ADR-89 §Decision from Consequences; ADR-103 §Consequences from Consequences; ADR-104 §Consequences from Consequences
 :USES: UL-1 from Context; UL-6 from Context; UL-49 from Context; UL-52 from Context; UL-68 from Context; UL-72 from Context; UL-74 from Context; UL-83 from Context; UL-1 from Consequences; UL-6 from Consequences; UL-49 from Consequences; UL-62 from Consequences; UL-68 from Consequences; UL-72 from Consequences; UL-74 from Consequences; UL-81 from Consequences; ?attachment from Consequences
+:IDENTIFIER: ADR-127
 :END:
 ** Context
 The [[UL-6][record keeper]] directs [[UL-72][record changes]] in their own words and agrees to
@@ -64,6 +66,7 @@ runs an LLM agent, and the model's time, which we accept.
 :KIND: UL
 :BELONGS_TO: BC-2
 :USES: UL-1; UL-49
+:IDENTIFIER: UL-88
 :END:
 A file kept outside the [[UL-1][records]] that a record points to, which holds what a
 record's text cannot, such as a [[UL-49][category's]] template or an example of it.
