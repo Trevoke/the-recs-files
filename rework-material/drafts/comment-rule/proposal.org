@@ -25,8 +25,7 @@ heading that says what it establishes, and is cited by that heading, as
 while a user interface record gives the words of its refusal. A test's
 check message is read when the check fails.
 ** Decision
-We will write each comment in the code [[UL-81][reification]] of any project,
-this repository's included, and in its tests, as [[UL-80][citations]] and nothing
+We will write each comment in the code [[UL-81][reification]] of any project, and in its tests, as [[UL-80][citations]] and nothing
 else, one to a line, each either of a [[UL-1][record]], by its [[UL-66][record name]] and
 the [[UL-63][section]] carrying the claim, or of a heading of the knowledge base,
 where the code performs a technical operation whose reason the code does not
