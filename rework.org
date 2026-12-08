@@ -36,7 +36,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
   - The spelling rule binds every new term: a rename is a new term, so adding a term and renaming one to a spelling its bounded context has are the same refusal (record keeper, 2026-12-07).
   - UC-99 Send a proposal names BR-75 A term belongs to one bounded context among the write rules it runs, in its successor in the UW-4 proposal (record keeper, 2026-12-07).
   - Accepted as TRF-117 (2026-12-07): UW-4 retired; the spelling rule and BR-63's successor; successors of UC-90, UC-99, UC-98.
-  - [ ] Code: the write rule refusing a term spelled like a standing term of the same bounded context, whatever the case, now that TRF-117 accepted its business rule; it checks at acceptance too (its example 6), which the bounded-context rule's check does not.
+  - [X] Code: the write rule refusing a term spelled like a standing term of the same bounded context, whatever the case, now that TRF-117 accepted its business rule; it checks at acceptance too (its example 6), which the bounded-context rule's check does not. Done: merged 2026-12-08 (no_two_terms_of_one_bounded_context_are_spelled_alike.cypher, at propose, revise and agree).
 - =ADR-20261026-77gd= (date plus four characters as the identifier) is kept for production. The prototype's =BR-1=-style identifiers were trial only.
 - [X] =ADR-20261015-0v6s= (records in org) is superseded: records are stored in Relate. Done: TRF-79.
 - [-] This project's own 14 feature records dissolve too, as dogfooding. Done: TRF-96, TRF-110, TRF-111. Done: no feature stands; F-6 retired by TRF-120 (2026-12-08).
