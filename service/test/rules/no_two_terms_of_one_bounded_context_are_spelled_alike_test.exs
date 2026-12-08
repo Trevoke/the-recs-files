@@ -275,6 +275,15 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
     assert {:ok, %{status: "Retired"}} = Reads.show(c, "UL-1")
   end
 
+  # BR-82: No two terms of one bounded context are spelled alike
+  test "refuses the acceptance of two terms of one proposal spelled alike", %{writer: w, conn: c} do
+    {:ok, %{proposal: "TRF-2"}} = propose(w, [term_in("?a", "Offer", "BC-1"), term_in("?b", "Bid", "BC-1")])
+    rows!(c, "MATCH (r:Record {id: 'UL-2'}) SET r.title = 'OFFER'")
+
+    assert {:refused, [%{rule: @rule, rows: rows}]} = agree(w, "TRF-2")
+    assert rows == [row("UL-1", "Offer", ["UL-2"]), row("UL-2", "OFFER", ["UL-1"])]
+  end
+
   # UC-91: Abandon a proposal
   test "abandons a proposal refused at acceptance", %{writer: w} do
     {:ok, %{proposal: "TRF-2"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
