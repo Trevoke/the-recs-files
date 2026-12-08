@@ -1,5 +1,6 @@
 #+TITLE: Retire sweep: bringing citations and words in line is reification, with no name of its own
 #+SOURCE_RECORD: UL-54
+#+PROPOSAL: TRF-127
 
 * Retire UL-54 Sweep
 The record keeper ruled on 2026-12-08 that sweep goes away as a term and as a concept: a pass that only brings citations and words in line with a change is a reification, a special case of it with no name of its own. Making the system congruent with the records sometimes means only changing what its citations point to, and sometimes more.
@@ -9,6 +10,7 @@ The record keeper ruled on 2026-12-08 that sweep goes away as a term and as a co
 :KIND: ADR
 :SUPERSEDES: ADR-88
 :USES: UL-1 from Context; UL-15 from Context; UL-52 from Context; UL-58 from Context; UL-59 from Context; UL-80 from Context; UL-81 from Context; UL-80 from Decision; UL-81 from Decision; UL-1 from Consequences; UL-50 from Consequences; UL-51 from Consequences; UL-80 from Consequences; UL-81 from Consequences
+:IDENTIFIER: ADR-123
 :END:
 ** Context
 A plan is the work as planned against the [[UL-1][records]] [[UL-52][standing]] when it was
@@ -30,6 +32,7 @@ the [[UL-81][reification]] in line with a change skips plans.
 :SUPERSEDES: ADR-111
 :CITES: ADR-101 §Decision from Consequences; ADR-113 §Decision from Consequences; ADR-118 §Consequences from Consequences; ADR-101 §Decision from Context; ADR-107 §Decision from Context; ADR-108 §Decision from Context; ADR-113 §Decision from Context; ADR-114 §Decision from Decision; ADR-115 §Decision, §Consequences from Decision
 :USES: UL-1 from Consequences; UL-6 from Consequences; UL-15 from Consequences; UL-49 from Consequences; UL-58 from Consequences; UL-59 from Consequences; UL-60 from Consequences; UL-61 from Consequences; UL-62 from Consequences; UL-66 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-80 from Consequences; UL-1 from Context; UL-15 from Context; UL-49 from Context; UL-50 from Context; UL-56 from Context; UL-58 from Context; UL-59 from Context; UL-60 from Context; UL-61 from Context; UL-62 from Context; UL-63 from Context; UL-66 from Context; UL-71 from Context; UL-73 from Context; UL-80 from Context; UL-1 from Decision; UL-6 from Decision; UL-15 from Decision; UL-49 from Decision; UL-52 from Decision; UL-59 from Decision; UL-61 from Decision; UL-62 from Decision; UL-66 from Decision; UL-67 from Decision; UL-68 from Decision; UL-71 from Decision; UL-72 from Decision; UL-73 from Decision; UL-74 from Decision; UL-80 from Decision; UL-78
+:IDENTIFIER: ADR-124
 :END:
 ** Context
 Measured on 2026-12-01, the [[UL-1][records]] database held 121 records, each
