@@ -1,0 +1,85 @@
+#+TITLE: Start a project's records from its realization asks the record keeper to confirm the realization modalities its AGENTS.md names, and No citation joins a missing record or section illustrates a cited section with an edge its category allows
+#+SOURCE_RECORD: ?uc-start
+
+* ?uc-start Start a project's records from its realization
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-110
+:CITES: ADR-90 §Decision from 7
+:USES: UL-1 from i1; UL-57 from i2; UL-1 from 1; UL-6 from 1; UL-74 from 1; UL-57 from 2; UL-74 from 2; UL-6 from 3; UL-55 from 3; UL-6 from 4; UL-74 from 4; UL-6 from 5; UL-74 from 5; UL-6 from 6; UL-52 from 6; UL-57 from 6; UL-74 from 6; UL-6 from 7; UL-55 from 7; UL-74 from 7; UL-6 from 8; UL-52 from 9; UL-57 from 9; UL-74 from 9; UL-55 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-6 from 2a2a; UL-6 from 8a; UL-74 from 8a1; UL-1; UL-6; UL-52; UL-55; UL-57; UL-72
+:CALLS: UC-88 from 6; UC-104 from 2a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A project has a realization and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the realization is unchanged.
+
+** Success guarantee
+The project's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; and its AGENTS.md names where its service is and its realization modalities.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their system does, and why, held in [[UL-1][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-57][realization]] left as it is until they direct a change to it.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] asks the [[UL-74][agent]] to start the project's [[UL-1][records]].
+2. The [[UL-74][agent]] reads what the project holds: its AGENTS.md, docs, history and [[UL-57][realization]].
+3. The [[UL-6][record keeper]] chooses the project's [[UL-55][realization modalities]].
+4. The [[UL-74][agent]] drafts the project's vision, and the [[UL-6][record keeper]] agrees to it.
+5. The [[UL-74][agent]] and the [[UL-6][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+6. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-57][realization]] follows, each as the [[UL-74][agent]] draws it from what the project holds.
+7. The [[UL-74][agent]] drafts the project's AGENTS.md, naming where its service is and its [[UL-55][realization modalities]], as [[ADR-90 §Decision]] gives, and shows the [[UL-6][record keeper]] each line it adds, changes or removes.
+8. The [[UL-6][record keeper]] agrees.
+9. The [[UL-74][agent]] lists the changes to the [[UL-57][realization]] that the [[UL-52][standing records]] now call for.
+
+** Extensions
+2a. The project's AGENTS.md already names its [[UL-55][realization modalities]]:
+    2a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] to confirm them.
+    2a2. The [[UL-6][record keeper]] confirms them; continue at 4.
+    2a2a. The [[UL-6][record keeper]] does not confirm them: continue at 3.
+8a. The [[UL-6][record keeper]] rewords a line:
+    8a1. The [[UL-74][agent]] redrafts; back to 7.
+
+* ?br-citation No citation joins a missing record or section
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-72
+:CITES: UI-34 from 2; UI-34 from 3; UI-34 from 4
+:USES: UL-1; UL-56; UL-63; UL-73; UL-80
+:END:
+Rule: A [[UL-80][citation]] joins only [[UL-63][sections]] and [[UL-1][records]] that exist.
+
+1. The one where the cited section exists
+Given the architectural decision "Serve the catalogue over HTTP" has the sections Context, Decision and Consequences
+When Ola [[UL-56][proposes]] a UI record that cites its section Decision
+Then the system proposes it
+
+2. The one where the cited section does not exist
+Given the architectural decision "Serve the catalogue over HTTP" has the sections Context, Decision and Consequences
+When Ola proposes a UI record that cites its section Alternatives
+Then the system refuses the [[UL-73][proposal]], naming Alternatives, as [[UI-34]] gives
+
+3. The one where the cited record was never written
+Given no record BR-20261202-zz9q exists
+When Ola proposes a use case that cites BR-20261202-zz9q
+Then the system refuses the proposal, naming BR-20261202-zz9q, as [[UI-34]] gives
+
+4. The one where the citing step does not exist
+Given Ola's use case has steps 1 to 5
+When Ola proposes it with a citation from its step 7
+Then the system refuses the proposal, naming step 7, as [[UI-34]] gives
+
+* Move UC-101 Send a proposal
+:PROPERTIES:
+:CITES: BR-72 from 2b1 to ?br-citation
+:END:
