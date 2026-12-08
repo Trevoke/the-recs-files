@@ -24,7 +24,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 
 ** Categories and identifiers
 - [-] EARS is retired, along with feature records. =ADR-20261015-p3cx= (EARS) goes. Done: TRF-81. Done: no feature stands; F-6 retired by TRF-120 (2026-12-08).
-- [-] User workflow becomes use case, prefix =UC=. The spoke prefixes are BR, DD, IO, UI and PERF; UI records cite style guide records, prefix SG. Done: TRF-83. Remaining: UW-7 to become a use case (UW-8 became UC-110 Start a project's records from its realization by TRF-120, 2026-12-08, with F-6 retired); before that: UW-7 and UW-8 to become use cases (UW-2 and UW-4 were retired, not converted; UW-4 by TRF-117, 2026-12-07; UW-9 became UC-103 Answer a question the agent raises by TRF-118, 2026-12-07, with F-26, F-19 and F-27 retired).
+- [-] User workflow becomes use case, prefix =UC=. The spoke prefixes are BR, DD, IO, UI and PERF; UI records cite style guide records, prefix SG. Done: TRF-83. Done: no user workflow stands; UW-7 became UC-111 Realize a change to the system by TRF-121, 2026-12-08. Before that: UW-7 to become a use case (UW-8 became UC-110 Start a project's records from its realization by TRF-120, 2026-12-08, with F-6 retired); before that: UW-7 and UW-8 to become use cases (UW-2 and UW-4 were retired, not converted; UW-4 by TRF-117, 2026-12-07; UW-9 became UC-103 Answer a question the agent raises by TRF-118, 2026-12-07, with F-26, F-19 and F-27 retired).
   - UW-4 Rename a term: no two terms spelled alike stand in one bounded context; a rename that would make two is refused (record keeper, 2026-12-07).
   - UW-4 Rename a term: a rename reaches the realization (the code) as well as the records; the term is ubiquitous because it stands in both (record keeper, 2026-12-07).
   - UW-4 cites no feature record, so no feature dissolves under it; it is converted next, first by a subagent unassisted, to see how obvious a conversion now is, and the record keeper assesses the draft (record keeper, 2026-12-07).
@@ -85,7 +85,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - Any text an LLM produces for the user, recs-db output included, names a record by its title or record name, never by its identifier alone.
 
 ** Framing a question
-- UC-103 Answer a question the agent raises is a subfunction that calls nothing: it asks, waits and gets the answer back to the use case that asked, with its UI record, the reply that brings the record keeper a question. Its extension 9a calls no use case. The refine loop (draft, the agent checks, asks or suggests, the record keeper refines, back to the step) belongs to the calling use case. Every extension where a use case stops for the record keeper's decision calls UC-103, since every such stop is a question the agent raises (record keeper, 2026-12-08, over UC-103 calling Create a proposal and Supersede an accepted record, which would close a chain BR-67 refuses).
+- UC-103 (now UC-104, by TRF-119) Answer a question the agent raises is a subfunction that calls nothing: it asks, waits and gets the answer back to the use case that asked, with its UI record, the reply that brings the record keeper a question. Its extension 9a calls no use case. The refine loop (draft, the agent checks, asks or suggests, the record keeper refines, back to the step) belongs to the calling use case. Every extension where a use case stops for the record keeper's decision calls UC-103, since every such stop is a question the agent raises (record keeper, 2026-12-08, over UC-103 calling Create a proposal and Supersede an accepted record, which would close a chain BR-67 refuses).
   - Done: TRF-119 (2026-12-07): UC-104 Answer a question the agent raises calls nothing; UC-105, UC-106, UC-107, UC-108 and UC-109 call it from each stop for the record keeper's decision.
 - [ ] AGENTS.md "Framing a question" is brought in line with UC-103 Answer a question the agent raises and the reply and style guide records TRF-118 accepted (the bounded-context layer, where the agent is unsure, the Given/When/Then card), edited directly, skipping the skills flow for now (record keeper, 2026-12-07).
 - A question is framed by narrowing the context, layer by layer, down to the layer the question is about and no further: the vision; then, if the question is below it, the use case and its step, saying what in the vision makes it a question; then the bounded context and its terms (what the words mean); then the business rule; then, as far as it matters, the I/O, UI and data description records. A question about the vision stops at the vision (record keeper, 2026-12-07).
@@ -317,6 +317,9 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 
 
 * Open
+
+** Plans
+- A plan is never brought up to date: it is an artifact of the situation it was written in; when a record changes, a new plan is written. ADR-88 A plan keeps the citations it was written with stands. The 2026-12-04 ruling's listing of plans among what realizing a change brings up to date was loose wording (record keeper, 2026-12-08).
 
 * Improvements
 - [ ] A use case of the realization flow (the reification flow, once renamed) carries an accepted rename into the code, tests and skills; parked from UW-4 Rename a term (record keeper, 2026-12-07).

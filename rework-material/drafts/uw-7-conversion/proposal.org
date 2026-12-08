@@ -1,5 +1,6 @@
 #+TITLE: Realize a change to the system becomes a summary use case that changes the standing records and brings the realization's citations up to date
 #+SOURCE_RECORD: ?uc-realize
+#+PROPOSAL: TRF-121
 
 * ?uc-realize Realize a change to the system
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CITES: BR-61 from 5; BR-61 from 6
 :USES: UL-57 from i1; UL-52 from i1; UL-1 from i2; UL-57 from i2; UL-80 from i3; UL-57 from i3; UL-52 from i3; UL-6 from 1; UL-74 from 1; UL-74 from 2; UL-1 from 2; UL-55 from 2; UL-74 from 3; UL-6 from 3; UL-1 from 3; UL-52 from 3; UL-74 from 4; UL-57 from 4; UL-80 from 4; UL-1 from 4; UL-58 from 4; UL-59 from 4; UL-15 from 4; UL-74 from 5; UL-1 from 5; UL-74 from 6; UL-55 from 6; UL-1 from 6; UL-74 from 7; UL-6 from 7; UL-57 from 7; UL-6 from 8; UL-6 from 1a; UL-74 from 1a1; UL-6 from 1b; UL-69 from 1b; UL-73 from 1b; UL-57 from 1b; UL-74 from 1b1; UL-1 from 1b1; UL-58 from 1b1; UL-59 from 1b1; UL-55 from 2a; UL-74 from 2a1; UL-6 from 2a1; UL-74 from 2a2; UL-6 from 2a2; UL-52 from 3a; UL-74 from 6a1; UL-57 from 6a1; UL-1 from 6b; UL-74 from 6b1; UL-6 from 6b1; UL-6 from 6b2; UL-52 from 6b2; UL-6 from 8a; UL-57 from 8a; UL-74 from 8a1; UL-6 from 8a1; UL-1; UL-6; UL-52; UL-57; UL-58; UL-59; UL-72
 :CALLS: UC-88 from 3; UC-104 from 2a1; UC-104 from 6b1; UC-88 from 6b2
+:IDENTIFIER: UC-111
 :END:
 ** Primary actor
 Record keeper
@@ -67,6 +69,7 @@ Every decision the change needed stands in a record, and the realization does wh
 :KIND: ADR
 :SUPERSEDES: ADR-92
 :USES: UL-1 from Context; UL-57 from Context; UL-1 from Decision; UL-1 from Consequences; UL-72 from Consequences
+:IDENTIFIER: ADR-116
 :END:
 ** Context
 Realizing a project's [[UL-1][records]] in code needed a flow from brainstorming to a
@@ -89,6 +92,7 @@ of the prototype that must hold is raised as a record change.
 :SUPERSEDES: ADR-91
 :CITES: ?adr-prototype from Decision; ADR-9 from Consequences
 :USES: UL-80 from Decision; UL-1 from Consequences
+:IDENTIFIER: ADR-117
 :END:
 ** Context
 The order of the skills is spread through their text, as instructions to
