@@ -381,7 +381,7 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}}
   end
 
-  # UC-98 §5: Agree to a proposal
+  # UC-109 §5: Agree to a proposal
   test "accept sends the agreement of one proposal and prints its name and version" do
     answer = %{"version" => "2026-12-03T09:58:01.204117350Z", "proposal" => "TRF-14", "title" => "Define a quote", "attention" => []}
     {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, answer}}]))
@@ -389,7 +389,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote accepted at 2026-12-03T09:58:01.204117350Z\n"
   end
 
-  # UC-98 §6: Agree to a proposal
+  # UC-109 §6: Agree to a proposal
   test "accept prints what now needs attention, by record name" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -405,7 +405,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    TRF-15: Other\n"
   end
 
-  # UC-98 §6: Agree to a proposal
+  # UC-109 §6: Agree to a proposal
   test "accept prints a term's bounded context edge as belongs to it" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -423,7 +423,7 @@ defmodule RecsDb.CLITest do
     assert out == "The change would be applied; nothing was written.\n"
   end
 
-  # UC-98 §5b1: Agree to a proposal
+  # UC-109 §5b1: Agree to a proposal
   test "a refused accept prints the rule that refused it and what it found" do
     refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
     {1, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {409, refused}}]))

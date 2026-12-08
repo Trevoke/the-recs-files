@@ -1,4 +1,4 @@
-// UC-98 §5a: Agree to a proposal
+// UC-109 §5a: Agree to a proposal
 // ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
 UNWIND $moves AS m
 MATCH (r:Record {id: m.record})

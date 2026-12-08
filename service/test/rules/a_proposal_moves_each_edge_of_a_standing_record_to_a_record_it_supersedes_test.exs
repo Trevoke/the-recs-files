@@ -62,7 +62,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
     assert {:ok, _} = agree(w, ola)
   end
 
-  # UC-98 §5: Agree to a proposal
+  # UC-109 §5: Agree to a proposal
   test "a proposal being made holds no move and is not refused by this rule", %{writer: w} do
     assert {:ok, _} = propose(w, renew_successor())
   end

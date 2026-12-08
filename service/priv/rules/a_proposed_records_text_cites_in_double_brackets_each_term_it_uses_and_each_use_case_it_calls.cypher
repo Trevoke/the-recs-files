@@ -1,5 +1,5 @@
 // BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
-// UC-99 §2b1: Send a proposal
+// UC-101 §2b1: Send a proposal
 MATCH (r:Record) WHERE r.id IN $ids + $revised
 MATCH (r)-[:HAS_SECTION*0..1]->(src)-[e]->(t:Record)
 WHERE type(e) IN ['USES', 'CALLS']

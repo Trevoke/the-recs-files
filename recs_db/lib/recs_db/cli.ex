@@ -101,7 +101,7 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-98 §5, §6: Agree to a proposal
+  # UC-109 §5, §6: Agree to a proposal
   # UC-91 §2: Abandon a proposal
   # ADR-109 §Consequences: Send each record change as its smallest unique representation
   defp command([move, trf], f, http) when move in ~w(accept abandon) do
@@ -163,7 +163,7 @@ defmodule RecsDb.CLI do
   defp command(_, _, _), do: {2, @usage}
 
   # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  # UC-99 §1: Send a proposal
+  # UC-101 §1: Send a proposal
   defp send_proposal_file(file, f, http, dry_run, superseding) do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),

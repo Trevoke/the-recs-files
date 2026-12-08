@@ -92,7 +92,7 @@ defmodule RecsService.Proposals do
   """
 
   # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UC-98 §5: Agree to a proposal
+  # UC-109 §5: Agree to a proposal
   def write(tx, %{op: :agree, proposal: id}, version) do
     title = close(tx, id, "Accepted", version)
 

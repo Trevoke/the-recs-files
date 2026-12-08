@@ -1,5 +1,5 @@
 // BR-81: A proposed record's text cites in double brackets only records it has an edge to
-// UC-99 §2b1: Send a proposal
+// UC-101 §2b1: Send a proposal
 UNWIND $brackets AS b
 MATCH (r:Record {id: b.record})
 WHERE NOT EXISTS {

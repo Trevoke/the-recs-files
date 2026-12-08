@@ -1,0 +1,31 @@
+#+TITLE: Relate 1.2.0's toLower lowercases each letter, Unicode included, and folds no letter to two, so "Straße" and "STRASSE" are not spelled alike
+
+*What it establishes.* Relate 1.2.0's =toLower()= lowercases letter by
+letter, Unicode letters included (=É= becomes =é=), and maps =null= to
+=null=. It does not fold: =ß= stays =ß=, while =toUpper('straße')= is
+=STRASSE=, so =toLower= of "Straße" is =straße= and =toLower= of "STRASSE"
+is =strasse=, two spellings.
+
+*On the sources.* A run on 2026-12-07 of Relate 1.2.0 (=relate --version=
+prints =Relate v1.2.0=), on Linux, against a throwaway store in a
+temporary directory.
+
+* toLower turns É into é, keeps ß, and maps null to null, while toUpper turns ß into SS
+
+The commands, with =R= the relate binary and =D= a temporary directory:
+
+#+begin_src bash
+D=$(mktemp -d)
+$R -d $D/store --jsonl "RETURN toLower('Offer') AS a, toLower('ÉCU Straße') AS b, toLower(null) AS c"
+$R -d $D/store --jsonl "RETURN toUpper('straße') AS u"
+rm -rf $D
+#+end_src
+
+#+begin_example
+{"a":"offer","b":"écu straße","c":null}
+{"u":"STRASSE"}
+#+end_example
+
+=Offer= comes back as =offer=; =ÉCU Straße= as =écu straße=, with the
+accent lowercased and the =ß= kept; =null= as =null=. =toUpper= of
+=straße= is =STRASSE=, two letters where one stood.
