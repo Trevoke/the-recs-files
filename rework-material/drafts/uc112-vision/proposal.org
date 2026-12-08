@@ -1,0 +1,55 @@
+#+TITLE: Start a project's records from its realization fails where the record keeper does not agree to the vision and cannot change it
+#+SOURCE_RECORD: ?uc-start
+
+* ?uc-start Start a project's records from its realization
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-112
+:CITES: ADR-90 §Decision from 7
+:USES: UL-1 from i1; UL-57 from i2; UL-1 from 1; UL-6 from 1; UL-74 from 1; UL-57 from 2; UL-74 from 2; UL-6 from 3; UL-55 from 3; UL-6 from 4; UL-74 from 4; UL-6 from 5; UL-74 from 5; UL-6 from 6; UL-52 from 6; UL-57 from 6; UL-74 from 6; UL-6 from 7; UL-55 from 7; UL-74 from 7; UL-6 from 8; UL-52 from 9; UL-57 from 9; UL-74 from 9; UL-55 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-6 from 2a2a; UL-6 from 4a; UL-6 from 4a1; UL-74 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-6 from 8a; UL-74 from 8a1; UL-1; UL-6; UL-52; UL-55; UL-57; UL-72
+:CALLS: UC-88 from 6; UC-104 from 2a1; UC-104 from 4a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A project has a realization and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the realization is unchanged.
+
+** Success guarantee
+The project's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; and its AGENTS.md names where its service is and its realization modalities.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their system does, and why, held in [[UL-1][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-57][realization]] left as it is until they direct a change to it.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] asks the [[UL-74][agent]] to start the project's [[UL-1][records]].
+2. The [[UL-74][agent]] reads what the project holds: its AGENTS.md, docs, history and [[UL-57][realization]].
+3. The [[UL-6][record keeper]] chooses the project's [[UL-55][realization modalities]].
+4. The [[UL-74][agent]] drafts the project's vision, and the [[UL-6][record keeper]] agrees to it.
+5. The [[UL-74][agent]] and the [[UL-6][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+6. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-57][realization]] follows, each as the [[UL-74][agent]] draws it from what the project holds.
+7. The [[UL-74][agent]] drafts the project's AGENTS.md, naming where its service is and its [[UL-55][realization modalities]], as [[ADR-90 §Decision][ADR-90 §Decision: The system lives apart from any project that uses it]] gives, and shows the [[UL-6][record keeper]] each line it adds, changes or removes.
+8. The [[UL-6][record keeper]] agrees.
+9. The [[UL-74][agent]] lists the changes to the [[UL-57][realization]] that the [[UL-52][standing records]] now call for.
+
+** Extensions
+2a. The project's AGENTS.md already names its [[UL-55][realization modalities]]:
+    2a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] to confirm them.
+    2a2. The [[UL-6][record keeper]] confirms them; continue at 4.
+    2a2a. The [[UL-6][record keeper]] does not confirm them: continue at 3.
+4a. The [[UL-6][record keeper]] does not agree to the vision:
+    4a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] whether they can change the vision.
+    4a2. The [[UL-6][record keeper]] rewords the draft; back to 4.
+    4a2a. The [[UL-6][record keeper]] cannot change the vision: the use case fails.
+8a. The [[UL-6][record keeper]] rewords a line:
+    8a1. The [[UL-74][agent]] redrafts; back to 7.
