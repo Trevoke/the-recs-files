@@ -1,0 +1,6 @@
+#+REVISES: TRF-125
+
+* Move UC-115 Start a project's records from its reification
+:PROPERTIES:
+:CITES: ADR-90 §Decision from 7 to ADR-122 §Decision
+:END:
