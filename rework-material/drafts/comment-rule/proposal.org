@@ -5,7 +5,7 @@
 :PROPERTIES:
 :KIND: ADR
 :CITES: ADR-121 §Context from Context; ADR-98 §Context from Context; ADR-121 §Decision from Consequences
-:USES: UL-74 from Context; UL-80 from Context; UL-1 from Context; UL-81 from Context; UL-80 from Decision; UL-1 from Decision; UL-66 from Decision; UL-63 from Decision; UL-80 from Consequences; UL-1 from Consequences; UL-84 from Consequences; UL-58 from Consequences; UL-59 from Consequences; UL-81 from Consequences
+:USES: UL-74 from Context; UL-80 from Context; UL-1 from Context; UL-81 from Decision; UL-80 from Decision; UL-1 from Decision; UL-66 from Decision; UL-63 from Decision; UL-80 from Consequences; UL-1 from Consequences; UL-84 from Consequences; UL-58 from Consequences; UL-59 from Consequences; UL-81 from Consequences
 :END:
 ** Context
 The [[UL-74][agent]] reads the skills and AGENTS.md whole, so a [[UL-80][citation]]
@@ -23,10 +23,10 @@ project has established about its subject and its tools, each entry under a
 heading that says what it establishes, and is cited by that heading, as
 [[ADR-98 §Context]] gives. A claim in code may rest on a business rule
 while a user interface record gives the words of its refusal. A test's
-check message is read when the check fails. The [[UL-81][reification]] in code
-holds comments written before this decision, some of them prose.
+check message is read when the check fails.
 ** Decision
-We will write each comment in code or a test as [[UL-80][citations]] and nothing
+We will write each comment in the code [[UL-81][reification]] of any project,
+this repository's included, and in its tests, as [[UL-80][citations]] and nothing
 else, one to a line, each either of a [[UL-1][record]], by its [[UL-66][record name]] and
 the [[UL-63][section]] carrying the claim, or of a heading of the knowledge base,
 where the code performs a technical operation whose reason the code does not
@@ -46,5 +46,4 @@ knowledge base it points at, so a fact that took a run to establish goes
 into the knowledge base before code cites it. Code that rests on no record
 and performs no such operation carries no comment. A comment cites a
 [[UL-58][superseded]] or [[UL-59][retired]] record until the [[UL-81][reification]] is brought in
-line with the change. Each prose comment in the code is replaced or removed
-when it is come across.
+line with the change.
