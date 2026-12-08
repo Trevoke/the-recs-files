@@ -24,6 +24,21 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
         overrides
       )
 
+  defp seed_alike_terms(c) do
+    for id <- ["UL-90", "UL-91"] do
+      rows!(
+        c,
+        """
+        MATCH (bc:Record {id: 'BC-1'})
+        CREATE (:Record:UL {id: $id, kind: 'UL', title: 'Offer', text: 't', recorded_at: datetime($at)})-[:BELONGS_TO]->(bc)
+        """,
+        %{"id" => id, "at" => stamp(1)}
+      )
+
+      seed_status(c, id, "Accepted", 1)
+    end
+  end
+
   defp row(record, title, alike, bc \\ "BC-1"),
     do: %{"record" => record, "title" => title, "bounded_context" => bc, "spelled_alike" => alike}
 
@@ -61,20 +76,29 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
 
   # BR-82: No two terms of one bounded context are spelled alike
   test "refuses nothing for a clash in the store that the proposal has no term in", %{writer: w, conn: c} do
-    for id <- ["UL-90", "UL-91"] do
-      rows!(
-        c,
-        """
-        MATCH (bc:Record {id: 'BC-1'})
-        CREATE (:Record:UL {id: $id, kind: 'UL', title: 'Offer', text: 't', recorded_at: datetime($at)})-[:BELONGS_TO]->(bc)
-        """,
-        %{"id" => id, "at" => stamp(1)}
-      )
-
-      seed_status(c, id, "Accepted", 1)
-    end
+    seed_alike_terms(c)
 
     assert {:ok, _} = propose(w, term_in("?bid", "Bid", "BC-1"))
+  end
+
+  # BR-82: No two terms of one bounded context are spelled alike
+  test "refuses a successor that keeps a spelling another term of the store has", %{writer: w, conn: c} do
+    seed_alike_terms(c)
+
+    assert {:refused, [%{rule: @rule, rows: rows}]} =
+             propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-90"]}))
+
+    assert rows == [row("?new", "Offer", ["UL-91"])]
+  end
+
+  # BR-82: No two terms of one bounded context are spelled alike
+  test "takes a successor that keeps a spelling while its proposal retires the other term", %{writer: w, conn: c} do
+    seed_alike_terms(c)
+
+    assert {:ok, _} =
+             propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-90"]}),
+               retires: [%{"id" => "UL-91", "reason" => "Offer is one term."}]
+             )
   end
 
   # BR-82 §1: No two terms of one bounded context are spelled alike
@@ -264,7 +288,7 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
     assert {:ok, %{status: "Superseded"}} = Reads.show(c, "UL-2")
   end
 
-  # BR-82 §5: No two terms of one bounded context are spelled alike
+  # BR-82: No two terms of one bounded context are spelled alike
   test "accepts a term spelled like a term its own proposal retires", %{writer: w, conn: c} do
     %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
 
