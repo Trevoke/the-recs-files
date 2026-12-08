@@ -46,8 +46,11 @@ Frequency: 200/day
 - Two targets on one use case, each a duration and the event that ends it
   (the order placed, the payment made).
 - Frequency is a load, not a share: how many occurrences a day.
-- Left out: from when the clock runs, the share of orders that must meet
-  it, and how it is measured.
+- Left out: the share of orders that must meet it, and how it is measured.
+- No start is written beside the field, but his definition gives one: the
+  main scenario runs "from trigger to goal delivery" [TR96 p.2], so the
+  clock starts at the trigger. This is read from the definition, not stated
+  by him.
 
 * Volere: four performance examples, and a fit criterion that turns the unquantified one into a percentile
 
