@@ -1,6 +1,7 @@
 // BR-82: No two terms of one bounded context are spelled alike
 // ADR-115 §Decision: Each term and each bounded context is a record of its own
 // UC-101 §2b1: Send a proposal
+// UC-109 §5b1: Agree to a proposal
 MATCH (p:Proposal {id: $proposal})
 CALL (p) {
   OPTIONAL MATCH (p)-[:PROPOSES]->(n:Record)
@@ -11,7 +12,7 @@ CALL (p) {
     ORDER BY x.at DESC
     LIMIT 1
   }
-  WITH n, s WHERE s = 'Proposed'
+  WITH n, s WHERE s = 'Proposed' OR (s = 'Accepted' AND $op = 'agree')
   RETURN collect(n.id) AS live
 }
 CALL (live) {

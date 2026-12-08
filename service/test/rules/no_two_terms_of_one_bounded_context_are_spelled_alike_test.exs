@@ -197,4 +197,80 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
 
     assert rows == [row("UL-2", "OFFER", ["UL-1"])]
   end
+
+  # BR-82 §6: No two terms of one bounded context are spelled alike
+  test "refuses the acceptance of a term spelled like a term another proposal had accepted", %{writer: w, conn: c} do
+    {:ok, %{proposal: "TRF-2", ids: %{"?offer" => "UL-1"}}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
+    {:ok, %{proposal: "TRF-3", ids: %{"?offer" => "UL-2"}}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Mara's")
+
+    assert {:ok, _} = agree(w, "TRF-2")
+    assert {:refused, [%{rule: @rule, rows: rows}]} = agree(w, "TRF-3")
+    assert rows == [row("UL-2", "Offer", ["UL-1"])]
+    assert {:ok, %{status: "Proposed"}} = Reads.show(c, "UL-2")
+  end
+
+  # BR-82 §6: No two terms of one bounded context are spelled alike
+  test "refuses the revision of a term spelled like a term another proposal had accepted", %{writer: w} do
+    {:ok, %{proposal: "TRF-2"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Mara's")
+    {:ok, _} = agree(w, "TRF-2")
+
+    assert {:refused, [%{rule: @rule, rows: rows}]} =
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-2", "Offer", "BC-1")]})
+
+    assert rows == [row("UL-2", "Offer", ["UL-1"])]
+  end
+
+  # BR-82 §7: No two terms of one bounded context are spelled alike
+  test "refuses the acceptance of a term spelled like an accepted term, whatever its case", %{writer: w} do
+    {:ok, %{proposal: "TRF-2"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?offer", "offer", "BC-1"), title: "Mara's")
+
+    assert {:ok, _} = agree(w, "TRF-2")
+    assert {:refused, [%{rule: @rule, rows: rows}]} = agree(w, "TRF-3")
+    assert rows == [row("UL-2", "offer", ["UL-1"])]
+  end
+
+  # BR-82 §1: No two terms of one bounded context are spelled alike
+  test "accepts a successor spelled unlike any term of its bounded context", %{writer: w, conn: c} do
+    %{"?quote" => "UL-1"} = standing!(w, term_in("?quote", "Quote", "BC-1"))
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?offer", "Offer", "BC-1", %{"supersedes" => ["UL-1"]}))
+
+    assert {:ok, _} = agree(w, "TRF-3")
+    assert {:ok, %{status: "Superseded"}} = Reads.show(c, "UL-1")
+  end
+
+  # BR-82 §3: No two terms of one bounded context are spelled alike
+  test "accepts a successor spelled like a term of another bounded context", %{writer: w} do
+    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")])
+
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]}))
+    assert {:ok, _} = agree(w, "TRF-3")
+  end
+
+  # BR-82 §5: No two terms of one bounded context are spelled alike
+  test "accepts a term spelled like a term its own proposal supersedes", %{writer: w, conn: c} do
+    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+
+    {:ok, %{proposal: "TRF-3"}} =
+      propose(w, [
+        term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-2"]}),
+        term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})
+      ])
+
+    assert {:ok, _} = agree(w, "TRF-3")
+    assert {:ok, %{status: "Superseded"}} = Reads.show(c, "UL-2")
+  end
+
+  # UC-91: Abandon a proposal
+  test "abandons a proposal refused at acceptance", %{writer: w} do
+    {:ok, %{proposal: "TRF-2"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Mara's")
+    {:ok, _} = agree(w, "TRF-2")
+    {:refused, _} = agree(w, "TRF-3")
+
+    assert {:ok, _} = abandon(w, "TRF-3")
+  end
 end
