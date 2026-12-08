@@ -323,10 +323,17 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 - When the record keeper does not agree to the vision the agent drafted (UC-112 §4), there are two cases: they have the power to change the vision, and they change it; or they do not, and the work on the product stops, a bailing out of the whole product at that level (record keeper, 2026-12-08).
   - Done: TRF-123 (2026-12-08): UC-113 Start a project's records from its realization, extension 4a, says "can / cannot change the vision" (no term for power or authority; none added).
 
+** Reification
+- The plan is part of the reification work: reifying a change usually begins with writing a plan, and the agent carries out the plan. UC-111 §6, §6b say "carries out the plan", with no edge to the term (record keeper, 2026-12-08, option (b) in the rename draft, over "reifies the plan").
+- Reification in general may be a bounded context of its own, with bounded contexts for specific reifications beside it: reification as code, as agentic skill, as documentation (record keeper, 2026-12-08, a direction, not yet drafted).
+- AGENTS.md keeps one or two worked examples each for citing a record and for framing a question: an agent learns to do it by seeing an example and copying it, and the agent that reads AGENTS.md is the one most likely to ask the record keeper a question (record keeper, 2026-12-08, over moving the examples into a skill loaded when a question is asked).
+
 ** Plans
 - A plan is never brought up to date: it is an artifact of the situation it was written in; when a record changes, a new plan is written. ADR-88 A plan keeps the citations it was written with stands. The 2026-12-04 ruling's listing of plans among what realizing a change brings up to date was loose wording (record keeper, 2026-12-08).
 
 * Improvements
+- [ ] Spelling alike beyond letter-by-letter lowercasing ("Straße" and "STRASSE"; non-Roman scripts): deferred, with vector embeddings and recognition of similarity. Uppercasing both sides is the usual comparison (record keeper, 2026-12-08).
+- [ ] Bounded contexts for reification: one for reification in general, and one for each specific reification (code, agentic skill, documentation) (record keeper, 2026-12-08).
 - [ ] skills/skill-flow.dot, the skill flow the decision on keeping the order of the skills in a skill flow beside them names, was never written (not in git history); it is realized in the skills catch-up, through UC-111 Realize a change to the system (found 2026-12-08).
 - [ ] A use case of the realization flow (the reification flow, once renamed) carries an accepted rename into the code, tests and skills; parked from UW-4 Rename a term (record keeper, 2026-12-07).
 Not matters of records: improvements to how the work is done.
