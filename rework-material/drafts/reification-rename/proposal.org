@@ -1,0 +1,271 @@
+#+TITLE: Rename the term Realization to Reification, with its bounded context and every record that says it
+#+SOURCE_RECORD: ?ul-57
+
+* ?ul-57 Reification
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-57
+:BELONGS_TO: ?bc-3
+:USES: UL-1
+:END:
+The code, skill text, or other work that makes a system do what its
+[[UL-1][records]] say.
+
+* ?ul-55 Reification modality
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-55
+:BELONGS_TO: ?bc-3
+:USES: ?ul-57
+:END:
+The form a project's [[?ul-57][reification]] takes: code, skill text, or other work.
+
+* ?bc-3 Record reification
+:PROPERTIES:
+:KIND: BC
+:SUPERSEDES: BC-3
+:END:
+Takes a project from first ideas to working software, and checks that the software does what the project has written down.
+
+* ?ul-53 Placement tests
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-53
+:BELONGS_TO: BC-2
+:USES: UL-1; UL-49; ?ul-57
+:END:
+The two questions that settle a [[UL-1][record's]] [[UL-49][category]]: whether describing it
+names a verb, an argument or a sequence of events, and whether its word
+would survive a change of [[?ul-57][reification]].
+
+* ?adr-95 Keep the history of the records as the time each record was written and a node for each status change
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-95
+:CITES: ADR-113 §Consequences from Context; ADR-94 §Consequences from Context
+:USES: UL-80 from Context; UL-1; UL-52; UL-56; ?ul-57; UL-60; UL-72; UL-78
+:END:
+** Context
+Relate keeps no history of a store: it has no read of a store as it stood
+at an earlier point, stamps no node with the commit that wrote it, and ships
+no change feed, as [[ADR-94 §Consequences]] found. The history
+of the [[UL-1][records]] is kept in the graph or not at all. An [[UL-60][accepted]] record's
+status, and where its [[UL-78][edges]] point, with its text where it [[UL-80][cites]] them, are
+the only things about it that change once it is written, as
+[[ADR-113 §Consequences]] gives. A record's edges come from its
+own text, so each is written with its record. A [[UL-56][proposed]] record is revised
+in place, and no decision rests on it.
+
+Finding what a [[UL-72][record change]] affects needs the records before and after it,
+checking a [[?ul-57][reification]] needs the records as they [[UL-52][stood]] at a point, and
+finding what brought a situation in needs the change that wrote each record
+and each status.
+
+A graph's history can be kept as a snapshot of the whole graph at each
+change, which copies every record each time; as the difference each change
+makes, from which a past state is rebuilt by replaying them; or as a node
+for each thing and a node for each state it takes, with the time each state
+was recorded. A time can be when a fact was recorded, when it held in the
+world, or both.
+** Decision
+We will keep, on each record's node, the time the record was written, and,
+for each status it takes, a status-change node joined to its record with the
+status and the time it was made, added and never changed. Edges carry no
+time.
+** Consequences
+The records as they stood at any point are read from the times on records
+and status changes, and an accepted record's statuses are read back exactly
+as they stood. No snapshot or copy of a record is kept. A record's status at
+a point is its latest status change at or before it, which every read of the
+standing records works out. A revised proposed record carries the time of
+its revision, and its earlier wordings are not kept, a cost we accept, since
+no decision rests on them. Only the time a thing was recorded is kept, so
+the records say nothing of when a decision held in the world apart from when
+it was recorded.
+
+* ?adr-116 The code reification skills are a prototype adapted from superpowers
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-116
+:USES: UL-1 from Context; ?ul-57 from Context; UL-1 from Decision; UL-1 from Consequences; UL-72 from Consequences; ?ul-57 from Decision
+:END:
+** Context
+Reifying a project's [[UL-1][records]] in code needed a flow from brainstorming to a
+checked [[?ul-57][reification]] before the records said how that flow should go.
+superpowers (Jesse Vincent, MIT) had one.
+** Decision
+We will [[?ul-57][reify]] [[UL-1][records]] in code with skills adapted from superpowers, as a
+prototype: brainstorming, writing plans, executing plans, subagent-driven
+development, test-driven development, systematic debugging, requesting and
+receiving code review, verification before completion, git worktrees, and
+finishing a development branch.
+** Consequences
+Each prototype skill serves the steps of a use case it serves; how it
+serves them stands in no [[UL-1][record]], and changes without a [[UL-72][record change]]. A part
+of the prototype that must hold is raised as a record change.
+
+* ?adr-117 Keep the order of the skills in a skill flow beside them
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-117
+:CITES: ?adr-116 from Decision; ADR-9 from Consequences
+:USES: UL-80 from Decision; UL-1 from Consequences; ?ul-57 from Decision
+:END:
+** Context
+The order of the skills is spread through their text, as instructions to
+load another skill and as hand-offs. An orchestrator that runs skills as
+separate units of work needs it in one place, and so does a reader checking
+the skills against the use cases.
+** Decision
+We will keep a skill flow, =skills/skill-flow.dot=: a Graphviz graph whose
+nodes are the skills and the prompt templates they delegate. Each edge is a
+load, a hand off or a delegate, and [[UL-80][cites]] the use case step or
+extension it [[?ul-57][reifies]], [[?adr-116]], or both.
+** Consequences
+Rendering ([[ADR-9]]) checks every load and delegate capability marker
+against the skill flow's edges, and every edge's citation against the
+[[UL-1][records]] on disk. Orchestrators read the order from the skill flow.
+
+* ?uc-111 Reify a change to the system
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-111
+:CITES: BR-61 from 5; BR-61 from 6
+:USES: UL-52 from i1; ?ul-57 from i1; UL-1 from i2; ?ul-57 from i2; UL-52 from i3; ?ul-57 from i3; UL-80 from i3; UL-6 from 1; UL-74 from 1; UL-1 from 2; ?ul-55 from 2; UL-74 from 2; UL-1 from 3; UL-52 from 3; UL-6 from 3; UL-74 from 3; UL-1 from 4; UL-15 from 4; ?ul-57 from 4; UL-58 from 4; UL-59 from 4; UL-74 from 4; UL-80 from 4; UL-1 from 5; UL-74 from 5; UL-1 from 6; ?ul-55 from 6; UL-74 from 6; ?ul-57 from 7; UL-6 from 7; UL-74 from 7; UL-6 from 8; UL-6 from 1a; UL-74 from 1a1; ?ul-57 from 1b; UL-6 from 1b; UL-69 from 1b; UL-73 from 1b; UL-1 from 1b1; UL-58 from 1b1; UL-59 from 1b1; UL-74 from 1b1; ?ul-55 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-74 from 2a2; UL-52 from 3a; ?ul-57 from 6a1; UL-74 from 6a1; UL-1 from 6b; UL-6 from 6b1; UL-74 from 6b1; UL-52 from 6b2; UL-6 from 6b2; ?ul-57 from 8a; UL-6 from 8a; UL-6 from 8a1; UL-74 from 8a1; ?ul-57 from 5; ?ul-57 from 6; ?ul-57 from 6b; UL-1; UL-6; UL-52; ?ul-57; UL-58; UL-59; UL-72
+:CALLS: UC-88 from 3; UC-104 from 2a1; UC-104 from 6b1; UC-88 from 6b2
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+The record keeper wants the system to do something it does not yet do.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and no change to the reification rests on a record that does not stand.
+
+** Success guarantee
+Every decision the change needed stands in a record, and the reification does what those records say, checked against them, and cites no record the change superseded or retired.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[?ul-57][reification]] to do what the [[UL-52][standing records]] say.
+- i2. Record keeper – wants each decision the change needs agreed to in a [[UL-1][record]] before the [[?ul-57][reification]] rests on it.
+- i3. Record keeper – wants each [[UL-80][citation]] in the [[?ul-57][reification]] to name a [[UL-52][standing record]].
+
+** Main success scenario
+1. The [[UL-6][record keeper]] tells the [[UL-74][agent]] what the system should do.
+2. The [[UL-74][agent]] reads the [[UL-1][records]] that bear on it, and the project's [[?ul-55][reification modalities]] from its AGENTS.md.
+3. The [[UL-74][agent]] and the [[UL-6][record keeper]] settle the change, and the record keeper [[UC-88][changes the standing records]] with each decision that belongs in a [[UL-1][record]].
+4. The [[UL-74][agent]] finds each place in the [[?ul-57][reification]] that [[UL-80][cites]] a [[UL-1][record]] the change [[UL-58][superseded]] or [[UL-59][retired]], or says a [[UL-15][term]] it superseded.
+5. The [[UL-74][agent]] writes a plan that [[?ul-57][reifies]] the change and brings each place found up to date, each step of it citing the [[UL-1][records]] it reifies.
+6. The [[UL-74][agent]] [[?ul-57][reifies]] the plan in the project's [[?ul-55][reification modalities]], checking each step against the [[UL-1][records]] it cites.
+7. The [[UL-74][agent]] shows the [[UL-6][record keeper]] the [[?ul-57][reification]] and how it was checked.
+8. The [[UL-6][record keeper]] agrees.
+
+** Extensions
+1a. The [[UL-6][record keeper]] refers to a use case, or a step or extension of it, that the change starts from:
+    1a1. The [[UL-74][agent]] reads that use case first, and frames the change from it; continue at 2.
+1b. The [[UL-6][record keeper]] names an [[UL-69][accepted]] [[UL-73][proposal]] that the [[?ul-57][reification]] does not yet follow:
+    1b1. The [[UL-74][agent]] reads the [[UL-1][records]] it proposed, [[UL-58][superseded]] and [[UL-59][retired]]; continue at 2.
+2a. The project's AGENTS.md names no [[?ul-55][reification modality]]:
+    2a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] to choose one.
+    2a2. The [[UL-74][agent]] names the one the [[UL-6][record keeper]] chooses in the project's AGENTS.md; continue at 3.
+3a. Every decision the change needs already [[UL-52][stands]]: continue at 4.
+6a. A check fails:
+    6a1. The [[UL-74][agent]] finds the cause before changing the [[?ul-57][reification]]; back to 6.
+6b. [[?ul-57][Reifying]] the plan turns up a decision no [[UL-1][record]] holds:
+    6b1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] for the decision.
+    6b2. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with it; back to 6.
+8a. The [[UL-6][record keeper]] declines the [[?ul-57][reification]]:
+    8a1. The [[UL-74][agent]] and the [[UL-6][record keeper]] settle what differs; back to 3.
+
+** Business rules
+- 5, 6: [[BR-61]]
+
+* ?uc-113 Start a project's records from its reification
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-113
+:CITES: ADR-90 §Decision from 7
+:USES: UL-1 from i1; ?ul-57 from i2; UL-1 from 1; UL-6 from 1; UL-74 from 1; ?ul-57 from 2; UL-74 from 2; ?ul-55 from 3; UL-6 from 3; UL-6 from 4; UL-74 from 4; UL-6 from 5; UL-74 from 5; UL-52 from 6; ?ul-57 from 6; UL-6 from 6; UL-74 from 6; ?ul-55 from 7; UL-6 from 7; UL-74 from 7; UL-6 from 8; UL-52 from 9; ?ul-57 from 9; UL-74 from 9; ?ul-55 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-6 from 2a2a; UL-6 from 4a; UL-6 from 4a1; UL-74 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-6 from 8a; UL-74 from 8a1; UL-1; UL-6; UL-52; ?ul-55; ?ul-57; UL-72
+:CALLS: UC-88 from 6; UC-104 from 2a1; UC-104 from 4a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A project has a reification and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+The project's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; and its AGENTS.md names where its service is and its reification modalities.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their system does, and why, held in [[UL-1][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[?ul-57][reification]] left as it is until they direct a change to it.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] asks the [[UL-74][agent]] to start the project's [[UL-1][records]].
+2. The [[UL-74][agent]] reads what the project holds: its AGENTS.md, docs, history and [[?ul-57][reification]].
+3. The [[UL-6][record keeper]] chooses the project's [[?ul-55][reification modalities]].
+4. The [[UL-74][agent]] drafts the project's vision, and the [[UL-6][record keeper]] agrees to it.
+5. The [[UL-74][agent]] and the [[UL-6][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+6. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[?ul-57][reification]] follows, each as the [[UL-74][agent]] draws it from what the project holds.
+7. The [[UL-74][agent]] drafts the project's AGENTS.md, naming where its service is and its [[?ul-55][reification modalities]], as [[ADR-90 §Decision][ADR-90 §Decision: The system lives apart from any project that uses it]] gives, and shows the [[UL-6][record keeper]] each line it adds, changes or removes.
+8. The [[UL-6][record keeper]] agrees.
+9. The [[UL-74][agent]] lists the changes to the [[?ul-57][reification]] that the [[UL-52][standing records]] now call for.
+
+** Extensions
+2a. The project's AGENTS.md already names its [[?ul-55][reification modalities]]:
+    2a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] to confirm them.
+    2a2. The [[UL-6][record keeper]] confirms them; continue at 4.
+    2a2a. The [[UL-6][record keeper]] does not confirm them: continue at 3.
+4a. The [[UL-6][record keeper]] does not agree to the vision:
+    4a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] whether they can change the vision.
+    4a2. The [[UL-6][record keeper]] rewords the draft; back to 4.
+    4a2a. The [[UL-6][record keeper]] cannot change the vision: the use case fails.
+8a. The [[UL-6][record keeper]] rewords a line:
+    8a1. The [[UL-74][agent]] redrafts; back to 7.
+
+* Move ADR-96 Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+:PROPERTIES:
+:CITES: ADR-95 §Decision from Context to ?adr-95 §Decision
+:END:
+
+* Move ADR-99 Ship the system as skills
+:PROPERTIES:
+:USES: UL-53 from Context to ?ul-53
+:END:
+
+* Move ADR-105 Write each record change to the records database under a version of its own
+:PROPERTIES:
+:CITES: ADR-95 §Decision from Context to ?adr-95 §Decision
+:END:
+
+* Move ADR-107 Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+:PROPERTIES:
+:CITES: ADR-95 §Consequences from Consequences to ?adr-95 §Consequences
+:END:
+
+* Move ADR-111 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+:PROPERTIES:
+:CITES: ADR-95 §Consequences from Consequences to ?adr-95 §Consequences
+:END:
+
+* Move UC-106 Create a proposal
+:PROPERTIES:
+:USES: UL-53 from 2 to ?ul-53; UL-53 from 2a to ?ul-53
+:END:

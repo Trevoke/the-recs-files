@@ -1,0 +1,1473 @@
+{
+ "records": {
+  "UL-57": {
+   "title": "Realization",
+   "kind": "UL",
+   "text": "The code, skill text, or other work that makes a system do what its\n[[UL-1][records]] say.\n"
+  },
+  "UL-55": {
+   "title": "Realization modality",
+   "kind": "UL",
+   "text": "The form a project's [[UL-57][realization]] takes: code, skill text, or other work.\n"
+  },
+  "BC-3": {
+   "title": "Record realization",
+   "kind": "BC",
+   "text": "Takes a project from first ideas to working software, and checks that the software does what the project has written down.\n"
+  },
+  "UL-53": {
+   "title": "Placement tests",
+   "kind": "UL",
+   "text": "The two questions that settle a [[UL-1][record's]] [[UL-49][category]]: whether describing it\nnames a verb, an argument or a sequence of events, and whether its word\nwould survive a change of [[UL-57][realization]].\n"
+  },
+  "ADR-95": {
+   "title": "Keep the history of the records as the time each record was written and a node for each status change",
+   "kind": "ADR",
+   "text": "** Context\nRelate keeps no history of a store: it has no read of a store as it stood\nat an earlier point, stamps no node with the commit that wrote it, and ships\nno change feed, as [[ADR-94 §Consequences]] found. The history\nof the [[UL-1][records]] is kept in the graph or not at all. An [[UL-60][accepted]] record's\nstatus, and where its [[UL-78][edges]] point, with its text where it [[UL-80][cites]] them, are\nthe only things about it that change once it is written, as\n[[ADR-113 §Consequences]] gives. A record's edges come from its\nown text, so each is written with its record. A [[UL-56][proposed]] record is revised\nin place, and no decision rests on it.\n\nFinding what a [[UL-72][record change]] affects needs the records before and after it,\nchecking a [[UL-57][realization]] needs the records as they [[UL-52][stood]] at a point, and\nfinding what brought a situation in needs the change that wrote each record\nand each status.\n\nA graph's history can be kept as a snapshot of the whole graph at each\nchange, which copies every record each time; as the difference each change\nmakes, from which a past state is rebuilt by replaying them; or as a node\nfor each thing and a node for each state it takes, with the time each state\nwas recorded. A time can be when a fact was recorded, when it held in the\nworld, or both.\n** Decision\nWe will keep, on each record's node, the time the record was written, and,\nfor each status it takes, a status-change node joined to its record with the\nstatus and the time it was made, added and never changed. Edges carry no\ntime.\n** Consequences\nThe records as they stood at any point are read from the times on records\nand status changes, and an accepted record's statuses are read back exactly\nas they stood. No snapshot or copy of a record is kept. A record's status at\na point is its latest status change at or before it, which every read of the\nstanding records works out. A revised proposed record carries the time of\nits revision, and its earlier wordings are not kept, a cost we accept, since\nno decision rests on them. Only the time a thing was recorded is kept, so\nthe records say nothing of when a decision held in the world apart from when\nit was recorded.\n"
+  },
+  "ADR-116": {
+   "title": "The code realization skills are a prototype adapted from superpowers",
+   "kind": "ADR",
+   "text": "** Context\nRealizing a project's [[UL-1][records]] in code needed a flow from brainstorming to a\nchecked [[UL-57][realization]] before the records said how that flow should go.\nsuperpowers (Jesse Vincent, MIT) had one.\n** Decision\nWe will realize [[UL-1][records]] in code with skills adapted from superpowers, as a\nprototype: brainstorming, writing plans, executing plans, subagent-driven\ndevelopment, test-driven development, systematic debugging, requesting and\nreceiving code review, verification before completion, git worktrees, and\nfinishing a development branch.\n** Consequences\nEach prototype skill serves the steps of a use case it serves; how it\nserves them stands in no [[UL-1][record]], and changes without a [[UL-72][record change]]. A part\nof the prototype that must hold is raised as a record change.\n"
+  },
+  "ADR-117": {
+   "title": "Keep the order of the skills in a skill flow beside them",
+   "kind": "ADR",
+   "text": "** Context\nThe order of the skills is spread through their text, as instructions to\nload another skill and as hand-offs. An orchestrator that runs skills as\nseparate units of work needs it in one place, and so does a reader checking\nthe skills against the use cases.\n** Decision\nWe will keep a skill flow, =skills/skill-flow.dot=: a Graphviz graph whose\nnodes are the skills and the prompt templates they delegate. Each edge is a\nload, a hand off or a delegate, and [[UL-80][cites]] the use case step or\nextension it realizes, [[ADR-116]], or both.\n** Consequences\nRendering ([[ADR-9]]) checks every load and delegate capability marker\nagainst the skill flow's edges, and every edge's citation against the\n[[UL-1][records]] on disk. Orchestrators read the order from the skill flow.\n"
+  },
+  "UC-111": {
+   "title": "Realize a change to the system",
+   "kind": "UC",
+   "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSummary\n\n** Trigger\nThe record keeper wants the system to do something it does not yet do.\n\n** Minimal guarantee\nNo record change stands before the record keeper agrees to it, and no change to the realization rests on a record that does not stand.\n\n** Success guarantee\nEvery decision the change needed stands in a record, and the realization does what those records say, checked against them, and cites no record the change superseded or retired.\n\n** Stakeholders and interests\n- i1. Record keeper – wants the [[UL-57][realization]] to do what the [[UL-52][standing records]] say.\n- i2. Record keeper – wants each decision the change needs agreed to in a [[UL-1][record]] before the [[UL-57][realization]] rests on it.\n- i3. Record keeper – wants each [[UL-80][citation]] in the [[UL-57][realization]] to name a [[UL-52][standing record]].\n\n** Main success scenario\n1. The [[UL-6][record keeper]] tells the [[UL-74][agent]] what the system should do.\n2. The [[UL-74][agent]] reads the [[UL-1][records]] that bear on it, and the project's [[UL-55][realization modalities]] from its AGENTS.md.\n3. The [[UL-74][agent]] and the [[UL-6][record keeper]] settle the change, and the record keeper [[UC-88][changes the standing records]] with each decision that belongs in a [[UL-1][record]].\n4. The [[UL-74][agent]] finds each place in the [[UL-57][realization]] that [[UL-80][cites]] a [[UL-1][record]] the change [[UL-58][superseded]] or [[UL-59][retired]], or says a [[UL-15][term]] it superseded.\n5. The [[UL-74][agent]] writes a plan that realizes the change and brings each place found up to date, each step of it citing the [[UL-1][records]] it realizes.\n6. The [[UL-74][agent]] realizes the plan in the project's [[UL-55][realization modalities]], checking each step against the [[UL-1][records]] it cites.\n7. The [[UL-74][agent]] shows the [[UL-6][record keeper]] the [[UL-57][realization]] and how it was checked.\n8. The [[UL-6][record keeper]] agrees.\n\n** Extensions\n1a. The [[UL-6][record keeper]] refers to a use case, or a step or extension of it, that the change starts from:\n    1a1. The [[UL-74][agent]] reads that use case first, and frames the change from it; continue at 2.\n1b. The [[UL-6][record keeper]] names an [[UL-69][accepted]] [[UL-73][proposal]] that the [[UL-57][realization]] does not yet follow:\n    1b1. The [[UL-74][agent]] reads the [[UL-1][records]] it proposed, [[UL-58][superseded]] and [[UL-59][retired]]; continue at 2.\n2a. The project's AGENTS.md names no [[UL-55][realization modality]]:\n    2a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] to choose one.\n    2a2. The [[UL-74][agent]] names the one the [[UL-6][record keeper]] chooses in the project's AGENTS.md; continue at 3.\n3a. Every decision the change needs already [[UL-52][stands]]: continue at 4.\n6a. A check fails:\n    6a1. The [[UL-74][agent]] finds the cause before changing the [[UL-57][realization]]; back to 6.\n6b. Realizing the plan turns up a decision no [[UL-1][record]] holds:\n    6b1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] for the decision.\n    6b2. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with it; back to 6.\n8a. The [[UL-6][record keeper]] declines the [[UL-57][realization]]:\n    8a1. The [[UL-74][agent]] and the [[UL-6][record keeper]] settle what differs; back to 3.\n\n** Business rules\n- 5, 6: [[BR-61]]\n"
+  },
+  "UC-113": {
+   "title": "Start a project's records from its realization",
+   "kind": "UC",
+   "text": "** Primary actor\nRecord keeper\n\n** Scope\nThe recs files\n\n** Level\nSummary\n\n** Trigger\nA project has a realization and keeps no records, or only scattered docs.\n\n** Minimal guarantee\nNo record change stands before the record keeper agrees to it, and the realization is unchanged.\n\n** Success guarantee\nThe project's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; and its AGENTS.md names where its service is and its realization modalities.\n\n** Stakeholders and interests\n- i1. Record keeper – wants what their system does, and why, held in [[UL-1][records]] they agreed to, starting from the use case at the heart of its core domain.\n- i2. Record keeper – wants the [[UL-57][realization]] left as it is until they direct a change to it.\n\n** Main success scenario\n1. The [[UL-6][record keeper]] asks the [[UL-74][agent]] to start the project's [[UL-1][records]].\n2. The [[UL-74][agent]] reads what the project holds: its AGENTS.md, docs, history and [[UL-57][realization]].\n3. The [[UL-6][record keeper]] chooses the project's [[UL-55][realization modalities]].\n4. The [[UL-74][agent]] drafts the project's vision, and the [[UL-6][record keeper]] agrees to it.\n5. The [[UL-74][agent]] and the [[UL-6][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.\n6. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-57][realization]] follows, each as the [[UL-74][agent]] draws it from what the project holds.\n7. The [[UL-74][agent]] drafts the project's AGENTS.md, naming where its service is and its [[UL-55][realization modalities]], as [[ADR-90 §Decision][ADR-90 §Decision: The system lives apart from any project that uses it]] gives, and shows the [[UL-6][record keeper]] each line it adds, changes or removes.\n8. The [[UL-6][record keeper]] agrees.\n9. The [[UL-74][agent]] lists the changes to the [[UL-57][realization]] that the [[UL-52][standing records]] now call for.\n\n** Extensions\n2a. The project's AGENTS.md already names its [[UL-55][realization modalities]]:\n    2a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] to confirm them.\n    2a2. The [[UL-6][record keeper]] confirms them; continue at 4.\n    2a2a. The [[UL-6][record keeper]] does not confirm them: continue at 3.\n4a. The [[UL-6][record keeper]] does not agree to the vision:\n    4a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] whether they can change the vision.\n    4a2. The [[UL-6][record keeper]] rewords the draft; back to 4.\n    4a2a. The [[UL-6][record keeper]] cannot change the vision: the use case fails.\n8a. The [[UL-6][record keeper]] rewords a line:\n    8a1. The [[UL-74][agent]] redrafts; back to 7.\n"
+  }
+ },
+ "redges": [
+  {
+   "id": "ADR-95",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-78"
+  },
+  {
+   "id": "ADR-95",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-72"
+  },
+  {
+   "id": "ADR-95",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-60"
+  },
+  {
+   "id": "ADR-95",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "ADR-95",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-56"
+  },
+  {
+   "id": "ADR-95",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "ADR-95",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UL-53",
+   "part": null,
+   "rel": "BELONGS_TO",
+   "s": [],
+   "to": "BC-2"
+  },
+  {
+   "id": "UL-53",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UL-53",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-49"
+  },
+  {
+   "id": "UL-53",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UL-55",
+   "part": null,
+   "rel": "BELONGS_TO",
+   "s": [],
+   "to": "BC-3"
+  },
+  {
+   "id": "UL-55",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UL-57",
+   "part": null,
+   "rel": "BELONGS_TO",
+   "s": [],
+   "to": "BC-3"
+  },
+  {
+   "id": "UL-57",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-111",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-72"
+  },
+  {
+   "id": "UC-111",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-59"
+  },
+  {
+   "id": "UC-111",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-58"
+  },
+  {
+   "id": "UC-111",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "UC-111",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-113",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-72"
+  },
+  {
+   "id": "UC-113",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-113",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-55"
+  },
+  {
+   "id": "UC-113",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "UC-113",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "part": null,
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  }
+ ],
+ "pedges": [
+  {
+   "id": "UC-113",
+   "ord": 2,
+   "part": "1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-113",
+   "ord": 0,
+   "part": "i1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "ADR-117",
+   "ord": 2,
+   "part": "Consequences",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "ADR-116",
+   "ord": 2,
+   "part": "Consequences",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "ADR-116",
+   "ord": 1,
+   "part": "Decision",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "ADR-116",
+   "ord": 0,
+   "part": "Context",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-111",
+   "ord": 21,
+   "part": "6b",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-111",
+   "ord": 14,
+   "part": "1b1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-111",
+   "ord": 8,
+   "part": "6",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-111",
+   "ord": 7,
+   "part": "5",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-111",
+   "ord": 6,
+   "part": "4",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-111",
+   "ord": 5,
+   "part": "3",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-111",
+   "ord": 4,
+   "part": "2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-111",
+   "ord": 1,
+   "part": "i2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-1"
+  },
+  {
+   "id": "UC-113",
+   "ord": 19,
+   "part": "8a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 18,
+   "part": "4a2a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 17,
+   "part": "4a2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 16,
+   "part": "4a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 15,
+   "part": "4a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 14,
+   "part": "2a2a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 13,
+   "part": "2a2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 12,
+   "part": "2a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 9,
+   "part": "8",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 8,
+   "part": "7",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 7,
+   "part": "6",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 6,
+   "part": "5",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 5,
+   "part": "4",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 4,
+   "part": "3",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-113",
+   "ord": 2,
+   "part": "1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 25,
+   "part": "8a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 24,
+   "part": "8a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 23,
+   "part": "6b2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 22,
+   "part": "6b1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 17,
+   "part": "2a2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 16,
+   "part": "2a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 13,
+   "part": "1b",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 11,
+   "part": "1a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 10,
+   "part": "8",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 9,
+   "part": "7",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 5,
+   "part": "3",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 3,
+   "part": "1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-6"
+  },
+  {
+   "id": "UC-111",
+   "ord": 6,
+   "part": "4",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-15"
+  },
+  {
+   "id": "ADR-117",
+   "ord": 2,
+   "part": "Consequences",
+   "rel": "CITES",
+   "s": [],
+   "to": "ADR-9"
+  },
+  {
+   "id": "UC-113",
+   "ord": 8,
+   "part": "7",
+   "rel": "CITES",
+   "s": [
+    "Decision"
+   ],
+   "to": "ADR-90"
+  },
+  {
+   "id": "ADR-95",
+   "ord": 0,
+   "part": "Context",
+   "rel": "CITES",
+   "s": [
+    "Consequences"
+   ],
+   "to": "ADR-94"
+  },
+  {
+   "id": "ADR-95",
+   "ord": 0,
+   "part": "Context",
+   "rel": "CITES",
+   "s": [
+    "Consequences"
+   ],
+   "to": "ADR-113"
+  },
+  {
+   "id": "UC-111",
+   "ord": 8,
+   "part": "6",
+   "rel": "CITES",
+   "s": [],
+   "to": "BR-61"
+  },
+  {
+   "id": "UC-111",
+   "ord": 7,
+   "part": "5",
+   "rel": "CITES",
+   "s": [],
+   "to": "BR-61"
+  },
+  {
+   "id": "UC-113",
+   "ord": 7,
+   "part": "6",
+   "rel": "CALLS",
+   "s": [],
+   "to": "UC-88"
+  },
+  {
+   "id": "UC-111",
+   "ord": 23,
+   "part": "6b2",
+   "rel": "CALLS",
+   "s": [],
+   "to": "UC-88"
+  },
+  {
+   "id": "UC-111",
+   "ord": 5,
+   "part": "3",
+   "rel": "CALLS",
+   "s": [],
+   "to": "UC-88"
+  },
+  {
+   "id": "UC-113",
+   "ord": 10,
+   "part": "9",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "UC-113",
+   "ord": 7,
+   "part": "6",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "UC-111",
+   "ord": 23,
+   "part": "6b2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "UC-111",
+   "ord": 18,
+   "part": "3a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "UC-111",
+   "ord": 5,
+   "part": "3",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "UC-111",
+   "ord": 2,
+   "part": "i3",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "UC-111",
+   "ord": 0,
+   "part": "i1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-52"
+  },
+  {
+   "id": "UC-113",
+   "ord": 11,
+   "part": "2a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-55"
+  },
+  {
+   "id": "UC-113",
+   "ord": 8,
+   "part": "7",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-55"
+  },
+  {
+   "id": "UC-113",
+   "ord": 4,
+   "part": "3",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-55"
+  },
+  {
+   "id": "UC-111",
+   "ord": 15,
+   "part": "2a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-55"
+  },
+  {
+   "id": "UC-111",
+   "ord": 8,
+   "part": "6",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-55"
+  },
+  {
+   "id": "UC-111",
+   "ord": 4,
+   "part": "2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-55"
+  },
+  {
+   "id": "UC-113",
+   "ord": 10,
+   "part": "9",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-113",
+   "ord": 7,
+   "part": "6",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-113",
+   "ord": 3,
+   "part": "2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-113",
+   "ord": 1,
+   "part": "i2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "ADR-116",
+   "ord": 0,
+   "part": "Context",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "ord": 24,
+   "part": "8a",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "ord": 20,
+   "part": "6a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "ord": 13,
+   "part": "1b",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "ord": 9,
+   "part": "7",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "ord": 6,
+   "part": "4",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "ord": 2,
+   "part": "i3",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "ord": 1,
+   "part": "i2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "ord": 0,
+   "part": "i1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-57"
+  },
+  {
+   "id": "UC-111",
+   "ord": 14,
+   "part": "1b1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-58"
+  },
+  {
+   "id": "UC-111",
+   "ord": 6,
+   "part": "4",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-58"
+  },
+  {
+   "id": "UC-111",
+   "ord": 14,
+   "part": "1b1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-59"
+  },
+  {
+   "id": "UC-111",
+   "ord": 6,
+   "part": "4",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-59"
+  },
+  {
+   "id": "UC-111",
+   "ord": 13,
+   "part": "1b",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-69"
+  },
+  {
+   "id": "ADR-116",
+   "ord": 2,
+   "part": "Consequences",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-72"
+  },
+  {
+   "id": "UC-111",
+   "ord": 13,
+   "part": "1b",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-73"
+  },
+  {
+   "id": "UC-113",
+   "ord": 20,
+   "part": "8a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-113",
+   "ord": 16,
+   "part": "4a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-113",
+   "ord": 12,
+   "part": "2a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-113",
+   "ord": 10,
+   "part": "9",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-113",
+   "ord": 8,
+   "part": "7",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-113",
+   "ord": 7,
+   "part": "6",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-113",
+   "ord": 6,
+   "part": "5",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-113",
+   "ord": 5,
+   "part": "4",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-113",
+   "ord": 3,
+   "part": "2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-113",
+   "ord": 2,
+   "part": "1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 25,
+   "part": "8a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 22,
+   "part": "6b1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 20,
+   "part": "6a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 17,
+   "part": "2a2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 16,
+   "part": "2a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 14,
+   "part": "1b1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 12,
+   "part": "1a1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 9,
+   "part": "7",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 8,
+   "part": "6",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 7,
+   "part": "5",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 6,
+   "part": "4",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 5,
+   "part": "3",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 4,
+   "part": "2",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "UC-111",
+   "ord": 3,
+   "part": "1",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-74"
+  },
+  {
+   "id": "ADR-117",
+   "ord": 1,
+   "part": "Decision",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-80"
+  },
+  {
+   "id": "UC-111",
+   "ord": 6,
+   "part": "4",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-80"
+  },
+  {
+   "id": "UC-111",
+   "ord": 2,
+   "part": "i3",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-80"
+  },
+  {
+   "id": "ADR-95",
+   "ord": 0,
+   "part": "Context",
+   "rel": "USES",
+   "s": [],
+   "to": "UL-80"
+  },
+  {
+   "id": "UC-113",
+   "ord": 16,
+   "part": "4a1",
+   "rel": "CALLS",
+   "s": [],
+   "to": "UC-104"
+  },
+  {
+   "id": "UC-113",
+   "ord": 12,
+   "part": "2a1",
+   "rel": "CALLS",
+   "s": [],
+   "to": "UC-104"
+  },
+  {
+   "id": "UC-111",
+   "ord": 22,
+   "part": "6b1",
+   "rel": "CALLS",
+   "s": [],
+   "to": "UC-104"
+  },
+  {
+   "id": "UC-111",
+   "ord": 16,
+   "part": "2a1",
+   "rel": "CALLS",
+   "s": [],
+   "to": "UC-104"
+  },
+  {
+   "id": "ADR-117",
+   "ord": 1,
+   "part": "Decision",
+   "rel": "CITES",
+   "s": [],
+   "to": "ADR-116"
+  }
+ ],
+ "sections": [
+  {
+   "id": "ADR-95",
+   "key": "Context",
+   "ord": 0
+  },
+  {
+   "id": "ADR-95",
+   "key": "Decision",
+   "ord": 1
+  },
+  {
+   "id": "ADR-95",
+   "key": "Consequences",
+   "ord": 2
+  },
+  {
+   "id": "UC-111",
+   "key": "8a1",
+   "ord": 25
+  },
+  {
+   "id": "UC-111",
+   "key": "6b2",
+   "ord": 23
+  },
+  {
+   "id": "UC-111",
+   "key": "6b1",
+   "ord": 22
+  },
+  {
+   "id": "UC-111",
+   "key": "6a1",
+   "ord": 20
+  },
+  {
+   "id": "UC-111",
+   "key": "2a2",
+   "ord": 17
+  },
+  {
+   "id": "UC-111",
+   "key": "2a1",
+   "ord": 16
+  },
+  {
+   "id": "UC-111",
+   "key": "1b1",
+   "ord": 14
+  },
+  {
+   "id": "UC-111",
+   "key": "1a1",
+   "ord": 12
+  },
+  {
+   "id": "UC-111",
+   "key": "8",
+   "ord": 10
+  },
+  {
+   "id": "UC-111",
+   "key": "7",
+   "ord": 9
+  },
+  {
+   "id": "UC-111",
+   "key": "6",
+   "ord": 8
+  },
+  {
+   "id": "UC-111",
+   "key": "5",
+   "ord": 7
+  },
+  {
+   "id": "UC-111",
+   "key": "4",
+   "ord": 6
+  },
+  {
+   "id": "UC-111",
+   "key": "3",
+   "ord": 5
+  },
+  {
+   "id": "UC-111",
+   "key": "2",
+   "ord": 4
+  },
+  {
+   "id": "UC-111",
+   "key": "1",
+   "ord": 3
+  },
+  {
+   "id": "UC-111",
+   "key": "i3",
+   "ord": 2
+  },
+  {
+   "id": "UC-111",
+   "key": "i2",
+   "ord": 1
+  },
+  {
+   "id": "UC-111",
+   "key": "i1",
+   "ord": 0
+  },
+  {
+   "id": "UC-111",
+   "key": "8a",
+   "ord": 24
+  },
+  {
+   "id": "UC-111",
+   "key": "6b",
+   "ord": 21
+  },
+  {
+   "id": "UC-111",
+   "key": "6a",
+   "ord": 19
+  },
+  {
+   "id": "UC-111",
+   "key": "3a",
+   "ord": 18
+  },
+  {
+   "id": "UC-111",
+   "key": "2a",
+   "ord": 15
+  },
+  {
+   "id": "UC-111",
+   "key": "1b",
+   "ord": 13
+  },
+  {
+   "id": "UC-111",
+   "key": "1a",
+   "ord": 11
+  },
+  {
+   "id": "ADR-116",
+   "key": "Consequences",
+   "ord": 2
+  },
+  {
+   "id": "ADR-116",
+   "key": "Decision",
+   "ord": 1
+  },
+  {
+   "id": "ADR-116",
+   "key": "Context",
+   "ord": 0
+  },
+  {
+   "id": "ADR-117",
+   "key": "Consequences",
+   "ord": 2
+  },
+  {
+   "id": "ADR-117",
+   "key": "Decision",
+   "ord": 1
+  },
+  {
+   "id": "ADR-117",
+   "key": "Context",
+   "ord": 0
+  },
+  {
+   "id": "UC-113",
+   "key": "8a1",
+   "ord": 20
+  },
+  {
+   "id": "UC-113",
+   "key": "4a2",
+   "ord": 17
+  },
+  {
+   "id": "UC-113",
+   "key": "4a1",
+   "ord": 16
+  },
+  {
+   "id": "UC-113",
+   "key": "2a2",
+   "ord": 13
+  },
+  {
+   "id": "UC-113",
+   "key": "2a1",
+   "ord": 12
+  },
+  {
+   "id": "UC-113",
+   "key": "9",
+   "ord": 10
+  },
+  {
+   "id": "UC-113",
+   "key": "8",
+   "ord": 9
+  },
+  {
+   "id": "UC-113",
+   "key": "7",
+   "ord": 8
+  },
+  {
+   "id": "UC-113",
+   "key": "6",
+   "ord": 7
+  },
+  {
+   "id": "UC-113",
+   "key": "5",
+   "ord": 6
+  },
+  {
+   "id": "UC-113",
+   "key": "4",
+   "ord": 5
+  },
+  {
+   "id": "UC-113",
+   "key": "3",
+   "ord": 4
+  },
+  {
+   "id": "UC-113",
+   "key": "2",
+   "ord": 3
+  },
+  {
+   "id": "UC-113",
+   "key": "1",
+   "ord": 2
+  },
+  {
+   "id": "UC-113",
+   "key": "i2",
+   "ord": 1
+  },
+  {
+   "id": "UC-113",
+   "key": "i1",
+   "ord": 0
+  },
+  {
+   "id": "UC-113",
+   "key": "8a",
+   "ord": 19
+  },
+  {
+   "id": "UC-113",
+   "key": "4a2a",
+   "ord": 18
+  },
+  {
+   "id": "UC-113",
+   "key": "4a",
+   "ord": 15
+  },
+  {
+   "id": "UC-113",
+   "key": "2a2a",
+   "ord": 14
+  },
+  {
+   "id": "UC-113",
+   "key": "2a",
+   "ord": 11
+  }
+ ]
+}
