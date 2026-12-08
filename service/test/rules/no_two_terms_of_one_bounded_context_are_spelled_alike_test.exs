@@ -16,6 +16,14 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
   defp term_in(handle, title, bc, overrides \\ %{}),
     do: draft("UL", handle, Map.merge(%{"title" => title, "cites" => [%{"to" => bc, "rel" => "BELONGS_TO"}]}, overrides))
 
+  defp revised_term(id, title, bc, overrides \\ %{}),
+    do:
+      Map.merge(
+        %{"id" => id, "kind" => "UL", "title" => title, "text" => "Text of #{id}",
+          "cites" => [%{"to" => bc, "rel" => "BELONGS_TO"}]},
+        overrides
+      )
+
   defp row(record, title, alike, bc \\ "BC-1"),
     do: %{"record" => record, "title" => title, "bounded_context" => bc, "spelled_alike" => alike}
 
@@ -106,5 +114,87 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
 
     assert {:ok, _} =
              propose(w, term_in("?new", "Offer", "BC-1"), retires: [%{"id" => "UL-1", "reason" => "Offer is redefined."}])
+  end
+
+  # BR-82 §1: No two terms of one bounded context are spelled alike
+  test "the one where Ola revises a rename to a spelling its bounded context does not have", %{writer: w} do
+    %{"?quote" => "UL-1"} = standing!(w, term_in("?quote", "Quote", "BC-1"))
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-1"]}))
+
+    assert {:ok, _} =
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-2", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})]})
+  end
+
+  # BR-82 §2: No two terms of one bounded context are spelled alike
+  test "the one where Ola revises a rename to a spelling its bounded context already has", %{writer: w, conn: c} do
+    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-1"]}))
+
+    assert {:refused, [%{rule: @rule, rows: rows}]} =
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-3", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})]})
+
+    assert rows == [row("UL-3", "Offer", ["UL-2"])]
+    assert {:ok, %{record: %{"title" => "Bid"}, status: "Proposed"}} = Reads.show(c, "UL-3")
+  end
+
+  # BR-82 §3: No two terms of one bounded context are spelled alike
+  test "the one where Ola revises a rename to a spelling another bounded context has", %{writer: w} do
+    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")])
+
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-1"]}))
+
+    assert {:ok, _} =
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-3", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})]})
+  end
+
+  # BR-82 §4: No two terms of one bounded context are spelled alike
+  test "the one where Ola revises a new term to a spelling of its bounded context", %{writer: w} do
+    %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1"))
+
+    assert {:refused, [%{rule: @rule, rows: rows}]} =
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-2", "Offer", "BC-1")]})
+
+    assert rows == [row("UL-2", "Offer", ["UL-1"])]
+  end
+
+  # BR-82 §5: No two terms of one bounded context are spelled alike
+  test "the one where a revision adds the rename after the successor of the term with the spelling", %{writer: w} do
+    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-2"]}))
+
+    assert {:ok, _} =
+             revise(w, "TRF-3", %{"records" => [term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})]})
+  end
+
+  # BR-82 §5: No two terms of one bounded context are spelled alike
+  test "the one where a revision removes the successor of the term with the spelling", %{writer: w} do
+    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+
+    {:ok, %{proposal: "TRF-3", ids: %{"?bid" => "UL-3", "?new" => "UL-4"}}} =
+      propose(w, [
+        term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-2"]}),
+        term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})
+      ])
+
+    assert {:refused, [%{rule: @rule, rows: rows}]} = revise(w, "TRF-3", %{"remove" => ["UL-3"]})
+    assert rows == [row("UL-4", "Offer", ["UL-2"])]
+  end
+
+  # BR-82 §7: No two terms of one bounded context are spelled alike
+  test "the one where Ola revises a term to a spelling that differs only in case", %{writer: w} do
+    %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1"))
+
+    assert {:refused, [%{rule: @rule, rows: rows}]} =
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-2", "OFFER", "BC-1")]})
+
+    assert rows == [row("UL-2", "OFFER", ["UL-1"])]
   end
 end
