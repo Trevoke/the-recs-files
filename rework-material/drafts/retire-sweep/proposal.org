@@ -1,0 +1,99 @@
+#+TITLE: Retire sweep: bringing citations and words in line is reification, with no name of its own
+#+SOURCE_RECORD: UL-54
+
+* Retire UL-54 Sweep
+The record keeper ruled on 2026-12-08 that sweep goes away as a term and as a concept: a pass that only brings citations and words in line with a change is a reification, a special case of it with no name of its own. Making the system congruent with the records sometimes means only changing what its citations point to, and sometimes more.
+
+* ?adr-88 A plan keeps the citations it was written with
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-88
+:USES: UL-1 from Context; UL-15 from Context; UL-52 from Context; UL-58 from Context; UL-59 from Context; UL-80 from Context; UL-81 from Context; UL-80 from Decision; UL-81 from Decision; UL-1 from Consequences; UL-50 from Consequences; UL-51 from Consequences; UL-80 from Consequences; UL-81 from Consequences
+:END:
+** Context
+A plan is the work as planned against the [[UL-1][records]] [[UL-52][standing]] when it was
+written. Bringing the [[UL-81][reification]] in line with a change repoints the
+[[UL-80][citations]] of a [[UL-58][superseded]] record, removes those of a [[UL-59][retired]] one, and
+replaces a renamed or redefined [[UL-15][term]].
+** Decision
+We will leave every word and every [[UL-80][citation]] in a plan as written when the
+[[UL-81][reification]] is brought in line with a change.
+** Consequences
+A plan reads later as it read when it was made, so its reasoning can be
+followed. A plan may [[UL-80][cite]] a [[UL-51][withdrawn]] [[UL-1][record]] or use a word since renamed;
+its reader follows the withdrawn record's status to its [[UL-50][successor]]. Bringing
+the [[UL-81][reification]] in line with a change skips plans.
+
+* ?adr-111 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-111
+:CITES: ADR-101 §Decision from Consequences; ADR-113 §Decision from Consequences; ADR-118 §Consequences from Consequences; ADR-101 §Decision from Context; ADR-107 §Decision from Context; ADR-108 §Decision from Context; ADR-113 §Decision from Context; ADR-114 §Decision from Decision; ADR-115 §Decision, §Consequences from Decision
+:USES: UL-1 from Consequences; UL-6 from Consequences; UL-15 from Consequences; UL-49 from Consequences; UL-58 from Consequences; UL-59 from Consequences; UL-60 from Consequences; UL-61 from Consequences; UL-62 from Consequences; UL-66 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-80 from Consequences; UL-1 from Context; UL-15 from Context; UL-49 from Context; UL-50 from Context; UL-56 from Context; UL-58 from Context; UL-59 from Context; UL-60 from Context; UL-61 from Context; UL-62 from Context; UL-63 from Context; UL-66 from Context; UL-71 from Context; UL-73 from Context; UL-80 from Context; UL-1 from Decision; UL-6 from Decision; UL-15 from Decision; UL-49 from Decision; UL-52 from Decision; UL-59 from Decision; UL-61 from Decision; UL-62 from Decision; UL-66 from Decision; UL-67 from Decision; UL-68 from Decision; UL-71 from Decision; UL-72 from Decision; UL-73 from Decision; UL-74 from Decision; UL-80 from Decision; UL-78
+:END:
+** Context
+Measured on 2026-12-01, the [[UL-1][records]] database held 121 records, each
+[[UL-62][identified]] by the date it was drafted and four random characters, and no [[UL-73][proposal]] node of [[ADR-107 §Decision]]. Each of 82 groups of records [[UL-56][proposed]] at one [[UL-71][version]] had been
+[[UL-60][accepted]] whole at one later version, and one record had been [[UL-59][retired]] directly,
+its reason on its status change. Old identifiers stood in the text of 36
+records, in 54 [[UL-63][sections]] of 24 records and in the fields of 3; [[UL-78][edges]] join nodes,
+and carry none. No [[UL-15][term]] had an edge to its bounded context: the [[UL-61][projection]]
+the records were kept in before grouped the terms under their bounded
+contexts, and the records database kept no grouping. Each [[UL-80][citation]] in a
+record's text held the [[UL-66][record name]] it was written with. Every change to what an accepted record says [[UL-58][supersedes]] it, as [[ADR-113 §Decision]] gives, and every version comes through the clock node, as [[ADR-101 §Decision]] gives.
+
+The dated identifiers could be kept beside the new ones of [[ADR-108 §Decision]], each record keeping
+the identifier it was written with; every record could be superseded by a
+[[UL-50][successor]] carrying its new identifier, which doubles the store; or one
+migration could renumber every record where it stands and write each past
+proposal as a node at the versions it was made and agreed to at.
+
+Measured on 2026-12-03, 834 citations, uses, calls, imports and belongings
+joined standing records. 55 joined a record to a [[UL-49][category]] its category does
+not point to: 43 from records of the categories still drafted, and 12 from
+features and user workflows. Seven groups of records cited one another in a
+loop, one of them two user workflows. A record holding such a citation could
+take a successor, and with it every record that cites it, which supersedes
+most of the standing records again; or the migration could bring each
+citation into the categories each category points to where it stands, as it
+renumbers.
+** Decision
+We will run one migration that writes a [[UL-73][proposal]] node for each past
+proposal, and one for the [[UL-1][record]] [[UL-59][retired]] directly, at their original [[UL-71][versions]] and
+outside the clock node, renumbers every record in place, replacing each old
+[[UL-62][identifier]] in the records' text and fields with its new one, rewrites each
+[[UL-80][citation]] in the records' text as an edge in double brackets that holds no
+[[UL-66][record name]], as [[ADR-114 §Decision]] decides, gives each standing [[UL-15][term]] in place an edge to the bounded context that [[UL-61][projection]] grouped it
+under, as [[ADR-115 §Decision, §Consequences]] decides, gives the six terms written since their edges, as the [[UL-6][record keeper]] placed
+them: Proposal and [[UL-68][Invalidated sentence]] to the proposal context, and [[UL-72][Record change]], [[UL-74][Agent]], [[UL-67][Abandoned]] (a record's) and Recs files to Record management,
+and brings each [[UL-52][standing record's]] citations, uses, calls, imports and
+belongings into the [[UL-49][categories]] its category points to, with no loop, in
+place: one the categories forbid is written the other way, from the record
+they let cite, where it means the same written that way, and dropped where it
+does not, each with the sentence of the record's text that names it. A
+feature's and a user workflow's are left as they are.
+** Consequences
+The migration departs from two decisions, [[ADR-113 §Decision]] and [[ADR-101 §Decision]], once. It changes [[UL-60][accepted]] [[UL-1][records]]
+without [[UL-58][superseding]] them, when it renumbers them, when it rewrites their
+[[UL-80][citations]] as edges in double brackets, when it gives each [[UL-15][term]]
+an edge to its bounded context, and when it writes a citation the other way or drops
+it; and it writes [[UL-71][versions]] that do not come through the clock node. After it, every change to what an accepted record says supersedes
+it and every version comes through the clock node, as before, and the migration is no
+precedent for either.
+
+[[UL-73][Proposals]] are numbered TRF-1 onwards in the order of their versions, and
+records within each [[UL-49][category]] in the order of their old [[UL-62][identifiers]], so each
+[[UL-61][projection]] keeps its order; superseded and [[UL-59][retired]] records are numbered too.
+No status change of a record is written, and the clock node stays where it
+was. Read as of a point before the migration, as [[ADR-118 §Consequences]] gives, a record shows its new
+identifier and its repointed text; its old identifier stays findable, and
+its text as it held the old identifiers and [[UL-66][record names]] is not kept, which
+we accept. The
+pairs of old and new identifiers are written to a file, so that the [[UL-80][citations]]
+outside the records can be brought in line from them without the service. Each citation written
+the other way or dropped, and each sentence that changes with it, is listed
+record by record in an edit list the migration reads, as it reads the
+titles of the past proposals. A feature or a user workflow keeps citations
+the categories forbid until records of other categories replace it. Citations of old
+identifiers outside the records are brought in line later, at the [[UL-6][record keeper's]]
+direction.
