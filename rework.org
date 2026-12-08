@@ -318,6 +318,10 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 
 * Open
 
+** The vision
+- TRF-122 accepted (2026-12-08): UC-112 Start a project's records from its realization asks the record keeper to confirm the modalities through UC-104; BR-84 No citation joins a missing record or section has examples with an edge BR-66 allows.
+- When the record keeper does not agree to the vision the agent drafted (UC-112 §4), there are two cases: they have the power to change the vision, and they change it; or they do not, and the work on the product stops, a bailing out of the whole product at that level (record keeper, 2026-12-08).
+
 ** Plans
 - A plan is never brought up to date: it is an artifact of the situation it was written in; when a record changes, a new plan is written. ADR-88 A plan keeps the citations it was written with stands. The 2026-12-04 ruling's listing of plans among what realizing a change brings up to date was loose wording (record keeper, 2026-12-08).
 
