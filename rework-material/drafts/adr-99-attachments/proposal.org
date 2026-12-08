@@ -1,0 +1,99 @@
+#+TITLE: Keep each category's template and examples as attachments in the knowledge base
+#+SOURCE_RECORD: ?adr-99
+
+* ?adr-99 Ship the system as skills
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-99
+:CITES: ADR-104 §Decision from Context; ADR-89 §Decision from Consequences; ADR-103 §Consequences from Consequences; ADR-104 §Consequences from Consequences
+:USES: UL-1 from Context; UL-6 from Context; UL-49 from Context; UL-52 from Context; UL-68 from Context; UL-72 from Context; UL-74 from Context; UL-83 from Context; UL-1 from Consequences; UL-6 from Consequences; UL-49 from Consequences; UL-62 from Consequences; UL-68 from Consequences; UL-72 from Consequences; UL-74 from Consequences; UL-81 from Consequences; ?attachment from Consequences
+:END:
+** Context
+The [[UL-6][record keeper]] directs [[UL-72][record changes]] in their own words and agrees to
+each before it [[UL-52][stands]], and may reword a draft, ask a question back, or
+decline. A record change needs judgement over prose: placing a [[UL-1][record]] in its
+[[UL-49][category]] by the [[UL-83][placement tests]], drafting it in its category's form, and
+finding every sentence it [[UL-68][invalidates]] across the records. The write rules,
+held in the service, as [[ADR-104 §Decision]] gives, check a record change's form, not that judgement.
+
+The record keeper works through an LLM [[UL-74][agent]] of their own, in the harness
+and on the model they run it with, beside instructions of their own: it
+reads and writes prose, follows instructions written as prose, runs
+recs-db's commands, and holds only what fits its context window, and what it
+does with one instruction varies from run to run.
+
+What the system does could ship as written guidance the record keeper
+reads and applies by hand, every placement, draft and search for invalidated
+sentences then theirs; as a program that sends a language model prompts
+fixed in its code, one step after another, which asks the record keeper what
+its steps ask, in their order, has no step for a reply its steps did not
+foresee, and changes only with a change to the program; or as skills,
+instructions in prose that the agent loads when the work needs them.
+** Decision
+We will ship what the system does as skills.
+** Consequences
+The [[UL-6][record keeper]] directs and agrees in conversation, in their own words,
+and the [[UL-74][agent]] places, drafts and finds the [[UL-68][invalidated sentences]] that the
+record keeper reads before agreeing. The use cases name the record keeper as
+their primary actor, the agent for the work the skills instruct, and the system for what the write rules enforce and the reads they answer. We
+choose none of the harness, the model or the record keeper's own
+instructions, and what the agent does changes with each of them and with the
+skills' text, and is shown only by running it. The skills recommend, and
+only the write rules bind: the agent sends [[UL-72][record changes]], and asks for the
+[[UL-1][records]], through recs-db's commands, as [[ADR-103 §Consequences]] gives, and the write rules refuse what it
+sends that breaks them, whatever it read, as [[ADR-104 §Consequences]] gives. The skills recommend against a
+record change the record keeper has not asked for, and cannot prevent one; a
+record change the agent sends is the record keeper's. A misplaced record, or
+an invalidated sentence the agent missed, breaks no write rule, and only the
+record keeper, reading the change, can catch it, a risk we accept.
+
+A project's records can outgrow the agent's context window, so the skills
+have it read them in bounded reads, the ubiquitous language in two tiers
+among them. Each [[UL-49][category's]] template and its examples are kept as files in the
+knowledge base, each an [[?attachment][attachment]] of the [[UL-1][record]] that gives the category's form,
+which points to it; [[UL-81][reification]] uses the attachments, and the skills carry what
+reification makes of them, loaded when needed. A word the agent coins
+or drifts to is one no one agreed to, and characters it is asked to draw at
+random repeat; [[ADR-89 §Decision]] answers
+the first, and the decision that the service draw each [[UL-62][identifier's]] number
+the second. Each record change made through the skills takes a harness that
+runs an LLM agent, and the model's time, which we accept.
+
+* ?attachment Attachment
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: BC-2
+:USES: UL-1; UL-49
+:END:
+A file kept outside the [[UL-1][records]] that a record points to, which holds what a
+record's text cannot, such as a [[UL-49][category's]] template or an example of it.
+
+* Move ADR-109 Send each record change as its smallest unique representation
+:PROPERTIES:
+:CITES: ADR-99 §Consequences from Context to ?adr-99 §Consequences
+:END:
+
+* Move ADR-121 The skills and AGENTS.md keep their citations in a reification map
+:PROPERTIES:
+:CITES: ADR-99 §Context from Context to ?adr-99 §Context
+:END:
+
+* Move BR-85 A record cites another record rather than restate it
+:PROPERTIES:
+:CITES: ADR-99 §Context to ?adr-99 §Context
+:END:
+
+* Move UC-96 Supersede an accepted record
+:PROPERTIES:
+:CITES: ADR-99 §Context from 3 to ?adr-99 §Context; ADR-99 §Context from 4 to ?adr-99 §Context
+:END:
+
+* Move UC-106 Create a proposal
+:PROPERTIES:
+:CITES: ADR-99 §Context from 2 to ?adr-99 §Context; ADR-99 §Context from 4 to ?adr-99 §Context; ADR-99 §Context from 5 to ?adr-99 §Context
+:END:
+
+* Move UC-107 Retire an accepted record
+:PROPERTIES:
+:CITES: ADR-99 §Context from 4 to ?adr-99 §Context
+:END:
