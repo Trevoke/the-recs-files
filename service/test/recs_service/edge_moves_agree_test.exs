@@ -53,7 +53,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [] = Reads.check_citations(c)
   end
 
-  # UC-98 §6: Agree to a proposal
+  # UC-109 §6: Agree to a proposal
   test "what now needs attention leaves out the moved edge", %{writer: w} do
     assert {:ok, %{attention: []}} = agree(w, "TRF-2")
   end
@@ -152,7 +152,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
   end
 
-  # UC-98 §5: Agree to a proposal
+  # UC-109 §5: Agree to a proposal
   test "an agreement whose held edge is gone is refused, and nothing is moved", %{writer: w, conn: c} do
     _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_SECTION]->(:Section {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
     assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")
@@ -277,7 +277,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}] = Reads.cites(c, "UC-2")
   end
 
-  # UC-98 §5a: Agree to a proposal
+  # UC-109 §5a: Agree to a proposal
   test "two proposals hold the move of one edge: the second agreed is refused by the rules, not malformed", %{writer: w} do
     {:ok, %{proposal: second}} = propose(w, renew_successor(%{"title" => "Renew a loan again"}) |> Map.put("handle", "?renew3"), moves: [return_move(%{"successor" => "?renew3"})])
     {:ok, %{version: v}} = agree(w, "TRF-2")

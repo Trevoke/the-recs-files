@@ -152,7 +152,7 @@ defmodule RecsService.WebTest do
     assert {404, %{"error" => _}} = call(ctx, :get, "/nowhere")
   end
 
-  # UC-98 §6: Agree to a proposal
+  # UC-109 §6: Agree to a proposal
   test "an agreement's answer carries what now needs attention", ctx do
     {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
     assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})
