@@ -1,11 +1,13 @@
 #+TITLE: A record cites another record rather than restate it
 #+SOURCE_RECORD: ?cite-not-restate
+#+PROPOSAL: TRF-129
 
 * ?adr-one-place Make each change to the system in one record, and find what it affects through the graph
 :PROPERTIES:
 :KIND: ADR
 :CITES: ADR-94 §Context from Context
 :USES: UL-1 from Context; UL-72 from Context; UL-1 from Decision; UL-78 from Decision; UL-1 from Consequences; UL-80 from Consequences
+:IDENTIFIER: ADR-126
 :END:
 ** Context
 A truth restated in several [[UL-1][records]] must be found and changed in each of them, by a search through every record. That negates the purpose of the graph: what a [[UL-72][record change]] affects is asked of the graph, as [[ADR-94 §Context]] gives.
@@ -19,6 +21,7 @@ A [[UL-1][record]] [[UL-80][cites]] another record rather than restate it. A cha
 :KIND: BR
 :CITES: ADR-99 §Context; ?adr-one-place §Decision; BR-66 from 3
 :USES: UL-1; UL-80; UL-74; UL-78
+:IDENTIFIER: BR-85
 :END:
 Rule: A [[UL-1][record's]] text does not restate what another record says, and [[UL-80][cites]] that record where it rests on it, since the [[UL-74][agent]] holds only what fits its context window, as [[ADR-99 §Context]] gives, and a change to the system is made in one record and what it affects found by following [[UL-78][edges]], as [[?adr-one-place §Decision]] gives.
 
@@ -43,6 +46,7 @@ Then the draft breaks the rule; the second sentence comes out, as a term has edg
 :SUPERSEDES: UI-31
 :CITES: SG-2
 :USES: UL-1; UL-6; UL-50; UL-52; ?ul-59; UL-66; UL-71; UL-73; UL-80
+:IDENTIFIER: UI-39
 :END:
 The reply names the [[UL-1][record]] that no longer [[UL-52][stands]], by its [[UL-66][record name]], and the change that took it out of standing, by its [[UL-71][version]], with the record name of each [[UL-50][successor]] that change wrote in its place, or the word [[?ul-59][retired]]. It makes plain that the cause is that other change, and what became of the [[UL-6][record keeper's]] own. Say '[record name] was superseded by [record name of each successor] in the change of [version].' or, for a retired record, '[record name] was retired in the change of [version].' Where the record keeper's change makes a [[UL-73][proposal]], then say 'The records are as they were.' Where the proposal is open, then say 'Your change is left as it was proposed.'
 
@@ -62,6 +66,7 @@ Example, where the change makes a proposal:
 :SUPERSEDES: UI-32
 :CITES: SG-2
 :USES: UL-1; UL-69; UL-70; UL-71; UL-73; UL-80
+:IDENTIFIER: UI-40
 :END:
 The reply names the [[UL-73][proposal]] by its name, says whether it is [[UL-69][accepted]] or [[UL-70][abandoned]], and names the change that made it so, by its [[UL-71][version]], then says what became of the [[UL-1][records]]. Say '[name of the proposal] was [accepted | abandoned] in the change of [version].' and 'The records are as they were.'
 
@@ -78,6 +83,7 @@ Example:
 :SUPERSEDES: UI-34
 :CITES: SG-2
 :USES: UL-1; UL-56; UL-63; UL-64; UL-66; UL-73; UL-76; UL-80
+:IDENTIFIER: UI-41
 :END:
 The reply gives, for each rule that refused, the rule by the [[UL-66][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-1][record]] by its record name and each [[UL-63][section]] by its [[UL-80][citation]]. It names a record the refused change [[UL-56][proposes]] under a [[UL-76][handle]] by its handle and its [[UL-64][title]], and a section of it by that handle, the section and the title, as `?renew §3: Renew a loan` is written. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
 
@@ -105,6 +111,7 @@ Example, for a proposal being made, a finding that names a record of the proposa
 :SUPERSEDES: UI-33
 :CITES: SG-2; SG-3
 :USES: UL-1; UL-50; UL-52; ?ul-58; ?ul-59; UL-66; UL-68; UL-73; UL-78; UL-80
+:IDENTIFIER: UI-42
 :END:
 The reply names the [[UL-1][record]] that holds the [[UL-68][invalidated sentence]], by the [[UL-80][citation]] of its record, and quotes the sentence as [[SG-3]] gives. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'
 
@@ -138,6 +145,7 @@ Example, where the proposal holds no move for an edge:
 :SUPERSEDES: UI-37
 :CITES: IO-73; SG-2; SG-3
 :USES: UL-1; UL-6; UL-50; UL-56; ?ul-59; UL-63; UL-64; UL-66; UL-68; UL-73; UL-74; UL-75; UL-78; UL-80
+:IDENTIFIER: UI-43
 :END:
 When the [[UL-73][proposal]] is shown, the reply:
 - opens by saying what the change [[UL-56][proposes]] and [[?ul-59][retires]]. Say 'This change proposes [number of records].' Where it also retires [[UL-1][records]], say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'
@@ -248,6 +256,7 @@ Example, shown again after a revision added a successor:
 :SUPERSEDES: UI-38
 :CITES: SG-1; SG-2; SG-3
 :USES: UL-1; UL-6; UL-15; UL-63; UL-74; UL-80
+:IDENTIFIER: UI-44
 :END:
 When the [[UL-74][agent]] brings the [[UL-6][record keeper]] a question, the reply:
 - opens with what in the vision the situation bears on, quoted. Say 'The vision: [the element of the vision].'
@@ -308,6 +317,7 @@ Example, for a question about what a word means:
 :SUPERSEDES: UL-58
 :BELONGS_TO: BC-2
 :USES: UL-1; UL-51
+:IDENTIFIER: UL-85
 :END:
 The status of a [[UL-51][withdrawn]] [[UL-1][record]] that one or more successors replace.
 
@@ -317,6 +327,7 @@ The status of a [[UL-51][withdrawn]] [[UL-1][record]] that one or more successor
 :SUPERSEDES: UL-59
 :BELONGS_TO: BC-2
 :USES: UL-1; UL-51
+:IDENTIFIER: UL-86
 :END:
 The status of a [[UL-51][withdrawn]] [[UL-1][record]] that nothing replaces.
 
@@ -326,6 +337,7 @@ The status of a [[UL-51][withdrawn]] [[UL-1][record]] that nothing replaces.
 :SUPERSEDES: UL-67
 :BELONGS_TO: BC-2
 :USES: UL-1; UL-56; UL-60
+:IDENTIFIER: UL-87
 :END:
 The status of a [[UL-56][proposed]] [[UL-1][record]] that was not [[UL-60][accepted]].
 
@@ -335,6 +347,7 @@ The status of a [[UL-56][proposed]] [[UL-1][record]] that was not [[UL-60][accep
 :SUPERSEDES: BR-60
 :CITES: ?ui-34 from 2; ?ui-34 from 3; ?ui-34 from 4; ?ui-34 from 5; ?ui-34 from 6; ADR-114 §Decision
 :USES: UL-1; UL-15; UL-52; UL-56; UL-63; UL-73; UL-78; UL-80
+:IDENTIFIER: BR-86
 :END:
 Rule: A [[UL-73][proposal]] is made, or revised, only while the text of each [[UL-1][record]] it [[UL-56][proposes]] [[UL-80][cites]] in double brackets, outside a block, each [[UL-15][term]] and each use case that record has a uses or calls [[UL-78][edge]] to, as [[ADR-114 §Decision]] gives: in the [[UL-63][section]] the edge goes from, or anywhere in its text where the edge goes from the whole record. A term counts as cited where the words of a call's double brackets in that section say it, and where a use case's field says it.
 
@@ -389,6 +402,7 @@ Then the system proposes it
 :SUPERSEDES: BR-81
 :CITES: ?ui-34 from 2; ?ui-34 from 3; ?ui-34 from 4; ADR-114 §Decision
 :USES: UL-1; UL-15; UL-52; UL-56; UL-73; UL-76; UL-78; UL-80
+:IDENTIFIER: BR-87
 :END:
 Rule: A [[UL-73][proposal]] is made, or revised, only while the text of each [[UL-1][record]] it [[UL-56][proposes]] [[UL-80][cites]] in double brackets, outside a block, only records that record has an [[UL-78][edge]] to, as [[ADR-114 §Decision]] gives.
 
