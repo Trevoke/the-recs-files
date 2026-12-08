@@ -264,6 +264,17 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
     assert {:ok, %{status: "Superseded"}} = Reads.show(c, "UL-2")
   end
 
+  # BR-82 §5: No two terms of one bounded context are spelled alike
+  test "accepts a term spelled like a term its own proposal retires", %{writer: w, conn: c} do
+    %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
+
+    {:ok, %{proposal: "TRF-3"}} =
+      propose(w, term_in("?new", "Offer", "BC-1"), retires: [%{"id" => "UL-1", "reason" => "Offer is redefined."}])
+
+    assert {:ok, _} = agree(w, "TRF-3")
+    assert {:ok, %{status: "Retired"}} = Reads.show(c, "UL-1")
+  end
+
   # UC-91: Abandon a proposal
   test "abandons a proposal refused at acceptance", %{writer: w} do
     {:ok, %{proposal: "TRF-2"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
