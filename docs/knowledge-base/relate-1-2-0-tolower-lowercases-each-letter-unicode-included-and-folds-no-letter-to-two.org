@@ -10,7 +10,7 @@ is =strasse=, two spellings.
 prints =Relate v1.2.0=), on Linux, against a throwaway store in a
 temporary directory.
 
-* toLower and toUpper on a store of their own
+* toLower turns É into é, keeps ß, and maps null to null, while toUpper turns ß into SS
 
 The commands, with =R= the relate binary and =D= a temporary directory:
 
