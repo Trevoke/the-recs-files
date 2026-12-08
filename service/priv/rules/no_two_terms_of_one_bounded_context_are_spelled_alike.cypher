@@ -23,13 +23,14 @@ CALL (p) {
   OPTIONAL MATCH (p)-[:RETIRES]->(r:Record)
   RETURN collect(r.id) AS retired
 }
-MATCH (t:Record:UL)-[:BELONGS_TO]->(bc:Record)
+MATCH (t:Record:UL)
 WHERE t.id IN live
+MATCH (t)-[:BELONGS_TO]->(bc:Record)
 MATCH (o:Record:UL)-[:BELONGS_TO]->(bc)
 WHERE o <> t AND toLower(o.title) = toLower(t.title)
 CALL (o) {
   OPTIONAL MATCH (o)-[:STATUS_CHANGE]->(y:StatusChange)
-  WHERE y.at <= datetime($version)
+  WHERE y.at < datetime($version)
   RETURN y.status AS now
   ORDER BY y.at DESC
   LIMIT 1
