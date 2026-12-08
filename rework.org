@@ -23,8 +23,8 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - Found in Stone as it stands by the second-order walk (2026-11-26; =rework-analyses/second-order-walk.md=): its code cites extension keys of the hub use case that the reshape gave to other extensions (dozens of sites); one extension cites a key that no longer exists; the merged running-total rule was built from a feature Stone has since superseded.
 
 ** Categories and identifiers
-- [-] EARS is retired, along with feature records. =ADR-20261015-p3cx= (EARS) goes. Done: TRF-81. Remaining: the six standing features (F-3, F-6, F-9, F-19, F-26, F-27).
-- [-] User workflow becomes use case, prefix =UC=. The spoke prefixes are BR, DD, IO, UI and PERF; UI records cite style guide records, prefix SG. Done: TRF-83. Remaining: UW-7 and UW-8 to become use cases (UW-2 and UW-4 were retired, not converted; UW-4 by TRF-117, 2026-12-07; UW-9 became UC-103 Answer a question the agent raises by TRF-118, 2026-12-07, with F-26, F-19 and F-27 retired).
+- [-] EARS is retired, along with feature records. =ADR-20261015-p3cx= (EARS) goes. Done: TRF-81. Done: no feature stands; F-6 retired by TRF-120 (2026-12-08).
+- [-] User workflow becomes use case, prefix =UC=. The spoke prefixes are BR, DD, IO, UI and PERF; UI records cite style guide records, prefix SG. Done: TRF-83. Remaining: UW-7 to become a use case (UW-8 became UC-110 Start a project's records from its realization by TRF-120, 2026-12-08, with F-6 retired); before that: UW-7 and UW-8 to become use cases (UW-2 and UW-4 were retired, not converted; UW-4 by TRF-117, 2026-12-07; UW-9 became UC-103 Answer a question the agent raises by TRF-118, 2026-12-07, with F-26, F-19 and F-27 retired).
   - UW-4 Rename a term: no two terms spelled alike stand in one bounded context; a rename that would make two is refused (record keeper, 2026-12-07).
   - UW-4 Rename a term: a rename reaches the realization (the code) as well as the records; the term is ubiquitous because it stands in both (record keeper, 2026-12-07).
   - UW-4 cites no feature record, so no feature dissolves under it; it is converted next, first by a subagent unassisted, to see how obvious a conversion now is, and the record keeper assesses the draft (record keeper, 2026-12-07).
@@ -39,7 +39,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
   - [ ] Code: the write rule refusing a term spelled like a standing term of the same bounded context, whatever the case, now that TRF-117 accepted its business rule; it checks at acceptance too (its example 6), which the bounded-context rule's check does not.
 - =ADR-20261026-77gd= (date plus four characters as the identifier) is kept for production. The prototype's =BR-1=-style identifiers were trial only.
 - [X] =ADR-20261015-0v6s= (records in org) is superseded: records are stored in Relate. Done: TRF-79.
-- [-] This project's own 14 feature records dissolve too, as dogfooding. Done: TRF-96, TRF-110, TRF-111. Remaining: the six standing features (F-3, F-6, F-9, F-19, F-26, F-27).
+- [-] This project's own 14 feature records dissolve too, as dogfooding. Done: TRF-96, TRF-110, TRF-111. Done: no feature stands; F-6 retired by TRF-120 (2026-12-08).
 
 ** Business rules
 - [X] A business rule is written in example mapping as Matt Wynne describes it: one rule, then examples that show it clearly, concisely, exhaustively, uniquely and unambiguously. Done: TRF-85, TRF-98.

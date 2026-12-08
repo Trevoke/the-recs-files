@@ -1,5 +1,6 @@
 #+TITLE: Start a project's records from its realization becomes a summary use case that changes the standing records use case by use case, and F-6 retires into it and UW-7
 #+SOURCE_RECORD: ?uc-start
+#+PROPOSAL: TRF-120
 
 * ?uc-start Start a project's records from its realization
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CITES: ADR-90 §Decision from 7
 :USES: UL-1 from i1; UL-57 from i2; UL-1 from 1; UL-6 from 1; UL-74 from 1; UL-57 from 2; UL-74 from 2; UL-6 from 3; UL-55 from 3; UL-6 from 4; UL-74 from 4; UL-6 from 5; UL-74 from 5; UL-6 from 6; UL-52 from 6; UL-57 from 6; UL-74 from 6; UL-6 from 7; UL-55 from 7; UL-74 from 7; UL-6 from 8; UL-52 from 9; UL-57 from 9; UL-74 from 9; UL-55 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 8a; UL-74 from 8a1; UL-1; UL-6; UL-52; UL-55; UL-57; UL-72
 :CALLS: UC-88 from 6
+:IDENTIFIER: UC-110
 :END:
 ** Primary actor
 Record keeper
