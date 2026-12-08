@@ -1,0 +1,64 @@
+#+TITLE: A decision carrying out the plan turns up brings a new plan for what remains and what the decision reaches
+#+SOURCE_RECORD: ?uc-114
+
+* ?uc-114 Reify a change to the system
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-114
+:CITES: BR-61 from 5; BR-61 from 6
+:USES: UL-6 from 1; UL-74 from 1; UL-6 from 1a; UL-74 from 1a1; UL-6 from 1b; UL-69 from 1b; UL-73 from 1b; UL-81 from 1b; UL-1 from 1b1; UL-58 from 1b1; UL-59 from 1b1; UL-74 from 1b1; UL-1 from 2; UL-74 from 2; UL-82 from 2; UL-82 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-74 from 2a2; UL-1 from 3; UL-6 from 3; UL-52 from 3; UL-74 from 3; UL-52 from 3a; UL-1 from 4; UL-15 from 4; UL-58 from 4; UL-59 from 4; UL-74 from 4; UL-80 from 4; UL-81 from 4; UL-1 from 5; UL-74 from 5; UL-81 from 5; UL-1 from 6; UL-74 from 6; UL-82 from 6; UL-74 from 6a1; UL-81 from 6a1; UL-1 from 6b; UL-6 from 6b1; UL-74 from 6b1; UL-6 from 6b2; UL-52 from 6b2; UL-6 from 7; UL-74 from 7; UL-81 from 7; UL-6 from 8; UL-6 from 8a; UL-81 from 8a; UL-6 from 8a1; UL-74 from 8a1; UL-52 from i1; UL-81 from i1; UL-1 from i2; UL-81 from i2; UL-52 from i3; UL-80 from i3; UL-81 from i3; UL-1; UL-6; UL-52; UL-58; UL-59; UL-72; UL-81
+:CALLS: UC-104 from 2a1; UC-88 from 3; UC-104 from 6b1; UC-88 from 6b2
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+The record keeper wants the system to do something it does not yet do.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and no change to the reification rests on a record that does not stand.
+
+** Success guarantee
+Every decision the change needed stands in a record, and the reification does what those records say, checked against them, and cites no record the change superseded or retired.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-81][reification]] to do what the [[UL-52][standing records]] say.
+- i2. Record keeper – wants each decision the change needs agreed to in a [[UL-1][record]] before the [[UL-81][reification]] rests on it.
+- i3. Record keeper – wants each [[UL-80][citation]] in the [[UL-81][reification]] to name a [[UL-52][standing record]].
+
+** Main success scenario
+1. The [[UL-6][record keeper]] tells the [[UL-74][agent]] what the system should do.
+2. The [[UL-74][agent]] reads the [[UL-1][records]] that bear on it, and the project's [[UL-82][reification modalities]] from its AGENTS.md.
+3. The [[UL-74][agent]] and the [[UL-6][record keeper]] settle the change, and the record keeper [[UC-88][changes the standing records]] with each decision that belongs in a [[UL-1][record]].
+4. The [[UL-74][agent]] finds each place in the [[UL-81][reification]] that [[UL-80][cites]] a [[UL-1][record]] the change [[UL-58][superseded]] or [[UL-59][retired]], or says a [[UL-15][term]] it superseded.
+5. The [[UL-74][agent]] writes a plan that [[UL-81][reifies]] the change and brings each place found up to date, each step of it citing the [[UL-1][records]] it reifies.
+6. The [[UL-74][agent]] carries out the plan in the project's [[UL-82][reification modalities]], checking each step against the [[UL-1][records]] it cites.
+7. The [[UL-74][agent]] shows the [[UL-6][record keeper]] the [[UL-81][reification]] and how it was checked.
+8. The [[UL-6][record keeper]] agrees.
+
+** Extensions
+1a. The [[UL-6][record keeper]] refers to a use case, or a step or extension of it, that the change starts from:
+    1a1. The [[UL-74][agent]] reads that use case first, and frames the change from it; continue at 2.
+1b. The [[UL-6][record keeper]] names an [[UL-69][accepted]] [[UL-73][proposal]] that the [[UL-81][reification]] does not yet follow:
+    1b1. The [[UL-74][agent]] reads the [[UL-1][records]] it proposed, [[UL-58][superseded]] and [[UL-59][retired]]; continue at 2.
+2a. The project's AGENTS.md names no [[UL-82][reification modality]]:
+    2a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] to choose one.
+    2a2. The [[UL-74][agent]] names the one the [[UL-6][record keeper]] chooses in the project's AGENTS.md; continue at 3.
+3a. Every decision the change needs already [[UL-52][stands]]: continue at 4.
+6a. A check fails:
+    6a1. The [[UL-74][agent]] finds the cause before changing the [[UL-81][reification]]; back to 6.
+6b. Carrying out the plan turns up a decision no [[UL-1][record]] holds:
+    6b1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] for the decision.
+    6b2. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with it; back to 4, keeping the steps already carried out.
+8a. The [[UL-6][record keeper]] declines the [[UL-81][reification]]:
+    8a1. The [[UL-74][agent]] and the [[UL-6][record keeper]] settle what differs; back to 3.
+
+** Business rules
+- 5, 6: [[BR-61][BR-61: Only standing records count in a decision]]
+
