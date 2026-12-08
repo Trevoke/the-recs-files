@@ -189,6 +189,10 @@ from, with the code that shows it and its output where it can be run. Read it
 before explaining a mechanism, and add to it when a fact costs you a run to
 establish.
 
+Only one agent at a time runs `git add` or `git commit` in a worktree: the
+index is shared, so another agent's `git add` lands inside its commit. Reviewers
+are read-only, and read a frozen SHA with `git show`.
+
 # Which skills to use
 
 This project's development flow lives in the `recs-*` skills. Where a `recs-*`
