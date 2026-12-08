@@ -1,32 +1,55 @@
-#+TITLE: The system lives apart from any project that uses it, and says why neither the skills nor AGENTS.md cite a record
-#+SOURCE_RECORD: ?adr-90
+#+TITLE: The skills and AGENTS.md keep their citations in a reification map
+#+SOURCE_RECORD: ?adr-map
+
+* ?ul-map Reification map
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: BC-4
+:USES: UL-1; UL-63; UL-81
+:END:
+What holds, for each [[UL-1][record]] and [[UL-63][section]], the sentence or paragraph of a
+[[UL-81][reification]] that [[UL-81][reifies]] it, kept apart from that reification.
+
+* ?adr-map The skills and AGENTS.md keep their citations in a reification map
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-99 §Context from Context; ADR-120 §Decision from Consequences
+:USES: UL-74 from Context; UL-80 from Context; UL-1 from Decision; UL-80 from Decision; UL-81 from Decision; ?ul-map from Decision; UL-1 from Consequences; UL-74 from Consequences; UL-80 from Consequences; ?ul-map from Consequences
+:END:
+** Context
+The [[UL-74][agent]] reads AGENTS.md and each skill it loads whole, and holds only
+what fits its context window, as [[ADR-99 §Context]] gives: every word of
+them takes room there on every read. A [[UL-80][citation]] in them takes that room
+and gives the agent nothing it acts on.
+** Decision
+We will write the skills and AGENTS.md, the one recs-kickstart carries,
+this repository's, and an adopting project's own facts in it, with no
+[[UL-80][citation]] of a [[UL-1][record]], and keep the citations of what they [[UL-81][reify]] in a
+[[?ul-map][reification map]] apart from them.
+** Consequences
+The [[UL-74][agent]] reads in the skills and AGENTS.md only what it acts on. A
+reader checking them against the [[UL-1][records]] reads the [[?ul-map][reification map]]
+beside them. The skill flow [[ADR-120 §Decision]] keeps already [[UL-80][cites]] use
+case steps beside the skills.
 
 * ?adr-90 The system lives apart from any project that uses it
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-90
-:CITES: ADR-99 §Context from Context; ADR-120 §Decision from Consequences
-:USES: UL-1 from Context; UL-74 from Context; UL-80 from Context; UL-1 from Consequences; UL-80 from Consequences; UL-81 from Consequences
+:CITES: ?adr-map §Decision from Consequences
+:USES: UL-1 from Context; UL-1 from Consequences; UL-80 from Consequences
 :END:
 ** Context
 The skills were written for one project, Stone, and describe a way of
 working any project can use. Inside Stone they carried Stone's vocabulary.
 Each project that adopts them has its own [[UL-1][records]], its own words and its
 own paths.
-
-The [[UL-74][agent]] reads AGENTS.md and each skill it loads whole, and holds only
-what fits its context window, as [[ADR-99 §Context]] gives: every word of
-them takes room there on every read. A [[UL-80][citation]] in them takes that room
-and gives the agent nothing it acts on.
 ** Decision
 We will keep the system in a repository of its own, and keep each
 project's facts in that project's AGENTS.md, seeded from the one
 recs-kickstart carries.
 ** Consequences
 A project adopts the skills without inheriting another project's
-vocabulary. The skills and AGENTS.md, the one recs-kickstart carries and
-this repository's, [[UL-80][cite]] no project's [[UL-1][records]], this repository's
-included, so every example in them is invented. A rule one project needs
-and the skills lack goes in that project's AGENTS.md. The use case steps the
-order of the skills [[UL-81][reifies]] are cited beside them, in the skill flow
-[[ADR-120 §Decision]] keeps.
+vocabulary: every example in them is invented, and they [[UL-80][cite]] no
+[[UL-1][record]], as [[?adr-map §Decision]] gives. A rule one project needs and the
+skills lack goes in that project's AGENTS.md.
