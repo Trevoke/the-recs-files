@@ -33,8 +33,7 @@ run with no arguments it prints its usage. Its read commands:
 - `check form FILE`, `check citations`: a proposal file as a dry run, and the standing records that cite one no longer standing.
 
 The vision is `docs/vision.org`, a single file with no identifiers. This project keeps its store in the repository, at `records/store`, committed
-only with the service stopped: an exception for this project (`rework.org`,
-"Where a record change lives").
+only with the service stopped: an exception for this project.
 
 If `curl -s 127.0.0.1:4790/projections/ADR` answers nothing, start the service
 from `service/`:
@@ -62,11 +61,7 @@ keeper wants to make a change, check the existing records, and cite them.
 
 ## Citing a record
 
-Cite as
-`SG-2: A citation gives a record's record name, with every section a sentence means after its identifier, in backticks, on one line`
-and
-`SG-3: A reply cites a record and each of its sections the first time it refers to them, and refers to them again in words that make plain which is meant`
-give:
+Cite a record this way:
 
 - A citation is the record name, with every section the sentence means after
   the identifier, each written out with its key, in the record's order, in
@@ -97,9 +92,9 @@ Bad: "`X-8 §2a` has no test yet", after the reply cited `X-8 §2a: Frobnicate a
 ## Framing a question
 
 When the work comes to a situation that needs the record keeper's decision,
-one no record settles, or the record keeper asks about one, you are in
-`UC-104: Answer a question the agent raises`; the reply is
-`UI-38: The reply that brings the record keeper a question`; open both.
+one no record settles, or the record keeper asks about one, stop and ask the
+record keeper, in a reply framed as below; open the records that bear on it
+first.
 
 The question narrows its context layer by layer, each your best understanding,
 so the record keeper can refute that layer or answer it, and stops at the layer
@@ -108,9 +103,9 @@ by its step or extension, or that none holds it; the bounded context and each
 term; the business rule, the heart of the question — which rule, how you
 understand it to apply, where you are unsure, marked "(candidate)" where no
 standing rule holds it; then, as far as they matter, the I/O, UI and data
-description records that bear. Then one question card, as
-`SG-1: A question card illustrates the rule in the situation as a named case played out in Given, When and Then`
-gives; the question, pointed at what its Then leaves open; and each other
+description records that bear. Then one question card, which illustrates the
+rule in the situation as a named case played out in Given, When and Then; the
+question, pointed at what its Then leaves open; and each other
 situation on an `Also open:` line.
 
 Good:
