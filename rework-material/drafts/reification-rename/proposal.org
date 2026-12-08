@@ -1,5 +1,6 @@
 #+TITLE: Rename the term Realization to Reification, with its bounded context and every record that says it
 #+SOURCE_RECORD: ?ul-57
+#+PROPOSAL: TRF-124
 
 * ?ul-57 Reification
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: UL-57
 :BELONGS_TO: ?bc-3
 :USES: UL-1
+:IDENTIFIER: UL-81
 :END:
 The code, skill text, or other work that makes a system do what its
 [[UL-1][records]] say.
@@ -17,6 +19,7 @@ The code, skill text, or other work that makes a system do what its
 :SUPERSEDES: UL-55
 :BELONGS_TO: ?bc-3
 :USES: ?ul-57
+:IDENTIFIER: UL-82
 :END:
 The form a project's [[?ul-57][reification]] takes: code, skill text, or other work.
 
@@ -24,6 +27,7 @@ The form a project's [[?ul-57][reification]] takes: code, skill text, or other w
 :PROPERTIES:
 :KIND: BC
 :SUPERSEDES: BC-3
+:IDENTIFIER: BC-4
 :END:
 Takes a project from first ideas to working software, and checks that the software does what the project has written down.
 
@@ -33,6 +37,7 @@ Takes a project from first ideas to working software, and checks that the softwa
 :SUPERSEDES: UL-53
 :BELONGS_TO: BC-2
 :USES: UL-1; UL-49; ?ul-57
+:IDENTIFIER: UL-83
 :END:
 The two questions that settle a [[UL-1][record's]] [[UL-49][category]]: whether describing it
 names a verb, an argument or a sequence of events, and whether its word
@@ -44,6 +49,7 @@ would survive a change of [[?ul-57][reification]].
 :SUPERSEDES: ADR-95
 :CITES: ADR-113 §Consequences from Context; ADR-94 §Consequences from Context
 :USES: UL-80 from Context; UL-1; UL-52; UL-56; ?ul-57; UL-60; UL-72; UL-78
+:IDENTIFIER: ADR-118
 :END:
 ** Context
 Relate keeps no history of a store: it has no read of a store as it stood
@@ -88,6 +94,7 @@ it was recorded.
 :KIND: ADR
 :SUPERSEDES: ADR-116
 :USES: UL-1 from Context; ?ul-57 from Context; UL-1 from Decision; UL-1 from Consequences; UL-72 from Consequences; ?ul-57 from Decision
+:IDENTIFIER: ADR-119
 :END:
 ** Context
 Reifying a project's [[UL-1][records]] in code needed a flow from brainstorming to a
@@ -110,6 +117,7 @@ of the prototype that must hold is raised as a record change.
 :SUPERSEDES: ADR-117
 :CITES: ?adr-116 from Decision; ADR-9 from Consequences
 :USES: UL-80 from Decision; UL-1 from Consequences; ?ul-57 from Decision
+:IDENTIFIER: ADR-120
 :END:
 ** Context
 The order of the skills is spread through their text, as instructions to
@@ -133,6 +141,7 @@ against the skill flow's edges, and every edge's citation against the
 :CITES: BR-61 from 5; BR-61 from 6
 :USES: UL-52 from i1; ?ul-57 from i1; UL-1 from i2; ?ul-57 from i2; UL-52 from i3; ?ul-57 from i3; UL-80 from i3; UL-6 from 1; UL-74 from 1; UL-1 from 2; ?ul-55 from 2; UL-74 from 2; UL-1 from 3; UL-52 from 3; UL-6 from 3; UL-74 from 3; UL-1 from 4; UL-15 from 4; ?ul-57 from 4; UL-58 from 4; UL-59 from 4; UL-74 from 4; UL-80 from 4; UL-1 from 5; UL-74 from 5; UL-1 from 6; ?ul-55 from 6; UL-74 from 6; ?ul-57 from 7; UL-6 from 7; UL-74 from 7; UL-6 from 8; UL-6 from 1a; UL-74 from 1a1; ?ul-57 from 1b; UL-6 from 1b; UL-69 from 1b; UL-73 from 1b; UL-1 from 1b1; UL-58 from 1b1; UL-59 from 1b1; UL-74 from 1b1; ?ul-55 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-74 from 2a2; UL-52 from 3a; ?ul-57 from 6a1; UL-74 from 6a1; UL-1 from 6b; UL-6 from 6b1; UL-74 from 6b1; UL-52 from 6b2; UL-6 from 6b2; ?ul-57 from 8a; UL-6 from 8a; UL-6 from 8a1; UL-74 from 8a1; ?ul-57 from 5; UL-1; UL-6; UL-52; ?ul-57; UL-58; UL-59; UL-72
 :CALLS: UC-88 from 3; UC-104 from 2a1; UC-104 from 6b1; UC-88 from 6b2
+:IDENTIFIER: UC-114
 :END:
 ** Primary actor
 Record keeper
@@ -194,6 +203,7 @@ Every decision the change needed stands in a record, and the reification does wh
 :CITES: ADR-90 §Decision from 7
 :USES: UL-1 from i1; ?ul-57 from i2; UL-1 from 1; UL-6 from 1; UL-74 from 1; ?ul-57 from 2; UL-74 from 2; ?ul-55 from 3; UL-6 from 3; UL-6 from 4; UL-74 from 4; UL-6 from 5; UL-74 from 5; UL-52 from 6; ?ul-57 from 6; UL-6 from 6; UL-74 from 6; ?ul-55 from 7; UL-6 from 7; UL-74 from 7; UL-6 from 8; UL-52 from 9; ?ul-57 from 9; UL-74 from 9; ?ul-55 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-6 from 2a2a; UL-6 from 4a; UL-6 from 4a1; UL-74 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-6 from 8a; UL-74 from 8a1; UL-1; UL-6; UL-52; ?ul-55; ?ul-57; UL-72
 :CALLS: UC-88 from 6; UC-104 from 2a1; UC-104 from 4a1
+:IDENTIFIER: UC-115
 :END:
 ** Primary actor
 Record keeper
