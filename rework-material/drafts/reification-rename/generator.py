@@ -23,11 +23,11 @@ WORDS = [(r'\bRealization\b', 'Reification'), (r'\brealization\b', 'reification'
 # (record, section, sentence as reworded, sentence bracketed)
 VERBS = [
     ('UC-111', '5', 'writes a plan that reifies the change', 'writes a plan that [[?ul-57][reifies]] the change'),
-    ('UC-111', '6', 'The [[UL-74][agent]] reifies the plan', 'The [[UL-74][agent]] [[?ul-57][reifies]] the plan'),
-    ('UC-111', '6b', '6b. Reifying the plan', '6b. [[?ul-57][Reifying]] the plan'),
     ('ADR-116', 'Decision', 'We will reify [[UL-1][records]]', 'We will [[?ul-57][reify]] [[UL-1][records]]'),
     ('ADR-117', 'Decision', 'extension it reifies,', 'extension it [[?ul-57][reifies]],'),
 ]
+# "realize the plan" is plain English for carrying it out, not the term (record keeper, rework.org "** Reification", e355a37)
+PLAIN = [('reifies the plan', 'carries out the plan'), ('Reifying the plan', 'Carrying out the plan')]
 MOVES = [  # (record, title, rel, edge, to)
     ('ADR-96', 'Keep a node for each move of an edge, with what the edge named before and the text it rewrote',
      'CITES', ['ADR-95 §Decision from Context'], ['?adr-95 §Decision']),
@@ -45,6 +45,8 @@ MOVES = [  # (record, title, rel, edge, to)
 def reword(text):
     for pat, rep in WORDS:
         text = re.sub(pat, rep, text)
+    for a, b in PLAIN:
+        text = text.replace(a, b)
     return text
 
 

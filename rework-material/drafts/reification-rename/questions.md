@@ -1,6 +1,6 @@
 # Questions: the reification rename
 
-One question stops part of the draft: the verb in `UC-111 §6, §6b: Realize a change to the system`. The draft words it as option (a) below, so that `proposal.org` is whole and passes `check form`. Option (b) needs a revision before it is sent.
+Answered: option (b) (record keeper, rework.org "** Reification", first bullet, commit e355a37). The plan is part of the reification work; the agent carries out the plan. `proposal.org` now says "carries out the plan" in `UC-111 §6: Realize a change to the system` and "Carrying out the plan" in its §6b, with no edge to `Reification` for that verb. The question stays below as it was put.
 
 ## The question
 
@@ -27,12 +27,12 @@ The situation: a verb is a use of a term where it carries the term's meaning, an
 The one where the agent carries out a two-step plan
 The record keeper has agreed to a successor of a use case. The agent has written plan `2026-12-09-renewals.md`, two steps, each citing the records it reifies.
 
-Under (a), "reifies the plan", with an edge to `Reification` and a bracket, as drafted:
+Under (a), "reifies the plan", with an edge to `Reification` and a bracket, as first drafted:
 1. Step 6 reads: "The agent [[?ul-57][reifies]] the plan in the project's [[?ul-55][reification modalities]], checking each step against the records it cites."
 2. Extension 6b reads: "[[?ul-57][Reifying]] the plan turns up a decision no record holds".
 3. Step 6 and extension 6b each hold a uses edge to `Reification`.
 
-Under (b), "carries out the plan", with no edge:
+Under (b), "carries out the plan", with no edge (chosen):
 1. Step 6 reads: "The agent carries out the plan in the project's [[?ul-55][reification modalities]], checking each step against the records it cites."
 2. Extension 6b reads: "Carrying out the plan turns up a decision no record holds".
 3. Neither holds a uses edge to `Reification`; step 6 keeps its edge to `Reification modality`.

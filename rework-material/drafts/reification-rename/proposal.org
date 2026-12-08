@@ -131,7 +131,7 @@ against the skill flow's edges, and every edge's citation against the
 :KIND: UC
 :SUPERSEDES: UC-111
 :CITES: BR-61 from 5; BR-61 from 6
-:USES: UL-52 from i1; ?ul-57 from i1; UL-1 from i2; ?ul-57 from i2; UL-52 from i3; ?ul-57 from i3; UL-80 from i3; UL-6 from 1; UL-74 from 1; UL-1 from 2; ?ul-55 from 2; UL-74 from 2; UL-1 from 3; UL-52 from 3; UL-6 from 3; UL-74 from 3; UL-1 from 4; UL-15 from 4; ?ul-57 from 4; UL-58 from 4; UL-59 from 4; UL-74 from 4; UL-80 from 4; UL-1 from 5; UL-74 from 5; UL-1 from 6; ?ul-55 from 6; UL-74 from 6; ?ul-57 from 7; UL-6 from 7; UL-74 from 7; UL-6 from 8; UL-6 from 1a; UL-74 from 1a1; ?ul-57 from 1b; UL-6 from 1b; UL-69 from 1b; UL-73 from 1b; UL-1 from 1b1; UL-58 from 1b1; UL-59 from 1b1; UL-74 from 1b1; ?ul-55 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-74 from 2a2; UL-52 from 3a; ?ul-57 from 6a1; UL-74 from 6a1; UL-1 from 6b; UL-6 from 6b1; UL-74 from 6b1; UL-52 from 6b2; UL-6 from 6b2; ?ul-57 from 8a; UL-6 from 8a; UL-6 from 8a1; UL-74 from 8a1; ?ul-57 from 5; ?ul-57 from 6; ?ul-57 from 6b; UL-1; UL-6; UL-52; ?ul-57; UL-58; UL-59; UL-72
+:USES: UL-52 from i1; ?ul-57 from i1; UL-1 from i2; ?ul-57 from i2; UL-52 from i3; ?ul-57 from i3; UL-80 from i3; UL-6 from 1; UL-74 from 1; UL-1 from 2; ?ul-55 from 2; UL-74 from 2; UL-1 from 3; UL-52 from 3; UL-6 from 3; UL-74 from 3; UL-1 from 4; UL-15 from 4; ?ul-57 from 4; UL-58 from 4; UL-59 from 4; UL-74 from 4; UL-80 from 4; UL-1 from 5; UL-74 from 5; UL-1 from 6; ?ul-55 from 6; UL-74 from 6; ?ul-57 from 7; UL-6 from 7; UL-74 from 7; UL-6 from 8; UL-6 from 1a; UL-74 from 1a1; ?ul-57 from 1b; UL-6 from 1b; UL-69 from 1b; UL-73 from 1b; UL-1 from 1b1; UL-58 from 1b1; UL-59 from 1b1; UL-74 from 1b1; ?ul-55 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-74 from 2a2; UL-52 from 3a; ?ul-57 from 6a1; UL-74 from 6a1; UL-1 from 6b; UL-6 from 6b1; UL-74 from 6b1; UL-52 from 6b2; UL-6 from 6b2; ?ul-57 from 8a; UL-6 from 8a; UL-6 from 8a1; UL-74 from 8a1; ?ul-57 from 5; UL-1; UL-6; UL-52; ?ul-57; UL-58; UL-59; UL-72
 :CALLS: UC-88 from 3; UC-104 from 2a1; UC-104 from 6b1; UC-88 from 6b2
 :END:
 ** Primary actor
@@ -163,7 +163,7 @@ Every decision the change needed stands in a record, and the reification does wh
 3. The [[UL-74][agent]] and the [[UL-6][record keeper]] settle the change, and the record keeper [[UC-88][changes the standing records]] with each decision that belongs in a [[UL-1][record]].
 4. The [[UL-74][agent]] finds each place in the [[?ul-57][reification]] that [[UL-80][cites]] a [[UL-1][record]] the change [[UL-58][superseded]] or [[UL-59][retired]], or says a [[UL-15][term]] it superseded.
 5. The [[UL-74][agent]] writes a plan that [[?ul-57][reifies]] the change and brings each place found up to date, each step of it citing the [[UL-1][records]] it reifies.
-6. The [[UL-74][agent]] [[?ul-57][reifies]] the plan in the project's [[?ul-55][reification modalities]], checking each step against the [[UL-1][records]] it cites.
+6. The [[UL-74][agent]] carries out the plan in the project's [[?ul-55][reification modalities]], checking each step against the [[UL-1][records]] it cites.
 7. The [[UL-74][agent]] shows the [[UL-6][record keeper]] the [[?ul-57][reification]] and how it was checked.
 8. The [[UL-6][record keeper]] agrees.
 
@@ -178,7 +178,7 @@ Every decision the change needed stands in a record, and the reification does wh
 3a. Every decision the change needs already [[UL-52][stands]]: continue at 4.
 6a. A check fails:
     6a1. The [[UL-74][agent]] finds the cause before changing the [[?ul-57][reification]]; back to 6.
-6b. [[?ul-57][Reifying]] the plan turns up a decision no [[UL-1][record]] holds:
+6b. Carrying out the plan turns up a decision no [[UL-1][record]] holds:
     6b1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] for the decision.
     6b2. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with it; back to 6.
 8a. The [[UL-6][record keeper]] declines the [[?ul-57][reification]]:

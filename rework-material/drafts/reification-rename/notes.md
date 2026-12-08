@@ -6,7 +6,11 @@ Nothing here stands, and nothing was sent. `proposal.org` passes `./recs-db chec
 The change would be applied; nothing was written.
 ```
 
-`proposal.org` is drafted by `generator.py` from `store-snapshot.json` (the text and edges of the nine records below, read with `./recs-db --json read` on 2026-12-07), and checked by `verify.py`, which reports 0 failures: no "realiz" left in any proposed title or text; each text, brackets taken out, is the standing text with only realization > reification and realize > reify (and their forms) changed; each bracket names an edge of its record; each uses and calls edge is bracketed in its section, or counted by a call's bracket or a use case's field; the edges are the standing ones with handles for the superseded records, plus the five verb edges. There were no open proposals, and `check citations` says "Every standing record cites only standing records."
+`proposal.org` is drafted by `generator.py` from `store-snapshot.json` (the text and edges of the nine records below, read with `./recs-db --json read` on 2026-12-07), and checked by `verify.py`, which reports 0 failures: no "realiz" left in any proposed title or text; each text, brackets taken out, is the standing text with only realization > reification and realize > reify (and their forms) changed; each bracket names an edge of its record; each uses and calls edge is bracketed in its section, or counted by a call's bracket or a use case's field; the edges are the standing ones with handles for the superseded records, plus the three verb edges. There were no open proposals, and `check citations` says "Every standing record cites only standing records."
+
+## The record keeper's answer
+
+`UC-111 §6, §6b: Realize a change to the system` say "carries out the plan" and "Carrying out the plan", with no edge to `Reification` for that verb: the plan is part of the reification work, and the agent carries it out (rework.org "** Reification", first bullet, commit e355a37; option (b) of questions.md). §6 keeps its edge to `Reification modality`. `generator.py` applies it as `PLAIN`, and `verify.py` checks the text against it.
 
 ## The decision it carries out
 
@@ -48,7 +52,7 @@ The two terms' definitions are unchanged in their words:
 Both belong to `?bc-3`; `BC-3: Record realization`'s definition is unchanged: "Takes a project from first ideas to working software, and checks that the software does what the project has written down." `UL-53: Placement tests` stays in `BC-2: Record management`.
 
 New edges, one for each verb that carries the term's meaning and had none (rework.org, 2026-12-06), each with its bracket:
-- `?uc-111` §5 ("reifies the change"), §6 ("reifies the plan"), §6b ("Reifying the plan"): §6 and §6b are the open question in questions.md.
+- `?uc-111` §5 ("reifies the change").
 - `?adr-116` §Decision ("We will reify records in code").
 - `?adr-117` §Decision ("the use case step or extension it reifies").
 
@@ -115,7 +119,7 @@ New edges, one for each verb that carries the term's meaning and had none (rewor
 - old: `5. The [[UL-74][agent]] writes a plan that realizes the change and brings each place found up to date, each step of it citing the [[UL-1][records]] it realizes.`
   new: `5. The [[UL-74][agent]] writes a plan that [[?ul-57][reifies]] the change and brings each place found up to date, each step of it citing the [[UL-1][records]] it reifies.`
 - old: `6. The [[UL-74][agent]] realizes the plan in the project's [[UL-55][realization modalities]], checking each step against the [[UL-1][records]] it cites.`
-  new: `6. The [[UL-74][agent]] [[?ul-57][reifies]] the plan in the project's [[?ul-55][reification modalities]], checking each step against the [[UL-1][records]] it cites.`
+  new: `6. The [[UL-74][agent]] carries out the plan in the project's [[?ul-55][reification modalities]], checking each step against the [[UL-1][records]] it cites.`
 - old: `7. The [[UL-74][agent]] shows the [[UL-6][record keeper]] the [[UL-57][realization]] and how it was checked.`
   new: `7. The [[UL-74][agent]] shows the [[UL-6][record keeper]] the [[?ul-57][reification]] and how it was checked.`
 - old: `1b. The [[UL-6][record keeper]] names an [[UL-69][accepted]] [[UL-73][proposal]] that the [[UL-57][realization]] does not yet follow:`
@@ -125,7 +129,7 @@ New edges, one for each verb that carries the term's meaning and had none (rewor
 - old: `6a1. The [[UL-74][agent]] finds the cause before changing the [[UL-57][realization]]; back to 6.`
   new: `6a1. The [[UL-74][agent]] finds the cause before changing the [[?ul-57][reification]]; back to 6.`
 - old: `6b. Realizing the plan turns up a decision no [[UL-1][record]] holds:`
-  new: `6b. [[?ul-57][Reifying]] the plan turns up a decision no [[UL-1][record]] holds:`
+  new: `6b. Carrying out the plan turns up a decision no [[UL-1][record]] holds:`
 - old: `8a. The [[UL-6][record keeper]] declines the [[UL-57][realization]]:`
   new: `8a. The [[UL-6][record keeper]] declines the [[?ul-57][reification]]:`
 
