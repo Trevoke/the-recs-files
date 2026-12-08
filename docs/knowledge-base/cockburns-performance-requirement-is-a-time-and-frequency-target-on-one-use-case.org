@@ -15,7 +15,8 @@ are in [[./cockburn-use-cases.org][Cockburn Use Cases — Reference]] and not re
 *On the sources.* Quoted from the same two pre-publication drafts of
 /Writing Effective Use Cases/ the reference entry uses, draft #3 of
 2000-02-21 [d3 p.N] and the 1999 draft [d99 p.N], and from Cockburn's
-"Basic Use Case Template" [TR96 p.N]; each quote was checked against a text
+"Basic Use Case Template" [TR96 p.N] and his 1997 paper [SUCwG], which has
+no page numbers and is cited by its heading; each quote was checked against a text
 extraction of the PDF on 2026-11-27. d99 page numbers are its "Page N of
 204" footers, which close each page; TR96's are its "Page -N-" footers.
 /Patterns for Effective Use Cases/ [PEUC p.N] is co-written by Adolph,
@@ -60,6 +61,15 @@ Frequency: 200/day
   "200/day" [d99 p.171].
 - *Draft #3's own template drops the field* into "Related Information
   <whatever your project needs for additional information>" [d3 p.69].
+- *The clock starts at the trigger.* TR96 defines the main scenario as
+  running "from trigger to goal delivery" [TR96 p.2], so the target, which is
+  the time the use case takes, runs between those two. He does not say so
+  beside the field; this is read from the definition.
+- *The 1997 paper adds peaks and a level.* It asks "What is required response
+  time for this user goal? What is its frequency of occurrence of this goal,
+  its peak rates and times?", and says "The information can be put at
+  whichever level of the hierarchy best suits it" [SUCwG, "Opportunity 1"].
+  It gives no filled example of a peak.
 - *The measure is the use case's, not the screen's.* "45 days until paid" is
   the duration of the goal's delivery, and "200/day" is a load the system
   carries that no actor experiences.
@@ -135,6 +145,10 @@ design otherwise, follows from these; Cockburn does not say it.
   https://people.inf.elte.hu/molnarba/Informaciorendszerek_ELTE/Writing_effective_Use_cases_Cockburn.pdf
 - Cockburn, Alistair. "Basic Use Case Template", HaT TR.96.03a v2,
   1998-10-26. Cited [TR96]. https://www.cs.helsinki.fi/u/mluukkai/ohmas09/usecase.pdf
+- Cockburn, Alistair. "Structuring Use Cases with Goals", HaT TR 1995.01,
+  published in /JOOP/, Sep-Oct and Nov-Dec 1997; his web copy as archived
+  2008-10-04. Cited [SUCwG].
+  http://web.archive.org/web/20081004215610/http://alistair.cockburn.us/Structuring+use+cases+with+goals
 - Adolph, Steve; Bramble, Paul; Cockburn, Alistair; Pols, Andy. /Patterns for
   Effective Use Cases/. Addison-Wesley, 2002, chapter 1 (publisher's sample).
   Cited [PEUC].

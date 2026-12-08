@@ -429,7 +429,9 @@ category of behavior. They need their own chapters. [d3 p.27]
 
 The figure that follows, "'Hub-and-spoke' model of requirements", puts Use
 Cases at the centre with Performance, UI requirements, I/O formats &
-protocols, Data formats and Business Rules around it [d3 p.28; d99 p.89]:
+protocols, Data formats and Business Rules around it [d3 p.28]. The 1999 figure has no
+Data formats spoke; it shows Performance, GUI requirements, I/O formats &
+protocols and Business Rules [d99 p.89]:
 
 #+begin_quote
 Use cases connect many other requirements details. ... While not in the use

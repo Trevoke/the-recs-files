@@ -16,8 +16,9 @@ filled-in example: one presentation to each condition, which is the shape
 of an extension. Its check-answers pattern says what the page before a
 commitment must make plain. Google's conversation design asks for an error
 response at each turn, varied by how many times the error has happened.
-None of them cites a step by number; the finest tie is to a condition
-named in words ("If the date is incomplete"), to a turn, or to a use case.
+Constantine and Lockwood draw a view's content from the steps informally,
+"not perfectly one-to-one" [C&L CAP p.4]. None of them cites a step by
+number; the finest tie is to a condition named in words ("If the date is incomplete"), to a turn, or to a use case.
 The last section measures this project's two UI drafts against them. Where
 UI design sits in Cockburn's model is in
 [[./cockburns-ui-spoke-holds-the-user-interface-design-that-satisfies-the-use-cases.org][Cockburn's UI spoke holds the user interface design that satisfies the use cases]],
@@ -35,7 +36,8 @@ is OGL v3.0; Google's pages are CC BY 4.0. Google's "Conversational
 components" page returned 404; its "Write sample dialogs" page was fetched
 but not used. Google's do and don't examples on the errors page are images
 and are not quoted; only the guidance text is. The analysis under each item
-is this entry's.
+is this entry's. [C&L CAP p.N] is the paper "From Abstraction to Realization"
+below, cited by its "page N" headers.
 
 * Constantine and Lockwood: a view's contents listed as tools and materials, for the tasks it supports
 
@@ -66,7 +68,11 @@ contents "test list", "print option setter", "configuration display" and
 - A view is specified by what is in it, named in the task's words, and
   "independent of layout, appearance, and behavior"; layout comes later, in
   a canonical prototype.
-- The tie is to the tasks the view supports, not to a step.
+- The tie is to the tasks the view supports, and to their steps informally:
+  of how the content model is drawn from the task case narratives, "There is
+  usually a relatively simple, if not perfectly one-to-one, mapping from
+  steps to abstract tools and materials" [C&L CAP p.4]. It does not cite a
+  step by number.
 
 * Constantine and Lockwood: the essential use case a view is built from, as intentions and responsibilities
 
@@ -305,8 +311,10 @@ End the conversation after 2 No Match collection attempts, to avoid further user
   tasks it supports (Constantine and Lockwood), a requirement to a use case
   (Volere), a message to a named condition (GOV.UK), a reply to a turn and
   a failure count (Google), a page to a point in the flow (check answers).
-  No source ties a presentation to a step by its number; the conditions
-  are named in words.
+  Constantine and Lockwood tie a view to steps informally, placing each
+  step beside the components it needs, "not perfectly one-to-one"
+  [C&L CAP p.4]. No source ties a presentation to a step by its number; the
+  conditions are named in words.
 - *One presentation to each condition.* GOV.UK's thirteen date errors,
   Google's three levels of No Match, Microsoft's "a different error message
   … for each detectable cause" (in the style guide entry). A shared "an
@@ -364,7 +372,7 @@ What it matches:
 - Five sentences, each one thing, in the indicative: the length of a
   GOV.UK pattern section.
 - It ties itself to two step keys, which is finer than any example: no
-  published specification read cites a step.
+  published specification read cites a step by key or number.
 
 What the examples would add:
 - *What the reply makes plain.* The check-answers pattern says the page
