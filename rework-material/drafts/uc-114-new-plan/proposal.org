@@ -1,5 +1,6 @@
 #+TITLE: A decision carrying out the plan turns up brings a new plan for what remains and what the decision reaches
 #+SOURCE_RECORD: ?uc-114
+#+PROPOSAL: TRF-126
 
 * ?uc-114 Reify a change to the system
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CITES: BR-61 from 5; BR-61 from 6
 :USES: UL-6 from 1; UL-74 from 1; UL-6 from 1a; UL-74 from 1a1; UL-6 from 1b; UL-69 from 1b; UL-73 from 1b; UL-81 from 1b; UL-1 from 1b1; UL-58 from 1b1; UL-59 from 1b1; UL-74 from 1b1; UL-1 from 2; UL-74 from 2; UL-82 from 2; UL-82 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-74 from 2a2; UL-1 from 3; UL-6 from 3; UL-52 from 3; UL-74 from 3; UL-52 from 3a; UL-1 from 4; UL-15 from 4; UL-58 from 4; UL-59 from 4; UL-74 from 4; UL-80 from 4; UL-81 from 4; UL-1 from 5; UL-74 from 5; UL-81 from 5; UL-1 from 6; UL-74 from 6; UL-82 from 6; UL-74 from 6a1; UL-81 from 6a1; UL-1 from 6b; UL-6 from 6b1; UL-74 from 6b1; UL-6 from 6b2; UL-52 from 6b2; UL-6 from 7; UL-74 from 7; UL-81 from 7; UL-6 from 8; UL-6 from 8a; UL-81 from 8a; UL-6 from 8a1; UL-74 from 8a1; UL-52 from i1; UL-81 from i1; UL-1 from i2; UL-81 from i2; UL-52 from i3; UL-80 from i3; UL-81 from i3; UL-1; UL-6; UL-52; UL-58; UL-59; UL-72; UL-81
 :CALLS: UC-104 from 2a1; UC-88 from 3; UC-104 from 6b1; UC-88 from 6b2
+:IDENTIFIER: UC-116
 :END:
 ** Primary actor
 Record keeper
