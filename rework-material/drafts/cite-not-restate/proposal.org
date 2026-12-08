@@ -1,13 +1,26 @@
 #+TITLE: A record cites another record rather than restate it
 #+SOURCE_RECORD: ?cite-not-restate
 
+* ?adr-one-place Make each change to the system in one record, and find what it affects through the graph
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-94 §Context from Context
+:USES: UL-1 from Context; UL-72 from Context; UL-1 from Decision; UL-78 from Decision; UL-1 from Consequences; UL-80 from Consequences
+:END:
+** Context
+A truth restated in several [[UL-1][records]] must be found and changed in each of them, by a search through every record. That negates the purpose of the graph: what a [[UL-72][record change]] affects is asked of the graph, as [[ADR-94 §Context]] gives.
+** Decision
+We will state each truth in one [[UL-1][record]], make a change to it in that record, and find what the change affects by following [[UL-78][edges]].
+** Consequences
+A [[UL-1][record]] [[UL-80][cites]] another record rather than restate it. A change to a truth is made once, and the records it affects are found through their edges, not by a search through every record's text.
+
 * ?cite-not-restate A record cites another record rather than restate it
 :PROPERTIES:
 :KIND: BR
-:CITES: ADR-99 §Context; ADR-94 §Context; BR-66 from 3
-:USES: UL-1; UL-80; UL-74; UL-72
+:CITES: ADR-99 §Context; ?adr-one-place §Decision; BR-66 from 3
+:USES: UL-1; UL-80; UL-74; UL-78
 :END:
-Rule: A [[UL-1][record's]] text does not restate what another record says, and [[UL-80][cites]] that record where it rests on it, since the [[UL-74][agent]] holds only what fits its context window, as [[ADR-99 §Context]] gives, and what a [[UL-72][record change]] affects is found by following citations, as [[ADR-94 §Context]] gives.
+Rule: A [[UL-1][record's]] text does not restate what another record says, and [[UL-80][cites]] that record where it rests on it, since the [[UL-74][agent]] holds only what fits its context window, as [[ADR-99 §Context]] gives, and a change to the system is made in one record and what it affects found by following [[UL-78][edges]], as [[?adr-one-place §Decision]] gives.
 
 1. The one where a screen cites the style guide record it follows
 Given the style guide record "A date is written day, month, year" stands
@@ -245,6 +258,8 @@ When the [[UL-74][agent]] brings the [[UL-6][record keeper]] a question, the rep
 - then gives the example that illustrates the rule in the situation, as [[SG-1]] gives;
 - then asks the question, pointed at what the example's Then leaves open. Say 'Question: at the Then, [the question]?'
 - then lists each other situation found, one to a line, each in one sentence that says what it is about, with no example. Say 'Also open: [what the situation is about].' Where there is none, it gives neither.
+
+When the agent answers a question of the record keeper's that is about no situation, the reply gives what was asked for, then lists each situation found as open, as above, and brings none of them.
 
 Each citation in it is written as [[SG-2]] gives.
 

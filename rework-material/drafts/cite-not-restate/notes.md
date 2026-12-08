@@ -6,13 +6,32 @@ From rework.org, "Open items from the skills analysis, 2026-12-08", the ruling
 that begins "Ruled (record keeper, 2026-12-08): a record cites another record
 rather than restate it", and the successors
 `rework-material/form-research/gap.md` lists as "now". One proposal,
-`proposal.org`, source record `?cite-not-restate`: one new business rule,
-eleven successors, and 59 moves (166 edges). Nothing is retired.
+`proposal.org`, source record `?cite-not-restate`: one new architectural
+decision, one new business rule, eleven successors, and 59 moves (166 edges). Nothing is retired.
 
 Every record below was opened with `./recs-db show` before it was changed.
 Each successor keeps its predecessor's title and text verbatim except where
 said, and every edge its new text still uses. Where a successor names another
 record of this proposal (`UI-34`, `UL-58`, `UL-59`), it names it by its handle.
+
+## The new architectural decision
+
+`?adr-one-place: Make each change to the system in one record, and find what it affects through the graph`,
+in the form of `IO-75: An architectural decision's text holds its context, decision and consequences, in that order`,
+at the record keeper's ruling on the first draft.
+- §Context: a truth restated in several records is found and changed in each,
+  by a search through every record, which negates the purpose of the graph;
+  cites `ADR-94 §Context: Store the graph of the records in a Relate database`.
+- §Decision: each truth is stated in one record, a change to it is made in that
+  record, and what the change affects is found by following edges.
+- §Consequences: a record cites another record rather than restate it; a change
+  to a truth is made once.
+- Terms used, all standing: `UL-1: Record`, `UL-72: Record change`,
+  `UL-78: Edge`, `UL-80: Citation` (Record management).
+- §Consequences says what the business rule holds but has no edge to it:
+  `BR-66: A record has edges only to its own category and the categories its category points to`
+  gives an architectural decision edges only to terms and its own category.
+  The edge runs the other way: the rule cites the decision.
 
 ## The new business rule
 
@@ -23,15 +42,15 @@ the form of `IO-74: A business rule's text opens with its rule and numbers its e
   that record where it rests on it. It gives two reasons, each a citation:
   - `ADR-99 §Context: Ship the system as skills`: the agent "holds only what
     fits its context window".
-  - `ADR-94 §Context: Store the graph of the records in a Relate database`:
-    what cites a record "is asked of the graph to find what a record change
-    affects".
+  - `?adr-one-place §Decision: Make each change to the system in one record, and find what it affects through the graph`:
+    a change is made in one record, and what it affects is found by following
+    edges. (The first draft cited `ADR-94 §Context` here.)
 - Three examples: a screen that cites its style guide record; a screen that
   restates it; a term that restates a decision it cannot cite, whose sentence
   comes out, as `BR-66: A record has edges only to its own category and the categories its category points to`
   gives (the one edge from a section, `BR-66 from 3`).
 - Terms used, all standing: `UL-1: Record`, `UL-80: Citation`, `UL-74: Agent`,
-  `UL-72: Record change` (Record management). "Restate" is the ruling's own
+  `UL-78: Edge` (Record management). "Restate" is the ruling's own
   plain word; no term is coined.
 
 ## The successors
@@ -43,8 +62,8 @@ in place of the example `EX-1 §2: A loan is renewed at most twice`, as
 - `UI-32: The reply that tells the record keeper the proposal is already accepted or abandoned`: the same. gap.md is right: it restates, in the same sentence as the others.
 - `UI-34: The reply that tells the record keeper why a write rule refused a change`: the same. Its handle form (`?renew §3: Renew a loan`) is a variation of `SG-2`, not a restatement; it stays (gap.md leaves it to a ruling).
 - `UI-33: The reply that tells the record keeper a proposal lacks a successor or the move of an edge`: also "quotes the sentence exactly in a code block" becomes "quotes the sentence as `SG-3` gives"; edges to `SG-2` and `SG-3: A reply cites a record and each of its sections the first time it refers to them, and refers to them again in words that make plain which is meant` added.
-- `UI-37: The reply that shows a proposal`: also an invalidated sentence and the wording that replaces it are "each quoted as `SG-3` gives"; edges to `SG-2` and `SG-3` added. A retirement's reason stays "quoted exactly in a code block": `SG-3`'s fifth item covers "a record's own words", and a retirement's reason is the proposal's, not a record's. gap.md counts it as restated; I do not.
-- `UI-38`: takes out what restates `UC-104: Answer a question the agent raises`: the opening "narrows its context layer by layer ... answer it directly" (§6), "Where the question is about the vision ..." (§1a), "Where the question is about what a term means ..." (§3a), and the paragraph on a question about no situation (§1b). No edge changes: its text still uses every term it used. The use case's steps cite the UI record, through the moves.
+- `UI-37: The reply that shows a proposal`: also an invalidated sentence and the wording that replaces it are "each quoted as `SG-3` gives"; edges to `SG-2` and `SG-3` added. A retirement's reason stays "quoted exactly in a code block", as the record keeper ruled: a retirement's reason is the proposal's words, not a record's.
+- `UI-38`: takes out what restates `UC-104: Answer a question the agent raises`: the opening "narrows its context layer by layer ... answer it directly" (§6), "Where the question is about the vision ..." (§1a), "Where the question is about what a term means ..." (§3a). The paragraph on a question about no situation stays verbatim, as the record keeper ruled. No edge changes: its text still uses every term it used. The use case's steps cite the UI record, through the moves.
 
 Terms, each a definition by genus and difference with the behaviour taken out:
 - `UL-58: Superseded` (Record management): drops "Its text stands as written", which `ADR-113 §Decision: Every change to what an accepted record says supersedes it` holds.
@@ -69,20 +88,16 @@ because they were generated from `cited-by`, not because the check says so.
 
 ## For the record keeper to decide
 
-1. The reason for the graph has no record. "A change to the system is made in
-   one place, and its consequences are understood from there" is in no
-   standing record. `ADR-94 §Context` holds only the second half (the graph
-   finds what a record change affects), so the rule cites that. Does the
-   reason become a decision of its own, which the rule then cites?
-2. No record holds that an abandoned record's text stands as written.
+1. No record holds that an abandoned record's text stands as written.
    `ADR-113 §Decision` covers accepted records only, and an abandoned record
    was never accepted. Taking the sentence out of `UL-67` leaves it nowhere.
-3. `UI-38` loses the order of a reply to a question about no situation (what
-   was asked for first, then the "Also open" lines). `UC-104 §1b1` lists it
-   as open "as `UI-38` gives", and `UI-38` still gives the "Also open" line,
-   but not that it comes after the answer.
-4. `UI-37`'s retirement reason: does `SG-3`'s quoting cover it (a successor of
-   `SG-3` would say so), or does it stay in `UI-37`, as drafted?
+
+## Ruled (record keeper, on the first draft)
+
+- The reason for the graph becomes the new architectural decision, and the
+  rule cites it in place of `ADR-94 §Context`.
+- `UI-38`'s paragraph on a question about no situation stays.
+- `UI-37`'s retirement reason stays "quoted exactly in a code block".
 
 ## check form
 
