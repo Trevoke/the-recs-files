@@ -328,6 +328,12 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 - Reification in general may be a bounded context of its own, with bounded contexts for specific reifications beside it: reification as code, as agentic skill, as documentation (record keeper, 2026-12-08, a direction, not yet drafted).
 - AGENTS.md keeps one or two worked examples each for citing a record and for framing a question: an agent learns to do it by seeing an example and copying it, and the agent that reads AGENTS.md is the one most likely to ask the record keeper a question (record keeper, 2026-12-08, over moving the examples into a skill loaded when a question is asked).
 
+** What the agent reads cites nothing, 2026-12-08
+- AGENTS.md cites no record, this repository's included, and neither do the skills (record keeper, 2026-12-08: option (a)). ADR-90 and the 2026-11-27 rulings on the two AGENTS.md are correct. The reason: the agent reads AGENTS.md and the skills whole, and every word is tokens that eat its context window; a citation there costs context on every read and gives the agent nothing it acts on.
+- The reasoning belongs in the ADR: had ADR-90 said why, it would have answered the question (record keeper, 2026-12-08). A successor of ADR-90 gives the reason and extends the rule to AGENTS.md.
+- [ ] Where the skills and AGENTS.md meet the records: a mapping kept apart from the text, from each record (and section) to the sentence or paragraph of the skill or AGENTS.md that reifies it (record keeper, 2026-12-08, "probably"). Open: its name (no term agreed), its form, and whether ADR-120's skill flow, whose edges cite use case steps, is it or sits beside it.
+- [ ] Code: comments as citations may be the wrong vehicle too, and a mapping may be healthier (record keeper, 2026-12-08, "maybe"). The case for comments: the agent reads the code and the citation sends it to the record that explains what is happening. The difference: skill text is reified by being read, so the reading is its use; code is an intermediate that is compiled or run, so a citation in it is read only by whoever works on it. Open; the comment rule stands until decided.
+
 ** Plans
 - A plan is never brought up to date: it is an artifact of the situation it was written in; when a record changes, a new plan is written. ADR-88 A plan keeps the citations it was written with stands. The 2026-12-04 ruling's listing of plans among what realizing a change brings up to date was loose wording (record keeper, 2026-12-08).
 
