@@ -1,5 +1,6 @@
 #+TITLE: Carry out standing rulings, and drop the prefixes F, UW and MSG
 #+SOURCE_RECORD: ?adr-128
+#+PROPOSAL: TRF-134
 
 * ?adr-128 Ship the system as skills
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: ADR-128
 :CITES: ADR-89 §Decision from Consequences; ADR-103 §Consequences from Consequences; ADR-104 §Consequences from Consequences; ADR-104 §Decision from Context; ADR-108 §Decision from Consequences
 :USES: UL-1 from Consequences; UL-6 from Consequences; UL-49 from Consequences; UL-68 from Consequences; UL-72 from Consequences; UL-74 from Consequences; UL-81 from Consequences; UL-88 from Consequences; UL-1 from Context; UL-6 from Context; UL-49 from Context; UL-52 from Context; UL-68 from Context; UL-72 from Context; UL-74 from Context; UL-83 from Context
+:IDENTIFIER: ADR-132
 :END:
 ** Context
 The [[UL-6][record keeper]] directs [[UL-72][record changes]] in their own words and agrees to
@@ -68,6 +70,7 @@ runs an LLM agent, and the model's time, which we accept.
 :CITES: ADR-122 §Decision from 7
 :CALLS: UC-104 from 2a1; UC-104 from 4a1; UC-88 from 6
 :USES: UL-1 from 1; UL-6 from 1; UL-74 from 1; UL-74 from 2; UL-81 from 2; UL-82 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-6 from 2a2a; UL-6 from 3; UL-82 from 3; UL-6 from 4; UL-74 from 4; UL-6 from 4a; UL-6 from 4a1; UL-74 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-6 from 5; UL-74 from 5; UL-6 from 6; UL-52 from 6; UL-74 from 6; UL-81 from 6; UL-6 from 7; UL-74 from 7; UL-82 from 7; UL-6 from 8; UL-6 from 8a; UL-74 from 8a1; UL-52 from 9; UL-74 from 9; UL-81 from 9; UL-1 from i1; UL-81 from i2; UL-1; UL-6; UL-52; UL-72; UL-81; UL-82
+:IDENTIFIER: UC-117
 :END:
 ** Primary actor
 Record keeper
@@ -120,6 +123,7 @@ The project's vision is written; the use case at the heart of its core domain, t
 :SUPERSEDES: ADR-130
 :CITES: ADR-120 §Decision from Consequences; ?adr-128 §Context from Context
 :USES: UL-1 from Consequences; UL-74 from Consequences; UL-80 from Consequences; UL-84 from Consequences; UL-74 from Context; UL-80 from Context; UL-1 from Decision; UL-80 from Decision; UL-81 from Decision; UL-84 from Decision
+:IDENTIFIER: ADR-133
 :END:
 ** Context
 The [[UL-74][agent]] reads AGENTS.md and each skill it loads whole, and performs best
@@ -141,6 +145,7 @@ case steps beside the skills.
 :KIND: DD
 :SUPERSEDES: DD-36
 :USES: UL-1; UL-49; UL-62
+:IDENTIFIER: DD-44
 :END:
 [[UL-1][record]], [[UL-49][category]], [[UL-62][identifier]]
 #+begin_src lean
@@ -174,6 +179,7 @@ inductive Category where
 :SUPERSEDES: DD-40
 :USES: UL-1; UL-15; UL-49; UL-56; UL-64; UL-73; UL-76; UL-78
 :IMPORTS: ?dd-36; DD-37; DD-38
+:IDENTIFIER: DD-45
 :END:
 [[UL-1][record]], [[UL-49][category]], [[UL-15][term]], [[UL-56][proposed]], [[UL-64][title]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-78][edges]], [[?dd-36]], [[DD-37]], [[DD-38]]
 #+begin_src lean
@@ -203,6 +209,7 @@ structure ProposedRecord where
 :SUPERSEDES: IO-83
 :CITES: ADR-108 §Consequences; ADR-115 §Decision; IO-71; IO-72; IO-74; IO-75; IO-76; IO-81; IO-82
 :USES: UL-1; UL-15; UL-49; UL-50; UL-62; UL-63; UL-64; UL-76; UL-78; UL-80; UL-85
+:IDENTIFIER: IO-84
 :END:
 Grammar (ABNF, RFC 5234), for a [[UL-1][record]] in a file written in org mode. name, [[UL-62][identifier]] and prefix are as [[IO-71]] gives them, block as [[IO-72]] gives it, and [[UL-80][cited]] as [[IO-81]] gives it.
 
@@ -311,6 +318,7 @@ Example, a UI record whose text holds HTML in a block:
 :KIND: BR
 :SUPERSEDES: BR-65
 :USES: UL-1; UL-15; UL-51; UL-52; UL-56; UL-60; UL-68; UL-72; UL-87
+:IDENTIFIER: BR-91
 :END:
 Rule: No sentence in a [[UL-51][withdrawn]] or [[UL-87][abandoned]] [[UL-1][record]], or in a plan, is [[UL-68][invalidated]] by a [[UL-72][record change]].
 
