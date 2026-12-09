@@ -1,0 +1,270 @@
+#+TITLE: The agent performs best with only what the work needs in its context
+#+SOURCE_RECORD: ?adr-127
+
+* ?adr-127 Ship the system as skills
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-127
+:CITES: ADR-89 §Decision from Consequences; ADR-103 §Consequences from Consequences; ADR-104 §Consequences from Consequences; ADR-104 §Decision from Context
+:USES: UL-1 from Consequences; UL-6 from Consequences; UL-49 from Consequences; UL-62 from Consequences; UL-68 from Consequences; UL-72 from Consequences; UL-74 from Consequences; UL-81 from Consequences; UL-88 from Consequences; UL-1 from Context; UL-6 from Context; UL-49 from Context; UL-52 from Context; UL-68 from Context; UL-72 from Context; UL-74 from Context; UL-83 from Context
+:END:
+** Context
+The [[UL-6][record keeper]] directs [[UL-72][record changes]] in their own words and agrees to
+each before it [[UL-52][stands]], and may reword a draft, ask a question back, or
+decline. A record change needs judgement over prose: placing a [[UL-1][record]] in its
+[[UL-49][category]] by the [[UL-83][placement tests]], drafting it in its category's form, and
+finding every sentence it [[UL-68][invalidates]] across the records. The write rules,
+held in the service, as [[ADR-104 §Decision]] gives, check a record change's form, not that judgement.
+
+The record keeper works through an LLM [[UL-74][agent]] of their own, in the harness
+and on the model they run it with, beside instructions of their own: it
+reads and writes prose, follows instructions written as prose, runs
+recs-db's commands, and performs best with only what the work needs in its
+context, and what it does with one instruction varies from run to run.
+Content in its context that the work does not need makes it less accurate,
+most of all content that resembles what the work needs, and a longer
+context alone does too, long before it fills the context window.
+
+What the system does could ship as written guidance the record keeper
+reads and applies by hand, every placement, draft and search for invalidated
+sentences then theirs; as a program that sends a language model prompts
+fixed in its code, one step after another, which asks the record keeper what
+its steps ask, in their order, has no step for a reply its steps did not
+foresee, and changes only with a change to the program; or as skills,
+instructions in prose that the agent loads when the work needs them.
+** Decision
+We will ship what the system does as skills.
+** Consequences
+The [[UL-6][record keeper]] directs and agrees in conversation, in their own words,
+and the [[UL-74][agent]] places, drafts and finds the [[UL-68][invalidated sentences]] that the
+record keeper reads before agreeing. The use cases name the record keeper as
+their primary actor, the agent for the work the skills instruct, and the system for what the write rules enforce and the reads they answer. We
+choose none of the harness, the model or the record keeper's own
+instructions, and what the agent does changes with each of them and with the
+skills' text, and is shown only by running it. The skills recommend, and
+only the write rules bind: the agent sends [[UL-72][record changes]], and asks for the
+[[UL-1][records]], through recs-db's commands, as [[ADR-103 §Consequences]] gives, and the write rules refuse what it
+sends that breaks them, whatever it read, as [[ADR-104 §Consequences]] gives. The skills recommend against a
+record change the record keeper has not asked for, and cannot prevent one; a
+record change the agent sends is the record keeper's. A misplaced record, or
+an invalidated sentence the agent missed, breaks no write rule, and only the
+record keeper, reading the change, can catch it, a risk we accept.
+
+A project's records hold far more than any one piece of work needs, so the
+skills have the agent read them in bounded reads, the ubiquitous language in two tiers
+among them. Each [[UL-49][category's]] template and its examples are kept as files in the
+knowledge base, each an [[UL-88][attachment]] of the [[UL-1][record]] that gives the category's form,
+which points to it; [[UL-81][reification]] uses the attachments, and the skills carry what
+reification makes of them, loaded when needed. A word the agent coins
+or drifts to is one no one agreed to, and characters it is asked to draw at
+random repeat; [[ADR-89 §Decision]] answers
+the first, and the decision that the service draw each [[UL-62][identifier's]] number
+the second. Each record change made through the skills takes a harness that
+runs an LLM agent, and the model's time, which we accept.
+
+* ?br-85 A record cites another record rather than restate it
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-85
+:CITES: BR-66 from 3; ADR-126 §Decision; ?adr-127 §Context
+:USES: UL-1; UL-74; UL-78; UL-80
+:END:
+Rule: A [[UL-1][record's]] text does not restate what another record says, and [[UL-80][cites]] that record where it rests on it, since the [[UL-74][agent]] performs best with only what the work needs in its context, as [[?adr-127 §Context]] gives, and a change to the system is made in one record and what it affects found by following [[UL-78][edges]], as [[ADR-126 §Decision]] gives.
+
+1. The one where a screen cites the style guide record it follows
+Given the style guide record "A date is written day, month, year" stands
+When Ola proposes the UI record "The renewal screen", whose text says each date in it is written as "A date is written day, month, year" gives, citing it in double brackets
+Then a change to how a date is written is made in "A date is written day, month, year" alone, and "The renewal screen" follows it
+
+2. The one where a screen restates the style guide record
+Given the style guide record "A date is written day, month, year" stands
+When Ola drafts the UI record "The renewal screen", whose text says each date in it is written as 3 March 2026 is, with no edge to "A date is written day, month, year"
+Then the draft breaks the rule; its text cites "A date is written day, month, year" in place of the example
+
+3. The one where a term restates a decision it cannot cite
+Given the architectural decision "Never draw a loan number twice" stands
+When Ola drafts the term "Loan number" as "The number of a loan. It is never drawn twice."
+Then the draft breaks the rule; the second sentence comes out, as a term has edges only to bounded contexts, as [[BR-66]] gives
+
+* ?br-88 A record's title is short and tells a reader of its category why and when to open it
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-88
+:CITES: ?adr-127 §Context
+:USES: UL-1; UL-49; UL-61; UL-64; UL-74
+:END:
+Rule: A [[UL-1][record's]] [[UL-64][title]] is short and tells a reader of its [[UL-49][category]] why and when to open it, since the [[UL-74][agent]] performs best with only what the work needs in its context, as [[?adr-127 §Context]] gives, and a person finds the one record they need from its title alone.
+
+1. The one where a use case is titled by its goal
+Given Ola wants to see how a borrower renews a loan
+When the use case [[UL-61][projection]] lists "Renew a loan"
+Then the title holds the rule: it tells Ola, who reads use cases, that this is the record to open
+
+2. The one where a style guide record is titled by its headword
+Given Ola is about to write a date in a reply
+When the style guide projection lists "Date"
+Then the title holds the rule: it names what Ola is about to write, and Ola opens the record to see how it is written
+
+3. The one where a business rule is titled by its rule
+Given Ola wants to know how many times a loan may be renewed
+When the business rule projection lists "A loan is renewed at most twice"
+Then the title holds the rule: it tells Ola the rule, and Ola opens the record for its examples
+
+4. The one where a title carries its record's reason
+Given Ola drafts the business rule "A loan is renewed at most twice"
+When Ola titles it "A loan is renewed at most twice, since a book another borrower has reserved must come back to the library within six weeks of its first loan"
+Then the title breaks the rule, as it is not short; the reason goes into the text, and the title is "A loan is renewed at most twice"
+
+5. The one where a title does not say when to open the record
+Given Ola drafts the use case in which a borrower renews a loan
+When Ola titles it "Loans"
+Then the title breaks the rule, as a reader of use cases cannot tell from it which goal the record holds; the title is "Renew a loan"
+
+* ?adr-109 Send each record change as its smallest unique representation
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-109
+:CITES: ADR-107 §Decision from Context; ?adr-127 §Context, §Consequences from Context
+:USES: UL-1 from Consequences; UL-6 from Consequences; UL-62 from Consequences; UL-64 from Consequences; UL-68 from Consequences; UL-71 from Consequences; UL-72 from Consequences; UL-73 from Consequences; UL-74 from Consequences; UL-75 from Consequences; UL-1 from Context; UL-6 from Context; UL-62 from Context; UL-69 from Context; UL-72 from Context; UL-73 from Context; UL-74 from Context; UL-75 from Context; UL-72 from Decision; UL-75
+:END:
+** Context
+The [[UL-6][record keeper]] works through an LLM [[UL-74][agent]], which performs best with only what the
+work needs in its context, and every word it reads or writes takes the model's time, as [[?adr-127 §Context, §Consequences]] gives. A
+[[UL-73][proposal's]] text runs long: the 28 [[UL-1][records]] of one [[UL-69][accepted]] proposal ran to
+2,769 lines as sent to the service. A [[UL-72][record change]] that carries a
+proposal's whole text passes it through the agent's context window each time
+it is sent, and a revision that resends the whole proposal passes it through
+once more, though it changes one record. recs-db runs where the agent runs,
+and sends the service every record change.
+
+recs-db could send each record change with the whole text of the proposal it
+acts on, the service working out what changed; or it could send the smallest
+representation that tells that change apart from every other: for a
+revision, the records replaced or added, each [[UL-75][retirement]] added or reworded,
+and each record or retirement removed, named; for a retirement, the record's
+[[UL-62][identifier]] and the reason; for an agreement or an abandonment, the
+proposal's identifier, as [[ADR-107 §Decision]] gives.
+** Decision
+We will have recs-db send each [[UL-72][record change]] to the service as the smallest
+unique representation of that change.
+** Consequences
+No [[UL-72][record change]] sends what the service already holds: a revision sends only
+what it changes, the [[UL-75][retirement]] of one [[UL-1][record]] is its [[UL-62][identifier]] and its
+reason, and an agreement or an abandonment is the [[UL-73][proposal's]] identifier.
+What need pass through the [[UL-74][agent]] is identifiers, [[UL-64][titles]], [[UL-71][versions]] and
+refusals, so a proposal's text need not pass through it once it is drafted.
+Each feature of recs-db and the skills is built under this constraint, how a
+proposal reaches recs-db and how the [[UL-6][record keeper]] reads a proposal at
+review among them.
+
+The service tells each representation from every other, and refuses one it
+cannot read as a whole change, so each kind of record change has a
+representation of its own to keep, a cost we accept. The agent still reads
+the records it needs to find what a proposal [[UL-68][invalidates]], which no
+representation spares it. This decision rests on the record keeper working
+through an LLM agent; without one, there would be no tokens to save.
+
+* ?adr-121 The skills and AGENTS.md keep their citations in a reification map
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-121
+:CITES: ADR-120 §Decision from Consequences; ?adr-127 §Context from Context
+:USES: UL-1 from Consequences; UL-74 from Consequences; UL-80 from Consequences; UL-84 from Consequences; UL-74 from Context; UL-80 from Context; UL-1 from Decision; UL-80 from Decision; UL-81 from Decision; UL-84 from Decision
+:END:
+** Context
+The [[UL-74][agent]] reads AGENTS.md and each skill it loads whole, and performs best
+with only what the work needs in its context, as [[?adr-127 §Context]] gives: every word of
+them enters its context on every read. A [[UL-80][citation]] in them enters it too,
+and gives the agent nothing it acts on.
+** Decision
+We will write the skills and AGENTS.md, the one recs-kickstart carries,
+this repository's, and an adopting project's own facts in it, with no
+[[UL-80][citation]] of a [[UL-1][record]], and keep the citations of what they [[UL-81][reify]] in a
+[[UL-84][reification map]] apart from them.
+** Consequences
+The [[UL-74][agent]] reads in the skills and AGENTS.md only what it acts on. A
+reader checking them against the [[UL-1][records]] reads the [[UL-84][reification map]]
+beside them. The skill flow [[ADR-120 §Decision]] keeps already [[UL-80][cites]] use
+case steps beside the skills.
+
+* ?adr-125 A comment in code or a test is a citation and nothing else
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-125
+:CITES: ?adr-121 §Decision from Consequences; ADR-98 §Context from Context; ?adr-121 §Context from Context
+:USES: UL-1 from Consequences; UL-80 from Consequences; UL-81 from Consequences; UL-84 from Consequences; UL-85 from Consequences; UL-86 from Consequences; UL-1 from Context; UL-74 from Context; UL-80 from Context; UL-1 from Decision; UL-63 from Decision; UL-66 from Decision; UL-80 from Decision; UL-81 from Decision
+:END:
+** Context
+The [[UL-74][agent]] reads the skills and AGENTS.md whole, so a [[UL-80][citation]]
+in them enters its context on every read and gives it nothing
+it acts on, as [[?adr-121 §Context]] gives. Code is not used by being read:
+it is compiled or run, and a comment in it is read only by whoever works on
+it. The agent works on code by reading it, and a citation in a comment sends
+it to the [[UL-1][record]] that says what the code does.
+
+A comment that says in its own words what a record says can go out of date
+where the record does not, and beside a citation it drifts while the
+citation holds. Some code performs a technical operation whose reason
+neither the code nor any record shows. The knowledge base holds what the
+project has established about its subject and its tools, each entry under a
+heading that says what it establishes, and is cited by that heading, as
+[[ADR-98 §Context]] gives. A claim in code may rest on a business rule
+while a user interface record gives the words of its refusal. A test's
+check message is read when the check fails.
+** Decision
+We will write each comment in the code [[UL-81][reification]] of any project, and in its tests, as [[UL-80][citations]] and nothing
+else, one to a line, each either of a [[UL-1][record]], by its [[UL-66][record name]] and
+the [[UL-63][section]] carrying the claim, or of a heading of the knowledge base,
+where the code performs a technical operation whose reason the code does not
+show; no comment restates what it cites. Where the claim rests on a business
+rule, the comment cites the business rule. A test's check message says what
+the check asserts, and the record the check rests on is cited on a line
+above it. Any other comment is replaced by the citation a record supports,
+or removed.
+** Consequences
+The comments are where the code's [[UL-80][citations]] are held; whether a
+[[UL-84][reification map]], as [[?adr-121 §Decision]] keeps the skills', would hold
+them better is not decided here. The agent reading code follows each
+citation to the [[UL-1][record]] or the knowledge base entry that says what is
+happening, and no comment carries prose that drifts from it. A mechanism, a
+constraint or an order dependency is said in code only by a heading of the
+knowledge base it points at, so a fact that took a run to establish goes
+into the knowledge base before code cites it. Code that rests on no record
+and performs no such operation carries no comment. A comment cites a
+[[UL-85][superseded]] or [[UL-86][retired]] record until the [[UL-81][reification]] is brought in
+line with the change.
+
+* Move UC-96 Supersede an accepted record
+:PROPERTIES:
+:CITES: ADR-127 §Context from 3 to ?adr-127 §Context; ADR-127 §Context from 4 to ?adr-127 §Context
+:END:
+
+* Move UC-106 Create a proposal
+:PROPERTIES:
+:CITES: ADR-127 §Context from 2 to ?adr-127 §Context; ADR-127 §Context from 4 to ?adr-127 §Context; ADR-127 §Context from 5 to ?adr-127 §Context
+:END:
+
+* Move UC-107 Retire an accepted record
+:PROPERTIES:
+:CITES: ADR-127 §Context from 4 to ?adr-127 §Context
+:END:
+
+* Move ADR-122 The system lives apart from any project that uses it
+:PROPERTIES:
+:CITES: ADR-121 §Decision from Consequences to ?adr-121 §Decision
+:END:
+
+* Move IO-78 A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+:PROPERTIES:
+:CITES: ADR-109 §Context, §Consequences to ?adr-109 §Context, §Consequences
+:END:
+
+* Move IO-79 A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+:PROPERTIES:
+:CITES: ADR-109 §Decision, §Consequences to ?adr-109 §Decision, §Consequences
+:END:
+
+* Move IO-80 A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+:PROPERTIES:
+:CITES: ADR-109 §Decision, §Consequences to ?adr-109 §Decision, §Consequences
+:END:
