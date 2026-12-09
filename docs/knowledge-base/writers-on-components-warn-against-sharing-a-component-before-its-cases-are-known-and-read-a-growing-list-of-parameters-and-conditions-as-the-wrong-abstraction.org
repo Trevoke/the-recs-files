@@ -1,0 +1,191 @@
+#+TITLE: Writers on components warn against sharing a component before its cases are known, and read a growing list of parameters and conditions as the wrong abstraction
+#+STARTUP: overview
+
+*What it establishes.* The writers who set a threshold for making a shared
+component set it by knowledge of the cases, not by a count. Sandi Metz:
+"duplication is far cheaper than the wrong abstraction"; the sign of the
+wrong one is a shared piece that takes "a parameter" and "logic to
+conditionally do the right thing based on the value of that parameter", then
+another, and her remedy is to put the copies back and let them show the right
+abstraction. Kent C. Dodds's "AHA" (Avoid Hasty Abstractions) waits "until
+you feel pretty confident that you know the use cases"; he quotes the "WET"
+form of a count ("You can ask yourself 'Haven't I written this before?' two
+times, but never three") and calls counting "dogmatic". Dan Abramov: removing
+duplication "traded the ability to change requirements for reduced
+duplication, and it was not a good trade". In design systems the same
+caution keeps a too-specific component out of the shared library: Frost
+keeps product-specific compositions ("recipes") and one-offs ("snowflakes")
+apart, warns against "cluttering the design system library with a bunch of
+too-specific components", and lets a recipe "graduate" into the system once
+it proves out. Curtis's "Configuration Collapse" names the same failure in
+props: each added "with the best of intentions", together "a paradox of
+configurable choice".
+
+*On the sources.* A web retrieval of 2026-12-08. Every page was fetched with
+=curl= and quoted from a =w3m= text conversion of the saved HTML, exactly.
+The "rule of three" of Fowler's /Refactoring/, credited there to Don Roberts,
+was not read: the book is not on the web, and only summaries of it were
+found; nothing here quotes it. A list item of a page is shown with a leading
+dash. The analysis under each item is this entry's.
+
+* Metz: a parameter and a conditional in shared code mark the wrong abstraction
+
+Sandi Metz, "The Wrong Abstraction", 2016-01-20:
+
+#+begin_quote
+duplication is far cheaper than the wrong abstraction
+#+end_quote
+
+The pattern she describes, steps 5 to 7:
+
+#+begin_quote
+5. A new requirement appears for which the current abstraction is almost perfect.
+6. Programmer B gets tasked to implement this requirement.
+
+Programmer B feels honor-bound to retain the existing abstraction, but since isn't exactly the same for every case, they alter the code to take a parameter, and then add logic to conditionally do the right thing based on the value of that parameter.
+
+7. Another new requirement arrives.
+
+Another additional parameter.
+
+Another new conditional.
+#+end_quote
+
+Her remedy:
+
+#+begin_quote
+1. Re-introduce duplication by inlining the abstracted code back into every caller.
+2. Within each caller, use the parameters being passed to determine the subset of the inlined code that this specific caller executes.
+3. Delete the bits that aren't needed for this particular caller.
+#+end_quote
+
+#+begin_quote
+When you rewind decisions in this way, it's common to find that although each caller ostensibly invoked a shared abstraction, the code they were running was fairly unique.
+#+end_quote
+
+#+begin_quote
+If you find yourself passing parameters and adding conditional paths through shared code, the abstraction is incorrect. It may have been right to begin with, but that day has passed.
+#+end_quote
+
+- The test is in the shared piece itself: options added for one caller each,
+  and conditions that choose between them.
+- Callers that share a name may not share behaviour; putting the copies back
+  shows which is which.
+
+* Dodds: wait until the cases are known; a count is dogma
+
+Kent C. Dodds, "AHA Programming", 2020-06-22:
+
+#+begin_quote
+There's another concept that people have referred to as WET programming which stands for "Write Everything Twice." That's similarly dogmatic and over prescriptive. Conlin Durbin has defined this as:
+
+You can ask yourself "Haven't I written this before?" two times, but never three.
+#+end_quote
+
+#+begin_quote
+The code was reused in lots more than three places, but the abstraction was bad and I wished that the code had been duplicated instead.
+#+end_quote
+
+#+begin_quote
+Avoid Hasty Abstractions
+#+end_quote
+
+#+begin_quote
+So I'm fine with code duplication until you feel pretty confident that you know the use cases for that duplicate code. What parts of the code are different that would make good arguments to your function? After you've got a few places where that code is running, the commonalities will scream at you for abstraction and you'll be in the right frame of mind to provide that abstraction.
+
+If you abstract early though, you'll think the function or component is perfect for your use case and so you just bend the code to fit your new use case. This goes on several times until the abstraction is basically your whole application in if statements and loops
+#+end_quote
+
+- A count of uses ("never three") is the commonest threshold, and Dodds's
+  example of more than three uses with a bad abstraction is his case against
+  it.
+- His threshold is knowing what differs between the cases, and which
+  differences are real arguments.
+
+* Abramov: removing duplication trades away the ability to change
+
+Dan Abramov, "Goodbye, Clean Code", overreacted.io, 2020-01-11:
+
+#+begin_quote
+Secondly, nothing is free. My code traded the ability to change requirements for reduced duplication, and it was not a good trade. For example, we later needed many special cases and behaviors for different handles on different shapes. My abstraction would have to become several times more convoluted to afford that, whereas with the original “messy” version such changes stayed easy as cake.
+#+end_quote
+
+- Two pieces that look alike but change for different reasons are made
+  harder to change by being merged.
+
+* Frost: keep the too-specific out of the shared library until it proves out
+
+Brad Frost, "Design system components, recipes, and snowflakes", 2021-02-03:
+
+#+begin_quote
+Snowflakes - "special snowflakes" are one-off components that are needed to build a product, but don't really get reused outside of their first use case.
+#+end_quote
+
+#+begin_quote
+Components can move up and down levels - Something that might begin as a product-specific recipe may become so widely used or needed that moving it down to the more foundational design system level is a good idea. A word of caution: things should move down into the DS level rather than cluttering the design system library with a bunch of too-specific components that have to be weeded out later. Polluting a design system library with a bunch of product-specific components gets noisy and messy.
+#+end_quote
+
+Frost, "The art of design system recipes", 2024-04-22:
+
+#+begin_quote
+1. The core design system becomes polluted with scores of product-specific components, making the system unwieldy and unusable.
+#+end_quote
+
+#+begin_quote
+It's important to note that some component recipes might become core design system candidates, while others will only ever remain as product-specific recipes. Both paths are totally fine!
+#+end_quote
+
+#+begin_quote
+More complexity can often limit a component's portability and reusability across an organization's portfolio of digital products.
+#+end_quote
+
+- A component used in one place is kept where it is used; it enters the
+  shared library when it is shown to be needed widely.
+- Frost also says "Everything is a component", "right from the start": the
+  caution is about where a component lives, not whether it is one.
+
+* Curtis: each prop added for a real case, together a sprawl
+
+Nathan Curtis, "Configuration Collapse", 2026-02-27:
+
+#+begin_quote
+Countless props fine tuning element visibility (like showIcon) and layout (horizontal or vertical direction). Each solves for a real yet specific case, added with the best of intentions.
+
+Yet together, those “helpful” and enabling props sprawl into a paradox of configurable choice.
+#+end_quote
+
+#+begin_quote
+A single, rigid component need not solve all things for all people.
+#+end_quote
+
+- Metz's parameter-and-conditional pattern, seen from the design tool.
+
+* What the sources share
+
+- *The threshold is knowing the cases.* Share a component once what differs
+  between its uses is known (Dodds), or once it has proved out in use
+  (Frost); none of the sources read sets a number it holds to.
+- *The warning sign is in the shared piece.* An option and a condition added
+  for each new caller (Metz, Dodds, Curtis).
+- *Look-alike is not same-reason.* Merged pieces that change for different
+  reasons are harder to change (Abramov; Metz's callers "fairly unique").
+- *The remedy runs backward.* Put the copies back and find the right
+  abstraction from them (Metz).
+- *The too-specific stays out of the shared library* until it is needed
+  widely (Frost).
+
+* Sources
+
+- Metz, Sandi. "The Wrong Abstraction", 2016-01-20.
+  https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction
+- Dodds, Kent C. "AHA Programming", 2020-06-22.
+  https://kentcdodds.com/blog/aha-programming
+- Abramov, Dan. "Goodbye, Clean Code", overreacted.io, 2020-01-11.
+  https://overreacted.io/goodbye-clean-code/
+- Frost, Brad. "Design system components, recipes, and snowflakes",
+  2021-02-03.
+  https://bradfrost.com/blog/post/design-system-components-recipes-and-snowflakes/
+- Frost, Brad. "The art of design system recipes", 2024-04-22.
+  https://bradfrost.com/blog/post/the-art-of-design-system-recipes/
+- Curtis, Nathan. "Configuration Collapse", 2026-02-27.
+  https://nathanacurtis.substack.com/p/configuration-collapse

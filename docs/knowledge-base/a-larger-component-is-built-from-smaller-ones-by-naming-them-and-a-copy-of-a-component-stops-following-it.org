@@ -1,0 +1,184 @@
+#+TITLE: A larger component is built from smaller ones by naming them, and a copy of a component stops following it
+#+STARTUP: overview
+
+*What it establishes.* Design systems build a larger component out of the
+smaller ones the system already holds, and say so by name: Frost's search
+form "is composed of a label atom, input atom, and button atom"; his
+ProductCard recipe is a Card, a Heading, a TextPassage, a StarRating and a
+Button, "all of those components ... coming from the design system"; Curtis's
+Pill "is composed of an Icon and text Label inside it". GOV.UK makes reuse a
+criterion for publishing ("It reuses existing styles and components in the
+Design System where relevant"), and USWDS's proposal template asks which
+existing components a new one depends on. The cost of copying instead of
+naming is stated by GOV.UK: a forked component "will not receive any future
+updates from the original component". Carbon gives the same reason for its
+tokens: a style taken from a token, not written in, keeps a component in step
+with the system and lowers "the maintenance burden". In the code the
+composing component holds the smaller one by its name, and BEM declares
+the edge as data (=shouldDeps=, =mustDeps=, quoted in
+=sg-css-patterns.md=); Pattern Lab derives the reverse edge ("used in")
+rather than having anyone write it.
+
+*On the sources.* A web retrieval of 2026-12-08. Every page was fetched with
+=curl= and quoted from a =w3m= text conversion of the saved HTML, exactly;
+Carbon's text is quoted from the MDX source of its site, read through the
+GitHub API. BEM's dependency declarations and Pattern Lab's lineage are
+quoted in =rework-material/form-research/sg-css-patterns.md= and summarised
+here. A list item of a page is shown with a leading dash. The analysis under
+each item is this entry's.
+
+* Frost: a molecule names its atoms; a recipe names its components
+
+Brad Frost, /Atomic Design/, chapter 2:
+
+#+begin_quote
+In interfaces, molecules are relatively simple groups of UI elements functioning together as a unit. For example, a form label, search input, and button can join together to create a search form molecule.
+
+A search form molecule is composed of a label atom, input atom, and button atom.
+#+end_quote
+
+#+begin_quote
+This header organism is composed of a search form molecule, logo atom, and primary navigation molecule.
+#+end_quote
+
+Frost, "Design system components, recipes, and snowflakes", 2021-02-03:
+
+#+begin_quote
+Recipe components are specific compositions of design system components (for the most part) that are to be consistently used across a product, but aren't agnostic enough to live in the design system.
+#+end_quote
+
+#+begin_quote
+In our design systems, our Card components are incredibly basic. They are basically boxes that have slots for a CardHeader, CardBody, and CardFooter. That's it. Almost every implementation of a Card takes the form of a recipe.
+#+end_quote
+
+and, after the code of a ProductCard built from =Card=, =CardHeader=,
+=CardBody=, =Heading=, =TextPassage=, =StarRating=, =CardFooter= and
+=Button=:
+
+#+begin_quote
+All of those components are coming from the design system, but the specific arrangement of those components is in itself a component.
+#+end_quote
+
+- A composed component names each part it uses, and adds only its
+  arrangement; the arrangement is what makes it a component of its own.
+- The parts stay where they are defined; the recipe does not hold copies of
+  them.
+
+* Curtis: composition makes the edge between parts explicit
+
+Nathan Curtis, "Configuration Collapse", 2026-02-27:
+
+#+begin_quote
+In a prop-heavy system, element relationships are implicit and bound to prop combinations that are arbitrary and often quite uncommon. With composition, relationships become explicit: a Pill is composed of an Icon and text Label inside it, each with important yet contextual configurations of their own.
+#+end_quote
+
+#+begin_quote
+Figma’s slot composition also opens up opportunities to build purpose-driven components (like a ProductCard with opinionated structure and layouts) by wrapping a composable Card container starting point. This more effectively separates concerns, affords extensibility, and improves autonomy.
+#+end_quote
+
+Curtis, "Subcomponents", 2022-07-20, on a subcomponent that extends another
+component:
+
+#+begin_quote
+Subcomponent extensions are used to forward to, add to, inhibit and facade properties of an existing component to function in a specific manner in a narrower context. For example, CardImage could extend Image to forward to the alt-text prop, add a hover animation, and use a facade to limit aspect-ratio variants to only those relevant to Card.
+#+end_quote
+
+- A component narrowed for one context (CardImage) is built on the general
+  one (Image) and says only what it adds or limits.
+
+* GOV.UK: reuse is a criterion, and a copy stops receiving updates
+
+GOV.UK Design System, "Contribution criteria", OGL v3.0, "Consistent":
+
+#+begin_quote
+It reuses existing styles and components in the Design System where relevant.
+#+end_quote
+
+GOV.UK, "Extending and modifying components in production":
+
+#+begin_quote
+If you need to make a large modification to a component you should fork it entirely by copying and pasting the source code to create a new component.
+#+end_quote
+
+#+begin_quote
+Doing this removes the possibility of any updates breaking your service. However, you will not receive any future updates from the original component.
+#+end_quote
+
+#+begin_quote
+Avoid overwriting GOV.UK Design System code
+#+end_quote
+
+#+begin_quote
+This will work in the short term but may break if you install an update relying on the component’s previous behaviour.
+#+end_quote
+
+- The trade is stated both ways: a copy is safe from the original's changes
+  and deaf to them. GOV.UK accepts it only for a large change, which is a new
+  component.
+- Overriding a component's insides from outside is the third choice, and the
+  one GOV.UK warns against: it breaks when the original changes.
+
+* USWDS: a proposal names the components it depends on
+
+U.S. Web Design System, proposal template, "1.6 Related USWDS components":
+
+#+begin_quote
+- Are there any other components that this component would affect or replace?
+- Does this component depend on other USWDS components?
+#+end_quote
+
+* Carbon: a style is taken from a token, never written in
+
+Carbon, "Component checklist", MDX source, the row "Tokens":
+
+#+begin_quote
+- Component styles use tokens available in the system.
+- Component styles do not contain magic numbers or colors that are not tokenized.
+#+end_quote
+
+with its reason:
+
+#+begin_quote
+Tokens are essential to the reusability and scalability of the system — they support a11y requirements and reduce the maintenance burden within the system.
+#+end_quote
+
+- The same rule at the smallest scale: a value the system defines once is
+  named, not repeated, in each component that uses it.
+
+* What the sources share
+
+- *A composed component names its parts and adds only their arrangement*
+  (Frost's molecule and recipe; Curtis's Pill).
+- *A narrowed component is built on the general one* and states only what it
+  adds or limits (Curtis's CardImage on Image).
+- *Reuse of what exists is a publishing criterion* (GOV.UK "Consistent"), and
+  a proposal names what it depends on (USWDS).
+- *A copy stops following its original;* GOV.UK uses one only when the change
+  is large enough to make a new component.
+- *A defined value is named, not repeated* (Carbon's tokens).
+- *The edge is held where the composition is written* (in the code, and as
+  data in BEM's dependencies); the reverse edge is derived (Pattern Lab's
+  "used in").
+
+* Sources
+
+- Frost, Brad. /Atomic Design/, chapter 2.
+  https://atomicdesign.bradfrost.com/chapter-2/
+- Frost, Brad. "Design system components, recipes, and snowflakes",
+  2021-02-03.
+  https://bradfrost.com/blog/post/design-system-components-recipes-and-snowflakes/
+- Curtis, Nathan. "Configuration Collapse", 2026-02-27.
+  https://nathanacurtis.substack.com/p/configuration-collapse
+- Curtis, Nathan. "Subcomponents", 2022-07-20.
+  https://nathanacurtis.substack.com/p/subcomponents-753ce9f6600a
+- GOV.UK Design System. "Contribution criteria", OGL v3.0.
+  https://design-system.service.gov.uk/community/contribution-criteria/
+- GOV.UK Design System. "Extending and modifying components in production",
+  OGL v3.0.
+  https://design-system.service.gov.uk/get-started/extending-and-modifying-components/
+- U.S. Web Design System. "[COMPONENT_NAME] proposal" template.
+  https://github.com/uswds/uswds-proposals/blob/main/proposals/_proposal-template.md
+- Carbon Design System. "Component checklist", MDX source.
+  https://github.com/carbon-design-system/carbon-website/blob/main/src/pages/contributing/component-checklist/index.mdx
+- BEM, "DEPS specification", and Pattern Lab, lineage, as quoted in
+  =rework-material/form-research/sg-css-patterns.md=.

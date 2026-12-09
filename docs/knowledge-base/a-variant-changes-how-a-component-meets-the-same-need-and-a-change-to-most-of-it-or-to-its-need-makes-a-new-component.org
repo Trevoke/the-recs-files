@@ -1,0 +1,214 @@
+#+TITLE: A variant changes how a component meets the same need, and a change to most of it or to its need makes a new component
+#+STARTUP: overview
+
+*What it establishes.* Design systems separate three moves. A variant (a BEM
+modifier, a prop) changes a component's look, behaviour or state and leaves
+it the same component meeting the same need. A new component is made when
+the change reaches most of the component, its structure, or the need it meets
+(GOV.UK's rule for modifiers, and its Step by step navigation, forked from
+the Accordion), or when the change is in behaviour, not appearance (Paragon).
+A subcomponent is made when the change is a new kind of content placed inside
+a container, not a change to the container (Paragon; Curtis). Nathan Curtis
+warns against answering every case with another prop: props "start to
+conflict and grow into a ridiculously long list", and permutations grow
+harder to specify and test; his rule is "Make the very common configurable.
+Make the uncommon composable." A component keeps at its top level only what
+is its identity ("state, appearance, and size"), and the rest is composed
+from parts.
+
+*On the sources.* A web retrieval of 2026-12-08. Every page was fetched with
+=curl= and quoted from a =w3m= text conversion of the saved HTML, exactly.
+Curtis's articles were read on his Substack, where the EightShapes Medium
+articles are republished. BEM's sentence on modifiers is quoted in
+=rework-material/form-research/sg-css-patterns.md=. Several search results on
+variants (Webflow, a Figma forum, Medium posts) were seen only as search
+snippets and are not used. A list item of a page is shown with a leading
+dash. The analysis under each item is this entry's.
+
+* GOV.UK: a modifier for a small change, a fork for a large one or a different need
+
+GOV.UK Design System, "Extending and modifying components in production",
+OGL v3.0, "Small modifications to components":
+
+#+begin_quote
+When making small modifications to components you can make use of the modifier convention from BEM, which uses a suffix of -- plus a name, alongside your own prefix.
+#+end_quote
+
+#+begin_quote
+You should not use modifiers when:
+
+- you’re modifying most of the component
+- the component does not meet the original user need
+- you need to make large changes to the HTML markup
+#+end_quote
+
+"Large modifications to components":
+
+#+begin_quote
+If you need to make a large modification to a component you should fork it entirely by copying and pasting the source code to create a new component.
+#+end_quote
+
+#+begin_quote
+You should also use a different component name from those already in the GOV.UK Design System, to differentiate your unique component from a BEM modifier.
+#+end_quote
+
+#+begin_quote
+Doing this removes the possibility of any updates breaking your service. However, you will not receive any future updates from the original component.
+#+end_quote
+
+#+begin_quote
+For example, a large modification of an existing component is the Step by step navigation pattern which began as a small modification to the Accordion component. The step by step navigation had so many changes it was eventually forked into a separate component.
+#+end_quote
+
+- Three tests send a change out of the modifier and into a new component:
+  how much of the component changes, whether the need is still the original
+  one, and whether the structure changes.
+- A new component gets a new name, so no reader takes it for a variant.
+- A fork no longer follows the original: what is copied stops receiving its
+  updates.
+- A variant can grow into a component over time (the Accordion to Step by
+  step navigation).
+
+BEM, as quoted in =sg-css-patterns.md=: "A modifier should change the
+appearance, behavior, or state of the entity, not replace it."
+
+* Paragon: a variant by behaviour, a subcomponent for new content in a container
+
+Open edX, "Creating new Variants in Paragon", Kaleb Davenport, 2022-07-27:
+
+#+begin_quote
+A variant should be any variation of appearance or behavior that would cause significant code duplication or component re-abstraction if a consumer of the prospectus design system had to replicate this visual variation themself. In other words, it’s not enough to have one use case where a component looks different to justify a new variant. There needs to be thematic reason why some consumers of prospectus would want one variant and others would want it a second way (or the same consumer wants different variants for different contexts).
+#+end_quote
+
+Its questions, the first two:
+
+#+begin_quote
+1. Have I tried to use one of the existing variants to accomplish my intended behavior even if it doesn’t look the way I expected? One of the goals of a Design System is to avoid duplicate components. If you see an existing variant that serves the same purpose as what you have in mind, it's a good rule of thumb to use it even if it doesn’t look the way you pictured in your head.
+2. Am I sure this new behavior is a variant of the current component? It’s possible that the new behavior should be its own, new component. Don’t create a new variant based on appearance, create a variant based on behavior.
+#+end_quote
+
+"Should you create a variant or a subcomponents?":
+
+#+begin_quote
+The key distinction is whether the change you want to make to the component is a change to the container itself or if you want to add a new type of content that can live in the container.
+#+end_quote
+
+#+begin_quote
+because the header is not always at the top of the container (it could be below an image for example) we decided the Header would be content that is defined as a subcomponent which can be used inside the Card container in Paragon.
+
+By contrast, the actionIcon prop on the Card cannot exist in any place relative to the container other than the top right. In that way it is as much a part of the container itself as the padding and
+#+end_quote
+
+(The page's sentence breaks off at "and"; it is quoted as published.)
+
+- Same purpose, different look: use the existing variant. Different
+  behaviour: a variant, or perhaps a new component. One case alone: neither.
+- A part that can move within its container is content, a subcomponent of
+  its own; a part fixed to one place in the container belongs to the
+  container.
+
+* Curtis: configuration runs out; offer parts and let implementers compose
+
+Nathan Curtis, "Subcomponents", 2022-07-20, "Option 1: Add configurations":
+
+#+begin_quote
+Need an element? Add an element. Need a prop? Add a prop.
+#+end_quote
+
+#+begin_quote
+Beware. A system can’t anticipate and produce every configuration of every need anyone ever has. Count me out of that slow motion game of whac-a-mole. Also, increasingly feature-rich components get brittle. Esoteric props start to conflict and grow into a ridiculously long list. Permutations become harder to specify and test.
+#+end_quote
+
+His definition:
+
+#+begin_quote
+Subcomponent: an independently composible UI component with a well-defined API intended for use only within a specific parent component or context.
+#+end_quote
+
+#+begin_quote
+Subcomponent are easy to spot, with names (ListItem or CardText) that prepend the parent name (List or Card) to establish scope and intent.
+#+end_quote
+
+How to divide:
+
+#+begin_quote
+Start inside out to identify elements and sets of elements that you’d arrange independently but need not be further divided.
+#+end_quote
+
+His principles:
+
+#+begin_quote
+1. Make the very common configurable.
+2. Make the uncommon composable. **NEW**
+3. Make the less common configurable, as time permits.
+#+end_quote
+
+and a benefit he names:
+
+#+begin_quote
+…reduce adding irrelevant features that complicate a system that aren’t needs shared by many teams.
+#+end_quote
+
+Curtis, "Configuration Collapse", 2026-02-27:
+
+#+begin_quote
+Shifting towards composability must leave the component’s identity untouched, retaining only behavioral and foundational visual props—such as state, appearance, and size—as the component’s essential, top-level API.
+#+end_quote
+
+#+begin_quote
+In a prop-heavy system, element relationships are implicit and bound to prop combinations that are arbitrary and often quite uncommon. With composition, relationships become explicit: a Pill is composed of an Icon and text Label inside it, each with important yet contextual configurations of their own.
+#+end_quote
+
+#+begin_quote
+The takeaway shouldn’t be to “Drop all the props.” Instead, it’s about finding the right balance.
+#+end_quote
+
+Curtis, "Slots in Design Systems", 2025-11-07:
+
+#+begin_quote
+A slot is a designated place inside a component where custom content can be inserted—an intentional opening in a component’s hierarchy to allow custom variation.
+#+end_quote
+
+#+begin_quote
+Yet, slots blur component boundaries. Without slots, what’s inside a component is encapsulated, unyielding beyond what you configure using props.
+#+end_quote
+
+- The warning: every rare case answered by a new prop makes a component
+  whose options conflict and whose combinations cannot all be tested.
+- The unit of division: a set of elements arranged as one and "need not be
+  further divided".
+- What stays a prop: the component's identity (state, appearance, size).
+  What leaves: visibility switches, layout switches, rare cases.
+- A subcomponent is a component in its own right, named under its parent,
+  used only inside it.
+
+* What the sources share
+
+- *A variant keeps the need.* It changes look, behaviour or state, "not
+  replace it" (BEM); it is not used when the need changes (GOV.UK).
+- *A change to most of a component, its structure or its need is a new
+  component,* with a new name (GOV.UK).
+- *Behaviour, not appearance, justifies a variant;* one case alone justifies
+  neither a variant nor a component (Paragon).
+- *A new kind of content inside a container is a subcomponent;* a change to
+  the container is the container's (Paragon, Curtis).
+- *Too many options is the failure.* Props that conflict, combinations that
+  cannot be tested (Curtis). The common case is configured; the uncommon is
+  composed.
+
+* Sources
+
+- GOV.UK Design System. "Extending and modifying components in production",
+  OGL v3.0.
+  https://design-system.service.gov.uk/get-started/extending-and-modifying-components/
+- Davenport, Kaleb. "Creating new Variants in Paragon", Open edX, 2022-07-27.
+  https://openedx.atlassian.net/wiki/spaces/BPL/pages/3493429316/Creating+new+Variants+in+Paragon
+- Curtis, Nathan. "Subcomponents", 2022-07-20.
+  https://nathanacurtis.substack.com/p/subcomponents-753ce9f6600a (first
+  published at https://medium.com/eightshapes-llc/subcomponents-753ce9f6600a)
+- Curtis, Nathan. "Configuration Collapse", 2026-02-27.
+  https://nathanacurtis.substack.com/p/configuration-collapse
+- Curtis, Nathan. "Slots in Design Systems", 2025-11-07.
+  https://nathanacurtis.substack.com/p/slots-in-design-systems
+- BEM, "Quick start", as quoted in
+  =rework-material/form-research/sg-css-patterns.md=.

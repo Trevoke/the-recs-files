@@ -1,0 +1,274 @@
+#+TITLE: Design systems admit a component that many teams need and nothing in the system already gives, and publish it once it reuses what exists and serves a range of cases
+#+STARTUP: overview
+
+*What it establishes.* The design systems that publish criteria for a new
+component judge it twice. At the proposal, two criteria: it is useful to many
+teams, with evidence of it in use, and it is unique, replicating nothing the
+system holds, or shown to be better than what it would replace (GOV.UK's
+"useful" and "unique"; Carbon copies both into its discovery criteria, nearly
+word for word). Before publication, three more: it is usable, shown in
+research to work for real users; consistent, reusing the system's existing
+styles and components and following its style guide; and versatile, set up
+to serve the range of cases that need it (GOV.UK). USWDS asks the same things
+as questions in its proposal template: what gap the component fills, how it
+differs from existing components, which existing components it would affect
+or replace, and which it depends on. None of the criteria is about the size
+or the inner structure of a component; they are about need, overlap with what
+exists, and reuse. Several systems scale the review to the size of the change
+(Nord's light, medium and heavy contributions; Atlassian takes fixes and small
+enhancements and not, for now, new components), and Carbon ranks proposals by
+"the case for reuse".
+
+*On the sources.* A web retrieval of 2026-12-08. The GOV.UK, Nord, Atlassian,
+USWDS and Paragon pages were fetched with =curl= and quoted from a =w3m= text
+conversion of the saved HTML, exactly. Carbon's pages render in the browser,
+so its text is quoted from the MDX source of carbondesignsystem.com in the
+=carbon-design-system/carbon-website= repository, read through the GitHub
+API; the USWDS proposal template is its raw Markdown on GitHub. GOV.UK
+content is under the Open Government Licence v3.0. Not fetched: Polaris (its
+old contribution address now redirects to a Shopify developer page with no
+contribution guidance) and Salesforce Lightning
+(=lightningdesignsystem.com/guidelines/contributing/= returned 404); neither
+is quoted. A list item of a page is shown with a leading dash. The analysis
+under each item is this entry's.
+
+* GOV.UK: useful and unique to propose, usable, consistent and versatile to publish
+
+GOV.UK Design System, "Contribution criteria", OGL v3.0:
+
+#+begin_quote
+The contents of the Design System must be of a high quality and meet user needs. To guarantee this, all components and patterns need to meet certain criteria.
+
+To be successful, proposals need to show that the component or pattern being suggested would be useful and unique.
+#+end_quote
+
+The table "New proposals criteria", whole:
+
+#+begin_quote
+Useful: There is evidence that this component or pattern would be useful for many teams or services.
+
+Evidence could be screenshots or links to versions of it being used in different services.
+
+Unique: It does not replicate something already in the Design System.
+
+If it’s intended to replace an existing component or pattern, there is evidence to show that it’s better than the existing version.
+#+end_quote
+
+The table "Before publication criteria", whole:
+
+#+begin_quote
+Usable: It has been tested in user research and shown to work with a representative sample of users, including those with disabilities.
+
+Components and patterns published in a limited number of services can still be contributed, as long as it meets other contribution criteria. We’ll be clear about the specific contexts the component or pattern has been tested in and encourage feedback about its performance in a wide range of services.
+
+Consistent: It reuses existing styles and components in the Design System where relevant.
+
+Both the guidance and any content included in examples must follow the GOV.UK style guide.
+
+If there is code, it follows the GOV.UK Frontend coding standards and is ready to merge in GOV.UK Frontend.
+
+Versatile: The implementation is versatile enough that the component or pattern can be used in a range of different services that may need it.
+
+For example, a versatile date input component could be set up to ask for a year only, a month and year only, a precise date, or any other combination you may need.
+
+The component or pattern must also have been tested and shown to work with a range of browsers, assistive technologies and devices.
+#+end_quote
+
+- Two gates. "Useful" and "unique" decide whether the system wants the
+  component at all; "usable", "consistent" and "versatile" decide whether a
+  built one is fit to publish.
+- "Unique" is about overlap: a component that does what an existing one does
+  is refused, unless it is shown better and replaces it.
+- "Consistent" asks a component to reuse what the system already has, its
+  styles and its components, and to follow the style guide in its own
+  guidance and examples.
+- "Versatile" is shown by one component configured for several cases (a year
+  only, a month and year, a precise date), not by several components.
+
+The "Propose a component or pattern" page puts the uniqueness check first:
+
+#+begin_quote
+Check if someone else has already suggested your idea or something similar in the discussions on GitHub.
+#+end_quote
+
+#+begin_quote
+At this stage, you just need to present your idea and evidence of the user needs. You can include screenshots or links to versions of the component or pattern in use, but avoid spending time working on a specific design or writing code.
+#+end_quote
+
+The "Develop a component or pattern" page opens its principles with:
+
+#+begin_quote
+Start with what exists
+
+Find examples of the component or pattern already in use.
+#+end_quote
+
+- The evidence asked for is the component already in use in several
+  services; the system adopts what teams have built more than once.
+
+* Carbon: GOV.UK's useful and unique, then reuse as the ranking
+
+Carbon Design System, "Product Development Lifecycle", "Discovery criteria"
+(MDX source):
+
+#+begin_quote
+For an enhancement or net new asset to warrant resourcing a discovery phase, we
+need to determine the requirements for an asset to be considered as an
+innovation. Proposals need to show that the component or pattern would be useful
+to many teams and unique to the system.
+#+end_quote
+
+and its "Key considerations", four of five:
+
+#+begin_quote
+- Does it replicate anything in the system already, or is there truly a gap?
+- If the proposal does replicate an existing asset, is there evidence to show
+  that the proposed solution is better?
+- Is there evidence that the new asset or enhancement would be useful for many
+  teams or services?
+- What is the ratio of feasibility to impact to help prioritize (consult
+  developers and accessibility SMEs)?
+#+end_quote
+
+Same page, "Prioritization":
+
+#+begin_quote
+The most important factor in
+determining prioritization in the contribution pipeline is business impact. The
+greater the case for reuse or support for a high-impact team, the more likely a
+proposal is to move up in the pipeline and garner more Carbon resources.
+#+end_quote
+
+Carbon, "Component checklist", the row "API guiding principles", one of its
+five items:
+
+#+begin_quote
+Composition: components should be broken down into logical pieces to support the many disparate configurations that are required by the business.
+#+end_quote
+
+- Carbon's discovery criteria repeat GOV.UK's two proposal criteria.
+- Its checklist turns "versatile" into a structural demand: many
+  configurations are reached by breaking a component into pieces.
+
+* USWDS: the criteria as questions in a proposal template
+
+U.S. Web Design System, "Contribute to USWDS":
+
+#+begin_quote
+What makes a good case for a USWDS component? We’ve outlined the criteria in our USWDS proposal template.
+#+end_quote
+
+USWDS, "[COMPONENT_NAME] proposal" template, "1.2 Description", "1.3 Design
+system need" and "1.6 Related USWDS components":
+
+#+begin_quote
+Describe the component in one sentence.
+#+end_quote
+
+#+begin_quote
+- What gap does this component fill in the design system? How is this different from existing USWDS components?
+- What problem does this component solve?
+#+end_quote
+
+#+begin_quote
+Identify any existing USWDS components connected to this one.
+
+- Are there any other components that this component would affect or replace?
+- Does this component depend on other USWDS components?
+#+end_quote
+
+and "2.2 When to consider something else":
+
+#+begin_quote
+- Are there similar interactions that would be better supported by other components?
+#+end_quote
+
+- A proposal states the component in one sentence, then its gap, its
+  difference from what exists, and its edges to existing components: what it
+  would replace and what it depends on.
+
+* Nord and Atlassian: the review scales with the size of the change
+
+Nord Design System, "Contributing":
+
+#+begin_quote
+1. Light contribution: A small design tweak to an existing component or style.
+2. Medium contribution: A bigger change to an existing component or UX pattern.
+3. Heavy contribution: Creating a brand new component, UX pattern or tool.
+#+end_quote
+
+#+begin_quote
+Review: Before publishing the new feature, we want to make sure that the contribution conforms to our high standards for accessibility, usability, and consistency in user experience.
+#+end_quote
+
+Atlassian Design System, "Contribution":
+
+#+begin_quote
+- Small enhancements, such as adding a new icon to the existing icon library. This change doesn’t break existing behavior and can be confined to minimize impact across the design system.
+#+end_quote
+
+#+begin_quote
+- Major enhancements, such as adding a new feature to a component, or altering the timeout on a Flag requires system-wide coordination. This impact can be seen across code, design, and guidelines.
+#+end_quote
+
+- Both rank a change by how far its effect reaches: a change confined to one
+  part is small; one that reaches across code, design and guidelines is
+  large.
+
+* Paragon: a new variant must serve many users, not one case
+
+Open edX, "Creating new Variants in Paragon", Kaleb Davenport, 2022-07-27,
+the third of its questions:
+
+#+begin_quote
+3. Will this new variant be useful to a wide range of users across different businesses?
+#+end_quote
+
+and its opening:
+
+#+begin_quote
+it’s not enough to have one use case where a component looks different to justify a new variant.
+#+end_quote
+
+- The usefulness criterion applies to a variant as well as to a component.
+
+* What the sources share
+
+- *Useful to many.* Evidence that more than one team or service needs it,
+  usually by showing it already in use (GOV.UK, Carbon, Paragon).
+- *Unique.* It replicates nothing in the system; one that overlaps must be
+  shown better, and replaces the old (GOV.UK, Carbon, USWDS).
+- *Consistent.* It reuses the system's existing styles and components, and
+  its own guidance follows the style guide (GOV.UK; Nord's review).
+- *Versatile.* One component serves the range of cases that need it,
+  configured or composed (GOV.UK's date input; Carbon's "Composition").
+- *Usable.* Tested with real users (GOV.UK, Nord).
+- *Stated in one sentence, with its edges to existing components named*
+  (USWDS's template).
+- *The criteria judge need and overlap, not size.* No source sets a size for
+  a component or a count of its parts.
+
+* Sources
+
+- GOV.UK Design System. "Contribution criteria", OGL v3.0.
+  https://design-system.service.gov.uk/community/contribution-criteria/
+- GOV.UK Design System. "Propose a component or pattern", OGL v3.0.
+  https://design-system.service.gov.uk/community/propose-a-component-or-pattern/
+- GOV.UK Design System. "Develop a component or pattern", OGL v3.0.
+  https://design-system.service.gov.uk/community/develop-a-component-or-pattern/
+- Carbon Design System. "Product Development Lifecycle", MDX source.
+  https://carbondesignsystem.com/contributing/product-development-lifecycle/ ;
+  https://github.com/carbon-design-system/carbon-website/blob/main/src/pages/contributing/product-development-lifecycle/index.mdx
+- Carbon Design System. "Component checklist", MDX source.
+  https://carbondesignsystem.com/contributing/component-checklist/ ;
+  https://github.com/carbon-design-system/carbon-website/blob/main/src/pages/contributing/component-checklist/index.mdx
+- U.S. Web Design System. "Contribute to USWDS".
+  https://designsystem.digital.gov/about/contribute/
+- U.S. Web Design System. "[COMPONENT_NAME] proposal" template.
+  https://github.com/uswds/uswds-proposals/blob/main/proposals/_proposal-template.md
+- Nordhealth. "Contributing", Nord Design System.
+  https://nordhealth.design/contributing/
+- Atlassian. "Contribution", Atlassian Design System.
+  https://atlassian.design/contribution
+- Davenport, Kaleb. "Creating new Variants in Paragon", Open edX, 2022-07-27.
+  https://openedx.atlassian.net/wiki/spaces/BPL/pages/3493429316/Creating+new+Variants+in+Paragon

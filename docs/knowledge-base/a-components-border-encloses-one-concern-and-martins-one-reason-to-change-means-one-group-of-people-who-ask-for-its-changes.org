@@ -1,0 +1,215 @@
+#+TITLE: A component's border encloses one concern, and Martin's one reason to change means one group of people who ask for its changes
+#+STARTUP: overview
+
+*What it establishes.* Interface writers who say where one component ends and
+the next begins borrow the programmer's rule: Frost's /Atomic Design/ names
+the single responsibility principle and glosses it "do one thing and do it
+well"; React's "Thinking in React" says a component "should ideally only be
+concerned with one thing" and is split into subcomponents when it grows.
+Robert C. Martin, who named the principle, defines it as "one and only one
+reason to change" and then says what a reason is: a person, or a tightly
+coupled group of people serving one business function, from whom the requests
+for change come. His second wording is "Gather together the things that
+change for the same reasons. Separate those things that change for different
+reasons." He traces it to Parnas, who split modules by "design decisions which
+are likely to change", each module hiding one. The design systems' own test
+for a border is need and independence: a component meets one user need
+(GOV.UK forks a component that "does not meet the original user need"); it is
+named for what it is, not how it looks, and works wherever it is placed (BEM,
+OOCSS, studied in =sg-css-patterns.md=); a part that cannot be used apart from
+its parent is an element of it, not a component. None of the interface
+sources ties the border to the people who ask for change; that reading is
+Martin's alone.
+
+*On the sources.* A web retrieval of 2026-12-08. Every page was fetched with
+=curl= and quoted from a =w3m= text conversion of the saved HTML, exactly.
+Martin's /Clean Architecture/ (2017), whose chapter 7 is said to restate the
+principle as responsibility to one actor, was not read; nothing here quotes
+it. Parnas's 1972 paper was not read; it is quoted as Martin quotes it. BEM's
+and OOCSS's sentences on independence are quoted in
+=rework-material/form-research/sg-css-patterns.md= and are summarised here,
+not repeated. A list item of a page is shown with a leading dash. The
+analysis under each item is this entry's.
+
+* Martin: one reason to change, and a reason is the people who ask
+
+Robert C. Martin, "The Single Responsibility Principle", The Clean Code Blog,
+2014-05-08. He opens with Parnas:
+
+#+begin_quote
+“We have tried to demonstrate by these examples that it is almost always incorrect to begin the decomposition of a system into modules on the basis of a flowchart. We propose instead that one begins with a list of difficult design decisions or design decisions which are likely to change. Each module is then designed to hide such a decision from the others.”
+#+end_quote
+
+#+begin_quote
+Parnas’ conclusion was that modules should be separated based, at lease in part, on the way that they might change.
+#+end_quote
+
+The principle, and the question it raises:
+
+#+begin_quote
+The Single Responsibility Principle (SRP) states that each software module should have one and only one reason to change. This sounds good, and seems to align with Parnas’ formulation. However it begs the question: What defines a reason to change?
+#+end_quote
+
+#+begin_quote
+Certainly the code is not responsible for bug fixes or refactoring. Those things are the responsibility of the programmer, not of the program. But if that is the case, what is the program responsible for? Or, perhaps a better question is: who is the program responsible to? Better yet: who must the design of the program respond to?
+#+end_quote
+
+His example is a class with three methods, =calculatePay=, =save= and
+=reportHours=, each specified by a different executive (the CFO, the CTO,
+the COO). Then:
+
+#+begin_quote
+And this gets to the crux of the Single Responsibility Principle. This principle is about people.
+
+When you write a software module, you want to make sure that when changes are requested, those changes can only originate from a single person, or rather, a single tightly coupled group of people representing a single narrowly defined business function.
+#+end_quote
+
+#+begin_quote
+If you change the calculatePay method, and inadvertently break the reportHours method; then the COO will start demanding that you never change the calculatePay method again.
+#+end_quote
+
+#+begin_quote
+Another wording for the Single Responsibility Principle is:
+
+Gather together the things that change for the same reasons. Separate those things that change for different reasons.
+#+end_quote
+
+#+begin_quote
+However, as you think about this principle, remember that the reasons for change are people. It is people who request changes.
+#+end_quote
+
+- "One reason to change" is not "does one thing". A bug fix or a
+  refactoring is not a reason; a reason is a source of requests for change.
+- The rule has two halves: gather what changes for the same reason, and
+  separate what changes for different reasons. A module split in two that
+  still changes together breaks the first half.
+- The harm the rule prevents is a change asked for by one group breaking what
+  another group relies on.
+- Parnas's form of it is a decision likely to change, hidden in one module.
+
+* Frost: the single responsibility principle as "do one thing and do it well"
+
+Brad Frost, /Atomic Design/, chapter 2, "Atomic Design Methodology", on
+molecules:
+
+#+begin_quote
+When combined, these abstract atoms suddenly have purpose. The label atom now defines the input atom. Clicking the button atom now submits the form. The result is a simple, portable, reusable component that can be dropped in anywhere search functionality is needed.
+#+end_quote
+
+#+begin_quote
+Creating simple components helps UI designers and developers adhere to the single responsibility principle, an age-old computer science precept that encourages a “do one thing and do it well” mentality. Burdening a single pattern with too much complexity makes software unwieldy. Therefore, creating simple UI molecules makes testing easier, encourages reusability, and promotes consistency throughout the interface.
+#+end_quote
+
+On organisms:
+
+#+begin_quote
+The header forms a standalone section of an interface, even though it contains several smaller pieces of interface with their own unique properties and functionality.
+#+end_quote
+
+- Frost reads the principle as one purpose ("search functionality"), and the
+  benefits he names are testing, reuse and consistency, not who asks for
+  change.
+- A larger component holds smaller ones that keep "their own unique
+  properties and functionality": the border of the header does not erase the
+  border of the search form inside it.
+
+* React: one concern, and split when it grows
+
+React, "Thinking in React", react.dev, "Step 1: Break the UI into a component
+hierarchy":
+
+#+begin_quote
+Start by drawing boxes around every component and subcomponent in the mockup and naming them. If you work with a designer, they may have already named these components in their design tool. Ask them!
+#+end_quote
+
+#+begin_quote
+- Programming—use the same techniques for deciding if you should create a new function or object. One such technique is the separation of concerns, that is, a component should ideally only be concerned with one thing. If it ends up growing, it should be decomposed into smaller subcomponents.
+- CSS—consider what you would make class selectors for. (However, components are a bit less granular.)
+- Design—consider how you would organize the design’s layers.
+#+end_quote
+
+#+begin_quote
+Separate your UI into components, where each component matches one piece of your data model.
+#+end_quote
+
+and the five components of its example, each a clause:
+
+#+begin_quote
+1. FilterableProductTable (grey) contains the entire app.
+2. SearchBar (blue) receives the user input.
+3. ProductTable (lavender) displays and filters the list according to the user input.
+4. ProductCategoryRow (green) displays a heading for each category.
+5. ProductRow (yellow) displays a row for each product.
+#+end_quote
+
+- The current page says "separation of concerns"; the words "single
+  responsibility principle" are not on it.
+- Each component of the example is stated in one clause with one verb phrase,
+  and named for the clause.
+- Growth is the signal to split; the page gives no size.
+
+* GOV.UK: a different user need is a different component
+
+GOV.UK Design System, "Extending and modifying components in production",
+OGL v3.0:
+
+#+begin_quote
+You should not use modifiers when:
+
+- you’re modifying most of the component
+- the component does not meet the original user need
+- you need to make large changes to the HTML markup
+#+end_quote
+
+#+begin_quote
+For example, a large modification of an existing component is the Step by step navigation pattern which began as a small modification to the Accordion component. The step by step navigation had so many changes it was eventually forked into a separate component.
+#+end_quote
+
+- The border is drawn by need: a part that serves a different user need from
+  the component it started in becomes a component of its own.
+
+* Frost: a design system component is agnostic of content and context
+
+Brad Frost, "Design system components, recipes, and snowflakes", 2021-02-03:
+
+#+begin_quote
+Design system components are shared, content-agnostic, and context-agnostic built for maximal reuse.
+#+end_quote
+
+- The same independence BEM asks of a block ("functionally independent",
+  "shouldn't influence its environment") and OOCSS of an object ("should look
+  the same no matter where you put it"), quoted in =sg-css-patterns.md=.
+
+* What the sources share
+
+- *One concern to a component.* Frost and React say it in the words of the
+  single responsibility principle or of separation of concerns.
+- *A reason to change is a source of requests, not a task.* Martin: "It is
+  people who request changes." Gather what changes for the same reason;
+  separate what changes for different reasons.
+- *One user need.* GOV.UK forks a component that no longer meets the need it
+  was built for.
+- *Independence.* A component works wherever it is placed, and is named for
+  what it is (BEM, OOCSS, Frost's "context-agnostic").
+- *A part that cannot stand alone stays inside.* BEM's element; React's
+  subcomponent.
+- *A larger component contains smaller ones and keeps their borders.* Frost's
+  header holds a search form with "its own unique properties".
+
+* Sources
+
+- Martin, Robert C. "The Single Responsibility Principle", The Clean Code
+  Blog, 2014-05-08.
+  https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html
+- Frost, Brad. /Atomic Design/, chapter 2, "Atomic Design Methodology".
+  https://atomicdesign.bradfrost.com/chapter-2/
+- React. "Thinking in React", react.dev.
+  https://react.dev/learn/thinking-in-react
+- GOV.UK Design System. "Extending and modifying components in production",
+  OGL v3.0.
+  https://design-system.service.gov.uk/get-started/extending-and-modifying-components/
+- Frost, Brad. "Design system components, recipes, and snowflakes",
+  2021-02-03.
+  https://bradfrost.com/blog/post/design-system-components-recipes-and-snowflakes/
+- BEM, "Quick start", and Sullivan, OOCSS wiki, as quoted in
+  =rework-material/form-research/sg-css-patterns.md=.
