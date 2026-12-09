@@ -406,6 +406,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (7) An I/O record holds the form and nothing else. Who writes it and who reads it belongs to the records that define the writers and readers, whatever they turn out to be.
   - (8) Each of the four form records takes one refused example.
   - (9) The opening lines of an I/O record take fixed words, set in the I/O form record; each record takes them at its next change. The words are still the record keeper's to decide. ("Spelling" is not the word for this.)
+  - The words (record keeper, 2026-12-09, option (b)): each notation's own word opens the list of entries: "Each rule:" for a grammar (ABNF, RFC 5234), "Each member:" for JSON (RFC 8259), "Each section:" for a category's form. "Example:" / "Example, <what it shows>:" and "The writer:" stand as the records have them. "Part" goes.
   - (10) Strict reading is stated once, in a business rule. BR-66 gives a business rule edges to I/O records, so the rule cites the I/O records it covers.
   - (11) An I/O record's entries are sections; its examples are not.
   - (12) recs-db reads the I/O form itself.
