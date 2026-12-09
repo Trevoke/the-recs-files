@@ -1,0 +1,61 @@
+#+TITLE: The skill text is written once, in words no harness owns, and no rendering checks the skill flow
+#+SOURCE_RECORD: ?adr-9
+
+* ?adr-9 Write the skill text once, in words no harness owns
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-9
+:CITES: ADR-132 §Consequences from Context
+:USES: UL-6 from Context; UL-74 from Context; UL-74 from Consequences
+:END:
+** Context
+The skills reach several harnesses, each with its own means to delegate,
+keep a task list and load a skill, and the [[UL-6][record keeper]] runs their
+[[UL-74][agent]] in the harness they choose, as [[ADR-132 §Consequences]] gives. Skill
+text worded for one harness misleads an agent on another, and skill text
+worded for none degrades the harness it was written for.
+
+The skill text could put a marker in place of each phrase whose means
+differs by harness, and each harness's package be rendered from it, every
+marker replaced with that harness's own words; or it could be written
+once, each such phrase in words no harness owns, such as "keep a task list"
+and "dispatch a subagent", and each package carry it as it is. No marker was
+ever written in the skill text, and each harness's package already carries
+the one skill text, with install notes and a manifest of its own.
+** Decision
+We will write the skill text once, in words no harness owns, and each
+harness's package will carry it as it is.
+** Consequences
+An [[UL-74][agent]] on any harness reads the same skill text, and takes each phrase
+whose means differs by harness, such as "keep a task list", to its
+harness's own means. On the harness a phrase was once worded for, words no
+harness owns are less exact than that harness's own, the degradation the
+Context names, which we accept. The evals and every install read the skill
+text as =skills/= holds it, and a new harness takes a package of its own and
+no change to the skill text. Skill text that names one harness's own tool
+is out of step with this decision, and is reworded.
+
+* ?adr-120 Keep the order of the skills in a skill flow beside them
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-120
+:CITES: ADR-119 from Decision
+:USES: UL-80 from Decision; UL-81 from Decision
+:END:
+** Context
+The order of the skills is spread through their text, as instructions to
+load another skill and as hand-offs. An orchestrator that runs skills as
+separate units of work needs it in one place, and so does a reader checking
+the skills against the use cases.
+** Decision
+We will keep a skill flow, =skills/skill-flow.dot=: a Graphviz graph whose
+nodes are the skills and the prompt templates they delegate. Each edge is a
+load, a hand off or a delegate, and [[UL-80][cites]] the use case step or
+extension it [[UL-81][reifies]], [[ADR-119]], or both.
+** Consequences
+Orchestrators read the order from the skill flow.
+
+* Move ADR-133 The skills and AGENTS.md keep their citations in a reification map
+:PROPERTIES:
+:CITES: ADR-120 §Decision from Consequences to ?adr-120 §Decision
+:END:
