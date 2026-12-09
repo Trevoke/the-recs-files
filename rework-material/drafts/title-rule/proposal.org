@@ -4,9 +4,10 @@
 * ?title-rule A record's title is short and tells a reader of its category why and when to open it
 :PROPERTIES:
 :KIND: BR
-:USES: UL-1; UL-64; UL-49; UL-61
+:CITES: ADR-127 §Context
+:USES: UL-1; UL-64; UL-49; UL-61; UL-74
 :END:
-Rule: A [[UL-1][record's]] [[UL-64][title]] is short and tells a reader of its [[UL-49][category]] why and when to open it.
+Rule: A [[UL-1][record's]] [[UL-64][title]] is short and tells a reader of its [[UL-49][category]] why and when to open it, since the [[UL-74][agent]] holds only what fits its context window, as [[ADR-127 §Context][ADR-127 §Context: Ship the system as skills]] gives, and a person finds the one record they need from its title alone.
 
 1. The one where a use case is titled by its goal
 Given Ola wants to see how a borrower renews a loan
