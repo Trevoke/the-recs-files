@@ -447,6 +447,12 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (18) No definition by a list: a list is a concrete representation of something, and that something is the definition. UL-78 Edge and UL-72 Record change both drop their lists.
   - (19) A term keeps no field for the words refused for it.
   - (20) A term may carry a second sentence, in general.
+  - On the term-definitions draft (record keeper, 2026-12-09, agreeing with the foreman's recommendations): the projection's empty sentence names the category in words ("No standing performance records.", "No proposed performance records."), not its prefix; Edge opens on "a relation" (word agreed); Citation keeps "by its identifier"; Record change is "A change to the records." (one change to the records, one or more records under one version as ADR-105 gives; "written under one version" goes, a restatement of ADR-105); Identifier drops "its category's prefix, then …", which DD-41 holds; Projection keeps "the listing … named after the category"; the projection UI record keeps "No proposed [category] records.".
+  - [ ] The projection UI record has no keyed sections until UI records have sections (as UI-49); its plain-text record name waits on the SG-2 variation of ruling (2).
+  - [ ] Found 2026-12-09: ADR-115 and DD-38 say "link" or "linked" where the term is edge.
+  - [ ] Found 2026-12-09: Citation reaches a knowledge-base heading, which is not a record, while its genus, Reference, is "a mention of a record".
+  - [ ] Found 2026-12-09: Identifier and Record name are each defined by the other.
+  - [ ] Found 2026-12-09: "records database" and "records store" name one thing, and no term holds either.
 - Bounded contexts (record keeper, 2026-12-09):
   - (21) BC-2 drops "carries a changed word into every place that uses it": TRF-127 retired the sweep.
   - (22) BC-4 does not wait for the bounded contexts for reification: "working software" is reworded now, as Record reification covers every modality.
