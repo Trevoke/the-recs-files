@@ -399,7 +399,8 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (5) One example to each condition that has words of its own.
   - (6) UI-36 keeps its reason to exist: an extension of UC-109 and of UC-92 cites it, since a deferred proposal has to be found again.
   - Exit statuses (record keeper, 2026-12-09, option (a), "to start with"): each outcome of a recs-db command that calls for a different next move has an exit status of its own: 0 the command did what it was asked; 1 the answer is no (a proposal refused, a record not held, a check finds something); 2 recs-db was called wrongly; 3 the service cannot be reached. As recs-db does now. Goes in the I/O record of (1).
-  - [ ] Open: a refusal's text goes to standard output today, where the sources put every diagnostic on standard error; no record says what search gives when nothing matches.
+  - Streams (record keeper, 2026-12-09, option (a)): the answer to a recs-db command, a refusal or a record not held included (status 0 or 1), goes to standard output; only "called wrongly" and "the service cannot be reached" (2, 3) go to standard error. As recs-db does now. Goes in the I/O record of (1).
+  - [ ] Open: no record says what search gives when nothing matches (today: nothing printed, status 0).
 - I/O (record keeper, 2026-12-09):
   - (7) An I/O record holds the form and nothing else. Who writes it and who reads it belongs to the records that define the writers and readers, whatever they turn out to be.
   - (8) Each of the four form records takes one refused example.
