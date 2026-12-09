@@ -1,5 +1,6 @@
 #+TITLE: The agent performs best with only what the work needs in its context
 #+SOURCE_RECORD: ?adr-127
+#+PROPOSAL: TRF-133
 
 * ?adr-127 Ship the system as skills
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: ADR-127
 :CITES: ADR-89 §Decision from Consequences; ADR-103 §Consequences from Consequences; ADR-104 §Consequences from Consequences; ADR-104 §Decision from Context
 :USES: UL-1 from Consequences; UL-6 from Consequences; UL-49 from Consequences; UL-62 from Consequences; UL-68 from Consequences; UL-72 from Consequences; UL-74 from Consequences; UL-81 from Consequences; UL-88 from Consequences; UL-1 from Context; UL-6 from Context; UL-49 from Context; UL-52 from Context; UL-68 from Context; UL-72 from Context; UL-74 from Context; UL-83 from Context
+:IDENTIFIER: ADR-128
 :END:
 ** Context
 The [[UL-6][record keeper]] directs [[UL-72][record changes]] in their own words and agrees to
@@ -68,6 +70,7 @@ runs an LLM agent, and the model's time, which we accept.
 :SUPERSEDES: BR-85
 :CITES: BR-66 from 3; ADR-126 §Decision; ?adr-127 §Context
 :USES: UL-1; UL-74; UL-78; UL-80
+:IDENTIFIER: BR-89
 :END:
 Rule: A [[UL-1][record's]] text does not restate what another record says, and [[UL-80][cites]] that record where it rests on it, since the [[UL-74][agent]] performs best with only what the work needs in its context, as [[?adr-127 §Context]] gives, and a change to the system is made in one record and what it affects found by following [[UL-78][edges]], as [[ADR-126 §Decision]] gives.
 
@@ -92,6 +95,7 @@ Then the draft breaks the rule; the second sentence comes out, as a term has edg
 :SUPERSEDES: BR-88
 :CITES: ?adr-127 §Context
 :USES: UL-1; UL-49; UL-61; UL-64; UL-74
+:IDENTIFIER: BR-90
 :END:
 Rule: A [[UL-1][record's]] [[UL-64][title]] is short and tells a reader of its [[UL-49][category]] why and when to open it, since the [[UL-74][agent]] performs best with only what the work needs in its context, as [[?adr-127 §Context]] gives, and a person finds the one record they need from its title alone.
 
@@ -126,6 +130,7 @@ Then the title breaks the rule, as a reader of use cases cannot tell from it whi
 :SUPERSEDES: ADR-109
 :CITES: ADR-107 §Decision from Context; ?adr-127 §Context, §Consequences from Context
 :USES: UL-1 from Consequences; UL-6 from Consequences; UL-62 from Consequences; UL-64 from Consequences; UL-68 from Consequences; UL-71 from Consequences; UL-72 from Consequences; UL-73 from Consequences; UL-74 from Consequences; UL-75 from Consequences; UL-1 from Context; UL-6 from Context; UL-62 from Context; UL-69 from Context; UL-72 from Context; UL-73 from Context; UL-74 from Context; UL-75 from Context; UL-72 from Decision; UL-75
+:IDENTIFIER: ADR-129
 :END:
 ** Context
 The [[UL-6][record keeper]] works through an LLM [[UL-74][agent]], which performs best with only what the
@@ -170,6 +175,7 @@ through an LLM agent; without one, there would be no tokens to save.
 :SUPERSEDES: ADR-121
 :CITES: ADR-120 §Decision from Consequences; ?adr-127 §Context from Context
 :USES: UL-1 from Consequences; UL-74 from Consequences; UL-80 from Consequences; UL-84 from Consequences; UL-74 from Context; UL-80 from Context; UL-1 from Decision; UL-80 from Decision; UL-81 from Decision; UL-84 from Decision
+:IDENTIFIER: ADR-130
 :END:
 ** Context
 The [[UL-74][agent]] reads AGENTS.md and each skill it loads whole, and performs best
@@ -193,6 +199,7 @@ case steps beside the skills.
 :SUPERSEDES: ADR-125
 :CITES: ?adr-121 §Decision from Consequences; ADR-98 §Context from Context; ?adr-121 §Context from Context
 :USES: UL-1 from Consequences; UL-80 from Consequences; UL-81 from Consequences; UL-84 from Consequences; UL-85 from Consequences; UL-86 from Consequences; UL-1 from Context; UL-74 from Context; UL-80 from Context; UL-1 from Decision; UL-63 from Decision; UL-66 from Decision; UL-80 from Decision; UL-81 from Decision
+:IDENTIFIER: ADR-131
 :END:
 ** Context
 The [[UL-74][agent]] reads the skills and AGENTS.md whole, so a [[UL-80][citation]]
