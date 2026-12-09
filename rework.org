@@ -435,6 +435,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (31) IO-74 does not fix the Given, When and Then lines; the shape lives in the template attachments.
 - Architectural decisions (record keeper, 2026-12-09):
   - (33) "Harness capability" and "harness profile" do not become terms.
+  - ADR-9 (record keeper, 2026-12-09, option (b)): ADR-9 Render each harness's package from capability markers and a harness profile is retired; it was never carried out (no marker in skills/ or in git history). The skill text is written once, in words no harness owns ("keep a task list", "dispatch a subagent"), and each package carries it as it is. A decision to that effect replaces it; ADR-120's Consequences take a successor without the rendering. Owed in the reification: ten skill files name Claude Code's tools (TodoWrite, Task tool, Agent tool, Skill tool).
 - Rulings on the questions discussed (record keeper, 2026-12-09):
   - (14) No rule on slots: a style guide record may give an element's words as a slot, an example or both.
   - (16) The sentences in a term on where or how a thing is written or shown come out of the term: a term's definition is what the thing is. UL-61 Projection's "in identifier order", held nowhere else, goes to a UI record for the projection listing.
@@ -453,7 +454,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - The successor's title is short (BR-90).
   - Done: TRF-135 (draft agreed 2026-12-09): ADR-134 Move an edge to a superseded record's successor, in place, succeeds ADR-110 and holds its one choice; BR-92 succeeds BR-79 and says which edges move and which never move, citing ADR-134 §Decision. BR-66 gives an architectural decision no edge to a business rule, so the consequences drop the rules BR-79, BR-80 and BR-70 §4 hold, without citing them. Draft: =rework-material/drafts/adr-110-successor/=.
   - [ ] Open from TRF-135: BR-92 says some edges are never moved, but no record says whether a proposal holding a move of such an edge is refused (DD-42 v2 refuses only a moved supersede edge).
-- [ ] Still the record keeper's alone: the exit status per outcome (1); the wording of the shared words (3); the words of the I/O opening lines (9); the status terms' form and words (17); the name suffix and purpose length of a bounded context (23); whether ADR-9 still stands (33).
+- [X] Still the record keeper's alone: the exit status per outcome (1); the wording of the shared words (3); the words of the I/O opening lines (9); the status terms' form and words (17); the name suffix and purpose length of a bounded context (23); whether ADR-9 still stands (33). All ruled 2026-12-09.
 
 * Improvements
 - [ ] Possible improvement: the record keeper's way of working is one decision to a proposal (record keeper, 2026-12-09); the system does not enforce it, and need not. A proposal of several unrelated fixes is fine where the record keeper agrees to it.
