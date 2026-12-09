@@ -19,6 +19,17 @@ terms. The knowledge base entry
 was read for the form of a definition (genus and difference; a second
 sentence only for a fact the term always carries).
 
+## Rulings on this draft (record keeper, 2026-12-09)
+
+rework.org, "On the term-definitions draft": the projection reply's empty
+sentences name the category in words ("No standing performance records."),
+its example to match; `UL-72: Record change` is "A change to the records.",
+without "written under one version" and its edge to UL-71. Every other
+recommendation stands. The words for each category are those of DD-44's
+docstrings ("A performance record, prefix PERF"). Moves unchanged: needed
+502, held 502, missing 0, extra 0; check form passes. The text below is as
+first drafted.
+
 ## The successors
 
 Each keeps its title, its bounded context (`BC-2: Record management`) and

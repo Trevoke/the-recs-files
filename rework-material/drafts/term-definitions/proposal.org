@@ -42,9 +42,9 @@ The words that state what a [[?ul-1][record]] is about.
 :KIND: UL
 :SUPERSEDES: UL-72
 :BELONGS_TO: BC-2
-:USES: ?ul-1; UL-71
+:USES: ?ul-1
 :END:
-A change to the [[?ul-1][records]], written under one [[UL-71][version]].
+A change to the [[?ul-1][records]].
 
 * ?ul-77 Invariant
 :PROPERTIES:
@@ -78,7 +78,7 @@ A [[UL-65][reference]] to a [[?ul-1][record]] by its [[?ul-62][identifier]], and
 :CITES: IO-85
 :USES: ?ul-1; ?ul-61; ?ul-62; UL-49; UL-52; UL-66; UL-92
 :END:
-recs-db lists the [[?ul-61][projection]] of the [[UL-49][category]] it is asked for, one [[?ul-1][record]] to a line, in the order of their [[?ul-62][identifiers]]: each record's [[UL-66][record name]]. It lists the [[UL-52][standing]] records, or, asked for them, the [[UL-92][proposed]] ones. Say '[record name of the record]'. Where the projection holds no record, it says so. Say 'No standing [category] records.', or, for the proposed records, 'No proposed [category] records.'
+recs-db lists the [[?ul-61][projection]] of the [[UL-49][category]] it is asked for, one [[?ul-1][record]] to a line, in the order of their [[?ul-62][identifiers]]: each record's [[UL-66][record name]]. It lists the [[UL-52][standing]] records, or, asked for them, the [[UL-92][proposed]] ones. Say '[record name of the record]'. Where the projection holds no record, it says so. Say 'No standing [category] records.', or, for the proposed records, 'No proposed [category] records.', naming the category in words.
 
 The reply's exit status and stream are as [[IO-85][IO-85: Exit statuses and streams of recs-db]] gives.
 
@@ -90,9 +90,9 @@ Example, the projection of three standing terms:
     EX-13: Renewal
     EX-40: Quote
 
-Example, a category with no standing record, as recs-db says it now:
+Example, a category with no standing record:
 
-    No standing PERF records.
+    No standing performance records.
 
 * Move ADR-89 The agent speaks in the ubiquitous language
 :PROPERTIES:
