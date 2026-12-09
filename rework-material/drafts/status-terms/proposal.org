@@ -1,5 +1,6 @@
 #+TITLE: Each status term is defined by a phrase that reads in place of it
 #+SOURCE_RECORD: ?ul-60
+#+PROPOSAL: TRF-138
 
 * ?ul-56 Proposed
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: UL-56
 :BELONGS_TO: BC-2
 :USES: UL-6
+:IDENTIFIER: UL-92
 :END:
 Submitted for the [[UL-6][record keeper's]] agreement, and awaiting it.
 
@@ -16,6 +18,7 @@ Submitted for the [[UL-6][record keeper's]] agreement, and awaiting it.
 :SUPERSEDES: UL-60
 :BELONGS_TO: BC-2
 :USES: UL-6
+:IDENTIFIER: UL-93
 :END:
 Agreed to by the [[UL-6][record keeper]].
 
@@ -25,6 +28,7 @@ Agreed to by the [[UL-6][record keeper]].
 :SUPERSEDES: UL-69
 :BELONGS_TO: BC-1
 :USES: UL-1; UL-6; ?ul-56
+:IDENTIFIER: UL-94
 :END:
 Agreed to by the [[UL-6][record keeper]], with every [[UL-1][record]] it [[?ul-56][proposes]].
 
@@ -34,6 +38,7 @@ Agreed to by the [[UL-6][record keeper]], with every [[UL-1][record]] it [[?ul-5
 :SUPERSEDES: UL-70
 :BELONGS_TO: BC-1
 :USES: UL-1; UL-6; ?ul-56
+:IDENTIFIER: UL-95
 :END:
 Dropped by the [[UL-6][record keeper]], with every [[UL-1][record]] it [[?ul-56][proposes]].
 
@@ -43,6 +48,7 @@ Dropped by the [[UL-6][record keeper]], with every [[UL-1][record]] it [[?ul-56]
 :SUPERSEDES: UL-85
 :BELONGS_TO: BC-2
 :USES: UL-1; UL-51
+:IDENTIFIER: UL-96
 :END:
 [[UL-51][Withdrawn]], and replaced by one or more other [[UL-1][records]].
 
@@ -52,6 +58,7 @@ Dropped by the [[UL-6][record keeper]], with every [[UL-1][record]] it [[?ul-56]
 :SUPERSEDES: UL-86
 :BELONGS_TO: BC-2
 :USES: UL-51
+:IDENTIFIER: UL-97
 :END:
 [[UL-51][Withdrawn]], and replaced by nothing.
 
@@ -61,6 +68,7 @@ Dropped by the [[UL-6][record keeper]], with every [[UL-1][record]] it [[?ul-56]
 :SUPERSEDES: UL-87
 :BELONGS_TO: BC-2
 :USES: UL-6
+:IDENTIFIER: UL-98
 :END:
 Submitted for the [[UL-6][record keeper's]] agreement, and dropped without it.
 
