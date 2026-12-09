@@ -1,11 +1,13 @@
 #+TITLE: recs-db's exit statuses and streams are held in one I/O record, which the replies to a revision and to the open proposals cite
 #+SOURCE_RECORD: ?io-status
+#+PROPOSAL: TRF-140
 
 * ?io-status Exit statuses and streams of recs-db
 :PROPERTIES:
 :KIND: IO
 :CITES: ADR-103 §Decision
 :USES: UL-1; UL-73
+:IDENTIFIER: IO-85
 :END:
 Each recs-db command ends with the exit status of its outcome, one of four, and writes its answer to standard output, a refusal and a [[UL-1][record]] not held included; only a call made wrongly and a service it cannot reach, or that fails, are written to standard error.
 
@@ -54,6 +56,7 @@ Nothing answers at that address; that the service cannot be reached is on standa
 :SUPERSEDES: UI-35
 :CITES: IO-78; ?io-status
 :USES: UL-1; UL-62; UL-66; UL-71; UL-73; UL-98
+:IDENTIFIER: UI-53
 :END:
 recs-db replies to a revision the service has made with the [[UL-73][proposal's]] [[UL-66][record name]] and the [[UL-71][version]] the revision was made at, then, where the revision [[UL-98][abandoned]] [[UL-1][records]], the record name of each record it abandoned, one to a line, under 'Abandoned:'. Say '[record name of the proposal] revised at [version]', and, where it abandoned records, 'Abandoned:' and, for each, '  [record name of the record]'.
 
@@ -80,6 +83,7 @@ Example, a revision that added a record, its file left as it was:
 :SUPERSEDES: UI-36
 :CITES: ?io-status
 :USES: UL-1; UL-15; UL-62; UL-66; UL-73; UL-79; UL-92; UL-97
+:IDENTIFIER: UI-54
 :END:
 recs-db lists the open [[UL-73][proposals]], one to a line, in the order of their [[UL-62][identifiers]]: the proposal's [[UL-66][record name]], the record name of its [[UL-79][source record]], and how many [[UL-1][records]] it [[UL-92][proposes]] and [[UL-97][retires]]. Say '[record name of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'. Where no proposal is open, it says so. Say 'No open proposals.'
 
