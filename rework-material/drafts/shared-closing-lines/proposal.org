@@ -1,11 +1,13 @@
 #+TITLE: The lines that end a refusal of the record keeper's change are held once, and the three replies that end so cite them
 #+SOURCE_RECORD: ?ui-end
+#+PROPOSAL: TRF-139
 
 * ?ui-end The end of a reply that refuses a change
 :PROPERTIES:
 :KIND: UI
 :CITES: SG-2
 :USES: UL-1; UL-6; UL-73; UL-80; UL-94; UL-95
+:IDENTIFIER: UI-49
 :END:
 A reply that refuses a change of the [[UL-6][record keeper's]] ends by saying what became of the [[UL-1][records]] or of the change, then, where it gives it, the step the work goes back to, by its [[UL-80][citation]]. A reply that ends so cites this record, with the key of each line it gives.
 
@@ -35,6 +37,7 @@ Example, the step alone:
 :SUPERSEDES: UI-39
 :CITES: SG-2; ?ui-end
 :USES: UL-1; UL-6; UL-50; UL-52; UL-66; UL-71; UL-80; UL-97
+:IDENTIFIER: UI-50
 :END:
 The reply names the [[UL-1][record]] that no longer [[UL-52][stands]], by its [[UL-66][record name]], and the change that took it out of standing, by its [[UL-71][version]], with the record name of each [[UL-50][successor]] that change wrote in its place, or the word [[UL-97][retired]]. It makes plain that the cause is that other change, and what became of the [[UL-6][record keeper's]] own. Say '[record name] was superseded by [record name of each successor] in the change of [version].' or, for a retired record, '[record name] was retired in the change of [version].' It then ends as [[?ui-end]] gives at 1, 3 and 5.
 
@@ -52,6 +55,7 @@ Example, where the change makes a proposal:
 :SUPERSEDES: UI-40
 :CITES: SG-2; ?ui-end
 :USES: UL-1; UL-71; UL-73; UL-80; UL-94; UL-95
+:IDENTIFIER: UI-51
 :END:
 The reply names the [[UL-73][proposal]] by its name, says whether it is [[UL-94][accepted]] or [[UL-95][abandoned]], and names the change that made it so, by its [[UL-71][version]], then says what became of the [[UL-1][records]], as [[?ui-end]] gives at 4. Say '[name of the proposal] was [accepted | abandoned] in the change of [version].'
 
@@ -68,6 +72,7 @@ Example:
 :SUPERSEDES: UI-45
 :CITES: SG-2; SG-8; ?ui-end
 :USES: UL-1; UL-63; UL-64; UL-66; UL-76; UL-80; UL-92
+:IDENTIFIER: UI-52
 :END:
 The reply gives, for each rule that refused, the rule by the [[UL-66][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-1][record]] by its record name and each [[UL-63][section]] by its [[UL-80][citation]]. It names a record the refused change [[UL-92][proposes]] under a [[UL-76][handle]] by its handle and its [[UL-64][title]], and a section of it as [[SG-8]] gives. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
 
