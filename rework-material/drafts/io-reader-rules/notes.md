@@ -235,8 +235,11 @@ The reader sentences, record by record:
     none says the service refuses whatever breaks them. The DD list moves
     with the sentence, so ?io-80 drops its CITES edges to DD-37 and DD-41 and
     its USES edge to UL-77 Invariant.
-  - "keeps source with the proposal, a handle as the identifier it draws for
-    it" is placed only in part; see the open questions.
+  - "The service reads the members in any order, and keeps source with the
+    proposal, a handle as the identifier it draws for it." stays in ?io-80
+    word for word, in its place, by the record keeper's ruling. It carried no
+    edges of its own. Its first clause is the one `?br-case` also holds for
+    the service.
 - **IO-81**:
   - "recs-db:", "sends the text as it holds each edge" is held by
     `?br-as-held`. "The service replaces a handle in it with the identifier
@@ -353,14 +356,10 @@ needed 11, held 11, missing 0, extra 0.
 
 ## Open questions and what could not be placed
 
-1. IO-80's "keeps source with the proposal, a handle as the identifier it
-   draws for it" is placed only in part, and dropped from ?io-80.
-   - `DD-43: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves`
-     holds that a proposal has its source record.
-   - ADR-108 §Consequences holds that the service replaces each handle "in
-     the records' text and edges" with the number it draws.
-   - No record says the source record is kept as the identifier drawn for
-     its handle. Does it need a rule, or does ADR-108's successor take it?
+1. Ruled: IO-80's sentence "The service reads the members in any order, and
+   keeps source with the proposal, a handle as the identifier it draws for
+   it." stays in ?io-80 word for word. `?br-case` also says the service reads
+   the members in any order, so that clause is now held in two places.
 2. The service's reading in IO-81 ("The service:", and the handle
    replacement in "recs-db:") is held by ADR-108 §Consequences,
    ADR-114 §Decision, §Consequences and ADR-134 §Decision. No standing

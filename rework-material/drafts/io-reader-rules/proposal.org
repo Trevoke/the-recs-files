@@ -1009,6 +1009,8 @@ Each member of a record:
 
 recs-db writes the records, retirements and moves in the order the proposal file holds them, and no member that is not listed here. Where it sends a retirement alone, from its retire command, source is the identifier of the record it retires.
 
+The service reads the members in any order, and keeps source with the proposal, a handle as the identifier it draws for it.
+
 Example, the proposal of [[?io-79]]'s example, as recs-db sends it:
 
     {"op": "propose", "title": "Define a quote", "source": "?quote",
