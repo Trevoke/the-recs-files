@@ -1,11 +1,13 @@
 #+TITLE: Split SG-1 and SG-3 into five style guide records, with the terms Question card, Candidate mark and Quote
 #+SOURCE_RECORD: ?sg-question-card
+#+PROPOSAL: TRF-131
 
 * ?question-card Question card
 :PROPERTIES:
 :KIND: UL
 :BELONGS_TO: BC-2
 :USES: UL-74; UL-6
+:IDENTIFIER: UL-89
 :END:
 The example the [[UL-74][agent]] brings the [[UL-6][record keeper]] with a question, which plays out one named case of a rule in Given, When and Then.
 
@@ -14,6 +16,7 @@ The example the [[UL-74][agent]] brings the [[UL-6][record keeper]] with a quest
 :KIND: UL
 :BELONGS_TO: BC-2
 :USES: UL-64; UL-6
+:IDENTIFIER: UL-90
 :END:
 The mark "(candidate)", written after a rule, a [[UL-64][title]] or a word the [[UL-6][record keeper]] has not yet agreed to.
 
@@ -22,6 +25,7 @@ The mark "(candidate)", written after a rule, a [[UL-64][title]] or a word the [
 :KIND: UL
 :BELONGS_TO: BC-2
 :USES: UL-1; UL-75
+:IDENTIFIER: UL-91
 :END:
 A [[UL-1][record's]] own words, or a [[UL-75][retirement's]] reason, given exactly as written.
 
@@ -31,6 +35,7 @@ A [[UL-1][record's]] own words, or a [[UL-75][retirement's]] reason, given exact
 :SUPERSEDES: SG-1
 :CITES: ?sg-candidate-mark
 :USES: UL-6; ?question-card; UL-1; ?candidate-mark
+:IDENTIFIER: SG-4
 :END:
 Present the example the [[UL-6][record keeper]] decides from as one [[?question-card][question card]], which plays out one named case of the rule, in this order:
 - its name: a phrase that starts "The one where" and says what sets its case apart, in words understood without the rest of the card, and never its outcome;
@@ -98,6 +103,7 @@ The first gives its outcome in its name; the second is not understood without th
 :PROPERTIES:
 :KIND: SG
 :USES: UL-74; UL-1; UL-64; ?candidate-mark
+:IDENTIFIER: SG-5
 :END:
 Mark a rule the [[UL-74][agent]] gives in its own words where no [[UL-1][record]] holds it, and a [[UL-64][title]] or a word not yet agreed, by the [[?candidate-mark][candidate mark]], "(candidate)", after it.
 
@@ -120,6 +126,7 @@ The first gives a rule no record holds with no mark; the second puts the mark be
 :SUPERSEDES: SG-3
 :CITES: ?sg-quote; ?sg-proposed-section; SG-2
 :USES: UL-6; UL-1; UL-63; UL-65; UL-62; UL-80; ?quote; UL-64; UL-73; UL-56
+:IDENTIFIER: SG-6
 :END:
 In a reply to the [[UL-6][record keeper]], cite a [[UL-1][record]] and each of its [[UL-63][sections]] the first time the reply [[UL-65][refers]] to them, and never refer to them again by the [[UL-62][identifier]] alone:
 - the first time the reply refers to a record, other than in the words the record keeper used for it, give its [[UL-80][citation]];
@@ -161,6 +168,7 @@ Not recommended:
 :PROPERTIES:
 :KIND: SG
 :USES: UL-6; ?quote; UL-1; UL-75
+:IDENTIFIER: SG-7
 :END:
 In a reply to the [[UL-6][record keeper]], give a [[?quote][quote]], a [[UL-1][record's]] own words or a [[UL-75][retirement's]] reason, exactly as the record or the retirement holds them, set in a code block, under the line that refers to what it quotes.
 
@@ -187,6 +195,7 @@ Not recommended:
 :KIND: SG
 :CITES: SG-2
 :USES: UL-6; UL-63; UL-1; UL-73; UL-56; UL-76; UL-64; UL-80; UL-62
+:IDENTIFIER: SG-8
 :END:
 In a reply to the [[UL-6][record keeper]], refer to a [[UL-63][section]] of a [[UL-1][record]] a [[UL-73][proposal]] [[UL-56][proposes]] by the record's [[UL-76][handle]], the section and the record's [[UL-64][title]], written as [[SG-2]] gives a [[UL-80][citation]], with the handle in place of the [[UL-62][identifier]].
 
@@ -205,6 +214,7 @@ Not recommended:
 :SUPERSEDES: UI-41
 :CITES: SG-2; ?sg-proposed-section
 :USES: UL-1; UL-56; UL-63; UL-64; UL-66; UL-73; UL-76; UL-80
+:IDENTIFIER: UI-45
 :END:
 The reply gives, for each rule that refused, the rule by the [[UL-66][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-1][record]] by its record name and each [[UL-63][section]] by its [[UL-80][citation]]. It names a record the refused change [[UL-56][proposes]] under a [[UL-76][handle]] by its handle and its [[UL-64][title]], and a section of it as [[?sg-proposed-section]] gives. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
 
@@ -232,6 +242,7 @@ Example, for a proposal being made, a finding that names a record of the proposa
 :SUPERSEDES: UI-42
 :CITES: ?sg-quote; SG-2
 :USES: UL-1; UL-50; UL-52; UL-66; UL-68; UL-73; UL-78; UL-80; UL-85; UL-86; ?quote
+:IDENTIFIER: UI-46
 :END:
 The reply names the [[UL-1][record]] that holds the [[UL-68][invalidated sentence]], by the [[UL-80][citation]] of its record, and [[?quote][quotes]] the sentence as [[?sg-quote]] gives. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'
 
@@ -265,6 +276,7 @@ Example, where the proposal holds no move for an edge:
 :SUPERSEDES: UI-43
 :CITES: ?sg-quote; IO-73; ?sg-candidate-mark; SG-2
 :USES: UL-1; UL-6; UL-50; UL-56; UL-63; UL-64; UL-66; UL-68; UL-73; UL-74; UL-75; UL-78; UL-80; UL-86; ?quote; ?candidate-mark
+:IDENTIFIER: UI-47
 :END:
 When the [[UL-73][proposal]] is shown, the reply:
 - opens by saying what the change [[UL-56][proposes]] and [[UL-86][retires]]. Say 'This change proposes [number of records].' Where it also retires [[UL-1][records]], say 'This change proposes [number of records] and retires [number of records].', and where it only retires them, 'This change retires [number of records].'
@@ -375,6 +387,7 @@ Example, shown again after a revision added a successor:
 :SUPERSEDES: UI-44
 :CITES: ?sg-reference; ?sg-candidate-mark; ?sg-question-card; SG-2
 :USES: UL-1; UL-6; UL-15; UL-63; UL-74; UL-80; ?candidate-mark; ?question-card
+:IDENTIFIER: UI-48
 :END:
 When the [[UL-74][agent]] brings the [[UL-6][record keeper]] a question, the reply:
 - opens with what in the vision the situation bears on, quoted. Say 'The vision: [the element of the vision].'
