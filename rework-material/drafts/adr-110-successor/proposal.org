@@ -1,0 +1,110 @@
+#+TITLE: The decision to move an edge in place holds its one choice, and a business rule says which edges move
+#+SOURCE_RECORD: ?adr-110
+
+* ?adr-110 Move an edge to a superseded record's successor, in place
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-110
+:CITES: ADR-113 §Decision from Context; ADR-114 §Decision from Context
+:USES: UL-1 from Context; UL-15 from Context; UL-50 from Context; UL-52 from Context; UL-60 from Context; UL-71 from Context; UL-78 from Context; UL-80 from Context; UL-85 from Context; UL-1 from Decision; UL-50 from Decision; UL-69 from Decision; UL-71 from Decision; UL-73 from Decision; UL-78 from Decision; UL-80 from Decision; UL-85 from Decision; UL-1 from Consequences; UL-50 from Consequences; UL-52 from Consequences; UL-71 from Consequences; UL-78 from Consequences
+:END:
+** Context
+Every change to what an [[UL-60][accepted]] [[UL-1][record]] says [[UL-85][supersedes]] it, as [[ADR-113 §Decision]] gives. A record with an
+[[UL-78][edge]] to a superseded record took a [[UL-50][successor]] of its own, if only to point
+that edge at the record that replaced it: one changed sentence of one
+decision superseded 29 records, 28 of them only for an edge. A record rests
+on what the records it [[UL-80][cites]], uses, calls or imports say, and a [[UL-15][term]] on the
+bounded context it belongs to; each citation in a record's text is
+one of its edges, written where the text cites it, as [[ADR-114 §Decision]] gives. The records are read as they [[UL-52][stand]] far more often
+than as they stood at an earlier [[UL-71][version]].
+
+An edge could keep naming the record it was written to, the record that
+holds it taking a successor; it could name the record and every successor
+after it, and find the one that stands each time it is read; or it could be
+moved, in place, to the successor.
+** Decision
+We will move, in place, an [[UL-78][edge]] that names a [[UL-1][record]] a [[UL-73][proposal]] [[UL-85][supersedes]]
+to that record's [[UL-50][successor]], and rewrite the text of the record that holds
+the edge where it [[UL-80][cites]] it, at the [[UL-71][version]] that [[UL-69][accepts]] the proposal.
+** Consequences
+An [[UL-78][edge]] names what stands, and a read of the [[UL-52][standing records]] follows it
+with no calculation; a read as of an earlier [[UL-71][version]] looks up each move of
+an edge made after it, and only such a read pays for it. A [[UL-1][record's]] text
+names what its edges name, as of any version. A record whose edges only
+move takes no [[UL-50][successor]].
+
+* ?br-79 A proposal moves each edge of a standing record to a record it supersedes
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-79
+:CITES: ?adr-110 §Decision; ADR-107 §Decision; UI-45 from 2; UI-45 from 3; UI-45 from 5
+:USES: UL-1; UL-15; UL-50; UL-51; UL-52; UL-56; UL-60; UL-69; UL-73; UL-78; UL-80; UL-85
+:END:
+Rule: Leaving out the [[UL-78][edges]] of each [[UL-1][record]] the [[UL-73][proposal]] [[UL-85][supersedes]], a proposal is [[UL-69][accepted]] only while it holds a move of each edge of a [[UL-52][standing record]] to a record it supersedes: each edge by which the record [[UL-80][cites]], uses, calls or imports it, and each edge from a [[UL-15][term]] to it as the term's bounded context, each moved as [[?adr-110 §Decision]] gives. A supersede edge, a proposal's edges, as [[ADR-107 §Decision]] gives them, and the edges of a [[UL-51][withdrawn]] record or of a record of an open proposal are never moved.
+
+1. The one where the move is held
+Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and moves that edge to step 5 of its [[UL-50][successor]]
+When Ola agrees to her proposal
+Then step 2 of "Return a book" cites step 5 of the successor
+
+2. The one where the move is missing
+Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and holds no move of that edge
+When Ola agrees to her proposal
+Then the system refuses to accept it, naming "Return a book", the edge at its step 2, and "Renew a loan", as [[UI-45]] gives
+
+3. The one where Mara's use case is [[UL-60][accepted]] after Ola [[UL-56][proposed]]
+Given Ola's proposal supersedes "Renew a loan", and moves each edge of a standing record to it
+  And Mara's use case "Pay a fine", whose step 3 cites "Renew a loan", has since been accepted
+When Ola agrees to her proposal
+Then the system refuses to accept it, naming "Pay a fine", the edge at its step 3, and "Renew a loan", as [[UI-45]] gives
+
+4. The one where the record takes a successor in the proposal
+Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes both, and holds no move of that edge
+When Ola agrees to her proposal
+Then "Return a book" and "Renew a loan" are superseded
+
+5. The one where the move of a term's edge to its bounded context is missing
+Given the term "Loan" belongs to the bounded context "Lending"
+  And Ola's proposal supersedes "Lending", and holds no move of that edge
+When Ola agrees to her proposal
+Then the system refuses to accept it, naming "Loan", the edge to its bounded context, and "Lending", as [[UI-45]] gives
+
+6. The one where a [[UL-51][withdrawn]] use case cites the superseded record
+Given step 2 of the withdrawn use case "Lend a reference book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and moves each edge of a standing record to it
+When Ola agrees to her proposal
+Then Ola's proposal is accepted, and step 2 of "Lend a reference book" still cites step 4 of "Renew a loan"
+
+7. The one where a use case of Mara's open proposal cites the superseded record
+Given step 3 of the use case "Pay a fine", in Mara's open proposal, cites "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and moves each edge of a standing record to it
+When Ola agrees to her proposal
+Then Ola's proposal is accepted, and step 3 of "Pay a fine" still cites "Renew a loan"
+
+8. The one where the successor's supersede edge stays
+Given Ola's proposal supersedes "Renew a loan" with a successor, and moves each edge of a standing record to it
+When Ola agrees to her proposal
+Then the successor's supersede edge still names "Renew a loan"
+
+* Move ADR-96 Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+:PROPERTIES:
+:CITES: ADR-110 §Decision from Context to ?adr-110 §Decision
+:END:
+
+* Move DD-42 A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+:PROPERTIES:
+:CITES: ADR-110 §Decision to ?adr-110 §Decision
+:END:
+
+* Move IO-81 An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+:PROPERTIES:
+:CITES: ADR-110 §Decision to ?adr-110 §Decision
+:END:
+
+* Move UC-109 Agree to a proposal
+:PROPERTIES:
+:CITES: BR-79 from 5b1 to ?br-79
+:END:
