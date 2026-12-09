@@ -318,6 +318,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 
 * Open
 - Rulings on the four successors (record keeper, 2026-12-09): one proposal for the four is fine. Terms exist for unambiguity: a definition may explain a category as "a kind of record" (UL-49 stands), but a record never says "a kind" where it means a category. DD-36 drops the prefixes f, uw and msg now, with whatever that change reaches (DD-40's refusal of a feature or a user workflow, IO-83's refusal of KIND F or UW).
+- Ruled (record keeper, 2026-12-09), option (a): no record speaks of the old categories (F, UW, MSG); the store keeps the superseded feature and user workflow records as history, and the reification shows them as it finds them. ADR-124 and the old records stand as history: the migration's sentences are not invalidated by its being done.
 - The order of the remaining work (record keeper, 2026-12-09): first the records about records (forms, titles, the gap successors and the small open items), then the older record-shape work (placement tests, Gherkin and examples, status terms, the Term rename, kickstart, tracing to the vision, bounded contexts for reification, planning by tasks, uncovered situations); only then the reification: the skills, AGENTS.md, the evals, the service and recs-db. Every F and UW record is converted: none stands or is proposed (checked 2026-12-09).
 
 ** The vision
