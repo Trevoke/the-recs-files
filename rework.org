@@ -459,6 +459,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (21) BC-2 drops "carries a changed word into every place that uses it": TRF-127 retired the sweep.
   - (22) BC-4 does not wait for the bounded contexts for reification: "working software" is reworded now, as Record reification covers every modality.
   - On the bounded-contexts draft (record keeper, 2026-12-09, agreeing with the foreman's recommendations): BC-2 and BC-4 name whom they serve in BC-1's words, "the people who decide what a project holds true", not "the record keeper" (BC-1 unchanged); BC-4 says "what they have agreed to", not "what they have written down"; "a system" replaces "working software".
+  - Done: TRF-143 (draft agreed 2026-12-09): BC-5 Record management and BC-6 Record reification succeed BC-2 and BC-4; 32 belongs-to edges moved. Draft: =rework-material/drafts/bounded-contexts/=.
 - Performance (record keeper, 2026-12-09):
   - (24) Cockburn is the source for the shape and the title of a performance record; the rest waits for the first performance record.
 - Use cases (record keeper, 2026-12-09):

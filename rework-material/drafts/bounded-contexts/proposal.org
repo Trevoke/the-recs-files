@@ -1,10 +1,12 @@
 #+TITLE: Record management and Record reification name whom they serve, without the sweep or working software
 #+SOURCE_RECORD: ?bc-2
+#+PROPOSAL: TRF-143
 
 * ?bc-2 Record management
 :PROPERTIES:
 :KIND: BC
 :SUPERSEDES: BC-2
+:IDENTIFIER: BC-5
 :END:
 Gives the people who decide what a project holds true what they have decided, defined and required, written down and kept current.
 
@@ -12,6 +14,7 @@ Gives the people who decide what a project holds true what they have decided, de
 :PROPERTIES:
 :KIND: BC
 :SUPERSEDES: BC-4
+:IDENTIFIER: BC-6
 :END:
 Gives the people who decide what a project holds true a system that does what they have agreed to, from their first ideas on, and checks that it does.
 
