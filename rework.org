@@ -439,11 +439,14 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - What the version records about each move restates ADR-96: the successor drops it, or cites it at most.
   - The two rules in its consequences that BR-79 and BR-80 hold are dropped, or replaced by citations: the consequences may say what follows from the choice and that these consequences are now rules, citing them.
   - The successor's title is short (BR-90).
+  - Done: TRF-135 (draft agreed 2026-12-09): ADR-134 Move an edge to a superseded record's successor, in place, succeeds ADR-110 and holds its one choice; BR-92 succeeds BR-79 and says which edges move and which never move, citing ADR-134 §Decision. BR-66 gives an architectural decision no edge to a business rule, so the consequences drop the rules BR-79, BR-80 and BR-70 §4 hold, without citing them. Draft: =rework-material/drafts/adr-110-successor/=.
+  - [ ] Open from TRF-135: BR-92 says some edges are never moved, but no record says whether a proposal holding a move of such an edge is refused (DD-42 v2 refuses only a moved supersede edge).
 - [ ] Still the record keeper's alone: the exit status per outcome (1); the wording of the shared words (3); the words of the I/O opening lines (9); the status terms' form and words (17); the name suffix and purpose length of a bounded context (23); whether ADR-9 still stands (33).
 
 * Improvements
 - [ ] Possible improvement: the record keeper's way of working is one decision to a proposal (record keeper, 2026-12-09); the system does not enforce it, and need not. A proposal of several unrelated fixes is fine where the record keeper agrees to it.
 - [ ] UC-115 §7's text cites [[ADR-90 §Decision]] while its edge names ADR-122 §Decision: a move did not rewrite the text in place (ADR-110). The only such record among the 150 standing (scan 2026-12-09); fix the record through a successor, and find why the move left the text.
+- [ ] IO-81's text cites [[ADR-110]] with no section while its edge names ADR-110 §Decision; TRF-135 moved that edge to ADR-134 §Decision and carried the mismatch over. Same cause as the UC-115 item (found 2026-12-09).
 - [ ] ADR-121 names "the one recs-kickstart carries, this repository's, and an adopting project's own facts"; a decision about reification holds for any project, so a successor says any project's AGENTS.md (found 2026-12-08).
 - [ ] Spelling alike beyond letter-by-letter lowercasing ("Straße" and "STRASSE"; non-Roman scripts): deferred, with vector embeddings and recognition of similarity. Uppercasing both sides is the usual comparison (record keeper, 2026-12-08).
 - [ ] Bounded contexts for reification: one for reification in general, and one for each specific reification (code, agentic skill, documentation) (record keeper, 2026-12-08).

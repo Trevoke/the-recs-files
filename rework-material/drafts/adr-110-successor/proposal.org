@@ -1,5 +1,6 @@
 #+TITLE: The decision to move an edge in place holds its one choice, and a business rule says which edges move
 #+SOURCE_RECORD: ?adr-110
+#+PROPOSAL: TRF-135
 
 * ?adr-110 Move an edge to a superseded record's successor, in place
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: ADR-110
 :CITES: ADR-113 §Decision from Context; ADR-114 §Decision from Context
 :USES: UL-1 from Context; UL-15 from Context; UL-50 from Context; UL-52 from Context; UL-60 from Context; UL-71 from Context; UL-78 from Context; UL-80 from Context; UL-85 from Context; UL-1 from Decision; UL-50 from Decision; UL-69 from Decision; UL-71 from Decision; UL-73 from Decision; UL-78 from Decision; UL-80 from Decision; UL-85 from Decision; UL-1 from Consequences; UL-50 from Consequences; UL-52 from Consequences; UL-71 from Consequences; UL-78 from Consequences
+:IDENTIFIER: ADR-134
 :END:
 ** Context
 Every change to what an [[UL-60][accepted]] [[UL-1][record]] says [[UL-85][supersedes]] it, as [[ADR-113 §Decision]] gives. A record with an
@@ -39,6 +41,7 @@ move takes no [[UL-50][successor]].
 :SUPERSEDES: BR-79
 :CITES: ?adr-110 §Decision; ADR-107 §Decision; UI-45 from 2; UI-45 from 3; UI-45 from 5
 :USES: UL-1; UL-15; UL-50; UL-51; UL-52; UL-56; UL-60; UL-69; UL-73; UL-78; UL-80; UL-85
+:IDENTIFIER: BR-92
 :END:
 Rule: Leaving out the [[UL-78][edges]] of each [[UL-1][record]] the [[UL-73][proposal]] [[UL-85][supersedes]], a proposal is [[UL-69][accepted]] only while it holds a move of each edge of a [[UL-52][standing record]] to a record it supersedes: each edge by which the record [[UL-80][cites]], uses, calls or imports it, and each edge from a [[UL-15][term]] to it as the term's bounded context, each moved as [[?adr-110 §Decision]] gives. A supersede edge, a proposal's edges, as [[ADR-107 §Decision]] gives them, and the edges of a [[UL-51][withdrawn]] record or of a record of an open proposal are never moved.
 
