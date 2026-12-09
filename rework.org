@@ -387,6 +387,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 - [ ] After the items above: the situations no use case covers (a bug found outside a plan; merging and pushing after the record keeper agrees to the reification) (record keeper, 2026-12-08).
 
 * Improvements
+- [ ] UC-115 §7's text cites [[ADR-90 §Decision]] while its edge names ADR-122 §Decision: a move did not rewrite the text in place (ADR-110). The only such record among the 150 standing (scan 2026-12-09); fix the record through a successor, and find why the move left the text.
 - [ ] ADR-121 names "the one recs-kickstart carries, this repository's, and an adopting project's own facts"; a decision about reification holds for any project, so a successor says any project's AGENTS.md (found 2026-12-08).
 - [ ] Spelling alike beyond letter-by-letter lowercasing ("Straße" and "STRASSE"; non-Roman scripts): deferred, with vector embeddings and recognition of similarity. Uppercasing both sides is the usual comparison (record keeper, 2026-12-08).
 - [ ] Bounded contexts for reification: one for reification in general, and one for each specific reification (code, agentic skill, documentation) (record keeper, 2026-12-08).
