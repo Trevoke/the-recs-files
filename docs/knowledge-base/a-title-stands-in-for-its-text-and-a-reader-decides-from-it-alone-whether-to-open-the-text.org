@@ -1,0 +1,466 @@
+#+TITLE: A title stands in for its text, and a reader decides from it alone whether to open the text
+#+STARTUP: overview
+
+*What it establishes.* Guidance on web writing, on documentation and on
+requirements agrees on what a title is for. A reader meets the title away
+from its text: in a list, a search result, a table of contents, a heading
+on a screen. From the title alone the reader estimates whether the text
+holds what they need and whether it is worth the time to open; information
+foraging theory names that estimate "information scent". So the sources
+ask a title to make sense on its own, to be specific rather than general,
+to put the words that carry its meaning first, to be short (GOV.UK sets 65
+characters; Nielsen Norman Group puts a page title at 40 to 60), and to be
+unique among its neighbours. A title promises; a text that does not keep
+the promise costs the reader's trust. Requirements and decision sources add
+a second use: the name is how the item is found and referred to later
+(MADR: "so that it can be identified and searched for easily"; IEEE 830: "a
+unique name or reference number"). Those sources keep the name apart from a
+fixed identifier: the identifier never changes, and the name describes.
+The sources part on one point: Nielsen Norman Group asks a headline to give
+a fact the reader learns from it, while the documentation guides ask a
+title to name the task or topic the text covers.
+
+*On the sources.* A web retrieval of 2026-12-09. Every page was fetched
+with =curl= and converted with =pandoc= or =pdftotext=; each quote below
+was checked against that text. Nielsen Norman Group pages are ©
+Nielsen Norman Group; GOV.UK content is under the Open Government Licence
+v3.0; Google's developer pages are CC BY 4.0; W3C's Understanding documents
+are under the W3C Document License; Microsoft's pages are © Microsoft; the
+Diátaxis pages are © Daniele Procida. All are excerpted. Not fetched:
+Pirolli and Card's 1999 paper "Information Foraging" (/Psychological
+Review/ 106(4)) is offered only through ResearchGate, which this retrieval
+did not reach; the first chapter of Pirolli's 2007 book, an uncorrected
+proof on the author's site, stands in for it. Nielsen's 1998 article
+"Microcontent: How to Write Headlines, Page Titles, and Subject Lines" was
+not fetched: its address now serves the 2017 article by Loranger and
+Nielsen quoted below. A list item of a page is shown with a leading dash.
+The analysis under each item is this entry's.
+
+* Information foraging: the reader estimates a text's worth from what stands for it
+
+Raluca Budiu, "Information Scent: How Users Decide Where to Go Next",
+Nielsen Norman Group, 2 February 2020:
+
+#+begin_quote
+In simple terms, it says that, if people have a question, they will decide which webpage to go to based on their estimate of (1) how likely it is that the page will provide an answer to their question, and (2) how long it’s going to take to get the answer if they go to that page.
+#+end_quote
+
+#+begin_quote
+Definition: The information scent of a source of information (such as a webpage) relative to an information need represents the user’s imperfect estimate of the value that the source will deliver to the user, derived from a representation of the source.
+#+end_quote
+
+#+begin_quote
+Information scent is a relative concept — meaning that the same source of information may have different information scents for different information needs.
+#+end_quote
+
+and of the label that stands for a page:
+
+#+begin_quote
+Perhaps the most important component of the information scent, the link label is supposed to be a succinct yet accurate description of what the page is about.
+#+end_quote
+
+#+begin_quote
+Even if the link label is precise and accurately describes the webpage it points to, it may still miss the mark and have low information scent if it contains words that are not easily understood by the target audience.
+#+end_quote
+
+Peter Pirolli, /Information Foraging Theory: Adaptive Interaction with
+Information/ (Oxford University Press, 2007), chapter 1, uncorrected proof:
+
+#+begin_quote
+The information scent module is a new addition to ACT that is used to compute the utility of actions based on an analysis of the relationship of content cues from the user interface to the user’s goals.
+#+end_quote
+
+- The reader judges two things from the words that stand for a text: how
+  likely the text answers their question, and what it costs to find out.
+- The estimate is made against the reader's need of the moment, so one
+  title serves some needs and not others.
+- Words the reader does not know weaken the estimate even when the title
+  is accurate.
+
+* A headline is often the only thing read, so it must work away from its text
+
+Hoa Loranger, "Headings Are Pick-Up Lines: 5 Tips for Writing Headlines
+That Convert", Nielsen Norman Group, 9 August 2015:
+
+#+begin_quote
+A headline is often the first piece of content people read. And often it is the ONLY thing people read.
+#+end_quote
+
+#+begin_quote
+1. Make sure the headline works out of context.
+#+end_quote
+
+#+begin_quote
+The headline contains low information scent—that is, few cues to suggest what the story is about.
+#+end_quote
+
+(said of the headline "New times call for new decisions"), and
+
+#+begin_quote
+Useful headings are specific. They provide facts or information that pique the readers’ interest. Avoid broad and generic headings.
+#+end_quote
+
+#+begin_quote
+The one place worth practicing being concise is in headlines. Spend time editing headlines to cut unnecessary words and tangled messages. Shorter headlines require less cognitive effort.
+#+end_quote
+
+Hoa Loranger and Jakob Nielsen, "Microcontent: A Few Small Words Have a
+Mega Impact on Business", Nielsen Norman Group, 29 January 2017:
+
+#+begin_quote
+Microcontent should be an ultrashort abstract of its associated content, written in plain language, with no puns, and no "cute" or "clever" wordings.
+#+end_quote
+
+#+begin_quote
+Users have been burned too often on the web, and won’t wait for a page to download unless they have clear expectations for what they will get.
+#+end_quote
+
+#+begin_quote
+Headline text has to stand on its own and make sense when the rest of the content is not available.
+#+end_quote
+
+and its worked example, a general headline against two specific ones:
+
+#+begin_quote
+This headline is too broad:
+Alternative Treatment for Post Traumatic Stress Disorder (PTSD)
+Contrast it with:
+Birds Heal Post Traumatic Stress Disorder (PTSD)
+Or
+Post Traumatic Stress Disorder (PTSD) Healed by Birds
+#+end_quote
+
+#+begin_quote
+The third one is even better because it sets the context first (the article is about PTSD, not about birds) and supports scannability.
+#+end_quote
+
+On page titles, the same article:
+
+#+begin_quote
+The 40–60 characters that make up the page title influence how well the content ranks in search results and whether  people click the links.
+#+end_quote
+
+#+begin_quote
+- Move the keywords to the front the of the title to catch people’s attention and to support scanning
+#+end_quote
+
+and on a title that promises more than its text gives:
+
+#+begin_quote
+You can fool people to click once, but you can’t fool them repeatedly, and people will leave (and not return) if they get disappointed by the destination content too often.
+#+end_quote
+
+- "An ultrashort abstract of its associated content": the title is a
+  summary, the shortest the text has.
+- The better headline is the one that states a fact ("Birds Heal …"), not
+  the one that names a topic ("Alternative Treatment for …").
+- The words that set the context go first, even at the cost of the passive
+  voice.
+- The double space in "whether  people" and the "the of the title" are in
+  the page.
+
+* The inverted pyramid: the main point first, in the title and in the text
+
+Amy Schade, "Inverted Pyramid: Writing for Comprehension", Nielsen Norman
+Group, 11 February 2018:
+
+#+begin_quote
+In journalism, the inverted pyramid refers to a story structure where the most important information (or what might even be considered the conclusion) is presented first.
+#+end_quote
+
+#+begin_quote
+Even those who have the time or inclination to read only a single paragraph, or even single sentence will still know what the story is about.
+#+end_quote
+
+#+begin_quote
+4.  Frontload all elements of content with important information. The main headline should be descriptive. The story should start with the main point. Each heading or subheading should be descriptive.
+#+end_quote
+
+- The title and the first sentence carry the main point; what follows
+  adds detail in falling order of importance.
+- A reader who stops early still knows what the text is about.
+
+* Government and accessibility guidance: a title is unique, short, and makes sense by itself
+
+GOV.UK, "Write clear titles", Writing to GOV.UK standards, Government
+Digital Service, OGL v3.0:
+
+#+begin_quote
+Titles must be unique and informative so that users know which page they are on.
+#+end_quote
+
+#+begin_quote
+Your title should be 65 characters or less (including spaces).
+#+end_quote
+
+#+begin_quote
+Your title should make sense:
+- by itself – for example ‘Regulations’ does not say much, but ‘Regulations for environmental waste’ does
+- in search results
+- in document collections
+#+end_quote
+
+#+begin_quote
+The title should provide full context so that users can easily see if they’ve found what they’re looking for. By being general about a topic, you leave the user asking ‘what is this about?’
+#+end_quote
+
+#+begin_quote
+Bad title example: Hazardous waste – new process
+Good title example: How to dispose of hazardous waste in your area
+#+end_quote
+
+#+begin_quote
+Do not include the name of the content type, such as ‘guidance’ or ‘consultation’. The content type appears automatically at the top of the page.
+#+end_quote
+
+#+begin_quote
+Use the active verb (‘Submit’) if you use the page to do something.
+#+end_quote
+
+#+begin_quote
+Use the present participle (‘Submitting’) if the page is guidance about doing something, but you complete the task elsewhere.
+#+end_quote
+
+W3C, "Understanding SC 2.4.2: Page Titled", WCAG 2.2, Intent:
+
+#+begin_quote
+The intent of this success criterion is to help users find content and orient themselves within it by ensuring that each web page has a descriptive title. Titles identify the current location without requiring users to read or interpret page content. When titles appear in site maps or lists of search results, users can more quickly identify the content they need.
+#+end_quote
+
+W3C, "Understanding SC 2.4.6: Headings and Labels", WCAG 2.2, Intent:
+
+#+begin_quote
+When headings are clear and descriptive, users can find the information they seek more easily, and they can understand the relationships between different parts of the content more easily.
+#+end_quote
+
+#+begin_quote
+Labels and headings do not need to be lengthy. A word, or even a single character, may suffice if it provides an appropriate cue to finding and navigating content.
+#+end_quote
+
+- GOV.UK states both uses in one place: the reader finds the page by its
+  title, and decides from the title whether it is the page they need.
+- The category of a page is shown apart from its title, so the title does
+  not repeat it ("Potato guidance" is GOV.UK's bad example).
+- The verb's form says what the page does: "Submit" where the reader acts
+  on the page, "Submitting" where the page only explains.
+- WCAG lets a heading be one word, where one word is enough to find the
+  content; length serves the cue, not the reverse.
+
+* Documentation guides: the title says exactly what the text shows
+
+Diátaxis, "How-to guides", section "Pay attention to naming":
+
+#+begin_quote
+Choose titles that say exactly what a how-to guide shows.
+
+- good: How to integrate application performance monitoring
+
+- bad: Integrating application performance monitoring (maybe the document is about how to decide whether you should, not about how to do it)
+
+- very bad: Application performance monitoring (maybe it’s about how - but maybe it’s about whether, or even just an explanation of what it is)
+#+end_quote
+
+Google, "Headings and titles", Google developer documentation style guide,
+last updated 2026-06-08, CC BY 4.0:
+
+#+begin_quote
+Use descriptive headings and titles because they help a reader navigate their browser and the page. It's easier to jump between pages and sections of a page if the headings and titles are unique.
+#+end_quote
+
+#+begin_quote
+Write document titles based on the primary purpose of the document.
+#+end_quote
+
+Microsoft, "Headings", Microsoft Writing Style Guide:
+
+#+begin_quote
+If readers don't read the headings, they probably won't read the text that follows, either.
+#+end_quote
+
+#+begin_quote
+Keep headings as short as possible, and put the most important idea at the beginning.
+#+end_quote
+
+#+begin_quote
+Focus on what matters to customers, and choose words they'd use themselves.
+#+end_quote
+
+- Diátaxis ranks three titles for one text by how many readings each
+  allows: the bare topic allows three, the gerund two, "How to …" one.
+- A title that fits several texts misleads the reader who wanted the
+  other one.
+
+* Requirements and decision sources: the name is how an item is found and referred to
+
+Olaf Zimmermann, "The Markdown ADR (MADR) Template Explained and
+Distilled", 22 November 2022 (updated 3 April 2026), on the title of an
+architectural decision:
+
+#+begin_quote
+Title. The title assigns a {name} to the AD so that it can be identified and searched for easily. Ideally, it should convey the essence of the problem solved and the solution chosen.
+#+end_quote
+
+IEEE Std 830-1998, /IEEE Recommended Practice for Software Requirements
+Specifications/, §4.3.8 "Traceable":
+
+#+begin_quote
+Forward traceability (i.e., to all documents spawned by the SRS). This depends upon each requirement in the SRS having a unique name or reference number.
+#+end_quote
+
+Scott W. Ambler, "Business Rules", Agile Modeling, on the name of a
+business rule:
+
+#+begin_quote
+- Name. The name should give you a good idea about the topic of the business rule.
+#+end_quote
+
+and on its identifier:
+
+#+begin_quote
+The unique identifier enables you to refer easily to business rules in other development artifacts, such as class models and use cases.
+#+end_quote
+
+Larry L. Constantine and Lucy A. D. Lockwood, "Structure and Style in Use
+Cases for User Interface Design", © 2000, p.16:
+
+#+begin_quote
+The Identifier is merely a sequence number or other unique and permanent identification code.
+#+end_quote
+
+Tom Gilb, Planguage concept glossary, from his ICEIS 2004 tutorial slides
+(p.7):
+
+#+begin_quote
+The ‘names’ function as ‘pointers’ to the concept, but names do not change or determine the concept itself.
+#+end_quote
+
+#+begin_quote
+The central, universal identification tag of a concept is its unique number, prefaced by an asterisk (*001 etc.).
+#+end_quote
+
+Each sentence is set on the slide across several lines, among the labels
+of a figure; this entry rejoins the lines of each.
+
+Heather Flanagan, RFC 7322, "RFC Style Guide", September 2014, §4.2:
+
+#+begin_quote
+Choosing a good title for an RFC can be a challenge.  A good title
+   should fairly represent the scope and purpose of the document without
+   being either too general or too specific and lengthy.
+#+end_quote
+
+Alistair Cockburn, /Writing Effective Use Cases/, pre-publication draft #3
+(2000), p.45 and p.30, on the list of use case names, the actor-goal list:
+
+#+begin_quote
+   The actor-goal names all the user goals that the system supports, showing the functional content
+of the system.
+#+end_quote
+
+#+begin_quote
+  The actor-goal list is the initial negotiating point between the user representative, the financial
+sponsor, and the development group.
+#+end_quote
+
+#+begin_quote
+1 Actors & Goals. List what actors and which of their goals the system will support. Review this
+  list, for accuracy and completeness. Prioritize and assign to teams and releases. You now have
+  the functional requirements to the first level of precision.
+#+end_quote
+
+- MADR gives the title the two jobs this entry names: to identify and to
+  be searched for; and asks it to carry the essence of the decision.
+- IEEE 830 and Ambler give the name a third job: other documents refer to
+  the item by it. Ambler and Constantine and Lockwood give that job to the
+  identifier, which never changes, and the describing job to the name.
+- Gilb says the same of a concept: its names point at it and may be many;
+  its number identifies it.
+- Cockburn's list of use case names is read on its own, before any use
+  case is written: the names alone are the functional requirements "to the
+  first level of precision", and people review, prioritise and plan from
+  them.
+
+* What the sources share
+
+- *A title is read away from its text.* In a list, in search results, in
+  a collection, in a table of contents (NN/g, GOV.UK, WCAG, Cockburn).
+- *The reader decides from it whether to open the text.* The estimate of
+  worth and cost is information scent (Budiu, Pirolli); GOV.UK: "so that
+  users can easily see if they've found what they're looking for".
+- *It makes sense by itself.* "Regulations" says little; "Regulations for
+  environmental waste" says enough (GOV.UK). It uses the reader's words
+  (Microsoft; Budiu on unknown words).
+- *It is specific, not general.* A title that could head several texts
+  fails (Diátaxis's "very bad"; NN/g's "too broad"; RFC 7322's "too
+  general").
+- *The words that carry its meaning come first.* NN/g, Microsoft, and the
+  inverted pyramid.
+- *It is short.* GOV.UK: 65 characters; NN/g: 40 to 60 for a page title;
+  WCAG: one word may be enough; RFC 7322: not "too specific and lengthy".
+- *It is unique among the titles beside it.* GOV.UK, Google, IEEE 830.
+- *It does not name its own category.* GOV.UK: the content type is shown
+  elsewhere.
+- *A name describes; an identifier stays.* Ambler, Constantine and
+  Lockwood, Gilb.
+- *A title promises what the text delivers.* NN/g on disappointed readers.
+
+Where they part:
+- *Fact or topic.* NN/g's better headline states what the text found
+  ("Birds Heal Post Traumatic Stress Disorder (PTSD)"); Diátaxis, Google
+  and GOV.UK name what the text helps the reader do ("How to dispose of
+  hazardous waste in your area"). MADR asks for both the problem and the
+  answer in one title.
+- *Articles.* NN/g drops "the" and "a" from page titles, and keeps them in
+  headlines within a page.
+
+* Sources
+
+- Raluca Budiu. "Information Scent: How Users Decide Where to Go Next",
+  Nielsen Norman Group, 2 February 2020.
+  https://www.nngroup.com/articles/information-scent/
+- Peter Pirolli. /Information Foraging Theory: Adaptive Interaction with
+  Information/, Oxford University Press, 2007; chapter 1, uncorrected
+  proof. https://www.peterpirolli.com/ewExternalFiles/31354_C01_UNCORRECTED_PROOF.pdf
+- Peter Pirolli and Stuart Card. "Information Foraging", /Psychological
+  Review/ 106(4), 1999. Not fetched.
+- Hoa Loranger. "Headings Are Pick-Up Lines: 5 Tips for Writing Headlines
+  That Convert", Nielsen Norman Group, 9 August 2015.
+  https://www.nngroup.com/articles/headings-pickup-lines/
+- Hoa Loranger and Jakob Nielsen. "Microcontent: A Few Small Words Have a
+  Mega Impact on Business", Nielsen Norman Group, 29 January 2017.
+  https://www.nngroup.com/articles/microcontent-how-to-write-headlines-page-titles-and-subject-lines/
+- Amy Schade. "Inverted Pyramid: Writing for Comprehension", Nielsen Norman
+  Group, 11 February 2018. https://www.nngroup.com/articles/inverted-pyramid/
+- Government Digital Service. "Write clear titles", Writing to GOV.UK
+  standards, OGL v3.0.
+  https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-titles/
+  (the older address, =www.gov.uk/guidance/content-design/writing-for-gov-uk=,
+  now redirects to this guidance)
+- W3C. "Understanding SC 2.4.2: Page Titled", WCAG 2.2.
+  https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html
+- W3C. "Understanding SC 2.4.6: Headings and Labels", WCAG 2.2.
+  https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html
+- Daniele Procida. "How-to guides", Diátaxis. https://diataxis.fr/how-to-guides/
+- Google. "Headings and titles", Google developer documentation style
+  guide, last updated 2026-06-08, CC BY 4.0.
+  https://developers.google.com/style/headings
+- Microsoft. "Headings", Microsoft Writing Style Guide.
+  https://learn.microsoft.com/en-us/style-guide/scannable-content/headings
+- Olaf Zimmermann. "The Markdown ADR (MADR) Template Explained and
+  Distilled", 22 November 2022, updated 3 April 2026.
+  https://ozimmer.ch/practices/2022/11/22/MADRTemplatePrimer.html
+- IEEE Std 830-1998, /IEEE Recommended Practice for Software Requirements
+  Specifications/. Copy read:
+  http://www.math.uaa.alaska.edu/~afkjm/cs401/IEEE830.pdf
+- Scott W. Ambler. "Business Rules", Agile Modeling.
+  https://agilemodeling.com/artifacts/businessrule.htm
+- Larry L. Constantine and Lucy A. D. Lockwood. "Structure and Style in Use
+  Cases for User Interface Design", © 2000; the Internet Archive's copy of
+  http://www.foruse.com/articles/structurestyle2.pdf
+- Tom Gilb. Tutorial slides, ICEIS 2004, "Concept Glossary" slide.
+  https://iceis.scitevents.org/ICEIS2004/tutorials/gilb%20tut.pdf
+- Heather Flanagan. RFC 7322, "RFC Style Guide", September 2014.
+  https://www.rfc-editor.org/rfc/rfc7322.txt
+- Alistair Cockburn. /Writing Effective Use Cases/, pre-publication draft
+  #3, 2000. https://kurzy.kpi.fei.tuke.sk/zsi/resources/CockburnBookDraft.pdf
+  (the same draft [[file:cockburn-use-cases.org][Cockburn Use Cases — Reference]] cites as [d3])

@@ -1,0 +1,229 @@
+#+TITLE: ADR sources title a decision by a short phrase that names the choice, and MADR asks it to carry both problem and solution
+#+STARTUP: overview
+
+*What it establishes.* Every source on architecture decision records asks
+for a short title, and they give three forms of it. Nygard's records "have
+names that are short noun phrases" that name the option chosen ("LDAP for
+Multitenant Integration"). MADR's template asks for a "short title,
+representative of solved problem and found solution", and MADR's own
+records are imperative sentences that state the answer ("Use Dashes in
+Filenames", "Do Not Use Numbers in Headings"). Henderson's file-name
+convention asks for "a present tense imperative verb phrase", but his
+examples name the question, not the answer ("choose-database",
+"format-timestamps"). Published records follow the first two: an
+imperative that states the decision ("Use RDS instead of provisioned EC2
+databases") or a noun phrase that names the option ("Mongo Replacement by
+DocumentDB"). Read together, the title tells a reader which question the
+record settles and, in Nygard's and MADR's forms, the answer; Zimmermann
+names the failure where the text does not match the title ("Maze").
+The titles in every source run two to seven words after the number.
+
+*On the sources.* A web retrieval of 2026-12-09, fetched with =curl=;
+each quote was checked against the fetched text. Nygard's post is CC0;
+MADR is dual-licensed CC0 and MIT; Henderson's collection states no
+licence and is excerpted; Zimmermann's pages are excerpted. The published
+records quoted by title (adr-tools, Arachne, GOV.UK, Backstage) were
+fetched for
+[[file:published-adrs-state-the-forces-a-decision-answers-the-one-choice-made-and-what-that-choice-brings.org][Published ADRs state the forces a decision answers, the one choice made, and what that choice brings]]
+on 2026-11-28 and are quoted from that entry. The ADR guides of AWS,
+Microsoft Azure and Google Cloud were fetched and say nothing of the
+title. A list item of a page is shown with a leading dash. The analysis
+under each item is this entry's.
+
+* Nygard: short noun phrases, numbered
+
+Michael Nygard, "Documenting Architecture Decisions", Cognitect blog, 15
+November 2011:
+
+#+begin_quote
+Title These documents have names that are short noun phrases. For example, "ADR 1: Deployment on Ruby on Rails 3.0.10" or "ADR 9: LDAP for Multitenant Integration"
+#+end_quote
+
+- "Title" is the section's label, in bold on the page.
+- Both examples name the option chosen, as a noun phrase, and leave the
+  verb out: the reader learns the answer (Rails, LDAP) and its subject
+  (deployment, multitenant integration).
+- Six words and four words after the number.
+
+* MADR: a short title that represents the problem and the solution
+
+MADR, =template/adr-template.md=, branch =develop=:
+
+#+begin_quote
+# {short title, representative of solved problem and found solution}
+#+end_quote
+
+Olaf Zimmermann, "The Markdown ADR (MADR) Template Explained and
+Distilled", 22 November 2022, updated 3 April 2026:
+
+#+begin_quote
+Title. The title assigns a {name} to the AD so that it can be identified and searched for easily. Ideally, it should convey the essence of the problem solved and the solution chosen.
+#+end_quote
+
+MADR's own records, =docs/decisions/=, their headings:
+
+#+begin_quote
+# Use Markdown Architectural Decision Records
+#+end_quote
+
+#+begin_quote
+# Do Not Use Numbers in Headings
+#+end_quote
+
+#+begin_quote
+# Use Dashes in Filenames
+#+end_quote
+
+#+begin_quote
+# Use Names as Identifier
+#+end_quote
+
+#+begin_quote
+# Support Categories
+#+end_quote
+
+#+begin_quote
+# Outcome before Detailed Pros and Cons
+#+end_quote
+
+and the file name is the title, lower case and hyphenated:
+
+#+begin_quote
+1.  Copy docs/decisions/adr-template.md to docs/decisions/NNNN-title-with-dashes.md, where NNNN indicates the next number in sequence.
+#+end_quote
+
+- The template asks for both halves; the records show how: the imperative
+  states the solution, and its object names the problem ("Use Dashes in
+  Filenames": the problem is how to write file names).
+- Five of the six are imperatives; "Outcome before Detailed Pros and
+  Cons" is a noun phrase, in Nygard's form.
+- Two to six words; MADR's records are in title case.
+
+* Henderson: a present tense imperative verb phrase, in the file name
+
+Joel Parker Henderson, "Architecture decision record (ADR)", README,
+"File name conventions for ADRs":
+
+#+begin_quote
+- choose-database.md
+
+- format-timestamps.md
+
+- manage-passwords.md
+
+- handle-exceptions.md
+#+end_quote
+
+#+begin_quote
+- The name has a present tense imperative verb phrase. This helps readability and matches our commit message format.
+#+end_quote
+
+- The verb is the same imperative as MADR's, but the examples name the
+  question ("choose-database"), not the database chosen.
+- The rule is given for the file name; the README gives no rule for the
+  title inside the file.
+
+* Published records: an imperative or a noun phrase, two to seven words
+
+Titles of published records, as quoted in
+[[file:published-adrs-state-the-forces-a-decision-answers-the-one-choice-made-and-what-that-choice-brings.org][Published ADRs state the forces a decision answers, the one choice made, and what that choice brings]]:
+
+#+begin_quote
+# 2. Implement as shell scripts
+#+end_quote
+
+#+begin_quote
+# 4. Markdown format
+#+end_quote
+
+#+begin_quote
+# Architecture Decision Record: Datomic-based Configuration
+#+end_quote
+
+#+begin_quote
+# 18. Use RDS instead of provisioned EC2 databases
+#+end_quote
+
+#+begin_quote
+# 19. Centralise MySQL Databases
+#+end_quote
+
+#+begin_quote
+# 38. Mongo Replacement by DocumentDB
+#+end_quote
+
+#+begin_quote
+title: 'ADR010: Use the Luxon Date Library'
+#+end_quote
+
+- adr-tools, GOV.UK and Backstage: imperatives that state the choice
+  ("Use RDS instead of …", "Use the Luxon Date Library").
+- adr-tools 0004, Arachne and GOV.UK 0038: noun phrases that name the
+  option chosen, as Nygard's do.
+- None states only the problem; "Implement as shell scripts" and
+  "Markdown format" name only the answer, and leave the question to the
+  context.
+- adr-tools' first record, written by =adr init=, is "Record architecture
+  decisions" (as given in
+  [[file:nygard-architecture-decision-records.org][Nygard Architecture Decision Records — Reference]]).
+
+* Zimmermann: a record whose text does not match its title
+
+Olaf Zimmermann, "How to create Architectural Decision Records (ADRs) — and
+how not to", 3 April 2023:
+
+#+begin_quote
+- Maze: The ADR topic does not match its content; the discussion derails and centers on details that are not relevant in the given context.
+#+end_quote
+
+- The title is a promise about the text, and the reader is misled when the
+  text is about something else.
+
+* What the sources share
+
+- *Short.* Two to seven words after the number, in every source.
+- *It names the choice.* Nygard's and MADR's forms, and every published
+  title read, tell the reader what was chosen; MADR asks that the problem
+  be readable from it too.
+- *Imperative or noun phrase.* MADR, Henderson and most published records
+  use the imperative ("Use …", "Implement …"); Nygard and some published
+  records use a noun phrase ("LDAP for Multitenant Integration").
+- *The title is the file name.* MADR and adr-tools derive the file name
+  from the title, lower case and hyphenated.
+- *Numbered, not named, for identity.* The number is the record's
+  identity and is never reused (Nygard); the title describes.
+
+Where they part:
+- *Answer or question.* Nygard, MADR's records and the published records
+  give the answer; Henderson's file names give the question.
+- *The template says what to choose for, not how to word it.* None of the
+  sources gives a word limit; Nygard's "short" and MADR's "short title"
+  are the only measures.
+
+* Sources
+
+- Michael Nygard. "Documenting Architecture Decisions", Cognitect blog, 15
+  November 2011, CC0.
+  https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+- MADR. =template/adr-template.md= and =docs/decisions/=, branch
+  =develop=. https://github.com/adr/madr ; template read from
+  https://raw.githubusercontent.com/adr/madr/develop/template/adr-template.md ;
+  file naming from https://adr.github.io/madr/
+- Olaf Zimmermann. "The Markdown ADR (MADR) Template Explained and
+  Distilled", 22 November 2022, updated 3 April 2026.
+  https://ozimmer.ch/practices/2022/11/22/MADRTemplatePrimer.html
+- Olaf Zimmermann. "How to create Architectural Decision Records (ADRs) —
+  and how not to", 3 April 2023.
+  https://ozimmer.ch/practices/2023/04/03/ADRCreation.html
+- Joel Parker Henderson. "Architecture decision record (ADR)", README.
+  https://github.com/joelparkerhenderson/architecture-decision-record
+- Published records: as cited in
+  [[file:published-adrs-state-the-forces-a-decision-answers-the-one-choice-made-and-what-that-choice-brings.org][Published ADRs state the forces a decision answers, the one choice made, and what that choice brings]].
+- Fetched, with nothing on titles: AWS Prescriptive Guidance, "ADR
+  process",
+  https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html ;
+  Microsoft Azure Well-Architected, "Architecture decision record",
+  https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record ;
+  Google Cloud, "Architecture decision records overview",
+  https://cloud.google.com/architecture/architecture-decision-records ;
+  Joe Reed, "ADR Tips", https://github.com/joe-reed/adr-tips

@@ -1,0 +1,271 @@
+#+TITLE: Business rule and performance sources head a requirement by its one-sentence statement, or by a short name beside it
+#+STARTUP: overview
+
+*What it establishes.* Sources on business rules and on performance
+requirements head each requirement in one of two ways. Either the
+statement itself is the heading: SBVR's rulebook entry opens on the
+guidance statement; Gherkin's =Rule:= line is the rule in a few words
+("There can be only One"); Volere's snow card opens on a one-sentence
+Description; Ambler's summary list is the identifier and the rule's
+sentence. Or a short name or tag stands beside the statement: SBVR allows
+an optional =Name:= caption, which joins the vocabulary; Ambler's card has
+a Name that "should give you a good idea about the topic", which in his
+example is itself a sentence; Planguage requires a =Tag:= built from the
+general to the particular ("Performance.Report.ResponseTime") and states
+the purpose apart, in an =Ambition:= line. Wherever there is a name, there
+is also a statement or description that "defines the rule exactly", and an
+identifier for reference. Example mapping keeps a rule on a card of its own
+and names each example by what sets it apart ("The one where …").
+Performance sources key a requirement to what it measures: a use case's
+name (Cockburn, measured in
+[[file:cockburns-performance-requirement-is-a-time-and-frequency-target-on-one-use-case.org][Cockburn's performance requirement is a time and frequency target on one use case]])
+or a tag (Planguage).
+
+*On the sources.* A web retrieval of 2026-12-09, fetched with =curl= and
+converted with =pandoc= or =pdftotext=; each quote was checked against that
+text. SBVR 1.5 is an OMG specification; the Business Rules Manifesto may be
+reproduced unaltered with credit to the Business Rules Group; Volere is ©
+the Atlantic Systems Guild; Ambler's page is © Ambysoft; Gilb's slides,
+Wiegers and Beatty's article and the Cucumber pages are excerpted. Not
+fetched: Ronald Ross's writing on rule names (RuleSpeak's site gives the
+sentence forms and nothing on names; no article on names was reached);
+ISO/IEC/IEEE 29148 and Gilb's /Competitive Engineering/ (paywalled). The
+Volere snow card is a picture in the template and its field list was not
+extracted; its Description field is quoted from the template's worked
+examples. A list item of a page is shown with a leading dash. The analysis
+under each item is this entry's.
+
+* SBVR: an entry is its guidance statement, and a name is optional
+
+OMG, /Semantics of Business Vocabulary and Business Rules (SBVR)/, v1.5,
+Annex A, "Specifying a Rule Set" and "Guidance Entries":
+
+#+begin_quote
+The introduction to a rule set includes the rule set’s name and can further include any of the several kinds of details shown in the
+skeleton below.
+#+end_quote
+
+#+begin_quote
+The ‘Description’ caption is used to describe the scope and purpose of the rules.
+#+end_quote
+
+#+begin_quote
+Each entry includes the statement itself and optionally includes other information labeled by the
+captions shown below.
+<Guidance Statement>
+Name:
+Guidance Type:
+Description:
+Source:
+Synonymous Statement:
+Note:
+Example:
+Enforcement Level:
+#+end_quote
+
+#+begin_quote
+The ‘Name’ caption is used to specify a name for the element of guidance. The name is then part of the formal vocabulary.
+#+end_quote
+
+- A set of rules has a name and a description of its scope and purpose; a
+  single rule is headed by its statement, with a name beneath it only if
+  one is wanted.
+- A rule's name, once given, is a word of the vocabulary, like a term.
+
+* The Business Rules Manifesto: the rule is a sentence for the business
+
+Business Rules Group, "Business Rules Manifesto", version 2.0, Article 4:
+
+#+begin_quote
+Rules should be expressed declaratively in natural-language sentences for the business audience.
+#+end_quote
+
+- The manifesto says nothing of a heading or a name; the sentence is the
+  rule.
+
+* Gherkin and example mapping: the rule in a few words, and each example named apart
+
+Cucumber, "Gherkin reference":
+
+#+begin_quote
+The purpose of the Rule keyword is to represent one business rule that should be implemented.
+#+end_quote
+
+and its example, two rules of one feature:
+
+#+begin_quote
+      Rule: There can be only One
+#+end_quote
+
+#+begin_quote
+      Rule: There can be Two (in some cases)
+#+end_quote
+
+with examples under the first named "Only One -- More than one alive" and
+"Only One -- One alive". Of a feature, the same page:
+
+#+begin_quote
+The first primary keyword in a Gherkin document must always be Feature, followed by a : and a short text that describes the feature.
+#+end_quote
+
+Matt Wynne, "Introducing Example Mapping", Cucumber blog, 8 December 2015:
+
+#+begin_quote
+Next we write each of the acceptance criteria, or rules that we already know, on a blue card and placing those across the table beneath the yellow story card.
+#+end_quote
+
+#+begin_quote
+So instead of going for full-blown formal Gherkin scenarios, just try to capture a list of rough examples, using the friends episode naming convention.
+#+end_quote
+
+#+begin_quote
+- The one where the customer forgot his receipt
+- The one where the product is damaged
+#+end_quote
+
+- The =Rule:= line is the rule, stated as a sentence of five to seven
+  words.
+- An example's name opens with a short form of its rule ("Only One --")
+  then what sets it apart.
+- In example mapping the rule card holds the rule, and each example's
+  name says what sets its case apart, in seven and eight words here.
+
+* Ambler: a name that gives the topic, a description that defines the rule, and an identifier
+
+Scott W. Ambler, "Business Rules", Agile Modeling (from /The Object
+Primer/, 3rd ed.), the summary list:
+
+#+begin_quote
+- BR123 Tenured professors may administer student grades.
+- BR124 Teaching assistants who have been granted authority by a tenured professor may administer student grades.
+#+end_quote
+
+the sections of a fully documented rule:
+
+#+begin_quote
+- Name. The name should give you a good idea about the topic of the business rule.
+- Description. The description defines the rule exactly.
+#+end_quote
+
+and the lighter way:
+
+#+begin_quote
+A more agile approach would be to simply write the name of the business rule, the business rule number, and the description on an index card and leave it at that.
+#+end_quote
+
+- The summary list is the identifier and one sentence; the sentence is
+  also the card's Name ("Tenured professors may administer student
+  grades").
+- The name gives the topic and the main claim; the description adds what
+  the name leaves out (who inputs, modifies and deletes, in which seminars,
+  during which period).
+- BR124, an exception, is a rule of its own, with its own sentence.
+
+* Volere: an identifier, then the requirement as one sentence
+
+James and Suzanne Robertson, /Volere Requirements Specification Template/,
+edition 16, 2012, a worked example of the atomic requirement:
+
+#+begin_quote
+              Requirement #: 75                  Requirement Type: 9            Event/BUC/PUC #: 7, 9
+
+              Description: The product shall record all the roads that have been treated
+#+end_quote
+
+and §12a's examples of speed requirements:
+
+#+begin_quote
+               Any interface between a user and the automated system shall have a
+               maximum response time of 2 seconds.
+#+end_quote
+
+#+begin_quote
+               The product shall poll the sensor every 10 seconds.
+#+end_quote
+
+- The requirement has a number and a sentence; no other name.
+- A performance requirement is a sentence like any other; its
+  measurement goes in a separate fit criterion.
+
+* Planguage: a tag from the general to the particular, and the purpose in its own line
+
+Karl Wiegers and Joy Beatty, "Specifying Quality Requirements With
+Planguage", Modern Analyst (adapted from /Software Requirements/, 3rd ed.,
+2013):
+
+#+begin_quote
+- TAG: Performance.Report.ResponseTime
+
+- AMBITION: Fast response time to generate accounting reports on the base user platform.
+#+end_quote
+
+#+begin_quote
+Each requirement receives a unique tag, or label, using a hierarchical naming convention. Requirement labels like 'Performance. Report. Response Time' are long but self-explanatory. The ambition states the purpose or objective of the system that leads to this requirement.
+#+end_quote
+
+Tom Gilb, ICEIS 2004 tutorial slides, the design template (p.44):
+
+#+begin_quote
+Tag: <Unique Name Capitalized>
+#+end_quote
+
+- The tag is a name, not a sentence: three nouns, general to particular,
+  so that tags sort and group.
+- The sentence that says what the requirement is for is the Ambition, a
+  field of its own; the measurable target is in Scale, Meter and Goal.
+
+* IEEE 830: a unique name or number, and performance stated as numbers
+
+IEEE Std 830-1998, §4.3.8 "Traceable":
+
+#+begin_quote
+Forward traceability (i.e., to all documents spawned by the SRS). This depends upon each requirement in the SRS having a unique name or reference number.
+#+end_quote
+
+- IEEE 830 asks for a name or a number, either, and says nothing of how
+  the name is worded.
+
+* What the sources share
+
+- *The statement is what a reader meets first.* SBVR's entry, Gherkin's
+  =Rule:=, Volere's Description, Ambler's summary list: one sentence, the
+  rule itself.
+- *A name, where there is one, is short and stands beside the statement.*
+  SBVR's optional Name, Ambler's Name, Planguage's Tag.
+- *The name gives the topic; the statement or description gives the rule
+  exactly.* Ambler says so; Planguage splits the tag, the purpose
+  (Ambition) and the target (Goal) into fields.
+- *An identifier is separate, for reference.* Ambler's BR123, Volere's
+  Requirement #, IEEE 830's "reference number".
+- *A rule's examples are named by what sets them apart.* Wynne's "The one
+  where …", Gherkin's "Only One -- One alive".
+
+Where they part:
+- *Sentence or label.* Business rule sources head the rule with a sentence
+  (Gherkin, SBVR, Ambler); Planguage heads a quality requirement with a
+  dotted label of nouns.
+- *Whether a name is required.* Planguage requires a tag; SBVR and Ambler
+  make the name optional; Volere and the manifesto have none.
+
+* Sources
+
+- Object Management Group. /Semantics of Business Vocabulary and Business
+  Rules (SBVR)/, version 1.5, Annex A. https://www.omg.org/spec/SBVR/1.5/PDF
+- Business Rules Group. "Business Rules Manifesto", version 2.0.
+  https://www.businessrulesgroup.org/brmanifesto.htm
+- Cucumber. "Gherkin reference". https://cucumber.io/docs/gherkin/reference/
+- Matt Wynne. "Introducing Example Mapping", Cucumber blog, 8 December
+  2015. https://cucumber.io/blog/bdd/example-mapping-introduction/
+- Scott W. Ambler. "Business Rules", Agile Modeling.
+  https://agilemodeling.com/artifacts/businessrule.htm
+- James and Suzanne Robertson. /Volere Requirements Specification
+  Template/, edition 16, 2012, © the Atlantic Systems Guild.
+  https://www.cs.uic.edu/~i442/VolereMaterials/templateArchive16/c%20Volere%20template16.pdf
+- Karl Wiegers and Joy Beatty. "Specifying Quality Requirements With
+  Planguage", Modern Analyst.
+  https://www.modernanalyst.com/Resources/Articles/tabid/115/ID/2926/Specifying-Quality-Requirements-With-Planguage.aspx
+- Tom Gilb. Tutorial slides, ICEIS 2004.
+  https://iceis.scitevents.org/ICEIS2004/tutorials/gilb%20tut.pdf
+- IEEE Std 830-1998. Copy read:
+  http://www.math.uaa.alaska.edu/~afkjm/cs401/IEEE830.pdf
+- RuleSpeak. http://www.rulespeak.com/en/ (fetched; nothing on names).

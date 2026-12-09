@@ -1,0 +1,200 @@
+#+TITLE: Style guides and design systems head an entry with a headword that names what it governs, and say when to use it in the first sentence
+#+STARTUP: overview
+
+*What it establishes.* Content style guides, design systems, CSS
+methods and interface models agree on the heading of an entry about a
+piece of an interface or of its wording: it is a headword that names
+what the entry governs, one word for a word or a mark, one to three for a
+component, two to five for a task. A content style guide's
+headword is the word, mark or value the writer is about to write
+("click", "Ampersands", "Dates"). A design system's component is named by
+what it is ("Button", "Error summary", "Date input"), and BEM asks that a
+block name answer "What is it?", never "What does it look like?". An
+interface model names a view by the task it serves or the contents it
+holds, in the domain's words ("Review/Modify Dialog"), and a message by
+what it says ("too many items"). The rule and the situation it applies to
+come in the entry's first sentence, not in its heading: GOV.UK's button
+page opens its guidance "Use the button component to help users carry out
+an action like starting an application or saving their information." The
+GOV.UK Design System also names its patterns by the reader's task, as a
+verb and its object under "Help users to…" ("Check answers"). None of the
+sources read heads an entry with the rule as a sentence.
+
+*On the sources.* A web retrieval of 2026-12-09, fetched with =curl= and
+converted with =pandoc= or =pdftotext=; each quote was checked against that
+text. The content style guide entries are quoted from
+[[file:published-style-guide-entries-state-one-rule-under-a-headword-in-a-sentence-or-two-with-an-example.org][Published style guide entries state one rule under a headword, in a sentence or two, with an example]],
+which fetched them on 2026-11-28. GOV.UK content is under the Open
+Government Licence v3.0; BEM's site is CC BY 4.0; Style Dictionary is
+Apache-2.0; Constantine and Lockwood's papers are excerpted. Not fetched:
+Shopify Polaris's and IBM Carbon's guidance on naming components. A list
+item of a page is shown with a leading dash. The analysis under each item
+is this entry's.
+
+* Content style guides: the headword is the word the writer is about to write
+
+GOV.UK, "A to Z of GOV.UK style", and Mailchimp, "Grammar and Mechanics",
+as quoted in the style guide entry above; two entries whole:
+
+#+begin_quote
+click
+
+Don’t use “click” when talking about user interfaces because not all users click. Use “select”.
+#+end_quote
+
+#+begin_quote
+Ampersands
+
+Don't use ampersands unless one is part of a company or brand name.
+#+end_quote
+
+- The headword is one word, the thing governed; the rule is the sentence
+  under it.
+- A writer finds the entry by the word in hand; the guide is an index of
+  such words, in alphabetical order (GOV.UK's "A to Z").
+
+* A design system names a component by what it is, and its page opens on when to use it
+
+GOV.UK Design System, "Components":
+
+#+begin_quote
+Components are reusable parts of a user interface.
+#+end_quote
+
+and the first six of its list:
+
+#+begin_quote
+- Accordion
+- Back link
+- Breadcrumbs
+- Button
+- Character count
+- Checkboxes
+#+end_quote
+
+"Button", its guidance's first two headings and sentences:
+
+#+begin_quote
+When to use this component
+Use the button component to help users carry out an action like starting an application or saving their information.
+How it works
+Write button text in sentence case, describing the action it performs.
+#+end_quote
+
+- Each name is one to three words, a noun for the component.
+- "When to use this component" is the first heading under the name: the
+  reader learns from the first sentence whether this is the component they
+  need.
+- The rules for the component follow under "How it works".
+
+* A design system names a pattern by the reader's task or by what is asked
+
+GOV.UK Design System, "Patterns", three of its groups:
+
+#+begin_quote
+Ask users for…
+- Addresses
+- Bank details
+- Dates
+#+end_quote
+
+#+begin_quote
+Help users to…
+- Check a service is suitable
+- Check answers
+- Complete multiple tasks
+#+end_quote
+
+#+begin_quote
+Pages
+- Confirmation pages
+- Cookies page
+- Interruption pages
+#+end_quote
+
+- A pattern's name completes its group's heading: "Help users to … Check
+  answers", "Ask users for … Addresses".
+- A pattern for a task is named by a verb and its object, as a use case
+  is; a pattern for a question is named by what is asked; a page pattern by
+  the page.
+
+* CSS methods and token systems: the name says what it is, not how it looks
+
+BEM, "Quick start":
+
+#+begin_quote
+- The block name describes its purpose ("What is it?" — menu or button), not its state ("What does it look like?" — red or big).
+#+end_quote
+
+Style Dictionary, "Design Tokens":
+
+#+begin_quote
+You don’t need to remember if it is button_color_error or error_button_color, it is color_background_button_error!
+#+end_quote
+
+- BEM: a name that survives a change of look.
+- A token's name runs from the general to the particular, so a reader can
+  build it without looking it up (measured further in
+  =rework-material/form-research/sg-tokens-content.md=).
+
+* Interface models: a view by its task or contents, a message by what it says, in the domain's words
+
+Constantine, Windl, Noble and Lockwood, "From Abstraction to Realization:
+Canonical Abstract Prototypes for User Interface Design", 2003:
+
+#+begin_quote
+an obvious solution is to ensure that descriptions
+and names used with abstract components employ the vocabulary of the domain and
+of the users, just as with all other models in usage -centered design.
+#+end_quote
+
+#+begin_quote
+Notification is effectively a message
+container or indicator and is usually named by the message or condition or event
+represented (for example, “too many items” or “machine not synchronized” or “on”).
+#+end_quote
+
+and a view's label in its abstract layout diagram:
+
+#+begin_quote
+C5.1 - Review/Modify Dialog
+#+end_quote
+
+("usage -centered" is the extracted text's.)
+
+- A view carries an identifier (C5.1) and a name of what the user does in
+  it (review, modify).
+- A message is named by its own words; the name and the message are one.
+
+* What the sources share
+
+- *A short headword.* One word for a word or a mark ("click"), one to
+  three for a component ("Error summary"), two to five for a task ("Check
+  a service is suitable").
+- *It names what the entry governs.* The word, the component, the value,
+  the task, the message (GOV.UK, BEM, Constantine and Lockwood).
+- *It says what the thing is, not how it looks.* BEM; GOV.UK's component
+  nouns.
+- *It uses the reader's and the domain's words.* Constantine and Lockwood.
+- *When to use it is the first sentence of the entry.* GOV.UK's "When to
+  use this component"; the content style guides' opening rule.
+- *The rule is in the text, not in the heading.* No source read heads an
+  entry with its rule as a sentence.
+- *Names form an index.* GOV.UK's A to Z, its component list, its pattern
+  groups; a reader scans the headwords to find the entry.
+
+* Sources
+
+- Government Digital Service. "A to Z of GOV.UK style", and Mailchimp,
+  "Grammar and Mechanics": as cited in
+  [[file:published-style-guide-entries-state-one-rule-under-a-headword-in-a-sentence-or-two-with-an-example.org][Published style guide entries state one rule under a headword, in a sentence or two, with an example]].
+- GOV.UK Design System. "Components", "Button", "Patterns", OGL v3.0.
+  https://design-system.service.gov.uk/components/ ;
+  https://design-system.service.gov.uk/components/button/ ;
+  https://design-system.service.gov.uk/patterns/
+- BEM. "Quick start". https://en.bem.info/methodology/quick-start/
+- Style Dictionary. "Design Tokens". https://styledictionary.com/info/tokens/
+- Larry L. Constantine, Helmut Windl, James Noble and Lucy A. D. Lockwood.
+  "From Abstraction to Realization: Canonical Abstract Prototypes for User
+  Interface Design", working paper, 2003; the Internet Archive's copy of
+  http://www.foruse.com/articles/canonical.pdf

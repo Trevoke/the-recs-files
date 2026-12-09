@@ -1,0 +1,230 @@
+#+TITLE: Sources name a term, a bounded context, a data item and a format by the word for the thing, and say what it is under the name
+#+STARTUP: overview
+
+*What it establishes.* Domain-driven design, glossaries, data
+specifications and format specifications agree: the heading of an entry
+is the name of the thing, a word or a short noun phrase, and the sentence
+that says what the thing is sits under that name, never in it. Evans asks
+that each bounded context, module and service be named, and that the name
+become part of the ubiquitous language. The bounded context canvas has
+"Name" and, apart from it, "Purpose: a few sentences". A Kubernetes
+glossary entry has the term as its title and a one-sentence
+=short_description=. IEEE 830 lists an interface item's "Name of item"
+apart from its "Description of purpose". Constantine and Lockwood name a
+data component by "the name of the contents". A format specification is
+titled by the format and what it is for ("Date and Time on the Internet:
+Timestamps"), and each rule of its grammar by a short hyphenated noun
+("date-time"). A name is chosen for the reader who must recognise the
+thing: Evans asks for names that describe "effect and purpose, without
+reference to the means". So the title of an entry in these sources is one
+to seven words, and its definition is a separate sentence.
+
+*On the sources.* A web retrieval of 2026-12-09, fetched with =curl= and
+converted with =pdftotext= or =pandoc=; each quote was checked against that
+text. Evans's /Domain-Driven Design Reference/ is CC BY 4.0; the bounded
+context canvas is CC BY 4.0; the Kubernetes website is CC BY 4.0; RFCs are
+under the IETF Trust's licence; IEEE 830 and Constantine and Lockwood are
+excerpted. The Lean naming rule is quoted from
+[[file:published-data-descriptions-name-each-part-say-in-one-indicative-sentence-what-it-is-and-carry-its-invariant-as-a-part.org][Published data descriptions name each part, say in one indicative sentence what it is, and carry its invariant as a part]],
+which fetched it. Not fetched: ISO/IEC 11179-5 (naming of data elements)
+and ISO/IEC/IEEE 29148, both paywalled; Vernon's /Implementing
+Domain-Driven Design/, of which the publisher's sample gives only the index
+("naming Bounded Context and, 54"). The analysis under each item is this
+entry's.
+
+* Evans: name each context, module and service, and the name joins the language
+
+Eric Evans, /Domain-Driven Design Reference/, 2015. Context Map:
+
+#+begin_quote
+Name each bounded context, and make the names part of the ubiquitous language.
+#+end_quote
+
+Modules:
+
+#+begin_quote
+Give the modules names that become part of the ubiquitous language. Modules are part of the model and their names should reflect insight into the domain.
+#+end_quote
+
+Services:
+
+#+begin_quote
+Give the service a name, which also becomes part of the ubiquitous language.
+#+end_quote
+
+Intention-Revealing Interfaces:
+
+#+begin_quote
+Name classes and operations to describe their effect and purpose, without reference to the means by which they do what they promise.
+#+end_quote
+
+- A name is a word of the language, used by the team in speech and in
+  code, so it must be a word people can say.
+- The name says what the thing is for, never how it works.
+
+* The bounded context canvas: a name, then a purpose of a few sentences
+
+ddd-crew, "The Bounded Context Canvas", README, CC BY 4.0:
+
+#+begin_quote
+Start with the name and description of the canvas to clarify its reason for existing and key responsibilities in a sentence or two.
+#+end_quote
+
+#+begin_quote
+Naming is hard. Writing down the name of your context and gaining agreement as a team will frame how you design the context.
+#+end_quote
+
+#+begin_quote
+A few sentences describing the why and what of the context in business language. No technical details here.
+#+end_quote
+
+- The name and the purpose are two fields; the purpose is the sentence a
+  reader needs to tell whether this context is the one they want.
+- The name is agreed by the team, as a term is.
+
+* A glossary: the term is the title, and one sentence says what it is
+
+Kubernetes website, =content/en/docs/reference/glossary/pod.md=, its front
+matter:
+
+#+begin_quote
+title: Pod
+id: pod
+full_link: /docs/concepts/workloads/pods/
+short_description: >
+  A Pod represents a set of running containers in your cluster.
+#+end_quote
+
+Volere template, §4 "Naming Conventions and Terminology":
+
+#+begin_quote
+         For each term, write a description. The appropriate stakeholders must agree
+         on this description of the meaning of the term.
+#+end_quote
+
+- The title is the term, spelled as it is used; the glossary is sorted
+  and searched by it.
+- The one sentence (=short_description=) is the whole entry at its
+  shortest; the body under it repeats and extends it. Other text mentions
+  a term through a =glossary_tooltip= shortcode, as the Pod entry's own
+  body does; this entry did not check which field the tooltip shows.
+- How a definition is written is in
+  [[file:published-glossary-entries-name-the-kind-a-term-is-and-what-sets-it-apart-and-keep-usage-and-behaviour-out.org][Published glossary entries name the kind a term is and what sets it apart, and keep usage and behaviour out]].
+
+* Data and interface items: a name, then a description of purpose
+
+IEEE Std 830-1998, §5.3.1 "External interfaces", the items each input and
+output is described by, the first two:
+
+#+begin_quote
+Name of item;
+Description of purpose;
+#+end_quote
+
+Constantine, Windl, Noble and Lockwood, "From Abstraction to Realization:
+Canonical Abstract Prototypes for User Interface Design", 2003:
+
+#+begin_quote
+The convention for naming abstract materials is simply to use the name of the contents, that is, the object, class, data element, or the like being represented.
+#+end_quote
+
+The Lean standard library's naming rule for a type, as quoted in
+[[file:published-data-descriptions-name-each-part-say-in-one-indicative-sentence-what-it-is-and-carry-its-invariant-as-a-part.org][Published data descriptions name each part, say in one indicative sentence what it is, and carry its invariant as a part]]:
+
+#+begin_quote
+When defining a type, i.e., a (possibly 0-ary) function whose codomain is Sort u for some u, it should be named in UpperCamelCase. Examples include `List`, and `List.IsPrefix`.
+#+end_quote
+
+- A data item is named by what it holds; what it is for is a separate
+  description.
+- In code, the name is an identifier of the language (=List=), and the
+  sentence of what it is goes in its docstring.
+
+* Format specifications: the format and its use in the title, a noun for each rule
+
+RFC titles:
+
+#+begin_quote
+               Date and Time on the Internet: Timestamps
+#+end_quote
+
+#+begin_quote
+                     Problem Details for HTTP APIs
+#+end_quote
+
+#+begin_quote
+             Augmented BNF for Syntax Specifications: ABNF
+#+end_quote
+
+RFC 7322, "RFC Style Guide", §4.2:
+
+#+begin_quote
+A good title
+   should fairly represent the scope and purpose of the document without
+   being either too general or too specific and lengthy.
+#+end_quote
+
+RFC 5234, §2.1 "Rule Naming":
+
+#+begin_quote
+   The name of a rule is simply the name itself, that is, a sequence of
+   characters, beginning with an alphabetic character, and followed by a
+   combination of alphabetics, digits, and hyphens (dashes).
+#+end_quote
+
+and two rule names from RFC 3339, §5.6:
+
+#+begin_quote
+   full-date       = date-fullyear "-" date-month "-" date-mday
+#+end_quote
+
+#+begin_quote
+   date-time       = full-date "T" full-time
+#+end_quote
+
+- A format's title names what is formatted and where it is used ("on the
+  Internet", "for HTTP APIs"), in five to seven words; none states a rule of
+  the format.
+- Each rule of a grammar is named by a noun for what it matches, and
+  other rules call it by that name.
+
+* What the sources share
+
+- *The heading is the name of the thing.* A word or a short noun phrase:
+  "Pod", "full-date", "Problem Details for HTTP APIs".
+- *The name joins the language.* Evans for contexts, modules and services;
+  SBVR for a rule's name; a grammar's rule names are called by other rules.
+- *What it is goes in a sentence under the name.* The canvas's Purpose,
+  the glossary's =short_description=, IEEE 830's "Description of purpose",
+  Lean's docstring.
+- *The name says what the thing is or is for, not how it works.* Evans:
+  "without reference to the means".
+- *Names are agreed.* The canvas and Volere both ask the team or the
+  stakeholders to agree.
+
+* Sources
+
+- Eric Evans. /Domain-Driven Design Reference: Definitions and Pattern
+  Summaries/, March 2015, CC BY 4.0.
+  https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf
+- ddd-crew. "The Bounded Context Canvas", README, CC BY 4.0.
+  https://github.com/ddd-crew/bounded-context-canvas
+- Kubernetes. Glossary source, =pod.md=, CC BY 4.0.
+  https://github.com/kubernetes/website/blob/main/content/en/docs/reference/glossary/pod.md
+- James and Suzanne Robertson. /Volere Requirements Specification
+  Template/, edition 16, 2012.
+  https://www.cs.uic.edu/~i442/VolereMaterials/templateArchive16/c%20Volere%20template16.pdf
+- IEEE Std 830-1998. Copy read:
+  http://www.math.uaa.alaska.edu/~afkjm/cs401/IEEE830.pdf
+- Larry L. Constantine, Helmut Windl, James Noble and Lucy A. D. Lockwood.
+  "From Abstraction to Realization: Canonical Abstract Prototypes for User
+  Interface Design", working paper, 2003; the Internet Archive's copy of
+  http://www.foruse.com/articles/canonical.pdf
+- Lean FRO. "Naming conventions", =doc/std/naming.md=, as cited in the
+  data descriptions entry above.
+- RFC 3339, "Date and Time on the Internet: Timestamps".
+  https://www.rfc-editor.org/rfc/rfc3339.txt ; RFC 9457, "Problem Details
+  for HTTP APIs". https://www.rfc-editor.org/rfc/rfc9457.txt ; RFC 5234,
+  "Augmented BNF for Syntax Specifications: ABNF".
+  https://www.rfc-editor.org/rfc/rfc5234.txt ; RFC 7322, "RFC Style
+  Guide". https://www.rfc-editor.org/rfc/rfc7322.txt

@@ -1,0 +1,241 @@
+#+TITLE: Use case sources name a use case by the primary actor's goal, as a short active verb phrase
+#+STARTUP: overview
+
+*What it establishes.* Cockburn, Constantine and Lockwood, and Jacobson
+agree on a use case's name: it is the goal the use case delivers, written
+as a verb and its direct object ("Get a quote", "getting cash from ATM",
+"Browse and Shop"). Cockburn makes it a pass/fail test: the name is "an
+active-verb goal phrase, the goal of the primary actor", and the system can
+deliver that goal. The sources part only on the verb's form: Cockburn
+prefers the present tense and says the choice "really does not matter";
+Constantine and Lockwood prefer the present participle. Constantine and
+Lockwood add that the direct object is qualified until no other use case
+could carry the same name. The names are short (two to six words in every
+example) because the list of them is read as a whole: Cockburn's
+actor-goal list is the system's functional content at its first level of
+precision. Documentation guides title a task page the same way: a verb and
+its object (Google's "Create an instance", GOV.UK's "Submit your business
+expenses").
+
+*On the sources.* A web retrieval of 2026-12-09, fetched with =curl= and
+converted with =pdftotext= or =pandoc=; each quote was checked against that
+text. The Cockburn drafts are the ones
+[[file:cockburn-use-cases.org][Cockburn Use Cases — Reference]] cites
+as [d3] and [d99]; page numbers are the drafts' own. The book as published
+(2001) was not read. Constantine and Lockwood's paper is the Internet
+Archive's copy of the forUSE original. /Use-Case 2.0/ is the Ivar Jacobson
+International e-book file. All are excerpted. The analysis under each
+item is this entry's.
+
+* Cockburn: the goal as a short active verb phrase, and a test for it
+
+Draft #3 (2000), the fully dressed template, p.68:
+
+#+begin_quote
+                             <the name should be the goal as a short active verb phrase>
+#+end_quote
+
+The pass/fail tests at the back of the same draft, p.247:
+
+#+begin_quote
+Use case title.        1 Is the name an active-verb goal phrase, the goal of the primary actor?
+
+                       2 Can the system deliver that goal?
+#+end_quote
+
+Draft of 1999, "How to phrase a goal", p.50:
+
+#+begin_quote
+    Write the goal as an active goal phrase: <verb> <direct object>.
+#+end_quote
+
+#+begin_quote
+    There are two schools of thought about just what kind of verb form to use, present tense or
+gerund. Frankly, it really does not matter which you use.
+#+end_quote
+
+#+begin_quote
+    I happen to like the present tense, which produces use case titles such as, "Get a quote", "Buy a
+policy". I find them short, direct, and easy to incorporate into scenario writing: "The customer
+gets a quote", "The customer buys a policy".
+#+end_quote
+
+#+begin_quote
+    Simply choose a form for your project.
+#+end_quote
+
+The same draft's habits for short, clear use cases, p.116:
+
+#+begin_quote
+3.   Give the use cases names that are short verb phrases, naming the goal to be achieved.
+#+end_quote
+
+and, p.50, on what a name does not say:
+
+#+begin_quote
+     Being a use case title does not mean "most important requirement", and not being a use case
+title does not mean "unimportant".
+#+end_quote
+
+- The name is the goal, not the means: "Get a quote", not the screen or
+  the action that gets it.
+- The second test ties the name to scope: a goal the system cannot deliver
+  is not a use case of that system.
+- Cockburn's reason for the present tense is reuse: the name drops into a
+  step of another use case as it stands ("The customer gets a quote").
+- The verb form is the project's choice, made once.
+
+* Cockburn: the names, listed, are the first level of precision
+
+Draft #3, the sample actor-goal list, p.45, its first five rows:
+
+#+begin_quote
+      Any              Check on requests                                        1
+      Authorizor       Change authorizations                                    2
+      Buyer            Change vendor contacts                                   3
+      Requestor        Initiate an request                                      1
+  "                    Change a request                                         1
+#+end_quote
+
+("Initiate an request" and "Authorizor" are in the draft.)
+
+#+begin_quote
+   The actor-goal names all the user goals that the system supports, showing the functional content
+of the system.
+#+end_quote
+
+- Each name runs two to three words, a verb and its object.
+- The list is read without the use cases: it is the scope reviewed,
+  prioritised and planned before any use case is written (draft #3, p.30,
+  quoted in
+  [[file:a-title-stands-in-for-its-text-and-a-reader-decides-from-it-alone-whether-to-open-the-text.org][A title stands in for its text, and a reader decides from it alone whether to open the text]]).
+
+* Constantine and Lockwood: the immediate purpose, as a present participle with a qualified object
+
+Constantine and Lockwood, "Structure and Style in Use Cases for User
+Interface Design", © 2000, "Identity and Purpose", p.16:
+
+#+begin_quote
+The name of an essential use case should reflect its function or immediate purpose. An
+immediate purpose represents a single, discrete intention on the part of a user.
+#+end_quote
+
+#+begin_quote
+We have found that present participles of transitive verbs—continuing actions taking a specific
+direct object—best capture the essence of user intentions. For example, getting cash from ATM
+or checking arriving guest into acceptable room. It is also important that the direct object be
+fully qualified by modifiers so as to distinguish it, as needed, from all other related or similar
+objects within the application.
+#+end_quote
+
+#+begin_quote
+Especially to be avoided are use case names that could be construed as
+referring to more than one operation of the same name on more than one distinct and
+unrelated object of the same name. For example, deleting block is unacceptable for naming a
+use case in an application involving both deleting program block temporarily, a reversible
+removal of a coding module, and the vastly different deleting execution-time block, the
+disabling of a run-time debugging break.
+#+end_quote
+
+- The same shape as Cockburn's (a transitive verb and its object), in the
+  participle.
+- "Immediate purpose" sits lower than Cockburn's goal: one intention, not
+  the outcome the actor wants from the whole interaction.
+- The object is qualified until the name is unique: "deleting block" fails
+  where two things are called a block.
+
+* Jacobson: a use case is named, and the name is one of its three essential properties
+
+Ivar Jacobson, Ian Spence and Kurt Bittner, /Use-Case 2.0: The Guide to
+Succeeding with Use Cases/ (December 2011; the e-book file is marked ©
+2005-2023):
+
+#+begin_quote
+Use Case: A use case is all the ways of using a system to achieve a particular goal for a particular user.
+#+end_quote
+
+#+begin_quote
+The essential properties for a use case are its name, state and priority.
+#+end_quote
+
+and its worked example:
+
+#+begin_quote
+The use case shown is use-case ‘7 Browse and Shop’ from an on-line shopping application.
+#+end_quote
+
+- The example's name is two verbs and no object ("Browse and Shop"); its
+  slices take their names from stories ("Select and Buy 1 Product").
+- The guide gives no rule for the name's wording beyond the goal it
+  stands for.
+
+* Documentation guides title a task page by a verb and its object
+
+Google, "Headings and titles", developer documentation style guide, CC BY
+4.0:
+
+#+begin_quote
+For a task-based heading, start with a bare infinitive, also known as a plain form or base form verb.
+#+end_quote
+
+("Recommended: Create an instance"; "Not recommended: Creating an
+instance".) GOV.UK, "Write clear titles", OGL v3.0:
+
+#+begin_quote
+Use the active verb (‘Submit’) if you use the page to do something.
+
+Good form title example: Submit your business expenses
+#+end_quote
+
+and the GOV.UK Design System lists its task patterns under "Help users
+to…", each a verb and an object:
+
+#+begin_quote
+- Check answers
+- Complete multiple tasks
+- Confirm a phone number
+#+end_quote
+
+- A page the reader uses to do something is titled as Cockburn titles a
+  use case: the bare verb and its object.
+- GOV.UK keeps the participle ("Submitting …") for a page that only
+  explains a task done elsewhere, the distinction Cockburn sets aside as
+  not mattering.
+
+* What the sources share
+
+- *The name is the goal.* What the primary actor wants, as a verb and its
+  direct object (Cockburn, Constantine and Lockwood, Jacobson).
+- *It is short.* Two to six words in every example: "Get a quote",
+  "Change vendor contacts", "getting cash from ATM", "Browse and Shop".
+- *It names no means.* No screen, no command, no system part.
+- *It is unique.* The object is qualified until no other use case could
+  share the name (Constantine and Lockwood).
+- *The verb's form is a project choice.* Present tense (Cockburn),
+  present participle (Constantine and Lockwood), either (Cockburn: "it
+  really does not matter").
+- *The list of names is read on its own.* It is the scope at its first
+  level of precision (Cockburn's actor-goal list), and other use cases
+  call a use case by its name in a step.
+
+* Sources
+
+- Alistair Cockburn. /Writing Effective Use Cases/, pre-publication draft
+  #3, edit date 2000-02-21.
+  https://kurzy.kpi.fei.tuke.sk/zsi/resources/CockburnBookDraft.pdf
+- Alistair Cockburn. /Writing Effective Use Cases/, draft ©1999, 204 pp.
+  https://people.inf.elte.hu/molnarba/Informaciorendszerek_ELTE/Writing_effective_Use_cases_Cockburn.pdf
+- Larry L. Constantine and Lucy A. D. Lockwood. "Structure and Style in Use
+  Cases for User Interface Design", © 2000; the Internet Archive's copy of
+  http://www.foruse.com/articles/structurestyle2.pdf
+- Ivar Jacobson, Ian Spence and Kurt Bittner. /Use-Case 2.0: The Guide to
+  Succeeding with Use Cases/, Ivar Jacobson International, December 2011.
+  https://www.ivarjacobson.com/files/use-case_2_0_e-book_2023_0.pdf
+- Google. "Headings and titles", Google developer documentation style
+  guide, last updated 2026-06-08, CC BY 4.0.
+  https://developers.google.com/style/headings
+- Government Digital Service. "Write clear titles", Writing to GOV.UK
+  standards, OGL v3.0.
+  https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-titles/
+- GOV.UK Design System. "Patterns", OGL v3.0.
+  https://design-system.service.gov.uk/patterns/
