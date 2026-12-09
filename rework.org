@@ -395,6 +395,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (1) A command's output streams and exit statuses are one I/O record, which UI-35 and UI-36 cite. Which exit status goes with which outcome is still the record keeper's to decide.
   - (2) The plain-text record name is a style guide record: a variation of SG-2, in the context of a reply.
   - (3) The shared words ("The records are as they were.", "Back to …", "left as it was proposed") go in one place, a shared UI section that UI-39, UI-40 and UI-45 cite, not a style guide record. The wording is still the record keeper's to decide.
+  - The wording (record keeper, 2026-12-09, option (a)): "The change is left as it was proposed." UI-39's "Your change is left as it was proposed." gives way to it; with "The records are as they were." and "Back to [citation of the step]." it makes the shared UI section.
   - (4) Each condition in a UI record is a section with a key.
   - (5) One example to each condition that has words of its own.
   - (6) UI-36 keeps its reason to exist: an extension of UC-109 and of UC-92 cites it, since a deferred proposal has to be found again.
