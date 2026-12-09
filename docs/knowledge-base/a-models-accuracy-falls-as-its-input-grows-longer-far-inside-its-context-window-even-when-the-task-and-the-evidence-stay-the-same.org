@@ -1,0 +1,279 @@
+#+TITLE: A model's accuracy falls as its input grows longer, far inside its context window, even when the task and the evidence stay the same
+#+STARTUP: overview
+
+*What it establishes.* Studies that hold a task and its evidence fixed and
+add only length find accuracy falls as the input grows, long before the
+input reaches the model's context window. On a two-fact reasoning task,
+the mean of five models falls from 0.92 to 0.68 by 3,000 tokens (Levy et
+al. 2024). On retrieval that needs one inference, 11 of 13 models that
+claim at least 128K tokens score half or less of their short-input score
+at 32K; GPT-4o falls from 99.3% to 69.7% (NoLiMa 2025). On RULER, half of
+17 models that claim 32K or more fall below a fixed bar by 32K (Hsieh et
+al. 2024). Chroma's 2025 report finds the fall in every experiment, across 18
+models with Claude 4, GPT-4.1 and Gemini 2.5 among them. The fall does not come only
+from distraction or from failing to find the evidence: it appears when the
+padding repeats the evidence (Levy), when the padding is whitespace, when
+the evidence sits just before the question, and when every padding token
+is masked out of attention (Du et al. 2025, drops of 13.9% to 85%). So the
+limit these sources measure is not the size of the window: the input fits,
+the model finds the evidence, and still reasons worse with more around it.
+
+The claim has bounds. The fall depends on model and task: Gemini 1.5 Pro
+holds 94.4 of 96.7 on RULER at 128K, and keeps over 99.7% recall of a
+single literal fact to 1M tokens; Du et al. find the closed models they
+tested (GPT-4o, Claude 3.7 Sonnet, Gemini 2.0) fall less than the open
+ones, and Gemini 2.0 gains 8.6% on GSM8K at 30K. Literal lookup holds up
+best; tasks that need an inference, two facts together, or reasoning fall
+most. And length that is relevant can help: hundreds or thousands of
+worked examples raise accuracy over a few (Agarwal et al. 2024; Bertsch
+et al. 2024), though even there accuracy sometimes falls after a point.
+The harm of content that diverges from the task is in
+[[file:content-a-task-does-not-need-in-a-models-context-lowers-its-accuracy-and-content-that-resembles-what-the-task-needs-lowers-it-most.org][Content a task does not need in a model's context lowers its accuracy, and content that resembles what the task needs lowers it most]].
+
+*On the sources.* A web retrieval of 2026-12-09. Each paper was fetched as
+PDF from arXiv with =curl= and converted with =pdftotext=; Chroma's report
+and Anthropic's pages were fetched as HTML and converted with =pandoc=.
+Each quote below was checked against that text, with line breaks and the
+hyphens =pdftotext= drops at line ends ignored. Anthropic's long-context
+guidance, once at =docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/long-context-tips=,
+now redirects to the page quoted below. The models named are the ones each
+source tested; no source here tests a model released after mid-2025.
+Chroma's report gives its effect sizes only in charts, which this
+retrieval could not read; it carries no figures here. The analysis under
+each item is this entry's.
+
+* Same task, more tokens: Levy et al. 2024
+
+Mosh Levy, Alon Jacoby, Yoav Goldberg, "Same Task, More Tokens: the Impact
+of Input Length on the Reasoning Performance of Large Language Models",
+arXiv:2402.14848v2 (10 July 2024), https://arxiv.org/abs/2402.14848
+
+#+begin_quote
+We show that LLMs quickly degrade in their reasoning capabilities, even on input length of 3000 tokens, which is much shorter than their technical maximum (on average over all tested models, a drop in accuracy from 0.92 to 0.68).
+#+end_quote
+
+#+begin_quote
+We isolate the effect of relevance by testing a setting in which the padding is duplications of the exact text of the key paragraphs.
+#+end_quote
+
+#+begin_quote
+The Results shown in Figure 3, reveal that even in this setup length does play a factor, and accuracy decreases with length for all models.
+#+end_quote
+
+#+begin_quote
+Note, both GPT3.5 and GPT4 are less affected by length when the added tokens are relevant.
+#+end_quote
+
+- The models are GPT-3.5, GPT-4, Gemini Pro, Mistral Medium and Mixtral
+  8x7B; each point is 300 samples, at 250 to 3,000 tokens.
+- With the key paragraphs repeated as the padding there is nothing to
+  find and nothing to ignore, and accuracy still falls.
+
+* Length alone, with perfect retrieval: Du et al. 2025
+
+Yufeng Du, Minyang Tian, Srikanth Ronanki, Subendhu Rongali, Sravan
+Bodapati, Aram Galstyan, Azton Wells, Roy Schwartz, Eliu A Huerta, Hao
+Peng, "Context Length Alone Hurts LLM Performance Despite Perfect
+Retrieval", arXiv:2510.05381v1 (6 October 2025),
+https://arxiv.org/abs/2510.05381
+
+#+begin_quote
+Our systematic experiments across 5 open- and closed-source LLMs on math, question answering, and coding tasks reveal that, even when models can perfectly retrieve all relevant information, their performance still degrades substantially (13.9%–85%) as input length increases but remains well within the models’ claimed lengths. This failure occurs even when the irrelevant tokens are replaced with minimally distracting whitespace, and, more surprisingly, when they are all masked and the models are forced to attend only to the relevant tokens.
+#+end_quote
+
+#+begin_quote
+For example, Llama-3.1-8B Instruct, with a claimed 128K context length, is able to retrieve all evidence with exact matches for 970 of 1000 MMLU problems (Hendrycks et al., 2021b) extended to 30k tokens with irrelevant tokens — matching its retrieval performance on the same problems presented in the original form with shorter contexts. However, despite this robustness in retrieval, its accuracy drops by 24.2% compared to the short-context case.
+#+end_quote
+
+#+begin_quote
+Therefore, we move the evidence back to the end of the input, right before the question, so that the distance does not change with input size. Our results are shown in Fig. 4(b), where a substantial drop is observed despite occasional fluctuations: up to 17% for Mistral and 20% for Llama under 30K space tokens.
+#+end_quote
+
+#+begin_quote
+The closed-source models generally exhibit more robustness than the open-source ones in terms of the negative impact of context lengths. However, substantial and mostly consistent degradation is still observed in most models and tasks, despite varying trends among tasks
+#+end_quote
+
+and, of the one exception:
+
+#+begin_quote
+of Gemini on GSM8K, where performance at 30K actually improves by 8.6%
+#+end_quote
+
+- The models are Llama-3.1-8B-Instruct, Mistral-v0.3-7B-Instruct, GPT-4o,
+  Claude-3.7-Sonnet and Gemini-2.0; the tasks are GSM8K, MMLU, HumanEval
+  and a variable-summation task.
+- With whitespace as the padding, the open models still fall by at least
+  7% at 30K, and Llama by 48% on variable summation.
+- The authors note their conclusions rest on two open and three closed
+  models and four tasks; the masking experiment ran on the open models
+  only.
+
+* Retrieval that needs an inference: NoLiMa 2025
+
+Ali Modarressi, Hanieh Deilamsalehy, Franck Dernoncourt, Trung Bui, Ryan
+Rossi, Seunghyun Yoon, Hinrich Schütze, "NoLiMa: Long-Context Evaluation
+Beyond Literal Matching", ICML 2025, arXiv:2502.05167v3,
+https://arxiv.org/abs/2502.05167
+
+#+begin_quote
+We evaluate 13 popular LLMs that claim to support contexts of at least 128K tokens. While they perform well in short contexts (<1K), performance degrades significantly as context length increases. At 32K, for instance, 11 models drop below 50% of their strong short-length baselines. Even GPT-4o, one of the top-performing exceptions, experiences a reduction from an almost-perfect baseline of 99.3% to 69.7%.
+#+end_quote
+
+#+begin_quote
+Even models with base scores exceeding 90.0% exhibit a significantly shorter effective length than their claimed lengths, generally limited to ≤2K tokens, with GPT-4o being an exception.
+#+end_quote
+
+#+begin_quote
+Instead, the main limiting factor is the increased context length: as the number of tokens grows, the attention mechanism struggles to process information effectively. In the absence of strong surface-level cues (e.g., literal matches), locating relevant facts becomes challenging for the model, regardless of their position within long contexts.
+#+end_quote
+
+- The models include GPT-4o, GPT-4o mini, Gemini 1.5 Pro, Gemini 1.5
+  Flash, Gemini 2.0 Flash, Claude 3.5 Sonnet and the Llama 3.x family. Llama 3.1 70B falls
+  from 94.3% to 42.7% at 32K.
+- The haystack is filtered so that nothing in it answers or resembles the
+  question: the fall comes with length of irrelevant text, not with
+  distractors.
+- The third quote rests on a test of the Llama 3.x models that places
+  the fact at the same distance from the question at every length; the
+  fall then cannot come from position.
+
+* Claimed length and effective length: RULER 2024
+
+Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, Shantanu Acharya, Dima
+Rekesh, Fei Jia, Yang Zhang, Boris Ginsburg, "RULER: What's the Real
+Context Size of Your Long-Context Language Models?", COLM 2024,
+arXiv:2404.06654v3, https://arxiv.org/abs/2404.06654
+
+#+begin_quote
+Despite achieving nearly perfect accuracy in the vanilla NIAH test, almost all models exhibit large performance drops as the context length increases. While these models all claim context sizes of 32K tokens or greater, only half of them can maintain satisfactory performance at the length of 32K.
+#+end_quote
+
+#+begin_quote
+The closed-source model Gemini-1.5-Pro outperforms the rest of the models by a large margin, with the effective length greater than the maximum length we have tested on.
+#+end_quote
+
+- 17 models, 13 tasks, 4K to 128K tokens; "satisfactory" means above
+  Llama2-7B's score at 4K.
+- From Table 3: GPT-4 scores 96.6 at 4K and 81.2 at 128K; Gemini-1.5-Pro
+  scores 96.7 at 4K and 94.4 at 128K.
+
+* Simple tasks, held constant: Chroma 2025
+
+Kelly Hong, Anton Troynikov, Jeff Huber, "Context Rot: How Increasing
+Input Tokens Impacts LLM Performance", Chroma Technical Report, 14 July
+2025, https://research.trychroma.com/context-rot
+
+#+begin_quote
+In this report, we evaluate 18 LLMs, including the state-of-the-art GPT-4.1, Claude 4, Gemini 2.5, and Qwen3 models. Our results reveal that models do not use their context uniformly; instead, their performance grows increasingly unreliable as input length grows.
+#+end_quote
+
+#+begin_quote
+To address this, our experiments hold task complexity constant while varying only the input length—allowing us to directly measure the effect of input length alone.
+#+end_quote
+
+#+begin_quote
+Across all experiments, model performance consistently degrades with increasing input length.
+#+end_quote
+
+#+begin_quote
+Lower similarity needle-question pairs increases the rate of performance degradation.
+#+end_quote
+
+#+begin_quote
+At short input lengths, the models perform well even on low-similarity pairs.
+#+end_quote
+
+- The tasks are finding a sentence in a long text, answering from a long
+  chat history, and copying a run of repeated words with one word
+  changed.
+- The report also finds that the models do better when the surrounding
+  text is shuffled sentence by sentence than when it reads as coherent
+  essays, and names no cause.
+
+* Where the fall is small, or more context helps
+
+Gemini Team, Google, "Gemini 1.5: Unlocking multimodal understanding
+across millions of tokens of context", arXiv:2403.05530v5 (16 December
+2024), https://arxiv.org/abs/2403.05530
+
+#+begin_quote
+Studying the limits of Gemini 1.5’s long-context ability, we find continued improvement in next-token prediction and near-perfect retrieval (>99%) up to at least 10M tokens
+#+end_quote
+
+#+begin_quote
+Gemini 1.5 Pro achieves near-perfect “needle” recall (>99.7%) up to 1M tokens of “haystack”
+#+end_quote
+
+- The needle test asks for a fact that shares the question's words: the
+  task NoLiMa, RULER and Chroma find too easy to show the fall.
+
+Rishabh Agarwal, Avi Singh, Lei M. Zhang, Bernd Bohnet, Luis Rosias,
+Stephanie C.Y. Chan, Biao Zhang, Ankesh Anand, Zaheer Abbas, Azade Nova,
+John D. Co-Reyes, Eric Chu, Feryal Behbahani, Aleksandra Faust, Hugo
+Larochelle, "Many-Shot In-Context Learning", arXiv:2404.11018,
+https://arxiv.org/abs/2404.11018
+
+#+begin_quote
+Going from few-shot to many-shot, we observe significant performance gains across a wide variety of generative and discriminative tasks.
+#+end_quote
+
+#+begin_quote
+Another limitation of our work is that we don’t completely understand why performance can sometimes degrades with more examples in the prompt (for example, for MATH).
+#+end_quote
+
+Amanda Bertsch, Maor Ivgi, Emily Xiao, Uri Alon, Jonathan Berant, Matthew
+R. Gormley, Graham Neubig, "In-Context Learning with Long-Context Models:
+An In-Depth Exploration", arXiv:2405.00200, https://arxiv.org/abs/2405.00200
+
+#+begin_quote
+We show that, for many datasets with large label spaces, performance continues to increase with thousands of demonstrations.
+#+end_quote
+
+- Agarwal et al. test Gemini 1.5 Pro; Bertsch et al. test Llama-2 with 4K,
+  32K and 80K windows and Mistral-7B-v0.2. In both, the added content is
+  worked examples of the task itself: content the task needs.
+- In Liu et al. (2023), going from 20 to 50 retrieved passages raises
+  accuracy by about 1.5% for GPT-3.5-Turbo; the added passages hold the
+  answer more often, and the gain is small.
+
+* Anthropic's guidance
+
+Anthropic, "Effective context engineering for AI agents", Engineering
+blog, 29 September 2025,
+https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+
+#+begin_quote
+Studies on needle-in-a-haystack style benchmarking have uncovered the concept of context rot: as the number of tokens in the context window increases, the model’s ability to accurately recall information from that context decreases.
+#+end_quote
+
+#+begin_quote
+While some models exhibit more gentle degradation than others, this characteristic emerges across all models. Context, therefore, must be treated as a finite resource with diminishing marginal returns.
+#+end_quote
+
+#+begin_quote
+These factors create a performance gradient rather than a hard cliff: models remain highly capable at longer contexts but may show reduced precision for information retrieval and long-range reasoning compared to their performance on shorter contexts.
+#+end_quote
+
+#+begin_quote
+Given that LLMs are constrained by a finite attention budget, good context engineering means finding the smallest possible set of high-signal tokens that maximize the likelihood of some desired outcome.
+#+end_quote
+
+#+begin_quote
+Waiting for larger context windows might seem like an obvious tactic. But it's likely that for the foreseeable future, context windows of all sizes will be subject to context pollution and information relevance concerns—at least for situations where the strongest agent performance is desired.
+#+end_quote
+
+Anthropic, "Prompting best practices", Claude Platform Docs, section "Long
+context prompting",
+https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+
+#+begin_quote
+Queries at the end can improve response quality by up to 30 percent in tests, especially with complex, multidocument inputs.
+#+end_quote
+
+- The blog post is guidance that cites no measurement of its own; it
+  rests on the needle-in-a-haystack studies above. It speaks of a
+  "finite resource" and an "attention budget", but the fall it describes
+  comes before the window fills, and its last quote says a larger window
+  would not remove it.
+- The docs figure concerns where the question sits in a long input, not
+  how long the input is; the page gives no study behind the 30 percent.

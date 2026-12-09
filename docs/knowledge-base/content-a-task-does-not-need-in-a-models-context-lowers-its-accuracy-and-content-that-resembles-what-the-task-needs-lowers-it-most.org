@@ -1,0 +1,258 @@
+#+TITLE: Content a task does not need in a model's context lowers its accuracy, and content that resembles what the task needs lowers it most
+#+STARTUP: overview
+
+*What it establishes.* Controlled studies add content that a task does not
+need to a model's input and hold the task itself fixed. Content that
+nearly answers lowers accuracy on every model tested; content unrelated to
+the task lowers it in all but one study. One irrelevant sentence
+in a grade-school maths problem takes =code-davinci-002= with
+chain-of-thought from 95.0% to 72.4% (Shi et al. 2023). Passages that a
+retriever ranks high but that do not hold the answer take a small open
+model's accuracy down by up to 67%, and one such passage by up to 25% (Cuconasu et
+al. 2024). Every model Chroma tested, from a set of 18 with Claude 4,
+GPT-4.1, Gemini 2.5 and Qwen3 among them, answers better from the ~300
+tokens a question needs than from the ~113,000-token conversation that
+holds them (Chroma 2025). Content that
+looks like what the task needs does the most harm: in-topic sentences that
+reuse the problem's names (Shi), passages a retriever ranks high rather
+than random ones (Cuconasu; Liu et al. 2023), sentences that nearly answer
+the question (Chroma), and a sentence that shares the question's words
+(NoLiMa). Adding more retrieved passages raises accuracy at first and then
+lowers it, in large part because more of them are near-misses (Jin et
+al. 2024).
+
+The claim has three bounds. First, one study runs the other way on
+similarity: Levy et al. (2024) find that padding from an unrelated book
+corpus lowers reasoning accuracy more than padding drawn from the same
+task. Second, Cuconasu et al. found that random documents /raised/
+accuracy, by up to 35%; a 2026 reproduction finds that gain depends on the
+prompt and decoding settings and "cannot be robustly confirmed". Third, the
+harm can be reduced without removing the content: an instruction to
+ignore irrelevant information, worked examples that hold distractors, and
+sampling several answers each recover part of the loss (Shi). Much of the
+harm also comes from length alone, whatever the content; see
+[[file:a-models-accuracy-falls-as-its-input-grows-longer-far-inside-its-context-window-even-when-the-task-and-the-evidence-stay-the-same.org][A model's accuracy falls as its input grows longer, far inside its context window, even when the task and the evidence stay the same]].
+
+*On the sources.* A web retrieval of 2026-12-09. Each paper was fetched as
+PDF from arXiv with =curl= and converted with =pdftotext=; Chroma's report
+was fetched as HTML and converted with =pandoc=. Each quote below was
+checked against that text, with line breaks and the hyphens =pdftotext=
+drops at line ends ignored. The models named are the ones each source
+tested; most are two or more generations old at the date of retrieval,
+and no source here tests a model released after mid-2025. Chroma's report
+gives its effect sizes only in charts, which this retrieval could not
+read; its findings are quoted as stated and carry no figures here. The
+analysis under each item is this entry's.
+
+* One irrelevant sentence: Shi et al. 2023
+
+Freda Shi, Xinyun Chen, Kanishka Misra, Nathan Scales, David Dohan, Ed Chi,
+Nathanael Schärli, Denny Zhou, "Large Language Models Can Be Easily
+Distracted by Irrelevant Context", ICML 2023, arXiv:2302.00093v3,
+https://arxiv.org/abs/2302.00093
+
+#+begin_quote
+In particular, we introduce Grade-School Math with Irrelevant Context (GSM-IC), an arithmetic reasoning dataset with irrelevant information in the problem description. We use this benchmark to measure the distractibility of cutting-edge prompting techniques for large language models, and find that the model performance is dramatically decreased when irrelevant information is included.
+#+end_quote
+
+#+begin_quote
+we keep the base problem description and add to it one irrelevant sentence, while making sure that it does not affect the solution of the problem
+#+end_quote
+
+#+begin_quote
+among the original problems that can be solved by baseline prompts with greedy decoding, no more than 18% of them can be consistently solved for all types of irrelevant information
+#+end_quote
+
+#+begin_quote
+For both models, we find that (1) in-topic sentences with (2) role name overlap and (3) in-range numbers are generally more challenging
+#+end_quote
+
+#+begin_quote
+Adding irrelevant information to the exemplars shown in the prompt consistently boosts the performance, and the same holds for adding an instruction to ignore irrelevant context.
+#+end_quote
+
+- The models are =code-davinci-002= and =text-davinci-003=; the problems
+  are 100 GSM8K problems, each with one added sentence that changes
+  nothing in the answer.
+- On the base problems, =code-davinci-002= scores 95.0 with
+  chain-of-thought, 94.0 with least-to-most, 83.0 with program prompting
+  and 44.0 with zero-shot chain-of-thought (Table 2). With the added
+  sentence (GSM-IC-4K, Table 3) the same prompts score 72.4, 77.5, 54.4
+  and 29.0.
+- The instruction "feel free to ignore irrelevant information" raises
+  chain-of-thought from 72.4 to 77.8; it does not bring it back to 95.0.
+  Self-consistency over 20 samples raises micro accuracy by more than 11
+  points.
+
+* Position and retrieved distractors: Liu et al. 2023
+
+Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele
+Bevilacqua, Fabio Petroni, Percy Liang, "Lost in the Middle: How Language
+Models Use Long Contexts", arXiv:2307.03172v3 (20 November 2023),
+https://arxiv.org/abs/2307.03172
+
+#+begin_quote
+We find that performance can degrade significantly when changing the position of relevant information, indicating that current language models do not robustly make use of information in long input contexts.
+#+end_quote
+
+#+begin_quote
+For example, GPT-3.5-Turbo’s multi-document QA performance can drop by more than 20%—in the worst case, performance in 20- and 30-document settings is lower than performance without any input documents (i.e., closed-book performance; 56.1%).
+#+end_quote
+
+#+begin_quote
+Although all models have higher absolute accuracy in this setting, they surprisingly still struggle to reason over their entire input context, indicating that their performance degradation is not solely due to an inability to identify relevant documents.
+#+end_quote
+
+(said of random Wikipedia passages in place of retrieved ones), and
+
+#+begin_quote
+Our results indicate that prompting language models with longer input contexts is a trade-off— providing the language model with more information may help it perform the downstream task, but it also increases the amount of content that the model must reason over, potentially decreasing accuracy.
+#+end_quote
+
+- The models are MPT-30B-Instruct, LongChat-13B (16K), GPT-3.5-Turbo (and
+  its 16K version) and Claude-1.3 (and its 100K version). The task is a
+  NaturalQuestions-Open question with one passage that answers it and 9,
+  19 or 29 passages, retrieved by Contriever, that do not.
+- With only the answering passage (the oracle setting, Table 1),
+  GPT-3.5-Turbo scores 88.3%; with no passage, 56.1%. With 19 or 29
+  non-answering passages and the answer in the middle, it scores below
+  56.1%: the added passages cost more than the answering one gives.
+- Retrieved non-answering passages hurt more than random ones, but random
+  ones still hurt.
+- On open-domain questions, going from 20 to 50 retrieved passages raises
+  accuracy by about 1.5% for GPT-3.5-Turbo and 1% for Claude-1.3.
+
+* Near-miss passages in retrieval: Cuconasu et al. 2024, and its reproduction
+
+Florin Cuconasu, Giovanni Trappolini, Federico Siciliano, Simone Filice,
+Cesare Campagnano, Yoelle Maarek, Nicola Tonellotto, Fabrizio Silvestri,
+"The Power of Noise: Redefining Retrieval for RAG Systems", SIGIR '24,
+arXiv:2401.14887v4, https://arxiv.org/abs/2401.14887
+
+#+begin_quote
+One counter-intuitive finding of this work is that the retriever’s highest-scoring documents that are not directly relevant to the query (e.g., do not contain the answer) negatively impact the effectiveness of the LLM. Even more surprising, we discovered that adding random documents in the prompt improves the LLM accuracy by up to 35%.
+#+end_quote
+
+#+begin_quote
+A critical observation emerging from this analysis is a clear pattern of progressive accuracy degradation as the number of distracting documents included in the context increases. This was observed across all LLMs, with accuracy deteriorating by more than 0.38 (−67%) in some cases. Even more importantly, adding just one distracting document causes a sharp reduction in accuracy, with peaks of 0.24 (−25%)
+#+end_quote
+
+- The models are Llama2 (7B), Falcon 7B, Phi-2 and MPT 7B, on
+  NaturalQuestions-Open, with a context of 2,048 or 4,096 tokens.
+- A "distracting" document is one the retriever scores high that does not
+  hold the answer; a "random" document is drawn from the corpus at random.
+
+Michał Mazuryk, Fleur Dolmans, Louis Gehringer, Ina Klaric, Jia-Huei Ju,
+Mohammad Aliannejadi, "The Powerless Noise: How Experimental Settings
+Shape the Reported Power of Noise", SIGIR '26, arXiv:2607.03615v2,
+https://arxiv.org/abs/2607.03615
+
+#+begin_quote
+Across these ablations, the Power-of-Noise pattern proves highly sensitive to inference configuration: it can appear, weaken, or disappear under small changes to prompt formulation and decoding limits. Combined with our error analysis, which shows substantial contributions from truncation and malformed generations, this variance indicates that the original effect cannot be robustly confirmed as a general benefit of noisy retrieval under these experimental conditions.
+#+end_quote
+
+- The reproduction questions the gain from random documents. It does not
+  report overturning the loss from near-miss documents; this retrieval
+  read its abstract only.
+
+* More retrieved passages, first better then worse: Jin et al. 2024
+
+Bowen Jin, Jinsung Yoon, Jiawei Han, Sercan Ö. Arık, "Long-Context LLMs
+Meet RAG: Overcoming Challenges for Long Inputs in RAG",
+arXiv:2410.05983v1 (8 October 2024), https://arxiv.org/abs/2410.05983
+
+#+begin_quote
+However, our empirical findings demonstrate that for many long-context LLMs, the quality of generated output initially improves first, but then subsequently declines as the number of retrieved passages increases. This paper investigates this phenomenon, identifying the detrimental impact of retrieved "hard negatives" as a key contributor.
+#+end_quote
+
+#+begin_quote
+1) Strong Retriever (e5): Across all LLMs, increasing the number of retrieved passages initially improves performance, but then leads to a sharp decline or plateau. 2) Weak Retriever (BM25): Performance generally exhibits a continuous increase or a slight decrease as the number of retrieved passages increases.
+#+end_quote
+
+- The models are Gemma-7B-Chat, Gemma-2-9B-Chat, Mistral-Nemo-12B-Instruct
+  and Gemini-1.5-Pro, on NaturalQuestions.
+- The better retriever does more harm as passages are added: its
+  non-answering passages resemble the answer more closely.
+
+* Distractors and a focused prompt: Chroma 2025
+
+Kelly Hong, Anton Troynikov, Jeff Huber, "Context Rot: How Increasing
+Input Tokens Impacts LLM Performance", Chroma Technical Report, 14 July
+2025, https://research.trychroma.com/context-rot
+
+#+begin_quote
+Distractors are topically related to the needle, but do not quite answer the question
+#+end_quote
+
+#+begin_quote
+Even a single distractor reduces performance relative to the baseline (needle only), and adding four distractors compounds this degradation further.
+#+end_quote
+
+#+begin_quote
+Our experiments reveal that the impact of distractors and their non-uniformity amplifies as input length grows across models, including the latest state-of-the-art models.
+#+end_quote
+
+#+begin_quote
+We compare performance of the models on these long prompts to a focused version, which only contains the relevant parts to answer the question.
+#+end_quote
+
+#+begin_quote
+Across all models, we see significantly higher performance on focused prompts compared to full prompts.
+#+end_quote
+
+#+begin_quote
+In the Paul Graham essay haystack, arXiv needles perform significantly better relative to the PG essay needles; in other words, models perform better when the needle does not semantically blend in with its haystack. In the arXiv haystack, however, we observe only minimal performance differences between our arXiv and PG essay needles.
+#+end_quote
+
+- The 18 models include Claude Opus 4, Sonnet 4, Sonnet 3.7, Sonnet 3.5
+  and Haiku 3.5, GPT-4.1, Gemini 2.5 and Qwen3.
+- The focused prompts average about 300 tokens and the full prompts about
+  113,000 (LongMemEval, 306 questions). Thinking modes narrow the gap but
+  do not close it.
+- The report finds the Claude models' gap the largest, and traces it
+  largely to the models declining to answer when unsure.
+- Whether the needle resembles the rest of the text matters in one of the
+  two haystacks tested and barely in the other; the report calls that
+  result insufficient to generalise.
+
+* A distractor that shares the question's words: NoLiMa 2025
+
+Ali Modarressi, Hanieh Deilamsalehy, Franck Dernoncourt, Trung Bui, Ryan
+Rossi, Seunghyun Yoon, Hinrich Schütze, "NoLiMa: Long-Context Evaluation
+Beyond Literal Matching", ICML 2025, arXiv:2502.05167v3,
+https://arxiv.org/abs/2502.05167
+
+#+begin_quote
+We insert a distractor sentence into the haystack (details in Appendix D) containing Wq but entirely irrelevant to both the needle and the question’s intent.
+#+end_quote
+
+#+begin_quote
+As shown in Figure 5, such distractors have a substantial impact on degrading length generalization. GPT-4o now demonstrates an effective length of just 1K, while Llama 3.3 70B performs even worse.
+#+end_quote
+
+- =Wq= is a word of the question. Without the distractor, GPT-4o keeps 85%
+  of its short-input score up to 8K tokens (Table 3); with it, up to 1K.
+
+* Where the similarity finding runs the other way: Levy et al. 2024
+
+Mosh Levy, Alon Jacoby, Yoav Goldberg, "Same Task, More Tokens: the Impact
+of Input Length on the Reasoning Performance of Large Language Models",
+arXiv:2402.14848v2 (10 July 2024), https://arxiv.org/abs/2402.14848
+
+#+begin_quote
+Our initial expectation was that the setup in which the irrelevant paragraphs are different from the relevant ones will be easier for the model, as the irrelevant paragraphs will be easier to discard, aiding focusing on the relevant ones. However, the results (Figure 5) show the that is not case: the drop for the different setup is mostly larger than for the similar one.
+#+end_quote
+
+and of the same-task padding:
+
+#+begin_quote
+To avoid creating contradictions, we exclude paragraphs that contain entities appearing in the key paragraphs. This padding therefore does not produce adversarial or ambiguous versions of the samples.
+#+end_quote
+
+- The task is a true/false question over two facts, padded to between 250
+  and 3,000 tokens; "similar" padding is paragraphs of other items of the
+  same task, "different" padding is text from a book corpus. The models
+  are GPT-3.5, GPT-4, Gemini Pro, Mistral Medium and Mixtral 8x7B.
+- Here the same-task padding cannot answer or mislead the question, so it
+  is "similar" in kind rather than a near-miss; the sources that find
+  resemblance harmful use content that nearly answers.
