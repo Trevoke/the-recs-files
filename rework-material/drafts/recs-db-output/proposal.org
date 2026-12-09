@@ -7,15 +7,17 @@
 :CITES: ADR-103 §Decision
 :USES: UL-1; UL-73
 :END:
-Each recs-db command ends with the exit status of its outcome, one of four, and writes its answer to standard output, a refusal and a [[UL-1][record]] not held included; only a call made wrongly and a service it cannot reach are written to standard error.
+Each recs-db command ends with the exit status of its outcome, one of four, and writes its answer to standard output, a refusal and a [[UL-1][record]] not held included; only a call made wrongly and a service it cannot reach, or that fails, are written to standard error.
 
 Format: the exit status, standard output and standard error of a command, as POSIX.1-2024 describes a utility's under EXIT STATUS, STDOUT and STDERR (XCU §1.4).
 
 Each exit status:
 - 0: the command did what it was asked. Its answer is written to standard output.
-- 1: the answer is no: a [[UL-73][proposal]] refused, a record not held, a check that finds something. The answer is written to standard output.
-- 2: recs-db was called wrongly. What is wrong is written to standard error.
-- 3: the service, which recs-db reaches over HTTP as [[ADR-103 §Decision]] gives, cannot be reached. That it cannot is written to standard error.
+- 1: the answer is no: a [[UL-73][proposal]] refused, whether by the service or by recs-db for its file's form; a record not held; a check that finds something. The answer is written to standard output.
+- 2: recs-db was called wrongly: a command or option it does not read, a prefix that is no category's, or a file it cannot read. What is wrong is written to standard error.
+- 3: the service, which recs-db reaches over HTTP as [[ADR-103 §Decision]] gives, cannot be reached, or fails. That it cannot be reached, or how it failed, is written to standard error.
+
+The exit statuses and streams are the same under --json.
 
 Example, an answer:
 
