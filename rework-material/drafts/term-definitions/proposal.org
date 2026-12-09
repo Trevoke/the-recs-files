@@ -75,10 +75,10 @@ A [[UL-65][reference]] to a [[?ul-1][record]] by its [[?ul-62][identifier]], and
 * ?ui-projection The reply that lists a projection's records, in the order of their identifiers
 :PROPERTIES:
 :KIND: UI
-:CITES: IO-85
+:CITES: DD-44; IO-85
 :USES: ?ul-1; ?ul-61; ?ul-62; UL-49; UL-52; UL-66; UL-92
 :END:
-recs-db lists the [[?ul-61][projection]] of the [[UL-49][category]] it is asked for, one [[?ul-1][record]] to a line, in the order of their [[?ul-62][identifiers]]: each record's [[UL-66][record name]]. It lists the [[UL-52][standing]] records, or, asked for them, the [[UL-92][proposed]] ones. Say '[record name of the record]'. Where the projection holds no record, it says so. Say 'No standing [category] records.', or, for the proposed records, 'No proposed [category] records.', naming the category in words.
+recs-db lists the [[?ul-61][projection]] of the [[UL-49][category]] it is asked for, one [[?ul-1][record]] to a line, in the order of their [[?ul-62][identifiers]]: each record's [[UL-66][record name]]. It lists the [[UL-52][standing]] records, or, asked for them, the [[UL-92][proposed]] ones. Say '[record name of the record]'. Where the projection holds no record, it says so. Say 'No [category] stands.', or, for the proposed records, 'No [category] is proposed.', naming the category in words as [[DD-44][DD-44: A record is of one category, named by its prefix]] gives them.
 
 The reply's exit status and stream are as [[IO-85][IO-85: Exit statuses and streams of recs-db]] gives.
 
@@ -92,7 +92,7 @@ Example, the projection of three standing terms:
 
 Example, a category with no standing record:
 
-    No standing performance records.
+    No performance record stands.
 
 * Move ADR-89 The agent speaks in the ubiquitous language
 :PROPERTIES:
