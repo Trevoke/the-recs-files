@@ -1,11 +1,13 @@
 #+TITLE: Each term's definition says what the thing is, and the projection listing's order goes to a UI record
 #+SOURCE_RECORD: ?ul-62
+#+PROPOSAL: TRF-142
 
 * ?ul-1 Record
 :PROPERTIES:
 :KIND: UL
 :SUPERSEDES: UL-1
 :BELONGS_TO: BC-2
+:IDENTIFIER: UL-99
 :END:
 A short statement of one truth about a system, with an identifier and a
 title that states its substance.
@@ -16,6 +18,7 @@ title that states its substance.
 :SUPERSEDES: UL-61
 :BELONGS_TO: BC-2
 :USES: ?ul-1; UL-49; UL-52; UL-92
+:IDENTIFIER: UL-100
 :END:
 The listing of every [[UL-52][standing]] or [[UL-92][proposed]] [[?ul-1][record]] in one [[UL-49][category]], named after the category.
 
@@ -25,6 +28,7 @@ The listing of every [[UL-52][standing]] or [[UL-92][proposed]] [[?ul-1][record]
 :SUPERSEDES: UL-62
 :BELONGS_TO: BC-2
 :USES: ?ul-1; UL-66
+:IDENTIFIER: UL-101
 :END:
 The part of a [[UL-66][record name]] that tells one [[?ul-1][record]] from every other.
 
@@ -34,6 +38,7 @@ The part of a [[UL-66][record name]] that tells one [[?ul-1][record]] from every
 :SUPERSEDES: UL-64
 :BELONGS_TO: BC-2
 :USES: ?ul-1
+:IDENTIFIER: UL-102
 :END:
 The words that state what a [[?ul-1][record]] is about.
 
@@ -43,6 +48,7 @@ The words that state what a [[?ul-1][record]] is about.
 :SUPERSEDES: UL-72
 :BELONGS_TO: BC-2
 :USES: ?ul-1
+:IDENTIFIER: UL-103
 :END:
 A change to the [[?ul-1][records]].
 
@@ -51,6 +57,7 @@ A change to the [[?ul-1][records]].
 :KIND: UL
 :SUPERSEDES: UL-77
 :BELONGS_TO: BC-2
+:IDENTIFIER: UL-104
 :END:
 A condition that every value of the type a data description defines meets.
 
@@ -60,6 +67,7 @@ A condition that every value of the type a data description defines meets.
 :SUPERSEDES: UL-78
 :BELONGS_TO: BC-2
 :USES: ?ul-1; UL-63; UL-73
+:IDENTIFIER: UL-105
 :END:
 A relation from a [[?ul-1][record]] or a [[UL-73][proposal]] to a record it names. An edge may name [[UL-63][sections]] of the record it names.
 
@@ -69,6 +77,7 @@ A relation from a [[?ul-1][record]] or a [[UL-73][proposal]] to a record it name
 :SUPERSEDES: UL-80
 :BELONGS_TO: BC-2
 :USES: ?ul-1; ?ul-62; UL-63; UL-65
+:IDENTIFIER: UL-106
 :END:
 A [[UL-65][reference]] to a [[?ul-1][record]] by its [[?ul-62][identifier]], and to any [[UL-63][sections]] of it a sentence means; or to a heading of the knowledge base.
 
@@ -77,6 +86,7 @@ A [[UL-65][reference]] to a [[?ul-1][record]] by its [[?ul-62][identifier]], and
 :KIND: UI
 :CITES: DD-44; IO-85
 :USES: ?ul-1; ?ul-61; ?ul-62; UL-49; UL-52; UL-66; UL-92
+:IDENTIFIER: UI-56
 :END:
 recs-db lists the [[?ul-61][projection]] of the [[UL-49][category]] it is asked for, one [[?ul-1][record]] to a line, in the order of their [[?ul-62][identifiers]]: each record's [[UL-66][record name]]. It lists the [[UL-52][standing]] records, or, asked for them, the [[UL-92][proposed]] ones. Say '[record name of the record]'. Where the projection holds no record, it says so. Say 'No [category] stands.', or, for the proposed records, 'No [category] is proposed.', naming the category in words as [[DD-44][DD-44: A record is of one category, named by its prefix]] gives them.
 
