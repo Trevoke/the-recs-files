@@ -1,367 +1,385 @@
-# Notes: what recs-db does with a file it reads leaves the I/O records, for business rules that cite them
+# Notes: what recs-db and the service do with a form they read or write leaves the I/O records, for business rules that cite them
 
-One proposal, `proposal.org`, source record `?br-strict`. It holds six new
-business rules, six I/O successors, and twelve moved edges of nine records.
-Nothing is retired, and no term is new. The rulings it carries are in
-rework.org, under "Form questions, rulings 2026-12-09", I/O: (7), (8), (9),
-"The words", (10), (11), "Reader lists", "Writer lists". Background:
-`rework-material/gap-answers-best-guess.md`, "## IO", questions 1 to 6. Where
-they differ, the rulings hold: strict reading is a business rule, not an
-architectural decision (question 4).
+One proposal, `proposal.org`, source record `?br-strict`. It holds:
+- nine new business rules;
+- thirteen I/O successors, which supersede IO-71 to IO-82 (all but IO-83) and IO-84;
+- one UI successor, which supersedes UI-53;
+- eleven moved edges of five records.
 
-Opened with `./recs-db show` before use: IO-71 to IO-85, BR-66, BR-70, BR-75,
-BR-80, BR-89, BR-90, BR-91, BR-92, ADR-108, ADR-134, DD-37, DD-43, UI-46,
-UI-47, UI-52, UI-53, UC-97, UC-101, UC-108 and UC-119. Also read:
-`./recs-db projection BR`, `UI` and `UL`; `./recs-db lineage UI-45`
-(successor: UI-52); `./recs-db cited-by` for IO-71, IO-72, IO-74 to IO-82
-and IO-84; and the refusals in `recs_db/lib/recs_db/proposal_file.ex` and
-`record_in_file.ex`, to get the line each example points at.
+Nothing is retired, and no term is new.
+
+The rulings it carries are in rework.org, under "Form questions, rulings
+2026-12-09", I/O:
+- (7), (8), (9), (10), (11);
+- "The words", "Reader lists", "Writer lists";
+- "On the I/O reader-rules draft" (the second round): every reader sentence
+  leaves, and so does each who-reads and who-writes sentence; UI-53 takes a
+  successor; a title check against the store is form; "Each rule:" also opens
+  keyword and edge-name entries; IO-72 keeps its title.
+
+Background: `rework-material/gap-answers-best-guess.md`, "## IO", questions
+1 to 6. Where they differ, the rulings hold. Strict reading is a business
+rule, not an architectural decision (question 4).
+
+Opened with `./recs-db show` before use:
+- IO-71 to IO-85, UI-46, UI-47, UI-52, UI-53;
+- BR-66, BR-70, BR-75, BR-80, BR-89, BR-90, BR-91, BR-92;
+- ADR-104, ADR-108, ADR-114, ADR-134;
+- DD-37, DD-43;
+- UC-97, UC-101, UC-108, UC-119.
+
+Also read:
+- `./recs-db projection` for BR, UI and UL;
+- `./recs-db lineage UI-45` (successor: UI-52);
+- `./recs-db cited-by` for every superseded record;
+- the refusals in `recs_db/lib/recs_db/proposal_file.ex` and
+  `record_in_file.ex`, to get the line each example points at.
 
 `./recs-db check form proposal.org` gives "The change would be applied;
-nothing was written." (status 0), on the first run.
+nothing was written." (status 0).
 
 ## Strict reading
 
-What "strict reading" means here comes from the reader lists themselves. Each
-one ends the same way: recs-db "refuses the whole file, and sends nothing,
-where …; pointing at the line" (`IO-72: A block is read whole, from its begin line to its end line`,
-`IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes`,
-`IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves`,
-`IO-84: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text`),
-and IO-84 says how it points: "the file's path, a colon and the number of
-the line, counted from 1". Gap-answers question 4 sums it up as "refuse
-whatever the grammar does not read, and send nothing".
+Strict reading is how every reader list ended: refuse the whole file, send
+nothing, and point at the line. IO-84 says how it points: "the file's path, a
+colon and the number of the line, counted from 1". IO-80 says the same of the
+service: it refuses an object with a member it does not read, a member of the
+wrong type, or a value that breaks an invariant. The service writes nothing,
+and IO-77 gives its answer.
 
-The rulings make the writer lists part of the form ("what the grammar cannot
-say is still the form"). So the form is the grammar, the entries and what the
-writer does, and the strict-reading rule refuses a line that breaks any one
-of them.
+Ruling (10) says strict reading is stated once, so `?br-strict` holds both
+readers. The form is the grammar, the entries and the writer lines, since the
+writer lists are form. Under the second round's ruling, a title checked
+against the records database counts as a writer line too.
 
-## The new business rules (all titles candidates)
+## The business rules (all titles candidates)
 
 Each one has the form of `IO-74: A business rule's text opens with its rule and numbers its examples`
-and the shape of `BR-92: A proposal moves each edge of a standing record to a record it supersedes`
+(now `?io-74`), and the shape of
+`BR-92: A proposal moves each edge of a standing record to a record it supersedes`
 and `BR-75: A term belongs to one bounded context`. Each title is a sentence,
 following `BR-90: A record's title is short and tells a reader of its category why and when to open it`.
 Each one cites the I/O records it covers, which
 `BR-66: A record has edges only to its own category and the categories its category points to`
 allows.
 
-1. `?br-strict` recs-db refuses a whole file any line of which is not in its form.
-   Rule: recs-db sends a file only where each line of it is in the form its
-   I/O record gives, by its grammar, its entries and what its writer does
-   (IO-71, ?io-72, IO-74, IO-75, IO-76, ?io-78, ?io-79, IO-81, ?io-82,
-   ?io-84). Where a line is not, recs-db refuses the whole file and sends
-   nothing, pointing at that line by the file's path, a colon and the line's
-   number, counted from 1.
-   Examples:
-   - 1, the one where each line is in its form
-   - 2, the one where a block has no end line
-   - 3, the one where one record of two has an edge name recs-db does not read
-   - 4, the one where a removal has text under it
-   - 5, the one where a data description's invariants skip a number
-   - 6, the one where a retirement gives a title the records database does not hold
-2. `?br-case` recs-db reads a file in any case or order only where org does.
-   Rule: recs-db reads three names in any case, as org reads them: a
-   keyword's, an edge's and a block's. It also reads a record's edges in any
-   order. It reads every other word of a file's form as written, including
-   Retire, Move and Remove, each handle and each identifier.
-   Examples:
-   - 1, the one where Ola writes an edge name in lowercase
-   - 2, the one where Ola writes a keyword's name in lowercase
-   - 3, the one where a record's edges come in another order
-   - 4, the one where Ola writes Retire in lowercase (refused, citing `?br-strict`)
-3. `?br-as-held` recs-db sends a file's records as the file holds them.
-   Rule: recs-db sends each record's text as the file holds it, each block
-   whole with its lines as the file holds them. It sends the records,
-   retirements, moves and removals in the order the file holds them.
-   Examples:
-   - 1, the one where a block holds a line that reads like a step
-   - 2, the one where a revision removes a record before it adds one
-4. `?br-invariants` recs-db refuses a file whose proposal would break an invariant the file shows.
-   Rule: recs-db refuses a proposal or revision file, and sends nothing,
-   where the file alone shows that its proposal would break
-   `DD-43 §v3, §v5, §v6, §v8: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves`:
-   - §v3: two records headed by one handle
-   - §v5: a handle in an edge or a text that heads no record of the file
-   - §v6: a move to a name that heads no record of the file
-   - §v8: a source record that is neither a record of the file nor one it retires
+1. `?br-strict` A file or object not wholly in its form is refused whole. *Changed in the second round.*
 
-   It points at the line, as `?br-strict` gives.
-   Examples:
-   - 1, the one where an edge names a handle a record of the file heads
-   - 2, the one where an edge names a handle no record of the file heads
-   - 3, the one where two records are headed by one handle
-   - 4, the one where the source record heads no record of the file
-5. `?br-once` recs-db does not send a file twice.
-   Rule: recs-db refuses the whole file, and sends nothing, where the file
-   holds what recs-db writes into a file the service has made or revised a
-   proposal from (`?br-written`). That is a proposal file with a proposal
-   keyword, or a revision file with a handle-headed record that carries an
-   IDENTIFIER. It points at that line.
-   Examples:
-   - 1, the one where Ola sends a proposal file a second time
-   - 2, the one where Ola sends a revision file a second time
-   - 3, the one where Ola sends a new revision file
-6. `?br-written` recs-db writes into a file the identifiers the service drew for it.
-   Rule:
-   - Where the service makes a proposal, recs-db writes the proposal keyword
-     under the source record, and an IDENTIFIER into each record's edges,
-     as `IO-77: The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle`
-     answers them.
-   - Where the service revises one, recs-db writes an IDENTIFIER into each
-     record the revision file adds.
-   - It changes nothing else in the file. On any other answer, a dry run or
-     a refusal among them, it changes nothing in the file.
+   recs-db sends a file only where each line is in the form its I/O record
+   gives, by its grammar, its entries and what its writer does, reading case
+   and order as `?br-case` gives. The forms are ?io-71, ?io-72, ?io-74,
+   ?io-75, ?io-76, ?io-78, ?io-79, ?io-81, ?io-82 and ?io-84. Where a line is
+   not in its form, recs-db refuses the whole file, sends nothing, and points
+   at the line (path, colon, line number from 1).
+
+   The service makes a proposal only where each member of the object is one
+   ?io-80 gives, of its type, and each value keeps every invariant of DD-43,
+   DD-45, DD-39, DD-38, DD-37, DD-41 and DD-42. Otherwise it refuses the
+   whole object, writes nothing, and answers as ?io-77 gives.
 
    Examples:
-   - 1, the one where the service makes Ola's proposal
-   - 2, the one where Ola only checks the proposal
-   - 3, the one where a write rule refuses the proposal
-   - 4, the one where the service revises a proposal and the revision adds a record
-   - 5, the one where the revision file cannot be written (cites `UI-53: The reply recs-db gives when a proposal is revised`)
+   1. each line is in its form
+   2. a block has no end line
+   3. one record of two has an edge name recs-db does not read
+   4. a removal has text under it
+   5. a data description's invariants skip a number
+   6. a retirement gives a title the records database does not hold
+   7. the object sent holds a member the service does not read (new)
+   8. a value breaks an invariant (new)
+2. `?br-case` A file or object is read in any case or order only where this rule says. *Changed.*
+
+   recs-db reads some things loosely:
+   - a keyword's name, an edge's name and a block's name, in any case, as
+     org does;
+   - a record's edges in any order;
+   - a use case's sections in any order, each once.
+
+   The service reads an object's members in any order, as JSON does. Every
+   other word of a form is read as written: Retire, Move and Remove, each
+   handle and each identifier.
+
+   Examples:
+   1. edge name in lowercase
+   2. keyword name in lowercase
+   3. edges in another order
+   4. Retire in lowercase, refused
+   5. a use case gives its Scope before its Primary actor (new)
+   6. a use case gives its Scope twice, refused (new)
+   7. the object gives its title after its records (new)
+
+   Example 4 and example 6 do not cite `?br-strict`, since `?br-strict` cites
+   `?br-case` and no chain of edges may lead back
+   (`BR-67: No chain of edges leads back to the record it starts from`).
+3. `?br-as-held` recs-db sends a file's records as the file holds them. *Unchanged, but it now cites `?io-80`.*
+
+   recs-db sends each record's text as the file holds it, blocks whole. It
+   sends records, retirements, moves and removals in the file's order.
+
+   Examples:
+   1. a block holds a line that reads like a step
+   2. a revision removes a record before it adds one
+4. `?br-block` recs-db reads no line of a block as a heading, an edge or a section. *New.*
+
+   recs-db reads no line of a block (?io-72) as a heading, an edge or a
+   section, whatever the line begins with. The exception is where the
+   category's form reads inside a block, as ?io-82 reads a data
+   description's invariants. Each heading, edge and section is as ?io-74,
+   ?io-75, ?io-76, ?io-81 and ?io-84 give it.
+
+   Examples:
+   1. a line in a block reads like a step
+   2. a line in a block reads like an edge
+   3. a data description's block holds its invariants
+5. `?br-invariants` recs-db refuses a file whose proposal would break an invariant the file shows. *Unchanged.*
+
+   It cites `DD-43 §v3, §v5, §v6, §v8: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves`:
+   - §v3: no two of its records have one handle
+   - §v5: each handle an edge names is the handle of one of its records
+   - §v6: each move of an edge goes to one of its records
+   - §v8: the source record is one of its records or a record it retires
+
+   Examples 1 to 4, as before.
+6. `?br-once` recs-db does not send a file twice. *Unchanged.* Examples 1 to 3, as before.
+7. `?br-written` recs-db writes into a file the identifiers the service drew for it. *Unchanged,* but it now cites `?io-77` (the first draft cited IO-77, which it superseded) and `?ui-53` from 5. Examples 1 to 5, as before.
+8. `?br-refusal-line` recs-db points a refusal of the service at the heading of the record it names. *New.*
+
+   Where the service refuses a proposal with a finding that names a handle
+   of it, or the identifier of a record it retires (?io-77), recs-db points
+   at the line of that record's heading in the proposal file (?io-79). It
+   gives the line as `?br-strict` gives it.
+
+   Examples:
+   1. the refusal names a handle
+   2. the refusal names a retired record
+9. `?br-review` recs-db writes a review file whole, at the path it is asked to write it to. *New.*
+
+   recs-db writes a review file whole, as ?io-73 gives it, at the path it is
+   asked to write it to.
+
+   Example: Ola asks for the review file of her proposal.
 
 ### How the refusals are grouped
 
-The refusals fall into three rules, one for each decision. Each refusal in a
-reader list went to one of them:
+- **`?br-strict`** takes each fault against a form: the grammar, an entry or
+  a writer line, whether recs-db or the service is reading. It does not list
+  the faults, because the I/O records already hold each one (BR-89). Two
+  judgements:
+  - IO-76's refusal of "a line … that is none of the lines that section
+    holds" is form, from IO-76's own section entries.
+  - IO-76's "one section twice" was held by no form. It now sits in
+    `?br-case` ("in any order, each once"). The writer's order still refuses
+    a section written twice.
+- **`?br-invariants`** takes the DD-43 invariants that recs-db refuses before
+  sending, so it can point at the line.
+- **`?br-once`** takes a file that was already sent.
 
-- **Not in the form → `?br-strict`.** This covers:
-  - every fault the grammar does not read: a keyword or edge name it does not
-    read, a line in the edges that is no edge, a revises or removal name that
-    is no identifier, a retirement with no reason, a block with no end line,
-    text outside a data description's block;
-  - every fault against an entry: no title, no source record, no revises, no
-    KIND, a KIND that is no category's prefix, a record of a proposal file
-    headed by an identifier, a move under an edge name a move does not move;
-  - every fault against a writer line: an edge name twice, a removal with
-    text, one identifier named twice, a retirement or move title other than
-    the records database's, an import line in the block, invariants not
-    numbered in order.
+## Where each reader sentence went
 
-  These faults are not listed in the rule. The I/O records already say each
-  one, and listing them would restate those records (`BR-89: A record cites another record rather than restate it`).
-  The examples show one fault of each kind.
-- **The file shows a broken invariant of the proposal → `?br-invariants`.**
-  This covers two records under one handle, a handle that heads no record of
-  the file, a move to a name that heads no record of the file, and a source
-  record that names nothing the file holds or retires. None of these is the
-  form of one line. Each is an invariant of DD-43 that the service also
-  refuses. recs-db's own decision is to refuse it first, because recs-db can
-  point at the line where the service can only name a handle. These faults
-  are listed in the rule, since no I/O record holds them, and the rule cites
-  the DD-43 sections, as BR-75 cites `DD-45 §v3`.
-- **The file was already sent → `?br-once`.** This covers a proposal keyword
-  already there, and a handle-headed record of a revision file that carries
-  an IDENTIFIER. The grammar reads both, so they are not strict reading. They
-  are refused because the file was sent once.
+Who-reads and who-writes sentences are dropped (ruling (7)):
+- IO-73: "written by recs-db, in org mode, for a person to read, and recs-db
+  never reads it". "In org mode" stays, as "The review file is in org mode."
+- IO-78 and IO-79: "read by recs-db, and written by the agent or the record
+  keeper". Their USES edges to UL-6 Record keeper and UL-74 Agent go with it.
 
-Leniency (`?br-case`) is a fourth decision: it says which spellings count as
-in the form. It is not a refusal.
+The reader sentences, record by record:
 
-### Where each line of the reader lists went
-
-- IO-72:
-  - "reads a block whole…" and "reads no line of a block as a heading, an
-    edge or a section…" go to no rule. The grammar of IO-72 already holds
-    them, and so do the forms that cite it: IO-84's `text` rule ("up to the
-    next h1 line outside a block"), IO-74, IO-75 and IO-76 ("no line inside
-    one is read by this grammar"), IO-81 ("reads no edge inside a block"),
-    and IO-82's grammar, which reads the invariants inside its one block.
-  - "sends the block … as the file holds it" goes to `?br-as-held`.
-  - The refusal goes to `?br-strict`, example 2.
-- IO-77: I judge "recs-db, reading: on a 200 without dry_run, writes … into
-  the proposal file …; on any other answer, changes nothing in the file" to
-  be a reader list. recs-db is the reader of the service's answer, and the
-  line says what it does on reading it. It goes to `?br-written`.
-- IO-78:
+- **IO-71**: "recs-db reads handles and identifiers as written, case and all"
+  is dropped. `?br-case` holds it.
+- **IO-72**:
+  - the "recs-db, reading:" list:
+    - "reads a block whole" is held by its grammar;
+    - "reads no line … as a heading, an edge or a section" goes to the new
+      `?br-block`;
+    - "sends the block as the file holds it" goes to `?br-as-held`;
+    - the refusal goes to `?br-strict`.
+  - "Block names are read in any case, as org reads them" is dropped.
+    `?br-case` holds it.
+- **IO-73**: "recs-db writes the file whole, at the path it is asked to write
+  it to" goes to the new `?br-review`. No rule held it.
+- **IO-74**: "recs-db refuses a business rule whose text does not open with
+  'Rule: ', or with two examples of one number" is dropped. `?br-strict`
+  holds it, by the grammar and the writer line "numbers the examples from 1,
+  in order".
+- **IO-75**: "recs-db refuses an architectural decision with a section
+  missing, out of order, twice, or of another name" is dropped. `?br-strict`
+  holds it, by the grammar and the writer line "in this order, each once".
+- **IO-76**:
+  - "recs-db reads the sections in any order" goes to `?br-case`, as "each
+    once";
+  - "It refuses …" is dropped, since `?br-strict` holds it, by the fields
+    with no default, section-name, and the section entries.
+- **IO-77**: the "recs-db, reading:" line goes to `?br-written`. "Only a 200
+  without dry_run makes a proposal; every other answer writes nothing" stays:
+  it is what the answer means.
+- **IO-78**:
   - keyword names in any case, and Retire, Move and Remove as written, go to
     `?br-case`;
   - "sends … in the order the file holds them" goes to `?br-as-held`;
-  - the first refusal goes to `?br-strict`, with "a revises … whose name is
-    no identifier" in example 4's kind;
-  - the refusal of a handle-headed record carrying an IDENTIFIER goes to
-    `?br-once`;
+  - the refusals go to `?br-strict`, except the handle-headed record carrying
+    an IDENTIFIER, which goes to `?br-once`;
   - "once the service answers, writes … an IDENTIFIER" goes to `?br-written`.
-- IO-79:
-  - keyword names in any case, and Retire as written, go to `?br-case`;
-  - "sends the title, …, in the order the file holds them" goes to
-    `?br-as-held`, and the retirement's identifier and reason to
-    `IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves`,
-    which already holds them;
-  - the refusals go to `?br-strict`, except the source record, which goes to
-    `?br-invariants` §v8, and the proposal keyword already there, which goes
-    to `?br-once`;
-  - "once the service answers, writes the proposal keyword…" goes to
-    `?br-written`.
-- IO-82: "reads the block's invariants, and nothing else of the Lean" is
-  held by its own section entry and "A data description has no fields". The
-  refusal goes to `?br-strict`, example 5.
-- IO-84:
-  - edge names in any case, and edges in any order, go to `?br-case`;
-  - "reads a block whole" is held by IO-72's grammar, as above;
-  - "sends the text as the file holds it, blocks and all" goes to
-    `?br-as-held`, and "with the fields and sections it reads out of it" is
-    held by IO-84's own `text` rule and IO-80's `fields and sections` member;
-  - "keeps the records in the order the file holds them" goes to
-    `?br-as-held`;
-  - the refusal is split between `?br-strict` (edge name, KIND, an edge name
-    twice, a line that is no edge) and `?br-invariants` (one handle heading
-    two records, §v3; a handle that heads no record, §v5);
-  - "points each refusal at its place…" goes to `?br-strict`'s rule.
+- **IO-79**:
+  - case goes to `?br-case`, and order to `?br-as-held`;
+  - the refusals go to `?br-strict`, except the source record (to
+    `?br-invariants` §v8) and the proposal keyword already there (to
+    `?br-once`);
+  - the write-back goes to `?br-written`;
+  - "A refusal of the service that names a handle … recs-db points at the
+    line of that record's heading" goes to the new `?br-refusal-line`.
+- **IO-80**, "The service reads … refuses":
+  - "reads the members in any order" goes to `?br-case`. No BR or DD held
+    it.
+  - "It refuses an object with a member it does not read, a member of
+    another type …, or a value that breaks an invariant of DD-43 … DD-42" goes
+    to `?br-strict`. No BR or DD held it: the DDs give the invariants, but
+    none says the service refuses whatever breaks them. The DD list moves
+    with the sentence, so ?io-80 drops its CITES edges to DD-37 and DD-41 and
+    its USES edge to UL-77 Invariant.
+  - "keeps source with the proposal, a handle as the identifier it draws for
+    it" is placed only in part; see the open questions.
+- **IO-81**:
+  - "recs-db:", "sends the text as it holds each edge" is held by
+    `?br-as-held`. "The service replaces a handle in it with the identifier
+    it draws, and leaves a description as it is" is held by
+    `ADR-108 §Consequences: Number each category of record, and proposals, from a sequence of its own that the service draws`
+    ("which the service replaces, in the records' text and edges, with the
+    number it draws") and
+    `ADR-114 §Decision, §Consequences: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says`
+    ("An edge moved to a successor keeps its words"). It is dropped.
+  - "recs-db:", "wherever it shows a record's text … writes each edge written
+    as cited gives with the citation … as its description, and each written
+    as described gives as the text holds it, the text as it stood at the
+    version read" is held by `ADR-114 §Decision` ("recs-db will fill in the
+    record name of that record wherever it shows the text … and recs-db will
+    show those words") and
+    `ADR-134 §Consequences: Move an edge to a superseded record's successor, in place`
+    ("A record's text names what its edges name, as of any version"). It is
+    dropped, and ?io-81's "Shown:" examples stay.
+  - "recs-db:", "reads no edge inside a block" goes to `?br-block`.
+  - "The service:", "where it moves an edge, rewrites its name and sections,
+    wherever the text cites it, … and never rewrites a description" is held
+    by `ADR-134 §Decision` ("rewrite the text of the record that holds the
+    edge where it cites it") and `ADR-114 §Consequences`. It is dropped, and
+    ?io-81 drops its CITES edge to ADR-134 and its USES edge to UL-71
+    Version.
+- **IO-82**:
+  - the "recs-db, reading:" list goes to `?br-strict` (the refusal) and
+    `?br-block` (it reads the invariants inside the block);
+  - "Whether the Lean compiles is not read from the text; compiling the Lean
+    file tells" is dropped. `UC-108 §2b, §var 2b: Draft a record in its category's form`
+    holds it:
+    - §2b: a data description whose Lean does not compile
+    - §var 2b: the system compiles the Lean, or the record keeper does
+- **IO-84**:
+  - the "recs-db, reading:" list goes to `?br-case`, `?br-block`,
+    `?br-as-held`, `?br-strict` and `?br-invariants`, as in the first round;
+  - "Keywords and property keys are read in any case, as org reads them" is
+    dropped. `?br-case` holds it.
 
-### Writer lines that leave
+The writer lines that leave are IO-84's "writes no IDENTIFIER: recs-db writes
+it" and IO-79's "writes no proposal keyword: recs-db writes it". Both go to
+`?br-written`, and the refusal they guard to `?br-once`.
 
-- IO-84: "writes no IDENTIFIER: recs-db writes it".
-- IO-79: "writes no proposal keyword: recs-db writes it".
+What stays, as not a reader sentence:
+- the examples, refused examples included (ruling (8)), with what recs-db or
+  the service does in them;
+- IO-80's writer paragraph, "recs-db writes the records, retirements and
+  moves in the order the proposal file holds them …", which is a writer list
+  and stays (rework.org logs its overlap with `?br-as-held`);
+- IO-80's member entry "fields and sections: what recs-db reads out of the
+  text …", which describes the member;
+- the grammar notes "no line inside one is read by this grammar" in IO-74,
+  IO-75 and IO-76, which speak of the grammar, not a reader;
+- IO-73's "its form may change from one release of recs-db to the next".
 
-Both go to `?br-written`, and the refusal they guard to `?br-once`. No
-business rule, use case or other I/O record held them before. IO-77 held the
-same thing from the answer's side, and that line leaves too. The writer lists
-keep only what the writer does.
+## The successors
 
-## The I/O successors
+Each changes only what is listed here, its list word, and the citations of
+other superseded records, which now name their handles.
 
-Nothing else changes in them. Text and examples are as they stand, and the
-refused examples stay, as ruling (8) asks. In each one, every citation that
-named another superseded I/O record now names its handle.
+| Successor | What left | List word |
+|---|---|---|
+| ?io-71 | the reader sentence | "Each part of a name:" becomes "Each rule:" |
+| ?io-72 | reader list; "Block names are read in any case …"; USES UL-49, UL-63, UL-78 | none: it has no list of entries |
+| ?io-73 | who-writes and who-reads sentence; "recs-db writes the file whole …" | "Each part:" becomes "Each rule:" |
+| ?io-74 | refusal sentence | "Each section:" already |
+| ?io-75 | refusal sentence | "Each section:" already |
+| ?io-76 | reader and refusal sentences | "Within its sections, a use case's text has a section of its own for each interest, step, extension and variation:" becomes "Each section:" |
+| ?io-77 | reader line | "Each member:" already |
+| ?io-78 | reader list; who sentence; USES UL-6, UL-74 | "Each part:" becomes "Each rule:" |
+| ?io-79 | reader list; writer line on the proposal keyword; who sentence; service-refusal sentence; CITES ADR-129; USES UL-6, UL-74 | "Each part:" becomes "Each rule:" |
+| ?io-80 | service reading sentences; CITES DD-37, DD-41; USES UL-77 | "Each member, and what it spells …" and "Each member of a record:" kept |
+| ?io-81 | "recs-db:" and "The service:" lists; CITES ADR-134; USES UL-71 | "Each part of an edge written in a record's text:" becomes "Each rule:" |
+| ?io-82 | reader list; "Whether the Lean compiles …" | "Each section:" already |
+| ?io-84 | reader list; writer line on IDENTIFIER; "Keywords and property keys are read in any case …" | "Each part of a record:" becomes "Each rule:" |
+| ?ui-53 | "as IO-78 gives" and its CITES edge | a UI record takes no list word |
 
-- `?io-72`: the "recs-db, reading:" list leaves. It has no list of entries,
-  so it takes no opening word. Its USES edges to UL-49 Category, UL-63
-  Section and UL-78 Edge go, since only the list used them.
-- `?io-77`: the "recs-db, reading:" line leaves. "Each member:" stays (JSON).
-- `?io-78`: the "recs-db, reading:" list leaves. "Each part:" becomes "Each
-  rule:".
-- `?io-79`:
-  - the "recs-db, reading:" list leaves;
-  - the writer's line "writes no proposal keyword: recs-db writes it" leaves;
-  - "Each part:" becomes "Each rule:";
-  - its CITES edge to `ADR-129 §Decision, §Consequences: Send each record change as its smallest unique representation`
-    goes, since only the list cited it.
-- `?io-82`: the "recs-db, reading:" list leaves. "Each section:" stays (a
-  category's form).
-- `?io-84`:
-  - the "recs-db, reading:" list leaves;
-  - the writer's line "writes no IDENTIFIER: recs-db writes it" leaves;
-  - "Each part of a record:" becomes "Each rule:".
+Two judgements on the list words:
+- IO-76's field list keeps "Each field, …:". Fields are not sections, and
+  "The words" gives no word for them.
+- IO-80's two lists keep their wording. Both open "Each member", and the
+  words after it name which object and what it spells: DD-43, which only that
+  line cites for the members.
 
 Ruling (11) says entries are sections, but IO-84 gives an I/O record no
-sections. This is the same matter as UI-49's keys, already logged in
-rework.org. The entries here are not made sections.
+sections. This is the same matter as UI-49's keys, logged in rework.org. The
+entries are not made sections.
 
-### Standing I/O records not touched that still open a list otherwise
-
-Each takes "The words" at its next change (ruling (9)):
-
-- `IO-71: A record is named in a file by its handle or its identifier`: "Each part of a name:"
-- `IO-73: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves`: "Each part:"
-- `IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets`: "Each part of an edge written in a record's text:"
-- IO-80: "Each member, and what it spells of the proposal, [[DD-43]]:" and
-  "Each member of a record:". Both are JSON and say "Each member", but each
-  adds words.
-- `IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines`:
-  "Each field, the body of its section …:" and "Within its sections, a use
-  case's text has a section of its own for each interest, step, extension and
-  variation:". It is a category's form, and neither opens "Each section:".
+?io-77's example still says "recs-db points at its heading in the proposal
+file, as ?io-79 gives". ?io-79 still gives the heading, though no longer the
+pointing, and an I/O record cannot cite a business rule (BR-66). It is left as
+it stands.
 
 ## Moves
 
 Every edge of a standing record to a superseded record moves, in place, to
-its successor. This follows `BR-92: A proposal moves each edge of a standing record to a record it supersedes`
-and `ADR-134 §Decision: Move an edge to a superseded record's successor, in place`.
-An edge between two records this proposal supersedes is not moved: the
-successor cites the other successor's handle.
+its successor, as BR-92 and `ADR-134 §Decision: Move an edge to a superseded record's successor, in place`
+give. The edges between records this proposal supersedes are not moved: each
+successor cites the other's handle. Most of the first round's moves are now
+of that kind, since their records (IO-73, IO-74, IO-75, IO-76, IO-80, IO-81,
+UI-53) are now superseded.
 
 | Record | Edge | To |
 |---|---|---|
-| IO-73 | CITES IO-84 | ?io-84 |
-| IO-74 | CITES IO-72 | ?io-72 |
-| IO-75 | CITES IO-72 | ?io-72 |
-| IO-76 | CITES IO-72 | ?io-72 |
-| IO-80 | CITES IO-79; CITES IO-84 | ?io-79; ?io-84 |
-| IO-81 | CITES IO-72 | ?io-72 |
-| UC-101 | CITES IO-78 from 1; CITES IO-79 from 1 | ?io-78; ?io-79 |
-| UC-108 | CITES IO-82 from 1; CITES IO-82 from 2b | ?io-82 |
-| UI-53 | CITES IO-78 | ?io-78 |
+| UC-92 | CITES IO-73 from 3 | ?io-73 |
+| UC-97 | CITES UI-53 from 4 | ?ui-53 |
+| UC-101 | CITES IO-78, IO-79, IO-80, each from 1 | ?io-78, ?io-79, ?io-80 |
+| UC-108 | CITES IO-74, IO-75, IO-76, IO-82, from 1; IO-82 from 2b | ?io-74, ?io-75, ?io-76, ?io-82 |
+| UI-47 | CITES IO-73 | ?io-73 |
 
-IO-77 is cited by nothing.
+Checked by a script against `./recs-db --json cited-by` for each of the 14
+superseded records, leaving out records this proposal supersedes:
+needed 11, held 11, missing 0, extra 0.
 
-Checked by a script against `./recs-db --json cited-by` for each superseded
-record, leaving out records this proposal supersedes:
-needed 12, held 12, missing 0, extra 0.
+## Open questions and what could not be placed
 
-## One proposal or two
-
-The writer lines leave in the same successors (IO-79, IO-84) as the reader
-lists, and `?br-once` rests on `?br-written`. So the two do not split into
-independent proposals. The six rules are six decisions, but they come from
-one ruling and supersede one set of records.
-
-## Open questions (no record or ruling settles them)
-
-1. No UI record holds the words of recs-db's own refusal of a file's form.
-   UI-52 is the refusal of a write rule. IO-84's "the file's path, a colon
-   and the number of the line, counted from 1" had to go somewhere, so it is
-   in `?br-strict`'s rule, though it is how a reply looks. Should a UI record
-   hold it (one not yet drafted), with `?br-strict` citing it?
-2. Some reader lines are not in a "recs-db, reading:" list. Ruling (7) would
-   take them out, but the ruling's list names five records, so they stay:
-   - IO-71: "recs-db reads handles and identifiers as written, case and all."
-     `?br-case` says the same, citing IO-71.
-   - IO-74: "recs-db refuses …".
-   - IO-75: "recs-db refuses …".
-   - IO-76: "recs-db reads the sections in any order. It refuses …".
-   - ?io-79 (kept as it was): "A refusal of the service that names a handle
-     … recs-db points at the line of that record's heading."
-   - IO-81: its "recs-db:" and "The service:" lists.
-   - IO-80: "The service reads … It refuses …".
-   - IO-73: "recs-db writes the file whole".
-
-   Do these leave too, and when?
-3. Some sentences say who reads and writes: "The revision file is read by
-   recs-db, and written by the agent or the record keeper" (?io-78), the
-   same in ?io-79, and IO-73's. Ruling (7) takes them out. They are kept
-   here, since this proposal changes nothing else.
-4. Ruling (8) says each of the four form records (IO-74, IO-75, IO-76,
-   IO-82) takes one refused example. None has one yet. ?io-82 is superseded
-   here. Should it take its refused example in this proposal?
-5. No use case cites the new rules. `UC-101: Send a proposal` has no
-   extension for recs-db refusing the file's form, and no step for recs-db
-   writing the identifiers into the file. So the rules reach the vision by
-   no use case.
-6. The service's answer to a revision has no I/O record, since IO-77
-   answers only a proposal. So `?br-written` says "where the service revises
-   a proposal" with no form to cite.
-7. A proposal file with no proposal keyword, but with a handle-headed record
-   that carries an IDENTIFIER: is it refused? No record says, and
-   `?br-once` does not guess.
-8. UI-53 says the identifier is written into the revision file "as IO-78
-   gives". Its edge moves to ?io-78, which no longer says that recs-db writes
-   it; only ?io-84's IDENTIFIER rule gives its form. A UI record cannot cite
-   a business rule (BR-66). Is UI-53's sentence invalidated, and does it need
-   a successor here?
-9. `?br-as-held` overlaps IO-80's writer line "recs-db writes the records,
-   retirements and moves in the order the proposal file holds them".
-   - For a revision, no I/O record holds the order.
-   - Should the order be held only in `?br-as-held`?
-   - Should `?br-as-held` exist at all, given that the forms citing IO-72
-     already hold how a block is read?
-10. `?br-strict` and the title check: checking a retirement or move title
-    against the records database reads the store, not the file. It is a
-    writer line of ?io-79, so it counts as form under `?br-strict`. Is it
-    instead a decision of its own?
-11. "Each rule:" is applied to ?io-78, ?io-79 and ?io-84, as "The words"
-    rules for an ABNF grammar. But some of their entries are keyword or edge
-    names, not ABNF rule names: revises, proposal, KIND, IDENTIFIER. Is
-    "Each rule:" still the word for them?
-12. IO-72's title, "A block is read whole, from its begin line to its end
-    line", speaks of reading. It is kept.
+1. IO-80's "keeps source with the proposal, a handle as the identifier it
+   draws for it" is placed only in part, and dropped from ?io-80.
+   - `DD-43: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves`
+     holds that a proposal has its source record.
+   - ADR-108 §Consequences holds that the service replaces each handle "in
+     the records' text and edges" with the number it draws.
+   - No record says the source record is kept as the identifier drawn for
+     its handle. Does it need a rule, or does ADR-108's successor take it?
+2. The service's reading in IO-81 ("The service:", and the handle
+   replacement in "recs-db:") is held by ADR-108 §Consequences,
+   ADR-114 §Decision, §Consequences and ADR-134 §Decision. No standing
+   business rule or data description holds it. A business rule would restate
+   those decisions, so none was drafted. Is that right, or should a rule
+   hold it, citing them?
+3. Already logged in rework.org (second round):
+   - the UI record for the refusal's words;
+   - refused examples for IO-74, IO-75, IO-76 and IO-82;
+   - no use case path to the vision;
+   - no I/O record for a revision's answer;
+   - a proposal file with an IDENTIFIER and no keyword;
+   - the overlap of `?br-as-held` with IO-80's writer line.
 
 ## Faults found, not fixed
 
-- ?io-79's first writer line ends "as ADR-108 §Decision, §Consequences
-  gives,;". The stray comma is carried over as it stands.
-- `?br-strict` and IO-74, IO-75 and IO-76 each state refusals now. Until
-  question 2 is answered, those three records restate part of the rule.
-- IO-84 and IO-72 both say names are "read in any case, as org reads them"
-  (kept as the notation's own). `?br-case` says it too.
+- ?io-79's first writer line ends "gives,;". It is carried over as it
+  stands.
+- The first draft's `?br-written` cited IO-77, a record the same proposal
+  superseded, and `check form` did not refuse it. This draft cites `?io-77`.
+  A write rule may be missing: should a proposal's record be refused for
+  citing a record that same proposal supersedes?
