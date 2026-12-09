@@ -1,11 +1,13 @@
 #+TITLE: What recs-db and the service do with a form they read or write leaves the I/O records, for business rules that cite them
 #+SOURCE_RECORD: ?br-strict
+#+PROPOSAL: TRF-141
 
 * ?br-strict A file or object not wholly in its form is refused whole
 :PROPERTIES:
 :KIND: BR
 :CITES: ?io-71; ?io-72; ?io-74; ?io-75; ?io-76; ?io-77; ?io-78; ?io-79; ?io-80; ?io-81; ?io-82; ?io-84; ?br-case; DD-37; DD-38; DD-39; DD-41; DD-42; DD-43; DD-45
 :USES: UL-1; UL-15; UL-64; UL-73; UL-75; UL-76; UL-77
+:IDENTIFIER: BR-93
 :END:
 Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-1][record]] gives, by its grammar, its entries and what its writer does, as [[?io-71]], [[?io-72]], [[?io-74]], [[?io-75]], [[?io-76]], [[?io-78]], [[?io-79]], [[?io-81]], [[?io-82]] and [[?io-84]] give it, case and order read as [[?br-case]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line by the file's path, a colon and the line's number, counted from 1. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[?io-80]] gives, of the type it gives, and each value keeps every [[UL-77][invariant]] of [[DD-43]], [[DD-45]], [[DD-39]], [[DD-38]], [[DD-37]], [[DD-41]] and [[DD-42]]; where one is not, the service refuses the whole object and writes nothing, answering as [[?io-77]] gives.
 
@@ -59,6 +61,7 @@ Then the service refuses the whole object and writes nothing, naming the invaria
 :KIND: BR
 :CITES: ?io-71; ?io-72; ?io-76; ?io-78; ?io-79; ?io-80; ?io-84
 :USES: UL-1; UL-15; UL-62; UL-63; UL-64; UL-73; UL-75; UL-76; UL-78
+:IDENTIFIER: BR-94
 :END:
 Rule: recs-db reads a keyword's name, an [[UL-78][edge's]] name and a block's name in any case, as org reads them, and a [[UL-1][record's]] edges in any order, and a use case's [[UL-63][sections]] in any order, each once; the service reads the members of an object in any order, as JSON reads them; every other word of a form, the words Retire, Move and Remove, each [[UL-76][handle]] and each [[UL-62][identifier]] among them, is read as written, as [[?io-71]], [[?io-72]], [[?io-76]], [[?io-78]], [[?io-79]], [[?io-80]] and [[?io-84]] give them.
 
@@ -102,6 +105,7 @@ Then the service reads both, and makes the proposal
 :KIND: BR
 :CITES: ?io-72; ?io-78; ?io-79; ?io-80; ?io-84
 :USES: UL-1; UL-15; UL-73; UL-75
+:IDENTIFIER: BR-95
 :END:
 Rule: recs-db sends each [[UL-1][record's]] text as the file holds it, each block in it whole, with each of its lines as the file holds it, and sends the records, [[UL-75][retirements]], moves and removals of a file in the order the file holds them, as [[?io-72]], [[?io-78]], [[?io-79]] and [[?io-84]] give the file and [[?io-80]] what is sent.
 
@@ -120,6 +124,7 @@ Then recs-db sends the removal of EX-36, then ?expiry, in that order
 :KIND: BR
 :CITES: ?io-72; ?io-74; ?io-75; ?io-76; ?io-81; ?io-82; ?io-84
 :USES: UL-1; UL-49; UL-63; UL-73; UL-77; UL-78; UL-80
+:IDENTIFIER: BR-96
 :END:
 Rule: recs-db reads no line of a block, as [[?io-72]] gives it, as a heading, an [[UL-78][edge]] or a [[UL-63][section]] of the [[UL-1][record]], whatever the line begins with, but where the form of the record's [[UL-49][category]] reads inside a block, as [[?io-82]] reads a data description's [[UL-77][invariants]]; [[?io-74]], [[?io-75]], [[?io-76]], [[?io-81]] and [[?io-84]] give each heading, edge and section it reads.
 
@@ -143,6 +148,7 @@ Then recs-db reads v1 as a section of ?retirement
 :KIND: BR
 :CITES: DD-43 §v3, §v5, §v6, §v8; ?br-strict
 :USES: UL-1; UL-15; UL-62; UL-73; UL-76; UL-77; UL-78; UL-79; UL-97
+:IDENTIFIER: BR-97
 :END:
 Rule: recs-db refuses a proposal file or a revision file, and sends nothing, where the file shows that its [[UL-73][proposal]] would break an [[UL-77][invariant]] of [[DD-43 §v3, §v5, §v6, §v8]]: two [[UL-1][records]] headed by one [[UL-76][handle]]; a handle in an [[UL-78][edge]] or in a text that heads no record of the file; a move of an edge to a name that heads no record of the file; or a [[UL-79][source record]] that names neither a record of the file by its handle nor a record the file [[UL-97][retires]] by its [[UL-62][identifier]]; pointing at the line, as [[?br-strict]] gives.
 
@@ -173,6 +179,7 @@ Then recs-db refuses the whole file and sends nothing, pointing at proposals/ren
 :KIND: BR
 :CITES: ?io-78; ?io-79; ?io-84; ?br-written; ?br-strict
 :USES: UL-1; UL-15; UL-73; UL-76
+:IDENTIFIER: BR-98
 :END:
 Rule: recs-db refuses the whole file, and sends nothing, where the file holds what recs-db writes into a file the service has made or revised a [[UL-73][proposal]] from, as [[?br-written]] gives: a proposal file that holds a proposal keyword, as [[?io-79]] gives it, or a revision file, as [[?io-78]] gives it, with a [[UL-1][record]] headed by a [[UL-76][handle]] that carries an IDENTIFIER, as [[?io-84]] gives it; pointing at that line, as [[?br-strict]] gives.
 
@@ -197,6 +204,7 @@ Then recs-db sends the revision
 :KIND: BR
 :CITES: ?io-77; ?io-78; ?io-79; ?io-84; ?ui-53 from 5
 :USES: UL-1; UL-15; UL-62; UL-73; UL-76; UL-78; UL-79
+:IDENTIFIER: BR-99
 :END:
 Rule: Where the service makes a [[UL-73][proposal]] from a proposal file, recs-db writes into the file the proposal keyword, with the proposal's [[UL-62][identifier]], under the [[UL-79][source record]], and into the [[UL-78][edges]] of each [[UL-1][record]] an IDENTIFIER, the identifier the service drew for its [[UL-76][handle]], as [[?io-77]] answers them and [[?io-79]] and [[?io-84]] give them; where the service revises a proposal from a revision file, recs-db writes an IDENTIFIER into the edges of each record the file adds, as [[?io-78]] gives. It changes nothing else in the file; on any other answer, a dry run or a refusal among them, it changes nothing in the file.
 
@@ -231,6 +239,7 @@ Then TRF-7 is revised, proposals/quote-2.org is as it was, and recs-db says so, 
 :KIND: BR
 :CITES: ?io-77; ?io-79; ?br-strict
 :USES: UL-1; UL-62; UL-73; UL-76; UL-96; UL-97
+:IDENTIFIER: BR-100
 :END:
 Rule: Where the service refuses a [[UL-73][proposal]] with a finding that names a [[UL-76][handle]] of it, or the [[UL-62][identifier]] of a [[UL-1][record]] it [[UL-97][retires]], as [[?io-77]] gives, recs-db points at the line of that record's heading in the proposal file, as [[?io-79]] gives the file, the line given as [[?br-strict]] gives it.
 
@@ -251,6 +260,7 @@ Then recs-db points at proposals/broker.org:7
 :KIND: BR
 :CITES: ?io-73
 :USES: UL-73
+:IDENTIFIER: BR-101
 :END:
 Rule: recs-db writes a review file whole, as [[?io-73]] gives it, at the path it is asked to write it to.
 
@@ -264,6 +274,7 @@ Then recs-db writes proposals/review-7.org whole: TRF-7's name and status, the t
 :KIND: IO
 :SUPERSEDES: IO-72
 :USES: UL-1; UL-80
+:IDENTIFIER: IO-86
 :END:
 Grammar (ABNF, RFC 5234), for a block in a [[UL-1][record's]] text, written in org mode.
 
@@ -302,6 +313,7 @@ The block has a begin line and no end line, so recs-db refuses the file, pointin
 :SUPERSEDES: IO-77
 :CITES: ADR-100 §Decision; ADR-104 §Decision; ADR-108 §Decision; ?io-79; ?io-80
 :USES: UL-1; UL-62; UL-64; UL-71; UL-72; UL-73; UL-76; UL-80; UL-96; UL-97
+:IDENTIFIER: IO-87
 :END:
 Format: JSON (RFC 8259): one object, the body of the service's answer to [[?io-80]], of content type application/json. The HTTP status tells which object it is:
 
@@ -354,6 +366,7 @@ The use case drafted as ?renew would [[UL-80][cite]], at its step 3, EX-12, whic
 :SUPERSEDES: IO-78
 :CITES: ADR-129 §Context, §Consequences; ?io-71; ?io-79; ?io-84
 :USES: UL-1; UL-62; UL-63; UL-64; UL-73; UL-75; UL-76; UL-78; UL-80; UL-92; UL-97
+:IDENTIFIER: IO-88
 :END:
 Grammar (ABNF, RFC 5234). [[UL-1][record]] and h1 are as [[?io-84]] gives them, [[UL-62][identifier]] as [[?io-71]] gives it, [[UL-75][retirement]] as [[?io-79]] gives it, move as [[?io-79]] gives it.
 
@@ -432,6 +445,7 @@ Example, refused:
 :SUPERSEDES: IO-79
 :CITES: ADR-108 §Decision, §Consequences; ?io-71; ?io-84
 :USES: UL-1; UL-15; UL-50; UL-52; UL-62; UL-63; UL-64; UL-73; UL-75; UL-76; UL-78; UL-79; UL-80; UL-92; UL-93; UL-96; UL-97
+:IDENTIFIER: IO-89
 :END:
 Grammar (ABNF, RFC 5234). [[UL-1][record]] and h1 are as [[?io-84]] gives them, [[UL-62][identifier]] and name as [[?io-71]] gives them.
 
@@ -537,6 +551,7 @@ No record of the file is headed ?renewal, and the file retires no record; recs-d
 :SUPERSEDES: IO-82
 :CITES: ?io-71; ?io-72; ?io-81
 :USES: UL-1; UL-15; UL-62; UL-63; UL-73; UL-75; UL-76; UL-77; UL-78; UL-80
+:IDENTIFIER: IO-90
 :END:
 Grammar (ABNF, RFC 5234), for the text of a [[UL-1][record]] whose KIND is DD, and for its Lean file. A block is as [[?io-72]] gives it, and [[UL-80][cited]] and described as [[?io-81]] gives them.
 
@@ -639,6 +654,7 @@ Example, the Lean file of the record above, once ?identifier is drawn as EX-20:
 :SUPERSEDES: IO-84
 :CITES: ADR-108 §Consequences; ADR-115 §Decision; ?io-71; ?io-72; ?io-74; ?io-75; ?io-76; ?io-81; ?io-82
 :USES: UL-1; UL-15; UL-49; UL-50; UL-62; UL-63; UL-64; UL-76; UL-78; UL-80; UL-96
+:IDENTIFIER: IO-91
 :END:
 Grammar (ABNF, RFC 5234), for a [[UL-1][record]] in a file written in org mode. name, [[UL-62][identifier]] and prefix are as [[?io-71]] gives them, block as [[?io-72]] gives it, and [[UL-80][cited]] as [[?io-81]] gives it.
 
@@ -738,6 +754,7 @@ Example, a UI record whose text holds HTML in a block:
 :KIND: IO
 :SUPERSEDES: IO-71
 :USES: UL-1; UL-49; UL-62; UL-76; UL-78; UL-92
+:IDENTIFIER: IO-92
 :END:
 Grammar (ABNF, RFC 5234), for the name of a [[UL-1][record]] in a file written in org mode.
 
@@ -766,6 +783,7 @@ Example:
 :SUPERSEDES: IO-73
 :CITES: ?io-71; ?io-81; ?io-84
 :USES: UL-1; UL-6; UL-52; UL-62; UL-63; UL-64; UL-66; UL-73; UL-75; UL-78; UL-80; UL-92; UL-94; UL-95; UL-97; UL-98
+:IDENTIFIER: IO-93
 :END:
 Grammar (ABNF, RFC 5234). h1 is as [[?io-84]] gives it, [[UL-62][identifier]] as [[?io-71]] gives it.
 
@@ -841,6 +859,7 @@ The [[UL-6][record keeper]] [[UL-98][abandoned]] TRF-10, and EX-13 with it; the 
 :SUPERSEDES: IO-74
 :CITES: ?io-72; ?io-81
 :USES: UL-1; UL-63; UL-78; UL-80
+:IDENTIFIER: IO-94
 :END:
 Grammar (ABNF, RFC 5234), for the text of a [[UL-1][record]] whose KIND is BR. A block is as [[?io-72]] gives it, and no line inside one is read by this grammar. A [[UL-80][citation]] in the text is one of the record's [[UL-78][edges]], written as [[?io-81]] gives it.
 
@@ -873,6 +892,7 @@ One Example, key 1, its text the four lines from "The one where".
 :SUPERSEDES: IO-75
 :CITES: ?io-72; ?io-81
 :USES: UL-1; UL-63; UL-78; UL-80
+:IDENTIFIER: IO-95
 :END:
 Grammar (ABNF, RFC 5234), for the text of a [[UL-1][record]] whose KIND is ADR. h2 is "** ". A block is as [[?io-72]] gives it, and no line inside one is read by this grammar. A [[UL-80][citation]] in the text is one of the record's [[UL-78][edges]], written as [[?io-81]] gives it.
 
@@ -902,6 +922,7 @@ Three Sections, Context, Decision and Consequences, as a citation's §Context, �
 :SUPERSEDES: IO-76
 :CITES: ?io-72; ?io-81
 :USES: UL-1; UL-63; UL-78; UL-80
+:IDENTIFIER: IO-96
 :END:
 Grammar (ABNF, RFC 5234), for the text of a [[UL-1][record]] whose KIND is UC. h2 is "** ". A block is as [[?io-72]] gives it, and no line inside one is read by this grammar. A [[UL-80][citation]] in the text is one of the record's [[UL-78][edges]], written as [[?io-81]] gives it.
 
@@ -969,6 +990,7 @@ The fields actor, scope, level and trigger, "A record keeper sends a proposal fo
 :SUPERSEDES: IO-80
 :CITES: ADR-103 §Decision; ADR-129 §Decision, §Consequences; DD-38; DD-39; DD-42; DD-43; DD-45; ?io-71; ?io-79; ?io-84
 :USES: UL-1; UL-15; UL-49; UL-50; UL-52; UL-62; UL-63; UL-64; UL-73; UL-75; UL-76; UL-78; UL-79; UL-80; UL-92; UL-96; UL-97
+:IDENTIFIER: IO-97
 :END:
 Format: JSON (RFC 8259): one object, the body of recs-db's POST to the service's /changes, as [[ADR-103 §Decision]] gives, of content type application/json.
 
@@ -1060,6 +1082,7 @@ The proposal retires EX-4 and names EX-5 as its source record, which breaks v8 o
 :SUPERSEDES: IO-81
 :CITES: ADR-114 §Decision; ?io-71; ?io-72
 :USES: UL-1; UL-15; UL-50; UL-62; UL-63; UL-64; UL-66; UL-68; UL-73; UL-76; UL-78; UL-80; UL-96
+:IDENTIFIER: IO-98
 :END:
 Grammar (ABNF, RFC 5234), for an [[UL-78][edge]] written in a [[UL-1][record's]] text, in org mode. name is as [[?io-71]] gives it.
 
@@ -1130,6 +1153,7 @@ Example, in a proposal file, an edge to a record of the same file, and a term of
 :SUPERSEDES: UI-53
 :CITES: IO-85
 :USES: UL-1; UL-62; UL-66; UL-71; UL-73; UL-98
+:IDENTIFIER: UI-55
 :END:
 recs-db replies to a revision the service has made with the [[UL-73][proposal's]] [[UL-66][record name]] and the [[UL-71][version]] the revision was made at, then, where the revision [[UL-98][abandoned]] [[UL-1][records]], the record name of each record it abandoned, one to a line, under 'Abandoned:'. Say '[record name of the proposal] revised at [version]', and, where it abandoned records, 'Abandoned:' and, for each, '  [record name of the record]'.
 
