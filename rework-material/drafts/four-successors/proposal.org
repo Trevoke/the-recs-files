@@ -1,0 +1,225 @@
+#+TITLE: Four successors that carry out standing rulings
+#+SOURCE_RECORD: ?adr-128
+
+* ?adr-128 Ship the system as skills
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-128
+:CITES: ADR-89 §Decision from Consequences; ADR-103 §Consequences from Consequences; ADR-104 §Consequences from Consequences; ADR-104 §Decision from Context; ADR-108 §Decision from Consequences
+:USES: UL-1 from Consequences; UL-6 from Consequences; UL-49 from Consequences; UL-68 from Consequences; UL-72 from Consequences; UL-74 from Consequences; UL-81 from Consequences; UL-88 from Consequences; UL-1 from Context; UL-6 from Context; UL-49 from Context; UL-52 from Context; UL-68 from Context; UL-72 from Context; UL-74 from Context; UL-83 from Context
+:END:
+** Context
+The [[UL-6][record keeper]] directs [[UL-72][record changes]] in their own words and agrees to
+each before it [[UL-52][stands]], and may reword a draft, ask a question back, or
+decline. A record change needs judgement over prose: placing a [[UL-1][record]] in its
+[[UL-49][category]] by the [[UL-83][placement tests]], drafting it in its category's form, and
+finding every sentence it [[UL-68][invalidates]] across the records. The write rules,
+held in the service, as [[ADR-104 §Decision]] gives, check a record change's form, not that judgement.
+
+The record keeper works through an LLM [[UL-74][agent]] of their own, in the harness
+and on the model they run it with, beside instructions of their own: it
+reads and writes prose, follows instructions written as prose, runs
+recs-db's commands, and performs best with only what the work needs in its
+context, and what it does with one instruction varies from run to run.
+Content in its context that the work does not need makes it less accurate,
+most of all content that resembles what the work needs, and a longer
+context alone does too, long before it fills the context window.
+
+What the system does could ship as written guidance the record keeper
+reads and applies by hand, every placement, draft and search for invalidated
+sentences then theirs; as a program that sends a language model prompts
+fixed in its code, one step after another, which asks the record keeper what
+its steps ask, in their order, has no step for a reply its steps did not
+foresee, and changes only with a change to the program; or as skills,
+instructions in prose that the agent loads when the work needs them.
+** Decision
+We will ship what the system does as skills.
+** Consequences
+The [[UL-6][record keeper]] directs and agrees in conversation, in their own words,
+and the [[UL-74][agent]] places, drafts and finds the [[UL-68][invalidated sentences]] that the
+record keeper reads before agreeing. The use cases name the record keeper as
+their primary actor, the agent for the work the skills instruct, and the system for what the write rules enforce and the reads they answer. We
+choose none of the harness, the model or the record keeper's own
+instructions, and what the agent does changes with each of them and with the
+skills' text, and is shown only by running it. The skills recommend, and
+only the write rules bind: the agent sends [[UL-72][record changes]], and asks for the
+[[UL-1][records]], through recs-db's commands, as [[ADR-103 §Consequences]] gives, and the write rules refuse what it
+sends that breaks them, whatever it read, as [[ADR-104 §Consequences]] gives. The skills recommend against a
+record change the record keeper has not asked for, and cannot prevent one; a
+record change the agent sends is the record keeper's. A misplaced record, or
+an invalidated sentence the agent missed, breaks no write rule, and only the
+record keeper, reading the change, can catch it, a risk we accept.
+
+A project's records hold far more than any one piece of work needs, so the
+skills have the agent read them in bounded reads, the ubiquitous language in two tiers
+among them. Each [[UL-49][category's]] template and its examples are kept as files in the
+knowledge base, each an [[UL-88][attachment]] of the [[UL-1][record]] that gives the category's form,
+which points to it; [[UL-81][reification]] uses the attachments, and the skills carry what
+reification makes of them, loaded when needed. A word the agent coins
+or drifts to is one no one agreed to, and characters it is asked to draw at
+random repeat; [[ADR-89 §Decision]] answers
+the first, and [[ADR-108 §Decision]] the second. Each record change made through the skills takes a harness that
+runs an LLM agent, and the model's time, which we accept.
+
+* ?uc-115 Start a project's records from its reification
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-115
+:CITES: ADR-122 §Decision from 7
+:CALLS: UC-104 from 2a1; UC-104 from 4a1; UC-88 from 6
+:USES: UL-1 from 1; UL-6 from 1; UL-74 from 1; UL-74 from 2; UL-81 from 2; UL-82 from 2a; UL-6 from 2a1; UL-74 from 2a1; UL-6 from 2a2; UL-6 from 2a2a; UL-6 from 3; UL-82 from 3; UL-6 from 4; UL-74 from 4; UL-6 from 4a; UL-6 from 4a1; UL-74 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-6 from 5; UL-74 from 5; UL-6 from 6; UL-52 from 6; UL-74 from 6; UL-81 from 6; UL-6 from 7; UL-74 from 7; UL-82 from 7; UL-6 from 8; UL-6 from 8a; UL-74 from 8a1; UL-52 from 9; UL-74 from 9; UL-81 from 9; UL-1 from i1; UL-81 from i2; UL-1; UL-6; UL-52; UL-72; UL-81; UL-82
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A project has a reification and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+The project's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; and its AGENTS.md names where its service is and its reification modalities.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their system does, and why, held in [[UL-1][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-81][reification]] left as it is until they direct a change to it.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] asks the [[UL-74][agent]] to start the project's [[UL-1][records]].
+2. The [[UL-74][agent]] reads what the project holds: its AGENTS.md, docs, history and [[UL-81][reification]].
+3. The [[UL-6][record keeper]] chooses the project's [[UL-82][reification modalities]].
+4. The [[UL-74][agent]] drafts the project's vision, and the [[UL-6][record keeper]] agrees to it.
+5. The [[UL-74][agent]] and the [[UL-6][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+6. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-81][reification]] follows, each as the [[UL-74][agent]] draws it from what the project holds.
+7. The [[UL-74][agent]] drafts the project's AGENTS.md, naming where its service is and its [[UL-82][reification modalities]], as [[ADR-122 §Decision]] gives, and shows the [[UL-6][record keeper]] each line it adds, changes or removes.
+8. The [[UL-6][record keeper]] agrees.
+9. The [[UL-74][agent]] lists the changes to the [[UL-81][reification]] that the [[UL-52][standing records]] now call for.
+
+** Extensions
+2a. The project's AGENTS.md already names its [[UL-82][reification modalities]]:
+    2a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] to confirm them.
+    2a2. The [[UL-6][record keeper]] confirms them; continue at 4.
+    2a2a. The [[UL-6][record keeper]] does not confirm them: continue at 3.
+4a. The [[UL-6][record keeper]] does not agree to the vision:
+    4a1. The [[UL-74][agent]] [[UC-104][asks the record keeper]] whether they can change the vision.
+    4a2. The [[UL-6][record keeper]] rewords the draft; back to 4.
+    4a2a. The [[UL-6][record keeper]] cannot change the vision: the use case fails.
+8a. The [[UL-6][record keeper]] rewords a line:
+    8a1. The [[UL-74][agent]] redrafts; back to 7.
+
+* ?adr-130 The skills and AGENTS.md keep their citations in a reification map
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-130
+:CITES: ADR-120 §Decision from Consequences; ?adr-128 §Context from Context
+:USES: UL-1 from Consequences; UL-74 from Consequences; UL-80 from Consequences; UL-84 from Consequences; UL-74 from Context; UL-80 from Context; UL-1 from Decision; UL-80 from Decision; UL-81 from Decision; UL-84 from Decision
+:END:
+** Context
+The [[UL-74][agent]] reads AGENTS.md and each skill it loads whole, and performs best
+with only what the work needs in its context, as [[?adr-128 §Context]] gives: every word of
+them enters its context on every read. A [[UL-80][citation]] in them enters it too,
+and gives the agent nothing it acts on.
+** Decision
+We will write the skills and any project's AGENTS.md with no
+[[UL-80][citation]] of a [[UL-1][record]], and keep the citations of what they [[UL-81][reify]] in a
+[[UL-84][reification map]] apart from them.
+** Consequences
+The [[UL-74][agent]] reads in the skills and AGENTS.md only what it acts on. A
+reader checking them against the [[UL-1][records]] reads the [[UL-84][reification map]]
+beside them. The skill flow [[ADR-120 §Decision]] keeps already [[UL-80][cites]] use
+case steps beside the skills.
+
+* ?dd-36 A record is of one category, named by its prefix
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-36
+:USES: UL-1; UL-49; UL-62
+:END:
+[[UL-1][record]], [[UL-49][category]], [[UL-62][identifier]]
+#+begin_src lean
+/-- A record's category, named by the prefix its identifier opens with. -/
+inductive Category where
+  /-- A use case, prefix UC. -/
+  | uc
+  /-- A business rule, prefix BR. -/
+  | br
+  /-- A data description, prefix DD. -/
+  | dd
+  /-- An input/output format, prefix IO. -/
+  | io
+  /-- A user interface record, prefix UI. -/
+  | ui
+  /-- A performance record, prefix PERF. -/
+  | perf
+  /-- A style guide record, prefix SG. -/
+  | sg
+  /-- A ubiquitous language record, prefix UL. -/
+  | ul
+  /-- An architectural decision, prefix ADR. -/
+  | adr
+  /-- A bounded context, prefix BC. -/
+  | bc
+  /-- A feature, prefix F. -/
+  | f
+  /-- A user workflow, prefix UW. -/
+  | uw
+  /-- A message catalog record, prefix MSG. -/
+  | msg
+#+end_src
+
+* Move ADR-129 Send each record change as its smallest unique representation
+:PROPERTIES:
+:CITES: ADR-128 §Context, §Consequences from Context to ?adr-128 §Context, §Consequences
+:END:
+
+* Move BR-89 A record cites another record rather than restate it
+:PROPERTIES:
+:CITES: ADR-128 §Context to ?adr-128 §Context
+:END:
+
+* Move BR-90 A record's title is short and tells a reader of its category why and when to open it
+:PROPERTIES:
+:CITES: ADR-128 §Context to ?adr-128 §Context
+:END:
+
+* Move UC-96 Supersede an accepted record
+:PROPERTIES:
+:CITES: ADR-128 §Context from 3 to ?adr-128 §Context; ADR-128 §Context from 4 to ?adr-128 §Context
+:END:
+
+* Move UC-106 Create a proposal
+:PROPERTIES:
+:CITES: ADR-128 §Context from 2 to ?adr-128 §Context; ADR-128 §Context from 4 to ?adr-128 §Context; ADR-128 §Context from 5 to ?adr-128 §Context
+:END:
+
+* Move UC-107 Retire an accepted record
+:PROPERTIES:
+:CITES: ADR-128 §Context from 4 to ?adr-128 §Context
+:END:
+
+* Move ADR-122 The system lives apart from any project that uses it
+:PROPERTIES:
+:CITES: ADR-130 §Decision from Consequences to ?adr-130 §Decision
+:END:
+
+* Move ADR-131 A comment in code or a test is a citation and nothing else
+:PROPERTIES:
+:CITES: ADR-130 §Decision from Consequences to ?adr-130 §Decision; ADR-130 §Context from Context to ?adr-130 §Context
+:END:
+
+* Move DD-40 A proposed record is a handle, a category other than a feature or a user workflow, a title, a text and edges
+:PROPERTIES:
+:IMPORTS: DD-36 to ?dd-36
+:END:
+
+* Move DD-41 An identifier is a record's category and a number from that category's own sequence
+:PROPERTIES:
+:IMPORTS: DD-36 to ?dd-36
+:END:
