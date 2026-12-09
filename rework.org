@@ -408,6 +408,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (9) The opening lines of an I/O record take fixed words, set in the I/O form record; each record takes them at its next change. The words are still the record keeper's to decide. ("Spelling" is not the word for this.)
   - The words (record keeper, 2026-12-09, option (b)): each notation's own word opens the list of entries: "Each rule:" for a grammar (ABNF, RFC 5234), "Each member:" for JSON (RFC 8259), "Each section:" for a category's form. "Example:" / "Example, <what it shows>:" and "The writer:" stand as the records have them. "Part" goes.
   - (10) Strict reading is stated once, in a business rule. BR-66 gives a business rule edges to I/O records, so the rule cites the I/O records it covers.
+  - Reader lists (record keeper, 2026-12-09, option (b)): the "recs-db, reading:" lists leave the I/O records (IO-72, IO-78, IO-79, IO-82, IO-84). What recs-db reads leniently and what it refuses go to business rules that cite each I/O record, beside the strict-reading rule; the I/O record keeps its grammar, its entries and its examples, the refused example included. The words of each refusal reply stay in the UI records.
   - (11) An I/O record's entries are sections; its examples are not.
   - (12) recs-db reads the I/O form itself.
 - Style guide (record keeper, 2026-12-09):
