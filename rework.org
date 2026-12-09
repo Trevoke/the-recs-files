@@ -427,7 +427,14 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (31) IO-74 does not fix the Given, When and Then lines; the shape lives in the template attachments.
 - Architectural decisions (record keeper, 2026-12-09):
   - (33) "Harness capability" and "harness profile" do not become terms.
-- [ ] Still to discuss: (14) slots in the style guide form; (16) where the sentences in terms on how a thing is written or shown go; (23) a bounded context's name, purpose and relationships; (25) one line to an interest or to a party; (26) stakeholders and trigger in a subfunction; (32) whether a decision shaped like a procedure stands (the record keeper may dig further).
+- Rulings on the questions discussed (record keeper, 2026-12-09):
+  - (14) No rule on slots: a style guide record may give an element's words as a slot, an example or both.
+  - (16) The sentences in a term on where or how a thing is written or shown come out of the term: a term's definition is what the thing is. UL-61 Projection's "in identifier order", held nowhere else, goes to a UI record for the projection listing.
+  - (23) A bounded context's name takes no fixed suffix (not important). Its purpose names whom the context serves, as the domain-driven design sources recommend (the Bounded Context Canvas names "key actors for whom"; both worked purposes name who receives the outcome). The purpose is one sentence. A bounded context record lists no relationships to other contexts, for now.
+  - (25) A use case keeps one keyed line to a want, several to a party where its wants differ.
+  - (26) A subfunction follows Cockburn: no stakeholders and no trigger; those belong to the use cases that call it, as a subfunction is generic. UC-104 takes a successor without them.
+  - [ ] Open from (26): UC-104's interests i3 and i4 are the only path to the vision for UI-48 and the style guide records (BR-66 gives a UI record no edge to a use case); they need a home in the calling use cases, or the vision check another path.
+- [ ] Still to discuss: (32) whether a decision shaped like a procedure stands (ADR-110), discussed 2026-12-09.
 - [ ] Still the record keeper's alone: the exit status per outcome (1); the wording of the shared words (3); the words of the I/O opening lines (9); the status terms' form and words (17); the name suffix and purpose length of a bounded context (23); whether ADR-9 still stands (33).
 
 * Improvements
