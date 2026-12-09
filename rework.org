@@ -421,6 +421,13 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (10) Strict reading is stated once, in a business rule. BR-66 gives a business rule edges to I/O records, so the rule cites the I/O records it covers.
   - Reader lists (record keeper, 2026-12-09, option (b)): the "recs-db, reading:" lists leave the I/O records (IO-72, IO-78, IO-79, IO-82, IO-84). What recs-db reads leniently and what it refuses go to business rules that cite each I/O record, beside the strict-reading rule; the I/O record keeps its grammar, its entries and its examples, the refused example included. The words of each refusal reply stay in the UI records.
   - Writer lists (record keeper, 2026-12-09, option (a)): the "The writer:" lists stay in the I/O records, as what the grammar cannot say is still the form; only the lines on what recs-db writes into the file (IO-84 "writes no IDENTIFIER: recs-db writes it", IO-79 "writes no proposal keyword: recs-db writes it") leave, with the reader lists.
+  - On the I/O reader-rules draft (record keeper, 2026-12-09): the draft is extended to take out every reader sentence in the I/O records, not only the "recs-db, reading:" lists (IO-71, IO-73, IO-74, IO-75, IO-76, IO-79, IO-80, IO-81), and the who-reads and who-writes sentences (IO-73, IO-78, IO-79); UI-53 takes a successor that drops "as IO-78 gives". A title check against the records database counts as form, under the strict-reading rule. "Each rule:" also opens entries that are keyword or edge names, as rules of the grammar. IO-72 keeps its title for now.
+  - [ ] Follow-on from the I/O reader-rules draft: a UI record for the words of recs-db's refusal of a file's form ("the file's path, a colon and the line number"), which now sit in the strict-reading rule.
+  - [ ] IO-74, IO-75, IO-76 and IO-82 have no refused example (ruling (8)); at their next change.
+  - [ ] No use case cites the business rules on how recs-db reads and writes a file (UC-101 has no extension for a refused form, no step for writing the identifiers back): no path to the vision; for the tracing-to-the-vision work.
+  - [ ] No I/O record holds the service's answer to a revision; the rule that recs-db writes the identifiers back has nothing to cite for that half.
+  - [ ] No record says whether a proposal file with no proposal keyword but an IDENTIFIER on a handle-headed record is refused.
+  - [ ] The rule that recs-db sends a file's records as the file holds them overlaps IO-80's writer line on order; check at IO-80's next change.
   - (11) An I/O record's entries are sections; its examples are not.
   - (12) recs-db reads the I/O form itself.
 - Style guide (record keeper, 2026-12-09):
