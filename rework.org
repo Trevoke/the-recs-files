@@ -317,6 +317,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 
 
 * Open
+- The order of the remaining work (record keeper, 2026-12-09): first the records about records (forms, titles, the gap successors and the small open items), then the older record-shape work (placement tests, Gherkin and examples, status terms, the Term rename, kickstart, tracing to the vision, bounded contexts for reification, planning by tasks, uncovered situations); only then the reification: the skills, AGENTS.md, the evals, the service and recs-db. Every F and UW record is converted: none stands or is proposed (checked 2026-12-09).
 
 ** The vision
 - TRF-122 accepted (2026-12-08): UC-112 Start a project's records from its realization asks the record keeper to confirm the modalities through UC-104; BR-84 No citation joins a missing record or section has examples with an edge BR-66 allows.
