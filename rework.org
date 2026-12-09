@@ -425,6 +425,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - Done: TRF-141 (draft agreed 2026-12-09): BR-93 to BR-101 hold what recs-db and the service do with a form they read or write (strict reading BR-93, case and order BR-94); IO-86 to IO-98 succeed IO-71 to IO-82 and IO-84 without reader sentences or who-reads/who-writes sentences, with their notation's list word; UI-55 succeeds UI-53 without "as IO-78 gives". IO-97 keeps IO-80's sentence on the source word for word, so "the service reads the members in any order" is held there and in BR-94 (to resolve with the source item). Draft: =rework-material/drafts/io-reader-rules/=.
   - [ ] IO-80's sentence that the service keeps the source with the proposal, a handle as the identifier it draws for it, is a service decision no other record holds; kept in IO-80's successor for now (record keeper, 2026-12-09), to become a business rule or a part of ADR-108's successor.
   - [ ] Found 2026-12-09: check form did not refuse a record of a proposal citing a record the same proposal supersedes (the I/O reader-rules draft cited IO-77 so); a gap in the form check, for the reification.
+  - [ ] Found 2026-12-09: check form does not check that a proposal holds every move of an edge BR-92 requires (a scratch copy without one move still passed); the drafts' completeness rests on a script against cited-by.
   - [ ] Follow-on from the I/O reader-rules draft: a UI record for the words of recs-db's refusal of a file's form ("the file's path, a colon and the line number"), which now sit in the strict-reading rule.
   - [ ] IO-74, IO-75, IO-76 and IO-82 have no refused example (ruling (8)); at their next change.
   - [ ] No use case cites the business rules on how recs-db reads and writes a file (UC-101 has no extension for a refused form, no step for writing the identifiers back): no path to the vision; for the tracing-to-the-vision work.
@@ -457,6 +458,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
 - Bounded contexts (record keeper, 2026-12-09):
   - (21) BC-2 drops "carries a changed word into every place that uses it": TRF-127 retired the sweep.
   - (22) BC-4 does not wait for the bounded contexts for reification: "working software" is reworded now, as Record reification covers every modality.
+  - On the bounded-contexts draft (record keeper, 2026-12-09, agreeing with the foreman's recommendations): BC-2 and BC-4 name whom they serve in BC-1's words, "the people who decide what a project holds true", not "the record keeper" (BC-1 unchanged); BC-4 says "what they have agreed to", not "what they have written down"; "a system" replaces "working software".
 - Performance (record keeper, 2026-12-09):
   - (24) Cockburn is the source for the shape and the title of a performance record; the rest waits for the first performance record.
 - Use cases (record keeper, 2026-12-09):
