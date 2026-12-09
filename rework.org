@@ -389,6 +389,47 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - Ruled (record keeper, 2026-12-08): (c) over keeping the agent or a forked skill, as a skill of its own, =recs-reviewing-code=, which the dispatched general subagent loads itself; the controller sends only which skill, the base and head SHAs and the plan or task, so its context pays a few lines, not the filled template. A short SKILL.md with the goal and steps, and what it needs in its own references/ (checklist, severities, report form) and assets/, as the skills spec allows: a skill or subagent is kept to focused work with a clear goal. It takes in all three reviews: the requesting skill's code review, and subagent-driven development's spec and code quality reviews. The agent copies in .claude/agents/ and the packages go. Analysis: rework-material/skills-analysis/reviewer-agent-or-skill.md. Done in the skills catch-up.
 - [ ] After the items above: the situations no use case covers (a bug found outside a plan; merging and pushing after the record keeper agrees to the reification) (record keeper, 2026-12-08).
 
+** Form questions, rulings 2026-12-09
+Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of 2026-12-09 numbered them (1 to 33).
+- UI (record keeper, 2026-12-09):
+  - (1) A command's output streams and exit statuses are one I/O record, which UI-35 and UI-36 cite. Which exit status goes with which outcome is still the record keeper's to decide.
+  - (2) The plain-text record name is a style guide record: a variation of SG-2, in the context of a reply.
+  - (3) The shared words ("The records are as they were.", "Back to …", "left as it was proposed") go in one place, a shared UI section that UI-39, UI-40 and UI-45 cite, not a style guide record. The wording is still the record keeper's to decide.
+  - (4) Each condition in a UI record is a section with a key.
+  - (5) One example to each condition that has words of its own.
+  - (6) UI-36 keeps its reason to exist: an extension of UC-109 and of UC-92 cites it, since a deferred proposal has to be found again.
+- I/O (record keeper, 2026-12-09):
+  - (7) An I/O record holds the form and nothing else. Who writes it and who reads it belongs to the records that define the writers and readers, whatever they turn out to be.
+  - (8) Each of the four form records takes one refused example.
+  - (9) The opening lines of an I/O record take fixed words, set in the I/O form record; each record takes them at its next change. The words are still the record keeper's to decide. ("Spelling" is not the word for this.)
+  - (10) Strict reading is stated once, in a business rule. BR-66 gives a business rule edges to I/O records, so the rule cites the I/O records it covers.
+  - (11) An I/O record's entries are sections; its examples are not.
+  - (12) recs-db reads the I/O form itself.
+- Style guide (record keeper, 2026-12-09):
+  - (13) "Where it applies" is required, in the first sentence.
+  - (15) Base rules and elements are one form.
+- Terms (record keeper, 2026-12-09):
+  - (17) A definition substitutes for its term. The seven status terms take successors in the status-term work.
+  - (18) No definition by a list: a list is a concrete representation of something, and that something is the definition. UL-78 Edge and UL-72 Record change both drop their lists.
+  - (19) A term keeps no field for the words refused for it.
+  - (20) A term may carry a second sentence, in general.
+- Bounded contexts (record keeper, 2026-12-09):
+  - (21) BC-2 drops "carries a changed word into every place that uses it": TRF-127 retired the sweep.
+  - (22) BC-4 does not wait for the bounded contexts for reification: "working software" is reworded now, as Record reification covers every modality.
+- Performance (record keeper, 2026-12-09):
+  - (24) Cockburn is the source for the shape and the title of a performance record; the rest waits for the first performance record.
+- Use cases (record keeper, 2026-12-09):
+  - (27) A two-step scenario is allowed.
+  - (28) The use case form gains no open-issues field: records do not change, and open matters live in rework.org.
+- Business rules (record keeper, 2026-12-09):
+  - (29) A list of conditions is one rule when the list is one decision; BR-66 and BR-80 stay whole.
+  - (30) A business rule that has the same condition as a data description's invariant stands, and cites the invariant (BR-75 and BR-78 do).
+  - (31) IO-74 does not fix the Given, When and Then lines; the shape lives in the template attachments.
+- Architectural decisions (record keeper, 2026-12-09):
+  - (33) "Harness capability" and "harness profile" do not become terms.
+- [ ] Still to discuss: (14) slots in the style guide form; (16) where the sentences in terms on how a thing is written or shown go; (23) a bounded context's name, purpose and relationships; (25) one line to an interest or to a party; (26) stakeholders and trigger in a subfunction; (32) whether a decision shaped like a procedure stands (the record keeper may dig further).
+- [ ] Still the record keeper's alone: the exit status per outcome (1); the wording of the shared words (3); the words of the I/O opening lines (9); the status terms' form and words (17); the name suffix and purpose length of a bounded context (23); whether ADR-9 still stands (33).
+
 * Improvements
 - [ ] Possible improvement: the record keeper's way of working is one decision to a proposal (record keeper, 2026-12-09); the system does not enforce it, and need not. A proposal of several unrelated fixes is fine where the record keeper agrees to it.
 - [ ] UC-115 §7's text cites [[ADR-90 §Decision]] while its edge names ADR-122 §Decision: a move did not rewrite the text in place (ADR-110). The only such record among the 150 standing (scan 2026-12-09); fix the record through a successor, and find why the move left the text.
