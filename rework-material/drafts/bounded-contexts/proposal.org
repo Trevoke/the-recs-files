@@ -1,0 +1,176 @@
+#+TITLE: Record management and Record reification name whom they serve, without the sweep or working software
+#+SOURCE_RECORD: ?bc-2
+
+* ?bc-2 Record management
+:PROPERTIES:
+:KIND: BC
+:SUPERSEDES: BC-2
+:END:
+Gives the people who decide what a project holds true what they have decided, defined and required, written down and kept current.
+
+* ?bc-4 Record reification
+:PROPERTIES:
+:KIND: BC
+:SUPERSEDES: BC-4
+:END:
+Gives the people who decide what a project holds true a system that does what they have written down, from their first ideas on, and checks that it does.
+
+* Move UL-6 Record keeper
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-15 Term
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-49 Category
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-50 Successor
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-51 Withdrawn
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-52 Standing record
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-63 Section
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-65 Reference
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-66 Record name
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-71 Version
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-74 Agent
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-83 Placement tests
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-88 Attachment
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-89 Question card
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-90 Candidate mark
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-91 Quote
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-92 Proposed
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-93 Accepted
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-96 Superseded
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-97 Retired
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-98 Abandoned
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-99 Record
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-100 Projection
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-101 Identifier
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-102 Title
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-103 Record change
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-104 Invariant
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-105 Edge
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-106 Citation
+:PROPERTIES:
+:BELONGS_TO: BC-2 to ?bc-2
+:END:
+
+* Move UL-81 Reification
+:PROPERTIES:
+:BELONGS_TO: BC-4 to ?bc-4
+:END:
+
+* Move UL-82 Reification modality
+:PROPERTIES:
+:BELONGS_TO: BC-4 to ?bc-4
+:END:
+
+* Move UL-84 Reification map
+:PROPERTIES:
+:BELONGS_TO: BC-4 to ?bc-4
+:END:
