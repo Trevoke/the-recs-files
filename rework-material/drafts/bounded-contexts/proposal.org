@@ -13,7 +13,7 @@ Gives the people who decide what a project holds true what they have decided, de
 :KIND: BC
 :SUPERSEDES: BC-4
 :END:
-Gives the people who decide what a project holds true a system that does what they have written down, from their first ideas on, and checks that it does.
+Gives the people who decide what a project holds true a system that does what they have agreed to, from their first ideas on, and checks that it does.
 
 * Move UL-6 Record keeper
 :PROPERTIES:
