@@ -317,6 +317,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 
 
 * Open
+- Rulings on the four successors (record keeper, 2026-12-09): one proposal for the four is fine. Terms exist for unambiguity: a definition may explain a category as "a kind of record" (UL-49 stands), but a record never says "a kind" where it means a category. DD-36 drops the prefixes f, uw and msg now, with whatever that change reaches (DD-40's refusal of a feature or a user workflow, IO-83's refusal of KIND F or UW).
 - The order of the remaining work (record keeper, 2026-12-09): first the records about records (forms, titles, the gap successors and the small open items), then the older record-shape work (placement tests, Gherkin and examples, status terms, the Term rename, kickstart, tracing to the vision, bounded contexts for reification, planning by tasks, uncovered situations); only then the reification: the skills, AGENTS.md, the evals, the service and recs-db. Every F and UW record is converted: none stands or is proposed (checked 2026-12-09).
 
 ** The vision
@@ -387,6 +388,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
 - [ ] After the items above: the situations no use case covers (a bug found outside a plan; merging and pushing after the record keeper agrees to the reification) (record keeper, 2026-12-08).
 
 * Improvements
+- [ ] Possible improvement: the record keeper's way of working is one decision to a proposal (record keeper, 2026-12-09); the system does not enforce it, and need not. A proposal of several unrelated fixes is fine where the record keeper agrees to it.
 - [ ] UC-115 §7's text cites [[ADR-90 §Decision]] while its edge names ADR-122 §Decision: a move did not rewrite the text in place (ADR-110). The only such record among the 150 standing (scan 2026-12-09); fix the record through a successor, and find why the move left the text.
 - [ ] ADR-121 names "the one recs-kickstart carries, this repository's, and an adopting project's own facts"; a decision about reification holds for any project, so a successor says any project's AGENTS.md (found 2026-12-08).
 - [ ] Spelling alike beyond letter-by-letter lowercasing ("Straße" and "STRASSE"; non-Roman scripts): deferred, with vector embeddings and recognition of similarity. Uppercasing both sides is the usual comparison (record keeper, 2026-12-08).
