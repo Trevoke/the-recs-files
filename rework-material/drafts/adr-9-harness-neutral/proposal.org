@@ -1,5 +1,6 @@
 #+TITLE: The skill text is written once, in words no harness owns, and no rendering checks the skill flow
 #+SOURCE_RECORD: ?adr-9
+#+PROPOSAL: TRF-137
 
 * ?adr-9 Write the skill text once, in words no harness owns
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: ADR-9
 :CITES: ADR-132 §Consequences from Context
 :USES: UL-6 from Context; UL-74 from Context; UL-74 from Consequences
+:IDENTIFIER: ADR-135
 :END:
 ** Context
 The skills reach several harnesses, each with its own means to delegate,
@@ -41,6 +43,7 @@ is out of step with this decision, and is reworded.
 :SUPERSEDES: ADR-120
 :CITES: ADR-119 from Decision
 :USES: UL-80 from Decision; UL-81 from Decision
+:IDENTIFIER: ADR-136
 :END:
 ** Context
 The order of the skills is spread through their text, as instructions to
