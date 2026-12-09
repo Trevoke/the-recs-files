@@ -434,7 +434,11 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (25) A use case keeps one keyed line to a want, several to a party where its wants differ.
   - (26) A subfunction follows Cockburn: no stakeholders and no trigger; those belong to the use cases that call it, as a subfunction is generic. UC-104 takes a successor without them.
   - [ ] Open from (26): UC-104's interests i3 and i4 are the only path to the vision for UI-48 and the style guide records (BR-66 gives a UI record no edge to a use case); they need a home in the calling use cases, or the vision check another path.
-- [ ] Still to discuss: (32) whether a decision shaped like a procedure stands (ADR-110), discussed 2026-12-09.
+- (32) ADR-110 takes a successor, as it holds more than its one choice (record keeper, 2026-12-09):
+  - Which edges move and which never move is a business rule, not part of the decision.
+  - What the version records about each move restates ADR-96: the successor drops it, or cites it at most.
+  - The two rules in its consequences that BR-79 and BR-80 hold are dropped, or replaced by citations: the consequences may say what follows from the choice and that these consequences are now rules, citing them.
+  - The successor's title is short (BR-90).
 - [ ] Still the record keeper's alone: the exit status per outcome (1); the wording of the shared words (3); the words of the I/O opening lines (9); the status terms' form and words (17); the name suffix and purpose length of a bounded context (23); whether ADR-9 still stands (33).
 
 * Improvements
