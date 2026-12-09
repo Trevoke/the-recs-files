@@ -1,0 +1,34 @@
+#+TITLE: A record's title is short and tells a reader why and when to open the record
+#+SOURCE_RECORD: ?title-rule
+
+* ?title-rule A record's title is short and tells a reader of its category why and when to open it
+:PROPERTIES:
+:KIND: BR
+:USES: UL-1; UL-64; UL-49; UL-61
+:END:
+Rule: A [[UL-1][record's]] [[UL-64][title]] is short and tells a reader of its [[UL-49][category]] why and when to open it.
+
+1. The one where a use case is titled by its goal
+Given Ola wants to see how a borrower renews a loan
+When the use case [[UL-61][projection]] lists "Renew a loan"
+Then the title holds the rule: it tells Ola, who reads use cases, that this is the record to open
+
+2. The one where a style guide record is titled by its headword
+Given Ola is about to write a date in a reply
+When the style guide projection lists "Date"
+Then the title holds the rule: it names what Ola is about to write, and she opens the record to see how it is written
+
+3. The one where a business rule is titled by its rule
+Given Ola wants to know how many times a loan may be renewed
+When the business rule projection lists "A loan is renewed at most twice"
+Then the title holds the rule: it tells Ola the rule, and she opens the record for its examples
+
+4. The one where a title carries its record's reason
+Given Ola drafts the business rule "A loan is renewed at most twice"
+When she titles it "A loan is renewed at most twice, since a book another borrower has reserved must come back to the library within six weeks of its first loan"
+Then the title breaks the rule, as it is not short; the reason goes into the text, and the title is "A loan is renewed at most twice"
+
+5. The one where a title does not say when to open the record
+Given Ola drafts the use case in which a borrower renews a loan
+When she titles it "Loans"
+Then the title breaks the rule, as a reader of use cases cannot tell from it which goal the record holds; the title is "Renew a loan"
