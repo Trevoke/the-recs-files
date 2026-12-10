@@ -1,13 +1,13 @@
-#+TITLE: Knowledge base is a term of Record reification, which the records cite where they say it; Citation is a mention of a record by its identifier or of a heading of the knowledge base, with no edge to Reference; and Reify a change to the system reads and adds to the knowledge base
+#+TITLE: Knowledge base is a term of Record management, which the records cite where they say it; Citation is a mention of a record by its identifier or of a heading of the knowledge base, with no edge to Reference; Add a fact to the knowledge base is a subfunction that Reify a change to the system and Draft a record in its category's form call; and Ship the recs files as skills no longer keeps the categories' templates in the knowledge base
 #+SOURCE_RECORD: ?ul-knowledge-base
 
 * ?ul-knowledge-base Knowledge base
 :PROPERTIES:
 :KIND: UL
-:BELONGS_TO: BC-9
+:BELONGS_TO: BC-8
 :USES: UL-118
 :END:
-The body of facts a [[UL-118][system]] has established about its subject and its tools, each with the source it rests on.
+The body of facts established about a [[UL-118][system's]] subject and its tools, each with the source it rests on.
 
 * ?ul-106 Citation
 :PROPERTIES:
@@ -102,7 +102,7 @@ line with the change.
 :KIND: ADR
 :SUPERSEDES: ADR-173
 :CITES: ADR-89 §Decision from Consequences; ADR-103 §Consequences from Consequences; ADR-160 §Decision from Consequences; ADR-169 §Consequences from Consequences; ADR-169 §Decision from Context
-:USES: UL-68 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-110 from Consequences; UL-111 from Consequences; UL-114 from Consequences; UL-118 from Consequences; UL-119 from Consequences; UL-52 from Context; UL-68 from Context; UL-83 from Context; UL-99 from Context; UL-103 from Context; UL-107 from Context; UL-110 from Context; UL-119 from Context; ?ul-knowledge-base from Consequences
+:USES: UL-68 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-110 from Consequences; UL-118 from Consequences; UL-119 from Consequences; UL-52 from Context; UL-68 from Context; UL-83 from Context; UL-99 from Context; UL-103 from Context; UL-107 from Context; UL-110 from Context; UL-119 from Context
 :END:
 ** Context
 The [[UL-119][record keeper]] directs [[UL-103][record changes]] in their own words and agrees to
@@ -148,10 +148,7 @@ record keeper, reading the change, can catch it, a risk we accept.
 
 A [[UL-118][system's]] records hold far more than any one piece of work needs, so the
 skills have the agent read them in bounded reads, the ubiquitous language in two tiers
-among them. Each [[UL-107][category's]] template and its examples are kept as files in the
-[[?ul-knowledge-base][knowledge base]], each an [[UL-114][attachment]] of the [[UL-99][record]] that gives the category's form,
-which points to it; [[UL-111][reification]] uses the attachments, and the skills carry what
-reification makes of them, loaded when needed. A word the agent coins
+among them. A word the agent coins
 or drifts to is one no one agreed to, and characters it is asked to draw at
 random repeat; [[ADR-89 §Decision]] answers
 the first, and [[ADR-160 §Decision]] the second. Each record change made through the skills takes a harness that
@@ -195,13 +192,32 @@ accept. Org ends a heading, a property, a table row and a keyword line at the
 end of the line, and breaks a link's target at a line break, so each is
 written on one line however long it runs.
 
+* ?uc-add-fact Add a fact to the knowledge base
+:PROPERTIES:
+:KIND: UC
+:CITES: ?adr-174 §Context from 2
+:USES: UL-110 from 1; UL-118 from 1; UL-110 from 2; ?ul-knowledge-base from 2; UL-110
+:END:
+** Primary actor
+Agent
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] establishes a fact about a [[UL-118][system's]] subject or its tools, by a run or from a source.
+2. The [[UL-110][agent]] adds the fact to the [[?ul-knowledge-base][knowledge base]], with where it came from and, where it can be run, the code that shows it and its output, as [[?adr-174 §Context]] gives.
+
 * ?uc-150 Reify a change to the system
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-150
-:CITES: BR-61 from 5; BR-61 from 6; ?adr-174 §Context from 6a1a1; ?adr-174 §Context from 6c1a1; ?adr-172 §Decision from 6c1; ?adr-172 §Consequences from 6c1a1
-:USES: UL-110 from 1; UL-118 from 1; UL-119 from 1; UL-119 from 1a; UL-110 from 1a1; UL-73 from 1b; UL-94 from 1b; UL-111 from 1b; UL-119 from 1b; UL-96 from 1b1; UL-97 from 1b1; UL-99 from 1b1; UL-110 from 1b1; UL-99 from 2; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-119 from 2a1; UL-110 from 2a2; UL-118 from 2a2; UL-119 from 2a2; UL-52 from 3; UL-99 from 3; UL-110 from 3; UL-119 from 3; UL-52 from 3a; UL-15 from 4; UL-96 from 4; UL-97 from 4; UL-99 from 4; ?ul-106 from 4; UL-110 from 4; UL-111 from 4; UL-99 from 5; UL-110 from 5; UL-111 from 5; UL-99 from 6; UL-110 from 6; UL-118 from 6; UL-120 from 6; UL-110 from 6a1; UL-111 from 6a1; UL-99 from 6b; UL-110 from 6b1; UL-119 from 6b1; UL-52 from 6b2; UL-119 from 6b2; UL-110 from 7; UL-111 from 7; UL-119 from 7; UL-119 from 8; UL-111 from 8a; UL-119 from 8a; UL-110 from 8a1; UL-119 from 8a1; UL-52 from i1; UL-111 from i1; UL-99 from i2; UL-111 from i2; UL-52 from i3; ?ul-106 from i3; UL-111 from i3; UL-99 from i4; UL-52; UL-96; UL-97; UL-99; UL-103; UL-111; UL-118; UL-119; ?ul-knowledge-base from 6a1a1; UL-110 from 6a1a1; UL-118 from 6a1a; UL-99 from 6c; UL-110 from 6c1; ?ul-knowledge-base from 6c1; ?ul-knowledge-base from 6c1a; UL-110 from 6c1a1; ?ul-knowledge-base from 6c1a1
-:CALLS: UC-147 from 2a1; UC-88 from 3; UC-147 from 6b1; UC-88 from 6b2
+:CITES: BR-61 from 5; BR-61 from 6; ?adr-172 §Decision from 6c1; ?adr-172 §Consequences from 6c1a1
+:USES: UL-110 from 1; UL-118 from 1; UL-119 from 1; UL-119 from 1a; UL-110 from 1a1; UL-73 from 1b; UL-94 from 1b; UL-111 from 1b; UL-119 from 1b; UL-96 from 1b1; UL-97 from 1b1; UL-99 from 1b1; UL-110 from 1b1; UL-99 from 2; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-119 from 2a1; UL-110 from 2a2; UL-118 from 2a2; UL-119 from 2a2; UL-52 from 3; UL-99 from 3; UL-110 from 3; UL-119 from 3; UL-52 from 3a; UL-15 from 4; UL-96 from 4; UL-97 from 4; UL-99 from 4; ?ul-106 from 4; UL-110 from 4; UL-111 from 4; UL-99 from 5; UL-110 from 5; UL-111 from 5; UL-99 from 6; UL-110 from 6; UL-118 from 6; UL-120 from 6; UL-110 from 6a1; UL-111 from 6a1; UL-99 from 6b; UL-110 from 6b1; UL-119 from 6b1; UL-52 from 6b2; UL-119 from 6b2; UL-110 from 7; UL-111 from 7; UL-119 from 7; UL-119 from 8; UL-111 from 8a; UL-119 from 8a; UL-110 from 8a1; UL-119 from 8a1; UL-52 from i1; UL-111 from i1; UL-99 from i2; UL-111 from i2; UL-52 from i3; ?ul-106 from i3; UL-111 from i3; UL-99 from i4; UL-52; UL-96; UL-97; UL-99; UL-103; UL-111; UL-118; UL-119; UL-118 from 6a1a; UL-110 from 6a1a1; UL-99 from 6c; UL-110 from 6c1; ?ul-knowledge-base from 6c1; ?ul-knowledge-base from 6c1a; UL-110 from 6c1a1
+:CALLS: UC-147 from 2a1; UC-88 from 3; UC-147 from 6b1; UC-88 from 6b2; ?uc-add-fact from 6a1a1; ?uc-add-fact from 6c1a1
 :END:
 ** Primary actor
 Record keeper
@@ -249,19 +265,60 @@ Every decision the change needed stands in a record, and the reification does wh
 6a. A check fails:
     6a1. The [[UL-110][agent]] finds the cause before changing the [[UL-111][reification]]; back to 6.
         6a1a. Finding the cause takes a run to establish a fact about the [[UL-118][system's]] subject or its tools:
-            6a1a1. The [[UL-110][agent]] adds the fact to the [[?ul-knowledge-base][knowledge base]], with where it came from and, where it can be run, the code that shows it and its output, as [[?adr-174 §Context]] gives; back to 6a1.
+            6a1a1. The [[UL-110][agent]] [[?uc-add-fact][adds the fact to the knowledge base]]; back to 6a1.
 6b. Carrying out the plan turns up a decision no [[UL-99][record]] holds:
     6b1. The [[UL-110][agent]] [[UC-147][asks the record keeper]] for the decision.
     6b2. The [[UL-119][record keeper]] [[UC-88][changes the standing records]] with it; back to 4, keeping the steps already carried out.
 6c. A step of the plan has code perform a technical operation whose reason neither the code nor any [[UL-99][record]] shows:
     6c1. The [[UL-110][agent]] cites, where the code performs the operation, the heading of the [[?ul-knowledge-base][knowledge base]] that establishes the reason, as [[?adr-172 §Decision]] gives; back to 6.
         6c1a. No heading of the [[?ul-knowledge-base][knowledge base]] establishes the reason:
-            6c1a1. The [[UL-110][agent]] establishes it by a run, and adds it to the [[?ul-knowledge-base][knowledge base]], with where it came from and, where it can be run, the code that shows it and its output, as [[?adr-172 §Consequences]] and [[?adr-174 §Context]] give; back to 6c1.
+            6c1a1. The [[UL-110][agent]] [[?uc-add-fact][adds the reason to the knowledge base]], as [[?adr-172 §Consequences]] gives; back to 6c1.
 8a. The [[UL-119][record keeper]] declines the [[UL-111][reification]]:
     8a1. The [[UL-110][agent]] and the [[UL-119][record keeper]] settle what differs; back to 3.
 
 ** Business rules
 - 5, 6: [[BR-61]]
+
+* ?uc-148 Draft a record in its category's form
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-148
+:CITES: IO-100 from 1; IO-102 from 1; IO-103 from 1; IO-104 from 1; IO-105 from 1; IO-115 from 1; IO-118 from 1; IO-122 from 1; IO-132 from 1; BR-89 from 2; BR-103 from 2; BR-117 from 2; BR-125 from 2; BR-141 from 2; IO-132 from 2b; BR-137 from 2c
+:USES: UL-99 from 1; UL-107 from 1; UL-110 from 1; UL-99 from 2; UL-107 from 2; UL-110 from 2; UL-15 from 2a; UL-99 from 2a; UL-15 from 2a1; UL-110 from 2a1; UL-119 from 2a1; UL-73 from 2a2; UL-99 from 2a2; UL-110 from 2a2; UL-99 from 2b; UL-99 from 2b1; UL-110 from 2b1; UL-119 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-15 from 2c1; UL-99 from 2c1; UL-110 from 2c1; UL-119 from 2c1; UL-99 from var 2; UL-119 from var 2; UL-99 from var 2'; UL-110 from var 2b; UL-119 from var 2b; UL-119; UL-99 from 2d; UL-118 from 2d; ?ul-knowledge-base from 2d; UL-110 from 2d1
+:CALLS: UC-147 from 2a1; UC-147 from 2c1; ?uc-add-fact from 2d1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The system gives the [[UL-110][agent]] the template and the examples for the [[UL-99][record's]] [[UL-107][category]], whose form [[IO-118]], [[IO-122]], [[IO-115]], [[IO-132]], [[IO-100]], [[IO-102]], [[IO-103]], [[IO-104]] or [[IO-105]] gives.
+2. The [[UL-110][agent]] drafts the [[UL-99][record]] in its [[UL-107][category's]] form from them.
+
+** Extensions
+2a. The [[UL-99][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
+    2a1. The [[UL-110][agent]] [[UC-147][asks the record keeper]] which word names the [[UL-15][term]].
+    2a2. The [[UL-110][agent]] drafts its ubiquitous language [[UL-99][record]] into the [[UL-73][proposal]]; continue at 2.
+2b. The [[UL-99][record]] is a data description whose Lean, as [[IO-132]] gives it, does not compile:
+    2b1. The [[UL-110][agent]] shows the [[UL-119][record keeper]] each [[UL-99][record]] that does not compile; back to 2.
+2c. The [[UL-99][record]] is a [[UL-15][term]] spelled like another term of its bounded context:
+    2c1. The [[UL-110][agent]] [[UC-147][asks the record keeper]] which word names the [[UL-99][record's]] [[UL-15][term]] in place of that spelling; back to 2.
+2d. The [[UL-99][record]] rests on a fact about the [[UL-118][system's]] subject or its tools that no heading of the [[?ul-knowledge-base][knowledge base]] establishes:
+    2d1. The [[UL-110][agent]] [[?uc-add-fact][adds the fact to the knowledge base]]; back to 2.
+
+** Technology and data variations
+var 2. The [[UL-119][record keeper]] drafts the [[UL-99][record]] by hand, from the same template and examples.
+var 2'. The [[UL-99][record]] is a use case, a business rule, a data description with its Lean, an I/O record, a UI record, a style guide record, a ubiquitous language record, a bounded context or an architectural decision, each drafted in its own form.
+var 2b. The system compiles the Lean, or the [[UL-119][record keeper]] compiles it on their side, the [[UL-110][agent]] helping.
+
+** Business rules
+- 2: [[BR-103]]; [[BR-125]]; [[BR-89]]; [[BR-117]]; [[BR-141]]
+- 2c: [[BR-137]]
 
 * Move ADR-123 A plan keeps the citations it was written with
 :PROPERTIES:
@@ -518,6 +575,7 @@ Every decision the change needed stands in a record, and the reification does wh
 * Move UC-119 Create a proposal
 :PROPERTIES:
 :CITES: ADR-173 §Context from 2 to ?adr-173 §Context; ADR-173 §Context from 4 to ?adr-173 §Context; ADR-173 §Context from 5 to ?adr-173 §Context
+:CALLS: UC-148 from 4 to ?uc-148
 :END:
 
 * Move UC-129 Find what a proposal changes
@@ -525,9 +583,15 @@ Every decision the change needed stands in a record, and the reification does wh
 :USES: UL-106 from 8c1 to ?ul-106
 :END:
 
+* Move UC-134 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-148 from 2 to ?uc-148
+:END:
+
 * Move UC-137 Supersede an accepted record
 :PROPERTIES:
 :CITES: ADR-173 §Context from 3 to ?adr-173 §Context; ADR-173 §Context from 4 to ?adr-173 §Context
+:CALLS: UC-148 from 3 to ?uc-148; UC-148 from 3a1 to ?uc-148
 :END:
 
 * Move UC-138 Retire an accepted record
