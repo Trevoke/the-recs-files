@@ -71,18 +71,27 @@ standing record or draft used EX-46. The sections EX-12 §2 and EX-15 §3 show a
 successor carrying a cited section under another key. The two-section sample
 carries what each section says under the line, as SG-22 gives.
 
-## Questions no record or ruling settles
+## Questions, ruled
 
-1. A successor that carries nothing of a cited section (the section's rule
+Ruled in rework.org, "On the withdrawn-citation draft" (record keeper,
+2026-12-10): a record of its own, cited by `?sg-21`, as drafted; Q1 and Q2 as
+below, now in `?withdrawn-citation`'s rule with one recommended sample each
+(`EX-12 §4` with no section of EX-15 carrying it; EX-40 superseded by EX-46,
+since superseded by EX-47, new to the samples); Q3 logged, not in this
+proposal. The rule says "follow its successors on, each in turn", not
+"lineage", which no term holds.
+
+
+1. (ruled: cite the successor with no section and say none of it does) A successor that carries nothing of a cited section (the section's rule
    dropped in the successor): the record says to give "the sections of it that
    carry what the cited sections carried", and says nothing where none does.
    Say the successor with no section and that none carries it, or cite the
    successor whole?
-2. A chain: the successor was itself withdrawn since (EX-12 superseded by
+2. (ruled: follow the lineage and cite the records that stand now) A chain: the successor was itself withdrawn since (EX-12 superseded by
    EX-15, EX-15 superseded by EX-18). Cite the direct successor, as the ruling
    says ("its successor"), or each record of the lineage down to the standing
    ones, or the standing ones alone?
-3. UI-62 The reply that tells the record keeper a record no longer stands gives
+3. (logged in rework.org: UI-62 cites the new record at its next change; not in this proposal) UI-62 The reply that tells the record keeper a record no longer stands gives
    its own words ("[record name] was superseded by [record name of each
    successor] in the change of [version].") and cites SG-15 only. That reply
    cites a record its record change named, not one code or a plan holds, and no

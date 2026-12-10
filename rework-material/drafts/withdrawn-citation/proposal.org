@@ -7,7 +7,7 @@
 :CITES: SG-15
 :USES: UL-50; UL-63; UL-99; UL-110; UL-119; UL-129; UL-133; UL-134; UL-135; UL-136
 :END:
-Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] to the [[UL-119][record keeper]], as code or a plan may cite one, give its [[UL-129][citation]] with the identifier and the [[UL-63][sections]] the code or plan gives, written as [[SG-15][SG-15: Citation]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried; where it was [[UL-135][retired]], say so and that nothing replaces it.
+Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] to the [[UL-119][record keeper]], as code or a plan may cite one, give its [[UL-129][citation]] with the identifier and the [[UL-63][sections]] the code or plan gives, written as [[SG-15][SG-15: Citation]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried, or, where no section of it does, with no section, saying that none of it does; where a successor was itself withdrawn since, follow its successors on, each in turn, and give the citation of each record that stands now; where it was [[UL-135][retired]], say so and that nothing replaces it.
 
 Recommended:
 
@@ -15,7 +15,11 @@ Recommended:
     - §2: the borrower renews a loan they hold
     - §3: the borrower renews a loan they hold for fourteen days more
 
+    `src/loans.py` cites `EX-12 §4: Renew a loan`, which no longer stands: it was superseded by `EX-15: Renew a loan for a fixed period`, and no section of it carries what §4 carried.
+    - §4: the borrower renews a loan by telephone
+
     `docs/plans/lending.md` cites `EX-40: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending).
+    `docs/plans/fines.md` cites `EX-40: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending), since superseded by `EX-47: Loan` (Lending).
     `docs/plans/receipts.md` cites `EX-16: Print a receipt for every loan`, which no longer stands: it was retired, and nothing replaces it.
 
 Not recommended:
