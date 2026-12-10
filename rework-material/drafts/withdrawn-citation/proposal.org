@@ -1,11 +1,13 @@
 #+TITLE: A withdrawn record the agent cites to the record keeper is cited as what holds the citation gives it, with whether it was superseded, and each successor's matching citation, or retired, as a style guide record of its own gives, which Where a citation takes the record keeper cites
 #+SOURCE_RECORD: ?withdrawn-citation
+#+PROPOSAL: TRF-173
 
 * ?withdrawn-citation A withdrawn record's citation
 :PROPERTIES:
 :KIND: SG
 :CITES: SG-15
 :USES: UL-50; UL-63; UL-99; UL-110; UL-119; UL-129; UL-133; UL-134; UL-135; UL-136
+:IDENTIFIER: SG-23
 :END:
 Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] to the [[UL-119][record keeper]], as code or a plan may cite one, give its [[UL-129][citation]] with the identifier and the [[UL-63][sections]] the code or plan gives, written as [[SG-15][SG-15: Citation]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried, or, where no section of it does, with no section, saying that none of it does; where a successor was itself withdrawn since, follow its successors on, each in turn, and give the citation of each record that stands now; where it was [[UL-135][retired]], say so and that nothing replaces it.
 
@@ -38,6 +40,7 @@ Not recommended:
 :SUPERSEDES: SG-21
 :CITES: SG-15; SG-17; SG-22; ?withdrawn-citation
 :USES: UL-63; UL-73; UL-76; UL-99; UL-110; UL-119; UL-126; UL-129; UL-130; UL-134
+:IDENTIFIER: SG-24
 :END:
 Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-99][record]] to the [[UL-119][record keeper]], give each citation so that it takes the record keeper to the record and to every [[UL-63][section]] it carries: name a record the record keeper opens by the [[UL-126][identifier]] the citation gives, or a record a [[UL-73][proposal]] [[UL-130][proposes]] by its [[UL-76][handle]], as [[SG-17][SG-17: A proposed record's section]] gives; name each section by the key the record carries it under, and no section the record does not carry; give what each section says under the line that first cites it, as [[SG-22][SG-22: Reference to a record]] gives; and take the record keeper on from a [[UL-134][withdrawn]] record to what holds now, as [[?withdrawn-citation]] gives. Write each citation as [[SG-15][SG-15: Citation]] gives.
 
