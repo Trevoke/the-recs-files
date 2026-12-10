@@ -1,0 +1,240 @@
+#+TITLE: Identifier is the label that tells one record from every other, and Record name cites Identifier and Title
+#+SOURCE_RECORD: ?ul-101
+
+* ?ul-101 Identifier
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-101
+:BELONGS_TO: BC-8
+:USES: UL-99
+:END:
+The label that tells one [[UL-99][record]] from every other.
+
+* ?ul-109 Record name
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-109
+:BELONGS_TO: BC-8
+:USES: UL-99; ?ul-101; UL-102
+:END:
+A [[UL-99][record's]] [[?ul-101][identifier]] and its [[UL-102][title]], together.
+
+* Move ADR-129 Send each record change as its smallest unique representation
+:PROPERTIES:
+:USES: UL-101 from Consequences to ?ul-101; UL-101 from Context to ?ul-101
+:END:
+
+* Move ADR-152 Write each edge in a record's text with no record name
+:PROPERTIES:
+:USES: UL-101 from Consequences to ?ul-101; UL-101 from Decision to ?ul-101; UL-109 from Consequences to ?ul-109; UL-109 from Context to ?ul-109; UL-109 from Decision to ?ul-109
+:END:
+
+* Move ADR-160 Number each category of record, and proposals, in its own sequence
+:PROPERTIES:
+:USES: UL-101 from Consequences to ?ul-101; UL-101 from Context to ?ul-101; UL-101 from Decision to ?ul-101
+:END:
+
+* Move ADR-162 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:USES: UL-101 from Consequences to ?ul-101; UL-101 from Context to ?ul-101; UL-109 from Consequences to ?ul-109
+:END:
+
+* Move ADR-168 Migrate the records once, in place
+:PROPERTIES:
+:USES: UL-101 from Consequences to ?ul-101; UL-101 from Context to ?ul-101; UL-101 from Decision to ?ul-101; UL-109 from Consequences to ?ul-109; UL-109 from Context to ?ul-109; UL-109 from Decision to ?ul-109
+:END:
+
+* Move ADR-169 Hold the write rules in the records service
+:PROPERTIES:
+:USES: UL-101 from Context to ?ul-101
+:END:
+
+* Move ADR-176 Every change to what an accepted record says supersedes it
+:PROPERTIES:
+:USES: UL-101 from Consequences to ?ul-101
+:END:
+
+* Move ADR-180 Store the graph of the records in a Relate database
+:PROPERTIES:
+:USES: UL-101 from Context to ?ul-101
+:END:
+
+* Move ADR-182 A comment in code or a test is a citation and nothing else
+:PROPERTIES:
+:USES: UL-109 from Decision to ?ul-109
+:END:
+
+* Move BR-122 recs-db points the service's refusal at the named record's heading
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move BR-129 A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move BR-131 recs-db refuses a file that shows it would break an invariant
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move BR-132 recs-db writes the identifiers the service drew into the file
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move BR-136 A record a revision removes from its proposal is abandoned
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move DD-54 Category
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move DD-55 Handle
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move DD-56 Retirement
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move DD-57 Identifier
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move DD-58 Edge move
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move DD-59 Proposal
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move DD-61 Edge
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move IO-117 An edge in a record's text
+:PROPERTIES:
+:USES: UL-101 to ?ul-101; UL-109 to ?ul-109
+:END:
+
+* Move IO-123 A proposal file
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move IO-126 A record in a file
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move IO-127 The service's answer to a proposal
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move IO-128 A revision file
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move IO-129 A proposal as sent to the service
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move IO-130 A handle or an identifier in a file
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move IO-131 A review file
+:PROPERTIES:
+:USES: UL-101 to ?ul-101; UL-109 to ?ul-109
+:END:
+
+* Move IO-132 The text of a data description
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move SG-15 Citation
+:PROPERTIES:
+:USES: UL-101 to ?ul-101; UL-109 to ?ul-109
+:END:
+
+* Move SG-17 A proposed record's section
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move SG-19 Reference to a record
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move SG-20 A record name in a reply recs-db gives
+:PROPERTIES:
+:USES: UL-109 to ?ul-109
+:END:
+
+* Move SG-21 Where a citation takes the record keeper
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move UI-62 The reply that tells the record keeper a record no longer stands
+:PROPERTIES:
+:USES: UL-109 to ?ul-109
+:END:
+
+* Move UI-64 The reply that says why a write rule refused a record change
+:PROPERTIES:
+:USES: UL-109 to ?ul-109
+:END:
+
+* Move UI-65 The reply that says a proposal lacks a successor or a move
+:PROPERTIES:
+:USES: UL-109 to ?ul-109
+:END:
+
+* Move UI-71 The reply that shows a proposal
+:PROPERTIES:
+:USES: UL-109 to ?ul-109
+:END:
+
+* Move UI-72 The reply that lists the open proposals
+:PROPERTIES:
+:USES: UL-101 to ?ul-101; UL-109 to ?ul-109
+:END:
+
+* Move UI-73 The reply recs-db gives when a proposal is revised
+:PROPERTIES:
+:USES: UL-101 to ?ul-101; UL-109 to ?ul-109
+:END:
+
+* Move UI-74 The reply that lists a projection's records
+:PROPERTIES:
+:USES: UL-101 to ?ul-101; UL-109 to ?ul-109
+:END:
+
+* Move UL-76 Handle
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
+
+* Move UL-123 Citation
+:PROPERTIES:
+:USES: UL-101 to ?ul-101
+:END:
