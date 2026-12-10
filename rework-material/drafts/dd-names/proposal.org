@@ -159,7 +159,7 @@ The writer numbers the invariants from 1, in order, so the second is v2; the tex
 :END:
 [[UL-99][record]], [[UL-107][category]], [[UL-101][identifier]]
 #+begin_src lean
-/-- A record's category, named by the prefix its identifier opens with. -/
+/-- A category is what a record is of, named by the prefix its identifier opens with. -/
 inductive Category where
   /-- A use case, prefix UC. -/
   | uc

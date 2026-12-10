@@ -88,6 +88,16 @@ and DD-52's `[[DD-44]]` read `[[?dd-44]]`, and likewise DD-47, DD-49, DD-48,
 DD-50, DD-52, DD-53 where they are imported), and each IMPORTS edge names
 the handle, as the edges among records of one proposal go to the successor.
 
+- DD-44, the type's docstring: "A record's category, named by the prefix its
+  identifier opens with." reads "A category is what a record is of, named by
+  the prefix its identifier opens with." Why: IO-111's writer opens the
+  type's docstring with what the type is, in the indicative; ruled to be
+  fixed here (rework.org, "On the data description names draft",
+  2026-12-10). "What a record is of" follows DD-44's old title ("A record is
+  of one category"); no word is new, and the docstring holds no edge, the
+  line before the block already citing record, category and identifier.
+  Nothing else in DD-44 changes.
+
 ## Records naming a data description by its old title
 
 None. Each citer's raw text names the data description bare (`[[DD-44]]`,
@@ -111,14 +121,17 @@ sections. `check-moves.py`: needed 22, held 22, missing 0, extra 0.
 
 ## Other faults found, not fixed
 
-- DD-44's type docstring opens "A record's category, named by the prefix its
-  identifier opens with.", not with what the type is in the indicative ("A
-  category is …"), as IO-111's writer gives.
 - Reification: check form reads no title against its category's form, as it
   reads no I/O record's text against IO-100 (the open rework item); a data
   description titled by a sentence would pass.
 
-## Questions
+## Questions, ruled
+
+Ruled (rework.org, "On the data description names draft", record keeper,
+2026-12-10): 1, (a) "Edge move" stands, its type's identifier spelled out;
+2, no refused example of a title, as no rule refuses one; 3, IO-111 keeps
+its title. DD-44's docstring fixed in this proposal (above).
+
 
 1. "Edge move", DD-50's title by the drafted rule, is a word no record writes;
    the records say "a move of an edge" (DD-50's docstring, ADR-163's title).
