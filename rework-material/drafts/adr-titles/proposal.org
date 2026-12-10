@@ -1,11 +1,13 @@
 #+TITLE: Each architectural decision whose title is over 65 characters takes a successor titled by a shorter sentence stating the same decision
 #+SOURCE_RECORD: ?adr-114
+#+PROPOSAL: TRF-161
 
 * ?adr-93 Keep the evals' questions in a repository of their own
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-93
 :USES: UL-110 from Consequences; UL-6 from Context; UL-99 from Context; UL-110 from Context; UL-110 from Decision
+:IDENTIFIER: ADR-149
 :END:
 ** Context
 An eval's question is what the [[UL-6][record keeper]] asks the [[UL-110][agent]] in a case. The
@@ -38,6 +40,7 @@ text runs under leash, with that policy, or does not run.
 :SUPERSEDES: ADR-96
 :CITES: ?adr-118 §Decision from Context; ADR-134 §Decision from Context
 :USES: UL-96 from Context; UL-106 from Context; UL-106 from Decision; UL-50; UL-52; UL-63; UL-71; UL-73; UL-93; UL-99; UL-105
+:IDENTIFIER: ADR-150
 :END:
 ** Context
 When a [[UL-73][proposal]] that [[UL-96][supersedes]] a [[UL-99][record]] is [[UL-93][accepted]], each [[UL-105][edge]] of a
@@ -65,6 +68,7 @@ they stood. No copy of a record is kept.
 :SUPERSEDES: ADR-100
 :USES: UL-71 from Consequences; UL-71 from Context; UL-99 from Context; UL-71 from Decision
 :CITES: ADR-103 §Consequences from Context; ADR-106 §Decision from Context; ?adr-140 §Consequences from Context
+:IDENTIFIER: ADR-151
 :END:
 ** Context
 Each [[UL-71][version]] is a time to the nanosecond, and two versions can differ in their
@@ -97,6 +101,7 @@ strings.
 :SUPERSEDES: ADR-114
 :CITES: ADR-146 §Consequences from Consequences
 :USES: UL-15 from Consequences; UL-50 from Consequences; UL-68 from Consequences; UL-73 from Consequences; UL-99 from Consequences; UL-101 from Consequences; UL-102 from Consequences; UL-105 from Consequences; UL-106 from Consequences; UL-109 from Consequences; UL-15 from Context; UL-52 from Context; UL-73 from Context; UL-99 from Context; UL-102 from Context; UL-105 from Context; UL-106 from Context; UL-109 from Context; UL-15 from Decision; UL-63 from Decision; UL-99 from Decision; UL-101 from Decision; UL-102 from Decision; UL-105 from Decision; UL-106 from Decision; UL-109 from Decision
+:IDENTIFIER: ADR-152
 :END:
 ** Context
 A [[UL-99][record]] refers to other records in its text: a use case's step to the
@@ -151,6 +156,7 @@ of the record that holds it, in the [[UL-73][proposal]] that renames the term, a
 :SUPERSEDES: ADR-118
 :CITES: ADR-137 §Consequences from Context; ADR-146 §Consequences from Context
 :USES: UL-106 from Context; UL-52; UL-92; UL-93; UL-99; UL-103; UL-105; UL-111
+:IDENTIFIER: ADR-153
 :END:
 ** Context
 Relate keeps no history of a store: it has no read of a store as it stood
@@ -195,6 +201,7 @@ it was recorded.
 :KIND: ADR
 :SUPERSEDES: ADR-119
 :USES: UL-99 from Consequences; UL-103 from Consequences; UL-99 from Context; UL-111 from Context; UL-99 from Decision; UL-111 from Decision
+:IDENTIFIER: ADR-154
 :END:
 ** Context
 Reifying a project's [[UL-99][records]] in code needed a flow from brainstorming to a
@@ -217,6 +224,7 @@ of the prototype that must hold is raised as a record change.
 :SUPERSEDES: ADR-126
 :USES: UL-99 from Consequences; UL-106 from Consequences; UL-99 from Context; UL-103 from Context; UL-99 from Decision; UL-105 from Decision
 :CITES: ADR-137 §Context from Context
+:IDENTIFIER: ADR-155
 :END:
 ** Context
 A truth restated in several [[UL-99][records]] must be found and changed in each of them, by a search through every record. That negates the purpose of the graph: what a [[UL-103][record change]] affects is asked of the graph, as [[ADR-137 §Context]] gives.
@@ -231,6 +239,7 @@ A [[UL-99][record]] [[UL-106][cites]] another record rather than restate it. A c
 :SUPERSEDES: ADR-133
 :CITES: ADR-136 §Decision from Consequences; ADR-132 §Context from Context
 :USES: UL-99 from Consequences; UL-106 from Consequences; UL-110 from Consequences; UL-113 from Consequences; UL-106 from Context; UL-110 from Context; UL-99 from Decision; UL-106 from Decision; UL-111 from Decision; UL-113 from Decision
+:IDENTIFIER: ADR-156
 :END:
 ** Context
 The [[UL-110][agent]] reads AGENTS.md and each skill it loads whole, and performs best
@@ -253,6 +262,7 @@ already [[UL-106][cites]] use case steps.
 :SUPERSEDES: ADR-140
 :USES: UL-71 from Consequences; UL-99 from Consequences; UL-117 from Consequences; UL-71 from Context; UL-99 from Context; UL-103 from Context; UL-71 from Decision; UL-103 from Decision
 :CITES: ADR-138 §Consequences from Context; ?adr-142 §Consequences from Context
+:IDENTIFIER: ADR-157
 :END:
 ** Context
 Each [[UL-103][record change]] needs a [[UL-71][version]] no earlier change has, and the versions
@@ -291,6 +301,7 @@ made as the host's clock is to the time, which we accept.
 :SUPERSEDES: ADR-142
 :USES: UL-71 from Consequences; UL-73 from Consequences; UL-95 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-50 from Context; UL-68 from Context; UL-99 from Context; UL-103 from Context; UL-117 from Context; UL-71 from Decision; UL-99 from Decision; UL-103 from Decision
 :CITES: ?adr-118 §Decision from Context; ADR-137 §Consequences from Context; ADR-141 §Decision from Context; ADR-146 §Consequences from Context
+:IDENTIFIER: ADR-158
 :END:
 ** Context
 Each [[UL-103][record change]] was once written as one commit that held nothing else, so
@@ -333,6 +344,7 @@ reasons for [[UL-97][retiring]] are what the records say of why.
 :SUPERSEDES: ADR-143
 :CITES: ?adr-118 §Consequences from Consequences
 :USES: UL-52 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-93 from Consequences; UL-94 from Consequences; UL-95 from Consequences; UL-96 from Consequences; UL-97 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-6 from Context; UL-71 from Context; UL-73 from Context; UL-92 from Context; UL-93 from Context; UL-97 from Context; UL-103 from Context; UL-117 from Context; UL-71 from Decision; UL-73 from Decision; UL-92 from Decision; UL-93 from Decision; UL-97 from Decision; UL-98 from Decision; UL-99 from Decision; UL-75; UL-105
+:IDENTIFIER: ADR-159
 :END:
 ** Context
 A [[UL-73][proposal]] is one or more [[UL-103][record changes]] submitted together for the record
@@ -386,6 +398,7 @@ which we accept.
 :SUPERSEDES: ADR-144
 :USES: UL-50 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-117 from Consequences; UL-6 from Context; UL-73 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-107 from Context; UL-73 from Decision; UL-99 from Decision; UL-101 from Decision; UL-107 from Decision; UL-76; UL-105
 :CITES: ADR-141 §Decision from Context; ?adr-143 §Decision from Context
+:IDENTIFIER: ADR-160
 :END:
 ** Context
 The [[UL-101][identifier]] of the [[UL-99][record]] this one replaces, a [[UL-107][category's]] prefix, the
@@ -428,6 +441,7 @@ sequential numbering, and his rule that an identity is never reused.
 :SUPERSEDES: ADR-145
 :USES: UL-50 from Consequences; UL-106 from Consequences; UL-106 from Context; UL-117 from Context; UL-73; UL-99; UL-103; UL-105
 :CITES: ADR-104 §Decision
+:IDENTIFIER: ADR-161
 :END:
 ** Context
 The service runs on every [[UL-103][record change]] the write rule that no chain of
