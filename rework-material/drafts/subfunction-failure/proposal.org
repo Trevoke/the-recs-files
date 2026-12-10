@@ -1,0 +1,134 @@
+#+TITLE: A use case fails with a subfunction it calls, unless an extension of the calling step says otherwise; Draft a record in its category's form cites the rule where the agent drafts the record, and Revise a proposal goes back to its first step where the validation it calls on a refused revision fails
+#+SOURCE_RECORD: ?br-fail
+
+* ?br-fail A use case fails with a subfunction it calls, unless an extension of the calling step says otherwise
+:PROPERTIES:
+:KIND: BR
+:CITES: ADR-126 §Consequences
+:USES: UL-99
+:END:
+Rule: In a use case's text, a step that calls a subfunction goes on as it is written only where the subfunction succeeds; where the subfunction fails, the use case that calls it fails with it, unless an extension of that step says what the use case does instead. The condition of such an extension names the failure, and its steps say only what the use case that calls the subfunction does: no use case repeats the steps with which a subfunction it calls handles its own extensions, since a [[UL-99][record]] cites another record rather than restate it, as [[ADR-126 §Consequences]] gives.
+
+1. The one where the use case says nothing of the failure
+Given `EX-70: Take a payment`, whose level is Subfunction, holds the extension "2a. The card is declined:", handled by "2a1. The system says so; the use case fails."
+  And step 4 of `EX-50: Renew a loan` calls `EX-70: Take a payment` for the renewal fee, and no extension of step 4 names its failure
+When Ola renews a loan, and Ola's card is declined
+Then `EX-70: Take a payment` says the card is declined and fails, and `EX-50: Renew a loan` fails with it at step 4: the loan is not renewed
+
+2. The one where the use case does something else
+Given `EX-70: Take a payment` holds the extension "2a. The card is declined:", handled by "2a1. The system says so; the use case fails."
+  And step 3 of `EX-71: Pay a fine` calls `EX-70: Take a payment`, with the extension "3a. The payment fails: the system asks the borrower for another card; back to 3."
+When Ola pays a fine, and Ola's card is declined
+Then `EX-70: Take a payment` says the card is declined and fails, and `EX-71: Pay a fine` asks Ola for another card and calls `EX-70: Take a payment` again, as its extension 3a says
+
+3. The one where the use case repeats the subfunction's extension
+Given `EX-70: Take a payment` holds the extension "2a. The card is declined:", handled by "2a1. The system says so; the use case fails."
+  And step 3 of `EX-71: Pay a fine` calls `EX-70: Take a payment`
+When Ola drafts the extension "3a. The card is declined: the system says so; the use case fails." into `EX-71: Pay a fine`
+Then the extension breaks the rule, as its steps repeat those of extension 2a of `EX-70: Take a payment`; 3a goes, and `EX-71: Pay a fine` fails with `EX-70: Take a payment` at step 3
+
+* ?uc-130 Draft a record in its category's form
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-130
+:CALLS: UC-131 from 2a1; UC-131 from 2c1
+:CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; IO-99 from 1; BR-103 from 2; IO-90 from 2b; BR-82 from 2c; ?br-fail from 2
+:USES: UL-49 from 1; UL-74 from 1; UL-99 from 1; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a1; UL-73 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-99 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-74 from 2c1; UL-99 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The system gives the [[UL-74][agent]] the template and the examples for the [[UL-99][record's]] [[UL-49][category]], whose form [[IO-99]], [[IO-94]], [[IO-95]] or [[IO-90]] gives.
+2. The [[UL-74][agent]] drafts the [[UL-99][record]] in its [[UL-49][category's]] form from them.
+
+** Extensions
+2a. The [[UL-99][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
+    2a1. The [[UL-74][agent]] [[UC-131][asks the record keeper]] which word names the [[UL-15][term]].
+    2a2. The [[UL-74][agent]] drafts its ubiquitous language [[UL-99][record]] into the [[UL-73][proposal]]; continue at 2.
+2b. The [[UL-99][record]] is a data description whose Lean, as [[IO-90]] gives it, does not compile:
+    2b1. The [[UL-74][agent]] shows the [[UL-6][record keeper]] each [[UL-99][record]] that does not compile; back to 2.
+2c. The [[UL-99][record]] is a [[UL-15][term]] spelled like another term of its bounded context:
+    2c1. The [[UL-74][agent]] [[UC-131][asks the record keeper]] which word names the [[UL-99][record's]] [[UL-15][term]] in place of that spelling; back to 2.
+
+** Technology and data variations
+var 2. The [[UL-6][record keeper]] drafts the [[UL-99][record]] by hand, from the same template and examples.
+var 2'. The [[UL-99][record]] is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.
+var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it on their side, the [[UL-74][agent]] helping.
+
+** Business rules
+- 2: [[BR-103]]; [[?br-fail]]
+- 2c: [[BR-82]]
+
+* ?uc-128 Revise a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-128
+:CALLS: UC-124 from 1a1; ?uc-130 from 2; UC-129 from 3; UC-132 from 4; UC-94 from 4a1
+:CITES: UI-58 from 4; BR-77 from 4c; BR-77
+:USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1; UL-6 from 2; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-73 from 3; UL-74 from 3; UL-6 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-96 from 4a; UL-97 from 4a; UL-99 from 4a; UL-52 from 4a1; UL-73 from 4a1; UL-74 from 4a1; UL-73 from 4c; UL-98 from 4c; UL-99 from 4c; UL-73 from i1; UL-6; UL-50; UL-52; UL-73; UL-92; UL-99; UL-105; UL-52 from 4a1a; UL-73 from 4a1a
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to say what they now mean before anyone agrees to it.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] tells the [[UL-74][agent]] what to change in the [[UL-73][proposal]].
+2. The [[UL-74][agent]] [[?uc-130][drafts a record in its category's form]] for each [[UL-99][record]] the [[UL-6][record keeper]] changes.
+3. The [[UL-74][agent]] [[UC-129][finds what the proposal now changes]].
+4. The [[UL-74][agent]] [[UC-132][sends the proposal]], revised, and gives the [[UL-6][record keeper]] recs-db's reply, as [[UI-58]] gives.
+
+** Extensions
+1a. The [[UL-6][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-6][record keeper]] [[UC-124][finds an open proposal]]; continue at 2.
+4a. The revision is refused because a [[UL-99][record]] the [[UL-73][proposal]] [[UL-96][supersedes]] or [[UL-97][retires]] no longer [[UL-52][stands]]:
+    4a1. The [[UL-74][agent]] [[UC-94][validates the proposal against the standing records]]; back to 1.
+    4a1a. The [[UL-73][proposal]] does not hold against the [[UL-52][standing records]]: back to 1.
+4b. A write rule refuses the revision: back to 2.
+4c. The revision removes a [[UL-99][record]] from the [[UL-73][proposal]]: the system marks that record [[UL-98][Abandoned]]; the use case succeeds.
+
+** Business rules
+- 4c: [[BR-77]]
+
+* Move UC-96 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-130 from 3 to ?uc-130; UC-130 from 3a1 to ?uc-130
+:END:
+
+* Move UC-119 Create a proposal
+:PROPERTIES:
+:CALLS: UC-130 from 4 to ?uc-130
+:END:
+
+* Move UC-125 Agree to a proposal
+:PROPERTIES:
+:CALLS: UC-128 from 3a to ?uc-128; UC-128 from 4a2 to ?uc-128; UC-128 from 5b2 to ?uc-128; UC-128 from 5c3 to ?uc-128
+:END:
+
+* Move UC-126 Review a proposal
+:PROPERTIES:
+:CALLS: UC-128 from 4a to ?uc-128
+:END:
