@@ -26,9 +26,9 @@ ADR-134, ADR-136, ADR-147, and each of the 14 standing ADRs over the mark
 | ADR-96  | Keep a node for each move of an edge, with what the edge named before and the text it rewrote (93) | Keep a node for each move of an edge (36) |
 | ADR-100 | Pass each version between the service and its clients as a string, to the nanosecond (84) | Pass each version as a string, to the nanosecond (48) |
 | ADR-114 | A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says (152) | Write each edge in a record's text with no record name (54) |
-| ADR-118 | Keep the history of the records as the time each record was written and a node for each status change (101) | Keep the history of the records in a node for each status change (64) |
+| ADR-118 | Keep the history of the records as the time each record was written and a node for each status change (101) | Keep the history of the records as times and status-change nodes (64) |
 | ADR-119 | The code reification skills are a prototype adapted from superpowers (68) | Code reification skills are a prototype adapted from superpowers (64) |
-| ADR-126 | Make each change to the system in one record, and find what it affects through the graph (88) | Make each change to the system in one record (44) |
+| ADR-126 | Make each change to the system in one record, and find what it affects through the graph (88) | Make each change in one record, and follow edges to what it affects (67) |
 | ADR-133 | The skills and AGENTS.md keep their citations in a reification map (66) | Keep the skills' and AGENTS.md's citations in a reification map (63) |
 | ADR-140 | Take each record change's version from Relate's clock, through one clock node (77) | Take each record change's version from Relate's clock (53) |
 | ADR-142 | Write each record change to the records store under a version of its own (72) | Write each record change under a version of its own (51) |
@@ -41,8 +41,8 @@ What each title leaves to §Decision, where it stays word for word:
 - ADR-96: what the node holds (the record and sections named before, the rewritten text, the time).
 - ADR-100: "between the service and its clients".
 - ADR-114: double brackets, the identifier and sections, and a term's or a called use case's words. "With no record name" is what the old title set apart ("without the record name").
-- ADR-118: the time each record was written, on its node; edges carry no time.
-- ADR-126: "find what the change affects by following edges".
+- ADR-118: that the time is on each record's node and on each status-change node; edges carry no time.
+- ADR-126: "state each truth in one record" and "to the system".
 - ADR-140: "through one clock node".
 - ADR-142: "to the records store" (where else a record change is written is not in question).
 - ADR-143: the edges to the records it proposes and, with the reason, to the records it would retire; one version. The old title's "links" was a fault of words (`UL-105: Edge` is the term); the new one does not say it.
@@ -86,7 +86,10 @@ extra 0.
 `./recs-db check form rework-material/drafts/adr-titles/proposal.org`:
 "The change would be applied; nothing was written." (exit 0).
 
-## Questions
+## Questions, ruled
+
+Ruled (rework.org, "On the ADR titles draft", record keeper, 2026-12-10): 1, 2 and 3 as drafted (ADR-148 stays out, an open item there; ADR-114's uses edge is part of how an edge is written; ADR-144's 66 characters stand, as BR-90 sets no number); 4, the alternatives, each keeping both halves of its decision, now the titles of `?adr-126` and `?adr-118` above.
+
 
 1. ADR-148 (226 characters): `ADR-148: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions`.
    Its §Decision holds one migration that does several things, some of them

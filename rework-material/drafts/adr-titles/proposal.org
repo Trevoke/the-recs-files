@@ -145,7 +145,7 @@ renamed term's old word is an [[UL-68][invalidated sentence]], replaced by a suc
 of the record that holds it, in the [[UL-73][proposal]] that renames the term, as
 [[ADR-146 §Consequences]] gives.
 
-* ?adr-118 Keep the history of the records in a node for each status change
+* ?adr-118 Keep the history of the records as times and status-change nodes
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-118
@@ -211,7 +211,7 @@ Each prototype skill serves the steps of a use case it serves; how it
 serves them stands in no [[UL-99][record]], and changes without a [[UL-103][record change]]. A part
 of the prototype that must hold is raised as a record change.
 
-* ?adr-126 Make each change to the system in one record
+* ?adr-126 Make each change in one record, and follow edges to what it affects
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-126
