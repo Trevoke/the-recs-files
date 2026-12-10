@@ -1,10 +1,12 @@
 #+TITLE: A system is a term of Record management: each standing record that says project says system, and one that means the system these records describe says the recs files
 #+SOURCE_RECORD: ?ul-system
+#+PROPOSAL: TRF-168
 
 * ?ul-system System
 :PROPERTIES:
 :KIND: UL
 :BELONGS_TO: ?bc-5
+:IDENTIFIER: UL-118
 :END:
 A whole that people build and keep to serve a purpose.
 
@@ -12,6 +14,7 @@ A whole that people build and keep to serve a purpose.
 :PROPERTIES:
 :KIND: BC
 :SUPERSEDES: BC-1
+:IDENTIFIER: BC-7
 :END:
 Gives the people who decide what a system holds true one place to put forward a set of changes to it, rework that set, and approve or drop it whole.
 
@@ -19,6 +22,7 @@ Gives the people who decide what a system holds true one place to put forward a 
 :PROPERTIES:
 :KIND: BC
 :SUPERSEDES: BC-5
+:IDENTIFIER: BC-8
 :END:
 Gives the people who decide what a system holds true what they have decided, defined and required, written down and kept current.
 
@@ -26,6 +30,7 @@ Gives the people who decide what a system holds true what they have decided, def
 :PROPERTIES:
 :KIND: BC
 :SUPERSEDES: BC-6
+:IDENTIFIER: BC-9
 :END:
 Gives the people who decide what a system holds true a system that does what they have agreed to, from their first ideas on, and checks that it does.
 
@@ -35,6 +40,7 @@ Gives the people who decide what a system holds true a system that does what the
 :SUPERSEDES: UL-6
 :BELONGS_TO: ?bc-5
 :USES: ?ul-system
+:IDENTIFIER: UL-119
 :END:
 The person or team who directs a [[?ul-system][system's]] record changes.
 
@@ -44,6 +50,7 @@ The person or team who directs a [[?ul-system][system's]] record changes.
 :SUPERSEDES: UL-112
 :BELONGS_TO: ?bc-6
 :USES: UL-111; ?ul-system
+:IDENTIFIER: UL-120
 :END:
 The form a [[?ul-system][system's]] [[UL-111][reification]] takes.
 
@@ -53,6 +60,7 @@ The form a [[?ul-system][system's]] [[UL-111][reification]] takes.
 :SUPERSEDES: UL-117
 :BELONGS_TO: ?bc-5
 :USES: UL-99; ?ul-system
+:IDENTIFIER: UL-121
 :END:
 The graph database that holds a [[?ul-system][system's]] [[UL-99][records]].
 
@@ -62,6 +70,7 @@ The graph database that holds a [[?ul-system][system's]] [[UL-99][records]].
 :SUPERSEDES: ADR-104
 :CITES: ADR-138 §Consequences from Context; ?adr-141 §Consequences from Context
 :USES: UL-99 from Consequences; UL-103 from Consequences; UL-63 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-106 from Context; UL-107 from Context; UL-103 from Decision; ?ul-system from Consequences
+:IDENTIFIER: ADR-169
 :END:
 ** Context
 The write rules are what every [[UL-103][record change]] must meet: that an [[UL-101][identifier]] has
@@ -90,6 +99,7 @@ of one needs the service running, a cost we accept.
 :SUPERSEDES: ADR-106
 :CITES: ?adr-141 §Decision from Context
 :USES: ?ul-6 from Context; UL-99 from Context; UL-103 from Context
+:IDENTIFIER: ADR-170
 :END:
 ** Context
 The service is the only client of the writing =relate serve=, as [[?adr-141 §Decision]] gives, and answers the
@@ -128,6 +138,7 @@ on Windows, which we accept for now.
 :SUPERSEDES: ADR-122
 :CITES: ?adr-156 §Decision from Consequences
 :USES: UL-99 from Consequences; UL-106 from Consequences; UL-99 from Context; ?ul-system from Context; ?ul-system from Decision; ?ul-system from Consequences
+:IDENTIFIER: ADR-171
 :END:
 ** Context
 The skills were written for one [[?ul-system][system]], Stone, and describe a way of
@@ -150,6 +161,7 @@ skills lack goes in that system's AGENTS.md.
 :SUPERSEDES: ADR-131
 :CITES: ?adr-156 §Decision from Consequences; ?adr-139 §Context from Context; ?adr-156 §Context from Context
 :USES: UL-96 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-106 from Consequences; UL-111 from Consequences; UL-113 from Consequences; UL-99 from Context; UL-106 from Context; UL-110 from Context; UL-63 from Decision; UL-99 from Decision; UL-106 from Decision; UL-109 from Decision; UL-111 from Decision; ?ul-system from Context; ?ul-system from Decision
+:IDENTIFIER: ADR-172
 :END:
 ** Context
 The [[UL-110][agent]] reads the skills and AGENTS.md whole, so a [[UL-106][citation]]
@@ -197,6 +209,7 @@ line with the change.
 :SUPERSEDES: ADR-132
 :CITES: ADR-89 §Decision from Consequences; ADR-103 §Consequences from Consequences; ?adr-104 §Consequences from Consequences; ADR-160 §Decision from Consequences; ?adr-104 §Decision from Context
 :USES: ?ul-6 from Consequences; UL-68 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-110 from Consequences; UL-111 from Consequences; UL-114 from Consequences; ?ul-6 from Context; UL-52 from Context; UL-68 from Context; UL-83 from Context; UL-99 from Context; UL-103 from Context; UL-107 from Context; UL-110 from Context; ?ul-system from Consequences
+:IDENTIFIER: ADR-173
 :END:
 ** Context
 The [[?ul-6][record keeper]] directs [[UL-103][record changes]] in their own words and agrees to
@@ -257,6 +270,7 @@ runs an LLM agent, and the model's time, which we accept.
 :SUPERSEDES: ADR-139
 :CITES: ?adr-165 §Decision from Context
 :USES: UL-99 from Context; UL-100 from Context; UL-106 from Context; ?ul-117 from Context; ?ul-system from Context
+:IDENTIFIER: ADR-174
 :END:
 ** Context
 The [[UL-99][records]], their [[UL-100][projections]] and the knowledge base have been written in
@@ -295,6 +309,7 @@ written on one line however long it runs.
 :SUPERSEDES: ADR-141
 :CITES: ADR-138 §Decision, §Consequences from Context; ?adr-165 §Decision from Context
 :USES: UL-52 from Consequences; UL-99 from Consequences; UL-103 from Consequences; ?ul-117 from Consequences; ?ul-6 from Context; UL-92 from Context; UL-99 from Context; UL-103 from Context; UL-110 from Context; ?ul-117 from Context; UL-99 from Decision; UL-103 from Decision; ?ul-system from Consequences
+:IDENTIFIER: ADR-175
 :END:
 ** Context
 The [[?ul-6][record keeper]] may be a team: teammates and their [[UL-110][agents]] read the one graph
@@ -336,6 +351,7 @@ adopts the recs files runs the service.
 :SUPERSEDES: ADR-146
 :CITES: ?adr-165 §Decision, §Consequences from Context
 :USES: UL-50 from Consequences; UL-68 from Consequences; UL-93 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-101 from Consequences; UL-103 from Consequences; UL-105 from Consequences; UL-106 from Consequences; ?ul-6 from Context; UL-50 from Context; UL-92 from Context; UL-93 from Context; UL-96 from Context; UL-99 from Context; UL-102 from Context; UL-106 from Context; ?ul-117 from Context; UL-93 from Decision; UL-96 from Decision; UL-99 from Decision; UL-102 from Decision; ?ul-system from Consequences
+:IDENTIFIER: ADR-176
 :END:
 ** Context
 An [[UL-93][accepted]] [[UL-99][record's]] text is what the [[?ul-6][record keeper]] agreed to, and records,
@@ -373,6 +389,7 @@ record, so one [[UL-103][record change]] can [[UL-96][supersede]] many records.
 :KIND: ADR
 :SUPERSEDES: ADR-149
 :USES: UL-110 from Consequences; ?ul-6 from Context; UL-99 from Context; UL-110 from Context; UL-110 from Decision
+:IDENTIFIER: ADR-177
 :END:
 ** Context
 An eval's question is what the [[?ul-6][record keeper]] asks the [[UL-110][agent]] in a case. The
@@ -404,6 +421,7 @@ text runs under leash, with that policy, or does not run.
 :KIND: ADR
 :SUPERSEDES: ADR-154
 :USES: UL-99 from Consequences; UL-103 from Consequences; UL-99 from Context; UL-111 from Context; UL-99 from Decision; UL-111 from Decision; ?ul-system from Context
+:IDENTIFIER: ADR-178
 :END:
 ** Context
 Reifying a [[?ul-system][system's]] [[UL-99][records]] in code needed a flow from brainstorming to a
@@ -426,6 +444,7 @@ of the prototype that must hold is raised as a record change.
 :SUPERSEDES: ADR-156
 :CITES: ADR-136 §Decision from Consequences; ?adr-132 §Context from Context
 :USES: UL-99 from Consequences; UL-106 from Consequences; UL-110 from Consequences; UL-113 from Consequences; UL-106 from Context; UL-110 from Context; UL-99 from Decision; UL-106 from Decision; UL-111 from Decision; UL-113 from Decision; ?ul-system from Decision
+:IDENTIFIER: ADR-179
 :END:
 ** Context
 The [[UL-110][agent]] reads AGENTS.md and each skill it loads whole, and performs best
@@ -447,6 +466,7 @@ already [[UL-106][cites]] use case steps.
 :KIND: ADR
 :SUPERSEDES: ADR-165
 :USES: UL-63 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-106 from Consequences; ?ul-117 from Consequences; UL-50 from Context; UL-63 from Context; UL-96 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-106 from Context; UL-50 from Decision; UL-63 from Decision; UL-96 from Decision; UL-99 from Decision; UL-106 from Decision; ?ul-117 from Decision; UL-105; ?ul-system from Consequences
+:IDENTIFIER: ADR-180
 :END:
 ** Context
 [[UL-99][Records]] [[UL-106][cite]] one another, a citation can name the [[UL-63][sections]] of the record it
@@ -499,6 +519,7 @@ to the records goes through one opener.
 :CITES: ?adr-122 §Decision from 7
 :USES: ?ul-6 from 1; UL-99 from 1; UL-110 from 1; UL-110 from 2; UL-111 from 2; ?ul-112 from 2a; ?ul-6 from 2a1; UL-110 from 2a1; ?ul-6 from 2a2; ?ul-6 from 2a2a; ?ul-6 from 3; ?ul-112 from 3; ?ul-6 from 4; UL-110 from 4; ?ul-6 from 4a; ?ul-6 from 4a1; UL-110 from 4a1; ?ul-6 from 4a2; ?ul-6 from 4a2a; ?ul-6 from 5; UL-110 from 5; ?ul-6 from 6; UL-52 from 6; UL-110 from 6; UL-111 from 6; ?ul-6 from 7; UL-110 from 7; ?ul-112 from 7; ?ul-6 from 8; ?ul-6 from 8a; UL-110 from 8a1; UL-52 from 9; UL-110 from 9; UL-111 from 9; UL-99 from i1; UL-111 from i2; UL-99 from i3; ?ul-6; UL-52; UL-99; UL-103; UL-111; ?ul-112; ?ul-system; ?ul-system from i1; ?ul-system from 1; ?ul-system from 2; ?ul-system from 3; ?ul-system from 4; ?ul-system from 6; ?ul-system from 7; ?ul-system from 2a
 :CALLS: UC-147 from 2a1; UC-147 from 4a1; UC-88 from 6
+:IDENTIFIER: UC-149
 :END:
 ** Primary actor
 Record keeper
@@ -553,6 +574,7 @@ The system's vision is written; the use case at the heart of its core domain, th
 :CITES: BR-61 from 5; BR-61 from 6
 :USES: ?ul-6 from 1; UL-110 from 1; ?ul-6 from 1a; UL-110 from 1a1; ?ul-6 from 1b; UL-73 from 1b; UL-94 from 1b; UL-111 from 1b; UL-96 from 1b1; UL-97 from 1b1; UL-99 from 1b1; UL-110 from 1b1; UL-99 from 2; UL-110 from 2; ?ul-112 from 2; ?ul-112 from 2a; ?ul-6 from 2a1; UL-110 from 2a1; ?ul-6 from 2a2; UL-110 from 2a2; ?ul-6 from 3; UL-52 from 3; UL-99 from 3; UL-110 from 3; UL-52 from 3a; UL-15 from 4; UL-96 from 4; UL-97 from 4; UL-99 from 4; UL-106 from 4; UL-110 from 4; UL-111 from 4; UL-99 from 5; UL-110 from 5; UL-111 from 5; UL-99 from 6; UL-110 from 6; ?ul-112 from 6; UL-110 from 6a1; UL-111 from 6a1; UL-99 from 6b; ?ul-6 from 6b1; UL-110 from 6b1; ?ul-6 from 6b2; UL-52 from 6b2; ?ul-6 from 7; UL-110 from 7; UL-111 from 7; ?ul-6 from 8; ?ul-6 from 8a; UL-111 from 8a; ?ul-6 from 8a1; UL-110 from 8a1; UL-52 from i1; UL-111 from i1; UL-99 from i2; UL-111 from i2; UL-52 from i3; UL-106 from i3; UL-111 from i3; UL-99 from i4; ?ul-6; UL-52; UL-96; UL-97; UL-99; UL-103; UL-111; ?ul-system; ?ul-system from 1; ?ul-system from 2; ?ul-system from 6; ?ul-system from 2a; ?ul-system from 2a2
 :CALLS: UC-147 from 2a1; UC-88 from 3; UC-147 from 6b1; UC-88 from 6b2
+:IDENTIFIER: UC-150
 :END:
 ** Primary actor
 Record keeper
