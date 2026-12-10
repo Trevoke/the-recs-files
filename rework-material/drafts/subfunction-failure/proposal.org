@@ -1,11 +1,13 @@
 #+TITLE: A use case fails with a subfunction it calls, unless it says otherwise; Draft a record in its category's form cites the rule where the agent drafts the record, Revise a proposal goes back to its first step where the validation it calls on a refused revision fails, and Review a proposal repeats nothing of that validation's own handling
 #+SOURCE_RECORD: ?br-fail
+#+PROPOSAL: TRF-148
 
 * ?br-fail A use case fails with a subfunction it calls, unless it says otherwise
 :PROPERTIES:
 :KIND: BR
 :CITES: ADR-126 §Consequences
 :USES: UL-99
+:IDENTIFIER: BR-105
 :END:
 Rule: In a use case's text, a step that calls a subfunction goes on as it is written only where the subfunction succeeds; where the subfunction fails, the use case that calls it fails with it, unless an extension of that step says what the use case does instead. The condition of such an extension names the failure, and its steps say only what the use case that calls the subfunction does: no use case repeats the steps with which a subfunction it calls handles its own extensions, since a [[UL-99][record]] cites another record rather than restate it, as [[ADR-126 §Consequences]] gives.
 
@@ -34,6 +36,7 @@ Then the extension breaks the rule, as its steps repeat those of extension 2a of
 :CALLS: UC-131 from 2a1; UC-131 from 2c1
 :CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; IO-99 from 1; BR-103 from 2; IO-90 from 2b; BR-82 from 2c; ?br-fail from 2
 :USES: UL-49 from 1; UL-74 from 1; UL-99 from 1; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a1; UL-73 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-99 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-74 from 2c1; UL-99 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6
+:IDENTIFIER: UC-133
 :END:
 ** Primary actor
 Record keeper
@@ -73,6 +76,7 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 :CALLS: UC-124 from 1a1; ?uc-130 from 2; UC-129 from 3; UC-132 from 4; UC-94 from 4a1
 :CITES: UI-58 from 4; BR-77 from 4c; BR-77
 :USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1; UL-6 from 2; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-73 from 3; UL-74 from 3; UL-6 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-96 from 4a; UL-97 from 4a; UL-99 from 4a; UL-52 from 4a1; UL-73 from 4a1; UL-74 from 4a1; UL-73 from 4c; UL-98 from 4c; UL-99 from 4c; UL-73 from i1; UL-6; UL-50; UL-52; UL-73; UL-92; UL-99; UL-105; UL-52 from 4a1a; UL-73 from 4a1a
+:IDENTIFIER: UC-134
 :END:
 ** Primary actor
 Record keeper
@@ -120,6 +124,7 @@ The proposal holds the revised records, with a successor proposed for each recor
 :CALLS: UC-124 from 1a1; UC-94 from 2; UC-129 from 3a1; UC-125 from 4; ?uc-128 from 4a; UC-127 from 4b
 :CITES: IO-93 from 3; UI-47 from 3
 :USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1; UL-52 from 2; UL-74 from 2; UL-52 from 2a; UL-73 from 2a; UL-6 from 3; UL-68 from 3; UL-73 from 3; UL-74 from 3; UL-6 from 3a; UL-99 from 3a; UL-73 from 3a1; UL-74 from 3a1; UL-6 from 3a2; UL-74 from 3a2; UL-6 from 4; UL-73 from 4; UL-6 from 4a; UL-73 from 4a; UL-6 from 4b; UL-73 from 4b; UL-6 from 4c; UL-73 from 4c; UL-52 from 4d; UL-73 from 4d; UL-52 from i1; UL-73 from i1; UL-99 from i1; UL-73 from i2; UL-6; UL-52; UL-68; UL-73; UL-99
+:IDENTIFIER: UC-135
 :END:
 ** Primary actor
 Record keeper
