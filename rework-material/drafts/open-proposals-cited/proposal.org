@@ -1,11 +1,13 @@
 #+TITLE: Finding the open proposal the record keeper means is a use case of its own, which Agree to a proposal, Review a proposal, Revise a proposal and Abandon a proposal call where the record keeper does not name one
 #+SOURCE_RECORD: ?uc-find
+#+PROPOSAL: TRF-145
 
 * ?uc-find Find an open proposal
 :PROPERTIES:
 :KIND: UC
 :CITES: UI-57 from 1; UI-57 from 1a1
 :USES: UL-73; UL-74 from 1; UL-73 from 1; UL-6 from 2; UL-73 from 1a; UL-74 from 1a1
+:IDENTIFIER: UC-124
 :END:
 ** Primary actor
 Record keeper
@@ -31,6 +33,7 @@ Subfunction
 :CALLS: ?uc-97 from 3a; ?uc-91 from 3b; UC-94 from 4; UC-118 from 4a1; ?uc-97 from 4a2; ?uc-97 from 5b2; ?uc-97 from 5c3; ?uc-find from 1b1
 :CITES: UI-47 from 2; ADR-105 §Decision from 5; BR-71 from 5a1; BR-74 from 5a1; BR-69 from 5b1; BR-73 from 5b1; BR-76 from 5b1; BR-82 from 5b1; BR-92 from 5b1; UI-52 from 5b1; BR-70 from 5c1; BR-76
 :USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-73 from 1a; UL-6 from 2; UL-68 from 2; UL-73 from 2; UL-74 from 2; UL-6 from 3; UL-6 from 3a; UL-73 from 3a; UL-6 from 3b; UL-73 from 3b; UL-6 from 3c; UL-73 from 3c; UL-52 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-6 from 4a1; UL-73 from 4a1; UL-74 from 4a1; UL-94 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-73 from 4a2a; UL-94 from 4a2a; UL-73 from 5; UL-94 from 5; UL-52 from 5a; UL-73 from 5a; UL-97 from 5a; UL-99 from 5a; UL-6 from 5b1; UL-74 from 5b1; UL-6 from 5b2; UL-52 from 5c; UL-73 from 5c; UL-99 from 5c; UL-105 from 5c; UL-6 from 5c2; UL-74 from 5c2; UL-99 from 5c2; UL-105 from 5c2; UL-6 from 5c3; UL-73 from 5c3; UL-52 from 6; UL-73 from 6; UL-74 from 6; UL-96 from 6; UL-97 from 6; UL-99 from 6; UL-105 from 6; UL-52 from 6a; UL-73 from 6a; UL-96 from 6a; UL-97 from 6a; UL-99 from 6a; UL-105 from 6a; UL-6 from 7; UL-74 from 7; UL-52 from i1; UL-73 from i1; UL-52 from i2; UL-99 from i2; UL-99 from i3; UL-6; UL-52; UL-73; UL-92; UL-94; UL-96; UL-97; UL-99; UL-103; UL-105; UL-6 from 1b; UL-73 from 1b; UL-6 from 1b1
+:IDENTIFIER: UC-125
 :END:
 ** Primary actor
 Record keeper
@@ -98,6 +101,7 @@ The proposal is Accepted: every record it proposes stands, every record it super
 :CALLS: UC-94 from 2; UC-105 from 3a1; ?uc-121 from 4; ?uc-97 from 4a; ?uc-91 from 4b; ?uc-find from 1a1
 :CITES: IO-93 from 3; UI-47 from 3
 :USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-52 from 2; UL-74 from 2; UL-6 from 2a; UL-52 from 2a; UL-73 from 2a; UL-74 from 2a; UL-6 from 3; UL-68 from 3; UL-73 from 3; UL-74 from 3; UL-6 from 3a; UL-99 from 3a; UL-73 from 3a1; UL-74 from 3a1; UL-6 from 3a2; UL-74 from 3a2; UL-6 from 4; UL-73 from 4; UL-6 from 4a; UL-73 from 4a; UL-6 from 4b; UL-73 from 4b; UL-6 from 4c; UL-73 from 4c; UL-52 from 4d; UL-73 from 4d; UL-52 from i1; UL-73 from i1; UL-99 from i1; UL-73 from i2; UL-6; UL-52; UL-68; UL-73; UL-99; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1
+:IDENTIFIER: UC-126
 :END:
 ** Primary actor
 Record keeper
@@ -146,6 +150,7 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 :CALLS: ?uc-find from 1a1
 :CITES: BR-69 from 2a; BR-73 from 2a; BR-76 from 2a; UI-51 from 2a; BR-76
 :USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-73 from 2; UL-92 from 2; UL-95 from 2; UL-98 from 2; UL-99 from 2; UL-6 from 2a; UL-74 from 2a; UL-73 from i1; UL-6; UL-52; UL-73; UL-92; UL-95; UL-97; UL-98; UL-99; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1
+:IDENTIFIER: UC-127
 :END:
 ** Primary actor
 Record keeper
@@ -187,6 +192,7 @@ The proposal and every record it proposes are Abandoned; every record it would r
 :CALLS: UC-108 from 2; UC-105 from 3; UC-101 from 4; UC-94 from 4a1; ?uc-find from 1a1
 :CITES: UI-58 from 4; BR-77 from 4c; BR-77
 :USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-6 from 2; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-73 from 3; UL-74 from 3; UL-6 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-96 from 4a; UL-97 from 4a; UL-99 from 4a; UL-52 from 4a1; UL-73 from 4a1; UL-74 from 4a1; UL-73 from 4c; UL-98 from 4c; UL-99 from 4c; UL-73 from i1; UL-6; UL-50; UL-52; UL-73; UL-92; UL-99; UL-105; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1
+:IDENTIFIER: UC-128
 :END:
 ** Primary actor
 Record keeper
