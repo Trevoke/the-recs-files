@@ -1,0 +1,359 @@
+#+TITLE: An I/O record's text states its decision first, then "Format:" and its notation, and each entry of its lists is a section; Draft a record in its category's form gives the I/O form, a record in a file reads an I/O record's sections by it, and recs-db holds a file to it
+#+SOURCE_RECORD: ?io-text
+
+* ?io-text The text of an I/O record
+:PROPERTIES:
+:KIND: IO
+:CITES: IO-86; IO-98
+:USES: UL-49; UL-63; UL-99; UL-102; UL-105; UL-106
+:END:
+An I/O [[UL-99][record's]] text states its decision in its first sentence, then gives its form after "Format:" and its notation, each entry of its lists a [[UL-63][section]], and its examples last.
+
+Format: ABNF (RFC 5234), for the text of a [[UL-99][record]] whose KIND is IO. A block is as [[IO-86]] gives it, and no line inside one is read by this grammar. A [[UL-106][citation]] in the text is one of the record's [[UL-105][edges]], written as [[IO-98]] gives it.
+
+    io-text      = decision LF format *(LF paragraph) 1*(LF example)
+    decision     = 1*(VCHAR / SP) LF                 ; one sentence
+    format       = "Format: " 1*(VCHAR / SP) LF *line  ; up to the next blank line
+    paragraph    = entries / writer / prose
+    entries      = "Each " list-word ":" LF 1*entry *line
+    list-word    = "rule" / "member" / "section" / "field" / "exit status"
+    entry        = "- " entry-key *(", " entry-key) ": " 1*(VCHAR / SP) LF
+    entry-key    = 1*(VCHAR except "," and ":")
+    writer       = "The writer " 1*(VCHAR / SP) LF
+                   / "The writer:" LF 1*("- " 1*(VCHAR / SP) LF)
+    prose        = 1*line   ; its first line opening with none of "Each ", "The writer" and "Example"
+    example      = "Example" [", " 1*(VCHAR / SP)] ":" LF LF shown LF 1*line
+    shown        = block / 1*(4SP line / LF)  ; up to the next line that is neither blank nor indented
+    line         = 1*(VCHAR / SP) LF          ; up to the next blank line
+
+Each section:
+- Section: each entry-key of each entry, its key the entry-key, or the words it says where it is a uses edge, and its text the entry's text after the first ": "; an entry of two entry-keys is two sections, each with that text. A citation names it by its key, as §due.
+An I/O record has no fields, and no section has a default; one with no entries has no sections. An example is no section.
+
+The writer:
+- titles the record with a name for what it gives the form of, and states its decision in the text's first sentence, not in its [[UL-102][title]];
+- writes after "Format:" the notation and the standard that defines it, as "ABNF (RFC 5234)" or "JSON (RFC 8259)", then what the form is for;
+- writes a grammar or a schema indented four spaces, in a paragraph of its own;
+- opens each list of entries with its notation's word: "rule" for an ABNF grammar, its keyword and edge names included, "member" for JSON, "section" and "field" for the text of a [[UL-49][category's]] records, "exit status" for a command's exit statuses;
+- gives no two entries of the record one entry-key;
+- writes what the grammar cannot say under "The writer", in one sentence or in a list;
+- writes each example as "Example:", or "Example, " and what it shows, then the text it shows, indented four spaces or in a block, then one paragraph that reads it;
+- writes one example of a text out of the form, "Example, refused:", or "Example, " and what it shows and ", refused:", whose paragraph says where the text is out of the form, wherever a business rule refuses a text out of the form;
+- names only made-up records in an example, by the prefix EX, and an identifier the format itself holds by its own prefix.
+
+Example:
+
+#+begin_example
+    Each loan slip is one line: the book's barcode, a space, and the day the book is due back.
+
+    Format: ABNF (RFC 5234), for the slip printed when a book is lent. date-fullyear, date-month and date-mday are as RFC 3339 gives them.
+
+        slip     = barcode SP due LF
+        barcode  = 8DIGIT
+        due      = date-fullyear "-" date-month "-" date-mday
+
+    Each rule:
+    - barcode: the book's barcode. It has no default.
+    - due: the day the book is due back. It has no default.
+
+    The writer writes one slip for each book lent.
+
+    Example:
+
+        31000417 2026-12-23
+
+    The book 31000417 is due back on 23 December 2026.
+
+    Example, refused:
+
+        3100041 2026-12-23
+
+    The barcode has seven digits; the slip is out of the form at barcode.
+#+end_example
+
+The text states its decision in its first sentence, then "Format:", the notation and its standard, and what the form is for; it has two sections, §barcode and §due, and two examples, the second refused, neither a section.
+
+Example, an entry of two entry-keys:
+
+    Each member:
+    - from, to: the first and the last day of the loan, each a full date as RFC 3339 gives it. It has no default.
+
+Two sections, §from and §to, each with the entry's text. The rest of the text is left out here.
+
+Example, refused:
+
+#+begin_example
+    Grammar (ABNF, RFC 5234), for the slip printed when a book is lent.
+
+        slip     = barcode SP due LF
+
+    Each part:
+    - barcode: the book's barcode. It has no default.
+#+end_example
+
+The first line is read as the decision, so the text is out of the form at its third line, the grammar, where "Format:" would open; "Each part:" is out of the form too, as part is no list-word.
+
+* ?io-91 A record in a file
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-91
+:CITES: ADR-108 §Consequences; ADR-115 §Decision; IO-86; IO-90; IO-92; IO-94; IO-95; IO-98; IO-99; ?io-text
+:USES: UL-15; UL-49; UL-50; UL-63; UL-76; UL-96; UL-99; UL-101; UL-102; UL-105; UL-106
+:END:
+A [[UL-99][record]] in a file is a heading of its [[UL-76][handle]] or [[UL-101][identifier]] and its [[UL-102][title]], its [[UL-49][category]] and [[UL-105][edges]], and its text.
+
+Format: ABNF (RFC 5234), for a record in a file written in org mode. name, [[UL-101][identifier]] and prefix are as [[IO-92]] gives them, block as [[IO-86]] gives it, and [[UL-106][cited]] as [[IO-98]] gives it.
+
+    record       = heading edges text
+    heading      = h1 name SP title LF
+    title        = 1*(VCHAR / SP)
+    edge         = edge-name ":" SP value
+    edge-name    = "KIND" / "SUPERSEDES" / "BELONGS_TO" / "CITES" / "USES"
+                   / "CALLS" / "IMPORTS" / "IDENTIFIER"
+    citation     = name [SP section *(", " section)] [SP "from" SP section-key]
+    section      = "§" 1*(VCHAR except ",")
+    section-key  = 1*VCHAR
+    text         = 1*(line / block)  ; up to the next h1 line outside a block, or the end of the file
+    h1           = "* "
+    edges        = ":PROPERTIES:" LF 1*(":" edge-name ":" SP value LF) ":END:" LF
+
+VCHAR is as [[IO-86]] gives it.
+
+The value each [[UL-105][edge]] takes:
+
+    KIND         = prefix
+    SUPERSEDES   = identifier *(", " identifier)
+    BELONGS_TO   = name
+    CITES, USES, CALLS, IMPORTS = citation *("; " citation)
+    IDENTIFIER   = identifier
+
+Each rule:
+- name: the record's [[UL-76][handle]] or identifier, as [[IO-92]] gives them. It has no default.
+- [[UL-102][title]]: the record's title, the rest of the heading line. It has no default.
+- KIND: the prefix of the record's [[UL-49][category]]. It has no default.
+- [[UL-96][SUPERSEDES]]: each record the record supersedes. Absent, it supersedes none.
+- BELONGS_TO: the bounded context a [[UL-15][term]] belongs to, as [[ADR-115 §Decision]] gives. Absent, the record belongs to none.
+- CITES, USES, CALLS, IMPORTS: the record's edges of that kind, each a citation. Absent, the record has none of that kind.
+- citation: the record cited, then each [[UL-63][section]] of it the edge means, then, where one section of the citing record holds the edge, "from" and that section's key. Without sections it means the whole record; without "from" the whole citing record holds it.
+- IDENTIFIER: the identifier the service drew for the record's handle, as [[ADR-108 §Consequences]] gives. Absent, the service has not yet answered.
+- text: the record in its category's form, each citation in it one of its edges, written as [[IO-98]] gives it. A use case's fields and sections are read from it as [[IO-99]] gives, a business rule's sections as [[IO-94]] gives, an architectural decision's as [[IO-95]] gives, a data description's as [[IO-90]] gives, an I/O record's as [[?io-text]] gives; a record of any other category has no fields and no sections. It has no default.
+
+The writer:
+- writes each heading and each edge on one line, however long it runs;
+- writes each edge name once in a record, and KIND in every record;
+- names each record as [[IO-92]] gives it;
+- writes a text artifact of the record in a block, as [[IO-86]] gives it.
+
+Example, a new term:
+
+#+begin_example
+    * ?expiry Expiry date
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :USES: ?quote
+    :END:
+    The last day on which a [[?quote][quote]] can be accepted.
+#+end_example
+
+A new term, Expiry date, in the bounded context EX-2. Its text cites the term its file heads ?quote where its sentence uses it, with the word quote, and its USES names it; the service replaces the handle in both with the identifier it draws for ?quote, and leaves the word as it is.
+
+Example, a [[UL-50][successor]] whose step cites two sections:
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :CITES: EX-12 §1, §3 from 3a1
+    :USES: EX-7
+    :END:
+
+EX-3 is superseded by the use case drafted as ?renew; its step 3a1 cites examples 1 and 3 of EX-12, and the use case as a whole uses EX-7. Its text is left out here.
+
+Example, refused:
+
+    * ?expiry Expiry date
+    :PROPERTIES:
+    :KIND: UL
+    :USE: ?quote
+    :END:
+
+USE is no edge name recs-db reads, so it refuses the file, pointing at the line of :USE:, rather than send a term with no edge to ?quote.
+
+Example, a UI record whose text holds HTML in a block:
+
+    * ?review-screen The review screen
+    :PROPERTIES:
+    :Kind: UI
+    :END:
+    The review screen lists the proposal's records:
+    #+begin_src html
+    <ol>
+    2. not a step
+    </ol>
+    #+end_src
+
+:Kind: is read as KIND. The line "2. not a step" is inside a block, as [[IO-86]] gives it; the record is sent with the block in its text.
+
+* ?br-93 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-93
+:CITES: BR-94; DD-37; DD-38; DD-39; DD-41; DD-42; DD-43; DD-45; IO-86; IO-87; IO-88; IO-89; IO-90; ?io-91; IO-92; IO-94; IO-95; IO-97; IO-98; IO-99; ?io-text
+:USES: UL-15; UL-73; UL-75; UL-76; UL-99; UL-102; UL-104
+:END:
+Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[IO-92]], [[IO-86]], [[IO-94]], [[IO-95]], [[IO-99]], [[?io-text]], [[IO-88]], [[IO-89]], [[IO-98]], [[IO-90]] and [[?io-91]] give it, case and order read as [[BR-94]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line by the file's path, a colon and the line's number, counted from 1. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[IO-97]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-43]], [[DD-45]], [[DD-39]], [[DD-38]], [[DD-37]], [[DD-41]] and [[DD-42]]; where one is not, the service refuses the whole object and writes nothing, answering as [[IO-87]] gives.
+
+1. The one where each line is in its form
+Given each line of Ola's proposal file proposals/quote.org is in its form
+When Ola sends the proposal
+Then recs-db sends it whole
+
+2. The one where a block has no end line
+Given line 9 of Ola's proposal file proposals/review.org begins a block in the text of the UI record drafted as ?review-screen
+  And no line after it ends the block
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/review.org:9
+
+3. The one where one record of two has an edge name recs-db does not read
+Given Ola's proposal file proposals/quote.org holds the [[UL-15][terms]] drafted as ?quote and ?expiry
+  And line 14, in the edges of ?expiry, reads ":USE: ?quote"
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, ?quote with it, pointing at proposals/quote.org:14
+
+4. The one where a removal has text under it
+Given line 3 of Ola's revision file proposals/quote-2.org removes EX-4
+  And line 4, under it, reads "The broker stays."
+When Ola sends the revision
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/quote-2.org:4
+
+5. The one where a data description's invariants skip a number
+Given line 12 of Ola's proposal file proposals/retirement.org, in the block of the data description drafted as ?retirement, defines its second invariant as v3
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/retirement.org:12
+
+6. The one where a [[UL-75][retirement]] gives a [[UL-102][title]] the records database does not hold
+Given line 5 of Ola's proposal file proposals/broker.org reads "* Retire EX-4 Use pub/sub for notifications"
+  And the records database holds EX-4 as "Use pub/sub for job notifications"
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/broker.org:5
+
+7. The one where the object sent holds a member the service does not read
+Given the object sent to the service for the proposal Define a quote holds the member "retire"
+When the service reads it
+Then the service refuses the whole object and writes nothing, answering that "change.retire" is no member it reads
+
+8. The one where a value breaks an invariant
+Given the object sent to the service for the proposal Define a quote holds the record ?quote, which uses ?expiry
+  And no record of the object has the [[UL-76][handle]] ?expiry
+When the service reads it
+Then the service refuses the whole object and writes nothing, naming the invariant ?expiry breaks
+
+* ?uc-133 Draft a record in its category's form
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-133
+:CALLS: UC-131 from 2a1; UC-131 from 2c1
+:CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; IO-99 from 1; ?io-text from 1; BR-103 from 2; BR-105 from 2; IO-90 from 2b; BR-82 from 2c
+:USES: UL-49 from 1; UL-74 from 1; UL-99 from 1; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a1; UL-73 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-99 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-74 from 2c1; UL-99 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The system gives the [[UL-74][agent]] the template and the examples for the [[UL-99][record's]] [[UL-49][category]], whose form [[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]] or [[?io-text]] gives.
+2. The [[UL-74][agent]] drafts the [[UL-99][record]] in its [[UL-49][category's]] form from them.
+
+** Extensions
+2a. The [[UL-99][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
+    2a1. The [[UL-74][agent]] [[UC-131][asks the record keeper]] which word names the [[UL-15][term]].
+    2a2. The [[UL-74][agent]] drafts its ubiquitous language [[UL-99][record]] into the [[UL-73][proposal]]; continue at 2.
+2b. The [[UL-99][record]] is a data description whose Lean, as [[IO-90]] gives it, does not compile:
+    2b1. The [[UL-74][agent]] shows the [[UL-6][record keeper]] each [[UL-99][record]] that does not compile; back to 2.
+2c. The [[UL-99][record]] is a [[UL-15][term]] spelled like another term of its bounded context:
+    2c1. The [[UL-74][agent]] [[UC-131][asks the record keeper]] which word names the [[UL-99][record's]] [[UL-15][term]] in place of that spelling; back to 2.
+
+** Technology and data variations
+var 2. The [[UL-6][record keeper]] drafts the [[UL-99][record]] by hand, from the same template and examples.
+var 2'. The [[UL-99][record]] is a use case, a business rule, a data description with its Lean, an I/O record, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.
+var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it on their side, the [[UL-74][agent]] helping.
+
+** Business rules
+- 2: [[BR-103]]; [[BR-105]]
+- 2c: [[BR-82]]
+
+* Move BR-94 A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:CITES: IO-91 to ?io-91
+:END:
+
+* Move BR-95 recs-db sends a file's records as the file holds them
+:PROPERTIES:
+:CITES: IO-91 to ?io-91
+:END:
+
+* Move BR-96 recs-db reads no line of a block as a heading, an edge or a section
+:PROPERTIES:
+:CITES: IO-91 to ?io-91
+:END:
+
+* Move BR-97 recs-db refuses a file whose proposal would break an invariant the file shows
+:PROPERTIES:
+:CITES: BR-93 to ?br-93
+:END:
+
+* Move BR-98 recs-db does not send a file twice
+:PROPERTIES:
+:CITES: BR-93 to ?br-93; IO-91 to ?io-91
+:END:
+
+* Move BR-99 recs-db writes into a file the identifiers the service drew for it
+:PROPERTIES:
+:CITES: IO-91 to ?io-91
+:END:
+
+* Move BR-100 recs-db points a refusal of the service at the heading of the record it names
+:PROPERTIES:
+:CITES: BR-93 to ?br-93
+:END:
+
+* Move IO-88 A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+:PROPERTIES:
+:CITES: IO-91 to ?io-91
+:END:
+
+* Move IO-89 A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+:PROPERTIES:
+:CITES: IO-91 to ?io-91
+:END:
+
+* Move IO-93 A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves
+:PROPERTIES:
+:CITES: IO-91 to ?io-91
+:END:
+
+* Move IO-97 A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+:PROPERTIES:
+:CITES: IO-91 to ?io-91
+:END:
+
+* Move UC-119 Create a proposal
+:PROPERTIES:
+:CALLS: UC-133 from 4 to ?uc-133
+:END:
+
+* Move UC-134 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-133 from 2 to ?uc-133
+:END:
+
+* Move UC-137 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-133 from 3 to ?uc-133; UC-133 from 3a1 to ?uc-133
+:END:
