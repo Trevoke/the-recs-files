@@ -1,5 +1,6 @@
 #+TITLE: Identifier is the label that tells one record, or in Proposal context one proposal, from every other; Record name cites Identifier and Title
 #+SOURCE_RECORD: ?ul-101
+#+PROPOSAL: TRF-171
 
 * ?ul-101 Identifier
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: UL-101
 :BELONGS_TO: BC-8
 :USES: UL-99
+:IDENTIFIER: UL-126
 :END:
 The label that tells one [[UL-99][record]] from every other.
 
@@ -15,6 +17,7 @@ The label that tells one [[UL-99][record]] from every other.
 :KIND: UL
 :BELONGS_TO: BC-7
 :USES: UL-73
+:IDENTIFIER: UL-127
 :END:
 The label that tells one [[UL-73][proposal]] from every other.
 
@@ -24,6 +27,7 @@ The label that tells one [[UL-73][proposal]] from every other.
 :SUPERSEDES: UL-109
 :BELONGS_TO: BC-8
 :USES: UL-99; ?ul-101; UL-102
+:IDENTIFIER: UL-128
 :END:
 A [[UL-99][record's]] [[?ul-101][identifier]] and its [[UL-102][title]], together.
 
@@ -33,6 +37,7 @@ A [[UL-99][record's]] [[?ul-101][identifier]] and its [[UL-102][title]], togethe
 :SUPERSEDES: ADR-129
 :CITES: ADR-167 §Decision from Context; ADR-183 §Context, §Consequences from Context
 :USES: UL-68 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-75 from Consequences; UL-99 from Consequences; ?ul-101 from Consequences; UL-102 from Consequences; UL-103 from Consequences; UL-110 from Consequences; UL-119 from Consequences; UL-73 from Context; UL-75 from Context; UL-94 from Context; UL-99 from Context; ?ul-101 from Context; UL-103 from Context; UL-110 from Context; UL-119 from Context; UL-103 from Decision; UL-75; ?ul-proposal-identifier from Consequences; ?ul-proposal-identifier from Context
+:IDENTIFIER: ADR-185
 :END:
 ** Context
 The [[UL-119][record keeper]] works through an LLM [[UL-110][agent]], which performs best with only what the
@@ -77,6 +82,7 @@ through an LLM agent; without one, there would be no tokens to save.
 :SUPERSEDES: ADR-160
 :CITES: ADR-167 §Decision from Context; ADR-175 §Decision from Context
 :USES: UL-50 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-100 from Consequences; ?ul-101 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-121 from Consequences; UL-73 from Context; UL-99 from Context; ?ul-101 from Context; UL-103 from Context; UL-107 from Context; UL-119 from Context; UL-73 from Decision; UL-99 from Decision; ?ul-101 from Decision; UL-107 from Decision; UL-76; UL-105; ?ul-proposal-identifier from Consequences; ?ul-proposal-identifier from Context; ?ul-proposal-identifier from Decision
+:IDENTIFIER: ADR-186
 :END:
 ** Context
 The [[?ul-101][identifier]] of the [[UL-99][record]] this one replaces, a [[UL-107][category's]] prefix, the
@@ -119,6 +125,7 @@ sequential numbering, and his rule that an identity is never reused.
 :SUPERSEDES: BR-132
 :CITES: UI-73 from 5; ?io-123; IO-126; ?io-127; ?io-128
 :USES: UL-15; UL-73; UL-76; UL-79; UL-99; ?ul-101; UL-105; ?ul-proposal-identifier
+:IDENTIFIER: BR-142
 :END:
 Rule: Where the service makes a [[UL-73][proposal]] from a proposal file, recs-db writes into the file the proposal keyword, with the proposal's [[?ul-proposal-identifier][identifier]], under the [[UL-79][source record]], and into the [[UL-105][edges]] of each [[UL-99][record]] an IDENTIFIER, the [[?ul-101][identifier]] the service drew for its [[UL-76][handle]], as [[?io-127]] answers them and [[?io-123]] and [[IO-126]] give them; where the service revises a proposal from a revision file, recs-db writes an IDENTIFIER into the edges of each record the file adds, as [[?io-128]] gives. It changes nothing else in the file; on any other answer, a dry run or a refusal among them, it changes nothing in the file.
 
@@ -154,6 +161,7 @@ Then TRF-7 is revised, proposals/loan-2.org is as it was, and recs-db says so, a
 :SUPERSEDES: IO-123
 :CITES: ?adr-160 §Decision, §Consequences; IO-126; IO-130
 :USES: UL-15; UL-50; UL-63; UL-73; UL-75; UL-76; UL-79; UL-92; UL-93; UL-96; UL-97; UL-99; ?ul-101; UL-102; UL-105; UL-121; UL-123; UL-125; ?ul-proposal-identifier
+:IDENTIFIER: IO-133
 :END:
 A proposal file holds the [[UL-73][proposal's]] [[UL-102][title]], its [[UL-79][source record]], each [[UL-99][record]] it [[UL-92][proposes]] under a [[UL-76][handle]], each [[UL-75][retirement]] with its reason, and each [[UL-105][edge]] it moves.
 
@@ -261,6 +269,7 @@ No record of the file is headed ?renewal, and the file retires no record; recs-d
 :SUPERSEDES: IO-127
 :CITES: ADR-151 §Decision; ?adr-160 §Decision; ADR-169 §Decision; ?io-123; IO-129
 :USES: UL-71; UL-73; UL-76; UL-96; UL-97; UL-99; ?ul-101; UL-102; UL-103; UL-123; ?ul-proposal-identifier
+:IDENTIFIER: IO-134
 :END:
 The service answers a [[UL-73][proposal]] with its [[UL-71][version]], its [[?ul-proposal-identifier][identifier]] and [[UL-102][title]], and the [[?ul-101][identifier]] it drew for each [[UL-76][handle]].
 
@@ -315,6 +324,7 @@ The use case drafted as ?renew would [[UL-123][cite]], at its step 3, EX-12, whi
 :SUPERSEDES: IO-128
 :CITES: ?adr-129 §Context, §Consequences; ?io-123; IO-126; IO-130
 :USES: UL-63; UL-73; UL-75; UL-76; UL-92; UL-97; UL-99; ?ul-101; UL-102; UL-105; UL-123; ?ul-proposal-identifier
+:IDENTIFIER: IO-135
 :END:
 A revision file names its [[UL-73][proposal]] and holds only the [[UL-99][records]], [[UL-75][retirements]] and moves of [[UL-105][edges]] it replaces, adds or removes.
 
@@ -404,6 +414,7 @@ The writer writes a removal with no text under it, so the file is out of the for
 :SUPERSEDES: IO-131
 :CITES: IO-117; IO-126; IO-130
 :USES: UL-63; UL-73; UL-75; UL-92; UL-94; UL-95; UL-97; UL-99; ?ul-101; UL-102; UL-105; ?ul-109; UL-119; UL-121; UL-123; UL-125; ?ul-proposal-identifier
+:IDENTIFIER: IO-136
 :END:
 A review file holds the [[UL-73][proposal's]] name and status, each [[UL-99][record's]] text, each [[UL-75][retirement's]] reason and each [[UL-105][edge]] it moves.
 
@@ -481,6 +492,7 @@ The [[UL-119][record keeper]] [[UL-95][abandoned]] TRF-10, and EX-13 with it; th
 :SUPERSEDES: UI-72
 :CITES: IO-125; SG-20
 :USES: UL-73; UL-79; UL-92; UL-97; UL-99; ?ul-109; ?ul-proposal-identifier
+:IDENTIFIER: UI-75
 :END:
 The reply recs-db gives when asked for the open [[UL-73][proposals]] lists them, one to a line, in the order of their [[?ul-proposal-identifier][identifiers]]: the proposal's [[?ul-109][record name]], the record name of its [[UL-79][source record]], and how many [[UL-99][records]] it [[UL-92][proposes]] and [[UL-97][retires]]. Say '[record name of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'.
 
