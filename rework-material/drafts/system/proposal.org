@@ -1,0 +1,1094 @@
+#+TITLE: A system is a term of Record management: each standing record that says project says system, and one that means the system these records describe says the recs files
+#+SOURCE_RECORD: ?ul-system
+
+* ?ul-system System
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: ?bc-5
+:END:
+A whole that people build and keep to serve a purpose.
+
+* ?bc-1 Proposal context
+:PROPERTIES:
+:KIND: BC
+:SUPERSEDES: BC-1
+:END:
+Gives the people who decide what a system holds true one place to put forward a set of changes to it, rework that set, and approve or drop it whole.
+
+* ?bc-5 Record management
+:PROPERTIES:
+:KIND: BC
+:SUPERSEDES: BC-5
+:END:
+Gives the people who decide what a system holds true what they have decided, defined and required, written down and kept current.
+
+* ?bc-6 Record reification
+:PROPERTIES:
+:KIND: BC
+:SUPERSEDES: BC-6
+:END:
+Gives the people who decide what a system holds true a system that does what they have agreed to, from their first ideas on, and checks that it does.
+
+* ?ul-6 Record keeper
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-6
+:BELONGS_TO: ?bc-5
+:USES: ?ul-system
+:END:
+The person or team who directs a [[?ul-system][system's]] record changes.
+
+* ?ul-112 Reification modality
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-112
+:BELONGS_TO: ?bc-6
+:USES: UL-111; ?ul-system
+:END:
+The form a [[?ul-system][system's]] [[UL-111][reification]] takes.
+
+* ?ul-117 Records store
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-117
+:BELONGS_TO: ?bc-5
+:USES: UL-99; ?ul-system
+:END:
+The graph database that holds a [[?ul-system][system's]] [[UL-99][records]].
+
+* ?adr-104 Hold the write rules in the records service
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-104
+:CITES: ADR-138 §Consequences from Context; ?adr-141 §Consequences from Context
+:USES: UL-99 from Consequences; UL-103 from Consequences; UL-63 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-106 from Context; UL-107 from Context; UL-103 from Decision; ?ul-system from Consequences
+:END:
+** Context
+The write rules are what every [[UL-103][record change]] must meet: that an [[UL-101][identifier]] has
+its [[UL-107][category's]] form and is unique, that a [[UL-106][citation]] names a [[UL-99][record]], and
+[[UL-63][sections]] of it, that exist, that a status moves only as the statuses allow,
+and the like. Record changes come from each teammate's recs-db, at whatever
+version that teammate installed, and may be sent by hand.
+
+A rule could run in each client, where each teammate's copy applies the rule
+its version holds and a change sent by hand meets none; in a Relate extension,
+which cannot write beside the writing =relate serve=, as [[ADR-138 §Consequences]] gives; or in the service, which
+every record change sent to it passes through, as [[?adr-141 §Consequences]] gives.
+** Decision
+We will hold the write rules in the service, and run them on every [[UL-103][record change]] it applies.
+** Consequences
+Every [[UL-103][record change]] the service applies meets the same write rules, whatever
+client sent it, a change sent by hand included. A [[?ul-system][system]] that writes the
+[[UL-99][records]] by other means meets none of them, which is its own affair. recs-db holds no rule of its own, so a rule changes
+in the service alone, and no teammate's recs-db is updated for it. A record
+change is checked only by sending it to the service, so even a dry run
+of one needs the service running, a cost we accept.
+
+* ?adr-106 Write the records service in Elixir
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-106
+:CITES: ?adr-141 §Decision from Context
+:USES: ?ul-6 from Context; UL-99 from Context; UL-103 from Context
+:END:
+** Context
+The service is the only client of the writing =relate serve=, as [[?adr-141 §Decision]] gives, and answers the
+reads its clients send it: it applies [[UL-103][record changes]] from several clients, each as one transaction,
+while it answers reads beside them, and it starts and restarts =relate serve=
+where it runs it. It embeds the [[UL-99][records']] text with the model its release pins,
+runs on Linux first and macOS second, and ships, as recs-db does, as a single
+binary per platform with nothing else installed to run it.
+
+Concurrency and parallelism are tricky to get right. It is the [[?ul-6][record keeper's]]
+view that Erlang and Elixir build in patterns and tooling that make them close
+to trivial: processes that share nothing and pass messages, supervisors that
+restart a failed process, and the GenServer.
+
+The recs files' recs-db so far is Python, reading an embedded store through the
+=relate= Python package, and the embedding models were measured in PyTorch.
+Python reaches =relate serve= through the Neo4j Python driver, which refuses
+the default Bolt greeting of =relate serve= unless =RELATE_IDENTITY= is set.
+Elixir, on OTP, reaches =relate serve= over Bolt through boltx 0.0.6, and runs
+an embedding model through Bumblebee with Nx on EXLA, or through Ortex.
+** Decision
+We will write the service in Elixir, on OTP.
+** Consequences
+The service starts =relate serve= under a supervisor, which restarts it when
+it exits. Whoever changes the service works in Elixir. Every host that runs
+the service runs the Erlang runtime, which a release can carry with it. The
+service reaches Relate through boltx, a library at version 0.0.6, a risk we
+accept. The embedding model runs in the service's own process through
+Bumblebee with Nx on EXLA, which compiles its native code with g++ on first
+install and runs natively on Linux and macOS only, so the service does not run
+on Windows, which we accept for now.
+
+* ?adr-122 The recs files live apart from any system that uses them
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-122
+:CITES: ?adr-156 §Decision from Consequences
+:USES: UL-99 from Consequences; UL-106 from Consequences; UL-99 from Context; ?ul-system from Context; ?ul-system from Decision; ?ul-system from Consequences
+:END:
+** Context
+The skills were written for one [[?ul-system][system]], Stone, and describe a way of
+working any system can use. Inside Stone they carried Stone's vocabulary.
+Each system that adopts them has its own [[UL-99][records]], its own words and its
+own paths.
+** Decision
+We will keep the recs files in a repository of their own, and keep each
+[[?ul-system][system's]] facts in that system's AGENTS.md, seeded from the one
+recs-kickstart carries.
+** Consequences
+A [[?ul-system][system]] adopts the skills without inheriting another system's
+vocabulary: every example in them is invented, and they [[UL-106][cite]] no
+[[UL-99][record]], as [[?adr-156 §Decision]] gives. A rule one system needs and the
+skills lack goes in that system's AGENTS.md.
+
+* ?adr-131 A comment in code or a test is a citation and nothing else
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-131
+:CITES: ?adr-156 §Decision from Consequences; ?adr-139 §Context from Context; ?adr-156 §Context from Context
+:USES: UL-96 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-106 from Consequences; UL-111 from Consequences; UL-113 from Consequences; UL-99 from Context; UL-106 from Context; UL-110 from Context; UL-63 from Decision; UL-99 from Decision; UL-106 from Decision; UL-109 from Decision; UL-111 from Decision; ?ul-system from Context; ?ul-system from Decision
+:END:
+** Context
+The [[UL-110][agent]] reads the skills and AGENTS.md whole, so a [[UL-106][citation]]
+in them enters its context on every read and gives it nothing
+it acts on, as [[?adr-156 §Context]] gives. Code is not used by being read:
+it is compiled or run, and a comment in it is read only by whoever works on
+it. The agent works on code by reading it, and a citation in a comment sends
+it to the [[UL-99][record]] that says what the code does.
+
+A comment that says in its own words what a record says can go out of date
+where the record does not, and beside a citation it drifts while the
+citation holds. Some code performs a technical operation whose reason
+neither the code nor any record shows. The knowledge base holds what the
+[[?ul-system][system]] has established about its subject and its tools, each entry under a
+heading that says what it establishes, and is cited by that heading, as
+[[?adr-139 §Context]] gives. A claim in code may rest on a business rule
+while a user interface record gives the words of its refusal. A test's
+check message is read when the check fails.
+** Decision
+We will write each comment in the code [[UL-111][reification]] of any [[?ul-system][system]], and in its tests, as [[UL-106][citations]] and nothing
+else, one to a line, each either of a [[UL-99][record]], by its [[UL-109][record name]] and
+the [[UL-63][section]] carrying the claim, or of a heading of the knowledge base,
+where the code performs a technical operation whose reason the code does not
+show; no comment restates what it cites. Where the claim rests on a business
+rule, the comment cites the business rule. A test's check message says what
+the check asserts, and the record the check rests on is cited on a line
+above it. Any other comment is replaced by the citation a record supports,
+or removed.
+** Consequences
+The comments are where the code's [[UL-106][citations]] are held; whether a
+[[UL-113][reification map]], as [[?adr-156 §Decision]] keeps the skills', would hold
+them better is not decided here. The agent reading code follows each
+citation to the [[UL-99][record]] or the knowledge base entry that says what is
+happening, and no comment carries prose that drifts from it. A mechanism, a
+constraint or an order dependency is said in code only by a heading of the
+knowledge base it points at, so a fact that took a run to establish goes
+into the knowledge base before code cites it. Code that rests on no record
+and performs no such operation carries no comment. A comment cites a
+[[UL-96][superseded]] or [[UL-97][retired]] record until the [[UL-111][reification]] is brought in
+line with the change.
+
+* ?adr-132 Ship the recs files as skills
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-132
+:CITES: ADR-89 §Decision from Consequences; ADR-103 §Consequences from Consequences; ?adr-104 §Consequences from Consequences; ADR-160 §Decision from Consequences; ?adr-104 §Decision from Context
+:USES: ?ul-6 from Consequences; UL-68 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-110 from Consequences; UL-111 from Consequences; UL-114 from Consequences; ?ul-6 from Context; UL-52 from Context; UL-68 from Context; UL-83 from Context; UL-99 from Context; UL-103 from Context; UL-107 from Context; UL-110 from Context; ?ul-system from Consequences
+:END:
+** Context
+The [[?ul-6][record keeper]] directs [[UL-103][record changes]] in their own words and agrees to
+each before it [[UL-52][stands]], and may reword a draft, ask a question back, or
+decline. A record change needs judgement over prose: placing a [[UL-99][record]] in its
+[[UL-107][category]] by the [[UL-83][placement tests]], drafting it in its category's form, and
+finding every sentence it [[UL-68][invalidates]] across the records. The write rules,
+held in the service, as [[?adr-104 §Decision]] gives, check a record change's form, not that judgement.
+
+The record keeper works through an LLM [[UL-110][agent]] of their own, in the harness
+and on the model they run it with, beside instructions of their own: it
+reads and writes prose, follows instructions written as prose, runs
+recs-db's commands, and performs best with only what the work needs in its
+context, and what it does with one instruction varies from run to run.
+Content in its context that the work does not need makes it less accurate,
+most of all content that resembles what the work needs, and a longer
+context alone does too, long before it fills the context window.
+
+What the recs files do could ship as written guidance the record keeper
+reads and applies by hand, every placement, draft and search for invalidated
+sentences then theirs; as a program that sends a language model prompts
+fixed in its code, one step after another, which asks the record keeper what
+its steps ask, in their order, has no step for a reply its steps did not
+foresee, and changes only with a change to the program; or as skills,
+instructions in prose that the agent loads when the work needs them.
+** Decision
+We will ship what the recs files do as skills.
+** Consequences
+The [[?ul-6][record keeper]] directs and agrees in conversation, in their own words,
+and the [[UL-110][agent]] places, drafts and finds the [[UL-68][invalidated sentences]] that the
+record keeper reads before agreeing. The use cases name the record keeper as
+their primary actor, the agent for the work the skills instruct, and the system for what the write rules enforce and the reads they answer. We
+choose none of the harness, the model or the record keeper's own
+instructions, and what the agent does changes with each of them and with the
+skills' text, and is shown only by running it. The skills recommend, and
+only the write rules bind: the agent sends [[UL-103][record changes]], and asks for the
+[[UL-99][records]], through recs-db's commands, as [[ADR-103 §Consequences]] gives, and the write rules refuse what it
+sends that breaks them, whatever it read, as [[?adr-104 §Consequences]] gives. The skills recommend against a
+record change the record keeper has not asked for, and cannot prevent one; a
+record change the agent sends is the record keeper's. A misplaced record, or
+an invalidated sentence the agent missed, breaks no write rule, and only the
+record keeper, reading the change, can catch it, a risk we accept.
+
+A [[?ul-system][system's]] records hold far more than any one piece of work needs, so the
+skills have the agent read them in bounded reads, the ubiquitous language in two tiers
+among them. Each [[UL-107][category's]] template and its examples are kept as files in the
+knowledge base, each an [[UL-114][attachment]] of the [[UL-99][record]] that gives the category's form,
+which points to it; [[UL-111][reification]] uses the attachments, and the skills carry what
+reification makes of them, loaded when needed. A word the agent coins
+or drifts to is one no one agreed to, and characters it is asked to draw at
+random repeat; [[ADR-89 §Decision]] answers
+the first, and [[ADR-160 §Decision]] the second. Each record change made through the skills takes a harness that
+runs an LLM agent, and the model's time, which we accept.
+
+* ?adr-139 Write the knowledge base in org
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-139
+:CITES: ?adr-165 §Decision from Context
+:USES: UL-99 from Context; UL-100 from Context; UL-106 from Context; ?ul-117 from Context; ?ul-system from Context
+:END:
+** Context
+The [[UL-99][records]], their [[UL-100][projections]] and the knowledge base have been written in
+org, and the records move to the [[?ul-117][records store]], as [[?adr-165 §Decision]] gives. The knowledge base holds
+what the [[?ul-system][system]] has established about its subject and its tools, each entry
+under a heading that says what it establishes, and is [[UL-106][cited]] by that heading.
+Its entries are files in the repository.
+
+An entry carries the code that shows what it establishes and the output a run
+of that code produced, and the entries hold code in several languages: shell,
+Python, Elixir and Cypher. An entry's output is the output of its code only
+while the code is rerun whenever what it measures changes.
+
+Org has source blocks, each holding code in a named language; org-babel, in
+Emacs, runs a block in any language it is set up for and writes the result
+into the file under the block. An org file is plain text, which any editor
+opens. Markdown's fenced blocks hold code and output as text, and CommonMark
+defines no way to run one. A Jupyter notebook runs its cells and keeps each
+output with its cell, in a JSON file run by one kernel, and so in one
+language; an editor shows it as JSON.
+** Decision
+We will write the knowledge base in org, with an entry's code in source
+blocks.
+** Consequences
+An entry's code is run where it stands, in whichever of its languages, and its
+output is written beside it in the same file. Running it takes Emacs with
+org-babel; reading it takes any editor, and a reader without Emacs reruns the
+code by hand. Views that render only markdown show org less well, a cost we
+accept. Org ends a heading, a property, a table row and a keyword line at the
+end of the line, and breaks a link's target at a line break, so each is
+written on one line however long it runs.
+
+* ?adr-141 Manage concurrent access to the records through a service we ship
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-141
+:CITES: ADR-138 §Decision, §Consequences from Context; ?adr-165 §Decision from Context
+:USES: UL-52 from Consequences; UL-99 from Consequences; UL-103 from Consequences; ?ul-117 from Consequences; ?ul-6 from Context; UL-92 from Context; UL-99 from Context; UL-103 from Context; UL-110 from Context; ?ul-117 from Context; UL-99 from Decision; UL-103 from Decision; ?ul-system from Consequences
+:END:
+** Context
+The [[?ul-6][record keeper]] may be a team: teammates and their [[UL-110][agents]] read the one graph
+of the [[UL-99][records]], as [[?adr-165 §Decision]] gives, and [[UL-92][propose]] [[UL-103][record changes]] to it at the same time, and a record
+change can write several records and status changes at once. =relate serve= is
+the one writer of the [[?ul-117][records store]], and two transactions that write one
+node conflict, one failing and having to be retried, as [[ADR-138 §Decision, §Consequences]] gives. A long transaction beside
+a steady stream of short writes kept losing the conflict, and committed only
+once they stopped, 31 seconds in the longest run.
+
+Each client of =relate serve= could send its own record changes, each as a
+transaction, and retry its own conflicts; a long record change then retries
+for as long as short ones keep committing, and every client carries its own
+retry. A service in front of =relate serve= as its only client receives every
+record change, and decides the order between those sent at the same time.
+** Decision
+We will put a service, shipped with the recs files, in front of the writing
+=relate serve= as its only client, and have it apply each [[UL-103][record change]],
+however many [[UL-99][records]] it writes, as one transaction.
+** Consequences
+A [[UL-103][record change]] is written whole or not at all. Conflicts between record
+changes sent at the same time are the service's to manage, and no client
+retries. A record change is checked against the [[UL-99][records]] as they [[UL-52][stand]] when the
+service applies it. Every record change a client sends passes through the
+service.
+
+The service answers the reads its clients send it. A read writes nothing and
+conflicts with nothing, so a [[?ul-system][system]] may read the records by other means, a
+read-only follower of the [[?ul-117][records store]] for one; writing them by other means is the
+system's own affair.
+
+The service is one more process to run, and no client changes the records
+while it is down, a cost we accept for one service a team shares. Every system that
+adopts the recs files runs the service.
+
+* ?adr-146 Every change to what an accepted record says supersedes it
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-146
+:CITES: ?adr-165 §Decision, §Consequences from Context
+:USES: UL-50 from Consequences; UL-68 from Consequences; UL-93 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-101 from Consequences; UL-103 from Consequences; UL-105 from Consequences; UL-106 from Consequences; ?ul-6 from Context; UL-50 from Context; UL-92 from Context; UL-93 from Context; UL-96 from Context; UL-99 from Context; UL-102 from Context; UL-106 from Context; ?ul-117 from Context; UL-93 from Decision; UL-96 from Decision; UL-99 from Decision; UL-102 from Decision; ?ul-system from Consequences
+:END:
+** Context
+An [[UL-93][accepted]] [[UL-99][record's]] text is what the [[?ul-6][record keeper]] agreed to, and records,
+code and plans [[UL-106][cite]] it. The record this one replaces let an accepted record
+be edited in place, where the record keeper decided that
+its intent was kept, and the earlier wording stayed in the git history of
+the record's file. The records are now in the [[?ul-117][records store]], which no git
+history shows, and Relate keeps no history of a store, as [[?adr-165 §Decision, §Consequences]] gives, so an edit in place
+leaves no earlier wording anywhere. Some changes only bring an accepted
+record's wording, or its [[UL-102][title]], closer to its intent. Nygard's records are
+never edited; a [[UL-96][superseded]] one stays, and points at its [[UL-50][successor]]. A
+[[UL-92][proposed]] record is a decision still being shaped, and no decision rests on
+it.
+
+An accepted record could still be edited in place where its intent is kept,
+its earlier wording then lost; or every change to it could be a new record
+that supersedes it, the old one kept beside it.
+** Decision
+We will make every change to what an [[UL-93][accepted]] [[UL-99][record]] says, its [[UL-102][title]] and
+its wording included, as a new record that [[UL-96][supersedes]] it, and never edit
+what an accepted record says in place.
+** Consequences
+An [[UL-93][accepted]] [[UL-99][record's]] status, and where its [[UL-105][edges]] point, wherever its
+text [[UL-106][cites]] them too, are the only things about it that change once it is
+written. Every accepted record the [[?ul-system][system]] has had stays readable, beside
+what replaced it.
+
+A change to an accepted record's wording alone, a
+typo included, takes a new [[UL-101][identifier]], a cost we accept. An [[UL-68][invalidated]]
+sentence held in an accepted record is replaced by a [[UL-50][successor]] of that
+record, so one [[UL-103][record change]] can [[UL-96][supersede]] many records.
+
+* ?adr-149 Keep the evals' questions in a repository of their own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-149
+:USES: UL-110 from Consequences; ?ul-6 from Context; UL-99 from Context; UL-110 from Context; UL-110 from Decision
+:END:
+** Context
+An eval's question is what the [[?ul-6][record keeper]] asks the [[UL-110][agent]] in a case. The
+agent that writes the recs files' skill text works in the recs files' tree, so
+any question kept there is one it can read, and text written by an agent
+that has read the questions fits them rather than the [[UL-99][records]]. An
+instruction not to read them is a request, not a guarantee.
+** Decision
+We will keep each eval's questions in the repository
+=the-recs-files-evals=, checked out beside the recs files, and nowhere in the
+recs files' tree. The evals read them from the path that the environment
+variable =RECS_EVALS_QUESTIONS= names. The checks, the judge and the
+fixtures stay in the recs files. The [[UL-110][agent]] that writes skill text is refused
+every read of =the-recs-files-evals= and of the history of =evals/cases/=,
+and told it has no access; the refusal
+is a policy of leash, which the agent runs under, outside the agent's
+context and whatever harness runs it.
+** Consequences
+An [[UL-110][agent]] working in the recs files' tree comes across no question. A run
+needs the second checkout and the variable set, and fails without them.
+The questions already in the recs files' history stay there: =git log= still
+shows them, so the agent that writes skill text is kept from the history
+of =evals/cases/= as well. An agent that goes looking for the questions
+anyway is refused, whatever its context says. The agent that writes skill
+text runs under leash, with that policy, or does not run.
+
+* ?adr-154 Code reification skills are a prototype adapted from superpowers
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-154
+:USES: UL-99 from Consequences; UL-103 from Consequences; UL-99 from Context; UL-111 from Context; UL-99 from Decision; UL-111 from Decision; ?ul-system from Context
+:END:
+** Context
+Reifying a [[?ul-system][system's]] [[UL-99][records]] in code needed a flow from brainstorming to a
+checked [[UL-111][reification]] before the records said how that flow should go.
+superpowers (Jesse Vincent, MIT) had one.
+** Decision
+We will [[UL-111][reify]] [[UL-99][records]] in code with skills adapted from superpowers, as a
+prototype: brainstorming, writing plans, executing plans, subagent-driven
+development, test-driven development, systematic debugging, requesting and
+receiving code review, verification before completion, git worktrees, and
+finishing a development branch.
+** Consequences
+Each prototype skill serves the steps of a use case it serves; how it
+serves them stands in no [[UL-99][record]], and changes without a [[UL-103][record change]]. A part
+of the prototype that must hold is raised as a record change.
+
+* ?adr-156 Keep the skills' and AGENTS.md's citations in a reification map
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-156
+:CITES: ADR-136 §Decision from Consequences; ?adr-132 §Context from Context
+:USES: UL-99 from Consequences; UL-106 from Consequences; UL-110 from Consequences; UL-113 from Consequences; UL-106 from Context; UL-110 from Context; UL-99 from Decision; UL-106 from Decision; UL-111 from Decision; UL-113 from Decision; ?ul-system from Decision
+:END:
+** Context
+The [[UL-110][agent]] reads AGENTS.md and each skill it loads whole, and performs best
+with only what the work needs in its context, as [[?adr-132 §Context]] gives: every word of
+them enters its context on every read. A [[UL-106][citation]] in them enters it too,
+and gives the agent nothing it acts on.
+** Decision
+We will write the skills and any [[?ul-system][system's]] AGENTS.md with no
+[[UL-106][citation]] of a [[UL-99][record]], and keep the citations of what they [[UL-111][reify]] in a
+[[UL-113][reification map]] apart from them.
+** Consequences
+The [[UL-110][agent]] reads in the skills and AGENTS.md only what it acts on. A
+reader checking them against the [[UL-99][records]] reads the [[UL-113][reification map]]
+beside them. The skill flow that [[ADR-136 §Decision]] keeps beside the skills
+already [[UL-106][cites]] use case steps.
+
+* ?adr-165 Store the graph of the records in a Relate database
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-165
+:USES: UL-63 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-106 from Consequences; ?ul-117 from Consequences; UL-50 from Context; UL-63 from Context; UL-96 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-106 from Context; UL-50 from Decision; UL-63 from Decision; UL-96 from Decision; UL-99 from Decision; UL-106 from Decision; ?ul-117 from Decision; UL-105; ?ul-system from Consequences
+:END:
+** Context
+[[UL-99][Records]] [[UL-106][cite]] one another, a citation can name the [[UL-63][sections]] of the record it
+cites, such as a step, an extension or a requirement, and a [[UL-50][successor]]
+[[UL-96][supersedes]] one or more records. The records and their citations form a graph.
+What cites a record, or a section of it, and what cites that in turn, is asked
+of the graph to find what a [[UL-103][record change]] affects and what several questions
+lead back to.
+
+The recs files have kept this graph in plain text: each record an org file,
+its status and the records it supersedes in a property drawer, each citation
+an org link in its text. Plain text opens in any editor and diffs in git. What
+cites a record is found there by searching the text for its [[UL-101][identifier]], one
+search for each hop. Org reads a heading, a property and a link whole on one
+line, so a record whose heading or property wraps loses its status.
+
+A Relate store re-parsed from those files, as the recs files' recs-db builds
+with its =sync= command, answers a query that follows citations, over a second
+copy of every record that is out of step with the files from a file's change
+until the next re-parse.
+
+A Relate database that holds the records themselves answers what cites a
+record, to as many hops as a query names, in one Cypher query, and holds each
+record once; no editor or diff shows what it holds. The Stone prototype's
+whole corpus, 883 nodes and 1,855 [[UL-105][edges]], was a 1.4 MB Relate file, and a
+two-hop query from one record ran in 7 ms.
+** Decision
+We will store the graph of the [[UL-99][records]] in a Relate database, the [[?ul-117][records store]]: each record a node with its fields as properties, each [[UL-63][section]] a
+node of its own, held by its record, each [[UL-106][citation]] an edge that names the
+sections it cites, and an edge from each [[UL-50][successor]] to each record it
+[[UL-96][supersedes]].
+** Consequences
+What [[UL-106][cites]] a [[UL-99][record]], or a [[UL-63][section]] of it, is found by following edges, to as
+many hops as a query asks. Each record is held once, in the [[?ul-117][records store]].
+A record's status and the records it [[UL-96][supersedes]] are a property and edges,
+which no line break in its text can lose.
+
+A record is read and written through a client of the [[?ul-117][records store]]; no
+editor, diff or git history shows it, a cost we accept. Relate keeps no
+history of a store, so the history of the records is kept in the graph or not
+at all. Every [[?ul-system][system]] that adopts the recs files keeps its records in a Relate
+database, and takes Relate as a dependency. Relate lets one connection open a
+store for writing and refuses a second with =storage locked=, so every write
+to the records goes through one opener.
+
+* ?uc-123 Start a system's records from its reification
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-123
+:CITES: ?adr-122 §Decision from 7
+:USES: ?ul-6 from 1; UL-99 from 1; UL-110 from 1; UL-110 from 2; UL-111 from 2; ?ul-112 from 2a; ?ul-6 from 2a1; UL-110 from 2a1; ?ul-6 from 2a2; ?ul-6 from 2a2a; ?ul-6 from 3; ?ul-112 from 3; ?ul-6 from 4; UL-110 from 4; ?ul-6 from 4a; ?ul-6 from 4a1; UL-110 from 4a1; ?ul-6 from 4a2; ?ul-6 from 4a2a; ?ul-6 from 5; UL-110 from 5; ?ul-6 from 6; UL-52 from 6; UL-110 from 6; UL-111 from 6; ?ul-6 from 7; UL-110 from 7; ?ul-112 from 7; ?ul-6 from 8; ?ul-6 from 8a; UL-110 from 8a1; UL-52 from 9; UL-110 from 9; UL-111 from 9; UL-99 from i1; UL-111 from i2; UL-99 from i3; ?ul-6; UL-52; UL-99; UL-103; UL-111; ?ul-112; ?ul-system; ?ul-system from i1; ?ul-system from 1; ?ul-system from 2; ?ul-system from 3; ?ul-system from 4; ?ul-system from 6; ?ul-system from 7; ?ul-system from 2a
+:CALLS: UC-147 from 2a1; UC-147 from 4a1; UC-88 from 6
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A system has a reification and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+The system's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; and its AGENTS.md names where its service is and its reification modalities.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their [[?ul-system][system]] does, and why, held in [[UL-99][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-111][reification]] left as it is until they direct a change to it.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-99][records]].
+
+** Main success scenario
+1. The [[?ul-6][record keeper]] asks the [[UL-110][agent]] to start the [[?ul-system][system's]] [[UL-99][records]].
+2. The [[UL-110][agent]] reads what the [[?ul-system][system]] holds: its AGENTS.md, docs, history and [[UL-111][reification]].
+3. The [[?ul-6][record keeper]] chooses the [[?ul-system][system's]] [[?ul-112][reification modalities]].
+4. The [[UL-110][agent]] drafts the [[?ul-system][system's]] vision, and the [[?ul-6][record keeper]] agrees to it.
+5. The [[UL-110][agent]] and the [[?ul-6][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+6. The [[?ul-6][record keeper]] [[UC-88][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-111][reification]] follows, each as the [[UL-110][agent]] draws it from what the [[?ul-system][system]] holds.
+7. The [[UL-110][agent]] drafts the [[?ul-system][system's]] AGENTS.md, naming where its service is and its [[?ul-112][reification modalities]], as [[?adr-122 §Decision]] gives, and shows the [[?ul-6][record keeper]] each line it adds, changes or removes.
+8. The [[?ul-6][record keeper]] agrees.
+9. The [[UL-110][agent]] lists the changes to the [[UL-111][reification]] that the [[UL-52][standing records]] now call for.
+
+** Extensions
+2a. The [[?ul-system][system's]] AGENTS.md already names its [[?ul-112][reification modalities]]:
+    2a1. The [[UL-110][agent]] [[UC-147][asks the record keeper]] to confirm them.
+    2a2. The [[?ul-6][record keeper]] confirms them; continue at 4.
+    2a2a. The [[?ul-6][record keeper]] does not confirm them: continue at 3.
+4a. The [[?ul-6][record keeper]] does not agree to the vision:
+    4a1. The [[UL-110][agent]] [[UC-147][asks the record keeper]] whether they can change the vision.
+    4a2. The [[?ul-6][record keeper]] rewords the draft; back to 4.
+    4a2a. The [[?ul-6][record keeper]] cannot change the vision: the use case fails.
+8a. The [[?ul-6][record keeper]] rewords a line:
+    8a1. The [[UL-110][agent]] redrafts; back to 7.
+
+* ?uc-145 Reify a change to the system
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-145
+:CITES: BR-61 from 5; BR-61 from 6
+:USES: ?ul-6 from 1; UL-110 from 1; ?ul-6 from 1a; UL-110 from 1a1; ?ul-6 from 1b; UL-73 from 1b; UL-94 from 1b; UL-111 from 1b; UL-96 from 1b1; UL-97 from 1b1; UL-99 from 1b1; UL-110 from 1b1; UL-99 from 2; UL-110 from 2; ?ul-112 from 2; ?ul-112 from 2a; ?ul-6 from 2a1; UL-110 from 2a1; ?ul-6 from 2a2; UL-110 from 2a2; ?ul-6 from 3; UL-52 from 3; UL-99 from 3; UL-110 from 3; UL-52 from 3a; UL-15 from 4; UL-96 from 4; UL-97 from 4; UL-99 from 4; UL-106 from 4; UL-110 from 4; UL-111 from 4; UL-99 from 5; UL-110 from 5; UL-111 from 5; UL-99 from 6; UL-110 from 6; ?ul-112 from 6; UL-110 from 6a1; UL-111 from 6a1; UL-99 from 6b; ?ul-6 from 6b1; UL-110 from 6b1; ?ul-6 from 6b2; UL-52 from 6b2; ?ul-6 from 7; UL-110 from 7; UL-111 from 7; ?ul-6 from 8; ?ul-6 from 8a; UL-111 from 8a; ?ul-6 from 8a1; UL-110 from 8a1; UL-52 from i1; UL-111 from i1; UL-99 from i2; UL-111 from i2; UL-52 from i3; UL-106 from i3; UL-111 from i3; UL-99 from i4; ?ul-6; UL-52; UL-96; UL-97; UL-99; UL-103; UL-111; ?ul-system; ?ul-system from 1; ?ul-system from 2; ?ul-system from 6; ?ul-system from 2a; ?ul-system from 2a2
+:CALLS: UC-147 from 2a1; UC-88 from 3; UC-147 from 6b1; UC-88 from 6b2
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+The record keeper wants the system to do something it does not yet do.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and no change to the reification rests on a record that does not stand.
+
+** Success guarantee
+Every decision the change needed stands in a record, and the reification does what those records say, checked against them, and cites no record the change superseded or retired.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-111][reification]] to do what the [[UL-52][standing records]] say.
+- i2. Record keeper – wants each decision the change needs agreed to in a [[UL-99][record]] before the [[UL-111][reification]] rests on it.
+- i3. Record keeper – wants each [[UL-106][citation]] in the [[UL-111][reification]] to name a [[UL-52][standing record]].
+- i4. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-99][records]].
+
+** Main success scenario
+1. The [[?ul-6][record keeper]] tells the [[UL-110][agent]] what the [[?ul-system][system]] should do.
+2. The [[UL-110][agent]] reads the [[UL-99][records]] that bear on it, and the [[?ul-system][system's]] [[?ul-112][reification modalities]] from its AGENTS.md.
+3. The [[UL-110][agent]] and the [[?ul-6][record keeper]] settle the change, and the record keeper [[UC-88][changes the standing records]] with each decision that belongs in a [[UL-99][record]].
+4. The [[UL-110][agent]] finds each place in the [[UL-111][reification]] that [[UL-106][cites]] a [[UL-99][record]] the change [[UL-96][superseded]] or [[UL-97][retired]], or says a [[UL-15][term]] it superseded.
+5. The [[UL-110][agent]] writes a plan that [[UL-111][reifies]] the change and brings each place found up to date, each step of it citing the [[UL-99][records]] it reifies.
+6. The [[UL-110][agent]] carries out the plan in the [[?ul-system][system's]] [[?ul-112][reification modalities]], checking each step against the [[UL-99][records]] it cites.
+7. The [[UL-110][agent]] shows the [[?ul-6][record keeper]] the [[UL-111][reification]] and how it was checked.
+8. The [[?ul-6][record keeper]] agrees.
+
+** Extensions
+1a. The [[?ul-6][record keeper]] refers to a use case, or a step or extension of it, that the change starts from:
+    1a1. The [[UL-110][agent]] reads that use case first, and frames the change from it; continue at 2.
+1b. The [[?ul-6][record keeper]] names an [[UL-94][accepted]] [[UL-73][proposal]] that the [[UL-111][reification]] does not yet follow:
+    1b1. The [[UL-110][agent]] reads the [[UL-99][records]] it proposed, [[UL-96][superseded]] and [[UL-97][retired]]; continue at 2.
+2a. The [[?ul-system][system's]] AGENTS.md names no [[?ul-112][reification modality]]:
+    2a1. The [[UL-110][agent]] [[UC-147][asks the record keeper]] to choose one.
+    2a2. The [[UL-110][agent]] names the one the [[?ul-6][record keeper]] chooses in the [[?ul-system][system's]] AGENTS.md; continue at 3.
+3a. Every decision the change needs already [[UL-52][stands]]: continue at 4.
+6a. A check fails:
+    6a1. The [[UL-110][agent]] finds the cause before changing the [[UL-111][reification]]; back to 6.
+6b. Carrying out the plan turns up a decision no [[UL-99][record]] holds:
+    6b1. The [[UL-110][agent]] [[UC-147][asks the record keeper]] for the decision.
+    6b2. The [[?ul-6][record keeper]] [[UC-88][changes the standing records]] with it; back to 4, keeping the steps already carried out.
+8a. The [[?ul-6][record keeper]] declines the [[UL-111][reification]]:
+    8a1. The [[UL-110][agent]] and the [[?ul-6][record keeper]] settle what differs; back to 3.
+
+** Business rules
+- 5, 6: [[BR-61]]
+
+* Move ADR-89 The agent speaks in the ubiquitous language
+:PROPERTIES:
+:USES: UL-6 from Consequences to ?ul-6; UL-6 from Context to ?ul-6; UL-6 from Decision to ?ul-6
+:END:
+
+* Move ADR-103 Serve the records service over HTTP
+:PROPERTIES:
+:CITES: ADR-141 §Decision from Context to ?adr-141 §Decision
+:END:
+
+* Move ADR-129 Send each record change as its smallest unique representation
+:PROPERTIES:
+:USES: UL-6 from Consequences to ?ul-6; UL-6 from Context to ?ul-6
+:CITES: ADR-132 §Context, §Consequences from Context to ?adr-132 §Context, §Consequences
+:END:
+
+* Move ADR-134 Move an edge to a superseded record's successor, in place
+:PROPERTIES:
+:CITES: ADR-146 §Decision from Context to ?adr-146 §Decision
+:END:
+
+* Move ADR-135 Write the skill text once, in words no harness owns
+:PROPERTIES:
+:USES: UL-6 from Context to ?ul-6
+:CITES: ADR-132 §Consequences from Context to ?adr-132 §Consequences
+:END:
+
+* Move ADR-136 Keep the order of the skills in a skill flow beside them
+:PROPERTIES:
+:CITES: ADR-154 from Decision to ?adr-154
+:END:
+
+* Move ADR-138 Run relate serve as the one writer of the records store
+:PROPERTIES:
+:USES: UL-6 from Context to ?ul-6; UL-117 from Consequences to ?ul-117; UL-117 from Context to ?ul-117; UL-117 from Decision to ?ul-117
+:CITES: ADR-165 §Consequences from Context to ?adr-165 §Consequences
+:END:
+
+* Move ADR-151 Pass each version as a string, to the nanosecond
+:PROPERTIES:
+:CITES: ADR-106 §Decision from Context to ?adr-106 §Decision
+:END:
+
+* Move ADR-152 Write each edge in a record's text with no record name
+:PROPERTIES:
+:CITES: ADR-146 §Consequences from Consequences to ?adr-146 §Consequences
+:END:
+
+* Move ADR-153 Keep the history of the records as times and status-change nodes
+:PROPERTIES:
+:CITES: ADR-146 §Consequences from Context to ?adr-146 §Consequences; ADR-165 §Consequences from Context to ?adr-165 §Consequences
+:END:
+
+* Move ADR-155 Make each change in one record, and follow edges to what it affects
+:PROPERTIES:
+:CITES: ADR-165 §Context from Context to ?adr-165 §Context
+:END:
+
+* Move ADR-157 Take each record change's version from Relate's clock
+:PROPERTIES:
+:USES: UL-117 from Consequences to ?ul-117
+:END:
+
+* Move ADR-160 Number each category of record, and proposals, in its own sequence
+:PROPERTIES:
+:USES: UL-6 from Context to ?ul-6; UL-117 from Consequences to ?ul-117
+:CITES: ADR-141 §Decision from Context to ?adr-141 §Decision
+:END:
+
+* Move ADR-161 Check for a chain of edges back to its start, up to eleven edges
+:PROPERTIES:
+:USES: UL-117 from Context to ?ul-117
+:CITES: ADR-104 §Decision to ?adr-104 §Decision
+:END:
+
+* Move ADR-162 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:USES: UL-117 from Context to ?ul-117
+:CITES: ADR-146 §Decision from Context to ?adr-146 §Decision; ADR-165 §Decision from Context to ?adr-165 §Decision
+:END:
+
+* Move ADR-166 Write each record change under a version of its own
+:PROPERTIES:
+:USES: UL-117 from Context to ?ul-117
+:CITES: ADR-141 §Decision from Context to ?adr-141 §Decision; ADR-146 §Consequences from Context to ?adr-146 §Consequences; ADR-165 §Consequences from Context to ?adr-165 §Consequences
+:END:
+
+* Move ADR-167 Hold each proposal as a node, agreed to or abandoned whole
+:PROPERTIES:
+:USES: UL-6 from Context to ?ul-6; UL-117 from Context to ?ul-117
+:END:
+
+* Move ADR-168 Migrate the records once, in place
+:PROPERTIES:
+:USES: UL-6 from Consequences to ?ul-6; UL-6 from Decision to ?ul-6; UL-117 from Context to ?ul-117
+:CITES: ADR-146 §Decision from Consequences to ?adr-146 §Decision; ADR-146 §Decision from Context to ?adr-146 §Decision
+:END:
+
+* Move BR-64 New terms wait for the record keeper's agreement
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move BR-89 A record cites another record rather than restate it
+:PROPERTIES:
+:CITES: ADR-132 §Context to ?adr-132 §Context
+:END:
+
+* Move BR-117 A record's title is short and tells its reader why and when to open it
+:PROPERTIES:
+:CITES: ADR-132 §Context to ?adr-132 §Context
+:END:
+
+* Move BR-124 The agent acts on nothing a question leaves open until it is answered
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move BR-130 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:USES: UL-117 to ?ul-117
+:END:
+
+* Move DD-61 Edge
+:PROPERTIES:
+:USES: UL-117 to ?ul-117
+:END:
+
+* Move IO-123 A proposal file
+:PROPERTIES:
+:USES: UL-117 to ?ul-117
+:END:
+
+* Move IO-127 The service's answer to a proposal
+:PROPERTIES:
+:CITES: ADR-104 §Decision to ?adr-104 §Decision
+:END:
+
+* Move IO-130 A handle or an identifier in a file
+:PROPERTIES:
+:USES: UL-117 to ?ul-117
+:END:
+
+* Move IO-131 A review file
+:PROPERTIES:
+:USES: UL-6 to ?ul-6; UL-117 to ?ul-117
+:END:
+
+* Move SG-13 Candidate mark
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move SG-15 Citation
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move SG-16 Quote
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move SG-17 A proposed record's section
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move SG-18 Question card
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move SG-19 Reference to a record
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move SG-21 Where a citation takes the record keeper
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UC-88 Change the standing records
+:PROPERTIES:
+:USES: UL-6 from 1 to ?ul-6; UL-6 from 2 to ?ul-6; UL-6 from 2b1 to ?ul-6; UL-6 from i2 to ?ul-6; UL-6 to ?ul-6
+:END:
+
+* Move UC-119 Create a proposal
+:PROPERTIES:
+:USES: UL-6 from 1 to ?ul-6; UL-6 from 2a1 to ?ul-6; UL-6 from 3a1 to ?ul-6; UL-6 from 3a2 to ?ul-6; UL-6 from 3a2a to ?ul-6; UL-6 from i2 to ?ul-6; UL-6 to ?ul-6
+:CITES: ADR-132 §Context from 2 to ?adr-132 §Context; ADR-132 §Context from 4 to ?adr-132 §Context; ADR-132 §Context from 5 to ?adr-132 §Context
+:END:
+
+* Move UC-124 Find an open proposal
+:PROPERTIES:
+:USES: UL-6 from 2 to ?ul-6
+:END:
+
+* Move UC-127 Abandon a proposal
+:PROPERTIES:
+:USES: UL-6 from 1 to ?ul-6; UL-6 from 1a to ?ul-6; UL-6 from 1a1 to ?ul-6; UL-6 from 2a to ?ul-6; UL-6 to ?ul-6
+:END:
+
+* Move UC-129 Find what a proposal changes
+:PROPERTIES:
+:USES: UL-6 from 8c1 to ?ul-6; UL-6 to ?ul-6
+:END:
+
+* Move UC-132 Send a proposal
+:PROPERTIES:
+:USES: UL-6 from 2b1 to ?ul-6; UL-6 to ?ul-6
+:END:
+
+* Move UC-134 Revise a proposal
+:PROPERTIES:
+:USES: UL-6 from 1 to ?ul-6; UL-6 from 1a to ?ul-6; UL-6 from 1a1 to ?ul-6; UL-6 from 2 to ?ul-6; UL-6 from 4 to ?ul-6; UL-6 to ?ul-6
+:END:
+
+* Move UC-135 Review a proposal
+:PROPERTIES:
+:USES: UL-6 from 1 to ?ul-6; UL-6 from 1a to ?ul-6; UL-6 from 1a1 to ?ul-6; UL-6 from 3 to ?ul-6; UL-6 from 3a to ?ul-6; UL-6 from 3a2 to ?ul-6; UL-6 from 4 to ?ul-6; UL-6 from 4a to ?ul-6; UL-6 from 4b to ?ul-6; UL-6 from 4c to ?ul-6; UL-6 to ?ul-6
+:END:
+
+* Move UC-137 Supersede an accepted record
+:PROPERTIES:
+:USES: UL-6 from 1 to ?ul-6; UL-6 from i2 to ?ul-6; UL-6 from var 1 to ?ul-6; UL-6 to ?ul-6
+:CITES: ADR-132 §Context from 3 to ?adr-132 §Context; ADR-132 §Context from 4 to ?adr-132 §Context
+:END:
+
+* Move UC-138 Retire an accepted record
+:PROPERTIES:
+:USES: UL-6 from 1 to ?ul-6; UL-6 from 1a to ?ul-6; UL-6 from 1a1 to ?ul-6; UL-6 from 3a1 to ?ul-6; UL-6 from 3a2 to ?ul-6; UL-6 from i2 to ?ul-6; UL-6 to ?ul-6
+:CITES: ADR-132 §Context from 4 to ?adr-132 §Context
+:END:
+
+* Move UC-139 Validate a proposal against the standing records
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UC-146 Agree to a proposal
+:PROPERTIES:
+:USES: UL-6 from 1 to ?ul-6; UL-6 from 1b to ?ul-6; UL-6 from 1b1 to ?ul-6; UL-6 from 2 to ?ul-6; UL-6 from 3 to ?ul-6; UL-6 from 3a to ?ul-6; UL-6 from 3b to ?ul-6; UL-6 from 3c to ?ul-6; UL-6 from 4a1 to ?ul-6; UL-6 from 4a2 to ?ul-6; UL-6 from 4a2a to ?ul-6; UL-6 from 5b1 to ?ul-6; UL-6 from 5b2 to ?ul-6; UL-6 from 5c2 to ?ul-6; UL-6 from 5c3 to ?ul-6; UL-6 from 7 to ?ul-6; UL-6 to ?ul-6
+:END:
+
+* Move UC-147 Answer a question the agent raises
+:PROPERTIES:
+:USES: UL-6 from 1b to ?ul-6; UL-6 from 1c to ?ul-6; UL-6 from 1c1 to ?ul-6; UL-6 from 6 to ?ul-6; UL-6 from 9 to ?ul-6; UL-6 from 9b to ?ul-6; UL-6 from 9c to ?ul-6; UL-6 from 9c1 to ?ul-6; UL-6 from 9d to ?ul-6; UL-6 to ?ul-6
+:END:
+
+* Move UC-148 Draft a record in its category's form
+:PROPERTIES:
+:USES: UL-6 from 2a1 to ?ul-6; UL-6 from 2b1 to ?ul-6; UL-6 from 2c1 to ?ul-6; UL-6 from var 2 to ?ul-6; UL-6 from var 2b to ?ul-6; UL-6 to ?ul-6
+:END:
+
+* Move UI-61 The end of a reply that refuses a record change
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UI-62 The reply that tells the record keeper a record no longer stands
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UI-63 The reply that says a proposal is already accepted or abandoned
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UI-64 The reply that says why a write rule refused a record change
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UI-65 The reply that says a proposal lacks a successor or a move
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UI-70 The reply that brings the record keeper a question
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UI-71 The reply that shows a proposal
+:PROPERTIES:
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UL-15 Term
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-50 Successor
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-51 Withdrawn
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-52 Standing record
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-63 Section
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-68 Invalidated sentence
+:PROPERTIES:
+:BELONGS_TO: BC-1 to ?bc-1
+:END:
+
+* Move UL-71 Version
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-73 Proposal
+:PROPERTIES:
+:BELONGS_TO: BC-1 to ?bc-1
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UL-75 Retirement
+:PROPERTIES:
+:BELONGS_TO: BC-1 to ?bc-1
+:END:
+
+* Move UL-76 Handle
+:PROPERTIES:
+:BELONGS_TO: BC-1 to ?bc-1
+:END:
+
+* Move UL-79 Source record
+:PROPERTIES:
+:BELONGS_TO: BC-1 to ?bc-1
+:END:
+
+* Move UL-83 Placement tests
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-91 Quote
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-92 Proposed
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UL-93 Accepted
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UL-94 Accepted
+:PROPERTIES:
+:BELONGS_TO: BC-1 to ?bc-1
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UL-95 Abandoned
+:PROPERTIES:
+:BELONGS_TO: BC-1 to ?bc-1
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UL-96 Superseded
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-97 Retired
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-98 Abandoned
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UL-99 Record
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-100 Projection
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-101 Identifier
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-102 Title
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-103 Record change
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-104 Invariant
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-105 Edge
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-106 Citation
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-107 Category
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-108 Reference
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-109 Record name
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-110 Agent
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UL-111 Reification
+:PROPERTIES:
+:BELONGS_TO: BC-6 to ?bc-6
+:END:
+
+* Move UL-113 Reification map
+:PROPERTIES:
+:BELONGS_TO: BC-6 to ?bc-6
+:END:
+
+* Move UL-114 Attachment
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:END:
+
+* Move UL-115 Question card
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:USES: UL-6 to ?ul-6
+:END:
+
+* Move UL-116 Candidate mark
+:PROPERTIES:
+:BELONGS_TO: BC-5 to ?bc-5
+:USES: UL-6 to ?ul-6
+:END:
