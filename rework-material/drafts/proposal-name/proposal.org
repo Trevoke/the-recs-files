@@ -1,25 +1,43 @@
-#+TITLE: A proposal named in a reply is named by its identifier and title, as a style guide record of its own gives, which The reply that lists the open proposals and The reply recs-db gives when a proposal is revised cite in place of a record name of the proposal
+#+TITLE: A proposal named in a reply is named by its identifier and title, and may be referred to again by its title or a description, as a style guide record of its own gives, which The reply that says a proposal is already accepted or abandoned, The reply that lists the open proposals and The reply recs-db gives when a proposal is revised cite in place of a record name of the proposal
 #+SOURCE_RECORD: ?proposal-named
 
 * ?proposal-named A proposal named in a reply
 :PROPERTIES:
 :KIND: SG
-:CITES: SG-15; SG-20; SG-24
+:CITES: SG-15; SG-20; SG-22; SG-24
 :USES: UL-73; UL-79; UL-99; UL-110; UL-119; UL-127; UL-128; UL-129
 :END:
-Wherever the [[UL-110][agent]] names a [[UL-73][proposal]] in a reply to the [[UL-119][record keeper]], and wherever recs-db names one in a reply it gives, name it by its [[UL-127][identifier]] and its title, together, so that the name takes the record keeper to the proposal, as recs-db opens a proposal by its identifier, and as [[SG-24]] gives for a [[UL-99][record]]; never by its identifier alone, by its title alone, or by the [[UL-128][record name]] of its [[UL-79][source record]]. In the agent's reply, write the two in the shape [[SG-15]] gives a [[UL-129][citation]], in backticks, with the proposal's identifier in place of a record's; in a reply recs-db gives, write them in plain text, as [[SG-20]] gives a record name.
+Wherever the [[UL-110][agent]] names a [[UL-73][proposal]] in a reply to the [[UL-119][record keeper]], and wherever recs-db names one in a reply it gives, name it by its [[UL-127][identifier]] and its title, together, so that the name takes the record keeper to the proposal, as recs-db opens a proposal by its identifier, and as [[SG-24]] gives for a [[UL-99][record]]; never by its identifier alone, and, the first time the reply names it, not by its title alone or by the [[UL-128][record name]] of its [[UL-79][source record]]. After that, the reply may refer to the proposal again by its title or a description of it, as [[SG-22]] gives for a record. In the agent's reply, write the two in the shape [[SG-15]] gives a [[UL-129][citation]], in backticks, with the proposal's identifier in place of a record's; in a reply recs-db gives, write them in plain text, as [[SG-20]] gives a record name.
 
 Recommended:
 
-    `TRF-7: Define a loan` is open; it proposes `EX-36: Loan` (Lending).
     TRF-7: Define a loan, for EX-36: Loan (proposes 1, retires 0)
+
+    `TRF-7: Define a loan` is open; it proposes `EX-36: Loan` (Lending).
+    `Define a loan` retires no record.
 
 Not recommended:
 
     `TRF-7` is open; it proposes `EX-36: Loan` (Lending), with no title
-    `Define a loan` is open; it proposes `EX-36: Loan` (Lending), with no identifier to open the proposal by
-    `EX-36: Loan` (Lending) is open, for the proposal, by the record name of its source record
+    `Define a loan` is open; it proposes `EX-36: Loan` (Lending), on first naming, with no identifier to open the proposal by
+    `EX-36: Loan` (Lending) is open, for the proposal, on first naming, by the record name of its source record
     `TRF-7: Define a loan`, for EX-36: Loan (proposes 1, retires 0), in a reply recs-db gives, in backticks
+
+* ?ui-63 The reply that says a proposal is already accepted or abandoned
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-63
+:CITES: SG-15; UI-61; ?proposal-named
+:USES: UL-71; UL-73; UL-95; UL-99; UL-103; UL-110; UL-119; UL-127; UL-129; UL-132
+:END:
+The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when a [[UL-103][record change]] of theirs accepts or abandons a [[UL-73][proposal]] already [[UL-132][accepted]] or [[UL-95][abandoned]] names the proposal by its [[UL-127][identifier]] and title, says whether it is accepted or abandoned, and names the record change that made it so, by its [[UL-71][version]], then says what became of the [[UL-99][records]], as [[UI-61]] gives at 4. Say '[identifier and title of the proposal] was [accepted | abandoned] in the change of [version].'
+
+Each [[UL-129][citation]] in it is written as [[SG-15]] gives, and the proposal's identifier and title as [[?proposal-named]] gives.
+
+Example:
+
+    `TRF-6: Define a due date` was accepted in the change of 2026-12-03T09:58:01.204117350Z.
+    The records are as they were.
 
 * ?ui-73 The reply recs-db gives when a proposal is revised
 :PROPERTIES:
@@ -79,6 +97,16 @@ Example, where no proposal is open:
 * Move BR-142 recs-db writes the identifiers the service drew into the file
 :PROPERTIES:
 :CITES: UI-73 from 5 to ?ui-73
+:END:
+
+* Move BR-127 A proposal is accepted or abandoned once
+:PROPERTIES:
+:CITES: UI-63 from 2 to ?ui-63; UI-63 from 3 to ?ui-63
+:END:
+
+* Move UC-127 Abandon a proposal
+:PROPERTIES:
+:CITES: UI-63 from 2a to ?ui-63
 :END:
 
 * Move UC-124 Find an open proposal

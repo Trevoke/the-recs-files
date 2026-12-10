@@ -2,12 +2,16 @@
 
 One proposal, `proposal.org`, source record `?proposal-named`:
 - one new style guide record, `?proposal-named` A proposal named in a reply;
-- two successors: `?ui-75` of UI-75 The reply that lists the open proposals,
-  and `?ui-73` of UI-73 The reply recs-db gives when a proposal is revised,
-  each saying "identifier and title" of the proposal where its predecessor
-  says "record name", and citing `?proposal-named`;
-- 4 moved edges of 3 records: UC-124 Find an open proposal (UI-75 at 1, 1a1),
-  UC-134 Revise a proposal (UI-73 at 4), BR-142 (UI-73 at 5).
+- three successors: `?ui-75` of UI-75 The reply that lists the open
+  proposals, and `?ui-73` of UI-73 The reply recs-db gives when a proposal is
+  revised, each saying "identifier and title" of the proposal where its
+  predecessor says "record name"; `?ui-63` of UI-63 The reply that says a
+  proposal is already accepted or abandoned, saying "identifier and title"
+  where UI-63 says "its name", with TRF-6 in its example in place of EX-6;
+  each cites `?proposal-named`;
+- 7 moved edges of 5 records: BR-127 (UI-63 at 2, 3), UC-127 Abandon a
+  proposal (UI-63 at 2a), BR-142 (UI-73 at 5), UC-124 Find an open proposal
+  (UI-75 at 1, 1a1), UC-134 Revise a proposal (UI-73 at 4).
 
 Nothing is retired. No term is new.
 
@@ -28,7 +32,19 @@ service's read routes and searched for proposals and record names.
 `./recs-db check form rework-material/drafts/proposal-name/proposal.org`:
 "The change would be applied; nothing was written."
 `python3 rework-material/drafts/form-io/check-moves.py rework-material/drafts/proposal-name/proposal.org`:
-"needed 4 held 4 missing 0 extra 0".
+"needed 7 held 7 missing 0 extra 0".
+
+## Ruled
+
+rework.org, "On the proposal-name draft" (record keeper, 2026-12-10): agreed,
+a record of its own citing SG-24, SG-15 and SG-20, not cited by SG-24.
+Q1: backticks in the agent's reply, plain text in recs-db's, as drafted. Q2:
+logged, not here. Q3: "never by its title alone" holds of the first naming;
+after it a reply may refer to the proposal by its title or a description, as
+SG-22 allows for a record: now in the rule, which cites SG-22, with a
+recommended sample of a later reference and the samples not recommended
+marked "on first naming". Q4: UI-63 takes a successor, `?ui-63`. Q5 to Q7: no
+change.
 
 ## Where it goes, and why a record of its own
 
@@ -54,7 +70,7 @@ The path to the vision: UC-124 Find an open proposal cites UI-75 at 1 and 1a1
 (moved to `?ui-75`), and `?ui-75` cites `?proposal-named`; also UC-134 Revise a
 proposal cites UI-73 at 4 (moved to `?ui-73`), which cites it.
 
-Edges, per BR-111: `?proposal-named` cites SG-15, SG-20, SG-24 (SG to SG) and
+Edges, per BR-111: `?proposal-named` cites SG-15, SG-20, SG-22, SG-24 (SG to SG) and
 uses UL-73 Proposal, UL-79 Source record, UL-99 Record, UL-110 Agent, UL-119
 Record keeper, UL-127 Identifier (Proposal context), UL-128 Record name,
 UL-129 Citation (SG to UL). The successors keep their predecessors' edges,
@@ -81,7 +97,7 @@ Changed, as they say "record name" of a proposal:
 
 Name a proposal but do not say "record name" of it; left as they are, listed
 for whether they should cite the new record (questions 4 to 6):
-- UI-63 The reply that says a proposal is already accepted or abandoned: the
+- (changed after the ruling: `?ui-63`) UI-63 The reply that says a proposal is already accepted or abandoned: the
   agent's reply "names the proposal by its name"; its example names the
   proposal `EX-6: Define a due date`, an EX identifier for a proposal, in
   backticks.
@@ -99,37 +115,36 @@ UI-71 ("this proposal", no name given).
 
 ## Questions no record or ruling settles
 
-1. How the name is written. The ruling says identifier and title; I wrote,
+1. (ruled: as drafted) How the name is written. The ruling says identifier and title; I wrote,
    for the agent's reply, the shape SG-15 gives a citation, in backticks, with
    the proposal's identifier in place of a record's (as SG-17 puts a handle in
    place of an identifier, and as UI-63's example does), and for recs-db's
    reply plain text, as SG-20 gives (as UI-75's example does). Does "in plain
    words" mean no backticks in the agent's reply as well?
-2. Title. A proposal's title has no term: UL-102 Title is "what a record is
+2. (ruled: logged in rework.org, not here) Title. A proposal's title has no term: UL-102 Title is "what a record is
    about" (Record management). The draft writes "title" as a plain word, with
    no edge. IO-133, IO-134, IO-135, IO-136 and BR-129 edge a proposal's title
    to UL-102, the misuse UL-127 was split off Identifier to end. A Proposal
    context sense of Title, as UL-127 is for Identifier, or the plain word?
-3. A later reference. SG-22 lets a reply refer again to a record it has cited
+3. (ruled: first naming only; later by title or description, as SG-22 gives; in the rule) A later reference. SG-22 lets a reply refer again to a record it has cited
    by its title or a description. The draft says never by the title alone,
    and does not say whether that holds after the first naming in a reply.
-4. UI-63 names a proposal "by its name" in the agent's reply, with an EX
+4. (ruled: yes; `?ui-63`, nothing else changed) UI-63 names a proposal "by its name" in the agent's reply, with an EX
    identifier in its example. Should it say identifier and title and cite the
    new record, at a change of its own, with a TRF identifier in its example?
-5. SG-20's recommended sample shows a proposal's name under a rule for record
+5. (ruled: no change) SG-20's recommended sample shows a proposal's name under a rule for record
    names. Leave it (the sample is a whole reply line), or take TRF-7 out of it
    at its next change, now that the new record shows that line?
-6. IO-136 and BR-123 say "the proposal's name" for a review file; not a
+6. (ruled: no) IO-136 and BR-123 say "the proposal's name" for a review file; not a
    reply. Should they cite the new record?
-7. Should SG-24 cite the new record, as it cites SG-17, SG-22 and SG-23? The
+7. (ruled: no) Should SG-24 cite the new record, as it cites SG-17, SG-22 and SG-23? The
    draft has the new record cite SG-24 instead, since a proposal is no
    record; a successor of SG-24 would move UI-70's edge.
 
 ## Other faults found, listed, not fixed
 
-- UI-63's example uses EX-6 for a proposal, where proposals take TRF (ADR-186,
-  IO-134); EX-6 is also "Define a due date" there and a term in SG-11
-  (rework.org logs the clash).
+- (fixed by `?ui-63`, as ruled) UI-63's example used EX-6 for a proposal,
+  where proposals take TRF (ADR-186, IO-134).
 - UC-124 step 1 says the agent lists the open proposals "as UI-75 gives",
   where UI-75 is recs-db's reply; UC-134 step 4 says the agent gives the record
   keeper recs-db's reply, which reads better.
