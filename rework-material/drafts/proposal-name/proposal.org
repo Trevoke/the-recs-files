@@ -1,0 +1,92 @@
+#+TITLE: A proposal named in a reply is named by its identifier and title, as a style guide record of its own gives, which The reply that lists the open proposals and The reply recs-db gives when a proposal is revised cite in place of a record name of the proposal
+#+SOURCE_RECORD: ?proposal-named
+
+* ?proposal-named A proposal named in a reply
+:PROPERTIES:
+:KIND: SG
+:CITES: SG-15; SG-20; SG-24
+:USES: UL-73; UL-79; UL-99; UL-110; UL-119; UL-127; UL-128; UL-129
+:END:
+Wherever the [[UL-110][agent]] names a [[UL-73][proposal]] in a reply to the [[UL-119][record keeper]], and wherever recs-db names one in a reply it gives, name it by its [[UL-127][identifier]] and its title, together, so that the name takes the record keeper to the proposal, as recs-db opens a proposal by its identifier, and as [[SG-24]] gives for a [[UL-99][record]]; never by its identifier alone, by its title alone, or by the [[UL-128][record name]] of its [[UL-79][source record]]. In the agent's reply, write the two in the shape [[SG-15]] gives a [[UL-129][citation]], in backticks, with the proposal's identifier in place of a record's; in a reply recs-db gives, write them in plain text, as [[SG-20]] gives a record name.
+
+Recommended:
+
+    `TRF-7: Define a loan` is open; it proposes `EX-36: Loan` (Lending).
+    TRF-7: Define a loan, for EX-36: Loan (proposes 1, retires 0)
+
+Not recommended:
+
+    `TRF-7` is open; it proposes `EX-36: Loan` (Lending), with no title
+    `Define a loan` is open; it proposes `EX-36: Loan` (Lending), with no identifier to open the proposal by
+    `EX-36: Loan` (Lending) is open, for the proposal, by the record name of its source record
+    `TRF-7: Define a loan`, for EX-36: Loan (proposes 1, retires 0), in a reply recs-db gives, in backticks
+
+* ?ui-73 The reply recs-db gives when a proposal is revised
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-73
+:CITES: IO-125; SG-20; ?proposal-named
+:USES: UL-71; UL-73; UL-98; UL-99; UL-126; UL-127; UL-128
+:END:
+The reply recs-db gives to a revision the service has made names the [[UL-73][proposal]] by its [[UL-127][identifier]] and title, and the [[UL-71][version]] the revision was made at. Say '[identifier and title of the proposal] revised at [version]'.
+
+1. Where the revision [[UL-98][abandoned]] [[UL-99][records]], it then gives the record name of each record it abandoned, one to a line, under 'Abandoned:'. Say 'Abandoned:' and, for each, '  [record name of the record]'.
+2. Where recs-db cannot then write into the revision file the [[UL-126][identifier]] drawn for each record the revision adds, it adds a line that names the proposal and the file it left as it was. Say '[identifier and title of the proposal] was revised, and [path of the file] was left as it was'.
+
+The reply's exit status and stream are as [[IO-125]] gives.
+
+Each [[UL-128][record name]] in it is written as [[SG-20]] gives, and the proposal's identifier and title as [[?proposal-named]] gives.
+
+Example:
+
+    TRF-7: Define a loan revised at 2026-12-06T09:58:01.204117350Z
+
+Example, where the revision abandoned records:
+
+    TRF-7: Define a loan revised at 2026-12-06T09:58:01.204117350Z
+    Abandoned:
+      EX-36: Loan
+
+Example, where recs-db cannot write into the revision file the identifier drawn for a record it adds:
+
+    TRF-7: Define a loan revised at 2026-12-06T09:58:01.204117350Z
+    TRF-7: Define a loan was revised, and proposals/loan-2.org was left as it was
+
+* ?ui-75 The reply that lists the open proposals
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-75
+:CITES: IO-125; SG-20; ?proposal-named
+:USES: UL-73; UL-79; UL-99; UL-127; UL-128; UL-130; UL-135
+:END:
+The reply recs-db gives when asked for the open [[UL-73][proposals]] lists them, one to a line, in the order of their [[UL-127][identifiers]]: the proposal's [[UL-127][identifier]] and title, the [[UL-128][record name]] of its [[UL-79][source record]], and how many [[UL-99][records]] it [[UL-130][proposes]] and [[UL-135][retires]]. Say '[identifier and title of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'.
+
+1. Where no proposal is open, say 'No open proposals.'
+
+The reply's exit status and stream are as [[IO-125]] gives.
+
+Each [[UL-128][record name]] in it is written as [[SG-20]] gives, and each proposal's identifier and title as [[?proposal-named]] gives.
+
+Example:
+
+    TRF-7: Define a loan, for EX-36: Loan (proposes 1, retires 0)
+    TRF-9: Stop sending job notifications over pub/sub, for EX-4: Use pub/sub for job notifications (proposes 0, retires 1)
+
+Example, where no proposal is open:
+
+    No open proposals.
+
+* Move BR-142 recs-db writes the identifiers the service drew into the file
+:PROPERTIES:
+:CITES: UI-73 from 5 to ?ui-73
+:END:
+
+* Move UC-124 Find an open proposal
+:PROPERTIES:
+:CITES: UI-75 from 1 to ?ui-75; UI-75 from 1a1 to ?ui-75
+:END:
+
+* Move UC-134 Revise a proposal
+:PROPERTIES:
+:CITES: UI-73 from 4 to ?ui-73
+:END:
