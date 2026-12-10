@@ -24,7 +24,6 @@ A style guide record has no fields and no [[UL-63][sections]]; a sample is no se
 The writer:
 - writes the [[UL-102][title]] as a name for what the rule governs, as "Due date", and not as the rule;
 - says in the first sentence where the rule applies, as "In a message to a borrower,", and states the rule there, in the imperative;
-- gives the rule for one decision likely to change, and leaves each other such decision to a record of its own;
 - where the rule varies what another style guide record gives, or is built from it, cites that record in the rule, where the rule uses it;
 - writes each sample whole, as it stands where the rule applies, indented four spaces: a sample of one line may follow another directly, and a sample of several lines has a blank line before it and after it;
 - gives under "Recommended:" samples that follow the rule, and under "Not recommended:" the wrong forms a writer is likely to give, each ending in a clause, after a comma, that says what makes it wrong, as ", with no bounded context";

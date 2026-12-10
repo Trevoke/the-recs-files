@@ -33,12 +33,11 @@ the titles ruling (option (b)), TRF-131, TRF-144, TRF-146.
 | No fields and no sections; a sample is no section | `IO-101` ("a record of any other category has no fields and no sections"); plan 4.3 q2, as recommended, so no `IO-101` or `BR-106` successor |
 | Title: a name for what the rule governs, not the rule | titles ruling, option (b); `BR-90` example 2 ("Date"); the term form ruling keeps the title line in the form |
 | Where the rule applies, in the first sentence | ruling (13); TRF-144; `BR-102` (a sentence applies where its record says, in its first sentence or title) |
-| In the imperative | **not ruled**: all eight standing records, and the knowledge base entry (question 4) |
-| One decision likely to change; another goes to a record of its own | rework.org 2026-12-08 (one component, one reason to change) and 2026-12-09 (Parnas) (question 6) |
-| A variation, or one built from another, cites it in the rule | rework.org 2026-11-27 ("No override"), ruling (2), TRF-144 (`SG-10` cites `SG-9`); "in one line" open, plan 4.1 (question 7) |
-| Samples whole, indented; one-line samples may follow each other, a sample of several lines between blank lines | **not ruled**: the layout of all eight standing records (question 5) |
-| "Recommended:" then "Not recommended:", both required | plan 4.1, open, all eight standing records (question 3) |
-| Each sample not recommended ends in a clause on what makes it wrong | plan 4.3 q1 recommendation (question 1) |
+| In the imperative | "On the style guide form draft" (question 4) |
+| A variation, or one built from another, cites it in the rule | rework.org 2026-11-27 ("No override"), ruling (2), TRF-144 (`SG-10` cites `SG-9`); "On the style guide form draft" (question 7) |
+| Samples whole, indented; one-line samples may follow each other, a sample of several lines between blank lines | "On the style guide form draft" (question 5) |
+| "Recommended:" then "Not recommended:", both required | "On the style guide form draft" (question 3) |
+| Each sample not recommended ends in a clause on what makes it wrong | "On the style guide form draft" (question 1) |
 | Samples name only EX records | plan 0.6 |
 | Base rules and elements are one form; no rule on slots | rulings (15), (14): the form says nothing of either |
 | One refused example | ruling (8); "On the bounded context form draft" |
@@ -76,42 +75,30 @@ needed 4, held 4, missing 0, extra 0.
 The change would be applied; nothing was written.
 ```
 
-## Questions for the record keeper
+## Questions, ruled
 
-1. **How a sample not recommended says what makes it wrong.** Drafted as the
-   plan recommends (4.3 q1): a clause after a comma at the end of each
-   sample, as `SG-6` to `SG-11` do; `SG-4` and `SG-5` give one trailing line
-   for all the samples instead, as two research sources do. Not ruled. Also
-   open with it: for a sample of several lines, the draft puts the clause on
-   its last line, which no standing record does yet (`SG-4`'s samples of
-   several lines take the trailing line).
-2. **The title line.** Kept in "The writer:" (a name for what the rule
-   governs, not the rule), by the titles ruling and the term form ruling.
-   `SG-9`'s title is its rule as a sentence (logged in rework.org), out of
-   this form. The form record's own title: "The text of a style guide
-   record" (candidate), or "The title and text of a style guide record", as
-   `IO-102` names the bounded context form whose grammar holds the title.
-3. **Is "Not recommended:" required?** All eight standing records give it,
-   and the plan leaves it open (4.1); `sg-tokens-content.md` makes it
-   "where a wrong form is likely". Drafted as required.
-4. **The imperative.** Every standing record's rule is imperative, as the
-   published entries are; no ruling says so. Strike the words if not agreed.
-5. **The layout of samples** (a sample of one line may follow another
-   directly; a sample of several lines stands between blank lines): drawn
-   from the eight standing records, which tell samples apart no other way;
-   not ruled.
-6. **The border line** ("gives the rule for one decision likely to change,
-   and leaves each other such decision to a record of its own"): ruled as a
-   decision (2026-12-08, 2026-12-09), but whether it belongs in the form, by
-   ruling (7), or in a business rule that may cite the form, is not.
-7. **An element built from another.** Drafted as citing the record in the
-   rule where the rule uses it (as `SG-8`, `SG-10` do), not as a line of its
-   own ("Each citation is written as … gives", as `SG-6`, `SG-11` do); plan
-   4.1 leaves it open.
-8. **Must the name be a term or built from terms?** (plan 4.3 q3) Left out
-   of the form.
-9. **A "when not to use" part** (plan 4.3 q4): none; "Not recommended:"
-   holds it, as the plan recommends; not ruled.
+Ruled (record keeper, 2026-12-10, rework.org "On the style guide form
+draft"), agreeing with the recommendations:
+
+1. **How a sample not recommended says what makes it wrong**: a clause
+   after a comma at its end, on its last line for a sample of several
+   lines. As drafted.
+2. **The title line**: stays in the form (a name for what the rule
+   governs); the form record's title is "The text of a style guide record".
+   As drafted.
+3. **"Not recommended:"**: required. As drafted.
+4. **The imperative**: the rule is stated in the imperative. As drafted.
+5. **The layout of samples**: one-line samples may follow one another; a
+   sample of several lines sits between blank lines. As drafted.
+6. **The border line**: "The rule covers one decision likely to change"
+   leaves the form (ruling (7)); logged as a business rule candidate. The
+   writer line "gives the rule for one decision likely to change, and
+   leaves each other such decision to a record of its own" is removed from
+   `?io-sg`.
+7. **A record built from another**: cites it in the rule where it uses it.
+   As drafted.
+8. **Whether a title must be a term**: stays out of the form. As drafted.
+9. **A "when not to use" part**: none. As drafted.
 
 ## Other faults found (not fixed)
 
