@@ -1,5 +1,6 @@
 #+TITLE: Each data description whose title is over 65 characters takes a successor titled by a shorter sentence describing the same type, and DD-46's says edge where it said link
 #+SOURCE_RECORD: ?dd-46
+#+PROPOSAL: TRF-163
 
 * ?dd-37 A handle is a name for a record a proposal proposes
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: DD-37
 :CITES: ADR-160 §Consequences
 :USES: UL-73; UL-76; UL-99; UL-101
+:IDENTIFIER: DD-47
 :END:
 [[ADR-160 §Consequences]], [[UL-99][record]], [[UL-101][identifier]], [[UL-73][proposal]], [[UL-76][handle]]
 #+begin_src lean
@@ -25,6 +27,7 @@ structure Handle where
 :CITES: ADR-159 §Decision
 :USES: UL-73; UL-75; UL-97; UL-99; UL-101
 :IMPORTS: ?dd-41
+:IDENTIFIER: DD-48
 :END:
 [[ADR-159 §Decision]], [[UL-99][record]], [[UL-97][retire]], [[UL-101][identifier]], [[UL-73][proposal]], [[UL-75][retirement]], [[?dd-41]]
 #+begin_src lean
@@ -45,6 +48,7 @@ structure Retirement where
 :CITES: ADR-160 §Decision
 :USES: UL-99; UL-101; UL-107
 :IMPORTS: DD-44
+:IDENTIFIER: DD-49
 :END:
 [[ADR-160 §Decision]], [[UL-99][record]], [[UL-107][category]], [[UL-101][identifier]], [[DD-44]]
 #+begin_src lean
@@ -65,6 +69,7 @@ structure Identifier where
 :CITES: ADR-134 §Decision
 :USES: UL-50; UL-52; UL-63; UL-73; UL-76; UL-96; UL-99; UL-101; UL-105
 :IMPORTS: ?dd-37; ?dd-41; ?dd-46
+:IDENTIFIER: DD-50
 :END:
 [[ADR-134 §Decision]], [[UL-99][record]], [[UL-50][successor]], [[UL-52][standing record]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-63][sections]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edge]], [[?dd-46]], [[?dd-37]], [[?dd-41]]
 #+begin_src lean
@@ -91,6 +96,7 @@ structure EdgeMove where
 :CITES: ADR-159 §Decision
 :USES: UL-52; UL-73; UL-75; UL-76; UL-79; UL-96; UL-99; UL-101; UL-102; UL-105
 :IMPORTS: ?dd-37; ?dd-39; ?dd-41; ?dd-42; ?dd-45; ?dd-46
+:IDENTIFIER: DD-51
 :END:
 [[ADR-159 §Decision]], [[UL-99][record]], [[UL-52][standing record]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-102][title]], [[UL-73][proposal]], [[UL-75][retirement]], [[UL-76][handle]], [[UL-105][edges]], [[UL-79][source record]], [[?dd-37]], [[?dd-46]], [[?dd-45]], [[?dd-39]], [[?dd-41]], [[?dd-42]]
 #+begin_src lean
@@ -130,6 +136,7 @@ structure Proposal where
 :SUPERSEDES: DD-45
 :USES: UL-15; UL-73; UL-76; UL-92; UL-99; UL-102; UL-105; UL-107
 :IMPORTS: ?dd-37; DD-44; ?dd-46
+:IDENTIFIER: DD-52
 :END:
 [[UL-99][record]], [[UL-107][category]], [[UL-15][term]], [[UL-92][proposed]], [[UL-102][title]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edges]], [[DD-44]], [[?dd-37]], [[?dd-46]]
 #+begin_src lean
@@ -160,6 +167,7 @@ structure ProposedRecord where
 :CITES: ADR-147 §Decision
 :USES: UL-15; UL-63; UL-73; UL-76; UL-92; UL-96; UL-99; UL-101; UL-105; UL-106; UL-117
 :IMPORTS: ?dd-37; ?dd-41
+:IDENTIFIER: DD-53
 :END:
 [[ADR-147 §Decision]], [[UL-99][record]], [[UL-15][term]], [[UL-92][proposed]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-63][sections]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edge]], [[UL-106][cites]], [[?dd-37]], [[?dd-41]], [[UL-117][records store]]
 #+begin_src lean
