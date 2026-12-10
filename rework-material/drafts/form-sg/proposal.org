@@ -1,0 +1,153 @@
+#+TITLE: A style guide record's text says in its first sentence where its rule applies and states the rule, then gives samples under "Recommended:" and "Not recommended:", each one not recommended ending in what makes it wrong, and Draft a record in its category's form gives that form
+#+SOURCE_RECORD: ?io-sg
+
+* ?io-sg The text of a style guide record
+:PROPERTIES:
+:KIND: IO
+:CITES: IO-86; IO-98; IO-101
+:USES: UL-63; UL-99; UL-102; UL-105; UL-106
+:END:
+A style guide [[UL-99][record's]] text says in its first sentence where its rule applies and states the rule, then gives, under "Recommended:", samples that follow the rule and, under "Not recommended:", samples that do not, each ending in what makes it wrong.
+
+Format: ABNF (RFC 5234), for the text of a [[UL-99][record]] whose KIND is SG. VCHAR is as [[IO-86]] gives it. A [[UL-106][citation]] in the text is one of the record's [[UL-105][edges]], written as [[IO-98]] gives it.
+
+    sg-text          = rule *(LF paragraph) LF recommended LF not-recommended
+    rule             = 1*line             ; its first sentence says where the rule applies
+    paragraph        = 1*line             ; its first line opening with neither "Recommended:" nor "Not recommended:"
+    recommended      = "Recommended:" LF LF samples
+    not-recommended  = "Not recommended:" LF LF samples
+    samples          = 1*(4SP line / LF)  ; up to the next line that is neither blank nor indented
+    line             = 1*(VCHAR / SP) LF
+
+A style guide record has no fields and no [[UL-63][sections]]; a sample is no section.
+
+The writer:
+- writes the [[UL-102][title]] as a name for what the rule governs, as "Due date", and not as the rule;
+- says in the first sentence where the rule applies, as "In a message to a borrower,", and states the rule there, in the imperative;
+- gives the rule for one decision likely to change, and leaves each other such decision to a record of its own;
+- where the rule varies what another style guide record gives, or is built from it, cites that record in the rule, where the rule uses it;
+- writes each sample whole, as it stands where the rule applies, indented four spaces: a sample of one line may follow another directly, and a sample of several lines has a blank line before it and after it;
+- gives under "Recommended:" samples that follow the rule, and under "Not recommended:" the wrong forms a writer is likely to give, each ending in a clause, after a comma, that says what makes it wrong, as ", with no bounded context";
+- names only made-up records in a sample, by the prefix EX.
+
+Example:
+
+#+begin_example
+    * ?due-date Due date
+    :PROPERTIES:
+    :KIND: SG
+    :USES: EX-3
+    :END:
+    In a message to a borrower, write a [[EX-3][due date]] as the day, the month's name and the year, with no ordinal and no comma.
+
+    Recommended:
+
+        Dune is due back on 4 June 2027.
+
+    Not recommended:
+
+        Dune is due back on 04/06/2027, which reads as 4 June or as 6 April
+        Dune is due back on 4th June 2027, with an ordinal
+        Dune is due back on June 4, 2027, with the month first and a comma
+#+end_example
+
+A style guide record in a file, as [[IO-101]] gives it: its title, Due date, names what the rule governs; its first sentence says where the rule applies, in a message to a borrower, and states the rule. One sample follows the rule and three do not, each of the three ending in what makes it wrong. It uses EX-3, with the words due date.
+
+Example, a variation with samples of several lines:
+
+#+begin_example
+    * ?reminder-date Due date in a reminder
+    :PROPERTIES:
+    :KIND: SG
+    :CITES: EX-20
+    :USES: EX-3
+    :END:
+    In a reminder sent to a borrower, write each [[EX-3][due date]] as [[EX-20]] gives, with its weekday before it.
+
+    Recommended:
+
+        Dear Ola,
+        Dune is due back on Friday 4 June 2027.
+
+    Not recommended:
+
+        Dear Ola,
+        Dune is due back on 4 June 2027, with no weekday
+#+end_example
+
+A record of its own that varies EX-20, the standing record titled Due date, in a narrower place, a reminder, and cites it in its rule where the rule uses what EX-20 gives. Each sample has two lines, so a blank line stands before it and after it; the one not recommended ends its last line in what makes it wrong.
+
+Example, refused:
+
+#+begin_example
+    * ?due-date A due date is written as the day, the month's name and the year
+    :PROPERTIES:
+    :KIND: SG
+    :USES: EX-3
+    :END:
+    Write a [[EX-3][due date]] as the day, the month's name and the year.
+
+    Recommended:
+
+        Dune is due back on 4 June 2027.
+
+    Not recommended:
+
+        Dune is due back on 04/06/2027
+#+end_example
+
+Not in this form: the title states the rule, where it names what the rule governs; the first sentence says nowhere where the rule applies; and the sample not recommended does not say what makes it wrong.
+
+* ?uc-142 Draft a record in its category's form
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-142
+:CALLS: UC-131 from 2a1; UC-131 from 2c1
+:CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; IO-99 from 1; IO-100 from 1; IO-102 from 1; IO-103 from 1; ?io-sg from 1; BR-103 from 2; BR-105 from 2; IO-90 from 2b; BR-82 from 2c
+:USES: UL-49 from 1; UL-74 from 1; UL-99 from 1; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a1; UL-73 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-99 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-74 from 2c1; UL-99 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The system gives the [[UL-74][agent]] the template and the examples for the [[UL-99][record's]] [[UL-49][category]], whose form [[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]], [[IO-100]], [[IO-102]], [[IO-103]] or [[?io-sg]] gives.
+2. The [[UL-74][agent]] drafts the [[UL-99][record]] in its [[UL-49][category's]] form from them.
+
+** Extensions
+2a. The [[UL-99][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
+    2a1. The [[UL-74][agent]] [[UC-131][asks the record keeper]] which word names the [[UL-15][term]].
+    2a2. The [[UL-74][agent]] drafts its ubiquitous language [[UL-99][record]] into the [[UL-73][proposal]]; continue at 2.
+2b. The [[UL-99][record]] is a data description whose Lean, as [[IO-90]] gives it, does not compile:
+    2b1. The [[UL-74][agent]] shows the [[UL-6][record keeper]] each [[UL-99][record]] that does not compile; back to 2.
+2c. The [[UL-99][record]] is a [[UL-15][term]] spelled like another term of its bounded context:
+    2c1. The [[UL-74][agent]] [[UC-131][asks the record keeper]] which word names the [[UL-99][record's]] [[UL-15][term]] in place of that spelling; back to 2.
+
+** Technology and data variations
+var 2. The [[UL-6][record keeper]] drafts the [[UL-99][record]] by hand, from the same template and examples.
+var 2'. The [[UL-99][record]] is a use case, a business rule, a data description with its Lean, an I/O record, a UI record, a style guide record, a ubiquitous language record, a bounded context or an architectural decision, each drafted in its own form.
+var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it on their side, the [[UL-74][agent]] helping.
+
+** Business rules
+- 2: [[BR-103]]; [[BR-105]]
+- 2c: [[BR-82]]
+
+* Move UC-119 Create a proposal
+:PROPERTIES:
+:CALLS: UC-142 from 4 to ?uc-142
+:END:
+
+* Move UC-134 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-142 from 2 to ?uc-142
+:END:
+
+* Move UC-137 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-142 from 3 to ?uc-142; UC-142 from 3a1 to ?uc-142
+:END:
