@@ -1,0 +1,200 @@
+#+TITLE: Each standing style guide record is brought into the form IO-104 gives: its first sentence says where its rule applies, each sample not recommended ends in a clause that says what makes it wrong, and its title names what the rule governs
+#+SOURCE_RECORD: ?sg-4
+
+* ?sg-4 Question card
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-4
+:CITES: ?sg-5
+:USES: UL-6; UL-74; UL-89; UL-90; UL-99
+:END:
+In a reply the [[UL-74][agent]] gives the [[UL-6][record keeper]], present the example the record keeper decides from as one [[UL-89][question card]], which plays out one named case of the rule, in this order:
+- its name: a phrase that starts "The one where" and says what sets its case apart, in words understood without the rest of the card, and never its outcome;
+- a "Rule:" line: the rule the agent takes the case to turn on, or, where no [[UL-99][record]] holds it, that rule in its own words, marked by the [[UL-90][candidate mark]], as [[?sg-5]] gives;
+- "Given", then "And" for each further fact: the state the case starts from, the facts that hold before its When, or the artifact it works on, shown as it stands;
+- "When": the one thing an actor or the system does;
+- "Then", then "And" for each further outcome: the outcome, which nothing else on the card gives.
+
+Give only what the rule turns on, with concrete actors, values and dates. Where the record keeper chooses between options, or no record settles the outcome, put the options in the Given, labelled (a), (b) and on, and play out the Then under each, written "(a) … | (b) …", with the same actors, values and dates, so that only the option and its outcome change; never write the outcome as a bare question mark.
+
+Recommended:
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most three times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+    When Ola renews Dune on 6 March at 10:00
+    Then the library refuses the renewal
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most a set number of times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+      And the options are:
+          (a) the limit is fixed at three renewals
+          (b) the library sets the limit, at five
+    When Ola renews Dune on 6 March at 10:00
+    Then (a) the library refuses the renewal
+       | (b) Dune is due on 20 March
+
+Not recommended:
+
+    The one where Ola's fourth renewal is refused, with its outcome in its name
+    The one where loan 17 is renewed, in words not understood without the rest of the card
+
+    The one where Ola renews Dune a fourth time
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+      And Ola lives in Oslo
+    When Ola renews Dune on 6 March at 10:00
+    Then the library refuses the renewal, with no Rule line and a fact the rule does not turn on
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most three times (candidate).
+    Given Ola's loan of Dune was renewed several times
+    When Ola renews Dune
+    Then the library refuses the renewal, with no concrete values or dates
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most a set number of times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+    When Ola renews Dune on 6 March at 10:00
+    Then ?, with the outcome a bare question mark
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most a set number of times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+      And the options are:
+          (a) the limit is fixed at three renewals
+          (b) the library sets the limit, at five
+    When Ola renews Dune on 6 March at 10:00
+    Then (a) the library refuses the renewal
+       | (b) Kari's loan of Dune is due on 21 March, with the actor and the date changed as well as the option
+
+* ?sg-5 Candidate mark
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-5
+:USES: UL-6; UL-74; UL-90; UL-99; UL-102
+:END:
+In a reply the [[UL-74][agent]] gives the [[UL-6][record keeper]], mark a rule the agent gives in its own words where no [[UL-99][record]] holds it, and a [[UL-102][title]] or a word not yet agreed, by the [[UL-90][candidate mark]], "(candidate)", after it.
+
+Recommended:
+
+    Rule: A loan is renewed at most a set number of times (candidate).
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+
+Not recommended:
+
+    Rule: A loan is renewed at most a set number of times, with no mark on a rule no record holds
+    (candidate) `EX-10: A withdrawn book names why it was withdrawn`, with the mark before the title
+    `EX-10: A withdrawn book names why it was withdrawn` (draft), with another word for the mark
+
+* ?sg-6 Reference to a record
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-6
+:CITES: SG-7; SG-8; ?sg-9
+:USES: UL-6; UL-63; UL-65; UL-73; UL-91; UL-92; UL-99; UL-101; UL-102; UL-106
+:END:
+In a reply to the [[UL-6][record keeper]], cite a [[UL-99][record]] and each of its [[UL-63][sections]] the first time the reply [[UL-65][refers]] to them, and never refer to them again by the [[UL-101][identifier]] alone:
+- the first time the reply refers to a record, other than in the words the record keeper used for it, give its [[UL-106][citation]];
+- the first time it refers to a section of a record, give that section in a citation, and set directly under that line, for each section it refers to, either a list item of its own giving § and the section's key, then what that section says, or a [[UL-91][quote]] of that section, as [[SG-7]] gives;
+- refer again to a record the reply has cited by its citation, its [[UL-102][title]] or a description of it, and to a section it has cited by its citation, its record's title followed by the section, or a description of it; never by the identifier alone;
+- refer to a section of a record a [[UL-73][proposal]] [[UL-92][proposes]] as [[SG-8]] gives.
+
+Each citation is written as [[?sg-9]] gives.
+
+Recommended:
+
+    I'll open `EX-8: Frobnicate the widgets`.
+
+    `EX-8 §2: Frobnicate the widgets` has no test yet.
+    - §2: refuses a reserved widget
+
+    `Frobnicate the widgets §2` is the one refusal the frobnication rule holds.
+
+    `EX-8 §2, §3: Frobnicate the widgets` has no test yet.
+    - §2: refuses a reserved widget
+    - §3: frobnicates a whirled widget
+
+    `EX-8 §2: Frobnicate the widgets` has no test yet.
+    ```
+    A reserved widget is refused.
+    ```
+
+Not recommended:
+
+    `EX-8` gets a successor, as the reply's first reference to the record
+    `EX-8 §2` has no test yet, after the reply cited `EX-8 §2: Frobnicate the widgets`
+
+    `EX-8 §2, §3: Frobnicate the widgets` has no test yet.
+    - refuses a reserved widget and frobnicates a whirled widget, in one list item for two sections, with no § and no key
+
+    `EX-8 §2: Frobnicate the widgets` has no test yet; it refuses a reserved widget, with what the section says in the line and not under it
+
+* ?sg-9 Citation
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-9
+:USES: UL-6; UL-15; UL-63; UL-66; UL-74; UL-99; UL-101; UL-102; UL-106
+:END:
+Wherever the [[UL-74][agent]] [[UL-106][cites]] a [[UL-99][record]] to the [[UL-6][record keeper]], to put its message in context and make it provable, write the citation as the [[UL-99][record's]] [[UL-66][record name]], as the record carries it, with every [[UL-63][section]] of it that a sentence means written after the [[UL-101][identifier]], together, each written out, in the record's order. Set each citation, and each [[UL-102][title]] a record is referred to by, in backticks, and write each citation on one line, with no line break inside it. Give a [[UL-15][term]] with its bounded context after its citation, in parentheses.
+
+Recommended:
+
+    `EX-8 §1, §3: Frobnicate the widgets`
+    `EX-40: Loan` (Lending)
+
+Not recommended:
+
+    `EX-8 §3, §1: Frobnicate the widgets`, with the sections out of the record's order
+    `EX-8 §1: Frobnicate the widgets` and `EX-8 §3: Frobnicate the widgets`, for one sentence
+    `EX-40: Loan`, with no bounded context
+
+* Move SG-8 A proposed record's section
+:PROPERTIES:
+:CITES: SG-9 to ?sg-9
+:END:
+
+* Move SG-10 A record name in a reply recs-db gives
+:PROPERTIES:
+:CITES: SG-9 to ?sg-9
+:END:
+
+* Move SG-11 Where a citation takes the record keeper
+:PROPERTIES:
+:CITES: SG-6 to ?sg-6; SG-9 to ?sg-9
+:END:
+
+* Move UI-61 The end of a reply that refuses a record change
+:PROPERTIES:
+:CITES: SG-9 to ?sg-9
+:END:
+
+* Move UI-62 The reply that tells the record keeper a record no longer stands
+:PROPERTIES:
+:CITES: SG-9 to ?sg-9
+:END:
+
+* Move UI-63 The reply that says a proposal is already accepted or abandoned
+:PROPERTIES:
+:CITES: SG-9 to ?sg-9
+:END:
+
+* Move UI-64 The reply that says why a write rule refused a record change
+:PROPERTIES:
+:CITES: SG-9 to ?sg-9
+:END:
+
+* Move UI-65 The reply that says a proposal lacks a successor or a move
+:PROPERTIES:
+:CITES: SG-9 to ?sg-9
+:END:
+
+* Move UI-66 The reply that shows a proposal
+:PROPERTIES:
+:CITES: SG-5 to ?sg-5; SG-9 to ?sg-9
+:END:
+
+* Move UI-70 The reply that brings the record keeper a question
+:PROPERTIES:
+:CITES: SG-4 to ?sg-4; SG-5 to ?sg-5; SG-6 to ?sg-6; SG-9 to ?sg-9
+:END:
