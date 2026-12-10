@@ -1,11 +1,13 @@
 #+TITLE: The records store is the graph database that holds a project's records, a term of Record management, and each standing record that says records database, or the store for it, says records store
 #+SOURCE_RECORD: ?ul-store
+#+PROPOSAL: TRF-160
 
 * ?ul-store Records store
 :PROPERTIES:
 :KIND: UL
 :BELONGS_TO: BC-5
 :USES: UL-99
+:IDENTIFIER: UL-117
 :END:
 The graph database that holds a project's [[UL-99][records]].
 
@@ -14,6 +16,7 @@ The graph database that holds a project's [[UL-99][records]].
 :KIND: ADR
 :SUPERSEDES: ADR-94
 :USES: UL-63 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-106 from Consequences; UL-50 from Context; UL-63 from Context; UL-96 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-106 from Context; UL-50 from Decision; UL-63 from Decision; UL-96 from Decision; UL-99 from Decision; UL-106 from Decision; UL-105; ?ul-store from Decision; ?ul-store from Consequences
+:IDENTIFIER: ADR-137
 :END:
 ** Context
 [[UL-99][Records]] [[UL-106][cite]] one another, a citation can name the [[UL-63][sections]] of the record it
@@ -65,6 +68,7 @@ to the records goes through one opener.
 :SUPERSEDES: ADR-97
 :CITES: ?adr-94 §Consequences from Context
 :USES: UL-99 from Consequences; UL-6 from Context; UL-99 from Context; UL-103 from Context; UL-110 from Context; ?ul-store from Context; ?ul-store from Decision; ?ul-store from Consequences
+:IDENTIFIER: ADR-138
 :END:
 ** Context
 Relate lets one connection open a store for writing, whether the second opener
@@ -99,6 +103,7 @@ holds the [[?ul-store][records store]].
 :SUPERSEDES: ADR-98
 :CITES: ?adr-94 §Decision from Context
 :USES: UL-99 from Context; UL-100 from Context; UL-106 from Context; ?ul-store from Context
+:IDENTIFIER: ADR-139
 :END:
 ** Context
 The [[UL-99][records]], their [[UL-100][projections]] and the knowledge base have been written in
@@ -137,6 +142,7 @@ written on one line however long it runs.
 :SUPERSEDES: ADR-101
 :CITES: ?adr-97 §Consequences from Context; ?adr-105 §Consequences from Context
 :USES: UL-71 from Consequences; UL-99 from Consequences; UL-71 from Context; UL-99 from Context; UL-103 from Context; UL-71 from Decision; UL-103 from Decision; ?ul-store from Consequences
+:IDENTIFIER: ADR-140
 :END:
 ** Context
 Each [[UL-103][record change]] needs a [[UL-71][version]] no earlier change has, and the versions
@@ -175,6 +181,7 @@ made as the host's clock is to the time, which we accept.
 :SUPERSEDES: ADR-102
 :CITES: ?adr-94 §Decision from Context; ?adr-97 §Decision, §Consequences from Context
 :USES: UL-52 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-6 from Context; UL-92 from Context; UL-99 from Context; UL-103 from Context; UL-110 from Context; UL-99 from Decision; UL-103 from Decision; ?ul-store from Context; ?ul-store from Consequences
+:IDENTIFIER: ADR-141
 :END:
 ** Context
 The [[UL-6][record keeper]] may be a team: teammates and their [[UL-110][agents]] read the one graph
@@ -216,6 +223,7 @@ adopts the system runs the service.
 :SUPERSEDES: ADR-105
 :CITES: ?adr-94 §Consequences from Context; ?adr-102 §Decision from Context; ?adr-113 §Consequences from Context; ADR-118 §Decision from Context
 :USES: UL-71 from Consequences; UL-73 from Consequences; UL-95 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-50 from Context; UL-68 from Context; UL-99 from Context; UL-103 from Context; UL-71 from Decision; UL-99 from Decision; UL-103 from Decision; ?ul-store from Context
+:IDENTIFIER: ADR-142
 :END:
 ** Context
 Each [[UL-103][record change]] was once written as one commit that held nothing else, so
@@ -258,6 +266,7 @@ reasons for [[UL-97][retiring]] are what the records say of why.
 :SUPERSEDES: ADR-107
 :CITES: ADR-118 §Consequences from Consequences
 :USES: UL-52 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-93 from Consequences; UL-94 from Consequences; UL-95 from Consequences; UL-96 from Consequences; UL-97 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-6 from Context; UL-71 from Context; UL-73 from Context; UL-92 from Context; UL-93 from Context; UL-97 from Context; UL-103 from Context; UL-71 from Decision; UL-73 from Decision; UL-92 from Decision; UL-93 from Decision; UL-97 from Decision; UL-98 from Decision; UL-99 from Decision; UL-75; UL-105; ?ul-store from Context
+:IDENTIFIER: ADR-143
 :END:
 ** Context
 A [[UL-73][proposal]] is one or more [[UL-103][record changes]] submitted together for the record
@@ -311,6 +320,7 @@ which we accept.
 :SUPERSEDES: ADR-108
 :CITES: ?adr-102 §Decision from Context; ?adr-107 §Decision from Context
 :USES: UL-50 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-6 from Context; UL-73 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-107 from Context; UL-73 from Decision; UL-99 from Decision; UL-101 from Decision; UL-107 from Decision; UL-76; UL-105; ?ul-store from Consequences
+:IDENTIFIER: ADR-144
 :END:
 ** Context
 The [[UL-101][identifier]] of the [[UL-99][record]] this one replaces, a [[UL-107][category's]] prefix, the
@@ -353,6 +363,7 @@ sequential numbering, and his rule that an identity is never reused.
 :SUPERSEDES: ADR-112
 :CITES: ADR-104 §Decision
 :USES: UL-50 from Consequences; UL-106 from Consequences; UL-106 from Context; UL-73; UL-99; UL-103; UL-105; ?ul-store from Context
+:IDENTIFIER: ADR-145
 :END:
 ** Context
 The service runs on every [[UL-103][record change]] the write rule that no chain of
@@ -385,6 +396,7 @@ check.
 :SUPERSEDES: ADR-113
 :CITES: ?adr-94 §Decision, §Consequences from Context
 :USES: UL-50 from Consequences; UL-68 from Consequences; UL-93 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-101 from Consequences; UL-103 from Consequences; UL-105 from Consequences; UL-106 from Consequences; UL-6 from Context; UL-50 from Context; UL-92 from Context; UL-93 from Context; UL-96 from Context; UL-99 from Context; UL-102 from Context; UL-106 from Context; UL-93 from Decision; UL-96 from Decision; UL-99 from Decision; UL-102 from Decision; ?ul-store from Context
+:IDENTIFIER: ADR-146
 :END:
 ** Context
 An [[UL-93][accepted]] [[UL-99][record's]] text is what the [[UL-6][record keeper]] agreed to, and records,
@@ -423,6 +435,7 @@ record, so one [[UL-103][record change]] can [[UL-96][supersede]] many records.
 :SUPERSEDES: ADR-115
 :CITES: ADR-114 §Decision from Consequences; ?adr-94 §Decision from Context; ?adr-113 §Decision from Context
 :USES: UL-15 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-102 from Consequences; UL-106 from Consequences; UL-109 from Consequences; UL-15 from Context; UL-50 from Context; UL-93 from Context; UL-96 from Context; UL-99 from Context; UL-100 from Context; UL-101 from Context; UL-107 from Context; UL-15 from Decision; UL-99 from Decision; UL-100 from Decision; UL-107 from Decision; UL-105; ?ul-store from Context
+:IDENTIFIER: ADR-147
 :END:
 ** Context
 The ubiquitous language was once kept as one file of [[UL-15][terms]] without
@@ -457,6 +470,7 @@ have no edge, and the [[UL-100][projection]] cannot group them until they are li
 :SUPERSEDES: ADR-124
 :CITES: ?adr-101 §Decision from Consequences; ?adr-113 §Decision from Consequences; ADR-118 §Consequences from Consequences; ?adr-101 §Decision from Context; ?adr-107 §Decision from Context; ?adr-108 §Decision from Context; ?adr-113 §Decision from Context; ADR-114 §Decision from Decision; ?adr-115 §Decision, §Consequences from Decision
 :USES: UL-6 from Consequences; UL-15 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-93 from Consequences; UL-96 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-106 from Consequences; UL-107 from Consequences; UL-109 from Consequences; UL-15 from Context; UL-50 from Context; UL-63 from Context; UL-71 from Context; UL-73 from Context; UL-92 from Context; UL-93 from Context; UL-96 from Context; UL-97 from Context; UL-100 from Context; UL-101 from Context; UL-106 from Context; UL-107 from Context; UL-109 from Context; UL-6 from Decision; UL-15 from Decision; UL-52 from Decision; UL-68 from Decision; UL-71 from Decision; UL-73 from Decision; UL-97 from Decision; UL-98 from Decision; UL-99 from Decision; UL-100 from Decision; UL-101 from Decision; UL-103 from Decision; UL-106 from Decision; UL-107 from Decision; UL-109 from Decision; UL-110 from Decision; UL-105; ?ul-store from Context
+:IDENTIFIER: ADR-148
 :END:
 ** Context
 Measured on 2026-12-01, the [[?ul-store][records store]] held 121 records, each
@@ -531,6 +545,7 @@ direction.
 :SUPERSEDES: BR-108
 :CITES: BR-94; DD-37; ?dd-38; DD-39; DD-41; DD-42; DD-43; DD-45; IO-100; IO-105; IO-106; IO-107; IO-108; IO-109; ?io-110; IO-111; ?io-112; IO-114; IO-115; IO-116; IO-117; IO-118
 :USES: UL-15; UL-73; UL-75; UL-76; UL-99; UL-102; UL-104; ?ul-store
+:IDENTIFIER: BR-110
 :END:
 Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[?io-112]], [[IO-107]], [[IO-114]], [[IO-115]], [[IO-118]], [[IO-100]], [[IO-105]], [[IO-109]], [[?io-110]], [[IO-117]], [[IO-111]] and [[IO-106]] give it, case and order read as [[BR-94]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line by the file's path, a colon and the line's number, counted from 1. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[IO-116]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-43]], [[DD-45]], [[DD-39]], [[?dd-38]], [[DD-37]], [[DD-41]] and [[DD-42]]; where one is not, the service refuses the whole object and writes nothing, answering as [[IO-108]] gives.
 
@@ -586,6 +601,7 @@ Then the service refuses the whole object and writes nothing, naming the invaria
 :CITES: ?adr-115 §Decision
 :USES: UL-15; UL-63; UL-73; UL-76; UL-92; UL-96; UL-99; UL-101; UL-105; UL-106; ?ul-store
 :IMPORTS: DD-37; DD-41
+:IDENTIFIER: DD-46
 :END:
 [[?adr-115 §Decision]], [[UL-99][record]], [[UL-15][term]], [[UL-92][proposed]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-63][sections]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edge]], [[UL-106][cites]], [[DD-37]], [[DD-41]], [[?ul-store][records store]]
 #+begin_src lean
@@ -625,6 +641,7 @@ def Edge.isBelongsTo : Edge → Bool
 :SUPERSEDES: IO-110
 :CITES: ?adr-108 §Decision, §Consequences; IO-106; ?io-112
 :USES: UL-15; UL-50; UL-52; UL-63; UL-73; UL-75; UL-76; UL-79; UL-92; UL-93; UL-96; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106; ?ul-store
+:IDENTIFIER: IO-119
 :END:
 A proposal file holds the [[UL-73][proposal's]] [[UL-102][title]], its [[UL-79][source record]], each [[UL-99][record]] it [[UL-92][proposes]] under a [[UL-76][handle]], each [[UL-75][retirement]] with its reason, and each [[UL-105][edge]] it moves.
 
@@ -731,6 +748,7 @@ No record of the file is headed ?renewal, and the file retires no record; recs-d
 :KIND: IO
 :SUPERSEDES: IO-112
 :USES: UL-76; UL-92; UL-99; UL-101; UL-105; UL-107; ?ul-store
+:IDENTIFIER: IO-120
 :END:
 A [[UL-99][record]] is named in a file by its [[UL-76][handle]] or its [[UL-101][identifier]].
 
@@ -767,6 +785,7 @@ A handle is of lowercase letters, digits and hyphens, so the name is out of the 
 :SUPERSEDES: IO-113
 :CITES: IO-106; ?io-112; IO-117
 :USES: UL-6; UL-52; UL-63; UL-73; UL-75; UL-92; UL-94; UL-95; UL-97; UL-98; UL-99; UL-101; UL-102; UL-105; UL-106; UL-109; ?ul-store
+:IDENTIFIER: IO-121
 :END:
 A review file holds the [[UL-73][proposal's]] name and status, each [[UL-99][record's]] text, each [[UL-75][retirement's]] reason and each [[UL-105][edge]] it moves.
 
