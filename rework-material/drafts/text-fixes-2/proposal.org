@@ -1,6 +1,98 @@
 #+TITLE: Standing records with the Quote example, a pronoun of Ola or Mara, or a crossed status term take successors that fix it and change no decision
 #+SOURCE_RECORD: ?adr-164
 
+* ?adr-137 Store the graph of the records in a Relate database
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-137
+:USES: UL-63 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-106 from Consequences; UL-117 from Consequences; UL-50 from Context; UL-63 from Context; UL-96 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-106 from Context; UL-50 from Decision; UL-63 from Decision; UL-96 from Decision; UL-99 from Decision; UL-106 from Decision; UL-117 from Decision; UL-105
+:END:
+** Context
+[[UL-99][Records]] [[UL-106][cite]] one another, a citation can name the [[UL-63][sections]] of the record it
+cites, such as a step, an extension or a requirement, and a [[UL-50][successor]]
+[[UL-96][supersedes]] one or more records. The records and their citations form a graph.
+What cites a record, or a section of it, and what cites that in turn, is asked
+of the graph to find what a [[UL-103][record change]] affects and what several questions
+lead back to.
+
+The system has kept this graph in plain text: each record an org file,
+its status and the records it supersedes in a property drawer, each citation
+an org link in its text. Plain text opens in any editor and diffs in git. What
+cites a record is found there by searching the text for its [[UL-101][identifier]], one
+search for each hop. Org reads a heading, a property and a link whole on one
+line, so a record whose heading or property wraps loses its status.
+
+A Relate store re-parsed from those files, as this project's recs-db builds
+with its =sync= command, answers a query that follows citations, over a second
+copy of every record that is out of step with the files from a file's change
+until the next re-parse.
+
+A Relate database that holds the records themselves answers what cites a
+record, to as many hops as a query names, in one Cypher query, and holds each
+record once; no editor or diff shows what it holds. The Stone prototype's
+whole corpus, 883 nodes and 1,855 [[UL-105][edges]], was a 1.4 MB Relate file, and a
+two-hop query from one record ran in 7 ms.
+** Decision
+We will store the graph of the [[UL-99][records]] in a Relate database, the [[UL-117][records store]]: each record a node with its fields as properties, each [[UL-63][section]] a
+node of its own, held by its record, each [[UL-106][citation]] an edge that names the
+sections it cites, and an edge from each [[UL-50][successor]] to each record it
+[[UL-96][supersedes]].
+** Consequences
+What [[UL-106][cites]] a [[UL-99][record]], or a [[UL-63][section]] of it, is found by following edges, to as
+many hops as a query asks. Each record is held once, in the [[UL-117][records store]].
+A record's status and the records it [[UL-96][supersedes]] are a property and edges,
+which no line break in its text can lose.
+
+A record is read and written through a client of the [[UL-117][records store]]; no
+editor, diff or git history shows it, a cost we accept. Relate keeps no
+history of a store, so the history of the records is kept in the graph or not
+at all. Every project that adopts the system keeps its records in a Relate
+database, and takes Relate as a dependency. Relate lets one connection open a
+store for writing and refuses a second with =storage locked=, so every write
+to the records goes through one opener.
+
+* ?adr-158 Write each record change under a version of its own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-158
+:CITES: ?adr-137 §Consequences from Context; ADR-141 §Decision from Context; ADR-146 §Consequences from Context; ADR-153 §Decision from Context
+:USES: UL-71 from Consequences; UL-73 from Consequences; UL-95 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-50 from Context; UL-68 from Context; UL-99 from Context; UL-103 from Context; UL-117 from Context; UL-71 from Decision; UL-99 from Decision; UL-103 from Decision
+:END:
+** Context
+Each [[UL-103][record change]] was once written as one commit that held nothing else, so
+every change to the truth had a single point in time, found in the history
+by its commit. The [[UL-99][records]] are now in the [[UL-117][records store]], which no git
+history shows, as [[?adr-137 §Consequences]] gives, and the service applies each record change, however many
+records it writes, as one transaction, as [[ADR-141 §Decision]] gives. A record change writes one or more
+records and the status changes it makes, often with [[UL-50][successors]] to the
+records that hold the sentences it [[UL-68][invalidates]], as [[ADR-146 §Consequences]] gives. Each record carries the time
+it was written, and each status change the time it was made, as [[ADR-153 §Decision]] gives. Relate pins one
+instant for each statement, so two statements of one transaction read two
+instants.
+
+Each record and status change could carry the instant its own statement
+read, so that one change carries several times and nothing groups them; a
+change node could be written with each change, numbered and naming all it
+wrote; or every record and status change of one change could carry one time,
+the same for all of them.
+** Decision
+We will write each [[UL-103][record change]] under one [[UL-71][version]] of its own, carried as the
+time of every [[UL-99][record]] it writes and of every status change it makes.
+** Consequences
+No two [[UL-103][record changes]] share a [[UL-71][version]], and the versions order the changes, so
+each change needs a version no earlier change has. A change is everything
+recorded at its version, and is found by it; the [[UL-99][records]] before it are those
+recorded before its version, and after it, those recorded at it or before. The
+version of the latest change is the version of the records, and the point of
+the records a read names is a version. No change node is kept, so a change
+carries nothing of its own beyond its version, and who sent it is recorded
+nowhere, which we accept.
+
+Records and [[UL-73][proposals]] are numbered beside the versions, each from a sequence
+of its own. People name a change by the proposal it made, revised, agreed to
+or [[UL-95][abandoned]], as they name a pull request, and a proposal's title and its
+reasons for [[UL-97][retiring]] are what the records say of why.
+
 * ?adr-164 Hold each proposal as a node, agreed to or abandoned whole
 :PROPERTIES:
 :KIND: ADR
@@ -898,7 +990,7 @@ Example, where the revision abandoned records:
 Example, where recs-db cannot write into the revision file the identifier drawn for a record it adds:
 
     TRF-7: Define a loan revised at 2026-12-06T09:58:01.204117350Z
-    TRF-7: Define a loan was revised, and proposals/loan.org was left as it was
+    TRF-7: Define a loan was revised, and proposals/loan-2.org was left as it was
 
 * ?ui-69 The reply that lists a projection's records
 :PROPERTIES:
@@ -937,14 +1029,54 @@ Example, where the proposed records are asked for and no record of the category 
 :CITES: ADR-164 §Decision from Context to ?adr-164 §Decision
 :END:
 
+* Move ADR-138 Run relate serve as the one writer of the records store
+:PROPERTIES:
+:CITES: ADR-137 §Consequences from Context to ?adr-137 §Consequences
+:END:
+
+* Move ADR-139 Write the knowledge base in org
+:PROPERTIES:
+:CITES: ADR-137 §Decision from Context to ?adr-137 §Decision
+:END:
+
+* Move ADR-141 Manage concurrent access to the records through a service we ship
+:PROPERTIES:
+:CITES: ADR-137 §Decision from Context to ?adr-137 §Decision
+:END:
+
+* Move ADR-146 Every change to what an accepted record says supersedes it
+:PROPERTIES:
+:CITES: ADR-137 §Decision, §Consequences from Context to ?adr-137 §Decision, §Consequences
+:END:
+
 * Move ADR-148 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
 :PROPERTIES:
 :CITES: ADR-164 §Decision from Context to ?adr-164 §Decision
 :END:
 
+* Move ADR-153 Keep the history of the records as times and status-change nodes
+:PROPERTIES:
+:CITES: ADR-137 §Consequences from Context to ?adr-137 §Consequences
+:END:
+
+* Move ADR-155 Make each change in one record, and follow edges to what it affects
+:PROPERTIES:
+:CITES: ADR-137 §Context from Context to ?adr-137 §Context
+:END:
+
+* Move ADR-157 Take each record change's version from Relate's clock
+:PROPERTIES:
+:CITES: ADR-158 §Consequences from Context to ?adr-158 §Consequences
+:END:
+
 * Move ADR-160 Number each category of record, and proposals, in its own sequence
 :PROPERTIES:
 :CITES: ADR-164 §Decision from Context to ?adr-164 §Decision
+:END:
+
+* Move ADR-162 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:CITES: ADR-137 §Decision from Context to ?adr-137 §Decision
 :END:
 
 * Move BR-119 A proposal moves each standing record's edge to what it supersedes
@@ -1064,7 +1196,7 @@ Example, where the proposed records are asked for and no record of the category 
 
 * Move UC-146 Agree to a proposal
 :PROPERTIES:
-:CITES: BR-71 from 5a1 to ?br-71; BR-74 from 5a1 to ?br-74; BR-82 from 5b1 to ?br-82; BR-112 from 5c1 to ?br-112
+:CITES: ADR-158 §Decision from 5 to ?adr-158 §Decision; BR-71 from 5a1 to ?br-71; BR-74 from 5a1 to ?br-74; BR-82 from 5b1 to ?br-82; BR-112 from 5c1 to ?br-112
 :END:
 
 * Move UC-147 Answer a question the agent raises

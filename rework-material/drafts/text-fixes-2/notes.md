@@ -1,9 +1,10 @@
 # Notes: small text faults of standing records, second
 
-One proposal, `proposal.org`, source record `?adr-164`: 21 successors of
+One proposal, `proposal.org`, source record `?adr-164`: 23 successors of
 standing records, each fixing only a fault logged in `rework.org` ("A second
-text-fixes proposal, after the first"), and the moves of 54 edges of 30
-standing records. Nothing is retired. No term is new.
+text-fixes proposal, after the first"), or one the record keeper ruled on
+this draft ("On the second text-fixes draft"), and the moves of 63 edges of
+38 standing records. Nothing is retired. No term is new.
 
 Direction: the record keeper, 2026-12-10 (`rework.org`, "On the text-fixes
 draft" and the item above): one proposal of successors that fix only these
@@ -46,14 +47,15 @@ every other record named in the item stands.
 | 1 | SG-10 → `?sg-10` | The recommended sample: "TRF-7: Define a loan, for EX-36: Loan". |
 | 1 | SG-11 → `?sg-11` | The third sample not recommended: `` `EX-6 §2: Loan` ``. |
 | 1 | UI-67 → `?ui-67` | The first example: as SG-10's sample. |
-| 1 | UI-68 → `?ui-68` | Every example: "TRF-7: Define a loan", "EX-36: Loan", and `proposals/loan.org` where it said `proposals/quote.org`. |
+| 1 | UI-68 → `?ui-68` | Every example: "TRF-7: Define a loan", "EX-36: Loan"; the revision file is `proposals/loan-2.org` where it said `proposals/quote.org`, as BR-132 example 5 gives (as ruled). |
 | 1 | UI-69 → `?ui-69` | The first example: "EX-40: Quote" reads "EX-40: Due date", so the projection lists Loan, Renewal and Due date. |
 | 2 | BR-68 → `?br-68` | "Ola proposes her own record" reads "Ola proposes Ola's own record", "in her proposal" "in Ola's proposal", "Ola revises her own proposal" "Ola revises Ola's own proposal". |
 | 2 | BR-71 → `?br-71` | "Ola agrees to her proposal" (three times) reads "Ola agrees to Ola's proposal"; "Ola proposes her own successor" "Ola proposes Ola's own successor". |
 | 2 | BR-74 → `?br-74` | "Ola agrees to her proposal" (three times) reads "Ola agrees to Ola's proposal". |
 | 2 | BR-82 → `?br-82` | Example 6: "and then Mara agrees to hers" reads "and then Mara agrees to Mara's proposal", as BR-112 says "Mara agrees to Mara's proposal". |
 | 3 | ADR-107 → ADR-143 → ADR-159 → ADR-164 → `?adr-164` | §Context: "agreeing to it accepts it whole", of the proposal, cites UL-94 (a proposal's Accepted) where it cited UL-93 (a record's); the USES edge from Context moves from UL-93 to UL-94. UL-93 is still cited in §Decision and §Consequences, for records. |
-| 4 | ADR-137, ADR-158 | Left out, as a question (question 1). |
+| 4 | ADR-137 → `?adr-137` | As ruled (question 1, (c)): §Decision "each section a node of its own linked from its record" reads "each section a node of its own, held by its record"; nothing else changes. |
+| 4 | ADR-158 → `?adr-158` | As ruled (question 1, (c)): §Context "a change node could be written with each change, numbered and linked to all it wrote" reads "… numbered and naming all it wrote"; nothing else changes. Its edge to ADR-137 §Consequences names `?adr-137`. |
 
 The scans, over the text and title of every standing record (175):
 
@@ -64,17 +66,16 @@ The scans, over the text and title of every standing record (175):
   its own with "Lead" and "Offer", no Quote in it).
 - he, she, her, his, hers, him: the pronouns above, and ADR-164's "his rule"
   (Nygard's), which is no pronoun of Ola or Mara.
-- "link", "linked", "links": ADR-137 §Decision and ADR-158 §Context (question
-  1); ADR-137 §Context's "an org link" and "a link", ADR-139's and ADR-152's
+- "link", "linked", "links": ADR-137 §Decision and ADR-158 §Context (item 4); ADR-137 §Context's "an org link" and "a link", ADR-139's and ADR-152's
   "link" are org's, not an edge.
 
 ## Moves
 
-54 edges of 30 standing records move to a successor; each successor keeps
+63 edges of 38 standing records move to a successor; each successor keeps
 its record's sections, so each moved edge names the same sections. Computed
 from `cited-by` of each superseded record, leaving out the citers that are
 records of this proposal.
-`check-moves.py`: needed 54, held 54, missing 0, extra 0.
+`check-moves.py`: needed 63, held 63, missing 0, extra 0.
 
 ## Check
 
@@ -83,18 +84,18 @@ records of this proposal.
 
 ## Other faults found, not fixed
 
-- Loan's example identifier differs from record to record: EX-36 in IO-123,
-  IO-108 and this proposal's TRF-7 examples; UL-36 in BR-132 example 1 ("the
-  service makes TRF-7, drawing UL-36 for ?loan"), where IO-123 says EX-36;
-  EX-2 in UI-69, SG-10 and BR-113, where EX-2 is the bounded context Loan
-  belongs to in IO-106, IO-116 and IO-123; EX-40 in SG-15. EX-3 is a term,
-  due date, in IO-104 and a use case in IO-123 and IO-116; EX-6 is "Define a
-  due date" in UI-63 and a term in SG-11.
-- UI-68's example names the revision file `proposals/loan.org` (from
-  `proposals/quote.org`); BR-132 example 5, which gives UI-68's reply, names
-  it `proposals/loan-2.org`, as BR-98 and the other revision files do.
+- Loan's and the other examples' identifiers clash from record to record
+  (EX-36, UL-36, EX-2, EX-40 for Loan; EX-3; EX-6): logged in `rework.org`,
+  for a pass of its own, as ruled; not in this proposal.
 
-## Questions
+## Questions, ruled
+
+Ruled (rework.org, "On the second text-fixes draft", record keeper,
+2026-12-10): 1, (c), ADR-137's section node and ADR-158's change node are
+reworded with no word for the relation, since an edge (UL-105) runs from a
+record or a proposal to a record; 2, Checkout and Issue stand; and UI-68's
+revision file is `proposals/loan-2.org`, as BR-132 gives.
+
 
 1. Item 4, ADR-137 and ADR-158 "linked".
 
