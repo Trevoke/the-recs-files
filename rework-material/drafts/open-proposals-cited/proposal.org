@@ -1,13 +1,42 @@
-#+TITLE: Agree to a proposal and Review a proposal list the open proposals where the record keeper does not name one
-#+SOURCE_RECORD: ?uc-121
+#+TITLE: Finding the open proposal the record keeper means is a use case of its own, which Agree to a proposal, Review a proposal, Revise a proposal and Abandon a proposal call where the record keeper does not name one
+#+SOURCE_RECORD: ?uc-find
+
+* ?uc-find Find an open proposal
+:PROPERTIES:
+:KIND: UC
+:CITES: UI-57 from 1; UI-57 from 1a1
+:USES: UL-73; UL-74 from 1; UL-73 from 1; UL-6 from 2; UL-73 from 1a; UL-74 from 1a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Minimal guarantee
+The standing records and the open proposals are as they were.
+
+** Success guarantee
+The agent knows which open proposal the record keeper means.
+
+** Main success scenario
+1. The [[UL-74][agent]] lists the open [[UL-73][proposals]], as [[UI-57]] gives.
+2. The [[UL-6][record keeper]] names the one they mean.
+
+** Extensions
+1a. No [[UL-73][proposal]] is open:
+    1a1. The [[UL-74][agent]] says so, as [[UI-57]] gives; the use case fails.
 
 * ?uc-121 Agree to a proposal
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-121
-:CALLS: UC-97 from 3a; UC-91 from 3b; UC-94 from 4; UC-118 from 4a1; UC-97 from 4a2; UC-97 from 5b2; UC-97 from 5c3
-:CITES: UI-47 from 2; ADR-105 §Decision from 5; BR-71 from 5a1; BR-74 from 5a1; BR-69 from 5b1; BR-73 from 5b1; BR-76 from 5b1; BR-82 from 5b1; BR-92 from 5b1; UI-52 from 5b1; BR-70 from 5c1; BR-76; UI-57 from 1b1
-:USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-73 from 1a; UL-6 from 2; UL-68 from 2; UL-73 from 2; UL-74 from 2; UL-6 from 3; UL-6 from 3a; UL-73 from 3a; UL-6 from 3b; UL-73 from 3b; UL-6 from 3c; UL-73 from 3c; UL-52 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-6 from 4a1; UL-73 from 4a1; UL-74 from 4a1; UL-94 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-73 from 4a2a; UL-94 from 4a2a; UL-73 from 5; UL-94 from 5; UL-52 from 5a; UL-73 from 5a; UL-97 from 5a; UL-99 from 5a; UL-6 from 5b1; UL-74 from 5b1; UL-6 from 5b2; UL-52 from 5c; UL-73 from 5c; UL-99 from 5c; UL-105 from 5c; UL-6 from 5c2; UL-74 from 5c2; UL-99 from 5c2; UL-105 from 5c2; UL-6 from 5c3; UL-73 from 5c3; UL-52 from 6; UL-73 from 6; UL-74 from 6; UL-96 from 6; UL-97 from 6; UL-99 from 6; UL-105 from 6; UL-52 from 6a; UL-73 from 6a; UL-96 from 6a; UL-97 from 6a; UL-99 from 6a; UL-105 from 6a; UL-6 from 7; UL-74 from 7; UL-52 from i1; UL-73 from i1; UL-52 from i2; UL-99 from i2; UL-99 from i3; UL-6; UL-52; UL-73; UL-92; UL-94; UL-96; UL-97; UL-99; UL-103; UL-105; UL-6 from 1b; UL-73 from 1b; UL-73 from 1b1; UL-74 from 1b1
+:CALLS: ?uc-97 from 3a; ?uc-91 from 3b; UC-94 from 4; UC-118 from 4a1; ?uc-97 from 4a2; ?uc-97 from 5b2; ?uc-97 from 5c3; ?uc-find from 1b1
+:CITES: UI-47 from 2; ADR-105 §Decision from 5; BR-71 from 5a1; BR-74 from 5a1; BR-69 from 5b1; BR-73 from 5b1; BR-76 from 5b1; BR-82 from 5b1; BR-92 from 5b1; UI-52 from 5b1; BR-70 from 5c1; BR-76
+:USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-73 from 1a; UL-6 from 2; UL-68 from 2; UL-73 from 2; UL-74 from 2; UL-6 from 3; UL-6 from 3a; UL-73 from 3a; UL-6 from 3b; UL-73 from 3b; UL-6 from 3c; UL-73 from 3c; UL-52 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-6 from 4a1; UL-73 from 4a1; UL-74 from 4a1; UL-94 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-73 from 4a2a; UL-94 from 4a2a; UL-73 from 5; UL-94 from 5; UL-52 from 5a; UL-73 from 5a; UL-97 from 5a; UL-99 from 5a; UL-6 from 5b1; UL-74 from 5b1; UL-6 from 5b2; UL-52 from 5c; UL-73 from 5c; UL-99 from 5c; UL-105 from 5c; UL-6 from 5c2; UL-74 from 5c2; UL-99 from 5c2; UL-105 from 5c2; UL-6 from 5c3; UL-73 from 5c3; UL-52 from 6; UL-73 from 6; UL-74 from 6; UL-96 from 6; UL-97 from 6; UL-99 from 6; UL-105 from 6; UL-52 from 6a; UL-73 from 6a; UL-96 from 6a; UL-97 from 6a; UL-99 from 6a; UL-105 from 6a; UL-6 from 7; UL-74 from 7; UL-52 from i1; UL-73 from i1; UL-52 from i2; UL-99 from i2; UL-99 from i3; UL-6; UL-52; UL-73; UL-92; UL-94; UL-96; UL-97; UL-99; UL-103; UL-105; UL-6 from 1b; UL-73 from 1b; UL-6 from 1b1
 :END:
 ** Primary actor
 Record keeper
@@ -44,23 +73,23 @@ The proposal is Accepted: every record it proposes stands, every record it super
 ** Extensions
 1a. A review has just shown the [[UL-73][proposal]]: continue at 3.
 1b. The [[UL-6][record keeper]] does not name the [[UL-73][proposal]]:
-    1b1. The [[UL-74][agent]] lists the open [[UL-73][proposals]], as [[UI-57]] gives; back to 1.
-3a. The [[UL-6][record keeper]] [[UC-97][revises the proposal]]; back to 2.
-3b. The [[UL-6][record keeper]] [[UC-91][abandons the proposal]]; the use case fails.
+    1b1. The [[UL-6][record keeper]] [[?uc-find][finds an open proposal]]; continue at 2.
+3a. The [[UL-6][record keeper]] [[?uc-97][revises the proposal]]; back to 2.
+3b. The [[UL-6][record keeper]] [[?uc-91][abandons the proposal]]; the use case fails.
 3c. The [[UL-6][record keeper]] defers: the use case fails; the [[UL-73][proposal]] stays open.
 4a. The [[UL-73][proposal]] does not hold against the [[UL-52][standing records]]:
     4a1. The [[UL-74][agent]] [[UC-118][asks the record keeper]] whether to revise the [[UL-73][proposal]] or [[UL-94][accept]] it as it stands, with what it found.
-    4a2. The [[UL-6][record keeper]] [[UC-97][revises the proposal]]; back to 2.
+    4a2. The [[UL-6][record keeper]] [[?uc-97][revises the proposal]]; back to 2.
     4a2a. The [[UL-6][record keeper]] agrees to [[UL-94][accept]] the [[UL-73][proposal]]; continue at 5.
 5a. A [[UL-99][record]] the [[UL-73][proposal]] supersedes or [[UL-97][retires]] no longer [[UL-52][stands]]:
     5a1. The system refuses the acceptance; back to 4.
 5b. A write rule refuses the acceptance:
     5b1. The [[UL-74][agent]] tells the [[UL-6][record keeper]] each rule that refused it and what it found, as [[UI-52]] gives.
-    5b2. The [[UL-6][record keeper]] [[UC-97][revises the proposal]]; back to 2.
+    5b2. The [[UL-6][record keeper]] [[?uc-97][revises the proposal]]; back to 2.
 5c. A [[UL-99][record]] of the [[UL-73][proposal]] has an [[UL-105][edge]] to a record that no longer [[UL-52][stands]] and that it does not supersede:
     5c1. The system refuses the acceptance.
     5c2. The [[UL-74][agent]] tells the [[UL-6][record keeper]] each [[UL-105][edge]] that refused it and what the [[UL-99][records]] now say of the record it names.
-    5c3. The [[UL-6][record keeper]] [[UC-97][revises the proposal]]; back to 2.
+    5c3. The [[UL-6][record keeper]] [[?uc-97][revises the proposal]]; back to 2.
 6a. No [[UL-52][standing record]] and no open [[UL-73][proposal]] has, or holds a [[UL-99][record]] that has, an [[UL-105][edge]] to a record the proposal [[UL-96][superseded]] or [[UL-97][retired]]: the use case succeeds.
 
 ** Business rules
@@ -72,9 +101,9 @@ The proposal is Accepted: every record it proposes stands, every record it super
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-92
-:CALLS: UC-94 from 2; UC-105 from 3a1; ?uc-121 from 4; UC-97 from 4a; UC-91 from 4b
-:CITES: IO-93 from 3; UI-47 from 3; UI-57 from 1a1
-:USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-52 from 2; UL-74 from 2; UL-6 from 2a; UL-52 from 2a; UL-73 from 2a; UL-74 from 2a; UL-6 from 3; UL-68 from 3; UL-73 from 3; UL-74 from 3; UL-6 from 3a; UL-99 from 3a; UL-73 from 3a1; UL-74 from 3a1; UL-6 from 3a2; UL-74 from 3a2; UL-6 from 4; UL-73 from 4; UL-6 from 4a; UL-73 from 4a; UL-6 from 4b; UL-73 from 4b; UL-6 from 4c; UL-73 from 4c; UL-52 from 4d; UL-73 from 4d; UL-52 from i1; UL-73 from i1; UL-99 from i1; UL-73 from i2; UL-6; UL-52; UL-68; UL-73; UL-99; UL-6 from 1a; UL-73 from 1a; UL-73 from 1a1; UL-74 from 1a1
+:CALLS: UC-94 from 2; UC-105 from 3a1; ?uc-121 from 4; ?uc-97 from 4a; ?uc-91 from 4b; ?uc-find from 1a1
+:CITES: IO-93 from 3; UI-47 from 3
+:USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-52 from 2; UL-74 from 2; UL-6 from 2a; UL-52 from 2a; UL-73 from 2a; UL-74 from 2a; UL-6 from 3; UL-68 from 3; UL-73 from 3; UL-74 from 3; UL-6 from 3a; UL-99 from 3a; UL-73 from 3a1; UL-74 from 3a1; UL-6 from 3a2; UL-74 from 3a2; UL-6 from 4; UL-73 from 4; UL-6 from 4a; UL-73 from 4a; UL-6 from 4b; UL-73 from 4b; UL-6 from 4c; UL-73 from 4c; UL-52 from 4d; UL-73 from 4d; UL-52 from i1; UL-73 from i1; UL-99 from i1; UL-73 from i2; UL-6; UL-52; UL-68; UL-73; UL-99; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1
 :END:
 ** Primary actor
 Record keeper
@@ -106,15 +135,102 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 
 ** Extensions
 1a. The [[UL-6][record keeper]] does not name the [[UL-73][proposal]]:
-    1a1. The [[UL-74][agent]] lists the open [[UL-73][proposals]], as [[UI-57]] gives; back to 1.
+    1a1. The [[UL-6][record keeper]] [[?uc-find][finds an open proposal]]; continue at 2.
 2a. The [[UL-73][proposal]] does not hold against the [[UL-52][standing records]]: the [[UL-74][agent]] shows the [[UL-6][record keeper]] what it found; continue at 3.
 3a. The [[UL-6][record keeper]] asks for a [[UL-99][record's]] second-order effects:
     3a1. The [[UL-74][agent]] [[UC-105][finds what the proposal changes]].
     3a2. The [[UL-74][agent]] shows the [[UL-6][record keeper]] what changes because of it, and what changes because of that; continue at 4.
-4a. The [[UL-6][record keeper]] [[UC-97][revises the proposal]]; back to 2.
-4b. The [[UL-6][record keeper]] [[UC-91][abandons the proposal]]; the use case succeeds.
+4a. The [[UL-6][record keeper]] [[?uc-97][revises the proposal]]; back to 2.
+4b. The [[UL-6][record keeper]] [[?uc-91][abandons the proposal]]; the use case succeeds.
 4c. The [[UL-6][record keeper]] defers: the use case succeeds; the [[UL-73][proposal]] stays open.
 4d. The [[UL-73][proposal]] does not [[UL-52][stand]]: the use case succeeds.
+
+* ?uc-91 Abandon a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-91
+:CALLS: ?uc-find from 1a1
+:CITES: BR-69 from 2a; BR-73 from 2a; BR-76 from 2a; UI-51 from 2a; BR-76
+:USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-73 from 2; UL-92 from 2; UL-95 from 2; UL-98 from 2; UL-99 from 2; UL-6 from 2a; UL-74 from 2a; UL-73 from i1; UL-6; UL-52; UL-73; UL-92; UL-95; UL-97; UL-98; UL-99; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal and every record it proposes are Abandoned; every record it would retire still stands.
+
+** Stakeholders and interests
+- i1. Record keeper – wants a [[UL-73][proposal]] they will not agree to closed, so that it never stands.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] tells the [[UL-74][agent]] which [[UL-73][proposal]] to abandon.
+2. The system marks the [[UL-73][proposal]] [[UL-95][Abandoned]], and every [[UL-99][record]] it [[UL-92][proposes]] [[UL-98][Abandoned]].
+
+** Extensions
+1a. The [[UL-6][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-6][record keeper]] [[?uc-find][finds an open proposal]]; continue at 2.
+2a. A write rule refuses it: the [[UL-74][agent]] tells the [[UL-6][record keeper]] each rule that refused it and what it found, as [[UI-51]] gives; the use case fails.
+
+** Business rules
+- 2a: [[BR-73]]; [[BR-76]]; [[BR-69]]
+
+* ?uc-97 Revise a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-97
+:CALLS: UC-108 from 2; UC-105 from 3; UC-101 from 4; UC-94 from 4a1; ?uc-find from 1a1
+:CITES: UI-58 from 4; BR-77 from 4c; BR-77
+:USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-6 from 2; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-73 from 3; UL-74 from 3; UL-6 from 4; UL-74 from 4; UL-52 from 4a; UL-73 from 4a; UL-96 from 4a; UL-97 from 4a; UL-99 from 4a; UL-52 from 4a1; UL-73 from 4a1; UL-74 from 4a1; UL-73 from 4c; UL-98 from 4c; UL-99 from 4c; UL-73 from i1; UL-6; UL-50; UL-52; UL-73; UL-92; UL-99; UL-105; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to say what they now mean before anyone agrees to it.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] tells the [[UL-74][agent]] what to change in the [[UL-73][proposal]].
+2. The [[UL-74][agent]] [[UC-108][drafts a record in its category's form]] for each [[UL-99][record]] the [[UL-6][record keeper]] changes.
+3. The [[UL-74][agent]] [[UC-105][finds what the proposal now changes]].
+4. The [[UL-74][agent]] [[UC-101][sends the proposal]], revised, and gives the [[UL-6][record keeper]] recs-db's reply, as [[UI-58]] gives.
+
+** Extensions
+1a. The [[UL-6][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-6][record keeper]] [[?uc-find][finds an open proposal]]; continue at 2.
+4a. The revision is refused because a [[UL-99][record]] the [[UL-73][proposal]] [[UL-96][supersedes]] or [[UL-97][retires]] no longer [[UL-52][stands]]:
+    4a1. The [[UL-74][agent]] [[UC-94][validates the proposal against the standing records]]; back to 1.
+4b. A write rule refuses the revision: back to 2.
+4c. The revision removes a [[UL-99][record]] from the [[UL-73][proposal]]: the system marks that record [[UL-98][Abandoned]]; the use case succeeds.
+
+** Business rules
+- 4c: [[BR-77]]
 
 * Move UC-88 Change the standing records
 :PROPERTIES:
