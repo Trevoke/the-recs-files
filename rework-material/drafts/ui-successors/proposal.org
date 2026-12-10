@@ -1,0 +1,582 @@
+#+TITLE: Each standing UI record is brought into the form IO-105 gives: its first sentence names who gives the reply and when, each condition in which the reply differs is a numbered section, and its examples come last
+#+SOURCE_RECORD: ?ui-49
+
+* ?ui-49 The end of a reply that refuses a record change
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-49
+:CITES: SG-9
+:USES: UL-6; UL-73; UL-74; UL-94; UL-95; UL-99; UL-103; UL-106
+:END:
+The end of the [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a [[UL-103][record change]] of theirs is refused says what became of the [[UL-99][records]] or of the record change, then, where it gives it, the step the work goes back to, by its [[UL-106][citation]]. Say 'Back to [citation of the step].' A reply that ends so cites this record, with the key of each section it gives.
+
+1. Where the record keeper's record change makes a [[UL-73][proposal]], say 'The records are as they were.'
+2. Where the record change was a revision or an acceptance, say 'The change is left as it was proposed.'
+3. Where the record change's proposal is open, say 'The change is left as it was proposed.'
+4. Where the record change accepts or abandons a proposal already [[UL-94][accepted]] or [[UL-95][abandoned]], say 'The records are as they were.'
+
+Each citation in it is written as [[SG-9]] gives.
+
+Example:
+
+    Back to `EX-4 §3: Renew a loan`.
+
+Example, where the record change makes a proposal:
+
+    The records are as they were. Back to `EX-4 §4: Renew a loan`.
+
+Example, where the record change was a revision:
+
+    The change is left as it was proposed. Back to `EX-4 §4: Renew a loan`.
+
+Example, where the record change's proposal is open:
+
+    The change is left as it was proposed. Back to `EX-4 §3: Renew a loan`.
+
+Example, where the record change accepts a proposal already accepted:
+
+    The records are as they were.
+
+* ?ui-50 The reply that tells the record keeper a record no longer stands
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-50
+:CITES: SG-9; ?ui-49
+:USES: UL-6; UL-50; UL-52; UL-66; UL-71; UL-74; UL-97; UL-99; UL-103; UL-106
+:END:
+The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a [[UL-99][record]] their [[UL-103][record change]] supersedes or retires no longer [[UL-52][stands]] names that record, by its [[UL-66][record name]], and the record change that took it out of standing, by its [[UL-71][version]], with the record name of each [[UL-50][successor]] that record change wrote in its place, or the word [[UL-97][retired]]. It makes plain that the cause is that other record change, and what became of the record keeper's own. Say '[record name] was superseded by [record name of each successor] in the change of [version].'
+
+1. Where the record was retired, say '[record name] was retired in the change of [version].' in place of that.
+
+It then ends as [[?ui-49]] gives at 1 and 3.
+
+Each [[UL-106][citation]] in it is written as [[SG-9]] gives.
+
+Example:
+
+    `EX-2: Serve the catalogue over HTTP` was superseded by `EX-3: Serve the catalogue over HTTP and gRPC` in the change of 2026-12-03T09:58:01.204117350Z. The records are as they were.
+
+    Back to `EX-4 §3: Renew a loan`.
+
+Example, where the record was retired:
+
+    `EX-2: Serve the catalogue over HTTP` was retired in the change of 2026-12-03T09:58:01.204117350Z. The records are as they were.
+
+    Back to `EX-4 §3: Renew a loan`.
+
+* ?ui-51 The reply that says a proposal is already accepted or abandoned
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-51
+:CITES: SG-9; ?ui-49
+:USES: UL-6; UL-71; UL-73; UL-74; UL-94; UL-95; UL-99; UL-103; UL-106
+:END:
+The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a [[UL-103][record change]] of theirs accepts or abandons a [[UL-73][proposal]] already [[UL-94][accepted]] or [[UL-95][abandoned]] names the proposal by its name, says whether it is accepted or abandoned, and names the record change that made it so, by its [[UL-71][version]], then says what became of the [[UL-99][records]], as [[?ui-49]] gives at 4. Say '[name of the proposal] was [accepted | abandoned] in the change of [version].'
+
+Each [[UL-106][citation]] in it is written as [[SG-9]] gives.
+
+Example:
+
+    `EX-6: Define a due date` was accepted in the change of 2026-12-03T09:58:01.204117350Z.
+    The records are as they were.
+
+* ?ui-52 The reply that says why a write rule refused a record change
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-52
+:CITES: SG-8; SG-9; ?ui-49
+:USES: UL-6; UL-63; UL-66; UL-74; UL-76; UL-92; UL-99; UL-102; UL-103; UL-106
+:END:
+The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a write rule refuses a [[UL-103][record change]] of theirs gives, for each rule that refused, the rule by the [[UL-66][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-99][record]] by its record name and each [[UL-63][section]] by its [[UL-106][citation]]. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
+
+1. Where a finding names a record the refused record change [[UL-92][proposes]] under a [[UL-76][handle]], it names that record by its handle and its [[UL-102][title]], and a section of it as [[SG-8]] gives.
+
+It then says what became of the record change, and ends with the step the work goes back to, as [[?ui-49]] gives at 1 and 2.
+
+Each citation in it is written as [[SG-9]] gives.
+
+Example:
+
+    `EX-7: A citation names a step that exists` refuses this change:
+    - `EX-8: The loan screen` cites `EX-9 §7: Lend a book`, which has no step 7.
+
+    The records are as they were. Back to `EX-4 §4: Renew a loan`.
+
+Example, where a finding names a record the refused record change proposes:
+
+    `EX-26: A proposal's records rest only on standing records and on one another` refuses this change:
+    - `?renew §3: Renew a loan` cites `EX-12: Renew a loan`, which `EX-15: Renew a loan for a fixed period` superseded.
+
+    The records are as they were. Back to `EX-4 §2: Send a proposal`.
+
+* ?ui-46 The reply that says a proposal lacks a successor or a move
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-46
+:CITES: SG-7; SG-9
+:USES: UL-6; UL-50; UL-52; UL-66; UL-68; UL-73; UL-74; UL-91; UL-96; UL-97; UL-99; UL-105; UL-106
+:END:
+The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a [[UL-73][proposal]] it validates lacks a [[UL-50][successor]] or the move of an [[UL-105][edge]] names the [[UL-99][record]] that holds the [[UL-68][invalidated sentence]] the proposal holds no successor for, by the [[UL-106][citation]] of its record, and [[UL-91][quotes]] the sentence as [[SG-7]] gives. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'
+
+1. Where the record needs a successor only for its edge, to a record the proposal [[UL-97][retires]] or to a record the proposal [[UL-96][supersedes]] that the edge cannot move to, the reply names, in place of that, the record the proposal supersedes or retires and the record whose edge names it, each by its [[UL-66][record name]], and the edge by its kind. Say 'This proposal [supersedes or retires] [record name of the record it supersedes or retires], and holds no successor for [record name of the record whose edge names it], which [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add a successor that updates the edge.'
+2. Where the proposal holds no move for an edge of a [[UL-52][standing record]] to a record it supersedes, the reply names, in place of that, the record it supersedes and the record that holds the edge, each by its record name, and the edge by its kind. Say 'This proposal supersedes [record name of the record it supersedes], and holds no move of the edge by which [record name of the record that holds it] [cites, uses, calls, imports or belongs to] it.', then 'Revise the proposal to add the move.'
+
+Each citation in it is written as [[SG-9]] gives.
+
+Example:
+
+    This proposal invalidates a sentence of `EX-5 §Context: Speak the library's language`, and holds no successor for it:
+    ```
+    Librarians and readers meet at the front desk.
+    ```
+    Revise the proposal to add its replacement.
+
+Example, where the record needs a successor only for its edge:
+
+    This proposal retires `EX-7: Pay a fine`, and holds no successor for `EX-6: Renew a loan`, which calls it.
+    Revise the proposal to add a successor that updates the edge.
+
+Example, where the proposal holds no move for an edge:
+
+    This proposal supersedes `EX-3: Renew a loan`, and holds no move of the edge by which `EX-5: Return a book` cites it.
+    Revise the proposal to add the move.
+
+* ?ui-47 The reply that shows a proposal
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-47
+:CITES: IO-93; SG-5; SG-7; SG-9
+:USES: UL-6; UL-50; UL-63; UL-66; UL-68; UL-73; UL-74; UL-75; UL-90; UL-91; UL-92; UL-97; UL-99; UL-102; UL-105; UL-106
+:END:
+The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when it shows them a [[UL-73][proposal]]:
+- opens by saying what the change [[UL-92][proposes]] and [[UL-97][retires]]. Say 'This change proposes [number of records].'
+- gives each proposed [[UL-99][record]] by its [[UL-66][record name]];
+- then gives each [[UL-75][retirement]]: the record name of the record it retires, then its reason, [[UL-91][quoted]] as [[SG-7]] gives. Say 'Retires [record name of the record it retires]:'
+- then gives the path of the file recs-db wrote with the proposal and each record's text, as [[IO-93]] gives. Say 'The proposal, with each record's text, is in [path].'
+- then, under 'Invalidated sentences', gives each [[UL-68][invalidated sentence]]: the [[UL-106][citation]] of its record, the sentence and the wording that replaces it, each quoted as [[SG-7]] gives, and the record name of the [[UL-50][successor]] that holds it;
+- then, under 'Moved edges', gives each [[UL-105][edge]] the proposal moves, one to a line: the record name of the record that holds it, the edge's kind, the citation of the record it names, and the citation of the record and [[UL-63][sections]] it moves to. Say '[record name of the record that holds it] [cites, uses, calls, imports or belongs to] [citation of the record it names], which moves to [citation of the record and sections it moves to].'
+- then gives each successor whose only change is its edge, by its record name. Say '[record name of the successor] changes only its edge to [record name of the record the proposal supersedes or retires].'
+- then, under 'Set aside', gives each record the agent set aside from the records found to be related to the proposal, one to a line: its record name, and in one line why it was set aside, so the record keeper can bring it back by revising the proposal. Say '[record name of the record set aside]: [why it was set aside].'
+- marks a [[UL-102][title]] or a word not yet agreed by the [[UL-90][candidate mark]], as [[SG-5]] gives;
+- ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'
+
+1. Where the change also retires records, say 'This change proposes [number of records] and retires [number of records].' in place of its opening.
+2. Where the change only retires records, say 'This change retires [number of records].' in place of its opening.
+3. Where the change invalidates no sentence, say 'This change does not invalidate standing records.' in place of 'Invalidated sentences' and what it gives under it.
+4. Where the proposal moves no edge, the reply gives neither 'Moved edges' nor the edges under it.
+5. Where the agent set no record aside, the reply gives neither 'Set aside' nor the records under it.
+6. Where the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'
+
+Each citation in it is written as [[SG-9]] gives.
+
+Example:
+
+    This change proposes two records.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    Invalidated sentences
+
+    `EX-12: The reply that tells a librarian a book is no longer on the shelf` says:
+
+        '[title] was withdrawn on [date].'
+
+    It becomes, in `EX-11: The reply that tells a librarian a book was withdrawn`:
+
+        '[title] was withdrawn on [date], because [reason].'
+
+    Moved edges
+
+    `EX-17: Shelve a returned book` cites `EX-12: The reply that tells a librarian a book is no longer on the shelf`, which moves to `EX-11: The reply that tells a librarian a book was withdrawn`.
+
+    Set aside
+
+    `EX-18: Fine a late book`: it fines a loan, and a withdrawn book is on no loan.
+
+    Agree, revise, defer or abandon?
+
+Example, where the change also retires records:
+
+    This change proposes three records and retires one record.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)
+    `EX-15: Withdraw a book`
+
+    Retires `EX-16: Print a receipt for every loan`:
+
+        The library emails each borrower the details of every loan.
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    Invalidated sentences
+
+    `EX-12: The reply that tells a librarian a book is no longer on the shelf` says:
+
+        '[title] was withdrawn on [date].'
+
+    It becomes, in `EX-11: The reply that tells a librarian a book was withdrawn`:
+
+        '[title] was withdrawn on [date], because [reason].'
+
+    Moved edges
+
+    `EX-17: Shelve a returned book` cites `EX-12: The reply that tells a librarian a book is no longer on the shelf`, which moves to `EX-11: The reply that tells a librarian a book was withdrawn`.
+
+    `EX-15: Withdraw a book` changes only its edge to `EX-16: Print a receipt for every loan`.
+
+    Set aside
+
+    `EX-18: Fine a late book`: it fines a loan, and a withdrawn book is on no loan.
+
+    Agree, revise, defer or abandon?
+
+Example, where the change only retires records:
+
+    This change retires one record.
+
+    Retires `EX-16: Print a receipt for every loan`:
+
+        The library emails each borrower the details of every loan.
+
+    The proposal, with each record's text, is in proposals/loan-receipts.org.
+
+    This change does not invalidate standing records.
+
+    Agree, revise, defer or abandon?
+
+Example, where the change invalidates no sentence:
+
+    This change proposes one record.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    This change does not invalidate standing records.
+
+    Agree, revise, defer or abandon?
+
+Example, where the proposal is shown again after a revision added a successor:
+
+    This change also invalidates a sentence of `EX-13: The reply that tells a librarian why a loan was refused`, which was not shown before. `EX-14: The reply that tells a librarian why a loan was refused` is added to hold its replacement.
+
+    This change proposes three records.
+
+    `EX-10: A withdrawn book names why it was withdrawn` (candidate)
+    `EX-11: The reply that tells a librarian a book was withdrawn` (candidate)
+    `EX-14: The reply that tells a librarian why a loan was refused` (added)
+
+    The proposal, with each record's text, is in proposals/withdrawn-books.org.
+
+    Invalidated sentences
+
+    `EX-13: The reply that tells a librarian why a loan was refused` says:
+
+        'The loan was not made. Back to [citation of the step].'
+
+    It becomes, in `EX-14: The reply that tells a librarian why a loan was refused`:
+
+        'The loan was not made, and the book stays on the shelf. Back to [citation of the step].'
+
+    Agree, revise, defer or abandon?
+
+* ?ui-57 The reply that lists the open proposals
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-57
+:CITES: IO-85; SG-10
+:USES: UL-66; UL-73; UL-79; UL-92; UL-97; UL-99; UL-101
+:END:
+The reply recs-db gives when asked for the open [[UL-73][proposals]] lists them, one to a line, in the order of their [[UL-101][identifiers]]: the proposal's [[UL-66][record name]], the record name of its [[UL-79][source record]], and how many [[UL-99][records]] it [[UL-92][proposes]] and [[UL-97][retires]]. Say '[record name of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'.
+
+1. Where no proposal is open, say 'No open proposals.'
+
+The reply's exit status and stream are as [[IO-85]] gives.
+
+Each [[UL-66][record name]] in it is written as [[SG-10]] gives.
+
+Example:
+
+    TRF-7: Define a quote, for EX-36: Quote (proposes 1, retires 0)
+    TRF-9: Stop sending job notifications over pub/sub, for EX-4: Use pub/sub for job notifications (proposes 0, retires 1)
+
+Example, where no proposal is open:
+
+    No open proposals.
+
+* ?ui-58 The reply recs-db gives when a proposal is revised
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-58
+:CITES: IO-85; SG-10
+:USES: UL-66; UL-71; UL-73; UL-98; UL-99; UL-101
+:END:
+The reply recs-db gives to a revision the service has made names the [[UL-73][proposal's]] [[UL-66][record name]] and the [[UL-71][version]] the revision was made at. Say '[record name of the proposal] revised at [version]'.
+
+1. Where the revision [[UL-98][abandoned]] [[UL-99][records]], it then gives the record name of each record it abandoned, one to a line, under 'Abandoned:'. Say 'Abandoned:' and, for each, '  [record name of the record]'.
+2. Where recs-db cannot then write into the revision file the [[UL-101][identifier]] drawn for each record the revision adds, it adds a line that names the proposal and the file it left as it was. Say '[record name of the proposal] was revised, and [path of the file] was left as it was'.
+
+The reply's exit status and stream are as [[IO-85]] gives.
+
+Each [[UL-66][record name]] in it is written as [[SG-10]] gives.
+
+Example:
+
+    TRF-7: Define a quote revised at 2026-12-06T09:58:01.204117350Z
+
+Example, where the revision abandoned records:
+
+    TRF-7: Define a quote revised at 2026-12-06T09:58:01.204117350Z
+    Abandoned:
+      EX-36: Quote
+
+Example, where recs-db cannot write into the revision file the identifier drawn for a record it adds:
+
+    TRF-7: Define a quote revised at 2026-12-06T09:58:01.204117350Z
+    TRF-7: Define a quote was revised, and proposals/quote.org was left as it was
+
+* ?ui-59 The reply that lists a projection's records
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-59
+:CITES: DD-44; IO-85; SG-10
+:USES: UL-49; UL-52; UL-66; UL-92; UL-99; UL-100; UL-101
+:END:
+The reply recs-db gives when asked for the [[UL-100][projection]] of a [[UL-49][category]] lists it, one [[UL-99][record]] to a line, in the order of their [[UL-101][identifiers]]: each record's [[UL-66][record name]]. It lists the [[UL-52][standing]] records, or, asked for them, the [[UL-92][proposed]] ones. Say '[record name of the record]'.
+
+1. Where no record of the category stands, say 'No [category] stands.'
+2. Where the proposed records are asked for and no record of the category is proposed, say 'No [category] is proposed.'
+
+Each category in it is named in words as [[DD-44]] gives them.
+
+The reply's exit status and stream are as [[IO-85]] gives.
+
+Each [[UL-66][record name]] in it is written as [[SG-10]] gives.
+
+Example:
+
+    EX-2: Loan
+    EX-13: Renewal
+    EX-40: Quote
+
+Example, where no record of the category stands:
+
+    No performance record stands.
+
+Example, where the proposed records are asked for and no record of the category is proposed:
+
+    No use case is proposed.
+
+* ?ui-60 The reply that brings the record keeper a question
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-60
+:CITES: SG-4; SG-5; SG-6; SG-9; SG-11
+:USES: UL-6; UL-15; UL-63; UL-74; UL-89; UL-90; UL-99; UL-106
+:END:
+The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when it brings them a question:
+- opens with what in the vision the situation bears on, quoted. Say 'The vision: [the element of the vision].'
+- then gives each use case the situation is in, by the [[UL-106][citation]] of its step or extension, with what that step or extension says under it, as [[SG-6]] gives, and says what in the vision makes the situation a question. Say 'We are in [citation of the step or extension].' and 'The situation: [the situation], a question because [what in the vision makes it one].'
+- then gives the bounded context of the situation and each [[UL-15][term]] its words are, by its citation. Say 'The words: [citation of each term].'
+- then gives the business rule the agent takes the situation to be about, by its citation with every [[UL-63][section]] that bears, how the agent understands it to apply, and where the agent is unsure. Say 'The rule: [citation of the business rule]. I take it to apply as [how]; I am unsure [where].'
+- then, as far as they matter, gives each I/O, UI and data description [[UL-99][record]] that bears, by its citation with the sections that bear, each with what it says under it, as [[SG-6]] gives;
+- then gives the [[UL-89][question card]] that illustrates the rule in the situation, as [[SG-4]] gives;
+- then asks the question, pointed at what the card's Then leaves open. Say 'Question: at the Then, [the question]?'
+- then lists each other situation found, one to a line, each in one sentence that says what it is about, with no example. Say 'Also open: [what the situation is about].'
+
+1. Where no use case holds the situation, say 'No use case holds this situation.' in place of 'We are in [citation of the step or extension].'
+2. Where no standing business rule holds the situation, the reply gives the rule the agent takes the situation to need, in its own words, marked by the [[UL-90][candidate mark]], as [[SG-5]] gives.
+3. Where the agent found no other situation, the reply lists none and gives no 'Also open:' line.
+4. Where the agent answers a question of the record keeper's that is about no situation, the reply gives what was asked for, then lists each situation found as open, as the list's last item gives, and brings none of them.
+
+Each citation in it is written as [[SG-9]] gives, and takes the [[UL-6][record keeper]] to the [[UL-99][record]] and every [[UL-63][section]] it carries, as [[SG-11]] gives.
+
+Example:
+
+    The vision: "Every record keeper holds the whole truth of their system in records that never contradict one another."
+
+    We are in `EX-3 §2: Renew a loan`.
+    - §2: the borrower renews a loan they hold
+
+    The situation: Ola renews a loan on the day it is due, a question because no record says whether a loan due that day is renewed.
+
+    The words: `EX-40: Loan` (Lending), `EX-42: Renewal` (Lending)
+
+    The rule: `EX-44: A loan is renewed only before it is due`. I take it to apply to every renewal of one loan; I am unsure whether a loan is before it is due on the day it is due.
+
+    The one where Ola renews Dune on the day it is due
+    Rule: A loan is renewed only before it is due.
+    Given Ola's loan of Dune is due on 6 March
+      And the options are:
+          (a) a loan is before it is due until the day it is due ends
+          (b) a loan is due from the start of the day it is due
+    When Ola renews Dune on 6 March at 10:00
+    Then (a) Dune is due on 20 March
+       | (b) the library refuses the renewal
+
+    Question: at the Then, (a) or (b)?
+
+    Also open: no record says how long a reservation holds a book.
+
+Example, where no standing business rule holds the situation:
+
+    The vision: "Every record keeper holds the whole truth of their system in records that never contradict one another."
+
+    We are in `EX-3 §2: Renew a loan`.
+    - §2: the borrower renews a loan they hold
+
+    The situation: Ola renews a loan a fourth time, a question because no record says how many renewals the library allows.
+
+    The words: `EX-40: Loan` (Lending), `EX-42: Renewal` (Lending)
+
+    The rule: a loan is renewed at most a set number of times (candidate). I take it to apply to every renewal of one loan; I am unsure whether the library sets the number or it is fixed.
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most a set number of times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+      And the options are:
+          (a) the limit is fixed at three renewals
+          (b) the library sets the limit, at five
+    When Ola renews Dune on 6 March at 10:00
+    Then (a) the library refuses the renewal
+       | (b) Dune is due on 20 March
+
+    Question: at the Then, (a) or (b)?
+
+    Also open: no record says how long a reservation holds a book.
+
+Example, where no use case holds the situation:
+
+    The vision: "Every record keeper holds the whole truth of their system in records that never contradict one another."
+
+    No use case holds this situation.
+
+    The situation: two records say "hold", a question because two words for one concept would let the records contradict one another.
+
+    The words: `EX-41: Hold` (Lending), `EX-43: Reservation` (Lending)
+
+    Question: are a hold and a reservation one concept?
+
+* Move BR-68 A proposed record belongs to one proposal
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52
+:END:
+
+* Move BR-69 A proposal is accepted or abandoned once
+:PROPERTIES:
+:CITES: UI-51 from 2 to ?ui-51; UI-51 from 3 to ?ui-51; UI-52 from 4 to ?ui-52
+:END:
+
+* Move BR-70 A proposal's records rest only on standing records and on one another
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52; UI-52 from 3 to ?ui-52; UI-52 from 7 to ?ui-52
+:END:
+
+* Move BR-71 A successor replaces only a standing record
+:PROPERTIES:
+:CITES: UI-50 from 2 to ?ui-50; UI-50 from 3 to ?ui-50; UI-50 from 5 to ?ui-50; UI-52 from 4 to ?ui-52
+:END:
+
+* Move BR-73 Only a proposed or an accepted record changes status
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52; UI-52 from 4 to ?ui-52
+:END:
+
+* Move BR-74 A proposal retires only a standing record
+:PROPERTIES:
+:CITES: UI-50 from 2 to ?ui-50; UI-50 from 3 to ?ui-50; UI-52 from 4 to ?ui-52
+:END:
+
+* Move BR-75 A term belongs to one bounded context
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52; UI-52 from 3 to ?ui-52; UI-52 from 5 to ?ui-52
+:END:
+
+* Move BR-76 One status change per record per record change
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52
+:END:
+
+* Move BR-78 A proposal has a title
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52
+:END:
+
+* Move BR-82 No two terms of one bounded context are spelled alike
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52; UI-52 from 4 to ?ui-52; UI-52 from 6 to ?ui-52; UI-52 from 7 to ?ui-52
+:END:
+
+* Move BR-84 No citation joins a missing record or section
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52; UI-52 from 3 to ?ui-52; UI-52 from 4 to ?ui-52
+:END:
+
+* Move BR-86 A proposed record's text cites in double brackets each term it uses and each use case it calls
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52; UI-52 from 3 to ?ui-52; UI-52 from 4 to ?ui-52; UI-52 from 5 to ?ui-52; UI-52 from 6 to ?ui-52
+:END:
+
+* Move BR-87 A proposed record's text cites in double brackets only records it has an edge to
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52; UI-52 from 3 to ?ui-52; UI-52 from 4 to ?ui-52
+:END:
+
+* Move BR-92 A proposal moves each edge of a standing record to a record it supersedes
+:PROPERTIES:
+:CITES: UI-52 from 2 to ?ui-52; UI-52 from 3 to ?ui-52; UI-52 from 5 to ?ui-52
+:END:
+
+* Move BR-99 recs-db writes into a file the identifiers the service drew for it
+:PROPERTIES:
+:CITES: UI-58 from 5 to ?ui-58
+:END:
+
+* Move UC-124 Find an open proposal
+:PROPERTIES:
+:CITES: UI-57 from 1 to ?ui-57; UI-57 from 1a1 to ?ui-57
+:END:
+
+* Move UC-125 Agree to a proposal
+:PROPERTIES:
+:CITES: UI-47 from 2 to ?ui-47; UI-52 from 5b1 to ?ui-52
+:END:
+
+* Move UC-127 Abandon a proposal
+:PROPERTIES:
+:CITES: UI-51 from 2a to ?ui-51
+:END:
+
+* Move UC-131 Answer a question the agent raises
+:PROPERTIES:
+:CITES: UI-60 from 1a1 to ?ui-60; UI-60 from 1b1 to ?ui-60; UI-60 from 1c1 to ?ui-60; UI-60 from 2a1 to ?ui-60; UI-60 from 3a1 to ?ui-60; UI-60 from 3b1 to ?ui-60; UI-60 from 4a1 to ?ui-60; UI-60 from 6 to ?ui-60; UI-60 from 7 to ?ui-60; UI-60 from 8 to ?ui-60
+:END:
+
+* Move UC-132 Send a proposal
+:PROPERTIES:
+:CITES: UI-50 from 2a2 to ?ui-50; UI-52 from 2b1 to ?ui-52
+:END:
+
+* Move UC-134 Revise a proposal
+:PROPERTIES:
+:CITES: UI-58 from 4 to ?ui-58
+:END:
+
+* Move UC-135 Review a proposal
+:PROPERTIES:
+:CITES: UI-47 from 3 to ?ui-47
+:END:
+
+* Move UC-136 Validate that a record still stands
+:PROPERTIES:
+:CITES: UI-50 from 1a1 to ?ui-50
+:END:
+
+* Move UC-139 Validate a proposal against the standing records
+:PROPERTIES:
+:CITES: UI-46 from 2a1 to ?ui-46; UI-46 from 2b1 to ?ui-46
+:END:
