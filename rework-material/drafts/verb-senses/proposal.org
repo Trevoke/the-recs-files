@@ -1,4 +1,4 @@
-#+TITLE: A ubiquitous language record may carry a labelled second sense for a verb that carries its term's meaning; Citation, Proposed, both Accepted, Standing record, Retired, Superseded and Reification each take one, and Reference to a record says refers as a plain word
+#+TITLE: A ubiquitous language record may carry a labelled second sense for a verb that carries its term's meaning; Citation, Proposed, both Accepted, Standing record, Withdrawn, Retired, Superseded and Reification each take one, and Reference to a record says refers as a plain word
 #+SOURCE_RECORD: ?io-103
 
 * ?io-103 The text of a ubiquitous language record
@@ -27,7 +27,7 @@ The writer:
 - writes a definition that reads in place of the term in a sentence that uses it: a noun phrase for a noun, a participle phrase for an adjective;
 - writes a second sense only for a verb that carries the term's meaning, one to a record, after the definition and a blank line: "As a verb, ", the verb in its base form, ": ", and one sentence, a verb phrase in the base form that reads in place of the verb in a sentence that uses it, as a word with two senses is given two labelled definitions;
 - defines the thing by what it is, never by a list of what it holds or of what it may be;
-- writes nothing on where or how the thing is written or shown, and nothing on what it does or what is done with it.
+- writes nothing on where or how the thing is written or shown, and nothing on what it does or what is done with it, which holds of the definition only, not of a second sense.
 
 Example:
 
@@ -118,27 +118,38 @@ An [[?ul-93][accepted]] [[UL-99][record]] that still holds.
 
 As a verb, stand: be [[?ul-93][accepted]], and still hold.
 
+* ?ul-124 Withdrawn
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-124
+:BELONGS_TO: BC-8
+:USES: ?ul-93
+:END:
+Once [[?ul-93][accepted]], and no longer holding.
+
+As a verb, withdraw: make no longer hold, once [[?ul-93][accepted]].
+
 * ?ul-97 Retired
 :PROPERTIES:
 :KIND: UL
 :SUPERSEDES: UL-97
 :BELONGS_TO: BC-8
-:USES: ?ul-93; UL-124
+:USES: ?ul-124
 :END:
-[[UL-124][Withdrawn]], and replaced by nothing.
+[[?ul-124][Withdrawn]], and replaced by nothing.
 
-As a verb, retire: make no longer hold, once [[?ul-93][accepted]], and replace by nothing.
+As a verb, retire: [[?ul-124][withdraw]], and replace by nothing.
 
 * ?ul-96 Superseded
 :PROPERTIES:
 :KIND: UL
 :SUPERSEDES: UL-96
 :BELONGS_TO: BC-8
-:USES: ?ul-93; UL-99; UL-124
+:USES: UL-99; ?ul-124
 :END:
-[[UL-124][Withdrawn]], and replaced by one or more other [[UL-99][records]].
+[[?ul-124][Withdrawn]], and replaced by one or more other [[UL-99][records]].
 
-As a verb, supersede: make no longer hold, once [[?ul-93][accepted]], and replace with one or more other [[UL-99][records]].
+As a verb, supersede: [[?ul-124][withdraw]], and replace with one or more other [[UL-99][records]].
 
 * ?ul-111 Reification
 :PROPERTIES:
@@ -156,7 +167,7 @@ As a verb, reify: carry into what a [[UL-118][system]] does.
 :KIND: SG
 :SUPERSEDES: SG-19
 :CITES: SG-15; SG-16; SG-17
-:USES: UL-63; UL-73; UL-91; ?ul-92; UL-99; UL-102; UL-110; UL-119; ?ul-123; UL-126
+:USES: UL-63; UL-73; UL-91; ?ul-92; UL-99; UL-102; UL-108; UL-110; UL-119; ?ul-123; UL-126
 :END:
 In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], cite a [[UL-99][record]] and each of its [[UL-63][sections]] the first time the reply refers to them, and never refer to them again by the [[UL-126][identifier]] alone:
 - the first time the reply refers to a record, other than in the words the record keeper used for it, give its [[?ul-123][citation]], written as [[SG-15]] gives;
@@ -184,7 +195,7 @@ Recommended:
 
 Not recommended:
 
-    `EX-8` gets a successor, as the reply's first reference to the record
+    `EX-8` gets a successor, as the reply's first [[UL-108][reference]] to the record
     `EX-8 §2` has no test yet, after the reply cited `EX-8 §2: Frobnicate the widgets`
 
     `EX-8 §2, §3: Frobnicate the widgets` has no test yet.
@@ -324,12 +335,12 @@ Not recommended:
 
 * Move BR-118 Withdrawn or abandoned records and plans hold no invalidated sentence
 :PROPERTIES:
-:USES: UL-92 to ?ul-92; UL-93 to ?ul-93; UL-125 to ?ul-125
+:USES: UL-92 to ?ul-92; UL-93 to ?ul-93; UL-125 to ?ul-125; UL-124 to ?ul-124
 :END:
 
 * Move BR-119 A proposal moves each standing record's edge to what it supersedes
 :PROPERTIES:
-:USES: UL-123 to ?ul-123; UL-92 to ?ul-92; UL-93 to ?ul-93; UL-94 to ?ul-94; UL-125 to ?ul-125; UL-96 to ?ul-96
+:USES: UL-123 to ?ul-123; UL-92 to ?ul-92; UL-93 to ?ul-93; UL-94 to ?ul-94; UL-125 to ?ul-125; UL-124 to ?ul-124; UL-96 to ?ul-96
 :END:
 
 * Move BR-122 recs-db points the service's refusal at the named record's heading
@@ -614,14 +625,9 @@ Not recommended:
 :USES: UL-111 to ?ul-111
 :END:
 
-* Move UL-124 Withdrawn
-:PROPERTIES:
-:USES: UL-93 to ?ul-93
-:END:
-
 * Move ADR-123 A plan keeps the citations it was written with
 :PROPERTIES:
-:USES: UL-123 from Consequences to ?ul-123; UL-123 from Context to ?ul-123; UL-123 from Decision to ?ul-123; UL-125 from Context to ?ul-125; UL-97 from Context to ?ul-97; UL-96 from Context to ?ul-96; UL-111 from Consequences to ?ul-111; UL-111 from Context to ?ul-111; UL-111 from Decision to ?ul-111
+:USES: UL-123 from Consequences to ?ul-123; UL-123 from Context to ?ul-123; UL-123 from Decision to ?ul-123; UL-125 from Context to ?ul-125; UL-124 from Consequences to ?ul-124; UL-97 from Context to ?ul-97; UL-96 from Context to ?ul-96; UL-111 from Consequences to ?ul-111; UL-111 from Context to ?ul-111; UL-111 from Decision to ?ul-111
 :END:
 
 * Move ADR-134 Move an edge to a superseded record's successor, in place

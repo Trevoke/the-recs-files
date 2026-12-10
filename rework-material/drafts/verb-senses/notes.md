@@ -1,11 +1,11 @@
 # Notes: a labelled second sense for a term's verb
 
-One proposal, `proposal.org`, source record `?io-103`: ten successors
+One proposal, `proposal.org`, source record `?io-103`: eleven successors
 (`?io-103` of IO-103; `?ul-123` of UL-123 Citation, `?ul-92` of UL-92
 Proposed, `?ul-93` of UL-93 Accepted (Record management), `?ul-94` of UL-94
-Accepted (Proposal context), `?ul-125` of UL-125 Standing record, `?ul-97` of
-UL-97 Retired, `?ul-96` of UL-96 Superseded, `?ul-111` of UL-111 Reification,
-`?sg-19` of SG-19 Reference to a record), and 386 moved edges of 109 records.
+Accepted (Proposal context), `?ul-125` of UL-125 Standing record, `?ul-124` of
+UL-124 Withdrawn, `?ul-97` of UL-97 Retired, `?ul-96` of UL-96 Superseded, `?ul-111` of UL-111 Reification,
+`?sg-19` of SG-19 Reference to a record), and 388 moved edges of 108 records.
 Nothing is retired. No term is new.
 
 The direction: rework.org, "The verb question" (record keeper, 2026-12-10):
@@ -56,6 +56,10 @@ Changed, and nothing else:
   reserve: hold for the borrower who asks for it, and keep from every other.",
   read as "the library reserved the book" → "the library held the book for
   the borrower who asked for it, and kept it from every other".
+- The writer item "writes nothing on where or how the thing is written or
+  shown, and nothing on what it does or what is done with it" ends ", which
+  holds of the definition only, not of a second sense." (ruled 2026-12-10,
+  "On the verb senses draft", (2)).
 - Its edge to UL-123 Citation goes to `?ul-123`.
 
 The label follows git's ("As a verb: …") with the verb named, as the ruling
@@ -90,13 +94,14 @@ proposal's. Each stands with the term it holds.
 | Accepted (Record management) | accept: count as agreed to by the record keeper. | UL-119 (held) | BR-76: "Ola accepts in a later record change" → "Ola counts it as agreed to by the record keeper in a later record change" |
 | Accepted (Proposal context) | accept: count as agreed to by the record keeper, with every record it proposes. | UL-119, UL-99, ?ul-92 (held) | UC-146 §5: "The system accepts the proposal whole" → "The system counts the proposal as agreed to by the record keeper, with every record it proposes, whole" |
 | Standing record | stand: be accepted, and still hold. | ?ul-93 (held) | BR-111: "… and the user interface "The renewal screen" stand" → "… are accepted, and still hold" |
-| Retired | retire: make no longer hold, once accepted, and replace by nothing. | ?ul-93 (new) | BR-136: "Ola's open proposal would retire "Serve the records service over HTTP"" → "would make "Serve …" no longer hold, once accepted, and replace it by nothing" |
-| Superseded | supersede: make no longer hold, once accepted, and replace with one or more other records. | ?ul-93 (new), UL-99 (held) | UC-137 5a: "a record it supersedes no longer stands" → "a record it makes no longer hold, once accepted, and replaces with one or more other records no longer stands" |
+| Withdrawn | withdraw: make no longer hold, once accepted. | ?ul-93 (held) | No standing record says "withdraw"; in Retired's sense, "withdraw, and replace by nothing" → "make no longer hold, once accepted, and replace by nothing" |
+| Retired | retire: withdraw, and replace by nothing. | ?ul-124 (held) | BR-136: "Ola's open proposal would retire "Serve the records service over HTTP"" → "would withdraw "Serve …", and replace it by nothing" |
+| Superseded | supersede: withdraw, and replace with one or more other records. | ?ul-124, UL-99 (held) | UC-137 5a: "a record it supersedes no longer stands" → "a record it withdraws, and replaces with one or more other records, no longer stands" |
 | Reification | reify: carry into what a system does. | UL-118 (new) | UL-113: "the sentence or paragraph of a reification that reifies it" → "… that carries it into what a system does" |
 
-Retired and Superseded do not say "withdraw": Withdrawn is an adjective with
-no verb sense, so "withdraw" citing it would break the inflected-form ruling;
-see the question below.
+Withdrawn takes a verb sense, and Retired and Superseded say "withdraw",
+citing it, as the record keeper ruled (2026-12-10, "On the verb senses
+draft", (1)); "withdraw" now reads in place by Withdrawn's second sense.
 
 ## 3. BR-67
 
@@ -104,8 +109,10 @@ see the question below.
 - Rule: leaving out each edge from a record to a record it supersedes, no
   record has an edge to a record from which a chain of edges leads back to it.
 
-New edges: UL-97 → UL-93, UL-96 → UL-93, UL-111 → UL-118. UL-93 leads only
-to UL-119 and on to UL-118; UL-118 leads to no record. A depth-first search
+One new edge: UL-111 → UL-118; UL-118 leads to no record. Withdrawn's,
+Retired's and Superseded's senses add none (UL-124 → UL-93, UL-97 → UL-124,
+UL-96 → UL-124 are held by their first senses). UL-93 leads only to UL-119
+and on to UL-118. A depth-first search
 over every standing record's CITES and USES edges, with the ten successors'
 edges in place of their predecessors', finds no loop. Superseded and Retired
 say "replace" rather than "successor", as Successor uses Superseded.
@@ -113,65 +120,34 @@ say "replace" rather than "successor", as Successor uses Superseded.
 ## 4. "refers"
 
 `?sg-19`, SG-19's successor: "the first time the reply refers to them" is a
-plain word; its USES edge to UL-108 Reference is dropped. SG-19 has no
-sections, so the edge was the whole record's. Nothing else in its text
-brackets Reference; but its "Not recommended" example says "as the reply's
-first reference to the record", unbracketed, and its title is "Reference to
-a record" (see Also open). Its edges to UL-92 and UL-123 go to `?ul-92` and
+plain word. Its USES edge to UL-108 Reference stays, now written where its
+"Not recommended" example says "as the reply's first [[UL-108][reference]] to
+the record" (ruled 2026-12-10, "On the verb senses draft", (3)). Its edges to UL-92 and UL-123 go to `?ul-92` and
 `?ul-123`. Two records cite SG-19 (SG-21, UI-70) and move.
 
 ## 5. Moves
 
 Every edge of a standing record to a superseded record moves to its
-successor: 386 edges of 109 records. `check-moves.py`: needed 386, held 386,
+successor: 388 edges of 108 records, Withdrawn's citers among them.
+`check-moves.py`: needed 388, held 388,
 missing 0, extra 0.
 
-## Question
+## Questions, ruled
 
-The vision: "Every record keeper holds the whole truth of their system in
-records that never contradict one another, each one short enough to read, and
-the system they get back says what the records say."
+Ruled 2026-12-10, rework.org "On the verb senses draft":
+- Retired's and Superseded's verb: (b), Withdrawn takes a verb sense, "As a
+  verb, withdraw: make no longer hold, once accepted.", and Retired and
+  Superseded say "withdraw", citing `?ul-124`.
+- IO-103's "nothing on … what is done with it" holds of the definition only;
+  the successor says so.
+- SG-19's "reference": bracketed, the edge to Reference kept; "refers" stays
+  plain.
+- Accept's "count as agreed to by the record keeper" stands.
 
-No use case holds this situation: it is the text of two terms.
-
-The situation: the verb senses of Retired and Superseded need a verb for
-"make withdrawn"; "withdraw" would cite `UL-124: Withdrawn` (Record
-management), an adjective whose definition ("Once accepted, and no longer
-holding.") does not read in place of the verb.
-
-The words: `UL-97: Retired` (Record management), `UL-96: Superseded` (Record
-management), `UL-124: Withdrawn` (Record management), `UL-93: Accepted`
-(Record management).
-
-The rule: a citation's words may be an inflected form of the term only
-where the term's definition reads in their place (ruled 2026-12-10, held by
-no record: candidate).
-
-The one where Ola retires "Serve the records service over MCP"
-Rule: a citation's words are an inflected form only where the definition reads in their place (candidate).
-Given "Serve the records service over MCP" stands
-  And the options are:
-      (a) Retired's verb sense says "make no longer hold, once accepted, and replace by nothing", citing Accepted
-      (b) Withdrawn takes a verb sense of its own, "As a verb, withdraw: make no longer hold, once accepted.", in this proposal, and Retired's says "withdraw, and replace by nothing", citing Withdrawn
-When Ola retires "Serve the records service over MCP"
-Then (a) the sentence reads "Ola makes "Serve the records service over MCP" no longer hold, once accepted, and replaces it by nothing"
-   | (b) the sentence reads "Ola withdraws "Serve the records service over MCP", and replaces it by nothing"
-
-Question: at the Then, (a) or (b)? Superseded's sense follows the answer.
-
-Also open:
-- Superseded's sense, where its subject is the successor (ADR-176, "a new
-  record that supersedes it"), reads "replaces it with one or more other
-  records", the subject being one of them.
-- Accept is "count as agreed to by the record keeper": the record keeper
-  agrees and the system accepts (UC-146 §3, §5); "count as" is a plain word
-  chosen for that.
-- IO-103's last writer item ("nothing on what it does or what is done with
-  it") stands; a verb sense says what is done to the thing the term names.
-- SG-19's "Not recommended" example says "reference" unbracketed, and its
-  title is "Reference to a record": plain words too, as drafted, or a
-  bracket on "reference" keeping the edge?
-- The inflected-form rule is still held by no record (rework.org, line 398).
+Still open: Superseded's sense, where its subject is the successor
+(ADR-176, "a new record that supersedes it"), reads "replaces it with one or
+more other records", the subject being one of them; the inflected-form rule
+is held by no record (rework.org, line 398).
 
 ## Other faults found (listed, not fixed)
 
