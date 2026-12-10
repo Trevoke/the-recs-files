@@ -84,7 +84,7 @@ structure EdgeMove where
   v2 : ∀ i : Identifier, edge ≠ .supersedes i
 #+end_src
 
-* ?dd-43 A proposal is its title, source record, records, retirements and moves
+* ?dd-43 A proposal is its title, source record, proposed records, retirements and moves
 :PROPERTIES:
 :KIND: DD
 :SUPERSEDES: DD-43

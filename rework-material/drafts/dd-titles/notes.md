@@ -5,6 +5,14 @@ standing data descriptions whose titles are over 65 characters, each titled
 by a shorter sentence describing the same type, and 16 moved edges of 6
 records. Nothing is retired. No term is new.
 
+Ruled (rework.org, "On the data description titles draft", record keeper,
+2026-12-10): a data description keeps a sentence for a title, saying what
+the type is; DD-43 is titled "A proposal is its title, source record,
+proposed records, retirements and moves"; DD-46's six relations are its
+cases and stay in the text; DD-41, DD-42, DD-43 and DD-46 stay over 65
+characters, as BR-117 sets no number; DD-45 stays in the proposal.
+Questions 1 to 5 below are ruled; 1 is logged against IO-111.
+
 Direction: the record keeper, 2026-12-10: shorten the data description titles
 over 65 characters, as TRF-161 did for the architectural decisions and
 TRF-162 for the business rules; rework.org, "On the ADR titles draft" and "On
@@ -35,7 +43,7 @@ for the words of the titles.
 | DD-39 | A retirement is the identifier of a record a proposal would retire, and the reason (82) | A retirement is a record a proposal would retire, and the reason (64) |
 | DD-41 | An identifier is a record's category and a number from that category's own sequence (83) | An identifier is a category and a number from that category's sequence (70) |
 | DD-42 | A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to (106) | A move of an edge is a standing record's edge and the successor it moves to (75) |
-| DD-43 | A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves (119) | A proposal is its title, source record, records, retirements and moves (70) |
+| DD-43 | A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves (119) | A proposal is its title, source record, proposed records, retirements and moves (79) |
 | DD-45 | A proposed record is a handle, a category, a title, a text and edges (68) | A proposed record is a handle, category, title, text and edges (62) |
 | DD-46 | An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports (106) | An edge of a proposed record names a record by its handle or identifier (71) |
 
@@ -44,7 +52,7 @@ What each title leaves to the text, where it stays word for word:
 - DD-39: "the identifier of" the record, the field `record : Identifier`.
 - DD-41: "a record's", and "own"; the field's docstring holds "the number the service drew from the category's sequence".
 - DD-42: "the sections it moves to", the field `sections`; the successor is the field `successor`, "the handle of the successor that the edge moves to".
-- DD-43: "the records it proposes", "the records it would retire", "the edges it moves": the docstring of the type and of each field, word for word as the old title.
+- DD-43: "the records it would retire" (retirements) and "the edges it moves" (moves): the docstring of the type and of each field, word for word as the old title.
 - DD-45: the articles only.
 - DD-46: the six cases (supersedes, belongs to, cites, uses, calls, imports), each a case of the type with its docstring. The title follows the type's docstring: a record of the same proposal by its handle, any other by its identifier.
 
@@ -106,7 +114,13 @@ each moved edge names the same sections. The citers' raw text names each bare
 `./recs-db check form rework-material/drafts/dd-titles/proposal.org`:
 "The change would be applied; nothing was written." (exit 0).
 
-## Questions
+## Questions, ruled
+
+Ruled (rework.org, "On the data description titles draft", record keeper,
+2026-12-10): 1, a sentence, as drafted, logged against IO-111; 2, "A
+proposal is its title, source record, proposed records, retirements and
+moves" (79); 3 (a), as drafted; 4, kept, DD-43 now at 79; 5, DD-45 stays.
+
 
 1. IO-111 does not say how a data description is titled. The draft keeps the
    form every standing data description has, a sentence saying what its type
