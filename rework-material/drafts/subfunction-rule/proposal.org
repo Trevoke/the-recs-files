@@ -44,7 +44,7 @@ Rule: Once the [[UL-74][agent]] asks the [[UL-6][record keeper]] a question, it 
 Given the agent, drafting a [[UL-50][successor]] of `EX-60: Renew a loan`, asks Ola whether a reserved book may be renewed
   And Ola has not answered
 When the agent comes to step 3 of the successor, where the loan is renewed
-Then the agent drafts nothing at step 3 for a reserved book, and drafts it only after Ola answers, as she answers
+Then the agent drafts nothing at step 3 for a reserved book, and drafts it only after Ola answers, as Ola answers
 
 2. The one where the agent goes on with work the question does not touch
 Given the agent, drafting successors of `EX-60: Renew a loan` and `EX-62: Return a book`, asks Ola whether a reserved book may be renewed
@@ -172,7 +172,7 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 :KIND: UC
 :SUPERSEDES: UC-118
 :CITES: UI-48 from 1a1; UI-48 from 1b1; UI-48 from 1c1; UI-48 from 2a1; UI-48 from 3a1; BR-82 from 3b; BR-62 from 3b1; BR-64 from 3b1; BR-83 from 3b1; UI-48 from 3b1; UI-48 from 4a1; ADR-89 §Decision from 6; UI-48 from 6; UI-48 from 7; UI-48 from 8; ?br-wait from 8
-:USES: UL-74 from 1; UL-74 from 1a1; UL-6 from 1b; UL-74 from 1b; UL-74 from 1b1; UL-6 from 1c; UL-6 from 1c1; UL-74 from 1c1; UL-74 from 2; UL-74 from 2a1; UL-15 from 3; UL-74 from 3; UL-15 from 3a; UL-15 from 3a1; UL-74 from 3a1; UL-15 from 3b; UL-99 from 3b; UL-15 from 3b1; UL-74 from 3b1; UL-74 from 4; UL-74 from 4a1; UL-63 from 5; UL-74 from 5; UL-99 from 5; UL-6 from 6; UL-74 from 6; UL-99 from 6; UL-74 from 7; UL-74 from 8; UL-6 from 9; UL-103 from 9a; UL-74 from 9a1; UL-6 from 9b; UL-63 from 9b1; UL-74 from 9b1; UL-99 from 9b1; UL-6 from 9c; UL-6 from 9c1; UL-74 from 9c1; UL-6 from 9d; UL-74 from 9d1; UL-6; UL-63; UL-74; UL-99; UL-106
+:USES: UL-74 from 1; UL-74 from 1a1; UL-6 from 1b; UL-74 from 1b; UL-74 from 1b1; UL-6 from 1c; UL-6 from 1c1; UL-74 from 1c1; UL-74 from 2; UL-74 from 2a1; UL-15 from 3; UL-74 from 3; UL-15 from 3a; UL-15 from 3a1; UL-74 from 3a1; UL-15 from 3b; UL-99 from 3b; UL-15 from 3b1; UL-74 from 3b1; UL-74 from 4; UL-74 from 4a1; UL-63 from 5; UL-74 from 5; UL-99 from 5; UL-6 from 6; UL-74 from 6; UL-99 from 6; UL-74 from 7; UL-74 from 8; UL-6 from 9; UL-103 from 9a; UL-74 from 9a1; UL-6 from 9b; UL-63 from 9b1; UL-74 from 9b1; UL-99 from 9b1; UL-6 from 9c; UL-6 from 9c1; UL-74 from 9c1; UL-6 from 9d; UL-74 from 9d1; UL-6; UL-63; UL-74; UL-99
 :END:
 ** Primary actor
 Record keeper

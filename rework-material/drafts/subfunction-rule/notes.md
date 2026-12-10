@@ -183,7 +183,7 @@ they answer." AGENTS.md, "Framing a question", says the same: "Then wait:
 act on nothing the question leaves to the record keeper before they
 answer." The rule keeps those words; its second clause is the boundary the
 direction asked for, read from "leaves to the record keeper": what the
-question does not leave to them is not held up.
+question does not leave to them is not held up. Kept by the record keeper (2026-12-10).
 
 No standing business rule holds it. `./recs-db search` for "acts nothing",
 "wait" and "answer" finds, of the business rules, only
@@ -200,7 +200,7 @@ Examples (made-up records `EX-60` to `EX-63`):
    `EX-60: Renew a loan`, asks Ola whether a reserved book may be renewed,
    and Ola has not answered; When the agent comes to step 3 of the
    successor, where the loan is renewed; Then it drafts nothing at step 3
-   for a reserved book, and drafts it only after Ola answers, as she answers.
+   for a reserved book, and drafts it only after Ola answers, as Ola answers.
 2. The one where the agent goes on with work the question does not touch —
    Given the same question, unanswered, and step 2 of the successor of
    `EX-62: Return a book` cites `EX-63: A late book is fined`, of which the
@@ -219,13 +219,12 @@ The waiting step is `UC-118 §8: Answer a question the agent raises`:
 Changed lines, nothing else:
 - The "Minimal guarantee" and "Success guarantee" sections are gone.
 - Business rules gains `- 8: [[?br-wait]]`, after `- 3b1`.
+- The whole-record edge `uses UL-106: Citation` is dropped, as no line of
+  the successor says it now (record keeper, 2026-12-10).
 
 The Success guarantee ("The record keeper decides the question from the
 records cited, and the agent knows which records and sections the answer
-rests on") goes with no new home; the record keeper ruled only the minimal
-guarantee into a rule. Its edges are left as they were: the whole-record
-edge `uses UL-106: Citation` may have come from that guarantee's "cited",
-and no line of the successor's text now says it (Question 1).
+rests on") goes with no new home (record keeper, 2026-12-10).
 
 ## `?uc-101`, successor of UC-101
 
@@ -283,23 +282,11 @@ was written."
 ## Questions
 
 Ruled 2026-12-10 and gone from this list: which sections a subfunction
-lacks, UC-118's and UC-101's guarantees, one shared step. Logged in
-rework.org and not settled here: how a subfunction's failure carries to its
-caller; UC-122 §1b; shared behaviour whose callers cite different rules;
-readability as a second reason. New:
-
-1. *Edges left by the dropped guarantees.* `?uc-118` and `?uc-101` keep
-   every edge of UC-118 and UC-101, as "nothing else changes". Some
-   whole-record `uses` edges may have rested on the guarantees' words (for
-   UC-118, `UL-106: Citation` from "the records cited", which no other line
-   says; UC-101's whole-record terms are all said in its steps too). Keep
-   UL-106 on `?uc-118`, or drop it?
-2. *UC-118's success guarantee.* It goes with no new home: what the record
-   keeper decides from and what the agent learns of the answer. Does any of
-   it belong in the callers, as ruling (26) sent UC-104's interests there?
-3. *The wording of `?br-wait`.* Its second clause, "goes on with work the
-   question leaves nothing of to them", is my reading of "leaves to the
-   record keeper"; AGENTS.md says only the first clause.
+lacks, UC-118's and UC-101's guarantees, one shared step, UL-106 on
+`?uc-118`, UC-118's success guarantee, and `?br-wait`'s second clause (kept).
+Logged in rework.org and not settled here: how a subfunction's failure
+carries to its caller; UC-122 §1b; shared behaviour whose callers cite
+different rules; readability as a second reason. None new.
 
 ## Survey: other shared behaviour the rule would catch (not drafted)
 
