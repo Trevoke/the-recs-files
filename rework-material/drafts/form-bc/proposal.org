@@ -4,7 +4,7 @@
 * ?io-bc The title and text of a bounded context
 :PROPERTIES:
 :KIND: IO
-:CITES: IO-86; IO-91
+:CITES: IO-86; IO-101
 :USES: UL-15; UL-63; UL-99; UL-102; UL-106
 :END:
 A bounded context's [[UL-102][title]] is its name, and its text is its purpose: one sentence that names whom the context serves and what it gives them, in words no [[UL-15][term]] defines.
@@ -33,7 +33,7 @@ Example:
     Gives the people who lend a library's books one place to see who holds each book, when it is due back, and what is owed for it.
 #+end_example
 
-A bounded context in a file, as [[IO-91]] gives it: its title, Lending; its text one sentence, naming whom it serves, the people who lend a library's books, and what it gives them.
+A bounded context in a file, as [[IO-101]] gives it: its title, Lending; its text one sentence, naming whom it serves, the people who lend a library's books, and what it gives them.
 
 Example, refused:
 
@@ -46,14 +46,14 @@ Example, refused:
     It takes each book's details from Cataloguing.
 #+end_example
 
-The text is two sentences on two lines, where the form holds one, and the second names another bounded context, Cataloguing; the text is not in the form.
+The text is two sentences on two lines, where the form holds one, and the second names another bounded context, Cataloguing; the text is out of the form at its second line.
 
 * ?uc-133 Draft a record in its category's form
 :PROPERTIES:
 :KIND: UC
-:SUPERSEDES: UC-133
+:SUPERSEDES: UC-140
 :CALLS: UC-131 from 2a1; UC-131 from 2c1
-:CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; IO-99 from 1; ?io-bc from 1; BR-103 from 2; BR-105 from 2; IO-90 from 2b; BR-82 from 2c
+:CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; IO-99 from 1; IO-100 from 1; ?io-bc from 1; BR-103 from 2; BR-105 from 2; IO-90 from 2b; BR-82 from 2c
 :USES: UL-49 from 1; UL-74 from 1; UL-99 from 1; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a1; UL-73 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-99 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-74 from 2c1; UL-99 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6
 :END:
 ** Primary actor
@@ -66,7 +66,7 @@ The recs files
 Subfunction
 
 ** Main success scenario
-1. The system gives the [[UL-74][agent]] the template and the examples for the [[UL-99][record's]] [[UL-49][category]], whose form [[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]] or [[?io-bc]] gives.
+1. The system gives the [[UL-74][agent]] the template and the examples for the [[UL-99][record's]] [[UL-49][category]], whose form [[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]], [[IO-100]] or [[?io-bc]] gives.
 2. The [[UL-74][agent]] drafts the [[UL-99][record]] in its [[UL-49][category's]] form from them.
 
 ** Extensions
@@ -80,7 +80,7 @@ Subfunction
 
 ** Technology and data variations
 var 2. The [[UL-6][record keeper]] drafts the [[UL-99][record]] by hand, from the same template and examples.
-var 2'. The [[UL-99][record]] is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record, a bounded context or an architectural decision, each drafted in its own form.
+var 2'. The [[UL-99][record]] is a use case, a business rule, a data description with its Lean, an I/O record, a UI record, a style guide record, a ubiquitous language record, a bounded context or an architectural decision, each drafted in its own form.
 var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it on their side, the [[UL-74][agent]] helping.
 
 ** Business rules
@@ -89,15 +89,15 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 
 * Move UC-119 Create a proposal
 :PROPERTIES:
-:CALLS: UC-133 from 4 to ?uc-133
+:CALLS: UC-140 from 4 to ?uc-133
 :END:
 
 * Move UC-134 Revise a proposal
 :PROPERTIES:
-:CALLS: UC-133 from 2 to ?uc-133
+:CALLS: UC-140 from 2 to ?uc-133
 :END:
 
 * Move UC-137 Supersede an accepted record
 :PROPERTIES:
-:CALLS: UC-133 from 3 to ?uc-133; UC-133 from 3a1 to ?uc-133
+:CALLS: UC-140 from 3 to ?uc-133; UC-140 from 3a1 to ?uc-133
 :END:

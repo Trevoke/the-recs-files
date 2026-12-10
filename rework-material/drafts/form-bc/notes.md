@@ -2,7 +2,7 @@
 
 One proposal, `proposal.org`, source record `?io-bc`: one new I/O record,
 `?io-bc The title and text of a bounded context` (title a candidate), a
-successor of `UC-133: Draft a record in its category's form`, and 3 move
+successor of `UC-140: Draft a record in its category's form`, and 3 move
 headings (4 edges). Nothing retired, no term new. `./recs-db check form`
 passes: "The change would be applied; nothing was written." (exit 0).
 
@@ -19,9 +19,30 @@ term"); "On the bounded-contexts draft" and Done: TRF-143. Plan:
 
 Opened with `./recs-db show`: IO-94, IO-95, IO-99, IO-90 (the four form
 records), IO-85 (decision sentence then "Format:"), IO-86, IO-91, BC-1, BC-5,
-BC-6, UC-133, ADR-115, DD-44, BR-66, BR-75, UL-49; `projection BC`,
-`projection UL`, `cited-by UC-133`, `proposals` (none open). Read:
+BC-6, UC-133, and after TRF-151 IO-100, IO-101, BR-106, UC-140, ADR-115, DD-44, BR-66, BR-75, UL-49; `projection BC`,
+`projection UL`, `cited-by UC-133` and `UC-140`, `proposals` (none open). Read:
 `rework-material/form-research/bc.md` §4 to §6, the bounded-contexts draft.
+
+## Rebase on TRF-151 (2026-12-10)
+
+TRF-151 is accepted: `IO-100: The text of an I/O record`, `IO-101: A record in a file`
+(succeeds `IO-91`), `BR-106` (succeeds `BR-93`), `BR-107` (succeeds
+`BR-96`), `UC-140` (succeeds `UC-133`). Changes made:
+
+- `?io-bc` CITES `IO-101` in place of `IO-91`; its first example's reading
+  says "as [[IO-101]] gives it".
+- `?io-bc` measured against `IO-100`: decision sentence on the first line,
+  then "Format:", the notation and its standard and what the form is for,
+  the grammar indented four spaces, prose, "The writer:" list, examples
+  last, "Example, refused:". One change: `IO-100`'s writer asks the refused
+  example's paragraph to say where the text is out of the form, so "the
+  text is not in the form" becomes "the text is out of the form at its
+  second line".
+- `?uc-133` now supersedes `UC-140`, regenerated from it: §1 keeps
+  `[[IO-100]]` and adds `[[?io-bc]]`; §var 2' keeps "an I/O record" and
+  adds "a bounded context". Its edges are `UC-140`'s plus `?io-bc from 1`
+  (script: no standing edge missing, one draft edge extra, that one).
+- Moves recomputed against `cited-by UC-140`.
 
 ## The form record
 
@@ -47,25 +68,23 @@ BC-6, UC-133, ADR-115, DD-44, BR-66, BR-75, UL-49; `projection BC`,
   example (ruling (8)): two sentences on two lines, the second naming another
   context.
 
-## The UC-133 successor
+## The UC-140 successor
 
 Changed lines only (2026-12-10 (3)):
 
-- §1: "whose form [[IO-99]], [[IO-94]], [[IO-95]] or [[IO-90]] gives." becomes
-  "whose form [[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]] or [[?io-bc]] gives."
-  CITES gains `?io-bc from 1`.
+- §1: "whose form [[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]] or [[IO-100]] gives."
+  becomes "whose form [[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]], [[IO-100]] or
+  [[?io-bc]] gives." CITES gains `?io-bc from 1`.
 - §var 2': "…, a ubiquitous language record or an architectural decision, …"
   becomes "…, a ubiquitous language record, a bounded context or an
   architectural decision, …".
 
-Everything else is `UC-133` as it stands. Drafted against the standing
-`UC-133`; the I/O form draft also supersedes it, so the foreman rebases this
-successor once that one is accepted.
+Everything else is `UC-140` as it stands.
 
 ## Moves
 
-Every edge of a standing record to `UC-133` moves to `?uc-133`. Script check
-against `./recs-db --json cited-by UC-133`: needed 4, held 4, missing 0,
+Every edge of a standing record to `UC-140` moves to `?uc-133`. Script check
+against `./recs-db --json cited-by UC-140`: needed 4, held 4, missing 0,
 extra 0.
 
 - `UC-119: Create a proposal`: CALLS from 4
@@ -90,20 +109,21 @@ extra 0.
 5. **Whether a context's name may be used uncited in other records** (plan
    §2.3 q2). Left out of the form, as the plan recommends.
 6. **Who refuses the refused example.** `BR-93: A file or object not wholly in its form is refused whole`
-   lists the I/O records whose form recs-db holds a file to; it does not
-   cite the new form, so no record says recs-db refuses a bounded context's
-   text not in it. The refused example therefore says only that the text "is
-   not in the form". Plan 0.11 owes a `BR-93` successor only for forms with
-   sections. Should `BR-93` cite this form too?
+   and its successor `BR-106` list the I/O records whose form recs-db holds
+   a file to; `BR-106` does not cite the new form, so no record says recs-db
+   refuses a bounded context's text out of it. `IO-100`'s writer asks for a
+   refused example "wherever a business rule refuses a text out of the
+   form", which no rule does here; the draft keeps one, by ruling (8) and
+   the brief. Plan 0.11 owes a successor only for forms with sections.
+   Should `BR-106` cite this form too?
 
 ## Other faults (listed, not fixed)
 
-- The four standing form records do not yet open with a decision sentence or
-  "Format:", and carry no refused example; at their next change (logged).
-- `UC-133 §1` gives "the template and the examples", which do not exist as
+- The four standing form records (`IO-90`, `IO-94`, `IO-95`, `IO-99`) do not
+  yet take `IO-100`'s opening (decision sentence, "Format:") and carry no
+  refused example; at their next change (logged).
+- `UC-140 §1` gives "the template and the examples", which do not exist as
   files for any category until the attachments proposal (2026-12-10 (1)).
-- `IO-91`'s text entry ("a record of any other category has no fields and no
-  sections") still holds for a bounded context, but it names only the four
-  forms; a bounded context's form is not among those it reads sections from,
-  correctly. No change needed here; noted for the I/O and UI drafts that
-  rewrite that sentence.
+- `IO-101`'s text entry ("a record of any other category has no fields and
+  no sections") still holds for a bounded context, which has none; no
+  successor needed.
