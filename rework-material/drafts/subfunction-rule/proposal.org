@@ -1,11 +1,13 @@
 #+TITLE: Behaviour two or more use cases share is a subfunction each calls, Draft a record in its category's form cites the rule where the agent drafts the record, a use case whose level is Subfunction holds no interests, trigger or guarantees, and Answer a question the agent raises and Send a proposal give up theirs, the agent acting on nothing a question leaves to the record keeper before they answer
 #+SOURCE_RECORD: ?br-subfunction
+#+PROPOSAL: TRF-147
 
 * ?br-subfunction Behaviour two or more use cases share is a subfunction each calls
 :PROPERTIES:
 :KIND: BR
 :CITES: ADR-126 §Decision; ?io-96
 :USES: UL-50; UL-74; UL-99
+:IDENTIFIER: BR-103
 :END:
 Rule: Behaviour that two or more use cases share, whether steps or an extension with the steps that handle it, is a use case of its own whose level is Subfunction, which each of them calls from the step or extension that held it, since a change to that behaviour is then made in one [[UL-99][record]], as [[ADR-126 §Decision]] gives. Behaviour they share as one step, with no extension of its own, stays a step of each. What they share only in what a reply or a screen shows is a UI record that each of their steps cites, and no subfunction.
 
@@ -37,6 +39,7 @@ Then the agent drafts `EX-54: Validate that a loan is open`, whose level is Subf
 :PROPERTIES:
 :KIND: BR
 :USES: UL-6; UL-50; UL-74
+:IDENTIFIER: BR-104
 :END:
 Rule: Once the [[UL-74][agent]] asks the [[UL-6][record keeper]] a question, it acts on nothing the question leaves to the record keeper before they answer, and goes on with work the question leaves nothing of to them.
 
@@ -65,6 +68,7 @@ Then the draft breaks the rule; step 3 waits for Ola's answer
 :SUPERSEDES: IO-96
 :CITES: IO-86; IO-98
 :USES: UL-63; UL-99; UL-105; UL-106
+:IDENTIFIER: IO-99
 :END:
 Grammar (ABNF, RFC 5234), for the text of a [[UL-99][record]] whose KIND is UC. h2 is "** ". A block is as [[IO-86]] gives it, and no line inside one is read by this grammar. A [[UL-106][citation]] in the text is one of the record's [[UL-105][edges]], written as [[IO-98]] gives it.
 
@@ -135,6 +139,7 @@ The fields actor, scope, level and trigger, "A record keeper sends a proposal fo
 :CALLS: ?uc-118 from 2a1; ?uc-118 from 2c1
 :CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; ?io-96 from 1; ?br-subfunction from 2; IO-90 from 2b; BR-82 from 2c
 :USES: UL-49 from 1; UL-74 from 1; UL-99 from 1; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a1; UL-73 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-99 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-74 from 2c1; UL-99 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6
+:IDENTIFIER: UC-130
 :END:
 ** Primary actor
 Record keeper
@@ -173,6 +178,7 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 :SUPERSEDES: UC-118
 :CITES: UI-48 from 1a1; UI-48 from 1b1; UI-48 from 1c1; UI-48 from 2a1; UI-48 from 3a1; BR-82 from 3b; BR-62 from 3b1; BR-64 from 3b1; BR-83 from 3b1; UI-48 from 3b1; UI-48 from 4a1; ADR-89 §Decision from 6; UI-48 from 6; UI-48 from 7; UI-48 from 8; ?br-wait from 8
 :USES: UL-74 from 1; UL-74 from 1a1; UL-6 from 1b; UL-74 from 1b; UL-74 from 1b1; UL-6 from 1c; UL-6 from 1c1; UL-74 from 1c1; UL-74 from 2; UL-74 from 2a1; UL-15 from 3; UL-74 from 3; UL-15 from 3a; UL-15 from 3a1; UL-74 from 3a1; UL-15 from 3b; UL-99 from 3b; UL-15 from 3b1; UL-74 from 3b1; UL-74 from 4; UL-74 from 4a1; UL-63 from 5; UL-74 from 5; UL-99 from 5; UL-6 from 6; UL-74 from 6; UL-99 from 6; UL-74 from 7; UL-74 from 8; UL-6 from 9; UL-103 from 9a; UL-74 from 9a1; UL-6 from 9b; UL-63 from 9b1; UL-74 from 9b1; UL-99 from 9b1; UL-6 from 9c; UL-6 from 9c1; UL-74 from 9c1; UL-6 from 9d; UL-74 from 9d1; UL-6; UL-63; UL-74; UL-99
+:IDENTIFIER: UC-131
 :END:
 ** Primary actor
 Record keeper
@@ -229,6 +235,7 @@ Subfunction
 :SUPERSEDES: UC-101
 :CITES: IO-88 from 1; IO-89 from 1; IO-97 from 1; BR-71 from 2a1; BR-74 from 2a1; UI-50 from 2a2; BR-66 from 2b1; BR-67 from 2b1; BR-68 from 2b1; BR-70 from 2b1; BR-73 from 2b1; BR-75 from 2b1; BR-76 from 2b1; BR-78 from 2b1; BR-82 from 2b1; BR-84 from 2b1; BR-86 from 2b1; BR-87 from 2b1; UI-52 from 2b1
 :USES: UL-50 from 1; UL-73 from 1; UL-74 from 1; UL-75 from 1; UL-99 from 1; UL-105 from 1; UL-73 from 2; UL-52 from 2a; UL-73 from 2a; UL-96 from 2a; UL-97 from 2a; UL-99 from 2a; UL-73 from 2a1; UL-52 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-73 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-6; UL-50; UL-52; UL-73; UL-75; UL-99; UL-105
+:IDENTIFIER: UC-132
 :END:
 ** Primary actor
 Record keeper
