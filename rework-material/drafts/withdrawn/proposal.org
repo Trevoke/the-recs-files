@@ -1,0 +1,261 @@
+#+TITLE: Withdrawn is defined by a phrase that reads in place of it, and Standing record no longer uses Withdrawn
+#+SOURCE_RECORD: ?ul-51
+
+* ?ul-51 Withdrawn
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-51
+:BELONGS_TO: BC-8
+:USES: UL-93
+:END:
+Once [[UL-93][accepted]], and no longer holding.
+
+* ?ul-52 Standing record
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-52
+:BELONGS_TO: BC-8
+:USES: UL-93; UL-99
+:END:
+An [[UL-93][accepted]] [[UL-99][record]] that still holds.
+
+* Move ADR-123 A plan keeps the citations it was written with
+:PROPERTIES:
+:USES: UL-51 from Consequences to ?ul-51; UL-52 from Context to ?ul-52
+:END:
+
+* Move ADR-134 Move an edge to a superseded record's successor, in place
+:PROPERTIES:
+:USES: UL-52 from Consequences to ?ul-52; UL-52 from Context to ?ul-52
+:END:
+
+* Move ADR-152 Write each edge in a record's text with no record name
+:PROPERTIES:
+:USES: UL-52 from Context to ?ul-52
+:END:
+
+* Move ADR-153 Keep the history of the records as times and status-change nodes
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move ADR-163 Keep a node for each move of an edge
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move ADR-167 Hold each proposal as a node, agreed to or abandoned whole
+:PROPERTIES:
+:USES: UL-52 from Consequences to ?ul-52
+:END:
+
+* Move ADR-168 Migrate the records once, in place
+:PROPERTIES:
+:USES: UL-52 from Decision to ?ul-52
+:END:
+
+* Move ADR-175 Manage concurrent access to the records through a service we ship
+:PROPERTIES:
+:USES: UL-52 from Consequences to ?ul-52
+:END:
+
+* Move ADR-183 Ship the recs files as skills
+:PROPERTIES:
+:USES: UL-52 from Context to ?ul-52
+:END:
+
+* Move BR-61 Only standing records count in a decision
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-78 A proposal has a title
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-111 A record has edges only to its category and those it points to
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-113 An updated edge names the successor sections its record rests on
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-115 A proposed record's text cites each term used and use case called
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-116 A proposed record's text cites only records it has an edge to
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-118 Withdrawn or abandoned records and plans hold no invalidated sentence
+:PROPERTIES:
+:USES: UL-51 to ?ul-51; UL-52 to ?ul-52
+:END:
+
+* Move BR-119 A proposal moves each standing record's edge to what it supersedes
+:PROPERTIES:
+:USES: UL-51 to ?ul-51; UL-52 to ?ul-52
+:END:
+
+* Move BR-128 A term belongs to one bounded context
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-134 A successor replaces only a standing record
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-135 A proposal retires only a standing record
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-136 A record a revision removes from its proposal is abandoned
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-137 No two terms of one bounded context are spelled alike
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move BR-140 A proposal's records rest only on standing ones and one another
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move DD-58 Edge move
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move DD-59 Proposal
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move IO-123 A proposal file
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move IO-129 A proposal as sent to the service
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move IO-131 A review file
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move UC-88 Change the standing records
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from i2 to ?ul-52
+:END:
+
+* Move UC-119 Create a proposal
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 3 to ?ul-52; UL-52 from 3a to ?ul-52; UL-52 from 6a to ?ul-52
+:END:
+
+* Move UC-127 Abandon a proposal
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move UC-129 Find what a proposal changes
+:PROPERTIES:
+:USES: UL-52 from 2 to ?ul-52; UL-52 from 8 to ?ul-52
+:END:
+
+* Move UC-132 Send a proposal
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 2a to ?ul-52; UL-52 from 2a2 to ?ul-52
+:END:
+
+* Move UC-134 Revise a proposal
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 4a to ?ul-52; UL-52 from 4a1 to ?ul-52; UL-52 from 4a1a to ?ul-52
+:END:
+
+* Move UC-135 Review a proposal
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 2 to ?ul-52; UL-52 from 2a to ?ul-52; UL-52 from 4d to ?ul-52; UL-52 from i1 to ?ul-52
+:END:
+
+* Move UC-136 Validate that a record still stands
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 1 to ?ul-52; UL-52 from 1a to ?ul-52; UL-52 from 1a1 to ?ul-52
+:END:
+
+* Move UC-137 Supersede an accepted record
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 1 to ?ul-52; UL-52 from 2 to ?ul-52; UL-52 from 5a to ?ul-52; UL-52 from i1 to ?ul-52; UL-52 from var 1 to ?ul-52
+:END:
+
+* Move UC-138 Retire an accepted record
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 1 to ?ul-52; UL-52 from 2 to ?ul-52; UL-52 from 5a to ?ul-52; UL-52 from i1 to ?ul-52
+:END:
+
+* Move UC-139 Validate a proposal against the standing records
+:PROPERTIES:
+:USES: UL-52 from 1 to ?ul-52; UL-52 from 1a to ?ul-52; UL-52 from 1a1 to ?ul-52
+:END:
+
+* Move UC-146 Agree to a proposal
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 4 to ?ul-52; UL-52 from 4a to ?ul-52; UL-52 from 5a to ?ul-52; UL-52 from 5c to ?ul-52; UL-52 from 6 to ?ul-52; UL-52 from 6a to ?ul-52; UL-52 from i1 to ?ul-52; UL-52 from i2 to ?ul-52
+:END:
+
+* Move UC-149 Start a system's records from its reification
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 6 to ?ul-52; UL-52 from 9 to ?ul-52
+:END:
+
+* Move UC-152 Reify a change to the system
+:PROPERTIES:
+:USES: UL-52 to ?ul-52; UL-52 from 3 to ?ul-52; UL-52 from 3a to ?ul-52; UL-52 from 6b2 to ?ul-52; UL-52 from i1 to ?ul-52; UL-52 from i3 to ?ul-52
+:END:
+
+* Move UI-62 The reply that tells the record keeper a record no longer stands
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move UI-65 The reply that says a proposal lacks a successor or a move
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move UI-74 The reply that lists a projection's records
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
+* Move UL-96 Superseded
+:PROPERTIES:
+:USES: UL-51 to ?ul-51
+:END:
+
+* Move UL-97 Retired
+:PROPERTIES:
+:USES: UL-51 to ?ul-51
+:END:
+
+* Move UL-100 Projection
+:PROPERTIES:
+:USES: UL-52 to ?ul-52
+:END:
+
