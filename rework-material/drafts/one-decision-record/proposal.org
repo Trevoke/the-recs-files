@@ -1,0 +1,57 @@
+#+TITLE: A record holds one decision, whatever its category; Draft a record in its category's form cites the rule at its step 2
+#+SOURCE_RECORD: ?br-141
+
+* ?br-141 A record holds one decision
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-141
+:CITES: ADR-155 §Decision; IO-115
+:USES: UL-99; UL-107; UL-129; UL-130; UL-136
+:END:
+Rule: A [[UL-99][record]] of any [[UL-107][category]] holds one decision, big or small, since a [[UL-129][citation]] of the record then names one decision, and a change to a decision [[UL-136][supersedes]] one record, as [[ADR-155 §Decision]] gives. What follows from the decision holds no decision of its own: an architectural decision's consequences, as [[IO-115]] gives them, say only what happens as a result of its decision. A record is kept for a meaningful decision, so the records hold the fewest possible decisions with the greatest possible impact.
+
+1. The one where a decision of many parts is one decision
+Given Ola drafts the architectural decision "Move the catalogue once, in place"
+  And its decision renumbers every loan and rewrites each due date, in one run
+When Ola [[UL-130][proposes]] it
+Then the draft holds the rule: the run is one decision, however much it changes, and renumbering and rewriting are its parts
+
+2. The one where the consequences say what happens as a result
+Given Ola drafts the architectural decision "Serve the catalogue over HTTP"
+  And its consequences say that the desk's terminals reach the catalogue through the library's network
+When Ola proposes it
+Then the draft holds the rule: the consequences say what happens as a result of serving the catalogue over HTTP
+
+3. The one where the consequences hold a second decision
+Given Ola drafts the architectural decision "Serve the catalogue over HTTP"
+  And its consequences add that renewals are kept in a queue of their own
+When Ola proposes it
+Then the draft breaks the rule, as keeping renewals in a queue of their own is a decision of its own and no result of serving the catalogue over HTTP; it goes into an architectural decision of its own
+
+4. The one where a use case is one decision
+Given Ola drafts the use case "Renew a loan"
+  And its steps have the borrower ask for a renewal and the system move the due date, and an extension says what happens when another borrower has reserved the book
+When Ola proposes it
+Then the draft holds the rule: how a borrower renews a loan is one decision, and its steps and its extension are its parts
+
+5. The one where a business rule holds a second rule
+Given Ola drafts the business rule "A loan is renewed at most twice"
+  And its rule adds that each renewal moves the due date three weeks on
+When Ola proposes it
+Then the draft breaks the rule, as how far a renewal moves the due date is a decision of its own, which can change while the number of renewals does not; it goes into a business rule of its own
+
+6. The one where a style guide record holds two decisions
+Given Ola drafts the style guide record "Due date"
+  And its rule says to write a due date as the day, the month's name and the year, and adds that a message greets the borrower by first name
+When Ola proposes it
+Then the draft breaks the rule, as how a message greets the borrower is a decision of its own, likely to change apart from how a due date is written; it goes into a style guide record of its own
+
+7. The one where three records hold one decision
+Given Ola drafts the business rules "A loan of a book is renewed at most twice", "A loan of a film is renewed at most twice" and "A loan of a map is renewed at most twice"
+When Ola proposes them
+Then the drafts break the rule, as the three are one decision, held three times; the one business rule "A loan is renewed at most twice" holds it, and a change to the number of renewals supersedes one record
+
+* Move UC-156 Draft a record in its category's form
+:PROPERTIES:
+:CITES: BR-141 from 2 to ?br-141
+:END:
