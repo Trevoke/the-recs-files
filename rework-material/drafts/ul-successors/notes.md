@@ -1,12 +1,28 @@
 # Notes: the standing ubiquitous language records in the form of IO-103
 
-One proposal, `proposal.org`, source record `?ul-51`: eleven successors, of
-UL-49, UL-51, UL-65, UL-66, UL-74, UL-81, UL-82, UL-84, UL-88, UL-89 and
-UL-90, and 265 moved edges of 79 records. Nothing is retired, no title
+One proposal, `proposal.org`, source record `?ul-49`: ten successors, of
+UL-49, UL-65, UL-66, UL-74, UL-81, UL-82, UL-84, UL-88, UL-89 and UL-90, and
+259 moved edges of 74 records. Nothing is retired, no title
 changes, no term is new.
 
 **Cost: `UL-74: Agent` alone moves 157 edges of 46 records**, over the ~150
-the direction named; it is drafted all the same. The other ten move 108.
+the direction named; it is drafted all the same. The other nine move 102.
+
+## Rulings on this draft (record keeper, 2026-12-10)
+
+rework.org, "On the term successors draft": a role or relation that sets a
+thing apart ("who directs", "that replaces") is not "what it does", and stays
+in a definition (Question 1, as read); UL-106 Citation leaves this proposal,
+a decision of its own (Question 2); UL-66 Record name is "a record's
+identifier and its title, together" (Question 3, as drafted); UL-83 waits for
+the placement-tests work (Question 4); UL-91 Quote and UL-101 Identifier each
+at a change of their own (Questions 3, 5); UL-51 Withdrawn splits out into a
+proposal of its own, its wording settled there (Question 7): its successor
+and its 6 moves are removed from this proposal; Agent is "the record keeper's
+own LLM, in its harness" (Question 8); Attachment keeps "kept outside the
+records" (Question 9). The verb question's counts (Question 6) and the
+uncited terms (Other faults) are logged in rework.org. The text below is as
+first drafted, but for UL-51's removal.
 
 Direction: the record keeper, 2026-12-10: bring the standing ubiquitous
 language records into the form `IO-103: The text of a ubiquitous language
@@ -56,7 +72,7 @@ under "Other faults", not drafted.
 | UL-15 Term | yes | "ubiquitous language", "bounded context" uncited, no term holds them (Other faults) |
 | UL-49 Category | **no** | (d): second sentence, "It gives the record its form and the prefix of its identifier", is what it does |
 | UL-50 Successor | yes | |
-| UL-51 Withdrawn | **no** | (r): a noun phrase for an adjective (rework.org, logged) |
+| UL-51 Withdrawn | **no, split out** | (r): a noun phrase for an adjective (rework.org, logged); a proposal of its own, by ruling |
 | UL-52 Standing record | yes | cited as "stand", "stands", "stood": Question 6 |
 | UL-63 Section | yes, on my reading of (d) | "that a citation can refer to": Question 1; "citation" uncited (Other faults) |
 | UL-65 Reference | **no** | (l): "by its record name, its identifier, its title, or a description of it" lists what it may be |
@@ -133,7 +149,6 @@ text cites, an edge to a record of this proposal written to its handle.
 | Term | Old definition | New definition | Uses, old → new |
 |---|---|---|---|
 | UL-49 Category | The kind a record is. It gives the record its form and the prefix of its identifier. | The kind a record is. | UL-99 → UL-99 |
-| UL-51 Withdrawn | An accepted record that no longer holds. | Accepted, and no longer holding. | UL-93, UL-99 → UL-93 |
 | UL-65 Reference | A mention of a record in what is said: by its record name, its identifier, its title, or a description of it. | A mention of a record in what is said. | UL-66, UL-99, UL-101, UL-102 → UL-99 |
 | UL-66 Record name | A record's identifier and its title, together: what bounds what is said to that record and gives its context. | A record's identifier and its title, together. | UL-99 → UL-99 |
 | UL-74 Agent | The LLM agent that the record keeper runs and the system instructs, which drafts record changes and sends them at the record keeper's direction. | The record keeper's own LLM, in its harness. | UL-6, UL-103 → UL-6 |
@@ -162,7 +177,6 @@ both halves; see Question 7.
   record's category, named by the prefix its identifier opens with"); the
   form, `UC-144 §1: Draft a record in its category's form` (the form record
   of each category).
-- UL-51: nothing removed; the noun phrase becomes a participle phrase.
 - UL-65, the ways a record is referred to: `SG-14: Reference to a record`
   (by its citation, its title or a description, never by the identifier
   alone).
@@ -190,16 +204,15 @@ both halves; see Question 7.
 
 ## Moves
 
-Generated from `./recs-db --json cited-by` on each of the eleven terms,
-keeping the edges of standing records other than the eleven; each move keeps
-its "from" section. Edges among the eleven: UL-82 and UL-84 to UL-81, and
+Generated from `./recs-db --json cited-by` on each of the ten terms,
+keeping the edges of standing records other than the ten; each move keeps
+its "from" section. Edges among the ten: UL-82 and UL-84 to UL-81, and
 UL-89 to UL-74, written to `?ul-81` and `?ul-74`; UL-88 to UL-49 and UL-65 to
 UL-66 dropped with the words that used them.
 
 | Term | Edges in cited-by | From a successor's record | Moved | Records |
 |---|---|---|---|---|
 | UL-49 | 37 | 1 | 36 | 24 |
-| UL-51 | 6 | 0 | 6 | 6 |
 | UL-65 | 2 | 0 | 2 | 2 |
 | UL-66 | 21 | 1 | 20 | 16 |
 | UL-74 | 158 | 1 | 157 | 46 |
@@ -210,14 +223,17 @@ UL-66 dropped with the words that used them.
 | UL-89 | 2 | 0 | 2 | 2 |
 | UL-90 | 4 | 0 | 4 | 4 |
 
-265 edges in 79 `* Move` sections.
+259 edges in 74 `* Move` sections (UL-51's 6 moves, and the 5 sections that held only them, removed).
 
 `rework-material/drafts/form-io/check-moves.py`, run from the repository
-root: `needed 265 held 265 missing 0 extra 0`. The script as committed fails
-on a move whose "from" section key holds a space (UC-144's `var 2b`, written
-`UL-74 from var 2b to ?ul-74` as the term-definitions draft writes `from var
-2`); it was run with that one regex group widened to `(?: from (.+?))? to
-(\S+)$`, in a copy outside the repository. The script itself is unchanged.
+root: `needed 259 held 259 missing 0 extra 0`. The script failed on a move
+whose "from" section key holds a space (UC-144's `var 2b`, written `UL-74
+from var 2b to ?ul-74` as the term-definitions draft writes `from var 2`);
+its "from" group is widened to `(?: from (.+?))? to (\S+)$`, in this commit.
+On `io-successors/proposal.org` it gives the same output before and after the
+change (`needed 0 held 62 missing 0 extra 62` today, TRF-157 being accepted;
+`needed 62 held 62 missing 0 extra 0` with `cited-by --as-of
+2026-12-10T13:34:40Z`, before its acceptance).
 
 `./recs-db check form ../rework-material/drafts/ul-successors/proposal.org`:
 "The change would be applied; nothing was written."
@@ -299,8 +315,6 @@ on a move whose "from" section key holds a space (UC-144's `var 2b`, written
   names", restates `DD-38` ("at the sections listed") and IO-117, which a
   term cannot cite: BR-89's example 3 takes such a sentence out. What a
   term's second sentence may hold is open (rework.org).
-- `rework-material/drafts/form-io/check-moves.py` fails on a "from" section
-  key that holds a space (see Moves).
 - Already logged, still open: "records database" and "records store" name
   one thing and no term holds either (rework.org, found 2026-12-09); no term
   is proposed for it here.

@@ -1,5 +1,5 @@
 #+TITLE: Each standing term out of the form IO-103 gives is brought into it: its definition says what the thing is, in a phrase that reads in place of the term, with no list of what it may be or holds, and nothing on how it is written or what it does
-#+SOURCE_RECORD: ?ul-51
+#+SOURCE_RECORD: ?ul-49
 
 * ?ul-49 Category
 :PROPERTIES:
@@ -9,15 +9,6 @@
 :USES: UL-99
 :END:
 The kind a [[UL-99][record]] is.
-
-* ?ul-51 Withdrawn
-:PROPERTIES:
-:KIND: UL
-:SUPERSEDES: UL-51
-:BELONGS_TO: BC-5
-:USES: UL-93
-:END:
-[[UL-93][Accepted]], and no longer holding.
 
 * ?ul-65 Reference
 :PROPERTIES:
@@ -157,7 +148,7 @@ A mark on words the [[UL-6][record keeper]] has not yet agreed to.
 
 * Move ADR-123 A plan keeps the citations it was written with
 :PROPERTIES:
-:USES: UL-51 from Consequences to ?ul-51; UL-81 from Consequences to ?ul-81; UL-81 from Context to ?ul-81; UL-81 from Decision to ?ul-81
+:USES: UL-81 from Consequences to ?ul-81; UL-81 from Context to ?ul-81; UL-81 from Decision to ?ul-81
 :END:
 
 * Move ADR-124 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
@@ -223,16 +214,6 @@ A mark on words the [[UL-6][record keeper]] has not yet agreed to.
 * Move BR-90 A record's title is short and tells a reader of its category why and when to open it
 :PROPERTIES:
 :USES: UL-49 to ?ul-49; UL-74 to ?ul-74
-:END:
-
-* Move BR-91 Withdrawn records, abandoned records and plans hold no invalidated sentence
-:PROPERTIES:
-:USES: UL-51 to ?ul-51
-:END:
-
-* Move BR-92 A proposal moves each edge of a standing record to a record it supersedes
-:PROPERTIES:
-:USES: UL-51 to ?ul-51
 :END:
 
 * Move BR-102 A sentence is invalidated only by a record change that applies where it does
@@ -460,24 +441,9 @@ A mark on words the [[UL-6][record keeper]] has not yet agreed to.
 :USES: UL-74 to ?ul-74; UL-89 to ?ul-89; UL-90 to ?ul-90
 :END:
 
-* Move UL-52 Standing record
-:PROPERTIES:
-:USES: UL-51 to ?ul-51
-:END:
-
 * Move UL-83 Placement tests
 :PROPERTIES:
 :USES: UL-49 to ?ul-49; UL-81 to ?ul-81
-:END:
-
-* Move UL-96 Superseded
-:PROPERTIES:
-:USES: UL-51 to ?ul-51
-:END:
-
-* Move UL-97 Retired
-:PROPERTIES:
-:USES: UL-51 to ?ul-51
 :END:
 
 * Move UL-100 Projection

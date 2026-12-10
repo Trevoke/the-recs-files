@@ -17,7 +17,7 @@ for m in re.finditer(r'^\* Move (\S+) .*?\n:PROPERTIES:\n(.*?):END:',f,re.S|re.M
     for line in m.group(2).strip().split('\n'):
         rel,val=line[1:].split(': ',1)
         for c in val.split('; '):
-            mm=re.match(r'(\S+)((?: §[^ ,]+,?)*)(?: from (\S+))? to (\S+)',c)
+            mm=re.match(r'(\S+)((?: §[^ ,]+,?)*)(?: from (.+?))? to (\S+)$',c)
             secs=tuple(x.strip().lstrip('§').rstrip(',') for x in mm.group(2).split() if x.strip())
             held.add((rec,rel,mm.group(1),secs,mm.group(3)))
 print("superseded:",sup)
