@@ -1,11 +1,13 @@
 #+TITLE: SG-2 says where it applies, the agent's citations to the record keeper, and a record name in a reply recs-db gives is written as a style guide record of its own gives, which the three replies that restated it cite
 #+SOURCE_RECORD: ?sg-name
+#+PROPOSAL: TRF-144
 
 * ?sg-2 A citation gives a record's record name, with every section a sentence means after its identifier, in backticks, on one line
 :PROPERTIES:
 :KIND: SG
 :SUPERSEDES: SG-2
 :USES: UL-6; UL-15; UL-63; UL-66; UL-74; UL-99; UL-101; UL-102; UL-106
+:IDENTIFIER: SG-9
 :END:
 Wherever the [[UL-74][agent]] [[UL-106][cites]] a [[UL-99][record]] to the [[UL-6][record keeper]], to put its message in context and make it provable, write the citation as the [[UL-99][record's]] [[UL-66][record name]], as the record carries it, with every [[UL-63][section]] of it that a sentence means written after the [[UL-101][identifier]], together, each written out, in the record's order. Set each citation, and each [[UL-102][title]] a record is referred to by, in backticks, and write each citation on one line, with no line break inside it. Give a [[UL-15][term]] with its bounded context after its citation, in parentheses.
 
@@ -25,6 +27,7 @@ Not recommended:
 :KIND: SG
 :CITES: ?sg-2
 :USES: UL-15; UL-66; UL-106
+:IDENTIFIER: SG-10
 :END:
 In a reply recs-db gives, write each [[UL-66][record name]] in plain text, in the shape [[?sg-2]] gives a [[UL-106][citation]], with no backticks around it and no bounded context after a [[UL-15][term's]].
 
@@ -45,6 +48,7 @@ Not recommended:
 :SUPERSEDES: UI-54
 :CITES: IO-85; ?sg-name
 :USES: UL-15; UL-66; UL-73; UL-79; UL-92; UL-97; UL-99; UL-101
+:IDENTIFIER: UI-57
 :END:
 recs-db lists the open [[UL-73][proposals]], one to a line, in the order of their [[UL-101][identifiers]]: the proposal's [[UL-66][record name]], the record name of its [[UL-79][source record]], and how many [[UL-99][records]] it [[UL-92][proposes]] and [[UL-97][retires]]. Say '[record name of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'. Where no proposal is open, it says so. Say 'No open proposals.'
 
@@ -63,6 +67,7 @@ Example, two open proposals, one that proposes a [[UL-15][term]] and one that on
 :SUPERSEDES: UI-55
 :CITES: IO-85; ?sg-name
 :USES: UL-66; UL-71; UL-73; UL-98; UL-99; UL-101
+:IDENTIFIER: UI-58
 :END:
 recs-db replies to a revision the service has made with the [[UL-73][proposal's]] [[UL-66][record name]] and the [[UL-71][version]] the revision was made at, then, where the revision [[UL-98][abandoned]] [[UL-99][records]], the record name of each record it abandoned, one to a line, under 'Abandoned:'. Say '[record name of the proposal] revised at [version]', and, where it abandoned records, 'Abandoned:' and, for each, '  [record name of the record]'.
 
@@ -89,6 +94,7 @@ Example, a revision that added a record, its file left as it was:
 :SUPERSEDES: UI-56
 :CITES: DD-44; IO-85; ?sg-name
 :USES: UL-49; UL-52; UL-66; UL-92; UL-99; UL-100; UL-101
+:IDENTIFIER: UI-59
 :END:
 recs-db lists the [[UL-100][projection]] of the [[UL-49][category]] it is asked for, one [[UL-99][record]] to a line, in the order of their [[UL-101][identifiers]]: each record's [[UL-66][record name]]. It lists the [[UL-52][standing]] records, or, asked for them, the [[UL-92][proposed]] ones. Say '[record name of the record]'. Where the projection holds no record, it says so. Say 'No [category] stands.', or, for the proposed records, 'No [category] is proposed.', naming the category in words as [[DD-44]] gives them.
 
