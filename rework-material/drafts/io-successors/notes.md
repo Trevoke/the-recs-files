@@ -131,7 +131,7 @@ IO-97, IO-98 and IO-99 (and IO-87 only as the service's answer).
 |---|---|---|---|
 | IO-86 | had one (no end line) | | BR-108 |
 | IO-88 | new: a removal with text under it | its fourth line | BR-108 (its example 4) |
-| IO-89 | had two (source record heads no record; file sent twice) | | BR-97, BR-98 |
+| IO-89 | had one (source record heads no record); its "file sent twice" example is now "Example, a refusal:" | | BR-97 |
 | IO-90 | new: invariants v1, v3 | the line of v3 | BR-108 (its example 5) |
 | IO-92 | new: `?Expiry` | the capital E | BR-108 |
 | IO-94 | new: no "Rule: " | its first line | BR-108 |
@@ -146,7 +146,7 @@ and IO-93 (no rule refuses a review file).
 IO-88's old "Example, refused:" (a record with an IDENTIFIER, refused by
 `BR-98: recs-db does not send a file twice`) shows a file in the form that
 is refused for being sent once already, not a text out of the form; it is
-kept as it was, and the new one added (question 2).
+relabelled "Example, a refusal:", as ruled, and the new one added (question 2).
 
 ## A citation of an I/O record's section
 
@@ -187,22 +187,29 @@ by hand.
 
 ## Questions for the record keeper
 
-1. **IO-97's two member lists.** IO-100's writer gives no two entries one
+Ruled (record keeper, 2026-12-10, rework.org "On the I/O successors draft"):
+questions 1, 3, 4 and 5 as drafted. Question 2: in `?io-88` and `?io-89`,
+each "sent once already, refused" example (a file in the form that BR-98
+refuses) is relabelled "Example, a refusal:", as `?io-87`'s. Done: `?io-88`'s
+"Example, refused:" (the record with an IDENTIFIER) and `?io-89`'s "Example,
+a file sent twice, refused:" both read "Example, a refusal:".
+
+1. (Ruled: as drafted.) **IO-97's two member lists.** IO-100's writer gives no two entries one
    key, and a list opens "Each member:" only. Drafted: one "title" entry for
    both, "the proposal's title, and in a record, the record's title"; the
    record's members a second "Each member:" list, each entry saying "a
    record's …"; "fields and sections" two keys. Or one list, or keys such as
    "record title"?
-2. **IO-88's and IO-89's "sent once already" examples.** IO-100 reads
+2. (Ruled: relabelled "Example, a refusal:".) **IO-88's and IO-89's "sent once already" examples.** IO-100 reads
    "refused" as a text out of the form; these two show a file in the form,
    refused by BR-98. Kept as they were. Relabel them ("Example, a file sent
    once already:"), or keep them?
-3. **IO-92's title.** "A handle or an identifier in a file", as a name for
+3. (Ruled: as drafted.) **IO-92's title.** "A handle or an identifier in a file", as a name for
    what it gives the form of; "the name of a record" was avoided beside
    `UL-66: Record name`. Or another?
-4. **IO-97's title.** "A proposal as sent to the service". Or "The object
+4. (Ruled: as drafted.) **IO-97's title.** "A proposal as sent to the service". Or "The object
    recs-db sends the service"?
-5. **"Example, a refusal:"** (IO-87): the logged candidate, taken; to be
+5. (Ruled: as drafted.) **"Example, a refusal:"** (IO-87): the logged candidate, taken; to be
    agreed.
 
 ## Other faults found (not fixed)

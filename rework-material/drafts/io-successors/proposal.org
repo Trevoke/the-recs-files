@@ -160,7 +160,7 @@ Example, a move to other [[UL-63][sections]]:
 
 TRF-9 now moves the edge by which step 2 of EX-5 [[UL-106][cites]] step 4 of EX-3 to step 6 of EX-13, the record it [[UL-92][proposes]]; its other moves of edges of EX-5, if any, are gone.
 
-Example, refused:
+Example, a refusal:
 
     #+REVISES: TRF-7
 
@@ -235,7 +235,7 @@ Example, once the service has answered:
 
 The proposal TRF-7, Define a quote, proposes the [[UL-15][term]] EX-36, Quote, drafted as ?quote, its source record, and retires EX-4 for a reason written over two lines.
 
-Example, a file sent twice, refused:
+Example, a refusal:
 
     #+TITLE: Renew loans for a fixed period
     #+SOURCE_RECORD: ?renew
