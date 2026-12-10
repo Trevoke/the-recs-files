@@ -1,0 +1,993 @@
+#+TITLE: Records with a small logged fault in their text take successors that fix it and change no decision
+#+SOURCE_RECORD: ?adr-147
+
+* ?adr-147 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-147
+:CITES: ADR-152 §Decision from Consequences; ADR-137 §Decision from Context; ADR-146 §Decision from Context
+:USES: UL-15 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-102 from Consequences; UL-106 from Consequences; UL-109 from Consequences; UL-15 from Context; UL-50 from Context; UL-93 from Context; UL-96 from Context; UL-99 from Context; UL-100 from Context; UL-101 from Context; UL-107 from Context; UL-117 from Context; UL-15 from Decision; UL-99 from Decision; UL-100 from Decision; UL-107 from Decision; UL-105
+:END:
+** Context
+The ubiquitous language was once kept as one file of [[UL-15][terms]] without
+[[UL-101][identifiers]]. A redefinition changes what a term means, and every sentence
+that uses the term reads differently after it. Every change to an [[UL-93][accepted]]
+[[UL-99][record]] is a [[UL-50][successor]] of it, as [[ADR-146 §Decision]] gives, and a term without an identifier
+could not be [[UL-96][superseded]]. A term is defined within one bounded context, and
+one word can name a different concept in each. A term's bounded context was
+held only by the [[UL-100][projection]] heading the term was listed under, which the
+[[UL-117][records store]] does not keep, as [[ADR-137 §Decision]] gives.
+
+A bounded context could be a ubiquitous language record, as a term is; a
+property on each term, naming it; or a record of its own [[UL-107][category]], to which each
+term has an [[UL-105][edge]].
+** Decision
+We will keep each [[UL-15][term]] as a ubiquitous language [[UL-99][record]], and each bounded
+context as a record of its own [[UL-107][category]], prefix BC, and give each term an edge to its
+bounded context. The ubiquitous language [[UL-100][projection]] lists the
+terms grouped under their bounded contexts.
+** Consequences
+A redefinition [[UL-96][supersedes]] the [[UL-15][term's]] [[UL-99][record]] like any other record, with no
+exception, and so does a rename. A term is [[UL-106][cited]] by its [[UL-109][record name]], or, where a record's text uses it, by the words its sentence says, as [[ADR-152 §Decision]] gives. A
+bounded context has an [[UL-101][identifier]], a [[UL-102][title]] and a definition of its own, and
+is superseded like any other record. A term's bounded context is read by
+following its edge, and a term that moves to another bounded context is
+superseded by one with an edge to that one. The terms written before this decision
+have no edge, and the [[UL-100][projection]] cannot group them until each has one.
+
+* ?adr-150 Keep a node for each move of an edge
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-150
+:CITES: ADR-134 §Decision from Context; ADR-153 §Decision from Context
+:USES: UL-96 from Context; UL-106 from Context; UL-106 from Decision; UL-50; UL-52; UL-63; UL-71; UL-73; UL-94; UL-99; UL-105
+:END:
+** Context
+When a [[UL-73][proposal]] that [[UL-96][supersedes]] a [[UL-99][record]] is [[UL-94][accepted]], each [[UL-105][edge]] of a
+[[UL-52][standing record]] that names it moves to the [[UL-50][successor]], and the record's text
+is rewritten where it [[UL-106][cites]] the edge, in place, as
+[[ADR-134 §Decision]] gives. The history of the records is the
+time each record was written and a node for each status change, and edges
+carry no time, as [[ADR-153 §Decision]] gives. A read of the records as of
+an earlier [[UL-71][version]] needs each edge, and each record's text, as it stood at
+that version.
+** Decision
+We will keep, for each move of an edge, a node joined to the record that
+holds the edge, with the record and [[UL-63][sections]] the edge named before, the text
+that was rewritten where the record [[UL-106][cites]] the edge, and the time of the
+move, added and never changed.
+** Consequences
+A read of the standing records follows each edge as it stands; a read as of
+an earlier version undoes each move of an edge made after it, latest first,
+and an accepted record, its edges and its text are read back exactly as
+they stood. No copy of a record is kept.
+
+* ?adr-159 Hold each proposal as a node, agreed to or abandoned whole
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-159
+:CITES: ADR-153 §Consequences from Consequences
+:USES: UL-52 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-93 from Consequences; UL-94 from Consequences; UL-95 from Consequences; UL-96 from Consequences; UL-97 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-6 from Context; UL-71 from Context; UL-73 from Context; UL-92 from Context; UL-93 from Context; UL-97 from Context; UL-103 from Context; UL-117 from Context; UL-71 from Decision; UL-73 from Decision; UL-92 from Decision; UL-93 from Decision; UL-97 from Decision; UL-95 from Decision; UL-99 from Decision; UL-75; UL-105
+:END:
+** Context
+A [[UL-73][proposal]] is one or more [[UL-103][record changes]] submitted together for the record
+keeper's agreement, and agreeing to it [[UL-93][accepts]] it whole. The [[UL-117][records store]]
+held nothing that grouped the records of one proposal but the [[UL-71][version]]
+they were [[UL-92][proposed]] at, and an acceptance or an abandonment named any set of
+records, so it could take part of one proposal, or parts of two. A
+[[UL-75][retirement]] proposes no new record, and was written at once, so it could not
+wait for the [[UL-6][record keeper's]] agreement. The record keepers are a team, and
+two of them can have proposals open at once.
+
+A retirement could wait as a pending status change on the record it [[UL-97][retires]];
+as a record of its own that, once accepted, retires the record it names; or
+a proposal could be a node of its own, with an [[UL-105][edge]] to each record it
+proposes and an edge, carrying the reason, to each accepted record it would
+retire.
+** Decision
+We will hold each [[UL-73][proposal]] as a node, with an edge to each [[UL-99][record]] it
+[[UL-92][proposes]] and an edge, carrying the reason, to each [[UL-93][accepted]] record it would
+[[UL-97][retire]], and agree to it or [[UL-95][abandon]] it whole, under one [[UL-71][version]].
+** Consequences
+At an agreement's [[UL-71][version]] the [[UL-73][proposal]] is [[UL-94][Accepted]], every [[UL-99][record]] it [[UL-92][proposes]]
+is [[UL-93][accepted]], every record those [[UL-96][supersede]] is superseded, and every record it
+[[UL-97][retires]] is retired. [[UL-95][Abandoning]] a proposal marks it [[UL-95][Abandoned]] and every
+record it proposes [[UL-98][abandoned]], and leaves each record it would retire
+[[UL-52][standing]]. A retirement takes effect only when its proposal is agreed to;
+until then the record stands, and no read of the standing records changes. A
+proposal's Accepted and Abandoned are its own, in the proposal context,
+beside a record's.
+
+Proposals are independent: each proposed record belongs to one proposal, and,
+leaving out each edge from a record to a record it supersedes, a proposal's
+records have edges only to standing records and one another, so abandoning or
+revising one proposal never touches a record another needs. A
+change that needs another proposal's proposed record is a proposal that
+holds that record itself. Two open proposals may act on one accepted record;
+the first agreed to wins, and the other is refused at its agreement. A
+revision replaces a proposed record whole and keeps no earlier wording, and
+a record it removes from the proposal is abandoned.
+
+An Accepted or Abandoned proposal keeps its edges and its reasons, so which
+proposal accepted a record, and when, stays readable. Proposals are read
+only as they are now: a read of proposals as of an earlier point is refused,
+since a revision has replaced their wording and, as [[ADR-153 §Consequences]] gives, no decision rests on them.
+Each proposal is one more node, and each of its moves one more write rule,
+which we accept.
+
+* ?br-69 A proposal is accepted or abandoned once
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-69
+:CITES: UI-63 from 2; UI-63 from 3; UI-64 from 4
+:USES: UL-73; UL-94; UL-95; UL-103
+:END:
+Rule: A [[UL-73][proposal]] takes one status, [[UL-94][Accepted]] or [[UL-95][Abandoned]], and keeps it.
+
+1. The one where an open proposal is agreed to
+Given Ola's proposal "Serve the records service over MCP" is open
+When Ola agrees to it
+Then the proposal is Accepted
+
+2. The one where an accepted proposal is abandoned
+Given Ola's proposal "Serve the records service over MCP" is [[UL-94][Accepted]]
+When Mara [[UL-95][abandons]] it
+Then the system refuses, naming the [[UL-103][change]] that accepted it, as [[UI-63]] gives
+
+3. The one where an abandoned proposal is agreed to
+Given Ola's proposal "Serve the records service over MCP" is Abandoned
+When Mara agrees to it
+Then the system refuses, naming the change that abandoned it, as [[UI-63]] gives
+
+4. The one where an accepted proposal is revised
+Given Ola's proposal "Serve the records service over MCP" is Accepted
+When Mara revises it
+Then the system refuses the revision, as [[UI-64]] gives
+
+* ?br-75 A term belongs to one bounded context
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-75
+:CITES: UI-64 from 2; UI-64 from 3; UI-64 from 5; DD-52 §v3
+:USES: UL-15; UL-52; UL-73; UL-92
+:END:
+Rule: Each [[UL-15][term]] belongs to exactly one bounded context, as [[DD-52 §v3]] gives.
+
+1. The one where Ola [[UL-92][proposes]] a term in one bounded context
+Given the bounded context "Lending" [[UL-52][stands]]
+When Ola proposes the term "Loan" in "Lending"
+Then the system makes the [[UL-73][proposal]], and "Loan" belongs to "Lending"
+
+2. The one where Ola proposes a term in no bounded context
+Given the bounded context "Lending" stands
+When Ola proposes the term "Loan" in no bounded context
+Then the system refuses the proposal, naming "Loan", as [[UI-64]] gives
+
+3. The one where Ola proposes a term in two bounded contexts
+Given the bounded contexts "Lending" and "Finance" stand
+When Ola proposes the term "Loan" in both "Lending" and "Finance"
+Then the system refuses the proposal, naming "Loan", as [[UI-64]] gives
+
+4. The one where Mara proposes the same word in another bounded context
+Given the term "Loan" belongs to "Lending", and the bounded context "Finance" stands
+When Mara proposes a term "Loan" in "Finance"
+Then the system makes the proposal, and the two terms "Loan" each belong to their own bounded context
+
+5. The one where Ola revises a term out of its bounded context
+Given Ola's open proposal proposes the term "Loan" in "Lending"
+When Ola revises the proposal so that "Loan" is in no bounded context
+Then the system refuses the revision, naming "Loan", as [[UI-64]] gives
+
+* ?br-94 A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-94
+:CITES: IO-106; IO-107; IO-109; IO-116; IO-118; ?io-119; IO-120
+:USES: UL-15; UL-63; UL-73; UL-75; UL-76; UL-99; UL-101; UL-102; UL-105
+:END:
+Rule: recs-db reads a keyword's name, an [[UL-105][edge's]] name and a block's name in any case, as org reads them, and a [[UL-99][record's]] edges in any order, and a use case's [[UL-63][sections]] in any order, each once; the service reads the members of an object in any order, as JSON reads them; every other word of a form, the words Retire, Move and Remove, each [[UL-76][handle]] and each [[UL-101][identifier]] among them, is read as written, as [[IO-120]], [[IO-107]], [[IO-118]], [[IO-109]], [[?io-119]], [[IO-116]] and [[IO-106]] give them.
+
+1. The one where Ola writes an edge name in lowercase
+Given line 6 of Ola's [[UL-73][proposal]] file reads ":Kind: UL", in the edges of the [[UL-15][term]] drafted as ?loan
+When Ola sends the proposal
+Then recs-db reads it as KIND, and sends ?loan as a term
+
+2. The one where Ola writes a keyword's name in lowercase
+Given line 1 of Ola's proposal file reads "#+title: Define a loan"
+When Ola sends the proposal
+Then recs-db reads Define a loan as the proposal's [[UL-102][title]]
+
+3. The one where a record's edges come in another order
+Given the edges of ?loan in Ola's proposal file give BELONGS_TO first, then KIND
+When Ola sends the proposal
+Then recs-db sends ?loan with both edges
+
+4. The one where Ola writes Retire in lowercase
+Given line 5 of Ola's proposal file proposals/broker.org reads "* retire EX-4 Use pub/sub for job notifications"
+When Ola sends the proposal
+Then recs-db reads no [[UL-75][retirement]] at line 5, and refuses the whole file, pointing at proposals/broker.org:5
+
+5. The one where a use case gives its Scope before its Primary actor
+Given the use case drafted as ?renew in Ola's proposal file gives its Scope, then its Primary actor
+When Ola sends the proposal
+Then recs-db reads both, and sends ?renew
+
+6. The one where a use case gives its Scope twice
+Given line 20 of Ola's proposal file proposals/renew.org gives the Scope of the use case drafted as ?renew a second time
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/renew.org:20
+
+7. The one where the object sent gives its title after its records
+Given the object recs-db sends for the proposal Define a loan gives "records" before "title"
+When the service reads it
+Then the service reads both, and makes the proposal
+
+* ?br-110 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-110
+:CITES: ?br-94; DD-47; DD-48; DD-49; DD-50; DD-51; DD-52; DD-53; IO-100; IO-105; IO-106; IO-107; IO-108; IO-109; IO-111; ?io-114; IO-115; IO-116; IO-117; IO-118; ?io-119; IO-120
+:USES: UL-15; UL-73; UL-75; UL-76; UL-99; UL-102; UL-104; UL-117
+:END:
+Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[IO-120]], [[IO-107]], [[?io-114]], [[IO-115]], [[IO-118]], [[IO-100]], [[IO-105]], [[IO-109]], [[?io-119]], [[IO-117]], [[IO-111]] and [[IO-106]] give it, case and order read as [[?br-94]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line by the file's path, a colon and the line's number, counted from 1. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[IO-116]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-51]], [[DD-52]], [[DD-48]], [[DD-53]], [[DD-47]], [[DD-49]] and [[DD-50]]; where one is not, the service refuses the whole object and writes nothing, answering as [[IO-108]] gives.
+
+1. The one where each line is in its form
+Given each line of Ola's proposal file proposals/loan.org is in its form
+When Ola sends the proposal
+Then recs-db sends it whole
+
+2. The one where a block has no end line
+Given line 9 of Ola's proposal file proposals/review.org begins a block in the text of the UI record drafted as ?review-screen
+  And no line after it ends the block
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/review.org:9
+
+3. The one where one record of two has an edge name recs-db does not read
+Given Ola's proposal file proposals/loan.org holds the [[UL-15][terms]] drafted as ?loan and ?due-date
+  And line 14, in the edges of ?due-date, reads ":USE: ?loan"
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, ?loan with it, pointing at proposals/loan.org:14
+
+4. The one where a removal has text under it
+Given line 3 of Ola's revision file proposals/loan-2.org removes EX-4
+  And line 4, under it, reads "The broker stays."
+When Ola sends the revision
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/loan-2.org:4
+
+5. The one where a data description's invariants skip a number
+Given line 12 of Ola's proposal file proposals/retirement.org, in the block of the data description drafted as ?retirement, defines its second invariant as v3
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/retirement.org:12
+
+6. The one where a [[UL-75][retirement]] gives a [[UL-102][title]] the [[UL-117][records store]] does not hold
+Given line 5 of Ola's proposal file proposals/broker.org reads "* Retire EX-4 Use pub/sub for notifications"
+  And the [[UL-117][records store]] holds EX-4 as "Use pub/sub for job notifications"
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/broker.org:5
+
+7. The one where the object sent holds a member the service does not read
+Given the object sent to the service for the proposal Define a loan holds the member "retire"
+When the service reads it
+Then the service refuses the whole object and writes nothing, answering that "change.retire" is no member it reads
+
+8. The one where a value breaks an invariant
+Given the object sent to the service for the proposal Define a loan holds the record ?loan, which uses ?due-date
+  And no record of the object has the [[UL-76][handle]] ?due-date
+When the service reads it
+Then the service refuses the whole object and writes nothing, naming the invariant ?due-date breaks
+
+* ?br-120 recs-db refuses a file that shows it would break an invariant
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-120
+:CITES: ?br-110; DD-51 §v3, §v5, §v6, §v8
+:USES: UL-15; UL-73; UL-76; UL-79; UL-97; UL-99; UL-101; UL-104; UL-105
+:END:
+Rule: recs-db refuses a proposal file or a revision file, and sends nothing, where the file shows that its [[UL-73][proposal]] would break an [[UL-104][invariant]] of [[DD-51 §v3, §v5, §v6, §v8]]: two [[UL-99][records]] headed by one [[UL-76][handle]]; a handle in an [[UL-105][edge]] or in a text that heads no record of the file; a move of an edge to a name that heads no record of the file; or a [[UL-79][source record]] that names neither a record of the file by its handle nor a record the file [[UL-97][retires]] by its [[UL-101][identifier]]; pointing at the line, as [[?br-110]] gives.
+
+1. The one where an edge names a handle a record of the file heads
+Given Ola's proposal file proposals/loan.org holds the [[UL-15][terms]] drafted as ?loan and ?due-date, and ?due-date uses ?loan
+When Ola sends the proposal
+Then recs-db sends it
+
+2. The one where an edge names a handle no record of the file heads
+Given line 9 of Ola's proposal file proposals/loan.org reads ":USES: ?due-date"
+  And no record of the file is headed ?due-date
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/loan.org:9
+
+3. The one where two records are headed by one handle
+Given lines 5 and 14 of Ola's proposal file proposals/loan.org each head a record ?loan
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/loan.org:14
+
+4. The one where the source record heads no record of the file
+Given line 2 of Ola's proposal file proposals/renew.org reads "#+SOURCE_RECORD: ?renewal"
+  And the file heads ?renew, and retires no record
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/renew.org:2
+
+* ?br-121 recs-db writes the identifiers the service drew into the file
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-121
+:CITES: UI-68 from 5; IO-106; IO-108; IO-109; ?io-119
+:USES: UL-15; UL-73; UL-76; UL-79; UL-99; UL-101; UL-105
+:END:
+Rule: Where the service makes a [[UL-73][proposal]] from a proposal file, recs-db writes into the file the proposal keyword, with the proposal's [[UL-101][identifier]], under the [[UL-79][source record]], and into the [[UL-105][edges]] of each [[UL-99][record]] an IDENTIFIER, the identifier the service drew for its [[UL-76][handle]], as [[IO-108]] answers them and [[?io-119]] and [[IO-106]] give them; where the service revises a proposal from a revision file, recs-db writes an IDENTIFIER into the edges of each record the file adds, as [[IO-109]] gives. It changes nothing else in the file; on any other answer, a dry run or a refusal among them, it changes nothing in the file.
+
+1. The one where the service makes Ola's proposal
+Given Ola's proposal file proposals/loan.org proposes the [[UL-15][term]] drafted as ?loan, its source record
+When Ola sends it, and the service makes TRF-7, drawing UL-36 for ?loan
+Then recs-db writes "#+PROPOSAL: TRF-7" under the line of the source record, and ":IDENTIFIER: UL-36" into the edges of ?loan, and changes nothing else in the file
+
+2. The one where Ola only checks the proposal
+Given Ola's proposal file proposals/loan.org proposes the term drafted as ?loan
+When Ola checks it, and the service answers that it would make the proposal, and writes nothing
+Then proposals/loan.org is as it was
+
+3. The one where a write rule refuses the proposal
+Given Ola's proposal file proposals/loan.org proposes the term drafted as ?loan
+When Ola sends it, and a write rule refuses it
+Then proposals/loan.org is as it was
+
+4. The one where the service revises a proposal and the revision adds a record
+Given Ola's revision file proposals/loan-2.org revises TRF-7 and adds the term drafted as ?due-date
+When Ola sends it, and the service revises TRF-7, drawing EX-37 for ?due-date
+Then recs-db writes ":IDENTIFIER: EX-37" into the edges of ?due-date, and changes nothing else in the file
+
+5. The one where the revision file cannot be written
+Given Ola's revision file proposals/loan-2.org revises TRF-7 and adds the term drafted as ?due-date
+  And recs-db cannot write to proposals/loan-2.org
+When Ola sends it, and the service revises TRF-7
+Then TRF-7 is revised, proposals/loan-2.org is as it was, and recs-db says so, as [[UI-68]] gives
+
+* ?io-114 The text of a business rule
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-114
+:CITES: IO-107; IO-117
+:USES: UL-63; UL-99; UL-105; UL-106
+:END:
+A business rule's text opens with its rule and numbers its examples.
+
+Format: ABNF (RFC 5234), for the text of a [[UL-99][record]] whose KIND is BR. A block is as [[IO-107]] gives it, and no line inside one is read by this grammar. A [[UL-106][citation]] in the text is one of the record's [[UL-105][edges]], written as [[IO-117]] gives it.
+
+    br-text      = "Rule: " rule LF *(LF example)
+    rule         = 1*(VCHAR / SP)
+    example      = example-key ". The one where " text LF 1*(line)
+    example-key  = 1*DIGIT
+    line         = 1*(VCHAR / SP) LF  ; up to the next blank line
+
+Each section:
+- Example: each example; its key its number, its text the example without its number, from "The one where" to its last line.
+A business rule has no fields. An example has no default; a business rule may have none.
+
+The writer numbers the examples from 1, in order, and writes a blank line between two.
+
+Example:
+
+    Rule: Each term belongs to exactly one bounded context.
+
+    1. The one where Ola proposes a term in no bounded context
+    Given the bounded context "Lending" stands
+    When Ola proposes the term "Loan" in no bounded context
+    Then the system refuses the proposal, naming "Loan"
+
+One [[UL-63][section]], Example, key 1, its text the four lines from "The one where".
+
+Example, refused:
+
+    Each term belongs to exactly one bounded context.
+
+    1. The one where Ola proposes a term in no bounded context
+    Given the bounded context "Lending" stands
+    When Ola proposes the term "Loan" in no bounded context
+    Then the system refuses the proposal, naming "Loan"
+
+The text does not open with "Rule: ", so it is out of the form at its first line.
+
+* ?io-119 A proposal file
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-119
+:CITES: ADR-160 §Decision, §Consequences; IO-106; IO-120
+:USES: UL-15; UL-50; UL-52; UL-63; UL-73; UL-75; UL-76; UL-79; UL-92; UL-93; UL-96; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106; UL-117
+:END:
+A proposal file holds the [[UL-73][proposal's]] [[UL-102][title]], its [[UL-79][source record]], each [[UL-99][record]] it [[UL-92][proposes]] under a [[UL-76][handle]], each [[UL-75][retirement]] with its reason, and each [[UL-105][edge]] it moves.
+
+Format: ABNF (RFC 5234), for a proposal file. [[UL-99][record]] and h1 are as [[IO-106]] gives them, [[UL-101][identifier]] and name as [[IO-120]] gives them.
+
+    proposal-file = keywords 1*(record / retirement / move)
+    retirement    = h1 "Retire" SP identifier SP title LF reason
+    reason        = 1*line           ; every line up to the next h1 line or the end of the file
+    move          = h1 "Move" SP identifier SP title LF ":PROPERTIES:" LF 1*(":" edge-name ":" SP moved *("; " moved) LF) ":END:" LF
+    moved         = citation SP "to" SP name [SP section *(", " section)]
+    keywords      = "#+TITLE: " title LF "#+SOURCE_RECORD: " name LF ["#+PROPOSAL: " identifier LF]
+
+Each rule:
+- [[UL-102][title]]: the [[UL-73][proposal's]] title. It has no default.
+- [[UL-79][source record]]: the proposal's source record: the [[UL-76][handle]] of a record of the file, or the identifier of a record the file [[UL-97][retires]]. It has no default.
+- proposal: the proposal's identifier, which the service drew. Absent, the proposal has not been sent.
+- record: each record the proposal [[UL-92][proposes]], headed by its handle.
+- [[UL-75][retirement]]: each [[UL-93][accepted]] record the proposal would retire: its identifier, its title, and the reason, on one line or more. Neither has a default.
+- move: each [[UL-52][standing record]] whose [[UL-105][edges]] the proposal moves: its identifier and title, then, under the name of each edge's kind, BELONGS_TO, [[UL-106][CITES]], USES, CALLS or IMPORTS, each edge as it stands, a citation naming the record the proposal [[UL-96][supersedes]], then "to" and the record of the file and the [[UL-63][sections]] it moves to. edge-name, citation, section and name are as [[IO-106]] gives them. None has a default.
+
+The proposal file carries no version of its form: its form is this record's, and a change to it is this record's [[UL-50][successor]].
+
+The writer:
+- writes the title, names the source record under it, and heads each record by a handle, as [[ADR-160 §Decision, §Consequences]] gives;
+- writes the retired record's title, and the title of a record whose edges move, as the [[UL-117][records store]] holds it, for the person who reads the file.
+
+Example, once the service has answered:
+
+    #+TITLE: Define a loan
+    #+SOURCE_RECORD: ?loan
+    #+PROPOSAL: TRF-7
+
+    * ?loan Loan
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :IDENTIFIER: EX-36
+    :END:
+    A book lent to a borrower, due back on its due date.
+
+    * Retire EX-4 Use pub/sub for job notifications
+    Job notifications are sent by email,
+    and no broker carries them.
+
+The proposal TRF-7, Define a loan, proposes the [[UL-15][term]] EX-36, Loan, drafted as ?loan, its source record, and retires EX-4 for a reason written over two lines.
+
+Example, a refusal:
+
+    #+TITLE: Renew loans for a fixed period
+    #+SOURCE_RECORD: ?renew
+    #+PROPOSAL: TRF-9
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :END:
+
+The file carries a proposal keyword, so it was sent once already, as TRF-9; recs-db refuses to send it again, pointing at line 3. A change to TRF-9 goes in a revision file.
+
+Example, a successor and an edge it moves:
+
+    #+TITLE: Renew loans for a fixed period
+    #+SOURCE_RECORD: ?renew
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :END:
+
+    * Move EX-5 Return a book
+    :PROPERTIES:
+    :CITES: EX-3 §4 from 2 to ?renew §5
+    :END:
+
+The proposal supersedes EX-3 with the use case drafted as ?renew, and the edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. The text of ?renew is left out here.
+
+Example, a proposal that only retires:
+
+    #+TITLE: Stop sending job notifications over pub/sub
+    #+SOURCE_RECORD: EX-4
+
+    * Retire EX-4 Use pub/sub for job notifications
+    Job notifications are sent by email.
+
+The proposal retires EX-4, its source record, named by its identifier.
+
+Example, a source record that heads no record of the file, refused:
+
+    #+TITLE: Renew loans for a fixed period
+    #+SOURCE_RECORD: ?renewal
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :END:
+
+No record of the file is headed ?renewal, and the file retires no record; recs-db refuses the file, pointing at line 2.
+
+* ?io-121 A review file
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-121
+:CITES: IO-106; IO-117; IO-120
+:USES: UL-6; UL-52; UL-63; UL-73; UL-75; UL-92; UL-94; UL-95; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106; UL-109; UL-117
+:END:
+A review file holds the [[UL-73][proposal's]] name and status, each [[UL-99][record's]] text, each [[UL-75][retirement's]] reason and each [[UL-105][edge]] it moves.
+
+Format: ABNF (RFC 5234), for a review file. h1 is as [[IO-106]] gives it, [[UL-101][identifier]] as [[IO-120]] gives it.
+
+    review-file  = keywords *entry *retired *moved
+    entry        = h1 identifier SP title LF text
+    retired      = h1 "Retire" SP identifier SP title LF reason
+    moved        = h1 "Move" SP identifier SP title LF 1*("- " edge-name SP citation SP "to" SP identifier [SP section *(", " section)] LF)
+    keywords     = "#+TITLE: " name LF "#+STATUS: " status LF
+    status       = "open" / "Accepted" / "Abandoned"
+
+Each rule:
+- name: the [[UL-73][proposal's]] name, its identifier and its [[UL-102][title]].
+- status: "open" while the proposal is neither [[UL-94][accepted]] nor [[UL-95][abandoned]], and its status once it is.
+- entry: each [[UL-99][record]] the proposal [[UL-92][proposes]], by its [[UL-109][record name]], in identifier order, with its text as the [[UL-117][records store]] holds it, each [[UL-105][edge]] it [[UL-106][cites]] shown as [[IO-117]] gives.
+- moved: each [[UL-52][standing record]] whose edges the proposal moves, by its record name, in identifier order, with each edge as it stands and the record and [[UL-63][sections]] it moves to, by their identifiers.
+- [[UL-97][retired]]: each [[UL-75][retirement]] of the proposal: the record it retires, by its record name, in identifier order, with the reason.
+A proposal that proposes no record has no entry, one that retires none has no retired, and one that moves no edge has no moved. edge-name, citation and section are as [[IO-106]] gives them.
+
+The review file is in org mode. Its form may change from one release of recs-db to the next, and it carries no version of its form.
+
+Example, an open proposal:
+
+    #+TITLE: TRF-7: Define a quote
+    #+STATUS: open
+
+    * EX-36 Quote
+    The price offered for a set of line items, valid until its expiry date.
+
+    * Retire EX-4 Use pub/sub for job notifications
+    Job notifications are sent by email,
+    and no broker carries them.
+
+The open proposal TRF-7 proposes EX-36 and retires EX-4.
+
+Example, an accepted proposal that only retires:
+
+    #+TITLE: TRF-8: Stop promising nightly backups
+    #+STATUS: Accepted
+
+    * Retire EX-9 Back up the records every night
+    The records store is copied on every write.
+
+TRF-8 was accepted; it proposed no record and retired EX-9.
+
+Example, an open proposal that moves an edge:
+
+    #+TITLE: TRF-9: Renew loans for a fixed period
+    #+STATUS: open
+
+    * EX-13 Renew a loan
+    ** Primary actor
+    Borrower
+
+    * Move EX-5 Return a book
+    - CITES EX-3 §4 from 2 to EX-13 §5
+
+TRF-9 proposes EX-13, and moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 5 of EX-13. The rest of the text of EX-13 is left out here.
+
+Example, an abandoned proposal:
+
+    #+TITLE: TRF-10: Renew loans for a fixed period
+    #+STATUS: Abandoned
+
+    * EX-13 Renew a loan
+    ** Primary actor
+    Borrower
+
+The [[UL-6][record keeper]] [[UL-95][abandoned]] TRF-10, and EX-13 with it; the file still shows what it proposed.
+
+* ?sg-7 Quote
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-7
+:USES: UL-6; UL-75; UL-91; UL-99; UL-110
+:END:
+In a reply the [[UL-110][agent]] gives the [[UL-6][record keeper]], give a [[UL-91][quote]], a [[UL-99][record's]] own words or a [[UL-75][retirement's]] reason, exactly as the record or the retirement holds them, set in a code block, under the line that refers to what it quotes.
+
+Recommended:
+
+    This proposal invalidates a sentence of `EX-5 §Context: Speak the library's language`, and holds no successor for it:
+    ```
+    Librarians and readers meet at the front desk.
+    ```
+
+    Retires `EX-16: Print a receipt for every loan`:
+    ```
+    The library emails each borrower the details of every loan.
+    ```
+
+Not recommended:
+
+    `EX-5 §Context: Speak the library's language` says "Librarians and readers meet at the front desk.", with the sentence in the line
+    `EX-5 §Context: Speak the library's language` says librarians and readers meet at the desk, for a quote
+    Retires `EX-16: Print a receipt for every loan`, as the library now emails each borrower each loan, for a retirement's reason, reworded in the line
+
+* ?sg-8 A proposed record's section
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-8
+:CITES: SG-15
+:USES: UL-6; UL-63; UL-73; UL-76; UL-92; UL-99; UL-101; UL-102; UL-106; UL-110
+:END:
+In a reply the [[UL-110][agent]] gives the [[UL-6][record keeper]], refer to a [[UL-63][section]] of a [[UL-99][record]] a [[UL-73][proposal]] [[UL-92][proposes]] by the record's [[UL-76][handle]], the section and the record's [[UL-102][title]], written as [[SG-15]] gives a [[UL-106][citation]], with the handle in place of the [[UL-101][identifier]].
+
+Recommended:
+
+    `?renew §3: Renew a loan` cites `EX-12: Renew a loan`, which `EX-15: Renew a loan for a fixed period` superseded.
+
+Not recommended:
+
+    `?renew §3` cites `EX-12: Renew a loan`, with no title
+    The step of the proposed "Renew a loan" that renews for a fixed period cites `EX-12: Renew a loan`, by what the section says, without its handle or number
+
+* ?sg-12 Question card
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-12
+:CITES: SG-13
+:USES: UL-6; UL-99; UL-110; UL-115; UL-116
+:END:
+In a reply the [[UL-110][agent]] gives the [[UL-6][record keeper]], present the example the record keeper decides from as one [[UL-115][question card]], which plays out one named case of the rule, in this order:
+- its name: a phrase that starts "The one where" and says what sets its case apart, in words understood without the rest of the card, and never its outcome;
+- a "Rule:" line: the rule the agent takes the case to turn on, or, where no [[UL-99][record]] holds it, that rule in its own words, marked by the [[UL-116][candidate mark]], as [[SG-13]] gives;
+- "Given", then "And" for each further fact: the state the case starts from, the facts that hold before its When, or the artifact it works on, shown as it stands;
+- "When": the one thing an actor or the system does;
+- "Then", then "And" for each further outcome: the outcome, which nothing else on the card gives.
+
+Give only what the rule turns on, with concrete actors, values and dates. Where the record keeper chooses between options, or no record settles the outcome, put the options in the Given, labelled (a), (b) and on, and play out the Then under each, written "(a) … | (b) …", with the same actors, values and dates, so that only the option and its outcome change; never write the outcome as a bare question mark.
+
+Recommended:
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most three times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+    When Ola renews Dune on 6 March at 10:00
+    Then the library refuses the renewal
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most a set number of times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+      And the options are:
+          (a) the limit is fixed at three renewals
+          (b) the library sets the limit, at five
+    When Ola renews Dune on 6 March at 10:00
+    Then (a) the library refuses the renewal
+       | (b) Dune is due on 20 March
+
+Not recommended:
+
+    The one where Ola's fourth renewal is refused
+    Rule: A loan is renewed at most three times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+    When Ola renews Dune on 6 March at 10:00
+    Then the library refuses the renewal, with its outcome in its name
+
+    The one where loan 17 is renewed
+    Rule: A loan is renewed at most three times (candidate).
+    Given Ola's loan of Dune, loan 17, was renewed on 3, 4 and 5 March
+    When Ola renews Dune on 6 March at 10:00
+    Then the library refuses the renewal, with its name in words not understood without the rest of the card
+
+    The one where Ola renews Dune a fourth time
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+      And Ola lives in Oslo
+    When Ola renews Dune on 6 March at 10:00
+    Then the library refuses the renewal, with no Rule line and a fact the rule does not turn on
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most three times (candidate).
+    Given Ola's loan of Dune was renewed several times
+    When Ola renews Dune
+    Then the library refuses the renewal, with no concrete values or dates
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most a set number of times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+    When Ola renews Dune on 6 March at 10:00
+    Then ?, with the outcome a bare question mark
+
+    The one where Ola renews Dune a fourth time
+    Rule: A loan is renewed at most a set number of times (candidate).
+    Given Ola's loan of Dune was renewed on 3, 4 and 5 March
+      And the options are:
+          (a) the limit is fixed at three renewals
+          (b) the library sets the limit, at five
+    When Ola renews Dune on 6 March at 10:00
+    Then (a) the library refuses the renewal
+       | (b) Kari's loan of Dune is due on 21 March, with the actor and the date changed as well as the option
+
+* ?sg-14 Reference to a record
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-14
+:CITES: ?sg-7; ?sg-8; SG-15
+:USES: UL-6; UL-63; UL-73; UL-91; UL-92; UL-99; UL-101; UL-102; UL-106; UL-108; UL-110
+:END:
+In a reply the [[UL-110][agent]] gives the [[UL-6][record keeper]], cite a [[UL-99][record]] and each of its [[UL-63][sections]] the first time the reply [[UL-108][refers]] to them, and never refer to them again by the [[UL-101][identifier]] alone:
+- the first time the reply refers to a record, other than in the words the record keeper used for it, give its [[UL-106][citation]], written as [[SG-15]] gives;
+- the first time it refers to a section of a record, give that section in a citation, and set directly under that line, for each section it refers to, either a list item of its own giving § and the section's key, then what that section says, or a [[UL-91][quote]] of that section, as [[?sg-7]] gives;
+- refer again to a record the reply has cited by its citation, its [[UL-102][title]] or a description of it, and to a section it has cited by its citation, its record's title followed by the section, or a description of it; never by the identifier alone;
+- refer to a section of a record a [[UL-73][proposal]] [[UL-92][proposes]] as [[?sg-8]] gives.
+
+Recommended:
+
+    I'll open `EX-8: Frobnicate the widgets`.
+
+    `EX-8 §2: Frobnicate the widgets` has no test yet.
+    - §2: refuses a reserved widget
+
+    `Frobnicate the widgets §2` is the one refusal the frobnication rule holds.
+
+    `EX-8 §2, §3: Frobnicate the widgets` has no test yet.
+    - §2: refuses a reserved widget
+    - §3: frobnicates a whirled widget
+
+    `EX-8 §2: Frobnicate the widgets` has no test yet.
+    ```
+    A reserved widget is refused.
+    ```
+
+Not recommended:
+
+    `EX-8` gets a successor, as the reply's first reference to the record
+    `EX-8 §2` has no test yet, after the reply cited `EX-8 §2: Frobnicate the widgets`
+
+    `EX-8 §2, §3: Frobnicate the widgets` has no test yet.
+    - refuses a reserved widget and frobnicates a whirled widget, in one list item for two sections, with no § and no key
+
+    `EX-8 §2: Frobnicate the widgets` has no test yet; it refuses a reserved widget, with what the section says in the line and not under it
+
+* ?uc-122 Reify a change to the system
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-122
+:CITES: BR-61 from 5; BR-61 from 6
+:USES: UL-6 from 1; UL-110 from 1; UL-6 from 1a; UL-110 from 1a1; UL-6 from 1b; UL-73 from 1b; UL-94 from 1b; UL-111 from 1b; UL-96 from 1b1; UL-97 from 1b1; UL-99 from 1b1; UL-110 from 1b1; UL-99 from 2; UL-110 from 2; UL-112 from 2; UL-112 from 2a; UL-6 from 2a1; UL-110 from 2a1; UL-6 from 2a2; UL-110 from 2a2; UL-6 from 3; UL-52 from 3; UL-99 from 3; UL-110 from 3; UL-52 from 3a; UL-15 from 4; UL-96 from 4; UL-97 from 4; UL-99 from 4; UL-106 from 4; UL-110 from 4; UL-111 from 4; UL-99 from 5; UL-110 from 5; UL-111 from 5; UL-99 from 6; UL-110 from 6; UL-112 from 6; UL-110 from 6a1; UL-111 from 6a1; UL-99 from 6b; UL-6 from 6b1; UL-110 from 6b1; UL-6 from 6b2; UL-52 from 6b2; UL-6 from 7; UL-110 from 7; UL-111 from 7; UL-6 from 8; UL-6 from 8a; UL-111 from 8a; UL-6 from 8a1; UL-110 from 8a1; UL-52 from i1; UL-111 from i1; UL-99 from i2; UL-111 from i2; UL-52 from i3; UL-106 from i3; UL-111 from i3; UL-99 from i4; UL-6; UL-52; UL-96; UL-97; UL-99; UL-103; UL-111
+:CALLS: UC-131 from 2a1; UC-88 from 3; UC-131 from 6b1; UC-88 from 6b2
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+The record keeper wants the system to do something it does not yet do.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and no change to the reification rests on a record that does not stand.
+
+** Success guarantee
+Every decision the change needed stands in a record, and the reification does what those records say, checked against them, and cites no record the change superseded or retired.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-111][reification]] to do what the [[UL-52][standing records]] say.
+- i2. Record keeper – wants each decision the change needs agreed to in a [[UL-99][record]] before the [[UL-111][reification]] rests on it.
+- i3. Record keeper – wants each [[UL-106][citation]] in the [[UL-111][reification]] to name a [[UL-52][standing record]].
+- i4. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-99][records]].
+
+** Main success scenario
+1. The [[UL-6][record keeper]] tells the [[UL-110][agent]] what the system should do.
+2. The [[UL-110][agent]] reads the [[UL-99][records]] that bear on it, and the project's [[UL-112][reification modalities]] from its AGENTS.md.
+3. The [[UL-110][agent]] and the [[UL-6][record keeper]] settle the change, and the record keeper [[UC-88][changes the standing records]] with each decision that belongs in a [[UL-99][record]].
+4. The [[UL-110][agent]] finds each place in the [[UL-111][reification]] that [[UL-106][cites]] a [[UL-99][record]] the change [[UL-96][superseded]] or [[UL-97][retired]], or says a [[UL-15][term]] it superseded.
+5. The [[UL-110][agent]] writes a plan that [[UL-111][reifies]] the change and brings each place found up to date, each step of it citing the [[UL-99][records]] it reifies.
+6. The [[UL-110][agent]] carries out the plan in the project's [[UL-112][reification modalities]], checking each step against the [[UL-99][records]] it cites.
+7. The [[UL-110][agent]] shows the [[UL-6][record keeper]] the [[UL-111][reification]] and how it was checked.
+8. The [[UL-6][record keeper]] agrees.
+
+** Extensions
+1a. The [[UL-6][record keeper]] refers to a use case, or a step or extension of it, that the change starts from:
+    1a1. The [[UL-110][agent]] reads that use case first, and frames the change from it; continue at 2.
+1b. The [[UL-6][record keeper]] names an [[UL-94][accepted]] [[UL-73][proposal]] that the [[UL-111][reification]] does not yet follow:
+    1b1. The [[UL-110][agent]] reads the [[UL-99][records]] it proposed, [[UL-96][superseded]] and [[UL-97][retired]]; continue at 2.
+2a. The project's AGENTS.md names no [[UL-112][reification modality]]:
+    2a1. The [[UL-110][agent]] [[UC-131][asks the record keeper]] to choose one.
+    2a2. The [[UL-110][agent]] names the one the [[UL-6][record keeper]] chooses in the project's AGENTS.md; continue at 3.
+3a. Every decision the change needs already [[UL-52][stands]]: continue at 4.
+6a. A check fails:
+    6a1. The [[UL-110][agent]] finds the cause before changing the [[UL-111][reification]]; back to 6.
+6b. Carrying out the plan turns up a decision no [[UL-99][record]] holds:
+    6b1. The [[UL-110][agent]] [[UC-131][asks the record keeper]] for the decision.
+    6b2. The [[UL-6][record keeper]] [[UC-88][changes the standing records]] with it; back to 4, keeping the steps already carried out.
+8a. The [[UL-6][record keeper]] declines the [[UL-111][reification]]:
+    8a1. The [[UL-110][agent]] and the [[UL-6][record keeper]] settle what differs; back to 3.
+
+** Business rules
+- 5, 6: [[BR-61]]
+
+* ?uc-125 Agree to a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-125
+:CITES: UI-66 from 2; ADR-158 §Decision from 5; BR-71 from 5a1; BR-74 from 5a1; ?br-69 from 5b1; BR-73 from 5b1; BR-76 from 5b1; BR-82 from 5b1; BR-119 from 5b1; UI-64 from 5b1; BR-112 from 5c1
+:USES: UL-6 from 1; UL-73 from 1; UL-110 from 1; UL-73 from 1a; UL-6 from 1b; UL-73 from 1b; UL-6 from 1b1; UL-6 from 2; UL-68 from 2; UL-73 from 2; UL-110 from 2; UL-6 from 3; UL-6 from 3a; UL-73 from 3a; UL-6 from 3b; UL-73 from 3b; UL-6 from 3c; UL-73 from 3c; UL-52 from 4; UL-110 from 4; UL-52 from 4a; UL-73 from 4a; UL-6 from 4a1; UL-73 from 4a1; UL-94 from 4a1; UL-110 from 4a1; UL-6 from 4a2; UL-6 from 4a2a; UL-73 from 4a2a; UL-94 from 4a2a; UL-73 from 5; UL-94 from 5; UL-52 from 5a; UL-73 from 5a; UL-97 from 5a; UL-99 from 5a; UL-6 from 5b1; UL-110 from 5b1; UL-6 from 5b2; UL-52 from 5c; UL-73 from 5c; UL-99 from 5c; UL-105 from 5c; UL-6 from 5c2; UL-99 from 5c2; UL-105 from 5c2; UL-110 from 5c2; UL-6 from 5c3; UL-73 from 5c3; UL-52 from 6; UL-73 from 6; UL-96 from 6; UL-97 from 6; UL-99 from 6; UL-105 from 6; UL-110 from 6; UL-52 from 6a; UL-73 from 6a; UL-96 from 6a; UL-97 from 6a; UL-99 from 6a; UL-105 from 6a; UL-6 from 7; UL-110 from 7; UL-52 from i1; UL-73 from i1; UL-52 from i2; UL-99 from i2; UL-99 from i3; UL-6; UL-52; UL-73; UL-92; UL-94; UL-96; UL-97; UL-99; UL-103; UL-105
+:CALLS: UC-124 from 1b1; UC-134 from 3a; UC-127 from 3b; UC-139 from 4; UC-131 from 4a1; UC-134 from 4a2; UC-134 from 5b2; UC-134 from 5c3
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to [[UL-52][stand]] whole, as they agreed to it, or not at all.
+- i2. Record keeper – wants nothing to [[UL-52][stand]] that was agreed against [[UL-99][records]] that no longer stand.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-99][records]].
+
+** Main success scenario
+1. The [[UL-6][record keeper]] asks the [[UL-110][agent]] for a [[UL-73][proposal]] to agree to.
+2. The [[UL-110][agent]] shows the [[UL-6][record keeper]] the [[UL-73][proposal]], as [[UI-66]] gives, with each sentence it [[UL-68][invalidates]] and its replacement.
+3. The [[UL-6][record keeper]] agrees.
+4. The [[UL-110][agent]] [[UC-139][validates the proposal against the standing records]].
+5. The system [[UL-94][accepts]] the [[UL-73][proposal]] whole, as [[ADR-158 §Decision]] gives.
+6. The system gives the [[UL-110][agent]] each [[UL-52][standing record]] and each open [[UL-73][proposal]] that has, or holds a [[UL-99][record]] that has, an [[UL-105][edge]] to a record the proposal [[UL-96][superseded]] or [[UL-97][retired]].
+7. The [[UL-110][agent]] shows the [[UL-6][record keeper]] what now needs attention.
+
+** Extensions
+1a. A review has just shown the [[UL-73][proposal]]: continue at 3.
+1b. The [[UL-6][record keeper]] does not name the [[UL-73][proposal]]:
+    1b1. The [[UL-6][record keeper]] [[UC-124][finds an open proposal]]; continue at 2.
+3a. The [[UL-6][record keeper]] [[UC-134][revises the proposal]]; back to 2.
+3b. The [[UL-6][record keeper]] [[UC-127][abandons the proposal]]; the use case fails.
+3c. The [[UL-6][record keeper]] defers: the use case fails; the [[UL-73][proposal]] stays open.
+4a. The [[UL-73][proposal]] does not hold against the [[UL-52][standing records]]:
+    4a1. The [[UL-110][agent]] [[UC-131][asks the record keeper]] whether to revise the [[UL-73][proposal]] or [[UL-94][accept]] it as it stands, with what it found.
+    4a2. The [[UL-6][record keeper]] [[UC-134][revises the proposal]]; back to 2.
+    4a2a. The [[UL-6][record keeper]] agrees to [[UL-94][accept]] the [[UL-73][proposal]]; continue at 5.
+5a. A [[UL-99][record]] the [[UL-73][proposal]] supersedes or [[UL-97][retires]] no longer [[UL-52][stands]]:
+    5a1. The system refuses the acceptance; back to 4.
+5b. A write rule refuses the acceptance:
+    5b1. The [[UL-110][agent]] tells the [[UL-6][record keeper]] each rule that refused it and what it found, as [[UI-64]] gives.
+    5b2. The [[UL-6][record keeper]] [[UC-134][revises the proposal]]; back to 2.
+5c. A [[UL-99][record]] of the [[UL-73][proposal]] has an [[UL-105][edge]] to a record that no longer [[UL-52][stands]] and that it does not supersede:
+    5c1. The system refuses the acceptance.
+    5c2. The [[UL-110][agent]] tells the [[UL-6][record keeper]] each [[UL-105][edge]] that refused it and what the [[UL-99][records]] now say of the record it names.
+    5c3. The [[UL-6][record keeper]] [[UC-134][revises the proposal]]; back to 2.
+6a. No [[UL-52][standing record]] and no open [[UL-73][proposal]] has, or holds a [[UL-99][record]] that has, an [[UL-105][edge]] to a record the proposal [[UL-96][superseded]] or [[UL-97][retired]]: the use case succeeds.
+
+** Business rules
+- 5a1: [[BR-71]]; [[BR-74]]
+- 5b1: [[BR-73]]; [[BR-76]]; [[?br-69]]; [[BR-119]]; [[BR-82]]
+- 5c1: [[BR-112]]
+
+* Move ADR-129 Send each record change as its smallest unique representation
+:PROPERTIES:
+:CITES: ADR-159 §Decision from Context to ?adr-159 §Decision
+:END:
+
+* Move ADR-148 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+:PROPERTIES:
+:CITES: ADR-147 §Decision, §Consequences from Decision to ?adr-147 §Decision, §Consequences; ADR-159 §Decision from Context to ?adr-159 §Decision
+:END:
+
+* Move ADR-160 Number each category of record, and proposals, in its own sequence
+:PROPERTIES:
+:CITES: ADR-159 §Decision from Context to ?adr-159 §Decision
+:END:
+
+* Move BR-95 recs-db sends a file's records as the file holds them
+:PROPERTIES:
+:CITES: IO-119 to ?io-119
+:END:
+
+* Move BR-98 recs-db does not send a file twice
+:PROPERTIES:
+:CITES: BR-110 to ?br-110; BR-121 to ?br-121; IO-119 to ?io-119
+:END:
+
+* Move BR-119 A proposal moves each standing record's edge to what it supersedes
+:PROPERTIES:
+:CITES: ADR-159 §Decision to ?adr-159 §Decision
+:END:
+
+* Move BR-122 recs-db points the service's refusal at the named record's heading
+:PROPERTIES:
+:CITES: BR-110 to ?br-110; IO-119 to ?io-119
+:END:
+
+* Move BR-123 recs-db writes a review file whole, at the path asked for
+:PROPERTIES:
+:CITES: IO-121 to ?io-121
+:END:
+
+* Move BR-126 recs-db reads no line of a block as a heading, edge or section
+:PROPERTIES:
+:CITES: IO-114 to ?io-114
+:END:
+
+* Move DD-48 A retirement is a record a proposal would retire, and the reason
+:PROPERTIES:
+:CITES: ADR-159 §Decision to ?adr-159 §Decision
+:END:
+
+* Move DD-51 A proposal is its title, source record, proposed records, retirements and moves
+:PROPERTIES:
+:CITES: ADR-159 §Decision to ?adr-159 §Decision
+:END:
+
+* Move DD-53 An edge of a proposed record names a record by its handle or identifier
+:PROPERTIES:
+:CITES: ADR-147 §Decision to ?adr-147 §Decision
+:END:
+
+* Move IO-106 A record in a file
+:PROPERTIES:
+:CITES: ADR-147 §Decision to ?adr-147 §Decision; IO-114 to ?io-114
+:END:
+
+* Move IO-108 The service's answer to a proposal
+:PROPERTIES:
+:CITES: IO-119 to ?io-119
+:END:
+
+* Move IO-109 A revision file
+:PROPERTIES:
+:CITES: IO-119 to ?io-119
+:END:
+
+* Move IO-116 A proposal as sent to the service
+:PROPERTIES:
+:CITES: IO-119 to ?io-119
+:END:
+
+* Move SG-11 Where a citation takes the record keeper
+:PROPERTIES:
+:CITES: SG-8 to ?sg-8; SG-14 to ?sg-14
+:END:
+
+* Move UC-88 Change the standing records
+:PROPERTIES:
+:CALLS: UC-125 from 2b1 to ?uc-125
+:END:
+
+* Move UC-127 Abandon a proposal
+:PROPERTIES:
+:CITES: BR-69 from 2a to ?br-69
+:END:
+
+* Move UC-132 Send a proposal
+:PROPERTIES:
+:CITES: BR-75 from 2b1 to ?br-75; IO-119 from 1 to ?io-119
+:END:
+
+* Move UC-135 Review a proposal
+:PROPERTIES:
+:CITES: IO-121 from 3 to ?io-121
+:CALLS: UC-125 from 4 to ?uc-125
+:END:
+
+* Move UC-144 Draft a record in its category's form
+:PROPERTIES:
+:CITES: IO-114 from 1 to ?io-114
+:END:
+
+* Move UI-64 The reply that says why a write rule refused a record change
+:PROPERTIES:
+:CITES: SG-8 to ?sg-8
+:END:
+
+* Move UI-65 The reply that says a proposal lacks a successor or a move
+:PROPERTIES:
+:CITES: SG-7 to ?sg-7
+:END:
+
+* Move UI-66 The reply that shows a proposal
+:PROPERTIES:
+:CITES: IO-121 to ?io-121; SG-7 to ?sg-7
+:END:
+
+* Move UI-70 The reply that brings the record keeper a question
+:PROPERTIES:
+:CITES: SG-12 to ?sg-12; SG-14 to ?sg-14
+:END:
