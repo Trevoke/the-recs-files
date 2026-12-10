@@ -51,19 +51,19 @@ Then the system refuses the proposal, naming "Only accepted records count in a d
 4. The one where Ola's [[UL-50][successor]] is agreed to before Mara's use case
 Given Mara's open proposal holds a use case whose step 3 cites "Only standing records count in a decision"
   And Ola's proposal of its successor "Only accepted records count in a decision" has since been agreed to
-When Mara agrees to her proposal
+When Mara agrees to Mara's proposal
 Then the system refuses to [[UL-94][accept]] it, naming the citation at step 3 and "Only accepted records count in a decision"
 
 5. The one where a [[UL-15][term]] Mara's use case uses is superseded first
 Given Mara's open proposal holds a use case whose step 2 uses the term "Proposal"
   And Ola's successor to "Proposal" has since been accepted
-When Mara agrees to her proposal
+When Mara agrees to Mara's proposal
 Then the system refuses to accept it, naming the use of "Proposal" at step 2 and Ola's successor
 
 6. The one where the cited record is [[UL-97][retired]] first
 Given Mara's open proposal holds a use case whose step 3 cites "Only standing records count in a decision"
   And Ola's proposal to retire that rule, because "Every decision rests on the standing records by their definition", has since been agreed to
-When Mara agrees to her proposal
+When Mara agrees to Mara's proposal
 Then the system refuses to accept it, naming the citation at step 3 and the reason the rule was retired
 
 7. The one where the called use case is in another proposal
@@ -234,7 +234,7 @@ Given the standing use case "Return a book" cites "Renew a loan" in double brack
 When Ola proposes the use case "Pay a fine", whose text cites "Return a book" in double brackets, and which has an edge to it
 Then the system proposes it
 
-* ?br-90 A record's title is short and says why and when to open it
+* ?br-90 A record's title is short and tells its reader why and when to open it
 :PROPERTIES:
 :KIND: BR
 :SUPERSEDES: BR-90
@@ -352,50 +352,6 @@ Given Ola's proposal supersedes "Renew a loan" with a successor, and moves each 
 When Ola agrees to Ola's proposal
 Then the successor's supersede edge still names "Renew a loan"
 
-* ?br-94 A form is read in any case or order only where this rule says
-:PROPERTIES:
-:KIND: BR
-:SUPERSEDES: BR-94
-:CITES: IO-106; IO-107; IO-109; IO-116; IO-118; IO-119; IO-120
-:USES: UL-15; UL-63; UL-73; UL-75; UL-76; UL-99; UL-101; UL-102; UL-105
-:END:
-Rule: recs-db reads a keyword's name, an [[UL-105][edge's]] name and a block's name in any case, as org reads them, and a [[UL-99][record's]] edges in any order, and a use case's [[UL-63][sections]] in any order, each once; the service reads the members of an object in any order, as JSON reads them; every other word of a form, the words Retire, Move and Remove, each [[UL-76][handle]] and each [[UL-101][identifier]] among them, is read as written, as [[IO-120]], [[IO-107]], [[IO-118]], [[IO-109]], [[IO-119]], [[IO-116]] and [[IO-106]] give them.
-
-1. The one where Ola writes an edge name in lowercase
-Given line 6 of Ola's [[UL-73][proposal]] file reads ":Kind: UL", in the edges of the [[UL-15][term]] drafted as ?quote
-When Ola sends the proposal
-Then recs-db reads it as KIND, and sends ?quote as a term
-
-2. The one where Ola writes a keyword's name in lowercase
-Given line 1 of Ola's proposal file reads "#+title: Define a quote"
-When Ola sends the proposal
-Then recs-db reads Define a quote as the proposal's [[UL-102][title]]
-
-3. The one where a record's edges come in another order
-Given the edges of ?quote in Ola's proposal file give BELONGS_TO first, then KIND
-When Ola sends the proposal
-Then recs-db sends ?quote with both edges
-
-4. The one where Ola writes Retire in lowercase
-Given line 5 of Ola's proposal file proposals/broker.org reads "* retire EX-4 Use pub/sub for job notifications"
-When Ola sends the proposal
-Then recs-db reads no [[UL-75][retirement]] at line 5, and refuses the whole file, pointing at proposals/broker.org:5
-
-5. The one where a use case gives its Scope before its Primary actor
-Given the use case drafted as ?renew in Ola's proposal file gives its Scope, then its Primary actor
-When Ola sends the proposal
-Then recs-db reads both, and sends ?renew
-
-6. The one where a use case gives its Scope twice
-Given line 20 of Ola's proposal file proposals/renew.org gives the Scope of the use case drafted as ?renew a second time
-When Ola sends the proposal
-Then recs-db refuses the whole file and sends nothing, pointing at proposals/renew.org:20
-
-7. The one where the object sent gives its title after its records
-Given the object recs-db sends for the proposal Define a quote gives "records" before "title"
-When the service reads it
-Then the service reads both, and makes the proposal
-
 * ?br-97 recs-db refuses a file that shows it would break an invariant
 :PROPERTIES:
 :KIND: BR
@@ -497,42 +453,7 @@ Given Ola's open [[UL-73][proposal]] TRF-7 proposes EX-36 and retires EX-4
 When Ola asks recs-db for the review file of TRF-7 at proposals/review-7.org
 Then recs-db writes proposals/review-7.org whole: TRF-7's name and status, the text of EX-36, and the reason it retires EX-4
 
-* ?br-102 A sentence is invalidated only by a record change where it applies
-:PROPERTIES:
-:KIND: BR
-:SUPERSEDES: BR-102
-:USES: UL-15; UL-68; UL-73; UL-99; UL-102; UL-103; UL-105; UL-110
-:END:
-Rule: A sentence is [[UL-68][invalidated]] by a [[UL-103][record change]] only where a sentence of the change applies where it applies and says otherwise of it, and a [[UL-99][record]] bears on a [[UL-73][proposal]] only where a sentence of it applies where a sentence of the proposal applies. A sentence applies where its record says it applies, in its first sentence or its [[UL-102][title]]; where the record says neither, it applies where each record with an [[UL-105][edge]] to it applies, up to each use case step or extension that reaches it. Neither a [[UL-15][term]] two sentences use, nor a step or a record that reaches both, puts one where the other applies, since one step can reach a record for a reply and another for a file.
-
-1. The one where three records speak of a citation in three places
-Given `EX-31: Citation` opens "Wherever the agent cites a record to the record keeper" and sets each citation in backticks
-  And `EX-32: An edge is written in a record's text in double brackets` and `EX-33: A comment in code is a citation and nothing else` each use the term `EX-20: Citation`, and nothing else ties them to `EX-31: Citation`
-  And Ola's proposal supersedes `EX-31: Citation` with `EX-35: Citation`, which opens as it does and sets each citation in bold
-When the [[UL-110][agent]] finds what Ola's proposal changes
-Then it keeps neither `EX-32: An edge is written in a record's text in double brackets` nor `EX-33: A comment in code is a citation and nothing else`, and finds no sentence of either invalidated, as each applies where its title says, in a record's text and in code, and `EX-35: Citation` in a reply to the record keeper
-
-2. The one where two records apply in a reply and one says otherwise
-Given `EX-31: Citation` opens "Wherever the agent cites a record to the record keeper" and sets each title a record is referred to by in backticks
-  And Ola's proposal adds `EX-38: Title in a reply`, which opens "In a reply to the record keeper, set each title a record is referred to by in bold"
-When the agent finds what Ola's proposal changes
-Then it keeps `EX-31: Citation`, and finds its sentence that sets each title in backticks invalidated, as both records apply in a reply to the record keeper
-
-3. The one where one step reaches records for two places
-Given step 3 of `EX-40: Review a proposal` shows the proposal as `EX-41: The reply that shows a proposal` and `EX-42: A review file holds each record's text` give
-  And `EX-41: The reply that shows a proposal` cites `EX-31: Citation`, and `EX-42: A review file holds each record's text` cites `EX-32: An edge is written in a record's text in double brackets`
-  And Ola's proposal supersedes `EX-32: An edge is written in a record's text in double brackets` with `EX-43: An edge is written in a record's text with its record name`
-When the agent finds what Ola's proposal changes
-Then it finds no sentence of `EX-31: Citation` invalidated, as `EX-31: Citation` applies in a reply to the record keeper and `EX-43: An edge is written in a record's text with its record name` in a record's text, though step 3 of `EX-40: Review a proposal` reaches both
-
-4. The one where a record that does not say where it applies is cited by one screen
-Given `EX-44: Date` sets a date as day, month, year, and says nothing of where it applies
-  And only `EX-45: The renewal screen` cites it
-  And Ola's proposal adds `EX-46: Date in a loan file`, which opens "In a loan file, write a date as 2026-03-03"
-When the agent finds what Ola's proposal changes
-Then it does not keep `EX-44: Date`, as `EX-44: Date` applies where `EX-45: The renewal screen` does, on the renewal screen, and `EX-46: Date in a loan file` in a loan file
-
-* ?br-104 The agent acts on nothing a question asks before it is answered
+* ?br-104 The agent acts on nothing a question leaves open until it is answered
 :PROPERTIES:
 :KIND: BR
 :SUPERSEDES: BR-104
@@ -620,11 +541,6 @@ Then recs-db reads v1 as a section of ?retirement
 :CITES: BR-99 to ?br-99
 :END:
 
-* Move BR-110 A file or object not wholly in its form is refused whole
-:PROPERTIES:
-:CITES: BR-94 to ?br-94
-:END:
-
 * Move UC-125 Agree to a proposal
 :PROPERTIES:
 :CITES: BR-70 from 5c1 to ?br-70; BR-92 from 5b1 to ?br-92
@@ -632,7 +548,7 @@ Then recs-db reads v1 as a section of ?retirement
 
 * Move UC-129 Find what a proposal changes
 :PROPERTIES:
-:CITES: BR-80 from 7 to ?br-80; BR-80 from 8 to ?br-80; BR-91 from 5 to ?br-91; BR-102 from 3 to ?br-102; BR-102 from 5 to ?br-102
+:CITES: BR-80 from 7 to ?br-80; BR-80 from 8 to ?br-80; BR-91 from 5 to ?br-91
 :END:
 
 * Move UC-131 Answer a question the agent raises

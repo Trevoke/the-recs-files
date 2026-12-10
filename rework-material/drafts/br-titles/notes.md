@@ -1,9 +1,19 @@
 # Notes: shorter business rule titles
 
-One proposal, `proposal.org`, source record `?br-90`: 18 successors of
+One proposal, `proposal.org`, source record `?br-90`: 16 successors of
 standing business rules whose titles are over 65 characters, each titled by
-a shorter sentence stating the same rule, and 17 moved edges of 8 records.
-Nothing is retired. No term is new.
+a shorter sentence stating the same rule, and 14 moved edges of 7 records.
+Nothing is retired. No term is new. BR-94 and BR-102 keep their titles, as
+ruled, and so left the proposal: with nothing else to change, a successor of
+either would be its record again.
+
+Ruled (rework.org, "On the business rule titles draft", record keeper,
+2026-12-10): BR-90 is titled "A record's title is short and tells its
+reader why and when to open it" (the reader of its category is half the
+rule); BR-94 and BR-102 keep their old titles; BR-104 is titled "The agent
+acts on nothing a question leaves open until it is answered"; the other
+fourteen as drafted, those a little over 65 characters kept. Questions 1 to
+5 below are ruled.
 
 Direction: the record keeper, 2026-12-10: shorten the business rule titles
 over 65 characters, as TRF-161 did for the architectural decisions; rework.org,
@@ -28,16 +38,14 @@ standing business rules over the mark (the whole text, from `--json show`).
 | BR-83  | Words their bounded context already has are not offered as candidates (69) | A candidate word is spelled like no term of its bounded context (63) |
 | BR-86  | A proposed record's text cites in double brackets each term it uses and each use case it calls (94) | A proposed record's text cites each term used and use case called (65) |
 | BR-87  | A proposed record's text cites in double brackets only records it has an edge to (80) | A proposed record's text cites only records it has an edge to (61) |
-| BR-90  | A record's title is short and tells a reader of its category why and when to open it (84) | A record's title is short and says why and when to open it (58) |
+| BR-90  | A record's title is short and tells a reader of its category why and when to open it (84) | A record's title is short and tells its reader why and when to open it (70) |
 | BR-91  | Withdrawn records, abandoned records and plans hold no invalidated sentence (75) | Withdrawn or abandoned records and plans hold no invalidated sentence (69) |
 | BR-92  | A proposal moves each edge of a standing record to a record it supersedes (73) | A proposal moves each standing record's edge to what it supersedes (66) |
-| BR-94  | A file or object is read in any case or order only where this rule says (71) | A form is read in any case or order only where this rule says (61) |
 | BR-97  | recs-db refuses a file whose proposal would break an invariant the file shows (77) | recs-db refuses a file that shows it would break an invariant (61) |
 | BR-99  | recs-db writes into a file the identifiers the service drew for it (66) | recs-db writes the identifiers the service drew into the file (61) |
 | BR-100 | recs-db points a refusal of the service at the heading of the record it names (77) | recs-db points the service's refusal at the named record's heading (66) |
 | BR-101 | recs-db writes a review file whole, at the path it is asked to write it to (74) | recs-db writes a review file whole, at the path asked for (57) |
-| BR-102 | A sentence is invalidated only by a record change that applies where it does (76) | A sentence is invalidated only by a record change where it applies (66) |
-| BR-104 | The agent acts on nothing a question leaves to the record keeper before they answer (83) | The agent acts on nothing a question asks before it is answered (63) |
+| BR-104 | The agent acts on nothing a question leaves to the record keeper before they answer (83) | The agent acts on nothing a question leaves open until it is answered (69) |
 | BR-105 | A use case fails with a subfunction it calls, unless it says otherwise (70) | A use case fails with a called subfunction unless it says otherwise (67) |
 | BR-109 | recs-db reads no line of a block as a heading, an edge or a section (67) | recs-db reads no line of a block as a heading, edge or section (62) |
 
@@ -46,13 +54,11 @@ What each title leaves to the rule, where it stays word for word:
 - BR-80: the retired, split and other-category cases, where the successor drafted has the edge instead.
 - BR-83: "whatever its case", and that the candidate is for a new term. "Not offered" (the agent's act) became the rule's own wording, "is a word that no term ... is spelled as".
 - BR-86, BR-87: "in double brackets, outside a block" (how a record's text cites, IO-117), and when it is checked (made or revised).
-- BR-90: "a reader of its category" (examples 1 and 5), and the reason.
+- BR-90: "of its category" (examples 1 and 5), and the reason.
 - BR-92: which edges move (cites, uses, calls, imports, a term's bounded context), and the edges never moved.
-- BR-94: the words read in any case and any order, one by one.
 - BR-97: the four invariants of DD-43, and the line pointed at.
 - BR-100: "a handle of it, or the identifier of a record it retires".
 - BR-101: "it is asked to write it to".
-- BR-102: where a sentence applies, and when a record bears on a proposal.
 - BR-104: "goes on with work the question leaves nothing of" (not in the old title either).
 - BR-105: what an extension of the calling step says, and that no use case repeats a subfunction's extensions.
 - BR-109: the exception for a form that reads inside a block.
@@ -60,7 +66,7 @@ What each title leaves to the rule, where it stays word for word:
 ## Changed beyond the title
 
 Each successor's text and edges are its record's (`--json show`); checked by
-script: every text but those of BR-86, BR-87, BR-92 and BR-101 is its
+script: every text but those of BR-70, BR-86, BR-87, BR-92 and BR-101 is its
 record's line for line. No record of the proposal has an edge to another, so
 no edge is written to a handle.
 
@@ -70,6 +76,10 @@ no edge is written to a handle.
   pronoun"). "Ola's proposal", not "the proposal", as examples 3 and 7 also
   hold a record of Mara's, and examples 6 and 7 already say "Then Ola's
   proposal is accepted".
+- BR-70, examples 4, 5 and 6: "When Mara agrees to her proposal" reads
+  "When Mara agrees to Mara's proposal". Why: ruled (question 2), Mara
+  takes no pronoun either. No other pronoun of Ola or Mara is in the drafted
+  successors (checked by search).
 - BR-101, example 1's label: "The one where Ola asks for the review file of
   her proposal" reads "... of Ola's proposal". Why: the same fault (Ola takes
   no pronoun), in a record superseded anyway; not logged.
@@ -81,13 +91,14 @@ no edge is written to a handle.
   `UL-91: Quote` (Record management)). "Loan" and "Loan period" are the
   example terms these two rules already use (BR-86 examples 4, 6, 8; BR-87
   example 4); "Due date" is the one word not already in them. No term of the
-  project is spelled Loan or Due date. The edges are unchanged. See question 3.
+  project is spelled Loan or Due date. The edges are unchanged. Ruled
+  (question 3): Loan and Due date stand.
 
 ## The other logged faults
 
 - BR-92 examples 2 and 5 cite UI-64 (UI-52's successor) where the logged item
-  says UI-65 (UI-46's successor) holds the reply: not fixed, doubtful; see
-  question 1.
+  says UI-65 (UI-46's successor) holds the reply: ruled (question 1), UI-64
+  stays, and the item is closed.
 - BR-69 example 4 and BR-73 example 2: out of scope, as neither is
   superseded (BR-69's title is 40 characters, BR-73's 52). Read: BR-69
   example 4 (Mara revises an accepted proposal) and BR-73 example 2 (Ola
@@ -106,18 +117,19 @@ no edge is written to a handle.
 
 ## Other faults found, not fixed
 
-- BR-70, examples 4, 5 and 6: "When Mara agrees to her proposal". See question 2.
 - BR-94 (examples 1 to 4, 7), BR-97 (examples 1 to 3) and BR-99 (examples 1
   to 5) draft a term as ?quote, in proposals/quote.org, or name a proposal
   "Define a quote"; so do BR-110, IO-114 and IO-119, which are not in this
-  proposal. Left as they stand; see question 3.
+  proposal. Left as they stand, as ruled; logged in rework.org for each
+  record's next change.
 
 ## Moves
 
-17 edges of 8 standing records move to a successor: BR-89, BR-98, BR-110,
-UC-125, UC-129, UC-131, UC-132, UC-144. BR-90 has no edge to it. No citer's
+14 edges of 7 standing records move to a successor: BR-89, BR-98, UC-125,
+UC-129, UC-131, UC-132, UC-144 (BR-110's edge to BR-94 and UC-129's two to
+BR-102 stay, as neither is superseded). BR-90 has no edge to it. No citer's
 text names an old title in an edge's description (checked on the raw text:
-each is bare, `[[BR-92]]`). `check-moves.py`: needed 17, held 17, missing 0,
+each is bare, `[[BR-92]]`). `check-moves.py`: needed 14, held 14, missing 0,
 extra 0.
 
 ## Check
@@ -125,7 +137,15 @@ extra 0.
 `./recs-db check form rework-material/drafts/br-titles/proposal.org`:
 "The change would be applied; nothing was written." (exit 0).
 
-## Questions
+## Questions, ruled
+
+Ruled (rework.org, "On the business rule titles draft", record keeper,
+2026-12-10): 1 (a), UI-64 stays and the item is closed; 2, yes, Mara takes
+no pronoun, BR-70's examples say "Mara's proposal"; 3, Loan and Due date
+stand, the ?quote handles logged for each record's next change; 4, kept, as
+BR-90 sets no number; 5, the alternative, now ?br-90's title. BR-94 and
+BR-102 keep their old titles; BR-104 takes "The agent acts on nothing a
+question leaves open until it is answered".
 
 1. BR-92 examples 2, 3 and 5 (a missing move, refused at agreement) cite
    `UI-64: The reply that says why a write rule refused a record change`. The
@@ -145,7 +165,8 @@ extra 0.
    BR-97 and BR-99 (and BR-110, IO-114, IO-119) fall under the same item,
    for a change of their own? The draft changes only the two the item names.
 4. Titles over 65 characters, as BR-90 sets no number: BR-91 (69), whose
-   three subjects are each the rule; BR-105 (67); BR-92, BR-100, BR-102 (66).
+   three subjects are each the rule; BR-105 (67); BR-92, BR-100, BR-102 (66)
+   (BR-102 has since left the proposal).
    Keep them, or other wordings?
 5. BR-90's title drops "a reader of its category"; the draft takes it as
    detail (examples 1 and 5 hold it). If the record keeper reads it as half
