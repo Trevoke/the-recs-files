@@ -1,0 +1,570 @@
+#+TITLE: Each architectural decision whose title is over 65 characters takes a successor titled by a shorter sentence stating the same decision
+#+SOURCE_RECORD: ?adr-114
+
+* ?adr-93 Keep the evals' questions in a repository of their own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-93
+:USES: UL-110 from Consequences; UL-6 from Context; UL-99 from Context; UL-110 from Context; UL-110 from Decision
+:END:
+** Context
+An eval's question is what the [[UL-6][record keeper]] asks the [[UL-110][agent]] in a case. The
+agent that writes this project's skill text works in the project's tree, so
+any question kept there is one it can read, and text written by an agent
+that has read the questions fits them rather than the [[UL-99][records]]. An
+instruction not to read them is a request, not a guarantee.
+** Decision
+We will keep each eval's questions in the repository
+=the-recs-files-evals=, checked out beside the project, and nowhere in the
+project's tree. The evals read them from the path that the environment
+variable =RECS_EVALS_QUESTIONS= names. The checks, the judge and the
+fixtures stay in the project. The [[UL-110][agent]] that writes skill text is refused
+every read of =the-recs-files-evals= and of the history of =evals/cases/=,
+and told it has no access; the refusal
+is a policy of leash, which the agent runs under, outside the agent's
+context and whatever harness runs it.
+** Consequences
+An [[UL-110][agent]] working in the project's tree comes across no question. A run
+needs the second checkout and the variable set, and fails without them.
+The questions already in the project's history stay there: =git log= still
+shows them, so the agent that writes skill text is kept from the history
+of =evals/cases/= as well. An agent that goes looking for the questions
+anyway is refused, whatever its context says. The agent that writes skill
+text runs under leash, with that policy, or does not run.
+
+* ?adr-96 Keep a node for each move of an edge
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-96
+:CITES: ?adr-118 §Decision from Context; ADR-134 §Decision from Context
+:USES: UL-96 from Context; UL-106 from Context; UL-106 from Decision; UL-50; UL-52; UL-63; UL-71; UL-73; UL-93; UL-99; UL-105
+:END:
+** Context
+When a [[UL-73][proposal]] that [[UL-96][supersedes]] a [[UL-99][record]] is [[UL-93][accepted]], each [[UL-105][edge]] of a
+[[UL-52][standing record]] that names it moves to the [[UL-50][successor]], and the record's text
+is rewritten where it [[UL-106][cites]] the edge, in place, as
+[[ADR-134 §Decision]] gives. The history of the records is the
+time each record was written and a node for each status change, and edges
+carry no time, as [[?adr-118 §Decision]] gives. A read of the records as of
+an earlier [[UL-71][version]] needs each edge, and each record's text, as it stood at
+that version.
+** Decision
+We will keep, for each move of an edge, a node joined to the record that
+holds the edge, with the record and [[UL-63][sections]] the edge named before, the text
+that was rewritten where the record [[UL-106][cites]] the edge, and the time of the
+move, added and never changed.
+** Consequences
+A read of the standing records follows each edge as it stands; a read as of
+an earlier version undoes each move of an edge made after it, latest first,
+and an accepted record, its edges and its text are read back exactly as
+they stood. No copy of a record is kept.
+
+* ?adr-100 Pass each version as a string, to the nanosecond
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-100
+:USES: UL-71 from Consequences; UL-71 from Context; UL-99 from Context; UL-71 from Decision
+:CITES: ADR-103 §Consequences from Context; ADR-106 §Decision from Context; ?adr-140 §Consequences from Context
+:END:
+** Context
+Each [[UL-71][version]] is a time to the nanosecond, and two versions can differ in their
+last digit alone, as [[?adr-140 §Consequences]] gives. A version leaves the service in its answers, and comes back
+in a client's request, as the point of the [[UL-99][records]] a read names. The service
+is written in Elixir, as [[ADR-106 §Decision]] gives, and any HTTP client, =curl= included, reaches it, as [[ADR-103 §Consequences]] gives.
+Elixir's =DateTime= and Python's =datetime= each keep six digits of a
+second, and an HTTP request and its answer carry text. Relate's =toString()=
+on a datetime drops the trailing zeros of its fraction.
+
+A version could be cut to microseconds, which Elixir and Python both hold as a
+time, and which makes versions that differ below a microsecond equal; or kept
+to the nanosecond and passed as a string, which every client carries whole
+and neither Elixir nor Python reads as a time.
+** Decision
+We will keep each [[UL-71][version]] to the nanosecond, and pass it between the service
+and its clients as a string.
+** Consequences
+A [[UL-71][version]] goes out to a client and back to the service with every digit, and
+versions that differ below a microsecond stay apart. A client that reads a
+version as an Elixir =DateTime= or a Python =datetime= loses its last three
+digits, so a client compares versions as strings of one spelling. Relate gives
+one version more than one spelling, so the service gives every version it
+returns one spelling, and compares versions as datetimes in Cypher, not as
+strings.
+
+* ?adr-114 Write each edge in a record's text with no record name
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-114
+:CITES: ADR-146 §Consequences from Consequences
+:USES: UL-15 from Consequences; UL-50 from Consequences; UL-68 from Consequences; UL-73 from Consequences; UL-99 from Consequences; UL-101 from Consequences; UL-102 from Consequences; UL-105 from Consequences; UL-106 from Consequences; UL-109 from Consequences; UL-15 from Context; UL-52 from Context; UL-73 from Context; UL-99 from Context; UL-102 from Context; UL-105 from Context; UL-106 from Context; UL-109 from Context; UL-15 from Decision; UL-63 from Decision; UL-99 from Decision; UL-101 from Decision; UL-102 from Decision; UL-105 from Decision; UL-106 from Decision; UL-109 from Decision
+:END:
+** Context
+A [[UL-99][record]] refers to other records in its text: a use case's step to the
+business rule it follows, a decision to the decisions it rests on. Each such
+[[UL-106][citation]] is one of the record's [[UL-105][edges]], written where the text cites it. A
+citation written with its [[UL-109][record name]] holds the [[UL-102][title]] the cited record had
+when it was written. Written as plain text, a record name wrapped across two
+lines is found by no search for it, and a title holds commas. In org mode,
+text in double brackets ends where its brackets close, and a link may carry
+a description after its target.
+
+A record's sentences also use [[UL-15][terms]], each use one of its uses edges, and a
+sentence says a term in whatever form it needs: lend, lent, a loan. A use
+case's step calls another use case in a phrase of its own: validates the
+[[UL-73][proposal]] against the [[UL-52][standing records]]. Held as an edge alone, a use names
+no sentence that makes it, and a sentence that still says a renamed term's
+old word reads as if it said the new one; a call marked by underlining the
+step's phrase names no use case in the text.
+
+The text could hold each citation's record name as it was written; or it
+could hold each edge without a record name, the record name filled in from
+the record the edge names wherever the text is shown. A term's uses could be
+held as edges alone, and a call marked by an underlined phrase; or each
+could be cited where its sentence uses the term or calls the use case, with
+the words the sentence says.
+** Decision
+We will write each [[UL-105][edge]] in a [[UL-99][record's]] text, where the text [[UL-106][cites]] it, in
+double brackets, with the [[UL-101][identifier]] of the record it names and the [[UL-63][sections]]
+it means, and no [[UL-102][title]], and recs-db will fill in the [[UL-109][record name]] of that
+record wherever it shows the text. We will write each uses edge where a
+sentence uses the [[UL-15][term]], and each calls edge where a step calls the use case,
+in double brackets, with the identifier of the record it names and, as its
+description, the words the sentence says for it, and recs-db will show those
+words. A record that uses a term has a uses edge to it. What a record's text
+cites in double brackets is one of the record's edges.
+** Consequences
+The text a reader is shown names each [[UL-99][record]] it [[UL-106][cites]] by its [[UL-109][record name]],
+and each [[UL-15][term]] it uses and each use case it calls by the words its sentence
+says. A search of the stored text for a record's [[UL-102][title]] finds no citation of
+it; a search for its [[UL-101][identifier]] finds each citation of it, each sentence
+that uses it and each step that calls it. An [[UL-105][edge]] the text cites is an edge
+the record has, so the text and the edges cannot part.
+
+An edge moved to a [[UL-50][successor]] keeps its words. A sentence that still says a
+renamed term's old word is an [[UL-68][invalidated sentence]], replaced by a successor
+of the record that holds it, in the [[UL-73][proposal]] that renames the term, as
+[[ADR-146 §Consequences]] gives.
+
+* ?adr-118 Keep the history of the records in a node for each status change
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-118
+:CITES: ADR-137 §Consequences from Context; ADR-146 §Consequences from Context
+:USES: UL-106 from Context; UL-52; UL-92; UL-93; UL-99; UL-103; UL-105; UL-111
+:END:
+** Context
+Relate keeps no history of a store: it has no read of a store as it stood
+at an earlier point, stamps no node with the commit that wrote it, and ships
+no change feed, as [[ADR-137 §Consequences]] found. The history
+of the [[UL-99][records]] is kept in the graph or not at all. An [[UL-93][accepted]] record's
+status, and where its [[UL-105][edges]] point, with its text where it [[UL-106][cites]] them, are
+the only things about it that change once it is written, as
+[[ADR-146 §Consequences]] gives. A record's edges come from its
+own text, so each is written with its record. A [[UL-92][proposed]] record is revised
+in place, and no decision rests on it.
+
+Finding what a [[UL-103][record change]] affects needs the records before and after it,
+checking a [[UL-111][reification]] needs the records as they [[UL-52][stood]] at a point, and
+finding what brought a situation in needs the change that wrote each record
+and each status.
+
+A graph's history can be kept as a snapshot of the whole graph at each
+change, which copies every record each time; as the difference each change
+makes, from which a past state is rebuilt by replaying them; or as a node
+for each thing and a node for each state it takes, with the time each state
+was recorded. A time can be when a fact was recorded, when it held in the
+world, or both.
+** Decision
+We will keep, on each record's node, the time the record was written, and,
+for each status it takes, a status-change node joined to its record with the
+status and the time it was made, added and never changed. Edges carry no
+time.
+** Consequences
+The records as they stood at any point are read from the times on records
+and status changes, and an accepted record's statuses are read back exactly
+as they stood. No snapshot or copy of a record is kept. A record's status at
+a point is its latest status change at or before it, which every read of the
+standing records works out. A revised proposed record carries the time of
+its revision, and its earlier wordings are not kept, a cost we accept, since
+no decision rests on them. Only the time a thing was recorded is kept, so
+the records say nothing of when a decision held in the world apart from when
+it was recorded.
+
+* ?adr-119 Code reification skills are a prototype adapted from superpowers
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-119
+:USES: UL-99 from Consequences; UL-103 from Consequences; UL-99 from Context; UL-111 from Context; UL-99 from Decision; UL-111 from Decision
+:END:
+** Context
+Reifying a project's [[UL-99][records]] in code needed a flow from brainstorming to a
+checked [[UL-111][reification]] before the records said how that flow should go.
+superpowers (Jesse Vincent, MIT) had one.
+** Decision
+We will [[UL-111][reify]] [[UL-99][records]] in code with skills adapted from superpowers, as a
+prototype: brainstorming, writing plans, executing plans, subagent-driven
+development, test-driven development, systematic debugging, requesting and
+receiving code review, verification before completion, git worktrees, and
+finishing a development branch.
+** Consequences
+Each prototype skill serves the steps of a use case it serves; how it
+serves them stands in no [[UL-99][record]], and changes without a [[UL-103][record change]]. A part
+of the prototype that must hold is raised as a record change.
+
+* ?adr-126 Make each change to the system in one record
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-126
+:USES: UL-99 from Consequences; UL-106 from Consequences; UL-99 from Context; UL-103 from Context; UL-99 from Decision; UL-105 from Decision
+:CITES: ADR-137 §Context from Context
+:END:
+** Context
+A truth restated in several [[UL-99][records]] must be found and changed in each of them, by a search through every record. That negates the purpose of the graph: what a [[UL-103][record change]] affects is asked of the graph, as [[ADR-137 §Context]] gives.
+** Decision
+We will state each truth in one [[UL-99][record]], make a change to it in that record, and find what the change affects by following [[UL-105][edges]].
+** Consequences
+A [[UL-99][record]] [[UL-106][cites]] another record rather than restate it. A change to a truth is made once, and the records it affects are found through their edges, not by a search through every record's text.
+
+* ?adr-133 Keep the skills' and AGENTS.md's citations in a reification map
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-133
+:CITES: ADR-136 §Decision from Consequences; ADR-132 §Context from Context
+:USES: UL-99 from Consequences; UL-106 from Consequences; UL-110 from Consequences; UL-113 from Consequences; UL-106 from Context; UL-110 from Context; UL-99 from Decision; UL-106 from Decision; UL-111 from Decision; UL-113 from Decision
+:END:
+** Context
+The [[UL-110][agent]] reads AGENTS.md and each skill it loads whole, and performs best
+with only what the work needs in its context, as [[ADR-132 §Context]] gives: every word of
+them enters its context on every read. A [[UL-106][citation]] in them enters it too,
+and gives the agent nothing it acts on.
+** Decision
+We will write the skills and any project's AGENTS.md with no
+[[UL-106][citation]] of a [[UL-99][record]], and keep the citations of what they [[UL-111][reify]] in a
+[[UL-113][reification map]] apart from them.
+** Consequences
+The [[UL-110][agent]] reads in the skills and AGENTS.md only what it acts on. A
+reader checking them against the [[UL-99][records]] reads the [[UL-113][reification map]]
+beside them. The skill flow that [[ADR-136 §Decision]] keeps beside the skills
+already [[UL-106][cites]] use case steps.
+
+* ?adr-140 Take each record change's version from Relate's clock
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-140
+:USES: UL-71 from Consequences; UL-99 from Consequences; UL-117 from Consequences; UL-71 from Context; UL-99 from Context; UL-103 from Context; UL-71 from Decision; UL-103 from Decision
+:CITES: ADR-138 §Consequences from Context; ?adr-142 §Consequences from Context
+:END:
+** Context
+Each [[UL-103][record change]] needs a [[UL-71][version]] no earlier change has, and the versions
+order the changes, as [[?adr-142 §Consequences]] gives. Relate numbers each committed write =relate:<n>=; the
+number has gaps, only a committed write returns it, so a change cannot carry
+its own, no procedure reads it, and a copied store carries on its source's
+sequence, so one number names a different commit in each copy. Relate's
+=datetime.statement()= reads the host's wall clock, one instant pinned when
+the statement starts, to the nanosecond. A wall clock can step back, and two
+transactions can commit in the other order from the one their statements
+started in. Two transactions that write one node conflict, and one must be
+retried, as [[ADR-138 §Consequences]] gives.
+
+A version could be the commit number, which a change cannot write into its own
+[[UL-99][records]]; the wall clock read alone, which can go back and need not follow
+commit order; or the wall clock read through one node that holds the last
+version, which every change reads and sets.
+** Decision
+We will take each [[UL-103][record change's]] [[UL-71][version]] from =datetime.statement()= in the
+change's own transaction, through one clock node that holds the last version:
+the change takes the clock's reading, or the last version plus one nanosecond
+where the reading has not passed it, and sets the clock node to it.
+** Consequences
+Each [[UL-71][version]] is a UTC time to the nanosecond, and two versions can differ in
+their last digit alone. Versions strictly increase even when the wall clock
+steps back; while it is behind, each version is one nanosecond past the last.
+Every change writes the clock node, so two changes written at once conflict,
+and version order follows commit order. A point of the [[UL-99][records]] reads as a date
+and a time of day. A copy of the [[UL-117][records store]] carries the clock node, and its
+versions go on from the last. A version is as close to the time its change was
+made as the host's clock is to the time, which we accept.
+
+* ?adr-142 Write each record change under a version of its own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-142
+:USES: UL-71 from Consequences; UL-73 from Consequences; UL-95 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-50 from Context; UL-68 from Context; UL-99 from Context; UL-103 from Context; UL-117 from Context; UL-71 from Decision; UL-99 from Decision; UL-103 from Decision
+:CITES: ?adr-118 §Decision from Context; ADR-137 §Consequences from Context; ADR-141 §Decision from Context; ADR-146 §Consequences from Context
+:END:
+** Context
+Each [[UL-103][record change]] was once written as one commit that held nothing else, so
+every change to the truth had a single point in time, found in the history
+by its commit. The [[UL-99][records]] are now in the [[UL-117][records store]], which no git
+history shows, as [[ADR-137 §Consequences]] gives, and the service applies each record change, however many
+records it writes, as one transaction, as [[ADR-141 §Decision]] gives. A record change writes one or more
+records and the status changes it makes, often with [[UL-50][successors]] to the
+records that hold the sentences it [[UL-68][invalidates]], as [[ADR-146 §Consequences]] gives. Each record carries the time
+it was written, and each status change the time it was made, as [[?adr-118 §Decision]] gives. Relate pins one
+instant for each statement, so two statements of one transaction read two
+instants.
+
+Each record and status change could carry the instant its own statement
+read, so that one change carries several times and nothing groups them; a
+change node could be written with each change, numbered and linked to all it
+wrote; or every record and status change of one change could carry one time,
+the same for all of them.
+** Decision
+We will write each [[UL-103][record change]] under one [[UL-71][version]] of its own, carried as the
+time of every [[UL-99][record]] it writes and of every status change it makes.
+** Consequences
+No two [[UL-103][record changes]] share a [[UL-71][version]], and the versions order the changes, so
+each change needs a version no earlier change has. A change is everything
+recorded at its version, and is found by it; the [[UL-99][records]] before it are those
+recorded before its version, and after it, those recorded at it or before. The
+version of the latest change is the version of the records, and the point of
+the records a read names is a version. No change node is kept, so a change
+carries nothing of its own beyond its version, and who sent it is recorded
+nowhere, which we accept.
+
+Records and [[UL-73][proposals]] are numbered beside the versions, each from a sequence
+of its own. People name a change by the proposal it made, revised, agreed to
+or [[UL-95][abandoned]], as they name a pull request, and a proposal's title and its
+reasons for [[UL-97][retiring]] are what the records say of why.
+
+* ?adr-143 Hold each proposal as a node, agreed to or abandoned whole
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-143
+:CITES: ?adr-118 §Consequences from Consequences
+:USES: UL-52 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-93 from Consequences; UL-94 from Consequences; UL-95 from Consequences; UL-96 from Consequences; UL-97 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-6 from Context; UL-71 from Context; UL-73 from Context; UL-92 from Context; UL-93 from Context; UL-97 from Context; UL-103 from Context; UL-117 from Context; UL-71 from Decision; UL-73 from Decision; UL-92 from Decision; UL-93 from Decision; UL-97 from Decision; UL-98 from Decision; UL-99 from Decision; UL-75; UL-105
+:END:
+** Context
+A [[UL-73][proposal]] is one or more [[UL-103][record changes]] submitted together for the record
+keeper's agreement, and agreeing to it [[UL-93][accepts]] it whole. The [[UL-117][records store]]
+held nothing that grouped the records of one proposal but the [[UL-71][version]]
+they were [[UL-92][proposed]] at, and an acceptance or an abandonment named any set of
+records, so it could take part of one proposal, or parts of two. A
+[[UL-75][retirement]] proposes no new record, and was written at once, so it could not
+wait for the [[UL-6][record keeper's]] agreement. The record keepers are a team, and
+two of them can have proposals open at once.
+
+A retirement could wait as a pending status change on the record it [[UL-97][retires]];
+as a record of its own that, once accepted, retires the record it names; or
+a proposal could be a node of its own, with an [[UL-105][edge]] to each record it
+proposes and an edge, carrying the reason, to each accepted record it would
+retire.
+** Decision
+We will hold each [[UL-73][proposal]] as a node, with an edge to each [[UL-99][record]] it
+[[UL-92][proposes]] and an edge, carrying the reason, to each [[UL-93][accepted]] record it would
+[[UL-97][retire]], and agree to it or [[UL-98][abandon]] it whole, under one [[UL-71][version]].
+** Consequences
+At an agreement's [[UL-71][version]] the [[UL-73][proposal]] is [[UL-93][Accepted]], every [[UL-99][record]] it [[UL-92][proposes]]
+is [[UL-94][accepted]], every record those [[UL-96][supersede]] is superseded, and every record it
+[[UL-97][retires]] is retired. [[UL-95][Abandoning]] a proposal marks it [[UL-98][Abandoned]] and every
+record it proposes abandoned, and leaves each record it would retire
+[[UL-52][standing]]. A retirement takes effect only when its proposal is agreed to;
+until then the record stands, and no read of the standing records changes. A
+proposal's Accepted and Abandoned are its own, in the proposal context,
+beside a record's.
+
+Proposals are independent: each proposed record belongs to one proposal, and,
+leaving out each edge from a record to a record it supersedes, a proposal's
+records have edges only to standing records and one another, so abandoning or
+revising one proposal never touches a record another needs. A
+change that needs another proposal's proposed record is a proposal that
+holds that record itself. Two open proposals may act on one accepted record;
+the first agreed to wins, and the other is refused at its agreement. A
+revision replaces a proposed record whole and keeps no earlier wording, and
+a record it removes from the proposal is abandoned.
+
+An Accepted or Abandoned proposal keeps its edges and its reasons, so which
+proposal accepted a record, and when, stays readable. Proposals are read
+only as they are now: a read of proposals as of an earlier point is refused,
+since a revision has replaced their wording and, as [[?adr-118 §Consequences]] gives, no decision rests on them.
+Each proposal is one more node, and each of its moves one more write rule,
+which we accept.
+
+* ?adr-144 Number each category of record, and proposals, in its own sequence
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-144
+:USES: UL-50 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-117 from Consequences; UL-6 from Context; UL-73 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-107 from Context; UL-73 from Decision; UL-99 from Decision; UL-101 from Decision; UL-107 from Decision; UL-76; UL-105
+:CITES: ADR-141 §Decision from Context; ?adr-143 §Decision from Context
+:END:
+** Context
+The [[UL-101][identifier]] of the [[UL-99][record]] this one replaces, a [[UL-107][category's]] prefix, the
+date a record was drafted and four random characters, answered records
+drafted apart: two branches drafting at once took the same next number,
+which only someone who sees every record of a category can know. Records are
+now written only through the service, the one writer, which applies each
+[[UL-103][record change]] in turn, as [[ADR-141 §Decision]] gives. A [[UL-73][proposal]] is now a node of its own, as [[?adr-143 §Decision]] gives, and needs an
+identifier. [[UL-6][Record keepers]] talk about records and proposals, and type their
+identifiers, as people talk about a pull request by its number; a dated
+identifier runs to sixteen characters or more.
+
+An identifier could stay dated and random, a proposal taking the same form;
+one sequence could number every record and proposal together; or each
+category, and the proposals, could have a sequence of its own, from which
+the service draws the next number.
+** Decision
+We will [[UL-101][identify]] each [[UL-99][record]] by its [[UL-107][category's]] prefix and the next number of
+that category's own sequence, and each [[UL-73][proposal]] by the prefix TRF and the
+next number of the proposals' sequence, the service drawing each number when
+it writes the record or the proposal, and never drawing it again.
+** Consequences
+An [[UL-101][identifier]] is short to say and to type: UC-1, BR-12, TRF-13. Only the
+service knows the next number, so a [[UL-73][proposal]] cannot know its [[UL-99][records']] numbers:
+it names each new record by a [[UL-76][handle]] of its own, which the service replaces,
+in the records' text and [[UL-105][edges]], with the number it draws. A [[UL-50][successor]] of
+another [[UL-107][category]] takes its own category's next number. A [[UL-100][projection]] in
+identifier order lists its records in the order they were [[UL-92][proposed]].
+
+A refused [[UL-103][change]] draws no number, and an [[UL-98][abandoned]] record keeps its number,
+so a sequence has a gap for each abandoned record. The identifier no longer
+says when a record was drafted; its [[UL-71][version]] does. A copy of the [[UL-117][records store]] carries
+its sequences on, so two copies written apart draw the same numbers, as they
+already carry one clock on, which we accept. The identifier keeps Nygard's
+sequential numbering, and his rule that an identity is never reused.
+
+* ?adr-145 Check for a chain of edges back to its start, up to eleven edges
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-145
+:USES: UL-50 from Consequences; UL-106 from Consequences; UL-106 from Context; UL-117 from Context; UL-73; UL-99; UL-103; UL-105
+:CITES: ADR-104 §Decision
+:END:
+** Context
+The service runs on every [[UL-103][record change]] the write rule that no chain of
+[[UL-105][edges]] leads back to the [[UL-99][record]] it starts from, as it runs every write rule,
+as [[ADR-104 §Decision]] gives. On a copy of the [[UL-117][records store]] of 370 records, on
+2026-12-06, a check of chains of every length gave no answer within 20
+seconds for a [[UL-73][proposal]] of one record that [[UL-106][cites]] fifty, since Relate walks
+every path before it filters them; a check in ten fixed stages answered a
+whole proposal in 10 to 57 milliseconds, its time in proportion to the edges
+it walked. The knowledge base gives the runs under "A variable-length path
+with a node filter enumerates every path in Relate, and a staged expansion
+does not".
+
+The service could check chains of every length, or chains up to a fixed
+number of edges.
+** Decision
+We will have the service check for a chain of edges leading back to the
+record it starts from up to eleven edges long, the first edge from that
+record and one for each of ten stages, and let a longer one through.
+** Consequences
+The check answers a proposal in tens of milliseconds, however many records
+it [[UL-106][cites]]. A chain of twelve edges or more that leads back to the record it
+starts from is written, and no write rule refuses it. Checking longer chains
+takes a [[UL-50][successor]] of this decision, and each edge more adds a stage to every
+check.
+
+* Move ADR-122 The system lives apart from any project that uses it
+:PROPERTIES:
+:CITES: ADR-133 §Decision from Consequences to ?adr-133 §Decision
+:END:
+
+* Move ADR-129 Send each record change as its smallest unique representation
+:PROPERTIES:
+:CITES: ADR-143 §Decision from Context to ?adr-143 §Decision
+:END:
+
+* Move ADR-131 A comment in code or a test is a citation and nothing else
+:PROPERTIES:
+:CITES: ADR-133 §Decision from Consequences to ?adr-133 §Decision; ADR-133 §Context from Context to ?adr-133 §Context
+:END:
+
+* Move ADR-132 Ship the system as skills
+:PROPERTIES:
+:CITES: ADR-144 §Decision from Consequences to ?adr-144 §Decision
+:END:
+
+* Move ADR-134 Move an edge to a superseded record's successor, in place
+:PROPERTIES:
+:CITES: ADR-114 §Decision from Context to ?adr-114 §Decision
+:END:
+
+* Move ADR-136 Keep the order of the skills in a skill flow beside them
+:PROPERTIES:
+:CITES: ADR-119 from Decision to ?adr-119
+:END:
+
+* Move ADR-147 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:CITES: ADR-114 §Decision from Consequences to ?adr-114 §Decision
+:END:
+
+* Move ADR-148 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+:PROPERTIES:
+:CITES: ADR-114 §Decision from Decision to ?adr-114 §Decision; ADR-118 §Consequences from Consequences to ?adr-118 §Consequences; ADR-140 §Decision from Consequences to ?adr-140 §Decision; ADR-140 §Decision from Context to ?adr-140 §Decision; ADR-143 §Decision from Context to ?adr-143 §Decision; ADR-144 §Decision from Context to ?adr-144 §Decision
+:END:
+
+* Move BR-86 A proposed record's text cites in double brackets each term it uses and each use case it calls
+:PROPERTIES:
+:CITES: ADR-114 §Decision to ?adr-114 §Decision
+:END:
+
+* Move BR-87 A proposed record's text cites in double brackets only records it has an edge to
+:PROPERTIES:
+:CITES: ADR-114 §Decision to ?adr-114 §Decision
+:END:
+
+* Move BR-89 A record cites another record rather than restate it
+:PROPERTIES:
+:CITES: ADR-126 §Decision to ?adr-126 §Decision
+:END:
+
+* Move BR-92 A proposal moves each edge of a standing record to a record it supersedes
+:PROPERTIES:
+:CITES: ADR-143 §Decision to ?adr-143 §Decision
+:END:
+
+* Move BR-103 Behaviour two or more use cases share is a subfunction each calls
+:PROPERTIES:
+:CITES: ADR-126 §Decision to ?adr-126 §Decision
+:END:
+
+* Move BR-105 A use case fails with a subfunction it calls, unless it says otherwise
+:PROPERTIES:
+:CITES: ADR-126 §Consequences to ?adr-126 §Consequences
+:END:
+
+* Move DD-37 A handle is a name of lowercase letters, digits and hyphens for a record a proposal proposes
+:PROPERTIES:
+:CITES: ADR-144 §Consequences to ?adr-144 §Consequences
+:END:
+
+* Move DD-39 A retirement is the identifier of a record a proposal would retire, and the reason
+:PROPERTIES:
+:CITES: ADR-143 §Decision to ?adr-143 §Decision
+:END:
+
+* Move DD-41 An identifier is a record's category and a number from that category's own sequence
+:PROPERTIES:
+:CITES: ADR-144 §Decision to ?adr-144 §Decision
+:END:
+
+* Move DD-43 A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+:PROPERTIES:
+:CITES: ADR-143 §Decision to ?adr-143 §Decision
+:END:
+
+* Move IO-106 A record in a file
+:PROPERTIES:
+:CITES: ADR-144 §Consequences to ?adr-144 §Consequences
+:END:
+
+* Move IO-108 The service's answer to a proposal
+:PROPERTIES:
+:CITES: ADR-100 §Decision to ?adr-100 §Decision; ADR-144 §Decision to ?adr-144 §Decision
+:END:
+
+* Move IO-117 An edge in a record's text
+:PROPERTIES:
+:CITES: ADR-114 §Decision to ?adr-114 §Decision
+:END:
+
+* Move IO-119 A proposal file
+:PROPERTIES:
+:CITES: ADR-144 §Decision, §Consequences to ?adr-144 §Decision, §Consequences
+:END:
+
+* Move UC-125 Agree to a proposal
+:PROPERTIES:
+:CITES: ADR-142 §Decision from 5 to ?adr-142 §Decision
+:END:
