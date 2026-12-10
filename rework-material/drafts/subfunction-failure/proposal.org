@@ -1,7 +1,7 @@
-#+TITLE: A use case fails with a subfunction it calls, unless an extension of the calling step says otherwise; Draft a record in its category's form cites the rule where the agent drafts the record, and Revise a proposal goes back to its first step where the validation it calls on a refused revision fails
+#+TITLE: A use case fails with a subfunction it calls, unless it says otherwise; Draft a record in its category's form cites the rule where the agent drafts the record, Revise a proposal goes back to its first step where the validation it calls on a refused revision fails, and Review a proposal repeats nothing of that validation's own handling
 #+SOURCE_RECORD: ?br-fail
 
-* ?br-fail A use case fails with a subfunction it calls, unless an extension of the calling step says otherwise
+* ?br-fail A use case fails with a subfunction it calls, unless it says otherwise
 :PROPERTIES:
 :KIND: BR
 :CITES: ADR-126 §Consequences
@@ -113,6 +113,54 @@ The proposal holds the revised records, with a successor proposed for each recor
 ** Business rules
 - 4c: [[BR-77]]
 
+* ?uc-126 Review a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-126
+:CALLS: UC-124 from 1a1; UC-94 from 2; UC-129 from 3a1; UC-125 from 4; ?uc-128 from 4a; UC-127 from 4b
+:CITES: IO-93 from 3; UI-47 from 3
+:USES: UL-6 from 1; UL-73 from 1; UL-74 from 1; UL-6 from 1a; UL-73 from 1a; UL-6 from 1a1; UL-52 from 2; UL-74 from 2; UL-52 from 2a; UL-73 from 2a; UL-6 from 3; UL-68 from 3; UL-73 from 3; UL-74 from 3; UL-6 from 3a; UL-99 from 3a; UL-73 from 3a1; UL-74 from 3a1; UL-6 from 3a2; UL-74 from 3a2; UL-6 from 4; UL-73 from 4; UL-6 from 4a; UL-73 from 4a; UL-6 from 4b; UL-73 from 4b; UL-6 from 4c; UL-73 from 4c; UL-52 from 4d; UL-73 from 4d; UL-52 from i1; UL-73 from i1; UL-99 from i1; UL-73 from i2; UL-6; UL-52; UL-68; UL-73; UL-99
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to weigh the [[UL-73][proposal]] against the [[UL-99][records]] as they now [[UL-52][stand]] before anyone agrees to it.
+- i2. Record keeper – wants to read the [[UL-73][proposal]] at the level of detail they choose.
+
+** Main success scenario
+1. The [[UL-6][record keeper]] asks the [[UL-74][agent]] for a [[UL-73][proposal]].
+2. The [[UL-74][agent]] [[UC-94][validates the proposal against the standing records]].
+3. The [[UL-74][agent]] shows the [[UL-6][record keeper]] the [[UL-73][proposal]], as [[UI-47]] and [[IO-93]] give, with each sentence it [[UL-68][invalidates]] and its replacement.
+4. The [[UL-6][record keeper]] [[UC-125][agrees to the proposal]].
+
+** Extensions
+1a. The [[UL-6][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-6][record keeper]] [[UC-124][finds an open proposal]]; continue at 2.
+2a. The [[UL-73][proposal]] does not hold against the [[UL-52][standing records]]: continue at 3.
+3a. The [[UL-6][record keeper]] asks for a [[UL-99][record's]] second-order effects:
+    3a1. The [[UL-74][agent]] [[UC-129][finds what the proposal changes]].
+    3a2. The [[UL-74][agent]] shows the [[UL-6][record keeper]] what changes because of it, and what changes because of that; continue at 4.
+4a. The [[UL-6][record keeper]] [[?uc-128][revises the proposal]]; back to 2.
+4b. The [[UL-6][record keeper]] [[UC-127][abandons the proposal]]; the use case succeeds.
+4c. The [[UL-6][record keeper]] defers: the use case succeeds; the [[UL-73][proposal]] stays open.
+4d. The [[UL-73][proposal]] does not [[UL-52][stand]]: the use case succeeds.
+
 * Move UC-96 Supersede an accepted record
 :PROPERTIES:
 :CALLS: UC-130 from 3 to ?uc-130; UC-130 from 3a1 to ?uc-130
@@ -128,7 +176,7 @@ The proposal holds the revised records, with a successor proposed for each recor
 :CALLS: UC-128 from 3a to ?uc-128; UC-128 from 4a2 to ?uc-128; UC-128 from 5b2 to ?uc-128; UC-128 from 5c3 to ?uc-128
 :END:
 
-* Move UC-126 Review a proposal
+* Move UC-88 Change the standing records
 :PROPERTIES:
-:CALLS: UC-128 from 4a to ?uc-128
+:CALLS: UC-126 from 2 to ?uc-126
 :END:

@@ -1,8 +1,8 @@
-# Notes: A use case fails with a subfunction it calls, unless an extension of the calling step says otherwise
+# Notes: A use case fails with a subfunction it calls, unless it says otherwise
 
 One proposal, `proposal.org`, source record `?br-fail`: one new business rule
-(`?br-fail`), two successors (`?uc-130` of UC-130, `?uc-128` of UC-128), and
-8 moved edges of 4 records. Nothing is retired. No term is new.
+(`?br-fail`), three successors (`?uc-130` of UC-130, `?uc-128` of UC-128,
+`?uc-126` of UC-126), and 8 moved edges of 4 records. Nothing is retired. No term is new.
 
 The direction, rework.org, "On the subfunction rule draft" (logged
 2026-12-10): "Next after the subfunction rule: a proposal for how a
@@ -24,10 +24,16 @@ Sources: `docs/knowledge-base/cockburn-use-cases.org` ("reference"),
 
 ## The rule
 
-`?br-fail A use case fails with a subfunction it calls, unless an extension of the calling step says otherwise`
-(candidate title; a business rule titled by its rule, as
+`?br-fail A use case fails with a subfunction it calls, unless it says otherwise`
+(the record keeper's title, at the agreement of this draft; a business rule
+titled by its rule, as
 `BR-90: A record's title is short and tells a reader of its category why and when to open it`
-gives; it is longer than BR-103's, and a shorter one is welcome).
+gives).
+
+The record keeper agreed the draft with four changes, and nothing else: this
+title; the question below answered (a), with a successor of UC-126; ?uc-128
+§4a1a confirmed; and the open situations and faults at the end logged by the
+foreman, outside this proposal.
 
 > Rule: In a use case's text, a step that calls a subfunction goes on as it
 > is written only where the subfunction succeeds; where the subfunction
@@ -189,12 +195,13 @@ brief did not name.
   it goes back to 1. **Drafted** in `?uc-128`, the only change to it:
   `4a1a. The proposal does not hold against the standing records: back to 1.`
   The condition is UC-125 §4a's and UC-126 §2a's words for UC-94 failing.
-  This reads "back to 1" as meant for the failure; the record keeper may
-  refute it.
+  This reads "back to 1" as meant for the failure; confirmed by the record
+  keeper.
 - `UC-126 §2a: Review a proposal`: "The proposal does not hold against the
   standing records: the agent shows the record keeper what it found;
   continue at 3." Its continuing is different, but its showing may restate
-  UC-94's own §1a1, §2a1, §2b1. **Not drafted**: the question below.
+  UC-94's own §1a1, §2a1, §2b1. The record keeper answered the question
+  below (a): a restatement. **Drafted** in `?uc-126`.
 
 `UC-129: Find what a proposal changes` and `UC-130: Draft a record in its category's form`
 fail only where UC-131, which they call, fails; their callers (UC-94 §2,
@@ -210,21 +217,27 @@ say nothing of it, and stay as they are.
 - the line `4a1a. The [[UL-73][proposal]] does not hold against the [[UL-52][standing records]]: back to 1.` is added under §4a1, with the edges `UL-52 from 4a1a`, `UL-73 from 4a1a`;
 - its call at §2 names `?uc-130`, written to the successor, as both are in this proposal.
 
-Both successors were generated from `./recs-db --json show` of the standing
+`?uc-126` succeeds `UC-126: Review a proposal`. Changes:
+- §2a, `The [[UL-73][proposal]] does not hold against the [[UL-52][standing records]]: the [[UL-74][agent]] shows the [[UL-6][record keeper]] what it found; continue at 3.`, becomes `2a. The [[UL-73][proposal]] does not hold against the [[UL-52][standing records]]: continue at 3.`, the restatement removed;
+- the edges only those words had go: `UL-6 from 2a`, `UL-74 from 2a`;
+- its call at §4a names `?uc-128`, written to the successor, as both are in this proposal.
+
+The successors were generated from `./recs-db --json show` of the standing
 record, text and edges, so nothing else differs.
 
 ## Moves
 
-Every edge of a standing record to UC-130 or UC-128, from a record not in
-this proposal:
+Every edge of a standing record to UC-130, UC-128 or UC-126, from a record
+not in this proposal:
 - `UC-96: Supersede an accepted record`: calls UC-130 from §3, §3a1
 - `UC-119: Create a proposal`: calls UC-130 from §4
 - `UC-125: Agree to a proposal`: calls UC-128 from §3a, §4a2, §5b2, §5c3
-- `UC-126: Review a proposal`: calls UC-128 from §4a
+- `UC-88: Change the standing records`: calls UC-126 from §2
 
-UC-128's call of UC-130 at §2 is written to `?uc-128`, not moved.
+UC-128's call of UC-130 at §2 is written to `?uc-128`, and UC-126's call of
+UC-128 at §4a to `?uc-126`, not moved.
 
-Checked by script against `./recs-db --json cited-by UC-130` and `UC-128`:
+Checked by script against `./recs-db --json cited-by UC-130`, `UC-128` and `UC-126`:
 needed 8, held 8, missing 0, extra 0.
 
 `./recs-db check form proposal.org`: "The change would be applied; nothing was written."
@@ -237,7 +250,7 @@ does when a subfunction fails, not about form, and the grammar already reads
 `4a1a` as an extension of step `4a1`. Nothing needs adding to IO-99; not
 drafted.
 
-## Question
+## Question (answered: (a))
 
 The vision: "Every record keeper holds the whole truth of their system in
 records that never contradict one another, each one short enough to read,
@@ -275,11 +288,13 @@ Then (a) Ola has been told only that `EX-2: Serve the catalogue over HTTP` no lo
 
 Question: at the Then, (a) or (b)?
 
-Also open: does the rule hold where the called use case's level is User goal (`UC-119 §3a2: Create a proposal` calls UC-96 and ends "the use case succeeds"; `UC-120 §3a2`, `UC-125 §3a, §3b`, `UC-126 §4a, §4b`)? The rule, like BR-103, names only a subfunction.
-Also open: can `UC-131 §1b` (a situation met while answering a question about no situation) arise at any of the calls listed above? By the rule each would fail with it.
-Also open: `?uc-128 §4a1a` reads UC-128's "back to 1" as meant for UC-94's failure; confirm.
+Answer (record keeper): (a). Drafted in `?uc-126`.
 
-## Other faults, listed, not fixed
+Logged by the foreman, not in this proposal: does the rule hold where the called use case's level is User goal (`UC-119 §3a2: Create a proposal` calls UC-96 and ends "the use case succeeds"; `UC-120 §3a2`, `UC-125 §3a, §3b`, `UC-126 §4a, §4b`)? The rule, like BR-103, names only a subfunction.
+Logged by the foreman, not in this proposal: can `UC-131 §1b` (a situation met while answering a question about no situation) arise at any of the calls listed above? By the rule each would fail with it.
+Confirmed by the record keeper: `?uc-128 §4a1a` reads UC-128's "back to 1" as meant for UC-94's failure.
+
+## Other faults, listed, not fixed (logged by the foreman, not in this proposal)
 
 - `UC-96 §5a` goes back to 2; where the record that no longer stands is the
   one UC-96 supersedes, `UC-96 §2a1` names it again, as UI-50 gives, after
