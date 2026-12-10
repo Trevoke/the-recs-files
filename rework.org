@@ -436,6 +436,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - (12) recs-db reads the I/O form itself.
 - Style guide (record keeper, 2026-12-09):
   - (13) "Where it applies" is required, in the first sentence.
+  - Where SG-2 applies (record keeper, 2026-12-09): everywhere the agent cites a record to the record keeper, to put its message in context and make it provable. SG-2 takes a successor that says so in its first sentence, before a record varies it.
   - (15) Base rules and elements are one form.
 - Terms (record keeper, 2026-12-09):
   - (17) A definition substitutes for its term. The seven status terms take successors in the status-term work.
