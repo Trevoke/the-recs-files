@@ -1,5 +1,6 @@
 #+TITLE: Each standing UI record is brought into the form IO-105 gives: its first sentence names who gives the reply and when, each condition in which the reply differs is a numbered section, and its examples come last
 #+SOURCE_RECORD: ?ui-49
+#+PROPOSAL: TRF-156
 
 * ?ui-49 The end of a reply that refuses a record change
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: UI-49
 :CITES: SG-9
 :USES: UL-6; UL-73; UL-74; UL-94; UL-95; UL-99; UL-103; UL-106
+:IDENTIFIER: UI-61
 :END:
 The end of the [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a [[UL-103][record change]] of theirs is refused says what became of the [[UL-99][records]] or of the record change, then, where it gives it, the step the work goes back to, by its [[UL-106][citation]]. Say 'Back to [citation of the step].' A reply that ends so cites this record, with the key of each section it gives.
 
@@ -43,6 +45,7 @@ Example, where the record change accepts a proposal already accepted:
 :SUPERSEDES: UI-50
 :CITES: SG-9; ?ui-49
 :USES: UL-6; UL-50; UL-52; UL-66; UL-71; UL-74; UL-97; UL-99; UL-103; UL-106
+:IDENTIFIER: UI-62
 :END:
 The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a [[UL-99][record]] their [[UL-103][record change]] supersedes or retires no longer [[UL-52][stands]] names that record, by its [[UL-66][record name]], and the record change that took it out of standing, by its [[UL-71][version]], with the record name of each [[UL-50][successor]] that record change wrote in its place, or the word [[UL-97][retired]]. It makes plain that the cause is that other record change, and what became of the record keeper's own. Say '[record name] was superseded by [record name of each successor] in the change of [version].'
 
@@ -70,6 +73,7 @@ Example, where the record was retired:
 :SUPERSEDES: UI-51
 :CITES: SG-9; ?ui-49
 :USES: UL-6; UL-71; UL-73; UL-74; UL-94; UL-95; UL-99; UL-103; UL-106
+:IDENTIFIER: UI-63
 :END:
 The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a [[UL-103][record change]] of theirs accepts or abandons a [[UL-73][proposal]] already [[UL-94][accepted]] or [[UL-95][abandoned]] names the proposal by its name, says whether it is accepted or abandoned, and names the record change that made it so, by its [[UL-71][version]], then says what became of the [[UL-99][records]], as [[?ui-49]] gives at 4. Say '[name of the proposal] was [accepted | abandoned] in the change of [version].'
 
@@ -86,6 +90,7 @@ Example:
 :SUPERSEDES: UI-52
 :CITES: SG-8; SG-9; ?ui-49
 :USES: UL-6; UL-63; UL-66; UL-74; UL-76; UL-92; UL-99; UL-102; UL-103; UL-106
+:IDENTIFIER: UI-64
 :END:
 The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a write rule refuses a [[UL-103][record change]] of theirs gives, for each rule that refused, the rule by the [[UL-66][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-99][record]] by its record name and each [[UL-63][section]] by its [[UL-106][citation]]. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
 
@@ -115,6 +120,7 @@ Example, where a finding names a record the refused record change proposes:
 :SUPERSEDES: UI-46
 :CITES: SG-7; SG-9
 :USES: UL-6; UL-50; UL-52; UL-66; UL-68; UL-73; UL-74; UL-91; UL-96; UL-97; UL-99; UL-105; UL-106
+:IDENTIFIER: UI-65
 :END:
 The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when a [[UL-73][proposal]] it validates lacks a [[UL-50][successor]] or the move of an [[UL-105][edge]] names the [[UL-99][record]] that holds the [[UL-68][invalidated sentence]] the proposal holds no successor for, by the [[UL-106][citation]] of its record, and [[UL-91][quotes]] the sentence as [[SG-7]] gives. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'
 
@@ -147,6 +153,7 @@ Example, where the proposal holds no move for an edge:
 :SUPERSEDES: UI-47
 :CITES: IO-93; SG-5; SG-7; SG-9
 :USES: UL-6; UL-50; UL-63; UL-66; UL-68; UL-73; UL-74; UL-75; UL-90; UL-91; UL-92; UL-97; UL-99; UL-102; UL-103; UL-105; UL-106
+:IDENTIFIER: UI-66
 :END:
 The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when it shows them a [[UL-73][proposal]]:
 - opens by saying what the [[UL-103][record change]] [[UL-92][proposes]] and [[UL-97][retires]]. Say 'This change proposes [number of records].'
@@ -290,6 +297,7 @@ Example, where the proposal is shown again after a revision added a successor:
 :SUPERSEDES: UI-57
 :CITES: IO-85; SG-10
 :USES: UL-66; UL-73; UL-79; UL-92; UL-97; UL-99; UL-101
+:IDENTIFIER: UI-67
 :END:
 The reply recs-db gives when asked for the open [[UL-73][proposals]] lists them, one to a line, in the order of their [[UL-101][identifiers]]: the proposal's [[UL-66][record name]], the record name of its [[UL-79][source record]], and how many [[UL-99][records]] it [[UL-92][proposes]] and [[UL-97][retires]]. Say '[record name of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'.
 
@@ -314,6 +322,7 @@ Example, where no proposal is open:
 :SUPERSEDES: UI-58
 :CITES: IO-85; SG-10
 :USES: UL-66; UL-71; UL-73; UL-98; UL-99; UL-101
+:IDENTIFIER: UI-68
 :END:
 The reply recs-db gives to a revision the service has made names the [[UL-73][proposal's]] [[UL-66][record name]] and the [[UL-71][version]] the revision was made at. Say '[record name of the proposal] revised at [version]'.
 
@@ -345,6 +354,7 @@ Example, where recs-db cannot write into the revision file the identifier drawn 
 :SUPERSEDES: UI-59
 :CITES: DD-44; IO-85; SG-10
 :USES: UL-49; UL-52; UL-66; UL-92; UL-99; UL-100; UL-101
+:IDENTIFIER: UI-69
 :END:
 The reply recs-db gives when asked for the [[UL-100][projection]] of a [[UL-49][category]] lists it, one [[UL-99][record]] to a line, in the order of their [[UL-101][identifiers]]: each record's [[UL-66][record name]]. It lists the [[UL-52][standing]] records, or, asked for them, the [[UL-92][proposed]] ones. Say '[record name of the record]'.
 
@@ -377,6 +387,7 @@ Example, where the proposed records are asked for and no record of the category 
 :SUPERSEDES: UI-60
 :CITES: SG-4; SG-5; SG-6; SG-9; SG-11
 :USES: UL-6; UL-15; UL-63; UL-74; UL-89; UL-90; UL-99; UL-106
+:IDENTIFIER: UI-70
 :END:
 The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when it brings them a question:
 - opens with what in the vision the situation bears on, quoted. Say 'The vision: [the element of the vision].'
