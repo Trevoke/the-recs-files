@@ -455,7 +455,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - [ ] Open from TRF-139: BR-69 example 4 and BR-73 example 2 send a change to an already accepted or abandoned proposal to UI-52 ("The change is left as it was proposed."), where UI-51 says "The records are as they were." for that case.
   - [ ] Open from TRF-139: UI-51 has no "Back to …" line; giving it one is a new behaviour.
   - [ ] Open from TRF-139: UI-49 to UI-52 say "change" where the term is UL-72 Record change; at their next change.
-  - [ ] Found 2026-12-09: BR-92 examples 2 and 5 (a missing move) cite UI-52, where UI-46 is the reply for a proposal that lacks the move of an edge.
+  - [X] (closed 2026-12-10: BR-92's examples are the refusal on accepting, UI-64's reply; UI-65 is the missing-move reply) Found 2026-12-09: BR-92 examples 2 and 5 (a missing move) cite UI-52, where UI-46 is the reply for a proposal that lacks the move of an edge.
   - [ ] Found 2026-12-09: UI-52 writes a description on a cites edge ("[[SG-8][SG-8: …]]"), which IO-81 says a cited edge does not carry.
   - (4) Each condition in a UI record is a section with a key.
   - (5) One example to each condition that has words of its own.
