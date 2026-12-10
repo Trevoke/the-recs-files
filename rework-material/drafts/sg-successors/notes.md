@@ -78,7 +78,11 @@ has it. Confirmed. Drafted as "In a reply the agent gives the record keeper,"
 - `?sg-6` (SG-6): two clauses added:
   - two-line sample, last line: "- refuses a reserved widget and frobnicates a whirled widget, in one list item for two sections, with no § and no key"
   - "`EX-8 §2: Frobnicate the widgets` has no test yet; it refuses a reserved widget, with what the section says in the line and not under it"
-  Cites `?sg-9` in place of SG-9.
+  Cites `?sg-9` in place of SG-9, in its rule, where the rule uses it (ruled,
+  question 3): the list's first item reads "give its [[UL-106][citation]],
+  written as [[?sg-9]] gives;" (was "give its [[UL-106][citation]];"), and
+  the paragraph "Each citation is written as [[SG-9]] gives." after the rule
+  is dropped.
 - `?sg-9` (SG-9): title "Citation"; one clause added:
   - "`EX-8 §3, §1: Frobnicate the widgets`, with the sections out of the record's order"
 
@@ -112,7 +116,12 @@ The change would be applied; nothing was written.
 
 ## Questions for the record keeper
 
-1. **Where SG-4 and SG-5 apply, in words.** Drafted "In a reply the agent
+Ruled (record keeper, 2026-12-10, rework.org "On the style guide successors
+draft"): question 1 (a), "In a reply the agent gives the record keeper,";
+question 2 (a), "Citation"; question 3, SG-6 cites SG-9 in its rule, where
+the rule uses it, as IO-104 gives: done in `?sg-6` (see above).
+
+1. (Ruled: (a), as drafted.) **Where SG-4 and SG-5 apply, in words.** Drafted "In a reply the agent
    gives the record keeper," as the citers' first sentences ("The agent's
    reply to the record keeper …") and SG-10's "In a reply recs-db gives"
    have it. SG-6, SG-7 and SG-8 say "In a reply to the record keeper", which
@@ -121,7 +130,7 @@ The change would be applied; nothing was written.
    only, its one citer's place: "In the reply that brings the record keeper
    a question," (SG-4 names "the example the record keeper decides from",
    which only that reply gives)?
-2. **SG-9's title.** Drafted "Citation", the direction's example, and the
+2. (Ruled: (a), "Citation".) **SG-9's title.** Drafted "Citation", the direction's example, and the
    title `BR-102: A sentence is invalidated only by a record change that
    applies where it does` gives such a record in its examples ("`EX-31:
    Citation` opens "Wherever the agent cites a record to the record keeper"").
@@ -130,7 +139,7 @@ The change would be applied; nothing was written.
    citations. Candidates from existing terms: (a) "Citation"; (b) "A
    citation in a reply the agent gives" (as SG-10's "A record name in a reply
    recs-db gives"); (c) "A citation to the record keeper".
-3. **SG-6 cites SG-9 after its rule.** IO-104's writer cites a record the
+3. (Ruled: moved into the rule.) **SG-6 cites SG-9 after its rule.** IO-104's writer cites a record the
    rule is built from "in the rule, where the rule uses it"; SG-6 says "Each
    citation is written as SG-9 gives." in a paragraph after its rule. Left as
    it is, since no logged item names it. Move it into the rule (for example
@@ -142,4 +151,4 @@ The change would be applied; nothing was written.
   card whole as it stands where the rule applies, which IO-104's writer asks
   ("writes each sample whole"). Left as they are.
 - SG-6, SG-7 and SG-8 say "In a reply to the record keeper" where SG-9 and
-  SG-11 say the agent cites (question 1).
+  SG-11 say the agent cites (question 1, ruled for SG-4 and SG-5 only).

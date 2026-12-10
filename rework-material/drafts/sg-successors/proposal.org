@@ -95,12 +95,10 @@ Not recommended:
 :USES: UL-6; UL-63; UL-65; UL-73; UL-91; UL-92; UL-99; UL-101; UL-102; UL-106
 :END:
 In a reply to the [[UL-6][record keeper]], cite a [[UL-99][record]] and each of its [[UL-63][sections]] the first time the reply [[UL-65][refers]] to them, and never refer to them again by the [[UL-101][identifier]] alone:
-- the first time the reply refers to a record, other than in the words the record keeper used for it, give its [[UL-106][citation]];
+- the first time the reply refers to a record, other than in the words the record keeper used for it, give its [[UL-106][citation]], written as [[?sg-9]] gives;
 - the first time it refers to a section of a record, give that section in a citation, and set directly under that line, for each section it refers to, either a list item of its own giving § and the section's key, then what that section says, or a [[UL-91][quote]] of that section, as [[SG-7]] gives;
 - refer again to a record the reply has cited by its citation, its [[UL-102][title]] or a description of it, and to a section it has cited by its citation, its record's title followed by the section, or a description of it; never by the identifier alone;
 - refer to a section of a record a [[UL-73][proposal]] [[UL-92][proposes]] as [[SG-8]] gives.
-
-Each citation is written as [[?sg-9]] gives.
 
 Recommended:
 
