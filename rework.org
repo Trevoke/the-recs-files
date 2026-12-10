@@ -445,6 +445,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - Done: TRF-169 (draft agreed 2026-12-10): UL-122 Knowledge base (Record management); UL-123 Citation (UL-106's successor, no edge to Reference); UC-151 Add a fact to the knowledge base, called by UC-152 (UC-150's successor, 6a1a1, 6c1a1) and UC-153 (UC-148's successor, 2d); ADR-181, ADR-182, ADR-184 cite the term; ADR-183 (ADR-173's successor) drops the templates sentence. Draft: =rework-material/drafts/knowledge-base/=.
   - Withdrawn (record keeper, 2026-12-10): (a), Withdrawn is "Once accepted, and no longer holding."; Standing record is "An accepted record that still holds.", and no longer uses Withdrawn.
   - Done: TRF-170 (draft agreed 2026-12-10): UL-124 Withdrawn "Once accepted, and no longer holding."; UL-125 Standing record "An accepted record that still holds.", no longer using Withdrawn. Draft: =rework-material/drafts/withdrawn/=.
+  - Identifier and Record name (record keeper, 2026-12-10): (a), Identifier is "The label that tells one record from every other.", with no edge to Record name; Record name keeps its text and cites Identifier and Title with edges.
   - [ ] ADR-123 §Consequences says "its reader follows the withdrawn record's status to its successor"; a retired record has no successor (found 2026-12-10, older than TRF-170).
   - [ ] UL-114 Attachment is used by no standing record once ADR-173's templates sentence goes (TRF knowledge base): keep or retire.
   - [ ] What Add a fact to the knowledge base does when a run establishes nothing, or no source says the fact: no record says.
@@ -593,7 +594,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - [ ] The projection UI record has no keyed sections until UI records have sections (as UI-49); its plain-text record name waits on the SG-2 variation of ruling (2).
   - [X] (done by TRF-164) Found 2026-12-09: ADR-115 and DD-38 say "link" or "linked" where the term is edge. (2026-12-10: DD-38's done by TRF-163; ADR-147's remains, as logged above.)
   - [X] (ruled 2026-12-10: (c)) Found 2026-12-09: Citation reaches a knowledge-base heading, which is not a record, while its genus, Reference, is "a mention of a record".
-  - [ ] Found 2026-12-09: Identifier and Record name are each defined by the other.
+  - [X] (ruled 2026-12-10: (a)) Found 2026-12-09: Identifier and Record name are each defined by the other.
   - [X] Found 2026-12-09: "records database" and "records store" name one thing, and no term holds either. (Ruled 2026-12-10: "records store", a term of Record management.)
 - Bounded contexts (record keeper, 2026-12-09):
   - (21) BC-2 drops "carries a changed word into every place that uses it": TRF-127 retired the sweep.
