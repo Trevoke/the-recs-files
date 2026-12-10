@@ -1,5 +1,6 @@
 #+TITLE: Each standing term out of the form IO-103 gives is brought into it: its definition says what the thing is, in a phrase that reads in place of the term, with no list of what it may be or holds, and nothing on how it is written or what it does
 #+SOURCE_RECORD: ?ul-49
+#+PROPOSAL: TRF-159
 
 * ?ul-49 Category
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: UL-49
 :BELONGS_TO: BC-5
 :USES: UL-99
+:IDENTIFIER: UL-107
 :END:
 The kind a [[UL-99][record]] is.
 
@@ -16,6 +18,7 @@ The kind a [[UL-99][record]] is.
 :SUPERSEDES: UL-65
 :BELONGS_TO: BC-5
 :USES: UL-99
+:IDENTIFIER: UL-108
 :END:
 A mention of a [[UL-99][record]] in what is said.
 
@@ -25,6 +28,7 @@ A mention of a [[UL-99][record]] in what is said.
 :SUPERSEDES: UL-66
 :BELONGS_TO: BC-5
 :USES: UL-99
+:IDENTIFIER: UL-109
 :END:
 A [[UL-99][record's]] identifier and its title, together.
 
@@ -34,6 +38,7 @@ A [[UL-99][record's]] identifier and its title, together.
 :SUPERSEDES: UL-74
 :BELONGS_TO: BC-5
 :USES: UL-6
+:IDENTIFIER: UL-110
 :END:
 The [[UL-6][record keeper's]] own LLM, in its harness.
 
@@ -43,6 +48,7 @@ The [[UL-6][record keeper's]] own LLM, in its harness.
 :SUPERSEDES: UL-81
 :BELONGS_TO: BC-6
 :USES: UL-99
+:IDENTIFIER: UL-111
 :END:
 The work that makes a system do what its [[UL-99][records]] say.
 
@@ -52,6 +58,7 @@ The work that makes a system do what its [[UL-99][records]] say.
 :SUPERSEDES: UL-82
 :BELONGS_TO: BC-6
 :USES: ?ul-81
+:IDENTIFIER: UL-112
 :END:
 The form a project's [[?ul-81][reification]] takes.
 
@@ -61,6 +68,7 @@ The form a project's [[?ul-81][reification]] takes.
 :SUPERSEDES: UL-84
 :BELONGS_TO: BC-6
 :USES: UL-63; UL-99; ?ul-81
+:IDENTIFIER: UL-113
 :END:
 A listing, for each [[UL-99][record]] and [[UL-63][section]], of the sentence or paragraph of a [[?ul-81][reification]] that [[?ul-81][reifies]] it.
 
@@ -70,6 +78,7 @@ A listing, for each [[UL-99][record]] and [[UL-63][section]], of the sentence or
 :SUPERSEDES: UL-88
 :BELONGS_TO: BC-5
 :USES: UL-99
+:IDENTIFIER: UL-114
 :END:
 A file kept outside the [[UL-99][records]] that a record points to, which holds what a record's text cannot.
 
@@ -79,6 +88,7 @@ A file kept outside the [[UL-99][records]] that a record points to, which holds 
 :SUPERSEDES: UL-89
 :BELONGS_TO: BC-5
 :USES: UL-6; ?ul-74
+:IDENTIFIER: UL-115
 :END:
 The example the [[?ul-74][agent]] brings the [[UL-6][record keeper]] with a question, which plays out one named case of a rule.
 
@@ -88,6 +98,7 @@ The example the [[?ul-74][agent]] brings the [[UL-6][record keeper]] with a ques
 :SUPERSEDES: UL-90
 :BELONGS_TO: BC-5
 :USES: UL-6
+:IDENTIFIER: UL-116
 :END:
 A mark on words the [[UL-6][record keeper]] has not yet agreed to.
 
