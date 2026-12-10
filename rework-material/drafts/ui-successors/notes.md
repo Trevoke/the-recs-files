@@ -215,38 +215,48 @@ The change would be applied; nothing was written.
 
 ## Questions for the record keeper
 
-1. **A condition in place of the opening's words.** IO-105 puts before the
+Ruled (record keeper, 2026-12-10, rework.org "On the UI successors draft"):
+questions 1 to 8 as drafted. One change: in `?ui-47` and `?ui-60`, "change"
+becomes record change (`UL-103: Record change`) wherever it means a record
+change, outside the words after "Say". Done in `?ui-47`: its opening's first
+item ("what the [[UL-103][record change]] proposes and retires"), conditions
+1, 2 and 3, and the labels of their three examples; uses gains UL-103.
+"each successor whose only change is its edge" is a change to a record's
+text, not a record change, and stays. `?ui-60` says "change" nowhere outside
+the words after "Say"; unchanged.
+
+1. (Ruled: as drafted.) **A condition in place of the opening's words.** IO-105 puts before the
    first condition "what the reply holds in every condition". In UI-46,
    UI-47 (§1, §2, §3), UI-50 and UI-60 (§1) the opening's words hold unless
    a condition says otherwise, and the condition gives its words "in place
    of that". Drafted so. Is a condition that replaces the opening's words in
    the form, or must the opening hold only what no condition replaces?
-2. **An example's label.** IO-105's writer labels an example "Example:" or
+2. (Ruled: as drafted.) **An example's label.** IO-105's writer labels an example "Example:" or
    "Example, " and the condition it shows. Drafted strictly: the labels that
    named no condition ("two open proposals, …", "the projection of three
    standing terms", "for a choice between two renewal limits", …) became
    "Example:" or the condition's words; UI-57 loses its edge to UL-15 Term,
    which only its label used. Or may an example's label also say what it
    shows?
-3. **UI-52 §1.** UI-52's second example shows a finding that names a
+3. (Ruled: as drafted.) **UI-52 §1.** UI-52's second example shows a finding that names a
    proposed record, as SG-8 gives. Drafted as condition 1 with an example.
    It has no "Say" words of its own, only SG-8's form. A condition, or
    prose in the opening with its example dropped?
-4. **UI-51: accepted and abandoned.** One slot ("[accepted | abandoned]"),
+4. (Ruled: as drafted.) **UI-51: accepted and abandoned.** One slot ("[accepted | abandoned]"),
    not two conditions, as UI-51 has it. Two conditions would need an example
    for abandoned. Kept as one slot.
-5. **UI-60's stopping layer.** UC-131 1a1 and 3a1 bring the question only
+5. (Ruled: as drafted.) **UI-60's stopping layer.** UC-131 1a1 and 3a1 bring the question only
    down to the vision, or the terms; UI-60 holds no condition for it, and
    its word example stops at the terms with no condition saying so. Drafted
    as it was (the example labelled by §1, no use case). A condition of its
    own ("Where the question is about the vision, or a term, the reply stops
    at that layer and asks it")?
-6. **UI-49's title.** "change" in its title becomes "record change" with its
+6. (Ruled: as drafted.) **UI-49's title.** "change" in its title becomes "record change" with its
    text (the logged UL-103 item). Or keep the title?
-7. **The new examples** (UI-47's base, UI-49 §3 and §4, UI-50 §1, UI-57 §1,
+7. (Ruled: as drafted.) **The new examples** (UI-47's base, UI-49 §3 and §4, UI-50 §1, UI-57 §1,
    UI-58's base, UI-59 §2, UI-60's base) are made up for this draft: each to
    be read.
-8. **UI-46's title** drops "the move of an edge" for "a move", to fit 65
+8. (Ruled: as drafted.) **UI-46's title** drops "the move of an edge" for "a move", to fit 65
    characters. Recognisable enough, or "The reply that says a proposal lacks
    a successor or an edge's move" (66)?
 
@@ -263,8 +273,7 @@ The change would be applied; nothing was written.
   to `?ui-52` as they are.
 - UI-46 and UI-47 say "the edge by its kind" and "the edge's kind" for
   cites, uses, calls, imports or belongs to; no term holds it. Left.
-- UI-47 and UI-60 say "change" ("This change proposes …", "the change
-  invalidates no sentence") where the term may be `UL-103: Record change`;
-  the logged item names UI-49 to UI-52 only. Left.
+- UI-47 and UI-60 say "change" where the term may be `UL-103: Record
+  change`: ruled, fixed in `?ui-47` (see above).
 - UI-59 has no citer (logged 2026-12-10); still so.
 - UI-51 has no "Back to …" line (open from TRF-139); not added.

@@ -146,10 +146,10 @@ Example, where the proposal holds no move for an edge:
 :KIND: UI
 :SUPERSEDES: UI-47
 :CITES: IO-93; SG-5; SG-7; SG-9
-:USES: UL-6; UL-50; UL-63; UL-66; UL-68; UL-73; UL-74; UL-75; UL-90; UL-91; UL-92; UL-97; UL-99; UL-102; UL-105; UL-106
+:USES: UL-6; UL-50; UL-63; UL-66; UL-68; UL-73; UL-74; UL-75; UL-90; UL-91; UL-92; UL-97; UL-99; UL-102; UL-103; UL-105; UL-106
 :END:
 The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when it shows them a [[UL-73][proposal]]:
-- opens by saying what the change [[UL-92][proposes]] and [[UL-97][retires]]. Say 'This change proposes [number of records].'
+- opens by saying what the [[UL-103][record change]] [[UL-92][proposes]] and [[UL-97][retires]]. Say 'This change proposes [number of records].'
 - gives each proposed [[UL-99][record]] by its [[UL-66][record name]];
 - then gives each [[UL-75][retirement]]: the record name of the record it retires, then its reason, [[UL-91][quoted]] as [[SG-7]] gives. Say 'Retires [record name of the record it retires]:'
 - then gives the path of the file recs-db wrote with the proposal and each record's text, as [[IO-93]] gives. Say 'The proposal, with each record's text, is in [path].'
@@ -160,9 +160,9 @@ The [[UL-74][agent's]] reply to the [[UL-6][record keeper]] when it shows them a
 - marks a [[UL-102][title]] or a word not yet agreed by the [[UL-90][candidate mark]], as [[SG-5]] gives;
 - ends by asking for the record keeper's answer. Say 'Agree, revise, defer or abandon?'
 
-1. Where the change also retires records, say 'This change proposes [number of records] and retires [number of records].' in place of its opening.
-2. Where the change only retires records, say 'This change retires [number of records].' in place of its opening.
-3. Where the change invalidates no sentence, say 'This change does not invalidate standing records.' in place of 'Invalidated sentences' and what it gives under it.
+1. Where the record change also retires records, say 'This change proposes [number of records] and retires [number of records].' in place of its opening.
+2. Where the record change only retires records, say 'This change retires [number of records].' in place of its opening.
+3. Where the record change invalidates no sentence, say 'This change does not invalidate standing records.' in place of 'Invalidated sentences' and what it gives under it.
 4. Where the proposal moves no edge, the reply gives neither 'Moved edges' nor the edges under it.
 5. Where the agent set no record aside, the reply gives neither 'Set aside' nor the records under it.
 6. Where the proposal is shown again after a revision added a successor for an invalidated sentence that was not shown before, the reply opens instead by naming that sentence and the successor added for it, and marks that successor '(added)' after its record name; the rest is as when it is shown. Say 'This change also invalidates a sentence of [citation of its record], which was not shown before. [record name of the successor] is added to hold its replacement.'
@@ -198,7 +198,7 @@ Example:
 
     Agree, revise, defer or abandon?
 
-Example, where the change also retires records:
+Example, where the record change also retires records:
 
     This change proposes three records and retires one record.
 
@@ -234,7 +234,7 @@ Example, where the change also retires records:
 
     Agree, revise, defer or abandon?
 
-Example, where the change only retires records:
+Example, where the record change only retires records:
 
     This change retires one record.
 
@@ -248,7 +248,7 @@ Example, where the change only retires records:
 
     Agree, revise, defer or abandon?
 
-Example, where the change invalidates no sentence:
+Example, where the record change invalidates no sentence:
 
     This change proposes one record.
 
