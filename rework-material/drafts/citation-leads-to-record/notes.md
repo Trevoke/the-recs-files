@@ -2,10 +2,12 @@
 
 One proposal, `proposal.org`, with source record `?cited`. It holds:
 - one new style guide record, `?cited`;
-- six successors: `?ui-46`, `?ui-47`, `?ui-48`, `?ui-49`, `?ui-50`, `?ui-52`;
-- 56 moved edges of 21 records.
+- one successor, `?ui-48`;
+- 10 moved edges of 1 record.
 
-Nothing is retired and no term is new. The title `A cited record and its sections` is a candidate.
+Nothing is retired and no term is new.
+
+This redraft follows rework.org, "On the draft for i4" (record keeper, 2026-12-10, agreeing with the foreman's recommendations). The first draft (35915472) gave six replies a successor and moved 56 edges.
 
 The open item is in rework.org, "Open from TRF-136": UC-104's i4 "is held by no style guide record; SG-6 Reference to a record covers only the list item or quote under a cited section".
 
@@ -48,7 +50,7 @@ So i3 is already held, and this draft leaves it alone.
 ## The new record, and why it is new and not a successor of SG-6
 
 ```
-* ?cited A cited record and its sections
+* ?cited Where a citation takes the record keeper
 :KIND: SG   :CITES: SG-6; SG-8; SG-9
 Wherever the agent cites a record to the record keeper, give each citation so that it takes the record keeper to the record and to every section it carries: name a record the record keeper opens by the identifier the citation gives, or a record a proposal proposes by its handle, as [[SG-8]] gives; name each section by the key the record carries it under, and no section the record does not carry; and give what each section says under the line that first cites it, as [[SG-6]] gives. Write each citation as [[SG-9]] gives.
 ```
@@ -78,30 +80,32 @@ Why it is a new record:
   - the citation names a record the record keeper can open by the identifier it gives;
   - it names each section by the key the record carries it under, and no section the record does not carry.
 
-The title is a candidate: `A cited record and its sections` (candidate), a headword as `BR-90: A record's title is short and tells a reader of its category why and when to open it` (example 2) gives. Others: `From a citation to the record` (candidate), `Where a citation takes the record keeper` (candidate).
+The title is `Where a citation takes the record keeper`, as the record keeper agreed on 2026-12-10. The text is unchanged from the first draft.
 
-## Which UI records cite it, and which take a successor
+## Which UI records cite it
 
-None reaches `?cited` through SG-9:
-- Edges run from each UI record to SG-9, and SG-9 has edges only to terms.
-- SG-9 cannot cite `?cited` either. `?cited` cites SG-9, SG-6 and SG-8, and SG-6 and SG-8 cite SG-9. So an edge from SG-9 to `?cited` would close a chain, against `BR-67: No chain of edges leads back to the record it starts from`.
+Only `?ui-48` cites `?cited`, as the ruling of 2026-12-10 gives:
+- ruling (a) put "going from a citation to the record" in UI-48;
+- `BR-102` has `?cited` apply where its first sentence says, whatever cites it.
 
-So each reply whose text gives a citation to the record keeper takes a successor. In each successor one sentence changes and the rest stays word for word:
-- Old: "Each citation in it is written as [[SG-9]] gives." (UI-50: "Each [[UL-106][citation]] in it …")
+No UI record reaches `?cited` through SG-9, and none can. Edges run from each UI record to SG-9, and SG-9 has edges only to terms. An edge from SG-9 to `?cited` would close a chain, since `?cited` cites SG-9, which `BR-67: No chain of edges leads back to the record it starts from` forbids.
+
+UI-46, UI-47, UI-49, UI-50 and UI-52 also give citations to the record keeper, with no edge to `?cited`. The foreman has logged this in rework.org; they take no successor here.
+
+UI-57, UI-58 and UI-59 are recs-db's replies and cite `SG-10: A record name in a reply recs-db gives`. They are outside `?cited`'s first sentence.
+
+## `?ui-48`
+
+`?ui-48` succeeds UI-48. Two lines change, and the rest stays word for word.
+
+The sentence on citations:
+- Old: "Each citation in it is written as [[SG-9]] gives."
 - New: "Each citation in it is written as [[SG-9]] gives, and takes the [[UL-6][record keeper]] to the [[UL-99][record]] and every [[UL-63][section]] it carries, as [[?cited]] gives."
-- Edges: CITES `?cited` added. USES UL-6, UL-63 and UL-99 are added where the record lacked them. `?ui-50` and `?ui-52` cite `?ui-49` in place of UI-49.
+- Edges: CITES `?cited` is added. UL-6, UL-63 and UL-99 were already used.
 
-| Record | Gives a citation to the record keeper | Result |
-|---|---|---|
-| UI-46 The reply that tells the record keeper a proposal lacks a successor or the move of an edge | "by the citation of its record"; record names | `?ui-46` |
-| UI-47 The reply that shows a proposal | "the citation of its record", "the citation of the record and sections it moves to" | `?ui-47` |
-| UI-48 The reply that brings the record keeper a question | each use case step, term, rule and I/O, UI and data description record, by its citation | `?ui-48` |
-| UI-49 The end of a reply that refuses a change | "Back to [citation of the step]" | `?ui-49` |
-| UI-50 The reply that tells the record keeper a record no longer stands | record names, and the step through UI-49 at 5 | `?ui-50` |
-| UI-51 The reply that tells the record keeper the proposal is already accepted or abandoned | No: it names a proposal and a version, and ends at UI-49's line 4, which gives no citation | Move only, UI-49 → `?ui-49` (question 5) |
-| UI-52 The reply that tells the record keeper why a write rule refused a change | record names and section citations, and the step through UI-49 at 5 | `?ui-52` |
-
-UI-57, UI-58 and UI-59 are recs-db's replies and cite `SG-10: A record name in a reply recs-db gives`. They are outside `?cited`'s first sentence and do not cite it.
+The first example's rule line now gives the candidate rule in its own words, as UI-48's own text and `SG-5: Candidate mark` give, and not as a citation:
+- Old: "The rule: `EX-8 §1: A loan is renewed at most a set number of times` (candidate). I take it to apply to every renewal of one loan; I am unsure whether the library sets the number or it is fixed."
+- New: "The rule: a loan is renewed at most a set number of times (candidate). I take it to apply to every renewal of one loan; I am unsure whether the library sets the number or it is fixed."
 
 ## Where the reply is on a surface that can link
 
@@ -111,40 +115,19 @@ Where the reply is shown on a surface that can link, the citation could itself b
 
 ## Moves
 
-`BR-92: A proposal moves each edge of a standing record to a record it supersedes`, each as `ADR-134 §Decision: Move an edge to a superseded record's successor, in place` gives:
-- UI-46: `UC-139` at 2a1, 2b1.
-- UI-47: `UC-125` at 2, `UC-135` at 3.
-- UI-48: `UC-131` at 1a1, 1b1, 1c1, 2a1, 3a1, 3b1, 4a1, 6, 7, 8.
-- UI-49: `UI-51` (whole record). The edges of UI-50 and UI-52 are written in `?ui-50` and `?ui-52`.
-- UI-50: `BR-71` at 2, 3, 5; `BR-74` at 2, 3; `UC-132` at 2a2; `UC-136` at 1a1.
-- UI-52: 14 business rules (BR-68, BR-69, BR-70, BR-71, BR-73, BR-74, BR-75, BR-76, BR-78, BR-82, BR-84, BR-86, BR-87, BR-92) at their examples; `UC-125` at 5b1; `UC-132` at 2b1.
+`BR-92: A proposal moves each edge of a standing record to a record it supersedes`, each as `ADR-134 §Decision: Move an edge to a superseded record's successor, in place` gives. Only UI-48 is superseded, so the moves are UC-131's ten edges to it, at 1a1, 1b1, 1c1, 2a1, 3a1, 3b1, 4a1, 6, 7 and 8, each to `?ui-48`.
 
-A script compared the `* Move` blocks with `./recs-db --json cited-by` for the six superseded records, leaving out the records the proposal supersedes. The result was 56 needed, 56 held, 0 missing, 0 extra, in 21 `* Move` blocks. No proposal is open (`./recs-db proposals`). `./recs-db check citations`: "Every standing record cites only standing records."
+A script compared the `* Move` blocks with `./recs-db --json cited-by UI-48`: 10 needed, 10 held, 0 missing, 0 extra. No proposal is open.
 
-## Open questions for the record keeper
+## Settled, and logged
 
-1. **Cost.**
-   - `?cited` applies wherever the agent cites a record to the record keeper, by its first sentence (`BR-102`), whatever cites it.
-   - One citer, UI-48, would be enough to give it a path to the vision (`UC-131` → UI-48 → `?cited`). That is also where the ruling puts "going from a citation to the record".
-   - This draft gives all six replies that give citations a successor, and so takes on 56 moves. A draft with `?ui-48` alone would take on 10.
-   - Six, as drafted, or UI-48 alone?
-2. **The title**: `A cited record and its sections` (candidate), or one of the others above.
-3. **A record a proposal proposes.** `?cited` accepts a handle as SG-8 gives. A handle is not opened as an identifier is: the record keeper finds it in the proposal's file. Does a citation by handle take the record keeper to the record, as i4 wants? Or does i4 hold only for records with an identifier?
-4. **A record that no longer stands.** Opening a superseded record shows it as superseded. Does i4 ask more, such as saying so in the citation, or citing the successor? No record or ruling settles it; `?cited` says nothing of it.
-5. **A proposal's name.**
-   - UI-51 names a proposal ("TRF-7: Define a quote" is written in SG-10's shape), and the record keeper opens it with `recs-db proposal`.
-   - A proposal is not a record (`UL-73: Proposal` (Proposal context)), so `?cited` does not reach it, and UI-51 takes no successor.
-   - Should a proposal's name take the record keeper to the proposal as well?
-6. **Keyed lines of a UI record.**
-   - UI-49 keys its lines 1 to 5, and "a reply that ends so cites this record, with the key of each line it gives".
-   - The store holds no sections for UI-49: the edges of UI-50, UI-51 and UI-52 to it carry none, though their text says "at 1, 3 and 5".
-   - Under `?cited`, a citation `UI-49 §5` would name a section the record does not carry. This ties to the rework.org item "The projection UI record has no keyed sections until UI records have sections (as UI-49)".
+- **A record a proposal proposes:** a citation of it by handle, as SG-8 gives, stays as drafted (record keeper, 2026-12-10).
+- The foreman has logged these in rework.org, under "On the draft for i4":
+  - a cited record that no longer stands;
+  - a proposal's name in a reply (UI-51);
+  - UI-49's keyed lines, for which the store holds no sections;
+  - UI-46, UI-47, UI-49, UI-50 and UI-52, which give citations with no edge to SG-6 or to `?cited`.
 
 ## Other faults found, not fixed
 
-- UI-48's first example (carried into `?ui-48` word for word) writes the candidate rule as a citation, "`EX-8 §1: A loan is renewed at most a set number of times` (candidate)".
-  - UI-48's own text says a rule no standing record holds is given "in its own words", as `SG-5: Candidate mark` gives.
-  - Under `?cited`, that citation names a record the record keeper cannot open.
-  - It could be fixed in `?ui-48` while it is superseded anyway. The fix is left to the record keeper.
-- UI-46, UI-47, UI-49, UI-50 and UI-52 give a first citation of a record but cite only SG-9, not SG-6. SG-6 applies there by its first sentence, so this is not a contradiction, but those replies have no edge to SG-6.
 - SG-9's title is its whole rule as a sentence. This is already in rework.org.
