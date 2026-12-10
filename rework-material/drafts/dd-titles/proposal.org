@@ -1,0 +1,224 @@
+#+TITLE: Each data description whose title is over 65 characters takes a successor titled by a shorter sentence describing the same type, and DD-46's says edge where it said link
+#+SOURCE_RECORD: ?dd-46
+
+* ?dd-37 A handle is a name for a record a proposal proposes
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-37
+:CITES: ADR-160 §Consequences
+:USES: UL-73; UL-76; UL-99; UL-101
+:END:
+[[ADR-160 §Consequences]], [[UL-99][record]], [[UL-101][identifier]], [[UL-73][proposal]], [[UL-76][handle]]
+#+begin_src lean
+/-- A handle is the name a proposal gives a record it proposes, until the service draws the record's identifier. -/
+structure Handle where
+  /-- The handle's name, as it is written after its question mark. -/
+  name : String
+  /-- The name is not empty, and holds only lowercase letters, digits and hyphens. -/
+  v1 : name ≠ "" ∧ ∀ c ∈ name.toList, (c.isLower || c.isDigit || c == '-') = true
+#+end_src
+
+* ?dd-39 A retirement is a record a proposal would retire, and the reason
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-39
+:CITES: ADR-159 §Decision
+:USES: UL-73; UL-75; UL-97; UL-99; UL-101
+:IMPORTS: ?dd-41
+:END:
+[[ADR-159 §Decision]], [[UL-99][record]], [[UL-97][retire]], [[UL-101][identifier]], [[UL-73][proposal]], [[UL-75][retirement]], [[?dd-41]]
+#+begin_src lean
+/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/
+structure Retirement where
+  /-- The identifier of the record to retire. -/
+  record : Identifier
+  /-- Why the proposal retires the record. -/
+  reason : String
+  /-- The reason is not empty. -/
+  v1 : reason ≠ ""
+#+end_src
+
+* ?dd-41 An identifier is a category and a number from that category's sequence
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-41
+:CITES: ADR-160 §Decision
+:USES: UL-99; UL-101; UL-107
+:IMPORTS: DD-44
+:END:
+[[ADR-160 §Decision]], [[UL-99][record]], [[UL-107][category]], [[UL-101][identifier]], [[DD-44]]
+#+begin_src lean
+/-- An identifier is what tells one record from every other: its category and a number from that category's own sequence. -/
+structure Identifier where
+  /-- The record's category, whose prefix the identifier opens with. -/
+  category : Category
+  /-- The number the service drew from the category's sequence. -/
+  number : Nat
+  /-- The number is 1 or more. -/
+  v1 : 0 < number
+#+end_src
+
+* ?dd-42 A move of an edge is a standing record's edge and the successor it moves to
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-42
+:CITES: ADR-134 §Decision
+:USES: UL-50; UL-52; UL-63; UL-73; UL-76; UL-96; UL-99; UL-101; UL-105
+:IMPORTS: ?dd-37; ?dd-41; ?dd-46
+:END:
+[[ADR-134 §Decision]], [[UL-99][record]], [[UL-50][successor]], [[UL-52][standing record]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-63][sections]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edge]], [[?dd-46]], [[?dd-37]], [[?dd-41]]
+#+begin_src lean
+/-- A move of an edge is an edge of a standing record that a proposal moves to a record it proposes, and the sections of that record the edge moves to. -/
+structure EdgeMove where
+  /-- The identifier of the standing record that holds the edge. -/
+  record : Identifier
+  /-- The edge as it stands, naming the record the proposal supersedes. -/
+  edge : Edge
+  /-- The handle of the successor that the edge moves to. -/
+  successor : Handle
+  /-- Each section of that record the edge moves to. Empty, the whole record. -/
+  sections : List String
+  /-- The edge names a record by its identifier. -/
+  v1 : ∃ i : Identifier, edge.target = .inr i
+  /-- The edge is no supersession. -/
+  v2 : ∀ i : Identifier, edge ≠ .supersedes i
+#+end_src
+
+* ?dd-43 A proposal is its title, source record, records, retirements and moves
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-43
+:CITES: ADR-159 §Decision
+:USES: UL-52; UL-73; UL-75; UL-76; UL-79; UL-96; UL-99; UL-101; UL-102; UL-105
+:IMPORTS: ?dd-37; ?dd-39; ?dd-41; ?dd-42; ?dd-45; ?dd-46
+:END:
+[[ADR-159 §Decision]], [[UL-99][record]], [[UL-52][standing record]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-102][title]], [[UL-73][proposal]], [[UL-75][retirement]], [[UL-76][handle]], [[UL-105][edges]], [[UL-79][source record]], [[?dd-37]], [[?dd-46]], [[?dd-45]], [[?dd-39]], [[?dd-41]], [[?dd-42]]
+#+begin_src lean
+/-- A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves. -/
+structure Proposal where
+  /-- The proposal's title. -/
+  title : String
+  /-- The proposal's source record: one of its records, by its handle, or a record it retires, by its identifier. -/
+  source : Handle ⊕ Identifier
+  /-- Each record the proposal proposes, in the order it was written. -/
+  records : List ProposedRecord
+  /-- Each retirement of the proposal, in the order it was written. -/
+  retirements : List Retirement
+  /-- Each edge of a standing record the proposal moves, in the order it was written. -/
+  moves : List EdgeMove
+  /-- The title is not empty. -/
+  v1 : title ≠ ""
+  /-- The proposal proposes or retires at least one record. -/
+  v2 : records ≠ [] ∨ retirements ≠ []
+  /-- No two of its records have one handle. -/
+  v3 : (records.map ProposedRecord.handle).Nodup
+  /-- No record is retired twice. -/
+  v4 : (retirements.map Retirement.record).Nodup
+  /-- Each handle an edge names is the handle of one of its records. -/
+  v5 : ∀ r ∈ records, ∀ e ∈ r.edges, ∀ h : Handle, e.target = .inl h → ∃ s ∈ records, s.handle = h
+  /-- Each move of an edge goes to one of its records, which supersedes the record the edge names. -/
+  v6 : ∀ m ∈ moves, ∃ s ∈ records, s.handle = m.successor ∧ ∃ i : Identifier, m.edge.target = .inr i ∧ Edge.supersedes i ∈ s.edges
+  /-- No edge is moved twice. -/
+  v7 : (moves.map (fun m => (m.record, m.edge))).Nodup
+  /-- The source record is one of its records or a record it retires. -/
+  v8 : (∃ h, source = .inl h ∧ ∃ r ∈ records, r.handle = h) ∨ (∃ i, source = .inr i ∧ ∃ t ∈ retirements, t.record = i)
+#+end_src
+
+* ?dd-45 A proposed record is a handle, category, title, text and edges
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-45
+:USES: UL-15; UL-73; UL-76; UL-92; UL-99; UL-102; UL-105; UL-107
+:IMPORTS: ?dd-37; DD-44; ?dd-46
+:END:
+[[UL-99][record]], [[UL-107][category]], [[UL-15][term]], [[UL-92][proposed]], [[UL-102][title]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edges]], [[DD-44]], [[?dd-37]], [[?dd-46]]
+#+begin_src lean
+/-- A proposed record is a record as a proposal proposes it: its handle, category, title, text and edges. -/
+structure ProposedRecord where
+  /-- The handle the proposal names the record by. -/
+  handle : Handle
+  /-- The record's category. -/
+  category : Category
+  /-- The record's title. -/
+  title : String
+  /-- The record in its category's form. -/
+  text : String
+  /-- The record's edges, in the order they were written. -/
+  edges : List Edge
+  /-- The title is not empty. -/
+  v1 : title ≠ ""
+  /-- The text is not empty. -/
+  v2 : text ≠ ""
+  /-- A term belongs to exactly one bounded context. -/
+  v3 : category = .ul → (edges.filter Edge.isBelongsTo).length = 1
+#+end_src
+
+* ?dd-46 An edge of a proposed record names a record by its handle or identifier
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-46
+:CITES: ADR-147 §Decision
+:USES: UL-15; UL-63; UL-73; UL-76; UL-92; UL-96; UL-99; UL-101; UL-105; UL-106; UL-117
+:IMPORTS: ?dd-37; ?dd-41
+:END:
+[[ADR-147 §Decision]], [[UL-99][record]], [[UL-15][term]], [[UL-92][proposed]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-63][sections]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edge]], [[UL-106][cites]], [[?dd-37]], [[?dd-41]], [[UL-117][records store]]
+#+begin_src lean
+/-- An edge of a proposed record is a relation to a record it names: a record of the same proposal, by its handle, or a record the records store holds, by its identifier. -/
+inductive Edge where
+  /-- The proposed record supersedes the record it names. -/
+  | supersedes (record : Identifier)
+  /-- The proposed term belongs to the bounded context it names. -/
+  | belongsTo (context : Handle ⊕ Identifier)
+  /-- The proposed record cites the record it names, at the sections listed, from the section of its own whose key is given. -/
+  | cites (record : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+  /-- The proposed record uses the term it names, at the sections listed, from the section of its own whose key is given. -/
+  | uses (term : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+  /-- The proposed use case calls the use case it names, at the sections listed, from the section of its own whose key is given. -/
+  | calls (useCase : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+  /-- The proposed data description imports the data description it names, at the sections listed, from the section of its own whose key is given. -/
+  | imports (description : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+
+/-- The record an edge names. -/
+def Edge.target : Edge → Handle ⊕ Identifier
+  | .supersedes r => .inr r
+  | .belongsTo c => c
+  | .cites r _ _ => r
+  | .uses t _ _ => t
+  | .calls u _ _ => u
+  | .imports d _ _ => d
+
+/-- Whether an edge is the edge from a term to its bounded context. -/
+def Edge.isBelongsTo : Edge → Bool
+  | .belongsTo _ => true
+  | _ => false
+#+end_src
+
+* Move BR-110 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: DD-37 to ?dd-37; DD-39 to ?dd-39; DD-41 to ?dd-41; DD-42 to ?dd-42; DD-43 to ?dd-43; DD-45 to ?dd-45; DD-46 to ?dd-46
+:END:
+
+* Move BR-120 recs-db refuses a file that shows it would break an invariant
+:PROPERTIES:
+:CITES: DD-43 §v3, §v5, §v6, §v8 to ?dd-43 §v3, §v5, §v6, §v8
+:END:
+
+* Move BR-75 A term belongs to one bounded context
+:PROPERTIES:
+:CITES: DD-45 §v3 to ?dd-45 §v3
+:END:
+
+* Move BR-78 A proposal has a title
+:PROPERTIES:
+:CITES: DD-43 §v1 to ?dd-43 §v1
+:END:
+
+* Move IO-116 A proposal as sent to the service
+:PROPERTIES:
+:CITES: DD-39 to ?dd-39; DD-42 to ?dd-42; DD-43 to ?dd-43; DD-45 to ?dd-45; DD-46 to ?dd-46
+:END:
+
+* Move UC-138 Retire an accepted record
+:PROPERTIES:
+:CITES: DD-39 §v1 from 1a1 to ?dd-39 §v1
+:END:
