@@ -26,7 +26,10 @@ Direction: the record keeper's rulings, rework.org (2026-12-10):
   sentence keeping each category's template and examples in the knowledge
   base is invalidated by the form records (IO-100 to IO-105, IO-132), and
   its successor drops it. The coordinator's brief adds: the subfunction's
-  primary actor is Agent, its scope The recs files.
+  scope is The recs files.
+- "On the knowledge base redraft": agreed, with the subfunction's primary
+  actor Record keeper, as every other use case's is; its steps still say
+  what the agent does.
 
 Opened before use (`./recs-db show`, or the service's read routes): UL-106,
 UL-108, UL-99, UL-101, UL-63, UL-15, UL-107 to UL-121, IO-103, IO-118 (and
@@ -123,7 +126,7 @@ proposal each term and record is cited in double brackets):
 
 ```
 ** Primary actor
-Agent
+Record keeper
 
 ** Scope
 The recs files
@@ -259,20 +262,19 @@ Ruled (2026-12-10, "On the knowledge base draft"):
 7. [X] ADR-173's template sentence is invalidated by the form records and
    dropped.
 
-Open:
+Ruled (2026-12-10, "On the knowledge base redraft"):
 
-1. The subfunction's primary actor is Agent, as the brief gives; every
-   other standing use case, subfunctions included, names the record keeper
-   (ADR-173 §Consequences: "The use cases name the record keeper as their
-   primary actor, the agent for the work the skills instruct"). Agent, or
-   Record keeper?
-2. With ADR-173's sentence gone, `UL-114: Attachment` is used by no
-   standing record. Does it stay, or is it retired?
-3. What does the subfunction do when the run establishes nothing, or no
-   source says it? No record says; both callers fail with it (BR-125).
+1. [X] The subfunction's primary actor is Record keeper, as every other
+   use case's is; its record-level USES edge is to UL-119 Record keeper,
+   as the other use cases carry for their actor.
+2. [X] `UL-114: Attachment` stays, used by no standing record (logged in
+   rework.org).
+3. [X] What the subfunction does when a run establishes nothing, or no
+   source says the fact, is left; both callers fail with it (BR-125)
+   (logged in rework.org).
 
 ## 12. Faults found (not fixed)
 
-- `UC-149: Start a system's records from its reification`, extension 2a2a
+- (logged in rework.org) `UC-149: Start a system's records from its reification`, extension 2a2a
   sits at four spaces under step 2a2, where IO-118 gives four spaces to
   each level (eight).
