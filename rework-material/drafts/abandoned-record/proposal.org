@@ -1,0 +1,155 @@
+#+TITLE: An abandoned record keeps its text as written and its identifier, never drawn again, so a citation or a plan that names it keeps meaning one thing; Abandon a proposal and Revise a proposal cite the rule where the system marks a record Abandoned, and the rule that a revision abandons a record cites it
+#+SOURCE_RECORD: ?br-abandoned-record
+
+* ?br-abandoned-record An abandoned record keeps its text and its identifier
+:PROPERTIES:
+:KIND: BR
+:CITES: ADR-186 §Decision, §Consequences; ADR-176 §Context, §Decision
+:USES: UL-73; UL-95; UL-98; UL-99; UL-126; UL-129; UL-130; UL-131
+:END:
+Rule: An [[UL-98][abandoned]] [[UL-99][record]] keeps its text as written, and its [[UL-126][identifier]] is never drawn again, as [[ADR-186 §Decision, §Consequences]] gives, since a [[UL-129][citation]] or a plan that names it then keeps meaning one thing, as [[ADR-176 §Context, §Decision]] gives for an [[UL-131][accepted]] record.
+
+1. The one where Ola abandons the [[UL-73][proposal]] of a rule a plan names
+Given TRF-7 [[UL-130][proposes]] the business rule `EX-80: A loan is due back after thirty days`
+  And a plan for `EX-50: Renew a loan` names `EX-80: A loan is due back after thirty days`
+When Ola [[UL-95][abandons]] TRF-7
+Then `EX-80: A loan is due back after thirty days` is Abandoned and reads as TRF-7 proposed it, and the plan's citation still means that rule
+
+2. The one where Ola removes a rule and proposes another in its place
+Given TRF-7 proposes `EX-80: A loan is due back after thirty days`
+When Ola revises TRF-7, removing `EX-80: A loan is due back after thirty days` and adding the business rule "A loan is due back after twenty-one days"
+Then `EX-80: A loan is due back after thirty days` is Abandoned, and the service draws EX-81 for "A loan is due back after twenty-one days", so EX-80 names no other record
+
+3. The one where an abandoned rule is reworded in place
+Given `EX-80: A loan is due back after thirty days` is Abandoned
+  And a plan for `EX-50: Renew a loan` names it
+When Ola rewrites its text to say twenty-one days
+Then the rewrite breaks the rule, as the plan's citation would then mean a rule the plan was not written against; "A loan is due back after twenty-one days" is proposed as a record of its own, with an identifier of its own
+
+4. The one where an abandoned rule's identifier is drawn again
+Given `EX-80: A loan is due back after thirty days` is Abandoned
+When the service draws EX-80 for the business rule "A loan is due back after twenty-one days"
+Then the draw breaks the rule, as a citation of EX-80 would then name two records; the service draws EX-81
+
+* ?uc-127 Abandon a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-127
+:USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-73 from 2; UL-95 from 2; UL-98 from 2; UL-99 from 2; UL-130 from 2; UL-110 from 2a; UL-119 from 2a; UL-73 from i1; UL-73; UL-95; UL-98; UL-99; UL-119; UL-130; UL-133; UL-135
+:CALLS: UC-124 from 1a1
+:CITES: BR-73 from 2a; BR-76 from 2a; BR-127 from 2a; UI-79 from 2a; BR-76; ?br-abandoned-record from 2
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal and every record it proposes are Abandoned; every record it would retire still stands.
+
+** Stakeholders and interests
+- i1. Record keeper – wants a [[UL-73][proposal]] they will not agree to closed, so that it never stands.
+
+** Main success scenario
+1. The [[UL-119][record keeper]] tells the [[UL-110][agent]] which [[UL-73][proposal]] to abandon.
+2. The system marks the [[UL-73][proposal]] [[UL-95][Abandoned]], and every [[UL-99][record]] it [[UL-130][proposes]] [[UL-98][Abandoned]].
+
+** Extensions
+1a. The [[UL-119][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-119][record keeper]] [[UC-124][finds an open proposal]]; continue at 2.
+2a. A write rule refuses it: the [[UL-110][agent]] tells the [[UL-119][record keeper]] each rule that refused it and what it found, as [[UI-79][UI-79: The reply that says a proposal is already accepted or abandoned]] gives; the use case fails.
+
+** Business rules
+- 2: [[?br-abandoned-record]]
+- 2a: [[BR-73][BR-73: Only a proposed or an accepted record changes status]]; [[BR-76][BR-76: One status change per record per record change]]; [[BR-127][BR-127: A proposal is accepted or abandoned once]]
+
+* ?uc-134 Revise a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-134
+:USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-99 from 2; UL-107 from 2; UL-110 from 2; UL-119 from 2; UL-73 from 3; UL-110 from 3; UL-110 from 4; UL-119 from 4; UL-73 from 4a; UL-99 from 4a; UL-133 from 4a; UL-135 from 4a; UL-136 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-133 from 4a1; UL-73 from 4a1a; UL-133 from 4a1a; UL-73 from 4c; UL-98 from 4c; UL-99 from 4c; UL-73 from i1; UL-50; UL-73; UL-99; UL-105; UL-119; UL-130; UL-133
+:CALLS: UC-124 from 1a1; UC-153 from 2; UC-129 from 3; UC-132 from 4; UC-139 from 4a1
+:CITES: UI-80 from 4; ?br-136 from 4c; ?br-136; ?br-abandoned-record from 4c
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to say what they now mean before anyone agrees to it.
+
+** Main success scenario
+1. The [[UL-119][record keeper]] tells the [[UL-110][agent]] what to change in the [[UL-73][proposal]].
+2. The [[UL-110][agent]] [[UC-153][drafts a record in its category's form]] for each [[UL-99][record]] the [[UL-119][record keeper]] changes.
+3. The [[UL-110][agent]] [[UC-129][finds what the proposal now changes]].
+4. The [[UL-110][agent]] [[UC-132][sends the proposal]], revised, and gives the [[UL-119][record keeper]] recs-db's reply, as [[UI-80][UI-80: The reply recs-db gives when a proposal is revised]] gives.
+
+** Extensions
+1a. The [[UL-119][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-119][record keeper]] [[UC-124][finds an open proposal]]; continue at 2.
+4a. The revision is refused because a [[UL-99][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    4a1. The [[UL-110][agent]] [[UC-139][validates the proposal against the standing records]]; back to 1.
+    4a1a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]: back to 1.
+4b. A write rule refuses the revision: back to 2.
+4c. The revision removes a [[UL-99][record]] from the [[UL-73][proposal]]: the system marks that record [[UL-98][Abandoned]]; the use case succeeds.
+
+** Business rules
+- 4c: [[?br-136]]; [[?br-abandoned-record]]
+
+* ?br-136 A record a revision removes from its proposal is abandoned
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-136
+:CITES: ?br-abandoned-record from 1
+:USES: UL-15; UL-73; UL-75; UL-98; UL-99; UL-126; UL-130; UL-133; UL-135
+:END:
+Rule: A revision that removes a [[UL-99][record]] from its [[UL-73][proposal]] [[UL-98][abandons]] that record.
+
+1. The one where Ola removes a record
+Given Ola's open proposal [[UL-130][proposes]] the business rule "A loan is due back after thirty days" and the [[UL-15][term]] "Loan"
+When Ola revises the proposal, removing "A loan is due back after thirty days"
+Then "A loan is due back after thirty days" is Abandoned, and its [[UL-126][identifier]] stays taken, as [[?br-abandoned-record]] gives
+
+2. The one where Ola rewords a record
+Given Ola's open proposal proposes the term "Loan"
+When Ola revises the proposal, rewording "Loan"
+Then "Loan" stays proposed, in its new wording
+
+3. The one where Ola removes a [[UL-75][retirement]]
+Given Ola's open proposal would [[UL-135][retire]] "Serve the records service over HTTP"
+When Ola revises the proposal, removing that retirement
+Then "Serve the records service over HTTP" still [[UL-133][stands]]
+
+* Move UC-135 Review a proposal
+:PROPERTIES:
+:CALLS: UC-134 from 4a to ?uc-134; UC-127 from 4b to ?uc-127
+:END:
+
+* Move UC-146 Agree to a proposal
+:PROPERTIES:
+:CALLS: UC-134 from 3a to ?uc-134; UC-127 from 3b to ?uc-127; UC-134 from 4a2 to ?uc-134; UC-134 from 5b2 to ?uc-134; UC-134 from 5c3 to ?uc-134
+:END:
