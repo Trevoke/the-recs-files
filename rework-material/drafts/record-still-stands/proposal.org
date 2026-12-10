@@ -1,11 +1,13 @@
 #+TITLE: Validating that a record still stands is a use case of its own, which Supersede an accepted record, Retire an accepted record and Validate a proposal against the standing records call, each failing with it and citing its own rule at the step that calls it
 #+SOURCE_RECORD: ?uc-stands
+#+PROPOSAL: TRF-149
 
 * ?uc-stands Validate that a record still stands
 :PROPERTIES:
 :KIND: UC
 :CITES: UI-50 from 1a1
 :USES: UL-52; UL-99; UL-52 from 1; UL-74 from 1; UL-99 from 1; UL-52 from 1a; UL-99 from 1a; UL-52 from 1a1; UL-74 from 1a1; UL-99 from 1a1
+:IDENTIFIER: UC-136
 :END:
 ** Primary actor
 Record keeper
@@ -30,6 +32,7 @@ Subfunction
 :CALLS: UC-133 from 3; UC-133 from 3a1; UC-129 from 4; UC-132 from 5; ?uc-stands from 2
 :CITES: BR-71 from 2; ADR-132 §Context from 3; ADR-132 §Context from 4
 :USES: UL-6 from 1; UL-52 from 1; UL-74 from 1; UL-96 from 1; UL-52 from 2; UL-74 from 2; UL-99 from 2; UL-49 from 3; UL-50 from 3; UL-74 from 3; UL-99 from 3a; UL-49 from 3a1; UL-50 from 3a1; UL-74 from 3a1; UL-73 from 4; UL-74 from 4; UL-74 from 5; UL-52 from 5a; UL-73 from 5a; UL-96 from 5a; UL-99 from 5a; UL-73 from 5b; UL-50 from i1; UL-52 from i1; UL-68 from i1; UL-6 from i2; UL-6 from var 1; UL-50 from var 1; UL-52 from var 1; UL-6; UL-50; UL-52; UL-73; UL-92; UL-99; UL-105
+:IDENTIFIER: UC-137
 :END:
 ** Primary actor
 Record keeper
@@ -76,6 +79,7 @@ var 1. The [[UL-6][record keeper]] names one [[UL-52][standing record]], or seve
 :CALLS: UC-131 from 1a1; UC-131 from 3a1; ?uc-96 from 3a2; UC-129 from 4; UC-132 from 5; ?uc-stands from 2
 :CITES: DD-39 §v1 from 1a1; BR-74 from 2; ADR-132 §Context from 4
 :USES: UL-6 from 1; UL-52 from 1; UL-74 from 1; UL-6 from 1a; UL-6 from 1a1; UL-74 from 1a1; UL-99 from 1a1; UL-52 from 2; UL-74 from 2; UL-99 from 2; UL-74 from 3; UL-99 from 3; UL-99 from 3a; UL-6 from 3a1; UL-74 from 3a1; UL-99 from 3a1; UL-6 from 3a2; UL-93 from 3a2; UL-99 from 3a2; UL-73 from 4; UL-74 from 4; UL-74 from 5; UL-52 from 5a; UL-73 from 5a; UL-96 from 5a; UL-97 from 5a; UL-99 from 5a; UL-73 from 5b; UL-52 from i1; UL-68 from i1; UL-75 from i1; UL-6 from i2; UL-99 from i3; UL-6; UL-50; UL-52; UL-73; UL-75; UL-92; UL-99; UL-105
+:IDENTIFIER: UC-138
 :END:
 ** Primary actor
 Record keeper
@@ -123,6 +127,7 @@ The proposal is made: the record's retirement proposed with its reason, with a s
 :CALLS: UC-129 from 2; ?uc-stands from 1
 :CITES: BR-71 from 1; BR-74 from 1; BR-61 from 1a1; UI-46 from 2a1; UI-46 from 2b1
 :USES: UL-52 from 1; UL-73 from 1; UL-74 from 1; UL-96 from 1; UL-97 from 1; UL-99 from 1; UL-52 from 1a; UL-73 from 1a; UL-96 from 1a; UL-97 from 1a; UL-99 from 1a; UL-52 from 1a1; UL-73 from 1a1; UL-74 from 1a1; UL-99 from 1a1; UL-50 from 2; UL-73 from 2; UL-74 from 2; UL-105 from 2; UL-50 from 2a; UL-73 from 2a; UL-68 from 2a1; UL-73 from 2a1; UL-74 from 2a1; UL-99 from 2a1; UL-73 from 2b; UL-105 from 2b; UL-73 from 2b1; UL-74 from 2b1; UL-96 from 2b1; UL-99 from 2b1; UL-105 from 2b1; UL-6; UL-73
+:IDENTIFIER: UC-139
 :END:
 ** Primary actor
 Record keeper
