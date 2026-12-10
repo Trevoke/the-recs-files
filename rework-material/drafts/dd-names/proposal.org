@@ -1,5 +1,6 @@
 #+TITLE: A data description is titled by the name of the type its block defines: IO-111's successor says so, and the eight standing data descriptions take successors titled by that name
 #+SOURCE_RECORD: ?io-111
+#+PROPOSAL: TRF-167
 
 * ?io-111 The text of a data description
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: IO-111
 :CITES: IO-107; IO-117; IO-130
 :USES: UL-15; UL-63; UL-73; UL-75; UL-76; UL-99; UL-101; UL-102; UL-104; UL-105; UL-106
+:IDENTIFIER: IO-132
 :END:
 A data description's text is a line citing its [[UL-105][edges]], where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its [[UL-104][invariants]] numbered.
 
@@ -156,6 +158,7 @@ The writer numbers the invariants from 1, in order, so the second is v2; the tex
 :KIND: DD
 :SUPERSEDES: DD-44
 :USES: UL-99; UL-101; UL-107
+:IDENTIFIER: DD-54
 :END:
 [[UL-99][record]], [[UL-107][category]], [[UL-101][identifier]]
 #+begin_src lean
@@ -189,6 +192,7 @@ inductive Category where
 :SUPERSEDES: DD-47
 :CITES: ADR-160 §Consequences
 :USES: UL-73; UL-76; UL-99; UL-101
+:IDENTIFIER: DD-55
 :END:
 [[ADR-160 §Consequences]], [[UL-99][record]], [[UL-101][identifier]], [[UL-73][proposal]], [[UL-76][handle]]
 #+begin_src lean
@@ -207,6 +211,7 @@ structure Handle where
 :CITES: ADR-167 §Decision
 :USES: UL-73; UL-75; UL-97; UL-99; UL-101
 :IMPORTS: ?dd-49
+:IDENTIFIER: DD-56
 :END:
 [[ADR-167 §Decision]], [[UL-99][record]], [[UL-97][retire]], [[UL-101][identifier]], [[UL-73][proposal]], [[UL-75][retirement]], [[?dd-49]]
 #+begin_src lean
@@ -227,6 +232,7 @@ structure Retirement where
 :CITES: ADR-160 §Decision
 :USES: UL-99; UL-101; UL-107
 :IMPORTS: ?dd-44
+:IDENTIFIER: DD-57
 :END:
 [[ADR-160 §Decision]], [[UL-99][record]], [[UL-107][category]], [[UL-101][identifier]], [[?dd-44]]
 #+begin_src lean
@@ -247,6 +253,7 @@ structure Identifier where
 :CITES: ADR-134 §Decision
 :USES: UL-50; UL-52; UL-63; UL-73; UL-76; UL-96; UL-99; UL-101; UL-105
 :IMPORTS: ?dd-47; ?dd-49; ?dd-53
+:IDENTIFIER: DD-58
 :END:
 [[ADR-134 §Decision]], [[UL-99][record]], [[UL-50][successor]], [[UL-52][standing record]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-63][sections]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edge]], [[?dd-53]], [[?dd-47]], [[?dd-49]]
 #+begin_src lean
@@ -273,6 +280,7 @@ structure EdgeMove where
 :CITES: ADR-167 §Decision
 :USES: UL-52; UL-73; UL-75; UL-76; UL-79; UL-96; UL-99; UL-101; UL-102; UL-105
 :IMPORTS: ?dd-47; ?dd-48; ?dd-49; ?dd-50; ?dd-52; ?dd-53
+:IDENTIFIER: DD-59
 :END:
 [[ADR-167 §Decision]], [[UL-99][record]], [[UL-52][standing record]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-102][title]], [[UL-73][proposal]], [[UL-75][retirement]], [[UL-76][handle]], [[UL-105][edges]], [[UL-79][source record]], [[?dd-47]], [[?dd-53]], [[?dd-52]], [[?dd-48]], [[?dd-49]], [[?dd-50]]
 #+begin_src lean
@@ -312,6 +320,7 @@ structure Proposal where
 :SUPERSEDES: DD-52
 :USES: UL-15; UL-73; UL-76; UL-92; UL-99; UL-102; UL-105; UL-107
 :IMPORTS: ?dd-44; ?dd-47; ?dd-53
+:IDENTIFIER: DD-60
 :END:
 [[UL-99][record]], [[UL-107][category]], [[UL-15][term]], [[UL-92][proposed]], [[UL-102][title]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edges]], [[?dd-44]], [[?dd-47]], [[?dd-53]]
 #+begin_src lean
@@ -342,6 +351,7 @@ structure ProposedRecord where
 :CITES: ADR-162 §Decision
 :USES: UL-15; UL-63; UL-73; UL-76; UL-92; UL-96; UL-99; UL-101; UL-105; UL-106; UL-117
 :IMPORTS: ?dd-47; ?dd-49
+:IDENTIFIER: DD-61
 :END:
 [[ADR-162 §Decision]], [[UL-99][record]], [[UL-15][term]], [[UL-92][proposed]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-63][sections]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edge]], [[UL-106][cites]], [[?dd-47]], [[?dd-49]], [[UL-117][records store]]
 #+begin_src lean
