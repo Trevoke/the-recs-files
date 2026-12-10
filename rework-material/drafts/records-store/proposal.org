@@ -1,0 +1,1015 @@
+#+TITLE: The records store is the graph database that holds a project's records, a term of Record management, and each standing record that says records database, or the store for it, says records store
+#+SOURCE_RECORD: ?ul-store
+
+* ?ul-store Records store
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: BC-5
+:USES: UL-99
+:END:
+The graph database that holds a project's [[UL-99][records]].
+
+* ?adr-94 Store the graph of the records in a Relate database
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-94
+:USES: UL-63 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-106 from Consequences; UL-50 from Context; UL-63 from Context; UL-96 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-106 from Context; UL-50 from Decision; UL-63 from Decision; UL-96 from Decision; UL-99 from Decision; UL-106 from Decision; UL-105; ?ul-store from Decision; ?ul-store from Consequences
+:END:
+** Context
+[[UL-99][Records]] [[UL-106][cite]] one another, a citation can name the [[UL-63][sections]] of the record it
+cites, such as a step, an extension or a requirement, and a [[UL-50][successor]]
+[[UL-96][supersedes]] one or more records. The records and their citations form a graph.
+What cites a record, or a section of it, and what cites that in turn, is asked
+of the graph to find what a [[UL-103][record change]] affects and what several questions
+lead back to.
+
+The system has kept this graph in plain text: each record an org file,
+its status and the records it supersedes in a property drawer, each citation
+an org link in its text. Plain text opens in any editor and diffs in git. What
+cites a record is found there by searching the text for its [[UL-101][identifier]], one
+search for each hop. Org reads a heading, a property and a link whole on one
+line, so a record whose heading or property wraps loses its status.
+
+A Relate store re-parsed from those files, as this project's recs-db builds
+with its =sync= command, answers a query that follows citations, over a second
+copy of every record that is out of step with the files from a file's change
+until the next re-parse.
+
+A Relate database that holds the records themselves answers what cites a
+record, to as many hops as a query names, in one Cypher query, and holds each
+record once; no editor or diff shows what it holds. The Stone prototype's
+whole corpus, 883 nodes and 1,855 [[UL-105][edges]], was a 1.4 MB Relate file, and a
+two-hop query from one record ran in 7 ms.
+** Decision
+We will store the graph of the [[UL-99][records]] in a Relate database, the [[?ul-store][records store]]: each record a node with its fields as properties, each [[UL-63][section]] a
+node of its own linked from its record, each [[UL-106][citation]] an edge that names the
+sections it cites, and an edge from each [[UL-50][successor]] to each record it
+[[UL-96][supersedes]].
+** Consequences
+What [[UL-106][cites]] a [[UL-99][record]], or a [[UL-63][section]] of it, is found by following edges, to as
+many hops as a query asks. Each record is held once, in the [[?ul-store][records store]].
+A record's status and the records it [[UL-96][supersedes]] are a property and edges,
+which no line break in its text can lose.
+
+A record is read and written through a client of the [[?ul-store][records store]]; no
+editor, diff or git history shows it, a cost we accept. Relate keeps no
+history of a store, so the history of the records is kept in the graph or not
+at all. Every project that adopts the system keeps its records in a Relate
+database, and takes Relate as a dependency. Relate lets one connection open a
+store for writing and refuses a second with =storage locked=, so every write
+to the records goes through one opener.
+
+* ?adr-97 Run relate serve as the one writer of the records store
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-97
+:CITES: ?adr-94 §Consequences from Context
+:USES: UL-99 from Consequences; UL-6 from Context; UL-99 from Context; UL-103 from Context; UL-110 from Context; ?ul-store from Context; ?ul-store from Decision; ?ul-store from Consequences
+:END:
+** Context
+Relate lets one connection open a store for writing, whether the second opener
+is another process or the same one, and the second fails at once with
+=storage locked=, as [[?adr-94 §Consequences]] gives. The [[UL-6][record keeper]] may be a team, whose teammates and their
+[[UL-110][agents]] read the [[UL-99][records]] and send [[UL-103][record changes]] from more than one machine.
+
+Three openers can hold the [[?ul-store][records store]] for writing. A process that opens
+it in-process, through the =relate= Python package, writes for itself alone,
+and others reach the records only through that process. =relate run=, which
+runs a Relate extension, opens the [[?ul-store][records store]] itself and drives it over MCP on
+standard input and output, for the one extension it runs. =relate serve= opens
+the [[?ul-store][records store]] in a process of its own and serves it over Bolt, MCP and HTTP to any
+client that reaches its address, behind one =--auth= credential; it runs in
+the foreground until a signal, and Relate ships nothing that starts or
+restarts it.
+** Decision
+We will run =relate serve --bolt= as the one writer of the [[?ul-store][records store]].
+** Consequences
+Any client that reaches its address can read and write the [[UL-99][records]] over Bolt,
+from any machine. Several clients can hold write transactions at once, and two
+transactions that write one node conflict: one fails with
+=Neo.TransientError.Transaction.Outdated= and must be retried, and a long
+transaction beside a steady stream of short ones keeps losing the conflict.
+Whatever starts =relate serve= must also restart it. A Relate extension cannot
+write beside it, since =relate run= is refused while a writing =relate serve=
+holds the [[?ul-store][records store]].
+
+* ?adr-98 Write the knowledge base in org
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-98
+:CITES: ?adr-94 §Decision from Context
+:USES: UL-99 from Context; UL-100 from Context; UL-106 from Context; ?ul-store from Context
+:END:
+** Context
+The [[UL-99][records]], their [[UL-100][projections]] and the knowledge base have been written in
+org, and the records move to the [[?ul-store][records store]], as [[?adr-94 §Decision]] gives. The knowledge base holds
+what the project has established about its subject and its tools, each entry
+under a heading that says what it establishes, and is [[UL-106][cited]] by that heading.
+Its entries are files in the repository.
+
+An entry carries the code that shows what it establishes and the output a run
+of that code produced, and the entries hold code in several languages: shell,
+Python, Elixir and Cypher. An entry's output is the output of its code only
+while the code is rerun whenever what it measures changes.
+
+Org has source blocks, each holding code in a named language; org-babel, in
+Emacs, runs a block in any language it is set up for and writes the result
+into the file under the block. An org file is plain text, which any editor
+opens. Markdown's fenced blocks hold code and output as text, and CommonMark
+defines no way to run one. A Jupyter notebook runs its cells and keeps each
+output with its cell, in a JSON file run by one kernel, and so in one
+language; an editor shows it as JSON.
+** Decision
+We will write the knowledge base in org, with an entry's code in source
+blocks.
+** Consequences
+An entry's code is run where it stands, in whichever of its languages, and its
+output is written beside it in the same file. Running it takes Emacs with
+org-babel; reading it takes any editor, and a reader without Emacs reruns the
+code by hand. Views that render only markdown show org less well, a cost we
+accept. Org ends a heading, a property, a table row and a keyword line at the
+end of the line, and breaks a link's target at a line break, so each is
+written on one line however long it runs.
+
+* ?adr-101 Take each record change's version from Relate's clock, through one clock node
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-101
+:CITES: ?adr-97 §Consequences from Context; ?adr-105 §Consequences from Context
+:USES: UL-71 from Consequences; UL-99 from Consequences; UL-71 from Context; UL-99 from Context; UL-103 from Context; UL-71 from Decision; UL-103 from Decision; ?ul-store from Consequences
+:END:
+** Context
+Each [[UL-103][record change]] needs a [[UL-71][version]] no earlier change has, and the versions
+order the changes, as [[?adr-105 §Consequences]] gives. Relate numbers each committed write =relate:<n>=; the
+number has gaps, only a committed write returns it, so a change cannot carry
+its own, no procedure reads it, and a copied store carries on its source's
+sequence, so one number names a different commit in each copy. Relate's
+=datetime.statement()= reads the host's wall clock, one instant pinned when
+the statement starts, to the nanosecond. A wall clock can step back, and two
+transactions can commit in the other order from the one their statements
+started in. Two transactions that write one node conflict, and one must be
+retried, as [[?adr-97 §Consequences]] gives.
+
+A version could be the commit number, which a change cannot write into its own
+[[UL-99][records]]; the wall clock read alone, which can go back and need not follow
+commit order; or the wall clock read through one node that holds the last
+version, which every change reads and sets.
+** Decision
+We will take each [[UL-103][record change's]] [[UL-71][version]] from =datetime.statement()= in the
+change's own transaction, through one clock node that holds the last version:
+the change takes the clock's reading, or the last version plus one nanosecond
+where the reading has not passed it, and sets the clock node to it.
+** Consequences
+Each [[UL-71][version]] is a UTC time to the nanosecond, and two versions can differ in
+their last digit alone. Versions strictly increase even when the wall clock
+steps back; while it is behind, each version is one nanosecond past the last.
+Every change writes the clock node, so two changes written at once conflict,
+and version order follows commit order. A point of the [[UL-99][records]] reads as a date
+and a time of day. A copy of the [[?ul-store][records store]] carries the clock node, and its
+versions go on from the last. A version is as close to the time its change was
+made as the host's clock is to the time, which we accept.
+
+* ?adr-102 Manage concurrent access to the records through a service we ship
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-102
+:CITES: ?adr-94 §Decision from Context; ?adr-97 §Decision, §Consequences from Context
+:USES: UL-52 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-6 from Context; UL-92 from Context; UL-99 from Context; UL-103 from Context; UL-110 from Context; UL-99 from Decision; UL-103 from Decision; ?ul-store from Context; ?ul-store from Consequences
+:END:
+** Context
+The [[UL-6][record keeper]] may be a team: teammates and their [[UL-110][agents]] read the one graph
+of the [[UL-99][records]], as [[?adr-94 §Decision]] gives, and [[UL-92][propose]] [[UL-103][record changes]] to it at the same time, and a record
+change can write several records and status changes at once. =relate serve= is
+the one writer of the [[?ul-store][records store]], and two transactions that write one
+node conflict, one failing and having to be retried, as [[?adr-97 §Decision, §Consequences]] gives. A long transaction beside
+a steady stream of short writes kept losing the conflict, and committed only
+once they stopped, 31 seconds in the longest run.
+
+Each client of =relate serve= could send its own record changes, each as a
+transaction, and retry its own conflicts; a long record change then retries
+for as long as short ones keep committing, and every client carries its own
+retry. A service in front of =relate serve= as its only client receives every
+record change, and decides the order between those sent at the same time.
+** Decision
+We will put a service, shipped with the system, in front of the writing
+=relate serve= as its only client, and have it apply each [[UL-103][record change]],
+however many [[UL-99][records]] it writes, as one transaction.
+** Consequences
+A [[UL-103][record change]] is written whole or not at all. Conflicts between record
+changes sent at the same time are the service's to manage, and no client
+retries. A record change is checked against the [[UL-99][records]] as they [[UL-52][stand]] when the
+service applies it. Every record change a client sends passes through the
+service.
+
+The service answers the reads its clients send it. A read writes nothing and
+conflicts with nothing, so a project may read the records by other means, a
+read-only follower of the [[?ul-store][records store]] for one; writing them by other means is the
+project's own affair.
+
+The service is one more process to run, and no client changes the records
+while it is down, a cost we accept for one service a team shares. Every project that
+adopts the system runs the service.
+
+* ?adr-105 Write each record change to the records store under a version of its own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-105
+:CITES: ?adr-94 §Consequences from Context; ?adr-102 §Decision from Context; ?adr-113 §Consequences from Context; ADR-118 §Decision from Context
+:USES: UL-71 from Consequences; UL-73 from Consequences; UL-95 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-50 from Context; UL-68 from Context; UL-99 from Context; UL-103 from Context; UL-71 from Decision; UL-99 from Decision; UL-103 from Decision; ?ul-store from Context
+:END:
+** Context
+Each [[UL-103][record change]] was once written as one commit that held nothing else, so
+every change to the truth had a single point in time, found in the history
+by its commit. The [[UL-99][records]] are now in the [[?ul-store][records store]], which no git
+history shows, as [[?adr-94 §Consequences]] gives, and the service applies each record change, however many
+records it writes, as one transaction, as [[?adr-102 §Decision]] gives. A record change writes one or more
+records and the status changes it makes, often with [[UL-50][successors]] to the
+records that hold the sentences it [[UL-68][invalidates]], as [[?adr-113 §Consequences]] gives. Each record carries the time
+it was written, and each status change the time it was made, as [[ADR-118 §Decision]] gives. Relate pins one
+instant for each statement, so two statements of one transaction read two
+instants.
+
+Each record and status change could carry the instant its own statement
+read, so that one change carries several times and nothing groups them; a
+change node could be written with each change, numbered and linked to all it
+wrote; or every record and status change of one change could carry one time,
+the same for all of them.
+** Decision
+We will write each [[UL-103][record change]] under one [[UL-71][version]] of its own, carried as the
+time of every [[UL-99][record]] it writes and of every status change it makes.
+** Consequences
+No two [[UL-103][record changes]] share a [[UL-71][version]], and the versions order the changes, so
+each change needs a version no earlier change has. A change is everything
+recorded at its version, and is found by it; the [[UL-99][records]] before it are those
+recorded before its version, and after it, those recorded at it or before. The
+version of the latest change is the version of the records, and the point of
+the records a read names is a version. No change node is kept, so a change
+carries nothing of its own beyond its version, and who sent it is recorded
+nowhere, which we accept.
+
+Records and [[UL-73][proposals]] are numbered beside the versions, each from a sequence
+of its own. People name a change by the proposal it made, revised, agreed to
+or [[UL-95][abandoned]], as they name a pull request, and a proposal's title and its
+reasons for [[UL-97][retiring]] are what the records say of why.
+
+* ?adr-107 Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-107
+:CITES: ADR-118 §Consequences from Consequences
+:USES: UL-52 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-93 from Consequences; UL-94 from Consequences; UL-95 from Consequences; UL-96 from Consequences; UL-97 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-6 from Context; UL-71 from Context; UL-73 from Context; UL-92 from Context; UL-93 from Context; UL-97 from Context; UL-103 from Context; UL-71 from Decision; UL-73 from Decision; UL-92 from Decision; UL-93 from Decision; UL-97 from Decision; UL-98 from Decision; UL-99 from Decision; UL-75; UL-105; ?ul-store from Context
+:END:
+** Context
+A [[UL-73][proposal]] is one or more [[UL-103][record changes]] submitted together for the record
+keeper's agreement, and agreeing to it [[UL-93][accepts]] it whole. The [[?ul-store][records store]]
+held nothing that grouped the records of one proposal but the [[UL-71][version]]
+they were [[UL-92][proposed]] at, and an acceptance or an abandonment named any set of
+records, so it could take part of one proposal, or parts of two. A
+[[UL-75][retirement]] proposes no new record, and was written at once, so it could not
+wait for the [[UL-6][record keeper's]] agreement. The record keepers are a team, and
+two of them can have proposals open at once.
+
+A retirement could wait as a pending status change on the record it [[UL-97][retires]];
+as a record of its own that, once accepted, retires the record it names; or
+a proposal could be a node of its own, with an [[UL-105][edge]] to each record it
+proposes and an edge, carrying the reason, to each accepted record it would
+retire.
+** Decision
+We will hold each [[UL-73][proposal]] as a node, with an edge to each [[UL-99][record]] it
+[[UL-92][proposes]] and an edge, carrying the reason, to each [[UL-93][accepted]] record it would
+[[UL-97][retire]], and agree to it or [[UL-98][abandon]] it whole, under one [[UL-71][version]].
+** Consequences
+At an agreement's [[UL-71][version]] the [[UL-73][proposal]] is [[UL-93][Accepted]], every [[UL-99][record]] it [[UL-92][proposes]]
+is [[UL-94][accepted]], every record those [[UL-96][supersede]] is superseded, and every record it
+[[UL-97][retires]] is retired. [[UL-95][Abandoning]] a proposal marks it [[UL-98][Abandoned]] and every
+record it proposes abandoned, and leaves each record it would retire
+[[UL-52][standing]]. A retirement takes effect only when its proposal is agreed to;
+until then the record stands, and no read of the standing records changes. A
+proposal's Accepted and Abandoned are its own, in the proposal context,
+beside a record's.
+
+Proposals are independent: each proposed record belongs to one proposal, and,
+leaving out each edge from a record to a record it supersedes, a proposal's
+records have edges only to standing records and one another, so abandoning or
+revising one proposal never touches a record another needs. A
+change that needs another proposal's proposed record is a proposal that
+holds that record itself. Two open proposals may act on one accepted record;
+the first agreed to wins, and the other is refused at its agreement. A
+revision replaces a proposed record whole and keeps no earlier wording, and
+a record it removes from the proposal is abandoned.
+
+An Accepted or Abandoned proposal keeps its edges and its reasons, so which
+proposal accepted a record, and when, stays readable. Proposals are read
+only as they are now: a read of proposals as of an earlier point is refused,
+since a revision has replaced their wording and, as [[ADR-118 §Consequences]] gives, no decision rests on them.
+Each proposal is one more node, and each of its moves one more write rule,
+which we accept.
+
+* ?adr-108 Number each category of record, and proposals, from a sequence of its own that the service draws
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-108
+:CITES: ?adr-102 §Decision from Context; ?adr-107 §Decision from Context
+:USES: UL-50 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-6 from Context; UL-73 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-107 from Context; UL-73 from Decision; UL-99 from Decision; UL-101 from Decision; UL-107 from Decision; UL-76; UL-105; ?ul-store from Consequences
+:END:
+** Context
+The [[UL-101][identifier]] of the [[UL-99][record]] this one replaces, a [[UL-107][category's]] prefix, the
+date a record was drafted and four random characters, answered records
+drafted apart: two branches drafting at once took the same next number,
+which only someone who sees every record of a category can know. Records are
+now written only through the service, the one writer, which applies each
+[[UL-103][record change]] in turn, as [[?adr-102 §Decision]] gives. A [[UL-73][proposal]] is now a node of its own, as [[?adr-107 §Decision]] gives, and needs an
+identifier. [[UL-6][Record keepers]] talk about records and proposals, and type their
+identifiers, as people talk about a pull request by its number; a dated
+identifier runs to sixteen characters or more.
+
+An identifier could stay dated and random, a proposal taking the same form;
+one sequence could number every record and proposal together; or each
+category, and the proposals, could have a sequence of its own, from which
+the service draws the next number.
+** Decision
+We will [[UL-101][identify]] each [[UL-99][record]] by its [[UL-107][category's]] prefix and the next number of
+that category's own sequence, and each [[UL-73][proposal]] by the prefix TRF and the
+next number of the proposals' sequence, the service drawing each number when
+it writes the record or the proposal, and never drawing it again.
+** Consequences
+An [[UL-101][identifier]] is short to say and to type: UC-1, BR-12, TRF-13. Only the
+service knows the next number, so a [[UL-73][proposal]] cannot know its [[UL-99][records']] numbers:
+it names each new record by a [[UL-76][handle]] of its own, which the service replaces,
+in the records' text and [[UL-105][edges]], with the number it draws. A [[UL-50][successor]] of
+another [[UL-107][category]] takes its own category's next number. A [[UL-100][projection]] in
+identifier order lists its records in the order they were [[UL-92][proposed]].
+
+A refused [[UL-103][change]] draws no number, and an [[UL-98][abandoned]] record keeps its number,
+so a sequence has a gap for each abandoned record. The identifier no longer
+says when a record was drafted; its [[UL-71][version]] does. A copy of the [[?ul-store][records store]] carries
+its sequences on, so two copies written apart draw the same numbers, as they
+already carry one clock on, which we accept. The identifier keeps Nygard's
+sequential numbering, and his rule that an identity is never reused.
+
+* ?adr-112 Check for a chain of edges leading back to its start up to eleven edges long, and let a longer one through
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-112
+:CITES: ADR-104 §Decision
+:USES: UL-50 from Consequences; UL-106 from Consequences; UL-106 from Context; UL-73; UL-99; UL-103; UL-105; ?ul-store from Context
+:END:
+** Context
+The service runs on every [[UL-103][record change]] the write rule that no chain of
+[[UL-105][edges]] leads back to the [[UL-99][record]] it starts from, as it runs every write rule,
+as [[ADR-104 §Decision]] gives. On a copy of the [[?ul-store][records store]] of 370 records, on
+2026-12-06, a check of chains of every length gave no answer within 20
+seconds for a [[UL-73][proposal]] of one record that [[UL-106][cites]] fifty, since Relate walks
+every path before it filters them; a check in ten fixed stages answered a
+whole proposal in 10 to 57 milliseconds, its time in proportion to the edges
+it walked. The knowledge base gives the runs under "A variable-length path
+with a node filter enumerates every path in Relate, and a staged expansion
+does not".
+
+The service could check chains of every length, or chains up to a fixed
+number of edges.
+** Decision
+We will have the service check for a chain of edges leading back to the
+record it starts from up to eleven edges long, the first edge from that
+record and one for each of ten stages, and let a longer one through.
+** Consequences
+The check answers a proposal in tens of milliseconds, however many records
+it [[UL-106][cites]]. A chain of twelve edges or more that leads back to the record it
+starts from is written, and no write rule refuses it. Checking longer chains
+takes a [[UL-50][successor]] of this decision, and each edge more adds a stage to every
+check.
+
+* ?adr-113 Every change to what an accepted record says supersedes it
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-113
+:CITES: ?adr-94 §Decision, §Consequences from Context
+:USES: UL-50 from Consequences; UL-68 from Consequences; UL-93 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-101 from Consequences; UL-103 from Consequences; UL-105 from Consequences; UL-106 from Consequences; UL-6 from Context; UL-50 from Context; UL-92 from Context; UL-93 from Context; UL-96 from Context; UL-99 from Context; UL-102 from Context; UL-106 from Context; UL-93 from Decision; UL-96 from Decision; UL-99 from Decision; UL-102 from Decision; ?ul-store from Context
+:END:
+** Context
+An [[UL-93][accepted]] [[UL-99][record's]] text is what the [[UL-6][record keeper]] agreed to, and records,
+code and plans [[UL-106][cite]] it. The record this one replaces let an accepted record
+be edited in place, where the record keeper decided that
+its intent was kept, and the earlier wording stayed in the git history of
+the record's file. The records are now in the [[?ul-store][records store]], which no git
+history shows, and Relate keeps no history of a store, as [[?adr-94 §Decision, §Consequences]] gives, so an edit in place
+leaves no earlier wording anywhere. Some changes only bring an accepted
+record's wording, or its [[UL-102][title]], closer to its intent. Nygard's records are
+never edited; a [[UL-96][superseded]] one stays, and points at its [[UL-50][successor]]. A
+[[UL-92][proposed]] record is a decision still being shaped, and no decision rests on
+it.
+
+An accepted record could still be edited in place where its intent is kept,
+its earlier wording then lost; or every change to it could be a new record
+that supersedes it, the old one kept beside it.
+** Decision
+We will make every change to what an [[UL-93][accepted]] [[UL-99][record]] says, its [[UL-102][title]] and
+its wording included, as a new record that [[UL-96][supersedes]] it, and never edit
+what an accepted record says in place.
+** Consequences
+An [[UL-93][accepted]] [[UL-99][record's]] status, and where its [[UL-105][edges]] point, wherever its
+text [[UL-106][cites]] them too, are the only things about it that change once it is
+written. Every accepted record the project has had stays readable, beside
+what replaced it.
+
+A change to an accepted record's wording alone, a
+typo included, takes a new [[UL-101][identifier]], a cost we accept. An [[UL-68][invalidated]]
+sentence held in an accepted record is replaced by a [[UL-50][successor]] of that
+record, so one [[UL-103][record change]] can [[UL-96][supersede]] many records.
+
+* ?adr-115 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-115
+:CITES: ADR-114 §Decision from Consequences; ?adr-94 §Decision from Context; ?adr-113 §Decision from Context
+:USES: UL-15 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-102 from Consequences; UL-106 from Consequences; UL-109 from Consequences; UL-15 from Context; UL-50 from Context; UL-93 from Context; UL-96 from Context; UL-99 from Context; UL-100 from Context; UL-101 from Context; UL-107 from Context; UL-15 from Decision; UL-99 from Decision; UL-100 from Decision; UL-107 from Decision; UL-105; ?ul-store from Context
+:END:
+** Context
+The ubiquitous language was once kept as one file of [[UL-15][terms]] without
+[[UL-101][identifiers]]. A redefinition changes what a term means, and every sentence
+that uses the term reads differently after it. Every change to an [[UL-93][accepted]]
+[[UL-99][record]] is a [[UL-50][successor]] of it, as [[?adr-113 §Decision]] gives, and a term without an identifier
+could not be [[UL-96][superseded]]. A term is defined within one bounded context, and
+one word can name a different concept in each. A term's bounded context was
+held only by the [[UL-100][projection]] heading the term was listed under, which the
+[[?ul-store][records store]] does not keep, as [[?adr-94 §Decision]] gives.
+
+A bounded context could be a ubiquitous language record, as a term is; a
+property on each term, naming it; or a record of its own [[UL-107][category]], to which each
+term is linked by an [[UL-105][edge]].
+** Decision
+We will keep each [[UL-15][term]] as a ubiquitous language [[UL-99][record]], and each bounded
+context as a record of its own [[UL-107][category]], prefix BC, and link each term to its
+bounded context by an edge. The ubiquitous language [[UL-100][projection]] lists the
+terms grouped under their bounded contexts.
+** Consequences
+A redefinition [[UL-96][supersedes]] the [[UL-15][term's]] [[UL-99][record]] like any other record, with no
+exception, and so does a rename. A term is [[UL-106][cited]] by its [[UL-109][record name]], or, where a record's text uses it, by the words its sentence says, as [[ADR-114 §Decision]] gives. A
+bounded context has an [[UL-101][identifier]], a [[UL-102][title]] and a definition of its own, and
+is superseded like any other record. A term's bounded context is read by
+following its edge, and a term that moves to another bounded context is
+superseded by one linked to that one. The terms written before this decision
+have no edge, and the [[UL-100][projection]] cannot group them until they are linked.
+
+* ?adr-124 Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-124
+:CITES: ?adr-101 §Decision from Consequences; ?adr-113 §Decision from Consequences; ADR-118 §Consequences from Consequences; ?adr-101 §Decision from Context; ?adr-107 §Decision from Context; ?adr-108 §Decision from Context; ?adr-113 §Decision from Context; ADR-114 §Decision from Decision; ?adr-115 §Decision, §Consequences from Decision
+:USES: UL-6 from Consequences; UL-15 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-93 from Consequences; UL-96 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-106 from Consequences; UL-107 from Consequences; UL-109 from Consequences; UL-15 from Context; UL-50 from Context; UL-63 from Context; UL-71 from Context; UL-73 from Context; UL-92 from Context; UL-93 from Context; UL-96 from Context; UL-97 from Context; UL-100 from Context; UL-101 from Context; UL-106 from Context; UL-107 from Context; UL-109 from Context; UL-6 from Decision; UL-15 from Decision; UL-52 from Decision; UL-68 from Decision; UL-71 from Decision; UL-73 from Decision; UL-97 from Decision; UL-98 from Decision; UL-99 from Decision; UL-100 from Decision; UL-101 from Decision; UL-103 from Decision; UL-106 from Decision; UL-107 from Decision; UL-109 from Decision; UL-110 from Decision; UL-105; ?ul-store from Context
+:END:
+** Context
+Measured on 2026-12-01, the [[?ul-store][records store]] held 121 records, each
+[[UL-101][identified]] by the date it was drafted and four random characters, and no [[UL-73][proposal]] node of [[?adr-107 §Decision]]. Each of 82 groups of records [[UL-92][proposed]] at one [[UL-71][version]] had been
+[[UL-93][accepted]] whole at one later version, and one record had been [[UL-97][retired]] directly,
+its reason on its status change. Old identifiers stood in the text of 36
+records, in 54 [[UL-63][sections]] of 24 records and in the fields of 3; [[UL-105][edges]] join nodes,
+and carry none. No [[UL-15][term]] had an edge to its bounded context: the [[UL-100][projection]]
+the records were kept in before grouped the terms under their bounded
+contexts, and the [[?ul-store][records store]] kept no grouping. Each [[UL-106][citation]] in a
+record's text held the [[UL-109][record name]] it was written with. Every change to what an accepted record says [[UL-96][supersedes]] it, as [[?adr-113 §Decision]] gives, and every version comes through the clock node, as [[?adr-101 §Decision]] gives.
+
+The dated identifiers could be kept beside the new ones of [[?adr-108 §Decision]], each record keeping
+the identifier it was written with; every record could be superseded by a
+[[UL-50][successor]] carrying its new identifier, which doubles the [[?ul-store][records store]]; or one
+migration could renumber every record where it stands and write each past
+proposal as a node at the versions it was made and agreed to at.
+
+Measured on 2026-12-03, 834 citations, uses, calls, imports and belongings
+joined standing records. 55 joined a record to a [[UL-107][category]] its category does
+not point to: 43 from records of the categories still drafted, and 12 from
+features and user workflows. Seven groups of records cited one another in a
+loop, one of them two user workflows. A record holding such a citation could
+take a successor, and with it every record that cites it, which supersedes
+most of the standing records again; or the migration could bring each
+citation into the categories each category points to where it stands, as it
+renumbers.
+** Decision
+We will run one migration that writes a [[UL-73][proposal]] node for each past
+proposal, and one for the [[UL-99][record]] [[UL-97][retired]] directly, at their original [[UL-71][versions]] and
+outside the clock node, renumbers every record in place, replacing each old
+[[UL-101][identifier]] in the records' text and fields with its new one, rewrites each
+[[UL-106][citation]] in the records' text as an edge in double brackets that holds no
+[[UL-109][record name]], as [[ADR-114 §Decision]] decides, gives each standing [[UL-15][term]] in place an edge to the bounded context that [[UL-100][projection]] grouped it
+under, as [[?adr-115 §Decision, §Consequences]] decides, gives the six terms written since their edges, as the [[UL-6][record keeper]] placed
+them: Proposal and [[UL-68][Invalidated sentence]] to the proposal context, and [[UL-103][Record change]], [[UL-110][Agent]], [[UL-98][Abandoned]] (a record's) and Recs files to Record management,
+and brings each [[UL-52][standing record's]] citations, uses, calls, imports and
+belongings into the [[UL-107][categories]] its category points to, with no loop, in
+place: one the categories forbid is written the other way, from the record
+they let cite, where it means the same written that way, and dropped where it
+does not, each with the sentence of the record's text that names it. A
+feature's and a user workflow's are left as they are.
+** Consequences
+The migration departs from two decisions, [[?adr-113 §Decision]] and [[?adr-101 §Decision]], once. It changes [[UL-93][accepted]] [[UL-99][records]]
+without [[UL-96][superseding]] them, when it renumbers them, when it rewrites their
+[[UL-106][citations]] as edges in double brackets, when it gives each [[UL-15][term]]
+an edge to its bounded context, and when it writes a citation the other way or drops
+it; and it writes [[UL-71][versions]] that do not come through the clock node. After it, every change to what an accepted record says supersedes
+it and every version comes through the clock node, as before, and the migration is no
+precedent for either.
+
+[[UL-73][Proposals]] are numbered TRF-1 onwards in the order of their versions, and
+records within each [[UL-107][category]] in the order of their old [[UL-101][identifiers]], so each
+[[UL-100][projection]] keeps its order; superseded and [[UL-97][retired]] records are numbered too.
+No status change of a record is written, and the clock node stays where it
+was. Read as of a point before the migration, as [[ADR-118 §Consequences]] gives, a record shows its new
+identifier and its repointed text; its old identifier stays findable, and
+its text as it held the old identifiers and [[UL-109][record names]] is not kept, which
+we accept. The
+pairs of old and new identifiers are written to a file, so that the [[UL-106][citations]]
+outside the records can be brought in line from them without the service. Each citation written
+the other way or dropped, and each sentence that changes with it, is listed
+record by record in an edit list the migration reads, as it reads the
+titles of the past proposals. A feature or a user workflow keeps citations
+the categories forbid until records of other categories replace it. Citations of old
+identifiers outside the records are brought in line later, at the [[UL-6][record keeper's]]
+direction.
+
+* ?br-108 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-108
+:CITES: BR-94; DD-37; ?dd-38; DD-39; DD-41; DD-42; DD-43; DD-45; IO-100; IO-105; IO-106; IO-107; IO-108; IO-109; ?io-110; IO-111; ?io-112; IO-114; IO-115; IO-116; IO-117; IO-118
+:USES: UL-15; UL-73; UL-75; UL-76; UL-99; UL-102; UL-104; ?ul-store
+:END:
+Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[?io-112]], [[IO-107]], [[IO-114]], [[IO-115]], [[IO-118]], [[IO-100]], [[IO-105]], [[IO-109]], [[?io-110]], [[IO-117]], [[IO-111]] and [[IO-106]] give it, case and order read as [[BR-94]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line by the file's path, a colon and the line's number, counted from 1. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[IO-116]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-43]], [[DD-45]], [[DD-39]], [[?dd-38]], [[DD-37]], [[DD-41]] and [[DD-42]]; where one is not, the service refuses the whole object and writes nothing, answering as [[IO-108]] gives.
+
+1. The one where each line is in its form
+Given each line of Ola's proposal file proposals/quote.org is in its form
+When Ola sends the proposal
+Then recs-db sends it whole
+
+2. The one where a block has no end line
+Given line 9 of Ola's proposal file proposals/review.org begins a block in the text of the UI record drafted as ?review-screen
+  And no line after it ends the block
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/review.org:9
+
+3. The one where one record of two has an edge name recs-db does not read
+Given Ola's proposal file proposals/quote.org holds the [[UL-15][terms]] drafted as ?quote and ?expiry
+  And line 14, in the edges of ?expiry, reads ":USE: ?quote"
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, ?quote with it, pointing at proposals/quote.org:14
+
+4. The one where a removal has text under it
+Given line 3 of Ola's revision file proposals/quote-2.org removes EX-4
+  And line 4, under it, reads "The broker stays."
+When Ola sends the revision
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/quote-2.org:4
+
+5. The one where a data description's invariants skip a number
+Given line 12 of Ola's proposal file proposals/retirement.org, in the block of the data description drafted as ?retirement, defines its second invariant as v3
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/retirement.org:12
+
+6. The one where a [[UL-75][retirement]] gives a [[UL-102][title]] the [[?ul-store][records store]] does not hold
+Given line 5 of Ola's proposal file proposals/broker.org reads "* Retire EX-4 Use pub/sub for notifications"
+  And the [[?ul-store][records store]] holds EX-4 as "Use pub/sub for job notifications"
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/broker.org:5
+
+7. The one where the object sent holds a member the service does not read
+Given the object sent to the service for the proposal Define a quote holds the member "retire"
+When the service reads it
+Then the service refuses the whole object and writes nothing, answering that "change.retire" is no member it reads
+
+8. The one where a value breaks an invariant
+Given the object sent to the service for the proposal Define a quote holds the record ?quote, which uses ?expiry
+  And no record of the object has the [[UL-76][handle]] ?expiry
+When the service reads it
+Then the service refuses the whole object and writes nothing, naming the invariant ?expiry breaks
+
+* ?dd-38 An edge of a proposed record links it to a record it supersedes, belongs to, cites, uses, calls or imports
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-38
+:CITES: ?adr-115 §Decision
+:USES: UL-15; UL-63; UL-73; UL-76; UL-92; UL-96; UL-99; UL-101; UL-105; UL-106; ?ul-store
+:IMPORTS: DD-37; DD-41
+:END:
+[[?adr-115 §Decision]], [[UL-99][record]], [[UL-15][term]], [[UL-92][proposed]], [[UL-96][supersedes]], [[UL-101][identifier]], [[UL-63][sections]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-105][edge]], [[UL-106][cites]], [[DD-37]], [[DD-41]], [[?ul-store][records store]]
+#+begin_src lean
+/-- An edge of a proposed record links it to a record it names: a record of the same proposal, by its handle, or a record the records store holds, by its identifier. -/
+inductive Edge where
+  /-- The proposed record supersedes the record it names. -/
+  | supersedes (record : Identifier)
+  /-- The proposed term belongs to the bounded context it names. -/
+  | belongsTo (context : Handle ⊕ Identifier)
+  /-- The proposed record cites the record it names, at the sections listed, from the section of its own whose key is given. -/
+  | cites (record : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+  /-- The proposed record uses the term it names, at the sections listed, from the section of its own whose key is given. -/
+  | uses (term : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+  /-- The proposed use case calls the use case it names, at the sections listed, from the section of its own whose key is given. -/
+  | calls (useCase : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+  /-- The proposed data description imports the data description it names, at the sections listed, from the section of its own whose key is given. -/
+  | imports (description : Handle ⊕ Identifier) (sections : List String) (fromSection : Option String)
+
+/-- The record an edge names. -/
+def Edge.target : Edge → Handle ⊕ Identifier
+  | .supersedes r => .inr r
+  | .belongsTo c => c
+  | .cites r _ _ => r
+  | .uses t _ _ => t
+  | .calls u _ _ => u
+  | .imports d _ _ => d
+
+/-- Whether an edge is a term's link to its bounded context. -/
+def Edge.isBelongsTo : Edge → Bool
+  | .belongsTo _ => true
+  | _ => false
+#+end_src
+
+* ?io-110 A proposal file
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-110
+:CITES: ?adr-108 §Decision, §Consequences; IO-106; ?io-112
+:USES: UL-15; UL-50; UL-52; UL-63; UL-73; UL-75; UL-76; UL-79; UL-92; UL-93; UL-96; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106; ?ul-store
+:END:
+A proposal file holds the [[UL-73][proposal's]] [[UL-102][title]], its [[UL-79][source record]], each [[UL-99][record]] it [[UL-92][proposes]] under a [[UL-76][handle]], each [[UL-75][retirement]] with its reason, and each [[UL-105][edge]] it moves.
+
+Format: ABNF (RFC 5234), for a proposal file. [[UL-99][record]] and h1 are as [[IO-106]] gives them, [[UL-101][identifier]] and name as [[?io-112]] gives them.
+
+    proposal-file = keywords 1*(record / retirement / move)
+    retirement    = h1 "Retire" SP identifier SP title LF reason
+    reason        = 1*line           ; every line up to the next h1 line or the end of the file
+    move          = h1 "Move" SP identifier SP title LF ":PROPERTIES:" LF 1*(":" edge-name ":" SP moved *("; " moved) LF) ":END:" LF
+    moved         = citation SP "to" SP name [SP section *(", " section)]
+    keywords      = "#+TITLE: " title LF "#+SOURCE_RECORD: " name LF ["#+PROPOSAL: " identifier LF]
+
+Each rule:
+- [[UL-102][title]]: the [[UL-73][proposal's]] title. It has no default.
+- [[UL-79][source record]]: the proposal's source record: the [[UL-76][handle]] of a record of the file, or the identifier of a record the file [[UL-97][retires]]. It has no default.
+- proposal: the proposal's identifier, which the service drew. Absent, the proposal has not been sent.
+- record: each record the proposal [[UL-92][proposes]], headed by its handle.
+- [[UL-75][retirement]]: each [[UL-93][accepted]] record the proposal would retire: its identifier, its title, and the reason, on one line or more. Neither has a default.
+- move: each [[UL-52][standing record]] whose [[UL-105][edges]] the proposal moves: its identifier and title, then, under the name of each edge's kind, BELONGS_TO, [[UL-106][CITES]], USES, CALLS or IMPORTS, each edge as it stands, a citation naming the record the proposal [[UL-96][supersedes]], then "to" and the record of the file and the [[UL-63][sections]] it moves to. edge-name, citation, section and name are as [[IO-106]] gives them. None has a default.
+
+The proposal file carries no version of its form: its form is this record's, and a change to it is this record's [[UL-50][successor]].
+
+The writer:
+- writes the title, names the source record under it, and heads each record by a handle, as [[?adr-108 §Decision, §Consequences]] gives;
+- writes the retired record's title, and the title of a record whose edges move, as the [[?ul-store][records store]] holds it, for the person who reads the file.
+
+Example, once the service has answered:
+
+    #+TITLE: Define a quote
+    #+SOURCE_RECORD: ?quote
+    #+PROPOSAL: TRF-7
+
+    * ?quote Quote
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :IDENTIFIER: EX-36
+    :END:
+    The price offered for a set of line items, valid until its expiry date.
+
+    * Retire EX-4 Use pub/sub for job notifications
+    Job notifications are sent by email,
+    and no broker carries them.
+
+The proposal TRF-7, Define a quote, proposes the [[UL-15][term]] EX-36, Quote, drafted as ?quote, its source record, and retires EX-4 for a reason written over two lines.
+
+Example, a refusal:
+
+    #+TITLE: Renew loans for a fixed period
+    #+SOURCE_RECORD: ?renew
+    #+PROPOSAL: TRF-9
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :END:
+
+The file carries a proposal keyword, so it was sent once already, as TRF-9; recs-db refuses to send it again, pointing at line 3. A change to TRF-9 goes in a revision file.
+
+Example, a successor and an edge it moves:
+
+    #+TITLE: Renew loans for a fixed period
+    #+SOURCE_RECORD: ?renew
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :END:
+
+    * Move EX-5 Return a book
+    :PROPERTIES:
+    :CITES: EX-3 §4 from 2 to ?renew §5
+    :END:
+
+The proposal supersedes EX-3 with the use case drafted as ?renew, and the edge by which step 2 of EX-5 cites step 4 of EX-3 moves to step 5 of ?renew. The text of ?renew is left out here.
+
+Example, a proposal that only retires:
+
+    #+TITLE: Stop sending job notifications over pub/sub
+    #+SOURCE_RECORD: EX-4
+
+    * Retire EX-4 Use pub/sub for job notifications
+    Job notifications are sent by email.
+
+The proposal retires EX-4, its source record, named by its identifier.
+
+Example, a source record that heads no record of the file, refused:
+
+    #+TITLE: Renew loans for a fixed period
+    #+SOURCE_RECORD: ?renewal
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :END:
+
+No record of the file is headed ?renewal, and the file retires no record; recs-db refuses the file, pointing at line 2.
+
+* ?io-112 A handle or an identifier in a file
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-112
+:USES: UL-76; UL-92; UL-99; UL-101; UL-105; UL-107; ?ul-store
+:END:
+A [[UL-99][record]] is named in a file by its [[UL-76][handle]] or its [[UL-101][identifier]].
+
+Format: ABNF (RFC 5234), for the name of a [[UL-99][record]] in a file written in org mode.
+
+    name         = handle / identifier
+    handle       = "?" 1*(%x61-7A / DIGIT / "-")
+    identifier   = prefix "-" 1*DIGIT / prefix "-" 8DIGIT "-" 4(%x61-7A / DIGIT)
+    prefix       = 1*4(%x41-5A)
+
+Each rule:
+- [[UL-76][handle]]: names a record the file [[UL-92][proposes]], until the service draws its [[UL-101][identifier]].
+- identifier: names a record the [[?ul-store][records store]] holds.
+- prefix: the prefix of the record's [[UL-107][category]].
+
+The writer names another record of the same file by its handle, in its text and its [[UL-105][edges]], and any other record by its identifier.
+
+Example:
+
+    ?expiry
+    EX-36
+
+=?expiry= is a handle, of a record the file proposes; =EX-36= is an identifier, its prefix EX.
+
+Example, refused:
+
+    ?Expiry
+
+A handle is of lowercase letters, digits and hyphens, so the name is out of the form at its capital E.
+
+* ?io-113 A review file
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-113
+:CITES: IO-106; ?io-112; IO-117
+:USES: UL-6; UL-52; UL-63; UL-73; UL-75; UL-92; UL-94; UL-95; UL-97; UL-98; UL-99; UL-101; UL-102; UL-105; UL-106; UL-109; ?ul-store
+:END:
+A review file holds the [[UL-73][proposal's]] name and status, each [[UL-99][record's]] text, each [[UL-75][retirement's]] reason and each [[UL-105][edge]] it moves.
+
+Format: ABNF (RFC 5234), for a review file. h1 is as [[IO-106]] gives it, [[UL-101][identifier]] as [[?io-112]] gives it.
+
+    review-file  = keywords *entry *retired *moved
+    entry        = h1 identifier SP title LF text
+    retired      = h1 "Retire" SP identifier SP title LF reason
+    moved        = h1 "Move" SP identifier SP title LF 1*("- " edge-name SP citation SP "to" SP identifier [SP section *(", " section)] LF)
+    keywords     = "#+TITLE: " name LF "#+STATUS: " status LF
+    status       = "open" / "Accepted" / "Abandoned"
+
+Each rule:
+- name: the [[UL-73][proposal's]] name, its identifier and its [[UL-102][title]].
+- status: "open" while the proposal is neither [[UL-94][accepted]] nor [[UL-95][abandoned]], and its status once it is.
+- entry: each [[UL-99][record]] the proposal [[UL-92][proposes]], by its [[UL-109][record name]], in identifier order, with its text as the [[?ul-store][records store]] holds it, each [[UL-105][edge]] it [[UL-106][cites]] shown as [[IO-117]] gives.
+- moved: each [[UL-52][standing record]] whose edges the proposal moves, by its record name, in identifier order, with each edge as it stands and the record and [[UL-63][sections]] it moves to, by their identifiers.
+- [[UL-97][retired]]: each [[UL-75][retirement]] of the proposal: the record it retires, by its record name, in identifier order, with the reason.
+A proposal that proposes no record has no entry, one that retires none has no retired, and one that moves no edge has no moved. edge-name, citation and section are as [[IO-106]] gives them.
+
+The review file is in org mode. Its form may change from one release of recs-db to the next, and it carries no version of its form.
+
+Example, an open proposal:
+
+    #+TITLE: TRF-7: Define a quote
+    #+STATUS: open
+
+    * EX-36 Quote
+    The price offered for a set of line items, valid until its expiry date.
+
+    * Retire EX-4 Use pub/sub for job notifications
+    Job notifications are sent by email,
+    and no broker carries them.
+
+The open proposal TRF-7 proposes EX-36 and retires EX-4.
+
+Example, an accepted proposal that only retires:
+
+    #+TITLE: TRF-8: Stop promising nightly backups
+    #+STATUS: Accepted
+
+    * Retire EX-9 Back up the records every night
+    The records database is copied on every write.
+
+TRF-8 was accepted; it proposed no record and retired EX-9.
+
+Example, an open proposal that moves an edge:
+
+    #+TITLE: TRF-9: Renew loans for a fixed period
+    #+STATUS: open
+
+    * EX-13 Renew a loan
+    ** Primary actor
+    Borrower
+
+    * Move EX-5 Return a book
+    - CITES EX-3 §4 from 2 to EX-13 §5
+
+TRF-9 proposes EX-13, and moves the edge by which step 2 of EX-5 cites step 4 of EX-3 to step 5 of EX-13. The rest of the text of EX-13 is left out here.
+
+Example, an abandoned proposal:
+
+    #+TITLE: TRF-10: Renew loans for a fixed period
+    #+STATUS: Abandoned
+
+    * EX-13 Renew a loan
+    ** Primary actor
+    Borrower
+
+The [[UL-6][record keeper]] [[UL-98][abandoned]] TRF-10, and EX-13 with it; the file still shows what it proposed.
+
+* Move ADR-100 Pass each version between the service and its clients as a string, to the nanosecond
+:PROPERTIES:
+:CITES: ADR-101 §Consequences from Context to ?adr-101 §Consequences
+:END:
+
+* Move ADR-103 Serve the records service over HTTP
+:PROPERTIES:
+:CITES: ADR-102 §Decision from Context to ?adr-102 §Decision
+:END:
+
+* Move ADR-104 Hold the write rules in the records service
+:PROPERTIES:
+:CITES: ADR-102 §Consequences from Context to ?adr-102 §Consequences; ADR-97 §Consequences from Context to ?adr-97 §Consequences
+:END:
+
+* Move ADR-106 Write the records service in Elixir
+:PROPERTIES:
+:CITES: ADR-102 §Decision from Context to ?adr-102 §Decision
+:END:
+
+* Move ADR-114 A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
+:PROPERTIES:
+:CITES: ADR-113 §Consequences from Consequences to ?adr-113 §Consequences
+:END:
+
+* Move ADR-118 Keep the history of the records as the time each record was written and a node for each status change
+:PROPERTIES:
+:CITES: ADR-113 §Consequences from Context to ?adr-113 §Consequences; ADR-94 §Consequences from Context to ?adr-94 §Consequences
+:END:
+
+* Move ADR-126 Make each change to the system in one record, and find what it affects through the graph
+:PROPERTIES:
+:CITES: ADR-94 §Context from Context to ?adr-94 §Context
+:END:
+
+* Move ADR-129 Send each record change as its smallest unique representation
+:PROPERTIES:
+:CITES: ADR-107 §Decision from Context to ?adr-107 §Decision
+:END:
+
+* Move ADR-131 A comment in code or a test is a citation and nothing else
+:PROPERTIES:
+:CITES: ADR-98 §Context from Context to ?adr-98 §Context
+:END:
+
+* Move ADR-132 Ship the system as skills
+:PROPERTIES:
+:CITES: ADR-108 §Decision from Consequences to ?adr-108 §Decision
+:END:
+
+* Move ADR-134 Move an edge to a superseded record's successor, in place
+:PROPERTIES:
+:CITES: ADR-113 §Decision from Context to ?adr-113 §Decision
+:END:
+
+* Move BR-92 A proposal moves each edge of a standing record to a record it supersedes
+:PROPERTIES:
+:CITES: ADR-107 §Decision to ?adr-107 §Decision
+:END:
+
+* Move BR-94 A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:CITES: IO-110 to ?io-110; IO-112 to ?io-112
+:END:
+
+* Move BR-95 recs-db sends a file's records as the file holds them
+:PROPERTIES:
+:CITES: IO-110 to ?io-110
+:END:
+
+* Move BR-97 recs-db refuses a file whose proposal would break an invariant the file shows
+:PROPERTIES:
+:CITES: BR-108 to ?br-108
+:END:
+
+* Move BR-98 recs-db does not send a file twice
+:PROPERTIES:
+:CITES: BR-108 to ?br-108; IO-110 to ?io-110
+:END:
+
+* Move BR-99 recs-db writes into a file the identifiers the service drew for it
+:PROPERTIES:
+:CITES: IO-110 to ?io-110
+:END:
+
+* Move BR-100 recs-db points a refusal of the service at the heading of the record it names
+:PROPERTIES:
+:CITES: BR-108 to ?br-108; IO-110 to ?io-110
+:END:
+
+* Move BR-101 recs-db writes a review file whole, at the path it is asked to write it to
+:PROPERTIES:
+:CITES: IO-113 to ?io-113
+:END:
+
+* Move DD-37 A handle is a name of lowercase letters, digits and hyphens for a record a proposal proposes
+:PROPERTIES:
+:CITES: ADR-108 §Consequences to ?adr-108 §Consequences
+:END:
+
+* Move DD-39 A retirement is the identifier of a record a proposal would retire, and the reason
+:PROPERTIES:
+:CITES: ADR-107 §Decision to ?adr-107 §Decision
+:END:
+
+* Move DD-41 An identifier is a record's category and a number from that category's own sequence
+:PROPERTIES:
+:CITES: ADR-108 §Decision to ?adr-108 §Decision
+:END:
+
+* Move DD-42 A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+:PROPERTIES:
+:IMPORTS: DD-38 to ?dd-38
+:END:
+
+* Move DD-43 A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+:PROPERTIES:
+:CITES: ADR-107 §Decision to ?adr-107 §Decision
+:IMPORTS: DD-38 to ?dd-38
+:END:
+
+* Move DD-45 A proposed record is a handle, a category, a title, a text and edges
+:PROPERTIES:
+:IMPORTS: DD-38 to ?dd-38
+:END:
+
+* Move IO-106 A record in a file
+:PROPERTIES:
+:CITES: ADR-108 §Consequences to ?adr-108 §Consequences; ADR-115 §Decision to ?adr-115 §Decision; IO-112 to ?io-112
+:END:
+
+* Move IO-108 The service's answer to a proposal
+:PROPERTIES:
+:CITES: ADR-108 §Decision to ?adr-108 §Decision; IO-110 to ?io-110
+:END:
+
+* Move IO-109 A revision file
+:PROPERTIES:
+:CITES: IO-110 to ?io-110; IO-112 to ?io-112
+:END:
+
+* Move IO-111 The text of a data description
+:PROPERTIES:
+:CITES: IO-112 to ?io-112
+:END:
+
+* Move IO-116 A proposal as sent to the service
+:PROPERTIES:
+:CITES: DD-38 to ?dd-38; IO-110 to ?io-110; IO-112 to ?io-112
+:END:
+
+* Move IO-117 An edge in a record's text
+:PROPERTIES:
+:CITES: IO-112 to ?io-112
+:END:
+
+* Move UC-125 Agree to a proposal
+:PROPERTIES:
+:CITES: ADR-105 §Decision from 5 to ?adr-105 §Decision
+:END:
+
+* Move UC-132 Send a proposal
+:PROPERTIES:
+:CITES: IO-110 from 1 to ?io-110
+:END:
+
+* Move UC-135 Review a proposal
+:PROPERTIES:
+:CITES: IO-113 from 3 to ?io-113
+:END:
+
+* Move UI-66 The reply that shows a proposal
+:PROPERTIES:
+:CITES: IO-113 to ?io-113
+:END:
