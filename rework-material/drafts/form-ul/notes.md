@@ -2,14 +2,15 @@
 
 One proposal, `proposal.org`, source record `?io-ul`: one new I/O record
 (`?io-ul The text of a ubiquitous language record`), one successor
-(`?uc-140`, of `UC-140: Draft a record in its category's form`), and 4 moved
+(`?uc-141`, of `UC-141: Draft a record in its category's form`), and 4 moved
 edges of 3 records. Nothing is retired. No term is new.
 
 Rebased after TRF-151 (the I/O form) was accepted: `?uc-140` supersedes
 `UC-140` (the successor of UC-133), `?io-ul` cites `IO-101: A record in a
 file` (the successor of IO-91) and was read against `IO-100: The text of an
-I/O record`. The bounded context form draft also supersedes `UC-140` and is
-accepted first; `?uc-140` is rebased once more then.
+I/O record`. Rebased again after TRF-152 (the bounded context form,
+`IO-102: The title and text of a bounded context`) was accepted: `?uc-141`
+supersedes `UC-141` (the successor of UC-140).
 
 Rebase changes, 2026-12-10:
 - `?io-ul` CITES `IO-86; IO-91; IO-98` → `IO-86; IO-98; IO-101`; its writer
@@ -26,11 +27,19 @@ Rebase changes, 2026-12-10:
   var 2' ("an I/O record"), now as UC-140 has them; `?io-ul` added to §1.
 - Moves from `cited-by UC-140`.
 
+Rebase changes, after TRF-152:
+- `?uc-140` → `?uc-141`, SUPERSEDES `UC-141`, from
+  `./recs-db --json show UC-141`: §1 names `[[IO-102]]` with its CITES edge
+  `IO-102 from 1`, and var 2' names "a bounded context", as UC-141 has them;
+  `?io-ul` stays added to §1. Nothing else differs between UC-140 and
+  UC-141 (diffed).
+- Moves from `cited-by UC-141`.
+
 Opened with `./recs-db show` before use: IO-94, IO-95, IO-99, IO-90 (the four
 standing form records), IO-85 (the decision sentence and "Format:"), IO-86,
-IO-91, IO-92, IO-98, UC-133 (after TRF-151: IO-100, IO-101, UC-140), BR-66, BR-62, BR-75, BR-86, BR-90, ADR-115,
+IO-91, IO-92, IO-98, UC-133 (after TRF-151: IO-100, IO-101, UC-140; after TRF-152: UC-141), BR-66, BR-62, BR-75, BR-86, BR-90, ADR-115,
 DD-38, DD-44, UL-6, UL-15, UL-49, UL-50, UL-63, UL-65, UL-74, UL-76, UL-91,
-UL-93, UL-99, UL-102, UL-104, UL-105, UL-106. `./recs-db cited-by UC-133` and `UC-140`,
+UL-93, UL-99, UL-102, UL-104, UL-105, UL-106. `./recs-db cited-by UC-133`, `UC-140` and `UC-141`,
 `lineage UC-133`, `check citations` (every standing record cites only
 standing records), `proposals` (none open).
 
@@ -70,30 +79,30 @@ The words "genus" and "difference" are no term and were not agreed, and
 general, then what sets it apart from the other things of that sort" in
 plain words instead.
 
-## The successor of `UC-140`
+## The successor of `UC-141`
 
-Only §1 changes: it names `?io-ul` beside the five standing forms, and takes
+Only §1 changes: it names `?io-ul` beside the six standing forms, and takes
 the CITES edge `?io-ul from 1`. `var 2'` already names "a ubiquitous
 language record", so it is unchanged. Checked by script against
-`./recs-db --json show UC-140`: old 41 edges, new 42, dropped none, added
+`./recs-db --json show UC-141`: old 42 edges, new 43, dropped none, added
 `CITES ?io-ul from 1`.
 
 Before:
-> 1. The system gives the agent the template and the examples for the record's category, whose form IO-99, IO-94, IO-95, IO-90 or IO-100 gives.
+> 1. The system gives the agent the template and the examples for the record's category, whose form IO-99, IO-94, IO-95, IO-90, IO-100 or IO-102 gives.
 
 After:
-> 1. The system gives the agent the template and the examples for the record's category, whose form IO-99, IO-94, IO-95, IO-90, IO-100 or ?io-ul gives.
+> 1. The system gives the agent the template and the examples for the record's category, whose form IO-99, IO-94, IO-95, IO-90, IO-100, IO-102 or ?io-ul gives.
 
 ## Moves
 
-From `./recs-db --json cited-by UC-140`, every edge of a standing record:
+From `./recs-db --json cited-by UC-141`, every edge of a standing record:
 `UC-119 §4`, `UC-134 §2`, `UC-137 §3, §3a1`, all CALLS. Completeness, by
 the script below: needed 4, held 4, missing 0, extra 0.
 
 ```python
 # run from recs_db/: python3 -I moves.py ../rework-material/drafts/form-ul/proposal.org
 import json, subprocess, sys, re
-SUP = {"UC-140": "?uc-140"}
+SUP = {"UC-141": "?uc-141"}
 def run(*a):
     return subprocess.run(["./recs-db", "--json", *a], capture_output=True, text=True, check=True).stdout
 needed = set()
@@ -178,7 +187,7 @@ The change would be applied; nothing was written.
 - The four standing form records (IO-90, IO-94, IO-95, IO-99) open with no
   decision sentence and no "Format:", and carry no refused example (logged).
 - `UL-15: Term` uses "ubiquitous language" and "bounded context", which no
-  term defines; `?io-ul` also says both, uncited, as `UC-140` and `IO-101`
+  term defines; `?io-ul` also says both, uncited, as `UC-141` and `IO-101`
   do.
 - The standing terms the plan lists in 3.5 (`UL-51`, `UL-106`, `UL-66` and
   `UL-101`, `UL-74`, `UL-15`, `UL-105`) depart from this form; their
