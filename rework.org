@@ -437,6 +437,9 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
 - Style guide (record keeper, 2026-12-09):
   - (13) "Where it applies" is required, in the first sentence.
   - Where SG-2 applies (record keeper, 2026-12-09): everywhere the agent cites a record to the record keeper, to put its message in context and make it provable. SG-2 takes a successor that says so in its first sentence, before a record varies it.
+  - SG-2 is a style guide record: how a citation is displayed, a reusable component (record keeper, 2026-12-09). recs-db's output is outside its scope (recs-db cites there, not the agent): draft A is redrafted with SG-2's successor saying where it applies, and the record for recs-db's output as a rule of its own that cites SG-2 for the citation's shape; each UI record that cites SG-2 is sorted: an agent's reply keeps SG-2, a recs-db reply cites the new record.
+  - [ ] Why the foreman read IO-98, ADR-131 and recs-db's output as contradicting SG-2, when SG-2 is a separate context: something in the records or the tooling should let the agent tell a record's purpose, context and where it applies, and did not (record keeper, 2026-12-09). A subagent investigates; finding to come.
+  - [ ] Check whether part of the record for recs-db's output belongs with IO-85, since scripts read it too.
   - (15) Base rules and elements are one form.
 - Terms (record keeper, 2026-12-09):
   - (17) A definition substitutes for its term. The seven status terms take successors in the status-term work.
