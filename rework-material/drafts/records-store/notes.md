@@ -107,7 +107,12 @@ naming it. No standing record says "records store" today.
 | IO-110 | writer | "as the records database holds it" | sweep |
 | IO-112 | Each rule, identifier | "a record the records database holds" | sweep |
 | IO-113 | Each rule, entry | "as the records database holds it" | sweep |
-| IO-113 | example, in a block | "The records database is copied on every write." | left as it stands (Question 1) |
+| IO-113 | example, in a block | "The records database is copied on every write." | sweep, as ruled (Question 1): "The records store is copied on every write.", with no edge, a block holding none |
+
+Ruled 2026-12-10 (rework.org, "On the records store draft"): the draft is
+agreed; IO-113's example line is swept, ADR-97's two "opens the store" are
+swept as drafted, ADR-101's "a copied store" and ADR-106's "an embedded
+store" stay, and "project" stays.
 
 17 records swept: ADR-94, ADR-97, ADR-98, ADR-101, ADR-102, ADR-105,
 ADR-107, ADR-108, ADR-112, ADR-113, ADR-115, ADR-124, BR-108, DD-38, IO-110,
@@ -134,17 +139,22 @@ DD-39, DD-41, DD-42, DD-43, DD-45, IO-106, IO-108, IO-109, IO-111, IO-116,
 IO-117, UC-125, UC-132, UC-135, UI-66). Edges among the swept records are
 written to the successors.
 
-`rework-material/drafts/form-io/check-moves.py` fails on this file: its
-pattern for a moved edge ends `to (\S+)$`, and a move to a record's sections
+`rework-material/drafts/form-io/check-moves.py` failed on this file: its
+pattern for a moved edge ended `to (\S+)$`, and a move to a record's sections
 (`ADR-101 §Consequences from Context to ?adr-101 §Consequences`, as IO-110
-gives) has sections after the name. A copy in /tmp with that end widened to
-`to (\S+)(?: §.*)?$`, and nothing else changed, run from the repository root:
+gives) has sections after the name. At the record keeper's direction its end
+is widened to `to (\S+)(?: §.*)?$` in this commit, nothing else changed. Run
+from the repository root:
 
 ```
 needed 47 held 47 missing 0 extra 0
 ```
 
-The script itself is not changed in this commit (Other faults).
+On `ul-successors/proposal.org` it parses every move (held 259). Run as of
+before TRF-159's acceptance (a /tmp copy passing `--as-of
+2026-12-10T14:37:26Z` to `cited-by`): `needed 259 held 259 missing 0 extra 0`.
+Run today, with TRF-159 accepted, it gives needed 0 held 259, then fails
+sorting the extras, as the script did before this change (Other faults).
 
 ## Check
 
@@ -154,7 +164,11 @@ The script itself is not changed in this commit (Other faults).
 The change would be applied; nothing was written.
 ```
 
-## Questions for the record keeper
+## Questions for the record keeper (ruled 2026-12-10)
+
+All three ruled (rework.org, "On the records store draft"): (1) the records
+store, swept with no edge; (2) the line falls as drafted; (3) "project" stays
+(logged in rework.org as a word no term holds).
 
 1. IO-113's example "an accepted proposal that only retires" gives EX-9 "Back
    up the records every night" a reason, in a block: "The records database is
@@ -180,9 +194,10 @@ The change would be applied; nothing was written.
 
 ## Other faults (listed, not fixed)
 
-- `check-moves.py` cannot read a move that names the sections it moves to
-  (above); earlier drafts whose moves carry target sections could not have
-  been checked with it as it stands.
+- `check-moves.py` could not read a move that names the sections it moves
+  to (fixed in this commit, above). It still fails printing the extras where
+  a held move has no "from" section and another has one (sorting None
+  against a string); not fixed.
 - `./recs_db/recs-db`, run from the repository root, fails with an escript
   "corrupt atom table" error loading `recs_db_escript`; run from `recs_db/`
   as `./recs-db` it works.

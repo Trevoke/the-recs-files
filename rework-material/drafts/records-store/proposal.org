@@ -809,7 +809,7 @@ Example, an accepted proposal that only retires:
     #+STATUS: Accepted
 
     * Retire EX-9 Back up the records every night
-    The records database is copied on every write.
+    The records store is copied on every write.
 
 TRF-8 was accepted; it proposed no record and retired EX-9.
 
