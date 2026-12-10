@@ -1,0 +1,177 @@
+#+TITLE: Behaviour two or more use cases share is a subfunction each calls, Draft a record in its category's form cites the rule where the agent drafts the record, and a use case whose level is Subfunction holds no interests, trigger or guarantees
+#+SOURCE_RECORD: ?br-subfunction
+
+* ?br-subfunction Behaviour two or more use cases share is a subfunction each calls
+:PROPERTIES:
+:KIND: BR
+:CITES: ADR-126 §Decision; ?io-96
+:USES: UL-50; UL-74; UL-99
+:END:
+Rule: Behaviour that two or more use cases share, whether steps or an extension with the steps that handle it, is a use case of its own whose level is Subfunction, which each of them calls from the step or extension that held it, since a change to that behaviour is then made in one [[UL-99][record]], as [[ADR-126 §Decision]] gives. Behaviour they share as one step, with no extension of its own, stays a step of each. What they share only in what a reply or a screen shows is a UI record that each of their steps cites, and no subfunction.
+
+1. The one where two use cases share an extension
+Given `EX-50: Renew a loan` holds the extension "1a. The borrower does not name the loan:", handled by "1a1. The system lists the borrower's loans." and "1a2. The borrower names the one they mean."
+  And Ola asks the [[UL-74][agent]] for `EX-51: Return a book`, which starts from the borrower naming a loan, as `EX-50: Renew a loan` does
+When the agent drafts `EX-51: Return a book`
+Then the agent drafts `EX-52: Find a loan`, whose level is Subfunction and whose steps are those of extension 1a, with no interests, trigger or guarantees, as [[?io-96]] gives, and `EX-51: Return a book` and a [[UL-50][successor]] of `EX-50: Renew a loan` each call it from their extension 1a
+
+2. The one where two use cases share only what a screen shows
+Given step 2 of `EX-50: Renew a loan` shows the borrower their loan, with its book, its due date and its fine, in a table
+  And Ola asks the agent for `EX-51: Return a book`, whose step 3 shows the borrower their loan in the same table
+When the agent drafts `EX-51: Return a book`
+Then the agent drafts no subfunction; it drafts the UI record `EX-53: The loan screen`, and step 3 of `EX-51: Return a book` and step 2 of a successor of `EX-50: Renew a loan` each show the loan as `EX-53: The loan screen` gives
+
+3. The one where two use cases share one step
+Given step 4 of `EX-50: Renew a loan` reads "The system emails the borrower a receipt.", with no extension
+  And Ola asks the agent for `EX-51: Return a book`, which emails the borrower a receipt at its step 3
+When the agent drafts `EX-51: Return a book`
+Then the agent drafts no subfunction; step 3 of `EX-51: Return a book` reads "The system emails the borrower a receipt.", as the behaviour the two share is one step with no extension of its own
+
+4. The one where the shared step has an extension
+Given step 2 of `EX-50: Renew a loan` reads "The system validates that the loan is still open.", with the extension "2a. The loan is closed: the use case fails."
+  And Ola asks the agent for `EX-51: Return a book`, which validates that the loan is still open at its step 1, as `EX-50: Renew a loan` does at its step 2
+When the agent drafts `EX-51: Return a book`
+Then the agent drafts `EX-54: Validate that a loan is open`, whose level is Subfunction, holding that step and its extension, and step 1 of `EX-51: Return a book` and step 2 of a successor of `EX-50: Renew a loan` each call it
+
+* ?io-96 A use case's text gives its fields and sections by its section headings and the keys of its lines
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-96
+:CITES: IO-86; IO-98
+:USES: UL-63; UL-99; UL-105; UL-106
+:END:
+Grammar (ABNF, RFC 5234), for the text of a [[UL-99][record]] whose KIND is UC. h2 is "** ". A block is as [[IO-86]] gives it, and no line inside one is read by this grammar. A [[UL-106][citation]] in the text is one of the record's [[UL-105][edges]], written as [[IO-98]] gives it.
+
+    uc-text       = 1*section
+    section       = h2 section-name LF body
+    section-name  = "Primary actor" / "Scope" / "Level" / "Precondition"
+                    / "Trigger" / "Minimal guarantee" / "Success guarantee"
+                    / "Stakeholders and interests" / "Main success scenario"
+                    / "Extensions" / "Technology and data variations" / "Business rules"
+    body          = *line           ; every line up to the next h2 line or the end of the text
+    interest      = "- " interest-key ". " stakeholder " – " text LF
+    interest-key  = "i" 1*DIGIT
+    step          = *SP step-key ". " text LF
+    step-key      = 1*DIGIT *(1*%x61-7A 1*DIGIT)
+    extension     = *SP extension-key ". " text LF
+    extension-key = step-key 1*%x61-7A
+    variation     = "var " variation-key ". " text LF
+    variation-key = 1*DIGIT *%x61-7A *"'"
+
+Each field, the body of its [[UL-63][section]] with its lines joined by a space and its backquotes taken out:
+- actor: "Primary actor". It has no default.
+- scope: "Scope". It has no default.
+- level: "Level". It has no default.
+- precondition: "Precondition". Absent, the use case has none.
+- trigger: "Trigger", the event that starts the use case. Absent, the use case has none.
+- minimal_guarantee: "Minimal guarantee". Absent, none.
+- success_guarantee: "Success guarantee". Absent, none.
+
+A use case whose level is "Subfunction" holds no "Stakeholders and interests", "Trigger", "Minimal guarantee" or "Success guarantee" section.
+
+Each section:
+- Interest: each interest line of "Stakeholders and interests"; its key, its stakeholder and its text.
+- Step: each step line of "Main success scenario", and each step line of "Extensions" whose key ends in a digit.
+- Extension: each extension line of "Extensions", whose key ends in a letter; its text without a final colon.
+- Variation: each variation line of "Technology and data variations", its key "var" and the key written after it.
+"Business rules" is text only: each citation it shows is a CITES edge, written as [[IO-98]] gives it and in the record's edges.
+
+The writer writes the sections in the order of section-name, and a step or extension under the one it belongs to, indented four spaces to each level.
+
+Example, org:
+
+    ** Primary actor
+    Record keeper
+
+    ** Scope
+    The recs files
+
+    ** Level
+    User goal
+
+    ** Trigger
+    A record keeper sends a proposal for review.
+
+    ** Main success scenario
+    1. The record keeper asks the agent for a proposal.
+    2. The agent shows the record keeper the proposal.
+
+    ** Extensions
+    2a. The proposal does not stand:
+        2a1. The agent says so; the use case fails.
+
+The fields actor, scope, level and trigger, "A record keeper sends a proposal for review."; Step 1, Step 2, the Extension 2a, "The proposal does not stand", and Step 2a1.
+
+* ?uc-108 Draft a record in its category's form
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-108
+:CALLS: UC-118 from 2a1; UC-118 from 2c1
+:CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; ?io-96 from 1; ?br-subfunction from 2; IO-90 from 2b; BR-82 from 2c
+:USES: UL-49 from 1; UL-74 from 1; UL-99 from 1; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a1; UL-73 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-99 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-74 from 2c1; UL-99 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The system gives the [[UL-74][agent]] the template and the examples for the [[UL-99][record's]] [[UL-49][category]], whose form [[?io-96]], [[IO-94]], [[IO-95]] or [[IO-90]] gives.
+2. The [[UL-74][agent]] drafts the [[UL-99][record]] in its [[UL-49][category's]] form from them.
+
+** Extensions
+2a. The [[UL-99][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
+    2a1. The [[UL-74][agent]] [[UC-118][asks the record keeper]] which word names the [[UL-15][term]].
+    2a2. The [[UL-74][agent]] drafts its ubiquitous language [[UL-99][record]] into the [[UL-73][proposal]]; continue at 2.
+2b. The [[UL-99][record]] is a data description whose Lean, as [[IO-90]] gives it, does not compile:
+    2b1. The [[UL-74][agent]] shows the [[UL-6][record keeper]] each [[UL-99][record]] that does not compile; back to 2.
+2c. The [[UL-99][record]] is a [[UL-15][term]] spelled like another term of its bounded context:
+    2c1. The [[UL-74][agent]] [[UC-118][asks the record keeper]] which word names the [[UL-99][record's]] [[UL-15][term]] in place of that spelling; back to 2.
+
+** Technology and data variations
+var 2. The [[UL-6][record keeper]] drafts the [[UL-99][record]] by hand, from the same template and examples.
+var 2'. The [[UL-99][record]] is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.
+var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it on their side, the [[UL-74][agent]] helping.
+
+** Business rules
+- 2: [[?br-subfunction]]
+- 2c: [[BR-82]]
+
+* Move BR-93 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: IO-96 to ?io-96
+:END:
+
+* Move BR-94 A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:CITES: IO-96 to ?io-96
+:END:
+
+* Move BR-96 recs-db reads no line of a block as a heading, an edge or a section
+:PROPERTIES:
+:CITES: IO-96 to ?io-96
+:END:
+
+* Move IO-91 A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
+:PROPERTIES:
+:CITES: IO-96 to ?io-96
+:END:
+
+* Move UC-96 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-108 from 3 to ?uc-108; UC-108 from 3a1 to ?uc-108
+:END:
+
+* Move UC-119 Create a proposal
+:PROPERTIES:
+:CALLS: UC-108 from 4 to ?uc-108
+:END:
+
+* Move UC-128 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-108 from 2 to ?uc-108
+:END:
