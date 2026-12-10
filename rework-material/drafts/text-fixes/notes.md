@@ -1,8 +1,9 @@
 # Notes: small text faults of standing records
 
-One proposal, `proposal.org`, source record `?adr-147`: 18 successors of
-standing records, each fixing only a fault logged in `rework.org`, and the
-moves of 36 edges of 26 standing records. Nothing is retired. No term is new.
+One proposal, `proposal.org`, source record `?adr-147`: 20 successors of
+standing records, each fixing only a fault logged in `rework.org`, or one the
+record keeper ruled on this draft, and the moves of 44 edges of 28 standing
+records. Nothing is retired. No term is new.
 
 Direction: the record keeper, 2026-12-10: one proposal holding the small
 logged text faults of standing records, none of which changes a decision;
@@ -31,9 +32,9 @@ start on this machine. `check form` and `check-moves.py` ran through
 | Item | Record (standing, by lineage) → handle | What changed |
 |------|----------------------------------------|--------------|
 | 1 | ADR-147 (ADR-115's successor) → `?adr-147` | Four "link"/"linked" read as edges: §Context "to which each term has an edge"; §Decision "and give each term an edge to its bounded context"; §Consequences "superseded by one with an edge to that one", "cannot group them until each has one". |
-| 2 | BR-69, BR-73 | Left out: question 1. |
+| 2 | BR-69, BR-73 | Left out, as ruled (question 1): both keep UI-64's reply; the item is closed. |
 | 3 | BR-75 → `?br-75` | Example term "Quote" reads "Loan"; the bounded contexts "Sales" and "Shipping" read "Lending" and "Finance" (question 6). |
-| 3 | UC-104 → UC-118 → UC-131 | Left out: question 2. |
+| 3 | UC-104 → UC-118 → UC-131 → `?uc-131` | As ruled (question 2): §7 "gives an example that illustrates the rule in the situation" reads "gives a [[UL-115][question card]] that illustrates the rule in the situation", with a uses edge to UL-115 from 7. |
 | 4 | BR-94 → `?br-94`; BR-97 → BR-120 → `?br-120`; BR-99 → BR-121 → `?br-121`; BR-110 → `?br-110`; IO-119 → `?io-119`; IO-114 → `?io-114` | `?quote` reads `?loan`, `?expiry` reads `?due-date`, "Define a quote" reads "Define a loan", `proposals/quote.org` and `proposals/quote-2.org` read `proposals/loan.org` and `proposals/loan-2.org`; IO-119's example term "Quote", "The price offered for a set of line items, valid until its expiry date.", reads "Loan", "A book lent to a borrower, due back on its due date."; IO-114's examples as BR-75's. |
 | 5 | UC-121 → UC-125 → `?uc-125` | The cites edge to BR-76 with no section, beside the one from §5b1, is dropped: the text cites BR-76 only in the Business rules field, at 5b1. |
 | 6 | UC-115 → UC-117 → UC-123; IO-81 → IO-98 → IO-117 | Already fixed: UC-123 §7's text cites `[[ADR-122 §Decision]]`, as its edge does; IO-117's text cites `[[ADR-152 §Decision]]`, as its edge does. No successor. |
@@ -41,19 +42,19 @@ start on this machine. `check form` and `check-moves.py` ran through
 | 7 | BR-69 → `?br-69` | Example 2: "is Accepted" cites UL-94 and "Mara abandons it" UL-95, where they cited UL-93 and UL-98; the USES edges to UL-93 and UL-98 are dropped, as no sentence uses them now. |
 | 7 | IO-73 → IO-93 → IO-113 → IO-121 → `?io-121` | "The record keeper abandoned TRF-10" cites UL-95 where it cited UL-98; the USES edge to UL-98 is dropped. |
 | 7 | ADR-96 → ADR-150 → `?adr-150` | §Context: "a proposal that supersedes a record is accepted" cites UL-94 where it cited UL-93; the USES edge moves with it. |
-| 8 | UI-49..UI-52 → UI-61..UI-64; UI-46, UI-47 → UI-65, UI-66 | "change": already fixed by TRF-156 outside the words each reply says; the words after "Say" ("refuses this change:", "The change is left as it was proposed.", "in the change of [version]", "This change proposes …") are what the reply says, and stay. "kind": left out, question 3 (only UI-66 says it: "the edge's kind"). |
+| 8 | UI-49..UI-52 → UI-61..UI-64; UI-46, UI-47 → UI-65, UI-66 | "change": already fixed by TRF-156 outside the words each reply says; the words after "Say" ("refuses this change:", "The change is left as it was proposed.", "in the change of [version]", "This change proposes …") are what the reply says, and stay. "kind", as ruled (question 3): UI-66 → `?ui-66` says "the edge's name" where it said "the edge's kind"; `?io-119` says "under each edge's name" where it said "under the name of each edge's kind". |
 | 9 | SG-4 → SG-12 → `?sg-12` | The first two samples not recommended, a card's name alone, are written whole: each a card with its Rule, Given, When and Then, its last line ending in what makes it wrong, as IO-104's writer gives. |
 | 9 | SG-6 → SG-14 → `?sg-14`; SG-7 → `?sg-7`; SG-8 → `?sg-8` | Each opens "In a reply the agent gives the record keeper," where it opened "In a reply to the record keeper,", as the record keeper ruled for SG-4 and SG-5 (rework.org, "On the style guide successors draft"); each takes a USES edge to UL-110 Agent, which the sentence now cites. |
-| 10 | IO-98 → IO-117 | Left out: question 4. |
+| 10 | IO-98 → IO-117 | Left out, as ruled (question 4): IO-117's shown edges wait for a change of IO-117 of their own (logged). |
 | 11 | UC-122 → `?uc-122` | The scan of every standing record's raw text finds one description on a cited edge outside a block: UC-122's Business rules field, `[[BR-61][BR-61: Only standing records count in a decision]]`, reads `[[BR-61]]`. UI-64 (UI-52's successor) holds `[[SG-8]]` bare: no fault, as ruled. IO-117's two in blocks are its examples of an edge as shown. |
 
 ## Moves
 
-36 edges of 26 standing records move to a successor; each successor keeps
+44 edges of 29 standing records move to a successor; each successor keeps
 its record's sections, so each moved edge names the same sections. Computed
 from `cited-by` of each superseded record, leaving out the citers that are
 records of this proposal.
-`check-moves.py`: needed 36, held 36, missing 0, extra 0.
+`check-moves.py`: needed 44, held 44, missing 0, extra 0.
 
 ## Check
 
@@ -65,8 +66,6 @@ records of this proposal.
 - ADR-159 §Context: "agreeing to it accepts it whole" (the proposal) cites
   UL-93, the record's status term; the item logged §Decision and
   §Consequences only.
-- IO-119's move rule says "under the name of each edge's kind", the "kind"
-  of question 3.
 - The Quote example stands in records outside item 4: BR-68, BR-77, BR-82,
   BR-95, BR-98, BR-112, IO-85, IO-106, IO-108, IO-109, IO-116, IO-120,
   IO-121, UI-67, UI-68, UI-69, SG-10, SG-11 (`EX-6 §2: Quote`). TRF-7 is
@@ -81,7 +80,15 @@ records of this proposal.
   ("numbered and linked to all it") say linked of the graph; ADR-137's and
   ADR-139's "link" is org's.
 
-## Questions
+## Questions, ruled
+
+Ruled (rework.org, "On the text-fixes draft", record keeper, 2026-12-10):
+1, (a), BR-69 and BR-73 keep UI-64's reply, and the item is closed; 2,
+UC-131 §7 cites UL-115 Question card; 3, (a), "the edge's name", in UI-66
+and IO-119; 4, IO-117's shown edges wait for a change of IO-117 of their own,
+logged; 5, the other 18 Quote records and the other faults found go to a
+later proposal, logged; 6, Lending and Finance stand.
+
 
 1. Item 2, BR-69 example 4 and BR-73 example 2. UI-63 (UI-51's successor)
    is the reply "when a record change of theirs accepts or abandons a
