@@ -1,11 +1,13 @@
 #+TITLE: A citation takes the record keeper to the record and every section it carries, as a style guide record of its own gives, which the reply that brings the record keeper a question cites
 #+SOURCE_RECORD: ?cited
+#+PROPOSAL: TRF-150
 
 * ?cited Where a citation takes the record keeper
 :PROPERTIES:
 :KIND: SG
 :CITES: SG-6; SG-8; SG-9
 :USES: UL-6; UL-63; UL-73; UL-74; UL-76; UL-92; UL-99; UL-101; UL-106
+:IDENTIFIER: SG-11
 :END:
 Wherever the [[UL-74][agent]] [[UL-106][cites]] a [[UL-99][record]] to the [[UL-6][record keeper]], give each citation so that it takes the record keeper to the record and to every [[UL-63][section]] it carries: name a record the record keeper opens by the [[UL-101][identifier]] the citation gives, or a record a [[UL-73][proposal]] [[UL-92][proposes]] by its [[UL-76][handle]], as [[SG-8]] gives; name each section by the key the record carries it under, and no section the record does not carry; and give what each section says under the line that first cites it, as [[SG-6]] gives. Write each citation as [[SG-9]] gives.
 
@@ -30,6 +32,7 @@ Not recommended:
 :SUPERSEDES: UI-48
 :CITES: SG-4; SG-5; SG-6; SG-9; ?cited
 :USES: UL-6; UL-15; UL-63; UL-74; UL-89; UL-90; UL-99; UL-106
+:IDENTIFIER: UI-60
 :END:
 When the [[UL-74][agent]] brings the [[UL-6][record keeper]] a question, the reply:
 - opens with what in the vision the situation bears on, quoted. Say 'The vision: [the element of the vision].'
