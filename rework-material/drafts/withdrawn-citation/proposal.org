@@ -1,0 +1,58 @@
+#+TITLE: A withdrawn record the agent cites to the record keeper is cited as what holds the citation gives it, with whether it was superseded, and each successor's matching citation, or retired, as a style guide record of its own gives, which Where a citation takes the record keeper cites
+#+SOURCE_RECORD: ?withdrawn-citation
+
+* ?withdrawn-citation A withdrawn record's citation
+:PROPERTIES:
+:KIND: SG
+:CITES: SG-15
+:USES: UL-50; UL-63; UL-99; UL-110; UL-119; UL-129; UL-133; UL-134; UL-135; UL-136
+:END:
+Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] to the [[UL-119][record keeper]], as code or a plan may cite one, give its [[UL-129][citation]] with the identifier and the [[UL-63][sections]] the code or plan gives, written as [[SG-15][SG-15: Citation]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried; where it was [[UL-135][retired]], say so and that nothing replaces it.
+
+Recommended:
+
+    `src/loans.py` cites `EX-12 §2: Renew a loan`, which no longer stands: it was superseded by `EX-15 §3: Renew a loan for a fixed period`.
+    - §2: the borrower renews a loan they hold
+    - §3: the borrower renews a loan they hold for fourteen days more
+
+    `docs/plans/lending.md` cites `EX-40: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending).
+    `docs/plans/receipts.md` cites `EX-16: Print a receipt for every loan`, which no longer stands: it was retired, and nothing replaces it.
+
+Not recommended:
+
+    `docs/plans/lending.md` cites `EX-46: Loan` (Lending), where the plan cites `EX-40: Loan` (Lending), with the successor's citation in place of the one the plan gives
+    `docs/plans/lending.md` cites `EX-40: Loan` (Lending), with no word that it no longer stands
+    `docs/plans/lending.md` cites `EX-40: Loan` (Lending), which no longer stands, with no citation of its successor
+    `docs/plans/receipts.md` cites `EX-16: Print a receipt for every loan`, which no longer stands, with no word of whether it was superseded or retired
+
+    `src/loans.py` cites `EX-12 §2: Renew a loan`, which no longer stands: it was superseded by `EX-15: Renew a loan for a fixed period`.
+    - §2: the borrower renews a loan they hold, with no section of the successor that carries what §2 carried
+
+* ?sg-21 Where a citation takes the record keeper
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-21
+:CITES: SG-15; SG-17; SG-22; ?withdrawn-citation
+:USES: UL-63; UL-73; UL-76; UL-99; UL-110; UL-119; UL-126; UL-129; UL-130; UL-134
+:END:
+Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-99][record]] to the [[UL-119][record keeper]], give each citation so that it takes the record keeper to the record and to every [[UL-63][section]] it carries: name a record the record keeper opens by the [[UL-126][identifier]] the citation gives, or a record a [[UL-73][proposal]] [[UL-130][proposes]] by its [[UL-76][handle]], as [[SG-17][SG-17: A proposed record's section]] gives; name each section by the key the record carries it under, and no section the record does not carry; give what each section says under the line that first cites it, as [[SG-22][SG-22: Reference to a record]] gives; and take the record keeper on from a [[UL-134][withdrawn]] record to what holds now, as [[?withdrawn-citation]] gives. Write each citation as [[SG-15][SG-15: Citation]] gives.
+
+Recommended:
+
+    `EX-8 §2: Frobnicate the widgets` has no test yet.
+    - §2: refuses a reserved widget
+
+    `EX-5 §Context: Speak the library's language` holds why the desk keeps one queue.
+    - §Context: librarians and readers meet at the front desk
+
+Not recommended:
+
+    `EX-8 §the second rule: Frobnicate the widgets`, for the section the record carries under §2
+    `EX-5 §Context, first paragraph: Speak the library's language`, for a part of a section
+    `EX-6 §2: Loan`, for a record that carries no sections
+    `EX-9: Frobnicate the widgets`, where the record is `EX-8: Frobnicate the widgets`
+
+* Move UI-70 The reply that brings the record keeper a question
+:PROPERTIES:
+:CITES: SG-21 to ?sg-21
+:END:
