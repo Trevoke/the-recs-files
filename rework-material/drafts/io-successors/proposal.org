@@ -1,11 +1,13 @@
 #+TITLE: Each standing I/O record is brought into the form IO-100 gives: titled by a name, its decision in its text's first sentence, then "Format:" and its notation, its lists opened by the form's list words, and a refused example wherever a business rule refuses a text out of its form
 #+SOURCE_RECORD: ?io-86
+#+PROPOSAL: TRF-157
 
 * ?io-86 A block in a record's text
 :PROPERTIES:
 :KIND: IO
 :SUPERSEDES: IO-86
 :USES: UL-99; UL-106
+:IDENTIFIER: IO-107
 :END:
 A block in a [[UL-99][record's]] text is read whole, from its begin line to its end line.
 
@@ -46,6 +48,7 @@ The block has a begin line and no end line, so recs-db refuses the file, pointin
 :SUPERSEDES: IO-87
 :CITES: ADR-100 §Decision; ADR-104 §Decision; ADR-108 §Decision; ?io-89; ?io-97
 :USES: UL-71; UL-73; UL-76; UL-96; UL-97; UL-99; UL-101; UL-102; UL-103; UL-106
+:IDENTIFIER: IO-108
 :END:
 The service answers a [[UL-73][proposal]] with its [[UL-71][version]], its [[UL-101][identifier]] and [[UL-102][title]], and the identifier it drew for each [[UL-76][handle]].
 
@@ -100,6 +103,7 @@ The use case drafted as ?renew would [[UL-106][cite]], at its step 3, EX-12, whi
 :SUPERSEDES: IO-88
 :CITES: ADR-129 §Context, §Consequences; ?io-89; ?io-92; IO-106
 :USES: UL-63; UL-73; UL-75; UL-76; UL-92; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106
+:IDENTIFIER: IO-109
 :END:
 A revision file names its [[UL-73][proposal]] and holds only the [[UL-99][records]], [[UL-75][retirements]] and moves of [[UL-105][edges]] it replaces, adds or removes.
 
@@ -189,6 +193,7 @@ The writer writes a removal with no text under it, so the file is out of the for
 :SUPERSEDES: IO-89
 :CITES: ADR-108 §Decision, §Consequences; ?io-92; IO-106
 :USES: UL-15; UL-50; UL-52; UL-63; UL-73; UL-75; UL-76; UL-79; UL-92; UL-93; UL-96; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106
+:IDENTIFIER: IO-110
 :END:
 A proposal file holds the [[UL-73][proposal's]] [[UL-102][title]], its [[UL-79][source record]], each [[UL-99][record]] it [[UL-92][proposes]] under a [[UL-76][handle]], each [[UL-75][retirement]] with its reason, and each [[UL-105][edge]] it moves.
 
@@ -296,6 +301,7 @@ No record of the file is headed ?renewal, and the file retires no record; recs-d
 :SUPERSEDES: IO-90
 :CITES: ?io-86; ?io-92; ?io-98
 :USES: UL-15; UL-63; UL-73; UL-75; UL-76; UL-99; UL-101; UL-104; UL-105; UL-106
+:IDENTIFIER: IO-111
 :END:
 A data description's text is a line citing its [[UL-105][edges]], where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its [[UL-104][invariants]] numbered.
 
@@ -421,6 +427,7 @@ The writer numbers the invariants from 1, in order, so the second is v2; the tex
 :KIND: IO
 :SUPERSEDES: IO-92
 :USES: UL-49; UL-76; UL-92; UL-99; UL-101; UL-105
+:IDENTIFIER: IO-112
 :END:
 A [[UL-99][record]] is named in a file by its [[UL-76][handle]] or its [[UL-101][identifier]].
 
@@ -457,6 +464,7 @@ A handle is of lowercase letters, digits and hyphens, so the name is out of the 
 :SUPERSEDES: IO-93
 :CITES: ?io-92; ?io-98; IO-106
 :USES: UL-6; UL-52; UL-63; UL-66; UL-73; UL-75; UL-92; UL-94; UL-95; UL-97; UL-98; UL-99; UL-101; UL-102; UL-105; UL-106
+:IDENTIFIER: IO-113
 :END:
 A review file holds the [[UL-73][proposal's]] name and status, each [[UL-99][record's]] text, each [[UL-75][retirement's]] reason and each [[UL-105][edge]] it moves.
 
@@ -534,6 +542,7 @@ The [[UL-6][record keeper]] [[UL-98][abandoned]] TRF-10, and EX-13 with it; the 
 :SUPERSEDES: IO-94
 :CITES: ?io-86; ?io-98
 :USES: UL-63; UL-99; UL-105; UL-106
+:IDENTIFIER: IO-114
 :END:
 A business rule's text opens with its rule and numbers its examples.
 
@@ -579,6 +588,7 @@ The text does not open with "Rule: ", so it is out of the form at its first line
 :SUPERSEDES: IO-95
 :CITES: ?io-86; ?io-98
 :USES: UL-63; UL-99; UL-105; UL-106
+:IDENTIFIER: IO-115
 :END:
 An architectural decision's text holds its context, decision and consequences, in that order.
 
@@ -621,6 +631,7 @@ The decision comes before the context, so the text is out of the form at its fir
 :SUPERSEDES: IO-97
 :CITES: ADR-103 §Decision; ADR-129 §Decision, §Consequences; DD-38; DD-39; DD-42; DD-43; DD-45; ?io-89; ?io-92; IO-106
 :USES: UL-15; UL-49; UL-50; UL-52; UL-63; UL-73; UL-75; UL-76; UL-79; UL-92; UL-96; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106
+:IDENTIFIER: IO-116
 :END:
 A [[UL-73][proposal]] is sent to the service as one JSON object of its [[UL-102][title]], its [[UL-79][source record]], its [[UL-99][records]], its [[UL-75][retirements]] and the [[UL-105][edges]] it moves.
 
@@ -714,6 +725,7 @@ The proposal retires EX-4 and names EX-5 as its source record, which breaks v8 o
 :SUPERSEDES: IO-98
 :CITES: ADR-114 §Decision; ?io-86; ?io-92
 :USES: UL-15; UL-50; UL-63; UL-66; UL-68; UL-73; UL-76; UL-96; UL-99; UL-101; UL-102; UL-105; UL-106
+:IDENTIFIER: IO-117
 :END:
 An [[UL-105][edge]] is written in a [[UL-99][record's]] text as the [[UL-76][handle]] or [[UL-101][identifier]] of the record it names and the [[UL-63][sections]] it means, and a [[UL-15][term's]] or a called use case's with the words its sentence says, in double brackets.
 
@@ -806,6 +818,7 @@ The edge holds the title of the record it names, which the writer writes in no e
 :SUPERSEDES: IO-99
 :CITES: ?io-86; ?io-98
 :USES: UL-63; UL-99; UL-105; UL-106
+:IDENTIFIER: IO-118
 :END:
 A use case's text gives its fields and [[UL-63][sections]] by its section headings and the keys of its lines.
 
