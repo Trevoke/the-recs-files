@@ -1,0 +1,70 @@
+#+TITLE: A proposal holding a move of an edge that is never moved is refused, naming the move; the successor of A proposal moves each standing record's edge to what it supersedes says so
+#+SOURCE_RECORD: ?br-119
+
+* ?br-119 A proposal moves each standing record's edge to what it supersedes
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-119
+:CITES: UI-64 from 2; UI-64 from 3; UI-64 from 5; UI-64 from 9; ADR-134 §Decision; ADR-167 §Decision
+:USES: UL-15; UL-50; UL-73; UL-99; UL-105; UL-129; UL-130; UL-131; UL-132; UL-133; UL-134; UL-136
+:END:
+Rule: Leaving out the [[UL-105][edges]] of each [[UL-99][record]] the [[UL-73][proposal]] [[UL-136][supersedes]], a proposal is [[UL-132][accepted]] only while it holds a move of each edge of a [[UL-133][standing record]] to a record it supersedes: each edge by which the record [[UL-129][cites]], uses, calls or imports it, and each edge from a [[UL-15][term]] to it as the term's bounded context, each moved as [[ADR-134 §Decision]] gives. A supersede edge, a proposal's edges, as [[ADR-167 §Decision]] gives them, and the edges of a [[UL-134][withdrawn]] record or of a record of an open proposal are never moved: a proposal that holds a move of one is refused, naming the move.
+
+1. The one where the move is held
+Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and moves that edge to step 5 of its [[UL-50][successor]]
+When Ola agrees to Ola's proposal
+Then step 2 of "Return a book" cites step 5 of the successor
+
+2. The one where the move is missing
+Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming "Return a book", the edge at its step 2, and "Renew a loan", as [[UI-64]] gives
+
+3. The one where Mara's use case is [[UL-131][accepted]] after Ola [[UL-130][proposed]]
+Given Ola's proposal supersedes "Renew a loan", and moves each edge of a standing record to it
+  And Mara's use case "Pay a fine", whose step 3 cites "Renew a loan", has since been accepted
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming "Pay a fine", the edge at its step 3, and "Renew a loan", as [[UI-64]] gives
+
+4. The one where the record takes a successor in the proposal
+Given step 2 of the use case "Return a book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes both, and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then "Return a book" and "Renew a loan" are superseded
+
+5. The one where the move of a term's edge to its bounded context is missing
+Given the term "Loan" belongs to the bounded context "Lending"
+  And Ola's proposal supersedes "Lending", and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming "Loan", the edge to its bounded context, and "Lending", as [[UI-64]] gives
+
+6. The one where a [[UL-134][withdrawn]] use case cites the superseded record
+Given step 2 of the withdrawn use case "Lend a reference book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and moves each edge of a standing record to it
+When Ola agrees to Ola's proposal
+Then Ola's proposal is accepted, and step 2 of "Lend a reference book" still cites step 4 of "Renew a loan"
+
+7. The one where a use case of Mara's open proposal cites the superseded record
+Given step 3 of the use case "Pay a fine", in Mara's open proposal, cites "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and moves each edge of a standing record to it
+When Ola agrees to Ola's proposal
+Then Ola's proposal is accepted, and step 3 of "Pay a fine" still cites "Renew a loan"
+
+8. The one where the successor's supersede edge stays
+Given Ola's proposal supersedes "Renew a loan" with a successor, and moves each edge of a standing record to it
+When Ola agrees to Ola's proposal
+Then the successor's supersede edge still names "Renew a loan"
+
+9. The one where the edge of a withdrawn use case is moved
+Given step 2 of the withdrawn use case "Lend a reference book" cites step 4 of "Renew a loan"
+  And Ola's proposal supersedes "Renew a loan", and moves that edge to step 5 of its successor
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming the move of the edge at step 2 of "Lend a reference book" to step 5 of the successor, as [[UI-64]] gives
+
+
+* Move UC-146 Agree to a proposal
+:PROPERTIES:
+:CITES: BR-119 from 5b1 to ?br-119
+:END:
