@@ -1,11 +1,13 @@
 #+TITLE: Each business rule whose title is over 65 characters takes a successor titled by a shorter sentence stating the same rule
 #+SOURCE_RECORD: ?br-90
+#+PROPOSAL: TRF-162
 
 * ?br-66 A record has edges only to its category and those it points to
 :PROPERTIES:
 :KIND: BR
 :SUPERSEDES: BR-66
 :USES: UL-15; UL-50; UL-52; UL-92; UL-96; UL-99; UL-105; UL-106; UL-107
+:IDENTIFIER: BR-111
 :END:
 Rule: A [[UL-99][record]] has an [[UL-105][edge]] only to a record it [[UL-96][supersedes]], a record of its own [[UL-107][category]], or a record of a category its category points to: a use case points to user interfaces, business rules, performance requirements, I/O formats, data descriptions, architectural decisions and [[UL-15][terms]]; a user interface to style guides, I/O formats, data descriptions, architectural decisions and terms; a business rule to user interfaces, I/O formats, data descriptions, architectural decisions and terms; an I/O format to data descriptions, architectural decisions and terms; a data description to architectural decisions and terms; a style guide, a performance requirement and an architectural decision to terms; a term to bounded contexts; a bounded context to no other category.
 
@@ -30,6 +32,7 @@ Then the citation holds, as a record may cite its own category
 :SUPERSEDES: BR-70
 :CITES: UI-64 from 2; UI-64 from 3; UI-64 from 7
 :USES: UL-15; UL-50; UL-52; UL-73; UL-92; UL-94; UL-96; UL-97; UL-99; UL-105; UL-106
+:IDENTIFIER: BR-112
 :END:
 Rule: Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-96][supersedes]], a record of a [[UL-73][proposal]] has edges only to [[UL-52][standing records]] and records of its own proposal.
 
@@ -76,6 +79,7 @@ Then the system refuses the proposal, naming Ola's proposal, as [[UI-64]] gives
 :KIND: BR
 :SUPERSEDES: BR-80
 :USES: UL-15; UL-50; UL-52; UL-63; UL-68; UL-73; UL-96; UL-97; UL-99; UL-105; UL-106; UL-107; UL-110
+:IDENTIFIER: BR-113
 :END:
 Rule: An [[UL-105][edge]] of a [[UL-52][standing record]] to a [[UL-99][record]] the [[UL-73][proposal]] [[UL-96][supersedes]] with one [[UL-50][successor]] moves to that successor, naming the successor's [[UL-63][sections]] that carry what the record rests on, read against that successor. A successor drafted for a record whose edge names a record the proposal [[UL-97][retires]], or supersedes with two or more successors, with a successor of a [[UL-107][category]] the record's category does not point to, or with a successor none of whose sections carries what the record rests on, has that edge instead to each successor that carries it, naming the sections that carry it; where no successor carries it, the successor drafted has no such edge.
 
@@ -114,6 +118,7 @@ Then the edge of step 1 of `EX-5: Return a book` moves to `EX-13: Lending`, the 
 :KIND: BR
 :SUPERSEDES: BR-83
 :USES: UL-15; UL-99; UL-110
+:IDENTIFIER: BR-114
 :END:
 Rule: A candidate for a new [[UL-15][term]] is a word that no term of its bounded context is spelled as, whatever its case.
 
@@ -147,6 +152,7 @@ Then neither "offer" nor "Offer" is among them
 :SUPERSEDES: BR-86
 :CITES: UI-64 from 2; UI-64 from 3; UI-64 from 4; UI-64 from 5; UI-64 from 6; ADR-152 §Decision
 :USES: UL-15; UL-52; UL-63; UL-73; UL-92; UL-99; UL-105; UL-106
+:IDENTIFIER: BR-115
 :END:
 Rule: A [[UL-73][proposal]] is made, or revised, only while the text of each [[UL-99][record]] it [[UL-92][proposes]] [[UL-106][cites]] in double brackets, outside a block, each [[UL-15][term]] and each use case that record has a uses or calls [[UL-105][edge]] to, as [[ADR-152 §Decision]] gives: in the [[UL-63][section]] the edge goes from, or anywhere in its text where the edge goes from the whole record. A term counts as cited where the words of a call's double brackets in that section say it, and where a use case's field says it.
 
@@ -201,6 +207,7 @@ Then the system proposes it
 :SUPERSEDES: BR-87
 :CITES: UI-64 from 2; UI-64 from 3; UI-64 from 4; ADR-152 §Decision
 :USES: UL-15; UL-52; UL-73; UL-76; UL-92; UL-99; UL-105; UL-106
+:IDENTIFIER: BR-116
 :END:
 Rule: A [[UL-73][proposal]] is made, or revised, only while the text of each [[UL-99][record]] it [[UL-92][proposes]] [[UL-106][cites]] in double brackets, outside a block, only records that record has an [[UL-105][edge]] to, as [[ADR-152 §Decision]] gives.
 
@@ -240,6 +247,7 @@ Then the system proposes it
 :SUPERSEDES: BR-90
 :CITES: ADR-132 §Context
 :USES: UL-99; UL-100; UL-102; UL-107; UL-110
+:IDENTIFIER: BR-117
 :END:
 Rule: A [[UL-99][record's]] [[UL-102][title]] is short and tells a reader of its [[UL-107][category]] why and when to open it, since the [[UL-110][agent]] performs best with only what the work needs in its context, as [[ADR-132 §Context]] gives, and a person finds the one record they need from its title alone.
 
@@ -273,6 +281,7 @@ Then the title breaks the rule, as a reader of use cases cannot tell from it whi
 :KIND: BR
 :SUPERSEDES: BR-91
 :USES: UL-15; UL-51; UL-52; UL-68; UL-92; UL-93; UL-98; UL-99; UL-103
+:IDENTIFIER: BR-118
 :END:
 Rule: No sentence in a [[UL-51][withdrawn]] or [[UL-98][abandoned]] [[UL-99][record]], or in a plan, is [[UL-68][invalidated]] by a [[UL-103][record change]].
 
@@ -302,6 +311,7 @@ Then the plan's sentence is not invalidated by the record change
 :SUPERSEDES: BR-92
 :CITES: UI-64 from 2; UI-64 from 3; UI-64 from 5; ADR-134 §Decision; ADR-159 §Decision
 :USES: UL-15; UL-50; UL-51; UL-52; UL-73; UL-92; UL-93; UL-94; UL-96; UL-99; UL-105; UL-106
+:IDENTIFIER: BR-119
 :END:
 Rule: Leaving out the [[UL-105][edges]] of each [[UL-99][record]] the [[UL-73][proposal]] [[UL-96][supersedes]], a proposal is [[UL-94][accepted]] only while it holds a move of each edge of a [[UL-52][standing record]] to a record it supersedes: each edge by which the record [[UL-106][cites]], uses, calls or imports it, and each edge from a [[UL-15][term]] to it as the term's bounded context, each moved as [[ADR-134 §Decision]] gives. A supersede edge, a proposal's edges, as [[ADR-159 §Decision]] gives them, and the edges of a [[UL-51][withdrawn]] record or of a record of an open proposal are never moved.
 
@@ -358,6 +368,7 @@ Then the successor's supersede edge still names "Renew a loan"
 :SUPERSEDES: BR-97
 :CITES: BR-110; DD-43 §v3, §v5, §v6, §v8
 :USES: UL-15; UL-73; UL-76; UL-79; UL-97; UL-99; UL-101; UL-104; UL-105
+:IDENTIFIER: BR-120
 :END:
 Rule: recs-db refuses a proposal file or a revision file, and sends nothing, where the file shows that its [[UL-73][proposal]] would break an [[UL-104][invariant]] of [[DD-43 §v3, §v5, §v6, §v8]]: two [[UL-99][records]] headed by one [[UL-76][handle]]; a handle in an [[UL-105][edge]] or in a text that heads no record of the file; a move of an edge to a name that heads no record of the file; or a [[UL-79][source record]] that names neither a record of the file by its handle nor a record the file [[UL-97][retires]] by its [[UL-101][identifier]]; pointing at the line, as [[BR-110]] gives.
 
@@ -389,6 +400,7 @@ Then recs-db refuses the whole file and sends nothing, pointing at proposals/ren
 :SUPERSEDES: BR-99
 :CITES: UI-68 from 5; IO-106; IO-108; IO-109; IO-119
 :USES: UL-15; UL-73; UL-76; UL-79; UL-99; UL-101; UL-105
+:IDENTIFIER: BR-121
 :END:
 Rule: Where the service makes a [[UL-73][proposal]] from a proposal file, recs-db writes into the file the proposal keyword, with the proposal's [[UL-101][identifier]], under the [[UL-79][source record]], and into the [[UL-105][edges]] of each [[UL-99][record]] an IDENTIFIER, the identifier the service drew for its [[UL-76][handle]], as [[IO-108]] answers them and [[IO-119]] and [[IO-106]] give them; where the service revises a proposal from a revision file, recs-db writes an IDENTIFIER into the edges of each record the file adds, as [[IO-109]] gives. It changes nothing else in the file; on any other answer, a dry run or a refusal among them, it changes nothing in the file.
 
@@ -424,6 +436,7 @@ Then TRF-7 is revised, proposals/quote-2.org is as it was, and recs-db says so, 
 :SUPERSEDES: BR-100
 :CITES: BR-110; IO-108; IO-119
 :USES: UL-73; UL-76; UL-96; UL-97; UL-99; UL-101
+:IDENTIFIER: BR-122
 :END:
 Rule: Where the service refuses a [[UL-73][proposal]] with a finding that names a [[UL-76][handle]] of it, or the [[UL-101][identifier]] of a [[UL-99][record]] it [[UL-97][retires]], as [[IO-108]] gives, recs-db points at the line of that record's heading in the proposal file, as [[IO-119]] gives the file, the line given as [[BR-110]] gives it.
 
@@ -445,6 +458,7 @@ Then recs-db points at proposals/broker.org:7
 :SUPERSEDES: BR-101
 :CITES: IO-121
 :USES: UL-73
+:IDENTIFIER: BR-123
 :END:
 Rule: recs-db writes a review file whole, as [[IO-121]] gives it, at the path it is asked to write it to.
 
@@ -458,6 +472,7 @@ Then recs-db writes proposals/review-7.org whole: TRF-7's name and status, the t
 :KIND: BR
 :SUPERSEDES: BR-104
 :USES: UL-6; UL-50; UL-110
+:IDENTIFIER: BR-124
 :END:
 Rule: Once the [[UL-110][agent]] asks the [[UL-6][record keeper]] a question, it acts on nothing the question leaves to the record keeper before they answer, and goes on with work the question leaves nothing of to them.
 
@@ -486,6 +501,7 @@ Then the draft breaks the rule; step 3 waits for Ola's answer
 :SUPERSEDES: BR-105
 :CITES: ADR-155 §Consequences
 :USES: UL-99
+:IDENTIFIER: BR-125
 :END:
 Rule: In a use case's text, a step that calls a subfunction goes on as it is written only where the subfunction succeeds; where the subfunction fails, the use case that calls it fails with it, unless an extension of that step says what the use case does instead. The condition of such an extension names the failure, and its steps say only what the use case that calls the subfunction does: no use case repeats the steps with which a subfunction it calls handles its own extensions, since a [[UL-99][record]] cites another record rather than restate it, as [[ADR-155 §Consequences]] gives.
 
@@ -513,6 +529,7 @@ Then the extension breaks the rule, as its steps repeat those of extension 2a of
 :SUPERSEDES: BR-109
 :CITES: IO-100; IO-105; IO-106; IO-107; IO-111; IO-114; IO-115; IO-117; IO-118
 :USES: UL-63; UL-73; UL-99; UL-104; UL-105; UL-106; UL-107
+:IDENTIFIER: BR-126
 :END:
 Rule: recs-db reads no line of a block, as [[IO-107]] gives it, as a heading, an [[UL-105][edge]] or a [[UL-63][section]] of the [[UL-99][record]], whatever the line begins with, but where the form of the record's [[UL-107][category]] reads inside a block, as [[IO-111]] reads a data description's [[UL-104][invariants]]; [[IO-114]], [[IO-115]], [[IO-118]], [[IO-100]], [[IO-105]], [[IO-117]] and [[IO-106]] give each heading, edge and section it reads.
 
