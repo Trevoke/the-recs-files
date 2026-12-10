@@ -1,5 +1,6 @@
 #+TITLE: Each standing style guide record is brought into the form IO-104 gives: its first sentence says where its rule applies, each sample not recommended ends in a clause that says what makes it wrong, and its title names what the rule governs
 #+SOURCE_RECORD: ?sg-4
+#+PROPOSAL: TRF-158
 
 * ?sg-4 Question card
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: SG-4
 :CITES: ?sg-5
 :USES: UL-6; UL-74; UL-89; UL-90; UL-99
+:IDENTIFIER: SG-12
 :END:
 In a reply the [[UL-74][agent]] gives the [[UL-6][record keeper]], present the example the record keeper decides from as one [[UL-89][question card]], which plays out one named case of the rule, in this order:
 - its name: a phrase that starts "The one where" and says what sets its case apart, in words understood without the rest of the card, and never its outcome;
@@ -73,6 +75,7 @@ Not recommended:
 :KIND: SG
 :SUPERSEDES: SG-5
 :USES: UL-6; UL-74; UL-90; UL-99; UL-102
+:IDENTIFIER: SG-13
 :END:
 In a reply the [[UL-74][agent]] gives the [[UL-6][record keeper]], mark a rule the agent gives in its own words where no [[UL-99][record]] holds it, and a [[UL-102][title]] or a word not yet agreed, by the [[UL-90][candidate mark]], "(candidate)", after it.
 
@@ -93,6 +96,7 @@ Not recommended:
 :SUPERSEDES: SG-6
 :CITES: SG-7; SG-8; ?sg-9
 :USES: UL-6; UL-63; UL-65; UL-73; UL-91; UL-92; UL-99; UL-101; UL-102; UL-106
+:IDENTIFIER: SG-14
 :END:
 In a reply to the [[UL-6][record keeper]], cite a [[UL-99][record]] and each of its [[UL-63][sections]] the first time the reply [[UL-65][refers]] to them, and never refer to them again by the [[UL-101][identifier]] alone:
 - the first time the reply refers to a record, other than in the words the record keeper used for it, give its [[UL-106][citation]], written as [[?sg-9]] gives;
@@ -133,6 +137,7 @@ Not recommended:
 :KIND: SG
 :SUPERSEDES: SG-9
 :USES: UL-6; UL-15; UL-63; UL-66; UL-74; UL-99; UL-101; UL-102; UL-106
+:IDENTIFIER: SG-15
 :END:
 Wherever the [[UL-74][agent]] [[UL-106][cites]] a [[UL-99][record]] to the [[UL-6][record keeper]], to put its message in context and make it provable, write the citation as the [[UL-99][record's]] [[UL-66][record name]], as the record carries it, with every [[UL-63][section]] of it that a sentence means written after the [[UL-101][identifier]], together, each written out, in the record's order. Set each citation, and each [[UL-102][title]] a record is referred to by, in backticks, and write each citation on one line, with no line break inside it. Give a [[UL-15][term]] with its bounded context after its citation, in parentheses.
 
