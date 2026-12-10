@@ -249,6 +249,30 @@ Given the object sent to the service for the proposal Define a quote holds the r
 When the service reads it
 Then the service refuses the whole object and writes nothing, naming the invariant ?expiry breaks
 
+* ?br-96 recs-db reads no line of a block as a heading, an edge or a section
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-96
+:CITES: IO-86; IO-90; ?io-91; IO-94; IO-95; IO-98; IO-99; ?io-text
+:USES: UL-49; UL-63; UL-73; UL-99; UL-104; UL-105; UL-106
+:END:
+Rule: recs-db reads no line of a block, as [[IO-86]] gives it, as a heading, an [[UL-105][edge]] or a [[UL-63][section]] of the [[UL-99][record]], whatever the line begins with, but where the form of the record's [[UL-49][category]] reads inside a block, as [[IO-90]] reads a data description's [[UL-104][invariants]]; [[IO-94]], [[IO-95]], [[IO-99]], [[?io-text]], [[IO-98]] and [[?io-91]] give each heading, edge and section it reads.
+
+1. The one where a line in a block reads like a step
+Given the text of the use case drafted as ?renew, in Ola's [[UL-73][proposal]] file, holds a block with the line "2. not a step" in it
+When Ola sends the proposal
+Then recs-db reads no step 2 from that line
+
+2. The one where a line in a block reads like an edge
+Given the text of the UI record drafted as ?review-screen holds a block with a line that names EX-12 in double brackets
+When Ola sends the proposal
+Then recs-db reads no edge to EX-12 from that line, and ?review-screen [[UL-106][cites]] EX-12 only where its text outside a block does
+
+3. The one where a data description's block holds its invariants
+Given the block of the data description drafted as ?retirement defines the invariant v1, "The reason is not empty."
+When Ola sends the proposal
+Then recs-db reads v1 as a section of ?retirement
+
 * ?uc-133 Draft a record in its category's form
 :PROPERTIES:
 :KIND: UC
@@ -294,11 +318,6 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 :END:
 
 * Move BR-95 recs-db sends a file's records as the file holds them
-:PROPERTIES:
-:CITES: IO-91 to ?io-91
-:END:
-
-* Move BR-96 recs-db reads no line of a block as a heading, an edge or a section
 :PROPERTIES:
 :CITES: IO-91 to ?io-91
 :END:

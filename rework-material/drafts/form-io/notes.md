@@ -1,8 +1,8 @@
 # Notes: The text of an I/O record
 
 One proposal, `proposal.org`, source record `?io-text`: one new I/O record
-(`?io-text The text of an I/O record`), three successors (`?io-91` of IO-91,
-`?br-93` of BR-93, `?uc-133` of UC-133), and 16 moved edges of 14 records.
+(`?io-text The text of an I/O record`), four successors (`?io-91` of IO-91,
+`?br-93` of BR-93, `?br-96` of BR-96, `?uc-133` of UC-133), and 15 moved edges of 13 records.
 Nothing is retired. No term is new.
 
 The direction: `rework-material/analysis/form-records-plan.md` §0 and §1, and
@@ -73,6 +73,11 @@ What it carries, and what settles it:
 - `?br-93 A file or object not wholly in its form is refused whole`
   (successor of BR-93): the list of I/O records recs-db holds a file to adds
   `?io-text` and names `?io-91` for IO-91. Its examples are as they were.
+- `?br-96 recs-db reads no line of a block as a heading, an edge or a section`
+  (successor of BR-96; record keeper, "On the I/O form draft"): its list
+  reads "[[IO-94]], [[IO-95]], [[IO-99]], [[?io-text]], [[IO-98]] and
+  [[?io-91]] give each heading, edge and section it reads". BR-96 has no
+  citers. Its examples are as they were.
 - `?uc-133 Draft a record in its category's form` (successor of UC-133): §1
   adds `?io-text` to the forms ("[[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]] or
   [[?io-text]]"); §var 2' adds "an I/O record". Nothing else.
@@ -82,10 +87,10 @@ What it carries, and what settles it:
 Completeness by script (`check-moves.py`, run from the repository root with the proposal file as its argument, against
 `./recs-db --json cited-by` of each superseded record, leaving out edges from
 records the proposal itself supersedes, which the successors write):
-needed 16, held 16, missing 0, extra 0.
+needed 15, held 15, missing 0, extra 0.
 
-- IO-91 (9): BR-94, BR-95, BR-96, BR-98, BR-99, IO-88, IO-89, IO-93, IO-97;
-  BR-93's edge is written in `?br-93`.
+- IO-91 (8): BR-94, BR-95, BR-98, BR-99, IO-88, IO-89, IO-93, IO-97;
+  BR-93's and BR-96's edges are written in `?br-93` and `?br-96`.
 - BR-93 (3): BR-97, BR-98, BR-100.
 - UC-133 (4): UC-119 from 4, UC-134 from 2, UC-137 from 3 and from 3a1.
 
@@ -170,3 +175,5 @@ IO-91's "citation" carry none), and plain verbs with no RFC 2119 capitals.
   IO-93, IO-94, IO-95, IO-98, IO-99 (where a business rule refuses the form),
   IO-85's none (no rule refuses it), and items 1, 7, 9, 10 above.
 - IO-89 "gives,;" and IO-97's source sentence stay logged in rework.org.
+
+Record keeper, "On the I/O form draft" (rework.org): questions 1 to 13 agreed as drafted; BR-96 takes a successor in this proposal, which settles the first item under "Found, not fixed".
