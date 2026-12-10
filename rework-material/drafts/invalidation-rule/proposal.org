@@ -1,10 +1,12 @@
 #+TITLE: A sentence is invalidated only by a record change that applies where it does, and Find what a proposal changes cites the rule where it vets the related records and finds the invalidated sentences
 #+SOURCE_RECORD: ?br-applies
+#+PROPOSAL: TRF-146
 
 * ?br-applies A sentence is invalidated only by a record change that applies where it does
 :PROPERTIES:
 :KIND: BR
 :USES: UL-15; UL-68; UL-73; UL-74; UL-99; UL-102; UL-103; UL-105
+:IDENTIFIER: BR-102
 :END:
 Rule: A sentence is [[UL-68][invalidated]] by a [[UL-103][record change]] only where a sentence of the change applies where it applies and says otherwise of it, and a [[UL-99][record]] bears on a [[UL-73][proposal]] only where a sentence of it applies where a sentence of the proposal applies. A sentence applies where its record says it applies, in its first sentence or its [[UL-102][title]]; where the record says neither, it applies where each record with an [[UL-105][edge]] to it applies, up to each use case step or extension that reaches it. Neither a [[UL-15][term]] two sentences use, nor a step or a record that reaches both, puts one where the other applies, since one step can reach a record for a reply and another for a file.
 
@@ -42,6 +44,7 @@ Then it does not keep `EX-44: Date`, as `EX-44: Date` applies where `EX-45: The 
 :CALLS: UC-118 from 8c1
 :CITES: ?br-applies from 3; BR-91 from 5; ?br-applies from 5; BR-80 from 7; BR-80 from 8
 :USES: UL-73 from 1; UL-74 from 1; UL-96 from 1; UL-97 from 1; UL-99 from 1; UL-105 from 1; UL-52 from 2; UL-73 from 2; UL-74 from 2; UL-73 from 3; UL-74 from 3; UL-99 from 3; UL-74 from 4; UL-99 from 4; UL-105 from 4; UL-68 from 5; UL-73 from 5; UL-74 from 5; UL-99 from 5; UL-68 from 5a; UL-73 from 5a; UL-68 from 6; UL-74 from 6; UL-50 from 7; UL-68 from 7; UL-73 from 7; UL-74 from 7; UL-96 from 7; UL-97 from 7; UL-99 from 7; UL-105 from 7; UL-50 from 8; UL-52 from 8; UL-63 from 8; UL-73 from 8; UL-74 from 8; UL-96 from 8; UL-99 from 8; UL-105 from 8; UL-73 from 8a; UL-96 from 8a; UL-99 from 8a; UL-105 from 8a; UL-63 from 8a1; UL-74 from 8a1; UL-99 from 8a1; UL-50 from 8a2; UL-74 from 8a2; UL-99 from 8a2; UL-105 from 8a2; UL-49 from 8b; UL-50 from 8b; UL-63 from 8b; UL-99 from 8b; UL-50 from 8b1; UL-74 from 8b1; UL-99 from 8b1; UL-50 from 8c; UL-63 from 8c; UL-74 from 8c; UL-99 from 8c; UL-6 from 8c1; UL-50 from 8c1; UL-63 from 8c1; UL-73 from 8c1; UL-74 from 8c1; UL-96 from 8c1; UL-99 from 8c1; UL-106 from 8c1; UL-6
+:IDENTIFIER: UC-129
 :END:
 ** Primary actor
 Record keeper
