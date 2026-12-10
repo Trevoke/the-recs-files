@@ -1,0 +1,108 @@
+#+TITLE: A sentence is invalidated only by a record change that applies where it does, and Find what a proposal changes cites the rule where it vets the related records and finds the invalidated sentences
+#+SOURCE_RECORD: ?br-applies
+
+* ?br-applies A sentence is invalidated only by a record change that applies where it does
+:PROPERTIES:
+:KIND: BR
+:USES: UL-15; UL-68; UL-73; UL-74; UL-99; UL-102; UL-103; UL-105
+:END:
+Rule: A sentence is [[UL-68][invalidated]] by a [[UL-103][record change]] only where a sentence of the change applies where it applies and says otherwise of it, and a [[UL-99][record]] bears on a [[UL-73][proposal]] only where a sentence of it applies where a sentence of the proposal applies. A sentence applies where its record says it applies, in its first sentence or its [[UL-102][title]]; where the record says neither, it applies where each record with an [[UL-105][edge]] to it applies, up to each use case step or extension that reaches it. Neither a [[UL-15][term]] two sentences use, nor a step or a record that reaches both, puts one where the other applies, since one step can reach a record for a reply and another for a file.
+
+1. The one where three records speak of a citation in three places
+Given `EX-31: Citation` opens "Wherever the agent cites a record to the record keeper" and sets each citation in backticks
+  And `EX-32: An edge is written in a record's text in double brackets` and `EX-33: A comment in code is a citation and nothing else` each use the term `EX-20: Citation`, and nothing else ties them to `EX-31: Citation`
+  And Ola's proposal supersedes `EX-31: Citation` with `EX-35: Citation`, which opens as it does and sets each citation in bold
+When the [[UL-74][agent]] finds what Ola's proposal changes
+Then it keeps neither `EX-32: An edge is written in a record's text in double brackets` nor `EX-33: A comment in code is a citation and nothing else`, and finds no sentence of either invalidated, as each applies where its title says, in a record's text and in code, and `EX-35: Citation` in a reply to the record keeper
+
+2. The one where two records apply in a reply and one says otherwise
+Given `EX-31: Citation` opens "Wherever the agent cites a record to the record keeper" and sets each title a record is referred to by in backticks
+  And Ola's proposal adds `EX-38: Title in a reply`, which opens "In a reply to the record keeper, set each title a record is referred to by in bold"
+When the agent finds what Ola's proposal changes
+Then it keeps `EX-31: Citation`, and finds its sentence that sets each title in backticks invalidated, as both records apply in a reply to the record keeper
+
+3. The one where one step reaches records for two places
+Given step 3 of `EX-40: Review a proposal` shows the proposal as `EX-41: The reply that shows a proposal` and `EX-42: A review file holds each record's text` give
+  And `EX-41: The reply that shows a proposal` cites `EX-31: Citation`, and `EX-42: A review file holds each record's text` cites `EX-32: An edge is written in a record's text in double brackets`
+  And Ola's proposal supersedes `EX-32: An edge is written in a record's text in double brackets` with `EX-43: An edge is written in a record's text with its record name`
+When the agent finds what Ola's proposal changes
+Then it finds no sentence of `EX-31: Citation` invalidated, as `EX-31: Citation` applies in a reply to the record keeper and `EX-43: An edge is written in a record's text with its record name` in a record's text, though step 3 of `EX-40: Review a proposal` reaches both
+
+4. The one where a record that does not say where it applies is cited by one screen
+Given `EX-44: Date` sets a date as day, month, year, and says nothing of where it applies
+  And only `EX-45: The renewal screen` cites it
+  And Ola's proposal adds `EX-46: Date in a loan file`, which opens "In a loan file, write a date as 2026-03-03"
+When the agent finds what Ola's proposal changes
+Then it does not keep `EX-44: Date`, as `EX-44: Date` applies where `EX-45: The renewal screen` does, on the renewal screen, and `EX-46: Date in a loan file` in a loan file
+
+* ?uc-105 Find what a proposal changes
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-105
+:CALLS: UC-118 from 8c1
+:CITES: ?br-applies from 3; BR-91 from 5; ?br-applies from 5; BR-80 from 7; BR-80 from 8
+:USES: UL-73 from 1; UL-74 from 1; UL-96 from 1; UL-97 from 1; UL-99 from 1; UL-105 from 1; UL-52 from 2; UL-73 from 2; UL-74 from 2; UL-73 from 3; UL-74 from 3; UL-99 from 3; UL-74 from 4; UL-99 from 4; UL-105 from 4; UL-68 from 5; UL-73 from 5; UL-74 from 5; UL-99 from 5; UL-68 from 5a; UL-73 from 5a; UL-68 from 6; UL-74 from 6; UL-50 from 7; UL-68 from 7; UL-73 from 7; UL-74 from 7; UL-96 from 7; UL-97 from 7; UL-99 from 7; UL-105 from 7; UL-50 from 8; UL-52 from 8; UL-63 from 8; UL-73 from 8; UL-74 from 8; UL-96 from 8; UL-99 from 8; UL-105 from 8; UL-73 from 8a; UL-96 from 8a; UL-99 from 8a; UL-105 from 8a; UL-63 from 8a1; UL-74 from 8a1; UL-99 from 8a1; UL-50 from 8a2; UL-74 from 8a2; UL-99 from 8a2; UL-105 from 8a2; UL-49 from 8b; UL-50 from 8b; UL-63 from 8b; UL-99 from 8b; UL-50 from 8b1; UL-74 from 8b1; UL-99 from 8b1; UL-50 from 8c; UL-63 from 8c; UL-74 from 8c; UL-99 from 8c; UL-6 from 8c1; UL-50 from 8c1; UL-63 from 8c1; UL-73 from 8c1; UL-74 from 8c1; UL-96 from 8c1; UL-99 from 8c1; UL-106 from 8c1; UL-6
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-96][supersedes]], the system gives the [[UL-74][agent]] each record that has an edge to a record the [[UL-73][proposal]] supersedes or [[UL-97][retires]], and each record that has an edge to those.
+2. The system gives the [[UL-74][agent]] a list of [[UL-52][standing records]] found to be related to the [[UL-73][proposal]].
+3. The [[UL-74][agent]] vets that list, keeping each [[UL-99][record]] that bears on the [[UL-73][proposal]].
+4. The [[UL-74][agent]] examines each [[UL-99][record]] given and kept, and follows the [[UL-105][edges]] on past a record that needs no change of its own.
+5. The [[UL-74][agent]] finds each sentence in the [[UL-99][records]] examined that the [[UL-73][proposal]] [[UL-68][invalidates]].
+6. The [[UL-74][agent]] drafts the wording that replaces each [[UL-68][invalidated sentence]].
+7. Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-96][supersedes]], and each record the [[UL-73][proposal]] [[UL-97][retires]], the [[UL-74][agent]] drafts a [[UL-50][successor]] for each record that holds an [[UL-68][invalidated sentence]], and for each record that has an edge to a record the proposal retires, without that edge.
+8. For each [[UL-105][edge]] of a [[UL-52][standing record]] to a [[UL-99][record]] the [[UL-73][proposal]] [[UL-96][supersedes]], the [[UL-74][agent]] gives the [[UL-50][successor]] and the [[UL-63][sections]] of it that the edge moves to: those that carry what the record rests on.
+
+** Extensions
+5a. The [[UL-73][proposal]] [[UL-68][invalidates]] no sentence: continue at 7.
+8a. Two or more [[UL-99][records]] of the [[UL-73][proposal]] [[UL-96][supersede]] the record the [[UL-105][edge]] names:
+    8a1. The [[UL-74][agent]] says which of them, and which of their [[UL-63][sections]], carry what the [[UL-99][record]] rests on: none, one or several.
+    8a2. The [[UL-74][agent]] drafts a [[UL-50][successor]] for the [[UL-99][record]], with an [[UL-105][edge]] to each of them that carries it; back to 8.
+8b. The [[UL-50][successor]] is of a [[UL-49][category]] the [[UL-99][record's]] category does not point to, or none of its [[UL-63][sections]] carries what the record rests on:
+    8b1. The [[UL-74][agent]] drafts a [[UL-50][successor]] for the [[UL-99][record]]; back to 8.
+8c. The [[UL-74][agent]] cannot tell which [[UL-50][successor]], or which of its [[UL-63][sections]], carries what a [[UL-99][record]] rests on:
+    8c1. The [[UL-74][agent]] [[UC-118][asks the record keeper]] which [[UL-50][successor]] and [[UL-63][sections]] carry it, or whether none does, with the [[UL-99][record's]] [[UL-106][citation]] of the record the [[UL-73][proposal]] [[UL-96][supersedes]]; back to 8.
+
+** Business rules
+- 3: [[?br-applies]]
+- 5: [[BR-91]]; [[?br-applies]]
+- 7, 8: [[BR-80]]
+
+* Move UC-94 Validate a proposal against the standing records
+:PROPERTIES:
+:CALLS: UC-105 from 2 to ?uc-105
+:END:
+
+* Move UC-96 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-105 from 4 to ?uc-105
+:END:
+
+* Move UC-119 Create a proposal
+:PROPERTIES:
+:CALLS: UC-105 from 5 to ?uc-105
+:END:
+
+* Move UC-120 Retire an accepted record
+:PROPERTIES:
+:CALLS: UC-105 from 4 to ?uc-105
+:END:
+
+* Move UC-126 Review a proposal
+:PROPERTIES:
+:CALLS: UC-105 from 3a1 to ?uc-105
+:END:
+
+* Move UC-128 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-105 from 3 to ?uc-105
+:END:
