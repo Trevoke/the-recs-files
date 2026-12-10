@@ -4,7 +4,7 @@
 * ?io-ul The text of a ubiquitous language record
 :PROPERTIES:
 :KIND: IO
-:CITES: IO-86; IO-91; IO-98
+:CITES: IO-86; IO-98; IO-101
 :USES: UL-15; UL-63; UL-99; UL-105; UL-106
 :END:
 A ubiquitous language [[UL-99][record's]] text is the definition of its [[UL-15][term]], one sentence that says what the thing the term names is and reads in place of the term, and it may carry a second sentence.
@@ -19,7 +19,7 @@ A ubiquitous language record has no fields and no [[UL-63][sections]].
 
 The writer:
 - titles the record with the term, as its bounded context spells it;
-- names the term's bounded context nowhere in the text, as the record's BELONGS_TO edge, which [[IO-91]] gives, holds it;
+- names the term's bounded context nowhere in the text, as the record's BELONGS_TO edge, which [[IO-101]] gives, holds it;
 - writes in the definition what the thing the term names is: first what it is in general, then what sets it apart from the other things of that sort;
 - writes a definition that reads in place of the term in a sentence that uses it: a noun phrase for a noun, a participle phrase for an adjective;
 - defines the thing by what it is, never by a list of what it holds or of what it may be;
@@ -49,12 +49,12 @@ Example, refused:
 
 The text of a record titled Overdue, not in this form: its definition is a list of what an overdue loan may be, and a noun phrase that does not read in place of the adjective ("an overdue book" would read "a book a loan that is late, lost or damaged"); its second sentence says how the thing is shown and what is done with it.
 
-* ?uc-133 Draft a record in its category's form
+* ?uc-140 Draft a record in its category's form
 :PROPERTIES:
 :KIND: UC
-:SUPERSEDES: UC-133
+:SUPERSEDES: UC-140
 :CALLS: UC-131 from 2a1; UC-131 from 2c1
-:CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; IO-99 from 1; ?io-ul from 1; BR-103 from 2; BR-105 from 2; IO-90 from 2b; BR-82 from 2c
+:CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; IO-99 from 1; IO-100 from 1; ?io-ul from 1; BR-103 from 2; BR-105 from 2; IO-90 from 2b; BR-82 from 2c
 :USES: UL-49 from 1; UL-74 from 1; UL-99 from 1; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a1; UL-73 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-99 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-74 from 2c1; UL-99 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6
 :END:
 ** Primary actor
@@ -67,7 +67,7 @@ The recs files
 Subfunction
 
 ** Main success scenario
-1. The system gives the [[UL-74][agent]] the template and the examples for the [[UL-99][record's]] [[UL-49][category]], whose form [[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]] or [[?io-ul]] gives.
+1. The system gives the [[UL-74][agent]] the template and the examples for the [[UL-99][record's]] [[UL-49][category]], whose form [[IO-99]], [[IO-94]], [[IO-95]], [[IO-90]], [[IO-100]] or [[?io-ul]] gives.
 2. The [[UL-74][agent]] drafts the [[UL-99][record]] in its [[UL-49][category's]] form from them.
 
 ** Extensions
@@ -81,7 +81,7 @@ Subfunction
 
 ** Technology and data variations
 var 2. The [[UL-6][record keeper]] drafts the [[UL-99][record]] by hand, from the same template and examples.
-var 2'. The [[UL-99][record]] is a use case, a business rule, a data description with its Lean, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.
+var 2'. The [[UL-99][record]] is a use case, a business rule, a data description with its Lean, an I/O record, a UI record, a style guide record, a ubiquitous language record or an architectural decision, each drafted in its own form.
 var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it on their side, the [[UL-74][agent]] helping.
 
 ** Business rules
@@ -90,15 +90,15 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 
 * Move UC-119 Create a proposal
 :PROPERTIES:
-:CALLS: UC-133 from 4 to ?uc-133
+:CALLS: UC-140 from 4 to ?uc-140
 :END:
 
 * Move UC-134 Revise a proposal
 :PROPERTIES:
-:CALLS: UC-133 from 2 to ?uc-133
+:CALLS: UC-140 from 2 to ?uc-140
 :END:
 
 * Move UC-137 Supersede an accepted record
 :PROPERTIES:
-:CALLS: UC-133 from 3 to ?uc-133; UC-133 from 3a1 to ?uc-133
+:CALLS: UC-140 from 3 to ?uc-140; UC-140 from 3a1 to ?uc-140
 :END:

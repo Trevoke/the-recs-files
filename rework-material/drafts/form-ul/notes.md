@@ -2,19 +2,35 @@
 
 One proposal, `proposal.org`, source record `?io-ul`: one new I/O record
 (`?io-ul The text of a ubiquitous language record`), one successor
-(`?uc-133`, of `UC-133: Draft a record in its category's form`), and 4 moved
+(`?uc-140`, of `UC-140: Draft a record in its category's form`), and 4 moved
 edges of 3 records. Nothing is retired. No term is new.
 
-Drafted against the standing `UC-133`. The I/O form draft, written at the
-same time, also supersedes `UC-133`; once it is accepted, `?uc-133` is
-rebased on its successor (§1 then lists that draft's form record too, and the
-moves name the new identifier).
+Rebased after TRF-151 (the I/O form) was accepted: `?uc-140` supersedes
+`UC-140` (the successor of UC-133), `?io-ul` cites `IO-101: A record in a
+file` (the successor of IO-91) and was read against `IO-100: The text of an
+I/O record`. The bounded context form draft also supersedes `UC-140` and is
+accepted first; `?uc-140` is rebased once more then.
+
+Rebase changes, 2026-12-10:
+- `?io-ul` CITES `IO-86; IO-91; IO-98` → `IO-86; IO-98; IO-101`; its writer
+  line "which [[IO-91]] gives" → "which [[IO-101]] gives".
+- `?io-ul` against `IO-100`: decision sentence on one line, then the
+  "Format: ABNF (RFC 5234), for …" line, the grammar indented four spaces in
+  a paragraph of its own, prose, "The writer:" list, then the examples last,
+  each "Example…:", a blank line, a block, a blank line and one reading
+  paragraph, the refused one "Example, refused:". It has no entries, so no
+  list-word and no sections. Nothing IO-100 refuses was found; no other line
+  changed.
+- `?uc-133` → `?uc-140`, SUPERSEDES `UC-140`, regenerated from
+  `./recs-db --json show UC-140`: §1 and its CITES edge `IO-100 from 1`, and
+  var 2' ("an I/O record"), now as UC-140 has them; `?io-ul` added to §1.
+- Moves from `cited-by UC-140`.
 
 Opened with `./recs-db show` before use: IO-94, IO-95, IO-99, IO-90 (the four
 standing form records), IO-85 (the decision sentence and "Format:"), IO-86,
-IO-91, IO-92, IO-98, UC-133, BR-66, BR-62, BR-75, BR-86, BR-90, ADR-115,
+IO-91, IO-92, IO-98, UC-133 (after TRF-151: IO-100, IO-101, UC-140), BR-66, BR-62, BR-75, BR-86, BR-90, ADR-115,
 DD-38, DD-44, UL-6, UL-15, UL-49, UL-50, UL-63, UL-65, UL-74, UL-76, UL-91,
-UL-93, UL-99, UL-102, UL-104, UL-105, UL-106. `./recs-db cited-by UC-133`,
+UL-93, UL-99, UL-102, UL-104, UL-105, UL-106. `./recs-db cited-by UC-133` and `UC-140`,
 `lineage UC-133`, `check citations` (every standing record cites only
 standing records), `proposals` (none open).
 
@@ -35,9 +51,9 @@ status-terms rulings, (16), (8), (9)) and "Ruled (record keeper,
 | No attachment | 2026-12-10 (1) |
 | Cites only I/O records and uses only terms | `BR-66`; plan 0.4 (`BR-62`, `BR-75`, `BR-82`, `BR-86`, `BR-89`, `BR-90` neither cited nor restated) |
 | Grammar: one sentence, and at most one more | ruling (20) |
-| No fields and no sections (so no refused-words field, no example field) | `IO-91` ("a record of any other category has no fields and no sections"); ruling (19) |
+| No fields and no sections (so no refused-words field, no example field) | `IO-101` ("a record of any other category has no fields and no sections"); ruling (19) |
 | Titled with the term, as its bounded context spells it | titles ruling, option (b) (plan 3.1, 3.4) |
-| The bounded context named nowhere in the text; the BELONGS_TO edge holds it | rework.org 2026-12-02; `IO-91` |
+| The bounded context named nowhere in the text; the BELONGS_TO edge holds it | rework.org 2026-12-02; `IO-101` |
 | What the thing is in general, then what sets it apart | **open**: plan 3.3 q3; followed by every TRF-142 successor; written in as the plan recommends (question 2 below) |
 | Reads in place of the term; a participle phrase for an adjective | ruling (17); "Status terms (option (a))"; TRF-138 |
 | No definition by a list | ruling (18); TRF-142 |
@@ -54,30 +70,30 @@ The words "genus" and "difference" are no term and were not agreed, and
 general, then what sets it apart from the other things of that sort" in
 plain words instead.
 
-## The successor of `UC-133`
+## The successor of `UC-140`
 
-Only §1 changes: it names `?io-ul` beside the four standing forms, and takes
+Only §1 changes: it names `?io-ul` beside the five standing forms, and takes
 the CITES edge `?io-ul from 1`. `var 2'` already names "a ubiquitous
 language record", so it is unchanged. Checked by script against
-`./recs-db --json show UC-133`: old 40 edges, new 41, dropped none, added
+`./recs-db --json show UC-140`: old 41 edges, new 42, dropped none, added
 `CITES ?io-ul from 1`.
 
 Before:
-> 1. The system gives the agent the template and the examples for the record's category, whose form IO-99, IO-94, IO-95 or IO-90 gives.
+> 1. The system gives the agent the template and the examples for the record's category, whose form IO-99, IO-94, IO-95, IO-90 or IO-100 gives.
 
 After:
-> 1. The system gives the agent the template and the examples for the record's category, whose form IO-99, IO-94, IO-95, IO-90 or ?io-ul gives.
+> 1. The system gives the agent the template and the examples for the record's category, whose form IO-99, IO-94, IO-95, IO-90, IO-100 or ?io-ul gives.
 
 ## Moves
 
-From `./recs-db --json cited-by UC-133`, every edge of a standing record:
+From `./recs-db --json cited-by UC-140`, every edge of a standing record:
 `UC-119 §4`, `UC-134 §2`, `UC-137 §3, §3a1`, all CALLS. Completeness, by
 the script below: needed 4, held 4, missing 0, extra 0.
 
 ```python
 # run from recs_db/: python3 -I moves.py ../rework-material/drafts/form-ul/proposal.org
 import json, subprocess, sys, re
-SUP = {"UC-133": "?uc-133"}
+SUP = {"UC-140": "?uc-140"}
 def run(*a):
     return subprocess.run(["./recs-db", "--json", *a], capture_output=True, text=True, check=True).stdout
 needed = set()
@@ -148,12 +164,13 @@ The change would be applied; nothing was written.
 7. **The form record's own title**, "The text of a ubiquitous language
    record" (candidate), after the plan's candidate for the I/O form ("The
    text of an I/O record") and `DD-44`'s words for the category. The words
-   after "Format:" ("ABNF (RFC 5234), for …") follow the plan's
-   recommendation for the I/O form (1.3 q1); they follow whatever the I/O
-   form draft is agreed with.
+   after "Format:" ("ABNF (RFC 5234), for …") are as `IO-100` gives them.
 8. **"Refused" with no reader.** recs-db does not read a term's form
-   (`IO-91`: no fields, no sections), so the refused example names no
-   reader, unlike `IO-86`'s; no `BR-93` or `IO-91` successor is needed.
+   (`IO-101`: no fields, no sections), so the refused example names no
+   reader, unlike `IO-86`'s; no `BR-106` or `IO-101` successor is needed.
+   `IO-100`'s writer asks for a refused example "wherever a business rule
+   refuses a text out of the form"; no business rule refuses a term's text,
+   and the example is there by ruling (8).
    Whether recs-db should check any of it (research Q5) is not drafted.
 
 ## Other faults found (not fixed)
@@ -161,7 +178,7 @@ The change would be applied; nothing was written.
 - The four standing form records (IO-90, IO-94, IO-95, IO-99) open with no
   decision sentence and no "Format:", and carry no refused example (logged).
 - `UL-15: Term` uses "ubiquitous language" and "bounded context", which no
-  term defines; `?io-ul` also says both, uncited, as `UC-133` and `IO-91`
+  term defines; `?io-ul` also says both, uncited, as `UC-140` and `IO-101`
   do.
 - The standing terms the plan lists in 3.5 (`UL-51`, `UL-106`, `UL-66` and
   `UL-101`, `UL-74`, `UL-15`, `UL-105`) depart from this form; their
