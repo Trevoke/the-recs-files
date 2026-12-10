@@ -1,11 +1,13 @@
 #+TITLE: A word cites a term only where its definition could replace it; Draft a record in its category's form cites the rule at its step 2
 #+SOURCE_RECORD: ?br-cited-words
+#+PROPOSAL: TRF-178
 
 * ?br-cited-words A word cites a term only where its definition could replace it
 :PROPERTIES:
 :KIND: BR
 :CITES: IO-137
 :USES: UL-15; UL-99; UL-105; UL-129
+:IDENTIFIER: BR-148
 :END:
 Rule: A word [[UL-129][cites]] a [[UL-15][term]] only where you could replace the word with the term's definition, or, for a verb, with the term's verb sense, and the sentence still reads; any other word is a plain word, with no [[UL-105][edge]], since the reader reads the definition in place of the word, as [[IO-137][IO-137: The text of a ubiquitous language record]] gives it.
 
@@ -42,6 +44,7 @@ Then the verb books is a plain word: it means no title the library holds copies 
 :CITES: IO-100 from 1; IO-102 from 1; IO-104 from 1; IO-105 from 1; IO-115 from 1; IO-118 from 1; IO-122 from 1; IO-132 from 1; IO-137 from 1; BR-89 from 2; BR-103 from 2; BR-117 from 2; BR-125 from 2; BR-141 from 2; ?br-cited-words from 2; IO-132 from 2b; BR-137 from 2c
 :USES: UL-99 from 1; UL-107 from 1; UL-110 from 1; UL-99 from 2; UL-107 from 2; UL-110 from 2; UL-15 from 2a; UL-99 from 2a; UL-15 from 2a1; UL-110 from 2a1; UL-119 from 2a1; UL-73 from 2a2; UL-99 from 2a2; UL-110 from 2a2; UL-99 from 2b; UL-99 from 2b1; UL-110 from 2b1; UL-119 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-15 from 2c1; UL-99 from 2c1; UL-110 from 2c1; UL-119 from 2c1; UL-99 from 2d; UL-118 from 2d; UL-122 from 2d; UL-110 from 2d1; UL-99 from var 2; UL-119 from var 2; UL-99 from var 2'; UL-110 from var 2b; UL-119 from var 2b; UL-119
 :CALLS: UC-147 from 2a1; UC-147 from 2c1; UC-151 from 2d1
+:IDENTIFIER: UC-156
 :END:
 ** Primary actor
 Record keeper
