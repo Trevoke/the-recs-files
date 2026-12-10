@@ -462,6 +462,12 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - An abandoned record (record keeper, 2026-12-10): (a), an abandoned record keeps its text as written, and its identifier is never drawn again, so a citation or plan naming it keeps meaning one thing; a business rule, cited where a record is abandoned (UC-146 §3c, UC-135 §4c, BR-136).
   - Done: TRF-176 (draft agreed 2026-12-10): BR-145 An abandoned record keeps its text and its identifier, citing ADR-186 and ADR-176; UC-154 (UC-127's successor) cites it at 2, UC-155 (UC-134's) at 4c, BR-146 (BR-136's) in example 1. The ruling named UC-146 §3c and UC-135 §4c, which are deferrals; abandonment is in UC-127, which both call (BR-103). Draft: =rework-material/drafts/abandoned-record/=.
   - Never-moved edges (record keeper, 2026-12-10): (a), a proposal holding a move of an edge BR-119 says is never moved is refused, naming the move, as a moved supersede edge is (DD-58 v2); DD-58 gains an invariant beside v2, and BR-119 says such a proposal is refused.
+  - On the never-moved draft (record keeper, 2026-12-10, agreeing with the foreman's recommendations): the refusal is held by the rule alone, as DD-58's type holds no record's status and a proposal file holds none; refused at acceptance, as BR-119 is about acceptance.
+  - Done: TRF-177 (draft agreed 2026-12-10): BR-147 (BR-119's successor) refuses a proposal holding a move of an edge that is never moved, naming the move, example 9 citing UI-64. Draft: =rework-material/drafts/never-moved/=.
+  - [ ] A move of a never-moved edge refused also when the proposal is sent, not only at acceptance: a candidate for UC-139's next change.
+  - [ ] The words of a UI-64 finding that names a move: at UI-64's next change.
+  - [ ] IO-139 §move's text forbids a moved supersede edge while its grammar's edge-name (from IO-126) allows SUPERSEDES.
+  - [ ] BR-147's uses edges are held from no section, though its examples bracket terms.
   - [ ] UC-154 and UC-155 each carry a cites edge held from no section (to BR-76, to BR-146), beside the one from their step.
   - [ ] Abandoned (UL-98, a record's; UL-95, a proposal's) has no verb sense, though "abandons" cites each; with the verb senses of TRF-172.
   - [ ] The grammar rule title in IO-139 and IO-141 writes both a proposal's and a record's title, where IO-126 gives a record's: with the IO-130 identifier item.

@@ -1,5 +1,6 @@
 #+TITLE: A proposal holding a move of an edge that is never moved is refused, naming the move; the successor of A proposal moves each standing record's edge to what it supersedes says so
 #+SOURCE_RECORD: ?br-119
+#+PROPOSAL: TRF-177
 
 * ?br-119 A proposal moves each standing record's edge to what it supersedes
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: BR-119
 :CITES: UI-64 from 2; UI-64 from 3; UI-64 from 5; UI-64 from 9; ADR-134 §Decision; ADR-167 §Decision
 :USES: UL-15; UL-50; UL-73; UL-99; UL-105; UL-129; UL-130; UL-131; UL-132; UL-133; UL-134; UL-136
+:IDENTIFIER: BR-147
 :END:
 Rule: Leaving out the [[UL-105][edges]] of each [[UL-99][record]] the [[UL-73][proposal]] [[UL-136][supersedes]], a proposal is [[UL-132][accepted]] only while it holds a move of each edge of a [[UL-133][standing record]] to a record it supersedes: each edge by which the record [[UL-129][cites]], uses, calls or imports it, and each edge from a [[UL-15][term]] to it as the term's bounded context, each moved as [[ADR-134 §Decision]] gives. A supersede edge, a proposal's edges, as [[ADR-167 §Decision]] gives them, and the edges of a [[UL-134][withdrawn]] record or of a record of an open proposal are never moved: a proposal that holds a move of one is refused, naming the move.
 
