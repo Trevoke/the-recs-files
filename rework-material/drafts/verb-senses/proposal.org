@@ -1,5 +1,6 @@
 #+TITLE: A ubiquitous language record may carry a labelled second sense for a verb that carries its term's meaning; Citation, Proposed, both Accepted, Standing record, Withdrawn, Retired, Superseded and Reification each take one, and Reference to a record says refers as a plain word
 #+SOURCE_RECORD: ?io-103
+#+PROPOSAL: TRF-172
 
 * ?io-103 The text of a ubiquitous language record
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: IO-103
 :CITES: IO-107; IO-117; IO-126
 :USES: UL-15; UL-63; UL-99; UL-105; ?ul-123
+:IDENTIFIER: IO-137
 :END:
 A ubiquitous language [[UL-99][record's]] text is the definition of its [[UL-15][term]], one sentence that says what the thing the term names is and reads in place of the term, and it may carry a second sentence and, where a verb carries the term's meaning, a second sense for that verb, labelled, in a paragraph of its own, which reads in place of the verb.
 
@@ -69,6 +71,7 @@ The text of a record titled Overdue, not in this form: its definition is a list 
 :SUPERSEDES: UL-123
 :BELONGS_TO: BC-8
 :USES: UL-63; UL-99; UL-122; UL-126
+:IDENTIFIER: UL-129
 :END:
 A mention of a [[UL-99][record]] and any [[UL-63][sections]] of it a sentence means, by its [[UL-126][identifier]], or of a heading of the [[UL-122][knowledge base]].
 
@@ -80,6 +83,7 @@ As a verb, cite: mention by its [[UL-126][identifier]], with any [[UL-63][sectio
 :SUPERSEDES: UL-92
 :BELONGS_TO: BC-8
 :USES: UL-119
+:IDENTIFIER: UL-130
 :END:
 Submitted for the [[UL-119][record keeper's]] agreement, and awaiting it.
 
@@ -91,6 +95,7 @@ As a verb, propose: submit for the [[UL-119][record keeper's]] agreement.
 :SUPERSEDES: UL-93
 :BELONGS_TO: BC-8
 :USES: UL-119
+:IDENTIFIER: UL-131
 :END:
 Agreed to by the [[UL-119][record keeper]].
 
@@ -102,6 +107,7 @@ As a verb, accept: count as agreed to by the [[UL-119][record keeper]].
 :SUPERSEDES: UL-94
 :BELONGS_TO: BC-7
 :USES: ?ul-92; UL-99; UL-119
+:IDENTIFIER: UL-132
 :END:
 Agreed to by the [[UL-119][record keeper]], with every [[UL-99][record]] it [[?ul-92][proposes]].
 
@@ -113,6 +119,7 @@ As a verb, accept: count as agreed to by the [[UL-119][record keeper]], with eve
 :SUPERSEDES: UL-125
 :BELONGS_TO: BC-8
 :USES: ?ul-93; UL-99
+:IDENTIFIER: UL-133
 :END:
 An [[?ul-93][accepted]] [[UL-99][record]] that still holds.
 
@@ -124,6 +131,7 @@ As a verb, stand: be [[?ul-93][accepted]], and still hold.
 :SUPERSEDES: UL-124
 :BELONGS_TO: BC-8
 :USES: ?ul-93
+:IDENTIFIER: UL-134
 :END:
 Once [[?ul-93][accepted]], and no longer holding.
 
@@ -135,6 +143,7 @@ As a verb, withdraw: make no longer hold, once [[?ul-93][accepted]].
 :SUPERSEDES: UL-97
 :BELONGS_TO: BC-8
 :USES: ?ul-124
+:IDENTIFIER: UL-135
 :END:
 [[?ul-124][Withdrawn]], and replaced by nothing.
 
@@ -146,6 +155,7 @@ As a verb, retire: [[?ul-124][withdraw]], and replace by nothing.
 :SUPERSEDES: UL-96
 :BELONGS_TO: BC-8
 :USES: UL-99; ?ul-124
+:IDENTIFIER: UL-136
 :END:
 [[?ul-124][Withdrawn]], and replaced by one or more other [[UL-99][records]].
 
@@ -157,6 +167,7 @@ As a verb, supersede: [[?ul-124][withdraw]], and replace with one or more other 
 :SUPERSEDES: UL-111
 :BELONGS_TO: BC-9
 :USES: UL-99; UL-118
+:IDENTIFIER: UL-137
 :END:
 The work that makes a system do what its [[UL-99][records]] say.
 
@@ -168,6 +179,7 @@ As a verb, reify: carry into what a [[UL-118][system]] does.
 :SUPERSEDES: SG-19
 :CITES: SG-15; SG-16; SG-17
 :USES: UL-63; UL-73; UL-91; ?ul-92; UL-99; UL-102; UL-108; UL-110; UL-119; ?ul-123; UL-126
+:IDENTIFIER: SG-22
 :END:
 In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], cite a [[UL-99][record]] and each of its [[UL-63][sections]] the first time the reply refers to them, and never refer to them again by the [[UL-126][identifier]] alone:
 - the first time the reply refers to a record, other than in the words the record keeper used for it, give its [[?ul-123][citation]], written as [[SG-15]] gives;
