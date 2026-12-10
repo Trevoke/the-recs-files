@@ -461,6 +461,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - Done: TRF-175 (draft agreed 2026-12-10): UL-138 Title (Proposal context); ADR-187, ADR-188, BR-143, BR-144, DD-62, IO-138 to IO-142, SG-26, UI-79 to UI-81 cite it where they mean a proposal's title. Draft: =rework-material/drafts/proposal-title/=.
   - An abandoned record (record keeper, 2026-12-10): (a), an abandoned record keeps its text as written, and its identifier is never drawn again, so a citation or plan naming it keeps meaning one thing; a business rule, cited where a record is abandoned (UC-146 §3c, UC-135 §4c, BR-136).
   - Done: TRF-176 (draft agreed 2026-12-10): BR-145 An abandoned record keeps its text and its identifier, citing ADR-186 and ADR-176; UC-154 (UC-127's successor) cites it at 2, UC-155 (UC-134's) at 4c, BR-146 (BR-136's) in example 1. The ruling named UC-146 §3c and UC-135 §4c, which are deferrals; abandonment is in UC-127, which both call (BR-103). Draft: =rework-material/drafts/abandoned-record/=.
+  - Never-moved edges (record keeper, 2026-12-10): (a), a proposal holding a move of an edge BR-119 says is never moved is refused, naming the move, as a moved supersede edge is (DD-58 v2); DD-58 gains an invariant beside v2, and BR-119 says such a proposal is refused.
   - [ ] UC-154 and UC-155 each carry a cites edge held from no section (to BR-76, to BR-146), beside the one from their step.
   - [ ] Abandoned (UL-98, a record's; UL-95, a proposal's) has no verb sense, though "abandons" cites each; with the verb senses of TRF-172.
   - [ ] The grammar rule title in IO-139 and IO-141 writes both a proposal's and a record's title, where IO-126 gives a record's: with the IO-130 identifier item.
@@ -665,7 +666,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - The two rules in its consequences that BR-79 and BR-80 hold are dropped, or replaced by citations: the consequences may say what follows from the choice and that these consequences are now rules, citing them.
   - The successor's title is short (BR-90).
   - Done: TRF-135 (draft agreed 2026-12-09): ADR-134 Move an edge to a superseded record's successor, in place, succeeds ADR-110 and holds its one choice; BR-92 succeeds BR-79 and says which edges move and which never move, citing ADR-134 §Decision. BR-66 gives an architectural decision no edge to a business rule, so the consequences drop the rules BR-79, BR-80 and BR-70 §4 hold, without citing them. Draft: =rework-material/drafts/adr-110-successor/=.
-  - [ ] Open from TRF-135: BR-92 says some edges are never moved, but no record says whether a proposal holding a move of such an edge is refused (DD-42 v2 refuses only a moved supersede edge).
+  - [X] (ruled 2026-12-10: (a), refused) Open from TRF-135: BR-92 says some edges are never moved, but no record says whether a proposal holding a move of such an edge is refused (DD-42 v2 refuses only a moved supersede edge).
 - [X] Still the record keeper's alone: the exit status per outcome (1); the wording of the shared words (3); the words of the I/O opening lines (9); the status terms' form and words (17); the name suffix and purpose length of a bounded context (23); whether ADR-9 still stands (33). All ruled 2026-12-09.
 
 * Improvements
