@@ -1,11 +1,13 @@
 #+TITLE: An abandoned record keeps its text as written and its identifier, never drawn again, so a citation or a plan that names it keeps meaning one thing; Abandon a proposal and Revise a proposal cite the rule where the system marks a record Abandoned, and the rule that a revision abandons a record cites it
 #+SOURCE_RECORD: ?br-abandoned-record
+#+PROPOSAL: TRF-176
 
 * ?br-abandoned-record An abandoned record keeps its text and its identifier
 :PROPERTIES:
 :KIND: BR
 :CITES: ADR-186 §Decision, §Consequences; ADR-176 §Context, §Decision
 :USES: UL-73; UL-95; UL-98; UL-99; UL-126; UL-129; UL-130; UL-131
+:IDENTIFIER: BR-145
 :END:
 Rule: An [[UL-98][abandoned]] [[UL-99][record]] keeps its text as written, and its [[UL-126][identifier]] is never drawn again, as [[ADR-186 §Decision, §Consequences]] gives, since a [[UL-129][citation]] or a plan that names it then keeps meaning one thing, as [[ADR-176 §Context, §Decision]] gives for an [[UL-131][accepted]] record.
 
@@ -38,6 +40,7 @@ Then the draw breaks the rule, as a citation of EX-80 would then name two record
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-73 from 2; UL-95 from 2; UL-98 from 2; UL-99 from 2; UL-130 from 2; UL-110 from 2a; UL-119 from 2a; UL-73 from i1; UL-73; UL-95; UL-98; UL-99; UL-119; UL-130; UL-133; UL-135
 :CALLS: UC-124 from 1a1
 :CITES: BR-73 from 2a; BR-76 from 2a; BR-127 from 2a; UI-79 from 2a; BR-76; ?br-abandoned-record from 2
+:IDENTIFIER: UC-154
 :END:
 ** Primary actor
 Record keeper
@@ -80,6 +83,7 @@ The proposal and every record it proposes are Abandoned; every record it would r
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-99 from 2; UL-107 from 2; UL-110 from 2; UL-119 from 2; UL-73 from 3; UL-110 from 3; UL-110 from 4; UL-119 from 4; UL-73 from 4a; UL-99 from 4a; UL-133 from 4a; UL-135 from 4a; UL-136 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-133 from 4a1; UL-73 from 4a1a; UL-133 from 4a1a; UL-73 from 4c; UL-98 from 4c; UL-99 from 4c; UL-73 from i1; UL-50; UL-73; UL-99; UL-105; UL-119; UL-130; UL-133
 :CALLS: UC-124 from 1a1; UC-153 from 2; UC-129 from 3; UC-132 from 4; UC-139 from 4a1
 :CITES: UI-80 from 4; ?br-136 from 4c; ?br-136; ?br-abandoned-record from 4c
+:IDENTIFIER: UC-155
 :END:
 ** Primary actor
 Record keeper
@@ -126,6 +130,7 @@ The proposal holds the revised records, with a successor proposed for each recor
 :SUPERSEDES: BR-136
 :CITES: ?br-abandoned-record from 1
 :USES: UL-15; UL-73; UL-75; UL-98; UL-99; UL-126; UL-130; UL-133; UL-135
+:IDENTIFIER: BR-146
 :END:
 Rule: A revision that removes a [[UL-99][record]] from its [[UL-73][proposal]] [[UL-98][abandons]] that record.
 
