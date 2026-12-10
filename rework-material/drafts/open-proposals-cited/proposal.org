@@ -16,12 +16,6 @@ The recs files
 ** Level
 Subfunction
 
-** Minimal guarantee
-The standing records and the open proposals are as they were.
-
-** Success guarantee
-The agent knows which open proposal the record keeper means.
-
 ** Main success scenario
 1. The [[UL-74][agent]] lists the open [[UL-73][proposals]], as [[UI-57]] gives.
 2. The [[UL-6][record keeper]] names the one they mean.
