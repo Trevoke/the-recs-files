@@ -454,12 +454,13 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - A cited record that no longer stands (record keeper, 2026-12-10): (a), the agent cites it as written, says it no longer stands, and cites its successor's matching citation, so the citation stays provable against what holds it and the record keeper sees the gap; a successor of SG-15 or SG-21 says so, with samples.
   - On the withdrawn-citation draft (record keeper, 2026-12-10, agreeing with the foreman's recommendations): a style guide record of its own, "A withdrawn record's citation", cited by SG-21's successor; where no section of the successor carries what the cited section carried, the agent cites the successor with no section and says none of it does; where the successor has itself been withdrawn since, the agent follows the lineage and cites what stands now.
   - Done: TRF-173 (draft agreed 2026-12-10): SG-23 A withdrawn record's citation; SG-24 (SG-21's successor) cites it. Draft: =rework-material/drafts/withdrawn-citation/=.
+  - A proposal named in a reply (record keeper, 2026-12-10): (a), a proposal is named by its identifier and title, in plain words, with no term for the pair; the name takes the record keeper to the proposal (recs-db proposal TRF-n), as SG-24 gives for a record; UI-75 says "its identifier and title" for "record name".
   - [ ] UI-62 (the reply that tells the record keeper a record no longer stands) cites "A withdrawn record's citation" at its next change.
   - [ ] Superseded's verb sense reads oddly where a successor is the subject (ADR-176: it "replaces it with one or more other records", though the successor is one of them); still true, logged.
   - [ ] Verb forms unbracketed outside blocks in standing records (cite 188, propose 114, stand 71, retire 88, accept 34, supersede 63, reify 1), each to read: a plain word, a name in a data description, or a use that takes its citation; a sweep of its own.
   - [ ] UL-63 Section says "a citation can refer to" with no edge to Citation.
   - [ ] The grammar rule identifier in IO-133, IO-134 and IO-135 also writes a proposal's identifier, where IO-130 says it names a record the records store holds: at IO-130's next change.
-  - [ ] UI-72 gives a proposal a record name; whether a proposal has one, at a change of its own.
+  - [X] (ruled 2026-12-10: (a)) UI-72 gives a proposal a record name; whether a proposal has one, at a change of its own.
   - [ ] ADR-123 §Consequences says "its reader follows the withdrawn record's status to its successor"; a retired record has no successor (found 2026-12-10, older than TRF-170).
   - [ ] UL-114 Attachment is used by no standing record once ADR-173's templates sentence goes (TRF knowledge base): keep or retire.
   - [ ] What Add a fact to the knowledge base does when a run establishes nothing, or no source says the fact: no record says.
@@ -643,7 +644,7 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - Done: TRF-150 (draft agreed 2026-12-10): SG-11 Where a citation takes the record keeper holds UC-104's i4; UI-60 succeeds UI-48 and cites it, its first example giving its candidate rule in its own words. Draft: =rework-material/drafts/citation-leads-to-record/=.
   - [ ] UI-46, UI-47, UI-49, UI-50 and UI-52 give citations to the record keeper with no edge to SG-6 or to "Where a citation takes the record keeper", though both apply there; a sweep, if the record keeper wants the edges.
   - [X] (ruled 2026-12-10: (a)) A cited record that no longer stands: does the citation say so, or cite its successor?
-  - [ ] A proposal's name in a reply (UI-51): does it take the record keeper to the proposal, as a citation does to a record?
+  - [X] (ruled 2026-12-10: (a)) A proposal's name in a reply (UI-51): does it take the record keeper to the proposal, as a citation does to a record?
   - [ ] UI-49 keys its lines 1 to 5 and the store holds no sections for it; with the UI/IO sections waiting on reification.
 - (32) ADR-110 takes a successor, as it holds more than its one choice (record keeper, 2026-12-09):
   - Which edges move and which never move is a business rule, not part of the decision.
