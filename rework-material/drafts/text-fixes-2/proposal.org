@@ -1,11 +1,13 @@
 #+TITLE: Standing records with the Quote example, a pronoun of Ola or Mara, or a crossed status term take successors that fix it and change no decision
 #+SOURCE_RECORD: ?adr-164
+#+PROPOSAL: TRF-165
 
 * ?adr-137 Store the graph of the records in a Relate database
 :PROPERTIES:
 :KIND: ADR
 :SUPERSEDES: ADR-137
 :USES: UL-63 from Consequences; UL-96 from Consequences; UL-99 from Consequences; UL-106 from Consequences; UL-117 from Consequences; UL-50 from Context; UL-63 from Context; UL-96 from Context; UL-99 from Context; UL-101 from Context; UL-103 from Context; UL-106 from Context; UL-50 from Decision; UL-63 from Decision; UL-96 from Decision; UL-99 from Decision; UL-106 from Decision; UL-117 from Decision; UL-105
+:IDENTIFIER: ADR-165
 :END:
 ** Context
 [[UL-99][Records]] [[UL-106][cite]] one another, a citation can name the [[UL-63][sections]] of the record it
@@ -57,6 +59,7 @@ to the records goes through one opener.
 :SUPERSEDES: ADR-158
 :CITES: ?adr-137 §Consequences from Context; ADR-141 §Decision from Context; ADR-146 §Consequences from Context; ADR-153 §Decision from Context
 :USES: UL-71 from Consequences; UL-73 from Consequences; UL-95 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-50 from Context; UL-68 from Context; UL-99 from Context; UL-103 from Context; UL-117 from Context; UL-71 from Decision; UL-99 from Decision; UL-103 from Decision
+:IDENTIFIER: ADR-166
 :END:
 ** Context
 Each [[UL-103][record change]] was once written as one commit that held nothing else, so
@@ -99,6 +102,7 @@ reasons for [[UL-97][retiring]] are what the records say of why.
 :SUPERSEDES: ADR-164
 :CITES: ADR-153 §Consequences from Consequences
 :USES: UL-52 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-92 from Consequences; UL-93 from Consequences; UL-94 from Consequences; UL-95 from Consequences; UL-96 from Consequences; UL-97 from Consequences; UL-98 from Consequences; UL-99 from Consequences; UL-6 from Context; UL-71 from Context; UL-73 from Context; UL-92 from Context; UL-94 from Context; UL-97 from Context; UL-103 from Context; UL-117 from Context; UL-71 from Decision; UL-73 from Decision; UL-92 from Decision; UL-93 from Decision; UL-95 from Decision; UL-97 from Decision; UL-99 from Decision; UL-75; UL-105
+:IDENTIFIER: ADR-167
 :END:
 ** Context
 A [[UL-73][proposal]] is one or more [[UL-103][record changes]] submitted together for the record
@@ -152,6 +156,7 @@ which we accept.
 :SUPERSEDES: BR-68
 :CITES: UI-64 from 2
 :USES: UL-15; UL-73; UL-92; UL-99
+:IDENTIFIER: BR-133
 :END:
 Rule: Each [[UL-92][proposed]] [[UL-99][record]] is proposed by one [[UL-73][proposal]] only.
 
@@ -171,6 +176,7 @@ Then the system refuses the revision, naming Mara's proposal, as [[UI-64]] gives
 :SUPERSEDES: BR-71
 :CITES: UI-62 from 2; UI-62 from 3; UI-64 from 4; UI-62 from 5
 :USES: UL-50; UL-52; UL-73; UL-75; UL-92; UL-93; UL-94; UL-96; UL-97; UL-99
+:IDENTIFIER: BR-134
 :END:
 Rule: Only a [[UL-52][standing record]] is [[UL-96][superseded]].
 
@@ -208,6 +214,7 @@ Then the system refuses to accept it, naming Mara's retirement and its reason, a
 :SUPERSEDES: BR-74
 :CITES: UI-62 from 2; UI-62 from 3; UI-64 from 4
 :USES: UL-50; UL-52; UL-73; UL-75; UL-92; UL-93; UL-94; UL-97; UL-99
+:IDENTIFIER: BR-135
 :END:
 Rule: Only a [[UL-52][standing record]] is [[UL-97][retired]].
 
@@ -239,6 +246,7 @@ Then the system refuses the proposal, as [[UI-64]] gives
 :KIND: BR
 :SUPERSEDES: BR-77
 :USES: UL-15; UL-52; UL-73; UL-75; UL-92; UL-97; UL-98; UL-99; UL-101
+:IDENTIFIER: BR-136
 :END:
 Rule: A revision that removes a [[UL-99][record]] from its [[UL-73][proposal]] [[UL-98][abandons]] that record.
 
@@ -263,6 +271,7 @@ Then "Serve the records service over HTTP" still [[UL-52][stands]]
 :SUPERSEDES: BR-82
 :CITES: UI-64 from 2; UI-64 from 4; UI-64 from 6; UI-64 from 7
 :USES: UL-15; UL-50; UL-52; UL-73; UL-94
+:IDENTIFIER: BR-137
 :END:
 Rule: Two [[UL-15][terms]] spelled alike, whatever their case, never [[UL-52][stand]] in one bounded context.
 
@@ -307,6 +316,7 @@ Then the system refuses the proposal, naming "checkout", as [[UI-64]] gives
 :SUPERSEDES: BR-95
 :CITES: ?io-106; IO-107; ?io-109; ?io-116; IO-123
 :USES: UL-15; UL-73; UL-75; UL-99
+:IDENTIFIER: BR-138
 :END:
 Rule: recs-db sends each [[UL-99][record's]] text as the file holds it, each block in it whole, with each of its lines as the file holds it, and sends the records, [[UL-75][retirements]], moves and removals of a file in the order the file holds them, as [[IO-107]], [[?io-109]], [[IO-123]] and [[?io-106]] give the file and [[?io-116]] what is sent.
 
@@ -326,6 +336,7 @@ Then recs-db sends the removal of EX-36, then ?due-date, in that order
 :SUPERSEDES: BR-98
 :CITES: BR-130; BR-132; ?io-106; ?io-109; IO-123
 :USES: UL-15; UL-73; UL-76; UL-99
+:IDENTIFIER: BR-139
 :END:
 Rule: recs-db refuses the whole file, and sends nothing, where the file holds what recs-db writes into a file the service has made or revised a [[UL-73][proposal]] from, as [[BR-132]] gives: a proposal file that holds a proposal keyword, as [[IO-123]] gives it, or a revision file, as [[?io-109]] gives it, with a [[UL-99][record]] headed by a [[UL-76][handle]] that carries an IDENTIFIER, as [[?io-106]] gives it; pointing at that line, as [[BR-130]] gives.
 
@@ -351,6 +362,7 @@ Then recs-db sends the revision
 :SUPERSEDES: BR-112
 :CITES: UI-64 from 2; UI-64 from 3; UI-64 from 7
 :USES: UL-15; UL-50; UL-52; UL-73; UL-92; UL-94; UL-96; UL-97; UL-99; UL-105; UL-106
+:IDENTIFIER: BR-140
 :END:
 Rule: Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-96][supersedes]], a record of a [[UL-73][proposal]] has edges only to [[UL-52][standing records]] and records of its own proposal.
 
@@ -398,6 +410,7 @@ Then the system refuses the proposal, naming Ola's proposal, as [[UI-64]] gives
 :SUPERSEDES: IO-85
 :CITES: ADR-103 §Decision
 :USES: UL-73; UL-99
+:IDENTIFIER: IO-125
 :END:
 Each recs-db command ends with the exit status of its outcome, one of four, and writes its answer to standard output, a refusal and a [[UL-99][record]] not held included; only a call made wrongly and a service it cannot reach, or that fails, are written to standard error.
 
@@ -446,6 +459,7 @@ Nothing answers at that address; that the service cannot be reached is on standa
 :SUPERSEDES: IO-106
 :CITES: ADR-160 §Consequences; ADR-162 §Decision; IO-100; IO-105; IO-107; IO-111; IO-115; IO-117; IO-118; ?io-120; IO-122
 :USES: UL-15; UL-50; UL-63; UL-76; UL-96; UL-99; UL-101; UL-102; UL-105; UL-106; UL-107
+:IDENTIFIER: IO-126
 :END:
 A [[UL-99][record]] in a file is a heading of its [[UL-76][handle]] or [[UL-101][identifier]] and its [[UL-102][title]], its [[UL-107][category]] and [[UL-105][edges]], and its text.
 
@@ -551,6 +565,7 @@ Example, a UI record whose text holds HTML in a block:
 :SUPERSEDES: IO-108
 :CITES: ADR-104 §Decision; ADR-151 §Decision; ADR-160 §Decision; ?io-116; IO-123
 :USES: UL-71; UL-73; UL-76; UL-96; UL-97; UL-99; UL-101; UL-102; UL-103; UL-106
+:IDENTIFIER: IO-127
 :END:
 The service answers a [[UL-73][proposal]] with its [[UL-71][version]], its [[UL-101][identifier]] and [[UL-102][title]], and the identifier it drew for each [[UL-76][handle]].
 
@@ -605,6 +620,7 @@ The use case drafted as ?renew would [[UL-106][cite]], at its step 3, EX-12, whi
 :SUPERSEDES: IO-109
 :CITES: ADR-129 §Context, §Consequences; ?io-106; ?io-120; IO-123
 :USES: UL-63; UL-73; UL-75; UL-76; UL-92; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106
+:IDENTIFIER: IO-128
 :END:
 A revision file names its [[UL-73][proposal]] and holds only the [[UL-99][records]], [[UL-75][retirements]] and moves of [[UL-105][edges]] it replaces, adds or removes.
 
@@ -694,6 +710,7 @@ The writer writes a removal with no text under it, so the file is out of the for
 :SUPERSEDES: IO-116
 :CITES: ADR-103 §Decision; ADR-129 §Decision, §Consequences; DD-48; DD-50; DD-51; DD-52; DD-53; ?io-106; ?io-120; IO-123
 :USES: UL-15; UL-50; UL-52; UL-63; UL-73; UL-75; UL-76; UL-79; UL-92; UL-96; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106; UL-107
+:IDENTIFIER: IO-129
 :END:
 A [[UL-73][proposal]] is sent to the service as one JSON object of its [[UL-102][title]], its [[UL-79][source record]], its [[UL-99][records]], its [[UL-75][retirements]] and the [[UL-105][edges]] it moves.
 
@@ -786,6 +803,7 @@ The proposal retires EX-4 and names EX-5 as its source record, which breaks v8 o
 :KIND: IO
 :SUPERSEDES: IO-120
 :USES: UL-76; UL-92; UL-99; UL-101; UL-105; UL-107; UL-117
+:IDENTIFIER: IO-130
 :END:
 A [[UL-99][record]] is named in a file by its [[UL-76][handle]] or its [[UL-101][identifier]].
 
@@ -822,6 +840,7 @@ A handle is of lowercase letters, digits and hyphens, so the name is out of the 
 :SUPERSEDES: IO-124
 :CITES: ?io-106; IO-117; ?io-120
 :USES: UL-6; UL-52; UL-63; UL-73; UL-75; UL-92; UL-94; UL-95; UL-97; UL-99; UL-101; UL-102; UL-105; UL-106; UL-109; UL-117
+:IDENTIFIER: IO-131
 :END:
 A review file holds the [[UL-73][proposal's]] name and status, each [[UL-99][record's]] text, each [[UL-75][retirement's]] reason and each [[UL-105][edge]] it moves.
 
@@ -899,6 +918,7 @@ The [[UL-6][record keeper]] [[UL-95][abandoned]] TRF-10, and EX-13 with it; the 
 :SUPERSEDES: SG-10
 :CITES: SG-15
 :USES: UL-15; UL-106; UL-109
+:IDENTIFIER: SG-20
 :END:
 In a reply recs-db gives, write each [[UL-109][record name]] in plain text, in the shape [[SG-15]] gives a [[UL-106][citation]], with no backticks around it and no bounded context after a [[UL-15][term's]].
 
@@ -919,6 +939,7 @@ Not recommended:
 :SUPERSEDES: SG-11
 :CITES: SG-15; SG-17; SG-19
 :USES: UL-6; UL-63; UL-73; UL-76; UL-92; UL-99; UL-101; UL-106; UL-110
+:IDENTIFIER: SG-21
 :END:
 Wherever the [[UL-110][agent]] [[UL-106][cites]] a [[UL-99][record]] to the [[UL-6][record keeper]], give each citation so that it takes the record keeper to the record and to every [[UL-63][section]] it carries: name a record the record keeper opens by the [[UL-101][identifier]] the citation gives, or a record a [[UL-73][proposal]] [[UL-92][proposes]] by its [[UL-76][handle]], as [[SG-17]] gives; name each section by the key the record carries it under, and no section the record does not carry; and give what each section says under the line that first cites it, as [[SG-19]] gives. Write each citation as [[SG-15]] gives.
 
@@ -943,6 +964,7 @@ Not recommended:
 :SUPERSEDES: UI-67
 :CITES: ?io-85; ?sg-10
 :USES: UL-73; UL-79; UL-92; UL-97; UL-99; UL-101; UL-109
+:IDENTIFIER: UI-72
 :END:
 The reply recs-db gives when asked for the open [[UL-73][proposals]] lists them, one to a line, in the order of their [[UL-101][identifiers]]: the proposal's [[UL-109][record name]], the record name of its [[UL-79][source record]], and how many [[UL-99][records]] it [[UL-92][proposes]] and [[UL-97][retires]]. Say '[record name of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'.
 
@@ -967,6 +989,7 @@ Example, where no proposal is open:
 :SUPERSEDES: UI-68
 :CITES: ?io-85; ?sg-10
 :USES: UL-71; UL-73; UL-98; UL-99; UL-101; UL-109
+:IDENTIFIER: UI-73
 :END:
 The reply recs-db gives to a revision the service has made names the [[UL-73][proposal's]] [[UL-109][record name]] and the [[UL-71][version]] the revision was made at. Say '[record name of the proposal] revised at [version]'.
 
@@ -998,6 +1021,7 @@ Example, where recs-db cannot write into the revision file the identifier drawn 
 :SUPERSEDES: UI-69
 :CITES: DD-44; ?io-85; ?sg-10
 :USES: UL-52; UL-92; UL-99; UL-100; UL-101; UL-107; UL-109
+:IDENTIFIER: UI-74
 :END:
 The reply recs-db gives when asked for the [[UL-100][projection]] of a [[UL-107][category]] lists it, one [[UL-99][record]] to a line, in the order of their [[UL-101][identifiers]]: each record's [[UL-109][record name]]. It lists the [[UL-52][standing]] records, or, asked for them, the [[UL-92][proposed]] ones. Say '[record name of the record]'.
 
