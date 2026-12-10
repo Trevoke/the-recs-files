@@ -1,8 +1,18 @@
 # Notes: Behaviour two or more use cases share is a subfunction each calls
 
-One proposal, `proposal.org`, source record `?br-subfunction`: one new
-business rule, two successors (`?io-96`, `?uc-108`), and 8 moved edges of 7
-records. Nothing is retired. No term is new.
+One proposal, `proposal.org`, source record `?br-subfunction`: two new
+business rules (`?br-subfunction`, `?br-wait`), four successors (`?io-96`,
+`?uc-108`, `?uc-118`, `?uc-101`), and 22 moved edges of 12 records. Nothing
+is retired. No term is new.
+
+Extended after the record keeper's ruling, rework.org, "On the subfunction
+rule draft" (2026-12-10): "UC-118 and UC-101 take successors in the same
+proposal, without guarantees; UC-118's minimal guarantee (the agent acts on
+nothing the question leaves to the record keeper before they answer) becomes
+a business rule (candidate) cited from its waiting step; UC-101's guarantees
+go, as its callers' own guarantees hold them. A subfunction lacks only
+stakeholders and interests, trigger and guarantees. One shared step with no
+extension stays a step of each caller."
 
 The direction, rework.org, "Next (record keeper, 2026-12-10)": "Then a
 proposal for recognizing when behaviour should be a subfunction." It follows
@@ -14,11 +24,11 @@ as a subfunction is generic", and "On draft B": "carries no guarantees, as
 Cockburn's subfunctions carry only actor, scope, level, scenario and
 extensions".
 
-Opened with `./recs-db show` before use: IO-96, UC-108, UC-124, UC-125,
+Opened with `./recs-db show` before use: BR-64, UI-48, IO-96, UC-108, UC-124, UC-125,
 UC-118, UC-129, BR-66, BR-89, BR-90, BR-92, BR-80, BR-102, ADR-134, ADR-126,
 BR-93, BR-94, BR-96, IO-91, and every standing use case for the survey
 (UC-88, UC-94, UC-96, UC-101, UC-119, UC-120, UC-122, UC-123, UC-126, UC-127,
-UC-128). `./recs-db cited-by` IO-96 and UC-108. No proposal is open.
+UC-128). `./recs-db cited-by` IO-96, UC-108, UC-118 and UC-101. No proposal is open.
 
 Sources: `docs/knowledge-base/cockburn-gives-shared-behaviour-a-use-case-of-its-own-and-leaves-a-shared-screen-to-design.org`
 ("shared behaviour" below), `docs/knowledge-base/cockburn-use-cases.org`
@@ -74,8 +84,8 @@ gives.
   where it is "a subfunction with steps and failures of its own as Find a
   Whatever has" (shared behaviour). So one shared line with no extension
   stays in each caller (example 3); a shared step *with* an extension has a
-  failure of its own and is a subfunction (example 4). This is my reading;
-  the record keeper may refute it (see Questions 4 and 5).
+  failure of its own and is a subfunction (example 4). Agreed by the record
+  keeper (2026-12-10).
 
 ### What the rule leaves out
 
@@ -110,7 +120,7 @@ Made-up records `EX-50` to `EX-54`, library domain, as BR-80 and BR-102 do.
    case fails.", and `EX-51` validates the same at step 1; When the agent
    drafts `EX-51`; Then `EX-54: Validate that a loan is open`, level
    Subfunction, holding the step and its extension, called by both. Its Then
-   leaves open what each caller does when `EX-54` fails (Question 1).
+   leaves open what each caller does when `EX-54` fails (logged in rework.org).
 
 ## Where the rule is cited: `?uc-108`, successor of UC-108
 
@@ -143,23 +153,14 @@ edges unchanged:
 > A use case whose level is "Subfunction" holds no "Stakeholders and
 > interests", "Trigger", "Minimal guarantee" or "Success guarantee" section.
 
-Only the four sections the rulings name. Precondition, "Technology and data
-variations" and "Business rules" are left as they are: see Question 4.
-
-### What `?io-96` invalidates (not drafted)
+Ruled (2026-12-10): a subfunction keeps its precondition, its technology and
+data variations and its business rules; only these four sections go.
 
 By `BR-102: A sentence is invalidated only by a record change that applies where it does`,
-`?io-96` applies in a use case's text, where these apply too:
-- `UC-118: Answer a question the agent raises`, level Subfunction, holds a
-  Minimal guarantee and a Success guarantee. Logged question, not settled
-  (Question 3).
-- `UC-101: Send a proposal`, level Subfunction, holds a Minimal guarantee
-  ("The standing records are as they were.") and a Success guarantee. Not
-  logged before; the same question as UC-118's.
-
-Both sections are invalidated by `?io-96`. Their successors are not in this
-draft, as the brief left UC-118's guarantees to the record keeper. Until they
-are, accepting this proposal leaves two standing use cases out of the form.
+`?io-96` applies in a use case's text and invalidates the guarantees of the
+two standing subfunctions that hold them, UC-118 and UC-101. Both take
+successors in this proposal (below). No other standing subfunction holds
+any of the four sections.
 
 Reification: `BR-93: A file or object not wholly in its form is refused whole`
 cites IO-96; once recs-db follows `?io-96`, a use case file at the
@@ -167,73 +168,138 @@ Subfunction level holding any of the four sections is refused. `check form`
 does not check it today. The recs-writing-records template for a use case
 may need the same.
 
+## `?br-wait`, from UC-118's minimal guarantee
+
+`?br-wait The agent acts on nothing a question leaves to the record keeper before they answer`
+(candidate title, a rule titled by its rule, as BR-90 gives).
+
+> Rule: Once the agent asks the record keeper a question, it acts on nothing
+> the question leaves to the record keeper before they answer, and goes on
+> with work the question leaves nothing of to them.
+
+From `UC-118: Answer a question the agent raises`'s Minimal guarantee:
+"The agent acts on nothing the question leaves to the record keeper before
+they answer." AGENTS.md, "Framing a question", says the same: "Then wait:
+act on nothing the question leaves to the record keeper before they
+answer." The rule keeps those words; its second clause is the boundary the
+direction asked for, read from "leaves to the record keeper": what the
+question does not leave to them is not held up.
+
+No standing business rule holds it. `./recs-db search` for "acts nothing",
+"wait" and "answer" finds, of the business rules, only
+`BR-64: New terms wait for the record keeper's agreement`:
+- Rule: a new term enters a record only once the record keeper agrees to it
+
+By BR-102, BR-64 applies where a new term would enter a record, and
+`?br-wait` wherever the agent has asked a question; where both apply (a
+question about a new term) they say the same, so neither invalidates the
+other. BR-64 is the case of `?br-wait` for a term; it stays as it is.
+
+Examples (made-up records `EX-60` to `EX-63`):
+1. The one where the agent waits — Given the agent, drafting a successor of
+   `EX-60: Renew a loan`, asks Ola whether a reserved book may be renewed,
+   and Ola has not answered; When the agent comes to step 3 of the
+   successor, where the loan is renewed; Then it drafts nothing at step 3
+   for a reserved book, and drafts it only after Ola answers, as she answers.
+2. The one where the agent goes on with work the question does not touch —
+   Given the same question, unanswered, and step 2 of the successor of
+   `EX-62: Return a book` cites `EX-63: A late book is fined`, of which the
+   question asks nothing; When the agent drafts that successor; Then it
+   drafts step 2 before Ola answers.
+3. The one where the agent acts on its own best guess — Given the same
+   question, unanswered; When the agent drafts step 3 of the successor of
+   `EX-60` to refuse a reserved book, as its best guess; Then the draft
+   breaks the rule; step 3 waits for Ola's answer.
+
+## `?uc-118`, successor of UC-118
+
+The waiting step is `UC-118 §8: Answer a question the agent raises`:
+- §8: the agent asks the question, as UI-48 gives, and waits
+
+Changed lines, nothing else:
+- The "Minimal guarantee" and "Success guarantee" sections are gone.
+- Business rules gains `- 8: [[?br-wait]]`, after `- 3b1`.
+
+The Success guarantee ("The record keeper decides the question from the
+records cited, and the agent knows which records and sections the answer
+rests on") goes with no new home; the record keeper ruled only the minimal
+guarantee into a rule. Its edges are left as they were: the whole-record
+edge `uses UL-106: Citation` may have come from that guarantee's "cited",
+and no line of the successor's text now says it (Question 1).
+
+## `?uc-101`, successor of UC-101
+
+Changed lines, nothing else: the "Minimal guarantee" ("The standing records
+are as they were.") and "Success guarantee" ("The proposal is made, or
+revised: it holds each record, each retirement with its reason, each
+successor drafted and each edge it moves.") sections are gone. Its
+whole-record edges are left as they were.
+
+### Do the callers' guarantees hold what UC-101's said?
+
+| Caller | Minimal guarantee | Success guarantee |
+|---|---|---|
+| `UC-96: Supersede an accepted record` | "The standing records are as they were." | "The proposal is made: the successor proposed, with a successor proposed for each record it changes, and each edge it moves." |
+| `UC-119: Create a proposal` | the same | "The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves." |
+| `UC-120: Retire an accepted record` | the same | "The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes, and each edge it moves." |
+| `UC-128: Revise a proposal` | the same | "The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move." |
+
+Each minimal guarantee holds UC-101's word for word. Each success guarantee
+holds the records, the successors drafted and the edges moved. Gaps (listed,
+not fixed):
+- `UC-128`'s success guarantee says nothing of a retirement the revision
+  adds, replaces or removes, which a revision file may hold (IO-88's title:
+  "holds only the records, retirements and moves of edges it replaces, adds
+  or removes"), where UC-101's said the proposal holds "each retirement with
+  its reason".
+- `UC-128`'s does not say the proposal is revised (UC-101: "made, or
+  revised"); it says what the proposal holds, which may be read as the same.
+- UC-96 and UC-119 say nothing of retirements; neither use case retires a
+  record, so I read no gap there.
+
 ## Moves of edges
 
-`./recs-db cited-by IO-96`: BR-93, BR-94, BR-96, IO-91 (whole record), and
-UC-108 at 1 (superseded in the proposal, so not moved). Each moves to
-`?io-96`, which says all IO-96 said; no section is named, as none was.
+- `./recs-db cited-by IO-96`: BR-93, BR-94, BR-96, IO-91 (whole record), and
+  UC-108 at 1, superseded in the proposal, so `?uc-108` cites `?io-96`.
+- `./recs-db cited-by UC-108`: calls from UC-96 at 3 and 3a1, UC-119 at 4,
+  UC-128 at 2.
+- `./recs-db cited-by UC-118`: calls from UC-108 at 2a1 and 2c1 (superseded
+  in the proposal, so `?uc-108` calls `?uc-118`, in its edges and its text),
+  UC-119 at 2a1 and 3a1, UC-120 at 1a1 and 3a1, UC-122 at 2a1 and 6b1,
+  UC-123 at 2a1 and 4a1, UC-125 at 4a1, UC-129 at 8c1.
+- `./recs-db cited-by UC-101`: calls from UC-96 at 5, UC-119 at 6, UC-120 at
+  5, UC-128 at 4.
 
-`./recs-db cited-by UC-108`: calls from UC-96 at 3 and 3a1, UC-119 at 4,
-UC-128 at 2. Each moves to `?uc-108`, whose step 2 is unchanged.
+Each moves to the successor, whose sections keep their keys. UC-123, UC-125
+and UC-129 were not in the brief's list; `cited-by` gives them.
 
-Script check against `./recs-db --json cited-by IO-96` and `UC-108`
-(standing citers, less records superseded in the proposal) and the Move
-sections of the file: needed 8, held 8, missing 0, extra 0.
+Script check against `./recs-db --json cited-by` IO-96, UC-108, UC-118 and
+UC-101 (standing citers, less records superseded in the proposal) and the
+Move sections of the file: needed 22, held 22, missing 0, extra 0.
 
 `./recs-db check form proposal.org`: "The change would be applied; nothing
 was written."
 
-## Logged questions, not settled
+## Questions
 
-1. *How a subfunction's failure carries to its caller.* Cockburn: "The
-   outer, or calling, use case simply builds on the success or failure of
-   the step naming the sub use case" [d3 p.39] (reference); in Margel's Use
-   Cases 13–17 "the caller does not repeat the callee's failure exits as
-   extensions of its own", and the subfunctions end in one word, "Success!"
-   or "Fail!" (published use cases). The store does both: the callers of
-   UC-124 and UC-118 say nothing of their failure (`UC-125 §1b1` "continue at
-   2"), while the callers of UC-101 repeat its two failures as extensions of
-   the calling step (`UC-96 §5a, §5b`, `UC-119 §6a, §6b`, `UC-120 §5a, §5b`,
-   `UC-128 §4a, §4b`), each going back to a different step. Example 4 of the
-   rule leaves this open.
-2. *Whether `UC-122 §1b: Reify a change to the system` takes a like
-   subfunction.* §1b: the record keeper names an accepted proposal that the
-   reification does not yet follow; §1b1: the agent reads the records it
-   proposed, superseded and retired. No other standing use case starts from
-   naming an accepted proposal, so the rule as drafted does not call for a
-   subfunction (it needs two or more use cases); Cockburn's other reason,
-   readability, does not apply to a two-line extension. Nor does any use case
-   cover the record keeper not naming the accepted proposal, which is where
-   UC-124's like would come in.
-3. *UC-118's guarantees.* rework.org: "UC-118 Answer a question the agent
-   raises carries both guarantees, where Cockburn's subfunctions carry none;
-   at its next change." `?io-96` invalidates them, and UC-101's (above). Open:
-   whether their successors join this proposal, and whether what the
-   guarantees say goes to the calling use cases, as ruling (26) sent UC-104's
-   interests to its callers. UC-118's minimal guarantee ("The agent acts on
-   nothing the question leaves to the record keeper before they answer") has
-   no other home in the records that I found.
+Ruled 2026-12-10 and gone from this list: which sections a subfunction
+lacks, UC-118's and UC-101's guarantees, one shared step. Logged in
+rework.org and not settled here: how a subfunction's failure carries to its
+caller; UC-122 §1b; shared behaviour whose callers cite different rules;
+readability as a second reason. New:
 
-## Questions this draft raises
-
-4. *Precondition, technology and data variations, and business rules in a
-   subfunction.* "On draft B" says Cockburn's subfunctions "carry only actor,
-   scope, level, scenario and extensions"; taken whole, that also takes out
-   Precondition (`UC-94: Validate a proposal against the standing records`
-   holds "The proposal is open."), "Technology and data variations" (UC-108)
-   and "Business rules" (UC-94, UC-101, UC-108, UC-118, UC-129), through
-   which this project's steps cite rules. Cockburn's own Use Case 17 holds a
-   Technology and Data Variations List (published use cases), and the
-   reference quotes him that a subfunction "follows all the rules for use
-   cases" [d3 p.60]. `?io-96` takes out only the four sections the rulings
-   name; should it take out more?
-5. *A shared step whose callers cite different rules.* `UC-96 §2` cites
-   BR-71 and `UC-120 §2` cites BR-74 for the same step and extension (survey,
-   candidate 1). Find a Whatever keeps what differs between callers as data
-   [d99 p.92]; is behaviour that differs only in the rule it rests on shared?
-6. *Readability.* Is a subfunction also drafted where one use case's
-   extension grows past about four levels, as Cockburn has it, or only where
-   behaviour is shared? The rule says nothing either way.
+1. *Edges left by the dropped guarantees.* `?uc-118` and `?uc-101` keep
+   every edge of UC-118 and UC-101, as "nothing else changes". Some
+   whole-record `uses` edges may have rested on the guarantees' words (for
+   UC-118, `UL-106: Citation` from "the records cited", which no other line
+   says; UC-101's whole-record terms are all said in its steps too). Keep
+   UL-106 on `?uc-118`, or drop it?
+2. *UC-118's success guarantee.* It goes with no new home: what the record
+   keeper decides from and what the agent learns of the answer. Does any of
+   it belong in the callers, as ruling (26) sent UC-104's interests there?
+3. *The wording of `?br-wait`.* Its second clause, "goes on with work the
+   question leaves nothing of to them", is my reading of "leaves to the
+   record keeper"; AGENTS.md says only the first clause.
 
 ## Survey: other shared behaviour the rule would catch (not drafted)
 
@@ -250,7 +316,7 @@ side by side.
    Near the same: `UC-94 §1, §1a, §1a1` (each record the proposal supersedes
    or retires; 1a1 goes on to 1a2) and `UC-101 §2a, §2a2` (the system
    refuses first, at 2a1). UC-96 §2 and UC-120 §2 cite different rules
-   (Question 5).
+   (logged in rework.org).
 2. *Asking whether to supersede a record that already decides it* — near the
    same extension.
    `UC-119 §3a, §3a1, §3a2: Create a proposal` and
@@ -264,7 +330,8 @@ side by side.
    handling of `UC-101 §2a, §2b: Send a proposal` failures, each going back
    to its own step: `UC-96 §5a, §5b`, `UC-119 §6a, §6b`, `UC-120 §5a, §5b`,
    `UC-128 §4a, §4b`. Whether these are shared behaviour or a failure carried
-   to the caller turns on Question 1.
+   to the caller turns on the logged question of how a subfunction's failure
+   carries to its caller.
 4. *Showing the proposal* — not caught (one step; a shared reply).
    `UC-125 §2` and `UC-126 §3`: the agent shows the record keeper the
    proposal, as UI-47 gives (UC-126 also IO-93), with each sentence it
@@ -285,10 +352,7 @@ side by side.
    (AGENTS.md names them: confirm; else choose). Same behaviour, different
    conditions and steps.
 
+
 ## Other faults found (listed, not fixed)
 
-- UC-101 carries both guarantees at the Subfunction level, like UC-118; not
-  in rework.org's logged items.
-- UC-94 carries a Precondition at the Subfunction level ("The proposal is
-  open."), which "On draft B"'s "only actor, scope, level, scenario and
-  extensions" would exclude (Question 4).
+- UC-128's success guarantee and retirements (above).

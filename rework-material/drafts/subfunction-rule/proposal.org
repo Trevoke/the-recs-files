@@ -1,4 +1,4 @@
-#+TITLE: Behaviour two or more use cases share is a subfunction each calls, Draft a record in its category's form cites the rule where the agent drafts the record, and a use case whose level is Subfunction holds no interests, trigger or guarantees
+#+TITLE: Behaviour two or more use cases share is a subfunction each calls, Draft a record in its category's form cites the rule where the agent drafts the record, a use case whose level is Subfunction holds no interests, trigger or guarantees, and Answer a question the agent raises and Send a proposal give up theirs, the agent acting on nothing a question leaves to the record keeper before they answer
 #+SOURCE_RECORD: ?br-subfunction
 
 * ?br-subfunction Behaviour two or more use cases share is a subfunction each calls
@@ -32,6 +32,32 @@ Given step 2 of `EX-50: Renew a loan` reads "The system validates that the loan 
   And Ola asks the agent for `EX-51: Return a book`, which validates that the loan is still open at its step 1, as `EX-50: Renew a loan` does at its step 2
 When the agent drafts `EX-51: Return a book`
 Then the agent drafts `EX-54: Validate that a loan is open`, whose level is Subfunction, holding that step and its extension, and step 1 of `EX-51: Return a book` and step 2 of a successor of `EX-50: Renew a loan` each call it
+
+* ?br-wait The agent acts on nothing a question leaves to the record keeper before they answer
+:PROPERTIES:
+:KIND: BR
+:USES: UL-6; UL-50; UL-74
+:END:
+Rule: Once the [[UL-74][agent]] asks the [[UL-6][record keeper]] a question, it acts on nothing the question leaves to the record keeper before they answer, and goes on with work the question leaves nothing of to them.
+
+1. The one where the agent waits
+Given the agent, drafting a [[UL-50][successor]] of `EX-60: Renew a loan`, asks Ola whether a reserved book may be renewed
+  And Ola has not answered
+When the agent comes to step 3 of the successor, where the loan is renewed
+Then the agent drafts nothing at step 3 for a reserved book, and drafts it only after Ola answers, as she answers
+
+2. The one where the agent goes on with work the question does not touch
+Given the agent, drafting successors of `EX-60: Renew a loan` and `EX-62: Return a book`, asks Ola whether a reserved book may be renewed
+  And Ola has not answered
+  And step 2 of the successor of `EX-62: Return a book` cites `EX-63: A late book is fined`, of which the question asks nothing
+When the agent drafts the successor of `EX-62: Return a book`
+Then the agent drafts its step 2 before Ola answers, as the question leaves nothing of it to Ola
+
+3. The one where the agent acts on its own best guess
+Given the agent asks Ola whether a reserved book may be renewed
+  And Ola has not answered
+When the agent drafts step 3 of the successor of `EX-60: Renew a loan` to refuse a reserved book, as its best guess
+Then the draft breaks the rule; step 3 waits for Ola's answer
 
 * ?io-96 A use case's text gives its fields and sections by its section headings and the keys of its lines
 :PROPERTIES:
@@ -106,7 +132,7 @@ The fields actor, scope, level and trigger, "A record keeper sends a proposal fo
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-108
-:CALLS: UC-118 from 2a1; UC-118 from 2c1
+:CALLS: ?uc-118 from 2a1; ?uc-118 from 2c1
 :CITES: IO-90 from 1; IO-94 from 1; IO-95 from 1; ?io-96 from 1; ?br-subfunction from 2; IO-90 from 2b; BR-82 from 2c
 :USES: UL-49 from 1; UL-74 from 1; UL-99 from 1; UL-49 from 2; UL-74 from 2; UL-99 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-74 from 2a1; UL-73 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-99 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-74 from 2c1; UL-99 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-74 from var 2b; UL-6
 :END:
@@ -125,12 +151,12 @@ Subfunction
 
 ** Extensions
 2a. The [[UL-99][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
-    2a1. The [[UL-74][agent]] [[UC-118][asks the record keeper]] which word names the [[UL-15][term]].
+    2a1. The [[UL-74][agent]] [[?uc-118][asks the record keeper]] which word names the [[UL-15][term]].
     2a2. The [[UL-74][agent]] drafts its ubiquitous language [[UL-99][record]] into the [[UL-73][proposal]]; continue at 2.
 2b. The [[UL-99][record]] is a data description whose Lean, as [[IO-90]] gives it, does not compile:
     2b1. The [[UL-74][agent]] shows the [[UL-6][record keeper]] each [[UL-99][record]] that does not compile; back to 2.
 2c. The [[UL-99][record]] is a [[UL-15][term]] spelled like another term of its bounded context:
-    2c1. The [[UL-74][agent]] [[UC-118][asks the record keeper]] which word names the [[UL-99][record's]] [[UL-15][term]] in place of that spelling; back to 2.
+    2c1. The [[UL-74][agent]] [[?uc-118][asks the record keeper]] which word names the [[UL-99][record's]] [[UL-15][term]] in place of that spelling; back to 2.
 
 ** Technology and data variations
 var 2. The [[UL-6][record keeper]] drafts the [[UL-99][record]] by hand, from the same template and examples.
@@ -140,6 +166,93 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 ** Business rules
 - 2: [[?br-subfunction]]
 - 2c: [[BR-82]]
+
+* ?uc-118 Answer a question the agent raises
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-118
+:CITES: UI-48 from 1a1; UI-48 from 1b1; UI-48 from 1c1; UI-48 from 2a1; UI-48 from 3a1; BR-82 from 3b; BR-62 from 3b1; BR-64 from 3b1; BR-83 from 3b1; UI-48 from 3b1; UI-48 from 4a1; ADR-89 §Decision from 6; UI-48 from 6; UI-48 from 7; UI-48 from 8; ?br-wait from 8
+:USES: UL-74 from 1; UL-74 from 1a1; UL-6 from 1b; UL-74 from 1b; UL-74 from 1b1; UL-6 from 1c; UL-6 from 1c1; UL-74 from 1c1; UL-74 from 2; UL-74 from 2a1; UL-15 from 3; UL-74 from 3; UL-15 from 3a; UL-15 from 3a1; UL-74 from 3a1; UL-15 from 3b; UL-99 from 3b; UL-15 from 3b1; UL-74 from 3b1; UL-74 from 4; UL-74 from 4a1; UL-63 from 5; UL-74 from 5; UL-99 from 5; UL-6 from 6; UL-74 from 6; UL-99 from 6; UL-74 from 7; UL-74 from 8; UL-6 from 9; UL-103 from 9a; UL-74 from 9a1; UL-6 from 9b; UL-63 from 9b1; UL-74 from 9b1; UL-99 from 9b1; UL-6 from 9c; UL-6 from 9c1; UL-74 from 9c1; UL-6 from 9d; UL-74 from 9d1; UL-6; UL-63; UL-74; UL-99; UL-106
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-74][agent]] finds what in the vision the situation bears on.
+2. The [[UL-74][agent]] finds the use case the situation is in, or each of them where it is in more than one, and the step or extension of each that applies.
+3. The [[UL-74][agent]] finds the bounded context of the situation and the [[UL-15][terms]] its words are.
+4. The [[UL-74][agent]] finds the business rule it takes the situation to be about, how it understands the rule to apply, and where it is unsure.
+5. The [[UL-74][agent]] finds each I/O, UI and data description [[UL-99][record]] that bears on the situation, as far as it matters, and the [[UL-63][sections]] of each that do.
+6. The [[UL-74][agent]] brings the [[UL-6][record keeper]] its understanding of each layer, from the vision down to the layer the question is about and no further, in the words the [[UL-99][records]] have for it, as [[UI-48]] and [[ADR-89 §Decision]] give.
+7. The [[UL-74][agent]] gives an example that illustrates the rule in the situation, as [[UI-48]] gives.
+8. The [[UL-74][agent]] asks the question, as [[UI-48]] gives, and waits.
+9. The [[UL-6][record keeper]] answers.
+
+** Extensions
+1a. The question is about the vision:
+    1a1. The [[UL-74][agent]] brings the vision and the situation, as [[UI-48]] gives; continue at 8.
+1b. The [[UL-74][agent]] came to the situation while answering a question of the [[UL-6][record keeper's]] that is about no situation, and the work does not stop on it:
+    1b1. The [[UL-74][agent]] lists it as open, as [[UI-48]] gives; the use case fails.
+1c. More than one situation needs the [[UL-6][record keeper's]] decision:
+    1c1. The [[UL-74][agent]] takes the one the [[UL-6][record keeper's]] question is about, or, where it is about none of them, the one the work stops on, and lists each other as open, as [[UI-48]] gives; continue at 2.
+2a. No use case holds the situation:
+    2a1. The [[UL-74][agent]] says so, as [[UI-48]] gives; continue at 3.
+3a. The question is about what a [[UL-15][term]] means:
+    3a1. The [[UL-74][agent]] brings its understanding of each layer down to the [[UL-15][terms]], as [[UI-48]] gives; continue at 8.
+3b. The [[UL-99][records]] have no word for the situation, or the word is spelled like another [[UL-15][term]] of its bounded context:
+    3b1. The [[UL-74][agent]] brings its understanding of each layer down to the [[UL-15][terms]], with candidate words built from terms the ubiquitous language already defines, as [[UI-48]] gives; continue at 8.
+4a. No standing business rule holds the situation:
+    4a1. The [[UL-74][agent]] states the rule it takes the situation to need, as [[UI-48]] gives; continue at 5.
+9a. The answer needs a [[UL-103][record change]]:
+    9a1. The [[UL-74][agent]] says so; the use case succeeds.
+9b. The [[UL-6][record keeper]] cannot answer from what the question gives:
+    9b1. The [[UL-74][agent]] brings the [[UL-99][record]], the [[UL-63][section]] or the example that is missing; back to 8.
+9c. The [[UL-6][record keeper]] refutes a layer of the question:
+    9c1. The [[UL-74][agent]] finds that layer again from what the [[UL-6][record keeper]] said, and each layer below it; back to 6.
+9d. The [[UL-6][record keeper]] picks a situation listed as open:
+    9d1. The [[UL-74][agent]] takes it; back to 1.
+
+** Business rules
+- 3b: [[BR-82]]
+- 3b1: [[BR-83]]; [[BR-62]]; [[BR-64]]
+- 8: [[?br-wait]]
+
+* ?uc-101 Send a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-101
+:CITES: IO-88 from 1; IO-89 from 1; IO-97 from 1; BR-71 from 2a1; BR-74 from 2a1; UI-50 from 2a2; BR-66 from 2b1; BR-67 from 2b1; BR-68 from 2b1; BR-70 from 2b1; BR-73 from 2b1; BR-75 from 2b1; BR-76 from 2b1; BR-78 from 2b1; BR-82 from 2b1; BR-84 from 2b1; BR-86 from 2b1; BR-87 from 2b1; UI-52 from 2b1
+:USES: UL-50 from 1; UL-73 from 1; UL-74 from 1; UL-75 from 1; UL-99 from 1; UL-105 from 1; UL-73 from 2; UL-52 from 2a; UL-73 from 2a; UL-96 from 2a; UL-97 from 2a; UL-99 from 2a; UL-73 from 2a1; UL-52 from 2a2; UL-74 from 2a2; UL-99 from 2a2; UL-73 from 2b; UL-6 from 2b1; UL-74 from 2b1; UL-6; UL-50; UL-52; UL-73; UL-75; UL-99; UL-105
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-74][agent]] sends the [[UL-73][proposal]], as [[IO-89]] and [[IO-97]] give, or the revision of an open proposal, as [[IO-88]] gives: each [[UL-99][record]], each [[UL-75][retirement]] with its reason, each [[UL-50][successor]] drafted and each move of an [[UL-105][edge]] given.
+2. The system makes the [[UL-73][proposal]], or revises it.
+
+** Extensions
+2a. A [[UL-99][record]] the [[UL-73][proposal]] [[UL-96][supersedes]] or [[UL-97][retires]] no longer [[UL-52][stands]]:
+    2a1. The system refuses the [[UL-73][proposal]].
+    2a2. The [[UL-74][agent]] names the [[UL-99][record]] and the change that took it out of [[UL-52][standing]], as [[UI-50]] gives; the use case fails.
+2b. A write rule refuses the [[UL-73][proposal]]:
+    2b1. The [[UL-74][agent]] tells the [[UL-6][record keeper]] each rule that refused it and what it found, as [[UI-52]] gives; the use case fails.
+
+** Business rules
+- 2a1: [[BR-71]]; [[BR-74]]
+- 2b1: [[BR-84]]; [[BR-73]]; [[BR-76]]; [[BR-68]]; [[BR-70]]; [[BR-78]]; [[BR-66]]; [[BR-67]]; [[BR-87]]; [[BR-86]]; [[BR-82]]; [[BR-75]]
 
 * Move BR-93 A file or object not wholly in its form is refused whole
 :PROPERTIES:
@@ -163,15 +276,40 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 
 * Move UC-96 Supersede an accepted record
 :PROPERTIES:
-:CALLS: UC-108 from 3 to ?uc-108; UC-108 from 3a1 to ?uc-108
+:CALLS: UC-108 from 3 to ?uc-108; UC-108 from 3a1 to ?uc-108; UC-101 from 5 to ?uc-101
 :END:
 
 * Move UC-119 Create a proposal
 :PROPERTIES:
-:CALLS: UC-108 from 4 to ?uc-108
+:CALLS: UC-118 from 2a1 to ?uc-118; UC-118 from 3a1 to ?uc-118; UC-108 from 4 to ?uc-108; UC-101 from 6 to ?uc-101
 :END:
 
 * Move UC-128 Revise a proposal
 :PROPERTIES:
-:CALLS: UC-108 from 2 to ?uc-108
+:CALLS: UC-108 from 2 to ?uc-108; UC-101 from 4 to ?uc-101
+:END:
+
+* Move UC-120 Retire an accepted record
+:PROPERTIES:
+:CALLS: UC-118 from 1a1 to ?uc-118; UC-118 from 3a1 to ?uc-118; UC-101 from 5 to ?uc-101
+:END:
+
+* Move UC-122 Reify a change to the system
+:PROPERTIES:
+:CALLS: UC-118 from 2a1 to ?uc-118; UC-118 from 6b1 to ?uc-118
+:END:
+
+* Move UC-123 Start a project's records from its reification
+:PROPERTIES:
+:CALLS: UC-118 from 2a1 to ?uc-118; UC-118 from 4a1 to ?uc-118
+:END:
+
+* Move UC-125 Agree to a proposal
+:PROPERTIES:
+:CALLS: UC-118 from 4a1 to ?uc-118
+:END:
+
+* Move UC-129 Find what a proposal changes
+:PROPERTIES:
+:CALLS: UC-118 from 8c1 to ?uc-118
 :END:
