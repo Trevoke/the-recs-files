@@ -1,11 +1,13 @@
 #+TITLE: An architectural decision holds one decision, big or small, its consequences what happens as a result; Draft a record in its category's form cites the rule, and the migration's decision takes a title of its one decision
 #+SOURCE_RECORD: ?br-one-decision
+#+PROPOSAL: TRF-166
 
 * ?br-one-decision An architectural decision holds one decision
 :PROPERTIES:
 :KIND: BR
 :CITES: ADR-155 §Decision; IO-115
 :USES: UL-92; UL-96; UL-99
+:IDENTIFIER: BR-141
 :END:
 Rule: An architectural decision holds one decision, big or small, and its consequences, as [[IO-115]] gives them, say what happens as a result of that decision and hold no decision of their own, since with one decision to a [[UL-99][record]], a change to a decision [[UL-96][supersedes]] one record, as [[ADR-155 §Decision]] gives.
 
@@ -34,6 +36,7 @@ Then the draft breaks the rule, as keeping renewals in a queue of their own is a
 :CALLS: UC-147 from 2a1; UC-147 from 2c1
 :CITES: IO-100 from 1; IO-102 from 1; IO-103 from 1; IO-104 from 1; IO-105 from 1; IO-111 from 1; IO-115 from 1; IO-118 from 1; IO-122 from 1; BR-103 from 2; BR-125 from 2; BR-89 from 2; BR-117 from 2; IO-111 from 2b; BR-137 from 2c; ?br-one-decision from 2
 :USES: UL-99 from 1; UL-107 from 1; UL-110 from 1; UL-99 from 2; UL-107 from 2; UL-110 from 2; UL-15 from 2a; UL-99 from 2a; UL-6 from 2a1; UL-15 from 2a1; UL-110 from 2a1; UL-73 from 2a2; UL-99 from 2a2; UL-110 from 2a2; UL-99 from 2b; UL-6 from 2b1; UL-99 from 2b1; UL-110 from 2b1; UL-15 from 2c; UL-99 from 2c; UL-6 from 2c1; UL-15 from 2c1; UL-99 from 2c1; UL-110 from 2c1; UL-6 from var 2; UL-99 from var 2; UL-99 from var 2'; UL-6 from var 2b; UL-110 from var 2b; UL-6
+:IDENTIFIER: UC-148
 :END:
 ** Primary actor
 Record keeper
@@ -72,6 +75,7 @@ var 2b. The system compiles the Lean, or the [[UL-6][record keeper]] compiles it
 :SUPERSEDES: ADR-148
 :CITES: ADR-146 §Decision from Consequences; ADR-153 §Consequences from Consequences; ADR-157 §Decision from Consequences; ADR-146 §Decision from Context; ADR-157 §Decision from Context; ADR-160 §Decision from Context; ADR-167 §Decision from Context; ADR-152 §Decision from Decision; ADR-162 §Decision, §Consequences from Decision
 :USES: UL-6 from Consequences; UL-15 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-93 from Consequences; UL-96 from Consequences; UL-97 from Consequences; UL-99 from Consequences; UL-100 from Consequences; UL-101 from Consequences; UL-106 from Consequences; UL-107 from Consequences; UL-109 from Consequences; UL-15 from Context; UL-50 from Context; UL-63 from Context; UL-71 from Context; UL-73 from Context; UL-92 from Context; UL-93 from Context; UL-96 from Context; UL-97 from Context; UL-100 from Context; UL-101 from Context; UL-106 from Context; UL-107 from Context; UL-109 from Context; UL-117 from Context; UL-6 from Decision; UL-15 from Decision; UL-52 from Decision; UL-68 from Decision; UL-71 from Decision; UL-73 from Decision; UL-97 from Decision; UL-98 from Decision; UL-99 from Decision; UL-100 from Decision; UL-101 from Decision; UL-103 from Decision; UL-106 from Decision; UL-107 from Decision; UL-109 from Decision; UL-110 from Decision; UL-105
+:IDENTIFIER: ADR-168
 :END:
 ** Context
 Measured on 2026-12-01, the [[UL-117][records store]] held 121 records, each
