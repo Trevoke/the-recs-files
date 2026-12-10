@@ -51,6 +51,12 @@ Given Ola drafts the business rules "A loan of a book is renewed at most twice",
 When Ola proposes them
 Then the drafts break the rule, as the three are one decision, held three times; the one business rule "A loan is renewed at most twice" holds it, and a change to the number of renewals supersedes one record
 
+8. The one where a list of conditions is one decision
+Given Ola drafts the business rule "A renewal is refused on any of three conditions"
+  And its rule refuses a renewal when another borrower has reserved the book, when the loan is overdue, or when the loan has been renewed twice
+When Ola proposes it
+Then the draft holds the rule: when a renewal is refused is one decision, and the three conditions are its parts
+
 * Move UC-156 Draft a record in its category's form
 :PROPERTIES:
 :CITES: BR-141 from 2 to ?br-141

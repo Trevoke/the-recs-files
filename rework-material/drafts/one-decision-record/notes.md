@@ -41,7 +41,10 @@ a renewal moves the due date, breaks. 6, a style guide record "Due date" that
 adds how a message greets the borrower, breaks (Parnas: likely to change
 apart). 7, three business rules holding one decision three times, break; one
 record "A loan is renewed at most twice" holds it (the fewest decisions with
-the greatest impact).
+the greatest impact). 8, a business rule refusing a renewal when the book is
+reserved, the loan overdue, or renewed twice: a list of conditions that is one
+decision, when a renewal is refused; holds (ruling (29), added at the record
+keeper's direction, 2026-12-10).
 
 Ola has no pronoun. No record is named by identifier in the examples; titles
 are quoted, as BR-141 and BR-117 write them.
@@ -77,17 +80,20 @@ rework.org items this closes, when accepted: "A general rule 'a record holds
 one decision', which would also hold the style guide candidate"; "A business
 rule (candidate): a style guide record holds one decision likely to change".
 
-## Questions for the record keeper
+## Questions for the record keeper (ruled 2026-12-10)
 
 1. UL-99 Record says "one truth", ADR-155 §Decision "each truth", the rule
    "one decision". Are a truth and a decision one concept (BR-62: a concept
    goes by one term)? If so, UL-99 at its next change (it would move 260
    edges, as a rework.org item notes).
+   Ruled: logged for UL-99's next change, not in this proposal.
 2. The record keeper's sentence on meaningful decisions is written into the
    rule, and example 7 breaks it (three records holding one decision). Is it
    part of the rule, or guidance only, outside the rule and its examples?
+   Ruled: the sentence stays in the rule, example 7 as drafted.
 3. Ruling (29), "a list of conditions is one rule when the list is one
    decision", is held by no record; an example here could hold it. Add one?
+   Ruled: yes; example 8 holds it.
 
 ## Checks
 
