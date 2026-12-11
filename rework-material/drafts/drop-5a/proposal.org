@@ -1,5 +1,6 @@
 #+TITLE: Supersede an accepted record and Retire an accepted record fail with Send a proposal where a record they change no longer stands, naming it once
 #+SOURCE_RECORD: ?uc-137
+#+PROPOSAL: TRF-188
 
 * ?uc-137 Supersede an accepted record
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CITES: BR-160 from 2; ADR-183 §Context from 3; ADR-183 §Context from 4
 :USES: UL-110 from 1; UL-119 from 1; UL-133 from 1; UL-136 from 1; UL-99 from 2; UL-110 from 2; UL-133 from 2; UL-50 from 3; UL-107 from 3; UL-110 from 3; UL-99 from 3a; UL-50 from 3a1; UL-107 from 3a1; UL-110 from 3a1; UL-73 from 4; UL-110 from 4; UL-110 from 5; UL-73 from 5b; UL-50 from i1; UL-68 from i1; UL-133 from i1; UL-119 from i2; UL-50 from var 1; UL-119 from var 1; UL-133 from var 1; UL-50; UL-73; UL-99; UL-105; UL-119; UL-130; UL-133
 :CALLS: UC-136 from 2; UC-156 from 3; UC-156 from 3a1; UC-129 from 4; UC-132 from 5
+:IDENTIFIER: UC-176
 :END:
 ** Primary actor
 Record keeper
@@ -54,6 +56,7 @@ var 1. The [[UL-119][record keeper]] names one [[UL-133][standing record]], or s
 :CITES: DD-56 §v1 from 1a1; BR-161 from 2; ADR-183 §Context from 4
 :USES: UL-110 from 1; UL-119 from 1; UL-133 from 1; UL-119 from 1a; UL-99 from 1a1; UL-110 from 1a1; UL-119 from 1a1; UL-99 from 2; UL-110 from 2; UL-133 from 2; UL-99 from 3; UL-110 from 3; UL-99 from 3a; UL-99 from 3a1; UL-110 from 3a1; UL-119 from 3a1; UL-136 from 3a1; UL-99 from 3a2; UL-119 from 3a2; UL-131 from 3a2; UL-73 from 4; UL-110 from 4; UL-110 from 5; UL-73 from 5b; UL-68 from i1; UL-75 from i1; UL-133 from i1; UL-119 from i2; UL-99 from i3; UL-50; UL-73; UL-75; UL-99; UL-105; UL-119; UL-130; UL-133
 :CALLS: UC-169 from 1a1; UC-136 from 2; UC-169 from 3a1; ?uc-137 from 3a2; UC-129 from 4; UC-132 from 5
+:IDENTIFIER: UC-177
 :END:
 ** Primary actor
 Record keeper
