@@ -1,0 +1,230 @@
+#+TITLE: Send a proposal, Review a proposal, Agree to a proposal and Reify a change in the system's reification modalities cite, at the step that governs each, the records no use case reached
+#+SOURCE_RECORD: ?uc-132
+
+* ?uc-132 Send a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-132
+:CITES: IO-150 from 1; IO-151 from 1; IO-153 from 1; BR-160 from 2a1; BR-161 from 2a1; UI-97 from 2a2; BR-76 from 2b1; BR-84 from 2b1; BR-111 from 2b1; BR-115 from 2b1; BR-116 from 2b1; BR-128 from 2b1; BR-133 from 2b1; BR-152 from 2b1; BR-165 from 2b1; BR-171 from 2b1; BR-173 from 2b1; BR-179 from 2b1; UI-86 from 2b1; BR-159 from 1; BR-126 from 1; BR-138 from 1; BR-131 from 1; BR-162 from 1; BR-176 from 2a2; BR-176 from 2b1
+:USES: UL-50 from 1; UL-73 from 1; UL-75 from 1; UL-99 from 1; UL-105 from 1; UL-110 from 1; UL-73 from 2; UL-73 from 2a; UL-99 from 2a; UL-133 from 2a; UL-135 from 2a; UL-136 from 2a; UL-73 from 2a1; UL-99 from 2a2; UL-110 from 2a2; UL-133 from 2a2; UL-73 from 2b; UL-110 from 2b1; UL-119 from 2b1; UL-50; UL-73; UL-75; UL-99; UL-105; UL-119; UL-133
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] sends the [[UL-73][proposal]], as [[IO-151]] and [[IO-150]] give, or the revision of an open proposal, as [[IO-153]] gives: each [[UL-99][record]], each [[UL-75][retirement]] with its reason, each [[UL-50][successor]] drafted and each move of an [[UL-105][edge]] given.
+2. The system makes the [[UL-73][proposal]], or revises it.
+
+** Extensions
+2a. A [[UL-99][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    2a1. The system refuses the [[UL-73][proposal]].
+    2a2. The [[UL-110][agent]] names the [[UL-99][record]] and the change that took it out of [[UL-133][standing]], as [[UI-97]] gives; the use case fails.
+2b. A write rule refuses the [[UL-73][proposal]]:
+    2b1. The [[UL-110][agent]] tells the [[UL-119][record keeper]] each rule that refused it and what it found, as [[UI-86]] gives; the use case fails.
+
+** Business rules
+- 1: [[BR-159]]; [[BR-126]]; [[BR-138]]; [[BR-131]]; [[BR-162]]
+- 2a1: [[BR-160]]; [[BR-161]]
+- 2a2: [[BR-176]]
+- 2b1: [[BR-84]]; [[BR-152]]; [[BR-76]]; [[BR-133]]; [[BR-179]]; [[BR-165]]; [[BR-111]]; [[BR-171]]; [[BR-116]]; [[BR-115]]; [[BR-173]]; [[BR-128]]; [[BR-176]]
+
+
+* ?uc-163 Review a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-163
+:CITES: IO-154 from 3; UI-99 from 3; BR-177 from 3
+:USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-110 from 2; UL-133 from 2; UL-73 from 2a; UL-133 from 2a; UL-68 from 3; UL-73 from 3; UL-110 from 3; UL-119 from 3; UL-99 from 3a; UL-119 from 3a; UL-73 from 3a1; UL-110 from 3a1; UL-110 from 3a2; UL-119 from 3a2; UL-73 from i1; UL-99 from i1; UL-133 from i1; UL-73 from i2; UL-68; UL-73; UL-99; UL-119; UL-133
+:CALLS: UC-124 from 1a1; UC-139 from 2; UC-129 from 3a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to weigh the [[UL-73][proposal]] against the [[UL-99][records]] as they now [[UL-133][stand]] before anyone agrees to it.
+- i2. Record keeper – wants to read the [[UL-73][proposal]] at the level of detail they choose.
+
+** Main success scenario
+1. The [[UL-119][record keeper]] asks the [[UL-110][agent]] for a [[UL-73][proposal]].
+2. The [[UL-110][agent]] [[UC-139][validates the proposal against the standing records]].
+3. The [[UL-110][agent]] shows the [[UL-119][record keeper]] the [[UL-73][proposal]], as [[UI-99]] and [[IO-154]] give, with each sentence it [[UL-68][invalidates]] and its replacement.
+
+** Extensions
+1a. The [[UL-119][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-119][record keeper]] [[UC-124][finds an open proposal]]; continue at 2.
+2a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]: continue at 3.
+3a. The [[UL-119][record keeper]] asks for a [[UL-99][record's]] second-order effects:
+    3a1. The [[UL-110][agent]] [[UC-129][finds what the proposal changes]].
+    3a2. The [[UL-110][agent]] shows the [[UL-119][record keeper]] what changes because of it, and what changes because of that; the use case succeeds.
+
+** Business rules
+- 3: [[BR-177]]
+
+
+* ?uc-168 Agree to a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-168
+:CITES: UI-99 from 2; ADR-187 §Decision from 5; BR-160 from 5a1; BR-161 from 5a1; BR-76 from 5b1; BR-127 from 5b1; BR-147 from 5b1; BR-152 from 5b1; BR-173 from 5b1; UI-86 from 5b1; BR-179 from 5c1; ADR-191 §Decision from 5
+:USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-73 from 1b; UL-119 from 1b; UL-119 from 1b1; UL-68 from 2; UL-73 from 2; UL-110 from 2; UL-119 from 2; UL-119 from 3; UL-73 from 3a; UL-119 from 3a; UL-73 from 3b; UL-119 from 3b; UL-73 from 3c; UL-119 from 3c; UL-110 from 4; UL-133 from 4; UL-73 from 4a; UL-133 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-119 from 4a1; UL-132 from 4a1; UL-119 from 4a2; UL-73 from 4a2a; UL-119 from 4a2a; UL-132 from 4a2a; UL-73 from 5; UL-132 from 5; UL-73 from 5a; UL-99 from 5a; UL-133 from 5a; UL-135 from 5a; UL-110 from 5b1; UL-119 from 5b1; UL-119 from 5b2; UL-73 from 5c; UL-99 from 5c; UL-105 from 5c; UL-133 from 5c; UL-99 from 5c2; UL-105 from 5c2; UL-110 from 5c2; UL-119 from 5c2; UL-73 from 5c3; UL-119 from 5c3; UL-73 from 6; UL-99 from 6; UL-105 from 6; UL-110 from 6; UL-133 from 6; UL-135 from 6; UL-136 from 6; UL-73 from 6a; UL-99 from 6a; UL-105 from 6a; UL-133 from 6a; UL-135 from 6a; UL-136 from 6a; UL-110 from 7; UL-119 from 7; UL-73 from i1; UL-132 from i1; UL-99 from i2; UL-133 from i2; UL-99 from i3; UL-73; UL-99; UL-103; UL-105; UL-119; UL-130; UL-132; UL-133; UL-135; UL-136
+:CALLS: UC-124 from 1b1; UC-171 from 3a; UC-170 from 3b; UC-139 from 4; UC-169 from 4a1; UC-171 from 4a2; UC-171 from 5b2; UC-171 from 5c3
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to be [[UL-132][accepted]] whole, as they agreed to it, or not at all.
+- i2. Record keeper – wants nothing to [[UL-133][stand]] that was agreed against [[UL-99][records]] that no longer stand.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-99][records]].
+
+** Main success scenario
+1. The [[UL-119][record keeper]] asks the [[UL-110][agent]] for a [[UL-73][proposal]] to agree to.
+2. The [[UL-110][agent]] shows the [[UL-119][record keeper]] the [[UL-73][proposal]], as [[UI-99]] gives, with each sentence it [[UL-68][invalidates]] and its replacement.
+3. The [[UL-119][record keeper]] agrees.
+4. The [[UL-110][agent]] [[UC-139][validates the proposal against the standing records]].
+5. The system [[UL-132][accepts]] the [[UL-73][proposal]] whole, as [[ADR-187 §Decision]] and [[ADR-191 §Decision]] give.
+6. The system gives the [[UL-110][agent]] each [[UL-133][standing record]] and each open [[UL-73][proposal]] that has, or holds a [[UL-99][record]] that has, an [[UL-105][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]].
+7. The [[UL-110][agent]] shows the [[UL-119][record keeper]] what now needs attention.
+
+** Extensions
+1a. A review has just shown the [[UL-73][proposal]]: continue at 3.
+1b. The [[UL-119][record keeper]] does not name the [[UL-73][proposal]]:
+    1b1. The [[UL-119][record keeper]] [[UC-124][finds an open proposal]]; continue at 2.
+3a. The [[UL-119][record keeper]] [[UC-171][revises the proposal]]; back to 2.
+3b. The [[UL-119][record keeper]] [[UC-170][abandons the proposal]]; the use case fails.
+3c. The [[UL-119][record keeper]] defers: the use case fails; the [[UL-73][proposal]] stays open.
+4a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]:
+    4a1. The [[UL-110][agent]] [[UC-169][asks the record keeper]] whether to revise the [[UL-73][proposal]] or [[UL-132][accept]] it as it stands, with what it found.
+    4a2. The [[UL-119][record keeper]] [[UC-171][revises the proposal]]; back to 2.
+    4a2a. The [[UL-119][record keeper]] agrees to [[UL-132][accept]] the [[UL-73][proposal]]; continue at 5.
+5a. A [[UL-99][record]] the [[UL-73][proposal]] supersedes or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    5a1. The system refuses the acceptance; back to 4.
+5b. A write rule refuses the acceptance:
+    5b1. The [[UL-110][agent]] tells the [[UL-119][record keeper]] each rule that refused it and what it found, as [[UI-86]] gives.
+    5b2. The [[UL-119][record keeper]] [[UC-171][revises the proposal]]; back to 2.
+5c. A [[UL-99][record]] of the [[UL-73][proposal]] has an [[UL-105][edge]] to a record that no longer [[UL-133][stands]] and that it does not supersede:
+    5c1. The system refuses the acceptance.
+    5c2. The [[UL-110][agent]] tells the [[UL-119][record keeper]] each [[UL-105][edge]] that refused it and what the [[UL-99][records]] now say of the record it names.
+    5c3. The [[UL-119][record keeper]] [[UC-171][revises the proposal]]; back to 2.
+6a. No [[UL-133][standing record]] and no open [[UL-73][proposal]] has, or holds a [[UL-99][record]] that has, an [[UL-105][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]]: the use case succeeds.
+
+** Business rules
+- 5a1: [[BR-160]]; [[BR-161]]
+- 5b1: [[BR-152]]; [[BR-76]]; [[BR-127]]; [[BR-147]]; [[BR-173]]
+- 5c1: [[BR-179]]
+
+
+* ?uc-173 Reify a change in the system's reification modalities
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-173
+:CITES: UI-94 from 2; BR-151 from 3; BR-151 from 4; ADR-182 §Decision from 4c1; ADR-182 §Consequences from 4c1a1; ADR-123 §Decision from 1
+:USES: UL-15 from 1; UL-99 from 1; UL-110 from 1; UL-129 from 1; UL-135 from 1; UL-136 from 1; UL-137 from 1; UL-15 from 2; UL-99 from 2; UL-110 from 2; UL-119 from 2; UL-129 from 2; UL-134 from 2; UL-99 from 3; UL-110 from 3; UL-129 from 3; UL-137 from 3; UL-99 from 4; UL-110 from 4; UL-118 from 4; UL-120 from 4; UL-129 from 4; UL-110 from 4a1; UL-137 from 4a1; UL-118 from 4a1a; UL-110 from 4a1a1; UL-99 from 4b; UL-110 from 4b1; UL-119 from 4b1; UL-119 from 4b2; UL-133 from 4b2; UL-99 from 4c; UL-110 from 4c1; UL-122 from 4c1; UL-129 from 4c1; UL-122 from 4c1a; UL-110 from 4c1a1; UL-110 from 5; UL-119 from 5; UL-137 from 5; UL-119 from 6; UL-119 from 6a; UL-137 from 6a; UL-119
+:CALLS: UC-151 from 4a1a1; UC-169 from 4b1; UC-164 from 4b2; UC-151 from 4c1a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] finds each place in the [[UL-137][reification]] that [[UL-129][cites]] a [[UL-99][record]] the change [[UL-136][superseded]] or [[UL-135][retired]], or says a [[UL-15][term]] it superseded, as [[ADR-123 §Decision]] gives.
+2. The [[UL-110][agent]] names each place found to the [[UL-119][record keeper]], [[UL-129][citing]] the [[UL-134][withdrawn]] [[UL-99][record]] it cites, or whose [[UL-15][term]] it says, as [[UI-94][UI-94: The reply that names each place citing a withdrawn record]] gives.
+3. The [[UL-110][agent]] writes a plan that [[UL-137][reifies]] the change and brings each place found up to date, each step of it [[UL-129][citing]] the [[UL-99][records]] it reifies.
+4. The [[UL-110][agent]] carries out the plan in the [[UL-118][system's]] [[UL-120][reification modalities]], checking each step against the [[UL-99][records]] it [[UL-129][cites]].
+5. The [[UL-110][agent]] shows the [[UL-119][record keeper]] the [[UL-137][reification]] and how it was checked.
+6. The [[UL-119][record keeper]] agrees.
+
+** Extensions
+4a. A check fails:
+    4a1. The [[UL-110][agent]] finds the cause before changing the [[UL-137][reification]]; back to 4.
+        4a1a. Finding the cause takes a run to establish a fact about the [[UL-118][system's]] subject or its tools:
+            4a1a1. The [[UL-110][agent]] [[UC-151][adds the fact to the knowledge base]]; back to 4a1.
+4b. Carrying out the plan turns up a decision no [[UL-99][record]] holds:
+    4b1. The [[UL-110][agent]] [[UC-169][asks the record keeper]] for the decision.
+    4b2. The [[UL-119][record keeper]] [[UC-164][changes the standing records]] with it; back to 1, keeping the steps already carried out.
+4c. A step of the plan has code perform a technical operation whose reason neither the code nor any [[UL-99][record]] shows:
+    4c1. The [[UL-110][agent]] [[UL-129][cites]], where the code performs the operation, the heading of the [[UL-122][knowledge base]] that establishes the reason, as [[ADR-182 §Decision][ADR-182 §Decision: A comment in code or a test is a citation and nothing else]] gives; back to 4.
+        4c1a. No heading of the [[UL-122][knowledge base]] establishes the reason:
+            4c1a1. The [[UL-110][agent]] [[UC-151][adds the reason to the knowledge base]], as [[ADR-182 §Consequences][ADR-182 §Consequences: A comment in code or a test is a citation and nothing else]] gives; back to 4c1.
+6a. The [[UL-119][record keeper]] declines the [[UL-137][reification]]: the use case fails.
+
+** Business rules
+- 3, 4: [[BR-151][BR-151: Only standing records count in a decision]]
+
+
+
+* Move UC-164 Change the standing records
+:PROPERTIES:
+:CALLS: UC-163 from 2a1 to ?uc-163; UC-168 from 2 to ?uc-168; UC-168 from 2c1 to ?uc-168
+:END:
+
+* Move UC-166 Create a proposal
+:PROPERTIES:
+:CALLS: UC-132 from 6 to ?uc-132
+:END:
+
+* Move UC-171 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-132 from 4 to ?uc-132
+:END:
+
+* Move UC-172 Bring the reification up to the standing records
+:PROPERTIES:
+:CALLS: UC-173 from 4 to ?uc-173
+:END:
+
+* Move UC-174 Reify a change to the system
+:PROPERTIES:
+:CALLS: UC-173 from 4 to ?uc-173
+:END:
+
+* Move UC-176 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-132 from 5 to ?uc-132
+:END:
+
+* Move UC-177 Retire an accepted record
+:PROPERTIES:
+:CALLS: UC-132 from 5 to ?uc-132
+:END:
