@@ -1,0 +1,104 @@
+#+TITLE: Abandoned, a record's and a proposal's, each take a verb sense for abandon
+#+SOURCE_RECORD: ?ul-98
+
+* ?ul-98 Abandoned
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-98
+:BELONGS_TO: BC-8
+:USES: UL-119
+:END:
+Submitted for the [[UL-119][record keeper's]] agreement, and dropped without it.
+
+As a verb, abandon: drop without the [[UL-119][record keeper's]] agreement, once submitted for it.
+
+* ?ul-95 Abandoned
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-95
+:BELONGS_TO: BC-7
+:USES: UL-99; UL-119; UL-130
+:END:
+Dropped by the [[UL-119][record keeper]], with every [[UL-99][record]] it [[UL-130][proposes]].
+
+As a verb, abandon: drop, with every [[UL-99][record]] it [[UL-130][proposes]].
+
+* Move ADR-167 Hold each proposal as a node, agreed to or abandoned whole
+:PROPERTIES:
+:USES: UL-98 from Consequences to ?ul-98; UL-95 from Consequences to ?ul-95; UL-95 from Decision to ?ul-95
+:END:
+
+* Move ADR-186 Number each category of record, and proposals, in its own sequence
+:PROPERTIES:
+:USES: UL-98 from Consequences to ?ul-98
+:END:
+
+* Move ADR-188 Migrate the records once, in place
+:PROPERTIES:
+:USES: UL-98 from Decision to ?ul-98
+:END:
+
+* Move BR-118 Withdrawn or abandoned records and plans hold no invalidated sentence
+:PROPERTIES:
+:USES: UL-98 to ?ul-98
+:END:
+
+* Move BR-152 Only a proposed or an accepted record changes status
+:PROPERTIES:
+:USES: UL-98 to ?ul-98
+:END:
+
+* Move BR-167 An abandoned record keeps its text and its identifier
+:PROPERTIES:
+:USES: UL-98 to ?ul-98; UL-95 to ?ul-95
+:END:
+
+* Move BR-168 A record a revision removes from its proposal is abandoned
+:PROPERTIES:
+:USES: UL-98 to ?ul-98
+:END:
+
+* Move UC-154 Abandon a proposal
+:PROPERTIES:
+:USES: UL-98 from 2 to ?ul-98; UL-98 to ?ul-98; UL-95 from 2 to ?ul-95; UL-95 to ?ul-95
+:END:
+
+* Move UC-155 Revise a proposal
+:PROPERTIES:
+:USES: UL-98 from 4c to ?ul-98
+:END:
+
+* Move UI-92 The reply recs-db gives when a proposal is revised
+:PROPERTIES:
+:USES: UL-98 to ?ul-98
+:END:
+
+* Move ADR-187 Write each record change under a version of its own
+:PROPERTIES:
+:USES: UL-95 from Consequences to ?ul-95
+:END:
+
+* Move BR-127 A proposal is accepted or abandoned once
+:PROPERTIES:
+:USES: UL-95 to ?ul-95
+:END:
+
+* Move IO-154 A review file
+:PROPERTIES:
+:USES: UL-95 to ?ul-95
+:END:
+
+* Move UC-164 Change the standing records
+:PROPERTIES:
+:USES: UL-95 from 2b to ?ul-95; UL-95 from 2c1a to ?ul-95
+:END:
+
+* Move UI-84 The end of a reply that refuses a record change
+:PROPERTIES:
+:USES: UL-95 to ?ul-95
+:END:
+
+* Move UI-91 The reply that says a proposal is already accepted or abandoned
+:PROPERTIES:
+:USES: UL-95 to ?ul-95
+:END:
