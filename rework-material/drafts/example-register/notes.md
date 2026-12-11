@@ -1,0 +1,518 @@
+# The examples' identifiers: inventory, register, proposal size
+
+The record keeper's ruling (2026-12-11, rework.org "The examples' identifiers"):
+the examples share one set of identifiers across all records, kept in a
+register in the knowledge base. This draft holds the inventory (below), the
+register (`register.org`, in the form of a knowledge base entry; it moves to
+`docs/knowledge-base/` only when the record keeper agrees), and the size of
+the proposal. No `proposal.org`: the sweep is 31 records, over the ~25 the
+card set as the limit.
+
+Read from the records store on 2026-12-10: 191 standing records, by the
+service's HTTP read routes (`/projections/KIND`, `/records/ID`,
+`/records/ID/cited-by`); no open proposal.
+
+## Method
+
+- Every `EX-n`, `TRF-n`, and any identifier of a real category used for a
+  made-up record (`UL-36` in BR-142) in a standing record's text.
+- Section: a business rule's or decision's section key, as the store gives it.
+  The store reads no section of an I/O, UI or style guide record yet
+  (rework.org), so for those the example's or sample's label stands in.
+- What it names: the title the example gives; where it gives none, inferred
+  from the example (marked "unnamed"). The category is inferred where the
+  example does not say it (e.g. BR-102's records).
+- The register keeps, for each made-up record, the identifier most standing
+  records already use for it; ties go to the one whose keeping leaves a
+  record unchanged (e.g. EX-44 stays with UI-83's rule, so UI-83 does not
+  change, as BR-102 and UI-70 change anyway). A record that loses its
+  identifier takes a number no standing record uses for anything, and a
+  successor a number above its predecessor's.
+- Not counted as made-up records: ADR-186 §Consequences "UC-1, BR-12, TRF-13"
+  (the form of an identifier, illustrated), ADR-188 §Consequences "TRF-1" (a
+  fact of this store), BR-84's "BR-20261202-zz9q" (a record that does not
+  exist, in the old dated form).
+
+## Summary
+
+- 49 standing records name a made-up record: 290 occurrences (record, section,
+  identifier), 59 identifiers.
+- 24 identifiers name more than one record across the records (the clashes,
+  below); 12 made-up records are named by more than one identifier (Renew a
+  loan by six: EX-3, EX-12, EX-4, EX-50, EX-6, EX-60; Loan by six: EX-36,
+  EX-2, EX-40, EX-14, EX-6, UL-36).
+- The register holds 80 made-up records (73 EX, 7 TRF) and EX-99, held by
+  none.
+- Under it, 31 standing records change, 18 stay as they are.
+
+## Clashes: an identifier that names more than one record
+
+| Identifier | Records it names (where) |
+|---|---|
+| EX-2 | term Loan (BR-113, BR-148, SG-20, UI-74); bounded context Lending (IO-126, IO-138, IO-139, IO-141); decision Serve the catalogue over HTTP (UI-62) |
+| EX-3 | use case Renew a loan (BR-113, IO-126, IO-138, IO-139, IO-141, IO-142, UI-65, UI-70, UI-83); term Due date (IO-104); decision Serve the catalogue over HTTP and gRPC (UI-62) |
+| EX-4 | decision Use pub/sub for job notifications (10 records); rule A loan lasts 14 days and renews twice (BR-113); use case Renew a loan (UI-61, UI-62, UI-64); use case Send a proposal (UI-64) |
+| EX-5 | use case Return a book (BR-113, IO-138, IO-139, IO-141, IO-142); term Borrower (IO-137); decision Speak the library's language (SG-16, SG-24, UI-65) |
+| EX-6 | rule A late book is fined (BR-113); term Loan (SG-24); use case Renew a loan (UI-65) |
+| EX-7 | term Book (BR-148, IO-126, IO-138); rule A citation names a step that exists (UI-64); use case Pay a fine (UI-65) |
+| EX-8 | use case Frobnicate the widgets (SG-15, SG-22, SG-24); UI The loan screen (UI-64) |
+| EX-9 | Renew a loan's successor (BR-113); decision Back up the records every night (IO-142); Frobnicate the widgets, a wrong identifier on purpose (SG-24); use case Lend a book (UI-64) |
+| EX-11 | rule A loan lasts 14 days (BR-113); UI The reply that tells a librarian a book was withdrawn (UI-71) |
+| EX-12 | rule A loan renews twice (BR-113, IO-126, IO-138); use case Renew a loan (BR-122, IO-117, IO-140, SG-17, SG-27, UI-64, UI-82); an unnamed decision with §Decision (IO-132); UI The reply that tells a librarian a book is no longer on the shelf (UI-71) |
+| EX-13 | Loan's successor (BR-113 §3); Lending (BR-113 §5); Lend (IO-117); Renew a loan's successor (IO-141, IO-142); the record abandoned with TRF-10 (IO-142); UI The reply that tells a librarian why a loan was refused (UI-71); Renewal (UI-74) |
+| EX-14 | term Overdue (BR-148); term Loan (IO-105, IO-137); UI The reply … why a loan was refused, its replacement (UI-71) |
+| EX-15 | use case Renew a loan for a fixed period (IO-117, IO-140, SG-17, SG-27, UI-64, UI-82); use case Withdraw a book (UI-71) |
+| EX-20 | term Citation (BR-102); style guide Due date (IO-104, IO-105); data description Identifier (IO-132) |
+| EX-21 | term Reserved (BR-148); Lend's successor (IO-117) |
+| EX-31 | style guide Citation (BR-102); an unnamed UI record with §2 (IO-105); term Proposal (IO-132) |
+| EX-40 | use case Review a proposal (BR-102); term Loan (SG-15, SG-27, UI-70, UI-82); term Due date (UI-74) |
+| EX-41 | UI The reply that shows a proposal (BR-102); term Hold (UI-70) |
+| EX-42 | I/O A review file holds each record's text (BR-102); term Renewal (UI-70) |
+| EX-43 | style guide An edge is written … with its record name (BR-102); term Reservation (UI-70) |
+| EX-44 | style guide Date (BR-102); rule A loan is renewed only before it is due (UI-70); rule A loan is renewed until the day it is due ends (UI-83) |
+| EX-46 | style guide Date in a loan file (BR-102); Loan's successor (SG-27, UI-82) |
+| TRF-7 | Define a loan (12 records); an untitled proposal of the rule A loan is due back after thirty days (BR-145) |
+| TRF-9 | Renew loans for a fixed period (BR-139, IO-139, IO-141, IO-142); Stop sending job notifications over pub/sub (UI-81) |
+
+## Register choices the record keeper may want to see
+
+- Two successors of Renew a loan are kept apart: EX-13, titled Renew a loan,
+  which TRF-9 proposes (BR-113, IO-141, IO-142), and EX-15, Renew a loan for a
+  fixed period (six records). Merging them into EX-15 would change IO-141 too
+  (and the titles in BR-113 and IO-142). IO-117 calls EX-15 "Renew a loan" and
+  takes the title "Renew a loan for a fixed period" with its other changes.
+- Loan has two different successors in different examples: EX-46 (Loan, in
+  BR-113 §3, SG-27, UI-82) and EX-49 (Lending, in BR-113 §5). The register
+  gives the lineage the examples say, not one history.
+- IO-142's abandoned TRF-10 abandons EX-13, which its open TRF-9 proposes in
+  the example before: an abandoned record keeps its identifier (BR-145), so
+  the register gives the abandoned one EX-74, and TRF-10 stays.
+- IO-105's two due-date style guide records (EX-20 and EX-25) are one, EX-20.
+- IO-132's unnamed decision (EX-12 §Decision) becomes EX-28 Speak the
+  library's language §Decision; BR-126 §2's EX-12, unnamed and inside a block,
+  stays.
+- Unnamed records given titles marked (candidate): EX-22 "Exit statuses and
+  streams of the loans command" (IO-105), EX-75 "The end of a reply at the
+  desk" (IO-105), TRF-12 "Lend books for thirty days" (BR-145).
+
+## The proposal: not drafted
+
+The sweep is over the limit: 31 successors, and 102 edges held by 41 other
+standing records would move (the `cited-by` edges of the 31 from records
+outside them; UI-64 alone has 35, UI-70 10, IO-117 7, UI-62 7). The
+records the proposal would hold, each with the identifiers it changes
+(old -> register):
+
+| Record | Changes |
+|---|---|
+| BR-102 | EX-20 -> EX-55 (Citation, term); EX-44 -> EX-39 (Date); EX-46 -> EX-48 (Date in a loan file) |
+| BR-103 | EX-50 -> EX-3 (Renew a loan); EX-51 -> EX-5 (Return a book) |
+| BR-113 | EX-4 -> EX-1; EX-2 -> EX-36 (Loan); EX-9 -> EX-13 (Renew a loan's successor); §3 EX-13 -> EX-46 (Loan's successor); §5 EX-13 -> EX-49 (Lending) |
+| BR-122 | EX-12 -> EX-3 (Renew a loan) |
+| BR-124 | EX-60 -> EX-3; EX-62 -> EX-5; EX-63 -> EX-6 (A late book is fined) |
+| BR-142 | UL-36 -> EX-36 (Loan) |
+| BR-145 | EX-50 -> EX-3; TRF-7 -> TRF-12 |
+| BR-148 | EX-2 -> EX-36 (Loan) |
+| BR-150 | EX-50 -> EX-3 |
+| IO-104 | EX-3 -> EX-37 (Due date, term) |
+| IO-105 | EX-14 -> EX-36 (Loan); EX-25 -> EX-20 (Due date, style guide); EX-31 -> EX-75 |
+| IO-117 | EX-12 -> EX-3; EX-13 -> EX-76 (Lend); EX-21 -> EX-77 (Lend's successor); EX-15's title "Renew a loan" -> "Renew a loan for a fixed period" |
+| IO-132 | EX-12 -> EX-28; EX-20 -> EX-57 (Identifier); EX-31 -> EX-56 (Proposal) |
+| IO-137 | EX-5 -> EX-19 (Borrower); EX-14 -> EX-36 (Loan) |
+| IO-140 | EX-12 -> EX-3 |
+| IO-142 | EX-13 -> EX-74, in "Example, an abandoned proposal" only |
+| SG-15 | EX-40 -> EX-36 (Loan) |
+| SG-16 | EX-5 -> EX-28 (Speak the library's language) |
+| SG-17 | EX-12 -> EX-3 |
+| SG-20 | EX-2 -> EX-36 (Loan) |
+| SG-24 | EX-5 -> EX-28; EX-6 -> EX-36 (Loan) |
+| SG-27 | EX-12 -> EX-3; EX-40 -> EX-36 (Loan) |
+| UI-61 | EX-4 -> EX-3 (Renew a loan) |
+| UI-62 | EX-2 -> EX-29; EX-3 -> EX-34 (Serve the catalogue …); EX-4 -> EX-3 |
+| UI-64 | EX-7 -> EX-58; EX-8 -> EX-53 (The loan screen); EX-9 -> EX-59 (Lend a book); EX-4 -> EX-3 (Renew a loan) and EX-4 -> EX-61 (Send a proposal); EX-12 -> EX-3 |
+| UI-65 | EX-5 -> EX-28 (first example only); EX-6 -> EX-3; EX-7 -> EX-71 (Pay a fine) |
+| UI-70 | EX-40 -> EX-36; EX-41 -> EX-24; EX-42 -> EX-23; EX-43 -> EX-27; EX-44 -> EX-64 |
+| UI-71 | EX-11 -> EX-66; EX-12 -> EX-65; EX-13 -> EX-68; EX-14 -> EX-69; EX-15 -> EX-67 |
+| UI-74 | EX-2 -> EX-36 (Loan); EX-13 -> EX-23 (Renewal); EX-40 -> EX-37 (Due date) |
+| UI-81 | TRF-9 -> TRF-11 |
+| UI-82 | EX-12 -> EX-3; EX-40 -> EX-36 (Loan) |
+
+Unchanged (18): BR-123, BR-126, BR-130, BR-138, BR-139, BR-144, IO-125,
+IO-126, IO-130, IO-138, IO-139, IO-141, SG-13, SG-22, SG-26, UI-79, UI-80,
+UI-83.
+
+## Questions for the record keeper
+
+1. The sweep is 31 records with 102 moved edges, over the limit set for one
+   draft. One proposal, or one per category (BR 9, IO 7, SG 7, UI 8)?
+   Recommendation: one proposal, as rework.org asks for "a pass of its own";
+   each successor changes only identifiers, so it reads quickly, and
+   check-moves.py checks the moves whole.
+
+2. Should a record say that examples use the register?
+
+   The vision: "Every record keeper holds the whole truth of their system in
+   records that never contradict one another."
+
+   No use case holds this situation; it is in the form of every category's
+   records.
+
+   The words: `UL-129: Citation` (Record management), a mention of a record
+   or of a heading of the knowledge base; `UL-122: Knowledge base` (Record
+   management).
+
+   The rule: IO-100, IO-104 and IO-105 each say, in their writer lists, that
+   an example "names only made-up records … by the prefix EX"; IO-102,
+   IO-115, IO-118, IO-122, IO-132 and IO-137 say nothing of it. A record may
+   cite a knowledge base heading: `UL-129: Citation` includes one, and
+   ADR-181 §Context names a heading in its text. `BR-89: A record cites
+   another record rather than restate it` and `BR-149: A record holds one
+   decision` bear on where the decision goes.
+
+   The options: (a) one style guide record whose rule is that an example
+   names a made-up record by the identifier and title the register's heading
+   gives, citing that heading in words, with IO-100, IO-104 and IO-105 citing
+   it in place of their own "prefix EX" line at their next change; (b) the
+   same sentence added to the writer list of every category's form; (c) no
+   record; AGENTS.md and the knowledge base entry only.
+
+   Recommendation: (a). One decision in one record (BR-149), cited rather
+   than restated in three forms (BR-89), and it holds where the six forms
+   that say nothing now are silent. Its title and the register's word are
+   still to agree: "register" and "example library" are the ruling's words,
+   and no term holds them; the draft entry's heading avoids both.
+
+3. The candidate titles of the three unnamed records (EX-22, EX-75, TRF-12)
+   and the choices under "Register choices" above (two successors of Renew a
+   loan kept apart; Loan's two successors).
+
+Also open: the examples' TRF numbers (TRF-6 to TRF-12) are also the
+identifiers of this store's own accepted proposals (TRF-7 is "Records are
+written in org"); IO-100 lets a format's own identifier keep its prefix, so
+no record is broken, but a reader of this system's records can mistake one
+for the other.
+
+## Other faults found (listed, not fixed)
+
+- Only IO-100, IO-104 and IO-105 say examples name made-up records by the
+  prefix EX; the forms IO-102, IO-115, IO-118, IO-122, IO-132 and IO-137 do not.
+- BR-142 §1 names UL-36 as a made-up identifier; UL-36 is a real record of
+  this store (superseded).
+- One identifier, two records, within one record: SG-20 (EX-36 and EX-2 both
+  Loan), UI-64 (EX-4 is Renew a loan and Send a proposal), UI-65 (EX-5 is
+  Speak the library's language and Return a book), IO-142 (EX-13 proposed by
+  open TRF-9 and abandoned with TRF-10), IO-105 (EX-20 and EX-25 for one due
+  date rule), BR-113 (EX-13 is Loan in §3 and Lending in §5).
+- BR-145's TRF-7 proposes a business rule, where 12 records' TRF-7, Define a
+  loan, proposes the term Loan.
+- Some examples take this system's own records' titles, where ADR-171
+  §Consequences says every example is invented: "The reply that shows a
+  proposal" (BR-102; UI-71's title), "Review a proposal" (BR-102; UC-163),
+  "Send a proposal" (UI-64; UC-132), "Validate a proposal against the
+  standing records" (IO-117; UC-139), the terms Citation, Proposal and
+  Identifier (BR-102, IO-132; UL-129, UL-73, UL-127), and "A comment in code
+  is a citation and nothing else" (BR-102; ADR-182 is "A comment in code or a
+  test is a citation and nothing else").
+- UI-70's examples quote this system's vision ("Every record keeper holds the
+  whole truth …") for a library situation; UI-83 quotes a library vision.
+- The examples span several made-up systems: the library, the widgets (EX-8),
+  a catalogue service (EX-29, EX-34), job notifications and backups (EX-4,
+  EX-9), and the records themselves (BR-102, IO-117, IO-132, UI-64).
+
+## Inventory
+
+Each identifier in each section of each standing record, what it names, and
+its identifier in the register; "(changes)" where they differ.
+
+| Record | Section | Identifier | Names (category: title) | Register |
+|---|---|---|---|---|
+| BR-102 | §1 | EX-31 | style guide record: Citation | EX-31 |
+| BR-102 | §1 | EX-32 | style guide record: An edge is written in a record's text in double brackets | EX-32 |
+| BR-102 | §1 | EX-33 | architectural decision: A comment in code is a citation and nothing else | EX-33 |
+| BR-102 | §1 | EX-20 | term: Citation | EX-55 (changes) |
+| BR-102 | §1 | EX-35 | style guide record: Citation, successor | EX-35 |
+| BR-102 | §2 | EX-31 | style guide record: Citation | EX-31 |
+| BR-102 | §2 | EX-38 | style guide record: Title in a reply | EX-38 |
+| BR-102 | §3 | EX-40 | use case: Review a proposal | EX-40 |
+| BR-102 | §3 | EX-41 | UI record: The reply that shows a proposal | EX-41 |
+| BR-102 | §3 | EX-42 | I/O record: A review file holds each record's text | EX-42 |
+| BR-102 | §3 | EX-31 | style guide record: Citation | EX-31 |
+| BR-102 | §3 | EX-32 | style guide record: An edge is written in a record's text in double brackets | EX-32 |
+| BR-102 | §3 | EX-43 | style guide record: An edge is written in a record's text with its record name | EX-43 |
+| BR-102 | §4 | EX-44 | style guide record: Date | EX-39 (changes) |
+| BR-102 | §4 | EX-45 | UI record: The renewal screen | EX-45 |
+| BR-102 | §4 | EX-46 | style guide record: Date in a loan file | EX-48 (changes) |
+| BR-103 | §1 | EX-50 | use case: Renew a loan | EX-3 (changes) |
+| BR-103 | §1 | EX-51 | use case: Return a book | EX-5 (changes) |
+| BR-103 | §1 | EX-52 | use case: Find a loan | EX-52 |
+| BR-103 | §2 | EX-50 | use case: Renew a loan | EX-3 (changes) |
+| BR-103 | §2 | EX-51 | use case: Return a book | EX-5 (changes) |
+| BR-103 | §2 | EX-53 | UI record: The loan screen | EX-53 |
+| BR-103 | §3 | EX-50 | use case: Renew a loan | EX-3 (changes) |
+| BR-103 | §3 | EX-51 | use case: Return a book | EX-5 (changes) |
+| BR-103 | §4 | EX-50 | use case: Renew a loan | EX-3 (changes) |
+| BR-103 | §4 | EX-51 | use case: Return a book | EX-5 (changes) |
+| BR-103 | §4 | EX-54 | use case: Validate that a loan is open | EX-54 |
+| BR-113 | §1 | EX-5 | use case: Return a book | EX-5 |
+| BR-113 | §1 | EX-3 | use case: Renew a loan | EX-3 |
+| BR-113 | §1 | EX-9 | use case: Renew a loan, successor that keeps its title | EX-13 (changes) |
+| BR-113 | §2 | EX-5 | use case: Return a book | EX-5 |
+| BR-113 | §2 | EX-4 | business rule: A loan lasts 14 days and renews twice | EX-1 (changes) |
+| BR-113 | §2 | EX-11 | business rule: A loan lasts 14 days | EX-11 |
+| BR-113 | §2 | EX-12 | business rule: A loan renews twice | EX-12 |
+| BR-113 | §3 | EX-5 | use case: Return a book | EX-5 |
+| BR-113 | §3 | EX-2 | term: Loan | EX-36 (changes) |
+| BR-113 | §3 | EX-13 | term: Loan, successor | EX-46 (changes) |
+| BR-113 | §4 | EX-5 | use case: Return a book | EX-5 |
+| BR-113 | §4 | EX-6 | business rule: A late book is fined | EX-6 |
+| BR-113 | §5 | EX-5 | use case: Return a book | EX-5 |
+| BR-113 | §5 | EX-2 | term: Loan | EX-36 (changes) |
+| BR-113 | §5 | EX-13 | term: Lending | EX-49 (changes) |
+| BR-122 | §1 | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| BR-122 | §2 | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| BR-123 | §1 | TRF-7 | proposal: Define a loan | TRF-7 |
+| BR-123 | §1 | EX-36 | term: Loan | EX-36 |
+| BR-123 | §1 | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| BR-124 | §1 | EX-60 | use case: Renew a loan | EX-3 (changes) |
+| BR-124 | §2 | EX-60 | use case: Renew a loan | EX-3 (changes) |
+| BR-124 | §2 | EX-62 | use case: Return a book | EX-5 (changes) |
+| BR-124 | §2 | EX-63 | business rule: A late book is fined | EX-6 (changes) |
+| BR-124 | §3 | EX-60 | use case: Renew a loan | EX-3 (changes) |
+| BR-126 | §2 | EX-12 | any: a record named in a block (unnamed) | EX-12 |
+| BR-130 | §4 | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| BR-130 | §6 | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| BR-138 | §2 | EX-36 | term: Loan | EX-36 |
+| BR-139 | §1 | TRF-9 | proposal: Renew loans for a fixed period | TRF-9 |
+| BR-139 | §2 | EX-37 | term: Due date | EX-37 |
+| BR-139 | §2 | TRF-7 | proposal: Define a loan | TRF-7 |
+| BR-139 | §3 | TRF-9 | proposal: Renew loans for a fixed period | TRF-9 |
+| BR-142 | §1 | TRF-7 | proposal: Define a loan | TRF-7 |
+| BR-142 | §1 | UL-36 | term: Loan | EX-36 (changes) |
+| BR-142 | §4 | TRF-7 | proposal: Define a loan | TRF-7 |
+| BR-142 | §4 | EX-37 | term: Due date | EX-37 |
+| BR-142 | §5 | TRF-7 | proposal: Define a loan | TRF-7 |
+| BR-144 | §4 | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| BR-145 | §1 | TRF-7 | proposal: Lend books for thirty days (candidate) | TRF-12 (changes) |
+| BR-145 | §1 | EX-80 | business rule: A loan is due back after thirty days | EX-80 |
+| BR-145 | §1 | EX-50 | use case: Renew a loan | EX-3 (changes) |
+| BR-145 | §2 | TRF-7 | proposal: Lend books for thirty days (candidate) | TRF-12 (changes) |
+| BR-145 | §2 | EX-80 | business rule: A loan is due back after thirty days | EX-80 |
+| BR-145 | §2 | EX-81 | business rule: A loan is due back after twenty-one days | EX-81 |
+| BR-145 | §3 | EX-80 | business rule: A loan is due back after thirty days | EX-80 |
+| BR-145 | §3 | EX-50 | use case: Renew a loan | EX-3 (changes) |
+| BR-145 | §4 | EX-80 | business rule: A loan is due back after thirty days | EX-80 |
+| BR-145 | §4 | EX-81 | business rule: A loan is due back after twenty-one days | EX-81 |
+| BR-148 | §1 | EX-2 | term: Loan | EX-36 (changes) |
+| BR-148 | §2 | EX-21 | term: Reserved | EX-21 |
+| BR-148 | §3 | EX-14 | term: Overdue | EX-14 |
+| BR-148 | §4 | EX-2 | term: Loan | EX-36 (changes) |
+| BR-148 | §5 | EX-7 | term: Book | EX-7 |
+| BR-150 | §1 | EX-70 | use case: Take a payment | EX-70 |
+| BR-150 | §1 | EX-50 | use case: Renew a loan | EX-3 (changes) |
+| BR-150 | §2 | EX-70 | use case: Take a payment | EX-70 |
+| BR-150 | §2 | EX-71 | use case: Pay a fine | EX-71 |
+| BR-150 | §3 | EX-70 | use case: Take a payment | EX-70 |
+| BR-150 | §3 | EX-71 | use case: Pay a fine | EX-71 |
+| BR-150 | §4 | EX-72 | use case: Reserve a book | EX-72 |
+| BR-150 | §4 | EX-73 | use case: Join a reading group | EX-73 |
+| IO-104 | Example | EX-3 | term: Due date | EX-37 (changes) |
+| IO-104 | Not recommended | EX-3 | term: Due date | EX-37 (changes) |
+| IO-104 | Example, a variation with samples of several lines | EX-20 | style guide record: Due date | EX-20 |
+| IO-104 | Example, a variation with samples of several lines | EX-3 | term: Due date | EX-37 (changes) |
+| IO-104 | Not recommended | EX-20 | style guide record: Due date | EX-20 |
+| IO-104 | Example, refused | EX-3 | term: Due date | EX-37 (changes) |
+| IO-105 | Example | EX-20 | style guide record: Due date | EX-20 |
+| IO-105 | Example | EX-31 | UI record: The end of a reply at the desk (candidate) | EX-75 (changes) |
+| IO-105 | Example | EX-14 | term: Loan | EX-36 (changes) |
+| IO-105 | Example, where the loan was renewed three times already | EX-31 | UI record: The end of a reply at the desk (candidate) | EX-75 (changes) |
+| IO-105 | Example, where the loan was renewed three times already | EX-20 | style guide record: Due date | EX-20 |
+| IO-105 | Example, a command's output that lists what it finds | EX-22 | I/O record: Exit statuses and streams of the loans command (candidate) | EX-22 |
+| IO-105 | Example, a command's output that lists what it finds | EX-25 | style guide record: Due date | EX-20 (changes) |
+| IO-105 | Example, a command's output that lists what it finds | EX-14 | term: Loan | EX-36 (changes) |
+| IO-105 | Example, where no loan is overdue | EX-22 | I/O record: Exit statuses and streams of the loans command (candidate) | EX-22 |
+| IO-117 | Example, as the text holds it | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| IO-117 | Example, as it is shown | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| IO-117 | Example, as it is shown after the record it names is superseded | EX-15 | use case: Renew a loan for a fixed period | EX-15 |
+| IO-117 | Example, as it is shown after the record it names is superseded | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| IO-117 | Example, a term used, as the text holds it and as it is shown | EX-13 | term: Lend | EX-76 (changes) |
+| IO-117 | Example, a term used, as it is shown after the term is superseded | EX-21 | term: Lend, successor | EX-77 (changes) |
+| IO-117 | Example, a term used, as it is shown after the term is superseded | EX-13 | term: Lend | EX-76 (changes) |
+| IO-117 | Example, a step that calls a use case | EX-30 | use case: Validate a proposal against the standing records | EX-30 |
+| IO-117 | Example, refused | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| IO-125 | Example, an answer | TRF-7 | proposal: Define a loan | TRF-7 |
+| IO-125 | Example, an answer | EX-36 | term: Loan | EX-36 |
+| IO-125 | Example, a record not held | EX-99 | none: a record the store does not hold, on purpose | EX-99 |
+| IO-126 | Example, a new term | EX-2 | bounded context: Lending | EX-2 |
+| IO-126 | Example, a successor whose step cites two sections | EX-3 | use case: Renew a loan | EX-3 |
+| IO-126 | Example, a successor whose step cites two sections | EX-12 | business rule: A loan renews twice | EX-12 |
+| IO-126 | Example, a successor whose step cites two sections | EX-7 | term: Book | EX-7 |
+| IO-130 | Example | EX-36 | term: Loan | EX-36 |
+| IO-132 | Example, with a CITES edge and an IMPORTS edge | EX-12 | architectural decision: Speak the library's language | EX-28 (changes) |
+| IO-132 | Example, with a USES edge and an IMPORTS edge | EX-31 | term: Proposal | EX-56 (changes) |
+| IO-132 | Example, the Lean file of the record above, once ?identifier is drawn as EX-20 | EX-20 | data description: Identifier | EX-57 (changes) |
+| IO-137 | Example | EX-5 | term: Borrower | EX-19 (changes) |
+| IO-137 | Example, an adjective | EX-14 | term: Loan | EX-36 (changes) |
+| IO-137 | Example, a second sense | EX-5 | term: Borrower | EX-19 (changes) |
+| IO-137 | Example, refused | EX-14 | term: Loan | EX-36 (changes) |
+| IO-138 | Example, the proposal of [[IO-139]]'s example, as recs-db sends it | EX-2 | bounded context: Lending | EX-2 |
+| IO-138 | Example, the proposal of [[IO-139]]'s example, as recs-db sends it | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| IO-138 | Example, a successor whose step cites two examples | EX-12 | business rule: A loan renews twice | EX-12 |
+| IO-138 | Example, a successor whose step cites two examples | EX-7 | term: Book | EX-7 |
+| IO-138 | Example, a successor whose step cites two examples | EX-3 | use case: Renew a loan | EX-3 |
+| IO-138 | Example, a successor whose step cites two examples | EX-5 | use case: Return a book | EX-5 |
+| IO-138 | Example, refused | EX-2 | bounded context: Lending | EX-2 |
+| IO-138 | Example, a source record that is none of the proposal's, refused | EX-5 | use case: Return a book | EX-5 |
+| IO-138 | Example, a source record that is none of the proposal's, refused | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| IO-139 | Example, once the service has answered | TRF-7 | proposal: Define a loan | TRF-7 |
+| IO-139 | Example, once the service has answered | EX-2 | bounded context: Lending | EX-2 |
+| IO-139 | Example, once the service has answered | EX-36 | term: Loan | EX-36 |
+| IO-139 | Example, once the service has answered | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| IO-139 | Example, a refusal | TRF-9 | proposal: Renew loans for a fixed period | TRF-9 |
+| IO-139 | Example, a refusal | EX-3 | use case: Renew a loan | EX-3 |
+| IO-139 | Example, a successor and an edge it moves | EX-3 | use case: Renew a loan | EX-3 |
+| IO-139 | Example, a successor and an edge it moves | EX-5 | use case: Return a book | EX-5 |
+| IO-139 | Example, a proposal that only retires | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| IO-139 | Example, a source record that heads no record of the file, refused | EX-3 | use case: Renew a loan | EX-3 |
+| IO-140 | Example, made | TRF-7 | proposal: Define a loan | TRF-7 |
+| IO-140 | Example, made | EX-36 | term: Loan | EX-36 |
+| IO-140 | Example, a refusal | TRF-7 | proposal: Define a loan | TRF-7 |
+| IO-140 | Example, a refusal | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| IO-140 | Example, a refusal naming a record of the proposal | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| IO-140 | Example, a refusal naming a record of the proposal | EX-15 | use case: Renew a loan for a fixed period | EX-15 |
+| IO-141 | Example | TRF-7 | proposal: Define a loan | TRF-7 |
+| IO-141 | Example | EX-36 | term: Loan | EX-36 |
+| IO-141 | Example | EX-2 | bounded context: Lending | EX-2 |
+| IO-141 | Example | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| IO-141 | Example, a new title and a reworded reason | TRF-7 | proposal: Define a loan | TRF-7 |
+| IO-141 | Example, a new title and a reworded reason | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| IO-141 | Example, a move to other sections | TRF-9 | proposal: Renew loans for a fixed period | TRF-9 |
+| IO-141 | Example, a move to other sections | EX-5 | use case: Return a book | EX-5 |
+| IO-141 | Example, a move to other sections | EX-3 | use case: Renew a loan | EX-3 |
+| IO-141 | Example, a move to other sections | EX-13 | use case: Renew a loan, successor that keeps its title | EX-13 |
+| IO-141 | Example, a refusal | TRF-7 | proposal: Define a loan | TRF-7 |
+| IO-141 | Example, a refusal | EX-2 | bounded context: Lending | EX-2 |
+| IO-141 | Example, a refusal | EX-37 | term: Due date | EX-37 |
+| IO-141 | Example, a removal with text under it, refused | TRF-7 | proposal: Define a loan | TRF-7 |
+| IO-141 | Example, a removal with text under it, refused | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| IO-142 | Example, an open proposal | TRF-7 | proposal: Define a loan | TRF-7 |
+| IO-142 | Example, an open proposal | EX-36 | term: Loan | EX-36 |
+| IO-142 | Example, an open proposal | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| IO-142 | Example, an accepted proposal that only retires | TRF-8 | proposal: Stop promising nightly backups | TRF-8 |
+| IO-142 | Example, an accepted proposal that only retires | EX-9 | architectural decision: Back up the records every night | EX-9 |
+| IO-142 | Example, an open proposal that moves an edge | TRF-9 | proposal: Renew loans for a fixed period | TRF-9 |
+| IO-142 | Example, an open proposal that moves an edge | EX-13 | use case: Renew a loan, successor that keeps its title | EX-13 |
+| IO-142 | Example, an open proposal that moves an edge | EX-5 | use case: Return a book | EX-5 |
+| IO-142 | Example, an open proposal that moves an edge | EX-3 | use case: Renew a loan | EX-3 |
+| IO-142 | Example, an abandoned proposal | TRF-10 | proposal: Renew loans for a fixed period, abandoned | TRF-10 |
+| IO-142 | Example, an abandoned proposal | EX-13 | use case: Renew a loan, abandoned with TRF-10 | EX-74 (changes) |
+| SG-13 | Recommended | EX-10 | business rule: A withdrawn book names why it was withdrawn | EX-10 |
+| SG-13 | Not recommended | EX-10 | business rule: A withdrawn book names why it was withdrawn | EX-10 |
+| SG-15 | Recommended | EX-8 | use case: Frobnicate the widgets | EX-8 |
+| SG-15 | Recommended | EX-40 | term: Loan | EX-36 (changes) |
+| SG-15 | Not recommended | EX-8 | use case: Frobnicate the widgets | EX-8 |
+| SG-15 | Not recommended | EX-40 | term: Loan | EX-36 (changes) |
+| SG-16 | Recommended | EX-5 | architectural decision: Speak the library's language | EX-28 (changes) |
+| SG-16 | Recommended | EX-16 | business rule: Print a receipt for every loan | EX-16 |
+| SG-16 | Not recommended | EX-5 | architectural decision: Speak the library's language | EX-28 (changes) |
+| SG-16 | Not recommended | EX-16 | business rule: Print a receipt for every loan | EX-16 |
+| SG-17 | Recommended | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| SG-17 | Recommended | EX-15 | use case: Renew a loan for a fixed period | EX-15 |
+| SG-17 | Not recommended | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| SG-20 | Recommended | TRF-7 | proposal: Define a loan | TRF-7 |
+| SG-20 | Recommended | EX-36 | term: Loan | EX-36 |
+| SG-20 | Recommended | EX-2 | term: Loan | EX-36 (changes) |
+| SG-20 | Not recommended | EX-2 | term: Loan | EX-36 (changes) |
+| SG-22 | Recommended | EX-8 | use case: Frobnicate the widgets | EX-8 |
+| SG-22 | Not recommended | EX-8 | use case: Frobnicate the widgets | EX-8 |
+| SG-24 | Recommended | EX-8 | use case: Frobnicate the widgets | EX-8 |
+| SG-24 | Recommended | EX-5 | architectural decision: Speak the library's language | EX-28 (changes) |
+| SG-24 | Not recommended | EX-8 | use case: Frobnicate the widgets | EX-8 |
+| SG-24 | Not recommended | EX-5 | architectural decision: Speak the library's language | EX-28 (changes) |
+| SG-24 | Not recommended | EX-6 | term: Loan | EX-36 (changes) |
+| SG-24 | Not recommended | EX-9 | use case: Frobnicate the widgets, named by a wrong identifier on purpose | EX-9 |
+| SG-26 | Recommended | TRF-7 | proposal: Define a loan | TRF-7 |
+| SG-26 | Recommended | EX-36 | term: Loan | EX-36 |
+| SG-26 | Not recommended | TRF-7 | proposal: Define a loan | TRF-7 |
+| SG-26 | Not recommended | EX-36 | term: Loan | EX-36 |
+| SG-27 | Recommended | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| SG-27 | Recommended | EX-15 | use case: Renew a loan for a fixed period | EX-15 |
+| SG-27 | Recommended | EX-40 | term: Loan | EX-36 (changes) |
+| SG-27 | Recommended | EX-46 | term: Loan, successor | EX-46 |
+| SG-27 | Recommended | EX-47 | term: Loan, second successor | EX-47 |
+| SG-27 | Recommended | EX-16 | business rule: Print a receipt for every loan | EX-16 |
+| SG-27 | Not recommended | EX-46 | term: Loan, successor | EX-46 |
+| SG-27 | Not recommended | EX-40 | term: Loan | EX-36 (changes) |
+| SG-27 | Not recommended | EX-16 | business rule: Print a receipt for every loan | EX-16 |
+| SG-27 | Not recommended | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| SG-27 | Not recommended | EX-15 | use case: Renew a loan for a fixed period | EX-15 |
+| UI-61 | Example | EX-4 | use case: Renew a loan | EX-3 (changes) |
+| UI-61 | Example, where the record change makes a proposal | EX-4 | use case: Renew a loan | EX-3 (changes) |
+| UI-61 | Example, where the record change was a revision | EX-4 | use case: Renew a loan | EX-3 (changes) |
+| UI-61 | Example, where the record change's proposal is open | EX-4 | use case: Renew a loan | EX-3 (changes) |
+| UI-62 | Example | EX-2 | architectural decision: Serve the catalogue over HTTP | EX-29 (changes) |
+| UI-62 | Example | EX-3 | architectural decision: Serve the catalogue over HTTP and gRPC | EX-34 (changes) |
+| UI-62 | Example | EX-4 | use case: Renew a loan | EX-3 (changes) |
+| UI-62 | Example, where the record was retired | EX-2 | architectural decision: Serve the catalogue over HTTP | EX-29 (changes) |
+| UI-62 | Example, where the record was retired | EX-4 | use case: Renew a loan | EX-3 (changes) |
+| UI-64 | Example | EX-7 | business rule: A citation names a step that exists | EX-58 (changes) |
+| UI-64 | Example | EX-8 | UI record: The loan screen | EX-53 (changes) |
+| UI-64 | Example | EX-9 | use case: Lend a book | EX-59 (changes) |
+| UI-64 | Example | EX-4 | use case: Renew a loan | EX-3 (changes) |
+| UI-64 | Example, where a finding names a record the refused record change proposes | EX-26 | business rule: A proposal's records rest only on standing records and on one another | EX-26 |
+| UI-64 | Example, where a finding names a record the refused record change proposes | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| UI-64 | Example, where a finding names a record the refused record change proposes | EX-15 | use case: Renew a loan for a fixed period | EX-15 |
+| UI-64 | Example, where a finding names a record the refused record change proposes | EX-4 | use case: Send a proposal | EX-61 (changes) |
+| UI-65 | Example | EX-5 | architectural decision: Speak the library's language | EX-28 (changes) |
+| UI-65 | Example, where the record needs a successor only for its edge | EX-7 | use case: Pay a fine | EX-71 (changes) |
+| UI-65 | Example, where the record needs a successor only for its edge | EX-6 | use case: Renew a loan | EX-3 (changes) |
+| UI-65 | Example, where the proposal holds no move for an edge | EX-3 | use case: Renew a loan | EX-3 |
+| UI-65 | Example, where the proposal holds no move for an edge | EX-5 | architectural decision: Speak the library's language | EX-28 (changes) |
+| UI-70 | Example | EX-3 | use case: Renew a loan | EX-3 |
+| UI-70 | Example | EX-40 | term: Loan | EX-36 (changes) |
+| UI-70 | Example | EX-42 | term: Renewal | EX-23 (changes) |
+| UI-70 | Example | EX-44 | business rule: A loan is renewed only before it is due | EX-64 (changes) |
+| UI-70 | Example, where no standing business rule holds the situation | EX-3 | use case: Renew a loan | EX-3 |
+| UI-70 | Example, where no standing business rule holds the situation | EX-40 | term: Loan | EX-36 (changes) |
+| UI-70 | Example, where no standing business rule holds the situation | EX-42 | term: Renewal | EX-23 (changes) |
+| UI-70 | Example, where no use case holds the situation | EX-41 | term: Hold | EX-24 (changes) |
+| UI-70 | Example, where no use case holds the situation | EX-43 | term: Reservation | EX-27 (changes) |
+| UI-71 | Example | EX-10 | business rule: A withdrawn book names why it was withdrawn | EX-10 |
+| UI-71 | Example | EX-11 | UI record: The reply that tells a librarian a book was withdrawn | EX-66 (changes) |
+| UI-71 | Example | EX-12 | UI record: The reply that tells a librarian a book is no longer on the shelf | EX-65 (changes) |
+| UI-71 | Example | EX-17 | use case: Shelve a returned book | EX-17 |
+| UI-71 | Example | EX-18 | use case: Fine a late book | EX-18 |
+| UI-71 | Example, where the record change also retires records | EX-10 | business rule: A withdrawn book names why it was withdrawn | EX-10 |
+| UI-71 | Example, where the record change also retires records | EX-11 | UI record: The reply that tells a librarian a book was withdrawn | EX-66 (changes) |
+| UI-71 | Example, where the record change also retires records | EX-15 | use case: Withdraw a book | EX-67 (changes) |
+| UI-71 | Example, where the record change also retires records | EX-16 | business rule: Print a receipt for every loan | EX-16 |
+| UI-71 | Example, where the record change also retires records | EX-12 | UI record: The reply that tells a librarian a book is no longer on the shelf | EX-65 (changes) |
+| UI-71 | Example, where the record change also retires records | EX-17 | use case: Shelve a returned book | EX-17 |
+| UI-71 | Example, where the record change also retires records | EX-18 | use case: Fine a late book | EX-18 |
+| UI-71 | Example, where the record change only retires records | EX-16 | business rule: Print a receipt for every loan | EX-16 |
+| UI-71 | Example, where the record change invalidates no sentence | EX-10 | business rule: A withdrawn book names why it was withdrawn | EX-10 |
+| UI-71 | Example, where the proposal is shown again after a revision added a successor | EX-13 | UI record: The reply that tells a librarian why a loan was refused | EX-68 (changes) |
+| UI-71 | Example, where the proposal is shown again after a revision added a successor | EX-14 | UI record: The reply that tells a librarian why a loan was refused, successor | EX-69 (changes) |
+| UI-71 | Example, where the proposal is shown again after a revision added a successor | EX-10 | business rule: A withdrawn book names why it was withdrawn | EX-10 |
+| UI-71 | Example, where the proposal is shown again after a revision added a successor | EX-11 | UI record: The reply that tells a librarian a book was withdrawn | EX-66 (changes) |
+| UI-74 | Example | EX-2 | term: Loan | EX-36 (changes) |
+| UI-74 | Example | EX-13 | term: Renewal | EX-23 (changes) |
+| UI-74 | Example | EX-40 | term: Due date | EX-37 (changes) |
+| UI-79 | Example | TRF-6 | proposal: Define a due date | TRF-6 |
+| UI-80 | Example | TRF-7 | proposal: Define a loan | TRF-7 |
+| UI-80 | Example, where the revision abandoned records | TRF-7 | proposal: Define a loan | TRF-7 |
+| UI-80 | Example, where the revision abandoned records | EX-36 | term: Loan | EX-36 |
+| UI-80 | Example, where recs-db cannot write into the revision file the identifier drawn for a record it adds | TRF-7 | proposal: Define a loan | TRF-7 |
+| UI-81 | Example | TRF-7 | proposal: Define a loan | TRF-7 |
+| UI-81 | Example | EX-36 | term: Loan | EX-36 |
+| UI-81 | Example | TRF-9 | proposal: Stop sending job notifications over pub/sub | TRF-11 (changes) |
+| UI-81 | Example | EX-4 | architectural decision: Use pub/sub for job notifications | EX-4 |
+| UI-82 | Example | EX-12 | use case: Renew a loan | EX-3 (changes) |
+| UI-82 | Example | EX-15 | use case: Renew a loan for a fixed period | EX-15 |
+| UI-82 | Example | EX-40 | term: Loan | EX-36 (changes) |
+| UI-82 | Example | EX-46 | term: Loan, successor | EX-46 |
+| UI-82 | Example | EX-47 | term: Loan, second successor | EX-47 |
+| UI-82 | Example | EX-16 | business rule: Print a receipt for every loan | EX-16 |
+| UI-82 | Example, where the place says a term of a withdrawn record | EX-40 | term: Loan | EX-36 (changes) |
+| UI-82 | Example, where the place says a term of a withdrawn record | EX-46 | term: Loan, successor | EX-46 |
+| UI-83 | Example | EX-3 | use case: Renew a loan | EX-3 |
+| UI-83 | Example | EX-44 | business rule: A loan is renewed until the day it is due ends | EX-44 |
