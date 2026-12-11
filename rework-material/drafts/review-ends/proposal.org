@@ -48,8 +48,8 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-88
-:USES: UL-73 from 1; UL-119 from 1; UL-73 from 2; UL-119 from 2; UL-73 from 3; UL-119 from 3; UL-73 from 3a; UL-95 from 3a; UL-73 from 3b; UL-73 from 3b1; UL-119 from 3b1; UL-73 from 3b1a; UL-95 from 3b1a; UL-73 from 3b1b; UL-99 from i1; UL-99 from i2; UL-119 from i2; UL-133 from i2; UL-73 from var 1; UL-99 from var 1; UL-131 from var 1; UL-119; UL-133
-:CALLS: UC-119 from 1; ?uc-162 from 2; UC-146 from 3; UC-146 from 3b1; UC-137 from var 1; UC-138 from var 1
+:USES: UL-73 from 1; UL-119 from 1; UL-73 from 2; UL-119 from 2; UL-73 from 2a; UL-119 from 2a; UL-73 from 2a1; UL-119 from 2a1; UL-73 from 2b; UL-95 from 2b; UL-73 from 2c; UL-73 from 2c1; UL-119 from 2c1; UL-73 from 2c1a; UL-95 from 2c1a; UL-73 from 2c1b; UL-99 from i1; UL-99 from i2; UL-119 from i2; UL-133 from i2; UL-73 from var 1; UL-99 from var 1; UL-131 from var 1; UL-119; UL-133
+:CALLS: UC-119 from 1; UC-146 from 2; ?uc-162 from 2a1; UC-146 from 2c1; UC-137 from var 1; UC-138 from var 1
 :END:
 ** Primary actor
 Record keeper
@@ -72,15 +72,16 @@ The standing records hold what the record keepers agreed to.
 
 ** Main success scenario
 1. The [[UL-119][record keeper]] [[UC-119][creates a proposal]].
-2. The [[UL-119][record keeper]] [[?uc-162][reviews the proposal]].
-3. The [[UL-119][record keeper]] [[UC-146][agrees to the proposal]].
+2. The [[UL-119][record keeper]] [[UC-146][agrees to the proposal]].
 
 ** Extensions
-3a. The [[UL-73][proposal]] is [[UL-95][abandoned]]: the use case fails.
-3b. The [[UL-73][proposal]] is deferred:
-    3b1. The [[UL-119][record keeper]] [[UC-146][agrees to the proposal]] in a sitting of its own.
-    3b1a. The [[UL-73][proposal]] is [[UL-95][abandoned]]: the use case fails.
-    3b1b. The [[UL-73][proposal]] is deferred again: back to 3b1.
+2a. The [[UL-119][record keeper]] wants to weigh the [[UL-73][proposal]] first:
+    2a1. The [[UL-119][record keeper]] [[?uc-162][reviews the proposal]]; continue at 2.
+2b. The [[UL-73][proposal]] is [[UL-95][abandoned]]: the use case fails.
+2c. The [[UL-73][proposal]] is deferred:
+    2c1. The [[UL-119][record keeper]] [[UC-146][agrees to the proposal]] in a sitting of its own.
+    2c1a. The [[UL-73][proposal]] is [[UL-95][abandoned]]: the use case fails.
+    2c1b. The [[UL-73][proposal]] is deferred again: back to 2c1.
 
 ** Technology and data variations
 var 1. The [[UL-73][proposal]] adds a [[UL-99][record]], [[UC-137][supersedes an accepted record]] or [[UC-138][retires an accepted record]].

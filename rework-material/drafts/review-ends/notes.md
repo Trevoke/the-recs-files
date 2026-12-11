@@ -52,14 +52,21 @@ its 2a ("The proposal is abandoned") and 2b ("The proposal is deferred")
 name outcomes that came from Review's 4b and 4c, which no longer arise at 2,
 and with Review ending at reading no step of its main success scenario makes a
 record stand, so nothing reaches its success guarantee "The standing records
-hold what the record keepers agreed to". Plainly needed to keep it true, so
-drafted, and the least change that does:
-- a step 3, "The record keeper agrees to the proposal", calling UC-146;
-- 2a, 2b, 2b1, 2b1a, 2b1b renumbered 3a, 3b, 3b1, 3b1a, 3b1b, their text and
-  edges unchanged. Agree to a proposal fails at its 3b (abandons) and 3c
-  (defers); by BR-150 UC-88 fails with it at 3 unless an extension names the
-  failure, which 3b does for deferral.
-- its call of Review a proposal moves to `?uc-162` by handle.
+hold what the record keepers agreed to". Plainly needed to keep it true.
+
+Drafted as the record keeper ruled (rework.org, "On the review-ends draft",
+2026-12-11): Review is optional. The main path goes from creating the
+proposal to agreeing to it, Agree to a proposal showing the proposal at its
+own 2:
+- step 2, "The record keeper agrees to the proposal", calling UC-146;
+- 2a, "The record keeper wants to weigh the proposal first:", with 2a1, "The
+  record keeper reviews the proposal; continue at 2", calling `?uc-162` by
+  handle ("weigh" as Review a proposal's i1 says it; UC-146's 1a, "A review
+  has just shown the proposal: continue at 3", then takes the agreement on);
+- the old 2a, 2b, 2b1, 2b1a, 2b1b renumbered 2b, 2c, 2c1, 2c1a, 2c1b, their
+  text and edges unchanged. Agree to a proposal fails at its 3b (abandons)
+  and 3c (defers); by BR-150 UC-88 fails with it at 2 unless an extension
+  names the failure, which 2c does for deferral.
 Everything else, guarantees, interests and var 1, is word for word.
 
 Moves (UC-88's callers): UC-149 at 6, UC-158 at 4a1, UC-160 at 4b2, UC-161
@@ -70,19 +77,19 @@ missing 0 extra 0.
 
 `./recs-db check form`: "The change would be applied; nothing was written."
 
-## Questions
+## Questions, ruled
 
-1. UC-88 now calls Agree to a proposal at a step 3 of its own after Review a
-   proposal at 2. Is that the shape the record keeper wants, or should
-   Change the standing records reach agreement some other way (e.g. with no
-   Review step, since Agree to a proposal shows the proposal at its own 2)?
-2. `Review a proposal` i1 keeps "before anyone agrees to it": keep, or say
-   what the weighing is for without naming agreement?
+1. (ruled 2026-12-11, rework.org "On the review-ends draft") How Change the
+   standing records reaches agreement: Review is optional; the main path goes
+   from creating the proposal to agreeing to it, with an extension at 2 for
+   reviewing first.
+2. (ruled 2026-12-11, same entry) `Review a proposal` i1 keeps "before anyone
+   agrees to it", as why one reviews.
 
 ## Other faults, listed, not fixed
 
-- UC-88's 2b1a, now 3b1a, is indented four spaces where IO-118 gives eight,
-  and its 2a and 2b1a (now 3a, 3b1a) say only what BR-150 gives with no
+- UC-88's 2b1a, now 2c1a, is indented four spaces where IO-118 gives eight,
+  and its 2a and 2b1a (now 2b, 2c1a) say only what BR-150 gives with no
   extension (rework.org, the open UC-88 item): carried over word for word.
-- UC-88's "deferred" (3b, 3b1b) and Agree to a proposal's "defers" have no
+- UC-88's "deferred" (2c, 2c1b) and Agree to a proposal's "defers" have no
   term.
