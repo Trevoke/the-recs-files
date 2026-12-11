@@ -2,7 +2,15 @@
 
 The rulings drafted: "The skills we ship", "On the skills map" (first and second pass: (4), (5), (8), (9)), "The order of the reification work", "On the tiers", "The end of the reification work". The analysis behind them: `rework-material/analysis/skills-map/map.md`.
 
-Fifteen records: a bounded context, three terms, three use case successors, eight business rules. No edge moves. Draft only: nothing was proposed.
+Sixteen records: a bounded context, three terms, three use case successors, eight business rules and a UI record. No edge moves. Draft only: nothing was proposed.
+
+## Second round (record keeper, 2026-12-11, rework.org "On the code reification draft")
+
+Questions 1, 3 to 8 stand as drafted. Three changes, and nothing else:
+
+- (2) "the checks the record keeper runs" becomes "reification checks" wherever it stood: `?uc-197` 4 and 5 ("each with the reification checks that verify it is reified correctly"), 10 ("and the reification checks the record keeper runs, as `?ui-report` gives"), 11 ("The record keeper runs the reification checks."), 11a ("A reification check finds the reification wrong:"), and `?ui-report`. "reification" in "reification checks" is left plain, unbracketed: by `BR-233: A word cites a term only where its definition could replace it`, "the work that makes a system do what its records say checks" does not read. The checks of `?br-checks-run` are the agent's own, not reification checks, and keep their words.
+- (9) The red cord holds in planning too. `IO-162: The text of a use case` keys each extension to one step (extension-key = step-key and a letter), so one extension cannot cover 3 to 6. 3a holds the handling, as 8b does: "3a. Working out the change turns up a decision no one record holds: 3a1. The agent infers the decision from the records that, put together, settle it, and keeps the inference for its report; it goes on with the step that turned up the decision. 3a1a. Neither one record nor records put together settle it: 3a1a1. The agent asks the record keeper whether a record is missing, or a record is missing a section, an extension or a detail. 3a1a2. The record keeper changes the standing records with the answer; back to 1, keeping the steps already carried out." 4a, 5a and 6a ("Planning the epics", "Breaking the epic into user stories", "Breaking the user story into tasks" turns up a decision no one record holds) each "continue at 3a1". 8b is left as agreed.
+- (10) `?ui-report`: "The report that tells the record keeper a change is reified", a first draft in the form of `IO-156: The text of a UI record`, cited from `?uc-197` 10. It gives what was reified, epic by epic and user story by user story with the records each reifies; how it was checked; each inference with the records put together to make it; and the reification checks. One condition, where no inference was made. Its citations follow `SG-28` (its one cites edge). Two library examples (EX-34, EX-13, EX-45). To iterate on: whether the epics and user stories are listed, the headings' words ("Reified", "Checked", "Inferred", "For you to check"), and whether each reification check names the epic or user story it verifies.
 
 ## New records
 
@@ -70,7 +78,7 @@ Not changed: `UC-174`'s and `UC-172`'s success guarantees ("checked against them
 
 ## Reachability
 
-A walk from every use case of level User goal or Summary that would stand (`?uc-172`, `?uc-174` and the ten standing ones), leaving out the edges to `UC-172`, `UC-174` and `UC-197`, reaches all fifteen records: `?uc-172` and `?uc-174` call `?uc-197`; `?uc-197` cites the eight rules and uses `?epic`, `?user-story` and `?task`; each term BELONGS_TO `?code-reification`. Every standing record an edge of the three superseded use cases named is still reached.
+A walk from every use case of level User goal or Summary that would stand (`?uc-172`, `?uc-174` and the ten standing ones), leaving out the edges to `UC-172`, `UC-174` and `UC-197`, reaches all sixteen records: `?uc-172` and `?uc-174` call `?uc-197`; `?uc-197` cites the eight rules and `?ui-report` and uses `?epic`, `?user-story` and `?task`; each term BELONGS_TO `?code-reification`. Every standing record an edge of the three superseded use cases named is still reached.
 
 ## Moves
 
