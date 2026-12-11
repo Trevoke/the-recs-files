@@ -1,5 +1,6 @@
 #+TITLE: A proposal's title and identifier are written by rules of their own in a file, and the moved edge's name is one a move may hold; and the fixes owed at each record's next change: examples name the made-up records, form records cite ADR-189 and give the title form, and edges, brackets and wording faults logged in rework.org
 #+SOURCE_RECORD: ?io-151
+#+PROPOSAL: TRF-191
 
 * ?io-130 A handle or an identifier in a file
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: IO-130
 :CITES: ADR-186 §Decision
 :USES: UL-76; UL-99; UL-105; UL-107; UL-121; UL-126; UL-130; UL-73; UL-127
+:IDENTIFIER: IO-157
 :END:
 A [[UL-99][record]] is named in a file by its [[UL-76][handle]] or its [[UL-126][identifier]], and a [[UL-73][proposal]] by its [[UL-127][identifier]].
 
@@ -46,6 +48,7 @@ A handle is of lowercase letters, digits and hyphens, so the name is out of the 
 :SUPERSEDES: IO-151
 :CITES: ADR-186 §Decision, §Consequences; IO-126; ?io-130; IO-107
 :USES: UL-15; UL-50; UL-63; UL-73; UL-75; UL-76; UL-79; UL-99; UL-102; UL-105; UL-121; UL-126; UL-127; UL-129; UL-130; UL-131; UL-133; UL-135; UL-136; UL-138
+:IDENTIFIER: IO-158
 :END:
 A proposal file holds the [[UL-73][proposal's]] [[UL-138][title]], its [[UL-79][source record]], each [[UL-99][record]] it [[UL-130][proposes]] under a [[UL-76][handle]], each [[UL-75][retirement]] with its reason, and each [[UL-105][edge]] it moves.
 
@@ -155,6 +158,7 @@ No record of the file is headed ?renewal, and the file retires no record; recs-d
 :SUPERSEDES: IO-152
 :CITES: ADR-151 §Decision; ADR-169 §Decision; ADR-186 §Decision; IO-150; ?io-151; ?io-130
 :USES: UL-71; UL-73; UL-76; UL-99; UL-103; UL-126; UL-127; UL-129; UL-135; UL-136; UL-138; UL-139
+:IDENTIFIER: IO-159
 :END:
 The service answers a [[UL-73][proposal]], and a revision of one, with its [[UL-71][version]], its [[UL-127][identifier]] and [[UL-138][title]], the [[UL-126][identifier]] it drew for each [[UL-76][handle]], and each [[UL-99][record]] the revision [[UL-139][abandoned]].
 
@@ -225,6 +229,7 @@ The use case drafted as ?renew would [[UL-129][cite]], at its step 3, EX-3, whic
 :SUPERSEDES: IO-153
 :CITES: ADR-185 §Context, §Consequences; IO-126; ?io-130; ?io-151
 :USES: UL-63; UL-73; UL-75; UL-76; UL-99; UL-105; UL-126; UL-127; UL-129; UL-130; UL-135; UL-138
+:IDENTIFIER: IO-160
 :END:
 A revision file names its [[UL-73][proposal]] and holds only the [[UL-99][records]], [[UL-75][retirements]] and moves of [[UL-105][edges]] it replaces, adds or removes.
 
@@ -314,6 +319,7 @@ The writer writes a removal with no text under it, so the file is out of the for
 :SUPERSEDES: BR-84
 :CITES: ?ui-86 from 2; ?ui-86 from 3; ?ui-86 from 4
 :USES: UL-63; UL-73; UL-99; UL-129; UL-130
+:IDENTIFIER: BR-184
 :END:
 Rule: A [[UL-129][citation]] joins only [[UL-63][sections]] and [[UL-99][records]] that exist.
 
@@ -343,6 +349,7 @@ Then the system refuses the proposal, naming step 7, as [[?ui-86]] gives
 :SUPERSEDES: BR-116
 :CITES: ?ui-86 from 2; ?ui-86 from 3; ?ui-86 from 4; ADR-152 §Decision
 :USES: UL-15; UL-73; UL-76; UL-99; UL-105; UL-129; UL-130; UL-133
+:IDENTIFIER: BR-185
 :END:
 Rule: A [[UL-73][proposal]] is made, or revised, only while the text of each [[UL-99][record]] it [[UL-130][proposes]] [[UL-129][cites]] in double brackets, outside a block, only records that record has an [[UL-105][edge]] to, as [[ADR-152 §Decision]] gives.
 
@@ -382,6 +389,7 @@ Then the system proposes it
 :SUPERSEDES: BR-147
 :CITES: ?ui-86 from 2; ?ui-86 from 3; ?ui-86 from 5; ?ui-86 from 9; ?adr-134 §Decision; ADR-192 §Decision
 :USES: UL-15; UL-50 from 1; UL-73; UL-99; UL-105; UL-129; UL-130 from 3; UL-131 from 3; UL-132; UL-133; UL-134; UL-136; UL-134 from 6
+:IDENTIFIER: BR-186
 :END:
 Rule: Leaving out the [[UL-105][edges]] of each [[UL-99][record]] the [[UL-73][proposal]] [[UL-136][supersedes]], a proposal is [[UL-132][accepted]] only while it holds a move of each edge of a [[UL-133][standing record]] to a record it supersedes: each edge by which the record [[UL-129][cites]], uses, calls or imports it, and each edge from a [[UL-15][term]] to it as the term's bounded context, each moved as [[?adr-134 §Decision]] gives. A supersede edge, a proposal's edges, as [[ADR-192 §Decision]] gives them, and the edges of a [[UL-134][withdrawn]] record or of a record of an open proposal are never moved: a proposal that holds a move of one is refused, naming the move.
 
@@ -444,6 +452,7 @@ Then the system refuses to accept it, naming the move of the edge at step 2 of "
 :SUPERSEDES: BR-182
 :CITES: ADR-181 §Decision
 :USES: UL-50; UL-99; UL-105; UL-129; UL-130; UL-133; UL-136
+:IDENTIFIER: BR-187
 :END:
 Rule: Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-136][supersedes]], no chain of up to eleven edges leads back to the record it starts from, as [[ADR-181 §Decision]] gives.
 
@@ -467,6 +476,7 @@ Then the citations hold, as no chain leads back to the new decision
 :KIND: BR
 :SUPERSEDES: BR-111
 :USES: UL-15; UL-50; UL-99; UL-105; UL-107; UL-129; UL-130; UL-133; UL-136
+:IDENTIFIER: BR-188
 :END:
 Rule: A [[UL-99][record]] has an [[UL-105][edge]] only to a record it [[UL-136][supersedes]], a record of its own [[UL-107][category]], or a record of a category its category points to: a use case points to user interfaces, business rules, performance requirements, I/O formats, data descriptions, architectural decisions and [[UL-15][terms]]; a user interface to style guides, I/O formats, data descriptions, architectural decisions and terms; a business rule to user interfaces, I/O formats, data descriptions, architectural decisions and terms; an I/O format to data descriptions, architectural decisions and terms; a data description to architectural decisions and terms; a style guide, a performance requirement and an architectural decision to terms; a term to bounded contexts; a bounded context to no other category.
 
@@ -491,6 +501,7 @@ Then the citation holds, as a record may cite its own category
 :SUPERSEDES: BR-149
 :CITES: ADR-155 §Decision; ?io-115
 :USES: UL-99; UL-107; UL-129; UL-130; UL-136
+:IDENTIFIER: BR-189
 :END:
 Rule: A [[UL-99][record]] of any [[UL-107][category]] holds one decision, big or small, since a [[UL-129][citation]] of the record then names one decision, and a change to a decision [[UL-136][supersedes]] one record, as [[ADR-155 §Decision]] gives. What follows from the decision holds no decision of its own: an architectural decision's consequences, as [[?io-115]] gives them, say only what happens as a result of its decision. A record is kept for a meaningful decision, so the records hold the fewest possible decisions with the greatest possible impact.
 
@@ -547,6 +558,7 @@ Then the draft holds the rule: when a renewal is refused is one decision, and th
 :SUPERSEDES: BR-159
 :CITES: BR-166; DD-55; DD-56; DD-57; DD-58; DD-60; DD-61; DD-62; IO-107; ?io-115; ?io-118; ?io-122; IO-126; ?io-130; IO-143; ?io-146; ?io-148; IO-150; ?io-151; ?io-152; ?io-153; IO-156; ?ui-file-refused
 :USES: UL-15; UL-73; UL-75; UL-76; UL-99; UL-102; UL-104; UL-121
+:IDENTIFIER: BR-190
 :END:
 Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[?io-130]], [[IO-107]], [[?io-122]], [[?io-115]], [[?io-118]], [[IO-143]], [[IO-156]], [[?io-153]], [[?io-151]], [[?io-146]], [[?io-148]] and [[IO-126]] give it, case and order read as [[BR-166]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line, as [[?ui-file-refused]] gives. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[IO-150]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-62]], [[DD-60]], [[DD-56]], [[DD-61]], [[DD-55]], [[DD-57]] and [[DD-58]]; where one is not, the service refuses the whole object and writes nothing, answering as [[?io-152]] gives.
 
@@ -601,6 +613,7 @@ Then the service refuses the whole object and writes nothing, naming the invaria
 :SUPERSEDES: BR-162
 :CITES: ?br-159; BR-180; IO-126; ?io-151; ?io-153
 :USES: UL-15; UL-73; UL-76; UL-99
+:IDENTIFIER: BR-191
 :END:
 Rule: recs-db refuses the whole file, and sends nothing, where the file holds what recs-db writes into a file the service has made or revised a [[UL-73][proposal]] from, as [[BR-180]] gives: a proposal file that holds a proposal keyword, as [[?io-151]] gives it, or a proposal file or a revision file, as [[?io-151]] and [[?io-153]] give them, with a [[UL-99][record]] headed by a [[UL-76][handle]] that carries an IDENTIFIER, as [[IO-126]] gives it; pointing at that line, as [[?br-159]] gives.
 
@@ -633,6 +646,7 @@ Then recs-db refuses the whole file and sends nothing, pointing at proposals/ren
 :SUPERSEDES: BR-172
 :CITES: ?br-111 from 3; ADR-155 §Decision; ADR-183 §Context
 :USES: UL-99; UL-105; UL-110; UL-129; UL-130; UL-133; UL-118
+:IDENTIFIER: BR-192
 :END:
 Rule: A [[UL-99][record's]] text does not restate what another record says, and [[UL-129][cites]] that record where it rests on it, since the [[UL-110][agent]] performs best with only what the work needs in its context, as [[ADR-183 §Context]] gives, and a change to the [[UL-118][system]] is made in one record and what it affects found by following [[UL-105][edges]], as [[ADR-155 §Decision]] gives.
 
@@ -656,6 +670,7 @@ Then the draft breaks the rule; the second sentence comes out, as a term has edg
 :KIND: BR
 :SUPERSEDES: BR-174
 :USES: UL-15; UL-68; UL-73; UL-99; UL-102; UL-103; UL-105; UL-110; UL-129; UL-136
+:IDENTIFIER: BR-193
 :END:
 Rule: A sentence is [[UL-68][invalidated]] by a [[UL-103][record change]] only where a sentence of the change applies where it applies and says otherwise of it, and a [[UL-99][record]] bears on a [[UL-73][proposal]] only where a sentence of it applies where a sentence of the proposal applies. A sentence applies where its record says it applies, in its first sentence or its [[UL-102][title]]; where the record says neither, it applies where each record with an [[UL-105][edge]] to it applies, up to each use case step or extension that reaches it. Neither a [[UL-15][term]] two sentences use, nor a step or a record that reaches both, puts one where the other applies, since one step can reach a record for a reply and another for a file. A sentence that [[UL-129][cites]] a record to vary it in a narrower place does not say otherwise of it.
 
@@ -698,6 +713,7 @@ Then it finds no sentence of `EX-20: Due date` invalidated, as ?due-date varies 
 :SUPERSEDES: UC-124
 :CITES: UI-93 from 1; UI-93 from 1a1
 :USES: UL-73 from 1; UL-110 from 1; UL-73 from 1a; UL-110 from 1a1; UL-119 from 2; UL-73; UL-119 from 1; UL-119 from 1a1
+:IDENTIFIER: UC-186
 :END:
 ** Primary actor
 Record keeper
@@ -723,6 +739,7 @@ Subfunction
 :CITES: BR-160 from 1; BR-161 from 1; BR-151 from 1a1; UI-87 from 2a1; UI-87 from 2b1; ?br-174 from 1a1
 :USES: UL-73 from 1; UL-99 from 1; UL-110 from 1; UL-133 from 1; UL-135 from 1; UL-136 from 1; UL-73 from 1a; UL-99 from 1a; UL-133 from 1a; UL-135 from 1a; UL-136 from 1a; UL-73 from 1a1; UL-99 from 1a1; UL-110 from 1a1; UL-133 from 1a1; UL-50 from 2; UL-73 from 2; UL-105 from 2; UL-110 from 2; UL-50 from 2a; UL-73 from 2a; UL-68 from 2a1; UL-73 from 2a1; UL-99 from 2a1; UL-110 from 2a1; UL-73 from 2b; UL-105 from 2b; UL-73 from 2b1; UL-99 from 2b1; UL-105 from 2b1; UL-110 from 2b1; UL-136 from 2b1; UL-73; UL-119
 :CALLS: UC-136 from 1; UC-129 from 2
+:IDENTIFIER: UC-187
 :END:
 ** Primary actor
 Record keeper
@@ -758,6 +775,7 @@ The proposal is open.
 :SUPERSEDES: UC-164
 :USES: UL-73 from 1; UL-119 from 1; UL-73 from 2; UL-119 from 2; UL-73 from 2a; UL-119 from 2a; UL-73 from 2a1; UL-119 from 2a1; UL-73 from 2b; UL-73 from 2b1; UL-119 from 2b1; UL-73 from 2b1a; UL-99 from i1; UL-99 from i2; UL-119 from i2; UL-133 from i2; UL-73 from var 1; UL-99 from var 1; UL-131 from var 1; UL-119; UL-133
 :CALLS: ?uc-184 from 1; ?uc-185 from 2; ?uc-179 from 2a1; ?uc-185 from 2b1; UC-176 from var 1; UC-177 from var 1
+:IDENTIFIER: UC-188
 :END:
 ** Primary actor
 Record keeper
@@ -798,6 +816,7 @@ var 1. The [[UL-73][proposal]] adds a [[UL-99][record]], [[UC-176][supersedes an
 :SUPERSEDES: UC-169
 :CITES: ?ui-98 from 1a1; ?ui-98 from 1b1; ?ui-98 from 1c1; ?ui-98 from 2a1; ?ui-98 from 3a1; BR-173 from 3b; BR-62 from 3b1; BR-64 from 3b1; BR-114 from 3b1; ?ui-98 from 3b1; ?ui-98 from 4a1; ?adr-190 §Decision from 6; ?ui-98 from 6; ?ui-98 from 7; BR-178 from 8; ?ui-98 from 8
 :USES: UL-110 from 1; UL-110 from 1a1; UL-110 from 1b; UL-110 from 1b1; UL-119 from 1c; UL-110 from 1c1; UL-119 from 1c1; UL-110 from 2; UL-110 from 2a1; UL-15 from 3; UL-110 from 3; UL-15 from 3a; UL-15 from 3a1; UL-110 from 3a1; UL-15 from 3b; UL-99 from 3b; UL-15 from 3b1; UL-110 from 3b1; UL-110 from 4; UL-133 from 4a; UL-110 from 4a1; UL-63 from 5; UL-99 from 5; UL-110 from 5; UL-99 from 6; UL-110 from 6; UL-119 from 6; UL-110 from 7; UL-115 from 7; UL-110 from 8; UL-119 from 9; UL-103 from 9a; UL-110 from 9a1; UL-119 from 9b; UL-63 from 9b1; UL-99 from 9b1; UL-110 from 9b1; UL-119 from 9c; UL-110 from 9c1; UL-119 from 9c1; UL-119 from 9d; UL-110 from 9d1; UL-63; UL-99; UL-110; UL-119; UL-118 from 1b
+:IDENTIFIER: UC-189
 :END:
 ** Primary actor
 Record keeper
@@ -855,6 +874,7 @@ Subfunction
 :CITES: BR-167 from 2; BR-76 from 2a; BR-127 from 2a; BR-152 from 2a; UI-91 from 2a
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-73 from 2; UL-99 from 2; UL-130 from 2; UL-139 from 2; UL-140 from 2; UL-110 from 2a; UL-119 from 2a; UL-73 from i1; UL-132 from i1; UL-73; UL-99; UL-119; UL-130; UL-133; UL-135; UL-139; UL-140
 :CALLS: ?uc-124 from 1a1
+:IDENTIFIER: UC-190
 :END:
 ** Primary actor
 Record keeper
@@ -897,6 +917,7 @@ The proposal and every record it proposes are Abandoned; every record it would r
 :CITES: UI-92 from 4; BR-167 from 4c; BR-168 from 4c
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-99 from 2; UL-107 from 2; UL-110 from 2; UL-119 from 2; UL-73 from 3; UL-110 from 3; UL-110 from 4; UL-119 from 4; UL-73 from 4a; UL-99 from 4a; UL-133 from 4a; UL-135 from 4a; UL-136 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-133 from 4a1; UL-73 from 4a1a; UL-133 from 4a1a; UL-73 from 4c; UL-99 from 4c; UL-139 from 4c; UL-73 from i1; UL-50; UL-73; UL-99; UL-105; UL-119; UL-130; UL-133; UL-75
 :CALLS: ?uc-124 from 1a1; UC-156 from 2; UC-129 from 3; ?uc-183 from 4; ?uc-139 from 4a1
+:IDENTIFIER: UC-191
 :END:
 ** Primary actor
 Record keeper
@@ -944,6 +965,7 @@ The proposal holds the revised records, with a successor proposed for each recor
 :CITES: BR-177 from 3; IO-154 from 3; UI-99 from 3; ?br-174 from 3
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-110 from 2; UL-133 from 2; UL-73 from 2a; UL-133 from 2a; UL-68 from 3; UL-73 from 3; UL-110 from 3; UL-119 from 3; UL-99 from 3a; UL-119 from 3a; UL-73 from 3a1; UL-110 from 3a1; UL-110 from 3a2; UL-119 from 3a2; UL-73 from i1; UL-99 from i1; UL-133 from i1; UL-73 from i2; UL-68; UL-73; UL-99; UL-119; UL-133
 :CALLS: ?uc-124 from 1a1; ?uc-139 from 2; UC-129 from 3a1
+:IDENTIFIER: UC-192
 :END:
 ** Primary actor
 Record keeper
@@ -990,6 +1012,7 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 :CITES: ADR-183 §Context from 2; BR-151 from 3; UI-90 from 3; ADR-183 §Context from 4; BR-183 from 5; ADR-183 §Context from 6; ?br-174 from 3
 :USES: UL-110 from 1; UL-119 from 1; UL-83 from 2; UL-107 from 2; UL-110 from 2; UL-83 from 2a; UL-107 from 2a; UL-107 from 2a1; UL-110 from 2a1; UL-119 from 2a1; UL-107 from 3; UL-110 from 3; UL-133 from 3; UL-133 from 3a; UL-99 from 3a1; UL-110 from 3a1; UL-119 from 3a1; UL-136 from 3a1; UL-99 from 3a2; UL-119 from 3a2; UL-131 from 3a2; UL-99 from 3a2a; UL-119 from 3a2a; UL-99 from 4; UL-107 from 4; UL-110 from 4; UL-50 from 5; UL-99 from 5; UL-110 from 5; UL-99 from 5a; UL-110 from 5a1; UL-119 from 5a1; UL-99 from 5b; UL-136 from 5b; UL-73 from 6; UL-110 from 6; UL-110 from 7; UL-73 from 7a; UL-99 from 7a; UL-133 from 7a; UL-136 from 7a; UL-73 from 7b; UL-68 from i1; UL-99 from i1; UL-107 from i1; UL-119 from i2; UL-99 from i3; UL-50; UL-73; UL-99; UL-105; UL-119; UL-130; UL-133
 :CALLS: ?uc-169 from 2a1; ?uc-169 from 3a1; UC-176 from 3a2; UC-156 from 4; ?uc-169 from 5a1; UC-129 from 6; ?uc-183 from 7
+:IDENTIFIER: UC-193
 :END:
 ** Primary actor
 Record keeper
@@ -1044,6 +1067,7 @@ The proposal is made: the record proposed, with a successor proposed for each re
 :CITES: UI-99 from 2; ?adr-187 §Decision from 5; ADR-191 §Decision from 5; BR-160 from 5a1; BR-161 from 5a1; BR-76 from 5b1; BR-127 from 5b1; ?br-147 from 5b1; BR-152 from 5b1; BR-173 from 5b1; BR-183 from 5b1; ?ui-86 from 5b1; BR-179 from 5c1; ?br-174 from 2
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-73 from 1b; UL-119 from 1b; UL-119 from 1b1; UL-68 from 2; UL-73 from 2; UL-110 from 2; UL-119 from 2; UL-119 from 3; UL-73 from 3a; UL-119 from 3a; UL-73 from 3b; UL-119 from 3b; UL-73 from 3c; UL-119 from 3c; UL-110 from 4; UL-133 from 4; UL-73 from 4a; UL-133 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-119 from 4a1; UL-132 from 4a1; UL-119 from 4a2; UL-73 from 4a2a; UL-119 from 4a2a; UL-132 from 4a2a; UL-73 from 5; UL-132 from 5; UL-73 from 5a; UL-99 from 5a; UL-133 from 5a; UL-135 from 5a; UL-110 from 5b1; UL-119 from 5b1; UL-119 from 5b2; UL-73 from 5c; UL-99 from 5c; UL-105 from 5c; UL-133 from 5c; UL-99 from 5c2; UL-105 from 5c2; UL-110 from 5c2; UL-119 from 5c2; UL-73 from 5c3; UL-119 from 5c3; UL-73 from 6; UL-99 from 6; UL-105 from 6; UL-110 from 6; UL-133 from 6; UL-135 from 6; UL-136 from 6; UL-73 from 6a; UL-99 from 6a; UL-105 from 6a; UL-133 from 6a; UL-135 from 6a; UL-136 from 6a; UL-110 from 7; UL-119 from 7; UL-73 from i1; UL-132 from i1; UL-99 from i2; UL-133 from i2; UL-99 from i3; UL-73; UL-99; UL-103; UL-105; UL-119; UL-130; UL-132; UL-133; UL-135; UL-136
 :CALLS: ?uc-124 from 1b1; ?uc-171 from 3a; ?uc-170 from 3b; ?uc-139 from 4; ?uc-169 from 4a1; ?uc-171 from 4a2; ?uc-171 from 5b2; ?uc-171 from 5c3
+:IDENTIFIER: UC-194
 :END:
 ** Primary actor
 Record keeper
@@ -1111,6 +1135,7 @@ The proposal is Accepted: every record it proposes stands, every record it super
 :SUPERSEDES: UC-183
 :CITES: BR-126 from 1; BR-138 from 1; IO-150 from 1; ?io-151 from 1; ?io-153 from 1; BR-131 from 1a1; ?br-159 from 1a1; ?br-162 from 1a1; BR-180 from 2; BR-160 from 2a1; BR-161 from 2a1; BR-176 from 2a2; UI-97 from 2a2; BR-76 from 2b1; ?br-84 from 2b1; ?br-111 from 2b1; BR-115 from 2b1; ?br-116 from 2b1; BR-128 from 2b1; BR-133 from 2b1; BR-152 from 2b1; BR-165 from 2b1; BR-173 from 2b1; BR-176 from 2b1; BR-179 from 2b1; ?br-182 from 2b1; BR-183 from 2b1; ?ui-86 from 2b1; ?ui-file-refused from 1a1
 :USES: UL-50 from 1; UL-73 from 1; UL-75 from 1; UL-99 from 1; UL-105 from 1; UL-110 from 1; UL-110 from 1a1; UL-119 from 1a1; UL-73 from 2; UL-126 from 2; UL-127 from 2; UL-73 from 2a; UL-99 from 2a; UL-133 from 2a; UL-135 from 2a; UL-136 from 2a; UL-73 from 2a1; UL-99 from 2a2; UL-110 from 2a2; UL-133 from 2a2; UL-73 from 2b; UL-110 from 2b1; UL-119 from 2b1; UL-50; UL-73; UL-75; UL-99; UL-105; UL-119; UL-133
+:IDENTIFIER: UC-195
 :END:
 ** Primary actor
 Record keeper
@@ -1149,6 +1174,7 @@ Subfunction
 :CITES: ADR-171 §Decision from 7
 :USES: UL-99 from 1; UL-110 from 1; UL-118 from 1; UL-119 from 1; UL-110 from 2; UL-118 from 2; UL-137 from 2; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-119 from 2a1; UL-119 from 2a2; UL-119 from 2a2a; UL-118 from 3; UL-119 from 3; UL-120 from 3; UL-110 from 4; UL-118 from 4; UL-119 from 4; UL-119 from 4a; UL-110 from 4a1; UL-119 from 4a1; UL-119 from 4a2; UL-119 from 4a2a; UL-110 from 5; UL-119 from 5; UL-110 from 6; UL-118 from 6; UL-119 from 6; UL-133 from 6; UL-137 from 6; UL-110 from 7; UL-118 from 7; UL-119 from 7; UL-120 from 7; UL-71 from 7; UL-99 from 7; UL-103 from 7; UL-137 from 7; UL-119 from 8; UL-119 from 8a; UL-110 from 8a1; UL-110 from 9; UL-133 from 9; UL-137 from 9; UL-99 from i1; UL-118 from i1; UL-137 from i2; UL-99 from i3; UL-99; UL-103; UL-118; UL-119; UL-120; UL-133; UL-137; UL-71
 :CALLS: ?uc-169 from 2a1; ?uc-169 from 4a1; ?uc-164 from 6
+:IDENTIFIER: UC-196
 :END:
 ** Primary actor
 Record keeper
@@ -1202,6 +1228,7 @@ The system's vision is written; the use case at the heart of its core domain, th
 :SUPERSEDES: UI-86
 :CITES: SG-28; ?sg-30; UI-96
 :USES: UL-63; UL-76; UL-99; UL-102; UL-103; UL-110; UL-119; UL-128; UL-129; UL-130; UL-105
+:IDENTIFIER: UI-100
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when a write rule refuses a [[UL-103][record change]] of theirs gives, for each rule that refused, the rule by the [[UL-128][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-99][record]] by its record name and each [[UL-63][section]] by its [[UL-129][citation]]. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
 
@@ -1237,6 +1264,7 @@ Example, where a finding names a move:
 :PROPERTIES:
 :KIND: UI
 :CITES: IO-147
+:IDENTIFIER: UI-101
 :END:
 The reply recs-db gives when it refuses a file, and sends nothing, points at the line it refuses by the file's path and the line's number, counted from 1, and says what is wrong there. Say '[path of the file]:[number of the line]: [what is wrong there]'.
 
@@ -1252,6 +1280,7 @@ Example:
 :SUPERSEDES: UI-98
 :CITES: ?sg-13; SG-18; SG-28; SG-32; SG-33
 :USES: UL-15; UL-63; UL-99; UL-110; UL-115; UL-116; UL-119; UL-129; UL-133; UL-118
+:IDENTIFIER: UI-102
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it brings them a question:
 - opens with what in the vision the situation bears on, quoted. Say 'The vision: [the element of the vision].'
@@ -1343,6 +1372,7 @@ Example, where no use case holds the situation:
 :SUPERSEDES: IO-115
 :CITES: IO-107; ?io-146; ADR-189
 :USES: UL-63; UL-99; UL-105; UL-129
+:IDENTIFIER: IO-161
 :END:
 An architectural decision's text holds its context, decision and consequences, in that order.
 
@@ -1388,6 +1418,7 @@ The decision comes before the context, so the text is out of the form at its fir
 :SUPERSEDES: IO-118
 :CITES: IO-107; ?io-146; ADR-189
 :USES: UL-63; UL-99; UL-105; UL-129
+:IDENTIFIER: IO-162
 :END:
 A use case's text gives its fields and [[UL-63][sections]] by its section headings and the keys of its lines.
 
@@ -1473,6 +1504,7 @@ Example, refused:
 :SUPERSEDES: IO-122
 :CITES: IO-107; ?io-146; ADR-189
 :USES: UL-63; UL-99; UL-105; UL-129; UL-76; UL-130
+:IDENTIFIER: IO-163
 :END:
 A business rule's text opens with its rule and numbers its examples.
 
@@ -1521,6 +1553,7 @@ The text does not open with "Rule: ", so it is out of the form at its first line
 :SUPERSEDES: IO-146
 :CITES: ADR-152 §Decision; IO-107; ?io-130
 :USES: UL-15; UL-50; UL-63; UL-68; UL-73; UL-76; UL-99; UL-102; UL-105; UL-126; UL-128; UL-129; UL-136
+:IDENTIFIER: IO-164
 :END:
 An [[UL-105][edge]] is written in a [[UL-99][record's]] text as the [[UL-76][handle]] or [[UL-126][identifier]] of the record it names and the [[UL-63][sections]] it means, and a [[UL-15][term's]] or a called use case's with the words its sentence says, in double brackets.
 
@@ -1613,6 +1646,7 @@ The edge holds the title of the record it names, which the writer writes in no e
 :SUPERSEDES: IO-148
 :CITES: IO-107; ?io-130; ?io-146; ADR-189
 :USES: UL-15; UL-63; UL-76; UL-99; UL-102; UL-104; UL-105; UL-126; UL-129
+:IDENTIFIER: IO-165
 :END:
 A data description's text is a line citing its [[UL-105][edges]], where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its [[UL-104][invariants]] numbered.
 
@@ -1764,6 +1798,7 @@ The writer numbers the invariants from 1, in order, so the second is v2; the tex
 :SUPERSEDES: IO-149
 :CITES: IO-107; IO-126; ?io-146; ADR-189
 :USES: UL-15; UL-63; UL-99; UL-105; UL-129
+:IDENTIFIER: IO-166
 :END:
 A ubiquitous language [[UL-99][record's]] text is the definition of its [[UL-15][term]], one sentence that says what the thing the term names is and reads in place of the term, and it may carry a second sentence and, where a verb carries the term's meaning, a second sense for that verb, labelled, in a paragraph of its own, which reads in place of the verb.
 
@@ -1826,6 +1861,7 @@ The text of a record EX-14, Overdue, not in this form: its definition is a list 
 :KIND: ADR
 :SUPERSEDES: ADR-123
 :USES: UL-50 from Consequences; UL-99 from Consequences; UL-129 from Consequences; UL-134 from Consequences; UL-137 from Consequences; UL-15 from Context; UL-99 from Context; UL-129 from Context; UL-133 from Context; UL-135 from Context; UL-136 from Context; UL-137 from Context; UL-129 from Decision; UL-137 from Decision; UL-136 from Consequences; UL-135 from Consequences
+:IDENTIFIER: ADR-194
 :END:
 ** Context
 A plan is the work as planned against the [[UL-99][records]] [[UL-133][standing]] when it was
@@ -1847,6 +1883,7 @@ the [[UL-137][reification]] in line with a change skips plans.
 :SUPERSEDES: ADR-134
 :CITES: ADR-152 §Decision from Context; ADR-176 §Decision from Context
 :USES: UL-50 from Consequences; UL-71 from Consequences; UL-99 from Consequences; UL-105 from Consequences; UL-133 from Consequences; UL-15 from Context; UL-50 from Context; UL-71 from Context; UL-99 from Context; UL-105 from Context; UL-129 from Context; UL-131 from Context; UL-136 from Context; UL-50 from Decision; UL-71 from Decision; UL-73 from Decision; UL-99 from Decision; UL-105 from Decision; UL-129 from Decision; UL-132 from Decision; UL-136 from Decision
+:IDENTIFIER: ADR-195
 :END:
 ** Context
 Every change to what an [[UL-131][accepted]] [[UL-99][record]] says [[UL-136][supersedes]] it, as [[ADR-176 §Decision]] gives. A record with an
@@ -1879,6 +1916,7 @@ move takes no [[UL-50][successor]].
 :SUPERSEDES: ADR-153
 :CITES: ADR-176 §Consequences from Context; ADR-180 §Consequences from Context
 :USES: UL-129 from Context; UL-99; UL-103; UL-105; UL-130; UL-131; UL-137
+:IDENTIFIER: ADR-196
 :END:
 ** Context
 Relate keeps no history of a store: it has no read of a store as it stood
@@ -1924,6 +1962,7 @@ it was recorded.
 :SUPERSEDES: ADR-187
 :CITES: ?adr-153 §Decision from Context; ADR-175 §Decision from Context; ADR-176 §Consequences from Context; ADR-180 §Consequences from Context
 :USES: UL-71 from Consequences; UL-73 from Consequences; UL-99 from Consequences; UL-103 from Consequences; UL-135 from Consequences; UL-138 from Consequences; UL-140 from Consequences; UL-50 from Context; UL-68 from Context; UL-99 from Context; UL-103 from Context; UL-121 from Context; UL-71 from Decision; UL-99 from Decision; UL-103 from Decision
+:IDENTIFIER: ADR-197
 :END:
 ** Context
 Each [[UL-103][record change]] was once written as one commit that held nothing else, so
@@ -1965,6 +2004,7 @@ reasons for [[UL-135][retiring]] are what the records say of why.
 :KIND: ADR
 :SUPERSEDES: ADR-190
 :USES: UL-110 from Consequences; UL-119 from Consequences; UL-130 from Consequences; UL-99 from Context; UL-110 from Context; UL-119 from Context; UL-99 from Decision; UL-110 from Decision; UL-119 from Decision; UL-118 from Context; UL-118 from Decision; UL-118 from Consequences
+:IDENTIFIER: ADR-198
 :END:
 ** Context
 The [[UL-119][record keeper]] and the [[UL-118][system]] meet through the [[UL-110][agent]]. A word the agent
@@ -1984,6 +2024,7 @@ needs and the ubiquitous language lacks is [[UL-130][proposed]] before it is use
 :KIND: SG
 :SUPERSEDES: SG-13
 :USES: UL-99; UL-102; UL-110; UL-116; UL-119; UL-138
+:IDENTIFIER: SG-36
 :END:
 In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], mark a rule the agent gives in its own words where no [[UL-99][record]] holds it, and a [[UL-102][title]] of a record, a [[UL-138][title]] of a proposal or a word not yet agreed, by the [[UL-116][candidate mark]], "(candidate)", after it.
 
@@ -2004,6 +2045,7 @@ Not recommended:
 :SUPERSEDES: SG-30
 :CITES: SG-28; ?sg-13
 :USES: UL-63; UL-73; UL-76; UL-99; UL-102; UL-110; UL-119; UL-126; UL-129; UL-130; UL-116
+:IDENTIFIER: SG-37
 :END:
 In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], refer to a [[UL-63][section]] of a [[UL-99][record]] a [[UL-73][proposal]] [[UL-130][proposes]] by the record's [[UL-76][handle]], the section and the record's [[UL-102][title]], written as [[SG-28]] gives a [[UL-129][citation]], with the handle in place of the [[UL-126][identifier]]; and refer to a record no file holds yet by its [[UL-102][title]], marked by the [[UL-116][candidate mark]], as [[?sg-13]] gives.
 

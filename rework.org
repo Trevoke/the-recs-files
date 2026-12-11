@@ -513,6 +513,8 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - [ ] ADR-189 does not say how an example names this system's own record where only one of its records can play the part (UI-86's refusing rule): at its next change.
   - [ ] No I/O record gives a revision, an agreement or an abandonment as recs-db sends it (op "revise" and the others); BR-180 cites IO-152 only for its proposal half.
   - [ ] Reification: recs-db exits with status 2 when it refuses a file's form (recs_db/lib/recs_db/cli.ex), where IO-147 gives 1.
+  - Done: TRF-191 (draft agreed 2026-12-11): the group 1 sweep: a proposal's identifier and title by grammar rules of their own (IO-157 to IO-160), UI-101 The reply recs-db gives when it refuses a file, and the fixes owed at each record's next change, 41 records in all (BR-184 to BR-193, UC-186 to UC-196, UI-100, UI-102, IO-161 to IO-166, ADR-194 to ADR-198, SG-36, SG-37). Draft: =rework-material/drafts/group-1-sweep/=.
+  - [ ] Text left naming superseded records after TRF-191 (moves rewrite edges, not text): BR-169 names IO-149 (now IO-166); SG-33 names SG-30 (now SG-37); UI-100's examples name BR-84, BR-116 and BR-147 (now BR-184, BR-185, BR-186).
   - [ ] BR-182's examples name records by titles the knowledge base's made-up records do not give (ADR-189).
   - [X] Agree to a proposal §5b1 cites fewer write rules than Send a proposal §2b1 (BR-111, BR-182, BR-116, BR-115, BR-128 absent).
   - [ ] Reification: the reaching rule as a service write rule (a .cypher beside the chain rule); and the 2026-11-26 vision check (line 244) beyond it.
