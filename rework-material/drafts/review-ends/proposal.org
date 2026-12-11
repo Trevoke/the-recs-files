@@ -1,5 +1,6 @@
 #+TITLE: Review a proposal ends once the record keeper has read the proposal; Change the standing records agrees to it at a step of its own
 #+SOURCE_RECORD: ?uc-162
+#+PROPOSAL: TRF-183
 
 * ?uc-162 Review a proposal
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CITES: IO-142 from 3; UI-71 from 3
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-110 from 2; UL-133 from 2; UL-73 from 2a; UL-133 from 2a; UL-68 from 3; UL-73 from 3; UL-110 from 3; UL-119 from 3; UL-99 from 3a; UL-119 from 3a; UL-73 from 3a1; UL-110 from 3a1; UL-110 from 3a2; UL-119 from 3a2; UL-73 from i1; UL-99 from i1; UL-133 from i1; UL-73 from i2; UL-68; UL-73; UL-99; UL-119; UL-133
 :CALLS: UC-124 from 1a1; UC-139 from 2; UC-129 from 3a1
+:IDENTIFIER: UC-163
 :END:
 ** Primary actor
 Record keeper
@@ -50,6 +52,7 @@ The record keeper has seen the whole proposal, with each sentence it invalidates
 :SUPERSEDES: UC-88
 :USES: UL-73 from 1; UL-119 from 1; UL-73 from 2; UL-119 from 2; UL-73 from 2a; UL-119 from 2a; UL-73 from 2a1; UL-119 from 2a1; UL-73 from 2b; UL-95 from 2b; UL-73 from 2c; UL-73 from 2c1; UL-119 from 2c1; UL-73 from 2c1a; UL-95 from 2c1a; UL-73 from 2c1b; UL-99 from i1; UL-99 from i2; UL-119 from i2; UL-133 from i2; UL-73 from var 1; UL-99 from var 1; UL-131 from var 1; UL-119; UL-133
 :CALLS: UC-119 from 1; UC-146 from 2; ?uc-162 from 2a1; UC-146 from 2c1; UC-137 from var 1; UC-138 from var 1
+:IDENTIFIER: UC-164
 :END:
 ** Primary actor
 Record keeper
