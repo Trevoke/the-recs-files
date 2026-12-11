@@ -14,8 +14,10 @@ One proposal, `proposal.org`, source record `?uc-lag`:
 
 Nothing is retired. No term is new: the proposal says "the version of the
 records the reification last followed", built on `UL-71: Version` (Record
-management) and the plain verb follow (as `UC-157 §1b` already says "the
-reification does not yet follow").
+management) and the plain verb follow (as `UC-157 §1b` said "the
+reification does not yet follow"). Ruled (record keeper, 2026-12-11, rework.org
+"On the reification-lag draft"): no new term; it is a version; the phrase
+stays.
 
 The direction: rework.org, "A reification that lags the records" (record
 keeper, 2026-12-11): (b), a use case of its own, "Bring the reification up to
@@ -39,8 +41,8 @@ UL-122, BR-103, BR-125, BR-148, BR-149, BR-61, IO-118, IO-137, ADR-187;
 so no edge moves; the edges among the four records of the proposal are by
 handle (`?uc-modalities`, `?uc-reify`).
 
-Edges: `?uc-lag` 57 uses, 4 calls; `?uc-modalities` 11 uses, 1 call;
-`?uc-reify` 5 cites, 41 uses, 4 calls; `?uc-157` 44 uses, 3 calls. Each
+Edges: `?uc-lag` 59 uses, 4 calls; `?uc-modalities` 11 uses, 1 call;
+`?uc-reify` 5 cites, 41 uses, 4 calls; `?uc-157` 36 uses, 3 calls. Each
 section's edges are those its brackets give, with the convention UC-157
 followed: a call of `UC-147: Answer a question the agent raises` also uses
 `UL-119: Record keeper`, and a call of `UC-88: Change the standing records`
@@ -77,8 +79,9 @@ leaves no new record, yet the reification must stop citing what was retired;
 `?uc-reify` step 1 finds those places from "the change".
 
 Extensions:
-- 3a: no version is kept as the one the reification last followed (the first
-  time on a system): the agent asks the record keeper which (question 3).
+- 3a: no version is kept in the system's AGENTS.md as the one the
+  reification last followed (the first time on a system): the agent asks the
+  record keeper which (question 3, ruled: ask).
 - 3b: nothing accepted or withdrawn since: the agent says so; the use case
   succeeds.
 - 4a: `?uc-reify` fails where the record keeper declines the reification
@@ -119,8 +122,8 @@ change UC-157's path (question 7).
 `?uc-157`'s changed steps: 2 reads the records that bear on it and calls
 `?uc-modalities`; 4 calls `?uc-reify`; old 5 to 9 go; extension 2a goes into
 `?uc-modalities`; 7a, 7b, 7c go into `?uc-reify`; 9a becomes 4a, naming the
-subfunction's failure, its step 4a1 unchanged. Its fields, interests, 1a, 1b
-and 3a are unchanged; it has no Business rules section left.
+subfunction's failure, its step 4a1 unchanged; 1b and 1b1 go, with their
+edges (question 4, ruled). Its fields, interests, 1a and 3a are unchanged; it has no Business rules section left.
 
 ## Candidate terms for the record keeper's "reification checkpoint"
 
@@ -160,7 +163,24 @@ record keeper wants one word for it.
 None is spelled like a term of Record reification (Reification, Reification
 modality, Reification map).
 
-## Questions no record or ruling settles
+## Questions, and the record keeper's rulings
+
+Ruled (record keeper, 2026-12-11, rework.org "On the reification-lag draft"):
+- 1: no new term; it is a version (`UL-71: Version`); the phrase stays.
+- 2: the version is kept in the system's AGENTS.md. Step 5 says so: "The
+  agent keeps the version of the records in the system's AGENTS.md as the one
+  the reification last followed."; 3a says "No version is kept in the
+  system's AGENTS.md as the one the reification last followed:". Each adds a
+  uses edge to `UL-118: System`. The guarantees name no place, and are
+  unchanged.
+- 3: the agent asks, as drafted.
+- 4: `UC-157 §1b` and its step 1b1 go from `?uc-157`, with their edges; the
+  new use case is the one path to that goal.
+- 6, 7: as drafted.
+- 5, 8, 9: logged, not in this proposal.
+
+The questions as first put:
+
 
 1. The term: no new term, the phrase "the version of the records the
    reification last followed" (as drafted); or one of the candidates above.
