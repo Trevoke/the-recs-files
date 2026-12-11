@@ -1,5 +1,6 @@
 #+TITLE: Reify a change to the system names each place found citing a withdrawn record to the record keeper, at a step of its own; A withdrawn record's citation says only how the citation is written
 #+SOURCE_RECORD: ?uc-152
+#+PROPOSAL: TRF-180
 
 * ?uc-152 Reify a change to the system
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CITES: ?ui-withdrawn-place from 5; BR-61 from 6; BR-61 from 7; ADR-182 §Decision from 7c1; ADR-182 §Consequences from 7c1a1
 :USES: UL-110 from 1; UL-118 from 1; UL-119 from 1; UL-119 from 1a; UL-110 from 1a1; UL-73 from 1b; UL-119 from 1b; UL-132 from 1b; UL-137 from 1b; UL-99 from 1b1; UL-110 from 1b1; UL-135 from 1b1; UL-136 from 1b1; UL-99 from 2; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-119 from 2a1; UL-110 from 2a2; UL-118 from 2a2; UL-119 from 2a2; UL-99 from 3; UL-110 from 3; UL-119 from 3; UL-133 from 3; UL-133 from 3a; UL-15 from 4; UL-99 from 4; UL-110 from 4; UL-129 from 4; UL-135 from 4; UL-136 from 4; UL-137 from 4; UL-15 from 5; UL-99 from 5; UL-110 from 5; UL-119 from 5; UL-129 from 5; UL-134 from 5; UL-99 from 6; UL-110 from 6; UL-137 from 6; UL-99 from 7; UL-110 from 7; UL-118 from 7; UL-120 from 7; UL-110 from 7a1; UL-137 from 7a1; UL-118 from 7a1a; UL-110 from 7a1a1; UL-99 from 7b; UL-110 from 7b1; UL-119 from 7b1; UL-119 from 7b2; UL-133 from 7b2; UL-99 from 7c; UL-110 from 7c1; UL-122 from 7c1; UL-122 from 7c1a; UL-110 from 7c1a1; UL-110 from 8; UL-119 from 8; UL-137 from 8; UL-119 from 9; UL-119 from 9a; UL-137 from 9a; UL-110 from 9a1; UL-119 from 9a1; UL-133 from i1; UL-137 from i1; UL-99 from i2; UL-137 from i2; UL-129 from i3; UL-133 from i3; UL-137 from i3; UL-99 from i4; UL-99; UL-103; UL-118; UL-119; UL-133; UL-135; UL-136; UL-137
 :CALLS: UC-147 from 2a1; UC-88 from 3; UC-151 from 7a1a1; UC-147 from 7b1; UC-88 from 7b2; UC-151 from 7c1a1
+:IDENTIFIER: UC-157
 :END:
 ** Primary actor
 Record keeper
@@ -76,6 +78,7 @@ Every decision the change needed stands in a record, and the reification does wh
 :SUPERSEDES: SG-23
 :CITES: SG-15
 :USES: UL-50; UL-63; UL-99; UL-110; UL-119; UL-129; UL-133; UL-134; UL-135; UL-136
+:IDENTIFIER: SG-27
 :END:
 Where the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] to the [[UL-119][record keeper]], give its [[UL-129][citation]] with the identifier and the [[UL-63][sections]] it is cited with, written as [[SG-15][SG-15: Citation]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried, or, where no section of it does, with no section, saying that none of it does; where a successor was itself withdrawn since, follow its successors on, each in turn, and give the citation of each record that stands now; where it was [[UL-135][retired]], say so and that nothing replaces it.
 
@@ -107,6 +110,7 @@ Not recommended:
 :KIND: UI
 :CITES: ?sg-23; SG-15
 :USES: UL-15; UL-99; UL-110; UL-119; UL-129; UL-134
+:IDENTIFIER: UI-82
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it names each place found that [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] names each place by its path, one to a line, with the [[UL-129][citation]] of the withdrawn record as the place gives it. Say '`[path of the place]` cites [citation of the withdrawn record].'
 
