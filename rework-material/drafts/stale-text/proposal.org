@@ -8,7 +8,7 @@
 :CITES: IO-166
 :USES: UL-15; UL-99; UL-105; UL-129
 :END:
-Rule: A word [[UL-129][cites]] a [[UL-15][term]] only where you could replace the word with the term's definition, or, for a verb, with the term's verb sense, and the sentence still reads; any other word is a plain word, with no [[UL-105][edge]], since the reader reads the definition in place of the word, as [[IO-166][IO-166: The text of a ubiquitous language record]] gives it.
+Rule: A word [[UL-129][cites]] a [[UL-15][term]] only where you could replace the word with the term's definition, or, for a verb, with the term's verb sense, and the sentence still reads; any other word is a plain word, with no [[UL-105][edge]], since the reader reads the definition in place of the word, as [[IO-166]] gives it.
 
 1. The one where a plural cites the term
 Given the term `EX-36: Loan` is defined as "A borrower's hold on a copy of a book until the day it is due back."
@@ -43,7 +43,7 @@ Then the verb books is a plain word: it means no title the library holds copies 
 :CITES: SG-28; SG-32; ?sg-35; SG-37
 :USES: UL-63; UL-73; UL-76; UL-99; UL-110; UL-119; UL-126; UL-129; UL-130; UL-134
 :END:
-Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-99][record]] to the [[UL-119][record keeper]], give each citation so that it takes the record keeper to the record and to every [[UL-63][section]] it carries: name a record the record keeper opens by the [[UL-126][identifier]] the citation gives, or a record a [[UL-73][proposal]] [[UL-130][proposes]] by its [[UL-76][handle]], as [[SG-37][SG-37: A proposed record in a reply]] gives; name each section by the key the record carries it under, and no section the record does not carry; give what each section says under the line that first cites it, as [[SG-32][SG-32: Reference to a record]] gives; and take the record keeper on from a [[UL-134][withdrawn]] record to what holds now, as [[?sg-35]] gives. Write each citation as [[SG-28][SG-28: Citation]] gives.
+Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-99][record]] to the [[UL-119][record keeper]], give each citation so that it takes the record keeper to the record and to every [[UL-63][section]] it carries: name a record the record keeper opens by the [[UL-126][identifier]] the citation gives, or a record a [[UL-73][proposal]] [[UL-130][proposes]] by its [[UL-76][handle]], as [[SG-37]] gives; name each section by the key the record carries it under, and no section the record does not carry; give what each section says under the line that first cites it, as [[SG-32]] gives; and take the record keeper on from a [[UL-134][withdrawn]] record to what holds now, as [[?sg-35]] gives. Write each citation as [[SG-28]] gives.
 
 Recommended:
 
@@ -67,7 +67,7 @@ Not recommended:
 :CITES: SG-28
 :USES: UL-50; UL-63; UL-99; UL-110; UL-119; UL-129; UL-133; UL-134; UL-135; UL-136
 :END:
-Where the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] to the [[UL-119][record keeper]], give its [[UL-129][citation]] with the identifier and the [[UL-63][sections]] it is cited with, written as [[SG-28][SG-28: Citation]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried, or, where no section of it does, with no section, saying that none of it does; where a successor was itself withdrawn since, follow its successors on, each in turn, and give the citation of each record that stands now; where it was [[UL-135][retired]], say so and that nothing replaces it.
+Where the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] to the [[UL-119][record keeper]], give its [[UL-129][citation]] with the identifier and the [[UL-63][sections]] it is cited with, written as [[SG-28]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried, or, where no section of it does, with no section, saying that none of it does; where a successor was itself withdrawn since, follow its successors on, each in turn, and give the citation of each record that stands now; where it was [[UL-135][retired]], say so and that nothing replaces it.
 
 Recommended:
 

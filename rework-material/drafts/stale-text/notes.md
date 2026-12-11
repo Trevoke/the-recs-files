@@ -13,16 +13,16 @@ TRF-191" (record keeper, 2026-12-11: "please do").
 
 `?br-169` of `BR-169: A word cites a term only where its definition could replace it`, its Rule line:
 - before: `as [[IO-149][IO-137: The text of a ubiquitous language record]] gives it.`
-- after: `as [[IO-166][IO-166: The text of a ubiquitous language record]] gives it.`
+- after: `as [[IO-166]] gives it.`
 
 `?sg-33` of `SG-33: Where a citation takes the record keeper`, its first paragraph:
-- `[[SG-30][SG-17: A proposed record's section]]` → `[[SG-37][SG-37: A proposed record in a reply]]`
-- `[[SG-32][SG-22: Reference to a record]]` → `[[SG-32][SG-32: Reference to a record]]`
-- `[[SG-28][SG-15: Citation]]` → `[[SG-28][SG-28: Citation]]`
+- `[[SG-30][SG-17: A proposed record's section]]` → `[[SG-37]]`
+- `[[SG-32][SG-22: Reference to a record]]` → `[[SG-32]]`
+- `[[SG-28][SG-15: Citation]]` → `[[SG-28]]`
 - `[[SG-35]]` → `[[?sg-35]]` (the edge to the proposal's own successor, by handle)
 
 `?sg-35` of `SG-35: A withdrawn record's citation`, its first paragraph:
-- `[[SG-28][SG-15: Citation]]` → `[[SG-28][SG-28: Citation]]`
+- `[[SG-28][SG-15: Citation]]` → `[[SG-28]]`
 
 `?ui-100` of `UI-100: The reply that says why a write rule refused a record change`, its three examples:
 - `` `BR-84: No citation joins a missing record or section` `` → `` `BR-184: No citation joins a missing record or section` ``
@@ -32,11 +32,12 @@ TRF-191" (record keeper, 2026-12-11: "please do").
 Every other line of the four texts is the store's, word for word (diffed
 against `/records/ID`).
 
-A citation written with words (`[[ID][words]]`) keeps that form; its words
-are rewritten to the record name of the record it names, the identifier and
-the title the store gives now, as the ruling gives UI-100's record names. Only
-`?sg-33`'s first changes a title with it: SG-37 is titled "A proposed record in
-a reply", where SG-30 and SG-17 were "A proposed record's section".
+Each cites edge written with words (`[[ID][words]]`) is written bare, with
+the identifier that stands and no section, as each of these edges has none, as
+`IO-164: An edge in a record's text` gives a cites edge in its rule cited (its
+rule described is for a uses or a calls edge): record keeper, rework.org,
+"On the stale-text draft". UI-100's backticked record names keep the
+successor's identifier and current title.
 
 SG-33's SG-22 and SG-15 and SG-35's SG-15 are beyond the three the ruling
 names: the same fault, an identifier of a record that no longer stands, found
@@ -66,9 +67,8 @@ UI-100's record names are in backticks, not edges: no move reads them. They
 were stale when TRF-191 proposed UI-100, which superseded BR-84, BR-116 and
 BR-147 in the same proposal.
 
-This draft's successors keep the form with words, as the ruling asks only the
-identifiers: a later move of any of those cites edges would leave their text
-stale again. (rework.org already holds the reification item "a move rewrites
+Written bare, as this draft now writes them, those edges are rewritten by a
+later move. (rework.org already holds the reification item "a move rewrites
 the edge but not the identifier in the record's text".)
 
 ## The moved edges
