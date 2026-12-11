@@ -1,0 +1,235 @@
+#+TITLE: The standing records name each record they cite by the identifier that stands: successors of BR-169, SG-33, SG-35 and UI-100 that change only the identifiers of records no longer standing in their text
+#+SOURCE_RECORD: ?ui-100
+
+* ?br-169 A word cites a term only where its definition could replace it
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-169
+:CITES: IO-166
+:USES: UL-15; UL-99; UL-105; UL-129
+:END:
+Rule: A word [[UL-129][cites]] a [[UL-15][term]] only where you could replace the word with the term's definition, or, for a verb, with the term's verb sense, and the sentence still reads; any other word is a plain word, with no [[UL-105][edge]], since the reader reads the definition in place of the word, as [[IO-166][IO-166: The text of a ubiquitous language record]] gives it.
+
+1. The one where a plural cites the term
+Given the term `EX-36: Loan` is defined as "A borrower's hold on a copy of a book until the day it is due back."
+When Ola drafts the use case "Renew a loan", whose step 1 says "The system lists the borrower's loans", citing `EX-36: Loan` with the word loans
+Then the citation holds the rule: "lists the borrower's loans" reads "lists the borrower's holds on a copy of a book until the day each is due back"
+
+2. The one where a verb cites the term's verb sense
+Given the term `EX-21: Reserved` is defined as "Held for the borrower who asked for it, and kept from every other."
+  And its [[UL-99][record]] gives the verb reserve a verb sense, "hold for the borrower who asks for it, and keep from every other."
+When Ola drafts the use case "Reserve a book", whose step 2 says "The system reserves the copy", citing `EX-21: Reserved` with the word reserves
+Then the citation holds the rule: "reserves the copy" reads "holds the copy for the borrower who asks for it, and keeps it from every other"
+
+3. The one where an adjective is cited by a noun
+Given the term `EX-14: Overdue` is defined as "Still out after the last day of its loan."
+When Ola drafts the use case "Return a book", whose step 3 says "The system fines each of the borrower's overdues", citing `EX-14: Overdue` with the word overdues
+Then the citation breaks the rule, as "fines each of the borrower's overdues" would read "fines each of the borrower's still out after the last day of its loan"; the step says "fines each of the borrower's overdue books", citing `EX-14: Overdue` with the word overdue
+
+4. The one where a verb carries the meaning of a term with no verb sense
+Given the term `EX-36: Loan` is defined as "A borrower's hold on a copy of a book until the day it is due back.", and its record gives no verb sense
+When Ola drafts the use case "Lend a book", whose step 2 says "The system loans the copy to the borrower", citing `EX-36: Loan` with the word loans
+Then the citation breaks the rule, as nothing the record of `EX-36: Loan` says reads in place of the verb loans; the term's record takes a verb sense
+
+5. The one where a verb does not carry the term's meaning
+Given the term `EX-7: Book` is defined as "A title the library holds copies of."
+When Ola drafts the use case "Book the reading room", whose step 1 says "The borrower books the reading room for an afternoon"
+Then the verb books is a plain word: it means no title the library holds copies of, and step 1 has no edge to `EX-7: Book`
+
+* ?sg-33 Where a citation takes the record keeper
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-33
+:CITES: SG-28; SG-32; ?sg-35; SG-37
+:USES: UL-63; UL-73; UL-76; UL-99; UL-110; UL-119; UL-126; UL-129; UL-130; UL-134
+:END:
+Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-99][record]] to the [[UL-119][record keeper]], give each citation so that it takes the record keeper to the record and to every [[UL-63][section]] it carries: name a record the record keeper opens by the [[UL-126][identifier]] the citation gives, or a record a [[UL-73][proposal]] [[UL-130][proposes]] by its [[UL-76][handle]], as [[SG-37][SG-37: A proposed record in a reply]] gives; name each section by the key the record carries it under, and no section the record does not carry; give what each section says under the line that first cites it, as [[SG-32][SG-32: Reference to a record]] gives; and take the record keeper on from a [[UL-134][withdrawn]] record to what holds now, as [[?sg-35]] gives. Write each citation as [[SG-28][SG-28: Citation]] gives.
+
+Recommended:
+
+    `EX-3 §2: Renew a loan` has no test yet.
+    - §2: refuses a reserved book
+
+    `EX-28 §Context: Speak the library's language` holds why the desk keeps one queue.
+    - §Context: librarians and readers meet at the front desk
+
+Not recommended:
+
+    `EX-3 §the second rule: Renew a loan`, for the section the record carries under §2
+    `EX-28 §Context, first paragraph: Speak the library's language`, for a part of a section
+    `EX-36 §2: Loan`, for a record that carries no sections
+    `EX-5: Renew a loan`, where the record is `EX-3: Renew a loan`
+
+* ?sg-35 A withdrawn record's citation
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-35
+:CITES: SG-28
+:USES: UL-50; UL-63; UL-99; UL-110; UL-119; UL-129; UL-133; UL-134; UL-135; UL-136
+:END:
+Where the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] to the [[UL-119][record keeper]], give its [[UL-129][citation]] with the identifier and the [[UL-63][sections]] it is cited with, written as [[SG-28][SG-28: Citation]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried, or, where no section of it does, with no section, saying that none of it does; where a successor was itself withdrawn since, follow its successors on, each in turn, and give the citation of each record that stands now; where it was [[UL-135][retired]], say so and that nothing replaces it.
+
+Recommended:
+
+    `src/loans.py` cites `EX-3 §2: Renew a loan`, which no longer stands: it was superseded by `EX-15 §3: Renew a loan for a fixed period`.
+    - §2: the borrower renews a loan they hold
+    - §3: the borrower renews a loan they hold for fourteen days more
+
+    `src/loans.py` cites `EX-3 §4: Renew a loan`, which no longer stands: it was superseded by `EX-15: Renew a loan for a fixed period`, and no section of it carries what §4 carried.
+    - §4: the borrower renews a loan by telephone
+
+    `docs/plans/lending.md` cites `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending).
+    `docs/plans/fines.md` cites `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending), since superseded by `EX-47: Loan` (Lending).
+    `docs/plans/receipts.md` cites `EX-16: Print a receipt for every loan`, which no longer stands: it was retired, and nothing replaces it.
+
+Not recommended:
+
+    `EX-46: Loan` (Lending), for `EX-36: Loan` (Lending), with the successor's citation in place of the withdrawn record's
+    `docs/plans/lending.md` cites `EX-36: Loan` (Lending), with no word that it no longer stands
+    `docs/plans/lending.md` cites `EX-36: Loan` (Lending), which no longer stands, with no citation of its successor
+    `docs/plans/receipts.md` cites `EX-16: Print a receipt for every loan`, which no longer stands, with no word of whether it was superseded or retired
+
+    `src/loans.py` cites `EX-3 §2: Renew a loan`, which no longer stands: it was superseded by `EX-15: Renew a loan for a fixed period`.
+    - §2: the borrower renews a loan they hold, with no section of the successor that carries what §2 carried
+
+* ?ui-100 The reply that says why a write rule refused a record change
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-100
+:CITES: SG-28; SG-37; UI-96
+:USES: UL-63; UL-76; UL-99; UL-102; UL-103; UL-105; UL-110; UL-119; UL-128; UL-129; UL-130
+:END:
+The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when a write rule refuses a [[UL-103][record change]] of theirs gives, for each rule that refused, the rule by the [[UL-128][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-99][record]] by its record name and each [[UL-63][section]] by its [[UL-129][citation]]. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
+
+1. Where a finding names a record the refused record change [[UL-130][proposes]] under a [[UL-76][handle]], it names that record by its handle and its [[UL-102][title]], and a section of it as [[SG-37]] gives.
+2. Where a finding names a move of an [[UL-105][edge]], it names the edge by its name, the section that holds it, by its citation, and what the edge names and where it would move, each by its citation. Say '- the move of the [name of the edge] edge of [citation of the section that holds it] from [citation of what it names] to [citation of where it would move]'.
+
+It then says what became of the record change, and ends with the step the work goes back to, as [[UI-96]] gives at 1 and 2.
+
+Each citation in it is written as [[SG-28]] gives.
+
+Example:
+
+    `BR-184: No citation joins a missing record or section` refuses this change:
+    - `EX-53: The loan screen` cites `EX-59 §7: Lend a book`, which has no step 7.
+
+    The records are as they were. Back to `EX-3 §4: Renew a loan`.
+
+Example, where a finding names a record the refused record change proposes:
+
+    `BR-185: A proposed record's text cites only records it has an edge to` refuses this change:
+    - `?renew §3: Renew a loan` cites `EX-15: Renew a loan for a fixed period`, and `?renew: Renew a loan` has no edge to it.
+
+    The records are as they were. Back to `EX-59 §2: Lend a book`.
+
+Example, where a finding names a move:
+
+    `BR-186: A proposal moves each standing record's edge to what it supersedes` refuses this change:
+    - the move of the CITES edge of `EX-5 §2: Return a book` from `EX-3 §4: Renew a loan` to `EX-13 §5: Renew a loan`
+
+    The change is left as it was proposed. Back to `EX-3 §4: Renew a loan`.
+
+* Move BR-76 One status change per record per record change
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100
+:END:
+
+* Move BR-115 A proposed record's text cites each term used and use case called
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100; UI-100 from 3 to ?ui-100; UI-100 from 4 to ?ui-100; UI-100 from 5 to ?ui-100; UI-100 from 6 to ?ui-100
+:END:
+
+* Move BR-127 A proposal is accepted or abandoned once
+:PROPERTIES:
+:CITES: UI-100 from 4 to ?ui-100
+:END:
+
+* Move BR-128 A term belongs to one bounded context
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100; UI-100 from 3 to ?ui-100; UI-100 from 5 to ?ui-100
+:END:
+
+* Move BR-133 A proposed record belongs to one proposal
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100
+:END:
+
+* Move BR-152 Only a proposed or an accepted record changes status
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100; UI-100 from 4 to ?ui-100
+:END:
+
+* Move BR-160 A successor replaces only a standing record
+:PROPERTIES:
+:CITES: UI-100 from 4 to ?ui-100
+:END:
+
+* Move BR-161 A proposal retires only a standing record
+:PROPERTIES:
+:CITES: UI-100 from 4 to ?ui-100
+:END:
+
+* Move BR-165 A proposal has a title
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100
+:END:
+
+* Move BR-173 No two terms of one bounded context are spelled alike
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100; UI-100 from 4 to ?ui-100; UI-100 from 6 to ?ui-100; UI-100 from 7 to ?ui-100
+:END:
+
+* Move BR-179 A proposal's records rest only on standing ones and one another
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100; UI-100 from 3 to ?ui-100; UI-100 from 7 to ?ui-100
+:END:
+
+* Move BR-183 A use case leads to each record a proposal adds or would cut off
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100; UI-100 from 3 to ?ui-100
+:END:
+
+* Move BR-184 No citation joins a missing record or section
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100; UI-100 from 3 to ?ui-100; UI-100 from 4 to ?ui-100
+:END:
+
+* Move BR-185 A proposed record's text cites only records it has an edge to
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100; UI-100 from 3 to ?ui-100; UI-100 from 4 to ?ui-100
+:END:
+
+* Move BR-186 A proposal moves each standing record's edge to what it supersedes
+:PROPERTIES:
+:CITES: UI-100 from 2 to ?ui-100; UI-100 from 3 to ?ui-100; UI-100 from 5 to ?ui-100; UI-100 from 9 to ?ui-100
+:END:
+
+* Move SG-34 A proposal named in a reply
+:PROPERTIES:
+:CITES: SG-33 to ?sg-33
+:END:
+
+* Move UC-156 Draft a record in its category's form
+:PROPERTIES:
+:CITES: BR-169 from 2 to ?br-169
+:END:
+
+* Move UC-194 Agree to a proposal
+:PROPERTIES:
+:CITES: UI-100 from 5b1 to ?ui-100
+:END:
+
+* Move UC-195 Send a proposal
+:PROPERTIES:
+:CITES: UI-100 from 2b1 to ?ui-100
+:END:
+
+* Move UI-94 The reply that names each place citing a withdrawn record
+:PROPERTIES:
+:CITES: SG-35 to ?sg-35
+:END:
+
+* Move UI-102 The reply that brings the record keeper a question
+:PROPERTIES:
+:CITES: SG-33 to ?sg-33
+:END:
