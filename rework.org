@@ -513,7 +513,8 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - [ ] The grammar rule identifier in IO-133, IO-134 and IO-135 also writes a proposal's identifier, where IO-130 says it names a record the records store holds: at IO-130's next change.
   - [X] (ruled 2026-12-10: (a)) UI-72 gives a proposal a record name; whether a proposal has one, at a change of its own.
   - [ ] ADR-123 §Consequences says "its reader follows the withdrawn record's status to its successor"; a retired record has no successor (found 2026-12-10, older than TRF-170).
-  - [ ] UL-114 Attachment is used by no standing record once ADR-173's templates sentence goes (TRF knowledge base): keep or retire.
+  - [X] (settled 2026-12-11 by the ruling of 2026-12-10 (1): it stays, for the ten form records' attachments) UL-114 Attachment is used by no standing record once ADR-173's templates sentence goes (TRF knowledge base): keep or retire.
+  - [ ] Owed by the ruling of 2026-12-10 (1): the ten form records take their attachments (the template and example files) in one proposal, using UL-114 Attachment.
   - [ ] What Add a fact to the knowledge base does when a run establishes nothing, or no source says the fact: no record says.
   - [ ] UC-149's extension 2a2a is indented four spaces where IO-118 gives eight.
   - [ ] AGENTS.md's "read it before explaining a mechanism": no use case step explains a mechanism; it stays in AGENTS.md for now.
