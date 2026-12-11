@@ -1,0 +1,125 @@
+#+TITLE: UI-103's examples name the business rules that stand: a successor of UI-103 that changes only the identifiers BR-184, BR-185 and BR-186 in its three examples to BR-223, BR-224 and BR-225
+#+SOURCE_RECORD: ?ui-103
+
+* ?ui-103 The reply that says why a write rule refused a record change
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-103
+:CITES: SG-28; SG-37; UI-96
+:USES: UL-76; UL-102; UL-103; UL-110; UL-128; UL-129; UL-130; UL-141; UL-142; UL-143; UL-144
+:IDENTIFIER: UI-106
+:END:
+The [[UL-110][agent's]] reply to the [[UL-144][record keeper]] when a write rule refuses a [[UL-103][record change]] of theirs gives, for each rule that refused, the rule by the [[UL-128][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-141][record]] by its record name and each [[UL-143][section]] by its [[UL-129][citation]]. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
+
+1. Where a finding names a record the refused record change [[UL-130][proposes]] under a [[UL-76][handle]], it names that record by its handle and its [[UL-102][title]], and a section of it as [[SG-37]] gives.
+2. Where a finding names a move of an [[UL-142][edge]], it names the edge by its name, the section that holds it, by its citation, and what the edge names and where it would move, each by its citation. Say '- the move of the [name of the edge] edge of [citation of the section that holds it] from [citation of what it names] to [citation of where it would move]'.
+
+It then says what became of the record change, and ends with the step the work goes back to, as [[UI-96]] gives at 1 and 2.
+
+Each citation in it is written as [[SG-28]] gives.
+
+Example:
+
+    `BR-223: No citation joins a missing record or section` refuses this change:
+    - `EX-53: The loan screen` cites `EX-59 §7: Lend a book`, which has no step 7.
+
+    The records are as they were. Back to `EX-3 §4: Renew a loan`.
+
+Example, where a finding names a record the refused record change proposes:
+
+    `BR-224: A proposed record's text cites only records it has an edge to` refuses this change:
+    - `?renew §3: Renew a loan` cites `EX-15: Renew a loan for a fixed period`, and `?renew: Renew a loan` has no edge to it.
+
+    The records are as they were. Back to `EX-59 §2: Lend a book`.
+
+Example, where a finding names a move:
+
+    `BR-225: A proposal moves each standing record's edge to what it supersedes` refuses this change:
+    - the move of the CITES edge of `EX-5 §2: Return a book` from `EX-3 §4: Renew a loan` to `EX-13 §5: Renew a loan`
+
+    The change is left as it was proposed. Back to `EX-3 §4: Renew a loan`.
+
+* Move BR-152 Only a proposed or an accepted record changes status
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103; UI-103 from 4 to ?ui-103
+:END:
+
+* Move UC-194 Agree to a proposal
+:PROPERTIES:
+:CITES: UI-103 from 5b1 to ?ui-103
+:END:
+
+* Move BR-196 One status change per record per record change
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103
+:END:
+
+* Move BR-198 A proposed record's text cites each term used and use case called
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103; UI-103 from 3 to ?ui-103; UI-103 from 4 to ?ui-103; UI-103 from 5 to ?ui-103; UI-103 from 6 to ?ui-103
+:END:
+
+* Move UC-200 Send a proposal
+:PROPERTIES:
+:CITES: UI-103 from 2b1 to ?ui-103
+:END:
+
+* Move BR-202 A proposal is accepted or abandoned once
+:PROPERTIES:
+:CITES: UI-103 from 4 to ?ui-103
+:END:
+
+* Move BR-203 A term belongs to one bounded context
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103; UI-103 from 3 to ?ui-103; UI-103 from 5 to ?ui-103
+:END:
+
+* Move BR-205 A proposed record belongs to one proposal
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103
+:END:
+
+* Move BR-209 A successor replaces only a standing record
+:PROPERTIES:
+:CITES: UI-103 from 4 to ?ui-103
+:END:
+
+* Move BR-210 A proposal retires only a standing record
+:PROPERTIES:
+:CITES: UI-103 from 4 to ?ui-103
+:END:
+
+* Move BR-211 A proposal has a title
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103
+:END:
+
+* Move BR-215 No two terms of one bounded context are spelled alike
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103; UI-103 from 4 to ?ui-103; UI-103 from 6 to ?ui-103; UI-103 from 7 to ?ui-103
+:END:
+
+* Move BR-220 A proposal's records rest only on standing ones and one another
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103; UI-103 from 3 to ?ui-103; UI-103 from 7 to ?ui-103
+:END:
+
+* Move BR-222 A use case leads to each record a proposal adds or would cut off
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103; UI-103 from 3 to ?ui-103
+:END:
+
+* Move BR-223 No citation joins a missing record or section
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103; UI-103 from 3 to ?ui-103; UI-103 from 4 to ?ui-103
+:END:
+
+* Move BR-224 A proposed record's text cites only records it has an edge to
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103; UI-103 from 3 to ?ui-103; UI-103 from 4 to ?ui-103
+:END:
+
+* Move BR-225 A proposal moves each standing record's edge to what it supersedes
+:PROPERTIES:
+:CITES: UI-103 from 2 to ?ui-103; UI-103 from 3 to ?ui-103; UI-103 from 5 to ?ui-103; UI-103 from 9 to ?ui-103; UI-103 from 10 to ?ui-103
+:END:
