@@ -491,6 +491,10 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - On the redrawn register (record keeper, 2026-12-11, agreeing with the foreman's recommendations): one sweep proposal of the 52 records; UI-64's examples name the recs files' real write rules by their identifiers, the library's records being the subject and the rule refusing a change to them a real rule of the recs files; IO-140 §proposal keeps "TRF-7", what the service draws, and the new style guide record says an example's proposal is EXP- and a number; the eight candidate titles stand.
   - On the example sweep draft (record keeper, 2026-12-11, agreeing with the foreman's recommendations): the made-up-record rule is an architectural decision, not a style guide record, as BR-111 gives an I/O format no edge to a style guide record and "every example is invented" is ADR-171's; IO-100, IO-104 and IO-105 cite it in place of their "prefix EX" line; UI-64 names BR-116, which the proposal does not touch, in place of BR-140, and its second example goes back to EX-59 §2 Lend a book.
   - Done: TRF-185 (draft agreed 2026-12-11): ADR-189 Name only the knowledge base's made-up records in an example; 51 successors whose examples take the lending library's identifiers (BR-151 to BR-170, IO-143 to IO-154, SG-28 to SG-35, UI-84 to UI-94), IO-143, IO-144 and IO-145 citing ADR-189; the knowledge base entry docs/knowledge-base/each-made-up-record-an-example-names-has-one-identifier-one-title-and-one-category.org. Draft: =rework-material/drafts/example-register/=.
+  - On the abandon-verb draft (record keeper, 2026-12-11, agreeing with the foreman's recommendations): a proposal's verb sense leaves out "by the record keeper", the sentence naming who abandons.
+  - Done: TRF-186 (draft agreed 2026-12-11): UL-139 (UL-98's successor) and UL-140 (UL-95's) Abandoned, a record's and a proposal's, each with a verb sense for abandon; 23 edges moved. Draft: =rework-material/drafts/abandon-verb/=.
+  - [ ] ADR-187 §Consequences: "the proposal it … abandoned" reads with "it" open to the change; at its next change.
+  - [ ] With the verb-forms sweep: "abandon" with its meaning but no bracket at UC-154 §1, UI-84 §4, UI-91 (twice), UI-92 §1 (second use), BR-127 example 3, BR-167 example 1's title, ADR-167 Context and Consequences.
   - [ ] The forms of a use case, a business rule, a data description, a term and an architectural decision (IO-118, IO-122, IO-132's successor IO-148, IO-149, IO-115) cite ADR-189 at their next change (record keeper, 2026-12-11).
   - [ ] BR-130 §5 and IO-132 still use this system's own titles ("Proposed record", a retirement) in their examples.
   - [ ] BR-84, BR-111, BR-116 and BR-149 name made-up records by title alone, where the made-up-record decision asks identifier and title.
@@ -509,7 +513,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - [ ] IO-139 §move's text forbids a moved supersede edge while its grammar's edge-name (from IO-126) allows SUPERSEDES.
   - [ ] BR-147's uses edges are held from no section, though its examples bracket terms.
   - [ ] UC-154 and UC-155 each carry a cites edge held from no section (to BR-76, to BR-146), beside the one from their step.
-  - [ ] Abandoned (UL-98, a record's; UL-95, a proposal's) has no verb sense, though "abandons" cites each; with the verb senses of TRF-172.
+  - [X] (done by TRF-186) Abandoned (UL-98, a record's; UL-95, a proposal's) has no verb sense, though "abandons" cites each; with the verb senses of TRF-172.
   - [ ] The grammar rule title in IO-139 and IO-141 writes both a proposal's and a record's title, where IO-126 gives a record's: with the IO-130 identifier item.
   - [ ] ADR-188 (ADR-168's successor) has one uses edge, to UL-105 Edge, held from no section.
   - [ ] SG-13 Candidate mark covers "a title … not yet agreed"; no record says whether a proposal's title takes it.

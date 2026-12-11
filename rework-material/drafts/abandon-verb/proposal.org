@@ -1,5 +1,6 @@
 #+TITLE: Abandoned, a record's and a proposal's, each take a verb sense for abandon
 #+SOURCE_RECORD: ?ul-98
+#+PROPOSAL: TRF-186
 
 * ?ul-98 Abandoned
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: UL-98
 :BELONGS_TO: BC-8
 :USES: UL-119
+:IDENTIFIER: UL-139
 :END:
 Submitted for the [[UL-119][record keeper's]] agreement, and dropped without it.
 
@@ -18,6 +20,7 @@ As a verb, abandon: drop without the [[UL-119][record keeper's]] agreement, once
 :SUPERSEDES: UL-95
 :BELONGS_TO: BC-7
 :USES: UL-99; UL-119; UL-130
+:IDENTIFIER: UL-140
 :END:
 Dropped by the [[UL-119][record keeper]], with every [[UL-99][record]] it [[UL-130][proposes]].
 
