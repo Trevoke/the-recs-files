@@ -596,3 +596,117 @@ its identifier in the register; "(changes)" where they differ.
 | UI-82 | Example, where the place says a term of a withdrawn record | EX-46 | term: Loan, successor | EX-46 |
 | UI-83 | Example | EX-3 | use case: Renew a loan | EX-3 |
 | UI-83 | Example | EX-44 | business rule: A loan is renewed until the day it is due ends | EX-44 |
+
+## Third pass: the sweep
+
+Direction: the record keeper, rework.org "On the redrawn register"
+(2026-12-11): one sweep proposal; UI-64 names the recs files' real write
+rules; IO-140 §proposal keeps "TRF-7"; the eight candidate titles stand.
+
+`proposal.org`, source record `?made-up-record`: one new style guide record,
+50 successors, 33 records whose edges move (105 edges). Nothing is retired. No
+term is new. `./recs-db check form` passes ("The change would be applied;
+nothing was written."); `check-moves.py`: needed 105, held 105, missing 0,
+extra 0.
+
+Each successor is the record's text as the service's `/records/ID` route
+gives it, its edges as the record holds them, those to a record of the
+proposal written by its handle (`?br-102` for BR-102), and changed only in
+its examples: identifiers as `register.org` gives them, the recasts of its
+last table, titles that change with them. Opened before use: each of the 51
+records, IO-126, BR-84, BR-111, BR-116, BR-148, BR-149, UL-73, UL-99, UL-102,
+UL-107, UL-121, UL-122, UL-126, UL-127, UL-129, ADR-171, ADR-181.
+
+### What changed beyond a renumbering
+
+- BR-102 §1 to §3: recast as the register's table gives: the due-date style
+  guide records EX-20, EX-35 and EX-38, the term EX-37, EX-32 and EX-43 Date
+  on a loan slip, EX-53 The loan screen, EX-3 Renew a loan, EX-41 The renewal
+  receipt, EX-42 A loan slip. §2's name says "in a message" for "in a reply".
+  To keep §3's point (the successor applies elsewhere), EX-43 "opens "On a loan
+  slip, write each date as 2027-06-04"", and EX-35 "writes each due date with
+  its weekday before it", where the titles once said it.
+- IO-132: the type Retirement becomes Renewal, built from ?loan-id (EX-57 Loan
+  id once drawn); EX-28 §Decision and EX-36 loan for the CITES and USES
+  examples. Its USES edges to UL-73 and UL-75 go, as no sentence cites them
+  any more.
+- IO-117: the called use case is EX-70, "3. The system [[EX-70][takes the
+  payment]]."; EX-15 is titled Renew a loan for a fixed period.
+- SG-22, SG-24, SG-15: the widgets become EX-3 Renew a loan ("refuses a
+  reserved book", "renews a loan for fourteen days more", "the renewal rule");
+  SG-24's wrong identifier is EX-5.
+- BR-61, BR-73, BR-134, BR-135, BR-143, BR-146: EX-29 Serve the catalogue over
+  HTTP and EX-78 over gRPC, each by identifier and title, as the new style guide
+  record asks; BR-61's "how recs-db reaches the service" is "how the desk
+  reaches the catalogue"; BR-143's proposal title "Stop serving the catalogue
+  over HTTP". BR-146 also names EX-80 and EX-36 by identifier and title.
+- BR-140: EX-11 A loan lasts 14 days, EX-79 A loan lasts 21 days, EX-80, EX-71
+  Pay a fine; the retirement's reason is "The library sets each loan's length
+  by the book". §5's term "Proposal", one of this system's own titles and not in
+  the register's table, becomes EX-36 Loan, superseded by EX-46 Loan.
+- UI-64: `BR-84: No citation joins a missing record or section` and
+  `BR-140: A proposal's records rest only on standing ones and one another`
+  refuse; EX-53, EX-59, EX-3, EX-15 are the library's records.
+- The job notifications, the backups, the proposals: EX-4 Use pub/sub for
+  overdue notices (its reasons "Overdue notices are sent by email"), EXP-11
+  Stop sending overdue notices over pub/sub, EX-9 Back up the loans every
+  night, TRF-6 to TRF-10 as EXP-6 to EXP-10, BR-145's TRF-7 as EXP-12,
+  UI-81's TRF-9 as EXP-11, IO-142's abandoned record as EX-74. IO-140 §proposal
+  keeps "TRF-7".
+- BR-142's UL-36 is EX-36.
+
+### Left out: IO-100
+
+BR-111 gives an I/O format edges only to data descriptions, architectural
+decisions and terms, so IO-100, IO-104 and IO-105 cannot cite a style guide
+record: `check form` refused the three edges
+(`a_record_has_edges_only_to_its_own_category_and_the_categories_its_category_points_to`).
+In the draft the three keep their line "names only made-up records … by the
+prefix EX" as it stands; IO-104 and IO-105 change only their examples, and
+IO-100, whose one change was that line, takes no successor. The new style
+guide record is cited by no record. Question 1 below.
+
+### Questions for the record keeper
+
+1. Where does the decision "examples name only the knowledge base's made-up
+   records, and proposals EXP-" live, so the three forms can cite it?
+   BR-111 lets an I/O format point to data descriptions, architectural
+   decisions and terms; only a UI record or another style guide record may
+   cite a style guide record, and no use case may. Options: (a) an
+   architectural decision in place of the style guide record, which IO-100,
+   IO-104, IO-105 and Draft a record in its category's form may cite;
+   (b) a successor of BR-111 letting an I/O format point to style guides
+   (BR-102 §4's "Date in a loan file" is a style guide record a file's format
+   would cite too); (c) the style guide record as drafted, and the three forms
+   drop their line, citing nothing. Recommendation: (a): the rule holds for
+   every record's examples, as ADR-171 §Consequences' "every example in them
+   is invented" does, and an architectural decision is the one category the
+   forms and the use case can both cite.
+
+2. UI-64's second example names `BR-140: A proposal's records rest only on
+   standing ones and one another`, which this proposal supersedes; on
+   acceptance its successor takes a new identifier, and UI-64's example names
+   a superseded rule. Options: (a) as drafted; (b) take BR-140 out of this
+   proposal, to a later one, and name it; (c) name a rule this proposal does
+   not touch, as `BR-116: A proposed record's text cites only records it has
+   an edge to`, with a finding of its own. Recommendation: (b), as BR-140's
+   change is only words of its examples, and UI-64's example then names a
+   standing rule; BR-140's examples follow once this one is accepted.
+
+3. UI-64's second example goes "Back to `EX-3 §2: Renew a loan`", as the
+   register's table recasts Send a proposal; in that example EX-3 is the
+   record EX-15 superseded, so the work goes back to a step of a superseded
+   use case. Should it go back to a step of another library use case, as
+   `EX-59 §2: Lend a book`? Recommendation: yes, EX-59, which the first
+   example already names.
+
+### Other faults found (listed, not fixed)
+
+- BR-130 §5 drafts a data description as ?retirement, and IO-132's example
+  prose says "A record whose block defines structure ProposedRecord is titled
+  Proposed record"; its writer list says "Proposed record" and "A retirement is
+  …". Each takes one of this system's own titles.
+- BR-84, BR-111, BR-116 and BR-149 name made-up records by title alone, with
+  no identifier ("the term "Loan"", "Serve the catalogue over HTTP"); under
+  the new style guide record each names them by identifier and title.
+- UI-70's examples still quote this system's vision for a library situation.
