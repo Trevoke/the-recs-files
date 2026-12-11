@@ -1,0 +1,886 @@
+#+TITLE: Six terms of the records say what the thing is, and name what they use: successors of UL-99 Record, UL-105 Edge, UL-63 Section and UL-119 Record keeper, and of ADR-155, that change only the words the six terms ruling gives
+#+SOURCE_RECORD: ?ul-99
+
+* ?ul-99 Record
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-99
+:BELONGS_TO: BC-8
+:USES: UL-118
+:END:
+A short statement of one decision about a [[UL-118][system]].
+
+* ?ul-105 Edge
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-105
+:BELONGS_TO: BC-8
+:USES: ?ul-99; UL-73
+:END:
+A relation from a [[?ul-99][record]] or a [[UL-73][proposal]] to a record it names.
+
+* ?ul-63 Section
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-63
+:BELONGS_TO: BC-8
+:USES: ?ul-99
+:END:
+A part of a [[?ul-99][record]] with a key of its own.
+
+* ?ul-119 Record keeper
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-119
+:BELONGS_TO: BC-8
+:USES: UL-118; UL-103
+:END:
+The person or team who directs a [[UL-118][system's]] [[UL-103][record changes]].
+
+* ?adr-155 Make each change in one record, and follow edges to what it affects
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-155
+:CITES: ADR-180 §Context from Context
+:USES: UL-129 from Consequences; ?ul-99 from Consequences; UL-103 from Context; ?ul-99 from Context; ?ul-99 from Decision; ?ul-105 from Decision
+:END:
+** Context
+A decision restated in several [[?ul-99][records]] must be found and changed in each of them, by a search through every record. That negates the purpose of the graph: what a [[UL-103][record change]] affects is asked of the graph, as [[ADR-180 §Context]] gives.
+** Decision
+We will state each decision in one [[?ul-99][record]], make a change to it in that record, and find what the change affects by following [[?ul-105][edges]].
+** Consequences
+A [[?ul-99][record]] [[UL-129][cites]] another record rather than restate it. A change to a decision is made once, and the records it affects are found through their edges, not by a search through every record's text.
+
+* Move ADR-135 Write the skill text once, in words no harness owns
+:PROPERTIES:
+:USES: UL-119 from Context to ?ul-119
+:END:
+
+* Move ADR-138 Run relate serve as the one writer of the records store
+:PROPERTIES:
+:USES: UL-119 from Context to ?ul-119; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-151 Pass each version as a string, to the nanosecond
+:PROPERTIES:
+:USES: UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-152 Write each edge in a record's text with no record name
+:PROPERTIES:
+:USES: UL-105 from Consequences to ?ul-105; UL-105 from Context to ?ul-105; UL-105 from Decision to ?ul-105; UL-63 from Decision to ?ul-63; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-157 Take each record change's version from Relate's clock
+:PROPERTIES:
+:USES: UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-162 Each term and each bounded context is a record of its own
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-169 Hold the write rules in the records service
+:PROPERTIES:
+:USES: UL-63 from Context to ?ul-63; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-170 Write the records service in Elixir
+:PROPERTIES:
+:USES: UL-119 from Context to ?ul-119; UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-171 The recs files live apart from any system that uses them
+:PROPERTIES:
+:USES: UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-175 Manage concurrent access to the records through a service we ship
+:PROPERTIES:
+:USES: UL-119 from Context to ?ul-119; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-176 Every change to what an accepted record says supersedes it
+:PROPERTIES:
+:USES: UL-105 from Consequences to ?ul-105; UL-119 from Context to ?ul-119; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-177 Keep the evals' questions in a repository of their own
+:PROPERTIES:
+:USES: UL-119 from Context to ?ul-119; UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-178 Code reification skills are a prototype adapted from superpowers
+:PROPERTIES:
+:USES: UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-179 Keep the skills' and AGENTS.md's citations in a reification map
+:PROPERTIES:
+:USES: UL-99 from Consequences to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-180 Store the graph of the records in a Relate database
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 from Consequences to ?ul-63; UL-63 from Context to ?ul-63; UL-63 from Decision to ?ul-63; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-181 Check for a chain of edges back to its start, up to eleven edges
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move ADR-182 A comment in code or a test is a citation and nothing else
+:PROPERTIES:
+:USES: UL-63 from Decision to ?ul-63; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-183 Ship the recs files as skills
+:PROPERTIES:
+:USES: UL-119 from Consequences to ?ul-119; UL-119 from Context to ?ul-119; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-184 Write the knowledge base in org
+:PROPERTIES:
+:USES: UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-185 Send each record change as its smallest unique representation
+:PROPERTIES:
+:USES: UL-119 from Consequences to ?ul-119; UL-119 from Context to ?ul-119; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-186 Number each category of record, and proposals, in its own sequence
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 from Context to ?ul-119; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-189 Name only the knowledge base's made-up records in an example
+:PROPERTIES:
+:USES: UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-191 Keep a node for each move of an edge
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move ADR-192 Hold each proposal as a node, agreed to or abandoned whole
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 from Context to ?ul-119; UL-99 from Consequences to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-193 Migrate the records once, in place
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 from Consequences to ?ul-119; UL-119 from Decision to ?ul-119; UL-63 from Context to ?ul-63; UL-99 from Consequences to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-194 A plan keeps the citations it was written with
+:PROPERTIES:
+:USES: UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99
+:END:
+
+* Move ADR-195 Move an edge to a superseded record's successor, in place
+:PROPERTIES:
+:USES: UL-105 from Consequences to ?ul-105; UL-105 from Context to ?ul-105; UL-105 from Decision to ?ul-105; UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-196 Keep the history of the records as times and status-change nodes
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move ADR-197 Write each record change under a version of its own
+:PROPERTIES:
+:USES: UL-99 from Consequences to ?ul-99; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move ADR-198 The agent speaks in the ubiquitous language
+:PROPERTIES:
+:USES: UL-119 from Consequences to ?ul-119; UL-119 from Context to ?ul-119; UL-119 from Decision to ?ul-119; UL-99 from Context to ?ul-99; UL-99 from Decision to ?ul-99
+:END:
+
+* Move BR-64 New terms wait for the record keeper's agreement
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move BR-76 One status change per record per record change
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-114 A candidate word is spelled like no term of its bounded context
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-115 A proposed record's text cites each term used and use case called
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move BR-117 A record's title is short and tells its reader why and when to open it
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-118 Withdrawn or abandoned records and plans hold no invalidated sentence
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-126 recs-db reads no line of a block as a heading, edge or section
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move BR-131 recs-db refuses a file that shows it would break an invariant
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-133 A proposed record belongs to one proposal
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-138 recs-db sends a file's records as the file holds them
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-151 Only standing records count in a decision
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-152 Only a proposed or an accepted record changes status
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-155 An updated edge names the successor sections its record rests on
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move BR-160 A successor replaces only a standing record
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-161 A proposal retires only a standing record
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-166 A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move BR-167 An abandoned record keeps its text and its identifier
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-168 A record a revision removes from its proposal is abandoned
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-175 Behaviour two or more use cases share is a subfunction each calls
+:PROPERTIES:
+:CITES: ADR-155 §Decision to ?adr-155 §Decision
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-176 recs-db points the service's refusal at the named record's heading
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-178 The agent acts on nothing a question leaves open until it is answered
+:PROPERTIES:
+:USES: UL-119 to ?ul-119
+:END:
+
+* Move BR-179 A proposal's records rest only on standing ones and one another
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-180 recs-db writes the identifiers the service drew into the file
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-181 A use case fails with a called use case unless it says otherwise
+:PROPERTIES:
+:CITES: ADR-155 §Consequences to ?adr-155 §Consequences
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-183 A use case leads to each record a proposal adds or would cut off
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-184 No citation joins a missing record or section
+:PROPERTIES:
+:USES: UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move BR-185 A proposed record's text cites only records it has an edge to
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-186 A proposal moves each standing record's edge to what it supersedes
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-187 No chain of up to eleven edges leads back to its start
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-188 A record has edges only to its category and those it points to
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-189 A record holds one decision
+:PROPERTIES:
+:CITES: ADR-155 §Decision to ?adr-155 §Decision
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-190 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-191 recs-db does not send a file twice
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move BR-192 A record cites another record rather than restate it
+:PROPERTIES:
+:CITES: ADR-155 §Decision to ?adr-155 §Decision
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-193 A sentence is invalidated only by a record change that applies where it does
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move BR-194 A word cites a term only where its definition could replace it
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move DD-54 Category
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move DD-55 Handle
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move DD-56 Retirement
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move DD-57 Identifier
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move DD-58 Edge move
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move DD-60 Proposed record
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move DD-61 Edge
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move DD-62 Proposal
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move IO-102 The title and text of a bounded context
+:PROPERTIES:
+:USES: UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-107 A block in a record's text
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move IO-126 A record in a file
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-143 The text of an I/O record
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-147 Exit statuses and streams of recs-db
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move IO-150 A proposal as sent to the service
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-154 A review file
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 to ?ul-119; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-155 The text of a style guide record
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-156 The text of a UI record
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-157 A handle or an identifier in a file
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-99 to ?ul-99
+:END:
+
+* Move IO-158 A proposal file
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-159 The service's answer to a proposal
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move IO-160 A revision file
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-161 The text of an architectural decision
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-162 The text of a use case
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-163 The text of a business rule
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-164 An edge in a record's text
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-165 The text of a data description
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move IO-166 The text of a ubiquitous language record
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move SG-18 Question card
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move SG-28 Citation
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move SG-29 Quote
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move SG-32 Reference to a record
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move SG-34 A proposal named in a reply
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move SG-36 Candidate mark
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move SG-37 A proposed record in a reply
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move SG-38 Where a citation takes the record keeper
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move SG-39 A withdrawn record's citation
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move UC-129 Find what a proposal changes
+:PROPERTIES:
+:USES: UL-105 from 1 to ?ul-105; UL-105 from 4 to ?ul-105; UL-105 from 7 to ?ul-105; UL-105 from 8 to ?ul-105; UL-105 from 8a to ?ul-105; UL-105 from 8a2 to ?ul-105; UL-119 to ?ul-119; UL-119 from 8c1 to ?ul-119; UL-63 from 8 to ?ul-63; UL-63 from 8a1 to ?ul-63; UL-63 from 8b to ?ul-63; UL-63 from 8c to ?ul-63; UL-63 from 8c1 to ?ul-63; UL-99 from 1 to ?ul-99; UL-99 from 3 to ?ul-99; UL-99 from 4 to ?ul-99; UL-99 from 5 to ?ul-99; UL-99 from 7 to ?ul-99; UL-99 from 8 to ?ul-99; UL-99 from 8a to ?ul-99; UL-99 from 8a1 to ?ul-99; UL-99 from 8a2 to ?ul-99; UL-99 from 8b to ?ul-99; UL-99 from 8b1 to ?ul-99; UL-99 from 8c to ?ul-99; UL-99 from 8c1 to ?ul-99
+:END:
+
+* Move UC-136 Validate that a record still stands
+:PROPERTIES:
+:USES: UL-99 to ?ul-99; UL-99 from 1 to ?ul-99; UL-99 from 1a to ?ul-99; UL-99 from 1a1 to ?ul-99
+:END:
+
+* Move UC-151 Add a fact to the knowledge base
+:PROPERTIES:
+:USES: UL-119 to ?ul-119
+:END:
+
+* Move UC-156 Draft a record in its category's form
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 2a1 to ?ul-119; UL-119 from 2b1 to ?ul-119; UL-119 from 2c1 to ?ul-119; UL-119 from var 2 to ?ul-119; UL-119 from var 2b to ?ul-119; UL-99 from 1 to ?ul-99; UL-99 from 2 to ?ul-99; UL-99 from 2a to ?ul-99; UL-99 from 2a2 to ?ul-99; UL-99 from 2b to ?ul-99; UL-99 from 2b1 to ?ul-99; UL-99 from 2c to ?ul-99; UL-99 from 2c1 to ?ul-99; UL-99 from 2d to ?ul-99; UL-99 from var 2 to ?ul-99; UL-99 from var 2' to ?ul-99
+:END:
+
+* Move UC-159 Read the system's reification modalities
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 1a1 to ?ul-119; UL-119 from 1a2 to ?ul-119
+:END:
+
+* Move UC-172 Bring the reification up to the standing records
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 3a1 to ?ul-119; UL-119 from 3b1 to ?ul-119; UL-119 from 4a to ?ul-119; UL-119 from 4a1 to ?ul-119; UL-99 to ?ul-99; UL-99 from 3 to ?ul-99; UL-99 from 3b to ?ul-99; UL-99 from 4 to ?ul-99; UL-99 from 4a1 to ?ul-99; UL-99 from 5 to ?ul-99; UL-99 from i3 to ?ul-99; UL-99 from i4 to ?ul-99
+:END:
+
+* Move UC-174 Reify a change to the system
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 1a to ?ul-119; UL-119 from 3 to ?ul-119; UL-119 from 4a to ?ul-119; UL-119 from 4a1 to ?ul-119; UL-99 to ?ul-99; UL-99 from 2 to ?ul-99; UL-99 from 3 to ?ul-99; UL-99 from i2 to ?ul-99; UL-99 from i4 to ?ul-99
+:END:
+
+* Move UC-175 Learn what the system does in a situation
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 2a1 to ?ul-119; UL-119 from 2b1 to ?ul-119; UL-63 from 2 to ?ul-63; UL-63 from i2 to ?ul-63; UL-99 from i2 to ?ul-99; UL-99 from i3 to ?ul-99
+:END:
+
+* Move UC-176 Supersede an accepted record
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from i2 to ?ul-119; UL-119 from var 1 to ?ul-119; UL-99 to ?ul-99; UL-99 from 2 to ?ul-99; UL-99 from 3a to ?ul-99
+:END:
+
+* Move UC-177 Retire an accepted record
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 1a to ?ul-119; UL-119 from 1a1 to ?ul-119; UL-119 from 3a1 to ?ul-119; UL-119 from 3a2 to ?ul-119; UL-119 from i2 to ?ul-119; UL-99 to ?ul-99; UL-99 from 1a1 to ?ul-99; UL-99 from 2 to ?ul-99; UL-99 from 3 to ?ul-99; UL-99 from 3a to ?ul-99; UL-99 from 3a1 to ?ul-99; UL-99 from 3a2 to ?ul-99; UL-99 from i3 to ?ul-99
+:END:
+
+* Move UC-186 Find an open proposal
+:PROPERTIES:
+:USES: UL-119 from 1 to ?ul-119; UL-119 from 1a1 to ?ul-119; UL-119 from 2 to ?ul-119
+:END:
+
+* Move UC-187 Validate a proposal against the standing records
+:PROPERTIES:
+:USES: UL-105 from 2 to ?ul-105; UL-105 from 2b to ?ul-105; UL-105 from 2b1 to ?ul-105; UL-119 to ?ul-119; UL-99 from 1 to ?ul-99; UL-99 from 1a to ?ul-99; UL-99 from 1a1 to ?ul-99; UL-99 from 2a1 to ?ul-99; UL-99 from 2b1 to ?ul-99
+:END:
+
+* Move UC-188 Change the standing records
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 2 to ?ul-119; UL-119 from 2a to ?ul-119; UL-119 from 2a1 to ?ul-119; UL-119 from 2b1 to ?ul-119; UL-119 from i2 to ?ul-119; UL-99 from i1 to ?ul-99; UL-99 from i2 to ?ul-99; UL-99 from var 1 to ?ul-99
+:END:
+
+* Move UC-189 Answer a question the agent raises
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 1c to ?ul-119; UL-119 from 1c1 to ?ul-119; UL-119 from 6 to ?ul-119; UL-119 from 9 to ?ul-119; UL-119 from 9b to ?ul-119; UL-119 from 9c to ?ul-119; UL-119 from 9c1 to ?ul-119; UL-119 from 9d to ?ul-119; UL-63 to ?ul-63; UL-63 from 5 to ?ul-63; UL-63 from 9b1 to ?ul-63; UL-99 to ?ul-99; UL-99 from 3b to ?ul-99; UL-99 from 5 to ?ul-99; UL-99 from 6 to ?ul-99; UL-99 from 9b1 to ?ul-99
+:END:
+
+* Move UC-192 Review a proposal
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 1a to ?ul-119; UL-119 from 1a1 to ?ul-119; UL-119 from 3 to ?ul-119; UL-119 from 3a to ?ul-119; UL-119 from 3a2 to ?ul-119; UL-99 to ?ul-99; UL-99 from 3a to ?ul-99; UL-99 from i1 to ?ul-99
+:END:
+
+* Move UC-193 Create a proposal
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 2a1 to ?ul-119; UL-119 from 3a1 to ?ul-119; UL-119 from 3a2 to ?ul-119; UL-119 from 3a2a to ?ul-119; UL-119 from 5a1 to ?ul-119; UL-119 from i2 to ?ul-119; UL-99 to ?ul-99; UL-99 from 3a1 to ?ul-99; UL-99 from 3a2 to ?ul-99; UL-99 from 3a2a to ?ul-99; UL-99 from 4 to ?ul-99; UL-99 from 5 to ?ul-99; UL-99 from 5a to ?ul-99; UL-99 from 5b to ?ul-99; UL-99 from 7a to ?ul-99; UL-99 from i1 to ?ul-99; UL-99 from i3 to ?ul-99
+:END:
+
+* Move UC-194 Agree to a proposal
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-105 from 5c to ?ul-105; UL-105 from 5c2 to ?ul-105; UL-105 from 6 to ?ul-105; UL-105 from 6a to ?ul-105; UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 1b to ?ul-119; UL-119 from 1b1 to ?ul-119; UL-119 from 2 to ?ul-119; UL-119 from 3 to ?ul-119; UL-119 from 3a to ?ul-119; UL-119 from 3b to ?ul-119; UL-119 from 3c to ?ul-119; UL-119 from 4a1 to ?ul-119; UL-119 from 4a2 to ?ul-119; UL-119 from 4a2a to ?ul-119; UL-119 from 5b1 to ?ul-119; UL-119 from 5b2 to ?ul-119; UL-119 from 5c2 to ?ul-119; UL-119 from 5c3 to ?ul-119; UL-119 from 7 to ?ul-119; UL-99 to ?ul-99; UL-99 from 5a to ?ul-99; UL-99 from 5c to ?ul-99; UL-99 from 5c2 to ?ul-99; UL-99 from 6 to ?ul-99; UL-99 from 6a to ?ul-99; UL-99 from i2 to ?ul-99; UL-99 from i3 to ?ul-99
+:END:
+
+* Move UC-195 Send a proposal
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-105 from 1 to ?ul-105; UL-119 to ?ul-119; UL-119 from 1a1 to ?ul-119; UL-119 from 2b1 to ?ul-119; UL-99 to ?ul-99; UL-99 from 1 to ?ul-99; UL-99 from 2a to ?ul-99; UL-99 from 2a2 to ?ul-99
+:END:
+
+* Move UC-196 Start a system's records from its reification
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 2a1 to ?ul-119; UL-119 from 2a2 to ?ul-119; UL-119 from 2a2a to ?ul-119; UL-119 from 3 to ?ul-119; UL-119 from 4 to ?ul-119; UL-119 from 4a to ?ul-119; UL-119 from 4a1 to ?ul-119; UL-119 from 4a2 to ?ul-119; UL-119 from 4a2a to ?ul-119; UL-119 from 5 to ?ul-119; UL-119 from 6 to ?ul-119; UL-119 from 7 to ?ul-119; UL-119 from 8 to ?ul-119; UL-119 from 8a to ?ul-119; UL-99 to ?ul-99; UL-99 from 1 to ?ul-99; UL-99 from 7 to ?ul-99; UL-99 from i1 to ?ul-99; UL-99 from i3 to ?ul-99
+:END:
+
+* Move UC-197 Reify a change in the system's reification modalities
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 2 to ?ul-119; UL-119 from 4b1 to ?ul-119; UL-119 from 4b2 to ?ul-119; UL-119 from 5 to ?ul-119; UL-119 from 6 to ?ul-119; UL-119 from 6a to ?ul-119; UL-99 from 1 to ?ul-99; UL-99 from 2 to ?ul-99; UL-99 from 3 to ?ul-99; UL-99 from 4 to ?ul-99; UL-99 from 4b to ?ul-99; UL-99 from 4c to ?ul-99
+:END:
+
+* Move UC-198 Abandon a proposal
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 1a to ?ul-119; UL-119 from 1a1 to ?ul-119; UL-119 from 2a to ?ul-119; UL-99 to ?ul-99; UL-99 from 2 to ?ul-99
+:END:
+
+* Move UC-199 Revise a proposal
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 to ?ul-119; UL-119 from 1 to ?ul-119; UL-119 from 1a to ?ul-119; UL-119 from 1a1 to ?ul-119; UL-119 from 2 to ?ul-119; UL-119 from 4 to ?ul-119; UL-99 to ?ul-99; UL-99 from 2 to ?ul-99; UL-99 from 4a to ?ul-99; UL-99 from 4c to ?ul-99
+:END:
+
+* Move UI-87 The reply that says a proposal lacks a successor or a move
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move UI-90 The reply that lists a projection's records
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UI-91 The reply that says a proposal is already accepted or abandoned
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move UI-92 The reply recs-db gives when a proposal is revised
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UI-93 The reply that lists the open proposals
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UI-96 The end of a reply that refuses a record change
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move UI-97 The reply that tells the record keeper a record no longer stands
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move UI-99 The reply that shows a proposal
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 to ?ul-119; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move UI-102 The reply that brings the record keeper a question
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move UI-103 The reply that says why a write rule refused a record change
+:PROPERTIES:
+:USES: UL-105 to ?ul-105; UL-119 to ?ul-119; UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move UI-104 The reply that names each place citing a withdrawn record
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move UI-105 The reply that answers what the system does in a situation
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-63 to ?ul-63
+:END:
+
+* Move UL-50 Successor
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-71 Version
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-73 Proposal
+:PROPERTIES:
+:USES: UL-119 to ?ul-119
+:END:
+
+* Move UL-75 Retirement
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-76 Handle
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-79 Source record
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-83 Placement tests
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-91 Quote
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-100 Projection
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-102 Title
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-103 Record change
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-107 Category
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-108 Reference
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-110 Agent
+:PROPERTIES:
+:USES: UL-119 to ?ul-119
+:END:
+
+* Move UL-113 Reification map
+:PROPERTIES:
+:USES: UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move UL-114 Attachment
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-115 Question card
+:PROPERTIES:
+:USES: UL-119 to ?ul-119
+:END:
+
+* Move UL-116 Candidate mark
+:PROPERTIES:
+:USES: UL-119 to ?ul-119
+:END:
+
+* Move UL-121 Records store
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-126 Identifier
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-128 Record name
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-129 Citation
+:PROPERTIES:
+:USES: UL-63 to ?ul-63; UL-99 to ?ul-99
+:END:
+
+* Move UL-130 Proposed
+:PROPERTIES:
+:USES: UL-119 to ?ul-119
+:END:
+
+* Move UL-131 Accepted
+:PROPERTIES:
+:USES: UL-119 to ?ul-119
+:END:
+
+* Move UL-132 Accepted
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
+
+* Move UL-133 Standing record
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-136 Superseded
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-137 Reification
+:PROPERTIES:
+:USES: UL-99 to ?ul-99
+:END:
+
+* Move UL-139 Abandoned
+:PROPERTIES:
+:USES: UL-119 to ?ul-119
+:END:
+
+* Move UL-140 Abandoned
+:PROPERTIES:
+:USES: UL-119 to ?ul-119; UL-99 to ?ul-99
+:END:
