@@ -7,28 +7,33 @@ deferred to a record's next change; items that need a ruling come back as
 questions, not drafts. Line numbers below are rework.org's at commit 2a7932d
 (the brief's numbers, from the commit before, are one lower from line 509 on).
 
+Revised on the record keeper's rulings of 2026-12-11 (rework.org, "On the
+group 1 sweep draft"): (2) to (7), (12) to (14), (16) and (18) applied, (17)
+kept as drafted; (1), (8) to (11) and (15) change nothing in the draft. See
+"Rulings applied" below; the questions are settled.
+
 ## What the draft proposes
 
-35 successors and 99 moved edges of 41 standing records. Each successor is
-the standing text word for word but for the fix named; the full line diff of
-each against the store is under "Changed lines" at the end.
+One new record, 40 successors and 95 moved edges of 45 standing records.
+Each successor is the standing text word for word but for the fix named; the
+full line diff of each against the store is under "Changed lines" at the end.
 
 | Line(s) | Record(s) | Fix | Outcome |
 |---|---|---|---|
 | 539, 548 | IO-130, IO-151, IO-152, IO-153 | a proposal's identifier and title get grammar rules of their own (proposal-identifier in IO-130, proposal-title in IO-151); IO-151, IO-152, IO-153 use them where they wrote a proposal's with a record's rule | drafted |
 | 510 | BR-182 | examples name the register's records (EX-42, EX-22; EX-78, EX-29, EX-28) | drafted |
-| 511 | UC-185 §5b1 | which write rules Agree cites | question 1 |
-| 513, 627 | UC-183 §1a1, BR-159 | a UI record for recs-db's refusal of a file | question 2 |
+| 511 | UC-185 §5b1 | which write rules Agree cites | closed by ruling (1): nothing owed |
+| 513, 627 | UC-183 §1a1, BR-159 | a UI record for recs-db's refusal of a file | drafted (ruling 2): new ?ui-file-refused, cited by BR-159 and UC-183 §1a1 |
 | 535 | IO-151 | move's grammar takes moved-edge (BELONGS_TO, CITES, USES, CALLS, IMPORTS), not IO-126's edge-name | drafted |
-| 541 | SG-13 | does a proposal's title take the candidate mark | question 3 |
+| 541 | SG-13 | does a proposal's title take the candidate mark | drafted (ruling 3) |
 | 543 | UC-124 §1, §1a1 | the agent gives the record keeper recs-db's list/reply, as UI-93 gives (as UC-171 §4 does for UI-92) | drafted |
-| 630 | (new) / IO-152 | the service's answer to a revision | question 4 |
-| 631 | BR-162 | a proposal file with no proposal keyword but an IDENTIFIER | question 5 |
-| 380 | (SG) | a record spoken of that no file holds yet | question 6 |
+| 630 | IO-152 | the service's answer to a revision | drafted (ruling 4), with the abandoned member |
+| 631 | BR-162 | a proposal file with no proposal keyword but an IDENTIFIER | drafted (ruling 5): refused, example 4 |
+| 380 | SG-30 | a record spoken of that no file holds yet | drafted (ruling 6) |
 | 384 | IO-115, IO-118, IO-122 | each writer list gives its category's title form (sentence; goal; sentence), per the ruling of 2026-12-09 | drafted; PERF not ruled, left |
 | 398 | BR-169 | the inflected-form rule | already held: BR-169 "A word cites a term only where its definition could replace it" (TRF-178) |
 | 406 | UI-98 | condition 5: the reply stops at the layer the question is about (vision, words) | drafted |
-| 417 | UL-6/UL-119, UL-99, UL-63, UL-66/UL-128, UL-15, UL-104, UL-105 | terms using other terms' words | UL-128: already fixed (TRF-171 cites Identifier); the rest question 8 to 10 |
+| 417 | UL-6/UL-119, UL-99, UL-63, UL-66/UL-128, UL-15, UL-104, UL-105 | terms using other terms' words | UL-128: already fixed (TRF-171 cites Identifier); the rest a proposal of their own (ruling 8); UL-15, UL-104 closed (ruling 9) |
 | 517 | ADR-134, ADR-153 | §Context brackets on the plain idiom "as they stand/stood" go, with their uses edge where it was the only use | drafted |
 | 518 | ADR-187 §Consequences | "the proposal it made" reads "the proposal the change made" | drafted |
 | 520 | IO-115, IO-118, IO-122, IO-148, IO-149 | each writer list cites ADR-189 | drafted |
@@ -36,21 +41,21 @@ each against the store is under "Changed lines" at the end.
 | 522 | BR-84, BR-111, BR-116, BR-149 | examples name the register's records by identifier and title, a drafted record by its handle | drafted |
 | 523 | BR-142/BR-180; UI-70/UI-98; IO-102...IO-137 | UL-36: already gone from BR-180; UI-98's three examples quote a library vision; the forms are 520's (IO-102 not owed: 520's later ruling leaves it out, and a bounded context holds no example) | drafted / already fixed |
 | 524 | UC-169 §1b, UI-98 §4 | "while answering what the system does in a situation" | drafted |
-| 527 | UC-164 §2c1a, §2c1b | indented eight; 2c1a (abandoned: fails) dropped as BR-150 gives it, 2c1b becomes 2c1a | drafted |
-| 530 | UC-149 | which version it keeps | question 7 |
-| 531 | UL-99, ADR-155 | "truth" for "decision" | question 8 (with UL-99) |
+| 527 | UC-164 §2b, §2c1a, §2c1b | indented eight; 2c1a (abandoned: fails) dropped as BR-150 gives it, 2c1b becomes 2c1a; §2b, the same restatement, dropped (ruling 18), so 2c, 2c1, 2c1a become 2b, 2b1, 2b1a | drafted |
+| 530 | UC-149 §7 | which version it keeps | drafted (ruling 7): the version before the first record change of 6 |
+| 531 | UL-99, ADR-155 | "truth" for "decision" | the proposal of its own (ruling 8) |
 | 532 | IO-146 | the verb example takes a noun term with a verb sense: EX-36 Loan, "loaned", superseded by EX-46 | drafted |
-| 534 | UI-86 | condition 2 and an example: the words of a finding naming a move | drafted (words for the record keeper to agree) |
+| 534 | UI-86 | condition 2 and an example: the words of a finding naming a move | drafted; words agreed (ruling 17); examples name no guessed identifier (ruling 16) |
 | 536 | BR-147 | uses edges from the examples that bracket them (UL-50 from 1, UL-130, UL-131 from 3, UL-134 from 6) | drafted |
 | 537 | UC-170, UC-171 | the sectionless cites edge beside the step's (BR-76; BR-168) dropped | drafted |
-| 540, 558 | ADR-193 | no successor can be proposed: ADR-193 is reached by no use case, so BR-183 refuses one | question 11 |
-| 545 | UL-136 | the verb sense with a successor as subject | question 8 (count) |
-| 547 | UL-63 | "citation" with no edge, and an edge would close a loop | question 8 to 10 |
+| 540, 558 | ADR-193 | no successor can be proposed: ADR-193 is reached by no use case, so BR-183 refuses one | with its retirement (ruling 11) |
+| 545 | UL-136 | the verb sense with a successor as subject | closed (ruling 10) |
+| 547 | UL-63 | "citation" with no edge, and an edge would close a loop | the proposal of its own (ruling 8) |
 | 550 | ADR-123 §Consequences | a reader follows a superseded record to its successor, and finds none for a retired one | drafted |
-| 554 | UC-149 §2a2a, §4a2a | indented eight | drafted |
-| 556 | UL-99, UL-111/UL-137, BR-89/BR-172, ADR-89/ADR-190 | "system" with no edge | BR-172 drafted; UL-137 already fixed (its verb sense cites UL-118, once per edge); UL-99 question 8; ADR-190 question 12 |
-| 557 | UL-119 | "record changes" with no edge to UL-103 | question 8 (174 moves) |
-| 564, 577 | IO-117, IO-98 (now IO-146) | the shown edges fit no rule | question 13 |
+| 554 | UC-149 §2a2a, §4a2a; UC-171 §4a1a, UC-184 §3a2a, UC-185 §4a2a | indented eight (the last three by ruling 18) | drafted |
+| 556 | UL-99, UL-111/UL-137, BR-89/BR-172, ADR-89/ADR-190 | "system" with no edge | BR-172 drafted; UL-137 already fixed (its verb sense cites UL-118, once per edge); UL-99 the proposal of its own (ruling 8); ADR-190 drafted (ruling 12) |
+| 557 | UL-119 | "record changes" with no edge to UL-103 | the proposal of its own (ruling 8) |
+| 564, 577 | IO-117, IO-98 (now IO-146) | the shown edges fit no rule | drafted (ruling 13): a sentence after the grammar |
 | 598, 696, 735 | UI-49/UI-96, UI-90 | sections of UI records | left: waits on the service reading UI sections (reification) |
 | 601 | UI-49 to UI-52 (UI-96, UI-97, UI-91, UI-86) | "change" for record change | already fixed in each opening (TRF-156); the "change" left is in the agreed Say words ("The change is left as it was proposed.", ruled 2026-12-09) |
 | 624 | IO-80/IO-150 | the source sentence | left: kept in IO-150 "for now" by the ruling of 2026-12-09 |
@@ -58,8 +63,8 @@ each against the store is under "Changed lines" at the end.
 | 655 | UC-132 §2a2/UC-183 | left a step of its own (BR-103 example 3) | nothing owed; the item records a ruling |
 | 662 | UC-171 success guarantee | "each retirement with its reason" | drafted |
 | 668 | UC-139 §1a1, UC-184 §3, UC-185 §2, UC-179 §3 | each cites BR-174 | drafted |
-| 669 | BR-174 | example 5, a variation in a narrower place | drafted; question 14 on the rule's sentence |
-| 732 | UI-86, UI-87, UI-96, UI-97, UI-99 | edges to SG-32, SG-33 | question 15 |
+| 669 | BR-174 | example 5, a variation in a narrower place | drafted; the rule's sentence (ruling 14) |
+| 732 | UI-86, UI-87, UI-96, UI-97, UI-99 | edges to SG-32, SG-33 | closed (ruling 15) |
 
 Left out as reification or "not now", as the brief asks: 512, 516, 528, 559,
 560, and the reification remedies at 675 to 681.
@@ -99,14 +104,13 @@ Left out as reification or "not now", as the brief asks: 512, 516, 528, 559,
   handles (?move-loans, ?book-loan, ?film-loan, ?map-loan, ?renewal-refused);
   BR-84's old dated identifier becomes EX-99, the register's record not held.
 - 534: UI-86's examples name write rules by identifier in plain text (no
-  edge, so no move rewrites them). BR-84, BR-116 and BR-147 are superseded
-  here, so the examples name the identifiers the service will draw: the
-  service draws a category's numbers in the order the file holds its records
-  (proposals.ex, draw), BR-183 is the last drawn and no proposal is open, and
-  ?br-84, ?br-116, ?br-147 are the file's first three business rules, so
-  BR-184, BR-185, BR-186. If the numbers drawn differ, a revision of ?ui-86
-  puts them right. The words of condition 2 are new: for the record keeper to
-  agree.
+  edge, so no move rewrites them). The drafter's guessed identifiers
+  (BR-184, BR-185, BR-186, for the successors of BR-84, BR-116, BR-147) went
+  with ruling (16): the first two examples are the standing text again, BR-84
+  and BR-116, and the new one names BR-147 the same way; its finding names
+  only the register's records (EX-5, EX-3, EX-13). The register holds no
+  business rule a write rule could be, so the rule line could not take a
+  made-up record without a new register entry (see "Left open").
 - 527: UC-164 §2c1a ("The proposal is abandoned: the use case fails.") says
   only what BR-150 gives (Agree to a proposal fails, so the caller fails);
   it goes and 2c1b becomes 2c1a, at eight spaces. No edge names a section of
@@ -115,136 +119,90 @@ Left out as reification or "not now", as the brief asks: 512, 516, 528, 559,
   books it can lend today.", mirrors AGENTS.md's workshop example; no vision
   is a record, so ADR-189 gives none.
 - 669: the example's Then is the logged ruling ("No override", rework.org
-  line 306); the rule's first sentence does not yet say it (question 14).
+  line 306); the rule now says it too (ruling 14).
 - 518: "it" in ADR-187 §Consequences is read as the change; "the change"
   spells it out.
 
 ## Checks
 
 - check-moves.py (`timeout 600 python3 rework-material/drafts/form-io/check-moves.py rework-material/drafts/group-1-sweep/proposal.org`):
-  needed 99, held 99, missing 0, extra 0.
+  needed 95, held 95, missing 0, extra 0. (99 before the revision, less the
+  11 moves of UC-183 and BR-162, now successors whose edges name the
+  proposal's records by handle, and 7 more: SG-18 and UI-99 to ?sg-13,
+  SG-32 and SG-33 to ?sg-30, ADR-183 to ?adr-190, UC-176 and UC-177 to
+  ?uc-183.)
 - `./recs-db check form ../rework-material/drafts/group-1-sweep/proposal.org`:
   "The change would be applied; nothing was written." (exit 0)
 - Reachability, walking every edge but supersedes from each use case of level
   User goal or Summary over the standing records with this proposal applied
-  (edges to a superseded record moved to its successor): 193 records, 189
+  (edges to a superseded record moved to its successor): 194 records, 190
   reached; unreached ADR-135, ADR-177, ADR-193, UL-114, the four held before
   (rework.org, TRF-190). Every record of the proposal is reached, and no
   record a superseded record had an edge to is cut off.
 
-## Questions for the record keeper
+## Rulings applied
 
-Each is framed briefly; the reply frames each in full when it is brought.
+The questions this draft brought are settled (rework.org, "On the group 1
+sweep draft", 2026-12-11). What each ruling changed:
 
-1. Agree to a proposal §5b1 (line 511). UC-185 §5b1 cites BR-152, BR-76,
-   BR-127, BR-147, BR-173, BR-183; UC-183 §2b1 also cites BR-84, BR-133,
-   BR-165, BR-111, BR-182, BR-116, BR-115, BR-128, BR-176. The service runs
-   every write rule on every record change (writer.ex). Options: (a) cite at
-   §5b1 every rule §2b1 cites; (b) cite only rules whose finding can change
-   between sending and agreeing; (c) leave §5b1 as it is and close the item.
-   Recommendation: (c): the absent rules read only the proposal's own records
-   and edges, which only a revision changes, and a revision is sent and
-   checked again (UC-171 §4); a loop through the proposal's records needs an
-   edge to a record that has since stopped standing, which §5c refuses
-   (BR-179).
-2. recs-db's refusal of a file (lines 513, 627). Options: (a) one UI record,
-   "The reply recs-db gives when it refuses a file" (candidate), giving
-   '[path of the file]:[number of the line]: [what is wrong there]' as
-   recs-db prints it, cited by BR-159 in place of "by the file's path, a
-   colon and the line's number, counted from 1", and by UC-183 §1a1, which
-   then says the agent gives the record keeper recs-db's reply, as UC-171 §4
-   does; (b) that record, and a second for the agent's own reply at §1a1,
-   which keeps its ruled words; (c) (a), with §1a1 keeping its ruled words
-   and citing the record. Recommendation: (a).
-3. The candidate mark on a proposal's title (line 541). SG-13 marks "a title
-   or a word not yet agreed", citing UL-102, a record's title. Options:
-   (a) SG-13's successor covers a proposal's title too (UL-138); (b) a
-   proposal's title takes no mark. Recommendation: (a): the record keeper
-   agrees a proposal's title with its draft, as they do a record's.
-4. The service's answer to a revision (line 630). The service answers a
-   revision with version, proposal, title, ids and abandoned (proposals.ex).
-   Options: (a) a new I/O record, "The service's answer to a revision"
-   (candidate), which BR-180 cites for the revision half; (b) IO-152's
-   successor gives the answer to a proposal and to a revision, with the
-   abandoned member. Recommendation: (b): one form, the members the same
-   but one. Also open: no I/O record gives the revision as sent (op
-   "revise"), nor an agreement or an abandonment; IO-150 gives only
-   "propose".
-5. A proposal file with no proposal keyword but an IDENTIFIER on a record
-   headed by a handle (line 631). BR-162 refuses a proposal file with a
-   proposal keyword, or a revision file with such an IDENTIFIER. Options:
-   (a) refused, as a file sent once already (BR-162's successor);
-   (b) sent, the IDENTIFIER dropped; (c) sent as it is. Recommendation: (a).
-6. A record spoken of that no file holds yet (line 380). SG-30 covers a
-   proposed record by its handle. Options: (a) by its title in words, marked
-   "(candidate)" as SG-13 gives, until a file gives it a handle; (b) by a
-   handle the agent gives it in the reply; (c) by a description only.
-   Recommendation: (a), a style guide record of its own.
-7. The version UC-149 keeps (line 530). Options: (a) step 7 writes into
-   AGENTS.md the version of the records before step 6's first record change,
-   as the reification follows none of them yet, so Bring the reification up
-   to the standing records takes up each; (b) the version after step 8, step
-   9's list standing in for the catch-up; (c) none, and UC-172 §3a asks, as
-   now. Recommendation: (a).
-8. The terms with over 40 incoming edges (lines 417, 531, 545, 547, 556,
-   557). A successor of each moves every edge to it: UL-99 Record 280 edges
-   of 156 records; UL-119 Record keeper 174 of 63; UL-105 Edge 72 of 56;
-   UL-136 Superseded 61 of 44; UL-15 Term 58 of 44; UL-63 Section 52 of 43;
-   all six together 693 edges of 170 records. The fixes: UL-99 "one truth"
-   to "one decision" (with ADR-155's "truth", 4 edges), its uncited
-   "identifier" and "title" reworded (an edge would close a loop: UL-126
-   uses UL-99), "system" cited; UL-119 cites UL-103 for "record changes";
-   UL-105's second sentence, a restatement of DD-61 and IO-146, goes; UL-63
-   rewords "a citation can refer to" (UL-129 Citation uses UL-63, so no
-   edge); UL-15's "ubiquitous language" and "bounded context" (question 9);
-   UL-136's verb sense (question 10). Options: (a) one proposal of its own
-   for the six, 693 moves; (b) each at a change of substance, as logged;
-   (c) the bracket-only fixes (UL-119) left, the rest in (a).
-   Recommendation: (a), drafted after the wording of questions 9 and 10 and
-   of UL-99 and UL-63 is agreed.
-9. "ubiquitous language", "bounded context" (UL-15) and "data description"
-   (UL-104, 4 edges): no term defines them. Options: (a) plain words, the
-   names of categories, as "use case" and "business rule" are; (b) terms of
-   their own (new terms, to agree). Recommendation: (a), and close the item.
-10. Superseded's verb sense (line 545): "withdraw, and replace with one or
-    more other records" reads oddly with a successor as subject (ADR-176).
-    Options: (a) keep it: a proposal or the record keeper supersedes, and
-    ADR-176's sentence takes that subject at its next change; (b) reword
-    the sense (wording to agree). Recommendation: (a).
-11. ADR-193 (lines 540, 558): its stray UL-105 edge and its naming of the
-    retired UL-31. ADR-193 is reached by no use case, so BR-183 refuses a
-    successor of it. Options: (a) both go with ADR-193's retirement, ruled
-    for when old identifiers outside the records are brought in line;
-    (b) a use case governs it first. Recommendation: (a), closing both items.
-12. ADR-190 (ADR-89's successor, line 556): "the system" in §Context,
-    §Decision and §Consequences reads as the record keeper's system or as
-    the recs files. Options: (a) the record keeper's system: each cites
-    UL-118; (b) the recs files: "the recs files" in words. Recommendation:
-    (a): the agent gives names in the system it works on.
-13. IO-146's shown edges (lines 564, 577): [[EX-3 §2][EX-3 §2: Renew a loan]]
-    fits no rule of its grammar. Options: (a) a rule for an edge as shown;
-    (b) a sentence saying the shown form is how recs-db shows the edge, outside
-    the grammar; (c) no shown examples. Recommendation: (b).
-14. BR-174's rule and its new example 5 (line 669). The rule invalidates a
-    sentence where a change "applies where it applies and says otherwise of
-    it"; a reminder is a message to a borrower, so by the rule alone ?due-date
-    would invalidate EX-20. Options: (a) the rule's sentence adds that a
-    record citing another to vary it in a narrower place does not say
-    otherwise of it, in this proposal; (b) the example alone. Recommendation:
-    (a).
-15. Edges from UI-86, UI-87, UI-96, UI-97 and UI-99 to SG-32 and SG-33
-    (line 732). Options: (a) a sweep adding them; (b) none. Recommendation:
-    (b): both say in their first sentence where they apply, every reply the
-    agent gives the record keeper, so each holds there without an edge, as
-    BR-174 gives.
+- (2) New UI record ?ui-file-refused, "The reply recs-db gives when it
+  refuses a file": '[path of the file]:[number of the line]: [what is wrong
+  there]', exit status and stream as IO-147 gives. BR-159 points at the line
+  "as ?ui-file-refused gives" in place of "by the file's path, a colon and the
+  line's number, counted from 1". UC-183 takes a successor: §1a1 "The agent
+  gives the record keeper recs-db's reply, as ?ui-file-refused gives; the use
+  case fails." It is reached through UC-183, called by UC-184 §7 and UC-171
+  §4. UC-183's Move entry gives way to the successor; UC-171 and UC-184 call
+  it by handle; UC-176 and UC-177 §5 move to it.
+- (3) SG-13's successor marks "a title of a record, a title of a proposal or
+  a word not yet agreed" (uses UL-138). SG-18 and UI-99 move to it; UI-98
+  cites it by handle.
+- (4) IO-152's successor answers a proposal and a revision of one: the 200
+  object holds "abandoned", [{"id", "title"}, ...], as the service answers
+  both (service/lib/recs_service/proposals.ex, write/3 for :propose and
+  :revise; empty for a proposal); proposal, title and ids say what each holds
+  for a revision; two examples of a revision. Title kept.
+- (5) BR-162's successor refuses "a proposal file or a revision file" with a
+  handle-headed record that carries an IDENTIFIER; example 4, a proposal file
+  sent again without its proposal keyword. Its Move entry gives way to the
+  successor; UC-183 cites it by handle.
+- (6) SG-30's successor (the record the drafter named): "and refer to a
+  record no file holds yet by its title, marked by the candidate mark, as
+  SG-13 gives", one sample recommended and two not. SG-32 and SG-33 move to
+  it; UI-86 cites it by handle. Title kept (see "Left open").
+- (7) UC-149 §7 names "the version of the records before the first record
+  change of 6 as the one the reification last followed"; the success
+  guarantee adds "the version the reification last followed".
+- (12) ADR-190's successor cites UL-118 at each "system" (Context, Decision,
+  Consequences). ADR-183 moves to it; UC-169 cites it by handle.
+- (13) IO-146: "An edge as recs-db shows it, with the citation of the record
+  it names as its description, is no part of this grammar; the text holds the
+  edge as cited gives." (recs-db shows it so: recs_db/lib/recs_db/record_text.ex.)
+- (14) BR-174's rule adds "A sentence that cites a record to vary it in a
+  narrower place does not say otherwise of it." Title kept.
+- (16) UI-86: see the interpretation of 534.
+- (17) UI-86 §2's words as drafted.
+- (18) UC-171 §4a1a, UC-184 §3a2a, UC-185 §4a2a at eight spaces; UC-164 §2b
+  dropped, 2c renumbered 2b.
+
+## Left open
+
+- UI-86's new example names BR-147, this system's rule, by its standing
+  identifier: no register record is a write rule. Recommendation: keep it, as
+  the other two examples name BR-84 and BR-116; else the register takes a
+  made-up write rule (a new identifier and title, to agree) first.
+- SG-30's title, "A proposed record's section", now covers less than its
+  text. Recommendation: keep it until its next change; else a title such as
+  "A proposed record in a reply" (candidate).
+- IO-152's title, "The service's answer to a proposal", holds a revision as
+  "the answer to a proposal" revised. Recommendation: keep it.
+- No I/O record gives a revision as sent (op "revise"), nor an agreement or
+  an abandonment; IO-150 gives only "propose", and IO-152 says "to IO-150 and
+  to a revision". BR-180 cites IO-152 only for the proposal half.
+  Recommendation: an I/O record of its own, in a later proposal.
 
 ## Other faults found (listed, not fixed)
 
-- UC-171 §4a1a, UC-184 §3a2a and UC-185 §4a2a are indented four spaces where
-  IO-118 gives eight, the fault of lines 527 and 554; all three are
-  successors in this proposal, and could take the fix in a revision.
-- UC-164 §2b ("The proposal is abandoned: the use case fails.") says only
-  what BR-150 gives, as §2c1a did.
 - IO-154 writes the proposal's name in its keywords with a rule "name" it
   does not define, where IO-130's "name" is a record's handle or identifier.
 - SG-35's text holds a described cited edge, [[SG-28][SG-15: Citation]]: a
@@ -261,8 +219,30 @@ Each is framed briefly; the reply frames each in full when it is brought.
   BR-147 alone.
 - IO-122's example rule, "Each term belongs to exactly one bounded context.",
   is this system's own rule (BR-128) in other words.
+- UI-86's examples name this system's business rules (BR-84, BR-116, BR-147),
+  where IO-156's writer names only made-up records in an example (ADR-189).
+- Reification: recs-db exits 2 when it refuses a file's form
+  (recs_db/lib/recs_db/cli.ex, propose and revise), where IO-147 gives 1 for
+  a proposal refused by recs-db for its file's form.
 
 ## Changed lines
+
+The new record, in full:
+
+```
+* ?ui-file-refused The reply recs-db gives when it refuses a file
+:PROPERTIES:
+:KIND: UI
+:CITES: IO-147
+:END:
+The reply recs-db gives when it refuses a file, and sends nothing, points at the line it refuses by the file's path and the line's number, counted from 1, and says what is wrong there. Say '[path of the file]:[number of the line]: [what is wrong there]'.
+
+The reply's exit status and stream are as [[IO-147]] gives.
+
+Example:
+
+    proposals/loan.org:14: USE is no edge name recs-db reads
+```
 
 Each successor against the standing text (unified diff, no context; the
 successor's handles read back as identifiers), then its edges added (+) and
@@ -307,13 +287,48 @@ dropped (-).
 +- move: each [[UL-133][standing record]] whose [[UL-105][edges]] the proposal moves: its identifier and title, then, under each edge's name, BELONGS_TO, [[UL-129][CITES]], USES, CALLS or IMPORTS, each edge as it stands, a citation naming the record the proposal [[UL-136][supersedes]], then "to" and the record of the file and the [[UL-63][sections]] it moves to. citation, section and name are as [[IO-126]] gives them. None has a default.
   edge + ('CITES', 'IO-107')
 ===== IO-152
-@@ -5 +5 @@
+@@ -1 +1 @@
+-The service answers a [[UL-73][proposal]] with its [[UL-71][version]], its [[UL-127][identifier]] and [[UL-138][title]], and the [[UL-126][identifier]] it drew for each [[UL-76][handle]].
++The service answers a [[UL-73][proposal]], and a revision of one, with its [[UL-71][version]], its [[UL-127][identifier]] and [[UL-138][title]], the [[UL-126][identifier]] it drew for each [[UL-76][handle]], and each [[UL-99][record]] the revision [[UL-139][abandoned]].
+@@ -3 +3 @@
+-Format: JSON (RFC 8259), for the body of the service's answer to [[IO-150]], one object of content type application/json. The HTTP status tells which object it is:
++Format: JSON (RFC 8259), for the body of the service's answer to [[IO-150]] and to a revision, one object of content type application/json. The HTTP status tells which object it is:
+@@ -5 +5,2 @@
 -    200  {"version": version, "proposal": identifier, "title": string, "ids": {handle: identifier, ...}}
-+    200  {"version": version, "proposal": proposal-identifier, "title": string, "ids": {handle: identifier, ...}}
-@@ -9,0 +10,2 @@
-+
++    200  {"version": version, "proposal": proposal-identifier, "title": string, "ids": {handle: identifier, ...},
++          "abandoned": [{"id": identifier, "title": string}, ...]}
+@@ -10,0 +12,2 @@
 +proposal-identifier and identifier are as [[IO-130]] gives them.
++
+@@ -13,3 +16,4 @@
+-- [[UL-73][proposal]]: the [[UL-127][identifier]] the service drew for the proposal, TRF, "-" and a number, as [[ADR-186 §Decision]] gives, e.g. "TRF-7".
+-- [[UL-138][title]]: the proposal's title, as it was sent.
+-- ids: each [[UL-76][handle]] of the proposal, with the identifier the service drew for its [[UL-99][record]].
++- [[UL-73][proposal]]: the [[UL-127][identifier]] the service drew for the proposal, or of the proposal revised, TRF, "-" and a number, as [[ADR-186 §Decision]] gives, e.g. "TRF-7".
++- [[UL-138][title]]: the proposal's title, as it was sent, or as the revision leaves it.
++- ids: each [[UL-76][handle]] of the proposal, or of the records the revision adds, with the identifier the service drew for its [[UL-99][record]].
++- abandoned: each record the revision removed from the proposal, which the service marked [[UL-139][abandoned]]: id, its identifier; title, its title. Empty for a proposal.
+@@ -20 +24 @@
+-Only a 200 without dry_run makes a proposal; every other answer writes nothing.
++Only a 200 without dry_run makes a proposal or revises one; every other answer writes nothing.
+@@ -24 +28 @@
+-    {"version": "2026-12-03T14:24:27.171941374Z", "proposal": "EXP-7", "title": "Define a loan", "ids": {"?loan": "EX-36"}}
++    {"version": "2026-12-03T14:24:27.171941374Z", "proposal": "EXP-7", "title": "Define a loan", "ids": {"?loan": "EX-36"}, "abandoned": []}
+@@ -26,0 +31,12 @@
++
++Example, revised:
++
++    {"version": "2026-12-06T09:58:01.204117350Z", "proposal": "EXP-7", "title": "Define a loan", "ids": {"?due-date": "EX-37"}, "abandoned": []}
++
++The service revised EXP-7, Define a loan, under that version, and drew EX-37 for the record the revision adds, drafted as ?due-date.
++
++Example, revised, where the revision removes a record:
++
++    {"version": "2026-12-06T09:58:01.204117350Z", "proposal": "EXP-7", "title": "Define a loan", "ids": {}, "abandoned": [{"id": "EX-36", "title": "Loan"}]}
++
++The service revised EXP-7 under that version, and marked EX-36, Loan, which the revision removed, abandoned.
   edge + ('CITES', 'IO-130')
+  edge + ('USES', 'UL-139')
 ===== IO-153
 @@ -3 +3 @@
 -Format: ABNF (RFC 5234), for a revision file. [[UL-99][record]] and h1 are as [[IO-126]] gives them, [[UL-126][identifier]] as [[IO-130]] gives it, [[UL-75][retirement]] as [[IO-151]] gives it, move as [[IO-151]] gives it.
@@ -449,18 +464,37 @@ dropped (-).
 -Given Ola drafts the business rule "A renewal is refused on any of three conditions"
 +Given Ola drafts the business rule ?renewal-refused
 ===== BR-159
+@@ -1 +1 @@
+-Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[IO-130]], [[IO-107]], [[IO-122]], [[IO-115]], [[IO-118]], [[IO-143]], [[IO-156]], [[IO-153]], [[IO-151]], [[IO-146]], [[IO-148]] and [[IO-126]] give it, case and order read as [[BR-166]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line by the file's path, a colon and the line's number, counted from 1. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[IO-150]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-62]], [[DD-60]], [[DD-56]], [[DD-61]], [[DD-55]], [[DD-57]] and [[DD-58]]; where one is not, the service refuses the whole object and writes nothing, answering as [[IO-152]] gives.
++Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[IO-130]], [[IO-107]], [[IO-122]], [[IO-115]], [[IO-118]], [[IO-143]], [[IO-156]], [[IO-153]], [[IO-151]], [[IO-146]], [[IO-148]] and [[IO-126]] give it, case and order read as [[BR-166]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line, as [[?ui-file-refused]] gives. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[IO-150]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-62]], [[DD-60]], [[DD-56]], [[DD-61]], [[DD-55]], [[DD-57]] and [[DD-58]]; where one is not, the service refuses the whole object and writes nothing, answering as [[IO-152]] gives.
 @@ -27 +27 @@
 -Given line 12 of Ola's proposal file proposals/retirement.org, in the block of the data description drafted as ?retirement, defines its second invariant as v3
 +Given line 12 of Ola's proposal file proposals/renewal.org, in the block of the data description drafted as ?renewal, defines its second invariant as v3
 @@ -29 +29 @@
 -Then recs-db refuses the whole file and sends nothing, pointing at proposals/retirement.org:12
 +Then recs-db refuses the whole file and sends nothing, pointing at proposals/renewal.org:12
+  edge + ('CITES', '?ui-file-refused')
+===== BR-162
+@@ -1 +1 @@
+-Rule: recs-db refuses the whole file, and sends nothing, where the file holds what recs-db writes into a file the service has made or revised a [[UL-73][proposal]] from, as [[BR-180]] gives: a proposal file that holds a proposal keyword, as [[IO-151]] gives it, or a revision file, as [[IO-153]] gives it, with a [[UL-99][record]] headed by a [[UL-76][handle]] that carries an IDENTIFIER, as [[IO-126]] gives it; pointing at that line, as [[BR-159]] gives.
++Rule: recs-db refuses the whole file, and sends nothing, where the file holds what recs-db writes into a file the service has made or revised a [[UL-73][proposal]] from, as [[BR-180]] gives: a proposal file that holds a proposal keyword, as [[IO-151]] gives it, or a proposal file or a revision file, as [[IO-151]] and [[IO-153]] give them, with a [[UL-99][record]] headed by a [[UL-76][handle]] that carries an IDENTIFIER, as [[IO-126]] gives it; pointing at that line, as [[BR-159]] gives.
+@@ -17,0 +18,7 @@
++
++4. The one where Ola sends a proposal file a second time without its proposal keyword
++Given the service made EXP-9 from Ola's proposal file proposals/renew.org, drawing EX-13 for the use case drafted as ?renew
++  And Ola removed the line "#+PROPOSAL: EXP-9" from the file
++  And line 7, in the edges of ?renew, reads ":IDENTIFIER: EX-13", which recs-db wrote when the service made EXP-9
++When Ola sends the file again
++Then recs-db refuses the whole file and sends nothing, pointing at proposals/renew.org:7, and EXP-9 is as it was; a change to EXP-9 goes in a revision file
 ===== BR-172
 @@ -1 +1 @@
 -Rule: A [[UL-99][record's]] text does not restate what another record says, and [[UL-129][cites]] that record where it rests on it, since the [[UL-110][agent]] performs best with only what the work needs in its context, as [[ADR-183 §Context]] gives, and a change to the system is made in one record and what it affects found by following [[UL-105][edges]], as [[ADR-155 §Decision]] gives.
 +Rule: A [[UL-99][record's]] text does not restate what another record says, and [[UL-129][cites]] that record where it rests on it, since the [[UL-110][agent]] performs best with only what the work needs in its context, as [[ADR-183 §Context]] gives, and a change to the [[UL-118][system]] is made in one record and what it affects found by following [[UL-105][edges]], as [[ADR-155 §Decision]] gives.
   edge + ('USES', 'UL-118')
 ===== BR-174
+@@ -1 +1 @@
+-Rule: A sentence is [[UL-68][invalidated]] by a [[UL-103][record change]] only where a sentence of the change applies where it applies and says otherwise of it, and a [[UL-99][record]] bears on a [[UL-73][proposal]] only where a sentence of it applies where a sentence of the proposal applies. A sentence applies where its record says it applies, in its first sentence or its [[UL-102][title]]; where the record says neither, it applies where each record with an [[UL-105][edge]] to it applies, up to each use case step or extension that reaches it. Neither a [[UL-15][term]] two sentences use, nor a step or a record that reaches both, puts one where the other applies, since one step can reach a record for a reply and another for a file.
++Rule: A sentence is [[UL-68][invalidated]] by a [[UL-103][record change]] only where a sentence of the change applies where it applies and says otherwise of it, and a [[UL-99][record]] bears on a [[UL-73][proposal]] only where a sentence of it applies where a sentence of the proposal applies. A sentence applies where its record says it applies, in its first sentence or its [[UL-102][title]]; where the record says neither, it applies where each record with an [[UL-105][edge]] to it applies, up to each use case step or extension that reaches it. Neither a [[UL-15][term]] two sentences use, nor a step or a record that reaches both, puts one where the other applies, since one step can reach a record for a reply and another for a file. A sentence that [[UL-129][cites]] a record to vary it in a narrower place does not say otherwise of it.
 @@ -28,0 +29,6 @@
 +
 +5. The one where a record varies another in a narrower place
@@ -483,12 +517,27 @@ dropped (-).
 +- 1a1: [[BR-151]]; [[BR-174]]
   edge + ('CITES', 'BR-174 from 1a1')
 ===== UC-164
-@@ -30,2 +30 @@
+@@ -27,5 +27,3 @@
+-2b. The [[UL-73][proposal]] is [[UL-140][abandoned]]: the use case fails.
+-2c. The [[UL-73][proposal]] is deferred:
+-    2c1. The [[UL-119][record keeper]] [[UC-185][agrees to the proposal]] in a sitting of its own.
 -    2c1a. The [[UL-73][proposal]] is [[UL-140][abandoned]]: the use case fails.
 -    2c1b. The [[UL-73][proposal]] is deferred again: back to 2c1.
-+        2c1a. The [[UL-73][proposal]] is deferred again: back to 2c1.
++2b. The [[UL-73][proposal]] is deferred:
++    2b1. The [[UL-119][record keeper]] [[UC-185][agrees to the proposal]] in a sitting of its own.
++        2b1a. The [[UL-73][proposal]] is deferred again: back to 2b1.
+  edge - ('CALLS', 'UC-185 from 2c1')
+  edge - ('USES', 'UL-119 from 2c1')
+  edge - ('USES', 'UL-140 from 2b')
   edge - ('USES', 'UL-140 from 2c1a')
+  edge - ('USES', 'UL-73 from 2c')
+  edge - ('USES', 'UL-73 from 2c1')
+  edge - ('USES', 'UL-73 from 2c1a')
   edge - ('USES', 'UL-73 from 2c1b')
+  edge + ('CALLS', 'UC-185 from 2b1')
+  edge + ('USES', 'UL-119 from 2b1')
+  edge + ('USES', 'UL-73 from 2b1')
+  edge + ('USES', 'UL-73 from 2b1a')
 ===== UC-169
 @@ -24 +24 @@
 -1b. The [[UL-110][agent]] came to the situation while answering a question of the [[UL-119][record keeper's]] that is about no situation, and the work does not stop on it:
@@ -501,6 +550,9 @@ dropped (-).
 @@ -17 +17 @@
 -The proposal holds the revised records, with a successor proposed for each record they change, and each edge they move.
 +The proposal holds the revised records, with a successor proposed for each record they change, each retirement with its reason, and each edge they move.
+@@ -33 +33 @@
+-    4a1a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]: back to 1.
++        4a1a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]: back to 1.
   edge - ('CITES', 'BR-168')
   edge + ('USES', 'UL-75')
 ===== UC-179
@@ -509,35 +561,51 @@ dropped (-).
 +- 3: [[BR-177]]; [[BR-174]]
   edge + ('CITES', 'BR-174 from 3')
 ===== UC-184
+@@ -36 +36 @@
+-    3a2a. The [[UL-119][record keeper]] leaves that [[UL-99][record]] as it is: the use case fails.
++        3a2a. The [[UL-119][record keeper]] leaves that [[UL-99][record]] as it is: the use case fails.
 @@ -44 +44 @@
 -- 3: [[BR-151]]
 +- 3: [[BR-151]]; [[BR-174]]
   edge + ('CITES', 'BR-174 from 3')
 ===== UC-185
+@@ -43 +43 @@
+-    4a2a. The [[UL-119][record keeper]] agrees to [[UL-132][accept]] the [[UL-73][proposal]]; continue at 5.
++        4a2a. The [[UL-119][record keeper]] agrees to [[UL-132][accept]] the [[UL-73][proposal]]; continue at 5.
 @@ -55,0 +56 @@
 +- 2: [[BR-174]]
   edge + ('CITES', 'BR-174 from 2')
+===== UC-183
+@@ -16 +16 @@
+-    1a1. The [[UL-110][agent]] tells the [[UL-119][record keeper]] the line recs-db points at and what is wrong there; the use case fails.
++    1a1. The [[UL-110][agent]] gives the [[UL-119][record keeper]] recs-db's reply, as [[?ui-file-refused]] gives; the use case fails.
+  edge + ('CITES', '?ui-file-refused from 1a1')
 ===== UC-149
+@@ -17 +17 @@
+-The system's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; and its AGENTS.md names where its service is and its reification modalities.
++The system's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; and its AGENTS.md names where its service is, its reification modalities and the version the reification last followed.
+@@ -31 +31 @@
+-7. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is and its [[UL-120][reification modalities]], as [[ADR-171 §Decision]] gives, and shows the [[UL-119][record keeper]] each line it adds, changes or removes.
++7. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is, its [[UL-120][reification modalities]], and the [[UL-71][version]] of the [[UL-99][records]] before the first [[UL-103][record change]] of 6 as the one the [[UL-137][reification]] last followed, as [[ADR-171 §Decision]] gives, and shows the [[UL-119][record keeper]] each line it adds, changes or removes.
 @@ -39 +39 @@
 -    2a2a. The [[UL-119][record keeper]] does not confirm them: continue at 3.
 +        2a2a. The [[UL-119][record keeper]] does not confirm them: continue at 3.
 @@ -43 +43 @@
 -    4a2a. The [[UL-119][record keeper]] cannot change the vision: the use case fails.
 +        4a2a. The [[UL-119][record keeper]] cannot change the vision: the use case fails.
+  edge + ('USES', 'UL-103 from 7')
+  edge + ('USES', 'UL-137 from 7')
+  edge + ('USES', 'UL-71')
+  edge + ('USES', 'UL-71 from 7')
+  edge + ('USES', 'UL-99 from 7')
 ===== UI-86
 @@ -3,0 +4 @@
 +2. Where a finding names a move of an [[UL-105][edge]], it names the edge by its name, the section that holds it, by its citation, and what the edge names and where it would move, each by its citation. Say '- the move of the [name of the edge] edge of [citation of the section that holds it] from [citation of what it names] to [citation of where it would move]'.
-@@ -11 +12 @@
--    `BR-84: No citation joins a missing record or section` refuses this change:
-+    `BR-184: No citation joins a missing record or section` refuses this change:
-@@ -18 +19 @@
--    `BR-116: A proposed record's text cites only records it has an edge to` refuses this change:
-+    `BR-185: A proposed record's text cites only records it has an edge to` refuses this change:
 @@ -21,0 +23,7 @@
 +
 +Example, where a finding names a move:
 +
-+    `BR-186: A proposal moves each standing record's edge to what it supersedes` refuses this change:
++    `BR-147: A proposal moves each standing record's edge to what it supersedes` refuses this change:
 +    - the move of the CITES edge of `EX-5 §2: Return a book` from `EX-3 §4: Renew a loan` to `EX-13 §5: Renew a loan`
 +
 +    The change is left as it was proposed. Back to `EX-3 §4: Renew a loan`.
@@ -598,6 +666,9 @@ dropped (-).
   edge + ('USES', 'UL-130')
   edge + ('USES', 'UL-76')
 ===== IO-146
+@@ -10 +10 @@
+-VCHAR is as [[IO-107]] gives it.
++VCHAR is as [[IO-107]] gives it. An edge as recs-db shows it, with the [[UL-129][citation]] of the record it names as its description, is no part of this grammar; the text holds the edge as cited gives.
 @@ -49 +49 @@
 -    The library [[EX-76][lent]] the book to Ola on 1 October.
 +    The library [[EX-36][loaned]] the book to Ola on 1 October.
@@ -660,4 +731,33 @@ dropped (-).
 @@ -32 +32 @@
 -of its own. People name a change by the proposal it made, revised, agreed to
 +of its own. People name a change by the proposal the change made, revised, agreed to
+===== ADR-190
+@@ -2 +2 @@
+-The [[UL-119][record keeper]] and the system meet through the [[UL-110][agent]]. A word the agent
++The [[UL-119][record keeper]] and the [[UL-118][system]] meet through the [[UL-110][agent]]. A word the agent
+@@ -8 +8 @@
+-[[UL-99][records]], and in the names it gives in the system.
++[[UL-99][records]], and in the names it gives in the [[UL-118][system]].
+@@ -11 +11 @@
+-the [[UL-119][record keeper]] and the system, through the [[UL-110][agent]]. A word the agent
++the [[UL-119][record keeper]] and the [[UL-118][system]], through the [[UL-110][agent]]. A word the agent
+  edge + ('USES', 'UL-118 from Consequences')
+  edge + ('USES', 'UL-118 from Context')
+  edge + ('USES', 'UL-118 from Decision')
+===== SG-13
+@@ -1 +1 @@
+-In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], mark a rule the agent gives in its own words where no [[UL-99][record]] holds it, and a [[UL-102][title]] or a word not yet agreed, by the [[UL-116][candidate mark]], "(candidate)", after it.
++In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], mark a rule the agent gives in its own words where no [[UL-99][record]] holds it, and a [[UL-102][title]] of a record, a [[UL-138][title]] of a proposal or a word not yet agreed, by the [[UL-116][candidate mark]], "(candidate)", after it.
+  edge + ('USES', 'UL-138')
+===== SG-30
+@@ -1 +1 @@
+-In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], refer to a [[UL-63][section]] of a [[UL-99][record]] a [[UL-73][proposal]] [[UL-130][proposes]] by the record's [[UL-76][handle]], the section and the record's [[UL-102][title]], written as [[SG-28]] gives a [[UL-129][citation]], with the handle in place of the [[UL-126][identifier]].
++In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], refer to a [[UL-63][section]] of a [[UL-99][record]] a [[UL-73][proposal]] [[UL-130][proposes]] by the record's [[UL-76][handle]], the section and the record's [[UL-102][title]], written as [[SG-28]] gives a [[UL-129][citation]], with the handle in place of the [[UL-126][identifier]]; and refer to a record no file holds yet by its [[UL-102][title]], marked by the [[UL-116][candidate mark]], as [[SG-13]] gives.
+@@ -5,0 +6 @@
++    `A loan is renewed at most a set number of times` (candidate) would hold how often a loan renews.
+@@ -10,0 +12,2 @@
++    ?renew-limit would hold how often a loan renews, by a handle no file holds
++    A rule on how often a loan renews would hold it, by a description, without its title or the mark
+  edge + ('CITES', 'SG-13')
+  edge + ('USES', 'UL-116')
 ```
