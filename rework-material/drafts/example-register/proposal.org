@@ -1,11 +1,13 @@
 #+TITLE: Every example names only the made-up records of the lending library that the knowledge base gives, each by its one identifier and title, and an example's proposal by EXP and a number; the standing records whose examples do not take successors that change only their examples
 #+SOURCE_RECORD: ?made-up-record
+#+PROPOSAL: TRF-185
 
 * ?made-up-record Name only the knowledge base's made-up records in an example
 :PROPERTIES:
 :KIND: ADR
 :CITES: ADR-171 §Consequences from Context
 :USES: UL-99 from Context; UL-121 from Context; UL-73 from Context; UL-99 from Decision; UL-122 from Decision; UL-126 from Decision; UL-102 from Decision; UL-73 from Decision; UL-127 from Decision; UL-73 from Consequences; UL-121 from Consequences
+:IDENTIFIER: ADR-189
 :END:
 ** Context
 Every example in the skills is invented, as [[ADR-171 §Consequences]] gives, and an example or a sample in a [[UL-99][record's]] text names invented records too. An example that names a record of the [[UL-121][records store]], or a [[UL-73][proposal]] the records store drew, reads as that record or proposal; and where two examples give one identifier to two made-up records, a reader cannot tell which one each means.
@@ -19,6 +21,7 @@ One identifier names one made-up record in every example, and no example reads a
 :KIND: BR
 :SUPERSEDES: BR-61
 :USES: UL-99; UL-130; UL-133
+:IDENTIFIER: BR-151
 :END:
 Rule: A decision rests on [[UL-133][standing records]] alone.
 
@@ -38,6 +41,7 @@ Then the decision does not rest on `EX-78: Serve the catalogue over gRPC`
 :SUPERSEDES: BR-73
 :CITES: ?ui-64 from 2; ?ui-64 from 4
 :USES: UL-98; UL-99; UL-130; UL-131; UL-135; UL-136
+:IDENTIFIER: BR-152
 :END:
 Rule: A [[UL-99][record's]] status moves from [[UL-130][Proposed]] to [[UL-131][Accepted]] or [[UL-98][Abandoned]], and from Accepted to [[UL-136][Superseded]] or [[UL-135][Retired]].
 
@@ -66,6 +70,7 @@ Then the system refuses the move, as [[?ui-64]] gives
 :KIND: BR
 :SUPERSEDES: BR-102
 :USES: UL-15; UL-68; UL-73; UL-99; UL-102; UL-103; UL-105; UL-110
+:IDENTIFIER: BR-153
 :END:
 Rule: A sentence is [[UL-68][invalidated]] by a [[UL-103][record change]] only where a sentence of the change applies where it applies and says otherwise of it, and a [[UL-99][record]] bears on a [[UL-73][proposal]] only where a sentence of it applies where a sentence of the proposal applies. A sentence applies where its record says it applies, in its first sentence or its [[UL-102][title]]; where the record says neither, it applies where each record with an [[UL-105][edge]] to it applies, up to each use case step or extension that reaches it. Neither a [[UL-15][term]] two sentences use, nor a step or a record that reaches both, puts one where the other applies, since one step can reach a record for a reply and another for a file.
 
@@ -102,6 +107,7 @@ Then it does not keep `EX-39: Date`, as `EX-39: Date` applies where `EX-45: The 
 :SUPERSEDES: BR-103
 :CITES: ADR-155 §Decision; IO-118
 :USES: UL-50; UL-99; UL-110
+:IDENTIFIER: BR-154
 :END:
 Rule: Behaviour that two or more use cases share, whether steps or an extension with the steps that handle it, is a use case of its own whose level is Subfunction, which each of them calls from the step or extension that held it, since a change to that behaviour is then made in one [[UL-99][record]], as [[ADR-155 §Decision]] gives. Behaviour they share as one step, with no extension of its own, stays a step of each. What they share only in what a reply or a screen shows is a UI record that each of their steps cites, and no subfunction.
 
@@ -134,6 +140,7 @@ Then the agent drafts `EX-54: Validate that a loan is open`, whose level is Subf
 :KIND: BR
 :SUPERSEDES: BR-113
 :USES: UL-15; UL-50; UL-63; UL-68; UL-73; UL-99; UL-105; UL-107; UL-110; UL-129; UL-133; UL-135; UL-136
+:IDENTIFIER: BR-155
 :END:
 Rule: An [[UL-105][edge]] of a [[UL-133][standing record]] to a [[UL-99][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] with one [[UL-50][successor]] moves to that successor, naming the successor's [[UL-63][sections]] that carry what the record rests on, read against that successor. A successor drafted for a record whose edge names a record the proposal [[UL-135][retires]], or supersedes with two or more successors, with a successor of a [[UL-107][category]] the record's category does not point to, or with a successor none of whose sections carries what the record rests on, has that edge instead to each successor that carries it, naming the sections that carry it; where no successor carries it, the successor drafted has no such edge.
 
@@ -173,6 +180,7 @@ Then the edge of step 1 of `EX-5: Return a book` moves to `EX-49: Lending`, the 
 :SUPERSEDES: BR-122
 :CITES: ?br-130; ?io-139; ?io-140
 :USES: UL-73; UL-76; UL-99; UL-126; UL-135; UL-136
+:IDENTIFIER: BR-156
 :END:
 Rule: Where the service refuses a [[UL-73][proposal]] with a finding that names a [[UL-76][handle]] of it, or the [[UL-126][identifier]] of a [[UL-99][record]] it [[UL-135][retires]], as [[?io-140]] gives, recs-db points at the line of that record's heading in the proposal file, as [[?io-139]] gives the file, the line given as [[?br-130]] gives it.
 
@@ -194,6 +202,7 @@ Then recs-db points at proposals/broker.org:7
 :SUPERSEDES: BR-123
 :CITES: ?io-142
 :USES: UL-73
+:IDENTIFIER: BR-157
 :END:
 Rule: recs-db writes a review file whole, as [[?io-142]] gives it, at the path it is asked to write it to.
 
@@ -207,6 +216,7 @@ Then recs-db writes proposals/review-7.org whole: EXP-7's name and status, the t
 :KIND: BR
 :SUPERSEDES: BR-124
 :USES: UL-50; UL-110; UL-119
+:IDENTIFIER: BR-158
 :END:
 Rule: Once the [[UL-110][agent]] asks the [[UL-119][record keeper]] a question, it acts on nothing the question leaves to the record keeper before they answer, and goes on with work the question leaves nothing of to them.
 
@@ -235,6 +245,7 @@ Then the draft breaks the rule; step 3 waits for Ola's answer
 :SUPERSEDES: BR-130
 :CITES: ?br-144; DD-55; DD-56; DD-57; DD-58; DD-60; DD-61; DD-62; ?io-100; ?io-105; IO-107; IO-115; ?io-117; IO-118; IO-122; IO-126; IO-130; ?io-132; ?io-138; ?io-139; ?io-140; ?io-141
 :USES: UL-15; UL-73; UL-75; UL-76; UL-99; UL-102; UL-104; UL-121
+:IDENTIFIER: BR-159
 :END:
 Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[IO-130]], [[IO-107]], [[IO-122]], [[IO-115]], [[IO-118]], [[?io-100]], [[?io-105]], [[?io-141]], [[?io-139]], [[?io-117]], [[?io-132]] and [[IO-126]] give it, case and order read as [[?br-144]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line by the file's path, a colon and the line's number, counted from 1. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[?io-138]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-62]], [[DD-60]], [[DD-56]], [[DD-61]], [[DD-55]], [[DD-57]] and [[DD-58]]; where one is not, the service refuses the whole object and writes nothing, answering as [[?io-140]] gives.
 
@@ -289,6 +300,7 @@ Then the service refuses the whole object and writes nothing, naming the invaria
 :SUPERSEDES: BR-134
 :CITES: ?ui-62 from 2; ?ui-62 from 3; ?ui-64 from 4; ?ui-62 from 5
 :USES: UL-50; UL-73; UL-75; UL-99; UL-130; UL-131; UL-132; UL-133; UL-135; UL-136
+:IDENTIFIER: BR-160
 :END:
 Rule: Only a [[UL-133][standing record]] is [[UL-136][superseded]].
 
@@ -326,6 +338,7 @@ Then the system refuses to accept it, naming Mara's retirement and its reason, a
 :SUPERSEDES: BR-135
 :CITES: ?ui-62 from 2; ?ui-62 from 3; ?ui-64 from 4
 :USES: UL-50; UL-73; UL-75; UL-99; UL-130; UL-131; UL-132; UL-133; UL-135
+:IDENTIFIER: BR-161
 :END:
 Rule: Only a [[UL-133][standing record]] is [[UL-135][retired]].
 
@@ -358,6 +371,7 @@ Then the system refuses the proposal, as [[?ui-64]] gives
 :SUPERSEDES: BR-139
 :CITES: ?br-130; ?br-142; IO-126; ?io-139; ?io-141
 :USES: UL-15; UL-73; UL-76; UL-99
+:IDENTIFIER: BR-162
 :END:
 Rule: recs-db refuses the whole file, and sends nothing, where the file holds what recs-db writes into a file the service has made or revised a [[UL-73][proposal]] from, as [[?br-142]] gives: a proposal file that holds a proposal keyword, as [[?io-139]] gives it, or a revision file, as [[?io-141]] gives it, with a [[UL-99][record]] headed by a [[UL-76][handle]] that carries an IDENTIFIER, as [[IO-126]] gives it; pointing at that line, as [[?br-130]] gives.
 
@@ -383,6 +397,7 @@ Then recs-db sends the revision
 :SUPERSEDES: BR-140
 :CITES: ?ui-64 from 2; ?ui-64 from 3; ?ui-64 from 7
 :USES: UL-15; UL-50; UL-73; UL-99; UL-105; UL-129; UL-130; UL-132; UL-133; UL-135; UL-136
+:IDENTIFIER: BR-163
 :END:
 Rule: Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-136][supersedes]], a record of a [[UL-73][proposal]] has edges only to [[UL-133][standing records]] and records of its own proposal.
 
@@ -430,6 +445,7 @@ Then the system refuses the proposal, naming Ola's proposal, as [[?ui-64]] gives
 :SUPERSEDES: BR-142
 :CITES: ?ui-80 from 5; IO-126; ?io-139; ?io-140; ?io-141
 :USES: UL-15; UL-73; UL-76; UL-79; UL-99; UL-105; UL-126; UL-127
+:IDENTIFIER: BR-164
 :END:
 Rule: Where the service makes a [[UL-73][proposal]] from a proposal file, recs-db writes into the file the proposal keyword, with the proposal's [[UL-127][identifier]], under the [[UL-79][source record]], and into the [[UL-105][edges]] of each [[UL-99][record]] an IDENTIFIER, the [[UL-126][identifier]] the service drew for its [[UL-76][handle]], as [[?io-140]] answers them and [[?io-139]] and [[IO-126]] give them; where the service revises a proposal from a revision file, recs-db writes an IDENTIFIER into the edges of each record the file adds, as [[?io-141]] gives. It changes nothing else in the file; on any other answer, a dry run or a refusal among them, it changes nothing in the file.
 
@@ -465,6 +481,7 @@ Then EXP-7 is revised, proposals/loan-2.org is as it was, and recs-db says so, a
 :SUPERSEDES: BR-143
 :CITES: ?ui-64 from 2; DD-62 §v1
 :USES: UL-73; UL-130; UL-133; UL-135; UL-138
+:IDENTIFIER: BR-165
 :END:
 Rule: Every [[UL-73][proposal]] has a [[UL-138][title]], as [[DD-62 §v1]] gives.
 
@@ -484,6 +501,7 @@ Then the system refuses the proposal, as [[?ui-64]] gives
 :SUPERSEDES: BR-144
 :CITES: IO-107; IO-118; IO-126; IO-130; ?io-138; ?io-139; ?io-141
 :USES: UL-15; UL-63; UL-73; UL-75; UL-76; UL-99; UL-105; UL-126; UL-138
+:IDENTIFIER: BR-166
 :END:
 Rule: recs-db reads a keyword's name, an [[UL-105][edge's]] name and a block's name in any case, as org reads them, and a [[UL-99][record's]] edges in any order, and a use case's [[UL-63][sections]] in any order, each once; the service reads the members of an object in any order, as JSON reads them; every other word of a form, the words Retire, Move and Remove, each [[UL-76][handle]] and each [[UL-126][identifier]] among them, is read as written, as [[IO-130]], [[IO-107]], [[IO-118]], [[?io-141]], [[?io-139]], [[?io-138]] and [[IO-126]] give them.
 
@@ -528,6 +546,7 @@ Then the service reads both, and makes the proposal
 :SUPERSEDES: BR-145
 :CITES: ADR-176 §Context, §Decision; ADR-186 §Decision, §Consequences
 :USES: UL-73; UL-95; UL-98; UL-99; UL-126; UL-129; UL-130; UL-131
+:IDENTIFIER: BR-167
 :END:
 Rule: An [[UL-98][abandoned]] [[UL-99][record]] keeps its text as written, and its [[UL-126][identifier]] is never drawn again, as [[ADR-186 §Decision, §Consequences]] gives, since a [[UL-129][citation]] or a plan that names it then keeps meaning one thing, as [[ADR-176 §Context, §Decision]] gives for an [[UL-131][accepted]] record.
 
@@ -559,6 +578,7 @@ Then the draw breaks the rule, as a citation of EX-80 would then name two record
 :SUPERSEDES: BR-146
 :CITES: ?br-145 from 1
 :USES: UL-15; UL-73; UL-75; UL-98; UL-99; UL-126; UL-130; UL-133; UL-135
+:IDENTIFIER: BR-168
 :END:
 Rule: A revision that removes a [[UL-99][record]] from its [[UL-73][proposal]] [[UL-98][abandons]] that record.
 
@@ -583,6 +603,7 @@ Then `EX-29: Serve the catalogue over HTTP` still [[UL-133][stands]]
 :SUPERSEDES: BR-148
 :CITES: ?io-137
 :USES: UL-15; UL-99; UL-105; UL-129
+:IDENTIFIER: BR-169
 :END:
 Rule: A word [[UL-129][cites]] a [[UL-15][term]] only where you could replace the word with the term's definition, or, for a verb, with the term's verb sense, and the sentence still reads; any other word is a plain word, with no [[UL-105][edge]], since the reader reads the definition in place of the word, as [[?io-137][IO-137: The text of a ubiquitous language record]] gives it.
 
@@ -618,6 +639,7 @@ Then the verb books is a plain word: it means no title the library holds copies 
 :SUPERSEDES: BR-150
 :CITES: ADR-155 §Consequences
 :USES: UL-99
+:IDENTIFIER: BR-170
 :END:
 Rule: In a use case's text, a step that calls a use case, whatever its level, goes on as it is written only where the called use case succeeds; where the called use case fails, the use case that calls it fails with it, unless an extension of that step says what the use case does instead. The condition of such an extension names the failure, and its steps say only what the calling use case does: no use case repeats the steps with which a use case it calls handles its own extensions, since a [[UL-99][record]] cites another record rather than restate it, as [[ADR-155 §Consequences]] gives.
 
@@ -651,6 +673,7 @@ Then `EX-72: Reserve a book` says so and fails, and `EX-73: Join a reading group
 :SUPERSEDES: IO-100
 :CITES: ?made-up-record; IO-107; ?io-117
 :USES: UL-63; UL-99; UL-102; UL-105; UL-107; UL-129
+:IDENTIFIER: IO-143
 :END:
 An I/O [[UL-99][record's]] text states its decision in its first sentence, then gives its form after "Format:" and its notation, each entry of its lists a [[UL-63][section]], and its examples last.
 
@@ -744,6 +767,7 @@ The first line is read as the decision, so the text is out of the form at its th
 :SUPERSEDES: IO-104
 :CITES: ?made-up-record; IO-107; ?io-117; IO-126
 :USES: UL-63; UL-99; UL-102; UL-105; UL-129
+:IDENTIFIER: IO-144
 :END:
 A style guide [[UL-99][record's]] text says in its first sentence where its rule applies and states the rule, then gives, under "Recommended:", samples that follow the rule and, under "Not recommended:", samples that do not, each ending in what makes it wrong.
 
@@ -841,6 +865,7 @@ Not in this form: the title states the rule, where it names what the rule govern
 :SUPERSEDES: IO-105
 :CITES: ?made-up-record; IO-107; ?io-117
 :USES: UL-63; UL-99; UL-102; UL-105; UL-129
+:IDENTIFIER: IO-145
 :END:
 A UI [[UL-99][record's]] text names in its first sentence who gives the reply and when, gives the words the reply says after "Say", each condition in which the reply differs a numbered [[UL-63][section]], and its examples last.
 
@@ -956,6 +981,7 @@ Not in this form: the first sentence does not say who gives the reply or when; t
 :SUPERSEDES: IO-117
 :CITES: ADR-152 §Decision; IO-107; IO-130
 :USES: UL-15; UL-50; UL-63; UL-68; UL-73; UL-76; UL-99; UL-102; UL-105; UL-126; UL-128; UL-129; UL-136
+:IDENTIFIER: IO-146
 :END:
 An [[UL-105][edge]] is written in a [[UL-99][record's]] text as the [[UL-76][handle]] or [[UL-126][identifier]] of the record it names and the [[UL-63][sections]] it means, and a [[UL-15][term's]] or a called use case's with the words its sentence says, in double brackets.
 
@@ -1048,6 +1074,7 @@ The edge holds the title of the record it names, which the writer writes in no e
 :SUPERSEDES: IO-125
 :CITES: ADR-103 §Decision
 :USES: UL-73; UL-99
+:IDENTIFIER: IO-147
 :END:
 Each recs-db command ends with the exit status of its outcome, one of four, and writes its answer to standard output, a refusal and a [[UL-99][record]] not held included; only a call made wrongly and a service it cannot reach, or that fails, are written to standard error.
 
@@ -1096,6 +1123,7 @@ Nothing answers at that address; that the service cannot be reached is on standa
 :SUPERSEDES: IO-132
 :CITES: IO-107; ?io-117; IO-130
 :USES: UL-15; UL-63; UL-76; UL-99; UL-102; UL-104; UL-105; UL-126; UL-129
+:IDENTIFIER: IO-148
 :END:
 A data description's text is a line citing its [[UL-105][edges]], where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its [[UL-104][invariants]] numbered.
 
@@ -1246,6 +1274,7 @@ The writer numbers the invariants from 1, in order, so the second is v2; the tex
 :SUPERSEDES: IO-137
 :CITES: IO-107; ?io-117; IO-126
 :USES: UL-15; UL-63; UL-99; UL-105; UL-129
+:IDENTIFIER: IO-149
 :END:
 A ubiquitous language [[UL-99][record's]] text is the definition of its [[UL-15][term]], one sentence that says what the thing the term names is and reads in place of the term, and it may carry a second sentence and, where a verb carries the term's meaning, a second sense for that verb, labelled, in a paragraph of its own, which reads in place of the verb.
 
@@ -1308,6 +1337,7 @@ The text of a record titled Overdue, not in this form: its definition is a list 
 :SUPERSEDES: IO-138
 :CITES: ADR-103 §Decision; ADR-185 §Decision, §Consequences; DD-56; DD-58; DD-60; DD-61; DD-62; IO-126; IO-130; ?io-139
 :USES: UL-15; UL-50; UL-63; UL-73; UL-75; UL-76; UL-79; UL-99; UL-102; UL-105; UL-107; UL-126; UL-129; UL-130; UL-133; UL-135; UL-136; UL-138
+:IDENTIFIER: IO-150
 :END:
 A [[UL-73][proposal]] is sent to the service as one JSON object of its [[UL-138][title]], its [[UL-79][source record]], its [[UL-99][records]], its [[UL-75][retirements]] and the [[UL-105][edges]] it moves.
 
@@ -1401,6 +1431,7 @@ The proposal retires EX-4 and names EX-5 as its source record, which breaks v8 o
 :SUPERSEDES: IO-139
 :CITES: ADR-186 §Decision, §Consequences; IO-126; IO-130
 :USES: UL-15; UL-50; UL-63; UL-73; UL-75; UL-76; UL-79; UL-99; UL-102; UL-105; UL-121; UL-126; UL-127; UL-129; UL-130; UL-131; UL-133; UL-135; UL-136; UL-138
+:IDENTIFIER: IO-151
 :END:
 A proposal file holds the [[UL-73][proposal's]] [[UL-138][title]], its [[UL-79][source record]], each [[UL-99][record]] it [[UL-130][proposes]] under a [[UL-76][handle]], each [[UL-75][retirement]] with its reason, and each [[UL-105][edge]] it moves.
 
@@ -1508,6 +1539,7 @@ No record of the file is headed ?renewal, and the file retires no record; recs-d
 :SUPERSEDES: IO-140
 :CITES: ADR-151 §Decision; ADR-169 §Decision; ADR-186 §Decision; ?io-138; ?io-139
 :USES: UL-71; UL-73; UL-76; UL-99; UL-103; UL-126; UL-127; UL-129; UL-135; UL-136; UL-138
+:IDENTIFIER: IO-152
 :END:
 The service answers a [[UL-73][proposal]] with its [[UL-71][version]], its [[UL-127][identifier]] and [[UL-138][title]], and the [[UL-126][identifier]] it drew for each [[UL-76][handle]].
 
@@ -1562,6 +1594,7 @@ The use case drafted as ?renew would [[UL-129][cite]], at its step 3, EX-3, whic
 :SUPERSEDES: IO-141
 :CITES: ADR-185 §Context, §Consequences; IO-126; IO-130; ?io-139
 :USES: UL-63; UL-73; UL-75; UL-76; UL-99; UL-105; UL-126; UL-127; UL-129; UL-130; UL-135; UL-138
+:IDENTIFIER: IO-153
 :END:
 A revision file names its [[UL-73][proposal]] and holds only the [[UL-99][records]], [[UL-75][retirements]] and moves of [[UL-105][edges]] it replaces, adds or removes.
 
@@ -1651,6 +1684,7 @@ The writer writes a removal with no text under it, so the file is out of the for
 :SUPERSEDES: IO-142
 :CITES: ?io-117; IO-126; IO-130
 :USES: UL-63; UL-73; UL-75; UL-95; UL-99; UL-105; UL-119; UL-121; UL-126; UL-127; UL-128; UL-129; UL-130; UL-132; UL-133; UL-135; UL-138
+:IDENTIFIER: IO-154
 :END:
 A review file holds the [[UL-73][proposal's]] name and status, each [[UL-99][record's]] text, each [[UL-75][retirement's]] reason and each [[UL-105][edge]] it moves.
 
@@ -1727,6 +1761,7 @@ The [[UL-119][record keeper]] [[UL-95][abandoned]] EXP-10, and EX-74 with it; th
 :KIND: SG
 :SUPERSEDES: SG-15
 :USES: UL-15; UL-63; UL-99; UL-102; UL-110; UL-119; UL-126; UL-128; UL-129
+:IDENTIFIER: SG-28
 :END:
 Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-99][record]] to the [[UL-119][record keeper]], to put its message in context and make it provable, write the citation as the [[UL-99][record's]] [[UL-128][record name]], as the record carries it, with every [[UL-63][section]] of it that a sentence means written after the [[UL-126][identifier]], together, each written out, in the record's order. Set each citation, and each [[UL-102][title]] a record is referred to by, in backticks, and write each citation on one line, with no line break inside it. Give a [[UL-15][term]] with its bounded context after its citation, in parentheses.
 
@@ -1746,6 +1781,7 @@ Not recommended:
 :KIND: SG
 :SUPERSEDES: SG-16
 :USES: UL-75; UL-91; UL-99; UL-110; UL-119
+:IDENTIFIER: SG-29
 :END:
 In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], give a [[UL-91][quote]], a [[UL-99][record's]] own words or a [[UL-75][retirement's]] reason, exactly as the record or the retirement holds them, set in a code block, under the line that refers to what it quotes.
 
@@ -1773,6 +1809,7 @@ Not recommended:
 :SUPERSEDES: SG-17
 :CITES: ?sg-15
 :USES: UL-63; UL-73; UL-76; UL-99; UL-102; UL-110; UL-119; UL-126; UL-129; UL-130
+:IDENTIFIER: SG-30
 :END:
 In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], refer to a [[UL-63][section]] of a [[UL-99][record]] a [[UL-73][proposal]] [[UL-130][proposes]] by the record's [[UL-76][handle]], the section and the record's [[UL-102][title]], written as [[?sg-15]] gives a [[UL-129][citation]], with the handle in place of the [[UL-126][identifier]].
 
@@ -1791,6 +1828,7 @@ Not recommended:
 :SUPERSEDES: SG-20
 :CITES: ?sg-15
 :USES: UL-15; UL-128; UL-129
+:IDENTIFIER: SG-31
 :END:
 In a reply recs-db gives, write each [[UL-128][record name]] in plain text, in the shape [[?sg-15]] gives a [[UL-129][citation]], with no backticks around it and no bounded context after a [[UL-15][term's]].
 
@@ -1811,6 +1849,7 @@ Not recommended:
 :SUPERSEDES: SG-22
 :CITES: ?sg-15; ?sg-16; ?sg-17
 :USES: UL-63; UL-73; UL-91; UL-99; UL-102; UL-108; UL-110; UL-119; UL-126; UL-129; UL-130
+:IDENTIFIER: SG-32
 :END:
 In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], cite a [[UL-99][record]] and each of its [[UL-63][sections]] the first time the reply refers to them, and never refer to them again by the [[UL-126][identifier]] alone:
 - the first time the reply refers to a record, other than in the words the record keeper used for it, give its [[UL-129][citation]], written as [[?sg-15]] gives;
@@ -1852,6 +1891,7 @@ Not recommended:
 :SUPERSEDES: SG-24
 :CITES: ?sg-15; ?sg-17; ?sg-22; ?sg-27
 :USES: UL-63; UL-73; UL-76; UL-99; UL-110; UL-119; UL-126; UL-129; UL-130; UL-134
+:IDENTIFIER: SG-33
 :END:
 Wherever the [[UL-110][agent]] [[UL-129][cites]] a [[UL-99][record]] to the [[UL-119][record keeper]], give each citation so that it takes the record keeper to the record and to every [[UL-63][section]] it carries: name a record the record keeper opens by the [[UL-126][identifier]] the citation gives, or a record a [[UL-73][proposal]] [[UL-130][proposes]] by its [[UL-76][handle]], as [[?sg-17][SG-17: A proposed record's section]] gives; name each section by the key the record carries it under, and no section the record does not carry; give what each section says under the line that first cites it, as [[?sg-22][SG-22: Reference to a record]] gives; and take the record keeper on from a [[UL-134][withdrawn]] record to what holds now, as [[?sg-27]] gives. Write each citation as [[?sg-15][SG-15: Citation]] gives.
 
@@ -1876,6 +1916,7 @@ Not recommended:
 :SUPERSEDES: SG-26
 :CITES: ?sg-15; ?sg-20; ?sg-22; ?sg-24
 :USES: UL-73; UL-79; UL-99; UL-110; UL-119; UL-127; UL-128; UL-129; UL-138
+:IDENTIFIER: SG-34
 :END:
 Wherever the [[UL-110][agent]] names a [[UL-73][proposal]] in a reply to the [[UL-119][record keeper]], and wherever recs-db names one in a reply it gives, name it by its [[UL-127][identifier]] and its [[UL-138][title]], together, so that the name takes the record keeper to the proposal, as recs-db opens a proposal by its identifier, and as [[?sg-24]] gives for a [[UL-99][record]]; never by its identifier alone, and, the first time the reply names it, not by its title alone or by the [[UL-128][record name]] of its [[UL-79][source record]]. After that, the reply may refer to the proposal again by its title or a description of it, as [[?sg-22]] gives for a record. In the agent's reply, write the two in the shape [[?sg-15]] gives a [[UL-129][citation]], in backticks, with the proposal's identifier in place of a record's; in a reply recs-db gives, write them in plain text, as [[?sg-20]] gives a record name.
 
@@ -1899,6 +1940,7 @@ Not recommended:
 :SUPERSEDES: SG-27
 :CITES: ?sg-15
 :USES: UL-50; UL-63; UL-99; UL-110; UL-119; UL-129; UL-133; UL-134; UL-135; UL-136
+:IDENTIFIER: SG-35
 :END:
 Where the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] to the [[UL-119][record keeper]], give its [[UL-129][citation]] with the identifier and the [[UL-63][sections]] it is cited with, written as [[?sg-15][SG-15: Citation]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried, or, where no section of it does, with no section, saying that none of it does; where a successor was itself withdrawn since, follow its successors on, each in turn, and give the citation of each record that stands now; where it was [[UL-135][retired]], say so and that nothing replaces it.
 
@@ -1931,6 +1973,7 @@ Not recommended:
 :SUPERSEDES: UI-61
 :CITES: ?sg-15
 :USES: UL-73; UL-95; UL-99; UL-103; UL-110; UL-119; UL-129; UL-132
+:IDENTIFIER: UI-84
 :END:
 The end of the [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when a [[UL-103][record change]] of theirs is refused says what became of the [[UL-99][records]] or of the record change, then, where it gives it, the step the work goes back to, by its [[UL-129][citation]]. Say 'Back to [citation of the step].' A reply that ends so cites this record, with the key of each section it gives.
 
@@ -1967,6 +2010,7 @@ Example, where the record change accepts a proposal already accepted:
 :SUPERSEDES: UI-62
 :CITES: ?sg-15; ?ui-61
 :USES: UL-50; UL-71; UL-99; UL-103; UL-110; UL-119; UL-128; UL-129; UL-133; UL-135
+:IDENTIFIER: UI-85
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when a [[UL-99][record]] their [[UL-103][record change]] supersedes or retires no longer [[UL-133][stands]] names that record, by its [[UL-128][record name]], and the record change that took it out of standing, by its [[UL-71][version]], with the record name of each [[UL-50][successor]] that record change wrote in its place, or the word [[UL-135][retired]]. It makes plain that the cause is that other record change, and what became of the record keeper's own. Say '[record name] was superseded by [record name of each successor] in the change of [version].'
 
@@ -1994,6 +2038,7 @@ Example, where the record was retired:
 :SUPERSEDES: UI-64
 :CITES: ?sg-15; ?sg-17; ?ui-61
 :USES: UL-63; UL-76; UL-99; UL-102; UL-103; UL-110; UL-119; UL-128; UL-129; UL-130
+:IDENTIFIER: UI-86
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when a write rule refuses a [[UL-103][record change]] of theirs gives, for each rule that refused, the rule by the [[UL-128][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-99][record]] by its record name and each [[UL-63][section]] by its [[UL-129][citation]]. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
 
@@ -2023,6 +2068,7 @@ Example, where a finding names a record the refused record change proposes:
 :SUPERSEDES: UI-65
 :CITES: ?sg-15; ?sg-16
 :USES: UL-50; UL-68; UL-73; UL-91; UL-99; UL-105; UL-110; UL-119; UL-128; UL-129; UL-133; UL-135; UL-136
+:IDENTIFIER: UI-87
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when a [[UL-73][proposal]] it validates lacks a [[UL-50][successor]] or the move of an [[UL-105][edge]] names the [[UL-99][record]] that holds the [[UL-68][invalidated sentence]] the proposal holds no successor for, by the [[UL-129][citation]] of its record, and [[UL-91][quotes]] the sentence as [[?sg-16]] gives. Say 'This proposal invalidates a sentence of [citation of its record], and holds no successor for it:', then the sentence, then 'Revise the proposal to add its replacement.'
 
@@ -2055,6 +2101,7 @@ Example, where the proposal holds no move for an edge:
 :SUPERSEDES: UI-70
 :CITES: SG-13; ?sg-15; SG-18; ?sg-22; ?sg-24
 :USES: UL-15; UL-63; UL-99; UL-110; UL-115; UL-116; UL-119; UL-129
+:IDENTIFIER: UI-88
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it brings them a question:
 - opens with what in the vision the situation bears on, quoted. Say 'The vision: [the element of the vision].'
@@ -2145,6 +2192,7 @@ Example, where no use case holds the situation:
 :SUPERSEDES: UI-71
 :CITES: ?io-142; SG-13; ?sg-15; ?sg-16
 :USES: UL-50; UL-63; UL-68; UL-73; UL-75; UL-91; UL-99; UL-102; UL-103; UL-105; UL-110; UL-116; UL-119; UL-128; UL-129; UL-130; UL-135
+:IDENTIFIER: UI-89
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it shows them a [[UL-73][proposal]]:
 - opens by saying what the [[UL-103][record change]] [[UL-130][proposes]] and [[UL-135][retires]]. Say 'This change proposes [number of records].'
@@ -2288,6 +2336,7 @@ Example, where the proposal is shown again after a revision added a successor:
 :SUPERSEDES: UI-74
 :CITES: DD-54; ?io-125; ?sg-20
 :USES: UL-99; UL-100; UL-107; UL-126; UL-128; UL-130; UL-133
+:IDENTIFIER: UI-90
 :END:
 The reply recs-db gives when asked for the [[UL-100][projection]] of a [[UL-107][category]] lists it, one [[UL-99][record]] to a line, in the order of their [[UL-126][identifiers]]: each record's [[UL-128][record name]]. It lists the [[UL-133][standing]] records, or, asked for them, the [[UL-130][proposed]] ones. Say '[record name of the record]'.
 
@@ -2320,6 +2369,7 @@ Example, where the proposed records are asked for and no record of the category 
 :SUPERSEDES: UI-79
 :CITES: ?sg-15; ?sg-26; ?ui-61
 :USES: UL-71; UL-73; UL-95; UL-99; UL-103; UL-110; UL-119; UL-127; UL-129; UL-132; UL-138
+:IDENTIFIER: UI-91
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when a [[UL-103][record change]] of theirs accepts or abandons a [[UL-73][proposal]] already [[UL-132][accepted]] or [[UL-95][abandoned]] names the proposal by its [[UL-127][identifier]] and [[UL-138][title]], says whether it is accepted or abandoned, and names the record change that made it so, by its [[UL-71][version]], then says what became of the [[UL-99][records]], as [[?ui-61]] gives at 4. Say '[identifier and title of the proposal] was [accepted | abandoned] in the change of [version].'
 
@@ -2336,6 +2386,7 @@ Example:
 :SUPERSEDES: UI-80
 :CITES: ?io-125; ?sg-20; ?sg-26
 :USES: UL-71; UL-73; UL-98; UL-99; UL-126; UL-127; UL-128; UL-138
+:IDENTIFIER: UI-92
 :END:
 The reply recs-db gives to a revision the service has made names the [[UL-73][proposal]] by its [[UL-127][identifier]] and [[UL-138][title]], and the [[UL-71][version]] the revision was made at. Say '[identifier and title of the proposal] revised at [version]'.
 
@@ -2367,6 +2418,7 @@ Example, where recs-db cannot write into the revision file the identifier drawn 
 :SUPERSEDES: UI-81
 :CITES: ?io-125; ?sg-20; ?sg-26
 :USES: UL-73; UL-79; UL-99; UL-127; UL-128; UL-130; UL-135; UL-138
+:IDENTIFIER: UI-93
 :END:
 The reply recs-db gives when asked for the open [[UL-73][proposals]] lists them, one to a line, in the order of their [[UL-127][identifiers]]: the proposal's [[UL-127][identifier]] and [[UL-138][title]], the [[UL-128][record name]] of its [[UL-79][source record]], and how many [[UL-99][records]] it [[UL-130][proposes]] and [[UL-135][retires]]. Say '[identifier and title of the proposal], for [record name of its source record] (proposes [number of records it proposes], retires [number of records it retires])'.
 
@@ -2391,6 +2443,7 @@ Example, where no proposal is open:
 :SUPERSEDES: UI-82
 :CITES: ?sg-15; ?sg-27
 :USES: UL-15; UL-99; UL-110; UL-119; UL-129; UL-134
+:IDENTIFIER: UI-94
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it names each place found that [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] names each place by its path, one to a line, with the [[UL-129][citation]] of the withdrawn record as the place gives it. Say '`[path of the place]` cites [citation of the withdrawn record].'
 
