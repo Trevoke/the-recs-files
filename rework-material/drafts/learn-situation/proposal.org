@@ -1,0 +1,71 @@
+#+TITLE: Learn what the system does in a situation, a use case of its own, answering from the records that settle the situation and asking the record keeper where none does
+#+SOURCE_RECORD: ?uc-learn
+
+* ?uc-learn Learn what the system does in a situation
+:PROPERTIES:
+:KIND: UC
+:USES: UL-133 from i1; UL-110 from i1; UL-99 from i2; UL-129 from i2; UL-63 from i2; UL-99 from i3; UL-110 from 1; UL-118 from 1; UL-119 from 1; UL-63 from 2; UL-110 from 2; UL-133 from 2; UL-110 from 3; UL-118 from 3; UL-129 from 3; UL-133 from 3; UL-133 from 2a; UL-110 from 2a1; UL-118 from 2a1; UL-119 from 2a1; UL-133 from 2b; UL-110 from 2b1; UL-119 from 2b1; UL-118 from 2c; UL-110 from 2c1; UL-103; UL-118; UL-119; UL-133
+:CALLS: UC-147 from 2a1; UC-147 from 2b1
+:CITES: ?ui-answer from 3; ?ui-answer from 2c1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants to learn what the system does in a situation.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it.
+
+** Success guarantee
+The record keeper knows what the system does in the situation, from the standing records that settle it, each cited, or from their own ruling where none does.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to learn what the system does from the [[UL-133][standing records]], not from what the [[UL-110][agent]] assumes.
+- i2. Record keeper – wants each [[UL-99][record]] the answer rests on [[UL-129][cited]], with the [[UL-63][sections]] that settle it, to check the answer against them.
+- i3. Record keeper – wants each question the situation raises brought to them answerable from their own [[UL-99][records]].
+
+** Main success scenario
+1. The [[UL-119][record keeper]] asks the [[UL-110][agent]] what the [[UL-118][system]] does in a situation.
+2. The [[UL-110][agent]] finds the [[UL-133][standing records]] that bear on the situation, and the [[UL-63][sections]] of each that do.
+3. The [[UL-110][agent]] answers what the [[UL-118][system]] does in the situation, [[UL-129][citing]] each [[UL-133][standing record]] that settles it, as [[?ui-answer]] gives.
+
+** Extensions
+2a. No [[UL-133][standing record]] settles the situation:
+    2a1. The [[UL-110][agent]] [[UC-147][asks the record keeper]] what the [[UL-118][system]] does in it, and the [[UL-119][record keeper]] rules; the use case succeeds.
+2b. The [[UL-133][standing records]] that bear on the situation contradict one another:
+    2b1. The [[UL-110][agent]] [[UC-147][asks the record keeper]] which of them holds in the situation, and the [[UL-119][record keeper]] rules; the use case succeeds.
+2c. The situation is outside the [[UL-118][system]]:
+    2c1. The [[UL-110][agent]] says so, as [[?ui-answer]] gives; the use case succeeds.
+
+* ?ui-answer The reply that answers what the system does in a situation
+:PROPERTIES:
+:KIND: UI
+:CITES: SG-15; SG-22
+:USES: UL-63; UL-110; UL-118; UL-119; UL-129; UL-133
+:END:
+The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it answers what the [[UL-118][system]] does in a situation says what the system does, then gives each [[UL-133][standing record]] that settles it, one to a line, by its [[UL-129][citation]] with every [[UL-63][section]] that does, each with what it says under it, as [[SG-22][SG-22: Reference to a record]] gives. Say '[The situation]: [what the system does].'
+
+1. Where the situation is outside the system, the reply quotes the vision and says so. Say 'The vision: [the vision].' and 'This situation is outside the system: [why].'
+
+Each citation in it is written as [[SG-15][SG-15: Citation]] gives.
+
+Example:
+
+    Ola renews Dune on the day it is due: the library renews the loan, and Dune is due fourteen days later.
+
+    `EX-3 §2: Renew a loan`
+    - §2: the borrower renews a loan they hold for fourteen days more
+    `EX-44: A loan is renewed until the day it is due ends`
+
+Example, where the situation is outside the system:
+
+    The vision: "Every borrower knows when each of their loans is due."
+
+    This situation is outside the system: the café's opening hours are no loan's, and no record of the library's lending holds them.
