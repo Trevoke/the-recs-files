@@ -1,5 +1,6 @@
 #+TITLE: Six terms of the records say what the thing is, and name what they use: successors of UL-99 Record, UL-105 Edge, UL-63 Section and UL-119 Record keeper, and of ADR-155, that change only the words the six terms ruling gives
 #+SOURCE_RECORD: ?ul-99
+#+PROPOSAL: TRF-194
 
 * ?ul-99 Record
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: UL-99
 :BELONGS_TO: BC-8
 :USES: UL-118
+:IDENTIFIER: UL-141
 :END:
 A short statement of one decision about a [[UL-118][system]].
 
@@ -16,6 +18,7 @@ A short statement of one decision about a [[UL-118][system]].
 :SUPERSEDES: UL-105
 :BELONGS_TO: BC-8
 :USES: ?ul-99; UL-73
+:IDENTIFIER: UL-142
 :END:
 A relation from a [[?ul-99][record]] or a [[UL-73][proposal]] to a record it names.
 
@@ -25,6 +28,7 @@ A relation from a [[?ul-99][record]] or a [[UL-73][proposal]] to a record it nam
 :SUPERSEDES: UL-63
 :BELONGS_TO: BC-8
 :USES: ?ul-99
+:IDENTIFIER: UL-143
 :END:
 A part of a [[?ul-99][record]] with a key of its own.
 
@@ -34,6 +38,7 @@ A part of a [[?ul-99][record]] with a key of its own.
 :SUPERSEDES: UL-119
 :BELONGS_TO: BC-8
 :USES: UL-118; UL-103
+:IDENTIFIER: UL-144
 :END:
 The person or team who directs a [[UL-118][system's]] [[UL-103][record changes]].
 
@@ -43,6 +48,7 @@ The person or team who directs a [[UL-118][system's]] [[UL-103][record changes]]
 :SUPERSEDES: ADR-155
 :CITES: ADR-180 §Context from Context
 :USES: UL-129 from Consequences; ?ul-99 from Consequences; UL-103 from Context; ?ul-99 from Context; ?ul-99 from Decision; ?ul-105 from Decision
+:IDENTIFIER: ADR-199
 :END:
 ** Context
 A decision restated in several [[?ul-99][records]] must be found and changed in each of them, by a search through every record. That negates the purpose of the graph: what a [[UL-103][record change]] affects is asked of the graph, as [[ADR-180 §Context]] gives.
