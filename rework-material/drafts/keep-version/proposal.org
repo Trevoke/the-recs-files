@@ -1,0 +1,48 @@
+#+TITLE: A change reified keeps the version the reification last followed: a successor of UC-203 whose step 5 keeps the version of the records in the system's AGENTS.md, as UC-202 §5 does, where the version kept before was the latest before the change's record changes, and whose extension 5a keeps none otherwise
+#+SOURCE_RECORD: ?uc-203
+
+* ?uc-203 Reify a change to the system
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-203
+:CALLS: UC-159 from 2; UC-188 from 3; UC-201 from 4
+:USES: UL-137 from i1; UL-133 from i1; UL-141 from i2; UL-137 from i2; UL-129 from i3; UL-137 from i3; UL-133 from i3; UL-141 from i4; UL-141 from i5; UL-144 from 1; UL-110 from 1; UL-118 from 1; UL-110 from 2; UL-141 from 2; UL-110 from 3; UL-144 from 3; UL-141 from 3; UL-110 from 4; UL-144 from 1a; UL-110 from 1a1; UL-133 from 3a; UL-118 from 2; UL-120 from 2; UL-133 from 3; UL-137 from 4; UL-110 from 5; UL-71 from 5; UL-141 from 5; UL-118 from 5; UL-137 from 5; UL-71 from 5a; UL-118 from 5a; UL-137 from 5a; UL-141 from 5a; UL-103 from 5a; UL-110 from 5a1; UL-71 from 5a1; UL-71; UL-103; UL-118; UL-129; UL-133; UL-134; UL-135; UL-136; UL-137; UL-141; UL-144
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+The record keeper wants the system to do something it does not yet do.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, no change to the reification rests on a record that does not stand, and the version the reification last followed is unchanged until the reification follows each record accepted or withdrawn after it.
+
+** Success guarantee
+Every decision the change needed stands in a record, and the reification does what those records say, checked against them, and cites no record the change superseded or retired.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-137][reification]] to do what the [[UL-133][standing records]] say.
+- i2. Record keeper – wants each decision the change needs agreed to in a [[UL-141][record]] before the [[UL-137][reification]] rests on it.
+- i3. Record keeper – wants each [[UL-129][citation]] in the [[UL-137][reification]] to name a [[UL-133][standing record]].
+- i4. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i5. Record keeper – wants the work to stop only on a question that neither one [[UL-141][record]] nor records put together settle.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] tells the [[UL-110][agent]] what the [[UL-118][system]] should do.
+2. The [[UL-110][agent]] reads the [[UL-141][records]] that bear on it, and [[UC-159][reads the system's reification modalities]].
+3. The [[UL-110][agent]] and the [[UL-144][record keeper]] settle the change, and the record keeper [[UC-188][changes the standing records]] with each decision that belongs in a [[UL-141][record]].
+4. The [[UL-110][agent]] [[UC-201][reifies the change]].
+5. The [[UL-110][agent]] keeps the [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] AGENTS.md as the one the [[UL-137][reification]] last followed.
+
+** Extensions
+1a. The [[UL-144][record keeper]] refers to a use case, or a step or extension of it, that the change starts from:
+    1a1. The [[UL-110][agent]] reads that use case first, and frames the change from it; continue at 2.
+3a. Every decision the change needs already [[UL-133][stands]]: continue at 4.
+5a. No [[UL-71][version]] is kept in the [[UL-118][system's]] AGENTS.md as the one the [[UL-137][reification]] last followed, or the one kept is not the latest version of the [[UL-141][records]] before the change's [[UL-103][record changes]]:
+    5a1. The [[UL-110][agent]] keeps no [[UL-71][version]]; the use case succeeds.
