@@ -1,0 +1,93 @@
+#+TITLE: A use case fails with a called use case of any level unless it says otherwise; Review a proposal's extension 4b ends with the abandonment it calls
+#+SOURCE_RECORD: ?br-125
+
+* ?br-125 A use case fails with a called use case unless it says otherwise
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-125
+:CITES: ADR-155 §Consequences
+:USES: UL-99
+:END:
+Rule: In a use case's text, a step that calls a use case, whatever its level, goes on as it is written only where the called use case succeeds; where the called use case fails, the use case that calls it fails with it, unless an extension of that step says what the use case does instead. The condition of such an extension names the failure, and its steps say only what the calling use case does: no use case repeats the steps with which a use case it calls handles its own extensions, since a [[UL-99][record]] cites another record rather than restate it, as [[ADR-155 §Consequences]] gives.
+
+1. The one where the use case says nothing of the failure
+Given `EX-70: Take a payment`, whose level is Subfunction, holds the extension "2a. The card is declined:", handled by "2a1. The system says so; the use case fails."
+  And step 4 of `EX-50: Renew a loan` calls `EX-70: Take a payment` for the renewal fee, and no extension of step 4 names its failure
+When Ola renews a loan, and Ola's card is declined
+Then `EX-70: Take a payment` says the card is declined and fails, and `EX-50: Renew a loan` fails with it at step 4: the loan is not renewed
+
+2. The one where the use case does something else
+Given `EX-70: Take a payment` holds the extension "2a. The card is declined:", handled by "2a1. The system says so; the use case fails."
+  And step 3 of `EX-71: Pay a fine` calls `EX-70: Take a payment`, with the extension "3a. The payment fails: the system asks the borrower for another card; back to 3."
+When Ola pays a fine, and Ola's card is declined
+Then `EX-70: Take a payment` says the card is declined and fails, and `EX-71: Pay a fine` asks Ola for another card and calls `EX-70: Take a payment` again, as its extension 3a says
+
+3. The one where the use case repeats the called use case's extension
+Given `EX-70: Take a payment` holds the extension "2a. The card is declined:", handled by "2a1. The system says so; the use case fails."
+  And step 3 of `EX-71: Pay a fine` calls `EX-70: Take a payment`
+When Ola drafts the extension "3a. The card is declined: the system says so; the use case fails." into `EX-71: Pay a fine`
+Then the extension breaks the rule, as its steps repeat those of extension 2a of `EX-70: Take a payment`; 3a goes, and `EX-71: Pay a fine` fails with `EX-70: Take a payment` at step 3
+
+4. The one where a user goal calls a user goal
+Given `EX-72: Reserve a book`, whose level is User goal, holds the extension "1a. The borrower already holds three reservations:", handled by "1a1. The system says so; the use case fails."
+  And step 3 of `EX-73: Join a reading group`, whose level is User goal, calls `EX-72: Reserve a book` for the group's next book, and no extension of step 3 names its failure
+When Ola joins a reading group, and Ola already holds three reservations
+Then `EX-72: Reserve a book` says so and fails, and `EX-73: Join a reading group` fails with it at step 3: Ola does not join the group
+
+* ?uc-135 Review a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-135
+:CITES: IO-142 from 3; UI-71 from 3
+:USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-110 from 2; UL-133 from 2; UL-73 from 2a; UL-133 from 2a; UL-68 from 3; UL-73 from 3; UL-110 from 3; UL-119 from 3; UL-99 from 3a; UL-119 from 3a; UL-73 from 3a1; UL-110 from 3a1; UL-110 from 3a2; UL-119 from 3a2; UL-73 from 4; UL-119 from 4; UL-73 from 4a; UL-119 from 4a; UL-73 from 4b; UL-119 from 4b; UL-73 from 4c; UL-119 from 4c; UL-73 from 4d; UL-133 from 4d; UL-73 from i1; UL-99 from i1; UL-133 from i1; UL-73 from i2; UL-68; UL-73; UL-99; UL-119; UL-133
+:CALLS: UC-124 from 1a1; UC-139 from 2; UC-129 from 3a1; UC-146 from 4; UC-155 from 4a; UC-154 from 4b
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to weigh the [[UL-73][proposal]] against the [[UL-99][records]] as they now [[UL-133][stand]] before anyone agrees to it.
+- i2. Record keeper – wants to read the [[UL-73][proposal]] at the level of detail they choose.
+
+** Main success scenario
+1. The [[UL-119][record keeper]] asks the [[UL-110][agent]] for a [[UL-73][proposal]].
+2. The [[UL-110][agent]] [[UC-139][validates the proposal against the standing records]].
+3. The [[UL-110][agent]] shows the [[UL-119][record keeper]] the [[UL-73][proposal]], as [[UI-71]] and [[IO-142]] give, with each sentence it [[UL-68][invalidates]] and its replacement.
+4. The [[UL-119][record keeper]] [[UC-146][agrees to the proposal]].
+
+** Extensions
+1a. The [[UL-119][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-119][record keeper]] [[UC-124][finds an open proposal]]; continue at 2.
+2a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]: continue at 3.
+3a. The [[UL-119][record keeper]] asks for a [[UL-99][record's]] second-order effects:
+    3a1. The [[UL-110][agent]] [[UC-129][finds what the proposal changes]].
+    3a2. The [[UL-110][agent]] shows the [[UL-119][record keeper]] what changes because of it, and what changes because of that; continue at 4.
+4a. The [[UL-119][record keeper]] [[UC-155][revises the proposal]]; back to 2.
+4b. The [[UL-119][record keeper]] [[UC-154][abandons the proposal]].
+4c. The [[UL-119][record keeper]] defers: the use case succeeds; the [[UL-73][proposal]] stays open.
+4d. The [[UL-73][proposal]] does not [[UL-133][stand]]: the use case succeeds.
+
+* Move UC-88 Change the standing records
+:PROPERTIES:
+:CALLS: UC-135 from 2 to ?uc-135
+:END:
+
+* Move UC-156 Draft a record in its category's form
+:PROPERTIES:
+:CITES: BR-125 from 2 to ?br-125
+:END:
