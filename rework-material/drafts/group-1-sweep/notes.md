@@ -191,9 +191,9 @@ sweep draft", 2026-12-11). What each ruling changed:
   identifier: no register record is a write rule. Recommendation: keep it, as
   the other two examples name BR-84 and BR-116; else the register takes a
   made-up write rule (a new identifier and title, to agree) first.
-- SG-30's title, "A proposed record's section", now covers less than its
-  text. Recommendation: keep it until its next change; else a title such as
-  "A proposed record in a reply" (candidate).
+- SG-30's title, "A proposed record's section", covered less than its text:
+  settled (rework.org, "On the revised group 1 sweep draft"): ?sg-30 is
+  titled "A proposed record in a reply".
 - IO-152's title, "The service's answer to a proposal", holds a revision as
   "the answer to a proposal" revised. Recommendation: keep it.
 - No I/O record gives a revision as sent (op "revise"), nor an agreement or
@@ -750,6 +750,7 @@ dropped (-).
 +In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], mark a rule the agent gives in its own words where no [[UL-99][record]] holds it, and a [[UL-102][title]] of a record, a [[UL-138][title]] of a proposal or a word not yet agreed, by the [[UL-116][candidate mark]], "(candidate)", after it.
   edge + ('USES', 'UL-138')
 ===== SG-30
+title: A proposed record's section -> A proposed record in a reply
 @@ -1 +1 @@
 -In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], refer to a [[UL-63][section]] of a [[UL-99][record]] a [[UL-73][proposal]] [[UL-130][proposes]] by the record's [[UL-76][handle]], the section and the record's [[UL-102][title]], written as [[SG-28]] gives a [[UL-129][citation]], with the handle in place of the [[UL-126][identifier]].
 +In a reply the [[UL-110][agent]] gives the [[UL-119][record keeper]], refer to a [[UL-63][section]] of a [[UL-99][record]] a [[UL-73][proposal]] [[UL-130][proposes]] by the record's [[UL-76][handle]], the section and the record's [[UL-102][title]], written as [[SG-28]] gives a [[UL-129][citation]], with the handle in place of the [[UL-126][identifier]]; and refer to a record no file holds yet by its [[UL-102][title]], marked by the [[UL-116][candidate mark]], as [[SG-13]] gives.

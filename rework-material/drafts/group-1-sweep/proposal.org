@@ -1998,7 +1998,7 @@ Not recommended:
     (candidate) `EX-10: A withdrawn book names why it was withdrawn`, with the mark before the title
     `EX-10: A withdrawn book names why it was withdrawn` (draft), with another word for the mark
 
-* ?sg-30 A proposed record's section
+* ?sg-30 A proposed record in a reply
 :PROPERTIES:
 :KIND: SG
 :SUPERSEDES: SG-30
