@@ -5,6 +5,8 @@ One proposal, `proposal.org`, source record `?uc-152`:
   step 5;
 - `?sg-23`, a successor of `SG-23: A withdrawn record's citation`, whose first
   sentence says only how the citation is written;
+- `?ui-withdrawn-place`, a new UI record, The reply that names each place
+  citing a withdrawn record, which step 5 cites;
 - 1 moved edge of 1 record (`SG-24: Where a citation takes the record keeper`
   cites SG-23, moved to `?sg-23`).
 
@@ -18,7 +20,8 @@ the withdrawn record as SG-23 gives; SG-23 keeps only how the citation is
 written.
 
 Opened with `./recs-db show` before use: UC-152, SG-23, SG-24, BR-111, BR-148,
-BR-149, UI-62, UL-15, UL-129, UL-134, IO-118; `cited-by` of UC-152 (none),
+BR-149, UI-62, UI-70, IO-105 (`lineage`: nothing supersedes it), UL-15,
+UL-129, UL-134, IO-118; `cited-by` of UC-152 (none),
 SG-23 (SG-24), SG-24 (SG-26, UI-70), SG-15, UI-62; `projection UI`.
 
 `./recs-db check form rework-material/drafts/withdrawn-place/proposal.org`:
@@ -32,10 +35,12 @@ Step 4 finds each place; naming each place to the record keeper is a second
 action, so it takes a step of its own, right after 4:
 
     5. The agent names each place found to the record keeper, citing the
-       withdrawn record it cites, or whose term it says.
+       withdrawn record it cites, or whose term it says, as
+       ?ui-withdrawn-place gives.
 
 Its edges: UL-110 Agent, UL-119 Record keeper, UL-129 Citation (verb sense,
-"citing"), UL-134 Withdrawn, UL-99 Record, UL-15 Term. "or whose term it says"
+"citing"), UL-134 Withdrawn, UL-99 Record, UL-15 Term; it cites
+`?ui-withdrawn-place` (a use case points to user interfaces, BR-111). "or whose term it says"
 is there because step 4 also finds a place that says a term the change
 superseded; that place cites no record, and the withdrawn record it rests on is
 the term's.
@@ -47,10 +52,9 @@ the Business rules entry "5, 6" to "6, 7", and the edges held from those
 sections. No standing record cites a section of UC-152 (`cited-by UC-152` is
 empty), so no edge moves. Nothing else changes.
 
-No Business rules entry for step 5 cites SG-23: BR-111 lets a use case point
-to user interfaces, business rules, performance requirements, I/O formats,
-data descriptions, architectural decisions and terms, and not to style guides.
-So step 5 does not yet say "as SG-23 gives"; see the question below.
+No Business rules entry for step 5 cites SG-23: BR-111 gives a use case no
+edge to a style guide. Step 5 reaches it through `?ui-withdrawn-place`, as
+ruled (see the question below).
 
 ## `?sg-23`: the first sentence
 
@@ -69,9 +73,39 @@ The samples show a code file and plans by path, as each place is named; they
 show the citation, and stay. One sample states the situation rather than the
 writing: the first "Not recommended" line, "… where the plan cites `EX-40: Loan`
 (Lending), with the successor's citation in place of the one the plan gives".
-It is left as it is; the record keeper's to say.
+At the record keeper's direction it shows the citation alone:
 
-## Question: how step 5 reaches SG-23
+    `EX-46: Loan` (Lending), for `EX-40: Loan` (Lending), with the successor's citation in place of the withdrawn record's
+
+## `?ui-withdrawn-place`: the reply that names each place
+
+In IO-105's form (nothing supersedes IO-105): its first sentence names who
+gives the reply, the agent to the record keeper, and when, it names each place
+found; the words after "Say"; each condition where the words differ a numbered
+section; the style guide records cited in one line; examples last, EX
+identifiers only, places as a code file's and plans' paths. Edges: cites
+`?sg-23` and SG-15; uses UL-15, UL-99, UL-110, UL-119, UL-129, UL-134.
+
+How a withdrawn record's citation goes on (superseded with a matching section,
+superseded with none, a successor withdrawn since, retired) is `?sg-23`'s rule;
+the reply's own words do not differ there, so these are not conditions of the
+UI record but are shown in its first example, drawn from SG-23's samples, and
+the rule is cited, not restated. Its conditions are where its own words
+differ:
+- §1, a place that says a term of a withdrawn record (step 5's "or whose term
+  it says"): '`[path of the place]` says "[the word]", for [citation of the
+  withdrawn record].'
+- §2, no place found (IO-105: a reply that lists what it finds gives the
+  sentence it says where it finds nothing): 'No place cites a withdrawn
+  record.'
+The words of §1 and §2 are drafted, not ruled: the record keeper's to look at.
+
+## Question: how step 5 reaches SG-23 (ruled: (a))
+
+Ruled by the record keeper: (a), a new UI record, "The reply that names each
+place citing a withdrawn record", in IO-105's form, citing `?sg-23` and SG-15;
+step 5 names the places "as" it gives; SG-23's first "Not recommended" sample
+shows the citation alone.
 
 The vision: "Changing their mind safely, where a change leaves an older sentence
 untrue and nobody sees it until it breaks something."
@@ -105,6 +139,5 @@ Question: at the Then, (a), (b) or (c)?
 
 ## Other faults, listed, not fixed
 
-- The first "Not recommended" sample of SG-23 (kept in `?sg-23`) states the
-  plan's situation ("where the plan cites", "the one the plan gives") beside
-  the writing.
+- (Fixed at the record keeper's direction.) The first "Not recommended"
+  sample of SG-23 stated the plan's situation.
