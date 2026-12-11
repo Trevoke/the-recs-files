@@ -1,0 +1,214 @@
+#+TITLE: Every cites edge a standing record writes with words is written bare: successors of UC-182, UC-190, UC-191, UI-94 and UI-95 that change only those citations in their text
+#+SOURCE_RECORD: ?uc-182
+
+* ?uc-182 Reify a change in the system's reification modalities
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-182
+:CALLS: UC-151 from 4a1a1; UC-189 from 4b1; UC-188 from 4b2; UC-151 from 4c1a1
+:CITES: ADR-194 §Decision from 1; ?ui-94 from 2; BR-151 from 3; BR-151 from 4; ADR-182 §Decision from 4c1; ADR-182 §Consequences from 4c1a1
+:USES: UL-15 from 1; UL-99 from 1; UL-110 from 1; UL-129 from 1; UL-135 from 1; UL-136 from 1; UL-137 from 1; UL-15 from 2; UL-99 from 2; UL-110 from 2; UL-119 from 2; UL-129 from 2; UL-134 from 2; UL-99 from 3; UL-110 from 3; UL-129 from 3; UL-137 from 3; UL-99 from 4; UL-110 from 4; UL-118 from 4; UL-120 from 4; UL-129 from 4; UL-110 from 4a1; UL-137 from 4a1; UL-118 from 4a1a; UL-110 from 4a1a1; UL-99 from 4b; UL-110 from 4b1; UL-119 from 4b1; UL-119 from 4b2; UL-133 from 4b2; UL-99 from 4c; UL-110 from 4c1; UL-122 from 4c1; UL-129 from 4c1; UL-122 from 4c1a; UL-110 from 4c1a1; UL-110 from 5; UL-119 from 5; UL-137 from 5; UL-119 from 6; UL-119 from 6a; UL-137 from 6a; UL-119
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] finds each place in the [[UL-137][reification]] that [[UL-129][cites]] a [[UL-99][record]] the change [[UL-136][superseded]] or [[UL-135][retired]], or says a [[UL-15][term]] it superseded, as [[ADR-194 §Decision]] gives.
+2. The [[UL-110][agent]] names each place found to the [[UL-119][record keeper]], [[UL-129][citing]] the [[UL-134][withdrawn]] [[UL-99][record]] it cites, or whose [[UL-15][term]] it says, as [[?ui-94]] gives.
+3. The [[UL-110][agent]] writes a plan that [[UL-137][reifies]] the change and brings each place found up to date, each step of it [[UL-129][citing]] the [[UL-99][records]] it reifies.
+4. The [[UL-110][agent]] carries out the plan in the [[UL-118][system's]] [[UL-120][reification modalities]], checking each step against the [[UL-99][records]] it [[UL-129][cites]].
+5. The [[UL-110][agent]] shows the [[UL-119][record keeper]] the [[UL-137][reification]] and how it was checked.
+6. The [[UL-119][record keeper]] agrees.
+
+** Extensions
+4a. A check fails:
+    4a1. The [[UL-110][agent]] finds the cause before changing the [[UL-137][reification]]; back to 4.
+        4a1a. Finding the cause takes a run to establish a fact about the [[UL-118][system's]] subject or its tools:
+            4a1a1. The [[UL-110][agent]] [[UC-151][adds the fact to the knowledge base]]; back to 4a1.
+4b. Carrying out the plan turns up a decision no [[UL-99][record]] holds:
+    4b1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] for the decision.
+    4b2. The [[UL-119][record keeper]] [[UC-188][changes the standing records]] with it; back to 1, keeping the steps already carried out.
+4c. A step of the plan has code perform a technical operation whose reason neither the code nor any [[UL-99][record]] shows:
+    4c1. The [[UL-110][agent]] [[UL-129][cites]], where the code performs the operation, the heading of the [[UL-122][knowledge base]] that establishes the reason, as [[ADR-182 §Decision]] gives; back to 4.
+        4c1a. No heading of the [[UL-122][knowledge base]] establishes the reason:
+            4c1a1. The [[UL-110][agent]] [[UC-151][adds the reason to the knowledge base]], as [[ADR-182 §Consequences]] gives; back to 4c1.
+6a. The [[UL-119][record keeper]] declines the [[UL-137][reification]]: the use case fails.
+
+** Business rules
+- 3, 4: [[BR-151]]
+
+* ?uc-190 Abandon a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-190
+:CALLS: UC-186 from 1a1
+:CITES: BR-167 from 2; BR-76 from 2a; BR-127 from 2a; BR-152 from 2a; UI-91 from 2a
+:USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-73 from 2; UL-99 from 2; UL-130 from 2; UL-139 from 2; UL-140 from 2; UL-110 from 2a; UL-119 from 2a; UL-73 from i1; UL-132 from i1; UL-73; UL-99; UL-119; UL-130; UL-133; UL-135; UL-139; UL-140
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal and every record it proposes are Abandoned; every record it would retire still stands.
+
+** Stakeholders and interests
+- i1. Record keeper – wants a [[UL-73][proposal]] they will not agree to closed, so that it is never [[UL-132][accepted]].
+
+** Main success scenario
+1. The [[UL-119][record keeper]] tells the [[UL-110][agent]] which [[UL-73][proposal]] to abandon.
+2. The system marks the [[UL-73][proposal]] [[UL-140][Abandoned]], and every [[UL-99][record]] it [[UL-130][proposes]] [[UL-139][Abandoned]].
+
+** Extensions
+1a. The [[UL-119][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-119][record keeper]] [[UC-186][finds an open proposal]]; continue at 2.
+2a. A write rule refuses it: the [[UL-110][agent]] tells the [[UL-119][record keeper]] each rule that refused it and what it found, as [[UI-91]] gives; the use case fails.
+
+** Business rules
+- 2: [[BR-167]]
+- 2a: [[BR-152]]; [[BR-76]]; [[BR-127]]
+
+* ?uc-191 Revise a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-191
+:CALLS: UC-186 from 1a1; UC-156 from 2; UC-129 from 3; UC-195 from 4; UC-187 from 4a1
+:CITES: UI-92 from 4; BR-167 from 4c; BR-168 from 4c
+:USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-99 from 2; UL-107 from 2; UL-110 from 2; UL-119 from 2; UL-73 from 3; UL-110 from 3; UL-110 from 4; UL-119 from 4; UL-73 from 4a; UL-99 from 4a; UL-133 from 4a; UL-135 from 4a; UL-136 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-133 from 4a1; UL-73 from 4a1a; UL-133 from 4a1a; UL-73 from 4c; UL-99 from 4c; UL-139 from 4c; UL-73 from i1; UL-50; UL-73; UL-75; UL-99; UL-105; UL-119; UL-130; UL-133
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal holds the revised records, with a successor proposed for each record they change, each retirement with its reason, and each edge they move.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to say what they now mean before anyone agrees to it.
+
+** Main success scenario
+1. The [[UL-119][record keeper]] tells the [[UL-110][agent]] what to change in the [[UL-73][proposal]].
+2. The [[UL-110][agent]] [[UC-156][drafts a record in its category's form]] for each [[UL-99][record]] the [[UL-119][record keeper]] changes.
+3. The [[UL-110][agent]] [[UC-129][finds what the proposal now changes]].
+4. The [[UL-110][agent]] [[UC-195][sends the proposal]], revised, and gives the [[UL-119][record keeper]] recs-db's reply, as [[UI-92]] gives.
+
+** Extensions
+1a. The [[UL-119][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-119][record keeper]] [[UC-186][finds an open proposal]]; continue at 2.
+4a. The revision is refused because a [[UL-99][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    4a1. The [[UL-110][agent]] [[UC-187][validates the proposal against the standing records]]; back to 1.
+        4a1a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]: back to 1.
+4b. A write rule refuses the revision: back to 2.
+4c. The revision removes a [[UL-99][record]] from the [[UL-73][proposal]]: the system marks that record [[UL-139][Abandoned]]; the use case succeeds.
+
+** Business rules
+- 4c: [[BR-168]]; [[BR-167]]
+
+* ?ui-94 The reply that names each place citing a withdrawn record
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-94
+:CITES: SG-28; SG-39
+:USES: UL-15; UL-99; UL-110; UL-119; UL-129; UL-134
+:END:
+The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it names each place found that [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] names each place by its path, one to a line, with the [[UL-129][citation]] of the withdrawn record as the place gives it. Say '`[path of the place]` cites [citation of the withdrawn record].'
+
+1. Where the place says a [[UL-15][term]] of a withdrawn record, say '`[path of the place]` says "[the word]", for [citation of the withdrawn record].'
+2. Where the agent found no place, say 'No place cites a withdrawn record.'
+
+Each citation of a withdrawn record in it is written as [[SG-39]] gives, and each citation as [[SG-28]] gives.
+
+Example:
+
+    `src/loans.py` cites `EX-3 §2: Renew a loan`, which no longer stands: it was superseded by `EX-15 §3: Renew a loan for a fixed period`.
+    - §2: the borrower renews a loan they hold
+    - §3: the borrower renews a loan they hold for fourteen days more
+
+    `src/loans.py` cites `EX-3 §4: Renew a loan`, which no longer stands: it was superseded by `EX-15: Renew a loan for a fixed period`, and no section of it carries what §4 carried.
+    - §4: the borrower renews a loan by telephone
+
+    `docs/plans/fines.md` cites `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending), since superseded by `EX-47: Loan` (Lending).
+    `docs/plans/receipts.md` cites `EX-16: Print a receipt for every loan`, which no longer stands: it was retired, and nothing replaces it.
+
+Example, where the place says a term of a withdrawn record:
+
+    `docs/plans/lending.md` says "loan", for `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending).
+
+Example, where the agent found no place:
+
+    No place cites a withdrawn record.
+
+* ?ui-95 The reply that answers what the system does in a situation
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-95
+:CITES: SG-28; SG-32
+:USES: UL-63; UL-110; UL-118; UL-119; UL-129; UL-133
+:END:
+The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it answers what the [[UL-118][system]] does in a situation says what the system does, then gives each [[UL-133][standing record]] that settles it, one to a line, by its [[UL-129][citation]] with every [[UL-63][section]] that does, each with what it says under it, as [[SG-32]] gives. Say '[The situation]: [what the system does].'
+
+1. Where the situation is outside the system, the reply quotes the vision and says so. Say 'The vision: [the vision].' and 'This situation is outside the system: [why].'
+
+Each citation in it is written as [[SG-28]] gives.
+
+Example:
+
+    Ola renews Dune on the day it is due: the library renews the loan, and Dune is due fourteen days later.
+
+    `EX-3 §2: Renew a loan`
+    - §2: the borrower renews a loan they hold for fourteen days more
+    `EX-44: A loan is renewed until the day it is due ends`
+
+Example, where the situation is outside the system:
+
+    The vision: "Every borrower knows when each of their loans is due."
+
+    This situation is outside the system: the café's opening hours are no loan's, and no record of the library's lending holds them.
+
+* Move UC-172 Bring the reification up to the standing records
+:PROPERTIES:
+:CALLS: UC-182 from 4 to ?uc-182
+:END:
+
+* Move UC-174 Reify a change to the system
+:PROPERTIES:
+:CALLS: UC-182 from 4 to ?uc-182
+:END:
+
+* Move UC-175 Learn what the system does in a situation
+:PROPERTIES:
+:CITES: UI-95 from 2c1 to ?ui-95; UI-95 from 3 to ?ui-95
+:END:
+
+* Move UC-194 Agree to a proposal
+:PROPERTIES:
+:CALLS: UC-190 from 3b to ?uc-190; UC-191 from 3a to ?uc-191; UC-191 from 4a2 to ?uc-191; UC-191 from 5b2 to ?uc-191; UC-191 from 5c3 to ?uc-191
+:END:
