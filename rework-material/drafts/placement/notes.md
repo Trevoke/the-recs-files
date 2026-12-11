@@ -9,15 +9,15 @@ Revised on the record keeper's rulings (rework.org "On the placement draft", 202
 Six successors, each the standing record word for word but for the lines below.
 
 - `?uc-132` of UC-132 Send a proposal:
-  - step 2: "2. The system makes the [[UL-73][proposal]], or revises it, and writes the [[UL-126][identifiers]] it drew into the file."
+  - step 2: "2. The system makes the [[UL-73][proposal]], or revises it, and writes the identifiers it drew, the proposal's [[UL-127][identifier]] and each record's [[UL-126][identifier]], into the file." (ruling "On the revised placement draft": the ruled words, each identifier bracketed to its own term per BR-169; "identifiers" itself stays a plain word, as neither definition alone could replace it)
   - new extension: "1a. recs-db refuses the file:" / "    1a1. The [[UL-110][agent]] tells the [[UL-119][record keeper]] the line recs-db points at and what is wrong there; the use case fails."
   - Business rules gain `- 1: [[BR-126]]; [[BR-138]]`, `- 1a1: [[BR-159]]; [[BR-131]]; [[BR-162]]`, `- 2: [[BR-180]]`, `- 2a2: [[BR-176]]`; `- 2b1` cites `[[?br-171]]` for BR-171 and ends `; [[BR-176]]`
-  - edges: CITES BR-126, BR-138 from 1; BR-159, BR-131, BR-162 from 1a1; BR-180 from 2; BR-176 from 2a2 and 2b1; ?br-171 from 2b1 (was BR-171); USES UL-110, UL-119 from 1a1; UL-126 from 2
+  - edges: CITES BR-126, BR-138 from 1; BR-159, BR-131, BR-162 from 1a1; BR-180 from 2; BR-176 from 2a2 and 2b1; ?br-171 from 2b1 (was BR-171); USES UL-110, UL-119 from 1a1; UL-127, UL-126 from 2
 - `?uc-163` of UC-163 Review a proposal: a Business rules section, `- 3: [[BR-177]]`; CITES BR-177 from 3.
 - `?uc-166` of UC-166 Create a proposal: step 3 reads "3. The [[UL-110][agent]] validates that no [[UL-133][standing record]] already decides it, from the [[UL-133][standing records]] of its [[UL-107][category]], as [[UI-90]] gives."; step 6 calls `[[?uc-132][sends the proposal]]`; CITES UI-90 from 3, USES UL-107 from 3, CALLS ?uc-132 from 6 (was UC-132).
 - `?uc-168` of UC-168 Agree to a proposal: step 5 reads "…whole, as [[ADR-187 §Decision]] and [[ADR-191 §Decision]] give."; CITES ADR-191 §Decision from 5.
 - `?uc-173` of UC-173 Reify a change in the system's reification modalities: step 1 ends "…or says a [[UL-15][term]] it superseded, as [[ADR-123 §Decision]] gives."; CITES ADR-123 §Decision from 1.
-- `?br-171` of BR-171: the rule reads "Rule: Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-136][supersedes]], no chain of up to eleven edges leads back to the record it starts from, as [[ADR-181 §Decision]] gives."; CITES ADR-181 §Decision. Its title and three examples stay: the examples' chains are of two and three edges, which the rule still refuses or lets through as before.
+- `?br-171` of BR-171, titled "No chain of up to eleven edges leads back to its start" (ruling): the rule reads "Rule: Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-136][supersedes]], no chain of up to eleven edges leads back to the record it starts from, as [[ADR-181 §Decision]] gives."; CITES ADR-181 §Decision. Its three examples stay: the examples' chains are of two and three edges, which the rule still refuses or lets through as before.
 
 ## Placement of the twenty
 
@@ -52,8 +52,6 @@ Nine edges move, all CALLS: UC-164 (UC-166 from 1; UC-163 from 2a1; UC-168 from 
 
 ## Open
 
-- `?uc-132` brackets "identifiers" at step 2 as UL-126 Identifier (a record's); the proposal keyword's identifier BR-180 also writes is UL-127's. The ruling's words are kept.
-- BR-171's title still reads "No chain of edges leads back to the record it starts from", where its rule now checks up to eleven edges; "No chain of up to eleven edges leads back to the record it starts from" runs to 70 characters, over the 65 of TRF-162. Left as ruled.
 - BR-171's examples name made-up records by title alone, as rework.org already logs for BR-84, BR-111, BR-116 and BR-149.
 - No UI record gives the reply at Send a proposal 1a1 (rework.org holds it).
 - UC-173's standing text writes descriptions on cited edges (`[[UI-94][UI-94: …]]`, `[[ADR-182 §Decision][…]]`, `[[BR-151][BR-151: …]]`), as do UC-170 and UC-171; copied as they stand into `?uc-173`. check form passes them.

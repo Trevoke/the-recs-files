@@ -6,7 +6,7 @@
 :KIND: UC
 :SUPERSEDES: UC-132
 :CITES: IO-150 from 1; IO-151 from 1; IO-153 from 1; BR-160 from 2a1; BR-161 from 2a1; UI-97 from 2a2; BR-76 from 2b1; BR-84 from 2b1; BR-111 from 2b1; BR-115 from 2b1; BR-116 from 2b1; BR-128 from 2b1; BR-133 from 2b1; BR-152 from 2b1; BR-165 from 2b1; ?br-171 from 2b1; BR-173 from 2b1; BR-179 from 2b1; UI-86 from 2b1; BR-126 from 1; BR-138 from 1; BR-159 from 1a1; BR-131 from 1a1; BR-162 from 1a1; BR-180 from 2; BR-176 from 2a2; BR-176 from 2b1
-:USES: UL-50 from 1; UL-73 from 1; UL-75 from 1; UL-99 from 1; UL-105 from 1; UL-110 from 1; UL-73 from 2; UL-73 from 2a; UL-99 from 2a; UL-133 from 2a; UL-135 from 2a; UL-136 from 2a; UL-73 from 2a1; UL-99 from 2a2; UL-110 from 2a2; UL-133 from 2a2; UL-73 from 2b; UL-110 from 2b1; UL-119 from 2b1; UL-50; UL-73; UL-75; UL-99; UL-105; UL-119; UL-133; UL-110 from 1a1; UL-119 from 1a1; UL-126 from 2
+:USES: UL-50 from 1; UL-73 from 1; UL-75 from 1; UL-99 from 1; UL-105 from 1; UL-110 from 1; UL-73 from 2; UL-73 from 2a; UL-99 from 2a; UL-133 from 2a; UL-135 from 2a; UL-136 from 2a; UL-73 from 2a1; UL-99 from 2a2; UL-110 from 2a2; UL-133 from 2a2; UL-73 from 2b; UL-110 from 2b1; UL-119 from 2b1; UL-50; UL-73; UL-75; UL-99; UL-105; UL-119; UL-133; UL-110 from 1a1; UL-119 from 1a1; UL-127 from 2; UL-126 from 2
 :END:
 ** Primary actor
 Record keeper
@@ -19,7 +19,7 @@ Subfunction
 
 ** Main success scenario
 1. The [[UL-110][agent]] sends the [[UL-73][proposal]], as [[IO-151]] and [[IO-150]] give, or the revision of an open proposal, as [[IO-153]] gives: each [[UL-99][record]], each [[UL-75][retirement]] with its reason, each [[UL-50][successor]] drafted and each move of an [[UL-105][edge]] given.
-2. The system makes the [[UL-73][proposal]], or revises it, and writes the [[UL-126][identifiers]] it drew into the file.
+2. The system makes the [[UL-73][proposal]], or revises it, and writes the identifiers it drew, the proposal's [[UL-127][identifier]] and each record's [[UL-126][identifier]], into the file.
 
 ** Extensions
 1a. recs-db refuses the file:
@@ -247,7 +247,7 @@ Subfunction
 - 3, 4: [[BR-151][BR-151: Only standing records count in a decision]]
 
 
-* ?br-171 No chain of edges leads back to the record it starts from
+* ?br-171 No chain of up to eleven edges leads back to its start
 :PROPERTIES:
 :KIND: BR
 :SUPERSEDES: BR-171
