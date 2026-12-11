@@ -7,7 +7,7 @@
 :CITES: UI-86 from 2; UI-86 from 3
 :USES: UL-15; UL-50; UL-73; UL-99; UL-105; UL-129; UL-130; UL-132; UL-133; UL-135; UL-136
 :END:
-Rule: Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-136][supersedes]], were a [[UL-73][proposal]] [[UL-132][accepted]], a chain of edges from a [[UL-133][standing]] use case would lead to each record the proposal [[UL-130][proposes]], and to each standing record that a record the proposal supersedes or [[UL-135][retires]] has an edge to; a use case leads to itself, and to each [[UL-15][term]] that a record it leads to uses.
+Rule: Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-136][supersedes]], were a [[UL-73][proposal]] [[UL-132][accepted]], a chain of edges from a [[UL-133][standing]] use case would lead to each record the proposal [[UL-130][proposes]], and to each standing record that a record the proposal supersedes or [[UL-135][retires]] has an edge to; a use case of level User goal or Summary leads to itself, and a use case leads to each [[UL-15][term]] that a record it leads to uses.
 
 1. The one where a new rule is cited from the use case that governs it
 Given the use case `EX-18: Fine a late book` stands
@@ -65,9 +65,9 @@ Subfunction
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-180
-:CITES: ADR-183 §Context from 2; BR-151 from 4; UI-90 from 4; ADR-183 §Context from 5; ADR-183 §Context from 6; ?br-reach from 3
-:USES: UL-110 from 1; UL-119 from 1; UL-83 from 2; UL-107 from 2; UL-110 from 2; UL-83 from 2a; UL-107 from 2a; UL-107 from 2a1; UL-110 from 2a1; UL-119 from 2a1; UL-107 from 4; UL-110 from 4; UL-133 from 4; UL-133 from 4a; UL-99 from 4a1; UL-110 from 4a1; UL-119 from 4a1; UL-136 from 4a1; UL-99 from 4a2; UL-119 from 4a2; UL-131 from 4a2; UL-99 from 4a2a; UL-119 from 4a2a; UL-99 from 5; UL-107 from 5; UL-110 from 5; UL-73 from 6; UL-110 from 6; UL-110 from 7; UL-73 from 7a; UL-99 from 7a; UL-133 from 7a; UL-136 from 7a; UL-73 from 7b; UL-68 from i1; UL-99 from i1; UL-107 from i1; UL-119 from i2; UL-99 from i3; UL-50; UL-73; UL-99; UL-105; UL-119; UL-130; UL-133; UL-99 from 3; UL-110 from 3; UL-50 from 3; UL-99 from 3a; UL-110 from 3a1; UL-119 from 3a1
-:CALLS: UC-169 from 2a1; UC-169 from 4a1; UC-176 from 4a2; UC-156 from 5; UC-129 from 6; ?uc-178 from 7; UC-169 from 3a1
+:CITES: ADR-183 §Context from 2; BR-151 from 3; UI-90 from 3; ADR-183 §Context from 4; ADR-183 §Context from 6; ?br-reach from 5
+:USES: UL-110 from 1; UL-119 from 1; UL-83 from 2; UL-107 from 2; UL-110 from 2; UL-83 from 2a; UL-107 from 2a; UL-107 from 2a1; UL-110 from 2a1; UL-119 from 2a1; UL-107 from 3; UL-110 from 3; UL-133 from 3; UL-133 from 3a; UL-99 from 3a1; UL-110 from 3a1; UL-119 from 3a1; UL-136 from 3a1; UL-99 from 3a2; UL-119 from 3a2; UL-131 from 3a2; UL-99 from 3a2a; UL-119 from 3a2a; UL-99 from 4; UL-107 from 4; UL-110 from 4; UL-73 from 6; UL-110 from 6; UL-110 from 7; UL-73 from 7a; UL-99 from 7a; UL-133 from 7a; UL-136 from 7a; UL-73 from 7b; UL-68 from i1; UL-99 from i1; UL-107 from i1; UL-119 from i2; UL-99 from i3; UL-50; UL-73; UL-99; UL-105; UL-119; UL-130; UL-133; UL-99 from 5; UL-110 from 5; UL-50 from 5; UL-99 from 5a; UL-110 from 5a1; UL-119 from 5a1; UL-99 from 5b; UL-136 from 5b
+:CALLS: UC-169 from 2a1; UC-169 from 3a1; UC-176 from 3a2; UC-156 from 4; UC-129 from 6; ?uc-178 from 7; UC-169 from 5a1
 :END:
 ** Primary actor
 Record keeper
@@ -92,27 +92,28 @@ The proposal is made: the record proposed, with a successor proposed for each re
 ** Main success scenario
 1. The [[UL-119][record keeper]] tells the [[UL-110][agent]] what is to be recorded.
 2. The [[UL-110][agent]] places it in a [[UL-107][category]] by the [[UL-83][placement tests]], as [[ADR-183 §Context]] gives.
-3. The [[UL-110][agent]] finds the use case that governs the [[UL-99][record]] and drafts that use case's [[UL-50][successor]], citing the record at the step that governs it.
-4. The [[UL-110][agent]] validates that no [[UL-133][standing record]] already decides it, from the [[UL-133][standing records]] of its [[UL-107][category]], as [[UI-90]] gives.
-5. The [[UL-110][agent]] [[UC-156][drafts the record in its category's form]], as [[ADR-183 §Context]] gives.
+3. The [[UL-110][agent]] validates that no [[UL-133][standing record]] already decides it, from the [[UL-133][standing records]] of its [[UL-107][category]], as [[UI-90]] gives.
+4. The [[UL-110][agent]] [[UC-156][drafts the record in its category's form]], as [[ADR-183 §Context]] gives.
+5. The [[UL-110][agent]] finds the use case that governs the [[UL-99][record]] and drafts that use case's [[UL-50][successor]], citing the record at the step that governs it.
 6. The [[UL-110][agent]] [[UC-129][finds what the proposal changes]], as [[ADR-183 §Context]] gives.
 7. The [[UL-110][agent]] [[?uc-178][sends the proposal]].
 
 ** Extensions
 2a. The [[UL-83][placement tests]] do not settle the [[UL-107][category]]:
     2a1. The [[UL-110][agent]] [[UC-169][asks the record keeper]] which [[UL-107][category]] it goes in, with what each test found; continue at 3.
-3a. No use case governs the [[UL-99][record]]:
-    3a1. The [[UL-110][agent]] [[UC-169][asks the record keeper]] which use case governs it; back to 3.
-4a. A [[UL-133][standing record]] already decides it:
-    4a1. The [[UL-110][agent]] [[UC-169][asks the record keeper]] whether to [[UL-136][supersede]] that [[UL-99][record]].
-    4a2. The [[UL-119][record keeper]] [[UC-176][supersedes the accepted record]]; the use case succeeds.
-    4a2a. The [[UL-119][record keeper]] leaves that [[UL-99][record]] as it is: the use case fails.
-7a. The [[UL-73][proposal]] is refused because a [[UL-99][record]] it [[UL-136][supersedes]] no longer [[UL-133][stands]]: back to 4.
-7b. A write rule refuses the [[UL-73][proposal]]: back to 5.
+3a. A [[UL-133][standing record]] already decides it:
+    3a1. The [[UL-110][agent]] [[UC-169][asks the record keeper]] whether to [[UL-136][supersede]] that [[UL-99][record]].
+    3a2. The [[UL-119][record keeper]] [[UC-176][supersedes the accepted record]]; the use case succeeds.
+    3a2a. The [[UL-119][record keeper]] leaves that [[UL-99][record]] as it is: the use case fails.
+5a. No use case governs the [[UL-99][record]]:
+    5a1. The [[UL-110][agent]] [[UC-169][asks the record keeper]] which use case governs it; back to 5.
+5b. The use case that governs the [[UL-99][record]] already leads to the record it [[UL-136][supersedes]]: continue at 6.
+7a. The [[UL-73][proposal]] is refused because a [[UL-99][record]] it [[UL-136][supersedes]] no longer [[UL-133][stands]]: back to 3.
+7b. A write rule refuses the [[UL-73][proposal]]: back to 4.
 
 ** Business rules
-- 3: [[?br-reach]]
-- 4: [[BR-151]]
+- 3: [[BR-151]]
+- 5: [[?br-reach]]
 
 
 * ?uc-181 Agree to a proposal

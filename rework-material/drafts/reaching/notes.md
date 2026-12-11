@@ -14,22 +14,23 @@ record from a use case", read with "How unreached records got in").
   `?br-reach` after BR-182.
 - Successor of UC-181 (Agree to a proposal): 5b1's Business rules entry adds
   `?br-reach`.
-- Successor of UC-180 (Create a proposal): a new step 3 right after placement,
-  an extension 3a calling UC-169, and every later step and extension renumbered
-  (3→4, 3a→4a, 4→5, 5→6, 6→7, 6a→7a, 6b→7b; 7a now goes back to 4, 7b to 5);
-  its Business rules cite `?br-reach` at 3 and BR-151 at 4.
+- Successor of UC-180 (Create a proposal): a new step 5 after the record is
+  drafted (4), an extension 5a calling UC-169 and an extension 5b, and the
+  later steps renumbered (5→6, 6→7, 6a→7a, 6b→7b; 7a goes back to 3, 7b to 4,
+  as before); its Business rules cite BR-151 at 3 and `?br-reach` at 5.
 - Moves: UC-164 (three calls), UC-171, UC-176, UC-177.
 
 ## Checks
 
 - check-moves.py: needed 6, held 6, missing 0, extra 0.
 - `./recs-db check form`: "The change would be applied; nothing was written."
-- Reachability, walking every edge from the use case projection over the
-  standing records with this proposal applied (edges to a superseded record
-  left out): 193 records, 189 reached; unreached ADR-135, ADR-177, ADR-193,
-  UL-114, the same four as before the proposal. `?br-reach` is reached at one
-  edge from UC-178, UC-180 and UC-181's successors. The longest chain from a
-  use case to a record it reaches is four edges.
+- Reachability, walking every edge from each use case of level User goal or
+  Summary over the standing records with this proposal applied (edges to a
+  superseded record left out): 193 records, 189 reached; unreached ADR-135,
+  ADR-177, ADR-193, UL-114, the same four as before the proposal. `?br-reach`
+  is one edge from the successors of UC-180 and UC-181 (both user goals);
+  UC-178's successor, a subfunction, is one edge from UC-180's. The longest
+  chain is five edges.
 
 ## Interpretations made
 
@@ -37,8 +38,8 @@ record from a use case", read with "How unreached records got in").
   new record is not standing until the proposal is accepted, so the rule reads
   the records as they would stand were the proposal accepted. Without that,
   no proposal of a new record could pass.
-- "A use case leads to itself": a use case of the proposal is reached with no
-  edge, as a new user goal has no caller.
+- "A use case of level User goal or Summary leads to itself" (ruled on the
+  draft): a subfunction is reached only through a use case that calls it.
 - The edge from a successor to the record it supersedes is left out, as in
   BR-179 and BR-182; otherwise every record an old use case cited would stay
   reached through it, and the third example would hold.
@@ -86,3 +87,11 @@ record from a use case", read with "How unreached records got in").
   not said.
 - UL-114 (Attachment) is unreached; owed by the form attachments proposal or a
   retirement, as ruled.
+
+## On the reaching draft (record keeper, 2026-12-11)
+
+Applied: no chain limit (Q1, no change); the placing step moved after the
+record is drafted (Q2), now step 5 with 5a; extension 5b added (Q3); the rule
+says only a use case of level User goal or Summary leads to itself (Q4); no
+example contradicted it, so none changed. Q5 and Q6: no change. The questions
+above are kept as asked.
