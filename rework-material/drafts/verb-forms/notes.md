@@ -1,8 +1,11 @@
 # Notes: the verb-forms sweep
 
-One proposal, `proposal.org`, source record `?uc-146`: 29 successors, each
-adding only a citation of a term's verb sense where its record owes one, and
-41 moved edges of 22 records. Nothing is retired. No term is new.
+One proposal, `proposal.org`, source record `?uc-146`: 32 successors, each
+adding only a citation of a term's verb sense where its record owes one, or
+(UC-146 i1, UC-154 i1) the proposal's term in place of a record's, or (UC-154,
+UC-155, UC-160, UI-83) the identifiers its edges already name; and 41 moved
+edges of 22 records. The edges to UC-154, UC-155 and UI-83 are all held by
+records of the proposal (UC-146, UC-165), and name their handles. Nothing is retired. No term is new.
 
 The direction: rework.org, "The verb-forms sweep" (record keeper,
 2026-12-11), on the analysis `rework-material/analysis/verb-forms/classification.tsv`
@@ -104,7 +107,7 @@ abandon, a proposal's, `UL-140: Abandoned` (Proposal context), "drop, with
 every record it proposes" (1):
 - UI-89, its last item, in the Say words: "'Agree, revise, defer or [[UL-140][abandon]]?'" (the proposal the reply shows).
 
-## 3. UC-146 i1
+## 3. UC-146 i1 and UC-154 i1
 
 "wants the [[UL-73][proposal]] to [[UL-133][stand]] whole" cited a record's
 term about a proposal. It now reads "wants the [[UL-73][proposal]] to be
@@ -114,6 +117,12 @@ every record it proposes": "to be agreed to by the record keeper, with every
 record it proposes, whole". It is the word of UC-146's own step 5 ("The system
 [[UL-132][accepts]] the proposal whole"). Its i1 edge to UL-133 goes, and one
 to UL-132 comes; UL-133 stays used from the whole record and from i2.
+
+UC-154 i1, at the record keeper's ruling (rework.org, "On the verb-forms
+draft", 2026-12-11): "so that it never stands" now reads "so that it is never
+[[UL-132][accepted]]" ("so that it never counts as agreed to by the record
+keeper, with every record it proposes"), with an edge from i1 to UL-132. i1
+held no edge to UL-133, so none goes.
 
 ## 4. The C rows not bracketed (41)
 
@@ -128,15 +137,14 @@ to UL-132 comes; UL-133 stays used from the whole record and from i2.
 - A use case field whose record already has the edge from the whole record
   (13): UC-119 (twice), UC-137 (twice), UC-138 (twice), UC-146, UC-155
   ("proposed"/"proposes", UL-130); UC-154 ("standing", "stands", UL-133;
-  "retire", UL-135); UC-161 ("superseded", UL-136). UC-137, UC-155 and UC-154
-  take no successor.
-- A question (1): UC-154 i1, section 6.
+  "retire", UL-135); UC-161 ("superseded", UL-136). UC-137 takes no successor.
+- Not bracketed with UL-133, as ruled (1): UC-154 i1, section 3.
 
 The rows the rulings made plain: ADR-134 §Context, ADR-153 §Consequences and
 UC-163's success guarantee ("as they stood/stand"), and ADR-167
 §Consequences's "Accepted and Abandoned" (two rows).
 
-## 5. A change beyond the brackets: UC-160's citations
+## 5. A change beyond the brackets: citations of superseded records
 
 UC-160's text cited `BR-61: Only standing records count in a decision` (its business rules,
 at 3 and 4) and `UI-82: The reply that names each place citing a withdrawn record` (§2), both
@@ -145,17 +153,23 @@ successors `BR-151` and `UI-94`. `check form` refused the successor for
 citing records it has no edge to; its text now names `BR-151` and `UI-94`,
 with the titles as they were, as its edges do.
 
-## 6. Question for the record keeper
+At the record keeper's ruling (rework.org, "On the verb-forms draft"), three
+more standing records with the same fault take successors whose text names
+what their edges already name, titles unchanged:
+- UC-154 §2a: UI-79 → UI-91 (The reply that says a proposal is already
+  accepted or abandoned); its business rules at 2a: BR-73 → BR-152 (Only a
+  proposed or an accepted record changes status).
+- UC-155 §4: UI-80 → UI-92 (The reply recs-db gives when a proposal is
+  revised).
+- UI-83: SG-22 → SG-32 (Reference to a record); SG-15 → SG-28 (Citation).
 
-UC-154 i1: "Record keeper – wants a proposal they will not agree to closed,
-so that it never stands." The analysis owes it UL-133, but "it" is the
-proposal, the fault the ruling fixed at UC-146 i1. Recommended: as at UC-146,
-"so that it is never [[UL-132][accepted]]" ("so that it never counts as
-agreed to by the record keeper, with every record it proposes"), in this
-sweep, with an edge from i1 to UL-132. Left out of the draft until ruled.
+## 6. Questions for the record keeper
+
+None open: UC-154 i1 was ruled (section 3).
 
 ## 7. Faults found, not fixed
 
-- Standing records whose text cites a superseded record its edges no longer
-  name (the edge moved, the text was not rewritten): UC-154 (BR-73, UI-79),
-  UC-155 (UI-80), UI-83 (SG-15, SG-22). UC-160 had the same fault (section 5).
+- The four standing records whose text cited a superseded record its edges
+  no longer name are fixed here (section 5); the cause, that a move rewrites
+  the edge and not the identifier in the text, is logged in rework.org for the
+  reification.
