@@ -1,5 +1,6 @@
 #+TITLE: A use case fails with a called use case of any level unless it says otherwise; Review a proposal's extension 4b ends with the abandonment it calls
 #+SOURCE_RECORD: ?br-125
+#+PROPOSAL: TRF-182
 
 * ?br-125 A use case fails with a called use case unless it says otherwise
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: BR-125
 :CITES: ADR-155 §Consequences
 :USES: UL-99
+:IDENTIFIER: BR-150
 :END:
 Rule: In a use case's text, a step that calls a use case, whatever its level, goes on as it is written only where the called use case succeeds; where the called use case fails, the use case that calls it fails with it, unless an extension of that step says what the use case does instead. The condition of such an extension names the failure, and its steps say only what the calling use case does: no use case repeats the steps with which a use case it calls handles its own extensions, since a [[UL-99][record]] cites another record rather than restate it, as [[ADR-155 §Consequences]] gives.
 
@@ -41,6 +43,7 @@ Then `EX-72: Reserve a book` says so and fails, and `EX-73: Join a reading group
 :CITES: IO-142 from 3; UI-71 from 3
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-110 from 2; UL-133 from 2; UL-73 from 2a; UL-133 from 2a; UL-68 from 3; UL-73 from 3; UL-110 from 3; UL-119 from 3; UL-99 from 3a; UL-119 from 3a; UL-73 from 3a1; UL-110 from 3a1; UL-110 from 3a2; UL-119 from 3a2; UL-73 from 4; UL-119 from 4; UL-73 from 4a; UL-119 from 4a; UL-73 from 4b; UL-119 from 4b; UL-73 from 4c; UL-119 from 4c; UL-73 from 4d; UL-133 from 4d; UL-73 from i1; UL-99 from i1; UL-133 from i1; UL-73 from i2; UL-68; UL-73; UL-99; UL-119; UL-133
 :CALLS: UC-124 from 1a1; UC-139 from 2; UC-129 from 3a1; UC-146 from 4; UC-155 from 4a; UC-154 from 4b
+:IDENTIFIER: UC-162
 :END:
 ** Primary actor
 Record keeper
