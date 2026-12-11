@@ -1,5 +1,6 @@
 #+TITLE: Learn what the system does in a situation, a use case of its own, answering from the records that settle the situation and asking the record keeper where none does
 #+SOURCE_RECORD: ?uc-learn
+#+PROPOSAL: TRF-184
 
 * ?uc-learn Learn what the system does in a situation
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :USES: UL-133 from i1; UL-110 from i1; UL-99 from i2; UL-129 from i2; UL-63 from i2; UL-99 from i3; UL-110 from 1; UL-118 from 1; UL-119 from 1; UL-63 from 2; UL-110 from 2; UL-133 from 2; UL-110 from 3; UL-118 from 3; UL-129 from 3; UL-133 from 3; UL-133 from 2a; UL-110 from 2a1; UL-118 from 2a1; UL-119 from 2a1; UL-133 from 2b; UL-110 from 2b1; UL-119 from 2b1; UL-118 from 2c; UL-110 from 2c1; UL-103; UL-118; UL-119; UL-133
 :CALLS: UC-147 from 2a1; UC-147 from 2b1
 :CITES: ?ui-answer from 3; ?ui-answer from 2c1
+:IDENTIFIER: UC-165
 :END:
 ** Primary actor
 Record keeper
@@ -49,6 +51,7 @@ The record keeper knows what the system does in the situation, from the standing
 :KIND: UI
 :CITES: SG-15; SG-22
 :USES: UL-63; UL-110; UL-118; UL-119; UL-129; UL-133
+:IDENTIFIER: UI-83
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it answers what the [[UL-118][system]] does in a situation says what the system does, then gives each [[UL-133][standing record]] that settles it, one to a line, by its [[UL-129][citation]] with every [[UL-63][section]] that does, each with what it says under it, as [[SG-22][SG-22: Reference to a record]] gives. Say '[The situation]: [what the system does].'
 
