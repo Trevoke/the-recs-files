@@ -524,6 +524,8 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - Done: TRF-194 (draft agreed 2026-12-11): UL-141 Record, UL-142 Edge, UL-143 Section, UL-144 Record keeper, ADR-199 (decision for truth); 578 edges moved, the text of every citer rewritten (no record names a non-standing one). Draft: =rework-material/drafts/six-terms/=.
   - The items held for a record's next change go in one proposal, drafted by a subagent (record keeper, 2026-12-11); items that need a ruling come back as questions first. Draft: =rework-material/drafts/next-change/=.
   - On the next-change draft (record keeper, 2026-12-11, agreeing with the foreman's recommendations): (1) a move of a never-moved edge is refused when the proposal is sent too: Send a proposal §2b1 cites BR-186, which says so; (2) IO-150 drops the order recs-db writes records in, which BR-138 holds; (3) "a new record that supersedes it" stays wherever it stands; (4) UI-103's examples, naming BR-184 to BR-186 in plain text, take a successor after this proposal is accepted, as ADR-189's new sentence gives; (5) BR-76, BR-115, BR-118, BR-128, BR-133 and BR-173 name example records by the register's identifier and title, in this proposal; (6) the items the drafter found fixed by TRF-191 and TRF-194 are ticked.
+  - Done: TRF-195 (draft agreed 2026-12-11): the fixes held for each record's next change, 44 successors (ADR-200, BR-195 to BR-233, IO-167 to IO-169, UC-200). Draft: =rework-material/drafts/next-change/=.
+  - [ ] UI-103's examples name BR-184, BR-185, BR-186 in plain text, now BR-223, BR-224, BR-225: its successor (ruling 4).
   - [X] BR-182's examples name records by titles the knowledge base's made-up records do not give (ADR-189).
   - [X] Agree to a proposal §5b1 cites fewer write rules than Send a proposal §2b1 (BR-111, BR-182, BR-116, BR-115, BR-128 absent).
   - [ ] Reification: the reaching rule as a service write rule (a .cypher beside the chain rule); and the 2026-11-26 vision check (line 244) beyond it.
@@ -550,7 +552,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - [ ] A move of a never-moved edge refused also when the proposal is sent, not only at acceptance: a candidate for UC-139's next change.
   - [X] The words of a UI-64 finding that names a move: at UI-64's next change.
   - [X] IO-139 §move's text forbids a moved supersede edge while its grammar's edge-name (from IO-126) allows SUPERSEDES.
-  - [ ] BR-147's uses edges are held from no section, though its examples bracket terms.
+  - [X] BR-147's uses edges are held from no section, though its examples bracket terms.
   - [X] UC-154 and UC-155 each carry a cites edge held from no section (to BR-76, to BR-146), beside the one from their step.
   - [X] (done by TRF-186) Abandoned (UL-98, a record's; UL-95, a proposal's) has no verb sense, though "abandons" cites each; with the verb senses of TRF-172.
   - [X] The grammar rule title in IO-139 and IO-141 writes both a proposal's and a record's title, where IO-126 gives a record's: with the IO-130 identifier item.
