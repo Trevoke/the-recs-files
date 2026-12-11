@@ -523,61 +523,62 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - On the six terms (record keeper, 2026-12-11, agreeing with the foreman's recommendations): Term and Superseded owe nothing (rulings 9, 10). UL-99 Record reads "A short statement of one decision about a [[UL-118][system]]." (identifier and title dropped: those terms use Record, an edge would loop; a definition lists nothing it holds). UL-105 Edge drops its second sentence (a restatement of DD-61 and IO-164). UL-63 Section reads "A part of a [[UL-99][record]] with a key of its own." ("key" a plain word). UL-119 Record keeper cites UL-103 Record change. ADR-155 says "decision" for "truth" in its three sections. About 578 edge moves.
   - Done: TRF-194 (draft agreed 2026-12-11): UL-141 Record, UL-142 Edge, UL-143 Section, UL-144 Record keeper, ADR-199 (decision for truth); 578 edges moved, the text of every citer rewritten (no record names a non-standing one). Draft: =rework-material/drafts/six-terms/=.
   - The items held for a record's next change go in one proposal, drafted by a subagent (record keeper, 2026-12-11); items that need a ruling come back as questions first. Draft: =rework-material/drafts/next-change/=.
-  - [ ] BR-182's examples name records by titles the knowledge base's made-up records do not give (ADR-189).
+  - On the next-change draft (record keeper, 2026-12-11, agreeing with the foreman's recommendations): (1) a move of a never-moved edge is refused when the proposal is sent too: Send a proposal §2b1 cites BR-186, which says so; (2) IO-150 drops the order recs-db writes records in, which BR-138 holds; (3) "a new record that supersedes it" stays wherever it stands; (4) UI-103's examples, naming BR-184 to BR-186 in plain text, take a successor after this proposal is accepted, as ADR-189's new sentence gives; (5) BR-76, BR-115, BR-118, BR-128, BR-133 and BR-173 name example records by the register's identifier and title, in this proposal; (6) the items the drafter found fixed by TRF-191 and TRF-194 are ticked.
+  - [X] BR-182's examples name records by titles the knowledge base's made-up records do not give (ADR-189).
   - [X] Agree to a proposal §5b1 cites fewer write rules than Send a proposal §2b1 (BR-111, BR-182, BR-116, BR-115, BR-128 absent).
   - [ ] Reification: the reaching rule as a service write rule (a .cypher beside the chain rule); and the 2026-11-26 vision check (line 244) beyond it.
-  - [ ] No UI record gives the reply when recs-db refuses a file (Send a proposal 1a1).
+  - [X] No UI record gives the reply when recs-db refuses a file (Send a proposal 1a1).
   - [ ] ADR-135 and ADR-177 are reached by no use case: for a use case of the recs files' own reification (group 3).
   - [ ] ADR-193 Migrate the records once, in place: retire once old identifiers outside the records are brought in line (reification).
   - [ ] Reification: a move rewrites the edge but not the identifier in the record's text (TRF-185 left UC-154, UC-155, UC-160, UI-83 naming superseded records); a move rewrites the text's identifier too, and check citations reads the text, not only the edges.
-  - [ ] ADR-134 §Context "as they stand" and ADR-153 §Context "as they stood at a point" bracket UL-133 on the plain idiom: the brackets go at each record's next change.
-  - [ ] ADR-187 §Consequences: "the proposal it … abandoned" reads with "it" open to the change; at its next change.
+  - [X] ADR-134 §Context "as they stand" and ADR-153 §Context "as they stood at a point" bracket UL-133 on the plain idiom: the brackets go at each record's next change.
+  - [X] ADR-187 §Consequences: "the proposal it … abandoned" reads with "it" open to the change; at its next change.
   - [X] (classified 2026-12-11; the sweep is drafted on the rulings) With the verb-forms sweep: "abandon" with its meaning but no bracket at UC-154 §1, UI-84 §4, UI-91 (twice), UI-92 §1 (second use), BR-127 example 3, BR-167 example 1's title, ADR-167 Context and Consequences.
-  - [ ] The forms of a use case, a business rule, a data description, a term and an architectural decision (IO-118, IO-122, IO-132's successor IO-148, IO-149, IO-115) cite ADR-189 at their next change (record keeper, 2026-12-11).
-  - [ ] BR-130 §5 and IO-132 still use this system's own titles ("Proposed record", a retirement) in their examples.
-  - [ ] BR-84, BR-111, BR-116 and BR-149 name made-up records by title alone, where the made-up-record decision asks identifier and title.
-  - [ ] BR-142 names UL-36, a real superseded record, as if an example; UI-70 quotes this system's vision in a library example; IO-102, IO-115, IO-118, IO-122, IO-132, IO-137 say nothing of the EX prefix (the new style guide record covers them once they cite it).
-  - [ ] UC-147 §1b and UI-70 §4 say "a question of the record keeper's that is about no situation", which does not arise (ruling 2026-12-11): at their next change, "while answering what the system does in a situation" (UC-165).
+  - [X] The forms of a use case, a business rule, a data description, a term and an architectural decision (IO-118, IO-122, IO-132's successor IO-148, IO-149, IO-115) cite ADR-189 at their next change (record keeper, 2026-12-11).
+  - [X] BR-130 §5 and IO-132 still use this system's own titles ("Proposed record", a retirement) in their examples.
+  - [X] BR-84, BR-111, BR-116 and BR-149 name made-up records by title alone, where the made-up-record decision asks identifier and title.
+  - [X] BR-142 names UL-36, a real superseded record, as if an example; UI-70 quotes this system's vision in a library example; IO-102, IO-115, IO-118, IO-122, IO-132, IO-137 say nothing of the EX prefix (the new style guide record covers them once they cite it).
+  - [X] UC-147 §1b and UI-70 §4 say "a question of the record keeper's that is about no situation", which does not arise (ruling 2026-12-11): at their next change, "while answering what the system does in a situation" (UC-165).
   - [X] (ruled 2026-12-11: (a), a plain word: the record keeper puts the decision off and nothing changes; the proposal stays open, as both sentences say) "Deferred" (UC-88) and "defers" (UC-146) have no term.
   - [X] (ruled 2026-12-11: Review ends once read) UC-162 Review a proposal §4 calls UC-146 Agree to a proposal, and its 4a–4c repeat Agree's 3a–3c (4b calls Abandon a proposal a second time), the repetition BR-150 forbids: a question of its own.
-  - [ ] UC-88 §2b1a, §2b1b are indented four spaces where IO-118 gives eight; §2b1a now says only what BR-150 gives with no extension.
+  - [X] UC-88 §2b1a, §2b1b are indented four spaces where IO-118 gives eight; §2b1a now says only what BR-150 gives with no extension.
   - [ ] A summary use case above Bring the reification up to the standing records and Reify a change to the system: not now.
   - [ ] A record found when bringing the reification up to date that bears on a reification modality the system's AGENTS.md does not name: no extension covers it.
-  - [ ] UC-149 Start a system's records from its reification ends without keeping the version the reification last followed: at its next change.
-  - [ ] UL-99 Record says "a short statement of one truth" and ADR-155 §Decision "each truth", where the rule says "one decision": one concept, for UL-99's next change (with the 260-edge item).
-  - [ ] IO-117's examples cite a verb term ("Lend", with "lent"), where IO-137 gives a definition's shape only for a noun or an adjective: its example takes a noun term with a verb sense, at IO-117's next change.
+  - [X] UC-149 Start a system's records from its reification ends without keeping the version the reification last followed: at its next change.
+  - [X] UL-99 Record says "a short statement of one truth" and ADR-155 §Decision "each truth", where the rule says "one decision": one concept, for UL-99's next change (with the 260-edge item).
+  - [X] IO-117's examples cite a verb term ("Lend", with "lent"), where IO-137 gives a definition's shape only for a noun or an adjective: its example takes a noun term with a verb sense, at IO-117's next change.
   - [ ] A move of a never-moved edge refused also when the proposal is sent, not only at acceptance: a candidate for UC-139's next change.
-  - [ ] The words of a UI-64 finding that names a move: at UI-64's next change.
-  - [ ] IO-139 §move's text forbids a moved supersede edge while its grammar's edge-name (from IO-126) allows SUPERSEDES.
+  - [X] The words of a UI-64 finding that names a move: at UI-64's next change.
+  - [X] IO-139 §move's text forbids a moved supersede edge while its grammar's edge-name (from IO-126) allows SUPERSEDES.
   - [ ] BR-147's uses edges are held from no section, though its examples bracket terms.
-  - [ ] UC-154 and UC-155 each carry a cites edge held from no section (to BR-76, to BR-146), beside the one from their step.
+  - [X] UC-154 and UC-155 each carry a cites edge held from no section (to BR-76, to BR-146), beside the one from their step.
   - [X] (done by TRF-186) Abandoned (UL-98, a record's; UL-95, a proposal's) has no verb sense, though "abandons" cites each; with the verb senses of TRF-172.
-  - [ ] The grammar rule title in IO-139 and IO-141 writes both a proposal's and a record's title, where IO-126 gives a record's: with the IO-130 identifier item.
+  - [X] The grammar rule title in IO-139 and IO-141 writes both a proposal's and a record's title, where IO-126 gives a record's: with the IO-130 identifier item.
   - [ ] ADR-188 (ADR-168's successor) has one uses edge, to UL-105 Edge, held from no section.
-  - [ ] SG-13 Candidate mark covers "a title … not yet agreed"; no record says whether a proposal's title takes it.
+  - [X] SG-13 Candidate mark covers "a title … not yet agreed"; no record says whether a proposal's title takes it.
   - [X] (done by TRF-175: UL-138) A proposal's title has no term: UL-102 Title is a record's, yet IO-133 to IO-136 and BR-129 edge a proposal's title to it; a Title in Proposal context, as Identifier was split, in a proposal of its own.
-  - [ ] UC-124 step 1 says the agent lists the open proposals "as UI-75 gives", but UI-75 is recs-db's reply.
+  - [X] UC-124 step 1 says the agent lists the open proposals "as UI-75 gives", but UI-75 is recs-db's reply.
   - [X] (not owed: UC-136 §1a1 names the record through UI-62; SG-27 holds every citation of a withdrawn record, 2026-12-11) UI-62 (the reply that tells the record keeper a record no longer stands) cites "A withdrawn record's citation" at its next change.
   - [X] Superseded's verb sense reads oddly where a successor is the subject (ADR-176: it "replaces it with one or more other records", though the successor is one of them); still true, logged.
   - [X] (classified 2026-12-11; the sweep is drafted on the rulings) Verb forms unbracketed outside blocks in standing records (cite 188, propose 114, stand 71, retire 88, accept 34, supersede 63, reify 1), each to read: a plain word, a name in a data description, or a use that takes its citation; a sweep of its own.
-  - [ ] UL-63 Section says "a citation can refer to" with no edge to Citation.
-  - [ ] The grammar rule identifier in IO-133, IO-134 and IO-135 also writes a proposal's identifier, where IO-130 says it names a record the records store holds: at IO-130's next change.
+  - [X] UL-63 Section says "a citation can refer to" with no edge to Citation.
+  - [X] The grammar rule identifier in IO-133, IO-134 and IO-135 also writes a proposal's identifier, where IO-130 says it names a record the records store holds: at IO-130's next change.
   - [X] (ruled 2026-12-10: (a)) UI-72 gives a proposal a record name; whether a proposal has one, at a change of its own.
-  - [ ] (at its next change: SG-27 already gives a retired record cited as retired, nothing replacing it) ADR-123 §Consequences says "its reader follows the withdrawn record's status to its successor"; a retired record has no successor (found 2026-12-10, older than TRF-170).
+  - [X] (at its next change: SG-27 already gives a retired record cited as retired, nothing replacing it) ADR-123 §Consequences says "its reader follows the withdrawn record's status to its successor"; a retired record has no successor (found 2026-12-10, older than TRF-170).
   - [X] (settled 2026-12-11 by the ruling of 2026-12-10 (1): it stays, for the ten form records' attachments) UL-114 Attachment is used by no standing record once ADR-173's templates sentence goes (TRF knowledge base): keep or retire.
   - [ ] Owed by the ruling of 2026-12-10 (1): the ten form records take their attachments (the template and example files) in one proposal, using UL-114 Attachment.
   - [ ] What Add a fact to the knowledge base does when a run establishes nothing, or no source says the fact: no record says.
-  - [ ] UC-149's extension 2a2a is indented four spaces where IO-118 gives eight.
+  - [X] UC-149's extension 2a2a is indented four spaces where IO-118 gives eight.
   - [ ] AGENTS.md's "read it before explaining a mechanism": no use case step explains a mechanism; it stays in AGENTS.md for now.
-  - [ ] UL-99 Record, UL-111 Reification, BR-89 and ADR-89 say "system" with no edge to UL-118: each at its next change (UL-99's edge alone would move 260 edges). ADR-89 reads either as the record keeper's system or the recs files.
-  - [ ] UL-119 (UL-6's successor) says "record changes" with no edge to UL-103 Record change.
+  - [X] UL-99 Record, UL-111 Reification, BR-89 and ADR-89 say "system" with no edge to UL-118: each at its next change (UL-99's edge alone would move 260 edges). ADR-89 reads either as the record keeper's system or the recs files.
+  - [X] UL-119 (UL-6's successor) says "record changes" with no edge to UL-103 Record change.
   - [ ] ADR-168 names UL-31 Recs files among the terms the migration placed; UL-31 was retired since (TRF-116), which ADR-168's text, true when written, does not say.
   - [ ] Reification: AGENTS.md says "project" at 8 lines, and the skills at 140 lines in 19 files ("for projects that keep records…" in every description); swept to "system" with the reification.
   - [ ] Reification: check form does not check a record's title against its category's form (a data description titled by a sentence passes).
   - [X] (done by TRF-179) A general rule "a record holds one decision", which would also hold the style guide candidate: a question for later.
   - [X] (done by TRF-179) Ruling (29), "a list of conditions is one rule when the list is one decision", is held by no record.
   - [X] (ruled 2026-12-11: one register, in the knowledge base) The examples' identifiers clash: Loan is EX-36 (IO-123, IO-108), UL-36 (BR-132 example 1), EX-2 (UI-69, SG-10, BR-113; EX-2 is the bounded context in IO-106, IO-116, IO-123) and EX-40 (SG-15); EX-3 is the due date term in IO-104 and a use case in IO-123, IO-116; EX-6 is "Define a due date" in UI-63 and a term in SG-11. One numbering for the examples, in a pass of its own.
-  - [ ] IO-117's shown edges ([[EX-12 §2][EX-12 §2: …]]) fit none of its grammar rules: a rule for an edge as shown, a sentence saying the shown form is outside the grammar, or no shown examples.
+  - [X] IO-117's shown edges ([[EX-12 §2][EX-12 §2: …]]) fit none of its grammar rules: a rule for an edge as shown, a sentence saying the shown form is outside the grammar, or no shown examples.
   - [X] (done by TRF-165) A second text-fixes proposal, after the first: the Quote example in BR-68, BR-77, BR-82, BR-95, BR-98, BR-112, IO-85, IO-106, IO-108, IO-109, IO-116, IO-120, IO-121, UI-67, UI-68, UI-69, SG-10, SG-11 (Loan, Lending/Finance, "Define a loan"); Ola's pronoun in BR-68, BR-71, BR-74 and Mara's in BR-82; ADR-159 §Context cites UL-93 where it means the proposal; ADR-137 and ADR-158 say "linked".
   - [ ] Reification, found 2026-12-10: ./recs-db took 35 to 40 seconds to start on every call for a drafter.
   - [X] (ruled 2026-12-10: (b), its type's name) IO-111 says nothing on how a data description's title reads: a sentence saying what the type is (as every standing one has), or a name such as the type's ("Handle"), as IO-100 titles an I/O record?
@@ -590,7 +591,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - [ ] Reification: skills/recs-writing-records/SKILL.md step 7 still describes the workflow from when records were files ("sync the graph", "move its line out from under the Proposed heading").
   - [X] (done by TRF-164) SG-4's first two samples not recommended give a card's name alone, where IO-104 says each sample is written whole.
   - [X] (done by TRF-164) SG-6, SG-7 and SG-8 open "In a reply to the record keeper", where SG-9 and SG-11 say the agent cites; at their next change.
-  - [ ] IO-98's shown edges, such as [[EX-12 §2][…]], do not fit its own grammar for an edge with words.
+  - [X] IO-98's shown edges, such as [[EX-12 §2][…]], do not fit its own grammar for an edge with words.
   - [ ] Reification: check form does not check an I/O record's text against IO-100 (a scratch copy opening "Grammar (ABNF, RFC 5234)" with "Each part:" passed); owed under ruling (12).
   - [X] (done by TRF-156, but for the section citations of UI-49, which wait on the service reading UI sections) Standing UI records out of IO-105, for their successors: none keys its conditions as numbered sections; UI-46, UI-47, UI-49, UI-50, UI-51 and UI-52 do not name who gives the reply; UI-57 and UI-59 give the empty-listing sentence in the opening with no example; UI-49 §5 holds in every case and moves into the opening; UI-47 and UI-60 put conditions inside the list of the reply's parts, each moving out to a numbered line; UI-50, UI-51 and UI-52 cite UI-49 "at 1, 3 and 5" in words, to become UI-49 §1, §3, §5; titles over 65 characters shortened.
   - [X] IO-86's example shows review-screen text out of IO-105 if read as a whole UI record; it reads as an excerpt; at its next change. (done by TRF-157)
@@ -672,16 +673,16 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - [ ] Added 2026-12-10 to the item on the record keeper being told twice: UC-125 §5a Agree to a proposal reaches the naming again through its back to 4, which calls UC-139.
   - [X] (not owed: UC-136 §1a1 names the record through UI-62; SG-27 holds every citation of a withdrawn record, 2026-12-11) UC-94 §1a2 (no standing record already decides what the proposal records) names nothing of what it finds, where §1a1, §2a1, §2b1 name it through UI-50 and UI-46.
   - [X] (ruled 2026-12-11: (a), it holds) Whether the failure rule holds where the called use case's level is User goal (UC-119 §3a2 calls UC-96 and ends "the use case succeeds"; UC-120 §3a2, UC-125 §3a, §3b, UC-126 §4a, §4b).
-  - [ ] Whether UC-131 §1b can arise at the calls of UC-131; at its next change.
+  - [X] Whether UC-131 §1b can arise at the calls of UC-131; at its next change.
   - [X] (ruled 2026-12-11: §5a goes) Found 2026-12-10: where the record UC-96 supersedes no longer stands, UC-96 §5a goes back to §2 and §2a1 names that record again (UI-50) after UC-132 §2a2 named it; UC-120 §5a likewise.
   - [X] (done by TRF-162) Found 2026-12-10: BR-92's examples say "her proposal" of Ola; Ola takes no pronoun.
-  - [ ] UC-128 Revise a proposal: its success guarantee says nothing of a retirement a revision adds, replaces or removes, where UC-101's did; at its next change.
+  - [X] UC-128 Revise a proposal: its success guarantee says nothing of a retirement a revision adds, replaces or removes, where UC-101's did; at its next change.
   - [X] Shared behaviour whose callers cite different rules (UC-96 §2 cites BR-71, UC-120 §2 BR-74): one subfunction with the rule held by each caller? Settled by TRF-149.
   - [ ] Readability (an extension nested about four levels deep) as a second reason for a subfunction, Cockburn's; nothing calls for it yet.
   - [X] Next after the subfunction rule: a proposal for how a subfunction's failure carries to its caller (callers of UC-101 repeat its failures; callers of UC-118 and UC-124 say nothing). (done by TRF-148)
   - [X] (ruled 2026-12-11: a use case of its own) UC-122 §1b starts from the record keeper naming an accepted proposal; no extension covers their not naming it.
   - [X] Follow-on: UC-96 §2, §2a, §2a1 and UC-120 §2, §2a, §2a1 (validate the record still stands) are word for word the same; a subfunction under the subfunction rule. (done by TRF-149)
-  - [ ] Follow-on from TRF-146: UC-94 §1a2 and UC-119 §3 (whether a standing record already decides what the proposal records) and UC-125 §2, UC-126 §3 (showing the invalidated sentences) make the judgement BR-102 holds; cite it at their next change.
+  - [X] Follow-on from TRF-146: UC-94 §1a2 and UC-119 §3 (whether a standing record already decides what the proposal records) and UC-125 §2, UC-126 §3 (showing the invalidated sentences) make the judgement BR-102 holds; cite it at their next change.
   - [ ] Follow-on from TRF-146: a variation applies to a narrower place than the record it varies and does not invalidate it there, since it cites the record it varies (rework.org "No override"); a fifth example of BR-102.
   - [ ] Found 2026-12-10: search on a word stem ("invalidat") prints nothing, not even that it found nothing (search matches whole words); with the empty-listing item.
   - [ ] Owed in the reification: recs-db prints a write rule's refusal in its own words ("The service refused the change:", cli.ex refused/4), where UI-52 says the agent tells the record keeper "[record name of the business rule] refuses this change:"; cli.ex cites UI-34 and IO-79, both superseded.
