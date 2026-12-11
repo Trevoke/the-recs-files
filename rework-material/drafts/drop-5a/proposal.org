@@ -1,0 +1,105 @@
+#+TITLE: Supersede an accepted record and Retire an accepted record fail with Send a proposal where a record they change no longer stands, naming it once
+#+SOURCE_RECORD: ?uc-137
+
+* ?uc-137 Supersede an accepted record
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-137
+:CITES: BR-160 from 2; ADR-183 §Context from 3; ADR-183 §Context from 4
+:USES: UL-110 from 1; UL-119 from 1; UL-133 from 1; UL-136 from 1; UL-99 from 2; UL-110 from 2; UL-133 from 2; UL-50 from 3; UL-107 from 3; UL-110 from 3; UL-99 from 3a; UL-50 from 3a1; UL-107 from 3a1; UL-110 from 3a1; UL-73 from 4; UL-110 from 4; UL-110 from 5; UL-73 from 5b; UL-50 from i1; UL-68 from i1; UL-133 from i1; UL-119 from i2; UL-50 from var 1; UL-119 from var 1; UL-133 from var 1; UL-50; UL-73; UL-99; UL-105; UL-119; UL-130; UL-133
+:CALLS: UC-136 from 2; UC-156 from 3; UC-156 from 3a1; UC-129 from 4; UC-132 from 5
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made: the successor proposed, with a successor proposed for each record it changes, and each edge it moves.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what has changed in what a [[UL-133][standing record]] decides drafted as its [[UL-50][successor]], with every sentence it [[UL-68][invalidates]] found.
+- i2. Record keeper – wants no other [[UL-119][record keeper's]] change lost or overwritten.
+
+** Main success scenario
+1. The [[UL-119][record keeper]] tells the [[UL-110][agent]] which [[UL-133][standing record]] to [[UL-136][supersede]], and what has changed in what it decides.
+2. The [[UL-110][agent]] [[UC-136][validates that the record still stands]].
+3. The [[UL-110][agent]] [[UC-156][drafts the successor in its category's form]], as [[ADR-183 §Context]] gives.
+4. The [[UL-110][agent]] [[UC-129][finds what the proposal changes]], as [[ADR-183 §Context]] gives.
+5. The [[UL-110][agent]] [[UC-132][sends the proposal]].
+
+** Extensions
+3a. Only part of what the [[UL-99][record]] decides has changed:
+    3a1. The [[UL-110][agent]] [[UC-156][drafts a successor in its category's form]] for the part that still holds, carried over in its own words; continue at 4.
+5b. A write rule refuses the [[UL-73][proposal]]: back to 3.
+
+** Technology and data variations
+var 1. The [[UL-119][record keeper]] names one [[UL-133][standing record]], or several that one [[UL-50][successor]] replaces.
+
+** Business rules
+- 2: [[BR-160]]
+
+
+* ?uc-167 Retire an accepted record
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-167
+:CITES: DD-56 §v1 from 1a1; BR-161 from 2; ADR-183 §Context from 4
+:USES: UL-110 from 1; UL-119 from 1; UL-133 from 1; UL-119 from 1a; UL-99 from 1a1; UL-110 from 1a1; UL-119 from 1a1; UL-99 from 2; UL-110 from 2; UL-133 from 2; UL-99 from 3; UL-110 from 3; UL-99 from 3a; UL-99 from 3a1; UL-110 from 3a1; UL-119 from 3a1; UL-136 from 3a1; UL-99 from 3a2; UL-119 from 3a2; UL-131 from 3a2; UL-73 from 4; UL-110 from 4; UL-110 from 5; UL-73 from 5b; UL-68 from i1; UL-75 from i1; UL-133 from i1; UL-119 from i2; UL-99 from i3; UL-50; UL-73; UL-75; UL-99; UL-105; UL-119; UL-130; UL-133
+:CALLS: UC-169 from 1a1; UC-136 from 2; UC-169 from 3a1; ?uc-137 from 3a2; UC-129 from 4; UC-132 from 5
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made: the record's retirement proposed with its reason, with a successor proposed for each record it changes, and each edge it moves.
+
+** Stakeholders and interests
+- i1. Record keeper – wants a [[UL-133][standing record]] that no longer holds taken out of the standing records with the reason why, with every sentence its [[UL-75][retirement]] [[UL-68][invalidates]] found.
+- i2. Record keeper – wants no other [[UL-119][record keeper's]] change lost or overwritten.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-99][records]].
+
+** Main success scenario
+1. The [[UL-119][record keeper]] tells the [[UL-110][agent]] which [[UL-133][standing record]] no longer holds, and why.
+2. The [[UL-110][agent]] [[UC-136][validates that the record still stands]].
+3. The [[UL-110][agent]] validates that nothing replaces the [[UL-99][record]].
+4. The [[UL-110][agent]] [[UC-129][finds what the proposal changes]], as [[ADR-183 §Context]] gives.
+5. The [[UL-110][agent]] [[UC-132][sends the proposal]].
+
+** Extensions
+1a. The [[UL-119][record keeper]] gives no reason:
+    1a1. The [[UL-110][agent]] [[UC-169][asks the record keeper]] why the [[UL-99][record]] no longer holds, as [[DD-56 §v1]] gives; continue at 2.
+3a. Something replaces the [[UL-99][record]]:
+    3a1. The [[UL-110][agent]] [[UC-169][asks the record keeper]] whether to [[UL-136][supersede]] the [[UL-99][record]], with what replaces it.
+    3a2. The [[UL-119][record keeper]] [[?uc-137][supersedes the accepted record]]; the use case fails.
+5b. A write rule refuses the [[UL-73][proposal]]: back to 4.
+
+** Business rules
+- 2: [[BR-161]]
+
+
+* Move UC-164 Change the standing records
+:PROPERTIES:
+:CALLS: UC-137 from var 1 to ?uc-137; UC-167 from var 1 to ?uc-167
+:END:
+
+* Move UC-166 Create a proposal
+:PROPERTIES:
+:CALLS: UC-137 from 3a2 to ?uc-137
+:END:
