@@ -1,5 +1,6 @@
 #+TITLE: Every cites edge a standing record writes with words is written bare: successors of UC-182, UC-190, UC-191, UI-94 and UI-95 that change only those citations in their text
 #+SOURCE_RECORD: ?uc-182
+#+PROPOSAL: TRF-193
 
 * ?uc-182 Reify a change in the system's reification modalities
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CALLS: UC-151 from 4a1a1; UC-189 from 4b1; UC-188 from 4b2; UC-151 from 4c1a1
 :CITES: ADR-194 §Decision from 1; ?ui-94 from 2; BR-151 from 3; BR-151 from 4; ADR-182 §Decision from 4c1; ADR-182 §Consequences from 4c1a1
 :USES: UL-15 from 1; UL-99 from 1; UL-110 from 1; UL-129 from 1; UL-135 from 1; UL-136 from 1; UL-137 from 1; UL-15 from 2; UL-99 from 2; UL-110 from 2; UL-119 from 2; UL-129 from 2; UL-134 from 2; UL-99 from 3; UL-110 from 3; UL-129 from 3; UL-137 from 3; UL-99 from 4; UL-110 from 4; UL-118 from 4; UL-120 from 4; UL-129 from 4; UL-110 from 4a1; UL-137 from 4a1; UL-118 from 4a1a; UL-110 from 4a1a1; UL-99 from 4b; UL-110 from 4b1; UL-119 from 4b1; UL-119 from 4b2; UL-133 from 4b2; UL-99 from 4c; UL-110 from 4c1; UL-122 from 4c1; UL-129 from 4c1; UL-122 from 4c1a; UL-110 from 4c1a1; UL-110 from 5; UL-119 from 5; UL-137 from 5; UL-119 from 6; UL-119 from 6a; UL-137 from 6a; UL-119
+:IDENTIFIER: UC-197
 :END:
 ** Primary actor
 Record keeper
@@ -50,6 +52,7 @@ Subfunction
 :CALLS: UC-186 from 1a1
 :CITES: BR-167 from 2; BR-76 from 2a; BR-127 from 2a; BR-152 from 2a; UI-91 from 2a
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-73 from 2; UL-99 from 2; UL-130 from 2; UL-139 from 2; UL-140 from 2; UL-110 from 2a; UL-119 from 2a; UL-73 from i1; UL-132 from i1; UL-73; UL-99; UL-119; UL-130; UL-133; UL-135; UL-139; UL-140
+:IDENTIFIER: UC-198
 :END:
 ** Primary actor
 Record keeper
@@ -92,6 +95,7 @@ The proposal and every record it proposes are Abandoned; every record it would r
 :CALLS: UC-186 from 1a1; UC-156 from 2; UC-129 from 3; UC-195 from 4; UC-187 from 4a1
 :CITES: UI-92 from 4; BR-167 from 4c; BR-168 from 4c
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-119 from 1a; UL-119 from 1a1; UL-99 from 2; UL-107 from 2; UL-110 from 2; UL-119 from 2; UL-73 from 3; UL-110 from 3; UL-110 from 4; UL-119 from 4; UL-73 from 4a; UL-99 from 4a; UL-133 from 4a; UL-135 from 4a; UL-136 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-133 from 4a1; UL-73 from 4a1a; UL-133 from 4a1a; UL-73 from 4c; UL-99 from 4c; UL-139 from 4c; UL-73 from i1; UL-50; UL-73; UL-75; UL-99; UL-105; UL-119; UL-130; UL-133
+:IDENTIFIER: UC-199
 :END:
 ** Primary actor
 Record keeper
@@ -138,6 +142,7 @@ The proposal holds the revised records, with a successor proposed for each recor
 :SUPERSEDES: UI-94
 :CITES: SG-28; SG-39
 :USES: UL-15; UL-99; UL-110; UL-119; UL-129; UL-134
+:IDENTIFIER: UI-104
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it names each place found that [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-99][record]] names each place by its path, one to a line, with the [[UL-129][citation]] of the withdrawn record as the place gives it. Say '`[path of the place]` cites [citation of the withdrawn record].'
 
@@ -172,6 +177,7 @@ Example, where the agent found no place:
 :SUPERSEDES: UI-95
 :CITES: SG-28; SG-32
 :USES: UL-63; UL-110; UL-118; UL-119; UL-129; UL-133
+:IDENTIFIER: UI-105
 :END:
 The [[UL-110][agent's]] reply to the [[UL-119][record keeper]] when it answers what the [[UL-118][system]] does in a situation says what the system does, then gives each [[UL-133][standing record]] that settles it, one to a line, by its [[UL-129][citation]] with every [[UL-63][section]] that does, each with what it says under it, as [[SG-32]] gives. Say '[The situation]: [what the system does].'
 
