@@ -7,7 +7,6 @@
 :SUPERSEDES: UI-103
 :CITES: SG-28; SG-37; UI-96
 :USES: UL-76; UL-102; UL-103; UL-110; UL-128; UL-129; UL-130; UL-141; UL-142; UL-143; UL-144
-:IDENTIFIER: UI-106
 :END:
 The [[UL-110][agent's]] reply to the [[UL-144][record keeper]] when a write rule refuses a [[UL-103][record change]] of theirs gives, for each rule that refused, the rule by the [[UL-128][record name]] of the business rule it holds, then each thing it found, one to a line, each [[UL-141][record]] by its record name and each [[UL-143][section]] by its [[UL-129][citation]]. Say '[record name of the business rule] refuses this change:' and, for each finding, '- [what the rule found]'.
 
