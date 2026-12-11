@@ -1,162 +1,179 @@
 #+TITLE: Each made-up record an example names has one identifier, one title and one category
 
-*What it establishes.* The made-up records the records' examples name, each
-under the one identifier every example uses for it: its identifier, its
-title, its category, and for a term its bounded context. Loan is EX-36 in
-every example. Each identifier names one record; a successor, a split and a
-record drawn after an abandoned one each have an identifier of their own, as
-a records store would draw them. The examples play different histories (in
-one, Loan is superseded by EX-46; in another, by Lending, EX-49), so the
-lineage given here is what the examples say, not one history. EX-99 is held
-by no record, for the example of a record not held. Every identifier is EX
-and one number, whatever the record's category, as IO-100, IO-104 and IO-105
-give ("names only made-up records in an example, by the prefix EX"); a
-proposal is TRF and one number, the format's own prefix, as IO-100 gives.
+*What it establishes.* Every example in the records is set in one made-up
+system, a lending library, and names its records by the identifiers below:
+for each record, its identifier, its title, its category, and for a term its
+bounded context. Loan is EX-36 in every example. Each identifier names one
+record; a successor, a split and a record drawn after an abandoned one each
+have an identifier of their own, as a records store would draw them. The
+examples play different histories (in one, Loan is superseded by EX-46; in
+another, by Lending, EX-49), so the lineage given here is what the examples
+say, not one history. A record is EX and one number, whatever its category; a
+proposal is EXP and one number, so that none reads as a proposal of the
+records store. EX-99 is held by no record, for the example of a record not
+held. No example takes the title of one of the system's own records.
 
-*On the sources.* The record keeper's ruling of 2026-12-11 (rework.org, "The
-examples' identifiers"): the examples share one set of identifiers across
-all records. The text of the 191 standing records read from the records
-store on 2026-12-10; 49 of them name a made-up record. For each record, the
-identifier kept is the one most standing records already use for it, ties
-going to the one whose keeping leaves a record unchanged; a record that loses
-its identifier takes a number no standing record uses for anything. Where an
-example names a record by identifier alone, its category is inferred from
-the example, and a title marked (candidate) is not yet agreed. The inventory
-of each record, section and identifier is in this draft's notes.md.
+*On the sources.* The record keeper's rulings of 2026-12-11 (rework.org, "The
+examples' identifiers" and "On the example register"). The text of the 191
+standing records read from the records store on 2026-12-10; 49 of them name
+a made-up record by identifier, and 7 more name one of the system's own
+records by title in an example. For each record, the identifier kept is the
+one most standing records already use for it, ties going to the one whose
+keeping leaves a record unchanged; a record that loses its identifier takes
+a number no standing record uses for anything else. An example set outside
+the library (the widgets, the records and proposals themselves, job
+notifications, the records service) is recast as a library record of the
+same category that shows the same thing; the recasts are listed last. A
+title marked (candidate) is not yet agreed. The inventory of each record,
+section and identifier is in this draft's notes.md.
 
 * The bounded context
 
-| Identifier | Title   | Named in                           |
-|------------+---------+------------------------------------|
-| EX-2       | Lending | IO-126, IO-138, IO-139, IO-141     |
+| Identifier | Title   |
+|------------+---------|
+| EX-2       | Lending |
 
 * Terms
 
 Each is a term of Lending, EX-2, where an example gives its bounded context;
 the others are given none by any example.
 
-| Identifier | Title       | Bounded context | Lineage                     | Named in |
-|------------+-------------+-----------------+-----------------------------+----------|
-| EX-7       | Book        | none given      |                             | BR-148, IO-126, IO-138 |
-| EX-14      | Overdue     | none given      |                             | BR-148 |
-| EX-19      | Borrower    | none given      |                             | IO-137 |
-| EX-21      | Reserved    | none given      |                             | BR-148 |
-| EX-23      | Renewal     | Lending         |                             | UI-70, UI-74 |
-| EX-24      | Hold        | Lending         |                             | UI-70 |
-| EX-27      | Reservation | Lending         |                             | UI-70 |
-| EX-36      | Loan        | Lending         | proposed by TRF-7           | 23 records |
-| EX-37      | Due date    | Lending         | added to TRF-7 by revision  | BR-139, BR-142, IO-104, IO-141, UI-74 |
-| EX-46      | Loan        | Lending         | supersedes EX-36            | BR-113, SG-27, UI-82 |
-| EX-47      | Loan        | Lending         | supersedes EX-46            | SG-27, UI-82 |
-| EX-49      | Lending     | none given      | supersedes EX-36, renaming it | BR-113 |
-| EX-55      | Citation    | none given      |                             | BR-102 |
-| EX-56      | Proposal    | none given      |                             | IO-132 |
-| EX-76      | Lend        | none given      |                             | IO-117 |
-| EX-77      | Lend        | none given      | supersedes EX-76            | IO-117 |
+| Identifier | Title       | Bounded context | Lineage                       |
+|------------+-------------+-----------------+-------------------------------|
+| EX-7       | Book        | none given      |                               |
+| EX-14      | Overdue     | none given      |                               |
+| EX-19      | Borrower    | none given      |                               |
+| EX-21      | Reserved    | none given      |                               |
+| EX-23      | Renewal     | Lending         |                               |
+| EX-24      | Hold        | Lending         |                               |
+| EX-27      | Reservation | Lending         |                               |
+| EX-36      | Loan        | Lending         | proposed by EXP-7             |
+| EX-37      | Due date    | Lending         | added to EXP-7 by a revision  |
+| EX-46      | Loan        | Lending         | supersedes EX-36              |
+| EX-47      | Loan        | Lending         | supersedes EX-46              |
+| EX-49      | Lending     | none given      | supersedes EX-36, renaming it |
+| EX-76      | Lend        | none given      |                               |
+| EX-77      | Lend        | none given      | supersedes EX-76              |
 
 * Use cases
 
-| Identifier | Title                                            | Lineage                              | Named in |
-|------------+--------------------------------------------------+--------------------------------------+----------|
-| EX-3       | Renew a loan                                     |                                      | 22 records |
-| EX-5       | Return a book                                    |                                      | BR-103, BR-113, BR-124, IO-138, IO-139, IO-141, IO-142 |
-| EX-8       | Frobnicate the widgets                           |                                      | SG-15, SG-22, SG-24 |
-| EX-13      | Renew a loan                                     | supersedes EX-3, proposed by TRF-9   | BR-113, IO-141, IO-142 |
-| EX-15      | Renew a loan for a fixed period                  | supersedes EX-3                      | IO-117, IO-140, SG-17, SG-27, UI-64, UI-82 |
-| EX-17      | Shelve a returned book                           |                                      | UI-71 |
-| EX-18      | Fine a late book                                 |                                      | UI-71 |
-| EX-30      | Validate a proposal against the standing records |                                      | IO-117 |
-| EX-40      | Review a proposal                                |                                      | BR-102 |
-| EX-52      | Find a loan                                      | a subfunction                        | BR-103 |
-| EX-54      | Validate that a loan is open                     | a subfunction                        | BR-103 |
-| EX-59      | Lend a book                                      |                                      | UI-64 |
-| EX-61      | Send a proposal                                  |                                      | UI-64 |
-| EX-67      | Withdraw a book                                  |                                      | UI-71 |
-| EX-70      | Take a payment                                   | a subfunction                        | BR-150 |
-| EX-71      | Pay a fine                                       |                                      | BR-150, UI-65 |
-| EX-72      | Reserve a book                                   |                                      | BR-150 |
-| EX-73      | Join a reading group                             |                                      | BR-150 |
-| EX-74      | Renew a loan                                     | supersedes EX-3, abandoned with TRF-10 | IO-142 |
+| Identifier | Title                           | Lineage                                 |
+|------------+---------------------------------+-----------------------------------------|
+| EX-3       | Renew a loan                    |                                         |
+| EX-5       | Return a book                   |                                         |
+| EX-13      | Renew a loan                    | supersedes EX-3, proposed by EXP-9      |
+| EX-15      | Renew a loan for a fixed period | supersedes EX-3                         |
+| EX-17      | Shelve a returned book          |                                         |
+| EX-18      | Fine a late book                |                                         |
+| EX-52      | Find a loan                     | a subfunction                           |
+| EX-54      | Validate that a loan is open    | a subfunction                           |
+| EX-59      | Lend a book                     |                                         |
+| EX-67      | Withdraw a book                 |                                         |
+| EX-70      | Take a payment                  | a subfunction                           |
+| EX-71      | Pay a fine                      |                                         |
+| EX-72      | Reserve a book                  |                                         |
+| EX-73      | Join a reading group            |                                         |
+| EX-74      | Renew a loan                    | supersedes EX-3, abandoned with EXP-10  |
 
 * Business rules
 
-| Identifier | Title                                                                  | Lineage                          | Named in |
-|------------+------------------------------------------------------------------------+----------------------------------+----------|
-| EX-1       | A loan lasts 14 days and renews twice                                  |                                  | BR-113 |
-| EX-6       | A late book is fined                                                   |                                  | BR-113, BR-124 |
-| EX-10      | A withdrawn book names why it was withdrawn                            |                                  | SG-13, UI-71 |
-| EX-11      | A loan lasts 14 days                                                   | supersedes EX-1, with EX-12      | BR-113 |
-| EX-12      | A loan renews twice                                                    | supersedes EX-1, with EX-11      | BR-113, IO-126, IO-138 |
-| EX-16      | Print a receipt for every loan                                         |                                  | SG-16, SG-27, UI-71, UI-82 |
-| EX-26      | A proposal's records rest only on standing records and on one another |                                  | UI-64 |
-| EX-44      | A loan is renewed until the day it is due ends                         |                                  | UI-83 |
-| EX-58      | A citation names a step that exists                                    |                                  | UI-64 |
-| EX-64      | A loan is renewed only before it is due                                |                                  | UI-70 |
-| EX-80      | A loan is due back after thirty days                                   | abandoned with TRF-12            | BR-145 |
-| EX-81      | A loan is due back after twenty-one days                               | drawn after EX-80 was abandoned  | BR-145 |
+| Identifier | Title                                           | Lineage                           |
+|------------+-------------------------------------------------+-----------------------------------|
+| EX-1       | A loan lasts 14 days and renews twice           |                                   |
+| EX-6       | A late book is fined                            |                                   |
+| EX-10      | A withdrawn book names why it was withdrawn     |                                   |
+| EX-11      | A loan lasts 14 days                            | supersedes EX-1, with EX-12       |
+| EX-12      | A loan renews twice                             | supersedes EX-1, with EX-11       |
+| EX-16      | Print a receipt for every loan                  |                                   |
+| EX-44      | A loan is renewed until the day it is due ends  |                                   |
+| EX-64      | A loan is renewed only before it is due         |                                   |
+| EX-79      | A loan lasts 21 days                            | supersedes EX-11                  |
+| EX-80      | A loan is due back after thirty days            | abandoned with EXP-12             |
+| EX-81      | A loan is due back after twenty-one days        | drawn after EX-80 was abandoned   |
 
 * UI records
 
-| Identifier | Title                                                            | Lineage                         | Named in |
-|------------+------------------------------------------------------------------+---------------------------------+----------|
-| EX-41      | The reply that shows a proposal                                  |                                 | BR-102 |
-| EX-45      | The renewal screen                                               |                                 | BR-102 |
-| EX-53      | The loan screen                                                  |                                 | BR-103, UI-64 |
-| EX-65      | The reply that tells a librarian a book is no longer on the shelf |                                | UI-71 |
-| EX-66      | The reply that tells a librarian a book was withdrawn            | takes EX-65's edges             | UI-71 |
-| EX-68      | The reply that tells a librarian why a loan was refused          |                                 | UI-71 |
-| EX-69      | The reply that tells a librarian why a loan was refused          | added to hold EX-68's replacement | UI-71 |
-| EX-75      | The end of a reply at the desk (candidate)                       |                                 | IO-105 |
+| Identifier | Title                                                             | Lineage                            |
+|------------+-------------------------------------------------------------------+------------------------------------|
+| EX-31      | The end of a reply at the desk (candidate)                        |                                    |
+| EX-41      | The renewal receipt (candidate)                                   |                                    |
+| EX-45      | The renewal screen                                                |                                    |
+| EX-53      | The loan screen                                                   |                                    |
+| EX-65      | The reply that tells a librarian a book is no longer on the shelf |                                    |
+| EX-66      | The reply that tells a librarian a book was withdrawn             | takes EX-65's edges                |
+| EX-68      | The reply that tells a librarian why a loan was refused           |                                    |
+| EX-69      | The reply that tells a librarian why a loan was refused           | added to hold EX-68's replacement  |
 
 * I/O records
 
-| Identifier | Title                                                        | Named in |
-|------------+--------------------------------------------------------------+----------|
-| EX-22      | Exit statuses and streams of the loans command (candidate)   | IO-105   |
-| EX-42      | A review file holds each record's text                       | BR-102   |
+| Identifier | Title                                                      |
+|------------+------------------------------------------------------------|
+| EX-22      | Exit statuses and streams of the loans command (candidate) |
+| EX-42      | A loan slip (candidate)                                    |
 
 * Style guide records
 
-| Identifier | Title                                                       | Lineage          | Named in |
-|------------+-------------------------------------------------------------+------------------+----------|
-| EX-20      | Due date                                                    |                  | IO-104, IO-105 |
-| EX-31      | Citation                                                    |                  | BR-102 |
-| EX-32      | An edge is written in a record's text in double brackets    |                  | BR-102 |
-| EX-35      | Citation                                                    | supersedes EX-31 | BR-102 |
-| EX-38      | Title in a reply                                            |                  | BR-102 |
-| EX-39      | Date                                                        |                  | BR-102 |
-| EX-43      | An edge is written in a record's text with its record name  | supersedes EX-32 | BR-102 |
-| EX-48      | Date in a loan file                                         |                  | BR-102 |
+| Identifier | Title                                | Lineage          |
+|------------+--------------------------------------+------------------|
+| EX-20      | Due date                             |                  |
+| EX-32      | Date on a loan slip (candidate)      |                  |
+| EX-35      | Due date                             | supersedes EX-20 |
+| EX-38      | Date in a message (candidate)        |                  |
+| EX-39      | Date                                 |                  |
+| EX-43      | Date on a loan slip (candidate)      | supersedes EX-32 |
+| EX-48      | Date in a loan file                  |                  |
 
 * Data descriptions
 
-| Identifier | Title      | Named in |
-|------------+------------+----------|
-| EX-57      | Identifier | IO-132   |
+| Identifier | Title             |
+|------------+-------------------|
+| EX-57      | Loan id (candidate) |
 
 * Architectural decisions
 
-| Identifier | Title                                             | Lineage            | Named in |
-|------------+---------------------------------------------------+--------------------+----------|
-| EX-4       | Use pub/sub for job notifications                 | retired by TRF-11  | BR-122, BR-123, BR-130, BR-144, IO-138, IO-139, IO-140, IO-141, IO-142, UI-81 |
-| EX-9       | Back up the records every night                   | retired by TRF-8   | IO-142 |
-| EX-28      | Speak the library's language                      |                    | IO-132, SG-16, SG-24, UI-65 |
-| EX-29      | Serve the catalogue over HTTP                     |                    | UI-62 |
-| EX-33      | A comment in code is a citation and nothing else  |                    | BR-102 |
-| EX-34      | Serve the catalogue over HTTP and gRPC            | supersedes EX-29   | UI-62 |
+| Identifier | Title                                  | Lineage                            |
+|------------+----------------------------------------+------------------------------------|
+| EX-4       | Use pub/sub for overdue notices        | retired by EXP-11                  |
+| EX-9       | Back up the loans every night          | retired by EXP-8                   |
+| EX-28      | Speak the library's language           |                                    |
+| EX-29      | Serve the catalogue over HTTP          |                                    |
+| EX-34      | Serve the catalogue over HTTP and gRPC | supersedes EX-29                   |
+| EX-78      | Serve the catalogue over gRPC          |                                    |
 
 * Proposals
 
-| Identifier | Title                                       | What the examples say it does                 | Named in |
-|------------+---------------------------------------------+-----------------------------------------------+----------|
-| TRF-6      | Define a due date                           | accepted                                      | UI-79 |
-| TRF-7      | Define a loan                               | proposes EX-36; retires EX-4 until revised    | 12 records |
-| TRF-8      | Stop promising nightly backups              | accepted; retires EX-9                        | IO-142 |
-| TRF-9      | Renew loans for a fixed period              | proposes EX-13, superseding EX-3              | BR-139, IO-139, IO-141, IO-142 |
-| TRF-10     | Renew loans for a fixed period              | abandoned, with EX-74                         | IO-142 |
-| TRF-11     | Stop sending job notifications over pub/sub | retires EX-4                                  | UI-81 |
-| TRF-12     | Lend books for thirty days (candidate)      | proposes EX-80; revised to propose EX-81      | BR-145 |
+| Identifier | Title                                   | What the examples say it does              |
+|------------+-----------------------------------------+--------------------------------------------|
+| EXP-6      | Define a due date                       | accepted                                   |
+| EXP-7      | Define a loan                           | proposes EX-36; retires EX-4 until revised |
+| EXP-8      | Stop promising nightly backups          | accepted; retires EX-9                     |
+| EXP-9      | Renew loans for a fixed period          | proposes EX-13, superseding EX-3           |
+| EXP-10     | Renew loans for a fixed period          | abandoned, with EX-74                      |
+| EXP-11     | Stop sending overdue notices over pub/sub | retires EX-4                             |
+| EXP-12     | Lend books for thirty days (candidate)  | proposes EX-80; revised to propose EX-81   |
 
 * An identifier held by no record
 
-EX-99: no record holds it; IO-125's example of a record not held names it.
+EX-99: no record holds it; the example of a record not held names it.
+
+* The examples recast as library records
+
+| The example named                                                            | Where                                   | Now                                                 |
+|------------------------------------------------------------------------------+-----------------------------------------+-----------------------------------------------------|
+| Frobnicate the widgets (EX-8; EX-9 as a wrong identifier)                    | SG-15, SG-22, SG-24                      | EX-3 Renew a loan; EX-5 as the wrong identifier     |
+| Use pub/sub for job notifications; Stop sending job notifications over pub/sub | 10 records; UI-81                      | EX-4 Use pub/sub for overdue notices; EXP-11        |
+| Back up the records every night                                              | IO-142                                  | EX-9 Back up the loans every night                  |
+| Citation, its successor, Title in a reply (style guide records); Citation (term) | BR-102 §1, §2                       | EX-20 Due date, EX-35 Due date, EX-38 Date in a message; EX-37 Due date |
+| An edge is written in a record's text in double brackets, and its successor  | BR-102 §1, §3                            | EX-32 and EX-43 Date on a loan slip                 |
+| A comment in code is a citation and nothing else                             | BR-102 §1                                | EX-53 The loan screen                               |
+| Review a proposal; The reply that shows a proposal; A review file holds each record's text | BR-102 §3                 | EX-3 Renew a loan; EX-41 The renewal receipt; EX-42 A loan slip |
+| Validate a proposal against the standing records                            | IO-117                                   | EX-70 Take a payment                                |
+| Send a proposal                                                              | UI-64                                    | EX-3 Renew a loan                                   |
+| Proposal (term); Identifier and Retirement (data descriptions)               | IO-132                                   | EX-36 Loan; EX-57 Loan id and a Renewal type        |
+| Serve the records service over HTTP; over MCP                                | BR-61, BR-73, BR-134, BR-135, BR-143, BR-146 | EX-29 Serve the catalogue over HTTP; EX-78 Serve the catalogue over gRPC |
+| Only standing records count in a decision; Only accepted records count in a decision | BR-140                          | EX-11 A loan lasts 14 days; EX-79 A loan lasts 21 days |
+
+Not recast, a question for the record keeper: the write rules UI-64 names, "A
+citation names a step that exists" (EX-7) and "A proposal's records rest only
+on standing records and on one another" (EX-26), rules of the records rather
+than of a library.

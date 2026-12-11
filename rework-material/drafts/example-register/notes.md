@@ -12,6 +12,86 @@ Read from the records store on 2026-12-10: 191 standing records, by the
 service's HTTP read routes (`/projections/KIND`, `/records/ID`,
 `/records/ID/cited-by`); no open proposal.
 
+## Second pass: the register redrawn on "On the example register"
+
+The record keeper agreed (rework.org, "On the example register", 2026-12-11):
+(1) every example is set in one made-up system, the lending library, and no
+example takes one of the system's own record titles; (2) example proposals
+take the prefix EXP-; (3) one style guide record says examples use the
+knowledge base entry, IO-100, IO-104 and IO-105 citing it; (4) one sweep
+proposal. `register.org` is redrawn on (1) and (2); its last table lists each
+recast. The first pass's sections below stand for the inventory; where they
+give TRF- numbers or a non-library entry, the register now gives EXP- and the
+recast.
+
+The redrawn register: 72 entries, 65 EX records (the bounded context and
+one data description among them) and 7 EXP proposals, and EX-99, held by
+none.
+Recast as library records: the widgets (EX-8, to Renew a loan), job
+notifications (EX-4, to Use pub/sub for overdue notices; EXP-11), the nightly
+backups of the records (EX-9, to the loans), BR-102's records about citations,
+edges, comments, review files and replies (to due-date and date style guide
+records, a loan slip, the renewal receipt and the loan screen), IO-117's
+"Validate a proposal against the standing records" (to Take a payment),
+UI-64's "Send a proposal" (to Renew a loan), IO-132's Proposal, Identifier and
+Retirement (to Loan, Loan id and a Renewal type), and 7 business rules whose
+examples name this system's own records by title: "Serve the records service
+over HTTP" and "over MCP" (BR-61, BR-73, BR-134, BR-135, BR-143, BR-146, to
+Serve the catalogue over HTTP and over gRPC) and "Only standing records count
+in a decision" (BR-140, to A loan lasts 14 days, superseded by A loan lasts
+21 days).
+
+### The proposal is over the limit: stopped after the register
+
+The sweep would supersede 51 standing records and propose one new style
+guide record, 52 records, over the ~45 at which the card stops:
+
+- the 31 of the first pass: BR-102, BR-103, BR-113, BR-122, BR-124, BR-142,
+  BR-145, BR-148, BR-150, IO-104, IO-105, IO-117, IO-132, IO-137, IO-140,
+  IO-142, SG-15, SG-16, SG-17, SG-20, SG-24, SG-27, UI-61, UI-62, UI-64,
+  UI-65, UI-70, UI-71, UI-74, UI-81, UI-82;
+- 12 for EXP- and the job notifications: BR-123, BR-130, BR-139, BR-144,
+  IO-125, IO-138, IO-139, IO-141, SG-26, UI-79, UI-80, and SG-22 for the
+  widgets;
+- IO-100, to cite the style guide record in place of its "prefix EX" line
+  (IO-104 and IO-105 are among the 31);
+- 7 for this system's own titles in their examples: BR-61, BR-73, BR-134,
+  BR-135, BR-140, BR-143, BR-146;
+- the new style guide record.
+
+Without the 7 business rules that name this system's records by title only
+(no identifier), the sweep is 45 records.
+
+### Questions for the record keeper
+
+1. The sweep is 52 records. One proposal, as ruling (4) says, over the
+   limit; or the 45 now, and the 7 business rules that name this system's
+   records by title in a second proposal? Recommendation: the 45 and then
+   the 7, as the 7 change only words of their examples and none of their
+   identifiers, so the two proposals touch no record in common.
+
+2. The write rules in UI-64's examples, "A citation names a step that
+   exists" and "A proposal's records rest only on standing records and on
+   one another", are rules of the records, as UI-64 is the reply that says
+   why a write rule refused a record change: a library rule would not refuse
+   a record change, so a recast changes what the example shows. Options:
+   (a) keep them, made-up records rules under EX identifiers, an exception
+   to (1); (b) name the system's own write rules by their identifiers;
+   (c) recast as library business rules. Recommendation: (a), since the
+   example shows recs-db's reply, which only a rule of the records gives,
+   and an invented title keeps ADR-171 §Consequences.
+
+3. IO-140 §proposal says the service draws "TRF, "-" and a number, as
+   ADR-186 §Decision gives, e.g. "TRF-7"", and IO-139's and IO-141's grammar
+   take a proposal identifier as IO-130 gives it. Examples with EXP-7 show a
+   proposal identifier the service never draws. Should IO-140 §proposal's
+   "e.g." stay TRF-7 while its examples show EXP-7? Recommendation: the "e.g."
+   stays, as it says what the service draws, and the style guide record says
+   that an example's proposal is EXP and a number.
+
+4. The candidate titles: EX-22, EX-31, EX-32/EX-43, EX-38, EX-41, EX-42,
+   EX-57, EXP-12.
+
 ## Method
 
 - Every `EX-n`, `TRF-n`, and any identifier of a real category used for a
