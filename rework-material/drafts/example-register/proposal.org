@@ -1,27 +1,18 @@
 #+TITLE: Every example names only the made-up records of the lending library that the knowledge base gives, each by its one identifier and title, and an example's proposal by EXP and a number; the standing records whose examples do not take successors that change only their examples
 #+SOURCE_RECORD: ?made-up-record
 
-* ?made-up-record Made-up record in an example
+* ?made-up-record Name only the knowledge base's made-up records in an example
 :PROPERTIES:
-:KIND: SG
-:USES: UL-73; UL-99; UL-102; UL-121; UL-122; UL-126; UL-127
+:KIND: ADR
+:CITES: ADR-171 §Consequences from Context
+:USES: UL-99 from Context; UL-121 from Context; UL-73 from Context; UL-99 from Decision; UL-122 from Decision; UL-126 from Decision; UL-102 from Decision; UL-73 from Decision; UL-127 from Decision; UL-73 from Consequences; UL-121 from Consequences
 :END:
-In an example or a sample in a [[UL-99][record's]] text, name only the made-up records the [[UL-122][knowledge base]] gives under "Each made-up record an example names has one identifier, one title and one category", each by the [[UL-126][identifier]] and the [[UL-102][title]] it gives there, and name an example's [[UL-73][proposal]] by an [[UL-127][identifier]] of "EXP", "-" and a number, so that one identifier names one made-up record in every example and none reads as a record or a proposal of the [[UL-121][records store]].
-
-Recommended:
-
-    Given step 2 of `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`
-    EXP-7: Define a loan, for EX-36: Loan (proposes 1, retires 0)
-    `EX-36: Loan` (Lending)
-
-Not recommended:
-
-    Given step 2 of `EX-62: Return a book` cites step 4 of `EX-60: Renew a loan`, with identifiers the knowledge base does not give
-    `EX-2: Loan` (Lending), with the identifier of another record, the bounded context Lending
-    `UL-36: Loan` (Lending), with the identifier of a record of the records store
-    `EX-3: Renew a book`, with a title the knowledge base does not give EX-3
-    `EX-8: Frobnicate the widgets`, for a record the knowledge base does not give
-    TRF-7: Define a loan, for EX-36: Loan (proposes 1, retires 0), with a proposal identifier the records store draws
+** Context
+Every example in the skills is invented, as [[ADR-171 §Consequences]] gives, and an example or a sample in a [[UL-99][record's]] text names invented records too. An example that names a record of the [[UL-121][records store]], or a [[UL-73][proposal]] the records store drew, reads as that record or proposal; and where two examples give one identifier to two made-up records, a reader cannot tell which one each means.
+** Decision
+We will name, in an example or a sample in a [[UL-99][record's]] text, only the made-up records the [[UL-122][knowledge base]] gives under "Each made-up record an example names has one identifier, one title and one category", each by the [[UL-126][identifier]] and the [[UL-102][title]] it gives there, and an example's [[UL-73][proposal]] by an [[UL-127][identifier]] of "EXP", "-" and a number.
+** Consequences
+One identifier names one made-up record in every example, and no example reads as a record or a [[UL-73][proposal]] of the [[UL-121][records store]].
 
 * ?br-61 Only standing records count in a decision
 :PROPERTIES:
@@ -242,10 +233,10 @@ Then the draft breaks the rule; step 3 waits for Ola's answer
 :PROPERTIES:
 :KIND: BR
 :SUPERSEDES: BR-130
-:CITES: ?br-144; DD-55; DD-56; DD-57; DD-58; DD-60; DD-61; DD-62; IO-100; ?io-105; IO-107; IO-115; ?io-117; IO-118; IO-122; IO-126; IO-130; ?io-132; ?io-138; ?io-139; ?io-140; ?io-141
+:CITES: ?br-144; DD-55; DD-56; DD-57; DD-58; DD-60; DD-61; DD-62; ?io-100; ?io-105; IO-107; IO-115; ?io-117; IO-118; IO-122; IO-126; IO-130; ?io-132; ?io-138; ?io-139; ?io-140; ?io-141
 :USES: UL-15; UL-73; UL-75; UL-76; UL-99; UL-102; UL-104; UL-121
 :END:
-Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[IO-130]], [[IO-107]], [[IO-122]], [[IO-115]], [[IO-118]], [[IO-100]], [[?io-105]], [[?io-141]], [[?io-139]], [[?io-117]], [[?io-132]] and [[IO-126]] give it, case and order read as [[?br-144]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line by the file's path, a colon and the line's number, counted from 1. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[?io-138]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-62]], [[DD-60]], [[DD-56]], [[DD-61]], [[DD-55]], [[DD-57]] and [[DD-58]]; where one is not, the service refuses the whole object and writes nothing, answering as [[?io-140]] gives.
+Rule: recs-db sends a file only where each line of it is in the form its I/O [[UL-99][record]] gives, by its grammar, its entries and what its writer does, as [[IO-130]], [[IO-107]], [[IO-122]], [[IO-115]], [[IO-118]], [[?io-100]], [[?io-105]], [[?io-141]], [[?io-139]], [[?io-117]], [[?io-132]] and [[IO-126]] give it, case and order read as [[?br-144]] gives; where a line is not, recs-db refuses the whole file and sends nothing, pointing at that line by the file's path, a colon and the line's number, counted from 1. The service makes a [[UL-73][proposal]] only where each member of the object it is sent is one [[?io-138]] gives, of the type it gives, and each value keeps every [[UL-104][invariant]] of [[DD-62]], [[DD-60]], [[DD-56]], [[DD-61]], [[DD-55]], [[DD-57]] and [[DD-58]]; where one is not, the service refuses the whole object and writes nothing, answering as [[?io-140]] gives.
 
 1. The one where each line is in its form
 Given each line of Ola's proposal file proposals/loan.org is in its form
@@ -654,11 +645,104 @@ Given `EX-72: Reserve a book`, whose level is User goal, holds the extension "1a
 When Ola joins a reading group, and Ola already holds three reservations
 Then `EX-72: Reserve a book` says so and fails, and `EX-73: Join a reading group` fails with it at step 3: Ola does not join the group
 
+* ?io-100 The text of an I/O record
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-100
+:CITES: ?made-up-record; IO-107; ?io-117
+:USES: UL-63; UL-99; UL-102; UL-105; UL-107; UL-129
+:END:
+An I/O [[UL-99][record's]] text states its decision in its first sentence, then gives its form after "Format:" and its notation, each entry of its lists a [[UL-63][section]], and its examples last.
+
+Format: ABNF (RFC 5234), for the text of a [[UL-99][record]] whose KIND is IO. A block is as [[IO-107]] gives it, and no line inside one is read by this grammar. A [[UL-129][citation]] in the text is one of the record's [[UL-105][edges]], written as [[?io-117]] gives it.
+
+    io-text      = decision LF format *(LF paragraph) 1*(LF example)
+    decision     = 1*(VCHAR / SP) LF                 ; one sentence
+    format       = "Format: " 1*(VCHAR / SP) LF *line  ; up to the next blank line
+    paragraph    = entries / writer / prose
+    entries      = "Each " list-word ":" LF 1*entry *line
+    list-word    = "rule" / "member" / "section" / "field" / "exit status"
+    entry        = "- " entry-key *(", " entry-key) ": " 1*(VCHAR / SP) LF
+    entry-key    = 1*(VCHAR except "," and ":")
+    writer       = "The writer " 1*(VCHAR / SP) LF
+                   / "The writer:" LF 1*("- " 1*(VCHAR / SP) LF)
+    prose        = 1*line   ; its first line opening with none of "Each ", "The writer" and "Example"
+    example      = "Example" [", " 1*(VCHAR / SP)] ":" LF LF shown LF 1*line
+    shown        = block / 1*(4SP line / LF)  ; up to the next line that is neither blank nor indented
+    line         = 1*(VCHAR / SP) LF          ; up to the next blank line
+
+Each section:
+- Section: each entry-key of each entry, its key the entry-key, or the words it says where it is a uses edge, and its text the entry's text after the first ": "; an entry of two entry-keys is two sections, each with that text. A citation names it by its key, as §due.
+An I/O record has no fields, and no section has a default; one with no entries has no sections. An example is no section.
+
+The writer:
+- titles the record with a name for what it gives the form of, and states its decision in the text's first sentence, not in its [[UL-102][title]];
+- writes after "Format:" the notation and the standard that defines it, as "ABNF (RFC 5234)" or "JSON (RFC 8259)", then what the form is for;
+- writes a grammar or a schema indented four spaces, in a paragraph of its own;
+- opens each list of entries with its notation's word: "rule" for an ABNF grammar, its keyword and edge names included, "member" for JSON, "section" and "field" for the text of a [[UL-107][category's]] records, "exit status" for a command's exit statuses;
+- gives no two entries of the record one entry-key;
+- writes what the grammar cannot say under "The writer", in one sentence or in a list;
+- writes each example as "Example:", or "Example, " and what it shows, then the text it shows, indented four spaces or in a block, then one paragraph that reads it;
+- writes one example of a text out of the form, "Example, refused:", or "Example, " and what it shows and ", refused:", whose paragraph says where the text is out of the form, wherever a business rule refuses a text out of the form;
+- names only made-up records in an example, as [[?made-up-record]] gives, and an identifier the format itself holds by its own prefix.
+
+Example:
+
+#+begin_example
+    Each loan slip is one line: the book's barcode, a space, and the day the book is due back.
+
+    Format: ABNF (RFC 5234), for the slip printed when a book is lent. date-fullyear, date-month and date-mday are as RFC 3339 gives them.
+
+        slip     = barcode SP due LF
+        barcode  = 8DIGIT
+        due      = date-fullyear "-" date-month "-" date-mday
+
+    Each rule:
+    - barcode: the book's barcode. It has no default.
+    - due: the day the book is due back. It has no default.
+
+    The writer writes one slip for each book lent.
+
+    Example:
+
+        31000417 2026-12-23
+
+    The book 31000417 is due back on 23 December 2026.
+
+    Example, refused:
+
+        3100041 2026-12-23
+
+    The barcode has seven digits; the slip is out of the form at barcode.
+#+end_example
+
+The text states its decision in its first sentence, then "Format:", the notation and its standard, and what the form is for; it has two sections, §barcode and §due, and two examples, the second refused, neither a section.
+
+Example, an entry of two entry-keys:
+
+    Each member:
+    - from, to: the first and the last day of the loan, each a full date as RFC 3339 gives it. It has no default.
+
+Two sections, §from and §to, each with the entry's text. The rest of the text is left out here.
+
+Example, refused:
+
+#+begin_example
+    Grammar (ABNF, RFC 5234), for the slip printed when a book is lent.
+
+        slip     = barcode SP due LF
+
+    Each part:
+    - barcode: the book's barcode. It has no default.
+#+end_example
+
+The first line is read as the decision, so the text is out of the form at its third line, the grammar, where "Format:" would open; "Each part:" is out of the form too, as part is no list-word.
+
 * ?io-104 The text of a style guide record
 :PROPERTIES:
 :KIND: IO
 :SUPERSEDES: IO-104
-:CITES: IO-107; ?io-117; IO-126
+:CITES: ?made-up-record; IO-107; ?io-117; IO-126
 :USES: UL-63; UL-99; UL-102; UL-105; UL-129
 :END:
 A style guide [[UL-99][record's]] text says in its first sentence where its rule applies and states the rule, then gives, under "Recommended:", samples that follow the rule and, under "Not recommended:", samples that do not, each ending in what makes it wrong.
@@ -681,7 +765,7 @@ The writer:
 - where the rule varies what another style guide record gives, or is built from it, cites that record in the rule, where the rule uses it;
 - writes each sample whole, as it stands where the rule applies, indented four spaces: a sample of one line may follow another directly, and a sample of several lines has a blank line before it and after it;
 - gives under "Recommended:" samples that follow the rule, and under "Not recommended:" the wrong forms a writer is likely to give, each ending in a clause, after a comma, that says what makes it wrong, as ", with no bounded context";
-- names only made-up records in a sample, by the prefix EX.
+- names only made-up records in a sample, as [[?made-up-record]] gives.
 
 Example:
 
@@ -755,7 +839,7 @@ Not in this form: the title states the rule, where it names what the rule govern
 :PROPERTIES:
 :KIND: IO
 :SUPERSEDES: IO-105
-:CITES: IO-107; ?io-117
+:CITES: ?made-up-record; IO-107; ?io-117
 :USES: UL-63; UL-99; UL-102; UL-105; UL-129
 :END:
 A UI [[UL-99][record's]] text names in its first sentence who gives the reply and when, gives the words the reply says after "Say", each condition in which the reply differs a numbered [[UL-63][section]], and its examples last.
@@ -787,7 +871,7 @@ The writer:
 - where the reply is a command's output, cites, in one line, the I/O record that gives its exit status and stream, as "The reply's exit status and stream are as … gives.";
 - where the reply lists what it finds, gives in a condition the sentence it says where it finds nothing;
 - gives one example of the reply, and one for each condition that has words of its own, each as "Example:", or "Example, " and the condition it shows, then the reply as it is read, indented four spaces or in a block;
-- names only made-up records in an example, by the prefix EX, and a record a proposal proposes by its handle.
+- names only made-up records in an example, as [[?made-up-record]] gives, and a record a proposal proposes by its handle.
 
 Example:
 
@@ -1928,10 +2012,10 @@ Example:
 
 Example, where a finding names a record the refused record change proposes:
 
-    `BR-140: A proposal's records rest only on standing ones and one another` refuses this change:
-    - `?renew §3: Renew a loan` cites `EX-3: Renew a loan`, which `EX-15: Renew a loan for a fixed period` superseded.
+    `BR-116: A proposed record's text cites only records it has an edge to` refuses this change:
+    - `?renew §3: Renew a loan` cites `EX-15: Renew a loan for a fixed period`, and `?renew: Renew a loan` has no edge to it.
 
-    The records are as they were. Back to `EX-3 §2: Renew a loan`.
+    The records are as they were. Back to `EX-59 §2: Lend a book`.
 
 * ?ui-65 The reply that says a proposal lacks a successor or a move
 :PROPERTIES:
@@ -2357,7 +2441,7 @@ Example, where the agent found no place:
 
 * Move BR-126 recs-db reads no line of a block as a heading, edge or section
 :PROPERTIES:
-:CITES: IO-105 to ?io-105; IO-117 to ?io-117; IO-132 to ?io-132
+:CITES: IO-100 to ?io-100; IO-105 to ?io-105; IO-117 to ?io-117; IO-132 to ?io-132
 :END:
 
 * Move BR-127 A proposal is accepted or abandoned once
@@ -2395,11 +2479,6 @@ Example, where the agent found no place:
 :CITES: UI-64 from 2 to ?ui-64; UI-64 from 3 to ?ui-64; UI-64 from 5 to ?ui-64; UI-64 from 9 to ?ui-64
 :END:
 
-* Move IO-100 The text of an I/O record
-:PROPERTIES:
-:CITES: IO-117 to ?io-117
-:END:
-
 * Move IO-115 The text of an architectural decision
 :PROPERTIES:
 :CITES: IO-117 to ?io-117
@@ -2417,7 +2496,7 @@ Example, where the agent found no place:
 
 * Move IO-126 A record in a file
 :PROPERTIES:
-:CITES: IO-105 to ?io-105; IO-117 to ?io-117; IO-132 to ?io-132
+:CITES: IO-100 to ?io-100; IO-105 to ?io-105; IO-117 to ?io-117; IO-132 to ?io-132
 :END:
 
 * Move UC-119 Create a proposal
@@ -2482,7 +2561,7 @@ Example, where the agent found no place:
 
 * Move UC-156 Draft a record in its category's form
 :PROPERTIES:
-:CITES: BR-103 from 2 to ?br-103; BR-148 from 2 to ?br-148; BR-150 from 2 to ?br-150; IO-104 from 1 to ?io-104; IO-105 from 1 to ?io-105; IO-132 from 1 to ?io-132; IO-132 from 2b to ?io-132; IO-137 from 1 to ?io-137
+:CITES: BR-103 from 2 to ?br-103; BR-148 from 2 to ?br-148; BR-150 from 2 to ?br-150; IO-100 from 1 to ?io-100; IO-104 from 1 to ?io-104; IO-105 from 1 to ?io-105; IO-132 from 1 to ?io-132; IO-132 from 2b to ?io-132; IO-137 from 1 to ?io-137
 :END:
 
 * Move UC-160 Reify a change in the system's reification modalities

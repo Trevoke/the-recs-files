@@ -710,3 +710,53 @@ guide record is cited by no record. Question 1 below.
   no identifier ("the term "Loan"", "Serve the catalogue over HTTP"); under
   the new style guide record each names them by identifier and title.
 - UI-70's examples still quote this system's vision for a library situation.
+
+## Fourth pass: the rulings
+
+Direction: the record keeper, rework.org "On the example sweep draft"
+(2026-12-11): the made-up-record rule is an architectural decision; IO-100,
+IO-104 and IO-105 cite it in place of their "prefix EX" line; UI-64 names
+BR-116 in place of BR-140, and its second example goes back to EX-59 §2.
+
+`proposal.org`, source record `?made-up-record`: one new architectural
+decision, 51 successors, 32 standing records whose edges move (107 edges).
+Nothing is retired. No term is new. `./recs-db check form` passes ("The
+change would be applied; nothing was written."); `check-moves.py`: needed
+107, held 107, missing 0, extra 0. Opened before use: IO-115, BR-111, BR-116,
+BR-117, BR-149, IO-100, ADR-171, UC-156, UI-64.
+
+- `?made-up-record` is an architectural decision in IO-115's form, titled
+  "Name only the knowledge base's made-up records in an example". Its
+  Decision keeps the style guide record's rule; its Consequences, the
+  style guide record's "so that" clause. Its Context cites ADR-171
+  §Consequences, an edge to its own category, which BR-111 allows; every other
+  edge is to a term, each held from the section that uses it. The samples are
+  dropped, not carried into Consequences: the Decision already states the
+  shape (identifier and title, "EXP", "-" and a number), and a sentence
+  showing it would be no result of the decision, which BR-149 asks of
+  consequences.
+- IO-100 takes a successor, `?io-100`, its text as the service gives it but
+  for its writer's last line, "names only made-up records in an example, as
+  [[?made-up-record]] gives, and an identifier the format itself holds by its
+  own prefix.", and [[?io-117]] for IO-117. BR-111 gives an I/O format edges
+  to architectural decisions. Its standing citers move: BR-126 and IO-126
+  (unsectioned), UC-156 from 1; `?br-130` cites `?io-100` by its handle. Its
+  own Move entry goes.
+- `?io-104` and `?io-105` write "as [[?made-up-record]] gives" in place of "by
+  the prefix EX", each citing it.
+- `?ui-64`'s second example: `BR-116: A proposed record's text cites only
+  records it has an edge to` refuses; "`?renew §3: Renew a loan` cites `EX-15:
+  Renew a loan for a fixed period`, and `?renew: Renew a loan` has no edge to
+  it."; back to `EX-59 §2: Lend a book`.
+- UC-156 step 2 does not cite the decision: step 1 already reaches it
+  through IO-100, IO-104 and IO-105, and step 2's citations are business
+  rules, listed under "Business rules" as IO-118 gives; it is not plainly the
+  place. Question 1 below.
+
+### Questions for the record keeper
+
+1. Only three forms cite the decision, so the forms of a use case, a business
+   rule, a data description, a term and an architectural decision, whose
+   records hold examples too, do not reach it from UC-156 step 1. Should
+   their forms (IO-118, IO-122, IO-132, IO-137, IO-115) cite it at their next
+   change, or UC-156 step 2 cite it once for every category?
