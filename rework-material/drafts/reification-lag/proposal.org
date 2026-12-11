@@ -1,11 +1,13 @@
 #+TITLE: Bring the reification up to the standing records, a use case of its own; it and Reify a change to the system call two subfunctions, Read the system's reification modalities and Reify a change in the system's reification modalities
 #+SOURCE_RECORD: ?uc-lag
+#+PROPOSAL: TRF-181
 
 * ?uc-lag Bring the reification up to the standing records
 :PROPERTIES:
 :KIND: UC
 :USES: UL-133 from i1; UL-137 from i1; UL-129 from i2; UL-133 from i2; UL-137 from i2; UL-99 from i3; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-99 from i4; UL-110 from 1; UL-119 from 1; UL-133 from 1; UL-137 from 1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-71 from 3; UL-99 from 3; UL-110 from 3; UL-131 from 3; UL-134 from 3; UL-137 from 3; UL-99 from 4; UL-110 from 4; UL-137 from 4; UL-71 from 5; UL-99 from 5; UL-110 from 5; UL-118 from 5; UL-137 from 5; UL-71 from 3a; UL-118 from 3a; UL-137 from 3a; UL-71 from 3a1; UL-110 from 3a1; UL-119 from 3a1; UL-137 from 3a1; UL-71 from 3b; UL-99 from 3b; UL-131 from 3b; UL-134 from 3b; UL-110 from 3b1; UL-119 from 3b1; UL-133 from 3b1; UL-137 from 3b1; UL-119 from 4a; UL-137 from 4a; UL-99 from 4a1; UL-110 from 4a1; UL-119 from 4a1; UL-133 from 4a1; UL-71; UL-99; UL-103; UL-119; UL-133; UL-134; UL-137
 :CALLS: ?uc-modalities from 2; ?uc-reify from 4; UC-147 from 3a1; UC-88 from 4a1
+:IDENTIFIER: UC-158
 :END:
 ** Primary actor
 Record keeper
@@ -51,6 +53,7 @@ The reification does what the standing records say, checked against them, and ci
 :KIND: UC
 :USES: UL-110 from 1; UL-118 from 1; UL-120 from 1; UL-118 from 1a; UL-120 from 1a; UL-110 from 1a1; UL-119 from 1a1; UL-110 from 1a2; UL-118 from 1a2; UL-119 from 1a2; UL-119
 :CALLS: UC-147 from 1a1
+:IDENTIFIER: UC-159
 :END:
 ** Primary actor
 Record keeper
@@ -75,6 +78,7 @@ Subfunction
 :CITES: UI-82 from 2; ADR-182 §Decision from 4c1; ADR-182 §Consequences from 4c1a1; BR-61 from 3; BR-61 from 4
 :USES: UL-15 from 1; UL-99 from 1; UL-110 from 1; UL-129 from 1; UL-135 from 1; UL-136 from 1; UL-137 from 1; UL-15 from 2; UL-99 from 2; UL-110 from 2; UL-119 from 2; UL-129 from 2; UL-134 from 2; UL-99 from 3; UL-110 from 3; UL-137 from 3; UL-99 from 4; UL-110 from 4; UL-118 from 4; UL-120 from 4; UL-110 from 5; UL-119 from 5; UL-137 from 5; UL-119 from 6; UL-110 from 4a1; UL-137 from 4a1; UL-118 from 4a1a; UL-110 from 4a1a1; UL-99 from 4b; UL-110 from 4b1; UL-119 from 4b1; UL-119 from 4b2; UL-133 from 4b2; UL-99 from 4c; UL-110 from 4c1; UL-122 from 4c1; UL-122 from 4c1a; UL-110 from 4c1a1; UL-119 from 6a; UL-137 from 6a; UL-119
 :CALLS: UC-151 from 4a1a1; UC-147 from 4b1; UC-88 from 4b2; UC-151 from 4c1a1
+:IDENTIFIER: UC-160
 :END:
 ** Primary actor
 Record keeper
@@ -116,6 +120,7 @@ Subfunction
 :SUPERSEDES: UC-157
 :USES: UL-133 from i1; UL-137 from i1; UL-99 from i2; UL-137 from i2; UL-129 from i3; UL-133 from i3; UL-137 from i3; UL-99 from i4; UL-110 from 1; UL-118 from 1; UL-119 from 1; UL-99 from 2; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-99 from 3; UL-110 from 3; UL-119 from 3; UL-133 from 3; UL-110 from 4; UL-137 from 4; UL-119 from 1a; UL-110 from 1a1; UL-133 from 3a; UL-119 from 4a; UL-137 from 4a; UL-110 from 4a1; UL-119 from 4a1; UL-99; UL-103; UL-118; UL-119; UL-133; UL-135; UL-136; UL-137
 :CALLS: ?uc-modalities from 2; UC-88 from 3; ?uc-reify from 4
+:IDENTIFIER: UC-161
 :END:
 ** Primary actor
 Record keeper
