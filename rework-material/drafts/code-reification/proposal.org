@@ -1,0 +1,306 @@
+#+TITLE: Code reification: Epic, User story and Task; a change is reified epic by epic, user story by user story, task by task, each planned when work on it starts; the agent goes on where records put together settle a question and stops only where none does; no stop for agreement at the end: the agent merges, reports each inference and the checks the record keeper runs, and the record keeper's verification follows
+#+SOURCE_RECORD: ?uc-197
+
+* ?code-reification Code reification
+:PROPERTIES:
+:KIND: BC
+:END:
+Gives the people who decide what a piece of software must do its code, built a piece at a time in the order that spares rework, and a way to check each piece.
+
+* ?epic Epic
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: ?code-reification
+:USES: UL-137
+:END:
+A body of work within the [[UL-137][reification]] of a whole change, one of those the plan for that change holds in order.
+
+* ?user-story User story
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: ?code-reification
+:USES: ?epic; UL-144
+:END:
+A part of an [[?epic][epic]] that gives one stakeholder something of value. Its stakeholder is the end user, or the [[UL-144][record keeper]] where no end user sees the work.
+
+* ?task Task
+:PROPERTIES:
+:KIND: UL
+:BELONGS_TO: ?code-reification
+:USES: ?user-story
+:END:
+A part of a [[?user-story][user story]] small enough for one implementer to carry out from a plan of its own.
+
+* ?uc-197 Reify a change in the system's reification modalities
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-197
+:CALLS: UC-151 from 8a1a1; UC-189 from 8b1a1; UC-188 from 8b1a2; UC-151 from 8c1a1; UC-188 from 11a1
+:CITES: ADR-194 §Decision from 1; UI-104 from 2; ADR-182 §Decision from 8c1; ADR-182 §Consequences from 8c1a1; ?br-structure-first from 4; ?br-structure-first from 5; ?br-one-at-a-time from 5; ?br-one-at-a-time from 6; ?br-one-at-a-time from 7; ?br-planned-when-started from 5; ?br-planned-when-started from 6; ?br-task-plan from 7; BR-207 from 7; BR-207 from 8; ?br-ui-test from 8; ?br-keep-tests from 8; ?br-reuse-setup from 8; ?br-checks-run from 8; ?br-checks-run from 10
+:USES: UL-110 from 1; UL-137 from 1; UL-129 from 1; UL-141 from 1; UL-136 from 1; UL-135 from 1; UL-15 from 1; UL-110 from 2; UL-144 from 2; UL-129 from 2; UL-134 from 2; UL-141 from 2; UL-15 from 2; UL-110 from 3; UL-137 from 3; UL-141 from 3; UL-110 from 4; ?epic from 4; UL-137 from 4; UL-144 from 4; UL-110 from 5; ?epic from 5; ?user-story from 5; UL-144 from 5; UL-137 from 5; UL-110 from 6; ?user-story from 6; ?task from 6; UL-110 from 7; ?task from 7; UL-129 from 7; UL-141 from 7; UL-137 from 7; UL-110 from 8; UL-118 from 8; UL-120 from 8; UL-141 from 8; UL-129 from 8; ?user-story from 8; ?task from 8; ?epic from 8; UL-110 from 9; UL-137 from 9; UL-118 from 9; UL-110 from 10; UL-144 from 10; UL-137 from 10; UL-141 from 10; UL-144 from 11; UL-110 from 8a1; UL-137 from 8a1; UL-118 from 8a1a; UL-110 from 8a1a1; UL-141 from 8b; UL-110 from 8b1; UL-141 from 8b1; UL-141 from 8b1a; UL-110 from 8b1a1; UL-143 from 8b1a1; UL-144 from 8b1a2; UL-141 from 8c; UL-110 from 8c1; UL-129 from 8c1; UL-122 from 8c1; UL-122 from 8c1a; UL-110 from 8c1a1; UL-144 from 11a; UL-137 from 11a; UL-110 from 11a1; UL-144 from 11a1; UL-141 from 11a1; UL-144 from 8b1a1; UL-133 from 8b1a2; UL-133 from 11a1; UL-144
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] finds each place in the [[UL-137][reification]] that [[UL-129][cites]] a [[UL-141][record]] the change [[UL-136][superseded]] or [[UL-135][retired]], or says a [[UL-15][term]] it superseded, as [[ADR-194 §Decision]] gives.
+2. The [[UL-110][agent]] names each place found to the [[UL-144][record keeper]], [[UL-129][citing]] the [[UL-134][withdrawn]] [[UL-141][record]] it cites, or whose [[UL-15][term]] it says, as [[UI-104]] gives.
+3. The [[UL-110][agent]] works out what [[UL-137][reifying]] each [[UL-141][record]] of the change means, reading those records and only as much of the reification as it needs.
+4. The [[UL-110][agent]] writes the plan for the whole change: its [[?epic][epics]], in order, which [[UL-137][reify]] the change and bring each place found up to date, each with the checks the [[UL-144][record keeper]] runs to verify that it is reified correctly.
+5. The [[UL-110][agent]] takes up the next [[?epic][epic]], and breaks it into [[?user-story][user stories]], in order, each with the checks the [[UL-144][record keeper]] runs to verify that it is [[UL-137][reified]] correctly.
+6. The [[UL-110][agent]] takes up the next [[?user-story][user story]], and breaks it into [[?task][tasks]], in order.
+7. The [[UL-110][agent]] writes a plan for the next [[?task][task]], each step of it [[UL-129][citing]] the [[UL-141][records]] it [[UL-137][reifies]].
+8. The [[UL-110][agent]] carries out the plan in the [[UL-118][system's]] [[UL-120][reification modalities]], checking each step against the [[UL-141][records]] it [[UL-129][cites]]; back to 7 for the [[?user-story][user story's]] next [[?task][task]], to 6 for the [[?epic][epic's]] next user story, and to 5 for the next epic.
+9. The [[UL-110][agent]] merges the [[UL-137][reification]] of the change in the [[UL-118][system's]] version control.
+10. The [[UL-110][agent]] gives the [[UL-144][record keeper]] a report of the [[UL-137][reification]] and how it was checked, listing each inference it made, with the [[UL-141][records]] it put together to make it, and the checks the record keeper runs.
+11. The [[UL-144][record keeper]] runs the checks.
+
+** Extensions
+8a. A check fails:
+    8a1. The [[UL-110][agent]] finds the cause before changing the [[UL-137][reification]]; back to 8.
+        8a1a. Finding the cause takes a run to establish a fact about the [[UL-118][system's]] subject or its tools:
+            8a1a1. The [[UL-110][agent]] [[UC-151][adds the fact to the knowledge base]]; back to 8a1.
+8b. Carrying out the plan turns up a decision no one [[UL-141][record]] holds:
+    8b1. The [[UL-110][agent]] infers the decision from the [[UL-141][records]] that, put together, settle it, and keeps the inference for its report; back to 8.
+        8b1a. Neither one [[UL-141][record]] nor records put together settle it:
+            8b1a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether a record is missing, or a record is missing a [[UL-143][section]], an extension or a detail.
+            8b1a2. The [[UL-144][record keeper]] [[UC-188][changes the standing records]] with the answer; back to 1, keeping the steps already carried out.
+8c. A step of the plan has code perform a technical operation whose reason neither the code nor any [[UL-141][record]] shows:
+    8c1. The [[UL-110][agent]] [[UL-129][cites]], where the code performs the operation, the heading of the [[UL-122][knowledge base]] that establishes the reason, as [[ADR-182 §Decision]] gives; back to 8.
+        8c1a. No heading of the [[UL-122][knowledge base]] establishes the reason:
+            8c1a1. The [[UL-110][agent]] [[UC-151][adds the reason to the knowledge base]], as [[ADR-182 §Consequences]] gives; back to 8c1.
+11a. A check the [[UL-144][record keeper]] runs finds the [[UL-137][reification]] wrong:
+    11a1. The [[UL-110][agent]] and the [[UL-144][record keeper]] settle what differs, and the record keeper [[UC-188][changes the standing records]] with each decision that belongs in a [[UL-141][record]]; back to 1, the change now holding what differs, and keeping the steps already carried out.
+
+** Business rules
+- 4, 5: [[?br-structure-first]]
+- 5, 6, 7: [[?br-one-at-a-time]]
+- 5, 6: [[?br-planned-when-started]]
+- 7: [[?br-task-plan]]
+- 7, 8: [[BR-207]]
+- 8: [[?br-ui-test]]; [[?br-keep-tests]]; [[?br-reuse-setup]]
+- 8, 10: [[?br-checks-run]]
+
+* ?uc-172 Bring the reification up to the standing records
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-172
+:CALLS: UC-159 from 2; ?uc-197 from 4; UC-189 from 3a1
+:USES: UL-137 from i1; UL-133 from i1; UL-129 from i2; UL-137 from i2; UL-133 from i2; UL-141 from i3; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-141 from i4; UL-141 from i5; UL-144 from 1; UL-110 from 1; UL-137 from 1; UL-133 from 1; UL-110 from 2; UL-110 from 3; UL-141 from 3; UL-131 from 3; UL-134 from 3; UL-71 from 3; UL-137 from 3; UL-110 from 4; UL-141 from 4; UL-110 from 5; UL-71 from 5; UL-141 from 5; UL-118 from 5; UL-137 from 5; UL-71 from 3a; UL-118 from 3a; UL-137 from 3a; UL-110 from 3a1; UL-71 from 3a1; UL-137 from 3a1; UL-141 from 3b; UL-131 from 3b; UL-134 from 3b; UL-71 from 3b; UL-110 from 3b1; UL-144 from 3b1; UL-137 from 3b1; UL-133 from 3b1; UL-118 from 2; UL-120 from 2; UL-137 from 4; UL-144 from 3a1; UL-71; UL-103; UL-129; UL-133; UL-134; UL-137; UL-141; UL-144
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants the reification to follow the standing records.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, no change to the reification rests on a record that does not stand, and the version the reification last followed is unchanged until the reification follows each record accepted or withdrawn after it.
+
+** Success guarantee
+The reification does what the standing records say, checked against them, and cites no withdrawn record; the version it last followed is the version of the records.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-137][reification]] to do what the [[UL-133][standing records]] say.
+- i2. Record keeper – wants each [[UL-129][citation]] in the [[UL-137][reification]] to name a [[UL-133][standing record]].
+- i3. Record keeper – wants the work to start from the [[UL-141][records]] [[UL-131][accepted]] or [[UL-134][withdrawn]] since the [[UL-137][reification]] last followed them, and not from every record.
+- i4. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i5. Record keeper – wants the work to stop only on a question that neither one [[UL-141][record]] nor records put together settle.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to bring the [[UL-137][reification]] up to the [[UL-133][standing records]].
+2. The [[UL-110][agent]] [[UC-159][reads the system's reification modalities]].
+3. The [[UL-110][agent]] finds each [[UL-141][record]] [[UL-131][accepted]], and each [[UL-134][withdrawn]], after the [[UL-71][version]] of the records the [[UL-137][reification]] last followed.
+4. The [[UL-110][agent]] [[?uc-197][reifies the change]] those [[UL-141][records]] make.
+5. The [[UL-110][agent]] keeps the [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] AGENTS.md as the one the [[UL-137][reification]] last followed.
+
+** Extensions
+3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] AGENTS.md as the one the [[UL-137][reification]] last followed:
+    3a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which [[UL-71][version]] the [[UL-137][reification]] last followed; back to 3.
+3b. No [[UL-141][record]] was [[UL-131][accepted]] or [[UL-134][withdrawn]] after that [[UL-71][version]]:
+    3b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the [[UL-137][reification]] already follows the [[UL-133][standing records]]; the use case succeeds.
+
+* ?uc-174 Reify a change to the system
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-174
+:CALLS: UC-159 from 2; UC-188 from 3; ?uc-197 from 4
+:USES: UL-137 from i1; UL-133 from i1; UL-141 from i2; UL-137 from i2; UL-129 from i3; UL-137 from i3; UL-133 from i3; UL-141 from i4; UL-141 from i5; UL-144 from 1; UL-110 from 1; UL-118 from 1; UL-110 from 2; UL-141 from 2; UL-110 from 3; UL-144 from 3; UL-141 from 3; UL-110 from 4; UL-144 from 1a; UL-110 from 1a1; UL-133 from 3a; UL-118 from 2; UL-120 from 2; UL-133 from 3; UL-137 from 4; UL-103; UL-118; UL-129; UL-133; UL-135; UL-136; UL-137; UL-141; UL-144
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+The record keeper wants the system to do something it does not yet do.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and no change to the reification rests on a record that does not stand.
+
+** Success guarantee
+Every decision the change needed stands in a record, and the reification does what those records say, checked against them, and cites no record the change superseded or retired.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-137][reification]] to do what the [[UL-133][standing records]] say.
+- i2. Record keeper – wants each decision the change needs agreed to in a [[UL-141][record]] before the [[UL-137][reification]] rests on it.
+- i3. Record keeper – wants each [[UL-129][citation]] in the [[UL-137][reification]] to name a [[UL-133][standing record]].
+- i4. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i5. Record keeper – wants the work to stop only on a question that neither one [[UL-141][record]] nor records put together settle.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] tells the [[UL-110][agent]] what the [[UL-118][system]] should do.
+2. The [[UL-110][agent]] reads the [[UL-141][records]] that bear on it, and [[UC-159][reads the system's reification modalities]].
+3. The [[UL-110][agent]] and the [[UL-144][record keeper]] settle the change, and the record keeper [[UC-188][changes the standing records]] with each decision that belongs in a [[UL-141][record]].
+4. The [[UL-110][agent]] [[?uc-197][reifies the change]].
+
+** Extensions
+1a. The [[UL-144][record keeper]] refers to a use case, or a step or extension of it, that the change starts from:
+    1a1. The [[UL-110][agent]] reads that use case first, and frames the change from it; continue at 2.
+3a. Every decision the change needs already [[UL-133][stands]]: continue at 4.
+
+* ?br-structure-first Work no end user sees comes before the work the end user sees that rests on it
+:PROPERTIES:
+:KIND: BR
+:USES: ?epic; ?user-story; UL-131 from 1; UL-110 from 1; UL-131 from 2
+:END:
+Rule: In the order of the [[?epic][epics]] of a change, and of the [[?user-story][user stories]] of an epic, work no end user sees comes before the work the end user sees that rests on it.
+
+1. The one where renewing a loan reads the catalogue over gRPC
+Given Ola [[UL-131][accepted]] `EX-34: Serve the catalogue over HTTP and gRPC` and `EX-13: Renew a loan`
+  And renewing a loan reads the book from the catalogue
+When the [[UL-110][agent]] puts the epics of the change in order
+Then the epic that serves the catalogue over gRPC comes before the epic in which a borrower renews a loan
+
+2. The one where the work the end user sees rests on none of it
+Given Ola [[UL-131][accepted]] `EX-34: Serve the catalogue over HTTP and gRPC` and `EX-16: Print a receipt for every loan`
+  And printing a receipt reads nothing from the catalogue
+When the agent puts the epics of the change in order
+Then the agent may put either epic first
+
+* ?br-one-at-a-time One epic, one user story and one task at a time, in order
+:PROPERTIES:
+:KIND: BR
+:USES: UL-110; ?epic; ?user-story; ?task
+:END:
+Rule: The [[UL-110][agent]] works on one [[?epic][epic]] at a time, one [[?user-story][user story]] of it, and one [[?task][task]] of that, each in the order planned, and takes up the next only once the one before is carried out.
+
+1. The one where the next user story waits for the one before
+Given the epic in which a borrower renews a loan, for `EX-13: Renew a loan`, holds two user stories in order: the borrower renews at the desk, then the borrower renews from `EX-45: The renewal screen`
+When the agent carries out the last task of the first user story
+Then the agent takes up the second user story, of which no task was started before
+
+2. The one where a small task of a later epic waits
+Given the agent is carrying out the epic that serves the catalogue over gRPC, for `EX-34: Serve the catalogue over HTTP and gRPC`
+  And a task of the next epic would take one line
+When the agent carries out a task of the first epic
+Then the agent takes up the first epic's next task, and not the task of one line
+
+* ?br-planned-when-started An epic or a user story is broken down only when work on it starts
+:PROPERTIES:
+:KIND: BR
+:USES: UL-110; ?epic; ?user-story; ?task
+:END:
+Rule: The [[UL-110][agent]] breaks an [[?epic][epic]] into [[?user-story][user stories]] only when work on it starts, and a user story into [[?task][tasks]] only when work on it starts.
+
+1. The one where the second epic waits to be broken down
+Given the plan for a change holds two epics in order: serve the catalogue over gRPC, for `EX-34: Serve the catalogue over HTTP and gRPC`, then renew a loan, for `EX-13: Renew a loan`
+When the agent takes up the first epic
+Then the agent breaks the first epic into user stories, and the second epic holds none yet
+
+2. The one where the first epic changed what the second rests on
+Given the agent carried out the epic that serves the catalogue over gRPC
+When the agent takes up the epic in which a borrower renews a loan
+Then the agent breaks it into user stories against the catalogue as the first epic left it
+
+* ?br-ui-test No failing test of what the system shows without the UI record it asserts
+:PROPERTIES:
+:KIND: BR
+:USES: UL-118; UL-110 from 1
+:END:
+Rule: A failing test of what the [[UL-118][system]] shows is written only where a UI record gives what it shows, and asserts what that record gives.
+
+1. The one where the UI record gives the due date
+Given `EX-45: The renewal screen` gives the due date of a renewed loan
+When the [[UL-110][agent]] writes the test that the renewal screen shows the due date
+Then the test asserts the due date as `EX-45: The renewal screen` gives it, and fails before the code shows it
+
+2. The one where no UI record gives what is shown
+Given `EX-13: Renew a loan` refuses a renewal, and no UI record gives what the system shows then
+When the agent comes to test what the system shows when a renewal is refused
+Then the agent writes no test of it, and asks Ola whether a record is missing
+
+* ?br-keep-tests A test is removed or loosened only where a record it cites was withdrawn
+:PROPERTIES:
+:KIND: BR
+:USES: UL-141; UL-129; UL-134; UL-135 from 1; UL-110 from 1; UL-137 from 1; UL-133 from 2
+:END:
+Rule: A test is removed, or changed to assert less, only where a [[UL-141][record]] it [[UL-129][cites]] was [[UL-134][withdrawn]].
+
+1. The one where the record the test cites was retired
+Given a test cites `EX-4: Use pub/sub for overdue notices`, which EXP-11 [[UL-135][retired]]
+When the [[UL-110][agent]] [[UL-137][reifies]] the change
+Then the agent may remove the test
+
+2. The one where a test fails after a task's change
+Given a test cites `EX-12: A loan renews twice`, which [[UL-133][stands]]
+  And the test fails after the agent's change for a task
+When the agent carries out the task
+Then the agent neither removes the test nor makes it assert less, and finds the cause
+
+* ?br-reuse-setup A test uses the tests' own fixtures and setup before adding its own
+:PROPERTIES:
+:KIND: BR
+:USES: UL-110 from 1
+:END:
+Rule: A new test uses the fixtures and setup the tests already have, and extends them, before it adds fixtures or setup of its own.
+
+1. The one where a borrower with a loan already exists
+Given the tests hold a fixture of a borrower with one loan
+When the [[UL-110][agent]] writes a test that a borrower renews a loan, for `EX-13: Renew a loan`
+Then the test uses that fixture, and adds no borrower of its own
+
+2. The one where the fixture lacks what the test needs
+Given the tests hold a fixture of a borrower with one loan, and none with a loan renewed twice
+When the agent writes a test that a third renewal is refused, for `EX-12: A loan renews twice`
+Then the agent extends the fixture with a loan renewed twice, and the test uses it
+
+* ?br-task-plan A task's plan holds only its steps, each citing the records it reifies
+:PROPERTIES:
+:KIND: BR
+:USES: ?task; UL-129; UL-141; UL-137; UL-110 from 1
+:END:
+Rule: A [[?task][task's]] plan holds only its steps, each [[UL-129][citing]] the [[UL-141][records]] it [[UL-137][reifies]].
+
+1. The one where the plan adds the due date to the renewal screen
+Given the task is to show the due date on `EX-45: The renewal screen`
+When the [[UL-110][agent]] writes its plan
+Then the plan holds its steps, each citing `EX-45: The renewal screen` where it reifies it, and no list of terms and their meanings, and no list of files not to change
+
+* ?br-checks-run Work is reported done only on checks run after its last change
+:PROPERTIES:
+:KIND: BR
+:USES: UL-110; ?task; ?user-story; ?epic
+:END:
+Rule: The [[UL-110][agent]] reports a [[?task][task]], a [[?user-story][user story]] or an [[?epic][epic]] done only on checks it ran after the last change to it, and shows what they gave.
+
+1. The one where the tests ran before the last change
+Given the agent ran the tests, then changed `EX-45: The renewal screen`'s code once more
+When the agent reports the user story done
+Then the agent runs the tests again first, and the report shows what they gave
