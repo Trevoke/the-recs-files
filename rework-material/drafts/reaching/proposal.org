@@ -1,11 +1,13 @@
 #+TITLE: A use case leads to each record a proposal adds or would cut off, and Send a proposal and Agree to a proposal refuse one that breaks the rule; Create a proposal drafts the successor of the use case that governs the record, and asks the record keeper where none does
 #+SOURCE_RECORD: ?br-reach
+#+PROPOSAL: TRF-190
 
 * ?br-reach A use case leads to each record a proposal adds or would cut off
 :PROPERTIES:
 :KIND: BR
 :CITES: UI-86 from 2; UI-86 from 3
 :USES: UL-15; UL-50; UL-73; UL-99; UL-105; UL-129; UL-130; UL-132; UL-133; UL-135; UL-136
+:IDENTIFIER: BR-183
 :END:
 Rule: Leaving out each [[UL-105][edge]] from a [[UL-99][record]] to a record it [[UL-136][supersedes]], were a [[UL-73][proposal]] [[UL-132][accepted]], a chain of edges from a [[UL-133][standing]] use case would lead to each record the proposal [[UL-130][proposes]], and to each standing record that a record the proposal supersedes or [[UL-135][retires]] has an edge to; a use case of level User goal or Summary leads to itself, and a use case leads to each [[UL-15][term]] that a record it leads to uses.
 
@@ -30,6 +32,7 @@ Then the system refuses the proposal, as [[UI-86]] gives, naming `EX-64: A loan 
 :SUPERSEDES: UC-178
 :CITES: BR-126 from 1; BR-138 from 1; IO-150 from 1; IO-151 from 1; IO-153 from 1; BR-131 from 1a1; BR-159 from 1a1; BR-162 from 1a1; BR-180 from 2; BR-160 from 2a1; BR-161 from 2a1; BR-176 from 2a2; UI-97 from 2a2; BR-76 from 2b1; BR-84 from 2b1; BR-111 from 2b1; BR-115 from 2b1; BR-116 from 2b1; BR-128 from 2b1; BR-133 from 2b1; BR-152 from 2b1; BR-165 from 2b1; BR-173 from 2b1; BR-176 from 2b1; BR-179 from 2b1; BR-182 from 2b1; UI-86 from 2b1; ?br-reach from 2b1
 :USES: UL-50 from 1; UL-73 from 1; UL-75 from 1; UL-99 from 1; UL-105 from 1; UL-110 from 1; UL-110 from 1a1; UL-119 from 1a1; UL-73 from 2; UL-126 from 2; UL-127 from 2; UL-73 from 2a; UL-99 from 2a; UL-133 from 2a; UL-135 from 2a; UL-136 from 2a; UL-73 from 2a1; UL-99 from 2a2; UL-110 from 2a2; UL-133 from 2a2; UL-73 from 2b; UL-110 from 2b1; UL-119 from 2b1; UL-50; UL-73; UL-75; UL-99; UL-105; UL-119; UL-133
+:IDENTIFIER: UC-183
 :END:
 ** Primary actor
 Record keeper
@@ -68,6 +71,7 @@ Subfunction
 :CITES: ADR-183 §Context from 2; BR-151 from 3; UI-90 from 3; ADR-183 §Context from 4; ADR-183 §Context from 6; ?br-reach from 5
 :USES: UL-110 from 1; UL-119 from 1; UL-83 from 2; UL-107 from 2; UL-110 from 2; UL-83 from 2a; UL-107 from 2a; UL-107 from 2a1; UL-110 from 2a1; UL-119 from 2a1; UL-107 from 3; UL-110 from 3; UL-133 from 3; UL-133 from 3a; UL-99 from 3a1; UL-110 from 3a1; UL-119 from 3a1; UL-136 from 3a1; UL-99 from 3a2; UL-119 from 3a2; UL-131 from 3a2; UL-99 from 3a2a; UL-119 from 3a2a; UL-99 from 4; UL-107 from 4; UL-110 from 4; UL-73 from 6; UL-110 from 6; UL-110 from 7; UL-73 from 7a; UL-99 from 7a; UL-133 from 7a; UL-136 from 7a; UL-73 from 7b; UL-68 from i1; UL-99 from i1; UL-107 from i1; UL-119 from i2; UL-99 from i3; UL-50; UL-73; UL-99; UL-105; UL-119; UL-130; UL-133; UL-99 from 5; UL-110 from 5; UL-50 from 5; UL-99 from 5a; UL-110 from 5a1; UL-119 from 5a1; UL-99 from 5b; UL-136 from 5b
 :CALLS: UC-169 from 2a1; UC-169 from 3a1; UC-176 from 3a2; UC-156 from 4; UC-129 from 6; ?uc-178 from 7; UC-169 from 5a1
+:IDENTIFIER: UC-184
 :END:
 ** Primary actor
 Record keeper
@@ -123,6 +127,7 @@ The proposal is made: the record proposed, with a successor proposed for each re
 :CITES: UI-99 from 2; ADR-187 §Decision from 5; ADR-191 §Decision from 5; BR-160 from 5a1; BR-161 from 5a1; BR-76 from 5b1; BR-127 from 5b1; BR-147 from 5b1; BR-152 from 5b1; BR-173 from 5b1; UI-86 from 5b1; BR-179 from 5c1; ?br-reach from 5b1
 :USES: UL-73 from 1; UL-110 from 1; UL-119 from 1; UL-73 from 1a; UL-73 from 1b; UL-119 from 1b; UL-119 from 1b1; UL-68 from 2; UL-73 from 2; UL-110 from 2; UL-119 from 2; UL-119 from 3; UL-73 from 3a; UL-119 from 3a; UL-73 from 3b; UL-119 from 3b; UL-73 from 3c; UL-119 from 3c; UL-110 from 4; UL-133 from 4; UL-73 from 4a; UL-133 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-119 from 4a1; UL-132 from 4a1; UL-119 from 4a2; UL-73 from 4a2a; UL-119 from 4a2a; UL-132 from 4a2a; UL-73 from 5; UL-132 from 5; UL-73 from 5a; UL-99 from 5a; UL-133 from 5a; UL-135 from 5a; UL-110 from 5b1; UL-119 from 5b1; UL-119 from 5b2; UL-73 from 5c; UL-99 from 5c; UL-105 from 5c; UL-133 from 5c; UL-99 from 5c2; UL-105 from 5c2; UL-110 from 5c2; UL-119 from 5c2; UL-73 from 5c3; UL-119 from 5c3; UL-73 from 6; UL-99 from 6; UL-105 from 6; UL-110 from 6; UL-133 from 6; UL-135 from 6; UL-136 from 6; UL-73 from 6a; UL-99 from 6a; UL-105 from 6a; UL-133 from 6a; UL-135 from 6a; UL-136 from 6a; UL-110 from 7; UL-119 from 7; UL-73 from i1; UL-132 from i1; UL-99 from i2; UL-133 from i2; UL-99 from i3; UL-73; UL-99; UL-103; UL-105; UL-119; UL-130; UL-132; UL-133; UL-135; UL-136
 :CALLS: UC-124 from 1b1; UC-171 from 3a; UC-170 from 3b; UC-139 from 4; UC-169 from 4a1; UC-171 from 4a2; UC-171 from 5b2; UC-171 from 5c3
+:IDENTIFIER: UC-185
 :END:
 ** Primary actor
 Record keeper
