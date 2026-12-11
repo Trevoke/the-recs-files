@@ -1,5 +1,6 @@
 #+TITLE: A record holds one decision, whatever its category; Draft a record in its category's form cites the rule at its step 2
 #+SOURCE_RECORD: ?br-141
+#+PROPOSAL: TRF-179
 
 * ?br-141 A record holds one decision
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: BR-141
 :CITES: ADR-155 §Decision; IO-115
 :USES: UL-99; UL-107; UL-129; UL-130; UL-136
+:IDENTIFIER: BR-149
 :END:
 Rule: A [[UL-99][record]] of any [[UL-107][category]] holds one decision, big or small, since a [[UL-129][citation]] of the record then names one decision, and a change to a decision [[UL-136][supersedes]] one record, as [[ADR-155 §Decision]] gives. What follows from the decision holds no decision of its own: an architectural decision's consequences, as [[IO-115]] gives them, say only what happens as a result of its decision. A record is kept for a meaningful decision, so the records hold the fewest possible decisions with the greatest possible impact.
 
