@@ -1,5 +1,6 @@
 #+TITLE: Bring the reification up to the standing records keeps the version where no record differs, and the reply that names each place citing a withdrawn record names no plan file and names a place a reification map's row finds by its file and lines: successors of UC-205, UI-104 and SG-39
 #+SOURCE_RECORD: ?uc-205
+#+PROPOSAL: TRF-199
 
 * ?uc-205 Bring the reification up to the standing records
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CALLS: UC-159 from 2; UC-189 from 3a1; UC-189 from 3c1; UC-207 from 5
 :CITES: IO-171 from 6
 :USES: UL-110 from 1; UL-133 from 1; UL-137 from 1; UL-144 from 1; UL-71 from 1a; UL-137 from 1a; UL-141 from 1a; UL-144 from 1a; UL-110 from 1a1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-71 from 3; UL-110 from 3; UL-118 from 3; UL-120 from 3; UL-137 from 3; UL-141 from 3; UL-71 from 3a; UL-118 from 3a; UL-120 from 3a; UL-137 from 3a; UL-71 from 3a1; UL-110 from 3a1; UL-137 from 3a1; UL-144 from 3a1; UL-71 from 3b; UL-141 from 3b; UL-110 from 3b1; UL-137 from 3b1; UL-141 from 3b1; UL-144 from 3b1; UL-71 from 3c; UL-118 from 3c; UL-120 from 3c; UL-144 from 3c; UL-110 from 3c1; UL-144 from 3c1; UL-71 from 4; UL-110 from 4; UL-137 from 4; UL-110 from 5; UL-137 from 5; UL-141 from 5; UL-110 from 5a; UL-137 from 5a; UL-141 from 5a; UL-71 from 5a1; UL-110 from 5a1; UL-71 from 6; UL-110 from 6; UL-118 from 6; UL-120 from 6; UL-137 from 6; UL-141 from 6; UL-133 from i1; UL-137 from i1; UL-129 from i2; UL-133 from i2; UL-137 from i2; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-141 from i3; UL-141 from i4; UL-141 from i5; UL-71; UL-103; UL-129; UL-133; UL-134; UL-137; UL-141; UL-144
+:IDENTIFIER: UC-208
 :END:
 ** Primary actor
 Record keeper
@@ -60,6 +62,7 @@ The reification does what the records standing at the version it is brought up t
 :SUPERSEDES: UI-104
 :CITES: SG-28; ?sg-39; IO-170
 :USES: UL-15; UL-110; UL-129; UL-134; UL-141; UL-144; UL-113
+:IDENTIFIER: UI-108
 :END:
 The [[UL-110][agent's]] reply to the [[UL-144][record keeper]] when it names each place found that [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-141][record]] names each place by its path, one to a line, with the [[UL-129][citation]] of the withdrawn record as the place gives it. Say '`[path of the place]` cites [citation of the withdrawn record].'
 
@@ -100,6 +103,7 @@ Example, where the agent found no place:
 :SUPERSEDES: SG-39
 :CITES: SG-28
 :USES: UL-50; UL-110; UL-129; UL-133; UL-134; UL-135; UL-136; UL-141; UL-143; UL-144
+:IDENTIFIER: SG-40
 :END:
 Where the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-141][record]] to the [[UL-144][record keeper]], give its [[UL-129][citation]] with the identifier and the [[UL-143][sections]] it is cited with, written as [[SG-28]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried, or, where no section of it does, with no section, saying that none of it does; where a successor was itself withdrawn since, follow its successors on, each in turn, and give the citation of each record that stands now; where it was [[UL-135][retired]], say so and that nothing replaces it.
 
