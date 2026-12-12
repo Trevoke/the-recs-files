@@ -65,7 +65,7 @@ The [[UL-110][agent's]] reply to the [[UL-144][record keeper]] when it names eac
 
 1. Where the place says a [[UL-15][term]] of a withdrawn record, say '`[path of the place]` says "[the word]", for [citation of the withdrawn record].'
 2. Where the agent found no place, say 'No place cites a withdrawn record.'
-3. Where the place is lines of a skill or AGENTS.md, which carry no citation, found only through a row of a [[UL-113][reification map]], say '`[file]` lines [first]–[last] cite [citation of the withdrawn record].', with the file, the lines, and the record and section the row gives, as [[IO-170]] gives the row.
+3. Where the place is lines of a skill or AGENTS.md, which carry no citation, found only through a row of a [[UL-113][reification map]], say '`[file]` lines [first]–[last] cite [citation of the withdrawn record].', or, where the row's first and last are one line, '`[file]` line [first] cites [citation of the withdrawn record].', with the file, the lines, and the record and section the row gives, as [[IO-170]] gives the row.
 
 Each citation of a withdrawn record in it is written as [[?sg-39]] gives, and each citation as [[SG-28]] gives.
 

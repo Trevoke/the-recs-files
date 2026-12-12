@@ -49,8 +49,11 @@ a skill. No plan file.
 - new §3, after §2 (§1 and §2 keep their keys): "3. Where the place is lines
   of a skill or AGENTS.md, which carry no citation, found only through a row
   of a [[UL-113][reification map]], say '`[file]` lines [first]–[last] cite
-  [citation of the withdrawn record].', with the file, the lines, and the
-  record and section the row gives, as [[IO-170]] gives the row."
+  [citation of the withdrawn record].', or, where the row's first and last
+  are one line, '`[file]` line [first] cites [citation of the withdrawn
+  record].', with the file, the lines, and the record and section the row
+  gives, as [[IO-170]] gives the row." (the one-line form: rework.org, "On
+  the version-up draft, second pass")
 - new example, before the one where no place is found, from `IO-170`'s row
   `EX-3,4,skills/renew-a-loan/SKILL.md,12,15`:
   "Example, where the place is lines found only through a row of a
