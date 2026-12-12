@@ -20,11 +20,11 @@ digraph skill_flow {
     label="(2) plan"; style=filled; color="#f2f8ee";
     "recs-finding-the-change" [step=2, label="recs-finding-the-change\nUC-210 §1a1, §2, §3 (UI-109), §3a1, §3b1, §3c1, §4, §5b1\nUC-159 §1, §1a1, §1a2\nUC-212 §1, §2 (UI-108)"];
     subgraph cluster_plans {
-      label="recs-writing-plans, widened to every tier (candidate)"; style="rounded,dotted"; color="#5a7a4a";
-      plan_epics   [step=2, kb=true, peripheries=2, label="the change and its epics\nUC-212 §3, §3a1, §4, §4a"];
-      plan_stories [step=2, kb=true, peripheries=2, label="the epic's user stories\nUC-212 §5, §5a"];
-      plan_tasks   [step=2, kb=true, peripheries=2, label="the user story's tasks\nUC-212 §6, §6a"];
-      plan_task    [step=2, kb=true, peripheries=2, label="the task's plan\nUC-212 §7"];
+      label="recs-writing-plans"; style=rounded; color="#5a7a4a";
+      plan_epics   [step=2, kb=true, peripheries=2, label="the change and its epics\nUC-212 §3, §3a, §3a1, §3a1a1, §3b1 (UC-151), §4, §4a\nUC-189 §8, §9a1"];
+      plan_stories [step=2, label="the epic's user stories\nUC-212 §5, §5a"];
+      plan_tasks   [step=2, label="the user story's tasks\nUC-212 §6, §6a"];
+      plan_task    [step=2, label="the task's plan\nUC-212 §7 (BR-240), §7a"];
     }
   }
 
@@ -89,7 +89,7 @@ digraph skill_flow {
   "recs-finishing-a-development-branch" -> "recs-verification-before-completion" [kind=load, label="UC-212 §10\n(BR-241)"];
   "recs-finishing-a-development-branch" -> rk_checks [kind="hand off", style=bold, label="UC-212 §10, §11"];
 
-  plan_epics -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_plans, constraint=false, label="UC-212 §3a1a1, §3a1a2\n(§4a, §5a, §6a)"];
+  plan_epics -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_plans, constraint=false, label="UC-212 §3a1a2\n(§4a, §5a, §6a, §7a)"];
   "recs-subagent-driven-development" -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_carry, constraint=false, label="UC-212 §8b1a1, §8b1a2"];
   rk_checks -> "recs-brainstorming" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-212 §11a1"];
   "recs-brainstorming" -> "recs-finding-the-change" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-212 §11a1: back to 1"];
