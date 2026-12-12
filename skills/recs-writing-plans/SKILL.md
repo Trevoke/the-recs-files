@@ -11,12 +11,12 @@ Plan the reification of the change in the system's reification modalities: the p
 
 **Announce at start:** "I'm using the recs-writing-plans skill to plan the change."
 
-**Save plans to:** `docs/plans/YYYY-MM-DD-<feature-name>.md`
-
 ## The process
 
 1. **Work out what reifying each record of the change means,** from the records of the change and the places named, and not from every record, starting from the state the reification is in, such as a plan of the change carried out in part. Open each record of the change with `recs-db show ID`, and read only as much of the reification as working it out needs. Only standing records count: a proposed record decides nothing.
 <!-- owed: the knowledge-base paragraph, where working out the change takes a run to establish a fact; waits on the successor of UC-211 whose §3 gains an extension calling UC-151 (rework.org "On the recs-writing-plans plan" (3)) -->
+2. **Write the plan for the whole change:** its epics, in order, which reify the change and bring each place named up to date, each with the records it reifies and the reification checks that verify it is reified correctly. Put work no end user sees before the work the end user sees that rests on it; where neither rests on the other, either may come first.
+<!-- owed: where the plan for the whole change is kept, epics.md under docs/trf/[the version brought up to]/; waits on the I/O record giving the starter layout (rework.org "On the recs-writing-plans plan" (2)) -->
 
 ## A decision no one record holds
 
