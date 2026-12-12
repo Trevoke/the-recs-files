@@ -19,6 +19,7 @@ Keep the plans of the change, and the inferences kept for the report on it, in t
    Where working it out takes a run to establish a fact about the system's subject or its tools that no heading of the knowledge base establishes, add the fact to the knowledge base, with where it came from and, where it can be run, the code that shows it and its output; then go on working out the change.
 2. **Write the plan for the whole change** in epics.md: its epics, in order, which reify the change and bring each place named up to date, each with the records it reifies and the reification checks that verify it is reified correctly. Put work no end user sees before the work the end user sees that rests on it; where neither rests on the other, either may come first.
 3. **Take up the next epic, and only now break it into user stories** in epic-n.md, in order, against the reification as the epic before it left it, each with the records it reifies and the reification checks that verify it is reified correctly. Each user story gives one stakeholder something of value: the end user, or the record keeper where no end user sees the work. Put work no end user sees before the work the end user sees that rests on it.
+4. **Take up the next user story, and only now break it into tasks** in epic-n-story-m.md, in order, each small enough for one implementer to carry out from a plan of its own.
 
 ## A decision no one record holds
 
