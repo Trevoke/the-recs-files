@@ -426,7 +426,7 @@ where it is what the question is about.
 
 Then wait: act on nothing the question leaves to the record keeper before they
 answer, and if they cannot answer from what you brought, bring the record, the
-section or the example that is missing.
+section or the example that is missing, and ask again.
 
 A question about the vision gives the vision and the situation, then the
 question, with no example.
