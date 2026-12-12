@@ -12,7 +12,7 @@ digraph skill_flow {
 
   subgraph cluster_step1 {
     label="(1) records congruent and complete enough"; style=filled; color="#eef3fb";
-    "recs-brainstorming" [step=1, label="recs-brainstorming\nUC-204 §1, §1a1, §2, §3, §3a\nUC-159 §1, §1a1, §1a2\nUC-207 §11a1"];
+    "recs-brainstorming" [step=1, label="recs-brainstorming\nUC-204 §1, §1a1, §2, §3, §3a\nUC-159 §1, §1a1, §1a2\nUC-189 §1c1, §3b1, §8, §9a1\nUC-207 §11a1"];
     "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1, var 1 (UC-176, UC-177)\n(UC-193, UC-192, UC-194)\nUC-156 §2d1 (UC-151)"];
   }
 
@@ -56,7 +56,7 @@ digraph skill_flow {
   }
 
   rk_204 -> "recs-brainstorming" [kind="hand off", style=bold, label="UC-204 §1, §1a1"];
-  "recs-brainstorming" -> "recs-writing-records" [kind=load, label="UC-204 §3"];
+  "recs-brainstorming" -> "recs-writing-records" [kind=load, label="UC-204 §3; UC-207 §11a1"];
 
   rk_205 -> "recs-finding-the-change" [kind="hand off", style=bold, label="UC-205 §1"];
   "recs-finding-the-change" -> plan_epics [kind="hand off", style=bold, label="UC-205 §5\nUC-207 §3"];
@@ -91,5 +91,6 @@ digraph skill_flow {
   plan_epics -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_plans, constraint=false, label="UC-207 §3a1a1, §3a1a2\n(§4a, §5a, §6a)"];
   "recs-subagent-driven-development" -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_carry, constraint=false, label="UC-207 §8b1a1, §8b1a2"];
   rk_checks -> "recs-brainstorming" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-207 §11a1"];
+  "recs-brainstorming" -> "recs-finding-the-change" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-207 §11a1: back to 1"];
   "recs-writing-records" -> "recs-finding-the-change" [kind="hand off", style=bold, color=red, fontcolor=red, label="UC-207 §3a1a2, §8b1a2, §11a1:\nback to 1"];
 }
