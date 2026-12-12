@@ -1,4 +1,4 @@
-#+TITLE: A task's plan says at its top the version-control revision it was carried out at; where the version brought up to moves during the work, the new version's folder holds its own plan for what remains and its own inferences, and the report gathers the inferences of every folder: a successor of The files of a change's plans and inferences
+#+TITLE: A task's plan says at its top whether it is carried out: false until it is, then the version-control revision it was carried out at; where the version brought up to moves during the work, the new version's folder holds its own plan for what remains and its own inferences, and the report gathers the inferences of every folder: a successor of The files of a change's plans and inferences
 #+SOURCE_RECORD: ?plans
 
 * ?plans The files of a change's plans and inferences
@@ -8,7 +8,7 @@
 :CITES: IO-171
 :USES: UL-71; UL-110; UL-118; UL-137; UL-141; UL-148; UL-149; UL-150
 :END:
-The plans of a change, and the inferences kept for its report, are kept in files under docs/trf/[version]/ in the [[UL-118][system's]] repository, where version is the [[UL-71][version]] of the [[UL-141][records]] the [[UL-137][reification]] is brought up to: one file for the plan for the whole change, one for each [[UL-148][epic's]] [[UL-149][user stories]], one for each user story's [[UL-150][tasks]], one for each task's plan, which says at its top once the task is carried out, and one for the inferences.
+The plans of a change, and the inferences kept for its report, are kept in files under docs/trf/[version]/ in the [[UL-118][system's]] repository, where version is the [[UL-71][version]] of the [[UL-141][records]] the [[UL-137][reification]] is brought up to: one file for the plan for the whole change, one for each [[UL-148][epic's]] [[UL-149][user stories]], one for each user story's [[UL-150][tasks]], one for each task's plan, which says at its top whether the task is carried out, and one for the inferences.
 
 Format: ABNF (RFC 5234), for the path of each file that keeps a plan of a change, or the inferences kept for its report, from the root of the system's repository, and for the text of a task's plan. version is as [[IO-171][IO-171: A version file]] gives it.
 
@@ -23,8 +23,8 @@ Format: ABNF (RFC 5234), for the path of each file that keeps a plan of a change
     m          = place
     k          = place
     place      = %x31-39 *DIGIT
-    task-plan  = [done] plan
-    done       = "---" LF "carried-out: " revision LF "---" LF
+    task-plan  = done plan
+    done       = "---" LF "carried-out: " ("false" / revision) LF "---" LF
     revision   = 1*VCHAR
     plan       = *(*(VCHAR / SP) LF)
 
@@ -37,13 +37,13 @@ Each rule:
 - n: the place of an [[UL-148][epic]] in the plan for the whole change, counted from 1. It has no default.
 - m: the place of a [[UL-149][user story]] in its epic, counted from 1. It has no default.
 - k: the place of a [[UL-150][task]] in its user story, counted from 1. It has no default.
-- done: the front matter that says the [[UL-150][task]] is carried out. Absent, the task is not yet carried out.
-- revision: the revision of the [[UL-118][system's]] version control at which the task was carried out, as the version control names it. It has no default.
+- done: the front matter that says whether the [[UL-150][task]] is carried out: false where it is not yet, else the revision it was carried out at. It has no default.
+- revision: the revision of the [[UL-118][system's]] version control at which the task was carried out, as the version control names it, such as a commit's SHA where the version control names each revision by one; never false. It has no default.
 - plan: the task's plan, its steps. It has no default.
 
 The writer:
 - adds each inference to inferences.md as the [[UL-110][agent]] makes it, after those kept before;
-- writes done at the top of a task's plan once the [[UL-110][agent]] has carried out the task, and leaves the rest of the plan as written;
+- writes done, with false, at the top of a task's plan when the [[UL-110][agent]] writes the plan, and replaces false with the revision once the agent has carried out the task, leaving the rest of the plan as written;
 - where the [[UL-71][version]] the [[UL-137][reification]] is brought up to moves while the work goes on, writes in the new version's folder an epics.md for what remains of the change and an inferences.md of its own, and leaves the files of each earlier folder as they are;
 - takes the inferences kept for the report of the change from the inferences.md of each folder the change passed through.
 
@@ -57,14 +57,23 @@ Example:
 
 The reification is brought up to the records as they stood at 22:30:10.735039770 UTC on 11 December 2026, for `EX-34: Serve the catalogue over HTTP and gRPC` and `EX-13: Renew a loan`. epics.md holds two epics in order, the catalogue served over gRPC, then a borrower renews a loan; epic-1.md holds the user stories of the first, epic-1-story-1.md the tasks of its first user story, and epic-1-story-1-task-1.md the plan for that user story's first task. The second epic has no file yet, as it is not yet broken down; inferences.md holds the inferences kept so far.
 
-Example, a task's plan carried out:
+Example, a task's plan not yet carried out:
 
     ---
-    carried-out: 4f2a9c1
+    carried-out: false
     ---
     1. Serve each book of the catalogue over gRPC, for `EX-34: Serve the catalogue over HTTP and gRPC`.
 
-The task was carried out at revision 4f2a9c1 of the system's version control; the same plan with no front matter is a task not yet carried out.
+The plan is written and the task is not yet carried out.
+
+Example, the same task's plan carried out:
+
+    ---
+    carried-out: 4f2a9c1e8b7d6a5f4e3d2c1b0a9f8e7d6c5b4a39
+    ---
+    1. Serve each book of the catalogue over gRPC, for `EX-34: Serve the catalogue over HTTP and gRPC`.
+
+The task was carried out at the revision whose SHA is 4f2a9c1e8b7d6a5f4e3d2c1b0a9f8e7d6c5b4a39 in the system's version control; the rest of the plan is as written.
 
 Example, the version moved while the work went on:
 
