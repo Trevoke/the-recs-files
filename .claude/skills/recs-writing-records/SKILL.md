@@ -35,12 +35,12 @@ Use case (UC), business rule (BR), architectural decision (ADR), data descriptio
    - `recs-db cited-by` each record the proposal supersedes or retires, then each record that finds, leaving out each edge from a record to what it supersedes. Add the standing records `recs-db search` finds related to the proposal, keeping only those that bear on it: a sentence of the record applies where a sentence of the proposal applies.
    - Read each record kept, following its edges on past a record that needs no change of its own.
    - Find each sentence the proposal invalidates: one a sentence of the proposal says otherwise of, where both apply. A sentence applies where its record says, in its first sentence or its title, or else where each record with an edge to it applies. A sentence that cites a record to vary it in a narrower place does not say otherwise of it. A withdrawn or abandoned record holds no invalidated sentence, and neither does a plan.
-   - Draft the wording that replaces each invalidated sentence, and a successor for each record that holds one, and for each record with an edge to a record the proposal retires, without that edge.
-   - For each edge of a standing record to a record the proposal supersedes, give the successor and the sections of it the edge moves to: those that carry what the record rests on. Where none of the successor's sections carries it, or the record's category cannot point to the successor's, draft a successor for the record. Where you cannot tell which successor or sections carry it, ask the record keeper, with the record's citation of the record superseded.
+   - Draft the wording that replaces each invalidated sentence, and a successor for each record that holds one, other than a record the proposal retires, and for each record with an edge to a record the proposal retires, without that edge.
+   - For each edge of a standing record to a record the proposal supersedes, give the successor and the sections of it the edge moves to: those that carry what the record rests on. Where two or more records of the proposal supersede the record the edge names, say which of them, and which of their sections, carry what the record rests on: none, one or several; then draft a successor for the record, with an edge to each that carries it. Where none of the successor's sections carries it, or the record's category cannot point to the successor's, draft a successor for the record. Where you cannot tell which successor or sections carry it, ask the record keeper, with the record's citation of the record superseded.
 8. **Send it.** Write the proposal file from `assets/proposal.org`: its title, its source record, each record under its handle, each retirement with its reason, each edge it moves. Dry-run it with `recs-db check form FILE`, then send it with `recs-db propose FILE`, or `recs-db supersede FILE` where its records supersede others. recs-db writes into the file the identifiers the service drew. Where it is refused:
    - recs-db refuses the file: give the record keeper recs-db's reply, the line it points at and what is wrong there.
    - A record it supersedes or retires no longer stands: name that record and the change that took it out of standing, with each successor that change wrote, or that it retired the record; then validate again from step 2.
-   - A write rule refuses it: give each rule that refused it, by its business rule, and each thing it found, one to a line; then draft again from step 3.
+   - The service refuses it under a business rule: give each business rule that refused it and each thing it found, one to a line; then draft again from step 3.
 
 ## Superseding and retiring
 
@@ -49,7 +49,7 @@ First validate that the record still stands (`recs-db show ID`); where it does n
 - **Supersede** when the record keeper says what has changed in what a standing record decides. Draft the successor; it names each record it supersedes. One successor may replace several records. Where only part of what the record decides has changed, the part that still holds goes in a successor of its own, carried over in its own words.
 - **Retire** when a standing record no longer holds and nothing replaces it. A retirement carries its reason: where the record keeper gives none, ask why the record no longer holds. Where something does replace it, ask whether to supersede it instead.
 
-Then find what the proposal changes and send it, as in steps 7 and 8.
+Then find what the proposal changes and send it, as in steps 7 and 8. Where the service refuses a retirement under a business rule, find what it changes again.
 
 ## Reviewing and agreeing to a proposal
 
@@ -59,12 +59,12 @@ Where the record keeper names no proposal, give them `recs-db proposals`, the op
 2. **Show it.** `recs-db proposal TRF-N --file PATH` writes the proposal, with each record's text, to PATH. Your reply says what the proposal proposes and retires; gives each proposed record by its record name, then each retirement with its reason quoted, then the path; under "Invalidated sentences", each one with its record's citation, the wording that replaces it, and the successor that holds it; under "Moved edges", each edge the proposal moves; each successor whose only change is its edge; under "Set aside", each record you set aside from those found related, and why, so the record keeper can bring it back by revising. Mark a title or a word not yet agreed "(candidate)". End: "Agree, revise, defer or abandon?" Where the record keeper asks for a record's second-order effects, find what changes because of it, and what changes because of that, and show them.
 3. **Act on the answer, and only on it.**
    - **Agree:** validate again. Where it no longer holds, ask whether to revise it or accept it as it stands, with what you found. Then `recs-db accept TRF-N`.
-   - **Revise:** draft each record they change, write a revision file from `assets/revision.org` holding only what it replaces, adds or removes, find what the proposal now changes, and send it with `recs-db revise FILE` (`--dry-run` first), refusals as in step 8 of making a proposal; give recs-db's reply and show it again. A record the revision removes is abandoned.
+   - **Revise:** draft each record they change, write a revision file from `assets/revision.org` holding only what it replaces, adds or removes, find what the proposal now changes, and send it with `recs-db revise FILE` (`--dry-run` first); give recs-db's reply and show it again. Where a record it supersedes or retires no longer stands, validate the proposal again, as in 1, and ask the record keeper what to change; where the service refuses it under a business rule, draft again. A record the revision removes is abandoned.
    - **Abandon:** `recs-db abandon TRF-N`. The proposal and every record it proposes are abandoned.
    - **Defer:** the proposal stays open, for a sitting of its own.
 4. **After acceptance,** show the record keeper what now needs attention: each standing record and each open proposal with an edge to a record the proposal superseded or retired (`recs-db check citations`, `recs-db cited-by ID`). Where the acceptance is refused:
    - A record it supersedes or retires no longer stands: validate it again, from 1.
-   - A write rule refuses it: give each rule that refused it and what it found; the record keeper revises.
+   - The service refuses it under a business rule: give each business rule that refused it and what it found; the record keeper revises.
    - A record of it has an edge to a record that no longer stands and that it does not supersede: give each such edge and what the records now say of the record it names; the record keeper revises.
 
 ## Statuses

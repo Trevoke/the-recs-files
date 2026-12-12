@@ -22,7 +22,7 @@ Overdue notices are sent by email, and no broker carries them.
 
 Why each part is there:
 
-- The title names the proposal; the source record is the record it starts from, by its handle, or by its identifier where it only retires.
+- The title names the proposal; the source record is the record whose change is the decision the proposal is made for: by its handle, or by its identifier where the proposal only retires it.
 - Each record is headed by a handle, since only the service knows the next number; recs-db writes the identifiers it drew into the file, and the proposal's under the source record.
 - Each heading and each edge stays on one line, however long; each edge name once in a record, and KIND in every record.
 - A retirement names the record by its identifier and its title, as the records store holds it, and gives the reason.

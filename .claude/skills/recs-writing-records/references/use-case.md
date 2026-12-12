@@ -4,7 +4,7 @@
 * ?renew Renew a loan
 :PROPERTIES:
 :KIND: UC
-:CITES: EX-12 from 3
+:CITES: EX-12 from 3b
 :USES: EX-36; EX-19
 :CALLS: EX-52
 :END:
@@ -28,9 +28,11 @@ A borrower wants to keep a book past its due date.
 ** Extensions
 3a. Another borrower has reserved the book:
     3a1. The desk refuses the renewal; the use case fails.
+3b. The loan was renewed twice already:
+    3b1. The desk refuses the renewal; the use case fails.
 
 ** Business rules
-- 3: [[EX-12]]
+- 3b: [[EX-12]]
 ```
 
 Why each part is there:

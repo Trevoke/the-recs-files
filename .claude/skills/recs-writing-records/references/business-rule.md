@@ -8,13 +8,13 @@
 :END:
 Rule: A [[EX-36][loan]] renews twice.
 
-1. The one where a borrower renews a loan a second time
-Given Ola renewed her loan of Dune once
+1. The one where a [[EX-19][borrower]] renews a loan a second time
+Given Ola renewed the loan of Dune once
 When Ola renews it again
 Then the library moves its due date
 
 2. The one where a borrower renews a loan a third time
-Given Ola renewed her loan of Dune twice
+Given Ola renewed the loan of Dune twice
 When Ola renews it again
 Then the library refuses the renewal
 ```
