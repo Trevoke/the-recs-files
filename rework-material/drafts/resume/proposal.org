@@ -1,5 +1,6 @@
 #+TITLE: A task's plan says at its top whether it is carried out: false until it is, then the version-control revision it was carried out at; where the version brought up to moves during the work, the new version's folder holds its own plan for what remains and its own inferences, and the report gathers the inferences of every folder: a successor of The files of a change's plans and inferences
 #+SOURCE_RECORD: ?plans
+#+PROPOSAL: TRF-203
 
 * ?plans The files of a change's plans and inferences
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: IO-172
 :CITES: IO-171
 :USES: UL-71; UL-110; UL-118; UL-137; UL-141; UL-148; UL-149; UL-150
+:IDENTIFIER: IO-173
 :END:
 The plans of a change, and the inferences kept for its report, are kept in files under docs/trf/[version]/ in the [[UL-118][system's]] repository, where version is the [[UL-71][version]] of the [[UL-141][records]] the [[UL-137][reification]] is brought up to: one file for the plan for the whole change, one for each [[UL-148][epic's]] [[UL-149][user stories]], one for each user story's [[UL-150][tasks]], one for each task's plan, which says at its top whether the task is carried out, and one for the inferences.
 
