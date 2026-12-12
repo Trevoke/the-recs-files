@@ -178,8 +178,11 @@ defmodule RecsService.ReadsTest do
   end
 
   defp since_seed(w) do
+    {:ok, %{proposal: gone}} = propose(w, draft("BR", "?gone", %{"title" => "Gone"}))
     {:ok, %{proposal: first}} = propose(w, draft("F", "?old", %{"title" => "Older"}))
     {:ok, %{version: v1}} = agree(w, first)
+    {:ok, _} = agree(w, gone)
+    :ok = retire!(w, "BR-1", "No longer needed.")
     {:ok, %{proposal: second}} = propose(w, draft("F", "?new", %{"title" => "Newer", "supersedes" => [@old]}))
     {:ok, %{version: v2}} = agree(w, second)
     {:ok, %{version: v3}} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))
