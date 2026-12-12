@@ -17,21 +17,10 @@ Plan the reification of the change in the system's reification modalities: the p
 
 **Save plans to:** `docs/plans/YYYY-MM-DD-<feature-name>.md`
 
-## Targeted Subgraph Context via recs-db
+## The process
 
-Before decomposing a workflow or feature into tasks, extract the relevant slice of records governing this work:
-
-```bash
-recs-db context <WORKFLOW-OR-FEATURE-ID>
-```
-
-This returns the exact governing ADRs, ubiquitous terms, sub-features, and catalog error messages without flooding context with full projection documents.
-
-Before finalizing the plan, verify citations:
-```bash
-recs-db check citations
-```
-Ensure no records cited in the plan are superseded.
+1. **Work out what reifying each record of the change means,** from the records of the change and the places named, and not from every record, starting from the state the reification is in, such as a plan of the change carried out in part. Open each record of the change with `recs-db show ID`, and read only as much of the reification as working it out needs. Only standing records count: a proposed record decides nothing.
+<!-- owed: the knowledge-base paragraph, where working out the change takes a run to establish a fact; waits on the successor of UC-211 whose §3 gains an extension calling UC-151 (rework.org "On the recs-writing-plans plan" (3)) -->
 
 ## Speak using the ubiquitous language
 
