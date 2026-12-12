@@ -1,0 +1,131 @@
+#+TITLE: Bring the reification up to the standing records keeps the version where no record differs, and the examples of a place citing a withdrawn record name no plan: successors of UC-205, UI-104 and SG-39
+#+SOURCE_RECORD: ?uc-205
+
+* ?uc-205 Bring the reification up to the standing records
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-205
+:CALLS: UC-159 from 2; UC-189 from 3a1; UC-189 from 3c1; UC-207 from 5
+:CITES: IO-171 from 6
+:USES: UL-110 from 1; UL-133 from 1; UL-137 from 1; UL-144 from 1; UL-71 from 1a; UL-137 from 1a; UL-141 from 1a; UL-144 from 1a; UL-110 from 1a1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-71 from 3; UL-110 from 3; UL-118 from 3; UL-120 from 3; UL-137 from 3; UL-141 from 3; UL-71 from 3a; UL-118 from 3a; UL-120 from 3a; UL-137 from 3a; UL-71 from 3a1; UL-110 from 3a1; UL-137 from 3a1; UL-144 from 3a1; UL-71 from 3b; UL-141 from 3b; UL-110 from 3b1; UL-137 from 3b1; UL-141 from 3b1; UL-144 from 3b1; UL-71 from 3c; UL-118 from 3c; UL-120 from 3c; UL-144 from 3c; UL-110 from 3c1; UL-144 from 3c1; UL-71 from 4; UL-110 from 4; UL-137 from 4; UL-110 from 5; UL-137 from 5; UL-141 from 5; UL-110 from 5a; UL-137 from 5a; UL-141 from 5a; UL-71 from 5a1; UL-110 from 5a1; UL-71 from 6; UL-110 from 6; UL-118 from 6; UL-120 from 6; UL-137 from 6; UL-141 from 6; UL-133 from i1; UL-137 from i1; UL-129 from i2; UL-133 from i2; UL-137 from i2; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-141 from i3; UL-141 from i4; UL-141 from i5; UL-71; UL-103; UL-129; UL-133; UL-134; UL-137; UL-141; UL-144
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants the reification to follow the standing records.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, no change to the reification rests on a record that does not stand, and the version the reification last followed is unchanged until the reification follows each record accepted or withdrawn after it.
+
+** Success guarantee
+The reification does what the records standing at the version it is brought up to say, checked against them, and cites no record withdrawn by then; the version it last followed is that version.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-137][reification]] to do what the [[UL-133][standing records]] say.
+- i2. Record keeper – wants each [[UL-129][citation]] in the [[UL-137][reification]] to name a [[UL-133][standing record]].
+- i3. Record keeper – wants the work to start from the [[UL-141][records]] [[UL-131][accepted]] or [[UL-134][withdrawn]] since the [[UL-137][reification]] last followed them, and not from every record.
+- i4. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i5. Record keeper – wants the work to stop only on a question that neither one [[UL-141][record]] nor records put together settle.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to bring the [[UL-137][reification]] up to the [[UL-133][standing records]].
+2. The [[UL-110][agent]] [[UC-159][reads the system's reification modalities]].
+3. The [[UL-110][agent]] finds the [[UL-141][records]] as they stand at the latest [[UL-71][version]] of the records against the earliest version kept in the [[UL-118][system's]] docs/reification-[modality].version of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed: each record that stands at the latest and did not stand at the earliest, and each that stood at the earliest and stands no more.
+4. The [[UL-110][agent]] reads, starting from that earliest [[UL-71][version]], the state the [[UL-137][reification]] is in, such as a plan carried out in part.
+5. The [[UL-110][agent]] [[UC-207][reifies the change]] those [[UL-141][records]] make.
+6. The [[UL-110][agent]] keeps the latest [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] docs/reification-[modality].version of each of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed, as [[IO-171]] gives.
+
+** Extensions
+1a. The [[UL-144][record keeper]] names the [[UL-71][version]] of the [[UL-141][records]] to bring the [[UL-137][reification]] up to:
+    1a1. The [[UL-110][agent]] takes that version in place of the latest at 3 and 6; continue at 2.
+3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed:
+    3a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which [[UL-71][version]] the [[UL-137][reification]] last followed; back to 3.
+3b. No [[UL-141][record]] stands at one of the two [[UL-71][versions]] and not at the other:
+    3b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the [[UL-137][reification]] already follows the [[UL-141][records]] at the version it is brought up to; continue at 6.
+3c. The [[UL-71][version]] the [[UL-144][record keeper]] named at 1a is earlier than a version kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]]:
+    3c1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the version they named is earlier than the one kept, and [[UC-189][asks the record keeper]] for a later one; back to 3.
+5a. The [[UL-110][agent]] [[UL-137][reifies]] only some of those [[UL-141][records]]:
+    5a1. The [[UL-110][agent]] leaves each [[UL-71][version]] kept as it is; the use case fails.
+
+* ?ui-104 The reply that names each place citing a withdrawn record
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-104
+:CITES: SG-28; ?sg-39
+:USES: UL-15; UL-110; UL-129; UL-134; UL-141; UL-144
+:END:
+The [[UL-110][agent's]] reply to the [[UL-144][record keeper]] when it names each place found that [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-141][record]] names each place by its path, one to a line, with the [[UL-129][citation]] of the withdrawn record as the place gives it. Say '`[path of the place]` cites [citation of the withdrawn record].'
+
+1. Where the place says a [[UL-15][term]] of a withdrawn record, say '`[path of the place]` says "[the word]", for [citation of the withdrawn record].'
+2. Where the agent found no place, say 'No place cites a withdrawn record.'
+
+Each citation of a withdrawn record in it is written as [[?sg-39]] gives, and each citation as [[SG-28]] gives.
+
+Example:
+
+    `src/loans.py` cites `EX-3 §2: Renew a loan`, which no longer stands: it was superseded by `EX-15 §3: Renew a loan for a fixed period`.
+    - §2: the borrower renews a loan they hold
+    - §3: the borrower renews a loan they hold for fourteen days more
+
+    `src/loans.py` cites `EX-3 §4: Renew a loan`, which no longer stands: it was superseded by `EX-15: Renew a loan for a fixed period`, and no section of it carries what §4 carried.
+    - §4: the borrower renews a loan by telephone
+
+    `src/fines.py` cites `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending), since superseded by `EX-47: Loan` (Lending).
+    `tests/test_receipts.py` cites `EX-16: Print a receipt for every loan`, which no longer stands: it was retired, and nothing replaces it.
+
+Example, where the place says a term of a withdrawn record:
+
+    `skills/renew-a-loan/SKILL.md` says "loan", for `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending).
+
+Example, where the agent found no place:
+
+    No place cites a withdrawn record.
+
+* ?sg-39 A withdrawn record's citation
+:PROPERTIES:
+:KIND: SG
+:SUPERSEDES: SG-39
+:CITES: SG-28
+:USES: UL-50; UL-110; UL-129; UL-133; UL-134; UL-135; UL-136; UL-141; UL-143; UL-144
+:END:
+Where the [[UL-110][agent]] [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-141][record]] to the [[UL-144][record keeper]], give its [[UL-129][citation]] with the identifier and the [[UL-143][sections]] it is cited with, written as [[SG-28]] gives, and say that it no longer [[UL-133][stands]]: where it was [[UL-136][superseded]], say so and give the citation of each [[UL-50][successor]], with the sections of it that carry what the cited sections carried, or, where no section of it does, with no section, saying that none of it does; where a successor was itself withdrawn since, follow its successors on, each in turn, and give the citation of each record that stands now; where it was [[UL-135][retired]], say so and that nothing replaces it.
+
+Recommended:
+
+    `src/loans.py` cites `EX-3 §2: Renew a loan`, which no longer stands: it was superseded by `EX-15 §3: Renew a loan for a fixed period`.
+    - §2: the borrower renews a loan they hold
+    - §3: the borrower renews a loan they hold for fourteen days more
+
+    `src/loans.py` cites `EX-3 §4: Renew a loan`, which no longer stands: it was superseded by `EX-15: Renew a loan for a fixed period`, and no section of it carries what §4 carried.
+    - §4: the borrower renews a loan by telephone
+
+    `src/lending.py` cites `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending).
+    `src/fines.py` cites `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending), since superseded by `EX-47: Loan` (Lending).
+    `tests/test_receipts.py` cites `EX-16: Print a receipt for every loan`, which no longer stands: it was retired, and nothing replaces it.
+
+Not recommended:
+
+    `EX-46: Loan` (Lending), for `EX-36: Loan` (Lending), with the successor's citation in place of the withdrawn record's
+    `src/lending.py` cites `EX-36: Loan` (Lending), with no word that it no longer stands
+    `src/lending.py` cites `EX-36: Loan` (Lending), which no longer stands, with no citation of its successor
+    `tests/test_receipts.py` cites `EX-16: Print a receipt for every loan`, which no longer stands, with no word of whether it was superseded or retired
+
+    `src/loans.py` cites `EX-3 §2: Renew a loan`, which no longer stands: it was superseded by `EX-15: Renew a loan for a fixed period`.
+    - §2: the borrower renews a loan they hold, with no section of the successor that carries what §2 carried
+
+* Move UC-207 Reify a change in the system's reification modalities
+:PROPERTIES:
+:CITES: UI-104 from 2 to ?ui-104
+:END:
+
+* Move SG-38 Where a citation takes the record keeper
+:PROPERTIES:
+:CITES: SG-39 to ?sg-39
+:END:
