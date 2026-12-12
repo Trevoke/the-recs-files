@@ -25,7 +25,21 @@ made (`UC-193`), abandoned (`UC-198`), superseded (`UC-176`).
 The skill text cites no record (`ADR-179 §Decision: Keep the skills' and
 AGENTS.md's citations in a reification map`) and names only invented examples
 (`ADR-171 §Consequences: The recs files live apart from any system that uses
-them`); the citations below live in this plan, not in the text (see Q2).
+them`). Its citations go in the reification map, `docs/reification-map.csv`
+(path as its I/O record, being drafted, gives it): a join table, one row per
+(record identifier, section) → (file name, line range), several rows where
+one section is reified in several places (rework.org, "On the plan for
+recs-writing-records and the version", ruling 2). This plan writes the rows
+for this skill (change 23).
+
+Rulings applied (same entry, 2026-12-11): (1) `skills/scripts/recs-db` is
+deleted; (2) the reification map, above; (3) templates, references and
+examples go in the skill now, as the Agent Skills specification places them
+(agentskills.io: `assets/` for templates and other static files,
+`references/` for documents the agent reads when needed, one level deep from
+SKILL.md; no skill here uses either yet); (4) the version the reification
+last followed is kept in `docs/reification-[modality].version`, not in
+AGENTS.md (this skill does not touch it).
 
 ## 1. Reading list
 
@@ -60,7 +74,9 @@ Each change is one attempt, kept or reverted on its own. File:
 | 3 | The Categories table (L16–27) → one line | `UC-156 var 2'`; `ADR-186 §Consequences` | The ten categories by name and prefix (UC, BR, ADR, DD, IO, UI, SG, PERF, UL, BC), each listed with `recs-db projection KIND`. Drops Features, User workflows, Message catalog. |
 | 4 | Placement tests (L29–36) | `UC-193 §2, §2a1`; `UL-83` | Place by the two tests; where they do not settle it, ask the record keeper with what each test found. Example reworded with an invented record, no "feature". |
 | 5 | Flow step 1, Place & Search (L48) | `UC-193 §3, §3a1, §3a2`; `BR-207`; `UI-90` | Validate from the category's projection and `recs-db search` that no standing record decides it; where one does, ask whether to supersede it. Drops "bin/recs-db", `skills/scripts/recs-db`, "hybrid semantic vector and Lucene". |
-| 6 | Writing Rules (L38–44) + Flow step 4 (L54–58) | `UC-156 §1, §2`; `BR-228`, `BR-231`, `BR-199`, `BR-216` | Draft in the category's form: one decision, cite rather than restate, a short title that says when to open it, shared behaviour as a subfunction. Drops "Define by defining" (ruling 10), org lines and drawers, "read two neighbours", the dated random identifier and its shell commands (see Q3 for the template). |
+| 6a | new files beside SKILL.md: `assets/<category>.org`, one template per form; `assets/proposal.org`, `assets/revision.org` | `UC-156 §1`; the form records it names (`IO-162`, `IO-169`, `IO-161`, `IO-165`, `IO-143`, `IO-102`, `IO-166`, `IO-155`, `IO-156`); `IO-158`, `IO-160`, `IO-126` | A fill-in template for each of the nine categories with a form record (PERF has none yet, so no template), and for a proposal and a revision file, each section as its form record gives it, handles in place of identifiers. |
+| 6b | new files: `references/<category>.md`, one per template | `UC-156 §1, §2`; the same form records; `ADR-171 §Consequences` | An invented example of a record of the category, and why each section is there, from the form record and the knowledge base (rework.org, form records ruling (2), 2026-12-10). No record of this store named. |
+| 6c | Writing Rules (L38–44) + Flow step 4 (L54–58) | `UC-156 §1, §2`; `BR-228`, `BR-231`, `BR-199`, `BR-216` | Draft from the category's template in `assets/` and its example in `references/`: one decision, cite rather than restate, a short title that says when to open it, shared behaviour as a subfunction; dry-run with `recs-db check form`. Drops "Define by defining" (ruling 10), org lines and drawers, "read two neighbours", the dated random identifier and its shell commands. |
 | 7 | Flow step 3, New term (L50–53) | `UC-156 §2a1, §2a2, §2c1`; `UC-189 §3b1`; `BR-195`, `BR-197`, `BR-62` | Candidate words built from defined terms, none spelled like a term of its bounded context; ask and wait; the agreed term drafted into the same proposal. |
 | 8 | new, after drafting | `UC-156 §2d1`; `UC-151 §1, §2` | The knowledge base paragraph (rework.org, skills map ruling 12): a fact the record rests on and no heading establishes is added, with its source and, where it runs, the code and output. |
 | 9 | new, after drafting | `UC-193 §5, §5a1, §5b`; `BR-222` | Find the use case that governs the record and draft its successor citing the record at that step; where none does, ask. |
@@ -76,7 +92,8 @@ Each change is one attempt, kept or reverted on its own. File:
 | 19 | A Record's Sentence Stays in the Record (L115–139) | removed: skills map ruling 3 | Deleted: each code skill states `ADR-182`'s comment rule in its own words. |
 | 20 | Red Flags (L141–160) | the rows' records: `ADR-176 §Decision`, `BR-195`, `BR-62`, `BR-213`, `ADR-183 §Consequences` | Kept only rows that rest on a record: "too small to ask", "a word before agreement", "one concept, one word", "a wording fix in place", "delete it". Sweep and comment rows removed. |
 | 21 | whole file | `UL-118`, `UL-144`, `ADR-135 §Consequences`, `ADR-136 §Consequences` | "project" → "system"; "user", "your human partner" → record keeper; no harness's own tool name; no hand-off to a named next skill, the flow holds it (the red cord returns to `UC-201 §1`, `recs-finding-the-change`, not yet written). |
-| 22 | `skills/scripts/recs-db` | see Q1 | It runs `tools/recs_relate.py`, which no install has. |
+| 22 | `skills/scripts/recs-db` | ruling 1 | Deleted (it runs `tools/recs_relate.py`, which no install has). The only skill text pointing at it is SKILL.md L48, which change 5 rewrites; the rest of the old Python tool is another inventory's work. |
+| 23 | `docs/reification-map.csv` | `ADR-179 §Decision`; ruling 2 | One row per (record identifier, section) → (file, line range) for each sentence of SKILL.md, `assets/` and `references/` that reifies a section in this table, written after the text settles. Where the map's I/O record is not yet accepted, its columns follow that record's draft and are checked against it once it stands. |
 
 ## 4. The checks
 
@@ -85,29 +102,24 @@ given this reading list, the diff of that change, and the row's sections. It
 answers that skill's two questions; the second (fitted to an eval question)
 applies only loosely, as no eval runs. A change is kept when the reviewer
 finds no sentence the cited section does not carry, and none of the stale
-items map.md lists for the lines it touched. After change 22, one reviewer
-reads the whole file against map.md's stale list and `skills/skill-flow.dot`'s
+items map.md lists for the lines it touched. Change 23 is checked by a
+reviewer that opens each row's section and the file's line range and
+faults a row whose lines do not reify its section, and a sentence of the
+skill with no row. After change 23, one reviewer
+reads the whole skill against map.md's stale list and `skills/skill-flow.dot`'s
 node for the skill (`UC-188 §1, §2, §2a1, §2b1`, `UC-156 §2d1`).
 
 ## 6. The writer
 
 Gets the reading list, the current text, the one change and the reviewer's
-findings as record sections. Opens records with `./recs-db show ID` from
+findings as record sections. It writes the skill text with no citation of a
+record, and, last, the reification map rows for this skill in
+`docs/reification-map.csv` (change 23), one per (record, section) and
+place. Opens records with `./recs-db show ID` from
 `recs_db/`. Runs no recs-db write command and changes nothing under
 `records/`.
 
-## Open decisions (to the record keeper before execution)
+## Decisions
 
-- Q1: `skills/scripts/recs-db`. (a) delete it, the skill says `recs-db` and the
-  install supplies it once the single-binary packaging lands (rework.org,
-  recs-db, "Remaining"); (b) point it at `recs_db/recs-db` (works in this
-  repository only, against `ADR-171`); (c) leave it for the packaging work.
-  Recommended: (a).
-- Q2: where this skill's citations live. (a) in this plan for now, the
-  reification map waiting on its form; (b) start a reification map file now.
-  Recommended: (a).
-- Q3: `UC-156 §1`, the template and examples. The attachments are owed
-  (rework.org, "the ten form records take their attachments"). (a) the skill
-  says draft in the category's form and dry-run with `recs-db check form`,
-  until the attachments land; (b) ship a template and example per category
-  beside the skill now. Recommended: (a).
+Q1 to Q3 of the first draft were ruled on 2026-12-11 (see the rulings
+above); none is open.
