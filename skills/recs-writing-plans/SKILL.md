@@ -1,6 +1,6 @@
 ---
 name: recs-writing-plans
-description: Use when you have a spec or requirements for a multi-step task, before touching code — for projects that keep records as their source of truth.
+description: Use when the records of a change and the places in the reification citing a withdrawn record are found, or when a task of the change is carried out and the next task, user story or epic is to be planned — for systems that keep records as their source of truth.
 ---
 
 # Writing Plans
