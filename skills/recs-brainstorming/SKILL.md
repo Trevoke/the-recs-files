@@ -1,15 +1,15 @@
 ---
 name: recs-brainstorming
-description: "Use when asked to build, add, change or fix what a system does - a feature, a component, a behaviour - before any record, plan or implementation for it — for projects that keep records as their source of truth."
+description: Use when the record keeper wants the system to do something it does not yet do, or a reification check finds the reification wrong — for systems that keep records as their source of truth.
 ---
 
-# Brainstorming Ideas Into Designs
+# Brainstorming
 
 ## Overview
 
-Help turn ideas into fully formed designs and specs through natural collaborative dialogue, grounded in the project's records.
+Settle the change with the record keeper until each decision it needs stands in a record, agreed to before the reification rests on it. Nothing in the reification changes, and you make no record change the record keeper has not asked for. The work ends with the decisions in the records, and no design document.
 
-Start by reading the project's records, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design in small sections (200-300 words), checking after each section whether it looks right so far. Then route each validated decision to the category it belongs in.
+**Announce at start:** "I'm using the recs-brainstorming skill to settle the change."
 
 ## The Process
 
