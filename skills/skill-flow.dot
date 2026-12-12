@@ -24,7 +24,7 @@ digraph skill_flow {
       plan_epics   [step=2, kb=true, peripheries=2, label="the change and its epics\nUC-212 §3, §3a, §3a1, §3a1a1, §3b1 (UC-151), §4, §4a\nUC-189 §8, §9a1"];
       plan_stories [step=2, label="the epic's user stories\nUC-212 §5, §5a"];
       plan_tasks   [step=2, label="the user story's tasks\nUC-212 §6, §6a"];
-      plan_task    [step=2, label="the task's plan\nUC-212 §7 (BR-240), §7a"];
+      plan_task    [step=2, label="the task's plan\nUC-212 §7, §7a"];
     }
   }
 
