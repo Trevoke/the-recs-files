@@ -17,7 +17,7 @@ Settle the change with the record keeper until each decision it needs stands in 
 2. **Read the records that bear on the change,** and no others, with recs-db: `recs-db context USE-CASE` for a use case and its neighbourhood, `recs-db show ID` for one record, `recs-db search WORDS` for the records whose text holds the words. Only standing records count: a proposed record decides nothing.
 3. **Read the system's reification modalities** from its AGENTS.md. Where it names none, ask the record keeper to choose one, and name the one they choose in AGENTS.md.
 4. **Settle each decision the change needs.** Where one standing record decides it, or records put together settle it, say which. Only where neither does, ask the record keeper, framed as AGENTS.md says, one situation at a time, and wait: act on nothing the question leaves to them before they answer.
-5. **The record keeper changes the standing records with each decision that belongs in a record.** Where an answer needs a record change, say so. Where every decision the change needs already stands, say so, and the work ends.
+5. **The record keeper changes the standing records with each decision that belongs in a record.** Where an answer needs a record change, say so. Where every decision the change needs already stands, say so, and the work ends. Where a reification check found the reification wrong, the work then goes back to bringing the reification up to the standing records, the change now holding what differs, keeping the steps already carried out.
 
 ## Speak in the ubiquitous language
 
