@@ -56,6 +56,8 @@ UC-129,5,skills/recs-writing-records/SKILL.md,37,37
 UC-129,6,skills/recs-writing-records/SKILL.md,38,38
 UC-129,7,skills/recs-writing-records/SKILL.md,38,38
 UC-129,8,skills/recs-writing-records/SKILL.md,39,39
+UC-129,8a1,skills/recs-writing-records/SKILL.md,39,39
+UC-129,8a2,skills/recs-writing-records/SKILL.md,39,39
 UC-129,8b1,skills/recs-writing-records/SKILL.md,39,39
 UC-129,8c1,skills/recs-writing-records/SKILL.md,39,39
 ADR-186,Consequences,skills/recs-writing-records/SKILL.md,40,40
@@ -91,6 +93,7 @@ UC-176,4,skills/recs-writing-records/SKILL.md,52,52
 UC-176,5,skills/recs-writing-records/SKILL.md,52,52
 UC-177,4,skills/recs-writing-records/SKILL.md,52,52
 UC-177,5,skills/recs-writing-records/SKILL.md,52,52
+UC-177,5b,skills/recs-writing-records/SKILL.md,52,52
 UC-186,1,skills/recs-writing-records/SKILL.md,56,56
 UC-186,1a1,skills/recs-writing-records/SKILL.md,56,56
 UC-186,2,skills/recs-writing-records/SKILL.md,56,56
@@ -118,11 +121,14 @@ UC-194,4a1,skills/recs-writing-records/SKILL.md,61,61
 UC-194,4a2a,skills/recs-writing-records/SKILL.md,61,61
 UC-194,5,skills/recs-writing-records/SKILL.md,61,61
 IO-160,,skills/recs-writing-records/SKILL.md,62,62
+UC-187,,skills/recs-writing-records/SKILL.md,62,62
 UC-194,3a,skills/recs-writing-records/SKILL.md,62,62
 UC-199,1,skills/recs-writing-records/SKILL.md,62,62
 UC-199,2,skills/recs-writing-records/SKILL.md,62,62
 UC-199,3,skills/recs-writing-records/SKILL.md,62,62
 UC-199,4,skills/recs-writing-records/SKILL.md,62,62
+UC-199,4a1,skills/recs-writing-records/SKILL.md,62,62
+UC-199,4b,skills/recs-writing-records/SKILL.md,62,62
 UC-199,4c,skills/recs-writing-records/SKILL.md,62,62
 UC-194,3b,skills/recs-writing-records/SKILL.md,63,63
 UC-198,1,skills/recs-writing-records/SKILL.md,63,63
@@ -203,9 +209,9 @@ UC-156,1,skills/recs-writing-records/references/io-record.md,1,42
 IO-126,,skills/recs-writing-records/references/io-record.md,3,7
 IO-143,,skills/recs-writing-records/references/io-record.md,3,42
 IO-158,,skills/recs-writing-records/references/proposal.md,1,30
-IO-126,,skills/recs-writing-records/references/proposal.md,6,9
-ADR-186,Consequences,skills/recs-writing-records/references/proposal.md,25,25
-BR-221,,skills/recs-writing-records/references/proposal.md,25,25
+IO-126,,skills/recs-writing-records/references/proposal.md,7,11
+ADR-186,Consequences,skills/recs-writing-records/references/proposal.md,26,26
+BR-221,,skills/recs-writing-records/references/proposal.md,26,26
 IO-160,,skills/recs-writing-records/references/revision.md,1,31
 BR-213,,skills/recs-writing-records/references/revision.md,31,31
 UC-199,4c,skills/recs-writing-records/references/revision.md,31,31
@@ -219,8 +225,8 @@ UC-156,1,skills/recs-writing-records/references/ui-record.md,1,37
 IO-126,,skills/recs-writing-records/references/ui-record.md,3,9
 IO-156,,skills/recs-writing-records/references/ui-record.md,3,37
 BR-231,,skills/recs-writing-records/references/ui-record.md,35,35
-UC-156,1,skills/recs-writing-records/references/use-case.md,1,44
+UC-156,1,skills/recs-writing-records/references/use-case.md,1,46
 IO-126,,skills/recs-writing-records/references/use-case.md,3,10
-IO-162,,skills/recs-writing-records/references/use-case.md,3,44
-BR-216,,skills/recs-writing-records/references/use-case.md,39,39
-BR-231,,skills/recs-writing-records/references/use-case.md,43,43
+IO-162,,skills/recs-writing-records/references/use-case.md,3,46
+BR-216,,skills/recs-writing-records/references/use-case.md,41,41
+BR-231,,skills/recs-writing-records/references/use-case.md,45,45
