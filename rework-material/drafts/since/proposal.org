@@ -1,0 +1,89 @@
+#+TITLE: recs-db names each record standing at one version of the records and not the other, the later version first; Bring the reification up to the standing records finds them by that reply: a new UI record, and a successor of UC-208
+#+SOURCE_RECORD: ?since-reply
+
+* ?since-reply The reply that names each record standing at one version and not the other
+:PROPERTIES:
+:KIND: UI
+:CITES: ADR-197 §Consequences; IO-147; IO-171; SG-31
+:USES: UL-71; UL-126; UL-128; UL-133; UL-141
+:END:
+The reply recs-db gives when asked, with since, which [[UL-141][records]] [[UL-133][stand]] at one of two [[UL-71][versions]] of the records and not at the other, the earlier version given first and the later after --as-of, gives the later version on its first line, then each record that stands at one of the two and not at the other, one to a line, in the order of their [[UL-126][identifiers]]: its [[UL-128][record name]], and whether it stands at the later version. Where no later version is given, the later version is the latest version of the records, as [[ADR-197 §Consequences][ADR-197 §Consequences: Write each record change under a version of its own]] gives. Say '[later version]', then, on each line after it, '[record name of the record], stands' where the record stands at the later version and did not at the earlier, or '[record name of the record], no longer stands' where it stood at the earlier version and does not at the later.
+
+1. Where no record stands at one of the two versions and not at the other, say '[later version]', then, on the line after it, 'No record stands at one version and not the other.'
+2. Where the later version is earlier than the other, say only '[later version] is earlier than [earlier version].'
+
+The reply's exit status and stream are as [[IO-147][IO-147: Exit statuses and streams of recs-db]] gives.
+
+Each version in it is written as [[IO-171][IO-171: A version file]] gives a version.
+
+Each [[UL-128][record name]] in it is written as [[SG-31][SG-31: A record name in a reply recs-db gives]] gives.
+
+Example:
+
+    2026-12-11T22:30:10.735039770Z
+    EX-4: Use pub/sub for overdue notices, no longer stands
+    EX-6: A late book is fined, stands
+    EX-29: Serve the catalogue over HTTP, no longer stands
+    EX-34: Serve the catalogue over HTTP and gRPC, stands
+
+Example, where no record stands at one of the two versions and not at the other:
+
+    2026-12-11T22:30:10.735039770Z
+    No record stands at one version and not the other.
+
+Example, where the later version is earlier than the other:
+
+    2026-12-01T09:14:02.118400310Z is earlier than 2026-12-11T22:30:10.735039770Z.
+
+* ?uc-208 Bring the reification up to the standing records
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-208
+:CALLS: UC-159 from 2; UC-189 from 3a1; UC-189 from 3c1; UC-207 from 5
+:CITES: ?since-reply from 3; IO-171 from 6
+:USES: UL-110 from 1; UL-133 from 1; UL-137 from 1; UL-144 from 1; UL-71 from 1a; UL-137 from 1a; UL-141 from 1a; UL-144 from 1a; UL-110 from 1a1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-71 from 3; UL-110 from 3; UL-118 from 3; UL-120 from 3; UL-137 from 3; UL-141 from 3; UL-71 from 3a; UL-118 from 3a; UL-120 from 3a; UL-137 from 3a; UL-71 from 3a1; UL-110 from 3a1; UL-137 from 3a1; UL-144 from 3a1; UL-71 from 3b; UL-141 from 3b; UL-110 from 3b1; UL-137 from 3b1; UL-141 from 3b1; UL-144 from 3b1; UL-71 from 3c; UL-118 from 3c; UL-120 from 3c; UL-144 from 3c; UL-110 from 3c1; UL-144 from 3c1; UL-71 from 4; UL-110 from 4; UL-137 from 4; UL-110 from 5; UL-137 from 5; UL-141 from 5; UL-110 from 5a; UL-137 from 5a; UL-141 from 5a; UL-71 from 5a1; UL-110 from 5a1; UL-71 from 6; UL-110 from 6; UL-118 from 6; UL-120 from 6; UL-137 from 6; UL-141 from 6; UL-133 from i1; UL-137 from i1; UL-129 from i2; UL-133 from i2; UL-137 from i2; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-141 from i3; UL-141 from i4; UL-141 from i5; UL-71; UL-103; UL-129; UL-133; UL-134; UL-137; UL-141; UL-144
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants the reification to follow the standing records.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, no change to the reification rests on a record that does not stand, and the version the reification last followed is unchanged until the reification follows each record accepted or withdrawn after it.
+
+** Success guarantee
+The reification does what the records standing at the version it is brought up to say, checked against them, and cites no record withdrawn by then; the version it last followed is that version.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-137][reification]] to do what the [[UL-133][standing records]] say.
+- i2. Record keeper – wants each [[UL-129][citation]] in the [[UL-137][reification]] to name a [[UL-133][standing record]].
+- i3. Record keeper – wants the work to start from the [[UL-141][records]] [[UL-131][accepted]] or [[UL-134][withdrawn]] since the [[UL-137][reification]] last followed them, and not from every record.
+- i4. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i5. Record keeper – wants the work to stop only on a question that neither one [[UL-141][record]] nor records put together settle.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to bring the [[UL-137][reification]] up to the [[UL-133][standing records]].
+2. The [[UL-110][agent]] [[UC-159][reads the system's reification modalities]].
+3. The [[UL-110][agent]] finds the [[UL-141][records]] as they stand at the latest [[UL-71][version]] of the records against the earliest version kept in the [[UL-118][system's]] docs/reification-[modality].version of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed: each record that stands at the latest and did not stand at the earliest, and each that stood at the earliest and stands no more, as [[?since-reply]] gives them.
+4. The [[UL-110][agent]] reads, starting from that earliest [[UL-71][version]], the state the [[UL-137][reification]] is in, such as a plan carried out in part.
+5. The [[UL-110][agent]] [[UC-207][reifies the change]] those [[UL-141][records]] make.
+6. The [[UL-110][agent]] keeps the latest [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] docs/reification-[modality].version of each of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed, as [[IO-171][IO-171: A version file]] gives.
+
+** Extensions
+1a. The [[UL-144][record keeper]] names the [[UL-71][version]] of the [[UL-141][records]] to bring the [[UL-137][reification]] up to:
+    1a1. The [[UL-110][agent]] takes that version in place of the latest at 3 and 6; continue at 2.
+3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed:
+    3a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which [[UL-71][version]] the [[UL-137][reification]] last followed; back to 3.
+3b. No [[UL-141][record]] stands at one of the two [[UL-71][versions]] and not at the other:
+    3b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the [[UL-137][reification]] already follows the [[UL-141][records]] at the version it is brought up to; continue at 6.
+3c. The [[UL-71][version]] the [[UL-144][record keeper]] named at 1a is earlier than a version kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]]:
+    3c1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the version they named is earlier than the one kept, and [[UC-189][asks the record keeper]] for a later one; back to 3.
+5a. The [[UL-110][agent]] [[UL-137][reifies]] only some of those [[UL-141][records]]:
+    5a1. The [[UL-110][agent]] leaves each [[UL-71][version]] kept as it is; the use case fails.
