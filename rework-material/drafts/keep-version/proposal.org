@@ -1,12 +1,12 @@
-#+TITLE: A change reified keeps the version the reification last followed: a successor of UC-203 whose step 5 keeps the version of the records in the system's AGENTS.md, as UC-202 §5 does, where the version kept before was the latest before the change's record changes, and whose extension 5a keeps none otherwise
+#+TITLE: The version the reification last followed is kept in docs/reification-[modality].version, one file per reification modality, and not in the system's AGENTS.md (successors of UC-196, UC-202 and UC-203, UC-203's keeping it where the version kept was the latest before the change); a change to a skill or an AGENTS.md keeps its citations in the reification map, a CSV file of record sections and line ranges (a successor of UC-201 and the new I/O record A reification map)
 #+SOURCE_RECORD: ?uc-203
 
 * ?uc-203 Reify a change to the system
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-203
-:CALLS: UC-159 from 2; UC-188 from 3; UC-201 from 4
-:USES: UL-137 from i1; UL-133 from i1; UL-141 from i2; UL-137 from i2; UL-129 from i3; UL-137 from i3; UL-133 from i3; UL-141 from i4; UL-141 from i5; UL-144 from 1; UL-110 from 1; UL-118 from 1; UL-110 from 2; UL-141 from 2; UL-110 from 3; UL-144 from 3; UL-141 from 3; UL-110 from 4; UL-144 from 1a; UL-110 from 1a1; UL-133 from 3a; UL-118 from 2; UL-120 from 2; UL-133 from 3; UL-137 from 4; UL-110 from 5; UL-71 from 5; UL-141 from 5; UL-118 from 5; UL-137 from 5; UL-71 from 5a; UL-118 from 5a; UL-137 from 5a; UL-141 from 5a; UL-103 from 5a; UL-110 from 5a1; UL-71 from 5a1; UL-71; UL-103; UL-118; UL-129; UL-133; UL-134; UL-135; UL-136; UL-137; UL-141; UL-144
+:CALLS: UC-159 from 2; UC-188 from 3; ?uc-201 from 4
+:USES: UL-110 from 1; UL-118 from 1; UL-144 from 1; UL-144 from 1a; UL-110 from 1a1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-141 from 2; UL-110 from 3; UL-133 from 3; UL-141 from 3; UL-144 from 3; UL-133 from 3a; UL-110 from 4; UL-137 from 4; UL-133 from i1; UL-137 from i1; UL-137 from i2; UL-141 from i2; UL-129 from i3; UL-133 from i3; UL-137 from i3; UL-141 from i4; UL-141 from i5; UL-103; UL-118; UL-129; UL-133; UL-135; UL-136; UL-137; UL-141; UL-144; UL-110 from 5; UL-71 from 5; UL-141 from 5; UL-118 from 5; UL-137 from 5; UL-120 from 5; UL-71 from 5a; UL-118 from 5a; UL-137 from 5a; UL-141 from 5a; UL-103 from 5a; UL-120 from 5a; UL-110 from 5a1; UL-71 from 5a1; UL-71; UL-134
 :END:
 ** Primary actor
 Record keeper
@@ -37,12 +37,215 @@ Every decision the change needed stands in a record, and the reification does wh
 1. The [[UL-144][record keeper]] tells the [[UL-110][agent]] what the [[UL-118][system]] should do.
 2. The [[UL-110][agent]] reads the [[UL-141][records]] that bear on it, and [[UC-159][reads the system's reification modalities]].
 3. The [[UL-110][agent]] and the [[UL-144][record keeper]] settle the change, and the record keeper [[UC-188][changes the standing records]] with each decision that belongs in a [[UL-141][record]].
-4. The [[UL-110][agent]] [[UC-201][reifies the change]].
-5. The [[UL-110][agent]] keeps the [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] AGENTS.md as the one the [[UL-137][reification]] last followed.
+4. The [[UL-110][agent]] [[?uc-201][reifies the change]].
+5. The [[UL-110][agent]] keeps the [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] docs/reification-[modality].version of each of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed.
 
 ** Extensions
 1a. The [[UL-144][record keeper]] refers to a use case, or a step or extension of it, that the change starts from:
     1a1. The [[UL-110][agent]] reads that use case first, and frames the change from it; continue at 2.
 3a. Every decision the change needs already [[UL-133][stands]]: continue at 4.
-5a. No [[UL-71][version]] is kept in the [[UL-118][system's]] AGENTS.md as the one the [[UL-137][reification]] last followed, or the one kept is not the latest version of the [[UL-141][records]] before the change's [[UL-103][record changes]]:
-    5a1. The [[UL-110][agent]] keeps no [[UL-71][version]]; the use case succeeds.
+5a. No [[UL-71][version]] is kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed, or the one kept is not the latest version of the [[UL-141][records]] before the change's [[UL-103][record changes]]:
+    5a1. The [[UL-110][agent]] keeps no [[UL-71][version]] in that file, and keeps it in each other one as 5 gives; the use case succeeds.
+
+* ?uc-202 Bring the reification up to the standing records
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-202
+:CALLS: UC-159 from 2; UC-189 from 3a1; ?uc-201 from 4
+:USES: UL-110 from 1; UL-133 from 1; UL-137 from 1; UL-144 from 1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-71 from 3; UL-110 from 3; UL-131 from 3; UL-134 from 3; UL-137 from 3; UL-141 from 3; UL-71 from 3a; UL-118 from 3a; UL-137 from 3a; UL-71 from 3a1; UL-110 from 3a1; UL-137 from 3a1; UL-144 from 3a1; UL-71 from 3b; UL-131 from 3b; UL-134 from 3b; UL-141 from 3b; UL-110 from 3b1; UL-133 from 3b1; UL-137 from 3b1; UL-144 from 3b1; UL-110 from 4; UL-137 from 4; UL-141 from 4; UL-71 from 5; UL-110 from 5; UL-118 from 5; UL-137 from 5; UL-141 from 5; UL-133 from i1; UL-137 from i1; UL-129 from i2; UL-133 from i2; UL-137 from i2; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-141 from i3; UL-141 from i4; UL-141 from i5; UL-71; UL-103; UL-129; UL-133; UL-134; UL-137; UL-141; UL-144; UL-120 from 3a; UL-120 from 5
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants the reification to follow the standing records.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, no change to the reification rests on a record that does not stand, and the version the reification last followed is unchanged until the reification follows each record accepted or withdrawn after it.
+
+** Success guarantee
+The reification does what the standing records say, checked against them, and cites no withdrawn record; the version it last followed is the version of the records.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-137][reification]] to do what the [[UL-133][standing records]] say.
+- i2. Record keeper – wants each [[UL-129][citation]] in the [[UL-137][reification]] to name a [[UL-133][standing record]].
+- i3. Record keeper – wants the work to start from the [[UL-141][records]] [[UL-131][accepted]] or [[UL-134][withdrawn]] since the [[UL-137][reification]] last followed them, and not from every record.
+- i4. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i5. Record keeper – wants the work to stop only on a question that neither one [[UL-141][record]] nor records put together settle.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to bring the [[UL-137][reification]] up to the [[UL-133][standing records]].
+2. The [[UL-110][agent]] [[UC-159][reads the system's reification modalities]].
+3. The [[UL-110][agent]] finds each [[UL-141][record]] [[UL-131][accepted]], and each [[UL-134][withdrawn]], after the [[UL-71][version]] of the records the [[UL-137][reification]] last followed.
+4. The [[UL-110][agent]] [[?uc-201][reifies the change]] those [[UL-141][records]] make.
+5. The [[UL-110][agent]] keeps the [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] docs/reification-[modality].version of each of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed.
+
+** Extensions
+3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed:
+    3a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which [[UL-71][version]] the [[UL-137][reification]] last followed; back to 3.
+3b. No [[UL-141][record]] was [[UL-131][accepted]] or [[UL-134][withdrawn]] after that [[UL-71][version]]:
+    3b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the [[UL-137][reification]] already follows the [[UL-133][standing records]]; the use case succeeds.
+
+* ?uc-196 Start a system's records from its reification
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-196
+:CALLS: UC-189 from 2a1; UC-189 from 4a1; UC-188 from 6
+:CITES: ADR-171 §Decision from 7
+:USES: UL-110 from 1; UL-118 from 1; UL-141 from 1; UL-144 from 1; UL-110 from 2; UL-118 from 2; UL-137 from 2; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-144 from 2a1; UL-144 from 2a2; UL-144 from 2a2a; UL-118 from 3; UL-120 from 3; UL-144 from 3; UL-110 from 4; UL-118 from 4; UL-144 from 4; UL-144 from 4a; UL-110 from 4a1; UL-144 from 4a1; UL-144 from 4a2; UL-144 from 4a2a; UL-110 from 5; UL-144 from 5; UL-110 from 6; UL-118 from 6; UL-133 from 6; UL-137 from 6; UL-144 from 6; UL-71 from 7; UL-103 from 7; UL-110 from 7; UL-118 from 7; UL-120 from 7; UL-137 from 7; UL-141 from 7; UL-144 from 7; UL-144 from 8; UL-144 from 8a; UL-110 from 8a1; UL-110 from 9; UL-133 from 9; UL-137 from 9; UL-118 from i1; UL-141 from i1; UL-137 from i2; UL-141 from i3; UL-71; UL-103; UL-118; UL-120; UL-133; UL-137; UL-141; UL-144
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A system has a reification and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+The system's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; its AGENTS.md names where its service is and its reification modalities; and its docs/reification-[modality].version of each reification modality keeps the version the reification last followed.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their [[UL-118][system]] does, and why, held in [[UL-141][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-137][reification]] left as it is until they direct a change to it.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to start the [[UL-118][system's]] [[UL-141][records]].
+2. The [[UL-110][agent]] reads what the [[UL-118][system]] holds: its AGENTS.md, docs, history and [[UL-137][reification]].
+3. The [[UL-144][record keeper]] chooses the [[UL-118][system's]] [[UL-120][reification modalities]].
+4. The [[UL-110][agent]] drafts the [[UL-118][system's]] vision, and the [[UL-144][record keeper]] agrees to it.
+5. The [[UL-110][agent]] and the [[UL-144][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+6. The [[UL-144][record keeper]] [[UC-188][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-137][reification]] follows, each as the [[UL-110][agent]] draws it from what the [[UL-118][system]] holds.
+7. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is and its [[UL-120][reification modalities]], as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 6 as the one the [[UL-137][reification]] last followed, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.
+8. The [[UL-144][record keeper]] agrees.
+9. The [[UL-110][agent]] lists the changes to the [[UL-137][reification]] that the [[UL-133][standing records]] now call for.
+
+** Extensions
+2a. The [[UL-118][system's]] AGENTS.md already names its [[UL-120][reification modalities]]:
+    2a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] to confirm them.
+    2a2. The [[UL-144][record keeper]] confirms them; continue at 4.
+        2a2a. The [[UL-144][record keeper]] does not confirm them: continue at 3.
+4a. The [[UL-144][record keeper]] does not agree to the vision:
+    4a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether they can change the vision.
+    4a2. The [[UL-144][record keeper]] rewords the draft; back to 4.
+        4a2a. The [[UL-144][record keeper]] cannot change the vision: the use case fails.
+8a. The [[UL-144][record keeper]] rewords a line:
+    8a1. The [[UL-110][agent]] redrafts; back to 7.
+
+* ?uc-201 Reify a change in the system's reification modalities
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-201
+:CALLS: UC-188 from 11a1; UC-189 from 3a1a1; UC-188 from 3a1a2; UC-151 from 8a1a1; UC-189 from 8b1a1; UC-188 from 8b1a2; UC-151 from 8c1a1
+:CITES: ADR-194 §Decision from 1; BR-241 from 10; UI-107 from 10; UI-104 from 2; BR-234 from 4; BR-234 from 5; BR-235 from 5; BR-236 from 5; BR-235 from 6; BR-236 from 6; BR-207 from 7; BR-235 from 7; BR-240 from 7; BR-207 from 8; BR-237 from 8; BR-238 from 8; BR-239 from 8; BR-241 from 8; ADR-182 §Decision from 8c1; ADR-182 §Consequences from 8c1a1; ADR-179 §Decision from 8d1; ?io-map from 8d1
+:USES: UL-15 from 1; UL-110 from 1; UL-129 from 1; UL-135 from 1; UL-136 from 1; UL-137 from 1; UL-141 from 1; UL-110 from 10; UL-137 from 10; UL-141 from 10; UL-144 from 10; UL-144 from 11; UL-137 from 11a; UL-110 from 11a1; UL-133 from 11a1; UL-141 from 11a1; UL-144 from 11a1; UL-15 from 2; UL-110 from 2; UL-129 from 2; UL-134 from 2; UL-141 from 2; UL-144 from 2; UL-110 from 3; UL-137 from 3; UL-141 from 3; UL-141 from 3a; UL-110 from 3a1; UL-141 from 3a1; UL-141 from 3a1a; UL-110 from 3a1a1; UL-143 from 3a1a1; UL-144 from 3a1a1; UL-133 from 3a1a2; UL-144 from 3a1a2; UL-110 from 4; UL-137 from 4; UL-145 from 4; UL-141 from 4a; UL-145 from 4a; UL-110 from 5; UL-137 from 5; UL-145 from 5; UL-146 from 5; UL-141 from 5a; UL-145 from 5a; UL-146 from 5a; UL-110 from 6; UL-146 from 6; UL-147 from 6; UL-141 from 6a; UL-146 from 6a; UL-147 from 6a; UL-110 from 7; UL-129 from 7; UL-137 from 7; UL-141 from 7; UL-147 from 7; UL-110 from 8; UL-118 from 8; UL-120 from 8; UL-129 from 8; UL-141 from 8; UL-145 from 8; UL-146 from 8; UL-147 from 8; UL-110 from 8a1; UL-137 from 8a1; UL-118 from 8a1a; UL-110 from 8a1a1; UL-141 from 8b; UL-110 from 8b1; UL-141 from 8b1; UL-141 from 8b1a; UL-110 from 8b1a1; UL-143 from 8b1a1; UL-144 from 8b1a1; UL-133 from 8b1a2; UL-144 from 8b1a2; UL-141 from 8c; UL-110 from 8c1; UL-122 from 8c1; UL-129 from 8c1; UL-122 from 8c1a; UL-110 from 8c1a1; UL-110 from 9; UL-118 from 9; UL-137 from 9; UL-144; UL-118 from 8d; UL-110 from 8d1; UL-129 from 8d1; UL-137 from 8d1; UL-113 from 8d1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] finds each place in the [[UL-137][reification]] that [[UL-129][cites]] a [[UL-141][record]] the change [[UL-136][superseded]] or [[UL-135][retired]], or says a [[UL-15][term]] it superseded, as [[ADR-194 §Decision]] gives.
+2. The [[UL-110][agent]] names each place found to the [[UL-144][record keeper]], [[UL-129][citing]] the [[UL-134][withdrawn]] [[UL-141][record]] it cites, or whose [[UL-15][term]] it says, as [[UI-104]] gives.
+3. The [[UL-110][agent]] works out what [[UL-137][reifying]] each [[UL-141][record]] of the change means, reading those records and only as much of the reification as it needs.
+4. The [[UL-110][agent]] writes the plan for the whole change: its [[UL-145][epics]], in order, which [[UL-137][reify]] the change and bring each place found up to date, each with the reification checks that verify it is reified correctly.
+5. The [[UL-110][agent]] takes up the next [[UL-145][epic]], and breaks it into [[UL-146][user stories]], in order, each with the reification checks that verify it is [[UL-137][reified]] correctly.
+6. The [[UL-110][agent]] takes up the next [[UL-146][user story]], and breaks it into [[UL-147][tasks]], in order.
+7. The [[UL-110][agent]] writes a plan for the next [[UL-147][task]], each step of it [[UL-129][citing]] the [[UL-141][records]] it [[UL-137][reifies]].
+8. The [[UL-110][agent]] carries out the plan in the [[UL-118][system's]] [[UL-120][reification modalities]], checking each step against the [[UL-141][records]] it [[UL-129][cites]]; back to 7 for the [[UL-146][user story's]] next [[UL-147][task]], to 6 for the [[UL-145][epic's]] next user story, and to 5 for the next epic.
+9. The [[UL-110][agent]] merges the [[UL-137][reification]] of the change in the [[UL-118][system's]] version control.
+10. The [[UL-110][agent]] gives the [[UL-144][record keeper]] a report of the [[UL-137][reification]] and how it was checked, listing each inference it made, with the [[UL-141][records]] it put together to make it, and the reification checks the record keeper runs, as [[UI-107]] gives.
+11. The [[UL-144][record keeper]] runs the reification checks.
+
+** Extensions
+3a. Working out the change turns up a decision no one [[UL-141][record]] holds:
+    3a1. The [[UL-110][agent]] infers the decision from the [[UL-141][records]] that, put together, settle it, and keeps the inference for its report; it goes on with the step that turned up the decision.
+        3a1a. Neither one [[UL-141][record]] nor records put together settle it:
+            3a1a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether a record is missing, or a record is missing a [[UL-143][section]], an extension or a detail.
+            3a1a2. The [[UL-144][record keeper]] [[UC-188][changes the standing records]] with the answer; back to 1, keeping the steps already carried out.
+4a. Planning the [[UL-145][epics]] turns up a decision no one [[UL-141][record]] holds: continue at 3a1.
+5a. Breaking the [[UL-145][epic]] into [[UL-146][user stories]] turns up a decision no one [[UL-141][record]] holds: continue at 3a1.
+6a. Breaking the [[UL-146][user story]] into [[UL-147][tasks]] turns up a decision no one [[UL-141][record]] holds: continue at 3a1.
+8a. A check fails:
+    8a1. The [[UL-110][agent]] finds the cause before changing the [[UL-137][reification]]; back to 8.
+        8a1a. Finding the cause takes a run to establish a fact about the [[UL-118][system's]] subject or its tools:
+            8a1a1. The [[UL-110][agent]] [[UC-151][adds the fact to the knowledge base]]; back to 8a1.
+8b. Carrying out the plan turns up a decision no one [[UL-141][record]] holds:
+    8b1. The [[UL-110][agent]] infers the decision from the [[UL-141][records]] that, put together, settle it, and keeps the inference for its report; back to 8.
+        8b1a. Neither one [[UL-141][record]] nor records put together settle it:
+            8b1a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether a record is missing, or a record is missing a [[UL-143][section]], an extension or a detail.
+            8b1a2. The [[UL-144][record keeper]] [[UC-188][changes the standing records]] with the answer; back to 1, keeping the steps already carried out.
+8c. A step of the plan has code perform a technical operation whose reason neither the code nor any [[UL-141][record]] shows:
+    8c1. The [[UL-110][agent]] [[UL-129][cites]], where the code performs the operation, the heading of the [[UL-122][knowledge base]] that establishes the reason, as [[ADR-182 §Decision]] gives; back to 8.
+        8c1a. No heading of the [[UL-122][knowledge base]] establishes the reason:
+            8c1a1. The [[UL-110][agent]] [[UC-151][adds the reason to the knowledge base]], as [[ADR-182 §Consequences]] gives; back to 8c1.
+8d. A step of the plan changes a skill or the [[UL-118][system's]] AGENTS.md:
+    8d1. The [[UL-110][agent]] keeps the [[UL-129][citations]] of what the changed lines [[UL-137][reify]] in the [[UL-113][reification map]], and not in the lines, as [[ADR-179 §Decision]] gives, each written as [[?io-map]] gives; back to 8.
+11a. A reification check finds the [[UL-137][reification]] wrong:
+    11a1. The [[UL-110][agent]] and the [[UL-144][record keeper]] settle what differs, and the record keeper [[UC-188][changes the standing records]] with each decision that belongs in a [[UL-141][record]]; back to 1, the change now holding what differs, and keeping the steps already carried out.
+
+** Business rules
+- 4, 5: [[BR-234]]
+- 5, 6, 7: [[BR-235]]
+- 5, 6: [[BR-236]]
+- 7: [[BR-240]]
+- 7, 8: [[BR-207]]
+- 8: [[BR-237]]; [[BR-238]]; [[BR-239]]
+- 8, 10: [[BR-241]]
+
+* ?io-map A reification map
+:PROPERTIES:
+:KIND: IO
+:CITES: ADR-179 §Decision; IO-157
+:USES: UL-113; UL-118; UL-126; UL-129; UL-137; UL-141; UL-143
+:END:
+A reification map is a CSV file, docs/reification-map.csv in the [[UL-118][system's]] repository, of one row for each [[UL-141][record]] [[UL-143][section]] and the lines of one file that [[UL-137][reify]] it.
+
+Format: ABNF (RFC 5234), for the [[UL-113][reification map]] that keeps the [[UL-129][citations]] of the skills and of a [[UL-118][system's]] AGENTS.md, as [[ADR-179 §Decision]] gives: a CSV file as RFC 4180 gives it, with a header row, each line ending in LF. identifier is as [[IO-157]] gives it.
+
+    reification-map = header 1*row
+    header          = "record,section,file,first,last" LF
+    row             = record "," [section] "," file "," first "," last LF
+    record          = identifier
+    section         = 1*(%x20-2B / %x2D-7E)   ; any VCHAR or SP but ","
+    file            = 1*(%x21-2B / %x2D-7E)   ; any VCHAR but ","
+    first           = 1*DIGIT
+    last            = 1*DIGIT
+
+Each rule:
+- record: the [[UL-126][identifier]] of the [[UL-141][record]] the lines reify. It has no default.
+- section: the key of the [[UL-143][section]] the lines reify, as a [[UL-129][citation]] writes it after §. Absent, the lines reify the record as a whole.
+- file: the path of the file that holds the lines, from the root of the system's repository. It has no default.
+- first, last: the first and the last of the lines, each a line number counted from 1, last no less than first. Neither has a default.
+
+The writer:
+- writes one row for each record section and the lines of one file that reify it, so that a section reified in several places, in one file or in several, has a row for each;
+- keeps each row's first and last on the lines that reify its section, changing or removing the row where a change to the file moves, changes or removes them.
+
+Example:
+
+    record,section,file,first,last
+    EX-3,4,skills/renew-a-loan/SKILL.md,12,15
+    EX-3,4,AGENTS.md,40,40
+    EX-36,,skills/renew-a-loan/SKILL.md,3,3
+
+Step 4 of EX-3, Renew a loan, is reified in two places, lines 12 to 15 of the renew-a-loan skill and line 40 of AGENTS.md, so it has two rows; the term EX-36, Loan, which has no sections, is reified as a whole on line 3 of the skill.
