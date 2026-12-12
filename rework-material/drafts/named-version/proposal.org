@@ -1,0 +1,57 @@
+#+TITLE: Where the record keeper named a version and changes the standing records during the work, the reification is brought up to the new latest version, and the agent says so: a successor of UC-209
+#+SOURCE_RECORD: ?uc-209
+
+* ?uc-209 Bring the reification up to the standing records
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-209
+:CALLS: UC-159 from 2; UC-189 from 3a1; UC-189 from 3c1; UC-207 from 5
+:CITES: UI-109 from 3; IO-171 from 6
+:USES: UL-110 from 1; UL-133 from 1; UL-137 from 1; UL-144 from 1; UL-71 from 1a; UL-137 from 1a; UL-141 from 1a; UL-144 from 1a; UL-110 from 1a1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-71 from 3; UL-110 from 3; UL-118 from 3; UL-120 from 3; UL-137 from 3; UL-141 from 3; UL-71 from 3a; UL-118 from 3a; UL-120 from 3a; UL-137 from 3a; UL-71 from 3a1; UL-110 from 3a1; UL-137 from 3a1; UL-144 from 3a1; UL-71 from 3b; UL-141 from 3b; UL-110 from 3b1; UL-137 from 3b1; UL-141 from 3b1; UL-144 from 3b1; UL-71 from 3c; UL-118 from 3c; UL-120 from 3c; UL-144 from 3c; UL-110 from 3c1; UL-144 from 3c1; UL-71 from 4; UL-110 from 4; UL-137 from 4; UL-110 from 5; UL-137 from 5; UL-141 from 5; UL-110 from 5a; UL-137 from 5a; UL-141 from 5a; UL-71 from 5a1; UL-110 from 5a1; UL-71 from 5b; UL-110 from 5b; UL-133 from 5b; UL-137 from 5b; UL-144 from 5b; UL-71 from 5b1; UL-110 from 5b1; UL-141 from 5b1; UL-144 from 5b1; UL-71 from 6; UL-110 from 6; UL-118 from 6; UL-120 from 6; UL-137 from 6; UL-141 from 6; UL-133 from i1; UL-137 from i1; UL-129 from i2; UL-133 from i2; UL-137 from i2; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-141 from i3; UL-141 from i4; UL-141 from i5; UL-71; UL-103; UL-129; UL-133; UL-134; UL-137; UL-141; UL-144
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants the reification to follow the standing records.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, no change to the reification rests on a record that does not stand, and the version the reification last followed is unchanged until the reification follows each record accepted or withdrawn after it.
+
+** Success guarantee
+The reification does what the records standing at the version it is brought up to say, checked against them, and cites no record withdrawn by then; the version it last followed is that version.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-137][reification]] to do what the [[UL-133][standing records]] say.
+- i2. Record keeper – wants each [[UL-129][citation]] in the [[UL-137][reification]] to name a [[UL-133][standing record]].
+- i3. Record keeper – wants the work to start from the [[UL-141][records]] [[UL-131][accepted]] or [[UL-134][withdrawn]] since the [[UL-137][reification]] last followed them, and not from every record.
+- i4. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i5. Record keeper – wants the work to stop only on a question that neither one [[UL-141][record]] nor records put together settle.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to bring the [[UL-137][reification]] up to the [[UL-133][standing records]].
+2. The [[UL-110][agent]] [[UC-159][reads the system's reification modalities]].
+3. The [[UL-110][agent]] finds the [[UL-141][records]] as they stand at the latest [[UL-71][version]] of the records against the earliest version kept in the [[UL-118][system's]] docs/reification-[modality].version of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed: each record that stands at the latest and did not stand at the earliest, and each that stood at the earliest and stands no more, as [[UI-109][UI-109: The reply that names each record standing at one version and not the other]] gives them.
+4. The [[UL-110][agent]] reads, starting from that earliest [[UL-71][version]], the state the [[UL-137][reification]] is in, such as a plan carried out in part.
+5. The [[UL-110][agent]] [[UC-207][reifies the change]] those [[UL-141][records]] make.
+6. The [[UL-110][agent]] keeps the latest [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] docs/reification-[modality].version of each of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed, as [[IO-171][IO-171: A version file]] gives.
+
+** Extensions
+1a. The [[UL-144][record keeper]] names the [[UL-71][version]] of the [[UL-141][records]] to bring the [[UL-137][reification]] up to:
+    1a1. The [[UL-110][agent]] takes that version in place of the latest at 3 and 6; continue at 2.
+3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed:
+    3a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which [[UL-71][version]] the [[UL-137][reification]] last followed; back to 3.
+3b. No [[UL-141][record]] stands at one of the two [[UL-71][versions]] and not at the other:
+    3b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the [[UL-137][reification]] already follows the [[UL-141][records]] at the version it is brought up to; continue at 6.
+3c. The [[UL-71][version]] the [[UL-144][record keeper]] named at 1a is earlier than a version kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]]:
+    3c1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the version they named is earlier than the one kept, and [[UC-189][asks the record keeper]] for a later one; back to 3.
+5a. The [[UL-110][agent]] [[UL-137][reifies]] only some of those [[UL-141][records]]:
+    5a1. The [[UL-110][agent]] leaves each [[UL-71][version]] kept as it is; the use case fails.
+5b. The [[UL-144][record keeper]], having named a [[UL-71][version]] at 1a, changes the [[UL-133][standing records]] while the [[UL-110][agent]] [[UL-137][reifies]] the change:
+    5b1. The [[UL-110][agent]] takes the latest [[UL-71][version]] of the [[UL-141][records]] in place of the one named at 6, and tells the [[UL-144][record keeper]] so; continue at 6.
