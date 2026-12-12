@@ -25,12 +25,13 @@ made (`UC-193`), abandoned (`UC-198`), superseded (`UC-176`).
 The skill text cites no record (`ADR-179 §Decision: Keep the skills' and
 AGENTS.md's citations in a reification map`) and names only invented examples
 (`ADR-171 §Consequences: The recs files live apart from any system that uses
-them`). Its citations go in the reification map, `docs/reification-map.csv`
-(path as its I/O record, being drafted, gives it): a join table, one row per
-(record identifier, section) → (file name, line range), several rows where
-one section is reified in several places (rework.org, "On the plan for
-recs-writing-records and the version", ruling 2). This plan writes the rows
-for this skill (change 23).
+them`). Its citations go in the reification map of this project's `skills`
+modality, `docs/reification-skills-map.csv`, as `IO-170: A reification map`
+gives it (header `record,section,file,first,last`, one row per record
+section and the lines of one file that reify it, each line ending in LF),
+and as `UC-207 §8d1: Reify a change in the system's reification modalities`
+gives: the citations of the changed lines go in the map, not in the lines.
+This plan writes the rows for this skill (change 23).
 
 Rulings applied (same entry, 2026-12-11): (1) `skills/scripts/recs-db` is
 deleted; (2) the reification map, above; (3) templates, references and
@@ -39,7 +40,13 @@ examples go in the skill now, as the Agent Skills specification places them
 `references/` for documents the agent reads when needed, one level deep from
 SKILL.md; no skill here uses either yet); (4) the version the reification
 last followed is kept in `docs/reification-[modality].version`, not in
-AGENTS.md (this skill does not touch it).
+AGENTS.md (`ADR-201 §Decision`).
+
+The version file, `docs/reification-skills.version` (`IO-171: A version
+file`), is not written by this plan. `UC-205 §6: Bring the reification up to
+the standing records` writes it when the whole reification is brought up to
+a version; this plan rewrites one skill of that reification, and leaves it
+in a state between versions, which `UC-205 §4` reads.
 
 ## 1. Reading list
 
@@ -56,7 +63,8 @@ AGENTS.md (this skill does not touch it).
 11. `UC-187 §1, §2, §2a1, §2b1: Validate a proposal against the standing records`; `UC-136 §1, §1a1: Validate that a record still stands`
 12. `UC-189 §3b1, §8: Answer a question the agent raises` (the asking itself lives in AGENTS.md)
 13. `UC-151 §1, §2: Add a fact to the knowledge base`
-14. `UC-201 §3a1a1, §3a1a2, §8b1a1, §8b1a2: Reify a change in the system's reification modalities`; `UC-203 §3: Reify a change to the system` (the callers)
+14. The callers: `UC-207 §3a1a1, §3a1a2, §8b1a1, §8b1a2: Reify a change in the system's reification modalities` (the red cord); `UC-204 §3: Settle a change to the system` (recs-brainstorming, which no longer reifies). Also `UC-207 §8d1` (the map), `UC-205 §4, §6: Bring the reification up to the standing records` (the version, not written here)
+15a. `IO-170: A reification map`; `IO-171: A version file`; `ADR-201 §Decision: Keep the version the reification last followed in a file of its own per reification modality`
 15. `ADR-176 §Decision`, `ADR-186 §Decision, §Consequences`, `ADR-183 §Consequences`, `ADR-135 §Consequences`, `ADR-136 §Consequences`, `ADR-179 §Decision`, `ADR-171 §Consequences`
 16. `BR-195`, `BR-197`, `BR-62`, `BR-207`, `BR-213`, `BR-219`, `BR-221`, `BR-222`, `BR-228`, `BR-231`, `BR-199`, `BR-216`, `BR-232`
 17. Forms and replies: `IO-158: A proposal file`, `IO-160: A revision file`, `IO-168: A review file`, `UI-90`, `UI-93`, `UI-97`, `UI-99`, `UI-101`, `UI-106`
@@ -69,7 +77,7 @@ Each change is one attempt, kept or reverted on its own. File:
 
 | # | Where | Reifies | What the text states or guides |
 |---|---|---|---|
-| 1 | front matter `description` (L3) | `UC-188 §1, §2`; `UC-201 §3a1a2, §8b1a2`; `UC-203 §3` | Loaded when the record keeper changes the standing records: a decision to record, a record to supersede or retire, a proposal to review, agree to, revise or abandon. Drops "workflow, feature, exact failure text", "swept", "project". |
+| 1 | front matter `description` (L3) | `UC-188 §1, §2`; `UC-207 §3a1a2, §8b1a2`; `UC-204 §3` | Loaded when the record keeper changes the standing records: a decision to record, a record to supersede or retire, a proposal to review, agree to, revise or abandon. Drops "workflow, feature, exact failure text", "swept", "project". |
 | 2 | Overview, core principle (L8–14) | `ADR-183 §Consequences`; `UC-188` minimal guarantee; `ADR-176 §Decision` | Records change only through a proposal the record keeper agrees to, sent and accepted with recs-db; an accepted record is never edited, it is superseded. Replaces the one-pass sweep and "AGENTS.md says which categories exist". Keeps "Announce at start" (rework.org, skills map ruling 11). |
 | 3 | The Categories table (L16–27) → one line | `UC-156 var 2'`; `ADR-186 §Consequences` | The ten categories by name and prefix (UC, BR, ADR, DD, IO, UI, SG, PERF, UL, BC), each listed with `recs-db projection KIND`. Drops Features, User workflows, Message catalog. |
 | 4 | Placement tests (L29–36) | `UC-193 §2, §2a1`; `UL-83` | Place by the two tests; where they do not settle it, ask the record keeper with what each test found. Example reworded with an invented record, no "feature". |
@@ -88,12 +96,13 @@ Each change is one attempt, kept or reverted on its own. File:
 | 15 | new, short | `UC-186 §1, §2, §1a1`; `UI-93` | Where the record keeper names no proposal, give `recs-db proposals` and let them name it. |
 | 16 | Statuses (L63–72) | `UL-130`, `UL-131`, `UL-136`, `UL-135`, `UL-139`; `BR-213` | Proposed, Accepted, Superseded, Retired, Abandoned; a standing record is accepted and not withdrawn. Drops Rejected and "projection line removed". |
 | 17 | Superseding and Retiring (L74–85) | `UC-176 §1–§5, §3a1, var 1`; `UC-177 §1–§5, §1a1, §3a1`; `UC-136 §1a1`; `ADR-176 §Decision` | Validate the record still stands; a partial change keeps the part that holds in a successor of its own; one successor may replace several; a retirement carries its reason and nothing replaces it. Drops "F-7" examples and "a sweep is the one way a standing record's text changes". |
-| 18 | Sweeps (L87–113) | removed: `ADR-176 §Decision`; `UC-129`; `UC-201 §1` | Deleted. Finding what the records invalidate is change 10; finding the places in the reification is `UC-201 §1`, another skill's (skill flow). The commit rules go to the system's AGENTS.md (skills map ruling 2). |
+| 18 | Sweeps (L87–113) | removed: `ADR-176 §Decision`; `UC-129`; `UC-201 §1` | Deleted. Finding what the records invalidate is change 10; finding the places in the reification is `UC-207 §1`, another skill's (skill flow). The commit rules go to the system's AGENTS.md (skills map ruling 2). |
 | 19 | A Record's Sentence Stays in the Record (L115–139) | removed: skills map ruling 3 | Deleted: each code skill states `ADR-182`'s comment rule in its own words. |
 | 20 | Red Flags (L141–160) | the rows' records: `ADR-176 §Decision`, `BR-195`, `BR-62`, `BR-213`, `ADR-183 §Consequences` | Kept only rows that rest on a record: "too small to ask", "a word before agreement", "one concept, one word", "a wording fix in place", "delete it". Sweep and comment rows removed. |
-| 21 | whole file | `UL-118`, `UL-144`, `ADR-135 §Consequences`, `ADR-136 §Consequences` | "project" → "system"; "user", "your human partner" → record keeper; no harness's own tool name; no hand-off to a named next skill, the flow holds it (the red cord returns to `UC-201 §1`, `recs-finding-the-change`, not yet written). |
+| 21 | whole file | `UL-118`, `UL-144`, `ADR-135 §Consequences`, `ADR-136 §Consequences` | "project" → "system"; "user", "your human partner" → record keeper; no harness's own tool name; no hand-off to a named next skill, the flow holds it (the red cord returns to `UC-207 §1`, `recs-finding-the-change`, not yet written). |
 | 22 | `skills/scripts/recs-db` | ruling 1 | Deleted (it runs `tools/recs_relate.py`, which no install has). The only skill text pointing at it is SKILL.md L48, which change 5 rewrites; the rest of the old Python tool is another inventory's work. |
-| 23 | `docs/reification-map.csv` | `ADR-179 §Decision`; ruling 2 | One row per (record identifier, section) → (file, line range) for each sentence of SKILL.md, `assets/` and `references/` that reifies a section in this table, written after the text settles. Where the map's I/O record is not yet accepted, its columns follow that record's draft and are checked against it once it stands. |
+| 23 | `docs/reification-skills-map.csv` | `ADR-179 §Decision`; `UC-207 §8d1`; `IO-170` | Created with IO-170's header if absent. One row per record section and the lines of one file (SKILL.md, each file under `assets/` and `references/`) that reify it, `section` empty where the record as a whole is reified, `file` from the repository root, `first` and `last` counted from 1; written after the text settles. |
+| 24 | `AGENTS.md`, "The reification modality" | rework.org, "This project's reification modality is named skills" (2026-12-12) | A separate small task after the skill: the section names the modality `skills` (now "skill text"), the name the map's and the version file's paths take. Not skill text; reviewed like the rest. |
 
 ## 4. The checks
 
@@ -103,9 +112,10 @@ answers that skill's two questions; the second (fitted to an eval question)
 applies only loosely, as no eval runs. A change is kept when the reviewer
 finds no sentence the cited section does not carry, and none of the stale
 items map.md lists for the lines it touched. Change 23 is checked by a
-reviewer that opens each row's section and the file's line range and
-faults a row whose lines do not reify its section, and a sentence of the
-skill with no row. After change 23, one reviewer
+reviewer that reads the map against `IO-170` (header, columns, LF, no comma
+in a section, `last` no less than `first`), opens each row's section and the
+file's line range, and faults a row whose lines do not reify its section,
+and a sentence of the skill with no row. After change 23, one reviewer
 reads the whole skill against map.md's stale list and `skills/skill-flow.dot`'s
 node for the skill (`UC-188 §1, §2, §2a1, §2b1`, `UC-156 §2d1`).
 
@@ -114,8 +124,8 @@ node for the skill (`UC-188 §1, §2, §2a1, §2b1`, `UC-156 §2d1`).
 Gets the reading list, the current text, the one change and the reviewer's
 findings as record sections. It writes the skill text with no citation of a
 record, and, last, the reification map rows for this skill in
-`docs/reification-map.csv` (change 23), one per (record, section) and
-place. Opens records with `./recs-db show ID` from
+`docs/reification-skills-map.csv` (change 23), as `IO-170` gives them. It
+writes no version file. Opens records with `./recs-db show ID` from
 `recs_db/`. Runs no recs-db write command and changes nothing under
 `records/`.
 
@@ -123,3 +133,7 @@ place. Opens records with `./recs-db show ID` from
 
 Q1 to Q3 of the first draft were ruled on 2026-12-11 (see the rulings
 above); none is open.
+
+Outside this plan: `skills/skill-flow.dot` still cites `UC-201` and `UC-203`
+on its nodes and edges (both superseded by TRF-198); its successors' steps
+are `UC-207` and `UC-204`/`UC-205`. The flow is not this plan's file.
