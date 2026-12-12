@@ -37,7 +37,7 @@ This returns the exact governing ADRs, ubiquitous terms, sub-features, and catal
 
 Before finalizing the plan, verify citations:
 ```bash
-recs-db stale-citations
+recs-db check citations
 ```
 Ensure no records cited in the plan are superseded.
 

@@ -62,7 +62,7 @@ go test ./...
 raco test
 
 # In a records-driven project:
-recs-db stale-citations
+recs-db check citations
 ```
 
 ## Common Failures
@@ -77,7 +77,7 @@ recs-db stale-citations
 | Agent completed | VCS diff shows changes | Agent reports "success" |
 | Requirements met | Line-by-line checklist | Tests passing |
 | Cataloged text conforms | Record read fresh; test asserts its CURRENT exact text | Remembered wording, paraphrase, an old copy |
-| Record citations valid | recs-db stale-citations: 0 stale citations | Manual inspection, assuming record IDs did not change |
+| Record citations valid | recs-db check citations: 0 stale citations | Manual inspection, assuming record IDs did not change |
 
 ## Red Flags - STOP
 
