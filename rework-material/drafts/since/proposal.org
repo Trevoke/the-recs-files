@@ -1,11 +1,13 @@
 #+TITLE: recs-db names each record standing at one version of the records and not the other, the later version first; Bring the reification up to the standing records finds them by that reply: a new UI record, and a successor of UC-208
 #+SOURCE_RECORD: ?since-reply
+#+PROPOSAL: TRF-200
 
 * ?since-reply The reply that names each record standing at one version and not the other
 :PROPERTIES:
 :KIND: UI
 :CITES: ADR-197 §Consequences; IO-147; IO-171; SG-31
 :USES: UL-71; UL-126; UL-128; UL-133; UL-141
+:IDENTIFIER: UI-109
 :END:
 The reply recs-db gives when asked, with since, which [[UL-141][records]] [[UL-133][stand]] at one of two [[UL-71][versions]] of the records and not at the other, the earlier version given first and the later after --as-of, gives the later version on its first line, then each record that stands at one of the two and not at the other, one to a line, in the order of their [[UL-126][identifiers]]: its [[UL-128][record name]], and whether it stands at the later version. Where no later version is given, the later version is the latest version of the records, as [[ADR-197 §Consequences][ADR-197 §Consequences: Write each record change under a version of its own]] gives. Say '[later version]', then, on each line after it, '[record name of the record], stands' where the record stands at the later version and did not at the earlier, or '[record name of the record], no longer stands' where it stood at the earlier version and does not at the later.
 
@@ -42,6 +44,7 @@ Example, where the later version is earlier than the other:
 :CALLS: UC-159 from 2; UC-189 from 3a1; UC-189 from 3c1; UC-207 from 5
 :CITES: ?since-reply from 3; IO-171 from 6
 :USES: UL-110 from 1; UL-133 from 1; UL-137 from 1; UL-144 from 1; UL-71 from 1a; UL-137 from 1a; UL-141 from 1a; UL-144 from 1a; UL-110 from 1a1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-71 from 3; UL-110 from 3; UL-118 from 3; UL-120 from 3; UL-137 from 3; UL-141 from 3; UL-71 from 3a; UL-118 from 3a; UL-120 from 3a; UL-137 from 3a; UL-71 from 3a1; UL-110 from 3a1; UL-137 from 3a1; UL-144 from 3a1; UL-71 from 3b; UL-141 from 3b; UL-110 from 3b1; UL-137 from 3b1; UL-141 from 3b1; UL-144 from 3b1; UL-71 from 3c; UL-118 from 3c; UL-120 from 3c; UL-144 from 3c; UL-110 from 3c1; UL-144 from 3c1; UL-71 from 4; UL-110 from 4; UL-137 from 4; UL-110 from 5; UL-137 from 5; UL-141 from 5; UL-110 from 5a; UL-137 from 5a; UL-141 from 5a; UL-71 from 5a1; UL-110 from 5a1; UL-71 from 6; UL-110 from 6; UL-118 from 6; UL-120 from 6; UL-137 from 6; UL-141 from 6; UL-133 from i1; UL-137 from i1; UL-129 from i2; UL-133 from i2; UL-137 from i2; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-141 from i3; UL-141 from i4; UL-141 from i5; UL-71; UL-103; UL-129; UL-133; UL-134; UL-137; UL-141; UL-144
+:IDENTIFIER: UC-209
 :END:
 ** Primary actor
 Record keeper
