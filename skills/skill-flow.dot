@@ -7,7 +7,7 @@ digraph skill_flow {
   labelloc=b; labeljust=l;
 
   rk_204    [shape=plaintext, label="record keeper:\nwhat the system should do"];
-  rk_208    [shape=plaintext, label="record keeper:\nbring the reification up\nto the standing records"];
+  rk_209    [shape=plaintext, label="record keeper:\nbring the reification up\nto the standing records"];
   rk_checks [shape=plaintext, label="record keeper runs\nthe reification checks\n(UC-207 §11)"];
 
   subgraph cluster_step1 {
@@ -18,7 +18,7 @@ digraph skill_flow {
 
   subgraph cluster_step2 {
     label="(2) plan"; style=filled; color="#f2f8ee";
-    "recs-finding-the-change" [step=2, label="recs-finding-the-change\nUC-208 §1a1, §2, §3, §3a1, §3b1, §3c1, §4, §5a1\nUC-159 §1, §1a1, §1a2\nUC-207 §1, §2 (UI-108)"];
+    "recs-finding-the-change" [step=2, label="recs-finding-the-change\nUC-209 §1a1, §2, §3 (UI-109), §3a1, §3b1, §3c1, §4\nUC-159 §1, §1a1, §1a2\nUC-207 §1, §2 (UI-108)"];
     subgraph cluster_plans {
       label="recs-writing-plans, widened to every tier (candidate)"; style="rounded,dotted"; color="#5a7a4a";
       plan_epics   [step=2, kb=true, peripheries=2, label="the change and its epics\nUC-207 §3, §3a1, §4, §4a"];
@@ -52,15 +52,15 @@ digraph skill_flow {
     "recs-requesting-code-review" [step=4, label="recs-requesting-code-review\nUC-207 §8"];
     "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-207 §8, §8a1, §8b"];
     "recs-verification-before-completion" [step=4, label="recs-verification-before-completion\nUC-207 §8, §10 (BR-241)"];
-    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-207 §9, §10 (UI-107)\nUC-208 §5a1, §6"];
+    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-207 §9, §10 (UI-107)\nUC-209 §5a1, §6 (candidate)"];
   }
 
   rk_204 -> "recs-brainstorming" [kind="hand off", style=bold, label="UC-204 §1, §1a1"];
   "recs-brainstorming" -> "recs-writing-records" [kind=load, label="UC-204 §3; UC-207 §11a1"];
 
-  rk_208 -> "recs-finding-the-change" [kind="hand off", style=bold, label="UC-208 §1"];
-  "recs-finding-the-change" -> plan_epics [kind="hand off", style=bold, label="UC-208 §5\nUC-207 §3"];
-  "recs-finding-the-change" -> "recs-finishing-a-development-branch" [kind="hand off", style=bold, constraint=false, label="UC-208 §3b1:\ncontinue at 6"];
+  rk_209 -> "recs-finding-the-change" [kind="hand off", style=bold, label="UC-209 §1"];
+  "recs-finding-the-change" -> plan_epics [kind="hand off", style=bold, label="UC-209 §5\nUC-207 §3"];
+  "recs-finding-the-change" -> "recs-finishing-a-development-branch" [kind="hand off", candidate=true, style="bold,dotted", constraint=false, label="UC-209 §3b1:\ncontinue at 6 (candidate)"];
   plan_epics   -> plan_stories [kind="hand off", style=bold, label="UC-207 §5"];
   plan_stories -> plan_tasks   [kind="hand off", style=bold, label="UC-207 §6"];
   plan_tasks   -> plan_task    [kind="hand off", style=bold, label="UC-207 §7"];
