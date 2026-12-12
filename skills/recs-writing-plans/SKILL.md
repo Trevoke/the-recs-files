@@ -11,16 +11,22 @@ Plan the reification of the change in the system's reification modalities: the p
 
 **Announce at start:** "I'm using the recs-writing-plans skill to plan the change."
 
-**Standing rule:** Where the plan and a record disagree, the record wins. The plan stops at the point of disagreement and the disagreement is raised with the record keeper. Never plan around a record, and never "fix" a record to fit the plan — records change only at the record keeper's direction.
-
-**A missing record stops the plan too.** A task that builds surface — something a user gives the system or gets back — cites the feature record for it. Where no feature covers that surface, the plan stops there and the gap is raised with the user, to be routed through recs-brainstorming and written with recs-writing-records. Never cite a neighbouring record to fill the gap, and never plan the surface from the design document alone.
-
 **Save plans to:** `docs/plans/YYYY-MM-DD-<feature-name>.md`
 
 ## The process
 
 1. **Work out what reifying each record of the change means,** from the records of the change and the places named, and not from every record, starting from the state the reification is in, such as a plan of the change carried out in part. Open each record of the change with `recs-db show ID`, and read only as much of the reification as working it out needs. Only standing records count: a proposed record decides nothing.
 <!-- owed: the knowledge-base paragraph, where working out the change takes a run to establish a fact; waits on the successor of UC-211 whose §3 gains an extension calling UC-151 (rework.org "On the recs-writing-plans plan" (3)) -->
+
+## A decision no one record holds
+
+Where working out the change, planning the epics, breaking an epic into user stories or breaking a user story into tasks turns up a decision no one record holds:
+
+1. **Infer it from the records that, put together, settle it,** keep the inference with those records for the report that tells the record keeper the change is reified, and go on with the step that turned it up.
+<!-- owed: where the inference and the records put together to make it are kept, inferences.md under docs/trf/[the version brought up to]/; waits on the I/O record giving the starter layout (rework.org "On the recs-writing-plans plan" (2)) -->
+2. **Only where neither one record nor records put together settle it,** ask the record keeper whether a record is missing, or a record is missing a section, an extension or a detail, framed as AGENTS.md says, and wait: act on nothing the question leaves to them before they answer. Where the answer needs a record change, say so.
+3. **The record keeper changes the standing records with the answer.** The work then goes back to finding each place in the reification that cites a withdrawn record or says a term the change superseded, the change now holding that record change, keeping the steps already carried out.
+<!-- owed: writing a task's plan among the steps that turn up such a decision, continuing at 1; waits on the successor of UC-211 that gains §7a (rework.org "On the recs-writing-plans plan" (4)) -->
 
 ## Speak using the ubiquitous language
 
