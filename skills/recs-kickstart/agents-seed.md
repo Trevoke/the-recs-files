@@ -428,6 +428,11 @@ Then wait: act on nothing the question leaves to the record keeper before they
 answer, and if they cannot answer from what you brought, bring the record, the
 section or the example that is missing.
 
+A question about the vision gives the vision and the situation, then the
+question, with no example.
+Where the record keeper refutes a part of the frame, find that part again from
+what they said, and each part below it, and bring the question again.
+
 Never write a new term into any file — a record, a design document, a sketch, a
 comment — before the record keeper has agreed to that specific word. Propose candidates,
 wait, and then sweep the agreed word everywhere in one pass. Check each

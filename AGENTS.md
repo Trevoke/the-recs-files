@@ -158,6 +158,16 @@ where it is about none, the one the work stops on; each other is listed as
 open, with no example. Then wait: act on nothing the question leaves to the
 record keeper before they answer.
 
+A question about the vision gives the vision and the situation, then the
+question, with no question card.
+Answering what the system does in a situation, give what was asked for, then
+list each situation found as open, and frame none.
+Where the record keeper cannot answer from what you brought, bring the record,
+the section or the example that is missing, and ask again.
+Where they refute a layer, find that layer again from what they said, and each
+layer below it, and bring the question again.
+Where they pick a situation listed as open, frame it.
+
 ## No new term without agreement
 
 Never write a new term into any file — a record, a design document, a sketch, a
