@@ -1,4 +1,4 @@
-#+TITLE: A reification is brought up to a version, or it is not: Reify a change to the system ends once the records are changed; Bring the reification up to the standing records moves the reification from the earliest version kept to the latest, or one the record keeper names, by the net difference between the two, and fails where it reifies only some of the records; the version is kept in docs/reification-[modality].version, one file per reification modality, not in AGENTS.md; the skills' and AGENTS.md's citations are kept in docs/reification-[modality]-map.csv, and a change finds its rows citing a withdrawn record
+#+TITLE: A reification is brought up to a version, or it is not: Reify a change to the system ends once the records are changed; Bring the reification up to the standing records moves the reification from the earliest version kept to the latest, or one the record keeper names, by the net difference between the two, and fails where it reifies only some of the records; the version is kept in docs/reification-[modality].version, one file per reification modality, not in AGENTS.md, which every session reads (a new decision); the skills' and AGENTS.md's citations are kept in docs/reification-[modality]-map.csv, and a change finds its rows citing a withdrawn record
 #+SOURCE_RECORD: ?uc-202
 
 * ?uc-203 Settle a change to the system
@@ -45,9 +45,9 @@ Every decision the change needed stands in a record.
 :PROPERTIES:
 :KIND: UC
 :SUPERSEDES: UC-202
-:CALLS: UC-159 from 2; UC-189 from 3a1; ?uc-201 from 5
+:CALLS: UC-159 from 2; UC-189 from 3a1; UC-189 from 3c1; ?uc-201 from 5
 :CITES: ?io-version from 6
-:USES: UL-110 from 1; UL-133 from 1; UL-137 from 1; UL-144 from 1; UL-144 from 1a; UL-71 from 1a; UL-141 from 1a; UL-137 from 1a; UL-110 from 1a1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-110 from 3; UL-141 from 3; UL-71 from 3; UL-118 from 3; UL-120 from 3; UL-137 from 3; UL-110 from 4; UL-71 from 4; UL-137 from 4; UL-110 from 5; UL-137 from 5; UL-141 from 5; UL-110 from 6; UL-71 from 6; UL-141 from 6; UL-118 from 6; UL-120 from 6; UL-137 from 6; UL-71 from 3a; UL-118 from 3a; UL-120 from 3a; UL-137 from 3a; UL-71 from 3a1; UL-110 from 3a1; UL-137 from 3a1; UL-144 from 3a1; UL-141 from 3b; UL-71 from 3b; UL-110 from 3b1; UL-133 from 3b1; UL-137 from 3b1; UL-144 from 3b1; UL-110 from 5a; UL-137 from 5a; UL-141 from 5a; UL-110 from 5a1; UL-71 from 5a1; UL-133 from i1; UL-137 from i1; UL-129 from i2; UL-133 from i2; UL-137 from i2; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-141 from i3; UL-141 from i4; UL-141 from i5; UL-71; UL-103; UL-129; UL-133; UL-134; UL-137; UL-141; UL-144
+:USES: UL-110 from 1; UL-133 from 1; UL-137 from 1; UL-144 from 1; UL-144 from 1a; UL-71 from 1a; UL-141 from 1a; UL-137 from 1a; UL-110 from 1a1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-110 from 3; UL-141 from 3; UL-71 from 3; UL-118 from 3; UL-120 from 3; UL-137 from 3; UL-110 from 4; UL-71 from 4; UL-137 from 4; UL-110 from 5; UL-137 from 5; UL-141 from 5; UL-110 from 6; UL-71 from 6; UL-141 from 6; UL-118 from 6; UL-120 from 6; UL-137 from 6; UL-71 from 3a; UL-118 from 3a; UL-120 from 3a; UL-137 from 3a; UL-71 from 3a1; UL-110 from 3a1; UL-137 from 3a1; UL-144 from 3a1; UL-141 from 3b; UL-71 from 3b; UL-110 from 3b1; UL-141 from 3b1; UL-137 from 3b1; UL-144 from 3b1; UL-71 from 3c; UL-144 from 3c; UL-118 from 3c; UL-120 from 3c; UL-110 from 3c1; UL-144 from 3c1; UL-110 from 5a; UL-137 from 5a; UL-141 from 5a; UL-110 from 5a1; UL-71 from 5a1; UL-133 from i1; UL-137 from i1; UL-129 from i2; UL-133 from i2; UL-137 from i2; UL-131 from i3; UL-134 from i3; UL-137 from i3; UL-141 from i3; UL-141 from i4; UL-141 from i5; UL-71; UL-103; UL-129; UL-133; UL-134; UL-137; UL-141; UL-144
 :END:
 ** Primary actor
 Record keeper
@@ -88,7 +88,9 @@ The reification does what the records standing at the version it is brought up t
 3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed:
     3a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which [[UL-71][version]] the [[UL-137][reification]] last followed; back to 3.
 3b. No [[UL-141][record]] stands at one of the two [[UL-71][versions]] and not at the other:
-    3b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the [[UL-137][reification]] already follows the [[UL-133][standing records]]; the use case succeeds.
+    3b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the [[UL-137][reification]] already follows the [[UL-141][records]] at the version it is brought up to; the use case succeeds.
+3c. The [[UL-71][version]] the [[UL-144][record keeper]] named at 1a is earlier than a version kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]]:
+    3c1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that the version they named is earlier than the one kept, and [[UC-189][asks the record keeper]] for a later one; back to 3.
 5a. The [[UL-110][agent]] [[UL-137][reifies]] only some of those [[UL-141][records]]:
     5a1. The [[UL-110][agent]] leaves each [[UL-71][version]] kept as it is; the use case fails.
 
@@ -97,7 +99,7 @@ The reification does what the records standing at the version it is brought up t
 :KIND: UC
 :SUPERSEDES: UC-196
 :CALLS: UC-189 from 2a1; UC-189 from 4a1; UC-188 from 6
-:CITES: ADR-171 §Decision from 7; ?io-version from 7
+:CITES: ADR-171 §Decision from 7; ?adr-version §Decision from 7; ?io-version from 7
 :USES: UL-110 from 1; UL-118 from 1; UL-141 from 1; UL-144 from 1; UL-110 from 2; UL-118 from 2; UL-137 from 2; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-144 from 2a1; UL-144 from 2a2; UL-144 from 2a2a; UL-118 from 3; UL-120 from 3; UL-144 from 3; UL-110 from 4; UL-118 from 4; UL-144 from 4; UL-144 from 4a; UL-110 from 4a1; UL-144 from 4a1; UL-144 from 4a2; UL-144 from 4a2a; UL-110 from 5; UL-144 from 5; UL-110 from 6; UL-118 from 6; UL-133 from 6; UL-137 from 6; UL-144 from 6; UL-71 from 7; UL-103 from 7; UL-110 from 7; UL-118 from 7; UL-120 from 7; UL-137 from 7; UL-141 from 7; UL-144 from 7; UL-144 from 8; UL-144 from 8a; UL-110 from 8a1; UL-110 from 9; UL-133 from 9; UL-137 from 9; UL-118 from i1; UL-141 from i1; UL-137 from i2; UL-141 from i3; UL-71; UL-103; UL-118; UL-120; UL-133; UL-137; UL-141; UL-144
 :END:
 ** Primary actor
@@ -130,7 +132,7 @@ The system's vision is written; the use case at the heart of its core domain, th
 4. The [[UL-110][agent]] drafts the [[UL-118][system's]] vision, and the [[UL-144][record keeper]] agrees to it.
 5. The [[UL-110][agent]] and the [[UL-144][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
 6. The [[UL-144][record keeper]] [[UC-188][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-137][reification]] follows, each as the [[UL-110][agent]] draws it from what the [[UL-118][system]] holds.
-7. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is and its [[UL-120][reification modalities]], as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 6 as the one the [[UL-137][reification]] last followed, as [[?io-version]] gives, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.
+7. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is and its [[UL-120][reification modalities]], as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, as [[?adr-version §Decision]] gives, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 6 as the one the [[UL-137][reification]] last followed, as [[?io-version]] gives, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.
 8. The [[UL-144][record keeper]] agrees.
 9. The [[UL-110][agent]] lists the changes to the [[UL-137][reification]] that the [[UL-133][standing records]] now call for.
 
@@ -253,10 +255,10 @@ Step 4 of EX-3, Renew a loan, is reified in two places, lines 12 to 15 of the re
 * ?io-version A version file
 :PROPERTIES:
 :KIND: IO
-:CITES: ADR-151 §Decision; ADR-151 §Consequences
+:CITES: ADR-151 §Decision; ADR-151 §Consequences; ?adr-version §Decision
 :USES: UL-71; UL-118; UL-120; UL-137; UL-141
 :END:
-A version file holds, on one line, the [[UL-71][version]] of the [[UL-141][records]] that the [[UL-137][reification]] in one of a [[UL-118][system's]] [[UL-120][reification modalities]] last followed, at docs/reification-[modality].version in the system's repository.
+A version file holds, on one line, the [[UL-71][version]] of the [[UL-141][records]] that the [[UL-137][reification]] in one of a [[UL-118][system's]] [[UL-120][reification modalities]] last followed, at docs/reification-[modality].version in the system's repository, as [[?adr-version §Decision]] gives.
 
 Format: ABNF (RFC 5234), for the file that keeps the version the reification in a reification modality last followed. date-fullyear, date-month, date-mday, time-hour, time-minute and time-second are as RFC 3339 gives them.
 
@@ -273,3 +275,16 @@ Example:
     2026-12-11T22:30:10.735039770Z
 
 The reification in this modality last followed the records as they stood at 22:30:10.735039770 UTC on 11 December 2026.
+
+* ?adr-version Keep the version the reification last followed in a file of its own per reification modality
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-179 §Context from Context; ADR-171 §Decision from Context
+:USES: UL-110 from Context; UL-118 from Context; UL-71 from Context; UL-141 from Context; UL-137 from Context; UL-71 from Decision; UL-137 from Decision; UL-118 from Decision; UL-120 from Decision; UL-71 from Consequences; UL-110 from Consequences; UL-137 from Consequences; UL-118 from Consequences
+:END:
+** Context
+The [[UL-110][agent]] reads a [[UL-118][system's]] AGENTS.md whole into every session, as [[ADR-179 §Context]] gives, and the system's facts are kept there, as [[ADR-171 §Decision]] gives. The [[UL-71][version]] of the [[UL-141][records]] the [[UL-137][reification]] last followed is not needed in every session: only the work that brings the reification up to a version reads it.
+** Decision
+We will keep the [[UL-71][version]] the [[UL-137][reification]] in each of a [[UL-118][system's]] [[UL-120][reification modalities]] last followed in a file of its own, docs/reification-[modality].version, and not in the system's AGENTS.md.
+** Consequences
+A session that does not need the [[UL-71][version]] spends no tokens on it. The [[UL-110][agent]] that brings the [[UL-137][reification]] up to a version reads the version from each modality's file, and the [[UL-118][system's]] AGENTS.md keeps its other facts.
