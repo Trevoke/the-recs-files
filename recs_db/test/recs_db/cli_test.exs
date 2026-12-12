@@ -212,6 +212,28 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :get, "/since?since=2026-12-01T09%3A14%3A02.118400310Z&as_of=2026-12-11T22%3A30%3A10.735039770Z", nil}
   end
 
+  # UI-109: The reply that names each record standing at one version and not the other
+  # IO-147: Exit statuses and streams of recs-db
+  test "since where the later version is earlier than the other says only that, with status 1" do
+    answer = %{"version" => "2026-12-01T09:14:02.118400310Z", "since" => "2026-12-11T22:30:10.735039770Z"}
+
+    assert {1, out} =
+             CLI.run(["since", "2026-12-11T22:30:10.735039770Z", "--as-of", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(422, answer))
+
+    assert out == "2026-12-01T09:14:02.118400310Z is earlier than 2026-12-11T22:30:10.735039770Z.\n"
+  end
+
+  # IO-147: Exit statuses and streams of recs-db
+  test "since with --json gives the service's answer, with the same status" do
+    answer = %{"version" => "2026-12-11T22:30:10.735039770Z", "since" => "2026-12-01T09:14:02.118400310Z", "records" => []}
+    assert {0, out} = CLI.run(["--json", "since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer))
+    assert JSON.decode!(out) == answer
+
+    earlier = %{"version" => "2026-12-01T09:14:02.118400310Z", "since" => "2026-12-11T22:30:10.735039770Z"}
+    assert {1, out} = CLI.run(["--json", "since", "2026-12-11T22:30:10.735039770Z", "--as-of", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(422, earlier))
+    assert JSON.decode!(out) == earlier
+  end
+
   test "projection lists the record names of a kind, one to a line" do
     answer = [%{"id" => "UL-20261015-3avc", "title" => "Category"}, %{"id" => "UL-20261015-jvrn", "title" => "Term"}]
     {0, out} = CLI.run(["projection", "UL"], fake([]) |> always(200, answer))

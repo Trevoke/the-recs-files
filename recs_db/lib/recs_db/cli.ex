@@ -163,7 +163,21 @@ defmodule RecsDb.CLI do
   # UC-209 §3: Bring the reification up to the standing records
   defp command(["since", version], f, http) do
     q = [{"since", version}] ++ if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])
-    get(http, "/since", f, q, &since/1)
+
+    case http.(:get, path("/since", q), nil) do
+      {:ok, status, answer} when status in [200, 422] and is_map_key(f, :json) ->
+        {if(status == 200, do: 0, else: 1), JSON.encode!(answer) <> "\n"}
+
+      {:ok, 200, answer} ->
+        {0, since(answer)}
+
+      # IO-147: Exit statuses and streams of recs-db
+      {:ok, 422, %{"version" => later, "since" => earlier}} ->
+        {1, "#{later} is earlier than #{earlier}.\n"}
+
+      other ->
+        failed(other)
+    end
   end
 
   defp command(_, _, _), do: {2, @usage}
