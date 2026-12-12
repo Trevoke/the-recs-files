@@ -133,11 +133,12 @@ defmodule RecsService.WebTest do
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since answers the later version and each record standing at one version and not the other", ctx do
+    {:ok, %{proposal: first}} = propose(ctx.writer, term("?first", %{"title" => "First"}))
+    {:ok, %{version: before}} = agree(ctx.writer, first)
     {:ok, %{proposal: p}} = propose(ctx.writer, term("?term", %{"title" => "Term"}))
     {:ok, %{version: v}} = agree(ctx.writer, p)
-    before = "2026-12-03T00:00:00.000000002Z"
 
-    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UL-1", "title" => "Term", "stands" => true}]}} =
+    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UL-2", "title" => "Term", "stands" => true}]}} =
              call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}")
 
     assert {200, %{"version" => ^before, "records" => []}} =
