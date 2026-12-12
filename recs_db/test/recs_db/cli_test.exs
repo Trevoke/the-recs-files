@@ -176,6 +176,42 @@ defmodule RecsDb.CLITest do
     assert out =~ "Supersedes:\n  F-20261014-bhn8: A superseded record names its successor (Superseded)"
   end
 
+  # UI-109: The reply that names each record standing at one version and not the other
+  test "since names the later version, then each record standing at one version and not the other" do
+    answer = %{
+      "version" => "2026-12-11T22:30:10.735039770Z",
+      "since" => "2026-12-01T09:14:02.118400310Z",
+      "records" => [
+        %{"id" => "EX-4", "title" => "Use pub/sub for overdue notices", "stands" => false},
+        %{"id" => "EX-6", "title" => "A late book is fined", "stands" => true},
+        %{"id" => "EX-29", "title" => "Serve the catalogue over HTTP", "stands" => false},
+        %{"id" => "EX-34", "title" => "Serve the catalogue over HTTP and gRPC", "stands" => true}
+      ]
+    }
+
+    assert {0, out} = CLI.run(["since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer))
+
+    assert out ==
+             "2026-12-11T22:30:10.735039770Z\n" <>
+               "EX-4: Use pub/sub for overdue notices, no longer stands\n" <>
+               "EX-6: A late book is fined, stands\n" <>
+               "EX-29: Serve the catalogue over HTTP, no longer stands\n" <>
+               "EX-34: Serve the catalogue over HTTP and gRPC, stands\n"
+
+    assert_received {:request, :get, "/since?since=2026-12-01T09%3A14%3A02.118400310Z", nil}
+  end
+
+  # UI-109: The reply that names each record standing at one version and not the other
+  test "since where no record stands at one version and not the other says so under the later version" do
+    answer = %{"version" => "2026-12-11T22:30:10.735039770Z", "since" => "2026-12-01T09:14:02.118400310Z", "records" => []}
+
+    assert {0, out} =
+             CLI.run(["since", "2026-12-01T09:14:02.118400310Z", "--as-of", "2026-12-11T22:30:10.735039770Z"], fake([]) |> always(200, answer))
+
+    assert out == "2026-12-11T22:30:10.735039770Z\nNo record stands at one version and not the other.\n"
+    assert_received {:request, :get, "/since?since=2026-12-01T09%3A14%3A02.118400310Z&as_of=2026-12-11T22%3A30%3A10.735039770Z", nil}
+  end
+
   test "projection lists the record names of a kind, one to a line" do
     answer = [%{"id" => "UL-20261015-3avc", "title" => "Category"}, %{"id" => "UL-20261015-jvrn", "title" => "Term"}]
     {0, out} = CLI.run(["projection", "UL"], fake([]) |> always(200, answer))

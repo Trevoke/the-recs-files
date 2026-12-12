@@ -160,6 +160,12 @@ defmodule RecsDb.CLI do
     end
   end
 
+  # UC-209 §3: Bring the reification up to the standing records
+  defp command(["since", version], f, http) do
+    q = [{"since", version}] ++ if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])
+    get(http, "/since", f, q, &since/1)
+  end
+
   defp command(_, _, _), do: {2, @usage}
 
   # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
@@ -382,6 +388,13 @@ defmodule RecsDb.CLI do
     held = if p["stakeholder"], do: " (#{p["stakeholder"]})", else: ""
     "#{p["kind"]} #{p["key"]}#{held}: #{text.(p["text"])}"
   end
+
+  # UI-109: The reply that names each record standing at one version and not the other
+  defp since(%{"version" => version, "records" => []}),
+    do: version <> "\nNo record stands at one version and not the other.\n"
+
+  defp since(%{"version" => version, "records" => records}),
+    do: version <> "\n" <> lines(records, &(name(&1["id"], &1["title"]) <> if(&1["stands"], do: ", stands", else: ", no longer stands")))
 
   defp lineage(%{"predecessors" => pre, "successors" => post}) do
     entry = fn r -> "  " <> name(r["id"], r["title"]) <> " (#{r["status"]})" end
