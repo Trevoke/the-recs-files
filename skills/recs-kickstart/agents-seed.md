@@ -435,8 +435,7 @@ what they said, and each part below it, and bring the question again.
 
 Never write a new term into any file — a record, a design document, a sketch, a
 comment — before the record keeper has agreed to that specific word. Propose candidates,
-wait, and then sweep the agreed word everywhere in one pass. Check each
-candidate against words the taxonomy already owns.
+and wait. Check each candidate against words the taxonomy already owns.
 
 # How to work on the realization
 

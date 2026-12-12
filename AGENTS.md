@@ -173,8 +173,7 @@ Where they pick a situation listed as open, frame it.
 Never write a new term into any file — a record, a design document, a sketch, a
 comment — before the record keeper has agreed to that specific word. Propose
 candidates built from terms the ubiquitous language already defines, none
-spelled like a term of its bounded context, wait, and then sweep the agreed
-word everywhere in one pass.
+spelled like a term of its bounded context, and wait.
 
 # How to work on the reification
 
