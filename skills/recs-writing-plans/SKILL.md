@@ -7,7 +7,7 @@ description: Use when the records of a change and the places in the reification 
 
 ## Overview
 
-Plan the reification of the change in the system's reification modalities: the plan for the whole change, which holds its epics in order; then the next epic's user stories, the next user story's tasks, and the next task's plan, one at a time. Write plans only: change nothing else in the reification, and no record. The work ends once the next task's plan is written, and goes on to carrying it out.
+Plan the reification of the change in the system's reification modalities: the plan for the whole change, which holds its epics in order; then the next epic's user stories, the next user story's tasks, and the next task's plan, one at a time. Write the plans, the inferences kept for the report and any fact added to the knowledge base, and nothing else: change nothing else in the reification, and no record. The work ends once the next task's plan is written, and goes on to carrying it out.
 
 **Announce at start:** "I'm using the recs-writing-plans skill to plan the change."
 
