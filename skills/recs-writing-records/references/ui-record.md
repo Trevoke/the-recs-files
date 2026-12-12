@@ -31,7 +31,7 @@ Why each part is there:
 
 - The title names the reply or the screen by the situation it is given in; the first sentence names who gives it and when.
 - "Say" gives the reply's words as a template, in single quotes, each slot in square brackets named by what fills it.
-- What comes before the first condition holds in every condition. Each condition in which the reply differs is one numbered line, a section cited by its key, the way an extension is keyed to its step.
-- A style guide record the reply follows, an I/O record giving a command's exit status and stream, and another UI record whose words it gives are each cited in one line, never restated.
+- What comes before the first condition holds in every condition. Each condition in which the reply differs is one numbered line, a section cited by its key.
+- A style guide record the reply follows, and an I/O record giving a command's exit status and stream, are each cited in one line, never restated. Another UI record whose words the reply gives is cited with the key of each of its sections the reply gives, restating none of them.
 - A reply that lists what it finds says, in a condition, what it says where it finds nothing.
 - One example of the reply, and one for each condition with words of its own, as the reply is read.
