@@ -202,7 +202,8 @@ defmodule RecsService.ReadsTest do
                 %{"id" => @old, "title" => "Older", "stands" => false},
                 %{"id" => @new, "title" => "Newer", "stands" => true}
               ]
-            }} = Reads.since(c, v1)
+            }} = Reads.since(c, v1),
+           "since names the superseded and the superseding record, not the one retired between, against the latest version"
   end
 
   # UI-109: The reply that names each record standing at one version and not the other
@@ -210,31 +211,35 @@ defmodule RecsService.ReadsTest do
     {v1, v2, _v3} = since_seed(w)
 
     assert {:ok, %{version: ^v2, records: [%{"id" => @old, "stands" => false}, %{"id" => @new, "stands" => true}]}} =
-             Reads.since(c, v1, as_of: v2)
+             Reads.since(c, v1, as_of: v2),
+             "since names each record as it stood at the later version given"
   end
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since names no record where none stands at one version and not the other", %{writer: w, conn: c} do
     {_v1, v2, v3} = since_seed(w)
-    assert {:ok, %{version: ^v3, records: []}} = Reads.since(c, v2)
+    assert {:ok, %{version: ^v3, records: []}} = Reads.since(c, v2), "since names no record where none differs"
   end
 
   # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
   test "since gives each version with the nine digits of its fraction", %{conn: c} do
     assert {:ok, %{version: "2026-12-03T00:00:00.200000000Z", since: "2026-12-03T00:00:00.100000000Z", records: []}} =
-             Reads.since(c, "2026-12-03T00:00:00.1Z", as_of: "2026-12-03T00:00:00.2Z")
+             Reads.since(c, "2026-12-03T00:00:00.1Z", as_of: "2026-12-03T00:00:00.2Z"),
+             "since gives both versions with nine digits of fraction"
   end
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since refuses a later version earlier than the other, naming both", %{writer: w, conn: c} do
     {v1, v2, _v3} = since_seed(w)
-    assert {:earlier, %{version: ^v1, since: ^v2}} = Reads.since(c, v2, as_of: v1)
+    assert {:earlier, %{version: ^v1, since: ^v2}} = Reads.since(c, v2, as_of: v1),
+           "since names both versions where the later is earlier than the other"
   end
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since against the same version names no record", %{writer: w, conn: c} do
     {v1, _v2, _v3} = since_seed(w)
-    assert {:ok, %{version: ^v1, records: []}} = Reads.since(c, v1, as_of: v1)
+    assert {:ok, %{version: ^v1, records: []}} = Reads.since(c, v1, as_of: v1),
+           "since names no record where the two versions are one"
   end
 
   test "check_citations finds standing records that cite a record no longer standing", %{

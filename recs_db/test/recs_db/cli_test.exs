@@ -189,15 +189,20 @@ defmodule RecsDb.CLITest do
       ]
     }
 
-    assert {0, out} = CLI.run(["since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer))
+    # UI-109: The reply that names each record standing at one version and not the other
+    assert {0, out} = CLI.run(["since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer)),
+           "since ends with status 0"
 
+    # UI-109: The reply that names each record standing at one version and not the other
     assert out ==
              "2026-12-11T22:30:10.735039770Z\n" <>
                "EX-4: Use pub/sub for overdue notices, no longer stands\n" <>
                "EX-6: A late book is fined, stands\n" <>
                "EX-29: Serve the catalogue over HTTP, no longer stands\n" <>
-               "EX-34: Serve the catalogue over HTTP and gRPC, stands\n"
+               "EX-34: Serve the catalogue over HTTP and gRPC, stands\n",
+           "since gives the later version, then each record by its name, with whether it stands"
 
+    # UI-109: The reply that names each record standing at one version and not the other
     assert_received {:request, :get, "/since?since=2026-12-01T09%3A14%3A02.118400310Z", nil}
   end
 
@@ -205,10 +210,16 @@ defmodule RecsDb.CLITest do
   test "since where no record stands at one version and not the other says so under the later version" do
     answer = %{"version" => "2026-12-11T22:30:10.735039770Z", "since" => "2026-12-01T09:14:02.118400310Z", "records" => []}
 
+    # UI-109: The reply that names each record standing at one version and not the other
     assert {0, out} =
-             CLI.run(["since", "2026-12-01T09:14:02.118400310Z", "--as-of", "2026-12-11T22:30:10.735039770Z"], fake([]) |> always(200, answer))
+             CLI.run(["since", "2026-12-01T09:14:02.118400310Z", "--as-of", "2026-12-11T22:30:10.735039770Z"], fake([]) |> always(200, answer)),
+           "since ends with status 0"
 
-    assert out == "2026-12-11T22:30:10.735039770Z\nNo record stands at one version and not the other.\n"
+    # UI-109: The reply that names each record standing at one version and not the other
+    assert out == "2026-12-11T22:30:10.735039770Z\nNo record stands at one version and not the other.\n",
+           "since gives the later version, then that no record stands at one version and not the other"
+
+    # UI-109: The reply that names each record standing at one version and not the other
     assert_received {:request, :get, "/since?since=2026-12-01T09%3A14%3A02.118400310Z&as_of=2026-12-11T22%3A30%3A10.735039770Z", nil}
   end
 
@@ -217,21 +228,35 @@ defmodule RecsDb.CLITest do
   test "since where the later version is earlier than the other says only that, with status 1" do
     answer = %{"version" => "2026-12-01T09:14:02.118400310Z", "since" => "2026-12-11T22:30:10.735039770Z"}
 
+    # UI-109: The reply that names each record standing at one version and not the other
+    # IO-147: Exit statuses and streams of recs-db
     assert {1, out} =
-             CLI.run(["since", "2026-12-11T22:30:10.735039770Z", "--as-of", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(422, answer))
+             CLI.run(["since", "2026-12-11T22:30:10.735039770Z", "--as-of", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(422, answer)),
+           "since ends with status 1 where the later version is earlier than the other"
 
-    assert out == "2026-12-01T09:14:02.118400310Z is earlier than 2026-12-11T22:30:10.735039770Z.\n"
+    # UI-109: The reply that names each record standing at one version and not the other
+    # IO-147: Exit statuses and streams of recs-db
+    assert out == "2026-12-01T09:14:02.118400310Z is earlier than 2026-12-11T22:30:10.735039770Z.\n",
+           "since says only that the later version is earlier than the other"
   end
 
   # IO-147: Exit statuses and streams of recs-db
   test "since with --json gives the service's answer, with the same status" do
     answer = %{"version" => "2026-12-11T22:30:10.735039770Z", "since" => "2026-12-01T09:14:02.118400310Z", "records" => []}
-    assert {0, out} = CLI.run(["--json", "since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer))
-    assert JSON.decode!(out) == answer
+    # IO-147: Exit statuses and streams of recs-db
+    assert {0, out} = CLI.run(["--json", "since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer)),
+           "since --json ends with status 0 for an answer"
+
+    # IO-147: Exit statuses and streams of recs-db
+    assert JSON.decode!(out) == answer, "since --json writes the service's answer"
 
     earlier = %{"version" => "2026-12-01T09:14:02.118400310Z", "since" => "2026-12-11T22:30:10.735039770Z"}
-    assert {1, out} = CLI.run(["--json", "since", "2026-12-11T22:30:10.735039770Z", "--as-of", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(422, earlier))
-    assert JSON.decode!(out) == earlier
+    # IO-147: Exit statuses and streams of recs-db
+    assert {1, out} = CLI.run(["--json", "since", "2026-12-11T22:30:10.735039770Z", "--as-of", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(422, earlier)),
+           "since --json ends with status 1 for the refusal"
+
+    # IO-147: Exit statuses and streams of recs-db
+    assert JSON.decode!(out) == earlier, "since --json writes the service's refusal"
   end
 
   test "projection lists the record names of a kind, one to a line" do

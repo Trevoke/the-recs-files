@@ -138,17 +138,22 @@ defmodule RecsService.WebTest do
     {:ok, %{proposal: p}} = propose(ctx.writer, term("?term", %{"title" => "Term"}))
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
+    # UI-109: The reply that names each record standing at one version and not the other
     assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UL-2", "title" => "Term", "stands" => true}]}} =
-             call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}")
+             call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}"),
+           "since answers 200 with the latest version and the record that stands since"
 
+    # UI-109: The reply that names each record standing at one version and not the other
     assert {200, %{"version" => ^before, "records" => []}} =
-             call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}&as_of=#{URI.encode_www_form(before)}")
+             call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}&as_of=#{URI.encode_www_form(before)}"),
+           "since answers 200 with no record where the later version given is the other"
   end
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since refuses a later version earlier than the other with 422, naming both", ctx do
     assert {422, %{"version" => "2026-12-03T00:00:00.100000000Z", "since" => "2026-12-03T00:00:00.200000000Z"}} =
-             call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.2Z&as_of=2026-12-03T00%3A00%3A00.1Z")
+             call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.2Z&as_of=2026-12-03T00%3A00%3A00.1Z"),
+           "since answers 422 naming both versions where the later is earlier than the other"
   end
 
   # UI-109: The reply that names each record standing at one version and not the other
@@ -157,11 +162,13 @@ defmodule RecsService.WebTest do
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
     assert {200, %{"version" => ^v, "records" => [%{"id" => "UL-1"}]}} =
-             call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.000000002Z&as_of=")
+             call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.000000002Z&as_of="),
+           "since answers 200 with the latest version where as_of is empty"
   end
 
   test "since with no version is refused", ctx do
-    assert {400, %{"error" => "since needs a version"}} = call(ctx, :get, "/since")
+    assert {400, %{"error" => "since needs a version"}} = call(ctx, :get, "/since"),
+           "since answers 400 where no version is given"
   end
 
   # ADR-109 §Decision: Send each record change as its smallest unique representation
