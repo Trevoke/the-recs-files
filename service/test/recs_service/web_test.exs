@@ -150,6 +150,15 @@ defmodule RecsService.WebTest do
              call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.2Z&as_of=2026-12-03T00%3A00%3A00.1Z")
   end
 
+  # UI-109: The reply that names each record standing at one version and not the other
+  test "since with an empty as_of takes the latest version", ctx do
+    {:ok, %{proposal: p}} = propose(ctx.writer, term("?term", %{"title" => "Term"}))
+    {:ok, %{version: v}} = agree(ctx.writer, p)
+
+    assert {200, %{"version" => ^v, "records" => [%{"id" => "UL-1"}]}} =
+             call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.000000002Z&as_of=")
+  end
+
   test "since with no version is refused", ctx do
     assert {400, %{"error" => "since needs a version"}} = call(ctx, :get, "/since")
   end

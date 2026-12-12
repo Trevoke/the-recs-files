@@ -126,7 +126,9 @@ defmodule RecsService.Web do
   defp route(conn, "GET", ["since"], o) do
     case conn.query_params["since"] do
       since when is_binary(since) and since != "" ->
-        case Reads.since(o.relate, since, as_of: conn.query_params["as_of"]) do
+        as_of = if conn.query_params["as_of"] != "", do: conn.query_params["as_of"]
+
+        case Reads.since(o.relate, since, as_of: as_of) do
           {:ok, answer} -> reply(conn, 200, answer)
           {:earlier, answer} -> reply(conn, 422, answer)
         end
