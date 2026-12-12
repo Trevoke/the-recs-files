@@ -4,7 +4,7 @@ One proposal, `proposal.org`, source record `?uc-211`: successors of
 `UC-211: Reify a change in the system's reification modalities`,
 `UL-145: Epic`, `UL-146: User story` and `UL-147: Task`; one new I/O record,
 `?plans` "The files of a change's plans and inferences" (candidate title);
-15 moved edges of 7 records. Nothing retired, no new term.
+15 moved edges of 7 records; `BC-10: Code reification` retired. No new term.
 
 The direction: rework.org, "On the recs-writing-plans plan" (record keeper,
 2026-12-12, ecf421e), (1) to (4); the plan
@@ -119,16 +119,18 @@ Reachability: UC-210 (User goal) calls `?uc-211` from 5, which cites
    code term to come brings a bounded context back. (b) Leave BC-10 standing
    with no term, as the ruling's "stay with Code reification" may mean,
    accepting a record no use case leads to, against BR-222's words.
-   Recommended: (a); the draft holds no retirement until the record keeper
-   rules.
+   Recommended: (a). Ruled (a) (rework.org "On the plan-tiers draft",
+   2026-12-12): the proposal retires BC-10. Its only citers are UL-145,
+   UL-146, UL-147 (belongs_to), all superseded here by successors that
+   belong to BC-9; BC-10 has no edges of its own, so its retirement cuts
+   nothing off.
 2. `UC-210 §5b1` moves the version brought up to while the work goes on;
    the plans already written sit under the old version's folder, and
    `UC-211` goes back to 1. (a) The new plans go under the new version's
    folder, the old ones kept as written (ADR-194, BR-200 §4); (b) the work
    stays in the folder of the version first brought up to. Recommended:
-   (a), which the record as drafted already gives, as the folder is "the
-   version the reification is brought up to"; asked so the record keeper
-   sees it.
+   (a), which the record as drafted already gives. Ruled (a), as drafted
+   (rework.org "On the plan-tiers draft", 2026-12-12).
 
 Also open: no record gives what each file holds beyond what UC-211's steps
 write (its notation, .md, is the ruling's); "a changed record means a new

@@ -1,4 +1,4 @@
-#+TITLE: Epic, User story and Task belong to Record reification, so the tiers hold in every reification modality; a change's plans and the inferences kept for its report are kept under docs/trf/ at the version the reification is brought up to; Reify a change in the system's reification modalities adds a fact to the knowledge base while working out the change, and goes on at 3a1 from a decision met while writing a task's plan: successors of UL-145, UL-146, UL-147 and UC-211, and a new I/O record
+#+TITLE: Epic, User story and Task belong to Record reification, so the tiers hold in every reification modality; a change's plans and the inferences kept for its report are kept under docs/trf/ at the version the reification is brought up to; Reify a change in the system's reification modalities adds a fact to the knowledge base while working out the change, and goes on at 3a1 from a decision met while writing a task's plan: successors of UL-145, UL-146, UL-147 and UC-211, a new I/O record, and Code reification retired
 #+SOURCE_RECORD: ?uc-211
 
 * ?uc-211 Reify a change in the system's reification modalities
@@ -140,6 +140,9 @@ A part of an [[?epic][epic]] that gives one stakeholder something of value. Its 
 :USES: ?user-story
 :END:
 A part of a [[?user-story][user story]] small enough for one implementer to carry out from a plan of its own.
+
+* Retire BC-10 Code reification
+No term belongs to Code reification once Epic, User story and Task belong to Record reification; a term of code to come brings a bounded context back.
 
 * Move BR-234 Work no end user sees comes before the work the end user sees that rests on it
 :PROPERTIES:
