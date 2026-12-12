@@ -7,21 +7,13 @@ description: Use when the records of a change and the places in the reification 
 
 ## Overview
 
-Write comprehensive implementation plans assuming the engineer has zero context for our codebase and questionable taste. Document everything they need to know: which files to touch for each task, code, testing, docs they might need to check, how to test it. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+Plan the reification of the change in the system's reification modalities: the plan for the whole change, which holds its epics in order; then the next epic's user stories, the next user story's tasks, and the next task's plan, one at a time. Write plans only: change nothing else in the reification, and no record. The work ends once the next task's plan is written.
 
-Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
-
-A plan is built against the project's records — commonly user workflows, architectural decisions, features, a ubiquitous language, and a message catalog; the project's AGENTS.md names its actual set and where it lives. The records are the source of truth; the plan is a derivation from them.
+**Announce at start:** "I'm using the recs-writing-plans skill to plan the change."
 
 **Standing rule:** Where the plan and a record disagree, the record wins. The plan stops at the point of disagreement and the disagreement is raised with the record keeper. Never plan around a record, and never "fix" a record to fit the plan — records change only at the record keeper's direction.
 
 **A missing record stops the plan too.** A task that builds surface — something a user gives the system or gets back — cites the feature record for it. Where no feature covers that surface, the plan stops there and the gap is raised with the user, to be routed through recs-brainstorming and written with recs-writing-records. Never cite a neighbouring record to fill the gap, and never plan the surface from the design document alone.
-
-**A missing realization modality stops the plan before it starts.** AGENTS.md names the project's realization modalities: the forms its realization takes, such as code or skill text. A plan is written in one of them. Where AGENTS.md names none, write nothing; ask the record keeper to choose one, and once they have, name it in AGENTS.md. Files already in the project are not a choice.
-
-**Announce at start:** "I'm using the recs-writing-plans skill to create the implementation plan."
-
-**Context:** This should be run in a dedicated worktree (created by the recs-brainstorming skill; see recs-using-git-worktrees).
 
 **Save plans to:** `docs/plans/YYYY-MM-DD-<feature-name>.md`
 
