@@ -131,6 +131,29 @@ defmodule RecsService.WebTest do
     assert error =~ "XYZ"
   end
 
+  # UI-109: The reply that names each record standing at one version and not the other
+  test "since answers the later version and each record standing at one version and not the other", ctx do
+    {:ok, %{proposal: p}} = propose(ctx.writer, term("?term", %{"title" => "Term"}))
+    {:ok, %{version: v}} = agree(ctx.writer, p)
+    before = "2026-12-03T00:00:00.000000002Z"
+
+    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UL-1", "title" => "Term", "stands" => true}]}} =
+             call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}")
+
+    assert {200, %{"version" => ^before, "records" => []}} =
+             call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}&as_of=#{URI.encode_www_form(before)}")
+  end
+
+  # UI-109: The reply that names each record standing at one version and not the other
+  test "since refuses a later version earlier than the other with 422, naming both", ctx do
+    assert {422, %{"version" => "2026-12-03T00:00:00.100000000Z", "since" => "2026-12-03T00:00:00.200000000Z"}} =
+             call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.2Z&as_of=2026-12-03T00%3A00%3A00.1Z")
+  end
+
+  test "since with no version is refused", ctx do
+    assert {400, %{"error" => "since needs a version"}} = call(ctx, :get, "/since")
+  end
+
   # ADR-109 §Decision: Send each record change as its smallest unique representation
   # ADR-100 §Decision: Pass each version between the service and its clients as a string, to the nanosecond
   test "a proposal operation is answered with its version, proposal and identifiers", ctx do

@@ -122,6 +122,20 @@ defmodule RecsService.Web do
     end
   end
 
+  # UC-209 §3: Bring the reification up to the standing records
+  defp route(conn, "GET", ["since"], o) do
+    case conn.query_params["since"] do
+      since when is_binary(since) and since != "" ->
+        case Reads.since(o.relate, since, as_of: conn.query_params["as_of"]) do
+          {:ok, answer} -> reply(conn, 200, answer)
+          {:earlier, answer} -> reply(conn, 422, answer)
+        end
+
+      _ ->
+        reply(conn, 400, %{"error" => "since needs a version"})
+    end
+  end
+
   defp route(conn, "GET", ["checks", "citations"], o),
     do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
 
