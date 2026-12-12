@@ -2,8 +2,10 @@
 
 One proposal, `proposal.org`, source record `?uc-209`: a successor of
 `UC-209: Bring the reification up to the standing records` with one new
-extension, 5b. Nothing is new besides, nothing is retired, no term is new,
-no edge moves.
+extension, 5b, and a successor of `UC-207: Reify a change in the system's
+reification modalities` whose §3a1a2 and §8b1a2 say the change now holds the
+record keeper's record change. Nothing else is new, nothing is retired, no
+term is new, no edge of a standing record moves.
 
 The direction: rework.org, "On the recs-finding-the-change review", (2),
 2026-12-12: where the record keeper named a version and changes the standing
@@ -41,15 +43,34 @@ own way back to 1.
 Where no version was named, 6 already keeps the latest version, as it stands
 at 6, so nothing needs saying there.
 
+## ?uc-207, the lines changed
+
+The record keeper's ruling, rework.org "On the named-version draft": as
+§11a1 says "the change now holding what differs".
+
+- 3a1a2: "...with the answer; back to 1, keeping the steps already carried
+  out." → "...with the answer; back to 1, the change now holding that
+  [[UL-103][record change]], and keeping the steps already carried out."
+- 8b1a2: the same.
+
+New edges: uses UL-103 (Record change) from 3a1a2 and from 8b1a2. Every
+other line and edge is `UC-207`'s, word for word.
+
+`?uc-209` §5 now calls `?uc-207` (`[[?uc-207][reifies the change]]`, and
+`:CALLS: ?uc-207 from 5`): its only caller among the records is `UC-209`,
+superseded in this proposal (`/records/UC-207/cited-by`).
+
 ## The moves
 
-None: no record has an edge to `UC-209` (`check-moves.py`: needed 0 held 0
-missing 0 extra 0).
+None: no record has an edge to `UC-209`, and the one edge into `UC-207`,
+`UC-209 §5`'s call, is carried by `?uc-209` (`check-moves.py`: needed 0 held
+0 missing 0 extra 0).
 
 ## Reached from a use case
 
 `?uc-209` is of level User goal and leads to itself; its edges are
-`UC-209`'s, whole, plus the new uses edges, so nothing is cut off.
+`UC-209`'s, whole, plus the new uses edges, its §5 calling `?uc-207`, whose
+edges are `UC-207`'s, whole, plus two uses edges; nothing is cut off.
 
 ## The file
 
