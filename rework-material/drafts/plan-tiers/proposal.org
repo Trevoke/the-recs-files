@@ -1,5 +1,6 @@
 #+TITLE: Epic, User story and Task belong to Record reification, so the tiers hold in every reification modality; a change's plans and the inferences kept for its report are kept under docs/trf/ at the version the reification is brought up to; Reify a change in the system's reification modalities adds a fact to the knowledge base while working out the change, and goes on at 3a1 from a decision met while writing a task's plan: successors of UL-145, UL-146, UL-147 and UC-211, a new I/O record, and Code reification retired
 #+SOURCE_RECORD: ?uc-211
+#+PROPOSAL: TRF-202
 
 * ?uc-211 Reify a change in the system's reification modalities
 :PROPERTIES:
@@ -8,6 +9,7 @@
 :CALLS: UC-188 from 11a1; UC-189 from 3a1a1; UC-188 from 3a1a2; UC-151 from 8a1a1; UC-189 from 8b1a1; UC-188 from 8b1a2; UC-151 from 8c1a1; UC-151 from 3b1
 :CITES: ADR-194 §Decision from 1; BR-241 from 10; UI-107 from 10; UI-108 from 2; BR-234 from 4; BR-234 from 5; BR-235 from 5; BR-236 from 5; BR-235 from 6; BR-236 from 6; BR-207 from 7; BR-235 from 7; BR-240 from 7; BR-207 from 8; BR-237 from 8; BR-238 from 8; BR-239 from 8; BR-241 from 8; ADR-182 §Decision from 8c1; ADR-182 §Consequences from 8c1a1; ADR-179 §Decision from 8d1; IO-170 from 8d1; ?plans from 3a1; ?plans from 4; ?plans from 5; ?plans from 6; ?plans from 7; ?plans from 8b1
 :USES: UL-15 from 1; UL-110 from 1; UL-113 from 1; UL-129 from 1; UL-135 from 1; UL-136 from 1; UL-137 from 1; UL-141 from 1; UL-110 from 10; UL-137 from 10; UL-141 from 10; UL-144 from 10; UL-144 from 11; UL-137 from 11a; UL-110 from 11a1; UL-133 from 11a1; UL-141 from 11a1; UL-144 from 11a1; UL-15 from 2; UL-110 from 2; UL-129 from 2; UL-134 from 2; UL-141 from 2; UL-144 from 2; UL-110 from 3; UL-137 from 3; UL-141 from 3; UL-141 from 3a; UL-110 from 3a1; UL-141 from 3a1; UL-141 from 3a1a; UL-110 from 3a1a1; UL-143 from 3a1a1; UL-144 from 3a1a1; UL-133 from 3a1a2; UL-144 from 3a1a2; UL-110 from 4; UL-137 from 4; ?epic from 4; UL-141 from 4a; ?epic from 4a; UL-110 from 5; UL-137 from 5; ?epic from 5; ?user-story from 5; UL-141 from 5a; ?epic from 5a; ?user-story from 5a; UL-110 from 6; ?user-story from 6; ?task from 6; UL-141 from 6a; ?user-story from 6a; ?task from 6a; UL-110 from 7; UL-129 from 7; UL-137 from 7; UL-141 from 7; ?task from 7; UL-110 from 8; UL-118 from 8; UL-120 from 8; UL-129 from 8; UL-141 from 8; ?epic from 8; ?user-story from 8; ?task from 8; UL-110 from 8a1; UL-137 from 8a1; UL-118 from 8a1a; UL-110 from 8a1a1; UL-141 from 8b; UL-110 from 8b1; UL-141 from 8b1; UL-141 from 8b1a; UL-110 from 8b1a1; UL-143 from 8b1a1; UL-144 from 8b1a1; UL-133 from 8b1a2; UL-144 from 8b1a2; UL-141 from 8c; UL-110 from 8c1; UL-122 from 8c1; UL-129 from 8c1; UL-122 from 8c1a; UL-110 from 8c1a1; UL-118 from 8d; UL-110 from 8d1; UL-113 from 8d1; UL-120 from 8d1; UL-129 from 8d1; UL-137 from 8d1; UL-110 from 9; UL-118 from 9; UL-137 from 9; UL-144; UL-103 from 3a1a2; UL-103 from 8b1a2; UL-118 from 3b; UL-122 from 3b; UL-110 from 3b1; UL-141 from 7a; ?task from 7a
+:IDENTIFIER: UC-212
 :END:
 ** Primary actor
 Record keeper
@@ -75,6 +77,7 @@ Subfunction
 :KIND: IO
 :CITES: IO-171
 :USES: UL-71; UL-110; UL-118; UL-137; UL-141; ?epic; ?user-story; ?task
+:IDENTIFIER: IO-172
 :END:
 The plans of a change, and the inferences kept for its report, are kept in files under docs/trf/[version]/ in the [[UL-118][system's]] repository, where version is the [[UL-71][version]] of the [[UL-141][records]] the [[UL-137][reification]] is brought up to: one file for the plan for the whole change, one for each [[?epic][epic's]] [[?user-story][user stories]], one for each user story's [[?task][tasks]], one for each task's plan, and one for the inferences.
 
@@ -120,6 +123,7 @@ The reification is brought up to the records as they stood at 22:30:10.735039770
 :SUPERSEDES: UL-145
 :BELONGS_TO: BC-9
 :USES: UL-137
+:IDENTIFIER: UL-148
 :END:
 A body of work within the [[UL-137][reification]] of a whole change, one of those the plan for that change holds in order.
 
@@ -129,6 +133,7 @@ A body of work within the [[UL-137][reification]] of a whole change, one of thos
 :SUPERSEDES: UL-146
 :BELONGS_TO: BC-9
 :USES: UL-144; ?epic
+:IDENTIFIER: UL-149
 :END:
 A part of an [[?epic][epic]] that gives one stakeholder something of value. Its stakeholder is the end user, or the [[UL-144][record keeper]] where no end user sees the work.
 
@@ -138,6 +143,7 @@ A part of an [[?epic][epic]] that gives one stakeholder something of value. Its 
 :SUPERSEDES: UL-147
 :BELONGS_TO: BC-9
 :USES: ?user-story
+:IDENTIFIER: UL-150
 :END:
 A part of a [[?user-story][user story]] small enough for one implementer to carry out from a plan of its own.
 
