@@ -6,11 +6,11 @@ defmodule RecsService.Reads do
 
   defp p(opts), do: Keyword.get(opts, :as_of) || @end_of_time
 
-  defp status_of(var, as) do
+  defp status_of(var, as, at \\ "p") do
     """
     CALL (#{var}) {
       OPTIONAL MATCH (#{var})-[:STATUS_CHANGE]->(sc:StatusChange)
-      WHERE sc.at <= datetime($p)
+      WHERE sc.at <= datetime($#{at})
       RETURN sc.status AS #{as}
       ORDER BY sc.at DESC
       LIMIT 1
@@ -273,6 +273,49 @@ defmodule RecsService.Reads do
       """,
       %{kind: kind, p: p(opts), wanted: wanted}
     )
+  end
+
+  # UI-109: The reply that names each record standing at one version and not the other
+  def since(conn, since, opts \\ []) do
+    later = Keyword.get(opts, :as_of) || latest(conn)
+
+    # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+    [%{"version" => version, "since" => since, "earlier" => earlier}] =
+      rows(
+        conn,
+        "RETURN toString(datetime($later)) AS version, toString(datetime($since)) AS since, datetime($later) < datetime($since) AS earlier",
+        %{later: later, since: since}
+      )
+
+    version = Stamp.nine(version)
+    since = Stamp.nine(since)
+
+    if earlier do
+      {:earlier, %{version: version, since: since}}
+    else
+      records =
+        rows(
+          conn,
+          """
+          MATCH (r:Record) WHERE r.recorded_at <= datetime($p)
+          #{status_of("r", "after")}
+          #{status_of("r", "before", "since")}
+          WITH r, coalesce(before, '') = 'Accepted' AS stood, coalesce(after, '') = 'Accepted' AS stands
+          WHERE stood <> stands
+          RETURN r.id AS id, r.title AS title, stands
+          ORDER BY #{Ordering.cypher("r.id")}
+          """,
+          %{p: version, since: since}
+        )
+
+      {:ok, %{version: version, since: since, records: records}}
+    end
+  end
+
+  # ADR-197 §Consequences: Write each record change under a version of its own
+  defp latest(conn) do
+    [%{"last" => last}] = rows(conn, "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last", %{})
+    last
   end
 
   def cited_by(conn, id, opts \\ []),

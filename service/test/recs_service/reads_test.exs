@@ -177,6 +177,51 @@ defmodule RecsService.ReadsTest do
     assert [@new] == Enum.map(Reads.projection(c, "F"), & &1["id"])
   end
 
+  defp since_seed(w) do
+    {:ok, %{proposal: first}} = propose(w, draft("F", "?old", %{"title" => "Older"}))
+    {:ok, %{version: v1}} = agree(w, first)
+    {:ok, %{proposal: second}} = propose(w, draft("F", "?new", %{"title" => "Newer", "supersedes" => [@old]}))
+    {:ok, %{version: v2}} = agree(w, second)
+    {:ok, %{version: v3}} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))
+    {v1, v2, v3}
+  end
+
+  # UI-109: The reply that names each record standing at one version and not the other
+  # ADR-197 §Consequences: Write each record change under a version of its own
+  test "since names each record standing at one version and not the other, against the latest version", %{writer: w, conn: c} do
+    {v1, _v2, v3} = since_seed(w)
+
+    assert {:ok,
+            %{
+              version: ^v3,
+              since: ^v1,
+              records: [
+                %{"id" => @old, "title" => "Older", "stands" => false},
+                %{"id" => @new, "title" => "Newer", "stands" => true}
+              ]
+            }} = Reads.since(c, v1)
+  end
+
+  # UI-109: The reply that names each record standing at one version and not the other
+  test "since against a later version given names the records as they stood at it", %{writer: w, conn: c} do
+    {v1, v2, _v3} = since_seed(w)
+
+    assert {:ok, %{version: ^v2, records: [%{"id" => @old, "stands" => false}, %{"id" => @new, "stands" => true}]}} =
+             Reads.since(c, v1, as_of: v2)
+  end
+
+  # UI-109: The reply that names each record standing at one version and not the other
+  test "since names no record where none stands at one version and not the other", %{writer: w, conn: c} do
+    {_v1, v2, v3} = since_seed(w)
+    assert {:ok, %{version: ^v3, records: []}} = Reads.since(c, v2)
+  end
+
+  # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+  test "since gives each version with the nine digits of its fraction", %{conn: c} do
+    assert {:ok, %{version: "2026-12-03T00:00:00.200000000Z", since: "2026-12-03T00:00:00.100000000Z", records: []}} =
+             Reads.since(c, "2026-12-03T00:00:00.1Z", as_of: "2026-12-03T00:00:00.2Z")
+  end
+
   test "check_citations finds standing records that cite a record no longer standing", %{
     writer: w,
     conn: c
