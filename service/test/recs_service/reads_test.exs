@@ -222,6 +222,18 @@ defmodule RecsService.ReadsTest do
              Reads.since(c, "2026-12-03T00:00:00.1Z", as_of: "2026-12-03T00:00:00.2Z")
   end
 
+  # UI-109: The reply that names each record standing at one version and not the other
+  test "since refuses a later version earlier than the other, naming both", %{writer: w, conn: c} do
+    {v1, v2, _v3} = since_seed(w)
+    assert {:earlier, %{version: ^v1, since: ^v2}} = Reads.since(c, v2, as_of: v1)
+  end
+
+  # UI-109: The reply that names each record standing at one version and not the other
+  test "since against the same version names no record", %{writer: w, conn: c} do
+    {v1, _v2, _v3} = since_seed(w)
+    assert {:ok, %{version: ^v1, records: []}} = Reads.since(c, v1, as_of: v1)
+  end
+
   test "check_citations finds standing records that cite a record no longer standing", %{
     writer: w,
     conn: c
