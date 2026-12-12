@@ -1,101 +1,84 @@
-# Notes: the version kept per reification modality, and the reification map
+# Notes: a reification is brought up to a version, or it is not
 
-One proposal, `proposal.org`, source record `?uc-203`: four successors
-(`?uc-203`, `?uc-202`, `?uc-196`, `?uc-201`) and one new I/O record,
-`?io-map: A reification map`. Nothing is retired, no term is new.
+One proposal, `proposal.org`, source record `?uc-202`: four successors
+(`?uc-203`, `?uc-202`, `?uc-196`, `?uc-201`) and two new I/O records
+(`?io-map: A reification map`, `?io-version: A version file`). Nothing is
+retired, no term is new.
 
-The direction: rework.org, "On the skill flow" (1), and "On the plan for
-recs-writing-records and the version" (2) and (4), record keeper 2026-12-11.
+The direction: rework.org, record keeper 2026-12-11: "On the skill flow" (1);
+"On the plan for recs-writing-records and the version" (2), (4); "A
+reification is up to a version, or it is not"; "On moving up to a version"
+(A), (B), (C), (1) to (6).
 
 ## Which records say the version is kept in AGENTS.md
 
-`recs-db search AGENTS.md`, and `search last followed`, over the standing
-records, each hit opened:
+`recs-db search AGENTS.md` and `search last followed`, each hit opened:
+UC-202 §3a, §5; UC-196 §7 and its success guarantee. Not changed: ADR-171
+(each system's facts, no version), UC-159 (the modalities), ADR-179, ADR-182,
+ADR-138, ADR-175, SG-39, UI-104 (AGENTS.md for other things).
 
-- `UC-202: Bring the reification up to the standing records`: §3a, §5. Its
-  minimal guarantee does not name AGENTS.md and is unchanged.
-- `UC-196: Start a system's records from its reification`: §7 and its success
-  guarantee.
-- `UC-203: Reify a change to the system`: this draft's own §5, §5a.
-- Not changed: `ADR-171: The recs files live apart from any system that uses
-  them` keeps "each system's facts" in AGENTS.md and names no version;
-  `UC-159: Read the system's reification modalities` reads the modalities, not
-  the version, from AGENTS.md; `ADR-179`, `ADR-182`, `ADR-138`, `ADR-175`,
-  `SG-39`, `UI-104` name AGENTS.md for other things.
+## ?uc-203 (UC-203): ends once the records are changed (ruling (C))
 
-## The successors, each line changed
+The step that reified, §4, is gone; the use case is steps 1 to 3.
 
-Every other line is the store's, word for word. `[modality]` is written as the
-ruling writes it.
+- Title: `Reify a change to the system` → `Settle a change to the system` (from §3's "settle the change"; a question below)
+- Minimal guarantee: `No record change stands before the record keeper agrees to it, and no change to the reification rests on a record that does not stand.` → `No record change stands before the record keeper agrees to it, and the reification is unchanged.` (UC-196's wording)
+- Success guarantee: `Every decision the change needed stands in a record, and the reification does what those records say, checked against them, and cites no record the change superseded or retired.` → `Every decision the change needed stands in a record.`
+- Interests: i1 (`wants the reification to do what the standing records say`) and i3 (`wants each citation in the reification to name a standing record`) removed; i2, i4, i5 → i1, i2, i3, their text unchanged.
+- `4. The [[UL-110][agent]] [[UC-201][reifies the change]].` → (removed)
+- `3a. Every decision the change needs already [[UL-133][stands]]: continue at 4.` → `3a. ... [[UL-133][stands]]: the use case succeeds.`
+- Edges: the call of UC-201 from 4, the uses of 4, i1 and i3, and the record's uses of UL-129, UL-135, UL-136 (the success guarantee's) removed; i-keys renumbered. No standing edge points into UC-203.
+- The draft's earlier step 5 and 5a are dropped.
 
-### ?uc-203 (UC-203)
+## ?uc-202 (UC-202)
 
-- (none) → `5. The [[UL-110][agent]] keeps the [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] docs/reification-[modality].version of each of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed.` (word for word ?uc-202 §5)
-- (none) → `5a. No [[UL-71][version]] is kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed, or the one kept is not the latest version of the [[UL-141][records]] before the change's [[UL-103][record changes]]:`
-- (none) → `    5a1. The [[UL-110][agent]] keeps no [[UL-71][version]] in that file, and keeps it in each other one as 5 gives; the use case succeeds.`
-- Minimal guarantee: `..., and no change to the reification rests on a record that does not stand.` → `..., no change to the reification rests on a record that does not stand, and the version the reification last followed is unchanged until the reification follows each record accepted or withdrawn after it.` (UC-202's clause, word for word)
-- Step 4 calls `?uc-201` in place of UC-201.
-- Success guarantee unchanged; 5a1 tells the record keeper nothing (held for
-  the record keeper's ruling).
+- Success guarantee: `The reification does what the standing records say, checked against them, and cites no withdrawn record; the version it last followed is the version of the records.` → `The reification does what the records standing at the version it is brought up to say, checked against them, and cites no record withdrawn by then; the version it last followed is that version.`
+- `3. The [[UL-110][agent]] finds each [[UL-141][record]] [[UL-131][accepted]], and each [[UL-134][withdrawn]], after the [[UL-71][version]] of the records the [[UL-137][reification]] last followed.` → `3. The [[UL-110][agent]] finds the [[UL-141][records]] as they stand at the latest [[UL-71][version]] of the records against the earliest version kept in the [[UL-118][system's]] docs/reification-[modality].version of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed: each record that stands at the latest and did not stand at the earliest, and each that stood at the earliest and stands no more.` (rulings (B), (2): the net difference)
+- (none) → `4. The [[UL-110][agent]] reads, starting from that earliest [[UL-71][version]], the state the [[UL-137][reification]] is in, such as a plan carried out in part.` (ruling (B): the kept version orients)
+- `4. ... [[UC-201][reifies the change]] those records make.` → `5. ... [[?uc-201][reifies the change]] those records make.`
+- `5. The [[UL-110][agent]] keeps the [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] AGENTS.md as the one the [[UL-137][reification]] last followed.` → `6. The [[UL-110][agent]] keeps the latest [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] docs/reification-[modality].version of each of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed, as [[?io-version]] gives.`
+- (none) → `1a. The [[UL-144][record keeper]] names the [[UL-71][version]] of the [[UL-141][records]] to bring the [[UL-137][reification]] up to:` / `    1a1. The [[UL-110][agent]] takes that version in place of the latest at 3 and 6; continue at 2.` (ruling (A))
+- `3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] AGENTS.md as the one ...:` → `3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]] as the one ...:`
+- `3b. No [[UL-141][record]] was [[UL-131][accepted]] or [[UL-134][withdrawn]] after that [[UL-71][version]]:` → `3b. No [[UL-141][record]] stands at one of the two [[UL-71][versions]] and not at the other:`
+- (none) → `5a. The [[UL-110][agent]] [[UL-137][reifies]] only some of those [[UL-141][records]]:` / `    5a1. The [[UL-110][agent]] leaves each [[UL-71][version]] kept as it is; the use case fails.` ("no partial reification")
+- Minimal guarantee, interests, 3a1, 3b1 unchanged.
 
-### ?uc-202 (UC-202)
-
-- `3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] AGENTS.md as the one the [[UL-137][reification]] last followed:` → `3a. No [[UL-71][version]] is kept in the [[UL-118][system's]] docs/reification-[modality].version of one of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed:`
-- `5. The [[UL-110][agent]] keeps the [[UL-71][version]] of the [[UL-141][records]] in the [[UL-118][system's]] AGENTS.md as the one the [[UL-137][reification]] last followed.` → `5. ... in the [[UL-118][system's]] docs/reification-[modality].version of each of its [[UL-120][reification modalities]] as the one the [[UL-137][reification]] last followed.`
-- Step 4 calls `?uc-201`.
-
-### ?uc-196 (UC-196)
+## ?uc-196 (UC-196)
 
 - Success guarantee: `...; and its AGENTS.md names where its service is, its reification modalities and the version the reification last followed.` → `...; its AGENTS.md names where its service is and its reification modalities; and its docs/reification-[modality].version of each reification modality keeps the version the reification last followed.`
-- `7. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is, its [[UL-120][reification modalities]], and the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 6 as the one the [[UL-137][reification]] last followed, as [[ADR-171 §Decision]] gives, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.` → `7. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is and its [[UL-120][reification modalities]], as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 6 as the one the [[UL-137][reification]] last followed, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.`
+- `7. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is, its [[UL-120][reification modalities]], and the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 6 as the one the [[UL-137][reification]] last followed, as [[ADR-171 §Decision]] gives, and shows ...` → `7. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is and its [[UL-120][reification modalities]], as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 6 as the one the [[UL-137][reification]] last followed, as [[?io-version]] gives, and shows ...`
 
-### ?uc-201 (UC-201), placing the I/O record
+## ?uc-201 (UC-201)
 
-The step that writes citations is §8, carrying out a task's plan; §8c places
-a code citation. A new extension after §8c places the skills' and AGENTS.md's:
+- §1: `..., or says a [[UL-15][term]] it superseded, as [[ADR-194 §Decision]] gives.` → `..., as [[ADR-194 §Decision]] gives, and the lines given by each row of a [[UL-113][reification map]] that names such a record.` (ruling (5))
+- (none) → `8d. A step of the plan changes a skill or the [[UL-118][system's]] AGENTS.md:` / `    8d1. The [[UL-110][agent]] keeps the [[UL-129][citations]] of what the changed lines [[UL-137][reify]] in the [[UL-113][reification map]] of the [[UL-120][reification modality]] they are in, and not in the lines, as [[ADR-179 §Decision]] gives, each written as [[?io-map]] gives; back to 8.`
 
-- (none) → `8d. A step of the plan changes a skill or the [[UL-118][system's]] AGENTS.md:`
-- (none) → `    8d1. The [[UL-110][agent]] keeps the [[UL-129][citations]] of what the changed lines [[UL-137][reify]] in the [[UL-113][reification map]], and not in the lines, as [[ADR-179 §Decision]] gives, each written as [[?io-map]] gives; back to 8.`
+## The new I/O records
 
-`?io-map` is reached from UC-203 and UC-202 (each calls ?uc-201, which cites
-it at 8d1).
+- `?io-map`: at docs/reification-[modality]-map.csv (ruling (1)); the CSV
+  choices as drafted (ruling (3)). Placed at ?uc-201 §8d1.
+- `?io-version`: one line, the version as the service gives it: RFC 3339 in
+  UTC, nine digits of fraction, `Z` (`service/lib/recs_service/stamp.ex` pads
+  the fraction to nine; ADR-151 §Decision, §Consequences; the history of
+  `/records/UC-203` shows `2026-12-11T22:30:10.735039770Z`). Placed at ?uc-202
+  §6 and ?uc-196 §7.
 
-## The new I/O record: where the map lives
-
-Drafted at `docs/reification-map.csv`, beside the version files. Options:
-
-- (a) `docs/reification-map.csv`, one map for the system (recommended: one
-  place to read, beside `docs/reification-[modality].version`).
-- (b) `docs/reification-[modality].map.csv`, one per reification modality, as
-  the version is kept; only the agentic modality has one today.
-- (c) `reification-map.csv` at the repository's root.
-
-Other choices made in the draft, each open to the record keeper: a header
-row; LF line ends (RFC 4180 says CRLF); an absent section for a record reified
-as a whole (a term); `file` a path from the repository's root; line numbers
-from 1, both ends included.
-
-## Edges
-
-Each successor holds its record's edges as they stand, UC-201 renamed
-`?uc-201`, plus: ?uc-203 the uses of 5, 5a, 5a1 and UL-71, UL-134 on the
-record; ?uc-202 UL-120 from 3a and 5; ?uc-201 UL-118 from 8d, UL-110, UL-129,
-UL-137, UL-113 from 8d1, and cites of ADR-179 §Decision and ?io-map from 8d1.
-?io-map cites ADR-179 §Decision and IO-157, and uses UL-113, UL-118, UL-126,
-UL-129, UL-137, UL-141, UL-143.
+Both reached from UC-202 (User goal) and UC-196 (Summary).
 
 ## The moves
 
-None: the only standing records with an edge to a superseded one are UC-202
-§4 and UC-203 §4 (calls of UC-201), both superseded here and drafted calling
-`?uc-201`. `needed 0 held 0 missing 0 extra 0`. Nothing is cut off.
+None. The only standing edges into a superseded record are the calls of
+UC-201 from UC-202 §4 and UC-203 §4, both superseded here: ?uc-202 calls
+?uc-201 from 5, ?uc-203 no longer calls it. `needed 0 held 0 missing 0 extra
+0`. Nothing is cut off: UC-201 and UC-159 are reached from ?uc-202, UC-188
+from many.
 
-## Why steps, and no subfunction
+## If UC-203 were retired whole instead
 
-`BR-216: Behaviour two or more use cases share is a subfunction each calls`:
-"Behaviour they share as one step, with no extension of its own, stays a step
-of each." UC-202 and UC-203 share one step (§5), with no extension in UC-202;
-5a is UC-203's alone. A subfunction would add a use case for one step.
+Nothing only UC-203 reaches: UC-159 (called by UC-202), UC-188 (called by
+UC-201, UC-196 and others) and UC-201 (by UC-202) each stay reached. What
+would go is the use case of settling a change with the record keeper and
+changing the records (brainstorming's), which no other use case holds.
 
 ## The file
 
