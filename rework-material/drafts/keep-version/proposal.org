@@ -280,10 +280,10 @@ The reification in this modality last followed the records as they stood at 22:3
 :PROPERTIES:
 :KIND: ADR
 :CITES: ADR-179 §Context from Context; ADR-171 §Decision from Context
-:USES: UL-110 from Context; UL-118 from Context; UL-71 from Context; UL-141 from Context; UL-137 from Context; UL-71 from Decision; UL-137 from Decision; UL-118 from Decision; UL-120 from Decision; UL-71 from Consequences; UL-110 from Consequences; UL-137 from Consequences; UL-118 from Consequences
+:USES: UL-110 from Context; UL-118 from Context; UL-71 from Context; UL-141 from Context; UL-137 from Context; UL-120 from Context; UL-71 from Decision; UL-137 from Decision; UL-118 from Decision; UL-120 from Decision; UL-71 from Consequences; UL-110 from Consequences; UL-137 from Consequences; UL-118 from Consequences
 :END:
 ** Context
-The [[UL-110][agent]] reads a [[UL-118][system's]] AGENTS.md whole into every session, as [[ADR-179 §Context]] gives, and the system's facts are kept there, as [[ADR-171 §Decision]] gives. The [[UL-71][version]] of the [[UL-141][records]] the [[UL-137][reification]] last followed is not needed in every session: only the work that brings the reification up to a version reads it.
+The [[UL-110][agent]] reads a [[UL-118][system's]] AGENTS.md whole into every session, as [[ADR-179 §Context]] gives, and the system's facts are kept there, as [[ADR-171 §Decision]] gives. The [[UL-71][version]] of the [[UL-141][records]] the [[UL-137][reification]] last followed is not needed in every session: only the work that brings the reification up to a version reads it. A system's [[UL-120][reification modalities]] can stand at different versions: the reification in one brought up to the latest, while that in another lags.
 ** Decision
 We will keep the [[UL-71][version]] the [[UL-137][reification]] in each of a [[UL-118][system's]] [[UL-120][reification modalities]] last followed in a file of its own, docs/reification-[modality].version, and not in the system's AGENTS.md.
 ** Consequences

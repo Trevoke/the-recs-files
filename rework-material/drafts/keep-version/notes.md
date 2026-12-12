@@ -73,8 +73,10 @@ Both reached from UC-202 (User goal) and UC-196 (Summary).
 
 Ruling (4). Its reason is the record keeper's: AGENTS.md is read into every
 session (`ADR-179 §Context`), and the version is needed only by the work that
-brings the reification up to a version. It gives no reason for one file per
-modality, as the record keeper gave none. It is cited from ?io-version's first
+brings the reification up to a version. Its context gives the reason for one
+file per modality ("On the keep-version draft, second pass" (3)): the
+modalities can stand at different versions, one brought up to the latest
+while another lags. It is cited from ?io-version's first
 sentence and from ?uc-196 §7 (which cites ADR-171 there); ?uc-202 §6 cites no
 ADR and cites ?io-version, which cites it.
 
