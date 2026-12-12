@@ -13,7 +13,7 @@ digraph skill_flow {
   subgraph cluster_step1 {
     label="(1) records congruent and complete enough"; style=filled; color="#eef3fb";
     "recs-brainstorming" [step=1, label="recs-brainstorming\nUC-204 §1, §1a1, §2, §3, §3a\nUC-159 §1, §1a1, §1a2\nUC-207 §11a1"];
-    "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1\n(UC-193, UC-192, UC-194)\nUC-156 §2d1 (UC-151)"];
+    "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1, var 1 (UC-176, UC-177)\n(UC-193, UC-192, UC-194)\nUC-156 §2d1 (UC-151)"];
   }
 
   subgraph cluster_step2 {
@@ -52,11 +52,11 @@ digraph skill_flow {
     "recs-requesting-code-review" [step=4, label="recs-requesting-code-review\nUC-207 §8"];
     "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-207 §8, §8a1, §8b"];
     "recs-verification-before-completion" [step=4, label="recs-verification-before-completion\nUC-207 §8, §10 (BR-241)"];
-    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-207 §9, §10 (UI-107)\nUC-205 §6"];
+    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-207 §9, §10 (UI-107)\nUC-205 §5a1, §6"];
   }
 
   rk_204 -> "recs-brainstorming" [kind="hand off", style=bold, label="UC-204 §1, §1a1"];
-  "recs-brainstorming" -> "recs-writing-records" [kind="hand off", style=bold, label="UC-204 §3"];
+  "recs-brainstorming" -> "recs-writing-records" [kind=load, label="UC-204 §3"];
 
   rk_205 -> "recs-finding-the-change" [kind="hand off", style=bold, label="UC-205 §1"];
   "recs-finding-the-change" -> plan_epics [kind="hand off", style=bold, label="UC-205 §5\nUC-207 §3"];
