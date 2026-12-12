@@ -13,20 +13,19 @@ Plan the reification of the change in the system's reification modalities: the p
 
 ## The process
 
+Keep the plans of the change, and the inferences kept for the report on it, in the system's repository under docs/trf/[version]/, where version is the version of the records the reification is brought up to: the plan for the whole change in epics.md; the user stories of its nth epic in epic-n.md; the tasks of that epic's mth user story in epic-n-story-m.md; the plan for that user story's kth task in epic-n-story-m-task-k.md, each counted from 1; and the inferences in inferences.md.
+
 1. **Work out what reifying each record of the change means,** from the records of the change and the places named, and not from every record, starting from the state the reification is in, such as a plan of the change carried out in part. Open each record of the change with `recs-db show ID`, and read only as much of the reification as working it out needs. Only standing records count: a proposed record decides nothing.
-<!-- owed: the knowledge-base paragraph, where working out the change takes a run to establish a fact; waits on the successor of UC-211 whose §3 gains an extension calling UC-151 (rework.org "On the recs-writing-plans plan" (3)) -->
-2. **Write the plan for the whole change:** its epics, in order, which reify the change and bring each place named up to date, each with the records it reifies and the reification checks that verify it is reified correctly. Put work no end user sees before the work the end user sees that rests on it; where neither rests on the other, either may come first.
-<!-- owed: where the plan for the whole change is kept, epics.md under docs/trf/[the version brought up to]/; waits on the I/O record giving the starter layout (rework.org "On the recs-writing-plans plan" (2)) -->
+   Where working it out takes a run to establish a fact about the system's subject or its tools that no heading of the knowledge base establishes, add the fact to the knowledge base, with where it came from and, where it can be run, the code that shows it and its output; then go on working out the change.
+2. **Write the plan for the whole change** in epics.md: its epics, in order, which reify the change and bring each place named up to date, each with the records it reifies and the reification checks that verify it is reified correctly. Put work no end user sees before the work the end user sees that rests on it; where neither rests on the other, either may come first.
 
 ## A decision no one record holds
 
-Where working out the change, planning the epics, breaking an epic into user stories or breaking a user story into tasks turns up a decision no one record holds:
+Where working out the change, planning the epics, breaking an epic into user stories, breaking a user story into tasks or writing a task's plan turns up a decision no one record holds:
 
-1. **Infer it from the records that, put together, settle it,** keep the inference with those records for the report that tells the record keeper the change is reified, and go on with the step that turned it up.
-<!-- owed: where the inference and the records put together to make it are kept, inferences.md under docs/trf/[the version brought up to]/; waits on the I/O record giving the starter layout (rework.org "On the recs-writing-plans plan" (2)) -->
+1. **Infer it from the records that, put together, settle it,** keep the inference with those records for the report that tells the record keeper the change is reified, adding it to inferences.md after those kept before, and go on with the step that turned it up.
 2. **Only where neither one record nor records put together settle it,** ask the record keeper whether a record is missing, or a record is missing a section, an extension or a detail, framed as AGENTS.md says, and wait: act on nothing the question leaves to them before they answer. Where the answer needs a record change, say so.
 3. **The record keeper changes the standing records with the answer.** The work then goes back to finding each place in the reification that cites a withdrawn record or says a term the change superseded, the change now holding that record change, keeping the steps already carried out.
-<!-- owed: writing a task's plan among the steps that turn up such a decision, continuing at 1; waits on the successor of UC-211 that gains §7a (rework.org "On the recs-writing-plans plan" (4)) -->
 
 ## Speak using the ubiquitous language
 
