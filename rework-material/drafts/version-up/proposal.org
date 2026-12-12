@@ -1,4 +1,4 @@
-#+TITLE: Bring the reification up to the standing records keeps the version where no record differs, and the examples of a place citing a withdrawn record name no plan: successors of UC-205, UI-104 and SG-39
+#+TITLE: Bring the reification up to the standing records keeps the version where no record differs, and the reply that names each place citing a withdrawn record names no plan file and names a place a reification map's row finds by its file and lines: successors of UC-205, UI-104 and SG-39
 #+SOURCE_RECORD: ?uc-205
 
 * ?uc-205 Bring the reification up to the standing records
@@ -58,13 +58,14 @@ The reification does what the records standing at the version it is brought up t
 :PROPERTIES:
 :KIND: UI
 :SUPERSEDES: UI-104
-:CITES: SG-28; ?sg-39
-:USES: UL-15; UL-110; UL-129; UL-134; UL-141; UL-144
+:CITES: SG-28; ?sg-39; IO-170
+:USES: UL-15; UL-110; UL-129; UL-134; UL-141; UL-144; UL-113
 :END:
 The [[UL-110][agent's]] reply to the [[UL-144][record keeper]] when it names each place found that [[UL-129][cites]] a [[UL-134][withdrawn]] [[UL-141][record]] names each place by its path, one to a line, with the [[UL-129][citation]] of the withdrawn record as the place gives it. Say '`[path of the place]` cites [citation of the withdrawn record].'
 
 1. Where the place says a [[UL-15][term]] of a withdrawn record, say '`[path of the place]` says "[the word]", for [citation of the withdrawn record].'
 2. Where the agent found no place, say 'No place cites a withdrawn record.'
+3. Where the place is lines of a skill or AGENTS.md, which carry no citation, found only through a row of a [[UL-113][reification map]], say '`[file]` lines [first]–[last] cite [citation of the withdrawn record].', with the file, the lines, and the record and section the row gives, as [[IO-170]] gives the row.
 
 Each citation of a withdrawn record in it is written as [[?sg-39]] gives, and each citation as [[SG-28]] gives.
 
@@ -82,7 +83,12 @@ Example:
 
 Example, where the place says a term of a withdrawn record:
 
-    `skills/renew-a-loan/SKILL.md` says "loan", for `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending).
+    `AGENTS.md` says "loan", for `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending).
+
+Example, where the place is lines found only through a row of a reification map:
+
+    `skills/renew-a-loan/SKILL.md` lines 12–15 cite `EX-3 §4: Renew a loan`, which no longer stands: it was superseded by `EX-15: Renew a loan for a fixed period`, and no section of it carries what §4 carried.
+    - §4: the borrower renews a loan by telephone
 
 Example, where the agent found no place:
 

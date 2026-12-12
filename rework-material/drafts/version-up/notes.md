@@ -6,10 +6,13 @@ One proposal, `proposal.org`, source record `?uc-205`: successors of
 `SG-39: A withdrawn record's citation`, and 2 moved edges of 2 records.
 Nothing is new, nothing is retired, no term is new. Each successor's title is
 its record's; its edges are its record's as they stand, but UI-104's cites
-edge to SG-39, which goes to `?sg-39`.
+edge to SG-39, which goes to `?sg-39`, and ?ui-104's two new edges: cites
+`IO-170` and uses `UL-113` (Reification map), from its §3.
 
 The direction: rework.org, "On the recs-finding-the-change plan",
-2026-12-12, (2) and (3).
+2026-12-12, (2) and (3); "On the version-up draft", 2026-12-12, (1) and
+(2): 3b1 reads "continue at 6", and ?ui-104 names a place found only
+through a reification map's row by its file and lines.
 
 ## ?uc-205, the line changed
 
@@ -39,9 +42,26 @@ a skill. No plan file.
 ?ui-104:
 - `` `docs/plans/fines.md` cites `EX-36: Loan` ... `` → `` `src/fines.py` cites ... ``
 - `` `docs/plans/receipts.md` cites `EX-16: ...` `` → `` `tests/test_receipts.py` cites ... ``
-- `` `docs/plans/lending.md` says "loan" ... `` → `` `skills/renew-a-loan/SKILL.md` says "loan" ... ``
-  (the skill `IO-170`'s example row gives as reifying EX-36, Loan, on line 3)
+- `` `docs/plans/lending.md` says "loan" ... `` → `` `AGENTS.md` says "loan" ... ``
+  (not the renew-a-loan skill: `IO-170`'s example row finds its line 3 for
+  EX-36, which §3 would name by its lines)
 - `[[SG-39]]` → `[[?sg-39]]`
+- new §3, after §2 (§1 and §2 keep their keys): "3. Where the place is lines
+  of a skill or AGENTS.md, which carry no citation, found only through a row
+  of a [[UL-113][reification map]], say '`[file]` lines [first]–[last] cite
+  [citation of the withdrawn record].', with the file, the lines, and the
+  record and section the row gives, as [[IO-170]] gives the row."
+- new example, before the one where no place is found, from `IO-170`'s row
+  `EX-3,4,skills/renew-a-loan/SKILL.md,12,15`:
+  "Example, where the place is lines found only through a row of a
+  reification map:" then `` `skills/renew-a-loan/SKILL.md` lines 12–15 cite
+  `EX-3 §4: Renew a loan`, which no longer stands: it was superseded by
+  `EX-15: Renew a loan for a fixed period`, and no section of it carries what
+  §4 carried. `` and "- §4: the borrower renews a loan by telephone"
+
+`?sg-39` takes no line for a place found through a map's row: its examples
+show how a withdrawn record's citation is written, and §3's line writes it the
+same way; how the place is named is ?ui-104's.
 
 ?sg-39 (Recommended and Not recommended alike):
 - `` `docs/plans/lending.md` `` → `` `src/lending.py` `` (3 lines)
@@ -60,7 +80,8 @@ record names `docs/plans` (`recs-db search docs/plans`: SG-39, UI-104 only).
 ## Reached from a use case
 
 `?uc-205` is of level User goal and leads to itself; it calls `UC-207`, whose
-§2 cites `?ui-104`, which cites `?sg-39`; `SG-38` cites `?sg-39` too.
+§2 cites `?ui-104`, which cites `?sg-39` and `IO-170`; `SG-38` cites `?sg-39`
+too.
 
 ## The file
 
