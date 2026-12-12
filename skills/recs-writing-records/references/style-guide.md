@@ -21,7 +21,7 @@ Not recommended:
 
 Why each part is there:
 
-- The title names what the rule governs, a headword, not the rule.
+- The title names what the rule governs, not the rule.
 - The first sentence says where the rule applies and states the rule, in the imperative.
 - A rule that varies another style guide record, or is built from it, cites that record where it uses it.
 - The samples stand whole, as they would where the rule applies, indented four spaces; a sample of several lines has a blank line before and after it.

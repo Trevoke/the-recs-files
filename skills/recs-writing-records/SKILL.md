@@ -9,7 +9,7 @@ description: Use when the record keeper changes the standing records - a decisio
 
 The records change only through a proposal the record keeper agrees to. You draft the proposal and send it with recs-db; it stands only once the record keeper agrees and recs-db accepts it. Draft no record change the record keeper has not asked for.
 
-An accepted record is never edited. Every change to what it says, its title and a one-word fix included, is a successor that supersedes it.
+An accepted record is never edited. Every change to what it says, its title and a typo included, is a successor that supersedes it.
 
 **Announce at start:** "I'm using the recs-writing-records skill to change the records."
 
