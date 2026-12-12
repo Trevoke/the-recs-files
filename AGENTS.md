@@ -14,7 +14,7 @@ record keeper's direction, through `recs-writing-records`.
 
 ## The reification modality
 
-This project's reification modality is skill text: the `recs-*` skills under
+This project's reification modality is `skills`: the `recs-*` skills under
 `skills/`, checked by the evals under `evals/`.
 
 ## The records store (`recs-db`)
