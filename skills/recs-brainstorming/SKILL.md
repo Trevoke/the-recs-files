@@ -19,12 +19,6 @@ Settle the change with the record keeper until each decision it needs stands in 
 4. **Settle each decision the change needs.** Where one standing record decides it, or records put together settle it, say which. Only where neither does, ask the record keeper, framed as AGENTS.md says, and wait: act on nothing the question leaves to them before they answer.
 5. **The record keeper changes the standing records with each decision that belongs in a record.** Where an answer needs a record change, say so. Where every decision the change needs already stands, say so, and the work ends.
 
-## Speak using the ubiquitous language
+## Speak in the ubiquitous language
 
-A project that keeps a ubiquitous language owns its words (check AGENTS.md and the records).
-
-- One word per concept, and always the project's word. Never rotate synonyms for variety — if the project says "interlock," it is never "gate," "threshold," or "guard."
-- Never write a new term into any file — a record, a plan, a comment, code, a test name, a commit message — before the record keeper has agreed to that specific word. Propose candidates, wait, then sweep the agreed word everywhere in one pass.
-- Where a word seems missing, first combine terms the project already owns (an "order" that needs checking gets an "order validator," not a "checker") before proposing a new one.
-
-This holds during the dialogue too: candidate words are discussed freely in conversation, but none lands in any file until the record keeper has agreed to it.
+Speak in the system's terms, in what you say to the record keeper, in what you write into records, and in the names you give in the system: one concept, one term, never a synonym. Where the records have no word for something, or its word is spelled like another term of its bounded context, build candidate words from terms the ubiquitous language already defines, none spelled like a term of its bounded context, whatever its case; ask the record keeper which word names it, and wait. No candidate enters any file before they agree to it.
