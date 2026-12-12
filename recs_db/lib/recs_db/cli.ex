@@ -12,6 +12,8 @@ defmodule RecsDb.CLI do
     lineage ID
     projection KIND [--proposed] [--as-of STAMP]
     context USE-CASE [--as-of STAMP]
+    since VERSION [--as-of VERSION]
+                        each record standing at one version and not the other
     proposals           the open proposals
     proposal TRF-N      a proposal, its records and retirements by name
     proposal TRF-N --file PATH
