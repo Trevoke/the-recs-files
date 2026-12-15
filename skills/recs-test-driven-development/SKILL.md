@@ -30,3 +30,12 @@ Write a failing test of what the system shows only where a UI record gives what 
 ## Removing or loosening a test
 
 Remove a test, or change it to assert less, only where a record it cites was withdrawn. A test that fails after the task's change is neither removed nor made to assert less: its cause is found.
+
+## Why the order matters
+
+A test written after the code passes at once, and a test that passes at once proves nothing: it may test the wrong thing, or the code rather than the behaviour, and you never saw it catch a fault. A test written first says what the code should do; one written after says what it does.
+
+Each of these means: delete the code and start again from a failing test.
+- Code before its test, or a test added later.
+- A test that passed at once, or failed for a reason you cannot explain.
+- "Too simple to test", "I tested it by hand", "I'll keep it as reference", "deleting the hours is wasteful", "this case is different".
