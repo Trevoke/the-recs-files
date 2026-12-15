@@ -708,9 +708,8 @@ UL-133,,skills/recs-systematic-debugging/SKILL.md,24,24
 UL-141,,skills/recs-systematic-debugging/SKILL.md,24,24
 ADR-178,Consequences,skills/recs-systematic-debugging/SKILL.md,28,31
 ADR-178,Consequences,skills/recs-systematic-debugging/SKILL.md,33,33
-ADR-178,Consequences,skills/recs-systematic-debugging/root-cause-tracing.md,1,169
+ADR-178,Consequences,skills/recs-systematic-debugging/root-cause-tracing.md,1,158
 ADR-178,Consequences,skills/recs-systematic-debugging/find-polluter.sh,1,63
-ADR-178,Consequences,skills/recs-systematic-debugging/defense-in-depth.md,1,122
 ADR-178,Consequences,skills/recs-systematic-debugging/condition-based-waiting-example.ts,1,158
 ADR-178,Consequences,skills/recs-systematic-debugging/condition-based-waiting.md,1,114
 UC-213,8c1,skills/recs-systematic-debugging/condition-based-waiting.md,15,15
