@@ -36,7 +36,7 @@ digraph skill_flow {
       "recs-executing-plans" [step=3, kb=true, peripheries=2, label="recs-executing-plans\nUC-213 §8, §8a1, §8a1a1 (UC-151), §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1\nUC-189 §8, §9a1"];
     }
     "recs-test-driven-development" [step=3, label="recs-test-driven-development\nUC-213 §8 (BR-237, BR-238, BR-239)"];
-    "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-213 §8a1, §8a1a1 (UC-151)"];
+    "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-213 §8a1 (BR-238), §8a1a1 (UC-151)"];
     "recs-using-git-worktrees" [step=3, label="recs-using-git-worktrees\nADR-178"];
   }
 
