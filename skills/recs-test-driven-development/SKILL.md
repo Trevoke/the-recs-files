@@ -13,7 +13,7 @@ Write the test first, watch it fail, then write the least code that makes it pas
 
 ## The iron law
 
-No code without a failing test first. Code written before its test is deleted, not kept to adapt, and written again from the test.
+No code without a failing test first. Code a step writes before its test is deleted, not kept to adapt, and written again from the test.
 
 ## The cycle
 
