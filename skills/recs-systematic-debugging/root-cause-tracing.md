@@ -2,7 +2,7 @@
 
 ## Overview
 
-Bugs often manifest deep in the call stack (git init in wrong directory, file created in wrong location, database opened with wrong path). Your instinct is to fix where the error appears, but that's treating a symptom.
+Failures often manifest deep in the call stack (git init in wrong directory, file created in wrong location, database opened with wrong path). Your instinct is to fix where the error appears, but that's treating a symptom.
 
 **Core principle:** Trace backward through the call chain until you find the original trigger, then fix at the source.
 
@@ -10,12 +10,12 @@ Bugs often manifest deep in the call stack (git init in wrong directory, file cr
 
 ```dot
 digraph when_to_use {
-    "Bug appears deep in stack?" [shape=diamond];
+    "Failure appears deep in stack?" [shape=diamond];
     "Can trace backwards?" [shape=diamond];
     "Add stack traces" [shape=box];
     "Trace to original trigger" [shape=box];
 
-    "Bug appears deep in stack?" -> "Can trace backwards?" [label="yes"];
+    "Failure appears deep in stack?" -> "Can trace backwards?" [label="yes"];
     "Can trace backwards?" -> "Trace to original trigger" [label="yes"];
     "Can trace backwards?" -> "Add stack traces" [label="no - dead end"];
 }
