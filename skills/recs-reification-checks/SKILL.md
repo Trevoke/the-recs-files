@@ -7,15 +7,16 @@ description: Use when an epic's or a user story's reification checks are to be w
 
 ## Overview
 
-Write the reification checks of an epic or a user story from the records it reifies alone, or run a change's reification checks on its merged reification. Change nothing else: no plan, no record, nothing in the reification. The work ends once the checks file is written, or once what each check found is reported to the agent that asked.
+Write the reification checks of an epic or a user story from the records it reifies alone, or run a change's reification checks on its merged reification. Change nothing else: no plan, no record, nothing in the reification, nothing in version control. The work ends once the checks file is written and anything apart is reported, or once what each check found is reported to the agent that asked.
 
 **Announce at start:** "I'm using the recs-reification-checks skill to write or run the reification checks."
 
 ## Writing the checks
 
-1. **Read what you are given:** the records the epic or the user story reifies, by record name, and the path of its checks file under docs/trf/[version]/: epic-n-checks.md for the nth epic, epic-n-story-m-checks.md for its mth user story.
-2. **Open each record with `recs-db show ID`, and read nothing else:** none of the plans under docs/trf/, and not the reification. Only standing records count: a proposed record decides nothing.
+1. **Read what you are given:** the records each epic or user story reifies, by record name, and the path of each one's checks file under docs/trf/[version]/: epic-n-checks.md for the nth epic, epic-n-story-m-checks.md for its mth user story.
+2. **Open each record with `recs-db show ID`, and read nothing else but the system's AGENTS.md:** none of the plans under docs/trf/, and not the reification. Only standing records count: a proposed record decides nothing.
 3. **Write the steps gone through to make sure the epic's or the user story's reification works as its records say,** one numbered check to a line, each saying what to do and what the records say comes of it, each citation written as AGENTS.md says to cite a record. The file has no front matter. references/a-checks-file.md shows one.
+4. **Where the records do not settle what comes of a step, write no check of it;** report it apart, to the agent that asked, as a decision no record settles. You neither settle it nor ask.
 
 ## Running the checks
 
