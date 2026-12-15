@@ -13,12 +13,12 @@ Write the test first, watch it fail, then write the least code that makes it pas
 
 ## The iron law
 
-No code without a failing test first. Code a step writes before its test is deleted, not kept to adapt, and written again from the test.
+Code a step of the task's plan writes is written only after a failing test of it; code written before its test is deleted, not kept to adapt, and written again from the test.
 
 ## The cycle
 
 1. **Write one test,** of one behaviour, named for what the system does, on real code rather than mocks wherever it can be. Use the fixtures and setup the tests already have, extending them where they lack what the test needs, before adding any of its own. Its check message says what the check asserts, and the record the check rests on is cited on the line above it.
-2. **Watch it fail:** it fails rather than errors, with the message you expect, because the behaviour is missing. A test that passes tests what already exists: fix the test.
+2. **Watch it fail:** it fails rather than errors, with the message you expect, because the behaviour is missing. A test that passes at once is no failing test of the step's code: write no code on it until a test of that code fails.
 3. **Write the least code that passes it,** and nothing more.
 4. **Watch it pass,** with every other test, the output free of errors and warnings.
 5. **Refactor only once all the tests pass,** keeping them passing and adding no behaviour; then write the next test.
