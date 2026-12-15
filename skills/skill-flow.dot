@@ -52,7 +52,7 @@ digraph skill_flow {
     "recs-requesting-code-review" [step=4, label="recs-requesting-code-review\nUC-216 §8"];
     "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-216 §8 (BR-207, BR-241), §8b1, §8b1a1, §8b1a2"];
     "recs-verification-before-completion" [step=4, label="recs-verification-before-completion\nUC-216 §8, §10 (BR-241)"];
-    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-216 §9, §10 (UI-107)\nUC-214 §5a1, §6 (candidate)"];
+    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-216 §9, §10 (UI-107, BR-241, IO-174)\nUC-214 §3b1, §5a1, §6 (IO-171)"];
   }
 
   rk_204 -> "recs-brainstorming" [kind="hand off", style=bold, label="UC-204 §1, §1a1"];
@@ -60,7 +60,7 @@ digraph skill_flow {
 
   rk_210 -> "recs-finding-the-change" [kind="hand off", style=bold, label="UC-214 §1"];
   "recs-finding-the-change" -> plan_epics [kind="hand off", style=bold, label="UC-214 §5\nUC-216 §3"];
-  "recs-finding-the-change" -> "recs-finishing-a-development-branch" [kind="hand off", candidate=true, style="bold,dotted", constraint=false, label="UC-214 §3b1:\ncontinue at 6 (candidate)"];
+  "recs-finding-the-change" -> "recs-finishing-a-development-branch" [kind="hand off", style=bold, constraint=false, label="UC-214 §3b1:\ncontinue at 6"];
   plan_epics   -> plan_stories [kind="hand off", style=bold, label="UC-216 §5"];
   plan_stories -> plan_tasks   [kind="hand off", style=bold, label="UC-216 §6"];
   plan_tasks   -> plan_task    [kind="hand off", style=bold, label="UC-216 §7"];
@@ -85,6 +85,7 @@ digraph skill_flow {
 
   "recs-finishing-a-development-branch" -> "recs-verification-before-completion" [kind=load, label="UC-216 §10\n(BR-241)"];
   "recs-finishing-a-development-branch" -> rk_checks [kind="hand off", style=bold, label="UC-216 §10, §11"];
+  rk_checks -> "recs-finishing-a-development-branch" [kind="hand off", style=bold, constraint=false, label="UC-214 §6"];
 
   plan_epics -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_plans, constraint=false, label="UC-216 §3a1a2\n(§4a, §5a, §6a, §7a)"];
   "recs-subagent-driven-development" -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_carry, constraint=false, label="UC-216 §8b1a1, §8b1a2"];
