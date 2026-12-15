@@ -648,6 +648,7 @@ IO-174,,skills/recs-test-driven-development/SKILL.md,3,3
 UC-215,8,skills/recs-test-driven-development/SKILL.md,10,10
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,10,10
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,16,16
+BR-242,,skills/recs-test-driven-development/SKILL.md,16,16
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,20,20
 BR-239,,skills/recs-test-driven-development/SKILL.md,20,20
 ADR-182,Decision,skills/recs-test-driven-development/SKILL.md,20,20
@@ -655,6 +656,7 @@ UL-118,,skills/recs-test-driven-development/SKILL.md,20,20
 UL-129,,skills/recs-test-driven-development/SKILL.md,20,20
 UL-141,,skills/recs-test-driven-development/SKILL.md,20,20
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,21,21
+BR-242,,skills/recs-test-driven-development/SKILL.md,21,21
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,22,22
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,23,23
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,24,24
@@ -671,6 +673,7 @@ UL-141,,skills/recs-test-driven-development/SKILL.md,32,32
 UL-150,,skills/recs-test-driven-development/SKILL.md,32,32
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,36,36
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,38,41
+BR-242,,skills/recs-test-driven-development/SKILL.md,38,41
 ADR-178,Consequences,skills/recs-test-driven-development/SKILL.md,45,45
 ADR-178,Consequences,skills/recs-test-driven-development/testing-anti-patterns.md,1,253
 UL-144,,skills/recs-test-driven-development/testing-anti-patterns.md,33,33
