@@ -865,13 +865,13 @@ ADR-171,Consequences,skills/recs-reviewing-code/references/reporting-findings.md
 BR-237,,skills/recs-reviewing-code/references/reporting-findings.md,5,5
 SG-28,,skills/recs-reviewing-code/references/reporting-findings.md,5,5
 ADR-171,Consequences,skills/recs-reviewing-code/references/reporting-findings.md,5,5
-SG-28,,skills/recs-reviewing-code/references/reporting-findings.md,6,6
+ADR-171,Decision,skills/recs-reviewing-code/references/reporting-findings.md,6,6
 UC-216,8b1a,skills/recs-reviewing-code/references/reporting-findings.md,8,8
 UC-216,8b1a,skills/recs-reviewing-code/references/reporting-findings.md,10,10
 BR-237,,skills/recs-reviewing-code/references/reporting-findings.md,10,10
 SG-28,,skills/recs-reviewing-code/references/reporting-findings.md,10,10
 ADR-171,Consequences,skills/recs-reviewing-code/references/reporting-findings.md,10,10
-SG-28,,skills/recs-reviewing-code/references/reporting-findings.md,11,11
+ADR-171,Decision,skills/recs-reviewing-code/references/reporting-findings.md,11,11
 UC-216,8,skills/recs-receiving-code-review/SKILL.md,3,3
 BR-243,,skills/recs-receiving-code-review/SKILL.md,3,3
 ADR-202,Decision,skills/recs-receiving-code-review/SKILL.md,3,3
@@ -1025,3 +1025,8 @@ UI-107,,skills/recs-finishing-a-development-branch/references/the-report.md,3,16
 SG-28,,skills/recs-finishing-a-development-branch/references/the-report.md,3,16
 ADR-171,Consequences,skills/recs-finishing-a-development-branch/references/the-report.md,3,16
 UI-107,,skills/recs-finishing-a-development-branch/references/the-report.md,18,18
+UL-71,,skills/recs-reviewing-code/SKILL.md,16,16
+BR-237,,skills/recs-reviewing-code/SKILL.md,17,17
+UL-110,,skills/recs-reviewing-code/SKILL.md,23,23
+UC-216,8b1a,skills/recs-reviewing-code/SKILL.md,28,28
+IO-174,,skills/recs-reviewing-code/SKILL.md,28,28
