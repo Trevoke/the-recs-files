@@ -65,8 +65,7 @@ digraph skill_flow {
   plan_tasks   -> plan_task    [kind="hand off", style=bold, label="UC-213 §7"];
   plan_task -> "recs-subagent-driven-development" [kind="hand off", style=bold, lhead=cluster_carry, label="UC-213 §8"];
 
-  "recs-subagent-driven-development" -> "recs-using-git-worktrees" [kind=load, label="ADR-178"];
-  "recs-executing-plans" -> "recs-using-git-worktrees" [kind=load, label="ADR-178"];
+  "recs-executing-plans" -> "recs-using-git-worktrees" [kind=load, ltail=cluster_carry, label="ADR-178: before the first task of the change"];
   "recs-subagent-driven-development" -> "recs-executing-plans" [kind=delegate, style=dashed, label="UC-213 §8"];
   "recs-executing-plans" -> "recs-test-driven-development" [kind=load, label="UC-213 §8"];
   "recs-executing-plans" -> "recs-systematic-debugging" [kind=load, label="UC-213 §8a1"];
