@@ -12,11 +12,11 @@ Flaky tests often guess at timing with arbitrary delays. This creates race condi
 digraph when_to_use {
     "Test uses setTimeout/sleep?" [shape=diamond];
     "Testing timing behavior?" [shape=diamond];
-    "Document WHY timeout needed" [shape=box];
+    "Cite the knowledge base heading for the timing" [shape=box];
     "Use condition-based waiting" [shape=box];
 
     "Test uses setTimeout/sleep?" -> "Testing timing behavior?" [label="yes"];
-    "Testing timing behavior?" -> "Document WHY timeout needed" [label="yes"];
+    "Testing timing behavior?" -> "Cite the knowledge base heading for the timing" [label="yes"];
     "Testing timing behavior?" -> "Use condition-based waiting" [label="no"];
 }
 ```
@@ -29,7 +29,7 @@ digraph when_to_use {
 
 **Don't use when:**
 - Testing actual timing behavior (debounce, throttle intervals)
-- Always document WHY if using arbitrary timeout
+- Where an arbitrary timeout is used, cite the knowledge base heading that establishes its timing
 
 ## Core Pattern
 
@@ -95,16 +95,15 @@ See `condition-based-waiting-example.ts` in this directory for complete implemen
 ## When Arbitrary Timeout IS Correct
 
 ```typescript
-// Tool ticks every 100ms - need 2 ticks to verify partial output
-await waitForEvent(manager, 'TOOL_STARTED'); // First: wait for condition
-await new Promise(r => setTimeout(r, 200));   // Then: wait for timed behavior
-// 200ms = 2 ticks at 100ms intervals - documented and justified
+await waitForEvent(manager, 'TOOL_STARTED');
+// A tool shows its partial output after two of its 100ms ticks
+await new Promise(r => setTimeout(r, 200));
 ```
 
 **Requirements:**
 1. First wait for triggering condition
 2. Based on known timing (not guessing)
-3. Comment explaining WHY
+3. A comment on the line above, citing the knowledge base heading that establishes the timing, and nothing else
 
 ## Real-World Impact
 
