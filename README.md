@@ -105,9 +105,9 @@ The records that govern this are the use cases, starting from
   sweeps an agreed term across the codebase.
 - `recs-brainstorming`, `recs-writing-plans`, `recs-executing-plans`,
   `recs-subagent-driven-development`, `recs-test-driven-development`,
-  `recs-systematic-debugging`, `recs-requesting-code-review`,
-  `recs-receiving-code-review`, `recs-verification-before-completion`,
-  `recs-using-git-worktrees`, `recs-finishing-a-development-branch`: the
+  `recs-systematic-debugging`, `recs-reviewing-code`,
+  `recs-receiving-code-review`, `recs-using-git-worktrees`,
+  `recs-finishing-a-development-branch`: the
   development flow, from brainstorming to a realization of the records.
 
 The skills are generic: a project's own facts live in its AGENTS.md.
