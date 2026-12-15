@@ -47,7 +47,6 @@ digraph skill_flow {
       "recs-reviewing-code" [step=4, label="recs-reviewing-code\nUC-216 §8 (IO-174, BR-207, BR-237, BR-238, BR-239, BR-240, BR-242, BR-243), §8b1, §8c1, §8d1 (IO-170)"];
     }
     "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-216 §1, §8 (BR-207, BR-241), §8b1, §8b1a1 (BR-219), §8b1a2"];
-    "recs-verification-before-completion" [step=4, label="recs-verification-before-completion\nUC-216 §8, §10 (BR-241)"];
     "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-216 §9, §10 (UI-107, BR-241, IO-174)\nUC-214 §3b1, §5a1, §6 (IO-171)"];
   }
 
@@ -77,7 +76,6 @@ digraph skill_flow {
   "recs-subagent-driven-development" -> plan_stories [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-216 §8: next epic,\nback to 5"];
   "recs-subagent-driven-development" -> "recs-finishing-a-development-branch" [kind="hand off", style=bold, ltail=cluster_carry, label="UC-216 §9:\nno epic left"];
 
-  "recs-finishing-a-development-branch" -> "recs-verification-before-completion" [kind=load, label="UC-216 §10\n(BR-241)"];
   "recs-finishing-a-development-branch" -> rk_checks [kind="hand off", style=bold, label="UC-216 §10, §11"];
   rk_checks -> "recs-finishing-a-development-branch" [kind="hand off", style=bold, constraint=false, label="UC-214 §6"];
 
