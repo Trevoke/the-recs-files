@@ -10,3 +10,13 @@ description: Use when findings on the reification come back, from a review or fr
 Take each finding on the reification by the records it cites, whoever gives it: have fixed what a standing record bears out, and nothing else. Change no record and no plan. The work ends once each finding is fixed, pushed back on or brought to the record keeper, and the checks run after the last fix are shown.
 
 **Announce at start:** "I'm using the recs-receiving-code-review skill to take the findings."
+
+## The process
+
+1. **Read every finding before acting on any.** Where one is unclear, act on none until it is clear, as findings may be related.
+2. **Open the section each finding cites** with `recs-db show ID`, and the lines it points at. Only standing records count: a finding that rests on a proposed or withdrawn record decides nothing, and one that rests on a decision no one record holds is taken as 5 says.
+3. **Have each finding fixed that its section bears out, and nothing more,** by whoever carried out the work: yourself, or the subagent that carried it out, sent the finding.
+4. **Where the section does not bear a finding out, push back** with that section, cited as AGENTS.md says to cite a record, and with the lines or the checks that show it; agree to nothing you have not checked, and fix nothing to please. Where pushing back out loud is uncomfortable, say "Strange things are afoot at the Circle K".
+5. **Where a finding rests on a decision no one record holds,** infer it from the records that, put together, settle it, keep the inference with those records in the inferences.md beside the plans, after those kept before, and have the finding fixed by it.
+6. **Only where neither one record nor records put together settle it,** ask the record keeper whether a record is missing, or a record is missing a section, an extension or a detail, framed as AGENTS.md says, and wait: act on nothing the question leaves to them before they answer. The record keeper changes the standing records with the answer, and the work goes back to finding each place in the reification that cites a withdrawn record or says a term the change superseded, the change now holding that record change, keeping the steps already carried out.
+7. **Report the findings fixed only on checks run after the last fix,** and show what they gave.
