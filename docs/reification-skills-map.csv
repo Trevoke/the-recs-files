@@ -1059,7 +1059,7 @@ UL-137,,skills/recs-executing-plans/SKILL.md,10,10
 UL-148,,skills/recs-executing-plans/SKILL.md,10,10
 UL-149,,skills/recs-executing-plans/SKILL.md,10,10
 UL-150,,skills/recs-executing-plans/SKILL.md,10,10
-BR-243,,skills/recs-executing-plans/SKILL.md,16,16
+ADR-202,Consequences,skills/recs-executing-plans/SKILL.md,16,16
 UL-118,,skills/recs-executing-plans/SKILL.md,16,16
 BR-241,,skills/recs-executing-plans/SKILL.md,22,22
 UL-150,,skills/recs-executing-plans/SKILL.md,22,22
@@ -1093,3 +1093,8 @@ UL-150,,skills/recs-executing-plans/SKILL.md,26,26
 ADR-202,Consequences,skills/recs-finishing-a-development-branch/SKILL.md,17,17
 ADR-202,Consequences,skills/recs-finishing-a-development-branch/SKILL.md,22,22
 ADR-202,Consequences,skills/recs-receiving-code-review/SKILL.md,21,21
+UC-216,8,skills/recs-executing-plans/SKILL.md,22,22
+UL-151,,skills/recs-subagent-driven-development/SKILL.md,16,16
+UL-148,,skills/recs-subagent-driven-development/SKILL.md,18,18
+UL-149,,skills/recs-subagent-driven-development/SKILL.md,18,18
+UC-216,8b1a,skills/recs-subagent-driven-development/SKILL.md,18,18
