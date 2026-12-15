@@ -13,19 +13,19 @@ Write the test first, watch it fail, then write the least code that makes it pas
 
 ## The iron law
 
-No code without a failing test first. Code written before its test is deleted, not kept to adapt, and written again from the test.
+No code without a failing test first. Code a step writes before its test is deleted, not kept to adapt, and written again from the test.
 
 ## The cycle
 
 1. **Write one test,** of one behaviour, named for what the system does, on real code rather than mocks wherever it can be. Use the fixtures and setup the tests already have, extending them where they lack what the test needs, before adding any of its own. Its check message says what the check asserts, and the record the check rests on is cited on the line above it.
 2. **Watch it fail:** it fails rather than errors, with the message you expect, because the behaviour is missing. A test that passes tests what already exists: fix the test.
 3. **Write the least code that passes it,** and nothing more.
-4. **Watch it pass,** with every other test, the output free of errors and warnings. Where a test fails now, fix the code, not the test.
+4. **Watch it pass,** with every other test, the output free of errors and warnings.
 5. **Refactor only once all the tests pass,** keeping them passing and adding no behaviour; then write the next test.
 
 ## What the system shows
 
-Write a failing test of what the system shows only where a UI record gives what it shows, and assert what that record gives: the test that the renewal screen shows a renewed loan's due date asserts the due date as the screen's UI record gives it, and fails before the code shows it. Where no UI record gives what the system shows, as when a renewal is refused and no UI record gives what the system shows then, write no test of it: it is a decision no one record holds.
+Write a failing test of what the system shows only where a UI record gives what it shows, and assert what that record gives: the test that the renewal screen shows a renewed loan's due date asserts the due date as the screen's UI record gives it, and fails before the code shows it. Where no UI record gives what the system shows, as when a renewal is refused and no UI record gives what the system shows then, write no test of it: it is a decision neither one record nor records put together settle.
 
 ## Removing or loosening a test
 
@@ -37,8 +37,8 @@ A test written after the code passes at once, and a test that passes at once pro
 
 Each of these means: delete the code and start again from a failing test.
 - Code before its test, or a test added later.
-- A test that passed at once, or failed for a reason you cannot explain.
-- "Too simple to test", "I tested it by hand", "I'll keep it as reference", "deleting the hours is wasteful", "this case is different".
+- A test you did not watch fail.
+- "Too simple to test", "I tested it by hand", "I'll keep it as reference", "deleting hours of work is wasteful", "this case is different".
 
 ## Mocks and test utilities
 
