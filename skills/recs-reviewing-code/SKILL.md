@@ -26,3 +26,7 @@ Make the reification review of a task's, a user story's or an epic's work: read 
 ## Reporting the findings
 
 Give each finding with the file and its lines, what departs, and the record and section it departs from, cited as AGENTS.md says to cite a record. A departure no record section bears is no finding: report it apart, with the decisions no record settles. Where nothing departs, say "No finding." Give no severity and no verdict on merging: each finding the records bear out is fixed and the work reviewed again, until the review finds nothing. references/reporting-findings.md shows one report.
+
+## Speak in the ubiquitous language
+
+Speak in the system's terms, in what you report: one concept, one term, never a synonym. Where the records have no word for something, or its word is spelled like another term of its bounded context, build candidate words from terms the ubiquitous language already defines, none spelled like a term of its bounded context, whatever its case, and report them apart, for the record keeper to choose from; no candidate enters any file before they agree to it.
