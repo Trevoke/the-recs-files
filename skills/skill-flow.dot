@@ -9,8 +9,6 @@ digraph skill_flow {
   rk_204    [shape=plaintext, label="record keeper:\nwhat the system should do"];
   rk_210    [shape=plaintext, label="record keeper:\nbring the reification up\nto the standing records"];
   rk_checks [shape=plaintext, label="record keeper runs\na reification check\n(UC-218 §11a, §11b; UC-219 §6a)"];
-  ag_write  [shape=plaintext, label="another agent writes\nthe reification checks\n(UC-218 §4, §5)"];
-  ag_run    [shape=plaintext, label="another agent runs\nthe reification checks\n(UC-218 §10)"];
 
   subgraph cluster_step1 {
     label="(1) records congruent and complete enough"; style=filled; color="#eef3fb";
@@ -49,6 +47,7 @@ digraph skill_flow {
       "recs-reviewing-code" [step=4, label="recs-reviewing-code\nUC-218 §8 (IO-176, BR-207, BR-237, BR-238, BR-239, BR-240, BR-242, BR-243), §8b1, §8c1, §8d1 (IO-170)"];
     }
     "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-218 §1, §8 (BR-207, BR-241), §8b1, §8b1a1 (BR-219), §8b1a2"];
+    "recs-reification-checks" [step=4, label="recs-reification-checks\nUC-218 §4, §5, §10 (IO-176)"];
     "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-218 §9, §9a, §10, §10a, §10b, §11, §11b (UI-111, BR-241, IO-176)\nUC-219 §3b1, §5a1, §6 (IO-171), §6a1"];
   }
 
@@ -78,9 +77,9 @@ digraph skill_flow {
   "recs-subagent-driven-development" -> plan_stories [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-218 §8: next epic,\nback to 5"];
   "recs-subagent-driven-development" -> "recs-finishing-a-development-branch" [kind="hand off", style=bold, ltail=cluster_carry, label="UC-218 §9:\nno epic left"];
 
-  plan_epics   -> ag_write [kind=delegate, style=dashed, label="UC-218 §4"];
-  plan_stories -> ag_write [kind=delegate, style=dashed, label="UC-218 §5"];
-  "recs-finishing-a-development-branch" -> ag_run [kind=delegate, style=dashed, label="UC-218 §10"];
+  plan_epics   -> "recs-reification-checks" [kind=delegate, style=dashed, constraint=false, label="UC-218 §4"];
+  plan_stories -> "recs-reification-checks" [kind=delegate, style=dashed, constraint=false, label="UC-218 §5"];
+  "recs-finishing-a-development-branch" -> "recs-reification-checks" [kind=delegate, style=dashed, label="UC-218 §10"];
   "recs-finishing-a-development-branch" -> "recs-systematic-debugging" [kind=load, color="#5a7a4a", constraint=false, label="UC-218 §9a1; §10a: continue at 9a1\n§10b: continue at 3a1"];
   "recs-finishing-a-development-branch" -> rk_checks [kind="hand off", style=bold, label="UC-218 §11, §11a"];
 
