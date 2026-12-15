@@ -198,8 +198,8 @@ establish.
 This project's development flow lives in the `recs-*` skills. Where a `recs-*`
 skill and a `superpowers:*` skill share a purpose — brainstorming, writing
 plans, executing plans, subagent-driven development, TDD, systematic debugging,
-requesting and receiving code review, verification before completion, finishing
-a development branch, git worktrees — use the `recs-*` one.
+reviewing code and receiving code review, finishing a development branch, git
+worktrees — use the `recs-*` one.
 `superpowers:dispatching-parallel-agents` and `superpowers:writing-skills` have
 no `recs-*` counterpart and are used as-is. A new record, a successor, a
 retirement and a rename go through `recs-writing-records`.
