@@ -29,7 +29,6 @@ digraph when_to_use {
 
 **Don't use when:**
 - Testing actual timing behavior (debounce, throttle intervals)
-- Where an arbitrary timeout is used, cite the knowledge base heading that establishes its timing
 
 ## Core Pattern
 
@@ -74,12 +73,10 @@ async function waitFor<T>(
       throw new Error(`Timeout waiting for ${description} after ${timeoutMs}ms`);
     }
 
-    await new Promise(r => setTimeout(r, 10)); // Poll every 10ms
+    await new Promise(r => setTimeout(r, 10));
   }
 }
 ```
-
-See `condition-based-waiting-example.ts` in this directory for complete implementation with domain-specific helpers (`waitForEvent`, `waitForEventCount`, `waitForEventMatch`) from actual debugging session.
 
 ## Common Mistakes
 
@@ -96,7 +93,7 @@ See `condition-based-waiting-example.ts` in this directory for complete implemen
 
 ```typescript
 await waitForEvent(manager, 'TOOL_STARTED');
-// A tool shows its partial output after two of its 100ms ticks
+// docs/knowledge-base/<entry>.org: A tool shows its partial output after two of its 100ms ticks
 await new Promise(r => setTimeout(r, 200));
 ```
 
@@ -104,11 +101,3 @@ await new Promise(r => setTimeout(r, 200));
 1. First wait for triggering condition
 2. Based on known timing (not guessing)
 3. A comment on the line above, citing the knowledge base heading that establishes the timing, and nothing else
-
-## Real-World Impact
-
-From debugging session (2025-10-03):
-- Fixed 15 flaky tests across 3 files
-- Pass rate: 60% → 100%
-- Execution time: 40% faster
-- No more race conditions

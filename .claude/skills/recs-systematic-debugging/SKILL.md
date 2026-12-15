@@ -13,15 +13,15 @@ Find the cause of the failing check before changing the reification: a fix made 
 
 ## The iron law
 
-No fix before the cause is found. A failing test is neither removed nor made to assert less while its cause is found.
+No fix before the cause is found. A failing test is neither removed nor made to assert less: only a withdrawn record it cites allows that.
 
 ## The four phases
 
-1. **Find the cause.** Read the failure whole: its messages, warnings and traces. Make it fail again, the same way each time; where it does not, gather more evidence rather than guess. Look at what changed in the system's version control since the check last passed. Read the records the step cites: where the code does not do what a standing record says, the code is brought to the record. Where the system has several components, see what enters and leaves each before deciding where it breaks. Where the failure lies deep in a call stack, trace the bad value back to where it starts, as root-cause-tracing.md shows, and fix it there.
+1. **Find the cause.** Read the failure whole: its messages, warnings and traces. Make it fail again, the same way each time; where it does not, gather more evidence rather than guess. Look at what changed in the system's version control since the check last passed. Read the records the step cites: where the code does not do what a standing record says, the code is brought to the record. Where the system has several components, see what enters and leaves each before deciding where it breaks. Where the failure lies deep in a call stack, trace the bad value back to where it starts, as root-cause-tracing.md shows.
    Where finding the cause takes a run to establish a fact about the system's subject or its tools, add the fact to the knowledge base under a heading that says what it establishes, with where it came from and, where it can be run, the code that shows it and its output; then go on finding the cause.
 2. **Find the pattern.** Find code like it that works, read whole what it follows, and list each difference between them, however small.
-3. **Test one hypothesis.** Say what you take the cause to be and why, and make the smallest change that tests it, one at a time; where it proves wrong, form a new one rather than add a fix on top. Where you do not understand something, say so.
-4. **Fix the cause:** first a failing test that reproduces the failure, then one change, and nothing else; then run the checks again. Where three fixes have failed, each showing a new problem somewhere else, stop fixing and question the design: where a standing record decides it, follow the record; where none does, it is a decision no one record holds.
+3. **Test one hypothesis.** Say what you take the cause to be and why, and make the smallest change that tests it, one at a time; where it proves wrong, form a new one rather than add a fix on top. Where you do not understand something, say so in what you report.
+4. **Fix the cause:** one change, at the cause, and nothing else; then run the checks again, the failing one first. Where three fixes have failed, each showing a new problem somewhere else, question the design: where a standing record decides it, follow the record; where none does, stop fixing: it is a decision no one record holds, and is taken up as one.
 
 ## Red flags
 
