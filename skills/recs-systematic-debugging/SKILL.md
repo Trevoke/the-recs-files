@@ -21,7 +21,7 @@ No fix before the cause is found. A failing test is neither removed nor made to 
    Where finding the cause takes a run to establish a fact about the system's subject or its tools, add the fact to the knowledge base under a heading that says what it establishes, with where it came from and, where it can be run, the code that shows it and its output; then go on finding the cause.
 2. **Find the pattern.** Find code like it that works, read whole what it follows, and list each difference between them, however small.
 3. **Test one hypothesis.** Say what you take the cause to be and why, and make the smallest change that tests it, one at a time; where it proves wrong, form a new one rather than add a fix on top. Where you do not understand something, say so.
-4. **Fix the cause:** first a failing test that reproduces the failure, then one change, and nothing else; then run the checks again. Where three fixes have failed, each showing a new problem somewhere else, stop fixing and question the design: where a standing record decides it, follow the record; where none does, it is a decision no one record holds.
+4. **Fix the cause:** one change, at the cause, and nothing else; then run the checks again, the failing one first. Where three fixes have failed, each showing a new problem somewhere else, stop fixing and question the design: where a standing record decides it, follow the record; where none does, it is a decision no one record holds.
 
 ## Red flags
 
