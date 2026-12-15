@@ -13,8 +13,8 @@ Take each finding on the reification by the records it cites, whoever gives it: 
 
 ## The process
 
-1. **Read every finding before acting on any.** Where one is unclear, act on none until it is clear, as findings may be related.
-2. **Open the section each finding cites** with `recs-db show ID`, and the lines it points at. Only standing records count: a finding that rests on a proposed or withdrawn record decides nothing, and one that rests on a decision no one record holds is taken as 5 says.
+1. **Read every finding, and each item reported apart, before acting on any.** Where one is unclear, ask whoever gave it what it means: the record keeper, or the agent that made the reification review; where that agent can no longer be asked, have the review made again with the question. Act on none until it is clear, as findings may be related.
+2. **Open the section each finding cites** with `recs-db show ID`, and the lines it points at. Only standing records count: a proposed record decides nothing; a withdrawn one is followed with `recs-db lineage ID` to the record standing in its place; and a finding that rests on a decision no one record holds is taken as 5 says.
 3. **Have each finding fixed that its section bears out, and nothing more,** by whoever carried out the work: yourself, or the subagent that carried it out, sent the finding.
 4. **Where the section does not bear a finding out, push back** with that section, cited as AGENTS.md says to cite a record, and with the lines or the checks that show it; agree to nothing you have not checked, and fix nothing to please. Where pushing back out loud is uncomfortable, say "Strange things are afoot at the Circle K".
 5. **Where a finding rests on a decision no one record holds,** infer it from the records that, put together, settle it, keep the inference with those records in the inferences.md beside the plans, after those kept before, and have the finding fixed by it.
