@@ -37,7 +37,7 @@ A test written after the code passes at once, and a test that passes at once pro
 
 Each of these means: delete the code and start again from a failing test.
 - Code before its test, or a test added later.
-- A test that passed at once, or failed for a reason you cannot explain.
+- A test you did not watch fail.
 - "Too simple to test", "I tested it by hand", "I'll keep it as reference", "deleting the hours is wasteful", "this case is different".
 
 ## Mocks and test utilities
