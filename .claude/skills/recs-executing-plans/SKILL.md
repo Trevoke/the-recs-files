@@ -1,112 +1,35 @@
 ---
 name: recs-executing-plans
-description: Use when you have a written implementation plan to execute in a separate session with review checkpoints — for projects that keep records as their source of truth.
+description: Use when the next task's plan is written and is to be carried out — for systems that keep records as their source of truth.
 ---
 
 # Executing Plans
 
-## Temporary: where the records are (rework, 2026-11-28)
-
-The records are in the records database, read through `recs-db` against the records service. `docs/` is a stale snapshot: do not read records from it. Wherever this skill says to open a record's file or read it from disk, run `recs-db show <ID>` instead (IDs are full, e.g. `UL-20261128-x9mt`).
-
-- Run `recs-db` from inside `recs_db/` (`cd recs_db && ./recs-db ...`); elsewhere it fails with "corrupt atom table".
-- Start the service if `curl -s 127.0.0.1:4790/projections/ADR` shows nothing: from `service/`, `RECS_RELATE_BIN=$PWD/../.relate/bin/relate nohup mix run --no-halt </dev/null >"${TMPDIR:-/tmp}/recs-service.log" 2>&1 &`, note the pid, wait about 20 seconds. Stop it by that pid when done, and leave no shell waiting on stdin.
-- `show ID` reads a record. `search WORDS...` finds records by words. `projection KIND` lists the standing records of a kind (`--proposed` for proposals).
-- `cites ID`, `cited-by ID`, `uses ID` give a record's outgoing and incoming citations and uses. `lineage ID` gives what it supersedes. `context UW-ID` gives a user workflow with its neighbourhood. `check citations` lists standing records citing one no longer standing.
-- Drafts of record changes in progress are under `rework-material/drafts/`; the record keeper's working decisions are in `rework.org`.
-- Never run `propose`, `supersede`, `revise`, `accept`, `abandon` or `retire`, and never write to the records database. A record change is made only at the record keeper's direction, by the foreman.
-
 ## Overview
 
-Load plan, review critically, execute tasks in batches, report for review between batches.
+Carry out the task's plan in the system's reification modalities, step by step, checking each step against the records it cites. Change no record, and no word of the plan but its front matter. The work ends once the task is carried out, and goes on to planning the next task, user story or epic, or, where no epic is left, to merging the reification of the change.
 
-**Core principle:** Batch execution with checkpoints for architect review.
+**Announce at start:** "I'm using the recs-executing-plans skill to carry out the task's plan."
 
-**Announce at start:** "I'm using the recs-executing-plans skill to implement this plan."
+## The process
 
-## The Process
+1. **Read the task's plan,** the epic-n-story-m-task-k.md under docs/trf/[version]/ whose front matter says `carried-out: false`. Open each record its steps cite with `recs-db show ID`. Only standing records count: a proposed record decides nothing.
+2. **Carry out each step in order, as it is written,** in the reification modality it changes, and check it against the records it cites with the checks the system's AGENTS.md gives for that modality, skipping none; record the work in the system's version control as its AGENTS.md says. Work on one task at a time: take up nothing of the next task before this one is carried out.
+3. **Where a step changes code or a test,** write each comment as a citation and nothing else, one to a line: of a record, by its record name and the section carrying the claim, citing the business rule where the claim rests on one; or of the heading of the knowledge base that establishes the reason, where the code performs a technical operation whose reason neither the code nor any record shows. No comment restates what it cites; a comment in a step of the plan is held to the same rule, not copied as written.
+   Where no heading of the knowledge base establishes the reason, establish it, by a run or from a source, and add it to the knowledge base under a heading that says what it establishes, with where it came from and, where it can be run, the code that shows it and its output; then cite that heading.
+4. **Where a check fails,** find the cause before changing the reification, then go on with the step.
+   Where finding the cause takes a run to establish a fact about the system's subject or its tools, add the fact to the knowledge base as in step 3, then go on finding the cause.
+5. **Where a step changes a skill or the system's AGENTS.md,** keep the citations of what the changed lines reify in the reification map of the reification modality they are in, docs/reification-[modality]-map.csv, and not in the lines: under the header `record,section,file,first,last`, one row for each record section and the lines of one file that reify it, the section left empty where the lines reify the record as a whole, the file's path from the repository's root, first and last counted from 1, last no less than first, each line ending in LF. Change or remove each row whose lines the change moves, changes or removes.
+6. **Report the task done only on checks run after its last change,** and show what they gave. Then replace false in its plan's front matter with the revision of the system's version control it was carried out at, leaving the rest of the plan as written. The work then goes back to planning: the user story's next task, the epic's next user story, or the next epic; where no epic is left, it goes on to merging the reification of the change in the system's version control.
 
-### Step 1: Load and Review Plan
-1. Read plan file
-2. Review critically - identify any questions or concerns about the plan
-3. Check the plan against the records it cites - user workflows, architectural decisions, features, message catalog entries, whatever the project keeps (see the project's AGENTS.md and its records). Where the plan and a record disagree, the record wins - stop and raise the disagreement with your human partner rather than executing either version
-4. If concerns: Raise them with your human partner before starting
-5. If no concerns: Create TodoWrite and proceed
+## A decision no one record holds
 
-### Step 2: Execute Batch
-**Default: First 3 tasks**
+Where carrying out the plan turns up a decision no one record holds:
 
-For each task:
-1. Mark as in_progress
-2. Follow each step exactly (plan has bite-sized steps)
-3. Run verifications as specified
-4. Mark as completed
+1. **Infer it from the records that, put together, settle it,** keep the inference with those records for the report that tells the record keeper the change is reified, adding it to inferences.md after those kept before, and go on with the step.
+2. **Only where neither one record nor records put together settle it,** ask the record keeper whether a record is missing, or a record is missing a section, an extension or a detail, framed as AGENTS.md says, and wait: act on nothing the question leaves to them before they answer. Where the answer needs a record change, say so.
+3. **The record keeper changes the standing records with the answer.** The work then goes back to finding each place in the reification that cites a withdrawn record or says a term the change superseded, the change now holding that record change, keeping the steps already carried out.
 
-### Step 3: Report
-When batch complete:
-- Show what was implemented
-- Show verification output
-- Say: "Ready for feedback."
+## Speak in the ubiquitous language
 
-### Step 4: Continue
-Based on feedback:
-- Apply changes if needed
-- Execute next batch
-- Repeat until complete
-
-### Step 5: Complete Development
-
-After all tasks complete and verified:
-- Announce: "I'm using the recs-finishing-a-development-branch skill to complete this work."
-- **REQUIRED SUB-SKILL:** Use recs-finishing-a-development-branch
-- Follow that skill to verify tests, present options, execute choice
-
-## Records Are Not Tasks
-
-**Standing rule, in force for every batch:** never modify the project's record files - the user workflows, architectural decisions, features, ubiquitous language, message catalog, or whatever this project keeps (see its AGENTS.md). Records change only at the record keeper's direction.
-
-Work that seems to require a record change is a blocker to raise, not a task to absorb. Stop, refer to the record by its record name, say what the plan needs from it, and wait.
-
-## When to Stop and Ask for Help
-
-**STOP executing immediately when:**
-- Hit a blocker mid-batch (missing dependency, test fails, instruction unclear)
-- Plan has critical gaps preventing starting
-- You don't understand an instruction
-- Verification fails repeatedly
-- A task cannot be completed without changing a record
-
-**Ask for clarification rather than guessing.**
-
-## Speak using the ubiquitous language
-
-A project that keeps a ubiquitous language owns its words (check AGENTS.md and the records).
-
-- One word per concept, and always the project's word. Never rotate synonyms for variety — if the project says "interlock," it is never "gate," "threshold," or "guard."
-- Never write a new term into any file — a record, a plan, a comment, code, a test name, a commit message — before the record keeper has agreed to that specific word. Propose candidates, wait, then sweep the agreed word everywhere in one pass.
-- Where a word seems missing, first combine terms the project already owns (an "order" that needs checking gets an "order validator," not a "checker") before proposing a new one.
-
-A plan's code snippets are code to write, not text to transcribe. A comment in
-one is the plan's reasoning about code that did not exist yet; every comment the
-files end up carrying is yours to write, under the project's comment rule, and
-yours to answer for. A comment says what is true now: what will be true later
-belongs in the plan, and what used to be true belongs in the commit that
-changed it.
-
-## When to Revisit Earlier Steps
-
-**Return to Review (Step 1) when:**
-- Partner updates the plan based on your feedback
-- Fundamental approach needs rethinking
-
-**Don't force through blockers** - stop and ask.
-
-## Remember
-- Review plan critically first
-- Check the plan against the records it cites - where they disagree, the record wins, and you stop
-- Follow plan steps exactly
-- Don't skip verifications
-- Reference skills when plan says to
-- Between batches: just report and wait
-- Stop when blocked, don't guess
-- Records are never yours to edit
+Speak in the system's terms, in what you say to the record keeper and in the names you give in the system: one concept, one term, never a synonym. Where the records have no word for something, or its word is spelled like another term of its bounded context, build candidate words from terms the ubiquitous language already defines, none spelled like a term of its bounded context, whatever its case; ask the record keeper which word names it, and wait. No candidate enters any file before they agree to it.
