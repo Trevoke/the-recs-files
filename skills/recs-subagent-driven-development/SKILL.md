@@ -7,7 +7,7 @@ description: Use when the next task's plan is written and a subagent can be disp
 
 ## Overview
 
-Have one subagent carry out the task's plan, have the reification reviews made of its work, then write the revision into the plan's front matter. Change no record, and no word of the plan but its front matter. The work ends once the task is carried out and reviewed, with the user story or the epic it ends, and goes on to planning the next task, user story or epic, or, where no epic is left, to merging the reification of the change.
+Have one subagent carry out the task's plan, have the reification reviews made of its work, then write the revision into the front matter of the task's plan, and of the user story's or the epic's file once its review finds nothing. Change no record, and no word of the plan but its front matter. The work ends once the task is carried out and reviewed, with the user story or the epic it ends, and goes on to planning the next task, user story or epic, or, where no epic is left, to merging the reification of the change.
 
 **Announce at start:** "I'm using the recs-subagent-driven-development skill to carry out the task's plan."
 
@@ -20,7 +20,8 @@ Have one subagent carry out the task's plan, have the reification reviews made o
 5. **Once the task's review finds nothing,** and the last report shows the checks run after the last change, replace false in the plan's front matter with the revision the last report gives, the one the task was carried out at, leaving the rest of the plan as written, and record that change in the system's version control on its own.
 6. **Where the task was its user story's last,** the last task of epic-n-story-m.md, have the user story's review made, of epic-n.md, epic-n-story-m.md and each of its tasks' plans, from the revision noted before the user story's first task to the latest.
 7. **Where the user story was its epic's last,** the last user story of epic-n.md, once the user story's review finds nothing, have the epic's review made, of epics.md, epic-n.md, each of its user stories' files and their tasks' plans, from the revision noted before the epic's first task to the latest. The revision noted before a user story's or an epic's first task is the one noted at that task's dispatch, or, where the work is picked up again, the revision before the one that first records epic-n-story-m.md, for a user story, or epic-n.md, for an epic.
-8. **The work then goes back to planning:** the user story's next task after the task's review, the epic's next user story after the user story's review, and the next epic after the epic's review; where no epic is left, it goes on to merging the reification of the change in the system's version control.
+8. **Once a user story's or an epic's review finds nothing,** replace false in its file's front matter, epic-n-story-m.md's for a user story or epic-n.md's for an epic, with the revision the review found nothing at, leaving the rest of the file as written, and record that change in the system's version control on its own. Where the work is picked up again, a user story or an epic whose last task is carried out and whose file still says `reviewed: false` is owed its review: have it made, as steps 6 and 7 say, before the work goes on.
+9. **The work then goes back to planning:** the user story's next task after the task's review, the epic's next user story after the user story's review, and the next epic after the epic's review; where no epic is left, it goes on to merging the reification of the change in the system's version control.
 
 ## Speak in the ubiquitous language
 
