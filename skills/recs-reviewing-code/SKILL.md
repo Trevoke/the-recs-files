@@ -25,7 +25,7 @@ Make the reification review of a task's, a user story's or an epic's work: read 
 
 ## Reporting the findings
 
-Give each finding with the file and its lines, what departs, and the record and section it departs from, cited as AGENTS.md says to cite a record. A departure no record section bears is no finding: report it apart, with the decisions no record settles. Where nothing departs, say "No finding." Give no severity and no verdict on merging: each finding the records bear out is fixed and the work reviewed again, until the review finds nothing. references/reporting-findings.md shows one report.
+Give each finding with the file and its lines, what departs, and what it departs from: the record and section, cited as AGENTS.md says to cite a record, or, where a step is what it departs from, the step, by its plan file and number. A departure that neither a step of a plan given nor a record section bears is no finding: report it apart, with the decisions no record settles. Where nothing departs, say "No finding." Give no severity and no verdict on merging. references/reporting-findings.md shows one report.
 
 ## Speak in the ubiquitous language
 
