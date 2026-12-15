@@ -697,7 +697,7 @@ ADR-171,Decision,skills/recs-using-git-worktrees/SKILL.md,18,18
 UC-216,8,skills/recs-reviewing-code/SKILL.md,3,3
 BR-243,,skills/recs-reviewing-code/SKILL.md,3,3
 ADR-202,Decision,skills/recs-reviewing-code/SKILL.md,3,3
-UL-151,,skills/recs-reviewing-code/SKILL.md,3,3
+UL-152,,skills/recs-reviewing-code/SKILL.md,3,3
 UL-148,,skills/recs-reviewing-code/SKILL.md,3,3
 UL-149,,skills/recs-reviewing-code/SKILL.md,3,3
 UL-150,,skills/recs-reviewing-code/SKILL.md,3,3
@@ -708,7 +708,7 @@ UC-188,,skills/recs-reviewing-code/SKILL.md,10,10
 ADR-194,Decision,skills/recs-reviewing-code/SKILL.md,10,10
 ADR-202,Consequences,skills/recs-reviewing-code/SKILL.md,10,10
 IO-174,,skills/recs-reviewing-code/SKILL.md,10,10
-UL-151,,skills/recs-reviewing-code/SKILL.md,10,10
+UL-152,,skills/recs-reviewing-code/SKILL.md,10,10
 UL-148,,skills/recs-reviewing-code/SKILL.md,10,10
 UL-149,,skills/recs-reviewing-code/SKILL.md,10,10
 UL-150,,skills/recs-reviewing-code/SKILL.md,10,10
@@ -801,7 +801,7 @@ ADR-202,Consequences,skills/recs-reviewing-code/SKILL.md,28,28
 UL-129,,skills/recs-reviewing-code/SKILL.md,28,28
 UL-141,,skills/recs-reviewing-code/SKILL.md,28,28
 UL-143,,skills/recs-reviewing-code/SKILL.md,28,28
-UL-151,,skills/recs-reviewing-code/SKILL.md,28,28
+UL-152,,skills/recs-reviewing-code/SKILL.md,28,28
 ADR-198,Decision,skills/recs-reviewing-code/SKILL.md,32,32
 BR-62,,skills/recs-reviewing-code/SKILL.md,32,32
 BR-195,,skills/recs-reviewing-code/SKILL.md,32,32
@@ -811,7 +811,7 @@ UC-189,3b1,skills/recs-reviewing-code/SKILL.md,32,32
 UL-15,,skills/recs-reviewing-code/SKILL.md,32,32
 UL-118,,skills/recs-reviewing-code/SKILL.md,32,32
 UL-144,,skills/recs-reviewing-code/SKILL.md,32,32
-UL-151,,skills/recs-reviewing-code/references/reporting-findings.md,3,3
+UL-152,,skills/recs-reviewing-code/references/reporting-findings.md,3,3
 UL-150,,skills/recs-reviewing-code/references/reporting-findings.md,3,3
 ADR-171,Consequences,skills/recs-reviewing-code/references/reporting-findings.md,3,3
 BR-237,,skills/recs-reviewing-code/references/reporting-findings.md,5,5
@@ -982,9 +982,9 @@ BR-237,,skills/recs-reviewing-code/SKILL.md,17,17
 UL-110,,skills/recs-reviewing-code/SKILL.md,23,23
 UC-216,8b1a,skills/recs-reviewing-code/SKILL.md,28,28
 IO-174,,skills/recs-reviewing-code/SKILL.md,28,28
-UL-151,,skills/recs-receiving-code-review/SKILL.md,3,3
+UL-152,,skills/recs-receiving-code-review/SKILL.md,3,3
 UL-150,,skills/recs-receiving-code-review/SKILL.md,3,3
-UL-151,,skills/recs-receiving-code-review/SKILL.md,16,16
+UL-152,,skills/recs-receiving-code-review/SKILL.md,16,16
 UL-110,,skills/recs-receiving-code-review/SKILL.md,16,16
 UL-144,,skills/recs-receiving-code-review/SKILL.md,16,16
 ADR-194,Consequences,skills/recs-receiving-code-review/SKILL.md,17,17
@@ -992,7 +992,7 @@ BR-243,,skills/recs-receiving-code-review/SKILL.md,18,18
 UL-148,,skills/recs-receiving-code-review/SKILL.md,18,18
 UL-149,,skills/recs-receiving-code-review/SKILL.md,18,18
 UL-150,,skills/recs-receiving-code-review/SKILL.md,18,18
-UL-151,,skills/recs-receiving-code-review/SKILL.md,19,19
+UL-152,,skills/recs-receiving-code-review/SKILL.md,19,19
 UL-133,,skills/recs-receiving-code-review/SKILL.md,19,19
 UL-144,,skills/recs-receiving-code-review/SKILL.md,19,19
 UC-216,8b1a1,skills/recs-receiving-code-review/SKILL.md,19,19
@@ -1004,7 +1004,7 @@ UC-188,,skills/recs-subagent-driven-development/SKILL.md,10,10
 ADR-194,Decision,skills/recs-subagent-driven-development/SKILL.md,10,10
 IO-174,,skills/recs-subagent-driven-development/SKILL.md,10,10
 ADR-202,Consequences,skills/recs-subagent-driven-development/SKILL.md,10,10
-UL-151,,skills/recs-subagent-driven-development/SKILL.md,10,10
+UL-152,,skills/recs-subagent-driven-development/SKILL.md,10,10
 UL-118,,skills/recs-subagent-driven-development/SKILL.md,10,10
 UL-137,,skills/recs-subagent-driven-development/SKILL.md,10,10
 UL-148,,skills/recs-subagent-driven-development/SKILL.md,10,10
@@ -1014,7 +1014,7 @@ UC-216,8,skills/recs-subagent-driven-development/SKILL.md,18,18
 BR-243,,skills/recs-subagent-driven-development/SKILL.md,18,18
 IO-174,,skills/recs-subagent-driven-development/SKILL.md,18,18
 ADR-202,Consequences,skills/recs-subagent-driven-development/SKILL.md,18,18
-UL-151,,skills/recs-subagent-driven-development/SKILL.md,18,18
+UL-152,,skills/recs-subagent-driven-development/SKILL.md,18,18
 UL-150,,skills/recs-subagent-driven-development/SKILL.md,18,18
 UC-216,8,skills/recs-subagent-driven-development/SKILL.md,19,19
 BR-243,,skills/recs-subagent-driven-development/SKILL.md,19,19
@@ -1052,7 +1052,7 @@ BR-243,,skills/recs-executing-plans/SKILL.md,10,10
 UC-188,,skills/recs-executing-plans/SKILL.md,10,10
 ADR-194,Decision,skills/recs-executing-plans/SKILL.md,10,10
 IO-174,,skills/recs-executing-plans/SKILL.md,10,10
-UL-151,,skills/recs-executing-plans/SKILL.md,10,10
+UL-152,,skills/recs-executing-plans/SKILL.md,10,10
 UL-118,,skills/recs-executing-plans/SKILL.md,10,10
 UL-120,,skills/recs-executing-plans/SKILL.md,10,10
 UL-137,,skills/recs-executing-plans/SKILL.md,10,10
@@ -1068,7 +1068,7 @@ BR-243,,skills/recs-executing-plans/SKILL.md,23,23
 BR-207,,skills/recs-executing-plans/SKILL.md,23,23
 BR-241,,skills/recs-executing-plans/SKILL.md,23,23
 ADR-202,Consequences,skills/recs-executing-plans/SKILL.md,23,23
-UL-151,,skills/recs-executing-plans/SKILL.md,23,23
+UL-152,,skills/recs-executing-plans/SKILL.md,23,23
 UL-150,,skills/recs-executing-plans/SKILL.md,23,23
 UL-141,,skills/recs-executing-plans/SKILL.md,23,23
 UC-216,8,skills/recs-executing-plans/SKILL.md,24,24
@@ -1094,7 +1094,7 @@ ADR-202,Consequences,skills/recs-finishing-a-development-branch/SKILL.md,17,17
 ADR-202,Consequences,skills/recs-finishing-a-development-branch/SKILL.md,22,22
 ADR-202,Consequences,skills/recs-receiving-code-review/SKILL.md,21,21
 UC-216,8,skills/recs-executing-plans/SKILL.md,22,22
-UL-151,,skills/recs-subagent-driven-development/SKILL.md,16,16
+UL-152,,skills/recs-subagent-driven-development/SKILL.md,16,16
 UL-148,,skills/recs-subagent-driven-development/SKILL.md,18,18
 UL-149,,skills/recs-subagent-driven-development/SKILL.md,18,18
 UC-216,8b1a,skills/recs-subagent-driven-development/SKILL.md,18,18
