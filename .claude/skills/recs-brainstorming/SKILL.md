@@ -1,6 +1,6 @@
 ---
 name: recs-brainstorming
-description: Use when the record keeper wants the system to do something it does not yet do, or a reification check finds the reification wrong — for systems that keep records as their source of truth.
+description: Use when the record keeper wants the system to do something it does not yet do, or a reification check the record keeper runs finds the reification wrong — for systems that keep records as their source of truth.
 ---
 
 # Brainstorming
