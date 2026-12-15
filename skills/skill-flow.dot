@@ -8,7 +8,7 @@ digraph skill_flow {
 
   rk_204    [shape=plaintext, label="record keeper:\nwhat the system should do"];
   rk_210    [shape=plaintext, label="record keeper:\nbring the reification up\nto the standing records"];
-  rk_checks [shape=plaintext, label="record keeper runs\na reification check\n(UC-218 §11a)"];
+  rk_checks [shape=plaintext, label="record keeper runs\na reification check\n(UC-218 §11a, §11b; UC-219 §6a)"];
   ag_write  [shape=plaintext, label="another agent writes\nthe reification checks\n(UC-218 §4, §5)"];
   ag_run    [shape=plaintext, label="another agent runs\nthe reification checks\n(UC-218 §10)"];
 
@@ -38,7 +38,7 @@ digraph skill_flow {
       "recs-executing-plans" [step=3, kb=true, peripheries=2, label="recs-executing-plans\nUC-218 §8 (IO-176, BR-241, BR-243), §8a1, §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1\nUC-189 §8, §9a1"];
     }
     "recs-test-driven-development" [step=3, label="recs-test-driven-development\nUC-218 §8 (BR-237, BR-238, BR-239, BR-242), §8a1, §8b1a1"];
-    "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-218 §8a1 (BR-238), §8a1a1 (UC-151), §9a, §10a"];
+    "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-218 §8a1 (BR-238), §8a1a1 (UC-151), §9a1 (IO-176), §10a, §11b"];
     "recs-using-git-worktrees" [step=3, label="recs-using-git-worktrees\nADR-202, ADR-171 §Decision"];
   }
 
@@ -49,7 +49,7 @@ digraph skill_flow {
       "recs-reviewing-code" [step=4, label="recs-reviewing-code\nUC-218 §8 (IO-176, BR-207, BR-237, BR-238, BR-239, BR-240, BR-242, BR-243), §8b1, §8c1, §8d1 (IO-170)"];
     }
     "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-218 §1, §8 (BR-207, BR-241), §8b1, §8b1a1 (BR-219), §8b1a2"];
-    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-218 §9, §9a, §10, §10a, §10b, §11 (UI-111, BR-241, IO-176)\nUC-219 §3b1, §5a1, §6 (IO-171)"];
+    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-218 §9, §9a, §10, §10a, §10b, §11, §11b (UI-111, BR-241, IO-176)\nUC-219 §3b1, §5a1, §6 (IO-171), §6a1"];
   }
 
   rk_204 -> "recs-brainstorming" [kind="hand off", style=bold, label="UC-204 §1, §1a1"];
@@ -86,6 +86,7 @@ digraph skill_flow {
 
   plan_epics -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_plans, constraint=false, label="UC-218 §3a1a2\n(§4a, §5a, §6a, §7a)"];
   "recs-subagent-driven-development" -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_carry, constraint=false, label="UC-218 §8b1a1, §8b1a2"];
+  rk_checks -> "recs-systematic-debugging" [kind="hand off", style=bold, color="#5a7a4a", constraint=false, label="UC-218 §11b: continue at 9a1\nUC-219 §6a1: back to 6"];
   rk_checks -> "recs-brainstorming" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-218 §11a1"];
   "recs-brainstorming" -> "recs-finding-the-change" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-218 §11a1: back to 1"];
   "recs-writing-records" -> "recs-finding-the-change" [kind="hand off", style=bold, color=red, fontcolor=red, label="UC-218 §3a1a2, §8b1a2, §11a1:\nback to 1"];
