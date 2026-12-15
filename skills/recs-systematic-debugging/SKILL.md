@@ -22,3 +22,12 @@ No fix before the cause is found. A failing test is neither removed nor made to 
 2. **Find the pattern.** Find code like it that works, read whole what it follows, and list each difference between them, however small.
 3. **Test one hypothesis.** Say what you take the cause to be and why, and make the smallest change that tests it, one at a time; where it proves wrong, form a new one rather than add a fix on top. Where you do not understand something, say so.
 4. **Fix the cause:** first a failing test that reproduces the failure, then one change, and nothing else; then run the checks again. Where three fixes have failed, each showing a new problem somewhere else, stop fixing and question the design: where the records settle it, follow them; where none does, it is a decision no one record holds.
+
+## Red flags
+
+Each of these means: stop, and go back to finding the cause.
+- "Quick fix for now, investigate later", "just try changing X", "it's probably X".
+- Several changes at once, or a fix proposed before the data flow is traced.
+- "One more fix" after two have failed, or each fix showing a new problem somewhere else.
+
+Where a test is flaky, waiting a guessed time rather than for a condition, read condition-based-waiting.md.
