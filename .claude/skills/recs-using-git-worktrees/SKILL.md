@@ -7,12 +7,12 @@ description: Use before the first task of a change is carried out — for system
 
 ## Overview
 
-Carry out the change in a git worktree only where the system's AGENTS.md says to, and as it says. Where AGENTS.md says nothing of worktrees, the work goes on in place, with no worktree and no question.
+Carry out the change's tasks in a git worktree only where the system's AGENTS.md says to, and as it says. Where AGENTS.md says nothing of worktrees, the work goes on in place, with no worktree and no question.
 
 **Announce at start:** "I'm using the recs-using-git-worktrees skill to choose where the work goes on."
 
 ## Where AGENTS.md has worktrees used
 
-1. **Check that the folder it names is ignored by git,** with `git check-ignore`, before creating a worktree in it; where it is not, add it to .gitignore and commit that change on its own first.
+1. **Where the folder AGENTS.md names is inside the repository, check that it is ignored by git,** with `git check-ignore`, before creating a worktree in it; where it is not, the work goes on in place.
 2. **Create the worktree** in that folder with `git worktree add`, on a branch of its own, and carry out the work there.
-3. **Run the setup and the baseline checks AGENTS.md gives,** before any work, and report a failing baseline before going on. A package linked by path may resolve to the original checkout rather than the worktree: confirm the checks run on the worktree's own files.
+3. **Run the setup and the baseline checks AGENTS.md gives,** and tell the record keeper which baseline checks fail before any work. A package linked by path may resolve to the original checkout rather than the worktree: confirm the checks run on the worktree's own files.
