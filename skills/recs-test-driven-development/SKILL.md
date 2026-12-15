@@ -25,7 +25,7 @@ No code without a failing test first. Code written before its test is deleted, n
 
 ## What the system shows
 
-Write a failing test of what the system shows only where a UI record gives what it shows, and assert what that record gives: the test that the renewal screen shows a renewed loan's due date asserts the due date as the screen's UI record gives it, and fails before the code shows it. Where no UI record gives what the system shows, as when a renewal is refused and no UI record gives what the system shows then, write no test of it: it is a decision no one record holds.
+Write a failing test of what the system shows only where a UI record gives what it shows, and assert what that record gives: the test that the renewal screen shows a renewed loan's due date asserts the due date as the screen's UI record gives it, and fails before the code shows it. Where no UI record gives what the system shows, as when a renewal is refused and no UI record gives what the system shows then, write no test of it: it is a decision neither one record nor records put together settle.
 
 ## Removing or loosening a test
 
