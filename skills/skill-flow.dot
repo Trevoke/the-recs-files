@@ -44,7 +44,7 @@ digraph skill_flow {
     label="(4) review"; style=filled; color="#f7eef5";
     subgraph cluster_reviewing {
       label="recs-reviewing-code takes in all three reviews"; style=rounded; color="#8a5a7a";
-      "recs-reviewing-code" [step=4, label="recs-reviewing-code\nUC-216 §8 (BR-207, BR-237, BR-238, BR-239, BR-240, BR-242, BR-243), §8b1, §8c1, §8d1"];
+      "recs-reviewing-code" [step=4, label="recs-reviewing-code\nUC-216 §8 (IO-174, BR-207, BR-237, BR-238, BR-239, BR-240, BR-242, BR-243), §8b1, §8c1, §8d1 (IO-170)"];
       "spec-reviewer-prompt.md"         [step=4, shape=note, label="spec-reviewer-prompt.md\nUC-216 §8"];
       "code-quality-reviewer-prompt.md" [step=4, shape=note, label="code-quality-reviewer-prompt.md\nUC-216 §8"];
       "code-reviewer.md"                [step=4, shape=note, label="code-reviewer.md\nUC-216 §8"];
