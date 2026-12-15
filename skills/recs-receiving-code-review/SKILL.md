@@ -20,3 +20,7 @@ Take each finding on the reification by the records it cites, whoever gives it: 
 5. **Where a finding rests on a decision no one record holds,** infer it from the records that, put together, settle it, keep the inference with those records in the inferences.md beside the plans, after those kept before, and have the finding fixed by it.
 6. **Only where neither one record nor records put together settle it,** ask the record keeper whether a record is missing, or a record is missing a section, an extension or a detail, framed as AGENTS.md says, and wait: act on nothing the question leaves to them before they answer. The record keeper changes the standing records with the answer, and the work goes back to finding each place in the reification that cites a withdrawn record or says a term the change superseded, the change now holding that record change, keeping the steps already carried out.
 7. **Report the findings fixed only on checks run after the last fix,** and show what they gave.
+
+## Speak in the ubiquitous language
+
+Speak in the system's terms, in what you say to the record keeper and in the names you give in the system: one concept, one term, never a synonym, whatever word a finding gives it. Where the records have no word for something, or its word is spelled like another term of its bounded context, build candidate words from terms the ubiquitous language already defines, none spelled like a term of its bounded context, whatever its case; ask the record keeper which word names it, and wait. No candidate enters any file before they agree to it.
