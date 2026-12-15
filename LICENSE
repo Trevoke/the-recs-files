@@ -25,10 +25,8 @@ SOFTWARE.
 The development flow skills (recs-brainstorming, recs-writing-plans,
 recs-executing-plans, recs-subagent-driven-development,
 recs-test-driven-development, recs-systematic-debugging,
-recs-requesting-code-review, recs-receiving-code-review,
-recs-verification-before-completion, recs-using-git-worktrees,
-recs-finishing-a-development-branch) and agents/recs-code-reviewer.md are
-derived from superpowers (https://github.com/obra/superpowers), distributed
+recs-reviewing-code, recs-receiving-code-review, recs-using-git-worktrees,
+recs-finishing-a-development-branch) are derived from superpowers (https://github.com/obra/superpowers), distributed
 under the following license:
 
 MIT License
