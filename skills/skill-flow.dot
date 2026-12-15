@@ -32,8 +32,8 @@ digraph skill_flow {
     label="(3) carry out the plan"; style=filled; color="#fbf5ea";
     subgraph cluster_carry {
       label="one of"; style=dashed; color="#a08050";
-      "recs-subagent-driven-development" [step=3, label="recs-subagent-driven-development\nUC-216 §8 (IO-174), §8b1a1, §8b1a2\nUC-189 §8, §9a1"];
-      "recs-executing-plans" [step=3, kb=true, peripheries=2, label="recs-executing-plans\nUC-216 §8, §8a1, §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1\nUC-189 §8, §9a1"];
+      "recs-subagent-driven-development" [step=3, label="recs-subagent-driven-development\nUC-216 §8 (IO-174, BR-241, BR-243), §8b1a1, §8b1a2\nUC-189 §8, §9a1"];
+      "recs-executing-plans" [step=3, kb=true, peripheries=2, label="recs-executing-plans\nUC-216 §8 (BR-243), §8a1, §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1\nUC-189 §8, §9a1"];
     }
     "recs-test-driven-development" [step=3, label="recs-test-driven-development\nUC-216 §8 (BR-237, BR-238, BR-239, BR-242), §8a1, §8b1a1"];
     "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-216 §8a1 (BR-238), §8a1a1 (UC-151)"];
@@ -45,8 +45,6 @@ digraph skill_flow {
     subgraph cluster_reviewing {
       label="recs-reviewing-code takes in all three reviews"; style=rounded; color="#8a5a7a";
       "recs-reviewing-code" [step=4, label="recs-reviewing-code\nUC-216 §8 (IO-174, BR-207, BR-237, BR-238, BR-239, BR-240, BR-242, BR-243), §8b1, §8c1, §8d1 (IO-170)"];
-      "spec-reviewer-prompt.md"         [step=4, shape=note, label="spec-reviewer-prompt.md\nUC-216 §8"];
-      "code-quality-reviewer-prompt.md" [step=4, shape=note, label="code-quality-reviewer-prompt.md\nUC-216 §8"];
       "code-reviewer.md"                [step=4, shape=note, label="code-reviewer.md\nUC-216 §8"];
     }
     "recs-requesting-code-review" [step=4, label="recs-requesting-code-review\nUC-216 §8"];
@@ -71,12 +69,11 @@ digraph skill_flow {
   "recs-executing-plans" -> "recs-test-driven-development" [kind=load, label="UC-216 §8"];
   "recs-executing-plans" -> "recs-systematic-debugging" [kind=load, label="UC-216 §8a1"];
 
-  "recs-subagent-driven-development" -> "spec-reviewer-prompt.md" [kind=delegate, style=dashed, label="UC-216 §8"];
-  "recs-subagent-driven-development" -> "code-quality-reviewer-prompt.md" [kind=delegate, style=dashed, label="UC-216 §8"];
-  "recs-subagent-driven-development" -> "recs-requesting-code-review" [kind=load, ltail=cluster_carry, label="UC-216 §8"];
   "recs-requesting-code-review" -> "code-reviewer.md" [kind=delegate, style=dashed, label="UC-216 §8"];
-  "recs-subagent-driven-development" -> "recs-receiving-code-review" [kind=load, ltail=cluster_carry, label="UC-216 §8"];
-  "recs-subagent-driven-development" -> "recs-verification-before-completion" [kind=load, ltail=cluster_carry, label="UC-216 §8\n(BR-241)"];
+  "recs-subagent-driven-development" -> "recs-reviewing-code" [kind=delegate, style=dashed, label="UC-216 §8\n(BR-243)"];
+  "recs-subagent-driven-development" -> "recs-receiving-code-review" [kind=load, label="UC-216 §8"];
+  "recs-executing-plans" -> "recs-reviewing-code" [kind=load, label="UC-216 §8\n(BR-243)"];
+  "recs-executing-plans" -> "recs-receiving-code-review" [kind=load, label="UC-216 §8"];
 
   "recs-subagent-driven-development" -> plan_task    [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-216 §8: next task,\nback to 7"];
   "recs-subagent-driven-development" -> plan_tasks   [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-216 §8: next user story,\nback to 6"];
