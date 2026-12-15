@@ -1,6 +1,6 @@
 ---
 name: recs-receiving-code-review
-description: Use when findings on the reification come back, from a review or from the record keeper, before acting on any — for systems that keep records as their source of truth.
+description: Use when findings on the reification come back, from a reification review, or from the record keeper, while a task's plan is carried out, before acting on any — for systems that keep records as their source of truth.
 ---
 
 # Receiving Code Review
