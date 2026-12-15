@@ -464,6 +464,7 @@ UL-148,,skills/recs-writing-plans/SKILL.md,26,26
 UL-149,,skills/recs-writing-plans/SKILL.md,26,26
 UL-150,,skills/recs-writing-plans/SKILL.md,26,26
 UL-152,,skills/recs-writing-plans/SKILL.md,26,26
+BR-243,,skills/recs-writing-plans/SKILL.md,26,26
 UC-218,8,skills/recs-writing-plans/SKILL.md,27,27
 BR-235,,skills/recs-writing-plans/SKILL.md,27,27
 IO-176,,skills/recs-writing-plans/SKILL.md,27,27
@@ -510,6 +511,7 @@ IO-176,,skills/recs-writing-plans/SKILL.md,18,18
 ADR-183,Consequences,skills/recs-writing-plans/SKILL.md,18,18
 UL-152,,skills/recs-writing-plans/SKILL.md,18,18
 UC-218,2,skills/recs-writing-plans/SKILL.md,3,3
+UC-218,9a1,skills/recs-writing-plans/SKILL.md,3,3
 UC-218,7,skills/recs-executing-plans/SKILL.md,3,3
 UC-218,8,skills/recs-executing-plans/SKILL.md,3,3
 IO-176,,skills/recs-executing-plans/SKILL.md,3,3
@@ -667,6 +669,7 @@ UC-218,11b,skills/recs-systematic-debugging/SKILL.md,3,3
 UC-219,6a,skills/recs-systematic-debugging/SKILL.md,3,3
 UL-144,,skills/recs-systematic-debugging/SKILL.md,3,3
 UL-153,,skills/recs-systematic-debugging/SKILL.md,3,3
+UC-218,9a1,skills/recs-systematic-debugging/SKILL.md,3,3
 UC-218,8a1,skills/recs-systematic-debugging/SKILL.md,10,10
 ADR-202,Consequences,skills/recs-systematic-debugging/SKILL.md,10,10
 UL-137,,skills/recs-systematic-debugging/SKILL.md,10,10
@@ -697,6 +700,8 @@ UC-218,9a1,skills/recs-systematic-debugging/SKILL.md,24,24
 IO-176,,skills/recs-systematic-debugging/SKILL.md,24,24
 UL-149,,skills/recs-systematic-debugging/SKILL.md,24,24
 UL-150,,skills/recs-systematic-debugging/SKILL.md,24,24
+UC-218,10b,skills/recs-systematic-debugging/SKILL.md,24,24
+UC-218,3a1,skills/recs-systematic-debugging/SKILL.md,24,24
 ADR-202,Consequences,skills/recs-systematic-debugging/SKILL.md,28,31
 ADR-202,Consequences,skills/recs-systematic-debugging/SKILL.md,33,33
 ADR-202,Consequences,skills/recs-systematic-debugging/root-cause-tracing.md,1,151
@@ -952,6 +957,8 @@ UC-218,11a1,skills/recs-finishing-a-development-branch/SKILL.md,10,10
 UC-218,11b,skills/recs-finishing-a-development-branch/SKILL.md,10,10
 UC-219,6a,skills/recs-finishing-a-development-branch/SKILL.md,10,10
 UC-219,6a1,skills/recs-finishing-a-development-branch/SKILL.md,10,10
+UC-218,9a1,skills/recs-finishing-a-development-branch/SKILL.md,10,10
+UL-150,,skills/recs-finishing-a-development-branch/SKILL.md,10,10
 UC-218,9,skills/recs-finishing-a-development-branch/SKILL.md,18,18
 UC-218,9a,skills/recs-finishing-a-development-branch/SKILL.md,18,18
 ADR-171,Decision,skills/recs-finishing-a-development-branch/SKILL.md,18,18
@@ -983,8 +990,6 @@ UL-137,,skills/recs-finishing-a-development-branch/SKILL.md,21,21
 UL-141,,skills/recs-finishing-a-development-branch/SKILL.md,21,21
 UL-144,,skills/recs-finishing-a-development-branch/SKILL.md,21,21
 BR-243,,skills/recs-finishing-a-development-branch/SKILL.md,21,21
-UL-148,,skills/recs-finishing-a-development-branch/SKILL.md,21,21
-UL-149,,skills/recs-finishing-a-development-branch/SKILL.md,21,21
 UL-150,,skills/recs-finishing-a-development-branch/SKILL.md,21,21
 UC-218,11,skills/recs-finishing-a-development-branch/SKILL.md,22,22
 UI-111,,skills/recs-finishing-a-development-branch/SKILL.md,22,22
@@ -1137,6 +1142,7 @@ UL-137,,skills/recs-subagent-driven-development/SKILL.md,24,24
 UL-148,,skills/recs-subagent-driven-development/SKILL.md,24,24
 UL-149,,skills/recs-subagent-driven-development/SKILL.md,24,24
 UL-150,,skills/recs-subagent-driven-development/SKILL.md,24,24
+UC-218,9a1,skills/recs-subagent-driven-development/SKILL.md,24,24
 UC-218,8,skills/recs-executing-plans/SKILL.md,10,10
 UC-218,9,skills/recs-executing-plans/SKILL.md,10,10
 BR-243,,skills/recs-executing-plans/SKILL.md,10,10
@@ -1190,6 +1196,7 @@ UL-137,,skills/recs-executing-plans/SKILL.md,27,27
 UL-148,,skills/recs-executing-plans/SKILL.md,27,27
 UL-149,,skills/recs-executing-plans/SKILL.md,27,27
 UL-150,,skills/recs-executing-plans/SKILL.md,27,27
+UC-218,9a1,skills/recs-executing-plans/SKILL.md,27,27
 ADR-202,Consequences,skills/recs-finishing-a-development-branch/SKILL.md,17,17
 ADR-202,Consequences,skills/recs-receiving-code-review/SKILL.md,21,21
 UC-218,8,skills/recs-executing-plans/SKILL.md,22,22
