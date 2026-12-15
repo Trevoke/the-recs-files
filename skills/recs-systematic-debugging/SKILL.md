@@ -1,6 +1,6 @@
 ---
 name: recs-systematic-debugging
-description: Use when a check fails while a task's plan is carried out, before changing the reification — for systems that keep records as their source of truth.
+description: Use when a check fails while a task's plan is carried out, or on the merged reification of a change, or the merge fails, before changing the reification — for systems that keep records as their source of truth.
 ---
 
 # Systematic Debugging

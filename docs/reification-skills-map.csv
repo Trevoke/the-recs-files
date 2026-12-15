@@ -655,6 +655,8 @@ UC-217,8a1,skills/recs-systematic-debugging/SKILL.md,3,3
 UL-150,,skills/recs-systematic-debugging/SKILL.md,3,3
 UL-118,,skills/recs-systematic-debugging/SKILL.md,3,3
 UL-137,,skills/recs-systematic-debugging/SKILL.md,3,3
+UC-217,9a,skills/recs-systematic-debugging/SKILL.md,3,3
+UC-217,10a,skills/recs-systematic-debugging/SKILL.md,3,3
 UC-217,8a1,skills/recs-systematic-debugging/SKILL.md,10,10
 ADR-202,Consequences,skills/recs-systematic-debugging/SKILL.md,10,10
 UL-137,,skills/recs-systematic-debugging/SKILL.md,10,10
@@ -931,6 +933,8 @@ UL-137,,skills/recs-finishing-a-development-branch/SKILL.md,10,10
 UL-141,,skills/recs-finishing-a-development-branch/SKILL.md,10,10
 UL-144,,skills/recs-finishing-a-development-branch/SKILL.md,10,10
 UL-153,,skills/recs-finishing-a-development-branch/SKILL.md,10,10
+UC-217,11a,skills/recs-finishing-a-development-branch/SKILL.md,10,10
+UC-217,11a1,skills/recs-finishing-a-development-branch/SKILL.md,10,10
 UC-217,9,skills/recs-finishing-a-development-branch/SKILL.md,18,18
 UC-217,9a,skills/recs-finishing-a-development-branch/SKILL.md,18,18
 ADR-171,Decision,skills/recs-finishing-a-development-branch/SKILL.md,18,18
@@ -941,6 +945,7 @@ BR-241,,skills/recs-finishing-a-development-branch/SKILL.md,19,19
 UC-217,11,skills/recs-finishing-a-development-branch/SKILL.md,19,19
 ADR-171,Decision,skills/recs-finishing-a-development-branch/SKILL.md,19,19
 UL-118,,skills/recs-finishing-a-development-branch/SKILL.md,19,19
+UC-217,10a,skills/recs-finishing-a-development-branch/SKILL.md,19,19
 UC-217,10,skills/recs-finishing-a-development-branch/SKILL.md,20,20
 IO-175,,skills/recs-finishing-a-development-branch/SKILL.md,20,20
 UL-110,,skills/recs-finishing-a-development-branch/SKILL.md,20,20

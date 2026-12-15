@@ -38,7 +38,7 @@ digraph skill_flow {
       "recs-executing-plans" [step=3, kb=true, peripheries=2, label="recs-executing-plans\nUC-217 §8 (IO-175, BR-241, BR-243), §8a1, §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1\nUC-189 §8, §9a1"];
     }
     "recs-test-driven-development" [step=3, label="recs-test-driven-development\nUC-217 §8 (BR-237, BR-238, BR-239, BR-242), §8a1, §8b1a1"];
-    "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-217 §8a1 (BR-238), §8a1a1 (UC-151)"];
+    "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-217 §8a1 (BR-238), §8a1a1 (UC-151), §9a, §10a"];
     "recs-using-git-worktrees" [step=3, label="recs-using-git-worktrees\nADR-202, ADR-171 §Decision"];
   }
 
@@ -81,8 +81,8 @@ digraph skill_flow {
   plan_epics   -> ag_write [kind=delegate, style=dashed, label="UC-217 §4"];
   plan_stories -> ag_write [kind=delegate, style=dashed, label="UC-217 §5"];
   "recs-finishing-a-development-branch" -> ag_run [kind=delegate, style=dashed, label="UC-217 §10"];
-  "recs-finishing-a-development-branch" -> "recs-executing-plans" [kind="hand off", style=bold, color="#5a7a4a", lhead=cluster_carry, constraint=false, label="UC-217 §9a, §10a: continue at 8a1\n§10b: continue at 8b1"];
-  "recs-finishing-a-development-branch" -> rk_checks [kind="hand off", style=bold, label="UC-217 §11"];
+  "recs-finishing-a-development-branch" -> "recs-systematic-debugging" [kind=load, color="#5a7a4a", constraint=false, label="UC-217 §9a, §10a: continue at 8a1\n§10b: continue at 8b1"];
+  "recs-finishing-a-development-branch" -> rk_checks [kind="hand off", style=bold, label="UC-217 §11, §11a"];
 
   plan_epics -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_plans, constraint=false, label="UC-217 §3a1a2\n(§4a, §5a, §6a, §7a)"];
   "recs-subagent-driven-development" -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_carry, constraint=false, label="UC-217 §8b1a1, §8b1a2"];
