@@ -41,14 +41,6 @@ export function recsSkills() {
     .sort();
 }
 
-export function recsAgents() {
-  return fs
-    .readdirSync(path.join(repoDir, 'agents'), { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith('.md'))
-    .map((e) => path.basename(e.name, '.md'))
-    .sort();
-}
-
 export function caseProblem(caseName) {
   if (!caseName || !fs.existsSync(path.join(casesDir, caseName, 'fixture'))) return `no case named ${caseName}`;
   return undefined;
@@ -63,14 +55,13 @@ function prepare(caseName, withSkills) {
   fs.cpSync(path.join(casesDir, caseName, 'fixture'), project, { recursive: true });
   if (withSkills) {
     fs.cpSync(path.join(repoDir, 'skills'), path.join(project, '.claude', 'skills'), { recursive: true });
-    fs.cpSync(path.join(repoDir, 'agents'), path.join(project, '.claude', 'agents'), { recursive: true });
   }
   fs.mkdirSync(configDir, { recursive: true });
   git(project, 'init', '--quiet', '--initial-branch=main');
   // docs/knowledge-base/pi-as-an-eval-harness.org: `git init` creates `.git/info` only when its template directory has one
   fs.mkdirSync(path.join(project, '.git', 'info'), { recursive: true });
   // docs/knowledge-base/pi-as-an-eval-harness.org: `.git/info/exclude` hides a path from `git status`, `git add -A` and `git ls-files --others --exclude-standard`
-  fs.appendFileSync(path.join(project, '.git', 'info', 'exclude'), '/.claude/skills/\n/.claude/agents/\n');
+  fs.appendFileSync(path.join(project, '.git', 'info', 'exclude'), '/.claude/skills/\n');
   git(project, 'add', '-A');
   git(project, 'commit', '--quiet', '-m', 'Start the project');
   return { root, project, home, configDir };
@@ -161,7 +152,7 @@ export function skillCalls(all) {
     .map((c) => ({ name: c.input?.skill, is_error: !results.has(c.id) || Boolean(results.get(c.id).is_error) }));
 }
 
-export function initProblem(all, expected, agents = []) {
+export function initProblem(all, expected) {
   const init = all.find((e) => e.type === 'system' && e.subtype === 'init');
   if (!init) return 'the run reported no init event';
   if (init.permissionMode !== 'bypassPermissions') return `the run started in permission mode ${init.permissionMode}, not bypassPermissions`;
@@ -169,13 +160,8 @@ export function initProblem(all, expected, agents = []) {
   const named = (skill) => offered.some((o) => o === skill || o.endsWith(`:${skill}`));
   const missing = expected.filter((skill) => !named(skill));
   if (missing.length > 0) return `the run's init event does not offer ${missing.join(', ')}`;
-  const offeredAgents = init.agents ?? [];
-  const missingAgents = agents.filter((agent) => !offeredAgents.some((o) => o === agent || o.endsWith(`:${agent}`)));
-  if (missingAgents.length > 0) return `the run's init event does not offer agent ${missingAgents.join(', ')}`;
   const stray = expected.length === 0 ? offered.filter((o) => /(^|:)recs-/.test(o)) : [];
   if (stray.length > 0) return `the run without the skills offers ${stray.join(', ')}`;
-  const strayAgents = expected.length === 0 ? offeredAgents.filter((o) => /(^|:)recs-/.test(o)) : [];
-  if (strayAgents.length > 0) return `the run without the skills offers agent ${strayAgents.join(', ')}`;
   return undefined;
 }
 
@@ -229,7 +215,6 @@ export default class ClaudeCodeProvider {
       return { error: error.message };
     }
     const expected = this.config.skills ? recsSkills() : [];
-    const expectedAgents = this.config.skills ? recsAgents() : [];
     const args = [
       '-p', '--output-format', 'stream-json', '--verbose', '--no-session-persistence',
       // docs/knowledge-base/claude-code-as-an-eval-harness.org: Inside bubblewrap, bypassing permissions is the sandbox's to confine
@@ -247,7 +232,7 @@ export default class ClaudeCodeProvider {
     fs.writeFileSync(path.join(dirs.root, 'claude.stderr'), result.stderr);
     const all = events(result.stdout);
     const final = all.findLast((e) => e.type === 'result');
-    const problem = initProblem(all, expected, expectedAgents);
+    const problem = initProblem(all, expected);
     const metadata = { workingDir: dirs.project, transcript, said: said(all), skillCalls: skillCalls(all), initProblem: problem, timedOut: result.timedOut, durationMs: Date.now() - started };
     const failed = runError(result, final, timeoutMs);
     if (failed) return { error: failed, metadata };

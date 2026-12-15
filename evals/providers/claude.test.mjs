@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { caseProblem, initProblem, recsAgents, runError, said, skillCalls } from './claude.js';
+import { caseProblem, initProblem, runError, said, skillCalls } from './claude.js';
 
 const use = (id, name, input, parent = null) => ({
   type: 'assistant',
@@ -22,7 +22,7 @@ const init = (over = {}) => ({
   subtype: 'init',
   permissionMode: 'bypassPermissions',
   skills: ['deep-research', 'recs-brainstorming', 'recs-writing-records'],
-  agents: ['claude', 'Explore', 'general-purpose', 'Plan', 'recs-code-reviewer', 'statusline-setup'],
+  agents: ['claude', 'Explore', 'general-purpose', 'Plan', 'statusline-setup'],
   ...over,
 });
 
@@ -59,22 +59,6 @@ test('initProblem reports a run not bypassing permissions', () => {
 
 test('initProblem reports a run with no init event', () => {
   assert.match(initProblem([], []), /no init event/);
-});
-
-test('initProblem accepts a run offering every expected agent', () => {
-  assert.equal(initProblem([init()], ['recs-brainstorming'], ['recs-code-reviewer']), undefined);
-});
-
-test('initProblem reports an expected agent the run does not offer', () => {
-  assert.match(initProblem([init({ agents: ['claude'] })], ['recs-brainstorming'], ['recs-code-reviewer']), /does not offer agent recs-code-reviewer/);
-});
-
-test('initProblem reports a without-skills run that offers a recs agent', () => {
-  assert.match(initProblem([init({ skills: ['deep-research'] })], [], []), /without the skills offers agent recs-code-reviewer/);
-});
-
-test('recsAgents names the agents the with-skills arm copies', () => {
-  assert.deepEqual(recsAgents(), ['recs-code-reviewer']);
 });
 
 test('caseProblem accepts a case with a fixture', () => {
