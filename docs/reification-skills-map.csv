@@ -1090,3 +1090,6 @@ UL-137,,skills/recs-executing-plans/SKILL.md,26,26
 UL-148,,skills/recs-executing-plans/SKILL.md,26,26
 UL-149,,skills/recs-executing-plans/SKILL.md,26,26
 UL-150,,skills/recs-executing-plans/SKILL.md,26,26
+ADR-202,Consequences,skills/recs-finishing-a-development-branch/SKILL.md,17,17
+ADR-202,Consequences,skills/recs-finishing-a-development-branch/SKILL.md,22,22
+ADR-202,Consequences,skills/recs-receiving-code-review/SKILL.md,21,21
