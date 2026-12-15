@@ -22,3 +22,7 @@ No code without a failing test first. Code written before its test is deleted, n
 3. **Write the least code that passes it,** and nothing more.
 4. **Watch it pass,** with every other test, the output free of errors and warnings. Where a test fails now, fix the code, not the test.
 5. **Refactor only once all the tests pass,** keeping them passing and adding no behaviour; then write the next test.
+
+## What the system shows
+
+Write a failing test of what the system shows only where a UI record gives what it shows, and assert what that record gives: the test that the renewal screen shows a renewed loan's due date asserts the due date as the screen's UI record gives it, and fails before the code shows it. Where no UI record gives what the system shows, as when a renewal is refused and no UI record gives what the system shows then, write no test of it: it is a decision no one record holds.
