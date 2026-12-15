@@ -1,0 +1,16 @@
+#+TITLE: A reification review reads the work against the records its plans cite, and the business rules a step of a plan is carried out by: a successor of Reification review
+#+SOURCE_RECORD: ?reification-review
+
+* ?reification-review Reification review
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-151
+:BELONGS_TO: BC-9
+:USES: UL-110; UL-129; UL-141; UL-148; UL-149; UL-150
+:END:
+A read-only reading, by the [[UL-110][agent]], of the work of a [[UL-150][task]], a [[UL-149][user story]] or an [[UL-148][epic]] against the [[UL-141][records]] its plans [[UL-129][cite]], and the business rules a step of a plan is carried out by.
+
+* Move BR-243 One reification review per task, per user story and per epic
+:PROPERTIES:
+:USES: UL-151 to ?reification-review
+:END:
