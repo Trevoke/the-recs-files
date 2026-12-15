@@ -63,7 +63,7 @@ Project.create('name', context.tempDir); // Accessed before beforeEach!
 
 ## Adding Stack Traces
 
-When you can't trace manually, add instrumentation:
+When you can't trace manually, add instrumentation, and remove it once the cause is found:
 
 ```typescript
 // Before the problematic operation
