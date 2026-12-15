@@ -729,3 +729,16 @@ UC-213,8c1,skills/recs-systematic-debugging/condition-based-waiting.md,106,106
 ADR-182,Decision,skills/recs-systematic-debugging/condition-based-waiting.md,106,106
 UL-122,,skills/recs-systematic-debugging/condition-based-waiting.md,106,106
 UL-129,,skills/recs-systematic-debugging/condition-based-waiting.md,106,106
+ADR-178,Decision,skills/recs-using-git-worktrees/SKILL.md,3,3
+UC-213,8,skills/recs-using-git-worktrees/SKILL.md,3,3
+UL-150,,skills/recs-using-git-worktrees/SKILL.md,3,3
+UL-118,,skills/recs-using-git-worktrees/SKILL.md,3,3
+ADR-178,Decision,skills/recs-using-git-worktrees/SKILL.md,10,10
+ADR-178,Consequences,skills/recs-using-git-worktrees/SKILL.md,10,10
+ADR-171,Decision,skills/recs-using-git-worktrees/SKILL.md,10,10
+UL-118,,skills/recs-using-git-worktrees/SKILL.md,10,10
+ADR-178,Consequences,skills/recs-using-git-worktrees/SKILL.md,16,16
+ADR-171,Decision,skills/recs-using-git-worktrees/SKILL.md,16,16
+ADR-178,Consequences,skills/recs-using-git-worktrees/SKILL.md,17,17
+ADR-178,Consequences,skills/recs-using-git-worktrees/SKILL.md,18,18
+ADR-171,Decision,skills/recs-using-git-worktrees/SKILL.md,18,18
