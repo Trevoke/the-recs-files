@@ -29,18 +29,6 @@ function copy(from, to = from) {
   fs.cpSync(path.join(root, from), path.join(out, to), { recursive: true });
 }
 
-function frontmatter(file) {
-  const text = fs.readFileSync(path.join(root, file), 'utf8');
-  const [, head, body] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  const description = head.match(/^description: \|\n((?:  .*\n?)+)/m)?.[1].replace(/^  /gm, '').trim()
-    ?? head.match(/^description: (.*)$/m)[1].trim();
-  return { name: head.match(/^name: (.*)$/m)[1].trim(), description, body };
-}
-
-function yamlBlock(text) {
-  return `|\n${text.split('\n').map((l) => `  ${l}`).join('\n')}`;
-}
-
 const install = {
   claude: [
     `claude plugin marketplace add Trevoke/${repo}`,
@@ -55,10 +43,10 @@ const install = {
 };
 
 const contents = {
-  claude: 'the skills and the `recs-code-reviewer` subagent',
+  claude: 'the skills',
   codex: 'the skills',
   pi: 'the skills',
-  agy: 'the skills and the `recs-code-reviewer` subagent',
+  agy: 'the skills',
 };
 
 const releaseWorkflow = `name: release
@@ -131,7 +119,6 @@ if (harness === 'claude') {
     owner: author,
     plugins: [{ name: plugin, source: './', description, version }],
   });
-  copy('agents');
 }
 
 if (harness === 'codex') {
@@ -163,21 +150,6 @@ if (harness === 'agy') {
     $schema: 'https://antigravity.google/schemas/v1/plugin.json',
     name: plugin, description,
   });
-  for (const file of fs.readdirSync(path.join(root, 'agents'))) {
-    const agent = frontmatter(path.join('agents', file));
-    write(path.join('agents', file), `---
-name: ${agent.name}
-description: ${yamlBlock(agent.description)}
-tools:
-  - view_file
-  - grep_search
-  - run_command
-mainAgent: false
-subagent: true
-model: inherit
----
-${agent.body}`);
-  }
 }
 
 console.log(`built ${repo} ${version} in ${out}`);
