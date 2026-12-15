@@ -1,6 +1,6 @@
 ---
 name: recs-writing-plans
-description: Use when the records of a change and the places in the reification citing a withdrawn record are found, or when a task of the change is carried out and the next task, user story or epic is to be planned — for systems that keep records as their source of truth.
+description: Use when the records of a change and the places in the reification citing a withdrawn record are found, or when a task of the change is carried out and the next task, user story or epic is to be planned, or a fault found after the merge is to be fixed by a task of its own — for systems that keep records as their source of truth.
 ---
 
 # Writing Plans
