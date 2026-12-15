@@ -21,3 +21,11 @@ Carry out the task's plan in the system's reification modalities, step by step, 
    Where finding the cause takes a run to establish a fact about the system's subject or its tools, add the fact to the knowledge base as in step 3, then go on finding the cause.
 5. **Where a step changes a skill or the system's AGENTS.md,** keep the citations of what the changed lines reify in the reification map of the reification modality they are in, docs/reification-[modality]-map.csv, and not in the lines: under the header `record,section,file,first,last`, one row for each record section and the lines of one file that reify it, the section left empty where the lines reify the record as a whole, the file's path from the repository's root, first and last counted from 1, last no less than first, each line ending in LF. Change or remove each row whose lines the change moves, changes or removes.
 6. **Report the task done only on checks run after its last change,** and show what they gave. Then replace false in its plan's front matter with the revision of the system's version control it was carried out at, leaving the rest of the plan as written. The work then goes back to planning: the user story's next task, the epic's next user story, or the next epic; where no epic is left, it goes on to merging the reification of the change in the system's version control.
+
+## A decision no one record holds
+
+Where carrying out the plan turns up a decision no one record holds:
+
+1. **Infer it from the records that, put together, settle it,** keep the inference with those records for the report that tells the record keeper the change is reified, adding it to inferences.md after those kept before, and go on with the step.
+2. **Only where neither one record nor records put together settle it,** ask the record keeper whether a record is missing, or a record is missing a section, an extension or a detail, framed as AGENTS.md says, and wait: act on nothing the question leaves to them before they answer. Where the answer needs a record change, say so.
+3. **The record keeper changes the standing records with the answer.** The work then goes back to finding each place in the reification that cites a withdrawn record or says a term the change superseded, the change now holding that record change, keeping the steps already carried out.
