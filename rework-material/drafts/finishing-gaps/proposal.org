@@ -6,18 +6,20 @@
 :KIND: IO
 :SUPERSEDES: IO-174
 :CITES: IO-171
-:USES: UL-71; UL-110; UL-118; UL-137; UL-141; UL-148; UL-149; UL-150; UL-152
+:USES: UL-71; UL-110; UL-118; UL-137; UL-141; UL-148; UL-149; UL-150; UL-152; ?reification-check
 :END:
-The plans of a change, and the inferences kept for its report, are kept in files under docs/trf/[version]/ in the [[UL-118][system's]] repository, where version is the [[UL-71][version]] of the [[UL-141][records]] the [[UL-137][reification]] is brought up to: one file for the plan for the whole change, one for each [[UL-148][epic's]] [[UL-149][user stories]] and one for each user story's [[UL-150][tasks]], each of which says at its top whether its [[UL-152][reification review]] has found nothing, one for each task's plan, which says at its top whether the task is carried out, and one for the inferences.
+The plans of a change, and the inferences kept for its report, are kept in files under docs/trf/[version]/ in the [[UL-118][system's]] repository, where version is the [[UL-71][version]] of the [[UL-141][records]] the [[UL-137][reification]] is brought up to: one file for the plan for the whole change, one for each [[UL-148][epic's]] [[UL-149][user stories]] and one for each user story's [[UL-150][tasks]], each of which says at its top whether its [[UL-152][reification review]] has found nothing, one for each task's plan, which says at its top whether the task is carried out, one for each epic's and one for each user story's [[?reification-check][reification checks]], and one for the inferences.
 
 Format: ABNF (RFC 5234), for the path of each file that keeps a plan of a change, or the inferences kept for its report, from the root of the system's repository, and for the text of an epic's, a user story's and a task's plan. version is as [[IO-171]] gives it.
 
     trf-path   = "docs/trf/" version "/" trf-file
-    trf-file   = epics / epic / story / task / inferences
+    trf-file   = epics / epic / story / task / epic-checks / story-checks / inferences
     epics      = "epics.md"
     epic       = "epic-" n ".md"
     story      = "epic-" n "-story-" m ".md"
     task       = "epic-" n "-story-" m "-task-" k ".md"
+    epic-checks  = "epic-" n "-checks.md"
+    story-checks = "epic-" n "-story-" m "-checks.md"
     inferences = "inferences.md"
     n          = place
     m          = place
@@ -36,6 +38,8 @@ Each rule:
 - epic: the file that holds the [[UL-149][user stories]] of the nth [[UL-148][epic]] of the plan for the whole change. It has no default.
 - story: the file that holds the [[UL-150][tasks]] of the mth user story of that epic. It has no default.
 - task: the file that holds the plan for the kth task of that user story. It has no default.
+- epic-checks: the file that holds the [[?reification-check][reification checks]] of the nth [[UL-148][epic]]. It has no default.
+- story-checks: the file that holds the [[?reification-check][reification checks]] of the mth [[UL-149][user story]] of that epic. It has no default.
 - inferences: the file that holds each inference kept for the report of the change, with the [[UL-141][records]] put together to make it. It has no default.
 - n: the place of an [[UL-148][epic]] in the plan for the whole change, counted from 1. It has no default.
 - m: the place of a [[UL-149][user story]] in its epic, counted from 1. It has no default.
@@ -49,6 +53,7 @@ The writer:
 - adds each inference to inferences.md as the [[UL-110][agent]] makes it, after those kept before;
 - writes done, with false, at the top of a task's plan when the [[UL-110][agent]] writes the plan, and replaces false with the revision once the agent has carried out the task, leaving the rest of the plan as written;
 - writes reviewed, with false, at the top of an epic's or a user story's file when the [[UL-110][agent]] writes it, and replaces false with the revision once its [[UL-152][reification review]] finds nothing, leaving the rest of the file as written;
+- writes an epic's checks file once the epics are planned, and a user story's once its epic's user stories are planned, each written by an [[UL-110][agent]] other than the one that writes the plans, from the [[UL-141][records]] the epic or user story reifies alone, reading none of the plans; and leaves it as written, with no front matter;
 - where the [[UL-71][version]] the [[UL-137][reification]] is brought up to moves while the work goes on, writes in the new version's folder an epics.md for what remains of the change and an inferences.md of its own, and leaves the files of each earlier folder as they are;
 - takes the inferences kept for the report of the change from the inferences.md of each folder the change passed through.
 
@@ -90,6 +95,13 @@ Example, a user story's file once its reification review found nothing:
 
 The reification review of the user story's work, both its tasks', found nothing at the revision whose SHA is 9c3e1b7a2f4d6e8a0b1c3d5e7f9a2b4c6d8e0f13; until then the front matter read reviewed: false, and the tasks listed below it are as written.
 
+Example, an epic's checks file, epic-1-checks.md:
+
+    1. Ask the catalogue over gRPC for a book it holds: it answers with the book, as `EX-34: Serve the catalogue over HTTP and gRPC` says.
+    2. Ask the catalogue over gRPC for a book it does not hold: it answers that it holds no such book.
+
+The reification checks of the first epic, the catalogue served over gRPC, written from `EX-34: Serve the catalogue over HTTP and gRPC` alone, beside epic-1.md; the file has no front matter.
+
 Example, the version moved while the work went on:
 
     docs/trf/2026-12-11T22:30:10.735039770Z/epics.md
@@ -108,8 +120,8 @@ The first epic, the catalogue served over gRPC, was carried out in the first fol
 :KIND: UC
 :SUPERSEDES: UC-216
 :CALLS: UC-188 from 11a1; UC-189 from 3a1a1; UC-188 from 3a1a2; UC-151 from 3b1; UC-151 from 8a1a1; UC-189 from 8b1a1; UC-188 from 8b1a2; UC-151 from 8c1a1
-:CITES: ADR-194 §Decision from 1; BR-241 from 10; ?ui-107 from 10; UI-108 from 2; ?plans from 3a1; BR-234 from 4; ?plans from 4; BR-234 from 5; BR-235 from 5; BR-236 from 5; ?plans from 5; BR-235 from 6; BR-236 from 6; ?plans from 6; BR-207 from 7; BR-235 from 7; BR-240 from 7; ?plans from 7; BR-207 from 8; BR-237 from 8; BR-238 from 8; BR-239 from 8; BR-241 from 8; BR-242 from 8; BR-243 from 8; ?plans from 8b1; ADR-182 §Decision from 8c1; ADR-182 §Consequences from 8c1a1; ADR-179 §Decision from 8d1; IO-170 from 8d1
-:USES: UL-15 from 1; UL-110 from 1; UL-113 from 1; UL-129 from 1; UL-135 from 1; UL-136 from 1; UL-137 from 1; UL-141 from 1; UL-110 from 10; UL-137 from 10; UL-141 from 10; UL-144 from 10; UL-144 from 11; UL-137 from 11a; UL-110 from 11a1; UL-133 from 11a1; UL-141 from 11a1; UL-144 from 11a1; UL-15 from 2; UL-110 from 2; UL-129 from 2; UL-134 from 2; UL-141 from 2; UL-144 from 2; UL-110 from 3; UL-137 from 3; UL-141 from 3; UL-141 from 3a; UL-110 from 3a1; UL-141 from 3a1; UL-141 from 3a1a; UL-110 from 3a1a1; UL-143 from 3a1a1; UL-144 from 3a1a1; UL-103 from 3a1a2; UL-133 from 3a1a2; UL-144 from 3a1a2; UL-118 from 3b; UL-122 from 3b; UL-110 from 3b1; UL-110 from 4; UL-137 from 4; UL-148 from 4; UL-141 from 4a; UL-148 from 4a; UL-110 from 5; UL-137 from 5; UL-148 from 5; UL-149 from 5; UL-141 from 5a; UL-148 from 5a; UL-149 from 5a; UL-110 from 6; UL-149 from 6; UL-150 from 6; UL-141 from 6a; UL-149 from 6a; UL-150 from 6a; UL-110 from 7; UL-129 from 7; UL-137 from 7; UL-141 from 7; UL-150 from 7; UL-141 from 7a; UL-150 from 7a; UL-110 from 8; UL-118 from 8; UL-120 from 8; UL-129 from 8; UL-141 from 8; UL-148 from 8; UL-149 from 8; UL-150 from 8; UL-110 from 8a1; UL-137 from 8a1; UL-118 from 8a1a; UL-110 from 8a1a1; UL-141 from 8b; UL-110 from 8b1; UL-141 from 8b1; UL-141 from 8b1a; UL-110 from 8b1a1; UL-143 from 8b1a1; UL-144 from 8b1a1; UL-103 from 8b1a2; UL-133 from 8b1a2; UL-144 from 8b1a2; UL-141 from 8c; UL-110 from 8c1; UL-122 from 8c1; UL-129 from 8c1; UL-122 from 8c1a; UL-110 from 8c1a1; UL-118 from 8d; UL-110 from 8d1; UL-113 from 8d1; UL-120 from 8d1; UL-129 from 8d1; UL-137 from 8d1; UL-110 from 9; UL-118 from 9; UL-137 from 9; UL-144; ?reification-check from 4; ?reification-check from 5; ?reification-check from 10; ?reification-check from 11; ?reification-check from 11a
+:CITES: ADR-194 §Decision from 1; BR-241 from 11; ?ui-107 from 11; UI-108 from 2; ?plans from 3a1; BR-234 from 4; ?plans from 4; BR-234 from 5; BR-235 from 5; BR-236 from 5; ?plans from 5; BR-235 from 6; BR-236 from 6; ?plans from 6; BR-207 from 7; BR-235 from 7; BR-240 from 7; ?plans from 7; BR-207 from 8; BR-237 from 8; BR-238 from 8; BR-239 from 8; BR-241 from 8; BR-242 from 8; BR-243 from 8; ?plans from 8b1; ADR-182 §Decision from 8c1; ADR-182 §Consequences from 8c1a1; ADR-179 §Decision from 8d1; IO-170 from 8d1
+:USES: UL-15 from 1; UL-110 from 1; UL-113 from 1; UL-129 from 1; UL-135 from 1; UL-136 from 1; UL-137 from 1; UL-141 from 1; UL-110 from 11; UL-137 from 11; UL-141 from 11; UL-144 from 11; UL-137 from 11a; UL-110 from 11a1; UL-133 from 11a1; UL-141 from 11a1; UL-144 from 11a1; UL-15 from 2; UL-110 from 2; UL-129 from 2; UL-134 from 2; UL-141 from 2; UL-144 from 2; UL-110 from 3; UL-137 from 3; UL-141 from 3; UL-141 from 3a; UL-110 from 3a1; UL-141 from 3a1; UL-141 from 3a1a; UL-110 from 3a1a1; UL-143 from 3a1a1; UL-144 from 3a1a1; UL-103 from 3a1a2; UL-133 from 3a1a2; UL-144 from 3a1a2; UL-118 from 3b; UL-122 from 3b; UL-110 from 3b1; UL-110 from 4; UL-137 from 4; UL-148 from 4; UL-141 from 4a; UL-148 from 4a; UL-110 from 5; UL-148 from 5; UL-149 from 5; UL-141 from 5a; UL-148 from 5a; UL-149 from 5a; UL-110 from 6; UL-149 from 6; UL-150 from 6; UL-141 from 6a; UL-149 from 6a; UL-150 from 6a; UL-110 from 7; UL-129 from 7; UL-137 from 7; UL-141 from 7; UL-150 from 7; UL-141 from 7a; UL-150 from 7a; UL-110 from 8; UL-118 from 8; UL-120 from 8; UL-129 from 8; UL-141 from 8; UL-148 from 8; UL-149 from 8; UL-150 from 8; UL-110 from 8a1; UL-137 from 8a1; UL-118 from 8a1a; UL-110 from 8a1a1; UL-141 from 8b; UL-110 from 8b1; UL-141 from 8b1; UL-141 from 8b1a; UL-110 from 8b1a1; UL-143 from 8b1a1; UL-144 from 8b1a1; UL-103 from 8b1a2; UL-133 from 8b1a2; UL-144 from 8b1a2; UL-141 from 8c; UL-110 from 8c1; UL-122 from 8c1; UL-129 from 8c1; UL-122 from 8c1a; UL-110 from 8c1a1; UL-118 from 8d; UL-110 from 8d1; UL-113 from 8d1; UL-120 from 8d1; UL-129 from 8d1; UL-137 from 8d1; UL-110 from 9; UL-118 from 9; UL-137 from 9; UL-144; ?reification-check from 4; ?reification-check from 5; ?reification-check from 11; ?reification-check from 11a; UL-141 from 4; UL-141 from 5; UL-110 from 10; UL-137 from 10; ?reification-check from 10; UL-141 from 10b; UL-144 from 11a
 :END:
 ** Primary actor
 Record keeper
@@ -124,14 +136,14 @@ Subfunction
 1. The [[UL-110][agent]] finds each place in the [[UL-137][reification]] that [[UL-129][cites]] a [[UL-141][record]] the change [[UL-136][superseded]] or [[UL-135][retired]], or says a [[UL-15][term]] it superseded, as [[ADR-194 §Decision]] gives, and the lines given by each row of a [[UL-113][reification map]] that names such a record.
 2. The [[UL-110][agent]] names each place found to the [[UL-144][record keeper]], [[UL-129][citing]] the [[UL-134][withdrawn]] [[UL-141][record]] it cites, or whose [[UL-15][term]] it says, as [[UI-108]] gives.
 3. The [[UL-110][agent]] works out what [[UL-137][reifying]] each [[UL-141][record]] of the change means, reading those records and only as much of the reification as it needs.
-4. The [[UL-110][agent]] writes the plan for the whole change, kept as [[?plans]] gives: its [[UL-148][epics]], in order, which [[UL-137][reify]] the change and bring each place found up to date, each with the [[?reification-check][reification checks]] that verify it is reified correctly.
-5. The [[UL-110][agent]] takes up the next [[UL-148][epic]], and breaks it into [[UL-149][user stories]], kept as [[?plans]] gives, in order, each with the [[?reification-check][reification checks]] that verify it is [[UL-137][reified]] correctly.
+4. The [[UL-110][agent]] writes the plan for the whole change, kept as [[?plans]] gives: its [[UL-148][epics]], in order, which [[UL-137][reify]] the change and bring each place found up to date; another [[UL-110][agent]] writes each epic's [[?reification-check][reification checks]] from its [[UL-141][records]] alone, reading none of the plans, kept as [[?plans]] gives.
+5. The [[UL-110][agent]] takes up the next [[UL-148][epic]], and breaks it into [[UL-149][user stories]], kept as [[?plans]] gives, in order; another [[UL-110][agent]] writes each user story's [[?reification-check][reification checks]] from its [[UL-141][records]] alone, reading none of the plans, kept as [[?plans]] gives.
 6. The [[UL-110][agent]] takes up the next [[UL-149][user story]], and breaks it into [[UL-150][tasks]], kept as [[?plans]] gives, in order.
 7. The [[UL-110][agent]] writes a plan for the next [[UL-150][task]], kept as [[?plans]] gives, each step of it [[UL-129][citing]] the [[UL-141][records]] it [[UL-137][reifies]].
 8. The [[UL-110][agent]] carries out the plan in the [[UL-118][system's]] [[UL-120][reification modalities]], checking each step against the [[UL-141][records]] it [[UL-129][cites]]; back to 7 for the [[UL-149][user story's]] next [[UL-150][task]], to 6 for the [[UL-148][epic's]] next user story, and to 5 for the next epic.
 9. The [[UL-110][agent]] merges the [[UL-137][reification]] of the change in the [[UL-118][system's]] version control.
-10. The [[UL-110][agent]] gives the [[UL-144][record keeper]] a report of the [[UL-137][reification]] and how it was checked, listing each inference it made, with the [[UL-141][records]] it put together to make it, and the [[?reification-check][reification checks]] the record keeper runs, as [[?ui-107]] gives.
-11. The [[UL-144][record keeper]] runs the [[?reification-check][reification checks]].
+10. An [[UL-110][agent]] other than the one that carried out the plans runs the [[?reification-check][reification checks]] on the merged [[UL-137][reification]].
+11. The [[UL-110][agent]] gives the [[UL-144][record keeper]] a report of the [[UL-137][reification]] and how it was checked, listing each inference it made, with the [[UL-141][records]] it put together to make it, and each [[?reification-check][reification check]] with what it found, as [[?ui-107]] gives.
 
 ** Extensions
 3a. Working out the change turns up a decision no one [[UL-141][record]] holds:
@@ -162,7 +174,8 @@ Subfunction
     8d1. The [[UL-110][agent]] keeps the [[UL-129][citations]] of what the changed lines [[UL-137][reify]] in the [[UL-113][reification map]] of the [[UL-120][reification modality]] they are in, and not in the lines, as [[ADR-179 §Decision]] gives, each written as [[IO-170]] gives; back to 8.
 9a. The merge fails: continue at 8a1.
 10a. A check on the merged result fails: continue at 8a1.
-11a. A [[?reification-check][reification check]] finds the [[UL-137][reification]] wrong:
+10b. The cause of a failing check on the merged result is a decision no one [[UL-141][record]] holds: continue at 8b1.
+11a. The [[UL-144][record keeper]] runs a [[?reification-check][reification check]] that finds the [[UL-137][reification]] wrong:
     11a1. The [[UL-110][agent]] and the [[UL-144][record keeper]] settle what differs, and the record keeper [[UC-188][changes the standing records]] with each decision that belongs in a [[UL-141][record]]; back to 1, the change now holding what differs, and keeping the steps already carried out.
 
 ** Business rules
@@ -172,7 +185,7 @@ Subfunction
 - 7: [[BR-240]]
 - 7, 8: [[BR-207]]
 - 8: [[BR-237]]; [[BR-238]]; [[BR-239]]; [[BR-242]]; [[BR-243]]
-- 8, 10: [[BR-241]]
+- 8, 11: [[BR-241]]
 
 * ?ui-107 The report that tells the record keeper a change is reified
 :PROPERTIES:
@@ -181,7 +194,7 @@ Subfunction
 :CITES: SG-28
 :USES: UL-110; UL-137; UL-141; UL-144; UL-148; UL-149; ?reification-check
 :END:
-The [[UL-110][agent's]] report to the [[UL-144][record keeper]] when it has merged the [[UL-137][reification]] of a change gives, in order: what was reified, [[UL-148][epic]] by epic and [[UL-149][user story]] by user story, each with the [[UL-141][records]] it reifies; how it was checked, each check with what it gave; each inference the agent made, with the records it put together to make it; and the [[?reification-check][reification checks]], for the record keeper to run. Say 'Reified: [the change].', then 'Checked: [each check, and what it gave].', then 'Inferred: [the inference], from [each record put together to make it].' for each inference, then 'For you to check:' and each [[?reification-check][reification check]], one to a line.
+The [[UL-110][agent's]] report to the [[UL-144][record keeper]] when it has merged the [[UL-137][reification]] of a change gives, in order: what was reified, [[UL-148][epic]] by epic and [[UL-149][user story]] by user story, each with the [[UL-141][records]] it reifies; how it was checked, each check with what it gave; each inference the agent made, with the records it put together to make it; and each [[?reification-check][reification check]] with what it found when the agent ran it, and where the reification checks are kept, for the record keeper. Say 'Reified: [the change].', then 'Checked: [each check, and what it gave].', then 'Inferred: [the inference], from [each record put together to make it].' for each inference, then 'Reification checks, as run:' and each [[?reification-check][reification check]] with what it found, one to a line, then 'Kept for you in: [the folder of the checks files].'
 
 1. Where the agent made no inference, say 'Inferred: nothing; one record settled each decision.'
 
@@ -201,9 +214,11 @@ Example:
 
     Inferred: a renewal reads the book's title from the catalogue over gRPC, from `EX-34: Serve the catalogue over HTTP and gRPC` and `EX-13: Renew a loan`.
 
-    For you to check:
-    - Renew Dune at the desk: the renewal is granted, and Dune is due fourteen days later.
-    - Open the renewal screen for Dune: it shows the due date as `EX-45: The renewal screen` gives.
+    Reification checks, as run:
+    - Renew Dune at the desk: the renewal is granted, and Dune is due fourteen days later. Found so.
+    - Open the renewal screen for Dune: it shows the due date as `EX-45: The renewal screen` gives. Found so.
+
+    Kept for you in: docs/trf/2026-12-11T22:30:10.735039770Z/
 
 Example, where the agent made no inference:
 
@@ -216,16 +231,18 @@ Example, where the agent made no inference:
 
     Inferred: nothing; one record settled each decision.
 
-    For you to check:
-    - Renew Dune at the desk: the renewal is granted, and Dune is due fourteen days later.
+    Reification checks, as run:
+    - Renew Dune at the desk: the renewal is granted, and Dune is due fourteen days later. Found so.
+
+    Kept for you in: docs/trf/2026-12-11T22:30:10.735039770Z/
 
 * ?reification-check Reification check
 :PROPERTIES:
 :KIND: UL
 :BELONGS_TO: BC-9
-:USES: UL-148; UL-149; UL-141; UL-137; UL-144
+:USES: UL-148; UL-149; UL-137; UL-141
 :END:
-A check of an [[UL-148][epic]] or a [[UL-149][user story]] against the [[UL-141][records]] it [[UL-137][reifies]], given with it in its plan, for the [[UL-144][record keeper]].
+The steps gone through to make sure an [[UL-148][epic's]] or a [[UL-149][user story's]] [[UL-137][reification]] works as its [[UL-141][records]] say.
 
 * Move UC-214 Bring the reification up to the standing records
 :PROPERTIES:
