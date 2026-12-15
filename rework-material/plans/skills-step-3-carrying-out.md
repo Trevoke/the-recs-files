@@ -66,12 +66,14 @@ the system), "record file", "sweep" (retired, TRF-127), "realization",
    settles the words for carrying out a task's plan that the other four
    either load or leave alone. It is also the smallest (101 lines) and the
    stalest relative to its size (batches, stops for feedback, "record
-   files"). Written first, it lets the second skill shrink to delegation
-   (Q1).
-2. **recs-subagent-driven-development with implementer-prompt.md.** One cut,
-   as the prompt is what it delegates. The two reviewer prompts are not
-   step 3's: the flow already draws them in step 4's `recs-reviewing-code`
-   cluster (ruling 2026-12-08), and they are rewritten there (Q2).
+   files"). Written first, it lets the second skill shrink to delegation:
+   a dispatched subagent loads it, as any load edge (ruling "On the step 3
+   plan, (1) and (5)" (1)).
+2. **recs-subagent-driven-development.** implementer-prompt.md goes (the
+   same ruling). The two reviewer prompts are not step 3's to rewrite: the
+   flow already draws them in step 4's `recs-reviewing-code` cluster (ruling
+   2026-12-08); until step 4, step 3 dispatches the review with them as they
+   stand (ruling "On the step 3 plan" (2)).
 3. **recs-test-driven-development with testing-anti-patterns.md.** The three
    test rules of `UC-213 §8` (`BR-237`, `BR-238`, `BR-239`) and the test half
    of `ADR-182 §Decision`.
@@ -84,9 +86,9 @@ the system), "record file", "sweep" (retired, TRF-127), "realization",
 Why not another cut. 3, 4 and 5 share no text with one another and may be
 run in parallel once 1 is done, if the foreman wants the time; each still
 gets its own review, as each review so far has caught what changed the next
-plan. 2 waits on 1 under Q1 (a), as its prompt then points at what 1 says.
+plan. 2 waits on 1, as its dispatched subagent loads what 1 says.
 
-**The nodes.** All five stay; none merges, none goes:
+**The nodes.** All five skills stay; none merges, none goes:
 - recs-executing-plans and recs-subagent-driven-development stay two skills:
   the ruling "On the skill flow" (3) keeps recs-executing-plans as the
   inline way for a harness with no subagents, and `ADR-178 §Decision` lists
@@ -95,8 +97,11 @@ plan. 2 waits on 1 under Q1 (a), as its prompt then points at what 1 says.
 - recs-test-driven-development, recs-systematic-debugging and
   recs-using-git-worktrees are step 3's: each is loaded while a task's plan
   is carried out (the flow's edges at `UC-213 §8`, `§8a1`, `ADR-178`).
-- implementer-prompt.md stays, cut to a few lines under Q1 (a).
-- spec-reviewer-prompt.md, code-quality-reviewer-prompt.md: step 4 (Q2).
+- implementer-prompt.md goes, file and node (ruling "On the step 3 plan, (1)
+  and (5)" (1)).
+- recs-using-git-worktrees stays (`ADR-178`; the same ruling (5)).
+- spec-reviewer-prompt.md, code-quality-reviewer-prompt.md: dispatched as
+  they stand until step 4 replaces them (ruling "On the step 3 plan" (2)).
 - The reference files (testing-anti-patterns.md, root-cause-tracing.md,
   defense-in-depth.md, condition-based-waiting.md and its example,
   find-polluter.sh) stay as prototype; they are read, not delegated, and the
@@ -132,13 +137,11 @@ plan. 2 waits on 1 under Q1 (a), as its prompt then points at what 1 says.
 ## 2. recs-executing-plans: the text changes, in the order the skill runs
 
 File `skills/recs-executing-plans/SKILL.md`, rewritten whole. Each change is
-one attempt, kept or reverted on its own. Written as Q1 (a) recommends;
-under (b), change 1 drops its second clause and change 10 keeps its last
-sentence for the inline way only.
+one attempt, kept or reverted on its own.
 
 | # | Where | Reifies | What the text states or guides |
 |---|---|---|---|
-| 1 | front matter `name`, `description` | `UC-213 §7`, `§8`; `UL-150`; `UL-118`; Q1 | Loaded when the next task's plan is written and is to be carried out where no subagent is dispatched for it, or by a subagent dispatched to carry out one task's plan; "for systems that keep records as their source of truth". |
+| 1 | front matter `name`, `description` | `UC-213 §7`, `§8`; `UL-150`; `UL-118` | Loaded when the next task's plan is written and is to be carried out; "for systems that keep records as their source of truth". The description says nothing of subagents: the inline way and a dispatched subagent load it alike, as any load edge (ruling "On the step 3 plan, (1) and (5)" (1)), and the flow holds which way is taken (`ADR-136 §Decision`). |
 | 2 | title, Overview, "Announce at start" | `UC-213 §8`; `ADR-194 §Decision`; `UC-188` (the record keeper's) | Carry out one task's plan in the system's reification modalities, step by step, checking each step against the records it cites. Change no record, and no word of the plan but its front matter. The work ends once the task is carried out, and goes on to planning what comes next. "I'm using the recs-executing-plans skill to carry out the task's plan." |
 | 3 | reading the task's plan | `IO-174` (task, done); `BR-235`; `BR-207`; `UC-213 §8` | The plan is docs/trf/[version]/epic-n-story-m-task-k.md, the task planned last, whose front matter says `carried-out: false`. Open each record its steps cite with `recs-db show ID`; only standing records count: a proposed record decides nothing. |
 | 4 | carrying out each step | `UC-213 §8`; `ADR-171 §Decision`; `BR-235` | Each step in order, as it is written, in the reification modality it changes; check it against the records it cites with the system's checks for that modality, as the system's AGENTS.md gives them; record the work in the system's version control as its AGENTS.md says. One task at a time: nothing of the next task before this one is carried out. |
@@ -147,7 +150,7 @@ sentence for the inline way only.
 | 7 | a check fails | `UC-213 §8a`, `§8a1`, `§8a1a`, `§8a1a1`; `UC-151` | Find the cause before changing the reification, then go on with the step. Where finding it takes a run to establish a fact about the system's subject or its tools, add the fact to the knowledge base as in change 6, then go on finding the cause. |
 | 8 | a decision no one record holds (the red cord) | `UC-213 §8b`, `§8b1`, `§8b1a`, `§8b1a1`, `§8b1a2`; `IO-174` (inferences; writer, first item); `UC-189 §8`, `§9a1`; `BR-219`; `BR-207` | Infer it from the records that, put together, settle it; add the inference, with those records, to inferences.md after those kept before; go on with the step. Only where neither one record nor records put together settle it: ask the record keeper whether a record is missing, or a record is missing a section, an extension or a detail, framed as AGENTS.md says, and wait, acting on nothing the question leaves to them; where the answer needs a record change, say so. The record keeper changes the standing records with the answer, and the work goes back to finding each place in the reification that cites a withdrawn record or says a term the change superseded, the change now holding that record change, keeping the steps already carried out. |
 | 9 | a step that changes a skill or AGENTS.md | `UC-213 §8d`, `§8d1`; `ADR-179 §Decision`; `IO-170` | Keep the citations of what the changed lines reify in docs/reification-[modality]-map.csv of the modality they are in, and none in the lines: one row per record section and the lines of one file, `record,section,file,first,last`, the section empty for a whole record, the path from the repository's root, lines counted from 1, both ends included; change or remove each row a change moves. |
-| 10 | the task carried out | `BR-241`; `IO-174` (done, revision; writer, second item); `UC-213 §8`, `§9`; `BR-235`; Q1, Q3 (Also open) | Report the task done only on checks run after its last change, and show what they gave. Then replace `false` in the plan's front matter with the revision of version control the task was carried out at, leaving the rest of the plan as written, and record that change in version control on its own. The work goes back to planning: the user story's next task, the epic's next user story, or the next epic; where no epic is left, it goes on to merging the reification of the change. Where a subagent was dispatched for the task, it reports and stops before the front matter: the rest is the dispatcher's. |
+| 10 | the task carried out | `BR-241`; `IO-174` (done, revision; writer, second item); `UC-213 §8`, `§9`; `BR-235`; ruling "On the step 3 plan" (3) | Report the task done only on checks run after its last change, and show what they gave. After the task's last check and review, replace `false` in the plan's front matter with the revision of version control the task was carried out at, leaving the rest of the plan as written, and record that change in version control on its own. The work then goes back to planning: the user story's next task, the epic's next user story, or the next epic; where no epic is left, it goes on to merging the reification of the change. (Where the work was dispatched, the dispatcher's text says the front matter and what follows are the dispatcher's; this skill says nothing of it.) |
 | 11 | Speak in the ubiquitous language | `ADR-198 §Decision`; `BR-62`; `BR-195`; `BR-197`; `UC-189 §3b1` | The paragraph the done skills carry, with "in the names you give in the system" (a step names things in the reification), word for word where it can be. |
 | 12 | `docs/reification-skills-map.csv` | `ADR-179 §Decision`; `UC-213 §8d1`; `IO-170` | One row per record section and the lines of SKILL.md that reify it; the old file has none to remove; appended last, once the text settles; LF, `last` ≥ `first`. |
 | 13 | `skills/skill-flow.dot` | `ADR-136 §Decision` | The recs-executing-plans node lists `UC-213 §8, §8a1, §8a1a1 (UC-151), §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1` and `UC-189 §8, §9a1`; `kb=true`/`peripheries=2` stay. Edges unchanged: the red edge and the edge to merging already leave the cluster (`ltail`). The implementer's edges move with skill 2. |
@@ -207,9 +210,10 @@ earlier skills:
   and "AGENTS.md" in change 9, where `UC-213 §8c`, `§8d` and `ADR-182` say
   them; "version control", never git or commit; no hand-off named, no harness
   tool, no record cited in the skill; Lending-library examples only, if any;
-- no sentence resting on a ruling no record carries: change 1's second
-  clause and change 10's last sentence wait on Q1; change 10's recording the
-  front matter on its own is the inference Q3 names.
+- no sentence resting on a ruling no record carries: change 10's recording
+  the front matter on its own is the inference ruling "On the step 3 plan"
+  (3) names, from `IO-174` and `UC-213 §9`; no word of change 1 or 10 speaks
+  of a subagent.
 
 Change 12 is checked by a reviewer that reads the rows against `IO-170`,
 prints each row's `first`..`last` of its file, opens its section, and faults
@@ -230,34 +234,34 @@ Each takes a plan of its own in this form when its turn comes, with the same
 departures, checks and writer; each ends with its map rows, its flow node and
 its install, as changes 12–14 above.
 
-### 2. recs-subagent-driven-development, with implementer-prompt.md
+### 2. recs-subagent-driven-development
 
 Reifies `UC-213 §8` (one subagent per task, the loops back to 7, 6, 5,
 §9 when no epic is left), `§8b1a1`, `§8b1a2` (the questions come back to the
 agent that dispatched), `BR-235`, `BR-241`, `IO-174` (the front matter).
-SKILL.md, from 267 lines to about 30:
+implementer-prompt.md goes, file and flow node; the dispatched subagent loads
+recs-executing-plans as any load edge (ruling "On the step 3 plan, (1) and
+(5)" (1)). SKILL.md, from 267 lines to about 25:
 - description: the next task's plan is written and a subagent can be
   dispatched to carry it out; announce "I'm using the
   recs-subagent-driven-development skill to carry out the task's plan.";
-- dispatch one fresh subagent for the task with implementer-prompt.md, never
-  two at once (`BR-235`); answer what it asks from the records first
-  (`§8b1`); where it reports a decision none settles, ask the record keeper,
-  framed as AGENTS.md says, and wait (`§8b1a1`, `BR-219`), then back to 1
-  (`§8b1a2`);
+- dispatch one fresh subagent for the task, never two at once (`BR-235`),
+  saying in a few lines which task's plan it carries out (its path under
+  docs/trf/), what it reports (what changed, the checks run after the last
+  change and what they gave, `BR-241`), and that the plan's front matter is
+  the dispatcher's, not the subagent's (the same ruling);
+- answer what it asks from the records first (`§8b1`); where it reports a
+  decision none settles, ask the record keeper, framed as AGENTS.md says,
+  and wait (`§8b1a1`, `BR-219`), then back to 1 (`§8b1a2`);
 - have the task's work reviewed by a read-only subagent on its revisions,
-  the same implementer fixing each finding and the review run again until
-  none is left (prototype, `ADR-178 §Consequences`; the reviewer is step 4's,
-  Q2);
-- then replace `carried-out: false` with the revision, as change 10 of
-  recs-executing-plans, and go back to planning, or on to merging.
-
-implementer-prompt.md, under Q1 (a), about ten lines: the path of the task's
-plan, the folder to work in, that it carries out that one plan (the load of
-the carrying-out skill follows from that skill's description), and the
-report: what changed, the checks run after the last change and what they
-gave (`BR-241`), the revisions, each inference added, and any decision no
-record settles, where it stopped. Under (b), the prompt states changes 3–9
-of recs-executing-plans itself.
+  with spec-reviewer-prompt.md, then code-quality-reviewer-prompt.md, as they
+  stand, the same subagent fixing each finding and the review run again
+  until none is left (prototype, `ADR-178 §Consequences`; ruling "On the
+  step 3 plan" (2): step 4 replaces both prompts and adds the review once per
+  epic);
+- after the task's last check and review, replace `carried-out: false` with
+  the revision and record that change on its own (`IO-174`; ruling "On the
+  step 3 plan" (3)), and go back to planning, or on to merging (`§8`, `§9`).
 
 Keeps (prototype): a fresh subagent per task; reviewers read-only on frozen
 revisions; a finding fixed by the subagent, not by hand; never moving on with
@@ -270,18 +274,19 @@ Integration (`ADR-136 §Decision`; the example is no Lending-library one,
 catalog", "close enough on cataloged text" (the old categories; `BR-237`
 holds what the system shows); "Make subagent read plan file (provide full
 text instead)" (the task's plan is a file, `IO-174`); "Tim Pope's rules"
-(a system fact in AGENTS.md, `ADR-171 §Decision`); "the comment rule in its
-AGENTS.md or equivalent", "comments cite records only" (`ADR-182 §Decision`
-holds the rule, knowledge base headings included); "Do not modify a record
-file" (`UC-188`); "Ask them now … Don't guess" (`§8b1`: infer first); the
+(a system fact in AGENTS.md, `ADR-171 §Decision`), with the rest of
+implementer-prompt.md: its comment rule "in its AGENTS.md or equivalent" and
+"comments cite records only" (`ADR-182 §Decision` holds the rule, in
+recs-executing-plans' change 5), "Do not modify a record file" (`UC-188`),
+"Ask them now … Don't guess" (`§8b1`: infer first); the
 final reviewer for the entire implementation (ruling "On the skill flow" (2):
 once per epic, step 4's); the sweep phrase.
 
-Flow: the implementer node becomes `UC-213 §8`; a load edge from it to
-recs-executing-plans at `UC-213 §8` (Q1 (a)), and its edges to
-recs-test-driven-development and recs-systematic-debugging go, as
-recs-executing-plans already holds them; the recs-subagent-driven-development
-node adds `§8b1a1` and `IO-174`.
+Flow: the implementer-prompt.md node and its three edges go; a delegate
+edge from recs-subagent-driven-development to recs-executing-plans at
+`UC-213 §8` takes its place (recs-executing-plans already holds the edges to
+recs-test-driven-development and recs-systematic-debugging); the
+recs-subagent-driven-development node adds `§8b1a1` and `IO-174`.
 
 ### 3. recs-test-driven-development, with testing-anti-patterns.md
 
@@ -321,7 +326,7 @@ Reifies `UC-213 §8a1` (the cause found before the reification changes) and
 `§8a1a1` (a fact that took a run goes into the knowledge base, `UC-151 §1`,
 `§2`); `BR-238 §2` (the failing test is not loosened while its cause is
 found). From 314 lines to about 120. Description: a check fails while a
-task's plan is carried out (Q4).
+task's plan is carried out (ruling "On the step 3 plan" (4)).
 
 Keeps (prototype): the iron law; the four phases; three failed fixes means
 question the design; the reference files.
@@ -345,102 +350,46 @@ phrase.
 
 ### 5. recs-using-git-worktrees
 
-No use case step; `ADR-178 §Decision` names it, and `ADR-171 §Decision` puts
-the worktree folder, the setup and the check commands in the system's
-AGENTS.md (rework.org, "On the skills map" (2)). From 247 lines to about 50.
-Description: before the first task of a change is carried out, where its work
-needs a workspace of its own.
+No use case step; `ADR-178 §Decision` names it, and the skill stays (ruling
+"On the step 3 plan, (1) and (5)" (5)). It follows what the system's
+AGENTS.md says of worktrees (`ADR-171 §Decision`: the system's facts are in
+its AGENTS.md); where AGENTS.md says nothing of them, the work goes on in
+place, with no worktree and no question (the same ruling). From 247 lines to
+about 30. Description: before the first task of a change is carried out.
 
-Keeps (prototype): an existing folder first, then AGENTS.md, then ask; the
-folder checked to be ignored by version control before it is used; the
-baseline checks run before any work, and a failing baseline reported before
-going on; the warning that a package linked by path may test the original
-checkout.
+Keeps (prototype), where AGENTS.md has worktrees used: the folder it names
+checked to be ignored by version control before it is used; the setup and
+baseline checks AGENTS.md gives, run before any work, and a failing baseline
+reported before going on; the warning that a package linked by path may test
+the original checkout.
 
-Goes as stale: the per-language setup and test commands (`ADR-171
-§Decision`: the system's facts are in its AGENTS.md); "Ask User" (`UL-144`);
-"project" (`UL-118`); "ready to implement auth feature" (a Lending-library
-example); "Integration", "Pairs with" (`ADR-136 §Decision`); the sweep
-phrase. Where AGENTS.md names no folder or setup: Q5.
+Goes as stale: the search for an existing .worktrees or worktrees folder and
+"Ask User" with its two choices (the ruling: AGENTS.md, else in place;
+`UL-144` for the record keeper); the per-language setup and test commands
+(`ADR-171 §Decision`); "project" (`UL-118`); "ready to implement auth
+feature" (a Lending-library example where one is wanted); "Integration",
+"Pairs with" (`ADR-136 §Decision`); the sweep phrase.
 
-## Decisions open
+## Decisions settled
 
-Q1, framed for the record keeper:
+The record keeper's rulings, rework.org "On the step 3 plan" and "On the
+step 3 plan, (1) and (5)", 2026-12-15:
 
-The vision: "the system they get back says what the records say."
-
-We are in `UC-213 §8: Reify a change in the system's reification modalities`.
-- §8: the agent carries out the plan in the system's reification modalities, checking each step against the records it cites; back to 7, 6 or 5
-- §8a1, §8b1, §8b1a1, §8c1, §8d1: what the agent does when a check fails, a decision no record holds, code whose reason no record shows, a changed skill or AGENTS.md
-
-The situation: the flow keeps two ways to carry out a task's plan, "one of"
-recs-subagent-driven-development, which delegates implementer-prompt.md, and
-recs-executing-plans, the inline way for a harness with no subagents (ruling
-"On the skill flow" (3)). Both must say what `UC-213 §8` and its seven
-extensions say. A question because no record says how a prototype skill
-serves the steps (`ADR-178 §Consequences: Code reification skills are a
-prototype adapted from superpowers`: "how it serves them stands in no record,
-and changes without a record change").
-
-The words: `UL-150: Task` (Record reification), `UL-110: Agent`.
-
-The rule: what carrying out a task's plan means is written in one skill,
-whichever way carries it out (candidate). I take it to apply to the
-implementer's prompt as it applies to the inline way, as the 2026-12-08
-ruling on the reviewer has the dispatched subagent load a skill itself, so
-the dispatching agent's context pays a few lines; I am unsure whether the
-subagent loading a skill that also speaks of planning next and of merging
-costs more than a prompt that states §8 again.
-
-The one where a subagent carries out the second task of the renewal at the desk
-Rule: What carrying out a task's plan means is written in one skill, whichever way carries it out (candidate).
-Given the epic in which a borrower renews a loan, for `EX-13: Renew a loan`, holds the user story where the borrower renews at the desk
-  And its second task's plan, docs/trf/V/epic-1-story-1-task-2.md, says `carried-out: false`
-  And the harness can dispatch a subagent
-  And the options are:
-      (a) the subagent loads recs-executing-plans itself; implementer-prompt.md gives only the plan's path, the folder and what to report, and says to stop before the front matter
-      (b) implementer-prompt.md states the carrying out itself, and recs-executing-plans states it again for the inline way
-When a check of the task's second step fails in the subagent
-Then (a) the subagent finds the cause as recs-executing-plans says, the one text both ways read
-   | (b) the subagent finds the cause as implementer-prompt.md says, in words kept in step with recs-executing-plans by hand
-
-Question: at the Then, (a) or (b)?
-
-Recommended: (a). One text for §8 means one place a successor of `UC-213`
-changes, one set of map rows, and a prompt of a few lines; the cost is that
-the subagent reads change 10's hand-on, which its prompt tells it to stop
-short of.
-
-Also open:
-- Q2. The reviews while step 4 is unwritten. The per-task spec and
-  code-quality reviews, and the review once per epic (ruling "On the skill
-  flow" (2)), are `recs-reviewing-code`'s (ruling 2026-12-08), in step 4.
-  (a) Step 3's recs-subagent-driven-development dispatches the read-only
-  review with the two prompts as they stand, and step 4 replaces them and
-  adds the per-epic review; (b) write `recs-reviewing-code` inside step 3;
-  (c) no per-task review until step 4. Recommended: (a): step 3 changes no
-  reviewer text, and nothing goes unreviewed meanwhile.
-- Q3. Recording the front matter. `IO-174`'s writer replaces `false` with the
-  revision "once the agent has carried out the task", and the files are kept
-  "in the system's repository", which `UC-213 §9` merges; no record says that
-  the replacement is itself recorded in version control, nor when, where a
-  review after the task changes the revision. Recommended: replace it after
-  the task's last check and review, and record it on its own, as an
-  inference from `IO-174` and `UC-213 §9` (a file not recorded is not
-  merged); no record change.
-- Q4. Debugging outside a plan. recs-systematic-debugging's description
-  reaches "any bug … or unexpected behavior"; the only use case step it serves
-  is `UC-213 §8a1`, and a bug found outside a plan is in no use case
-  (rework.org, "the situations no use case covers", 2026-12-08). Recommended:
-  narrow the description to a check failing while a task's plan is carried
-  out; the bug outside a plan waits on that open item.
-- Q5. A worktree folder or setup AGENTS.md does not name. `ADR-171 §Decision`
-  keeps the system's facts in its AGENTS.md, but no use case step writes them
-  there, as `UC-159` does for a reification modality. Recommended: ask the
-  record keeper, go on with the answer, and say AGENTS.md may name it; write
-  nothing into AGENTS.md.
-- Q6. `ADR-178`'s title and Context speak of code reification only, while
-  recs-executing-plans and recs-subagent-driven-development carry out a plan
-  in any reification modality (the skills, in this system). Recommended: no
-  record change now; a successor of `ADR-178` says "reification" at its next
-  change.
+1. No question: a dispatched subagent loads recs-executing-plans, as any load
+   edge. implementer-prompt.md goes; recs-subagent-driven-development says in
+   a few lines which task's plan, what to report (what changed, the checks
+   after the last change and what they gave), and that the front matter is
+   the dispatcher's. (Changes 1 and 10; outline 2.)
+2. Until step 4 is written, step 3 dispatches the review with the two
+   reviewer prompts as they stand; step 4 replaces them with
+   `recs-reviewing-code` and the review once per epic. (Outline 2.)
+3. The carried-out revision is written after the task's last check and
+   review, and recorded in version control on its own, inferred from
+   `IO-174` and `UC-213 §9`; no record change. (Change 10; outline 2.)
+4. recs-systematic-debugging's description narrows to a check failing while
+   a task's plan is carried out. (Outline 4.)
+5. recs-using-git-worktrees follows what the system's AGENTS.md says of
+   worktrees; where it says nothing, the work goes on in place; the skill
+   stays (`ADR-178`). (Outline 5.)
+6. `ADR-178` unchanged now; its next successor says "reification" for
+   "code".
