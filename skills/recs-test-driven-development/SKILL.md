@@ -20,7 +20,7 @@ No code without a failing test first. Code written before its test is deleted, n
 1. **Write one test,** of one behaviour, named for what the system does, on real code rather than mocks wherever it can be. Use the fixtures and setup the tests already have, extending them where they lack what the test needs, before adding any of its own. Its check message says what the check asserts, and the record the check rests on is cited on the line above it.
 2. **Watch it fail:** it fails rather than errors, with the message you expect, because the behaviour is missing. A test that passes tests what already exists: fix the test.
 3. **Write the least code that passes it,** and nothing more.
-4. **Watch it pass,** with every other test, the output free of errors and warnings. Where a test fails now, fix the code, not the test.
+4. **Watch it pass,** with every other test, the output free of errors and warnings.
 5. **Refactor only once all the tests pass,** keeping them passing and adding no behaviour; then write the next test.
 
 ## What the system shows
