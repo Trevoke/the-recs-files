@@ -50,7 +50,7 @@ digraph skill_flow {
       "code-reviewer.md"                [step=4, shape=note, label="code-reviewer.md\nUC-216 §8"];
     }
     "recs-requesting-code-review" [step=4, label="recs-requesting-code-review\nUC-216 §8"];
-    "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-216 §8 (BR-207, BR-241), §8b1, §8b1a1, §8b1a2"];
+    "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-216 §1, §8 (BR-207, BR-241), §8b1, §8b1a1 (BR-219), §8b1a2"];
     "recs-verification-before-completion" [step=4, label="recs-verification-before-completion\nUC-216 §8, §10 (BR-241)"];
     "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-216 §9, §10 (UI-107, BR-241, IO-174)\nUC-214 §3b1, §5a1, §6 (IO-171)"];
   }
