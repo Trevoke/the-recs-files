@@ -6,13 +6,13 @@ defmodule RecsService.Rules.AProposedRecordBelongsToOneProposalTest do
   @rule "a_proposed_record_belongs_to_one_proposal"
 
   test "Ola's own record is proposed by her proposal", %{writer: w, conn: c} do
-    {:ok, %{proposal: "TRF-1"}} = propose(w, term("?quote"))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?quote") | use_case_leading_to([term("?quote")])])
     assert [%{"p" => "TRF-1"}] = rows!(c, "MATCH (p:Proposal)-[:PROPOSES]->(:Record {id: 'UL-1'}) RETURN p.id AS p")
   end
 
   test "revising Mara's proposed record from Ola's proposal is refused, naming Mara's proposal", %{writer: w} do
-    {:ok, _} = propose(w, term("?quote"), title: "Mara's")
-    {:ok, _} = propose(w, draft("BR", "?rule"), title: "Ola's")
+    {:ok, _} = propose(w, [term("?quote") | use_case_leading_to([term("?quote")])], title: "Mara's")
+    {:ok, _} = propose(w, [draft("BR", "?rule") | use_case_leading_to([draft("BR", "?rule")])], title: "Ola's")
 
     assert {:refused, refusals} =
              revise(w, "TRF-2", %{"records" => [%{"id" => "UL-1", "kind" => "UL", "title" => "Quote", "text" => "Mine."}]})
@@ -21,14 +21,14 @@ defmodule RecsService.Rules.AProposedRecordBelongsToOneProposalTest do
   end
 
   test "removing a record of another proposal is refused", %{writer: w} do
-    {:ok, _} = propose(w, term("?quote"))
-    {:ok, _} = propose(w, draft("BR", "?rule"))
+    {:ok, _} = propose(w, [term("?quote") | use_case_leading_to([term("?quote")])])
+    {:ok, _} = propose(w, [draft("BR", "?rule") | use_case_leading_to([draft("BR", "?rule")])])
     assert @rule in broken_rules(revise(w, "TRF-2", %{"remove" => ["UL-1"]}))
   end
 
   test "removing a record no proposal proposes, and this one does not retire, is refused", %{writer: w} do
-    {:ok, _} = propose(w, term("?quote"))
-    {:ok, _} = propose(w, draft("BR", "?rule"))
+    {:ok, _} = propose(w, [term("?quote") | use_case_leading_to([term("?quote")])])
+    {:ok, _} = propose(w, [draft("BR", "?rule") | use_case_leading_to([draft("BR", "?rule")])])
     {:ok, _} = abandon(w, "TRF-1")
     assert {:refused, refusals} = revise(w, "TRF-2", %{"remove" => ["UL-1"]})
     assert %{rows: [%{"record" => "UL-1"}]} = Enum.find(refusals, &(&1.rule == @rule))

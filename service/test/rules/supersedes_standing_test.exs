@@ -65,8 +65,8 @@ defmodule RecsService.Rules.SupersedesStandingTest do
   end
 
   test "Mara's retirement agreed first: Ola's successor is refused at agreement, naming the retirement and its reason", %{writer: w} do
-    _ = standing!(w, draft("ADR", "?http"))
-    {:ok, %{proposal: ola}} = propose(w, draft("ADR", "?ola", %{"supersedes" => ["ADR-1"]}))
+    _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
+    {:ok, %{proposal: ola}} = propose(w, draft("ADR", "?ola", %{"supersedes" => ["ADR-1"]}), moves: [leading_move("UC-1", "ADR-1", "?ola")])
     :ok = retire!(w, "ADR-1", "Every service is reached over MCP.")
 
     assert {:refused, refusals} = agree(w, ola)
@@ -75,11 +75,11 @@ defmodule RecsService.Rules.SupersedesStandingTest do
   end
 
   test "a successor itself superseded since still counts as the successor", %{writer: w} do
-    _ = standing!(w, draft("ADR", "?http"))
-    _ = standing!(w, draft("ADR", "?mara", %{"supersedes" => ["ADR-1"]}))
-    _ = standing!(w, draft("ADR", "?next", %{"supersedes" => ["ADR-2"]}))
+    _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
+    _ = standing!(w, draft("ADR", "?mara", %{"supersedes" => ["ADR-1"]}), moves: [leading_move("UC-1", "ADR-1", "?mara")])
+    _ = standing!(w, draft("ADR", "?next", %{"supersedes" => ["ADR-2"]}), moves: [leading_move("UC-1", "ADR-2", "?next")])
 
-    assert {:refused, refusals} = propose(w, draft("ADR", "?ola", %{"supersedes" => ["ADR-1"]}))
+    assert {:refused, refusals} = propose(w, [draft("ADR", "?ola", %{"supersedes" => ["ADR-1"]}) | use_case_leading_to([draft("ADR", "?ola")])])
     assert %{rows: [%{"superseded" => "ADR-1", "status" => "Superseded", "successors" => ["ADR-2"]}]} =
              Enum.find(refusals, &(&1.rule == "supersedes_standing"))
   end

@@ -12,8 +12,13 @@ defmodule RecsService.FormerIdTest do
   end
 
   setup %{writer: w, conn: c} do
-    _ = standing!(w, term("?a", %{"title" => "Term"}))
-    _ = standing!(w, term("?b", %{"supersedes" => ["UL-1"]}))
+    a = term("?a", %{"title" => "Term"})
+    _ = standing!(w, [a | use_case_leading_to([a])])
+
+    _ =
+      standing!(w, term("?b", %{"supersedes" => ["UL-1"]}),
+        moves: [%{"record" => "UC-1", "edge" => %{"to" => "UL-1", "rel" => "USES", "sections" => [], "from" => "1"}, "successor" => "?b", "sections" => []}]
+      )
     rows!(c, "MATCH (r:Record {id: 'UL-1'}) SET r.former_id = 'UL-20261015-jvrn'")
     :ok
   end

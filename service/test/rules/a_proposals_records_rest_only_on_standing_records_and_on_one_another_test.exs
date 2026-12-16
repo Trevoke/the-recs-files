@@ -14,12 +14,14 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
   end
 
   test "the one where the cited record stands", %{writer: w} do
-    _ = standing!(w, draft("BR", "?standing"))
+    standing = draft("BR", "?standing")
+    _ = standing!(w, [standing | use_case_leading_to([standing])])
     assert {:ok, _} = propose(w, uc_citing("BR-1"))
   end
 
   test "the one where the cited record is in another proposal", %{writer: w} do
-    {:ok, _} = propose(w, draft("BR", "?quote"), title: "Ola's")
+    quote = draft("BR", "?quote")
+    {:ok, _} = propose(w, [quote | use_case_leading_to([quote])], title: "Ola's")
     assert [%{"record" => "?uc", "section" => "3", "cited" => "BR-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
              rule_rows_of(propose(w, uc_citing("BR-1")))
   end
@@ -31,27 +33,31 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
   end
 
   test "the one where the cited record was superseded before Mara proposed", %{writer: w} do
-    _ = standing!(w, draft("BR", "?standing"))
-    _ = standing!(w, draft("BR", "?accepted", %{"supersedes" => ["BR-1"]}))
+    standing = draft("BR", "?standing")
+    _ = standing!(w, [standing | use_case_leading_to([standing])])
+    _ = standing!(w, draft("BR", "?accepted", %{"supersedes" => ["BR-1"]}), moves: [leading_move("UC-1", "BR-1", "?accepted")])
     assert [%{"cited" => "BR-1", "status" => "Superseded", "successors" => ["BR-2"]}] = rule_rows_of(propose(w, uc_citing("BR-1")))
   end
 
   test "the one where Ola's successor is agreed to before Mara's use case", %{writer: w} do
-    _ = standing!(w, draft("BR", "?standing"))
+    standing = draft("BR", "?standing")
+    _ = standing!(w, [standing | use_case_leading_to([standing])])
     {:ok, %{proposal: mara}} = propose(w, uc_citing("BR-1"))
-    _ = standing!(w, draft("BR", "?accepted", %{"supersedes" => ["BR-1"]}))
-    assert [%{"record" => "UC-1", "section" => "3", "cited" => "BR-1", "successors" => ["BR-2"]}] = rule_rows_of(agree(w, mara))
+    _ = standing!(w, draft("BR", "?accepted", %{"supersedes" => ["BR-1"]}), moves: [leading_move("UC-1", "BR-1", "?accepted")])
+    assert [%{"record" => "UC-2", "section" => "3", "cited" => "BR-1", "successors" => ["BR-2"]}] = rule_rows_of(agree(w, mara))
   end
 
   test "the one where a term Mara's use case uses is superseded first", %{writer: w} do
-    _ = standing!(w, term("?proposal"))
+    proposal = term("?proposal")
+    _ = standing!(w, [proposal | use_case_leading_to([proposal])])
     {:ok, %{proposal: mara}} = propose(w, uc_citing("UL-1", "USES", "2"))
-    _ = standing!(w, term("?successor", %{"supersedes" => ["UL-1"]}))
+    _ = standing!(w, term("?successor", %{"supersedes" => ["UL-1"]}), moves: [leading_move("UC-1", "UL-1", "?successor")])
     assert [%{"section" => "2", "rel" => "USES", "cited" => "UL-1", "successors" => ["UL-2"]}] = rule_rows_of(agree(w, mara))
   end
 
   test "the one where the cited record is retired first", %{writer: w} do
-    _ = standing!(w, draft("BR", "?standing"))
+    standing = draft("BR", "?standing")
+    _ = standing!(w, [standing | use_case_leading_to([standing])])
     {:ok, %{proposal: mara}} = propose(w, uc_citing("BR-1"))
     :ok = retire!(w, "BR-1", "Every decision rests on the standing records by their definition")
     assert [%{"cited" => "BR-1", "status" => "Retired", "reason" => "Every decision rests on the standing records by their definition"}] =
@@ -59,9 +65,10 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
   end
 
   test "the one where the successor is itself superseded since", %{writer: w} do
-    _ = standing!(w, draft("BR", "?first"))
-    _ = standing!(w, draft("BR", "?second", %{"supersedes" => ["BR-1"]}))
-    _ = standing!(w, draft("BR", "?third", %{"supersedes" => ["BR-2"]}))
+    first = draft("BR", "?first")
+    _ = standing!(w, [first | use_case_leading_to([first])])
+    _ = standing!(w, draft("BR", "?second", %{"supersedes" => ["BR-1"]}), moves: [leading_move("UC-1", "BR-1", "?second")])
+    _ = standing!(w, draft("BR", "?third", %{"supersedes" => ["BR-2"]}), moves: [leading_move("UC-1", "BR-2", "?third")])
     assert [%{"cited" => "BR-1", "status" => "Superseded", "successors" => ["BR-2"]}] = rule_rows_of(propose(w, uc_citing("BR-1")))
   end
 

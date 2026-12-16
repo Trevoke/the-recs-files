@@ -22,8 +22,10 @@ defmodule RecsService.WebTest do
     {conn.status, JSON.decode!(conn.resp_body)}
   end
 
-  defp propose_body(kind, handle, extra \\ %{}),
-    do: %{"op" => "propose", "title" => "A proposal", "source" => handle, "records" => [if(kind == "UL", do: term(handle, extra), else: draft(kind, handle, extra))]}
+  defp propose_body(kind, handle, extra \\ %{}) do
+    records = [if(kind == "UL", do: term(handle, extra), else: draft(kind, handle, extra))]
+    %{"op" => "propose", "title" => "A proposal", "source" => handle, "records" => records ++ use_case_leading_to(records)}
+  end
 
   test "a record change is applied and answered with its stamp", ctx do
     assert {200, %{"version" => version}} = call(ctx, :post, "/changes", propose_body("UL", "?term"))
@@ -56,7 +58,8 @@ defmodule RecsService.WebTest do
   end
 
   test "a record is shown, as of now or as of a stamp", ctx do
-    standing!(ctx.writer, term("?term", %{"title" => "Term"}))
+    term = term("?term", %{"title" => "Term"})
+    standing!(ctx.writer, [term | use_case_leading_to([term])])
 
     assert {200,
             %{"record" => %{"title" => "Term"}, "status" => "Accepted", "history" => [first, _]}} =
@@ -71,9 +74,8 @@ defmodule RecsService.WebTest do
   end
 
   test "named reads answer by path", ctx do
-    standing!(ctx.writer, term("?term", %{"title" => "Term"}))
-
-    standing!(ctx.writer, draft("BR", "?rule", %{"text" => "A [[UL-1][word]].", "cites" => [%{"to" => "UL-1", "rel" => "USES"}]}))
+    rule = draft("BR", "?rule", %{"text" => "A [[?term][word]].", "cites" => [%{"to" => "?term", "rel" => "USES"}]})
+    standing!(ctx.writer, [term("?term", %{"title" => "Term"}), rule | use_case_leading_to([rule])])
 
     assert {200, [%{"from" => "BR-1"}]} =
              call(ctx, :get, "/records/UL-1/uses")
@@ -114,8 +116,10 @@ defmodule RecsService.WebTest do
   end
 
   test "a projection answers by kind, standing or proposed", ctx do
-    standing!(ctx.writer, term("?term", %{"title" => "Term"}))
-    {:ok, _} = propose(ctx.writer, term("?category", %{"title" => "Category"}))
+    term = term("?term", %{"title" => "Term"})
+    standing!(ctx.writer, [term | use_case_leading_to([term])])
+    category = term("?category", %{"title" => "Category"})
+    {:ok, _} = propose(ctx.writer, [category | use_case_leading_to([category])])
 
     assert {200, [%{"id" => "UL-1", "title" => "Term"}]} =
              call(ctx, :get, "/projections/UL")
@@ -133,13 +137,15 @@ defmodule RecsService.WebTest do
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since answers the later version and each record standing at one version and not the other", ctx do
-    {:ok, %{proposal: first}} = propose(ctx.writer, term("?first", %{"title" => "First"}))
+    first = term("?first", %{"title" => "First"})
+    {:ok, %{proposal: first}} = propose(ctx.writer, [first | use_case_leading_to([first])])
     {:ok, %{version: before}} = agree(ctx.writer, first)
-    {:ok, %{proposal: p}} = propose(ctx.writer, term("?term", %{"title" => "Term"}))
+    term = term("?term", %{"title" => "Term"})
+    {:ok, %{proposal: p}} = propose(ctx.writer, [term | use_case_leading_to([term])])
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
     # UI-109: The reply that names each record standing at one version and not the other
-    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UL-2", "title" => "Term", "stands" => true}]}} =
+    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UC-2", "stands" => true}, %{"id" => "UL-2", "title" => "Term", "stands" => true}]}} =
              call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}"),
            "since answers 200 with the latest version and the record that stands since"
 
@@ -158,10 +164,11 @@ defmodule RecsService.WebTest do
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since with an empty as_of takes the latest version", ctx do
-    {:ok, %{proposal: p}} = propose(ctx.writer, term("?term", %{"title" => "Term"}))
+    term = term("?term", %{"title" => "Term"})
+    {:ok, %{proposal: p}} = propose(ctx.writer, [term | use_case_leading_to([term])])
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
-    assert {200, %{"version" => ^v, "records" => [%{"id" => "UL-1"}]}} =
+    assert {200, %{"version" => ^v, "records" => [%{"id" => "UC-1"}, %{"id" => "UL-1"}]}} =
              call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.000000002Z&as_of="),
            "since answers 200 with the latest version where as_of is empty"
   end
@@ -177,7 +184,7 @@ defmodule RecsService.WebTest do
     assert {200, %{"version" => v, "proposal" => "TRF-1", "title" => "Define a quote", "ids" => %{"?q" => "UL-1"}}} =
              call(ctx, :post, "/changes", %{
                "op" => "propose", "title" => "Define a quote", "source" => "?q",
-               "records" => [term("?q", %{"title" => "Quote", "text" => "A price."})]
+               "records" => [term("?q", %{"title" => "Quote", "text" => "A price."}) | use_case_leading_to([term("?q")])]
              })
 
     assert v =~ ~r/\.\d{9}Z$/
@@ -194,17 +201,17 @@ defmodule RecsService.WebTest do
 
   # UC-109 §6: Agree to a proposal
   test "an agreement's answer carries what now needs attention", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
     assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})
   end
 
   test "an abandonment's answer names the records it abandoned", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
-    assert {200, %{"abandoned" => [%{"id" => "UL-1", "title" => "Title of ?a"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
+    assert {200, %{"abandoned" => [%{"id" => "UC-1", "title" => "Title of ?use-case"}, %{"id" => "UL-1", "title" => "Title of ?a"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
   end
 
   test "a shown record names its proposals", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
     assert {200, %{"proposals" => [%{"id" => ^p, "rel" => "PROPOSES"}]}} = call(ctx, :get, "/records/UL-1")
   end
 

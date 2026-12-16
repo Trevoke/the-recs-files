@@ -10,7 +10,8 @@ defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesI
 
   setup %{writer: w} do
     _ = standing!(w, renew_a_loan())
-    _ = standing!(w, draft("UI", "?screen", %{"title" => "The renewal screen"}))
+    screen = draft("UI", "?screen", %{"title" => "The renewal screen"})
+    _ = standing!(w, [screen | use_case_leading_to([screen])])
     :ok
   end
 
@@ -26,13 +27,15 @@ defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesI
     successor = draft("UI", "?screen2", %{"title" => "The renewal screen", "supersedes" => ["UI-1"],
                                          "cites" => [%{"from" => nil, "to" => "UC-1", "rel" => "CITES", "sections" => ["3"]}]})
     assert [%{"record" => "?screen2", "section" => nil, "rel" => "CITES", "cited" => "UC-1", "kind" => "UI", "cited_kind" => "UC"}] =
-             rule_rows_of(propose(w, successor))
+             rule_rows_of(propose(w, successor, moves: [%{"record" => "UC-2", "edge" => %{"to" => "UI-1", "rel" => "CITES", "from" => "1"}, "successor" => "?screen2"}]))
   end
 
   # BR-66 §3: A record has edges only to its own category and the categories its category points to
   test "the one where an architectural decision cites another", %{writer: w} do
-    _ = standing!(w, draft("ADR", "?http", %{"title" => "Serve the catalogue over HTTP"}))
-    assert {:ok, _} = propose(w, draft("ADR", "?next", %{"cites" => [%{"from" => nil, "to" => "ADR-1", "rel" => "CITES", "sections" => []}]}))
+    http = draft("ADR", "?http", %{"title" => "Serve the catalogue over HTTP"})
+    _ = standing!(w, [http | use_case_leading_to([http])])
+    next = draft("ADR", "?next", %{"cites" => [%{"from" => nil, "to" => "ADR-1", "rel" => "CITES", "sections" => []}]})
+    assert {:ok, _} = propose(w, [next | use_case_leading_to([next])])
   end
 
   # BR-66 §1: A record has edges only to its own category and the categories its category points to

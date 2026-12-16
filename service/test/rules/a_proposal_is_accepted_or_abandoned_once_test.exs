@@ -4,7 +4,8 @@ defmodule RecsService.Rules.AProposalIsAcceptedOrAbandonedOnceTest do
   @rule "a_proposal_is_accepted_or_abandoned_once"
 
   setup %{writer: w} do
-    {:ok, _} = propose(w, draft("ADR", "?a"), title: "Serve the records service over MCP")
+    a = draft("ADR", "?a")
+    {:ok, _} = propose(w, [a | use_case_leading_to([a])], title: "Serve the records service over MCP")
     :ok
   end
 

@@ -6,31 +6,31 @@ defmodule RecsService.Rules.StatusMoveTest do
   alias RecsService.Writer
 
   test "a proposed record may be accepted or abandoned", %{writer: w} do
-    {:ok, %{proposal: "TRF-1"}} = propose(w, term("?accepted"))
-    {:ok, %{proposal: "TRF-2"}} = propose(w, term("?abandoned"))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?accepted") | use_case_leading_to([term("?accepted")])])
+    {:ok, %{proposal: "TRF-2"}} = propose(w, [term("?abandoned") | use_case_leading_to([term("?abandoned")])])
     assert {:ok, _} = agree(w, "TRF-1")
     assert {:ok, _} = abandon(w, "TRF-2")
   end
 
   test "abandon moves a proposed record to Abandoned", %{writer: w, conn: conn} do
-    {:ok, %{proposal: "TRF-1"}} = propose(w, term("?term"))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     {:ok, _} = abandon(w, "TRF-1")
     rows = rows!(conn, "MATCH (:Record {id: $id})-[:STATUS_CHANGE]->(s:StatusChange) RETURN s.status AS status", %{"id" => "UL-1"})
     assert "Abandoned" in Enum.map(rows, & &1["status"])
   end
 
   test "there is no reject operation", %{writer: w} do
-    {:ok, %{proposal: "TRF-1"}} = propose(w, term("?term"))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert {:malformed, _} = Writer.apply_change(w, %{"op" => "reject", "proposal" => "TRF-1"})
   end
 
   test "there is no withdraw operation", %{writer: w} do
-    {:ok, %{proposal: "TRF-1"}} = propose(w, term("?term"))
+    {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert {:malformed, _} = Writer.apply_change(w, %{"op" => "withdraw", "proposal" => "TRF-1"})
   end
 
   test "an accepted record may be retired", %{writer: w, conn: conn} do
-    %{"?term" => "UL-1"} = standing!(w, term("?term"))
+    %{"?term" => "UL-1"} = standing!(w, [term("?term") | use_case_leading_to([term("?term"), "BC-99"])])
     assert :ok = retire!(w, "UL-1", "Reason.")
 
     rows = rows!(conn, "MATCH (:Record {id: $id})-[:STATUS_CHANGE]->(s:StatusChange) RETURN s.status AS status", %{"id" => "UL-1"})

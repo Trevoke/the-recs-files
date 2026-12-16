@@ -12,15 +12,19 @@ defmodule RecsService.ProposalReadsTest do
   end
 
   test "the open proposals, each with how many records it proposes and retires", %{writer: w, conn: c} do
-    _ = standing!(w, draft("ADR", "?http"))
-    {:ok, _} = propose(w, [term("?a"), term("?b")], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
-    assert [%{"id" => "TRF-2", "title" => "Define a quote", "records" => 2, "retires" => 1}] = Reads.proposals(c)
+    http = draft("ADR", "?http")
+    _ = standing!(w, [http | use_case_leading_to([http])])
+    terms = [term("?a"), term("?b")]
+    {:ok, _} = propose(w, terms ++ use_case_leading_to(terms), retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
+    assert [%{"id" => "TRF-2", "title" => "Define a quote", "records" => 3, "retires" => 1}] = Reads.proposals(c)
   end
 
   # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   test "the open proposals give each its source record's identifier, a handle as the identifier drawn, with its title", %{writer: w, conn: c} do
-    _ = standing!(w, draft("ADR", "?http", %{"title" => "Serve over HTTP"}))
-    {:ok, _} = propose(w, term("?a", %{"title" => "Quote"}), source: "?a", title: "Define a quote")
+    http = draft("ADR", "?http", %{"title" => "Serve over HTTP"})
+    _ = standing!(w, [http | use_case_leading_to([http])])
+    a = term("?a", %{"title" => "Quote"})
+    {:ok, _} = propose(w, [a | use_case_leading_to([a])], source: "?a", title: "Define a quote")
     {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], source: "ADR-1", title: "Stop serving over HTTP")
 
     assert [%{"id" => "TRF-2", "source" => "UL-1", "source_title" => "Quote"},
@@ -28,17 +32,20 @@ defmodule RecsService.ProposalReadsTest do
   end
 
   test "one proposal: its status, its records by record name, its retirements with reasons", %{writer: w, conn: c} do
-    _ = standing!(w, draft("ADR", "?http"))
-    {:ok, _} = propose(w, term("?a", %{"title" => "Quote"}), retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
+    http = draft("ADR", "?http")
+    _ = standing!(w, [http | use_case_leading_to([http])])
+    a = term("?a", %{"title" => "Quote"})
+    {:ok, _} = propose(w, [a | use_case_leading_to([a])], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
 
     assert {:ok, %{"id" => "TRF-2", "title" => "Define a quote", "status" => nil,
-                   "records" => [%{"id" => "UL-1", "title" => "Quote", "status" => "Proposed"}],
+                   "records" => [%{"id" => "UC-2", "title" => "Title of ?use-case", "status" => "Proposed"}, %{"id" => "UL-1", "title" => "Quote", "status" => "Proposed"}],
                    "retires" => [%{"id" => "ADR-1", "reason" => "Gone."}]}} = Reads.proposal(c, "TRF-2")
   end
 
   test "one proposal with each record's text, for review", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, term("?a", %{"text" => "A price offered."}))
-    assert {:ok, %{"records" => [%{"id" => "UL-1", "text" => "A price offered.", "sections" => [], "cites" => [_]}]}} = Reads.proposal(c, "TRF-1", text: true)
+    a = term("?a", %{"text" => "A price offered."})
+    {:ok, _} = propose(w, [a | use_case_leading_to([a])])
+    assert {:ok, %{"records" => [%{"id" => "UC-1"}, %{"id" => "UL-1", "text" => "A price offered.", "sections" => [], "cites" => [_]}]}} = Reads.proposal(c, "TRF-1", text: true)
   end
 
   test "a read of proposals as of a version is refused, and so is the proposed projection's", ctx do
@@ -53,12 +60,13 @@ defmodule RecsService.ProposalReadsTest do
 
   # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   test "an agreed proposal leaves the open proposals and stays readable, Accepted, with its history", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, term("?a", %{"title" => "Quote"}), title: "Define a quote")
+    a = term("?a", %{"title" => "Quote"})
+    {:ok, _} = propose(w, [a | use_case_leading_to([a])], title: "Define a quote")
     {:ok, _} = agree(w, "TRF-1")
 
     assert [] = Reads.proposals(c)
 
-    assert {:ok, %{"status" => "Accepted", "history" => [_ | _], "records" => [%{"id" => "UL-1", "status" => "Accepted"}]}} =
+    assert {:ok, %{"status" => "Accepted", "history" => [_ | _], "records" => [%{"id" => "UC-1", "status" => "Accepted"}, %{"id" => "UL-1", "status" => "Accepted"}]}} =
              Reads.proposal(c, "TRF-1")
   end
 

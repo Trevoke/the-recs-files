@@ -39,11 +39,59 @@ defmodule RecsService.RelateCase do
     port
   end
 
+  # BR-245: A use case leads to each record a proposal adds or would cut off
   def draft(kind, handle, overrides \\ %{}) do
+    fields = if kind == "UC", do: %{"fields" => Map.merge(%{"level" => "User goal"}, Map.get(overrides, "fields", %{}))}, else: %{}
+
     Map.merge(
       %{"handle" => handle, "kind" => kind, "title" => "Title of #{handle}", "text" => "Text of #{handle}"},
-      overrides
+      Map.merge(overrides, fields)
     )
+  end
+
+  # BR-245 §1: A use case leads to each record a proposal adds or would cut off
+  # BR-227: A record has edges only to its category and those it points to
+  def use_case_leading_to(records, handle \\ "?use-case") do
+    {steps, through} =
+      records
+      |> List.wrap()
+      |> Enum.with_index(1)
+      |> Enum.map(fn {record, n} -> leading_step(record, n, handle) end)
+      |> Enum.unzip()
+
+    use_case =
+      draft("UC", handle, %{
+        "text" => Enum.map_join(steps, &"#{&1["key"]}. #{&1["text"]}\n"),
+        "sections" => Enum.map(steps, &Map.take(&1, ["kind", "key", "text"])),
+        "cites" => Enum.map(steps, & &1["cite"])
+      })
+
+    [use_case | Enum.reject(through, &is_nil/1)]
+  end
+
+  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  def leading_move(use_case, to, successor, step \\ "1") do
+    rel = if String.starts_with?(to, "UL-"), do: "USES", else: "CITES"
+    %{"record" => use_case, "edge" => %{"to" => to, "rel" => rel, "from" => step}, "successor" => successor, "sections" => []}
+  end
+
+  defp leading_step(%{"handle" => name, "kind" => kind}, n, handle), do: leading_step(name, kind, n, handle)
+  defp leading_step(%{"id" => name, "kind" => kind}, n, handle), do: leading_step(name, kind, n, handle)
+  defp leading_step(id, n, handle) when is_binary(id), do: leading_step(id, id |> String.split("-") |> hd(), n, handle)
+
+  defp leading_step(name, "SG", n, handle) do
+    through = draft("UI", "#{handle}-#{n}", %{"text" => "[[#{name}]]", "cites" => [%{"to" => name}]})
+    leading_step(through, n, handle) |> elem(0) |> then(&{&1, through})
+  end
+
+  defp leading_step(name, "BC", n, handle) do
+    through = draft("UL", "#{handle}-#{n}", %{"cites" => [%{"to" => name, "rel" => "BELONGS_TO"}]})
+    leading_step(through, n, handle) |> elem(0) |> then(&{&1, through})
+  end
+
+  defp leading_step(name, kind, n, _handle) do
+    {text, rel} = if kind == "UL", do: {"[[#{name}][term]]", "USES"}, else: {"[[#{name}]]", "CITES"}
+    {%{"kind" => "Step", "key" => "#{n}", "text" => text, "cite" => %{"to" => name, "rel" => rel, "from" => "#{n}"}}, nil}
   end
 
   def seed_bounded_context(conn) do
