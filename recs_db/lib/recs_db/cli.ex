@@ -99,7 +99,7 @@ defmodule RecsDb.CLI do
   # DD-54: Category
   # IO-178 §2: Exit statuses and streams of recs-db
   defp command(["projection", prefix], _f, _http) when not is_map_key(@categories, prefix),
-    do: {2, "no projection of kind #{prefix}\n"}
+    do: {2, "#{prefix} is a prefix that is no category's.\n"}
 
   defp command(["projection", kind], f, http) do
     f = Map.put_new(f, :proposed, false)
@@ -114,7 +114,7 @@ defmodule RecsDb.CLI do
 
     case http.(:get, path("/projections/#{seg(kind)}", q), nil) do
       # IO-178 §2: Exit statuses and streams of recs-db
-      {:ok, 404, %{"error" => message}} -> {2, message <> "\n"}
+      {:ok, 404, %{"error" => _}} -> {2, "#{kind} is a prefix that is no category's.\n"}
       other -> answered(other, f, render)
     end
   end

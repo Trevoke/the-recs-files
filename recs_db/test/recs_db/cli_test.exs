@@ -287,10 +287,10 @@ defmodule RecsDb.CLITest do
     assert JSON.decode!(out) == answer
   end
 
-  test "an unknown kind is reported as the service says" do
+  test "a prefix that is no category's ends 2, saying so" do
     # IO-178 §2: Exit statuses and streams of recs-db
     {2, out} = CLI.run(["projection", "XYZ"], fake([]) |> always(404, %{"error" => "no projection of kind XYZ"}))
-    assert out == "no projection of kind XYZ\n"
+    assert out == "XYZ is a prefix that is no category's.\n"
   end
 
   test "revise sends the revision file as one revise operation and prints its name, version and what it abandoned" do
@@ -751,8 +751,8 @@ defmodule RecsDb.CLITest do
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
         # IO-178 §2: Exit statuses and streams of recs-db
-        assert CLI.run(flags ++ ["projection", "XX"], no_projection) == {2, "no projection of kind XX\n"},
-               "projection XX #{Enum.join(flags, " ")} ends 2, saying there is no projection of kind XX"
+        assert CLI.run(flags ++ ["projection", "XX"], no_projection) == {2, "XX is a prefix that is no category's.\n"},
+               "projection XX #{Enum.join(flags, " ")} ends 2, saying XX is a prefix that is no category's"
       end
     end
 
@@ -764,8 +764,8 @@ defmodule RecsDb.CLITest do
 
         # DD-54: Category
         # IO-178 §2: Exit statuses and streams of recs-db
-        assert CLI.run(flags ++ ["projection", prefix], served) == {2, "no projection of kind #{prefix}\n"},
-               "#{said} ends 2, saying there is no projection of kind #{prefix}"
+        assert CLI.run(flags ++ ["projection", prefix], served) == {2, "#{prefix} is a prefix that is no category's.\n"},
+               "#{said} ends 2, saying #{prefix} is a prefix that is no category's"
         # IO-178 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
