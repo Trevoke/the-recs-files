@@ -425,7 +425,7 @@ defmodule RecsDb.CLITest do
     path = copy("lend-a-book")
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Print a loan slip when a book is lent", "ids" => %{}}
     {_status, _out} = CLI.run(["propose", path], fake([{{:post, "/changes"}, {200, answer}}]))
-    # IO-177: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
     assert_received {:request, :post, "/changes", %{"op" => "propose"}}, "the file whose I/O record is in its form is sent"
   end
 
@@ -442,7 +442,7 @@ defmodule RecsDb.CLITest do
     {json_status, json_out} = CLI.run(["--json", "propose", path], fake([]))
     # IO-179: recs-db's answer under --json
     assert json_out == refusal, "under --json the refusal is in the words recs-db gives without --json"
-    # IO-179: recs-db's answer under --json
+    # IO-178: Exit statuses and streams of recs-db
     assert json_status == status, "under --json the refusal ends with the exit status it ends with without --json"
 
     {_status, check_out} = CLI.run(["check", "form", path], fake([]))
