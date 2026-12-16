@@ -761,7 +761,10 @@ defmodule RecsDb.RecordTextTest do
           {"", {:error, 0, "this I/O record's text has no decision"}},
           {"\n\n", {:error, 0, "this I/O record's text has no decision"}},
           {"D.\n\nFormat: F.\n\nEach rule\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each rule")}},
-          {"D.\n\nFormat: F.\n\nEach rule :\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each rule")}},
+          {"D.\n\nFormat: F.\n\nEach rule :\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "Each rule" and before its ":")}},
+          {"D.\n\nFormat: F.\n\nEach member  : x\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "Each member" and before its ":")}},
+          {"D.\n\nFormat: F.\n\nEach rule x\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each rule")}},
+          {"D.\n\nFormat: F.\n\nEach rule-x: y\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}},
           {"D.\n\nFormat: F.\n\nEach exit status\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each exit status")}},
           {"D.\n\nFormat: F.\n\nEach rules:\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}},
           {"D.\n\nFormat: F.\n\nEach part:\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}}

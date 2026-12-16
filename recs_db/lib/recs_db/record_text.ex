@@ -339,8 +339,8 @@ defmodule RecsDb.RecordText do
           [opener | _] = String.split(first, ":", parts: 2)
           {:halt, {:error, at, ~s(this line holds text after "#{opener}:")}}
 
-        match = Regex.run(~r/^Each (rule|member|section|field|exit status)\b/, first) ->
-          {:halt, {:error, at, ~s(this line holds no ":" after "#{hd(match)}")}}
+        match = Regex.run(~r/^(Each (?:rule|member|section|field|exit status))(?:$| (.*))/, first) ->
+          {:halt, {:error, at, io_no_colon_after(match)}}
 
         String.starts_with?(first, "Each ") ->
           {:halt,
@@ -382,6 +382,14 @@ defmodule RecsDb.RecordText do
 
   defp io_writer(_first, at, _rest, _n),
     do: {:error, at, ~s(this line opens "The writer" with neither " " nor ":" after it)}
+
+  defp io_no_colon_after([_, opener, rest]) do
+    if String.contains?(rest, ":"),
+      do: ~s(this line holds text after "#{opener}" and before its ":"),
+      else: ~s(this line holds no ":" after "#{opener}")
+  end
+
+  defp io_no_colon_after([_, opener]), do: ~s(this line holds no ":" after "#{opener}")
 
   defp io_nothing_under(opener, what),
     do: ~s(this line opens a list "#{opener}" with no #{what} under it)
