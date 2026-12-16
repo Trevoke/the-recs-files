@@ -121,6 +121,9 @@ defmodule RecsService.ReadsTest do
     assert @uc in Enum.map(Reads.search(c, ~s("spelling)), & &1["id"]),
            "a search for a word after an unclosed quote finds the record holding the word"
     # BR-246 §1: A search finds each record holding any one of its words, whole
+    assert @uc in Enum.map(Reads.search(c, ~s("spelling" zzzqqq)), & &1["id"]),
+           "a search for a word in quotes and a word no record holds finds the record holding the quoted word"
+    # BR-246 §1: A search finds each record holding any one of its words, whole
     assert @uc in Enum.map(Reads.search(c, "zzzqqq:spelling"), & &1["id"]),
            "a search for a word after a colon finds the record holding the word"
   end
