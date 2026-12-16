@@ -477,6 +477,14 @@ defmodule RecsDb.RecordTextTest do
   end
 
   # IO-177: The text of an I/O record
+  test "an Each line that does not begin a paragraph opens no list of sections" do
+    for text <- ["D.\n\nFormat: F.\nEach rule:\n- x: y.\n", "D.\n\nSome prose.\nEach rule:\n- x: y.\n"] do
+      result = form("IO", text)
+      assert match?({:ok, _, []}, result) or match?({:error, _, _}, result), "no section is read from #{inspect(text)}"
+    end
+  end
+
+  # IO-177: The text of an I/O record
   test "no section is read from an example's lines indented four spaces" do
     text = "D.\n\nFormat: F.\n\nExample, entries:\n\n    Each rule:\n    - x: y.\n\nTwo lines.\n"
     assert io_sections(text) == []

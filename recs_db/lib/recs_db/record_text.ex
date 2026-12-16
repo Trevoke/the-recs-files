@@ -236,7 +236,9 @@ defmodule RecsDb.RecordText do
           cond do
             in_block?(spans, i) -> {:cont, list, nil}
             list != nil and String.starts_with?(line, "- ") -> {:cont, [line | list]}
-            Regex.match?(@io_list, line) -> {:cont, list, []}
+            Regex.match?(@io_list, line) and i > 0 and String.trim(Enum.at(lines, i - 1)) == "" ->
+              {:cont, list, []}
+
             true -> {:cont, list, nil}
           end
         end,
