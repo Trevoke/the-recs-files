@@ -1,0 +1,5 @@
+---
+reviewed: false
+---
+1. recs-db's form of an I/O record's text, form/3 for the kind IO in recs_db/lib/recs_db/record_text.ex, gives each section key the entry-key in lowercase, a key of one word too, and refuses an entry-key out of the grammar of `IO-180: The text of an I/O record` at that entry, and a second entry of one key once lowercased; each comment and test epic 2 wrote citing `IO-177: The text of an I/O record` cites IO-180, for `IO-180: The text of an I/O record`, `BR-229: A file or object not wholly in its form is refused whole` and `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`.
+2. recs-db, on propose and on check form, refuses a proposal file whose I/O record's entry-key is out of the grammar, at its line in the file, sending nothing, and `recs-db show` of an I/O record sent gives its sections under the lowercased keys, for `UC-221 §1a1, §var 2: Send a proposal`, `UI-113: The reply recs-db gives when it refuses a file`, `UI-114: The reply that shows a record` and `IO-180: The text of an I/O record`.
