@@ -849,9 +849,14 @@ Plans: =docs/trf/2026-12-16T18:38:50.563083679Z/= (3421f10), reification checks 
   - Retiring a use case together with the only rule it cites is refused (BR-222 strict); loosening it later stays possible.
   - A bracketed cite a record's edges do not list is refused by a write rule of the service, not by recs-db alone.
   - The standing I/O records get their sections.
-- [ ] Draft the two-way picks as proposals.
-- [ ] Draft the three one-way rulings as proposals.
-- [ ] Draft the change giving the standing I/O records their sections (ADR-193 §Consequences: the migration is no precedent for changing accepted records in place).
+- [X] Draft the two-way picks as proposals.
+- [X] Draft the three one-way rulings as proposals.
+- [X] Draft the change giving the standing I/O records their sections (ADR-193 §Consequences: the migration is no precedent for changing accepted records in place).
+- Rulings on the drafts (record keeper, 2026-12-16):
+  - The standing I/O records get their sections through successors (option (a) of =rework-material/drafts/standing-io-sections/=), sent once epic 2 is merged and after the IO-143 and IO-147 successors, carrying their changes and the normalized keys. Not in place.
+  - Every entry key with spaces is normalized as a uses edge's words are (lowercased, each run of spaces one hyphen), not only a key wholly a uses edge's words.
+  - Send the form-and-write-rules proposal, then the recs-db output picks proposal.
+- [ ] Send the standing I/O sections proposal, after epic 2 and the two proposals above.
 - (32) ADR-110 takes a successor, as it holds more than its one choice (record keeper, 2026-12-09):
   - Which edges move and which never move is a business rule, not part of the decision.
   - What the version records about each move restates ADR-96: the successor drops it, or cites it at most.
