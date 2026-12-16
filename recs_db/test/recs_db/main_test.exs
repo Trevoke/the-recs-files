@@ -29,12 +29,12 @@ defmodule RecsDb.MainTest do
     port
   end
 
-  defp run(shell) do
-    port = serve(JSON.encode!(@record))
+  defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil) do
+    port = port || serve(JSON.encode!(@record))
     errors = RecsDb.TestTmp.path("stderr")
     status = RecsDb.TestTmp.path("status")
     ebin = Mix.Project.compile_path()
-    main = "RecsDb.Main.main([\"--service\", \"http://127.0.0.1:#{port}\", \"show\", \"UL-20261015-jvrn\"])"
+    main = "RecsDb.Main.main([#{Enum.map_join(["--service", "http://127.0.0.1:#{port}" | args], ", ", &~s("#{&1}"))}])"
     elixir = ~s[elixir -pa "#{ebin}" -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
 
     System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)])
@@ -54,28 +54,21 @@ defmodule RecsDb.MainTest do
   end
 
   describe "the stream of an answer" do
-    defp streams(args, port) do
-      out = RecsDb.TestTmp.path("stdout")
-      errors = RecsDb.TestTmp.path("stderr")
-      ebin = Mix.Project.compile_path()
-      main = "RecsDb.Main.main([\\\"--service\\\", \\\"http://127.0.0.1:#{port}\\\"#{Enum.map_join(args, &", \\\"#{&1}\\\"")}])"
-      {status, _} = System.cmd("sh", ["-c", ~s[elixir -pa "#{ebin}" -e "#{main}" >"#{out}" 2>"#{errors}"; echo $?]])
-      {String.trim(status), File.read!(out), File.read!(errors)}
-    end
-
     test "an answer of status 1 is written to standard output" do
       port = serve(JSON.encode!(%{"error" => "no record EX-99"}), "404 Not Found")
-      {status, out, errors} = streams(["show", "EX-99"], port)
+      out = RecsDb.TestTmp.path("stdout")
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["show", "EX-99"], port)
 
-      # IO-178: Exit statuses and streams of recs-db
-      assert {status, out != "", errors} == {"1", true, ""}, "a record not held ends 1, its answer on standard output and nothing on standard error"
+      # IO-178 §1: Exit statuses and streams of recs-db
+      assert {status, File.read!(out) != "", errors} == {"1\n", true, ""}, "a record not held ends 1, its answer on standard output and nothing on standard error"
     end
 
     test "an answer of status 2 is written to standard error" do
-      {status, out, errors} = streams(["show"], 1)
+      out = RecsDb.TestTmp.path("stdout")
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["show"], 1)
 
-      # IO-178: Exit statuses and streams of recs-db
-      assert {status, out, errors != ""} == {"2", "", true}, "a call made wrongly ends 2, what is wrong on standard error and nothing on standard output"
+      # IO-178 §2: Exit statuses and streams of recs-db
+      assert {status, File.read!(out), errors != ""} == {"2\n", "", true}, "a call made wrongly ends 2, what is wrong on standard error and nothing on standard output"
     end
   end
 end
