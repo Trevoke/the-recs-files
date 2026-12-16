@@ -755,7 +755,9 @@ defmodule RecsDb.RecordTextTest do
           {"D.\n\nFormat: F.\n\nExamples:\n\n    z\n\nz.\n", {:error, 4, ~s(this line opens "Example" with neither ":" nor ", " after it)}},
           {"D.\n\nFormat: F.\n\nExample: a slip\n\n    z\n\nz.\n", {:error, 4, ~s(this line holds text after "Example:")}},
           {"D.\n\nFormat: F.\n\nExample, a slip\n\n    z\n\nz.\n", {:error, 4, ~s(this line holds no ":" after "Example, " and what it shows)}},
-          {"D.\n\nFormat: F.\n\nExample, :\n\n    z\n\nz.\n", {:error, 4, ~s(this line gives no words of what the example shows after "Example, ")}}
+          {"D.\n\nFormat: F.\n\nExample, :\n\n    z\n\nz.\n", {:error, 4, ~s(this line gives no words of what the example shows after "Example, ")}},
+          {"D.\n\nFormat: F.\n\nExample, refused: more\n\n    z\n\nz.\n", {:error, 4, ~s(this line holds text after its last ":")}},
+          {"D.\n", {:error, 0, ~s(this I/O record's text has no "Format: " line)}}
         ] do
       # IO-177: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole

@@ -302,6 +302,9 @@ defmodule RecsDb.RecordText do
       [[{_, 0}], [{"Format: ", 2} | _] | _] ->
         {:error, 2, ~s(this line gives no notation after "Format: ")}
 
+      [[{_, 0}]] ->
+        {:error, 0, ~s(this I/O record's text has no "Format: " line)}
+
       [[{_, 0}] | _] ->
         {:error, min(2, length(lines) - 1),
          ~s(this line opens no "Format: ", where the form is given after the decision and a blank line)}
@@ -455,8 +458,11 @@ defmodule RecsDb.RecordText do
   defp io_example_out_of_form("Example, :"),
     do: ~s(this line gives no words of what the example shows after "Example, ")
 
-  defp io_example_out_of_form("Example, " <> _),
-    do: ~s(this line holds no ":" after "Example, " and what it shows)
+  defp io_example_out_of_form("Example, " <> what) do
+    if String.contains?(what, ":"),
+      do: ~s(this line holds text after its last ":"),
+      else: ~s(this line holds no ":" after "Example, " and what it shows)
+  end
 
   defp io_example_out_of_form(_opener),
     do: ~s(this line opens "Example" with neither ":" nor ", " after it)
