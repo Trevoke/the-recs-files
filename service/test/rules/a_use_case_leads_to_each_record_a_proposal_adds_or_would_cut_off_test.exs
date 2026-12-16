@@ -136,4 +136,44 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
                   Reads.proposal(c, "TRF-1")),
            "the proposal is still open, proposing BR-1 and UC-1 alone, with no retirement and no move"
   end
+
+  test "agreeing to a proposal whose successor drops a rule a second use case no longer leads to is refused and leaves the proposal open", %{writer: w, conn: c} do
+    before = draft("BR", "?before", %{"title" => "A loan is renewed only before it is due"})
+    %{"?before" => "BR-1", "?renew" => "UC-1", "?return" => "UC-2"} =
+      standing!(w, [before | use_case_leading_to([before], "?renew")] ++ use_case_leading_to([before], "?return"))
+    {:ok, %{proposal: "TRF-2", ids: %{"?renew2" => "UC-3"}}} =
+      propose(w, draft("UC", "?renew2", %{"title" => "Renew a loan", "supersedes" => ["UC-1"]}))
+    :ok = retire!(w, "UC-2", "Books are no longer returned.")
+
+    # BR-245 §3: A use case leads to each record a proposal adds or would cut off
+    # UC-194 §5b1: Agree to a proposal
+    assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
+           "agreeing to the proposal is refused by BR-245's rule alone, naming BR-1"
+
+    # UI-96 §2: The end of a reply that refuses a record change
+    assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
+                          "records" => [%{"id" => "UC-3", "status" => "Proposed"}]}},
+                  Reads.proposal(c, "TRF-2")),
+           "the proposal is still open, proposing UC-3 alone, with no retirement and no move"
+
+    # UI-96 §2: The end of a reply that refuses a record change
+    assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")),
+           "UC-1, which the proposal supersedes, still stands"
+  end
+
+  test "agreeing to a proposal whose successor drops a rule a second use case still leads to is accepted", %{writer: w, conn: c} do
+    before = draft("BR", "?before", %{"title" => "A loan is renewed only before it is due"})
+    %{"?before" => "BR-1", "?renew" => "UC-1", "?return" => "UC-2"} =
+      standing!(w, [before | use_case_leading_to([before], "?renew")] ++ use_case_leading_to([before], "?return"))
+    {:ok, %{proposal: "TRF-2", ids: %{"?renew2" => "UC-3"}}} =
+      propose(w, draft("UC", "?renew2", %{"title" => "Renew a loan", "supersedes" => ["UC-1"]}))
+
+    # BR-245: A use case leads to each record a proposal adds or would cut off
+    assert match?({:ok, %{proposal: "TRF-2"}}, agree(w, "TRF-2")),
+           "agreeing to the proposal is accepted"
+
+    # BR-245: A use case leads to each record a proposal adds or would cut off
+    assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-3")),
+           "UC-3, the successor the proposal proposes, stands"
+  end
 end
