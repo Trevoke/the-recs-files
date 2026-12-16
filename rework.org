@@ -840,6 +840,18 @@ Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of
   - [X] (ruled 2026-12-10: (a)) A cited record that no longer stands: does the citation say so, or cite its successor?
   - [X] (ruled 2026-12-10: (a)) A proposal's name in a reply (UI-51): does it take the record keeper to the proposal, as a citation does to a record?
   - [ ] UI-49 keys its lines 1 to 5 and the store holds no sections for it; with the UI/IO sections waiting on reification.
+
+** The service and recs-db faults, 2026-12-16
+Plans: =docs/trf/2026-12-16T18:38:50.563083679Z/= (3421f10), reification checks for epics 1–3 (20e1748). The checks subagents left 16 decisions no one record holds.
+- The two-way ones (record keeper, 2026-12-16): a subagent picks each, and drafts it as a proposal for the record keeper to agree. These: the exit status and reply of an empty projection, and of search, uses, cites, cited-by and lineage finding nothing; the order of a projection's lines (UI-90's sentence against its example); the --json form of a projection and of a refused file; the refusal line's path and words, and the exact text of the refusal replies; how a record's sections are shown; which line a duplicate entry key's refusal points at; whether a successor of a cited rule is led to by the edge moved for it, or only by a move the file gives; whether check form applies the service's write rules; how search matches several words; the command that sends a proposal file (named, not decided); the reification checks run on a store of their own, never the live one.
+- One-way rulings (record keeper, 2026-12-16):
+  - A section key taken from a uses edge's words is normalized.
+  - Retiring a use case together with the only rule it cites is refused (BR-222 strict); loosening it later stays possible.
+  - A bracketed cite a record's edges do not list is refused by a write rule of the service, not by recs-db alone.
+  - The standing I/O records get their sections.
+- [ ] Draft the two-way picks as proposals.
+- [ ] Draft the three one-way rulings as proposals.
+- [ ] Draft the change giving the standing I/O records their sections (ADR-193 §Consequences: the migration is no precedent for changing accepted records in place).
 - (32) ADR-110 takes a successor, as it holds more than its one choice (record keeper, 2026-12-09):
   - Which edges move and which never move is a business rule, not part of the decision.
   - What the version records about each move restates ADR-96: the successor drops it, or cites it at most.
