@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: ac5bde1
 ---
 1. Write a test in service/test/recs_service/, beside the tests of proposals and reads, on `RecsService.RelateCase`'s fixtures and setup, proposing a use case, of level User goal, whose step cites an I/O record of the same proposal, and that I/O record with the sections "Section" barcode and due as `IO-177: The text of an I/O record` gives them for its loan slip: the service stores the proposed I/O record's sections and gives them, kind, key and text, in the record's order, when the record is shown, for `IO-177: The text of an I/O record`, `IO-167: A proposal as sent to the service` and `UI-114: The reply that shows a record`.
 2. Write a test, on the same fixtures, that the use case's step citing the I/O record's section by its key, as [[?slip §due]], is a proposal the service makes, the edge to §due given with the use case, for `IO-177: The text of an I/O record`, its §Section's "A citation names it by its key".
