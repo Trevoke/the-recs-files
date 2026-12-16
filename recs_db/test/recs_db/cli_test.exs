@@ -899,4 +899,71 @@ defmodule RecsDb.CLITest do
       end
     end
   end
+
+  describe "uses, cites, cited-by and lineage that find no record" do
+    @loan @term |> put_in(["record", "id"], "EX-36") |> put_in(["record", "title"], "Loan") |> put_in(["record", "kind"], "UL")
+    @no_lineage %{"predecessors" => [], "successors" => []}
+
+    defp held_with_none do
+      fake(
+        for {read, empty} <- [{"uses", []}, {"cites", []}, {"cited-by", []}, {"lineage", @no_lineage}], q <- ["", "?all=true"], route <- [
+              {{:get, "/records/EX-36"}, {200, @loan}},
+              {{:get, "/records/EX-36/#{read}#{q}"}, {200, empty}}
+            ],
+            do: route
+      )
+    end
+
+    test "end with status 0 and say so by the record's name" do
+      for {cmd, said} <- [
+            # UI-115 §3: The reply that lists a record's edges
+            {["cites", "EX-36"], "EX-36: Loan has no edges.\n"},
+            # UI-116 §3: The reply that lists the records with an edge to a record
+            {["cited-by", "EX-36"], "No standing record has an edge to EX-36: Loan.\n"},
+            # UI-116 §4: The reply that lists the records with an edge to a record
+            {["uses", "EX-36"], "No standing record uses EX-36: Loan.\n"},
+            # UI-116 §5: The reply that lists the records with an edge to a record
+            {["cited-by", "EX-36", "--all"], "No record has an edge to EX-36: Loan.\n"},
+            # UI-116 §5: The reply that lists the records with an edge to a record
+            {["uses", "EX-36", "--all"], "No record uses EX-36: Loan.\n"},
+            # UI-117 §2: The reply that lists the records a record supersedes and its successors
+            {["lineage", "EX-36"], "Nothing supersedes it, and it supersedes nothing.\n"}
+          ] do
+        # IO-178 §0: Exit statuses and streams of recs-db
+        assert CLI.run(cmd, held_with_none()) == {0, said},
+               "#{Enum.join(cmd, " ")} finding no record ends 0, saying #{inspect(said)}"
+      end
+    end
+
+    test "under --json, end with status 0 and the value the service answered with for the listing, on one line" do
+      for {cmd, empty} <- [
+            {["cites", "EX-36"], []},
+            {["cited-by", "EX-36"], []},
+            {["uses", "EX-36"], []},
+            {["cited-by", "EX-36", "--all"], []},
+            {["uses", "EX-36", "--all"], []},
+            {["lineage", "EX-36"], @no_lineage}
+          ] do
+        # IO-179: recs-db's answer under --json
+        # IO-178 §0: Exit statuses and streams of recs-db
+        assert CLI.run(["--json" | cmd], held_with_none()) == {0, JSON.encode!(empty) <> "\n"},
+               "--json #{Enum.join(cmd, " ")} finding no record ends 0, with #{JSON.encode!(empty)} on one line"
+      end
+    end
+
+    test "lineage of a record that supersedes nothing lists no 'Supersedes:' line, then 'Superseded by:' and each successor, the nearer first" do
+      answer = %{
+        "predecessors" => [],
+        "successors" => [
+          %{"id" => "EX-46", "title" => "Loan", "status" => "Superseded", "depth" => 1},
+          %{"id" => "EX-47", "title" => "Loan", "status" => "Accepted", "depth" => 2}
+        ]
+      }
+
+      # UI-117 §1: The reply that lists the records a record supersedes and its successors
+      assert CLI.run(["lineage", "EX-36"], fake([{{:get, "/records/EX-36"}, {200, @loan}}, {{:get, "/records/EX-36/lineage"}, {200, answer}}])) ==
+               {0, "Superseded by:\n  EX-46: Loan (Superseded)\n  EX-47: Loan (Accepted)\n"},
+             "lineage EX-36 lists 'Superseded by:', then EX-46 then EX-47, and no 'Supersedes:' line"
+    end
+  end
 end

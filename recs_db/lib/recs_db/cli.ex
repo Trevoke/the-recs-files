@@ -55,14 +55,31 @@ defmodule RecsDb.CLI do
     get(http, "/search", f, q, &lines(&1, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end))
   end
 
-  defp command([read, id], f, http) when read in ~w(uses cited-by),
-    do: held(http, id, f, fn -> get(http, "/records/#{seg(id)}/#{read}", f, read_q(f), &lines(&1, fn r -> citing(r) end)) end)
+  defp command([read, id], f, http) when read in ~w(uses cited-by) do
+    held(http, id, f, fn held ->
+      render = fn
+        [] -> no_edge_to(read, f, held)
+        rows -> lines(rows, fn r -> citing(r) end)
+      end
 
-  defp command(["cites", id], f, http),
-    do: held(http, id, f, fn -> get(http, "/records/#{seg(id)}/cites", f, read_q(f), &lines(&1, fn r -> cited(r) end)) end)
+      get(http, "/records/#{seg(id)}/#{read}", f, read_q(f), render)
+    end)
+  end
+
+  defp command(["cites", id], f, http) do
+    held(http, id, f, fn held ->
+      render = fn
+        # UI-115 §3: The reply that lists a record's edges
+        [] -> held_name(held) <> " has no edges.\n"
+        rows -> lines(rows, fn r -> cited(r) end)
+      end
+
+      get(http, "/records/#{seg(id)}/cites", f, read_q(f), render)
+    end)
+  end
 
   defp command(["lineage", id], f, http),
-    do: held(http, id, f, fn -> get(http, "/records/#{seg(id)}/lineage", f, read_q(f), &lineage/1) end)
+    do: held(http, id, f, fn _held -> get(http, "/records/#{seg(id)}/lineage", f, read_q(f), &lineage/1) end)
   defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context/1)
 
   defp command(["projection", kind], f, http) do
@@ -318,9 +335,19 @@ defmodule RecsDb.CLI do
   # UI-117 §3: The reply that lists the records a record supersedes and its successors
   defp held(http, id, f, list) do
     case http.(:get, path("/records/#{seg(id)}", if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])), nil) do
-      {:ok, 200, _} -> list.()
+      {:ok, 200, held} -> list.(held)
       other -> failed(other, f)
     end
+  end
+
+  defp held_name(%{"record" => r}), do: name(r["id"], r["title"])
+
+  defp no_edge_to(read, f, held) do
+    # UI-116 §5: The reply that lists the records with an edge to a record
+    who = if f[:all], do: "No record", else: "No standing record"
+    # UI-116 §3, §4: The reply that lists the records with an edge to a record
+    edge = if read == "uses", do: "uses", else: "has an edge to"
+    "#{who} #{edge} #{held_name(held)}.\n"
   end
 
   defp get(http, base, f, q, render), do: answered(http.(:get, path(base, q), nil), f, render)
