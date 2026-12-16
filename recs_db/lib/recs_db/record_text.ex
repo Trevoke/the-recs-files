@@ -307,7 +307,7 @@ defmodule RecsDb.RecordText do
          ~s(this line opens no "Format: ", where the form is given after the decision and a blank line)}
 
       _ ->
-        {:error, 0, "an I/O record's text opens with its decision, in one line"}
+        {:error, 0, "this line is blank where the decision opens the text"}
     end
   end
 
@@ -365,10 +365,14 @@ defmodule RecsDb.RecordText do
     end
   end
 
+  defp io_writer("The writer:" <> _, at, _rest, _n),
+    do: {:error, at, ~s(this line holds text after "The writer:")}
+
+  defp io_writer("The writer ", at, _rest, _n),
+    do: {:error, at, ~s(this line holds no words after "The writer ")}
+
   defp io_writer(_first, at, _rest, _n),
-    do:
-      {:error, at,
-       ~s(a paragraph opening "The writer" is "The writer " and one line, or "The writer:" and a list)}
+    do: {:error, at, ~s(this line opens "The writer" with neither " " nor ":" after it)}
 
   defp io_nothing_under(opener, what),
     do: ~s(this line opens a list "#{opener}" with no #{what} under it)
@@ -428,7 +432,7 @@ defmodule RecsDb.RecordText do
         {:error, at, "this paragraph is no example, and the examples come last"}
 
       not Regex.match?(@io_example, opener) ->
-        {:error, at, ~s(an example opens "Example:", or "Example, " and what it shows and ":")}
+        {:error, at, io_example_out_of_form(opener)}
 
       rest == [] ->
         {:error, at, "this example has no text it shows and no paragraph that reads it"}
@@ -444,6 +448,18 @@ defmodule RecsDb.RecordText do
         end
     end
   end
+
+  defp io_example_out_of_form("Example:" <> _),
+    do: ~s(this line holds text after "Example:")
+
+  defp io_example_out_of_form("Example, :"),
+    do: ~s(this line gives no words of what the example shows after "Example, ")
+
+  defp io_example_out_of_form("Example, " <> _),
+    do: ~s(this line holds no ":" after "Example, " and what it shows)
+
+  defp io_example_out_of_form(_opener),
+    do: ~s(this line opens "Example" with neither ":" nor ", " after it)
 
   defp io_shown(i, [line | _], spans) do
     cond do

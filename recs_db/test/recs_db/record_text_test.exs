@@ -747,7 +747,15 @@ defmodule RecsDb.RecordTextTest do
   test "a refusal says what the line holds" do
     for {text, refusal} <- [
           {"D.\n\nFormat: F.\n\nEach rule: things\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "Each rule:")}},
-          {"D.\n\nFormat: \n" <> @io_example_tail, {:error, 2, ~s(this line gives no notation after "Format: ")}}
+          {"D.\n\nFormat: \n" <> @io_example_tail, {:error, 2, ~s(this line gives no notation after "Format: ")}},
+          {"\nD.\n\nFormat: F.\n" <> @io_example_tail, {:error, 0, "this line is blank where the decision opens the text"}},
+          {"D.\n\nFormat: F.\n\nThe writers say.\n" <> @io_example_tail, {:error, 4, ~s(this line opens "The writer" with neither " " nor ":" after it)}},
+          {"D.\n\nFormat: F.\n\nThe writer: writes it.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "The writer:")}},
+          {"D.\n\nFormat: F.\n\nThe writer \n" <> @io_example_tail, {:error, 4, ~s(this line holds no words after "The writer ")}},
+          {"D.\n\nFormat: F.\n\nExamples:\n\n    z\n\nz.\n", {:error, 4, ~s(this line opens "Example" with neither ":" nor ", " after it)}},
+          {"D.\n\nFormat: F.\n\nExample: a slip\n\n    z\n\nz.\n", {:error, 4, ~s(this line holds text after "Example:")}},
+          {"D.\n\nFormat: F.\n\nExample, a slip\n\n    z\n\nz.\n", {:error, 4, ~s(this line holds no ":" after "Example, " and what it shows)}},
+          {"D.\n\nFormat: F.\n\nExample, :\n\n    z\n\nz.\n", {:error, 4, ~s(this line gives no words of what the example shows after "Example, ")}}
         ] do
       # IO-177: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole
