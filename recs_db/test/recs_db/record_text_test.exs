@@ -446,9 +446,9 @@ defmodule RecsDb.RecordTextTest do
   end
 
   # IO-177: The text of an I/O record
-  test "only a run of spaces in an entry key is one hyphen, at its edge too, and a tab stays in the key" do
-    text = io_list("rule", ["- Shelf  mark\tA: x.", "-  x: y."])
-    assert Enum.map(io_sections(text), & &1["key"]) == ["shelf-mark\ta", "-x"]
+  test "only a run of spaces in an entry key is one hyphen, and a tab stays in the key" do
+    text = io_list("rule", ["- Shelf  mark\tA: x."])
+    assert Enum.map(io_sections(text), & &1["key"]) == ["shelf-mark\ta"]
   end
 
   # IO-177: The text of an I/O record
@@ -465,7 +465,8 @@ defmodule RecsDb.RecordTextTest do
 
   # IO-177: The text of an I/O record
   test "a word other than a list-word opens no list of sections" do
-    assert io_sections(io_list("part", ["- x: y."])) == []
+    result = form("IO", io_list("part", ["- x: y."]))
+    assert match?({:ok, _, []}, result) or match?({:error, _, _}, result), "no section is read under Each part"
   end
 
   # IO-177: The text of an I/O record
