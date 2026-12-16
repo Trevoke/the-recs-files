@@ -339,6 +339,9 @@ defmodule RecsDb.RecordText do
           [opener | _] = String.split(first, ":", parts: 2)
           {:halt, {:error, at, ~s(this line holds text after "#{opener}:")}}
 
+        match = Regex.run(~r/^Each (rule|member|section|field|exit status)\b/, first) ->
+          {:halt, {:error, at, ~s(this line holds no ":" after "#{hd(match)}")}}
+
         String.starts_with?(first, "Each ") ->
           {:halt,
            {:error, at,

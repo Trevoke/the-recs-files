@@ -759,7 +759,12 @@ defmodule RecsDb.RecordTextTest do
           {"D.\n\nFormat: F.\n\nExample, refused: more\n\n    z\n\nz.\n", {:error, 4, ~s(this line holds text after its last ":")}},
           {"D.\n", {:error, 0, ~s(this I/O record's text has no "Format: " line)}},
           {"", {:error, 0, "this I/O record's text has no decision"}},
-          {"\n\n", {:error, 0, "this I/O record's text has no decision"}}
+          {"\n\n", {:error, 0, "this I/O record's text has no decision"}},
+          {"D.\n\nFormat: F.\n\nEach rule\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each rule")}},
+          {"D.\n\nFormat: F.\n\nEach rule :\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each rule")}},
+          {"D.\n\nFormat: F.\n\nEach exit status\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each exit status")}},
+          {"D.\n\nFormat: F.\n\nEach rules:\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}},
+          {"D.\n\nFormat: F.\n\nEach part:\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}}
         ] do
       # IO-177: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole
