@@ -1,8 +1,6 @@
 defmodule RecsService.IoSectionsTest do
   use RecsService.RelateCase, async: false
 
-  setup %{conn: conn}, do: seed_bounded_context(conn)
-
   alias RecsService.Reads
 
   @slip_sections [
@@ -13,9 +11,25 @@ defmodule RecsService.IoSectionsTest do
   defp slip do
     draft("IO", "?slip", %{
       "title" => "A loan slip",
-      "text" =>
-        "Each loan slip is one line: the book's barcode, a space, and the day the book is due back.\n\n" <>
-          "Each rule:\n- barcode: the book's barcode. It has no default.\n- due: the day the book is due back. It has no default.\n",
+      "text" => """
+      Each loan slip is one line: the book's barcode, a space, and the day the book is due back.
+
+      Format: ABNF (RFC 5234), for the slip printed when a book is lent. date-fullyear, date-month and date-mday are as RFC 3339 gives them.
+
+          slip     = barcode SP due LF
+          barcode  = 8DIGIT
+          due      = date-fullyear "-" date-month "-" date-mday
+
+      Each rule:
+      - barcode: the book's barcode. It has no default.
+      - due: the day the book is due back. It has no default.
+
+      Example:
+
+          31000417 2026-12-23
+
+      The book 31000417 is due back on 23 December 2026.
+      """,
       "sections" => @slip_sections
     })
   end
@@ -32,7 +46,7 @@ defmodule RecsService.IoSectionsTest do
 
   test "the service stores a proposed I/O record's sections and gives them with the record", %{writer: w, conn: c} do
     {:ok, %{ids: %{"?slip" => slip_id}}} =
-      propose(w, [lend("The library prints a [[?slip][loan slip]].", %{}), slip()], source: "?lend")
+      propose(w, [lend("The library prints a slip, as [[?slip]] gives.", %{}), slip()], source: "?lend")
 
     {:ok, shown} = Reads.show(c, slip_id)
 
@@ -44,7 +58,7 @@ defmodule RecsService.IoSectionsTest do
   end
 
   test "a use case's step cites an I/O record's section by its key", %{writer: w, conn: c} do
-    {:ok, %{ids: %{"?lend" => lend_id}}} =
+    {:ok, %{ids: %{"?lend" => lend_id, "?slip" => slip_id}}} =
       propose(w, [lend("The library prints the day due, [[?slip §due]].", %{"sections" => ["due"]}), slip()],
         source: "?lend"
       )
@@ -52,7 +66,7 @@ defmodule RecsService.IoSectionsTest do
     {:ok, shown} = Reads.show(c, lend_id)
 
     # IO-177: The text of an I/O record
-    assert [%{"from" => "1", "sections" => ["due"]}] = shown.cites,
-           "the use case's step 1 is shown citing the I/O record's section due"
+    assert [%{"to" => ^slip_id, "from" => "1", "sections" => ["due"]}] = shown.cites,
+           "the use case's step 1 is shown citing the section due of the I/O record drawn for ?slip"
   end
 end
