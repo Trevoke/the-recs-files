@@ -159,11 +159,11 @@ defmodule RecsDb.CLITest do
 
   test "uses, cites and cited-by list records by record name" do
     rows = [%{"from" => "BR-20261128-aaaa", "title" => "A term is defined once", "section" => nil, "sections" => [], "rel" => "USES", "status" => "Accepted"}]
-    {0, out} = CLI.run(["uses", "UL-20261015-jvrn"], fake([]) |> always(200, rows))
+    {0, out} = CLI.run(["uses", "UL-20261015-jvrn"], fake([{{:get, "/records/UL-20261015-jvrn"}, {200, @term}}, {{:get, "/records/UL-20261015-jvrn/uses"}, {200, rows}}]))
     assert out == "BR-20261128-aaaa: A term is defined once\n"
 
     cited = [%{"from" => "UC-20261128-aaaa", "title" => "Rename a term", "section" => "2", "sections" => ["1"], "rel" => "CITES", "status" => "Accepted"}]
-    {0, out} = CLI.run(["cited-by", "BR-20261128-aaaa"], fake([]) |> always(200, cited))
+    {0, out} = CLI.run(["cited-by", "BR-20261128-aaaa"], fake([{{:get, "/records/BR-20261128-aaaa"}, {200, @term}}, {{:get, "/records/BR-20261128-aaaa/cited-by"}, {200, cited}}]))
     assert out == "UC-20261128-aaaa: Rename a term, at 2, cites §1\n"
   end
 
@@ -173,7 +173,7 @@ defmodule RecsDb.CLITest do
       "successors" => []
     }
 
-    {0, out} = CLI.run(["lineage", "F-20261027-jtb9"], fake([]) |> always(200, answer))
+    {0, out} = CLI.run(["lineage", "F-20261027-jtb9"], fake([{{:get, "/records/F-20261027-jtb9"}, {200, @term}}, {{:get, "/records/F-20261027-jtb9/lineage"}, {200, answer}}]))
     assert out =~ "Supersedes:\n  F-20261014-bhn8: A superseded record names its successor (Superseded)"
   end
 
@@ -768,6 +768,47 @@ defmodule RecsDb.CLITest do
 
       # IO-178 §3: Exit statuses and streams of recs-db
       assert_received {:request, :post, "/changes", _}, "propose sent its proposal to the service that failed"
+    end
+  end
+
+  describe "uses, cites, cited-by and lineage of a record not held" do
+    @no_ex99 %{"error" => "no record EX-99"}
+    @edge_reads [{"uses", [], [["--all"], ["--as-of", "V"]]}, {"cites", [], [["--all"], ["--as-of", "V"]]},
+                 {"cited-by", [], [["--all"], ["--as-of", "V"]]},
+                 {"lineage", %{"predecessors" => [], "successors" => []}, [["--as-of", "V"]]}]
+
+    defp not_held do
+      fake(
+        for {read, empty, _} <- @edge_reads, q <- ["", "?all=true", "?as_of=V"], route <- [
+              {{:get, "/records/EX-99" <> if(q == "?all=true", do: "", else: q)}, {404, @no_ex99}},
+              {{:get, "/records/EX-99/#{read}#{q}"}, {200, empty}}
+            ],
+            do: route
+      )
+    end
+
+    test "ends with status 1, saying no record EX-99, with --all and --as-of where the command reads them" do
+      for {read, _, more} <- @edge_reads, flags <- [[] | more] do
+        said = Enum.join([read, "EX-99" | flags], " ")
+
+        # IO-178 §1: Exit statuses and streams of recs-db
+        # UI-115 §4: The reply that lists a record's edges
+        # UI-116 §6: The reply that lists the records with an edge to a record
+        # UI-117 §3: The reply that lists the records a record supersedes and its successors
+        assert CLI.run([read, "EX-99" | flags], not_held()) == {1, "no record EX-99\n"},
+               "#{said} ends 1, saying no record EX-99"
+      end
+    end
+
+    test "under --json, ends with status 1 and the value the service answered for the record, on one line" do
+      for {read, _, more} <- @edge_reads, flags <- [[] | more] do
+        said = Enum.join(["--json", read, "EX-99" | flags], " ")
+
+        # IO-179: recs-db's answer under --json
+        # IO-178 §1: Exit statuses and streams of recs-db
+        assert CLI.run(["--json", read, "EX-99" | flags], not_held()) == {1, ~s({"error":"no record EX-99"}\n)},
+               "#{said} ends 1, with the service's answer for EX-99 on one line"
+      end
     end
   end
 end

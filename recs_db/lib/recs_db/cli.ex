@@ -56,12 +56,13 @@ defmodule RecsDb.CLI do
   end
 
   defp command([read, id], f, http) when read in ~w(uses cited-by),
-    do: get(http, "/records/#{seg(id)}/#{read}", f, read_q(f), &lines(&1, fn r -> citing(r) end))
+    do: held(http, id, f, fn -> get(http, "/records/#{seg(id)}/#{read}", f, read_q(f), &lines(&1, fn r -> citing(r) end)) end)
 
   defp command(["cites", id], f, http),
-    do: get(http, "/records/#{seg(id)}/cites", f, read_q(f), &lines(&1, fn r -> cited(r) end))
+    do: held(http, id, f, fn -> get(http, "/records/#{seg(id)}/cites", f, read_q(f), &lines(&1, fn r -> cited(r) end)) end)
 
-  defp command(["lineage", id], f, http), do: get(http, "/records/#{seg(id)}/lineage", f, read_q(f), &lineage/1)
+  defp command(["lineage", id], f, http),
+    do: held(http, id, f, fn -> get(http, "/records/#{seg(id)}/lineage", f, read_q(f), &lineage/1) end)
   defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context/1)
 
   defp command(["projection", kind], f, http) do
@@ -288,6 +289,19 @@ defmodule RecsDb.CLI do
           end) <>
           Enum.map_join(o["proposals"], "", &("    " <> name(&1["id"], &1["title"]) <> "\n"))
       end)
+  end
+
+  # IO-178 §1: Exit statuses and streams of recs-db
+  # UI-115 §4: The reply that lists a record's edges
+  # UI-116 §6: The reply that lists the records with an edge to a record
+  # UI-117 §3: The reply that lists the records a record supersedes and its successors
+  defp held(http, id, f, list) do
+    case http.(:get, path("/records/#{seg(id)}", if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])), nil) do
+      {:ok, 200, _} -> list.()
+      # IO-179: recs-db's answer under --json
+      {:ok, 404, answer} when is_map_key(f, :json) -> {1, JSON.encode!(answer) <> "\n"}
+      other -> failed(other)
+    end
   end
 
   defp get(http, base, f, q, render), do: answered(http.(:get, path(base, q), nil), f, render)
