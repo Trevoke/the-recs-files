@@ -1066,9 +1066,10 @@ defmodule RecsDb.CLITest do
 
       # UI-118: The reply that lists the records a search finds
       # UI-118 §1: The reply that lists the records a search finds
+      # IO-178 §0: Exit statuses and streams of recs-db
       assert CLI.run(["search", "loan"], fake([{{:get, "/search?q=loan"}, {200, hits}}])) ==
                {0, "EX-3: Renew a loan (at 1, 2, 3a)\nEX-36: Loan\n"},
-             "search loan lists 'EX-3: Renew a loan (at 1, 2, 3a)' then 'EX-36: Loan', in the service's order"
+             "search loan lists 'EX-3: Renew a loan (at 1, 2, 3a)' then 'EX-36: Loan', in the service's order, and ends 0"
     end
   end
 

@@ -367,9 +367,9 @@ defmodule RecsDb.CLI do
   end
 
   defp holds_none(words, f) do
-    # UI-118 §3: The reply that lists the records a search finds
+    # UI-118 §2, §3: The reply that lists the records a search finds
     who = if f[:all], do: "No record", else: "No standing record"
-    # UI-118 §2: The reply that lists the records a search finds
+    # UI-118 §2, §3: The reply that lists the records a search finds
     "#{who} holds #{words |> Enum.flat_map(&String.split/1) |> Enum.join(" or ")}.\n"
   end
 
