@@ -107,7 +107,7 @@ defmodule RecsService.WriterTest do
     {:ok, _} =
       propose(
         w,
-        draft("UW", "?uw", %{
+        draft("UC", "?uc", %{
           "sections" => [
             %{"kind" => "Step", "key" => "1", "text" => "Record keeper names the term"},
             %{"kind" => "Extension", "key" => "2a", "text" => "The spelling is taken"}
@@ -126,7 +126,7 @@ defmodule RecsService.WriterTest do
                WITH p, labels(p) AS l UNWIND l AS x WITH p, x ORDER BY x
                RETURN p.key AS key, collect(x) AS l ORDER BY key
                """,
-               %{id: "UW-1"}
+               %{id: "UC-1"}
              )
   end
 
@@ -212,15 +212,16 @@ defmodule RecsService.WriterTest do
     writer: w,
     conn: c
   } do
-    %{"?old" => "F-1"} = standing!(w, draft("F", "?old"))
-    {:ok, %{proposal: p}} = propose(w, draft("F", "?new", %{"supersedes" => ["F-1"]}))
+    old = draft("ADR", "?old")
+    %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])
+    {:ok, %{proposal: p}} = propose(w, draft("ADR", "?new", %{"supersedes" => ["ADR-1"]}), moves: [leading_move("UC-1", "ADR-1", "?new")])
     {:ok, %{version: stamp}} = agree(w, p)
 
     assert [%{"status" => "Superseded", "at" => true}] =
              rows!(
                c,
                """
-               MATCH (r:Record {id: 'F-1'})-[:STATUS_CHANGE]->(s) WITH s ORDER BY s.at DESC LIMIT 1
+               MATCH (r:Record {id: 'ADR-1'})-[:STATUS_CHANGE]->(s) WITH s ORDER BY s.at DESC LIMIT 1
                RETURN s.status AS status, s.at = datetime($stamp) AS at
                """,
                %{stamp: stamp}

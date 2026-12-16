@@ -2,42 +2,47 @@ defmodule RecsService.Rules.SupersedesStandingTest do
   use RecsService.RelateCase, async: false
 
   test "refuses superseding a record that is not Accepted", %{writer: w} do
-    {:ok, %{ids: %{"?old" => "F-1"}}} = propose(w, draft("F", "?old"))
+    old = draft("ADR", "?old")
+    {:ok, %{ids: %{"?old" => "ADR-1"}}} = propose(w, [old | use_case_leading_to([old])])
+    new = draft("ADR", "?new", %{"supersedes" => ["ADR-1"]})
 
     assert {:refused,
             [
               %{
                 rule: "supersedes_standing",
-                rows: [%{"record" => "?new", "superseded" => "F-1", "status" => "Proposed"}]
+                rows: [%{"record" => "?new", "superseded" => "ADR-1", "status" => "Proposed"}]
               }
             ]} =
-             propose(w, draft("F", "?new", %{"supersedes" => ["F-1"]}))
+             propose(w, [new | use_case_leading_to([new])])
   end
 
-  test "a dissolved feature may be superseded by records of other kinds", %{writer: w} do
-    %{"?old" => "F-1"} = standing!(w, draft("F", "?old"))
+  test "a dissolved architectural decision may be superseded by records of other categories", %{writer: w} do
+    old = draft("ADR", "?old")
+    %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])
 
     assert {:ok, _} =
              propose(w, [
-               draft("BR", "?br", %{"supersedes" => ["F-1"]}),
-               draft("UC", "?uc", %{"supersedes" => ["F-1"]})
-             ])
+               draft("BR", "?br", %{"supersedes" => ["ADR-1"]}),
+               draft("UC", "?uc", %{"supersedes" => ["ADR-1"]})
+             ], moves: [leading_move("UC-1", "ADR-1", "?br")])
   end
 
   test "refuses accepting a successor whose predecessor another successor has superseded", %{
     writer: w,
     conn: conn
   } do
-    %{"?old" => "F-1"} = standing!(w, draft("F", "?old"))
-    {:ok, %{proposal: "TRF-2", ids: %{"?first" => "F-2"}}} = propose(w, draft("F", "?first", %{"supersedes" => ["F-1"]}))
-    %{"?second" => "F-3"} = standing!(w, draft("F", "?second", %{"supersedes" => ["F-1"]}))
+    old = draft("ADR", "?old")
+    %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])
+    first = draft("ADR", "?first", %{"supersedes" => ["ADR-1"]})
+    {:ok, %{proposal: "TRF-2", ids: %{"?first" => "ADR-2"}}} = propose(w, [first | use_case_leading_to([first])])
+    %{"?second" => "ADR-3"} = standing!(w, draft("ADR", "?second", %{"supersedes" => ["ADR-1"]}), moves: [leading_move("UC-1", "ADR-1", "?second")])
     before = rows!(conn, "MATCH (n) RETURN count(n) AS n")
 
     assert {:refused,
             [
               %{
                 rule: "supersedes_standing",
-                rows: [%{"record" => "F-2", "superseded" => "F-1", "status" => "Superseded"}]
+                rows: [%{"record" => "ADR-2", "superseded" => "ADR-1", "status" => "Superseded"}]
               }
             ]} = agree(w, "TRF-2")
 
@@ -48,16 +53,17 @@ defmodule RecsService.Rules.SupersedesStandingTest do
     writer: w,
     conn: conn
   } do
-    %{"?old" => "F-1"} = standing!(w, draft("F", "?old"))
-    {:ok, %{proposal: "TRF-2"}} = propose(w, draft("F", "?first", %{"supersedes" => ["F-1"]}))
-    :ok = retire!(w, "F-1", "no longer wanted")
+    old = draft("ADR", "?old")
+    %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])
+    {:ok, %{proposal: "TRF-2"}} = propose(w, draft("ADR", "?first", %{"supersedes" => ["ADR-1"]}), moves: [leading_move("UC-1", "ADR-1", "?first")])
+    :ok = retire!(w, "ADR-1", "no longer wanted")
     before = rows!(conn, "MATCH (n) RETURN count(n) AS n")
 
     assert {:refused,
             [
               %{
                 rule: "supersedes_standing",
-                rows: [%{"record" => "F-2", "status" => "Retired"}]
+                rows: [%{"record" => "ADR-2", "status" => "Retired"}]
               }
             ]} = agree(w, "TRF-2")
 

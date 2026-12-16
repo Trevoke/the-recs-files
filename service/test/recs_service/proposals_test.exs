@@ -224,11 +224,22 @@ defmodule RecsService.ProposalsTest do
   end
 
   test "an agreement answers each open proposal that would retire what it retired", %{writer: w} do
-    _ = standing!(w, draft("BR", "?old"))
+    old = draft("BR", "?old")
+    _ = standing!(w, [old | use_case_leading_to([old])])
     {:ok, %{proposal: first}} = propose(w, [], retires: [%{"id" => "BR-1", "reason" => "One."}], title: "First")
     {:ok, %{proposal: second}} = propose(w, [], retires: [%{"id" => "BR-1", "reason" => "Two."}], title: "Second")
 
-    assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Retired", "records" => [], "proposals" => [%{"id" => ^second, "title" => "Second"}]}]}} =
+    assert {:ok,
+            %{
+              attention: [
+                %{
+                  "id" => "BR-1",
+                  "status" => "Retired",
+                  "records" => [%{"id" => "UC-1", "title" => "Title of ?use-case", "rel" => "CITES", "section" => "1"}],
+                  "proposals" => [%{"id" => ^second, "title" => "Second"}]
+                }
+              ]
+            }} =
              agree(w, first)
   end
 
