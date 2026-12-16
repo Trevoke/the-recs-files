@@ -754,4 +754,16 @@ defmodule RecsDb.RecordTextTest do
       assert form("IO", text) == refusal, "#{inspect(text)} is refused as #{inspect(refusal)}"
     end
   end
+
+  test "a list or a writer's list opening the text's last line is refused at that line" do
+    for {opener, sentence} <- [
+          {"Each rule:", ~s(this line opens a list "Each rule:" with no entry under it)},
+          {"The writer:", ~s(this line opens a list "The writer:" with no item under it)}
+        ] do
+      # IO-177: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("IO", "D.\n\nFormat: F.\n\n#{opener}\n") == {:error, 4, sentence},
+             "#{opener}, the text's last line, is refused at its own line as having nothing under it"
+    end
+  end
 end

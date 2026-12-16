@@ -248,7 +248,7 @@ defmodule RecsDb.RecordText do
 
     read =
       with :ok <- io_decision(head, lines),
-           {:ok, sections} <- io_lists(Enum.drop(head, 2)),
+           {:ok, sections} <- io_lists(Enum.drop(head, 2), length(lines)),
            :ok <- io_examples(examples, lines, spans),
            do: {:ok, %{}, sections}
 
@@ -312,18 +312,19 @@ defmodule RecsDb.RecordText do
   end
 
   # IO-177: The text of an I/O record
-  defp io_lists(paragraphs) do
+  defp io_lists(paragraphs, n) do
     Enum.reduce_while(paragraphs, {:ok, []}, fn [{first, at} | rest], {:ok, acc} ->
       cond do
         Regex.match?(@io_list, first) ->
           case io_entries(rest, acc) do
+            {:ok, []} when at + 1 >= n -> {:halt, {:error, at, io_nothing_under(first, "entry")}}
             {:ok, []} -> {:halt, {:error, at + 1, io_no_entry(first)}}
             {:ok, sections} -> {:cont, {:ok, acc ++ sections}}
             error -> {:halt, error}
           end
 
         String.starts_with?(first, "The writer") ->
-          case io_writer(first, at, rest) do
+          case io_writer(first, at, rest, n) do
             :ok -> {:cont, {:ok, acc}}
             error -> {:halt, error}
           end
@@ -344,27 +345,33 @@ defmodule RecsDb.RecordText do
   end
 
   # IO-177: The text of an I/O record
-  defp io_writer("The writer:", at, []),
+  defp io_writer("The writer:", at, [], n) when at + 1 >= n,
+    do: {:error, at, io_nothing_under("The writer:", "item")}
+
+  defp io_writer("The writer:", at, [], _n),
     do: {:error, at + 1, io_no_writer_item()}
 
-  defp io_writer("The writer:", _at, items) do
+  defp io_writer("The writer:", _at, items, _n) do
     case Enum.find(items, fn {line, _} -> not Regex.match?(~r/^- ./, line) end) do
       nil -> :ok
       {_, i} -> {:error, i, io_no_writer_item()}
     end
   end
 
-  defp io_writer("The writer " <> what, _at, rest) when what != "" do
+  defp io_writer("The writer " <> what, _at, rest, _n) when what != "" do
     case rest do
       [] -> :ok
       [{_, i} | _] -> {:error, i, ~s(this line follows the one line "The writer " opens)}
     end
   end
 
-  defp io_writer(_first, at, _rest),
+  defp io_writer(_first, at, _rest, _n),
     do:
       {:error, at,
        ~s(a paragraph opening "The writer" is "The writer " and one line, or "The writer:" and a list)}
+
+  defp io_nothing_under(opener, what),
+    do: ~s(this line opens a list "#{opener}" with no #{what} under it)
 
   defp io_no_writer_item,
     do: ~s(this line is no item of the list "The writer:" opens: "- " and what the writer does)
