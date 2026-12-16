@@ -1131,7 +1131,8 @@ defmodule RecsDb.CLITest do
                     "level" => "User goal",
                     "scope" => "The library",
                     "recorded_at" => "2026-12-03T09:58:00.000000001Z",
-                    "text" => "** Interests\ni1 Borrower: wants to keep a book they are still reading.\n\n** Main success scenario\n1. The borrower renews a loan.\n"
+                    "text" =>
+                      "** Primary actor\nBorrower\n\n** Scope\nThe library\n\n** Level\nUser goal\n\n** Stakeholders and interests\n- i1. Borrower – wants to keep a book they are still reading.\n\n** Main success scenario\n1. The borrower [[EX-52][finds the loan]].\n2. The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1]] gives.\n"
                   })
                   |> Map.put("status", "Proposed")
                   |> Map.put("history", [%{"status" => "Proposed", "at" => "2026-12-03T09:58:00.000000001Z", "reason" => nil}])
@@ -1139,21 +1140,49 @@ defmodule RecsDb.CLITest do
                   |> Map.put("proposals", [%{"id" => "EXP-9", "title" => "Renew loans for a fixed period", "rel" => "PROPOSES", "status" => nil}])
                   |> Map.put("sections", [
                     %{"kind" => "Interest", "key" => "i1", "stakeholder" => "Borrower", "text" => "wants to keep a book they are still reading."},
-                    %{"kind" => "Step", "key" => "1", "stakeholder" => nil, "text" => "The borrower renews a loan."}
+                    %{"kind" => "Step", "key" => "1", "stakeholder" => nil, "text" => "The borrower [[EX-52][finds the loan]]."},
+                    %{"kind" => "Step", "key" => "2", "stakeholder" => nil, "text" => "The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1]] gives."}
+                  ])
+                  |> Map.put("cites", [
+                    %{"from" => "1", "rel" => "CALLS", "to" => "EX-52", "title" => "Find a loan", "sections" => [], "status" => "Accepted"},
+                    %{"from" => "2", "rel" => "CITES", "to" => "EX-12", "title" => "A loan renews twice", "sections" => ["1"], "status" => "Accepted"},
+                    %{"from" => "2", "rel" => "USES", "to" => "EX-20", "title" => "Due date", "sections" => [], "status" => "Superseded"},
+                    %{"from" => "2", "rel" => "USES", "to" => "EX-36", "title" => "Loan", "sections" => [], "status" => "Accepted"},
+                    %{"from" => nil, "rel" => "USES", "to" => "EX-36", "title" => "Loan", "sections" => [], "status" => "Accepted"}
                   ])
 
     @backups_retired @term
-                     |> put_in(["record"], %{"id" => "EX-9", "kind" => "ADR", "title" => "Back up the loans every night", "text" => "We back up the loans every night.\n"})
+                     |> put_in(["record"], %{
+                       "id" => "EX-9",
+                       "kind" => "ADR",
+                       "title" => "Back up the loans every night",
+                       "text" => "** Context\nThe loans are kept in one store.\n** Decision\nWe will back up the loans every night.\n** Consequences\nA lost store loses at most a day of loans.\n"
+                     })
                      |> Map.put("status", "Retired")
                      |> Map.put("history", [
                        %{"status" => "Proposed", "at" => "2026-12-01T09:00:00.000000001Z", "reason" => nil},
                        %{"status" => "Accepted", "at" => "2026-12-01T09:00:01.000000001Z", "reason" => nil},
                        %{"status" => "Retired", "at" => "2026-12-03T09:58:01.204117350Z", "reason" => "Nightly backups are no longer promised."}
                      ])
+                     |> Map.put("sections", [
+                       %{"kind" => "Section", "key" => "Context", "stakeholder" => nil, "text" => "The loans are kept in one store."},
+                       %{"kind" => "Section", "key" => "Decision", "stakeholder" => nil, "text" => "We will back up the loans every night."},
+                       %{"kind" => "Section", "key" => "Consequences", "stakeholder" => nil, "text" => "A lost store loses at most a day of loans."}
+                     ])
 
     @pub_sub_to_retire @term
-                       |> put_in(["record"], %{"id" => "EX-4", "kind" => "ADR", "title" => "Use pub/sub for overdue notices", "text" => "We send overdue notices over pub/sub.\n"})
+                       |> put_in(["record"], %{
+                         "id" => "EX-4",
+                         "kind" => "ADR",
+                         "title" => "Use pub/sub for overdue notices",
+                         "text" => "** Context\nOverdue notices go to several services.\n** Decision\nWe will send overdue notices over pub/sub.\n** Consequences\nEach service that sends a notice subscribes to one topic.\n"
+                       })
                        |> Map.put("proposals", [%{"id" => "EXP-11", "title" => "Stop sending overdue notices over pub/sub", "rel" => "RETIRES", "status" => nil}])
+                       |> Map.put("sections", [
+                         %{"kind" => "Section", "key" => "Context", "stakeholder" => nil, "text" => "Overdue notices go to several services."},
+                         %{"kind" => "Section", "key" => "Decision", "stakeholder" => nil, "text" => "We will send overdue notices over pub/sub."},
+                         %{"kind" => "Section", "key" => "Consequences", "stakeholder" => nil, "text" => "Each service that sends a notice subscribes to one topic."}
+                       ])
 
     test "show gives the record name, its status line, each record it supersedes, its text with each cited edge filled in, each section and each edge, one to a line" do
       # UI-114: The reply that shows a record
@@ -1188,6 +1217,7 @@ defmodule RecsDb.CLITest do
     test "show gives each field as '[name of the field]: [value]', the proposal that proposes the record by identifier and title, and an interest with its stakeholder" do
       # UI-114: The reply that shows a record
       # UI-114 §1: The reply that shows a record
+      # IO-164: An edge in a record's text
       # SG-34: A proposal named in a reply
       assert CLI.run(["show", "EX-13"], fake([{{:get, "/records/EX-13"}, {200, @renew_a_loan}}])) ==
                {0,
@@ -1200,48 +1230,90 @@ defmodule RecsDb.CLITest do
                 Supersedes EX-3: Renew a loan
                 Proposed by EXP-9: Renew loans for a fixed period
 
-                ** Interests
-                i1 Borrower: wants to keep a book they are still reading.
+                ** Primary actor
+                Borrower
+
+                ** Scope
+                The library
+
+                ** Level
+                User goal
+
+                ** Stakeholders and interests
+                - i1. Borrower – wants to keep a book they are still reading.
 
                 ** Main success scenario
-                1. The borrower renews a loan.
+                1. The borrower [[EX-52][finds the loan]].
+                2. The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1][EX-12 §1: A loan renews twice]] gives.
 
                 Interest i1 (Borrower): wants to keep a book they are still reading.
-                Step 1: The borrower renews a loan.
+                Step 1: The borrower [[EX-52][finds the loan]].
+                Step 2: The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1][EX-12 §1: A loan renews twice]] gives.
+
+                1 calls EX-52: Find a loan
+                2 cites EX-12 §1: A loan renews twice
+                2 uses EX-20: Due date (Superseded)
+                2 uses EX-36: Loan
+                uses EX-36: Loan
                 """},
-             "show EX-13 gives each field, 'Proposed by EXP-9: Renew loans for a fixed period' with no status, and 'Interest i1 (Borrower): ...'"
+             "show EX-13 gives each field, 'Proposed by EXP-9: Renew loans for a fixed period' with no status, 'Interest i1 (Borrower): ...', each step, then each edge"
     end
 
     test "show of a retired record says the reason it was retired on its status line" do
+      # UI-114: The reply that shows a record
       # UI-114 §2: The reply that shows a record
       assert CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9"}, {200, @backups_retired}}])) ==
-               {0, "EX-9: Back up the loans every night\nRetired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised.\n\nWe back up the loans every night.\n"},
-             "show EX-9 says 'Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised.'"
+               {0,
+                """
+                EX-9: Back up the loans every night
+                Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised.
+
+                ** Context
+                The loans are kept in one store.
+                ** Decision
+                We will back up the loans every night.
+                ** Consequences
+                A lost store loses at most a day of loans.
+
+                Section Context: The loans are kept in one store.
+                Section Decision: We will back up the loans every night.
+                Section Consequences: A lost store loses at most a day of loans.
+                """},
+             "show EX-9 says 'Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised.', then its text and its three sections"
     end
 
     test "show of a record an open proposal would retire names the proposal, then (Open)" do
+      # UI-114: The reply that shows a record
       # UI-114 §3: The reply that shows a record
       # SG-34: A proposal named in a reply
       assert CLI.run(["show", "EX-4"], fake([{{:get, "/records/EX-4"}, {200, @pub_sub_to_retire}}])) ==
                {0,
-                "EX-4: Use pub/sub for overdue notices\nAccepted since 2026-11-28T05:31:13.000000001Z\nWould be retired by EXP-11: Stop sending overdue notices over pub/sub (Open)\n\nWe send overdue notices over pub/sub.\n"},
-             "show EX-4 says 'Would be retired by EXP-11: Stop sending overdue notices over pub/sub (Open)'"
+                """
+                EX-4: Use pub/sub for overdue notices
+                Accepted since 2026-11-28T05:31:13.000000001Z
+                Would be retired by EXP-11: Stop sending overdue notices over pub/sub (Open)
+
+                ** Context
+                Overdue notices go to several services.
+                ** Decision
+                We will send overdue notices over pub/sub.
+                ** Consequences
+                Each service that sends a notice subscribes to one topic.
+
+                Section Context: Overdue notices go to several services.
+                Section Decision: We will send overdue notices over pub/sub.
+                Section Consequences: Each service that sends a notice subscribes to one topic.
+                """},
+             "show EX-4 says 'Would be retired by EXP-11: Stop sending overdue notices over pub/sub (Open)', then its text and its three sections"
     end
 
     test "cites lists each edge by the section that holds it, its name in lower case, what it names and the sections it means, and the status of what no longer stands" do
-      rows = [
-        %{"from" => nil, "rel" => "USES", "to" => "EX-36", "title" => "Loan", "sections" => [], "status" => "Accepted"},
-        %{"from" => "2", "rel" => "CITES", "to" => "EX-20", "title" => "Due date", "sections" => [], "status" => "Accepted"},
-        %{"from" => "2", "rel" => "CITES", "to" => "EX-3", "title" => "Renew a loan", "sections" => ["2", "3"], "status" => "Superseded"},
-        %{"from" => "4", "rel" => "CALLS", "to" => "EX-52", "title" => "Find a loan", "sections" => [], "status" => "Accepted"}
-      ]
-
       # UI-115: The reply that lists a record's edges
       # UI-115 §1, §2: The reply that lists a record's edges
       # SG-31: A record name in a reply recs-db gives
-      assert CLI.run(["cites", "EX-12"], fake([{{:get, "/records/EX-12"}, {200, @renews_twice}}, {{:get, "/records/EX-12/cites"}, {200, rows}}])) ==
-               {0, "uses EX-36: Loan\n2 cites EX-20: Due date\n2 cites EX-3 §2, §3: Renew a loan (Superseded)\n4 calls EX-52: Find a loan\n"},
-             "cites EX-12 lists 'uses EX-36: Loan', '2 cites EX-20: Due date', '2 cites EX-3 §2, §3: Renew a loan (Superseded)' and '4 calls EX-52: Find a loan'"
+      assert CLI.run(["cites", "EX-13"], fake([{{:get, "/records/EX-13"}, {200, @renew_a_loan}}, {{:get, "/records/EX-13/cites"}, {200, @renew_a_loan["cites"]}}])) ==
+               {0, "1 calls EX-52: Find a loan\n2 cites EX-12 §1: A loan renews twice\n2 uses EX-20: Due date (Superseded)\n2 uses EX-36: Loan\nuses EX-36: Loan\n"},
+             "cites EX-13 lists '1 calls EX-52: Find a loan', '2 cites EX-12 §1: A loan renews twice', '2 uses EX-20: Due date (Superseded)', '2 uses EX-36: Loan' and 'uses EX-36: Loan'"
     end
   end
 end
