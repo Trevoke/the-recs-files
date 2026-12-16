@@ -3,15 +3,16 @@ defmodule RecsDb.CLITest do
 
   alias RecsDb.CLI
 
-  defp fake(routes) do
+  defp fake(routes, otherwise \\ nil) do
     me = self()
 
     fn method, path, body ->
       send(me, {:request, method, path, body})
 
-      case Enum.find(routes, fn {{m, p}, _} -> m == method and p == path end) do
-        {_, {status, answer}} -> {:ok, status, answer}
-        nil -> {:ok, 404, %{"error" => "nothing at #{path}"}}
+      case {Enum.find(routes, fn {{m, p}, _} -> m == method and p == path end), otherwise} do
+        {{_, {status, answer}}, _} -> {:ok, status, answer}
+        {nil, {status, answer}} -> {:ok, status, answer}
+        {nil, nil} -> {:ok, 404, %{"error" => "nothing at #{path}"}}
       end
     end
   end
@@ -360,7 +361,8 @@ defmodule RecsDb.CLITest do
 
   test "a service that errors on the title lookup fails the propose before sending" do
     path = copy("define-a-quote")
-    assert {1, "the service answered 500: {\"error\":\"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, %{"error" => "boom"}}}]))
+    # IO-178 §3: Exit statuses and streams of recs-db
+    assert {3, "the service answered 500: {\"error\":\"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, %{"error" => "boom"}}}]))
     refute_received {:request, :post, _, _}
   end
 
@@ -745,6 +747,26 @@ defmodule RecsDb.CLITest do
         assert CLI.run(flags ++ ["projection", "XX"], no_projection) == {2, "no projection of kind XX\n"},
                "projection XX #{Enum.join(flags, " ")} ends 2, saying there is no projection of kind XX"
       end
+    end
+  end
+
+  describe "a service that fails" do
+    test "show, propose and check citations end with status 3, saying how the service failed, with and without --json" do
+      path = copy("define-a-quote")
+
+      for status <- [500, 503], flags <- [[], ["--json"]], cmd <- [["show", "EX-5"], ["propose", path], ["check", "citations"]] do
+        {code, out} = CLI.run(flags ++ cmd, fake([@ex4], {status, %{"error" => "boom"}}))
+        said = "#{Enum.join(flags ++ cmd, " ")} on a service answering #{status}"
+
+        # IO-178 §3: Exit statuses and streams of recs-db
+        assert code == 3, "#{said} ends 3"
+        # IO-178 §3: Exit statuses and streams of recs-db
+        assert out =~ "#{status}", "#{said} gives the status the service answered"
+        # IO-178 §3: Exit statuses and streams of recs-db
+        assert out =~ ~s({"error":"boom"}), "#{said} gives what the service answered"
+      end
+
+      assert_received {:request, :post, "/changes", _}
     end
   end
 end

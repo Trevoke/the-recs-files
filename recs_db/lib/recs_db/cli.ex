@@ -299,6 +299,8 @@ defmodule RecsDb.CLI do
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
   # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
+  # IO-178 §3: Exit statuses and streams of recs-db
+  defp failed({:ok, status, answer}) when status in 500..599, do: {3, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
   defp failed({:error, reason}), do: {3, "cannot reach the service: #{inspect(reason)}\n"}
 
