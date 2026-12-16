@@ -21,8 +21,8 @@ Write the reification checks of an epic or a user story from the records it reif
 ## Running the checks
 
 1. **Read what you are given:** the revision of the merged reification, and the paths of the checks files, each epic-n-checks.md and epic-n-story-m-checks.md in every folder under docs/trf/ the change passed through.
-2. **Run every check of every file on the reification at that revision,** as it is written, skipping none.
-3. **Report what each check found** to the agent that asked, one to a line: the check, then "Found so." where the reification did what it says, or else what the reification did. Change nothing, even where a check fails.
+2. **Run every check of every file on the reification at that revision,** in a checkout of that revision of its own, as the system's AGENTS.md says of worktrees, leaving the working tree as it is; each as it is written, skipping none.
+3. **Report what each check found** to the agent that asked, one to a line: the check, then "Found so." where the reification did what it says, or else what the reification did; a check that cannot be run is reported as failing, with what it needed. Change nothing, even where a check fails.
 
 ## Speak in the ubiquitous language
 
