@@ -856,7 +856,10 @@ Plans: =docs/trf/2026-12-16T18:38:50.563083679Z/= (3421f10), reification checks 
   - The standing I/O records get their sections through successors (option (a) of =rework-material/drafts/standing-io-sections/=), sent once epic 2 is merged and after the IO-143 and IO-147 successors, carrying their changes and the normalized keys. Not in place.
   - Every entry key with spaces is normalized as a uses edge's words are (lowercased, each run of spaces one hyphen), not only a key wholly a uses edge's words.
   - Send the form-and-write-rules proposal, then the recs-db output picks proposal.
-- [ ] Send the standing I/O sections proposal, after epic 2 and the two proposals above.
+- [ ] Send the standing I/O sections proposal, after epic 2 and TRF-211 and TRF-212; it supersedes IO-177 and IO-178 now.
+- Done: TRF-211 accepted (2026-12-16): BR-244 A proposed record's text cites a record with no words of its own (new); BR-245 (BR-222, strict, reached only through the moves given); IO-177 (IO-143, every key with a space or a uses edge lowercased and hyphenated; a duplicate key refused at the second entry); UC-221 (UC-200, var 2 the dry run). Draft: =rework-material/drafts/form-and-write-rules/=.
+- Done: TRF-212 accepted (2026-12-16, revised once: its move on UC-200 §1a1 made on UC-221 §1a1): BR-246, BR-247, IO-179, UI-114 to UI-118 (new); IO-178 (IO-147), UC-222 (UC-129), UC-223 (UC-136), UC-224 (UC-220), UI-112 (UI-90), UI-113 (UI-101). Draft: =rework-material/drafts/recs-db-output-picks/=.
+- [ ] The version the plans of =docs/trf/2026-12-16T18:38:50.563083679Z/= bring the reification up to has moved: the new version's folder gets its own epics.md for what remains (IO-176), with the code fixes the picks add.
 - (32) ADR-110 takes a successor, as it holds more than its one choice (record keeper, 2026-12-09):
   - Which edges move and which never move is a business rule, not part of the decision.
   - What the version records about each move restates ADR-96: the successor drops it, or cites it at most.
