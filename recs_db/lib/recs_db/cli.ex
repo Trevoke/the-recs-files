@@ -364,7 +364,7 @@ defmodule RecsDb.CLI do
     # UI-118 §3: The reply that lists the records a search finds
     who = if f[:all], do: "No record", else: "No standing record"
     # UI-118 §2: The reply that lists the records a search finds
-    "#{who} holds #{Enum.join(words, " or ")}.\n"
+    "#{who} holds #{words |> Enum.flat_map(&String.split/1) |> Enum.join(" or ")}.\n"
   end
 
   defp get(http, base, f, q, render), do: answered(http.(:get, path(base, q), nil), f, render)

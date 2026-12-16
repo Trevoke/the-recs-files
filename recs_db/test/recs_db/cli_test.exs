@@ -1042,6 +1042,13 @@ defmodule RecsDb.CLITest do
              "search renewl finding no record ends 0, saying 'No standing record holds renewl.'"
     end
 
+    test "with one argument holding two words names each word, joined by 'or'" do
+      # UI-118 §2: The reply that lists the records a search finds
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["search", "renewl overdew"], found_none()) == {0, "No standing record holds renewl or overdew.\n"},
+             "search 'renewl overdew' finding no record ends 0, saying 'No standing record holds renewl or overdew.'"
+    end
+
     test "under --json ends with status 0 and the value the service answered with, on one line" do
       # IO-179: recs-db's answer under --json
       # IO-178 §0: Exit statuses and streams of recs-db
