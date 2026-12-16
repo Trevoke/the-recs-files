@@ -914,25 +914,44 @@ defmodule RecsDb.CLITest do
       )
     end
 
-    test "end with status 0 and say so by the record's name" do
-      for {cmd, said} <- [
-            # UI-115 §3: The reply that lists a record's edges
-            {["cites", "EX-36"], "EX-36: Loan has no edges.\n"},
-            # UI-116 §3: The reply that lists the records with an edge to a record
-            {["cited-by", "EX-36"], "No standing record has an edge to EX-36: Loan.\n"},
-            # UI-116 §4: The reply that lists the records with an edge to a record
-            {["uses", "EX-36"], "No standing record uses EX-36: Loan.\n"},
-            # UI-116 §5: The reply that lists the records with an edge to a record
-            {["cited-by", "EX-36", "--all"], "No record has an edge to EX-36: Loan.\n"},
-            # UI-116 §5: The reply that lists the records with an edge to a record
-            {["uses", "EX-36", "--all"], "No record uses EX-36: Loan.\n"},
-            # UI-117 §2: The reply that lists the records a record supersedes and its successors
-            {["lineage", "EX-36"], "Nothing supersedes it, and it supersedes nothing.\n"}
-          ] do
-        # IO-178 §0: Exit statuses and streams of recs-db
-        assert CLI.run(cmd, held_with_none()) == {0, said},
-               "#{Enum.join(cmd, " ")} finding no record ends 0, saying #{inspect(said)}"
-      end
+    test "cites ends with status 0 and says the record has no edges, by its name" do
+      # UI-115 §3: The reply that lists a record's edges
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["cites", "EX-36"], held_with_none()) == {0, "EX-36: Loan has no edges.\n"},
+             "cites EX-36 finding no edge ends 0, saying 'EX-36: Loan has no edges.'"
+    end
+
+    test "cited-by ends with status 0 and says no standing record has an edge to the record, by its name" do
+      # UI-116 §3: The reply that lists the records with an edge to a record
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["cited-by", "EX-36"], held_with_none()) == {0, "No standing record has an edge to EX-36: Loan.\n"},
+             "cited-by EX-36 finding no edge ends 0, saying 'No standing record has an edge to EX-36: Loan.'"
+    end
+
+    test "uses ends with status 0 and says no standing record uses the record, by its name" do
+      # UI-116 §4: The reply that lists the records with an edge to a record
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["uses", "EX-36"], held_with_none()) == {0, "No standing record uses EX-36: Loan.\n"},
+             "uses EX-36 finding no edge ends 0, saying 'No standing record uses EX-36: Loan.'"
+    end
+
+    test "cited-by and uses with --all end with status 0 and say 'No record' in place of 'No standing record'" do
+      # UI-116 §3, §5: The reply that lists the records with an edge to a record
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["cited-by", "EX-36", "--all"], held_with_none()) == {0, "No record has an edge to EX-36: Loan.\n"},
+             "cited-by EX-36 --all finding no edge ends 0, saying 'No record has an edge to EX-36: Loan.'"
+
+      # UI-116 §4, §5: The reply that lists the records with an edge to a record
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["uses", "EX-36", "--all"], held_with_none()) == {0, "No record uses EX-36: Loan.\n"},
+             "uses EX-36 --all finding no edge ends 0, saying 'No record uses EX-36: Loan.'"
+    end
+
+    test "lineage of a record that supersedes nothing and that nothing supersedes ends with status 0 and says so" do
+      # UI-117 §2: The reply that lists the records a record supersedes and its successors
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["lineage", "EX-36"], held_with_none()) == {0, "Nothing supersedes it, and it supersedes nothing.\n"},
+             "lineage EX-36 finding no record ends 0, saying 'Nothing supersedes it, and it supersedes nothing.'"
     end
 
     test "under --json, end with status 0 and the value the service answered with for the listing, on one line" do
