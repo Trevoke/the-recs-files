@@ -408,7 +408,7 @@ defmodule RecsDb.CLITest do
       written = File.read!(path)
       given = as_given(path)
       {_status, out} = CLI.run(["propose", given], fake([]))
-      # IO-177: The text of an I/O record
+      # IO-180: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole
       # UI-113: The reply recs-db gives when it refuses a file
       assert out == "#{given}:#{line}: #{sentence}\n", "#{inspect(to)} is refused at line #{line}, saying what that line holds"

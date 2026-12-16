@@ -31,6 +31,8 @@ defmodule RecsDb.RecordText do
   @io_list ~r/^Each (rule|member|section|field|exit status):$/
   @io_example ~r/^Example(, [^\r\n]+)?:$/
   @uses_edge ~r/\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]/u
+  @io_key_edge ~r/\[\[[^\[\]\r\n]+\](?:\[[^\[\]\r\n]+\])?\]/u
+  @io_uses_edge ~r/^\[\[[^\s\[\]§]+\]\[[^\[\]\r\n]+\]\]$/u
   @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
   @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/
   @interest ~r/^- (i\d+)\. (.+?) – (.*)$/u
@@ -224,7 +226,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-177: The text of an I/O record
+  # IO-180: The text of an I/O record
   # BR-229: A file or object not wholly in its form is refused whole
   def form("IO", lines, _cites) do
     lines = lines |> Enum.reverse() |> Enum.drop_while(&(&1 == "")) |> Enum.reverse()
@@ -277,7 +279,7 @@ defmodule RecsDb.RecordText do
     |> Enum.reject(&(&1 == []))
   end
 
-  # IO-177: The text of an I/O record
+  # IO-180: The text of an I/O record
   defp io_one_blank(lines, spans) do
     blank? = fn i -> Enum.at(lines, i) == "" and not in_block?(spans, i) end
 
@@ -290,7 +292,7 @@ defmodule RecsDb.RecordText do
   defp io_second_blank,
     do: "this line is blank where a paragraph opens: one blank line parts two paragraphs"
 
-  # IO-177: The text of an I/O record
+  # IO-180: The text of an I/O record
   defp io_decision(head, lines) do
     case head do
       [[{_, 0}], [{"Format: " <> f, 2} | _] | _] when f != "" ->
@@ -317,7 +319,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-177: The text of an I/O record
+  # IO-180: The text of an I/O record
   defp io_lists(paragraphs, n) do
     Enum.reduce_while(paragraphs, {:ok, []}, fn [{first, at} | rest], {:ok, acc} ->
       cond do
@@ -353,7 +355,7 @@ defmodule RecsDb.RecordText do
     end)
   end
 
-  # IO-177: The text of an I/O record
+  # IO-180: The text of an I/O record
   defp io_writer("The writer:", at, [], n) when at + 1 >= n,
     do: {:error, at, io_nothing_under("The writer:", "line of the list")}
 
@@ -408,6 +410,9 @@ defmodule RecsDb.RecordText do
         [] ->
           {:halt, {:ok, acc}}
 
+        {:error, sentence} ->
+          {:halt, {:error, i, sentence}}
+
         sections ->
           sections
           |> Enum.with_index()
@@ -431,7 +436,7 @@ defmodule RecsDb.RecordText do
     end)
   end
 
-  # IO-177: The text of an I/O record
+  # IO-180: The text of an I/O record
   # IO-107: A block in a record's text
   defp io_examples([], _lines, _spans), do: {:lacks, 0, "this I/O record's text has no example"}
 
@@ -498,7 +503,7 @@ defmodule RecsDb.RecordText do
 
   defp io_shown(i, [], _spans), do: {:ok, {:none, i}}
 
-  # IO-177: The text of an I/O record
+  # IO-180: The text of an I/O record
   defp io_shown_line?(line), do: String.starts_with?(line, "    ") and byte_size(line) > 4
 
   # IO-107: A block in a record's text
@@ -552,26 +557,81 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-177: The text of an I/O record
+  # IO-180: The text of an I/O record
   defp io_entry("- " <> entry) do
-    with [keys, text] when text != "" <- String.split(entry, ": ", parts: 2),
-         keys = String.split(keys, ", "),
-         false <- Enum.any?(keys, &(&1 == "" or String.contains?(&1, [",", ":"]))) do
-      for key <- keys, do: %{"kind" => "Section", "key" => io_key(key), "text" => text}
+    masked = Regex.replace(@io_key_edge, entry, &String.duplicate("e", String.length(&1)))
+
+    with [masked_keys, _] <- String.split(masked, ": ", parts: 2),
+         {keys, ": " <> text} when text != "" <- String.split_at(entry, String.length(masked_keys)),
+         :ok <- io_key_form(keys, masked_keys) do
+      keys
+      |> io_split_keys(masked_keys)
+      |> Enum.map(&%{"kind" => "Section", "key" => io_key(&1), "text" => text})
     else
+      {:error, _} = error -> error
       _ -> []
     end
   end
 
   defp io_entry(_line), do: []
 
-  # IO-177: The text of an I/O record
-  defp io_key(key) do
-    words = Regex.replace(@uses_edge, key, "\\1")
+  # IO-180: The text of an I/O record
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp io_key_form(keys, masked_keys) do
+    edges = Regex.scan(@io_key_edge, keys) |> Enum.map(&hd/1)
+    split = io_split_keys(keys, masked_keys)
 
-    if words == key and not String.contains?(key, " "),
-      do: key,
-      else: words |> String.downcase() |> String.replace(~r/ +/, "-")
+    cond do
+      Enum.any?(edges, &(not Regex.match?(@io_uses_edge, &1))) ->
+        {:error, "this entry's key holds a cites edge, where a key holds only a uses edge"}
+
+      Enum.any?(edges, &String.contains?(&1, ",")) ->
+        {:error, ~s(this entry's key holds a uses edge whose words hold ",")}
+
+      Enum.any?(edges, &String.contains?(&1, ":")) ->
+        {:error, ~s(this entry's key holds a uses edge whose words hold ":")}
+
+      String.contains?(masked_keys, "[") ->
+        {:error, ~s(this entry's key holds a "[" outside a uses edge)}
+
+      String.contains?(masked_keys, "]") ->
+        {:error, ~s(this entry's key holds a "]" outside a uses edge)}
+
+      Enum.any?(split, &(&1 == "")) ->
+        {:error, ~s(this entry gives no key before its ", " or ": ")}
+
+      Enum.any?(split, &String.starts_with?(&1, " ")) ->
+        {:error, "this entry's key opens with a space"}
+
+      Enum.any?(split, &String.ends_with?(&1, " ")) ->
+        {:error, "this entry's key ends with a space"}
+
+      Enum.any?(split, &Regex.match?(~r/[^ ]\[\[|\]\][^ ]/u, &1)) ->
+        {:error, "this entry's key holds a uses edge with no space between it and the word beside it"}
+
+      key = Enum.find(io_split_keys(masked_keys, masked_keys), &String.contains?(&1, [",", ":"])) ->
+        {:error, ~s(this entry's key holds a "#{if String.contains?(key, ","), do: ",", else: ":"}")}
+
+      true ->
+        :ok
+    end
+  end
+
+  defp io_split_keys(keys, masked_keys) do
+    masked_keys
+    |> String.split(", ")
+    |> Enum.map_reduce(0, fn masked, at ->
+      {String.slice(keys, at, String.length(masked)), at + String.length(masked) + 2}
+    end)
+    |> elem(0)
+  end
+
+  # IO-180: The text of an I/O record
+  defp io_key(key) do
+    @uses_edge
+    |> Regex.replace(key, "\\1")
+    |> String.downcase()
+    |> String.replace(~r/ +/, "-")
   end
 
   defp misplaced(_lines, [], _b), do: nil

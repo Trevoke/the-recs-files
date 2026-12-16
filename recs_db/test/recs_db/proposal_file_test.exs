@@ -55,7 +55,7 @@ defmodule RecsDb.ProposalFileTest do
     assert {:ok, %{payload: %{"records" => [record]}}} = result, "the file is read as a proposal of one record"
 
     # IO-167: A proposal as sent to the service
-    # IO-177: The text of an I/O record
+    # IO-180: The text of an I/O record
     assert record["sections"] == [
              %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default."},
              %{"kind" => "Section", "key" => "due", "text" => "the day the book is due back. It has no default."}
