@@ -268,15 +268,17 @@ defmodule RecsDb.CLITest do
   end
 
   test "projection passes --proposed and --as-of to the service" do
-    {0, _} = CLI.run(["projection", "F", "--proposed", "--as-of", "2026-11-28T05:31:12Z"], fake([]) |> always(200, []))
-    assert_received {:request, :get, "/projections/F?as_of=2026-11-28T05%3A31%3A12Z&proposed=true", nil}
+    {0, _} = CLI.run(["projection", "UC", "--proposed", "--as-of", "2026-11-28T05:31:12Z"], fake([]) |> always(200, []))
+    assert_received {:request, :get, "/projections/UC?as_of=2026-11-28T05%3A31%3A12Z&proposed=true", nil}
   end
 
   test "an empty projection says so" do
-    {0, out} = CLI.run(["projection", "F"], fake([]) |> always(200, []))
-    assert out == "No standing F records.\n"
-    {0, out} = CLI.run(["projection", "F", "--proposed"], fake([]) |> always(200, []))
-    assert out == "No proposed F records.\n"
+    {0, out} = CLI.run(["projection", "PERF"], fake([]) |> always(200, []))
+    # UI-112 §1: The reply that lists a projection's records
+    assert out == "No performance record stands.\n", "an empty projection of PERF says no performance record stands"
+    {0, out} = CLI.run(["projection", "UC", "--proposed"], fake([]) |> always(200, []))
+    # UI-112 §2: The reply that lists a projection's records
+    assert out == "No use case is proposed.\n", "an empty projection of UC under --proposed says no use case is proposed"
   end
 
   test "projection with --json gives the raw answer" do
@@ -863,6 +865,37 @@ defmodule RecsDb.CLITest do
 
         # IO-178 §1: Exit statuses and streams of recs-db
         assert err == "", "--json #{cmd} of a file not written back writes nothing to standard error"
+      end
+    end
+  end
+
+  describe "a projection that finds no record" do
+    test "names the category in words and ends with status 0, for each category" do
+      for {kind, words} <- [
+            {"UC", "use case"},
+            {"BR", "business rule"},
+            {"DD", "data description"},
+            {"IO", "input/output format"},
+            {"UI", "user interface record"},
+            {"PERF", "performance record"},
+            {"SG", "style guide record"},
+            {"UL", "ubiquitous language record"},
+            {"ADR", "architectural decision"},
+            {"BC", "bounded context"}
+          ] do
+        empty = fake([{{:get, "/projections/#{kind}"}, {200, []}}, {{:get, "/projections/#{kind}?proposed=true"}, {200, []}}])
+
+        # UI-112 §1: The reply that lists a projection's records
+        # DD-54: Category
+        # IO-178 §0: Exit statuses and streams of recs-db
+        assert CLI.run(["projection", kind], empty) == {0, "No #{words} stands.\n"},
+               "projection #{kind} finding no record ends 0, saying 'No #{words} stands.'"
+
+        # UI-112 §2: The reply that lists a projection's records
+        # DD-54: Category
+        # IO-178 §0: Exit statuses and streams of recs-db
+        assert CLI.run(["projection", kind, "--proposed"], empty) == {0, "No #{words} is proposed.\n"},
+               "projection #{kind} --proposed finding no record ends 0, saying 'No #{words} is proposed.'"
       end
     end
   end

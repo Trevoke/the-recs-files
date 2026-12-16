@@ -66,11 +66,13 @@ defmodule RecsDb.CLI do
   defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context/1)
 
   defp command(["projection", kind], f, http) do
+    f = Map.put_new(f, :proposed, false)
     q = read_q(f) ++ if(f[:proposed], do: [{"proposed", "true"}], else: [])
-    which = if f[:proposed], do: "proposed", else: "standing"
-
     render = fn
-      [] -> "No #{which} #{kind} records.\n"
+      # UI-112 §2: The reply that lists a projection's records
+      [] when f.proposed -> "No #{category(kind)} is proposed.\n"
+      # UI-112 §1: The reply that lists a projection's records
+      [] -> "No #{category(kind)} stands.\n"
       rows -> lines(rows, fn r -> name(r["id"], r["title"]) end)
     end
 
@@ -80,6 +82,22 @@ defmodule RecsDb.CLI do
       other -> answered(other, f, render)
     end
   end
+
+  # DD-54: Category
+  @categories %{
+    "UC" => "use case",
+    "BR" => "business rule",
+    "DD" => "data description",
+    "IO" => "input/output format",
+    "UI" => "user interface record",
+    "PERF" => "performance record",
+    "SG" => "style guide record",
+    "UL" => "ubiquitous language record",
+    "ADR" => "architectural decision",
+    "BC" => "bounded context"
+  }
+
+  defp category(kind), do: Map.fetch!(@categories, kind)
 
   defp command(["read", cypher], f, http) do
     case http.(:post, "/read", %{"cypher" => cypher}) do
