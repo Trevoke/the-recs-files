@@ -229,7 +229,8 @@ defmodule RecsService.WriterTest do
   end
 
   test "a retirement carries its reason", %{writer: w, conn: c} do
-    %{"?term" => "UL-1"} = standing!(w, [term("?term"), term("?kept") | use_case_leading_to([term("?term"), term("?kept")])])
+    term = term("?term")
+    %{"?term" => "UL-1"} = standing!(w, [term | use_case_leading_to([term, "BC-99"])])
     :ok = retire!(w, "UL-1", "Nothing uses it.")
 
     assert [%{"reason" => "Nothing uses it."}] =
