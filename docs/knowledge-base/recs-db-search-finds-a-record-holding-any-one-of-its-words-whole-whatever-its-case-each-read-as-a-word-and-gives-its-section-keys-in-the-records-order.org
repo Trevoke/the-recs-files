@@ -106,6 +106,8 @@ loan zzzqqq
 loan AND zzzqqq
 loan \\AND zzzqqq
 loan and zzzqqq
+loan OR zzzqqq
+loan or zzzqqq
 NOT
 not
 renew*
@@ -124,12 +126,14 @@ EOF
 } | $R --noheader --csv query 2>&1 | grep -v '^timings:\|elapsed_ms\|^planCache:\|^  miss\|^  hit\|^hint:'
 #+end_src
 
-Run from the repository's root, on 2026-12-16, at commit 43b6305:
+Run from the repository's root, on 2026-12-16, at commit 4dceba0:
 
 #+begin_example
 [loan zzzqqq],A
 [loan and zzzqqq],A
 [loan and zzzqqq],B
+[loan OR zzzqqq],A
+[loan or zzzqqq],A
 [not],B
 [renew*],A
 [renew*],B
@@ -140,8 +144,11 @@ Run from the repository's root, on 2026-12-16, at commit 43b6305:
 [\&\& loan],A
 [loan \\],A
 syntax error: Invalid fulltext query term '"renew': a `"` is never closed
-statement 21 of 21 failed; 20 completed and committed; 0 not run
+statement 23 of 23 failed; 22 completed and committed; 0 not run
 #+end_example
 
 =loan AND zzzqqq=, =loan \AND zzzqqq=, =NOT=, =zzz:loan=,
-=loan && zzzqqq=, =loan \&\& zzzqqq= and the empty query give no row.
+=loan && zzzqqq=, =loan \&\& zzzqqq= and the empty query give no row. =loan OR zzzqqq=
+and =loan or zzzqqq= give the same row, so this run does not tell =OR=
+read as an operator from =or= read as a word: neither record holds
+"or".

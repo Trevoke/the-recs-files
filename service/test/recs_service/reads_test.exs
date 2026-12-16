@@ -117,7 +117,7 @@ defmodule RecsService.ReadsTest do
 
   test "search reads a word in quotes or with a colon as a word", %{writer: w, conn: c} do
     seed(w)
-    # BR-246 §1: A search finds each record holding any one of its words, whole
+    # BR-246: A search finds each record holding any one of its words, whole
     assert @uc in Enum.map(Reads.search(c, ~s("spelling)), & &1["id"]),
            "a search for a word after an unclosed quote finds the record holding the word"
     # BR-246 §1: A search finds each record holding any one of its words, whole
