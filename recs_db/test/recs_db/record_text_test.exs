@@ -706,4 +706,52 @@ defmodule RecsDb.RecordTextTest do
     # IO-107: A block in a record's text
     assert io_sections(text) == [], "the block in the reading paragraph is read whole, the text in the form"
   end
+
+  test "a line of spaces or a tab is a line, not a blank line" do
+    for {text, at} <- [
+          {"D.\n   \nFormat: F.\n" <> @io_example_tail, 1},
+          {"D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz.\n\t\nExample:\n\n    y\n\ny.\n", 12},
+          {"D.\n\nFormat: F.\n\nEach rule:\n- x: y.\n \n\nExample:\n\n    z\n\nz.\n", nil}
+        ] do
+      result = form("IO", text)
+      # IO-177: The text of an I/O record
+      # IO-107: A block in a record's text
+      if at,
+        do: assert(match?({:error, ^at, _}, result), "#{inspect(text)} is refused at line #{at}"),
+        else: assert(match?({:ok, _, [%{"key" => "x"}]}, result), "#{inspect(text)} is in the form, its line of a space part of the list's paragraph")
+
+      # IO-177: The text of an I/O record
+      refute match?({:error, _, "this line is blank" <> _}, result), "no line holding a space or a tab is called blank"
+    end
+  end
+
+  test "a line of four spaces alone is no line of an example's shown text" do
+    text = "D.\n\nFormat: F.\n\nExample:\n\n    z\n    \nz.\n"
+    # IO-177: The text of an I/O record
+    assert match?({:error, 7, _}, form("IO", text)), "the line of four spaces, holding no line after them, is refused at line 7"
+  end
+
+  test "a decision opening Example is a decision" do
+    text = "Examples of a loan are kept a year.\n\nFormat: F.\n" <> @io_example_tail
+    # IO-177: The text of an I/O record
+    assert io_sections(text) == [], "the decision opening Examples is read as the decision, the text in the form"
+  end
+
+  test "a text out of the form at a line and with no example is refused at that line" do
+    text = "D.\n\nFormat: F.\n\n\nEach rule:\n- x: y.\n"
+    # IO-177: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert match?({:error, 4, _}, form("IO", text)), "the text is refused at its second blank line, not at its first line"
+  end
+
+  test "a refusal says what the line holds" do
+    for {text, refusal} <- [
+          {"D.\n\nFormat: F.\n\nEach rule: things\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "Each rule:")}},
+          {"D.\n\nFormat: \n" <> @io_example_tail, {:error, 2, ~s(this line gives no notation after "Format: ")}}
+        ] do
+      # IO-177: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("IO", text) == refusal, "#{inspect(text)} is refused as #{inspect(refusal)}"
+    end
+  end
 end

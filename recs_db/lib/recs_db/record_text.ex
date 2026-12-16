@@ -227,14 +227,18 @@ defmodule RecsDb.RecordText do
   # IO-177: The text of an I/O record
   # BR-229: A file or object not wholly in its form is refused whole
   def form("IO", lines, _cites) do
-    lines = lines |> Enum.reverse() |> Enum.drop_while(&(String.trim(&1) == "")) |> Enum.reverse()
+    lines = lines |> Enum.reverse() |> Enum.drop_while(&(&1 == "")) |> Enum.reverse()
     spans = spans(lines)
     paragraphs = io_paragraphs(lines, spans)
 
+    {opening, after_format} = Enum.split(paragraphs, 2)
+
     {head, examples} =
-      Enum.split_while(paragraphs, fn [{line, _} | _] ->
+      Enum.split_while(after_format, fn [{line, _} | _] ->
         not String.starts_with?(line, "Example")
       end)
+
+    head = opening ++ head
 
     opens =
       case examples do
@@ -249,6 +253,7 @@ defmodule RecsDb.RecordText do
            do: {:ok, %{}, sections}
 
     case {io_one_blank(Enum.take(lines, opens), spans), read} do
+      {:ok, {:lacks, i, sentence}} -> {:error, i, sentence}
       {:ok, read} -> read
       {{:error, i, _}, {:error, j, _} = read} when j < i -> read
       {blank, _} -> blank
@@ -263,7 +268,7 @@ defmodule RecsDb.RecordText do
     |> Enum.chunk_while(
       [],
       fn {line, i}, acc ->
-        if String.trim(line) == "" and not in_block?(spans, i),
+        if line == "" and not in_block?(spans, i),
           do: {:cont, Enum.reverse(acc), []},
           else: {:cont, [{line, i} | acc]}
       end,
@@ -274,7 +279,7 @@ defmodule RecsDb.RecordText do
 
   # IO-177: The text of an I/O record
   defp io_one_blank(lines, spans) do
-    blank? = fn i -> String.trim(Enum.at(lines, i)) == "" and not in_block?(spans, i) end
+    blank? = fn i -> Enum.at(lines, i) == "" and not in_block?(spans, i) end
 
     case Enum.find(1..(length(lines) - 1)//1, &(blank?.(&1) and blank?.(&1 - 1))) do
       nil -> :ok
@@ -293,6 +298,9 @@ defmodule RecsDb.RecordText do
 
       [[{_, 0}, {_, i} | _] | _] ->
         {:error, i, "this line follows the decision with no blank line between"}
+
+      [[{_, 0}], [{"Format: ", 2} | _] | _] ->
+        {:error, 2, ~s(this line gives no notation after "Format: ")}
 
       [[{_, 0}] | _] ->
         {:error, min(2, length(lines) - 1),
@@ -319,6 +327,10 @@ defmodule RecsDb.RecordText do
             :ok -> {:cont, {:ok, acc}}
             error -> {:halt, error}
           end
+
+        Regex.match?(~r/^Each (rule|member|section|field|exit status):./, first) ->
+          [opener | _] = String.split(first, ":", parts: 2)
+          {:halt, {:error, at, ~s(this line holds text after "#{opener}:")}}
 
         String.starts_with?(first, "Each ") ->
           {:halt,
@@ -393,7 +405,7 @@ defmodule RecsDb.RecordText do
 
   # IO-177: The text of an I/O record
   # IO-107: A block in a record's text
-  defp io_examples([], _lines, _spans), do: {:error, 0, "this I/O record's text has no example"}
+  defp io_examples([], _lines, _spans), do: {:lacks, 0, "this I/O record's text has no example"}
 
   defp io_examples([[{_, at} | _] | _], lines, spans) do
     io_example(at, lines, spans)
@@ -414,7 +426,7 @@ defmodule RecsDb.RecordText do
       rest == [] ->
         {:error, at, "this example has no text it shows and no paragraph that reads it"}
 
-      String.trim(hd(rest)) != "" ->
+      hd(rest) != "" ->
         {:error, at + 1,
          "this line follows the line opening the example with no blank line between"}
 
@@ -432,7 +444,7 @@ defmodule RecsDb.RecordText do
         {_, e} = Enum.find(spans, fn {b, _} -> b == i end)
         {:ok, {:block, e + 1}}
 
-      String.starts_with?(line, "    ") ->
+      io_shown_line?(line) ->
         {:ok, {:indented, i}}
 
       true ->
@@ -443,10 +455,13 @@ defmodule RecsDb.RecordText do
 
   defp io_shown(i, [], _spans), do: {:ok, {:none, i}}
 
+  # IO-177: The text of an I/O record
+  defp io_shown_line?(line), do: String.starts_with?(line, "    ") and byte_size(line) > 4
+
   # IO-107: A block in a record's text
   defp io_reading(at, shown, lines, spans) do
     n = length(lines)
-    blank? = fn j -> String.trim(Enum.at(lines, j)) == "" and not in_block?(spans, j) end
+    blank? = fn j -> Enum.at(lines, j) == "" and not in_block?(spans, j) end
 
     reading =
       case shown do
@@ -460,7 +475,7 @@ defmodule RecsDb.RecordText do
         {:indented, i} ->
           case Enum.find(
                  i..(n - 1)//1,
-                 &(not blank?.(&1) and not String.starts_with?(Enum.at(lines, &1), "    "))
+                 &(not blank?.(&1) and not io_shown_line?(Enum.at(lines, &1)))
                ) do
             nil -> nil
             j -> if blank?.(j - 1), do: j, else: {:joined, j}
