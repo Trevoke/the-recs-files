@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 82dab68
 ---
 1. Write a failing test in recs_db/test/recs_db/cli_test.exs, in a describe block of its own, with the tests' fake service answering an empty listing, that projection of each of UC, BR, DD, IO, UI, PERF, SG, UL, ADR and BC ends with status 0 and says 'No use case stands.', 'No business rule stands.', 'No data description stands.', 'No input/output format stands.', 'No user interface record stands.', 'No performance record stands.', 'No style guide record stands.', 'No ubiquitous language record stands.', 'No architectural decision stands.' and 'No bounded context stands.', and with `--proposed` 'No [the same words] is proposed.', for `UI-112 §1, §2: The reply that lists a projection's records`, `DD-54: Category`, inference 5 and `IO-178 §0: Exit statuses and streams of recs-db`.
 2. Change recs_db/lib/recs_db/cli.ex so projection names each category in those words, until the test passes, for `UI-112 §1, §2: The reply that lists a projection's records` and `DD-54: Category`.
