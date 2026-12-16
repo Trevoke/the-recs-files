@@ -35,7 +35,7 @@ WITH p, would, retired, proposed + [y IN cut WHERE NOT y IN proposed] AS targets
        ELSE reduce(step = {seen: walk.seen, frontier: [], led: walk.led}, next IN reduce(all = [], f IN walk.frontier |
               all + [(r:Record {id: f})-[:HAS_SECTION*0..1]->()-[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]->(n:Record)
                      WHERE (n.id IN would OR n.id IN retired) AND NOT (r)-[:SUPERSEDES]->(n) | n.id]
-                  + [(p)-[:MOVES]->(m:EdgeMove {record: f}) WHERE $op <> 'agree' | m.successor]) |
+                  + [(p)-[:MOVES]->(m:EdgeMove {record: f}) | m.successor]) |
               {seen: CASE WHEN next IN step.seen THEN step.seen ELSE step.seen + next END,
                frontier: CASE WHEN next IN step.seen OR NOT next IN would THEN step.frontier ELSE step.frontier + next END,
                led: CASE WHEN next IN step.led THEN step.led ELSE step.led + next END})

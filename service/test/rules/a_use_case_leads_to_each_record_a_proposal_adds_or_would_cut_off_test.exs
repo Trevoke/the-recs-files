@@ -161,6 +161,31 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
            "UC-1, which the proposal supersedes, still stands"
   end
 
+  test "agreeing to a proposal retiring a use case with a rule a second use case no longer leads to is refused and leaves the proposal open", %{writer: w, conn: c} do
+    before = draft("BR", "?before", %{"title" => "A loan is renewed only before it is due"})
+    %{"?before" => "BR-1", "?renew" => "UC-1", "?return" => "UC-2"} =
+      standing!(w, [before | use_case_leading_to([before], "?renew")] ++ use_case_leading_to([before], "?return"))
+    {:ok, %{proposal: "TRF-2"}} =
+      propose(w, [], retires: [%{"id" => "UC-1", "reason" => "Loans are no longer renewed."},
+                               %{"id" => "BR-1", "reason" => "Loans are no longer renewed."}])
+    :ok = retire!(w, "UC-2", "Books are no longer returned.")
+
+    # BR-245 §4: A use case leads to each record a proposal adds or would cut off
+    # UC-194 §5b1: Agree to a proposal
+    assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
+           "agreeing to the proposal is refused by BR-245's rule alone, naming BR-1"
+
+    # UI-96 §2: The end of a reply that refuses a record change
+    assert match?({:ok, %{"history" => [], "records" => [], "moves" => [],
+                          "retires" => [%{"id" => "BR-1"}, %{"id" => "UC-1"}]}},
+                  Reads.proposal(c, "TRF-2")),
+           "the proposal is still open, retiring BR-1 and UC-1 alone, with no record and no move"
+
+    # UI-96 §2: The end of a reply that refuses a record change
+    assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")) and match?({:ok, %{status: "Accepted"}}, Reads.show(c, "BR-1")),
+           "UC-1 and BR-1, which the proposal retires, still stand"
+  end
+
   test "agreeing to a proposal whose successor drops a rule a second use case still leads to is accepted", %{writer: w, conn: c} do
     before = draft("BR", "?before", %{"title" => "A loan is renewed only before it is due"})
     %{"?before" => "BR-1", "?renew" => "UC-1", "?return" => "UC-2"} =
