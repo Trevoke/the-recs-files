@@ -474,9 +474,12 @@ defmodule RecsDb.RecordTextTest do
   end
 
   test "a word other than a list-word opens no list of sections" do
-    result = form("IO", io_list("part", ["- x: y."]))
     # IO-177: The text of an I/O record
-    assert match?({:ok, _, []}, result) or match?({:error, _, _}, result), "no section is read under Each part"
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert form("IO", io_list("part", ["- x: y."])) ==
+             {:error, 4,
+              ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)},
+           "the text is refused at its Each part: line, line 4, part being no list-word"
   end
 
   test "no section is read from a line inside a block" do
@@ -702,11 +705,11 @@ defmodule RecsDb.RecordTextTest do
     end
   end
 
-  test "a block with a blank line in an example's reading paragraph is read whole" do
+  test "a block with a blank line in the paragraph that reads the example is read whole" do
     text = "D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz reads:\n#+begin_example\na\n\nb\n#+end_example\n"
     # IO-177: The text of an I/O record
     # IO-107: A block in a record's text
-    assert io_sections(text) == [], "the block in the reading paragraph is read whole, the text in the form"
+    assert io_sections(text) == [], "the block in the paragraph that reads the example is read whole, the text in the form"
   end
 
   test "a line of spaces or a tab is a line, not a blank line" do
@@ -718,6 +721,7 @@ defmodule RecsDb.RecordTextTest do
       result = form("IO", text)
       # IO-177: The text of an I/O record
       # IO-107: A block in a record's text
+      # BR-229: A file or object not wholly in its form is refused whole
       if at,
         do: assert(match?({:error, ^at, _}, result), "#{inspect(text)} is refused at line #{at}"),
         else: assert(match?({:ok, _, [%{"key" => "x"}]}, result), "#{inspect(text)} is in the form, its line of a space part of the list's paragraph")
@@ -727,9 +731,10 @@ defmodule RecsDb.RecordTextTest do
     end
   end
 
-  test "a line of four spaces alone is no line of an example's shown text" do
+  test "a line of four spaces alone is no line of the text the example shows" do
     text = "D.\n\nFormat: F.\n\nExample:\n\n    z\n    \nz.\n"
     # IO-177: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
     assert match?({:error, 7, _}, form("IO", text)), "the line of four spaces, holding no line after them, is refused at line 7"
   end
 
