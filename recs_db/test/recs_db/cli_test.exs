@@ -1117,9 +1117,9 @@ defmodule RecsDb.CLITest do
                       "text" => "The one where a [[EX-19][borrower]] renews a loan a second time\nGiven Ola renewed the loan of Dune once\nWhen Ola renews it again\nThen the library moves its due date"}
                   ])
                   |> Map.put("cites", [
-                    %{"from" => nil, "rel" => "USES", "to" => "EX-36", "title" => "Loan", "sections" => [], "status" => "Accepted"},
+                    %{"from" => "1", "rel" => "USES", "to" => "EX-19", "title" => "Borrower", "sections" => [], "status" => "Accepted"},
                     %{"from" => nil, "rel" => "CITES", "to" => "EX-11", "title" => "A loan lasts 14 days", "sections" => [], "status" => "Accepted"},
-                    %{"from" => "1", "rel" => "USES", "to" => "EX-19", "title" => "Borrower", "sections" => [], "status" => "Accepted"}
+                    %{"from" => nil, "rel" => "USES", "to" => "EX-36", "title" => "Loan", "sections" => [], "status" => "Accepted"}
                   ])
 
     @renew_a_loan @term
@@ -1134,10 +1134,12 @@ defmodule RecsDb.CLITest do
                     "text" =>
                       "** Primary actor\nBorrower\n\n** Scope\nThe library\n\n** Level\nUser goal\n\n** Stakeholders and interests\n- i1. Borrower – wants to keep a book they are still reading.\n\n** Main success scenario\n1. The borrower [[EX-52][finds the loan]].\n2. The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1]] gives.\n"
                   })
-                  |> Map.put("status", "Proposed")
-                  |> Map.put("history", [%{"status" => "Proposed", "at" => "2026-12-03T09:58:00.000000001Z", "reason" => nil}])
+                  |> Map.put("history", [
+                    %{"status" => "Proposed", "at" => "2026-12-03T09:58:00.000000001Z", "reason" => nil},
+                    %{"status" => "Accepted", "at" => "2026-12-03T09:58:01.204117350Z", "reason" => nil}
+                  ])
                   |> Map.put("supersedes", [%{"id" => "EX-3", "title" => "Renew a loan"}])
-                  |> Map.put("proposals", [%{"id" => "EXP-9", "title" => "Renew loans for a fixed period", "rel" => "PROPOSES", "status" => nil}])
+                  |> Map.put("proposals", [%{"id" => "EXP-9", "title" => "Renew loans for a fixed period", "rel" => "PROPOSES", "status" => "Accepted"}])
                   |> Map.put("sections", [
                     %{"kind" => "Interest", "key" => "i1", "stakeholder" => "Borrower", "text" => "wants to keep a book they are still reading."},
                     %{"kind" => "Step", "key" => "1", "stakeholder" => nil, "text" => "The borrower [[EX-52][finds the loan]]."},
@@ -1156,6 +1158,7 @@ defmodule RecsDb.CLITest do
                        "id" => "EX-9",
                        "kind" => "ADR",
                        "title" => "Back up the loans every night",
+                       "recorded_at" => "2026-12-01T09:00:00.000000001Z",
                        "text" => "** Context\nThe loans are kept in one store.\n** Decision\nWe will back up the loans every night.\n** Consequences\nA lost store loses at most a day of loans.\n"
                      })
                      |> Map.put("status", "Retired")
@@ -1164,6 +1167,7 @@ defmodule RecsDb.CLITest do
                        %{"status" => "Accepted", "at" => "2026-12-01T09:00:01.000000001Z", "reason" => nil},
                        %{"status" => "Retired", "at" => "2026-12-03T09:58:01.204117350Z", "reason" => "Nightly backups are no longer promised."}
                      ])
+                     |> Map.put("proposals", [%{"id" => "EXP-8", "title" => "Stop promising nightly backups", "rel" => "RETIRES", "status" => "Accepted"}])
                      |> Map.put("sections", [
                        %{"kind" => "Section", "key" => "Context", "stakeholder" => nil, "text" => "The loans are kept in one store."},
                        %{"kind" => "Section", "key" => "Decision", "stakeholder" => nil, "text" => "We will back up the loans every night."},
@@ -1175,6 +1179,7 @@ defmodule RecsDb.CLITest do
                          "id" => "EX-4",
                          "kind" => "ADR",
                          "title" => "Use pub/sub for overdue notices",
+                         "recorded_at" => "2026-11-28T05:31:12.896550442Z",
                          "text" => "** Context\nOverdue notices go to several services.\n** Decision\nWe will send overdue notices over pub/sub.\n** Consequences\nEach service that sends a notice subscribes to one topic.\n"
                        })
                        |> Map.put("proposals", [%{"id" => "EXP-11", "title" => "Stop sending overdue notices over pub/sub", "rel" => "RETIRES", "status" => nil}])
@@ -1207,9 +1212,9 @@ defmodule RecsDb.CLITest do
                 When Ola renews it again
                 Then the library moves its due date
 
-                uses EX-36: Loan
-                cites EX-11: A loan lasts 14 days
                 1 uses EX-19: Borrower
+                cites EX-11: A loan lasts 14 days
+                uses EX-36: Loan
                 """},
              "show EX-12 gives its name, 'Accepted since', 'Supersedes EX-1', its text with [[EX-11]] filled in and [[EX-36][loan]] as it is, 'Example 1: ...', then each edge, one blank line between each part"
     end
@@ -1223,7 +1228,7 @@ defmodule RecsDb.CLITest do
                {0,
                 """
                 EX-13: Renew a loan
-                Proposed since 2026-12-03T09:58:00.000000001Z
+                Accepted since 2026-12-03T09:58:01.204117350Z
                 actor: Borrower
                 level: User goal
                 scope: The library
@@ -1280,6 +1285,11 @@ defmodule RecsDb.CLITest do
                 Section Consequences: A lost store loses at most a day of loans.
                 """},
              "show EX-9 says 'Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised.', then its text and its three sections"
+
+      # UI-114 §3: The reply that shows a record
+      # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+      refute elem(CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9"}, {200, @backups_retired}}])), 1) =~ "Would be retired by",
+             "show EX-9 gives no 'Would be retired by' line for the accepted EXP-8 that retired it"
     end
 
     test "show of a record an open proposal would retire names the proposal, then (Open)" do
