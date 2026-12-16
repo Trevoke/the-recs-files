@@ -24,11 +24,19 @@ defmodule RecsService.IoSectionsTest do
       - barcode: the book's barcode. It has no default.
       - due: the day the book is due back. It has no default.
 
+      The writer writes one slip for each book lent.
+
       Example:
 
           31000417 2026-12-23
 
       The book 31000417 is due back on 23 December 2026.
+
+      Example, refused:
+
+          3100041 2026-12-23
+
+      The barcode has seven digits; the slip is out of the form at barcode.
       """,
       "sections" => @slip_sections
     })
