@@ -147,7 +147,7 @@ defmodule RecsService.WebTest do
     # UI-109: The reply that names each record standing at one version and not the other
     assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UC-2", "stands" => true}, %{"id" => "UL-2", "title" => "Term", "stands" => true}]}} =
              call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}"),
-           "since answers 200 with the latest version and the record that stands since"
+           "since answers 200 with the latest version, and the use case and the term that stand since"
 
     # UI-109: The reply that names each record standing at one version and not the other
     assert {200, %{"version" => ^before, "records" => []}} =
