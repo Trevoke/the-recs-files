@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 0892a36
 ---
 1. Write a failing test in recs_db/test/recs_db/cli_test.exs, in a describe block of its own, with the tests' fake service answering the record EX-36 (title Loan) and an empty listing of its edges, that each ends with status 0 and says:
    - cites EX-36: 'EX-36: Loan has no edges.', for `UI-115 §3: The reply that lists a record's edges`;
