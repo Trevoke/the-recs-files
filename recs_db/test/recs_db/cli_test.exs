@@ -109,6 +109,20 @@ defmodule RecsDb.CLITest do
     assert out =~ "Step 1: Follow [[EX-7][EX-7: Loan]]"
   end
 
+  test "show writes an I/O record's sections after its text, one to a line, in the order given" do
+    s =
+      Map.put(shown("Each loan slip is one line.\n", []), "sections", [
+        %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default.", "stakeholder" => nil},
+        %{"kind" => "Section", "key" => "due", "text" => "the day the book is due back. It has no default.", "stakeholder" => nil}
+      ])
+
+    {0, out} = CLI.run(["show", "IO-5"], fake([{{:get, "/records/IO-5"}, {200, s}}]))
+    # UI-114: The reply that shows a record
+    assert out =~
+             ~r/Each loan slip is one line\.\n\n+Section barcode: the book's barcode\. It has no default\.\nSection due: the day the book is due back\. It has no default\.\n\z/,
+           "show writes each Section after the text, one to a line, in the order the service gave them"
+  end
+
   test "a section holds no space, so a citation with one is shown as it is" do
     s = shown("See [[EX-7 §2 3]].\n", [edge("EX-7", "Loan")])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
