@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 1e343f6
 ---
 1. Write a failing test in service/test/recs_service/reads_test.exs, built on `RecsService.RelateCase`'s fixtures with a use case leading to each record it proposes, that a search for a word a standing record holds in sections that come in its text in an order other than their keys' gives the keys of those sections in the record's order, the order each section holds in the record, for `UI-118: The reply that lists the records a search finds`, its "in the record's order", and inference 7.
 2. Write failing tests in the same file, on the same fixtures, that a search for "AND" with a word a record holds, a search for a word with a trailing `*`, and a search for a word in quotes or with a colon, each read their words as words: "loan AND zzzqqq" finds the record holding loan, "renew*" does not find a record holding only renews, for `BR-246 §1, §3: A search finds each record holding any one of its words, whole`; and that a search in upper case finds a record whose title holds the word, for `BR-246 §2: A search finds each record holding any one of its words, whole`.
