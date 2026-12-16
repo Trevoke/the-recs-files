@@ -98,6 +98,7 @@ cat <<'EOF'
 CREATE FULLTEXT INDEX ft FOR (n:Doc) ON EACH [n.title, n.text];
 CREATE (:Doc {id:'A', title:'Loan', text:'a loan renews twice'});
 CREATE (:Doc {id:'B', title:'Other', text:'renew it and not x*y'});
+CREATE (:Doc {id:'C', title:'Third', text:'this or that'});
 EOF
 while IFS= read -r q; do
   printf "CALL db.index.fulltext.queryNodes('ft', '%s') YIELD node RETURN '[%s]' AS q, node.id AS id;\n" "$q" "$q"
@@ -108,6 +109,9 @@ loan \\AND zzzqqq
 loan and zzzqqq
 loan OR zzzqqq
 loan or zzzqqq
+zzzqqq OR loan
+OR
+or
 NOT
 not
 renew*
@@ -126,7 +130,7 @@ EOF
 } | $R --noheader --csv query 2>&1 | grep -v '^timings:\|elapsed_ms\|^planCache:\|^  miss\|^  hit\|^hint:'
 #+end_src
 
-Run from the repository's root, on 2026-12-16, at commit 4dceba0:
+Run from the repository's root, on 2026-12-16, at commit 3e4e6f0:
 
 #+begin_example
 [loan zzzqqq],A
@@ -134,6 +138,9 @@ Run from the repository's root, on 2026-12-16, at commit 4dceba0:
 [loan and zzzqqq],B
 [loan OR zzzqqq],A
 [loan or zzzqqq],A
+[loan or zzzqqq],C
+[zzzqqq OR loan],A
+[or],C
 [not],B
 [renew*],A
 [renew*],B
@@ -144,11 +151,12 @@ Run from the repository's root, on 2026-12-16, at commit 4dceba0:
 [\&\& loan],A
 [loan \\],A
 syntax error: Invalid fulltext query term '"renew': a `"` is never closed
-statement 23 of 23 failed; 22 completed and committed; 0 not run
+statement 27 of 27 failed; 26 completed and committed; 0 not run
 #+end_example
 
 =loan AND zzzqqq=, =loan \AND zzzqqq=, =NOT=, =zzz:loan=,
-=loan && zzzqqq=, =loan \&\& zzzqqq= and the empty query give no row. =loan OR zzzqqq=
-and =loan or zzzqqq= give the same row, so this run does not tell =OR=
-read as an operator from =or= read as a word: neither record holds
-"or".
+=loan && zzzqqq=, =loan \&\& zzzqqq=, =OR= and the empty query give
+no row. =OR= is read as an operator, not a word: =OR= alone finds
+nothing where =or= finds C, the record holding "or", and =loan OR
+zzzqqq= and =zzzqqq OR loan= find only A where =loan or zzzqqq= finds A
+and C. So =OR=, too, is put in lower case.
