@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: f60b936
 ---
 1. Write a failing test in recs_db/test/recs_db/cli_test.exs, in a describe block of its own, with the tests' fake service answering 404 `{"error": "no record EX-99"}` for /records/EX-99 and an empty listing for its edges, that uses, cites, cited-by and lineage of EX-99 each end with status 1 and the reply `no record EX-99`, with `--all` and `--as-of` where the command reads them, for `IO-178 §1: Exit statuses and streams of recs-db`, where a record not held is an answer of no, `UI-115 §4: The reply that lists a record's edges`, `UI-116 §6: The reply that lists the records with an edge to a record` and `UI-117 §3: The reply that lists the records a record supersedes and its successors`.
 2. Under `--json`, the same commands end with status 1 and the value the service answered for the record, on one line, for `IO-179: recs-db's answer under --json`, whether the service holds no such record, and `IO-178 §1: Exit statuses and streams of recs-db`; write that test as a failing test too.
