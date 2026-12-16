@@ -39,6 +39,27 @@ defmodule RecsDb.ProposalFileTest do
            }
   end
 
+  # IO-167: A proposal as sent to the service
+  # IO-177: The text of an I/O record
+  test "an I/O record is sent with the sections its lists give" do
+    p =
+      file(
+        "#+TITLE: Print a loan slip\n#+SOURCE_RECORD: ?slip\n\n* ?slip Loan slip\n:PROPERTIES:\n:KIND: IO\n:END:\n" <>
+          "Each loan slip is one line: the book's barcode, a space, and the day the book is due back.\n\n" <>
+          "Format: ABNF (RFC 5234), for the slip printed when a book is lent.\n\n" <>
+          "    slip     = barcode SP due LF\n\n" <>
+          "Each rule:\n- barcode: the book's barcode. It has no default.\n- due: the day the book is due back. It has no default.\n\n" <>
+          "Example:\n\n    31000417 2026-12-23\n\nThe book 31000417 is due back on 23 December 2026.\n"
+      )
+
+    assert {:ok, %{payload: %{"records" => [record]}}} = ProposalFile.read(p)
+
+    assert record["sections"] == [
+             %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default."},
+             %{"kind" => "Section", "key" => "due", "text" => "the day the book is due back. It has no default."}
+           ]
+  end
+
   test "each handle's title is given" do
     assert {:ok, %{handle_titles: %{"?quote" => "Quote"}}} = ProposalFile.read("test/fixtures/define-a-quote")
   end

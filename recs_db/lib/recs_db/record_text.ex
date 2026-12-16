@@ -28,6 +28,8 @@ defmodule RecsDb.RecordText do
                    "Business rules"
                  ]
   @adr ["Context", "Decision", "Consequences"]
+  @io_list ~r/^Each (rule|member|section|field|exit status):$/
+  @uses_edge ~r/\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]/u
   @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
   @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/
   @interest ~r/^- (i\d+)\. (.+?) – (.*)$/u
@@ -221,7 +223,52 @@ defmodule RecsDb.RecordText do
     end
   end
 
+  # IO-177: The text of an I/O record
+  def form("IO", lines, _cites) do
+    spans = spans(lines)
+
+    sections =
+      lines
+      |> Enum.with_index()
+      |> Enum.chunk_while(
+        nil,
+        fn {line, i}, list ->
+          cond do
+            in_block?(spans, i) -> {:cont, list, nil}
+            list != nil and String.starts_with?(line, "- ") -> {:cont, [line | list]}
+            Regex.match?(@io_list, line) -> {:cont, list, []}
+            true -> {:cont, list, nil}
+          end
+        end,
+        fn list -> {:cont, list, nil} end
+      )
+      |> Enum.reject(&is_nil/1)
+      |> Enum.flat_map(fn list -> list |> Enum.reverse() |> Enum.flat_map(&io_entry/1) end)
+
+    {:ok, %{}, sections}
+  end
+
   def form(_kind, _lines, _cites), do: {:ok, %{}, []}
+
+  defp io_entry("- " <> entry) do
+    case String.split(entry, ": ", parts: 2) do
+      [keys, text] ->
+        for key <- String.split(keys, ", "),
+            do: %{"kind" => "Section", "key" => io_key(key), "text" => text}
+
+      [_] ->
+        []
+    end
+  end
+
+  # IO-177: The text of an I/O record
+  defp io_key(key) do
+    words = Regex.replace(@uses_edge, key, "\\1")
+
+    if words == key and not String.contains?(key, " "),
+      do: key,
+      else: words |> String.downcase() |> String.split(~r/\s+/u, trim: true) |> Enum.join("-")
+  end
 
   defp misplaced(_lines, [], _b), do: nil
 

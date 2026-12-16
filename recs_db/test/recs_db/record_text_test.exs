@@ -379,4 +379,104 @@ defmodule RecsDb.RecordTextTest do
   test "a data description's line of citations holds its IMPORTS edges, handles among them" do
     assert {:ok, %{}, [%{"key" => "v1"}]} = form("DD", "[[ADR-76 §Decision]], [[DD-25]], [[?identifier]]\n" <> @dd, @imports)
   end
+
+  @slip """
+  Each loan slip is one line: the book's barcode, a space, and the day the book is due back.
+
+  Format: ABNF (RFC 5234), for the slip printed when a book is lent. date-fullyear, date-month and date-mday are as RFC 3339 gives them.
+
+      slip     = barcode SP due LF
+      barcode  = 8DIGIT
+      due      = date-fullyear "-" date-month "-" date-mday
+
+  Each rule:
+  - barcode: the book's barcode. It has no default.
+  - due: the day the book is due back. It has no default.
+
+  The writer writes one slip for each book lent.
+
+  Example:
+
+      31000417 2026-12-23
+
+  The book 31000417 is due back on 23 December 2026.
+  """
+
+  defp io_sections(text) do
+    assert {:ok, %{}, sections} = form("IO", text)
+    sections
+  end
+
+  defp io_list(word, entries), do: "D.\n\nFormat: F.\n\nEach #{word}:\n" <> Enum.join(entries, "\n") <> "\n"
+
+  # IO-177: The text of an I/O record
+  test "an I/O record's entries are its sections, each keyed by its entry key, its text after the first colon" do
+    assert io_sections(@slip) == [
+             %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default."},
+             %{"kind" => "Section", "key" => "due", "text" => "the day the book is due back. It has no default."}
+           ]
+  end
+
+  # IO-177: The text of an I/O record
+  test "an entry of two entry keys is two sections, each with the entry's text" do
+    text = io_list("member", ["- from, to: the first and the last day of the loan. It has no default."])
+
+    assert io_sections(text) == [
+             %{"kind" => "Section", "key" => "from", "text" => "the first and the last day of the loan. It has no default."},
+             %{"kind" => "Section", "key" => "to", "text" => "the first and the last day of the loan. It has no default."}
+           ]
+  end
+
+  # IO-177: The text of an I/O record
+  test "an entry's text keeps a second colon and space" do
+    assert [%{"key" => "op", "text" => "\"propose\": the operation. It has no default."}] =
+             io_sections(io_list("member", ["- op: \"propose\": the operation. It has no default."]))
+  end
+
+  # IO-177: The text of an I/O record
+  test "an entry key holding a space or a uses edge is its words in lowercase, each run of spaces a hyphen" do
+    text =
+      io_list("rule", [
+        "- [[EX-37][Due date]]: the day the book is due back. It has no default.",
+        "- Shelf mark: where the book is shelved. It has no default.",
+        "- first  [[EX-37][due date]]: the day the book was first due back. It has no default."
+      ])
+
+    assert Enum.map(io_sections(text), & &1["key"]) == ["due-date", "shelf-mark", "first-due-date"]
+  end
+
+  # IO-177: The text of an I/O record
+  test "an entry key with no space and no uses edge stays as written" do
+    assert [%{"key" => "KIND"}] = io_sections(io_list("field", ["- KIND: the record's category."]))
+  end
+
+  # IO-177: The text of an I/O record
+  test "each list-word opens a list of sections" do
+    for word <- ["rule", "member", "section", "field", "exit status"] do
+      assert [%{"key" => "x"}] = io_sections(io_list(word, ["- x: y."])), "Each #{word} opens a list"
+    end
+  end
+
+  # IO-177: The text of an I/O record
+  test "a word other than a list-word opens no list of sections" do
+    assert io_sections(io_list("part", ["- x: y."])) == []
+  end
+
+  # IO-177: The text of an I/O record
+  # IO-107: A block in a record's text
+  test "no section is read from a line inside a block" do
+    text = "D.\n\nFormat: F.\n\n#+begin_example\nEach rule:\n- x: y.\n#+end_example\n\nExample:\n\n    z\n\nz.\n"
+    assert io_sections(text) == []
+  end
+
+  # IO-177: The text of an I/O record
+  test "no section is read from an example's lines indented four spaces" do
+    text = "D.\n\nFormat: F.\n\nExample, entries:\n\n    Each rule:\n    - x: y.\n\nTwo lines.\n"
+    assert io_sections(text) == []
+  end
+
+  # IO-177: The text of an I/O record
+  test "an I/O record's text with no list has no sections" do
+    assert io_sections("D.\n\nFormat: F.\n\nThe writer writes it.\n\nExample:\n\n    z\n\nz.\n") == []
+  end
 end
