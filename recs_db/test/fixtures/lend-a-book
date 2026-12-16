@@ -1,0 +1,41 @@
+#+TITLE: Print a loan slip when a book is lent
+#+SOURCE_RECORD: ?lend
+
+* ?lend Lend a book
+:PROPERTIES:
+:KIND: UC
+:CITES: ?slip from 2
+:END:
+** Primary actor
+Librarian
+** Scope
+The library
+** Level
+User goal
+** Main success scenario
+1. The librarian lends a book.
+2. The library prints a loan slip, as [[?slip]] gives.
+
+* ?slip Loan slip
+:PROPERTIES:
+:KIND: IO
+:END:
+Each loan slip is one line: the book's barcode, a space, and the day the book is due back.
+
+Format: ABNF (RFC 5234), for the slip printed when a book is lent. date-fullyear, date-month and date-mday are as RFC 3339 gives them.
+
+    slip     = barcode SP due LF
+    barcode  = 8DIGIT
+    due      = date-fullyear "-" date-month "-" date-mday
+
+Each rule:
+- barcode: the book's barcode. It has no default.
+- due: the day the book is due back. It has no default.
+
+The writer writes one slip for each book lent.
+
+Example:
+
+    31000417 2026-12-23
+
+The book 31000417 is due back on 23 December 2026.
