@@ -1,0 +1,8 @@
+---
+carried-out: false
+---
+1. Write a failing test in recs_db/test/recs_db/cli_test.exs, with its own fake service, that check form, propose, supersede and revise, given a file recs-db refuses for its form, end with status 1 and the reply '[path of the file, as given]:[number of the line]: [what is wrong there]', for `IO-178: Exit statuses and streams of recs-db`, where a proposal refused by recs-db for its file's form is an answer of no, and `UI-113: The reply recs-db gives when it refuses a file`.
+2. Write a failing test that each of those commands, given a file that does not exist, still ends with status 2, for `IO-178: Exit statuses and streams of recs-db`, where a file recs-db cannot read is a call made wrongly.
+3. Write a failing test in recs_db/test/recs_db/main_test.exs that `RecsDb.Main` writes an answer of status 1 to standard output and one of status 2 to standard error, for `IO-178: Exit statuses and streams of recs-db`.
+4. Change recs_db/lib/recs_db/proposal_file.ex so `read/1` and `read_revision/1` tell a file not read apart from a file out of its form, and recs_db/lib/recs_db/cli.ex so the first gives status 2 and the second status 1, until each test passes, for `IO-178: Exit statuses and streams of recs-db`.
+5. Run check form on a file out of its form and on a file that does not exist, against a service started on a records store of its own, with standard output and standard error each sent away in turn, and see the status and the stream; run recs_db's whole test suite and see it pass, for `BR-241: Work is reported done only on checks run after its last change`.

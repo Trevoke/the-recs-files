@@ -1,0 +1,5 @@
+---
+reviewed: false
+---
+1. A write rule in the service refuses a proposal, sent or revised, where, leaving out each edge from a record to a record it supersedes and were the proposal accepted, no chain of edges from a standing use case leads to a record it proposes, or to a standing record that a record it supersedes or retires has an edge to, a record it retires among them; a use case of level User goal or Summary leads to itself, a use case leads to each term a record it leads to uses, and an edge of a standing record to a record the proposal supersedes leads to a successor only through a move the proposal holds, for `BR-245 §1, §2, §3, §4, §5, §6: A use case leads to each record a proposal adds or would cut off`, `BR-225: A proposal moves each standing record's edge to what it supersedes` and `UC-221 §2b1: Send a proposal`.
+2. The same rule refuses agreeing to a proposal that, the standing records having changed since it was sent, no use case would lead to; the proposal stays open and its records as they were, for `BR-245: A use case leads to each record a proposal adds or would cut off` and `UC-194 §5b1: Agree to a proposal`.
