@@ -16,11 +16,14 @@ as the section below shows Relate needs. The records are ranked by the
 index's score, the best first, then by identifier, and cut at 20 unless
 =--limit= says otherwise; the keys of the sections holding a word come in
 the record's order, the =order= each section holds, not their keys'.
-Where nothing is found, recs-db prints nothing and exits 0.
+Where nothing is found, recs-db says "No standing record holds", then
+each word, joined by "or", and a full stop, or with =--all= "No record
+holds" and the words, and exits 0.
 
 *On the sources.* A run on 2026-12-16 of =recs-db= built at commit
-43b6305, against a service started at that commit from
-=service/= on port 4804, on a copy of =records/store= taken that day; a
+95031db, against a service started at that commit from =service/= on
+port 4806, on a copy of =records/store= taken that day, the tree
+differing from that commit only in comments; a
 run the same day of =relate= 1.2.0 (=.relate/bin/relate=) on a store in
 memory; and a reading of =service/lib/recs_service/reads.ex= at commit
 43b6305. An earlier run, at commit 301c265, found "loan AND zzzqqq"
@@ -31,8 +34,10 @@ finding none, "invalidat*" finding the records "invalidated" and
 
 #+begin_src bash
 cd recs_db
-export RECS_SERVICE=http://127.0.0.1:4804
+export RECS_SERVICE=http://127.0.0.1:4806
 ./recs-db search invalidat; echo "rc=$?"
+./recs-db search --all invalidat; echo "rc=$?"
+./recs-db search invalidat zzzqqq; echo "rc=$?"
 ./recs-db search invalidated | head -3
 ./recs-db search invalidates | head -3
 ./recs-db search 'invalidat*'; echo "rc=$?"
@@ -46,6 +51,11 @@ export RECS_SERVICE=http://127.0.0.1:4804
 #+end_src
 
 #+begin_example
+No standing record holds invalidat.
+rc=0
+No record holds invalidat.
+rc=0
+No standing record holds invalidat or zzzqqq.
 rc=0
 BR-200: Withdrawn or abandoned records and plans hold no invalidated sentence (at 1, 2, 3, 4)
 BR-232: A sentence is invalidated only by a record change that applies where it does (at 1, 2, 3, 5)
@@ -53,7 +63,9 @@ UL-68: Invalidated sentence
 UC-222: Find what a proposal changes (at 5, 5a)
 UC-193: Create a proposal (at i1)
 UC-176: Supersede an accepted record (at i1)
+No standing record holds invalidat*.
 rc=0
+No standing record holds zzzqqq.
 rc=0
 20
 20
@@ -67,7 +79,9 @@ UC-177: Retire an accepted record (at 1, 2, 3, 4, 5, 1a1, 3a1)
 1 2 3 4 5 1a 1a1 3a 3a1 3a2 5b
 #+end_example
 
-"invalidat" finds nothing, and prints nothing, with status 0; "invalidated"
+"invalidat" finds nothing, and says so, with status 0, as it does
+under =--all= and with a second word found nowhere, the words joined by
+"or"; "invalidated"
 and "invalidates" find different records, so no stem is matched;
 "invalidat*" finds nothing either, the =*= read as part of the word.
 "loan zzzqqq" finds 20 records though no record holds "zzzqqq", so the

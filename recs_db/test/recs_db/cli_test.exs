@@ -1078,11 +1078,14 @@ defmodule RecsDb.CLITest do
         said = Enum.join(flags ++ ["search" | Enum.map(words, &inspect/1)], " ")
 
         # IO-178 §2: Exit statuses and streams of recs-db
+        # BR-246: A search finds each record holding any one of its words, whole
         assert CLI.run(flags ++ ["search" | words], fake([], {200, []})) == CLI.run(flags ++ ["search"], fake([])),
                "#{said} ends as search with no words does"
         # IO-178 §2: Exit statuses and streams of recs-db
+        # BR-246: A search finds each record holding any one of its words, whole
         assert {2, _} = CLI.run(flags ++ ["search" | words], fake([], {200, []})), "#{said} ends 2"
         # IO-178 §2: Exit statuses and streams of recs-db
+        # BR-246: A search finds each record holding any one of its words, whole
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
     end

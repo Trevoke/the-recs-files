@@ -67,6 +67,7 @@ defmodule RecsDb.CLI do
   defp command(["search" | words], f, http) when words != [] do
     if Enum.flat_map(words, &String.split/1) == [] do
       # IO-178 §2: Exit statuses and streams of recs-db
+      # BR-246: A search finds each record holding any one of its words, whole
       command(["search"], f, http)
     else
       q = [{"q", Enum.join(words, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
