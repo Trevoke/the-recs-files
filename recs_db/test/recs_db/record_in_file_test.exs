@@ -293,4 +293,12 @@ defmodule RecsDb.RecordInFileTest do
     assert refused(text) == ~s(f.org:9: this line opens a list "Each rule:" with no entry under it),
            "the record is refused at line 9 of the file, the line Each rule:, as opening a list with no entry"
   end
+
+  test "an I/O record with no text is refused as having no decision" do
+    text = "* ?slip Loan slip\n:PROPERTIES:\n:KIND: IO\n:END:\n"
+    # IO-177: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert refused(text) == "f.org:5: this I/O record's text has no decision",
+           "the record with no text is refused at line 5, where its text would open, as having no decision"
+  end
 end

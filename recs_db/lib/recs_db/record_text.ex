@@ -309,6 +309,9 @@ defmodule RecsDb.RecordText do
         {:error, min(2, length(lines) - 1),
          ~s(this line opens no "Format: ", where the form is given after the decision and a blank line)}
 
+      [] ->
+        {:error, 0, "this I/O record's text has no decision"}
+
       _ ->
         {:error, 0, "this line is blank where the decision opens the text"}
     end
