@@ -225,59 +225,202 @@ defmodule RecsDb.RecordText do
   end
 
   # IO-177: The text of an I/O record
+  # BR-229: A file or object not wholly in its form is refused whole
   def form("IO", lines, _cites) do
+    lines = lines |> Enum.reverse() |> Enum.drop_while(&(String.trim(&1) == "")) |> Enum.reverse()
     spans = spans(lines)
+    paragraphs = io_paragraphs(lines, spans)
 
-    opens? = fn line, i ->
-      i > 0 and String.trim(Enum.at(lines, i - 1)) == "" and not in_block?(spans, i) and
-        Regex.match?(@io_example, line)
+    {head, examples} =
+      Enum.split_while(paragraphs, fn [{line, _} | _] ->
+        not String.starts_with?(line, "Example")
+      end)
+
+    with :ok <- io_decision(head, lines),
+         {:ok, sections} <- io_lists(Enum.drop(head, 2)),
+         :ok <- io_examples(examples, lines, spans) do
+      {:ok, %{}, sections}
     end
-
-    examples =
-      Enum.find_index(Enum.with_index(lines), fn {line, i} -> opens?.(line, i) end) ||
-        length(lines)
-
-    sections =
-      lines
-      |> Enum.take(examples)
-      |> Enum.with_index()
-      |> Enum.chunk_while(
-        nil,
-        fn {line, i}, list ->
-          cond do
-            in_block?(spans, i) ->
-              {:cont, list, nil}
-
-            list != nil and String.starts_with?(line, "- ") ->
-              {:cont, [line | list]}
-
-            Regex.match?(@io_list, line) and i > 0 and String.trim(Enum.at(lines, i - 1)) == "" ->
-              {:cont, list, []}
-
-            true ->
-              {:cont, list, nil}
-          end
-        end,
-        fn list -> {:cont, list, nil} end
-      )
-      |> Enum.reject(&is_nil/1)
-      |> Enum.flat_map(fn list -> list |> Enum.reverse() |> Enum.flat_map(&io_entry/1) end)
-
-    {:ok, %{}, sections}
   end
 
   def form(_kind, _lines, _cites), do: {:ok, %{}, []}
 
-  defp io_entry("- " <> entry) do
-    case String.split(entry, ": ", parts: 2) do
-      [keys, text] ->
-        for key <- String.split(keys, ", "),
-            do: %{"kind" => "Section", "key" => io_key(key), "text" => text}
+  defp io_paragraphs(lines, spans) do
+    lines
+    |> Enum.with_index()
+    |> Enum.chunk_while(
+      [],
+      fn {line, i}, acc ->
+        if String.trim(line) == "" and not in_block?(spans, i),
+          do: {:cont, Enum.reverse(acc), []},
+          else: {:cont, [{line, i} | acc]}
+      end,
+      fn acc -> {:cont, Enum.reverse(acc), []} end
+    )
+    |> Enum.reject(&(&1 == []))
+  end
 
-      [_] ->
-        []
+  # IO-177: The text of an I/O record
+  defp io_decision(head, lines) do
+    case head do
+      [[{_, 0}], [{"Format: " <> f, 2} | _] | _] when f != "" ->
+        :ok
+
+      [[{_, 0}, {_, i} | _] | _] ->
+        {:error, i, "this line follows the decision with no blank line between"}
+
+      [[{_, 0}] | _] ->
+        {:error, min(2, length(lines) - 1),
+         ~s(this line opens no "Format: ", where the form is given after the decision and a blank line)}
+
+      _ ->
+        {:error, 0, "an I/O record's text opens with its decision, in one line"}
     end
   end
+
+  # IO-177: The text of an I/O record
+  defp io_lists(paragraphs) do
+    Enum.reduce_while(paragraphs, {:ok, []}, fn [{first, at} | rest], {:ok, acc} ->
+      cond do
+        Regex.match?(@io_list, first) ->
+          case io_entries(rest, acc) do
+            {:ok, []} -> {:halt, {:error, at + 1, io_no_entry(first)}}
+            {:ok, sections} -> {:cont, {:ok, acc ++ sections}}
+            error -> {:halt, error}
+          end
+
+        String.starts_with?(first, "Each ") ->
+          {:halt,
+           {:error, at,
+            ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}}
+
+        true ->
+          {:cont, {:ok, acc}}
+      end
+    end)
+  end
+
+  defp io_no_entry(opener),
+    do:
+      ~s(this line is no entry of the list "#{opener}" opens: "- ", an entry key, ": " and its text)
+
+  defp io_entries(lines, before) do
+    lines
+    |> Enum.reduce_while({:ok, []}, fn {line, i}, {:ok, acc} ->
+      case io_entry(line) do
+        [] ->
+          {:halt, {:ok, acc}}
+
+        sections ->
+          case Enum.find(sections, fn s -> Enum.any?(before ++ acc, &(&1["key"] == s["key"])) end) do
+            nil -> {:cont, {:ok, acc ++ sections}}
+            s -> {:halt, {:error, i, "#{s["key"]} is the key of an earlier entry"}}
+          end
+      end
+    end)
+  end
+
+  # IO-177: The text of an I/O record
+  # IO-107: A block in a record's text
+  defp io_examples([], _lines, _spans), do: {:error, 0, "this I/O record's text has no example"}
+
+  defp io_examples([[{_, at} | _] | _], lines, spans) do
+    io_example(at, lines, spans)
+  end
+
+  defp io_example(at, lines, _spans) when at >= length(lines), do: :ok
+
+  defp io_example(at, lines, spans) do
+    [opener | rest] = Enum.drop(lines, at)
+
+    cond do
+      not String.starts_with?(opener, "Example") ->
+        {:error, at, "this paragraph is no example, and the examples come last"}
+
+      not Regex.match?(@io_example, opener) ->
+        {:error, at, ~s(an example opens "Example:", or "Example, " and what it shows and ":")}
+
+      rest == [] ->
+        {:error, at, "this example has no text it shows and no paragraph that reads it"}
+
+      String.trim(hd(rest)) != "" ->
+        {:error, at + 1,
+         "this line follows the line opening the example with no blank line between"}
+
+      true ->
+        with {:ok, after_shown} <- io_shown(at + 2, Enum.drop(rest, 1), spans),
+             {:ok, next} <- io_reading(at, after_shown, lines) do
+          io_example(next, lines, spans)
+        end
+    end
+  end
+
+  defp io_shown(i, [line | _], spans) do
+    cond do
+      Enum.any?(spans, fn {b, _} -> b == i end) ->
+        {_, e} = Enum.find(spans, fn {b, _} -> b == i end)
+        {:ok, {:block, e + 1}}
+
+      String.starts_with?(line, "    ") ->
+        {:ok, {:indented, i}}
+
+      true ->
+        {:error, i,
+         "this line is no text the example shows: that is indented four spaces or in a block"}
+    end
+  end
+
+  defp io_shown(i, [], _spans), do: {:ok, {:none, i}}
+
+  defp io_reading(at, shown, lines) do
+    n = length(lines)
+    blank? = fn j -> String.trim(Enum.at(lines, j)) == "" end
+
+    reading =
+      case shown do
+        {:block, e} when e < n ->
+          if blank?.(e), do: Enum.find(e..(n - 1)//1, &(not blank?.(&1))), else: {:joined, e}
+
+        {:indented, i} ->
+          case Enum.find(
+                 i..(n - 1)//1,
+                 &(not blank?.(&1) and not String.starts_with?(Enum.at(lines, &1), "    "))
+               ) do
+            nil -> nil
+            j -> if blank?.(j - 1), do: j, else: {:joined, j}
+          end
+
+        _ ->
+          nil
+      end
+
+    case reading do
+      nil ->
+        {:error, at, "this example has no paragraph that reads it"}
+
+      {:joined, j} ->
+        {:error, j, "this line follows the text the example shows with no blank line between"}
+
+      r ->
+        case Enum.find(r..(n - 1)//1, blank?) do
+          nil -> {:ok, n}
+          b -> {:ok, Enum.find(b..(n - 1)//1, &(not blank?.(&1)))}
+        end
+    end
+  end
+
+  # IO-177: The text of an I/O record
+  defp io_entry("- " <> entry) do
+    with [keys, text] when text != "" <- String.split(entry, ": ", parts: 2),
+         keys = String.split(keys, ", "),
+         false <- Enum.any?(keys, &(&1 == "" or String.contains?(&1, [",", ":"]))) do
+      for key <- keys, do: %{"kind" => "Section", "key" => io_key(key), "text" => text}
+    else
+      _ -> []
+    end
+  end
+
+  defp io_entry(_line), do: []
 
   # IO-177: The text of an I/O record
   defp io_key(key) do
