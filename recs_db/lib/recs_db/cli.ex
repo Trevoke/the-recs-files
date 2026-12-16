@@ -65,13 +65,18 @@ defmodule RecsDb.CLI do
   defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f), &show/1)
 
   defp command(["search" | words], f, http) when words != [] do
-    q = [{"q", Enum.join(words, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
-    render = fn
-      [] -> holds_none(words, f)
-      hits -> lines(hits, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end)
-    end
+    if Enum.flat_map(words, &String.split/1) == [] do
+      # IO-178 §2: Exit statuses and streams of recs-db
+      command(["search"], f, http)
+    else
+      q = [{"q", Enum.join(words, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
+      render = fn
+        [] -> holds_none(words, f)
+        hits -> lines(hits, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end)
+      end
 
-    get(http, "/search", f, q, render)
+      get(http, "/search", f, q, render)
+    end
   end
 
   defp command([read, id], f, http) when read in ~w(uses cited-by) do

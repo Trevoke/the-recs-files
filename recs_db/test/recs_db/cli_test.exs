@@ -1064,10 +1064,27 @@ defmodule RecsDb.CLITest do
         %{"id" => "EX-36", "title" => "Loan", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "sections" => []}
       ]
 
+      # UI-118: The reply that lists the records a search finds
       # UI-118 §1: The reply that lists the records a search finds
       assert CLI.run(["search", "loan"], fake([{{:get, "/search?q=loan"}, {200, hits}}])) ==
                {0, "EX-3: Renew a loan (at 1, 2, 3a)\nEX-36: Loan\n"},
              "search loan lists 'EX-3: Renew a loan (at 1, 2, 3a)' then 'EX-36: Loan', in the service's order"
+    end
+  end
+
+  describe "a search whose arguments hold no word" do
+    test "ends with status 2, as search with no words does, without asking the service" do
+      for words <- [[""], ["  "], ["", " "]], flags <- [[], ["--json"]] do
+        said = Enum.join(flags ++ ["search" | Enum.map(words, &inspect/1)], " ")
+
+        # IO-178 §2: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ ["search" | words], fake([], {200, []})) == CLI.run(flags ++ ["search"], fake([])),
+               "#{said} ends as search with no words does"
+        # IO-178 §2: Exit statuses and streams of recs-db
+        assert {2, _} = CLI.run(flags ++ ["search" | words], fake([], {200, []})), "#{said} ends 2"
+        # IO-178 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
     end
   end
 end
