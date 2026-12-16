@@ -1132,7 +1132,7 @@ defmodule RecsDb.CLITest do
                     "scope" => "The library",
                     "recorded_at" => "2026-12-03T09:58:00.000000001Z",
                     "text" =>
-                      "** Primary actor\nBorrower\n\n** Scope\nThe library\n\n** Level\nUser goal\n\n** Stakeholders and interests\n- i1. Borrower – wants to keep a book they are still reading.\n\n** Main success scenario\n1. The borrower [[EX-52][finds the loan]].\n2. The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1]] gives.\n"
+                      "** Primary actor\nBorrower\n\n** Scope\nThe library\n\n** Level\nUser goal\n\n** Stakeholders and interests\n- i1. Borrower – wants to keep a book they are still reading.\n\n** Main success scenario\n1. The borrower [[EX-52][finds the loan]].\n2. The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1]] gives.\n\n** Extensions\n2a. The [[EX-36][loan]] is reserved:\n    2a1. The library refuses the renewal; the use case fails.\n"
                   })
                   |> Map.put("history", [
                     %{"status" => "Proposed", "at" => "2026-12-03T09:58:00.000000001Z", "reason" => nil},
@@ -1143,13 +1143,16 @@ defmodule RecsDb.CLITest do
                   |> Map.put("sections", [
                     %{"kind" => "Interest", "key" => "i1", "stakeholder" => "Borrower", "text" => "wants to keep a book they are still reading."},
                     %{"kind" => "Step", "key" => "1", "stakeholder" => nil, "text" => "The borrower [[EX-52][finds the loan]]."},
-                    %{"kind" => "Step", "key" => "2", "stakeholder" => nil, "text" => "The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1]] gives."}
+                    %{"kind" => "Step", "key" => "2", "stakeholder" => nil, "text" => "The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1]] gives."},
+                    %{"kind" => "Extension", "key" => "2a", "stakeholder" => nil, "text" => "The [[EX-36][loan]] is reserved"},
+                    %{"kind" => "Step", "key" => "2a1", "stakeholder" => nil, "text" => "The library refuses the renewal; the use case fails."}
                   ])
                   |> Map.put("cites", [
                     %{"from" => "1", "rel" => "CALLS", "to" => "EX-52", "title" => "Find a loan", "sections" => [], "status" => "Accepted"},
                     %{"from" => "2", "rel" => "CITES", "to" => "EX-12", "title" => "A loan renews twice", "sections" => ["1"], "status" => "Accepted"},
                     %{"from" => "2", "rel" => "USES", "to" => "EX-20", "title" => "Due date", "sections" => [], "status" => "Superseded"},
                     %{"from" => "2", "rel" => "USES", "to" => "EX-36", "title" => "Loan", "sections" => [], "status" => "Accepted"},
+                    %{"from" => "2a", "rel" => "USES", "to" => "EX-36", "title" => "Loan", "sections" => [], "status" => "Accepted"},
                     %{"from" => nil, "rel" => "USES", "to" => "EX-36", "title" => "Loan", "sections" => [], "status" => "Accepted"}
                   ])
 
@@ -1189,7 +1192,7 @@ defmodule RecsDb.CLITest do
                          %{"kind" => "Section", "key" => "Consequences", "stakeholder" => nil, "text" => "Each service that sends a notice subscribes to one topic."}
                        ])
 
-    test "show gives the record name, its status line, each record it supersedes, its text with each cited edge filled in, each section and each edge, one to a line" do
+    test "show gives the record name, its status, what it supersedes, its text, each edge written as cited shown with the citation of the record it names as its description, then each section and each edge" do
       # UI-114: The reply that shows a record
       # IO-164: An edge in a record's text
       # SG-31: A record name in a reply recs-db gives
@@ -1216,7 +1219,7 @@ defmodule RecsDb.CLITest do
                 cites EX-11: A loan lasts 14 days
                 uses EX-36: Loan
                 """},
-             "show EX-12 gives its name, 'Accepted since', 'Supersedes EX-1', its text with [[EX-11]] filled in and [[EX-36][loan]] as it is, 'Example 1: ...', then each edge, one blank line between each part"
+             "show EX-12 gives its name, 'Accepted since', 'Supersedes EX-1', its text with [[EX-11]], an edge written as cited, shown with the citation of the record it names as its description, and [[EX-36][loan]] as it is, 'Example 1: ...', then each edge, one blank line between each part"
     end
 
     test "show gives each field as '[name of the field]: [value]', the proposal that proposes the record by identifier and title, and an interest with its stakeholder" do
@@ -1251,17 +1254,24 @@ defmodule RecsDb.CLITest do
                 1. The borrower [[EX-52][finds the loan]].
                 2. The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1][EX-12 §1: A loan renews twice]] gives.
 
+                ** Extensions
+                2a. The [[EX-36][loan]] is reserved:
+                    2a1. The library refuses the renewal; the use case fails.
+
                 Interest i1 (Borrower): wants to keep a book they are still reading.
                 Step 1: The borrower [[EX-52][finds the loan]].
                 Step 2: The library moves the [[EX-20][due date]] of the [[EX-36][loan]], as [[EX-12 §1][EX-12 §1: A loan renews twice]] gives.
+                Extension 2a: The [[EX-36][loan]] is reserved
+                Step 2a1: The library refuses the renewal; the use case fails.
 
                 1 calls EX-52: Find a loan
                 2 cites EX-12 §1: A loan renews twice
                 2 uses EX-20: Due date (Superseded)
                 2 uses EX-36: Loan
+                2a uses EX-36: Loan
                 uses EX-36: Loan
                 """},
-             "show EX-13 gives each field, 'Proposed by EXP-9: Renew loans for a fixed period' with no status, 'Interest i1 (Borrower): ...', each step, then each edge"
+             "show EX-13 gives each field, 'Proposed by EXP-9: Renew loans for a fixed period' with no status, 'Interest i1 (Borrower): ...', each step, 'Extension 2a: The [[EX-36][loan]] is reserved', then each edge"
     end
 
     test "show of a retired record says the reason it was retired on its status line" do
@@ -1322,8 +1332,8 @@ defmodule RecsDb.CLITest do
       # UI-115 §1, §2: The reply that lists a record's edges
       # SG-31: A record name in a reply recs-db gives
       assert CLI.run(["cites", "EX-13"], fake([{{:get, "/records/EX-13"}, {200, @renew_a_loan}}, {{:get, "/records/EX-13/cites"}, {200, @renew_a_loan["cites"]}}])) ==
-               {0, "1 calls EX-52: Find a loan\n2 cites EX-12 §1: A loan renews twice\n2 uses EX-20: Due date (Superseded)\n2 uses EX-36: Loan\nuses EX-36: Loan\n"},
-             "cites EX-13 lists '1 calls EX-52: Find a loan', '2 cites EX-12 §1: A loan renews twice', '2 uses EX-20: Due date (Superseded)', '2 uses EX-36: Loan' and 'uses EX-36: Loan'"
+               {0, "1 calls EX-52: Find a loan\n2 cites EX-12 §1: A loan renews twice\n2 uses EX-20: Due date (Superseded)\n2 uses EX-36: Loan\n2a uses EX-36: Loan\nuses EX-36: Loan\n"},
+             "cites EX-13 lists '1 calls EX-52: Find a loan', '2 cites EX-12 §1: A loan renews twice', '2 uses EX-20: Due date (Superseded)', '2 uses EX-36: Loan', '2a uses EX-36: Loan' and 'uses EX-36: Loan'"
     end
   end
 end
