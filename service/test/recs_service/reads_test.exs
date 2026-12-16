@@ -36,9 +36,11 @@ defmodule RecsService.ReadsTest do
         w,
         draft("UC", "?uc", %{
           "title" => "Rename a term",
+          "fields" => %{"level" => "User goal"},
           "sections" => [
             %{"kind" => "Step", "key" => "1", "text" => "Record keeper names the term"},
-            %{"kind" => "Step", "key" => "2", "text" => "Agent checks the new spelling"}
+            %{"kind" => "Step", "key" => "2", "text" => "Agent checks the new spelling"},
+            %{"kind" => "Extension", "key" => "1a", "text" => "The new term is taken"}
           ],
           "cites" => [%{"to" => @rule, "from" => "2", "sections" => ["1"]}]
         })
@@ -52,7 +54,7 @@ defmodule RecsService.ReadsTest do
     assert shown.record["title"] == "Rename a term"
     assert shown.status == "Accepted"
     assert Enum.map(shown.history, & &1["status"]) == ["Proposed", "Accepted"]
-    assert Enum.map(shown.sections, & &1["key"]) == ["1", "2"]
+    assert Enum.map(shown.sections, & &1["key"]) == ["1", "2", "1a"]
 
     assert [
              %{
@@ -90,6 +92,44 @@ defmodule RecsService.ReadsTest do
     assert @term in Enum.map(Reads.search(c, "bounded"), & &1["id"])
     assert @uc in Enum.map(Reads.search(c, "spelling"), & &1["id"])
     assert [%{"id" => @uc, "sections" => ["2"]}] = Enum.filter(Reads.search(c, "spelling"), &(&1["id"] == @uc))
+  end
+
+  test "search gives the keys of the sections holding a word in the record's order", %{writer: w, conn: c} do
+    seed(w)
+    [found] = Enum.filter(Reads.search(c, "new"), &(&1["id"] == @uc))
+    # UI-118: The reply that lists the records a search finds
+    assert found["sections"] == ["2", "1a"], "the keys of the sections holding the word come in the record's order"
+  end
+
+  test "search reads AND between words as a word", %{writer: w, conn: c} do
+    seed(w)
+    # BR-246 §1: A search finds each record holding any one of its words, whole
+    assert @uc in Enum.map(Reads.search(c, "spelling AND zzzqqq"), & &1["id"]),
+           "a search for spelling AND zzzqqq finds the record holding spelling"
+  end
+
+  test "search reads a trailing * as part of the word", %{writer: w, conn: c} do
+    seed(w)
+    # BR-246 §3: A search finds each record holding any one of its words, whole
+    refute @uc in Enum.map(Reads.search(c, "spell*"), & &1["id"]),
+           "a search for spell* does not find the record holding only spelling"
+  end
+
+  test "search reads a word in quotes or with a colon as a word", %{writer: w, conn: c} do
+    seed(w)
+    # BR-246 §1: A search finds each record holding any one of its words, whole
+    assert @uc in Enum.map(Reads.search(c, ~s("spelling)), & &1["id"]),
+           "a search for a word after an unclosed quote finds the record holding the word"
+    # BR-246 §1: A search finds each record holding any one of its words, whole
+    assert @uc in Enum.map(Reads.search(c, "zzzqqq:spelling"), & &1["id"]),
+           "a search for a word after a colon finds the record holding the word"
+  end
+
+  test "search in upper case finds a record whose title holds the word", %{writer: w, conn: c} do
+    seed(w)
+    # BR-246 §2: A search finds each record holding any one of its words, whole
+    assert @uc in Enum.map(Reads.search(c, "RENAME"), & &1["id"]),
+           "a search for RENAME finds the record titled Rename a term"
   end
 
   test "search leaves out records that are not standing unless asked", %{writer: w, conn: c} do
@@ -317,7 +357,7 @@ defmodule RecsService.ReadsTest do
     {:ok, ctx} = Reads.context(c, @uc)
 
     assert ctx.record["id"] == @uc
-    assert Enum.map(ctx.sections, & &1["key"]) == ["1", "2"]
+    assert Enum.map(ctx.sections, & &1["key"]) == ["1", "2", "1a"]
 
     assert [
              %{

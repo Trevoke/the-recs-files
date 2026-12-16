@@ -365,17 +365,29 @@ defmodule RecsService.Reads do
     if Keyword.get(opts, :all, false), do: rows, else: Enum.filter(rows, &(&1[key] == "Accepted"))
   end
 
+  # KB: Relate 1.2.0's full-text query reads a word as a word once its syntax is escaped
+  @operators ~w(AND OR NOT)
+  @syntax ~r/[\\+\-!(){}\[\]^"~*?:\/&|]/
+
+  defp as_words(query) do
+    query
+    |> String.split()
+    |> Enum.filter(&String.match?(&1, ~r/[\p{L}\p{N}]/u))
+    |> Enum.map(fn word -> if word in @operators, do: String.downcase(word), else: word end)
+    |> Enum.map_join(" ", &Regex.replace(@syntax, &1, "\\\\\\0"))
+  end
+
   def search(conn, query, opts \\ []) do
-    params = %{q: query, p: p(opts)}
+    params = %{q: query, words: as_words(query), p: p(opts)}
 
     records =
       rows(
         conn,
         """
-        CALL db.index.fulltext.queryNodes('recordSearch', $q) YIELD node, score
+        CALL db.index.fulltext.queryNodes('recordSearch', $words) YIELD node, score
         WITH node AS r, score WHERE r.recorded_at <= datetime($p)
         #{status_of("r", "status")}
-        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, score, null AS section
+        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, score, null AS section, null AS ord
         """,
         params
       )
@@ -384,10 +396,10 @@ defmodule RecsService.Reads do
       rows(
         conn,
         """
-        CALL db.index.fulltext.queryNodes('sectionSearch', $q) YIELD node, score
+        CALL db.index.fulltext.queryNodes('sectionSearch', $words) YIELD node, score
         MATCH (r:Record)-[:HAS_SECTION]->(node) WHERE r.recorded_at <= datetime($p)
         #{status_of("r", "status")}
-        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, score, node.key AS section
+        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, score, node.key AS section, node.order AS ord
         """,
         params
       )
@@ -398,7 +410,7 @@ defmodule RecsService.Reads do
         """
         MATCH (r:Record {former_id: $q}) WHERE r.recorded_at <= datetime($p)
         #{status_of("r", "status")}
-        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, 1.0e9 AS score, null AS section
+        RETURN r.id AS id, r.title AS title, r.kind AS kind, status, 1.0e9 AS score, null AS section, null AS ord
         """,
         params
       )
@@ -412,9 +424,9 @@ defmodule RecsService.Reads do
       Map.put(
         best,
         "sections",
-        hits |> Enum.map(& &1["section"]) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+        hits |> Enum.reject(&is_nil(&1["section"])) |> Enum.sort_by(& &1["ord"]) |> Enum.map(& &1["section"]) |> Enum.uniq()
       )
-      |> Map.delete("section")
+      |> Map.drop(["section", "ord"])
     end)
     |> Enum.sort_by(&{-&1["score"], Ordering.key(&1["id"])})
     |> Enum.take(Keyword.get(opts, :limit, 20))
