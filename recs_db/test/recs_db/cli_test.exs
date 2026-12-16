@@ -269,7 +269,9 @@ defmodule RecsDb.CLITest do
 
   test "projection passes --proposed and --as-of to the service" do
     {0, _} = CLI.run(["projection", "UC", "--proposed", "--as-of", "2026-11-28T05:31:12Z"], fake([]) |> always(200, []))
-    assert_received {:request, :get, "/projections/UC?as_of=2026-11-28T05%3A31%3A12Z&proposed=true", nil}
+    # UI-112: The reply that lists a projection's records
+    assert_received {:request, :get, "/projections/UC?as_of=2026-11-28T05%3A31%3A12Z&proposed=true", nil},
+                    "projection UC --proposed --as-of asks the service for the proposed use cases as of that stamp"
   end
 
   test "an empty projection says so" do
@@ -290,7 +292,7 @@ defmodule RecsDb.CLITest do
   test "a prefix that is no category's ends 2, saying so" do
     # IO-178 §2: Exit statuses and streams of recs-db
     {2, out} = CLI.run(["projection", "XYZ"], fake([]) |> always(404, %{"error" => "no projection of kind XYZ"}))
-    assert out == "XYZ is a prefix that is no category's.\n"
+    assert out == "XYZ is a prefix that is no category's.\n", "projection XYZ ends 2, saying XYZ is a prefix that is no category's"
   end
 
   test "revise sends the revision file as one revise operation and prints its name, version and what it abandoned" do
@@ -768,6 +770,19 @@ defmodule RecsDb.CLITest do
                "#{said} ends 2, saying #{prefix} is a prefix that is no category's"
         # IO-178 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
+    end
+  end
+
+  describe "a category's prefix the service answers 404 for, given to projection" do
+    test "ends with status 3, saying how the service answered, with and without --proposed and --json" do
+      no_projection = fake([], {404, %{"error" => "no projection of kind UC"}})
+
+      for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
+        # IO-178 §3: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ ["projection", "UC"], no_projection) ==
+                 {3, ~s(the service answered 404: {"error":"no projection of kind UC"}\n)},
+               "projection UC #{Enum.join(flags, " ")} on a service answering 404 ends 3, giving the status and what the service answered"
       end
     end
   end

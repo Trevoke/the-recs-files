@@ -101,20 +101,20 @@ defmodule RecsDb.CLI do
   defp command(["projection", prefix], _f, _http) when not is_map_key(@categories, prefix),
     do: {2, "#{prefix} is a prefix that is no category's.\n"}
 
-  defp command(["projection", kind], f, http) do
+  defp command(["projection", prefix], f, http) do
     f = Map.put_new(f, :proposed, false)
     q = read_q(f) ++ if(f[:proposed], do: [{"proposed", "true"}], else: [])
     render = fn
       # UI-112 §2: The reply that lists a projection's records
-      [] when f.proposed -> "No #{category(kind)} is proposed.\n"
+      [] when f.proposed -> "No #{category(prefix)} is proposed.\n"
       # UI-112 §1: The reply that lists a projection's records
-      [] -> "No #{category(kind)} stands.\n"
+      [] -> "No #{category(prefix)} stands.\n"
       rows -> lines(rows, fn r -> name(r["id"], r["title"]) end)
     end
 
-    case http.(:get, path("/projections/#{seg(kind)}", q), nil) do
-      # IO-178 §2: Exit statuses and streams of recs-db
-      {:ok, 404, %{"error" => _}} -> {2, "#{kind} is a prefix that is no category's.\n"}
+    case http.(:get, path("/projections/#{seg(prefix)}", q), nil) do
+      # IO-178 §3: Exit statuses and streams of recs-db
+      {:ok, 404, answer} -> {3, "the service answered 404: #{JSON.encode!(answer)}\n"}
       other -> answered(other, f, render)
     end
   end
