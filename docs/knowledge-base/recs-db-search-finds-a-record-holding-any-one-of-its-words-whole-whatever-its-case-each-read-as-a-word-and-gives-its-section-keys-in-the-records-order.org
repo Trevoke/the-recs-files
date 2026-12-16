@@ -1,0 +1,147 @@
+#+TITLE: recs-db search finds a record holding any one of its words, whole and whatever its case, each read as a word, and gives its section keys in the record's order
+
+*What it establishes.* =recs-db search WORDS= sends the words, joined by
+spaces, to the service, which passes them to Relate's full-text indexes
+(=db.index.fulltext.queryNodes= on =recordSearch= and =sectionSearch=,
+=service/lib/recs_service/reads.ex=, =search/3=). A record is found where
+its title, text or a section holds any one of the words: two words are
+joined by "or", not "and". A word matches only whole and in any case:
+"invalidat" finds nothing, "invalidated" and "invalidates" find different
+records. Each word is read as a word, not as the index's query syntax:
+"loan AND zzzqqq" finds what "loan zzzqqq" finds, "invalidat*" finds
+nothing, and a word after an unclosed quote is found. The service gets
+there by escaping the index's syntax in each word, writing =AND=, =OR=
+and =NOT= in lower case, and leaving out a word with no letter or digit,
+as the section below shows Relate needs. The records are ranked by the
+index's score, the best first, then by identifier, and cut at 20 unless
+=--limit= says otherwise; the keys of the sections holding a word come in
+the record's order, the =order= each section holds, not their keys'.
+Where nothing is found, recs-db prints nothing and exits 0.
+
+*On the sources.* A run on 2026-12-16 of =recs-db= built at commit
+43b6305, against a service started at that commit from
+=service/= on port 4804, on a copy of =records/store= taken that day; a
+run the same day of =relate= 1.2.0 (=.relate/bin/relate=) on a store in
+memory; and a reading of =service/lib/recs_service/reads.ex= at commit
+43b6305. An earlier run, at commit 301c265, found "loan AND zzzqqq"
+finding none, "invalidat*" finding the records "invalidated" and
+"invalidates" find, and the section keys in the order of the index's hits.
+
+* What each search found
+
+#+begin_src bash
+cd recs_db
+export RECS_SERVICE=http://127.0.0.1:4804
+./recs-db search invalidat; echo "rc=$?"
+./recs-db search invalidated | head -3
+./recs-db search invalidates | head -3
+./recs-db search 'invalidat*'; echo "rc=$?"
+./recs-db search zzzqqq; echo "rc=$?"
+./recs-db search loan zzzqqq | wc -l
+./recs-db search loan AND zzzqqq | wc -l
+./recs-db search '"renew' | head -3
+./recs-db search LOAN | head -3
+./recs-db search --limit 60 agent | grep UC-177
+./recs-db show UC-177 | grep -oE '^ *([0-9]+[a-z0-9]*)\.' | tr -d ' .' | tr '\n' ' '
+#+end_src
+
+#+begin_example
+rc=0
+BR-200: Withdrawn or abandoned records and plans hold no invalidated sentence (at 1, 2, 3, 4)
+BR-232: A sentence is invalidated only by a record change that applies where it does (at 1, 2, 3, 5)
+UL-68: Invalidated sentence
+UC-222: Find what a proposal changes (at 5, 5a)
+UC-193: Create a proposal (at i1)
+UC-176: Supersede an accepted record (at i1)
+rc=0
+rc=0
+20
+20
+BR-217: recs-db points the service's refusal at the named record's heading (at 1)
+BR-212: A file or object is read in any case or order only where this rule says (at 5, 6)
+BR-204: recs-db refuses a file that shows it would break an invariant (at 4)
+BR-246: A search finds each record holding any one of its words, whole (at 1, 2, 3)
+BR-198: A proposed record's text cites each term used and use case called (at 1, 2, 3, 4, 5, 6, 7, 8)
+BR-232: A sentence is invalidated only by a record change that applies where it does (at 1, 3, 4)
+UC-177: Retire an accepted record (at 1, 2, 3, 4, 5, 1a1, 3a1)
+1 2 3 4 5 1a 1a1 3a 3a1 3a2 5b
+#+end_example
+
+"invalidat" finds nothing, and prints nothing, with status 0; "invalidated"
+and "invalidates" find different records, so no stem is matched;
+"invalidat*" finds nothing either, the =*= read as part of the word.
+"loan zzzqqq" finds 20 records though no record holds "zzzqqq", so the
+words are joined by "or"; "loan AND zzzqqq" finds the same 20, =AND= read
+as a word. A word after an unclosed quote is found, and "LOAN" finds
+records holding "loan". =UC-177='s sections holding "agent" come as its
+record has them, 1a1 after 5, and not as their keys sort, 1a1 after 1.
+
+* Relate 1.2.0's full-text query reads each word as a word once AND, OR and NOT are lower case, its syntax escaped and a word of no letter or digit left out
+
+=db.index.fulltext.queryNodes= reads its query as a query language:
+=AND=, =NOT= and =&&= between words ask for both or neither, a trailing
+=*= matches a longer word, a word before a =:= names a property, and an
+unclosed ="= is an error. A =\= before a character of the syntax makes it
+part of the word, which the index then splits into words as it splits the
+text: =renew\*= finds only "renew", =zzz\:loan= finds "loan". A =\=
+before =AND= or before each =&= does not: =loan \AND zzzqqq= and
+=loan \&\& zzzqqq= still find nothing, while =and= and =not= in lower
+case are words. A word of =&&=, escaped, is still read as =&&= between
+two words; a word with no letter or digit holds no word the index can
+find, so leaving it out loses no record. A query left empty finds nothing
+and is no error.
+
+#+begin_src bash
+R=.relate/bin/relate
+{
+cat <<'EOF'
+CREATE FULLTEXT INDEX ft FOR (n:Doc) ON EACH [n.title, n.text];
+CREATE (:Doc {id:'A', title:'Loan', text:'a loan renews twice'});
+CREATE (:Doc {id:'B', title:'Other', text:'renew it and not x*y'});
+EOF
+while IFS= read -r q; do
+  printf "CALL db.index.fulltext.queryNodes('ft', '%s') YIELD node RETURN '[%s]' AS q, node.id AS id;\n" "$q" "$q"
+done <<'EOF'
+loan zzzqqq
+loan AND zzzqqq
+loan \\AND zzzqqq
+loan and zzzqqq
+NOT
+not
+renew*
+renew\\*
+LOAN
+zzz:loan
+zzz\\:loan
+\\"renew
+loan && zzzqqq
+loan \\&\\& zzzqqq
+\\&\\& loan
+loan \\\\
+
+"renew
+EOF
+} | $R --noheader --csv query 2>&1 | grep -v '^timings:\|elapsed_ms\|^planCache:\|^  miss\|^  hit\|^hint:'
+#+end_src
+
+Run from the repository's root, on 2026-12-16, at commit 43b6305:
+
+#+begin_example
+[loan zzzqqq],A
+[loan and zzzqqq],A
+[loan and zzzqqq],B
+[not],B
+[renew*],A
+[renew*],B
+[renew\*],B
+[LOAN],A
+[zzz\:loan],A
+"[\""renew]",B
+[\&\& loan],A
+[loan \\],A
+syntax error: Invalid fulltext query term '"renew': a `"` is never closed
+statement 21 of 21 failed; 20 completed and committed; 0 not run
+#+end_example
+
+=loan AND zzzqqq=, =loan \AND zzzqqq=, =NOT=, =zzz:loan=,
+=loan && zzzqqq=, =loan \&\& zzzqqq= and the empty query give no row.
