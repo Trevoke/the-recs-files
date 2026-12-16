@@ -81,10 +81,10 @@ defmodule RecsDb.CLI do
     end
   end
 
-  defp command(["read", cypher], _f, http) do
+  defp command(["read", cypher], f, http) do
     case http.(:post, "/read", %{"cypher" => cypher}) do
       {:ok, 200, %{"rows" => rows}} -> {0, JSON.encode!(rows) <> "\n"}
-      other -> failed(other)
+      other -> failed(other, f)
     end
   end
 
@@ -108,7 +108,7 @@ defmodule RecsDb.CLI do
       # IO-178 §1: Exit statuses and streams of recs-db
       # UI-113: The reply recs-db gives when it refuses a file
       {:error, message} -> {1, message <> "\n"}
-      {:failed, other} -> failed(other)
+      {:failed, other} -> failed(other, f)
     end
   end
 
@@ -146,7 +146,7 @@ defmodule RecsDb.CLI do
 
   # UC-92 §3: Review a proposal
   # UI-37: The reply that shows a proposal
-  defp command(["proposal", trf], %{file: path}, http) do
+  defp command(["proposal", trf], %{file: path} = f, http) do
     case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
       {:ok, 200, p} ->
         case ProposalFile.write_review(path, p) do
@@ -155,7 +155,7 @@ defmodule RecsDb.CLI do
         end
 
       other ->
-        failed(other)
+        failed(other, f)
     end
   end
 
@@ -169,7 +169,7 @@ defmodule RecsDb.CLI do
       {:ok, 200, rows} when is_map_key(f, :json) -> {if(rows == [], do: 0, else: 1), JSON.encode!(rows) <> "\n"}
       {:ok, 200, []} -> {0, "Every standing record cites only standing records.\n"}
       {:ok, 200, rows} -> {1, lines(rows, &stale/1)}
-      other -> failed(other)
+      other -> failed(other, f)
     end
   end
 
@@ -189,7 +189,7 @@ defmodule RecsDb.CLI do
         {1, "#{later} is earlier than #{earlier}.\n"}
 
       other ->
-        failed(other)
+        failed(other, f)
     end
   end
 
@@ -208,7 +208,7 @@ defmodule RecsDb.CLI do
       # IO-178 §1: Exit statuses and streams of recs-db
       # UI-113: The reply recs-db gives when it refuses a file
       {:error, message} -> {1, message <> "\n"}
-      {:failed, other} -> failed(other)
+      {:failed, other} -> failed(other, f)
     end
   end
 
@@ -261,9 +261,11 @@ defmodule RecsDb.CLI do
           {:error, message} -> {1, out <> message <> "\n"}
         end
 
+      # IO-179: recs-db's answer under --json
+      {:ok, status, _} = other when status in [400, 409] and is_map_key(f, :json) -> failed(other, f)
       {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals, Keyword.get(opts, :file), Keyword.get(opts, :headings, %{}), Keyword.get(opts, :handle_titles, %{}))}
       {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
-      other -> failed(other)
+      other -> failed(other, f)
     end
   end
 
@@ -298,9 +300,7 @@ defmodule RecsDb.CLI do
   defp held(http, id, f, list) do
     case http.(:get, path("/records/#{seg(id)}", if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])), nil) do
       {:ok, 200, _} -> list.()
-      # IO-179: recs-db's answer under --json
-      {:ok, 404, answer} when is_map_key(f, :json) -> {1, JSON.encode!(answer) <> "\n"}
-      other -> failed(other)
+      other -> failed(other, f)
     end
   end
 
@@ -308,7 +308,14 @@ defmodule RecsDb.CLI do
 
   defp answered({:ok, 200, answer}, f, _render) when is_map_key(f, :json), do: {0, JSON.encode!(answer) <> "\n"}
   defp answered({:ok, 200, answer}, _f, render), do: {0, render.(answer)}
-  defp answered(other, _f, _render), do: failed(other)
+  defp answered(other, f, _render), do: failed(other, f)
+
+  # IO-178 §3: Exit statuses and streams of recs-db
+  defp failed({:ok, status, _} = other, _f) when status in 500..599, do: failed(other)
+  # IO-179: recs-db's answer under --json
+  # IO-178 §1: Exit statuses and streams of recs-db
+  defp failed({:ok, _status, answer}, f) when is_map_key(f, :json), do: {1, JSON.encode!(answer) <> "\n"}
+  defp failed(other, _f), do: failed(other)
 
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
   # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire

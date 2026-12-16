@@ -811,4 +811,31 @@ defmodule RecsDb.CLITest do
       end
     end
   end
+
+  describe "an answer of no from the service, under --json" do
+    @refused %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+    @malformed %{"malformed" => [%{"at" => "records[0].kind", "problem" => "is no kind"}]}
+    @no_trf99 %{"error" => "no proposal TRF-99"}
+
+    test "show, context, proposal, propose, revise and accept end with status 1 and the value the service answered with, on one line" do
+      proposing = copy("define-a-quote")
+      revising = copy("revision-replace")
+
+      for {cmd, routes, answer} <- [
+            {["show", "EX-99"], [{{:get, "/records/EX-99"}, {404, @no_ex99}}], @no_ex99},
+            {["context", "EX-99"], [{{:get, "/records/EX-99/context"}, {404, @no_ex99}}], @no_ex99},
+            {["proposal", "TRF-99"], [{{:get, "/proposals/TRF-99"}, {404, @no_trf99}}], @no_trf99},
+            {["propose", proposing], [@ex4, {{:post, "/changes"}, {409, @refused}}], @refused},
+            {["propose", proposing], [@ex4, {{:post, "/changes"}, {400, @malformed}}], @malformed},
+            {["revise", revising], [{{:post, "/changes"}, {409, @refused}}], @refused},
+            {["revise", revising], [{{:post, "/changes"}, {400, @malformed}}], @malformed},
+            {["accept", "TRF-7"], [{{:post, "/changes"}, {409, @refused}}], @refused}
+          ] do
+        # IO-179: recs-db's answer under --json
+        # IO-178 §1: Exit statuses and streams of recs-db
+        assert CLI.run(["--json" | cmd], fake(routes)) == {1, JSON.encode!(answer) <> "\n"},
+               "--json #{Enum.join(cmd, " ")} answered #{JSON.encode!(answer)} ends 1, with that value on one line"
+      end
+    end
+  end
 end
