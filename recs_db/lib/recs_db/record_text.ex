@@ -346,15 +346,15 @@ defmodule RecsDb.RecordText do
 
   # IO-177: The text of an I/O record
   defp io_writer("The writer:", at, [], n) when at + 1 >= n,
-    do: {:error, at, io_nothing_under("The writer:", "item")}
+    do: {:error, at, io_nothing_under("The writer:", "line of the list")}
 
   defp io_writer("The writer:", at, [], _n),
-    do: {:error, at + 1, io_no_writer_item()}
+    do: {:error, at + 1, io_no_writer_line()}
 
-  defp io_writer("The writer:", _at, items, _n) do
-    case Enum.find(items, fn {line, _} -> not Regex.match?(~r/^- ./, line) end) do
+  defp io_writer("The writer:", _at, lines, _n) do
+    case Enum.find(lines, fn {line, _} -> not Regex.match?(~r/^- ./, line) end) do
       nil -> :ok
-      {_, i} -> {:error, i, io_no_writer_item()}
+      {_, i} -> {:error, i, io_no_writer_line()}
     end
   end
 
@@ -373,8 +373,8 @@ defmodule RecsDb.RecordText do
   defp io_nothing_under(opener, what),
     do: ~s(this line opens a list "#{opener}" with no #{what} under it)
 
-  defp io_no_writer_item,
-    do: ~s(this line is no item of the list "The writer:" opens: "- " and what the writer does)
+  defp io_no_writer_line,
+    do: ~s(this line is no line of the list "The writer:" opens: "- " and what the writer does)
 
   defp io_no_entry(opener),
     do:

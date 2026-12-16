@@ -758,7 +758,7 @@ defmodule RecsDb.RecordTextTest do
   test "a list or a writer's list opening the text's last line is refused at that line" do
     for {opener, sentence} <- [
           {"Each rule:", ~s(this line opens a list "Each rule:" with no entry under it)},
-          {"The writer:", ~s(this line opens a list "The writer:" with no item under it)}
+          {"The writer:", ~s(this line opens a list "The writer:" with no line of the list under it)}
         ] do
       # IO-177: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole
