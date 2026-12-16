@@ -1,13 +1,13 @@
 ---
 name: recs-using-git-worktrees
-description: Use before the first task of a change is carried out — for systems that keep records as their source of truth.
+description: Use before the first task of a change is carried out, and before a task that fixes a fault found after the merge — for systems that keep records as their source of truth.
 ---
 
 # Using Git Worktrees
 
 ## Overview
 
-Carry out the change's tasks in a git worktree only where the system's AGENTS.md says to, and as it says. Where AGENTS.md says nothing of worktrees, the work goes on in place, with no worktree and no question.
+Carry out the change's tasks, a task that fixes a fault found after the merge among them, in a git worktree only where the system's AGENTS.md says to, and as it says. Where AGENTS.md says nothing of worktrees, the work goes on in place, with no worktree and no question.
 
 **Announce at start:** "I'm using the recs-using-git-worktrees skill to choose where the work goes on."
 
