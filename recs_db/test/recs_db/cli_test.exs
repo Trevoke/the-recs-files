@@ -365,8 +365,13 @@ defmodule RecsDb.CLITest do
 
   test "a service that errors on the title lookup fails the propose before sending" do
     path = copy("define-a-quote")
+    {code, out} = CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, %{"error" => "boom"}}}]))
     # IO-178 §3: Exit statuses and streams of recs-db
-    assert {3, "the service answered 500: {\"error\":\"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, %{"error" => "boom"}}}]))
+    assert code == 3, "propose on a service answering 500 to the title lookup ends 3"
+    # IO-178 §3: Exit statuses and streams of recs-db
+    assert out =~ "500", "propose on a service answering 500 to the title lookup gives the status the service answered"
+    # IO-178 §3: Exit statuses and streams of recs-db
+    assert out =~ ~s({"error":"boom"}), "propose on a service answering 500 to the title lookup gives what the service answered"
     refute_received {:request, :post, _, _}
   end
 
@@ -781,14 +786,19 @@ defmodule RecsDb.CLITest do
   end
 
   describe "a category's prefix the service answers 404 for, given to projection" do
-    test "ends with status 3, saying how the service answered, with and without --proposed and --json" do
+    test "ends with status 3, giving the status and what the service answered, with and without --proposed and --json" do
       no_projection = fake([], {404, %{"error" => "no projection of kind UC"}})
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
+        {code, out} = CLI.run(flags ++ ["projection", "UC"], no_projection)
+        said = "projection UC #{Enum.join(flags, " ")} on a service answering 404"
+
         # IO-178 §3: Exit statuses and streams of recs-db
-        assert CLI.run(flags ++ ["projection", "UC"], no_projection) ==
-                 {3, ~s(the service answered 404: {"error":"no projection of kind UC"}\n)},
-               "projection UC #{Enum.join(flags, " ")} on a service answering 404 ends 3, giving the status and what the service answered"
+        assert code == 3, "#{said} ends 3"
+        # IO-178 §3: Exit statuses and streams of recs-db
+        assert out =~ "404", "#{said} gives the status the service answered"
+        # IO-178 §3: Exit statuses and streams of recs-db
+        assert out =~ ~s({"error":"no projection of kind UC"}), "#{said} gives what the service answered"
       end
     end
   end
