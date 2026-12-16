@@ -1,0 +1,54 @@
+#+TITLE: recs-db search finds a record holding any one of its words, whole and whatever its case, and no record holding only a longer word that begins with one
+
+*What it establishes.* =recs-db search WORDS= sends the words, joined by
+spaces, to the service, which passes them to Relate's full-text indexes
+(=db.index.fulltext.queryNodes= on =recordSearch= and =sectionSearch=,
+=service/lib/recs_service/reads.ex=, =search/3=). A record is found where
+its title, text or a section holds any one of the words: two words are
+joined by "or", not "and". A word matches only whole and in any case:
+"invalidat" finds nothing, "invalidated" and "invalidates" find different
+records. The index reads the query's own syntax: =AND= between words asks
+for both, and a trailing =*= matches a longer word. The records are ranked
+by the index's score, the best first, then by identifier, and cut at 20
+unless =--limit= says otherwise; the keys of the sections holding a word
+come in the order of their hits, not the record's. Where nothing is found,
+recs-db prints nothing and exits 0.
+
+*On the sources.* A run on 2026-12-16 of =recs-db= against the records
+service on =127.0.0.1:4790= and the store at =records/store=, and a reading
+of =service/lib/recs_service/reads.ex= at commit 301c265.
+
+* What each search found
+
+#+begin_src bash
+cd recs_db
+./recs-db search invalidat; echo "rc=$?"
+./recs-db search invalidated | head -3
+./recs-db search invalidates | head -3
+./recs-db search 'invalidat*' | head -3
+./recs-db search zzzqqq; echo "rc=$?"
+./recs-db search loan zzzqqq | wc -l
+./recs-db search loan AND zzzqqq | wc -l
+#+end_src
+
+#+begin_example
+rc=0
+BR-200: Withdrawn or abandoned records and plans hold no invalidated sentence (at 4, 2, 3, 1)
+BR-232: A sentence is invalidated only by a record change that applies where it does (at 2, 5, 3, 1)
+UL-68: Invalidated sentence
+UC-129: Find what a proposal changes (at 5a, 5)
+UC-193: Create a proposal (at i1)
+UC-176: Supersede an accepted record (at i1)
+BR-200: Withdrawn or abandoned records and plans hold no invalidated sentence (at 1, 2, 3, 4)
+BR-232: A sentence is invalidated only by a record change that applies where it does (at 1, 2, 3, 5)
+ADR-152: Write each edge in a record's text with no record name (at Consequences)
+rc=0
+20
+0
+#+end_example
+
+"invalidat" finds nothing, and prints nothing, with status 0; "invalidated"
+and "invalidates" find different records, so no stem is matched;
+"invalidat*" finds both. "loan zzzqqq" finds 20 records though no record
+holds "zzzqqq", so the words are joined by "or"; "loan AND zzzqqq" finds
+none.
