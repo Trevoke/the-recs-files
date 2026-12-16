@@ -1015,4 +1015,52 @@ defmodule RecsDb.CLITest do
              "lineage EX-36 lists 'Superseded by:', then EX-46 then EX-47, and no 'Supersedes:' line"
     end
   end
+
+  describe "a search that finds no record" do
+    defp found_none do
+      fake(for q <- ["renewl+overdew", "renewl+overdew&all=true", "renewl"], do: {{:get, "/search?q=#{q}"}, {200, []}})
+    end
+
+    test "ends with status 0 and says no standing record holds any of the words, joined by 'or'" do
+      # UI-118 §2: The reply that lists the records a search finds
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["search", "renewl", "overdew"], found_none()) == {0, "No standing record holds renewl or overdew.\n"},
+             "search renewl overdew finding no record ends 0, saying 'No standing record holds renewl or overdew.'"
+    end
+
+    test "with --all ends with status 0 and says no record holds any of the words" do
+      # UI-118 §3: The reply that lists the records a search finds
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["search", "renewl", "overdew", "--all"], found_none()) == {0, "No record holds renewl or overdew.\n"},
+             "search renewl overdew --all finding no record ends 0, saying 'No record holds renewl or overdew.'"
+    end
+
+    test "for one word ends with status 0 and names the word alone" do
+      # UI-118 §2: The reply that lists the records a search finds
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["search", "renewl"], found_none()) == {0, "No standing record holds renewl.\n"},
+             "search renewl finding no record ends 0, saying 'No standing record holds renewl.'"
+    end
+
+    test "under --json ends with status 0 and the value the service answered with, on one line" do
+      # IO-179: recs-db's answer under --json
+      # IO-178 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["--json", "search", "renewl", "overdew"], found_none()) == {0, "[]\n"},
+             "--json search renewl overdew finding no record ends 0, with [] on one line"
+    end
+  end
+
+  describe "a search that finds records" do
+    test "lists them in the order the service gave, each with the keys of the sections it found the words in, as the service gave them" do
+      hits = [
+        %{"id" => "EX-3", "title" => "Renew a loan", "kind" => "UC", "status" => "Accepted", "score" => 2.0, "sections" => ["1", "2", "3a"]},
+        %{"id" => "EX-36", "title" => "Loan", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "sections" => []}
+      ]
+
+      # UI-118 §1: The reply that lists the records a search finds
+      assert CLI.run(["search", "loan"], fake([{{:get, "/search?q=loan"}, {200, hits}}])) ==
+               {0, "EX-3: Renew a loan (at 1, 2, 3a)\nEX-36: Loan\n"},
+             "search loan lists 'EX-3: Renew a loan (at 1, 2, 3a)' then 'EX-36: Loan', in the service's order"
+    end
+  end
 end

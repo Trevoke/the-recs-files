@@ -66,7 +66,12 @@ defmodule RecsDb.CLI do
 
   defp command(["search" | words], f, http) when words != [] do
     q = [{"q", Enum.join(words, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
-    get(http, "/search", f, q, &lines(&1, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end))
+    render = fn
+      [] -> holds_none(words, f)
+      hits -> lines(hits, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end)
+    end
+
+    get(http, "/search", f, q, render)
   end
 
   defp command([read, id], f, http) when read in ~w(uses cited-by) do
@@ -353,6 +358,13 @@ defmodule RecsDb.CLI do
     # UI-116 §3, §4: The reply that lists the records with an edge to a record
     edge = if read == "uses", do: "uses", else: "has an edge to"
     "#{who} #{edge} #{held_name(held)}.\n"
+  end
+
+  defp holds_none(words, f) do
+    # UI-118 §3: The reply that lists the records a search finds
+    who = if f[:all], do: "No record", else: "No standing record"
+    # UI-118 §2: The reply that lists the records a search finds
+    "#{who} holds #{Enum.join(words, " or ")}.\n"
   end
 
   defp get(http, base, f, q, render), do: answered(http.(:get, path(base, q), nil), f, render)
