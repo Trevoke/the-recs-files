@@ -446,23 +446,20 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-7: Define a quote proposed at V\nTRF-7: Define a quote was proposed, and #{path} was left as it was\n"
   end
 
-  test "with --json a failed write-back gives the JSON on its line, then says the file was left as it was, both on stdout" do
+  test "with --json a failed write-back gives the JSON on its line, then says the file was left as it was, both on standard output" do
     path = copy("define-a-quote")
 
     err =
       ExUnit.CaptureIO.capture_io(:stderr, fn ->
         assert {1, out} = CLI.run(["--json", "propose", path], unwritable_after_post(path, @made))
         # IO-179: recs-db's answer under --json
-        assert [json, said] = String.split(out, "\n", trim: true), "--json propose gives two lines on stdout"
-        # IO-179: recs-db's answer under --json
-        assert JSON.decode!(json) == @made, "the first line is the value the service answered with"
-        # IO-179: recs-db's answer under --json
         # IO-178 §1: Exit statuses and streams of recs-db
-        assert said == "TRF-7: Define a quote was proposed, and #{path} was left as it was", "the second line says the file was left as it was"
+        assert out == JSON.encode!(@made) <> "\n" <> "TRF-7: Define a quote was proposed, and #{path} was left as it was\n",
+               "standard output is the value the service answered with on one line, then the words saying the file was left as it was"
       end)
 
     # IO-178 §1: Exit statuses and streams of recs-db
-    assert err == "", "nothing is written to stderr"
+    assert err == "", "nothing is written to standard error"
   end
 
   test "supersede refuses a record that names nothing it supersedes, before sending" do
@@ -848,7 +845,7 @@ defmodule RecsDb.CLITest do
   end
 
   describe "a file not written back, under --json" do
-    test "propose and revise end with status 1, the service's value on one line then the words given without --json, on stdout alone" do
+    test "propose and revise end with status 1, the service's value on one line then the words given without --json, on standard output alone" do
       for {cmd, fixture, answer, said} <- [
             {"propose", "define-a-quote", @made, "was proposed"},
             {"revise", "revision-replace", @revised, "was revised"}
