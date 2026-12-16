@@ -47,6 +47,8 @@ defmodule RecsDb.CLI do
     "BC" => "bounded context"
   }
 
+  @commands ~w(show search uses cites cited-by lineage projection context since proposals proposal read propose supersede revise accept abandon retire check)
+
   def usage, do: @usage
 
   def run(argv, http) do
@@ -242,7 +244,16 @@ defmodule RecsDb.CLI do
     end
   end
 
-  defp command(_, _, _), do: {2, @usage}
+  # IO-178 §2: Exit statuses and streams of recs-db
+  defp command(["search"], _, _), do: {2, "search needs a word.\n" <> @usage}
+
+  # IO-178 §2: Exit statuses and streams of recs-db
+  defp command([cmd | _], _, _) when cmd in @commands, do: {2, "#{cmd} was given the wrong arguments.\n" <> @usage}
+
+  # IO-178 §2: Exit statuses and streams of recs-db
+  defp command([cmd | _], _, _), do: {2, "#{cmd} is no command recs-db reads.\n" <> @usage}
+
+  defp command([], _, _), do: {2, @usage}
 
   # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   # UC-101 §1: Send a proposal

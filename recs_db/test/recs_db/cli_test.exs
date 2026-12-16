@@ -593,9 +593,10 @@ defmodule RecsDb.CLITest do
     assert out =~ "econnrefused"
   end
 
-  test "an unknown command prints the usage" do
-    assert {2, out} = CLI.run(["frobnicate"], fake([]))
-    assert out =~ "usage"
+  test "an unknown command says it is no command recs-db reads, then prints the usage" do
+    # IO-178 §2: Exit statuses and streams of recs-db
+    assert CLI.run(["frobnicate"], fake([])) == {2, "frobnicate is no command recs-db reads.\n" <> CLI.usage()},
+           "frobnicate ends 2 with 'frobnicate is no command recs-db reads.', then the usage"
   end
 
   # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
@@ -1334,6 +1335,32 @@ defmodule RecsDb.CLITest do
       assert CLI.run(["cites", "EX-13"], fake([{{:get, "/records/EX-13"}, {200, @renew_a_loan}}, {{:get, "/records/EX-13/cites"}, {200, @renew_a_loan["cites"]}}])) ==
                {0, "1 calls EX-52: Find a loan\n2 cites EX-12 §1: A loan renews twice\n2 uses EX-20: Due date (Superseded)\n2 uses EX-36: Loan\n2a uses EX-36: Loan\nuses EX-36: Loan\n"},
              "cites EX-13 lists '1 calls EX-52: Find a loan', '2 cites EX-12 §1: A loan renews twice', '2 uses EX-20: Due date (Superseded)', '2 uses EX-36: Loan', '2a uses EX-36: Loan' and 'uses EX-36: Loan'"
+    end
+  end
+
+  describe "a call made wrongly says what is wrong, then the usage" do
+    test "an unknown command, a known command given the wrong arguments and a search with no word each end 2 with one sentence, then the usage" do
+      calls = [
+        {["frob"], "frob is no command recs-db reads.\n"},
+        {["reject", "UL-20261015-jvrn"], "reject is no command recs-db reads.\n"},
+        {["show"], "show was given the wrong arguments.\n"},
+        {["show", "EX-4", "EX-5"], "show was given the wrong arguments.\n"},
+        {["proposals", "TRF-14"], "proposals was given the wrong arguments.\n"},
+        {["check", "frob"], "check was given the wrong arguments.\n"},
+        {["search"], "search needs a word.\n"},
+        {["search", ""], "search needs a word.\n"},
+        {["search", "  ", ""], "search needs a word.\n"}
+      ]
+
+      for {args, sentence} <- calls, flags <- [[], ["--json"]] do
+        said = Enum.join(flags ++ Enum.map(args, &inspect/1), " ")
+
+        # IO-178 §2: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ args, fake([], {200, []})) == {2, sentence <> CLI.usage()},
+               "#{said} ends 2 with '#{String.trim_trailing(sentence)}', then the usage"
+        # IO-178 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
     end
   end
 end
