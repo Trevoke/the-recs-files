@@ -17,7 +17,7 @@ defmodule RecsService.FormerIdTest do
 
     _ =
       standing!(w, term("?b", %{"supersedes" => ["UL-1"]}),
-        moves: [%{"record" => "UC-1", "edge" => %{"to" => "UL-1", "rel" => "USES", "sections" => [], "from" => "1"}, "successor" => "?b", "sections" => []}]
+        moves: [leading_move("UC-1", "UL-1", "?b")]
       )
     rows!(c, "MATCH (r:Record {id: 'UL-1'}) SET r.former_id = 'UL-20261015-jvrn'")
     :ok

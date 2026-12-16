@@ -174,7 +174,7 @@ defmodule RecsService.ProposalsTest do
     _ = standing!(w, [draft("BR", "?old") | use_case_leading_to([draft("BR", "?old")])])
     {:ok, %{proposal: other}} = propose(w, draft("UC", "?other", %{"cites" => [%{"to" => "BR-1"}]}), title: "Other")
     {:ok, %{proposal: p}} = propose(w, [draft("BR", "?new", %{"supersedes" => ["BR-1"]}), draft("UC", "?uc", %{"sections" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "BR-1", "from" => "3"}]})],
-                                    moves: [%{"record" => "UC-1", "edge" => %{"to" => "BR-1", "from" => "1"}, "successor" => "?new"}])
+                                    moves: [leading_move("UC-1", "BR-1", "?new")])
 
     assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Superseded", "records" => records, "proposals" => [%{"id" => ^other, "title" => "Other"}]}]}} =
              agree(w, p)
@@ -195,7 +195,7 @@ defmodule RecsService.ProposalsTest do
 
     {:ok, %{proposal: p}} =
       propose(w, [draft("IO", "?importer", %{"cites" => [%{"to" => "IO-1", "rel" => "IMPORTS"}]}), draft("IO", "?new", %{"supersedes" => ["IO-1"]}) | use_case_leading_to([draft("IO", "?importer")])],
-        moves: [%{"record" => "UC-1", "edge" => %{"to" => "IO-1", "from" => "1"}, "successor" => "?new"}])
+        moves: [leading_move("UC-1", "IO-1", "?new")])
 
     assert {:ok, %{attention: [%{"id" => "IO-1", "status" => "Superseded", "records" => [%{"id" => "IO-2", "rel" => "IMPORTS"}]}]}} =
              agree(w, p)
@@ -249,7 +249,7 @@ defmodule RecsService.ProposalsTest do
 
     {:ok, %{proposal: p}} =
       propose(w, [draft("BR", "?new", %{"supersedes" => ["BR-2", "BR-1"]}), draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1"}, %{"to" => "BR-2"}]})],
-        moves: [%{"record" => "UC-1", "edge" => %{"to" => "BR-1", "from" => "1"}, "successor" => "?new"}, %{"record" => "UC-2", "edge" => %{"to" => "BR-2", "from" => "1"}, "successor" => "?new"}])
+        moves: [leading_move("UC-1", "BR-1", "?new"), leading_move("UC-2", "BR-2", "?new")])
 
     assert {:ok, %{attention: [%{"id" => "BR-1"}, %{"id" => "BR-2"}]}} = agree(w, p)
   end

@@ -27,7 +27,7 @@ defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesI
     successor = draft("UI", "?screen2", %{"title" => "The renewal screen", "supersedes" => ["UI-1"],
                                          "cites" => [%{"from" => nil, "to" => "UC-1", "rel" => "CITES", "sections" => ["3"]}]})
     assert [%{"record" => "?screen2", "section" => nil, "rel" => "CITES", "cited" => "UC-1", "kind" => "UI", "cited_kind" => "UC"}] =
-             rule_rows_of(propose(w, successor, moves: [%{"record" => "UC-2", "edge" => %{"to" => "UI-1", "rel" => "CITES", "from" => "1"}, "successor" => "?screen2"}]))
+             rule_rows_of(propose(w, successor, moves: [leading_move("UC-2", "UI-1", "?screen2")]))
   end
 
   # BR-66 §3: A record has edges only to its own category and the categories its category points to

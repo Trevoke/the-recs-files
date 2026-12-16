@@ -99,7 +99,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     {:ok, %{ids: new, version: made}} =
       propose(w, draft("DD", "?base2", %{"supersedes" => [base]}),
         moves: [%{"record" => importer, "edge" => %{"to" => base, "rel" => "IMPORTS"}, "successor" => "?base2"},
-                %{"record" => ids["?use-case"], "edge" => %{"to" => base, "from" => "1"}, "successor" => "?base2"}]
+                leading_move(ids["?use-case"], base, "?base2")]
       )
 
     {:ok, _} = agree(w, "TRF-" <> trf(c, new["?base2"]))
@@ -126,7 +126,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     {:ok, %{ids: new, version: made}} =
       propose(w, draft("UL", "?lend2", %{"title" => "Lend", "supersedes" => [lend], "cites" => belongs}),
         moves: [%{"record" => loan, "edge" => %{"to" => lend, "rel" => "USES"}, "successor" => "?lend2"},
-                %{"record" => lent["?use-case"], "edge" => %{"to" => lend, "rel" => "USES", "from" => "1"}, "successor" => "?lend2"}]
+                leading_move(lent["?use-case"], lend, "?lend2")]
       )
 
     {:ok, _} = agree(w, "TRF-" <> trf(c, new["?lend2"]))
@@ -180,7 +180,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     holder = standing!(w, draft("UC", "?holder", %{"text" => text, "sections" => steps, "cites" => cites}))["?holder"]
 
     moves = for from <- ["7", "8"], do: %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => from}, "successor" => "?rule2"}
-    moves = moves ++ [%{"record" => ruled["?use-case"], "edge" => %{"to" => rule, "from" => "1"}, "successor" => "?rule2"}]
+    moves = moves ++ [leading_move(ruled["?use-case"], rule, "?rule2")]
     {:ok, %{ids: new, version: made}} = propose(w, draft("BR", "?rule2", %{"supersedes" => [rule]}), moves: moves)
     {:ok, _} = agree(w, "TRF-" <> trf(c, new["?rule2"]))
 
@@ -203,7 +203,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     moves = [
       %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => "7"}, "successor" => "?rule2"},
       %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES"}, "successor" => "?rule2"},
-      %{"record" => ruled["?use-case"], "edge" => %{"to" => rule, "from" => "1"}, "successor" => "?rule2"}
+      leading_move(ruled["?use-case"], rule, "?rule2")
     ]
 
     {:ok, %{ids: new}} = propose(w, draft("BR", "?rule2", %{"supersedes" => [rule]}), moves: moves)

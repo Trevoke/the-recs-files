@@ -258,7 +258,7 @@ defmodule RecsService.ReadsTest do
     old = draft("UI", "?old")
     standing!(w, [old | use_case_leading_to([old])])
     standing!(w, [draft("UI", "?new", %{"supersedes" => ["UI-1"]}), draft("UC", "?uc", %{"cites" => [%{"to" => "UI-1"}]})],
-      moves: [%{"record" => "UC-1", "edge" => %{"to" => "UI-1", "rel" => "CITES", "sections" => [], "from" => "1"}, "successor" => "?new", "sections" => []}]
+      moves: [leading_move("UC-1", "UI-1", "?new")]
     )
 
     assert [%{"from" => "UC-2", "to" => "UI-1", "status" => "Superseded", "successors" => ["UI-2"]}] =
@@ -278,7 +278,7 @@ defmodule RecsService.ReadsTest do
           "cites" => [%{"to" => "UI-1", "from" => "1"}]
         })
       ],
-      moves: [%{"record" => "UC-1", "edge" => %{"to" => "UI-1", "rel" => "CITES", "sections" => [], "from" => "1"}, "successor" => "?new", "sections" => []}]
+      moves: [leading_move("UC-1", "UI-1", "?new")]
     )
 
     assert [%{"from" => "UC-2", "to" => "UI-1", "section" => "1"}] = Reads.check_citations(c)
@@ -292,7 +292,7 @@ defmodule RecsService.ReadsTest do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
       rule = draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [%{"record" => "UC-1", "edge" => %{"to" => @t1, "rel" => "USES", "sections" => [], "from" => "1"}, "successor" => "?t2", "sections" => []}])
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [leading_move("UC-1", @t1, "?t2")])
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES", "status" => "Superseded"}] =
                Reads.check_citations(c)
@@ -302,9 +302,9 @@ defmodule RecsService.ReadsTest do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
       rule = draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [%{"record" => "UC-1", "edge" => %{"to" => @t1, "rel" => "USES", "sections" => [], "from" => "1"}, "successor" => "?t2", "sections" => []}])
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [leading_move("UC-1", @t1, "?t2")])
       standing!(w, term("?t3", %{"supersedes" => [@t2]}),
-        moves: [%{"record" => "UC-1", "edge" => %{"to" => @t2, "rel" => "USES", "sections" => [], "from" => "1"}, "successor" => "?t3", "sections" => []}]
+        moves: [leading_move("UC-1", @t2, "?t3")]
       )
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
@@ -328,7 +328,7 @@ defmodule RecsService.ReadsTest do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
       rule = draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "CITES"}]})
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [%{"record" => "UC-1", "edge" => %{"to" => @t1, "rel" => "USES", "sections" => [], "from" => "1"}, "successor" => "?t2", "sections" => []}])
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [leading_move("UC-1", @t1, "?t2")])
       assert [%{"from" => @rule, "to" => @t1, "rel" => "CITES"}] = Reads.check_citations(c)
     end
 
