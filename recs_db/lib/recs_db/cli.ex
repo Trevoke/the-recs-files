@@ -83,22 +83,6 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # DD-54: Category
-  @categories %{
-    "UC" => "use case",
-    "BR" => "business rule",
-    "DD" => "data description",
-    "IO" => "input/output format",
-    "UI" => "user interface record",
-    "PERF" => "performance record",
-    "SG" => "style guide record",
-    "UL" => "ubiquitous language record",
-    "ADR" => "architectural decision",
-    "BC" => "bounded context"
-  }
-
-  defp category(kind), do: Map.fetch!(@categories, kind)
-
   defp command(["read", cypher], f, http) do
     case http.(:post, "/read", %{"cypher" => cypher}) do
       {:ok, 200, %{"rows" => rows}} -> {0, JSON.encode!(rows) <> "\n"}
@@ -311,6 +295,22 @@ defmodule RecsDb.CLI do
           Enum.map_join(o["proposals"], "", &("    " <> name(&1["id"], &1["title"]) <> "\n"))
       end)
   end
+
+  # DD-54: Category
+  @categories %{
+    "UC" => "use case",
+    "BR" => "business rule",
+    "DD" => "data description",
+    "IO" => "input/output format",
+    "UI" => "user interface record",
+    "PERF" => "performance record",
+    "SG" => "style guide record",
+    "UL" => "ubiquitous language record",
+    "ADR" => "architectural decision",
+    "BC" => "bounded context"
+  }
+
+  defp category(kind), do: Map.fetch!(@categories, kind)
 
   # IO-178 §1: Exit statuses and streams of recs-db
   # UI-115 §4: The reply that lists a record's edges
