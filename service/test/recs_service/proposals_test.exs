@@ -206,7 +206,7 @@ defmodule RecsService.ProposalsTest do
 
     {:ok, %{proposal: p}} =
       propose(w, [draft("UL", "?term", %{"cites" => [%{"to" => "BC-1", "rel" => "BELONGS_TO"}]}), draft("BC", "?new", %{"supersedes" => ["BC-1"]}) | use_case_leading_to([draft("UL", "?term")])],
-        moves: [%{"record" => "UL-1", "edge" => %{"to" => "BC-1", "rel" => "BELONGS_TO"}, "successor" => "?new"}])
+        moves: [leading_move("UL-1", "BC-1", "?new")])
 
     assert {:ok, %{attention: [%{"id" => "BC-1", "status" => "Superseded", "records" => [%{"id" => "UL-2", "rel" => "BELONGS_TO"}]}]}} =
              agree(w, p)

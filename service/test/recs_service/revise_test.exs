@@ -14,8 +14,8 @@ defmodule RecsService.ReviseTest do
     writer: w,
     conn: c
   } do
-    records = [draft("ADR", "?f", %{"sections" => [section("s1", "One")]}), draft("ADR", "?old")]
-    %{"?f" => "ADR-1", "?old" => "ADR-2"} = standing!(w, records ++ use_case_leading_to(records))
+    records = [draft("ADR", "?adr", %{"sections" => [section("s1", "One")]}), draft("ADR", "?old")]
+    %{"?adr" => "ADR-1", "?old" => "ADR-2"} = standing!(w, records ++ use_case_leading_to(records))
 
     first =
       draft("UC", "?uc", %{
@@ -53,11 +53,11 @@ defmodule RecsService.ReviseTest do
   end
 
   test "a revision can cite and supersede anew", %{writer: w, conn: c} do
-    records = [draft("ADR", "?f", %{"sections" => [section("s1", "One")]}), draft("ADR", "?old")]
-    %{"?f" => "ADR-1", "?old" => "ADR-2"} = standing!(w, records ++ use_case_leading_to(records))
+    records = [draft("ADR", "?adr", %{"sections" => [section("s1", "One")]}), draft("ADR", "?old")]
+    %{"?adr" => "ADR-1", "?old" => "ADR-2"} = standing!(w, records ++ use_case_leading_to(records))
 
-    f2 = draft("ADR", "?f2")
-    {:ok, %{proposal: "TRF-2"}} = propose(w, [f2 | use_case_leading_to([f2])])
+    adr2 = draft("ADR", "?adr2")
+    {:ok, %{proposal: "TRF-2"}} = propose(w, [adr2 | use_case_leading_to([adr2])])
 
     {:ok, _} =
       revise(w, "TRF-2", %{
@@ -79,8 +79,8 @@ defmodule RecsService.ReviseTest do
   test "a revision is held to the rules a proposal is", %{writer: w} do
     old = draft("ADR", "?old")
     %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])
-    f = draft("ADR", "?f")
-    {:ok, %{proposal: "TRF-2"}} = propose(w, [f | use_case_leading_to([f])])
+    adr = draft("ADR", "?adr")
+    {:ok, %{proposal: "TRF-2"}} = propose(w, [adr | use_case_leading_to([adr])])
 
     assert ["cited_section_exists"] ==
              broken_rules(
@@ -95,8 +95,8 @@ defmodule RecsService.ReviseTest do
   end
 
   test "a refused revision leaves the proposal as it was", %{writer: w, conn: c} do
-    f = draft("ADR", "?f")
-    {:ok, _} = propose(w, [f | use_case_leading_to([f])])
+    adr = draft("ADR", "?adr")
+    {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
 
     {:refused, _} =
       revise(w, "TRF-1", %{
@@ -107,8 +107,8 @@ defmodule RecsService.ReviseTest do
   end
 
   test "a revision adds no status change", %{writer: w, conn: c} do
-    f = draft("ADR", "?f")
-    {:ok, _} = propose(w, [f | use_case_leading_to([f])])
+    adr = draft("ADR", "?adr")
+    {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
     {:ok, _} = revise(w, "TRF-1", %{"records" => [replacement("ADR-1", %{"title" => "Again"})]})
 
     assert [%{"n" => 1}] =
@@ -116,15 +116,15 @@ defmodule RecsService.ReviseTest do
   end
 
   test "a revised proposal can be accepted", %{writer: w} do
-    f = draft("ADR", "?f")
-    {:ok, _} = propose(w, [f | use_case_leading_to([f])])
+    adr = draft("ADR", "?adr")
+    {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
     {:ok, _} = revise(w, "TRF-1", %{"records" => [replacement("ADR-1", %{"title" => "Again"})]})
     assert {:ok, _} = agree(w, "TRF-1")
   end
 
   test "a dry-run revision writes nothing", %{writer: w, conn: c} do
-    f = draft("ADR", "?f")
-    {:ok, _} = propose(w, [f | use_case_leading_to([f])])
+    adr = draft("ADR", "?adr")
+    {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
 
     assert {:ok, %{dry_run: true}} =
              revise(w, "TRF-1", %{"records" => [replacement("ADR-1", %{"title" => "Dry"})]}, dry_run: true)

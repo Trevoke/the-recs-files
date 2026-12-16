@@ -70,7 +70,13 @@ defmodule RecsService.RelateCase do
   end
 
   # BR-225: A proposal moves each standing record's edge to what it supersedes
-  def leading_move(use_case, to, successor, step \\ "1") do
+  def leading_move(record, to, successor, step \\ "1")
+
+  def leading_move(term, "BC-" <> _ = to, successor, _step) do
+    %{"record" => term, "edge" => %{"to" => to, "rel" => "BELONGS_TO"}, "successor" => successor, "sections" => []}
+  end
+
+  def leading_move(use_case, to, successor, step) do
     rel = if String.starts_with?(to, "UL-"), do: "USES", else: "CITES"
     %{"record" => use_case, "edge" => %{"to" => to, "rel" => rel, "from" => step}, "successor" => successor, "sections" => []}
   end
