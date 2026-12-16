@@ -1,0 +1,6 @@
+---
+carried-out: false
+---
+1. Write a failing test in recs_db/test/recs_db/cli_test.exs, in a describe block of its own, with a fake service that answers 404 `{"error": "no projection of kind XX"}` for /projections/XX, that projection of a prefix that is no category's ends with status 2 and a reply saying what is wrong, with and without `--proposed`, and with and without `--json`, for `IO-178 §2: Exit statuses and streams of recs-db`, where a prefix that is no category's is a call made wrongly, and the exit statuses and streams are the same under --json.
+2. Change recs_db/lib/recs_db/cli.ex so the projection command gives the service's 404 for a prefix that is no category's status 2, leaving every other answer to `failed/1`, until the test passes, for `IO-178 §2: Exit statuses and streams of recs-db`.
+3. Run projection of a prefix that is no category's, and of one that is, against a service started on a records store of its own, with standard output and standard error each sent away in turn, and see the status and the stream; run recs_db's whole test suite and see it pass, for `BR-241: Work is reported done only on checks run after its last change` and `BR-247: Reification checks run on a records store of their own`.
