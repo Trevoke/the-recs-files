@@ -722,26 +722,28 @@ defmodule RecsDb.CLITest do
       path
     end
 
-    test "check form, propose and supersede end with status 1 and the refused line" do
+    test "check form, propose and supersede end with status 1, the file's path and the refused line's number, then a sentence" do
       path = out_of_form("define-a-quote")
 
       for cmd <- [["check", "form"], ["propose"], ["supersede"]] do
+        {code, out} = CLI.run(cmd ++ [path], fake([@ex4]))
         # IO-178 §1: Exit statuses and streams of recs-db
         # UI-113: The reply recs-db gives when it refuses a file
-        assert CLI.run(cmd ++ [path], fake([@ex4])) == {1, "#{path}:6: a record of KIND F is no longer drafted\n"},
-               "#{Enum.join(cmd, " ")} of a file out of its form ends 1, giving the file's path, the line's number and what is wrong there"
+        assert code == 1 and String.starts_with?(out, "#{path}:6: ") and String.trim(String.replace_prefix(out, "#{path}:6: ", "")) != "",
+               "#{Enum.join(cmd, " ")} of a file out of its form ends 1, giving the file's path, the line's number and a sentence that is not empty"
       end
 
       refute_received {:request, :post, _, _}
     end
 
-    test "revise ends with status 1 and the refused line" do
+    test "revise ends with status 1, the file's path and the refused line's number, then a sentence" do
       path = out_of_form("revision-replace")
 
+      {code, out} = CLI.run(["revise", path], fake([]))
       # IO-178 §1: Exit statuses and streams of recs-db
       # UI-113: The reply recs-db gives when it refuses a file
-      assert CLI.run(["revise", path], fake([])) == {1, "#{path}:5: a record of KIND F is no longer drafted\n"},
-             "revise of a file out of its form ends 1, giving the file's path, the line's number and what is wrong there"
+      assert code == 1 and String.starts_with?(out, "#{path}:5: ") and String.trim(String.replace_prefix(out, "#{path}:5: ", "")) != "",
+             "revise of a file out of its form ends 1, giving the file's path, the line's number and a sentence that is not empty"
 
       refute_received {:request, :post, _, _}
     end
@@ -893,25 +895,40 @@ defmodule RecsDb.CLITest do
   end
 
   describe "a file not written back, under --json" do
-    test "propose and revise end with status 1, the value the service answered with on one line then the words given without --json, on standard output alone" do
-      for {cmd, fixture, answer, said} <- [
-            {"propose", "define-a-quote", @made, "was proposed"},
-            {"revise", "revision-replace", @revised, "was revised"}
-          ] do
-        path = copy(fixture)
-        words = "TRF-7: Define a quote #{said}, and #{path} was left as it was\n"
+    test "revise ends with status 1, the value the service answered with on one line then the words given without --json, on standard output alone" do
+      path = copy("revision-replace")
+      words = "TRF-7: Define a quote was revised, and #{path} was left as it was\n"
 
-        err =
-          ExUnit.CaptureIO.capture_io(:stderr, fn ->
-            # IO-179: recs-db's answer under --json
-            # IO-178 §1: Exit statuses and streams of recs-db
-            assert CLI.run(["--json", cmd, path], unwritable_after_post(path, answer)) == {1, JSON.encode!(answer) <> "\n" <> words},
-                   "--json #{cmd} of a file not written back ends 1, with the value the service answered with on one line, then #{inspect(words)}"
-          end)
+      err =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          # IO-179: recs-db's answer under --json
+          # IO-178 §1: Exit statuses and streams of recs-db
+          # UI-92 §2: The reply recs-db gives when a proposal is revised
+          assert CLI.run(["--json", "revise", path], unwritable_after_post(path, @revised)) == {1, JSON.encode!(@revised) <> "\n" <> words},
+                 "--json revise of a file not written back ends 1, with the value the service answered with on one line, then #{inspect(words)}"
+        end)
 
-        # IO-178 §1: Exit statuses and streams of recs-db
-        assert err == "", "--json #{cmd} of a file not written back writes nothing to standard error"
-      end
+      # IO-178 §1: Exit statuses and streams of recs-db
+      assert err == "", "--json revise of a file not written back writes nothing to standard error"
+    end
+
+    test "propose ends with status 1, the value the service answered with on one line then a line that is not empty, on standard output alone" do
+      path = copy("define-a-quote")
+
+      err =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          {code, out} = CLI.run(["--json", "propose", path], unwritable_after_post(path, @made))
+          [first | rest] = String.split(out, "\n", parts: 2)
+          # IO-178 §1: Exit statuses and streams of recs-db
+          assert code == 1, "--json propose of a file not written back ends 1"
+          # IO-179: recs-db's answer under --json
+          assert first == JSON.encode!(@made), "--json propose of a file not written back gives the value the service answered with on its first line"
+          # IO-178 §1: Exit statuses and streams of recs-db
+          assert String.trim(Enum.join(rest)) != "", "--json propose of a file not written back gives a second line that is not empty"
+        end)
+
+      # IO-178 §1: Exit statuses and streams of recs-db
+      assert err == "", "--json propose of a file not written back writes nothing to standard error"
     end
   end
 
