@@ -862,6 +862,8 @@ Plans: =docs/trf/2026-12-16T18:38:50.563083679Z/= (3421f10), reification checks 
 - [ ] The version the plans of =docs/trf/2026-12-16T18:38:50.563083679Z/= bring the reification up to has moved: the new version's folder gets its own epics.md for what remains (IO-176), with the code fixes the picks add.
   - Done: the plans at =docs/trf/2026-12-16T20:53:58.486525634Z/= (076250b).
 - The service's tests run with every write rule the service runs: a fixture proposing a record no use case leads to is brought in line, not exempted from the reaching rule (BR-245) by the shared setup (record keeper, 2026-12-16: "the test suite has to work off of appropriate data to test the real behavior"). Held by no record yet; a business rule beside BR-239 if the record keeper wants one.
+  - Ruled (record keeper, 2026-12-16, on epic 1 story 1 task 1, b0431bd): where the fixture's records reach a result a test asserts exactly, the test asserts the new exact result, the old rows in it ((a), over filtering the result or rebuilding the setup); changing an exact expected value so is not asserting less (BR-238). It covers the listings and counts that gained the fixture's use case.
+  - Ruled (record keeper, 2026-12-16): the 23 tests proposing feature (F) or user workflow (UW) records move to categories of DD-54, with their expected identifiers; F and UW are no category (ruling of 2026-12-09 (a)).
 - (32) ADR-110 takes a successor, as it holds more than its one choice (record keeper, 2026-12-09):
   - Which edges move and which never move is a business rule, not part of the decision.
   - What the version records about each move restates ADR-96: the successor drops it, or cites it at most.
