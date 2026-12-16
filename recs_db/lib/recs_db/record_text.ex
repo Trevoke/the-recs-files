@@ -267,7 +267,7 @@ defmodule RecsDb.RecordText do
 
     if words == key and not String.contains?(key, " "),
       do: key,
-      else: words |> String.downcase() |> String.split(~r/\s+/u, trim: true) |> Enum.join("-")
+      else: words |> String.downcase() |> String.replace(~r/ +/, "-")
   end
 
   defp misplaced(_lines, [], _b), do: nil

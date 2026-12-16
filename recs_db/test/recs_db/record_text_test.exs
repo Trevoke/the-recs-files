@@ -439,10 +439,16 @@ defmodule RecsDb.RecordTextTest do
       io_list("rule", [
         "- [[EX-37][Due date]]: the day the book is due back. It has no default.",
         "- Shelf mark: where the book is shelved. It has no default.",
-        "- first  [[EX-37][due date]]: the day the book was first due back. It has no default."
+        "- first [[EX-37][due date]]: the day the book was first due back. It has no default."
       ])
 
     assert Enum.map(io_sections(text), & &1["key"]) == ["due-date", "shelf-mark", "first-due-date"]
+  end
+
+  # IO-177: The text of an I/O record
+  test "only a run of spaces in an entry key is one hyphen, at its edge too, and a tab stays in the key" do
+    text = io_list("rule", ["- Shelf  mark\tA: x.", "-  x: y."])
+    assert Enum.map(io_sections(text), & &1["key"]) == ["shelf-mark\ta", "-x"]
   end
 
   # IO-177: The text of an I/O record
