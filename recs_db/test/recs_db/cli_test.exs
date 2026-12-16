@@ -438,6 +438,7 @@ defmodule RecsDb.CLITest do
   end
 
   @made %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+  @revised %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
 
   test "a write-back that fails says the proposal was made and the file was left as it was" do
     path = copy("define-a-quote")
@@ -445,16 +446,23 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-7: Define a quote proposed at V\nTRF-7: Define a quote was proposed, and #{path} was left as it was\n"
   end
 
-  test "with --json a failed write-back keeps the JSON alone on stdout and tells stderr" do
+  test "with --json a failed write-back gives the JSON on its line, then says the file was left as it was, both on stdout" do
     path = copy("define-a-quote")
 
     err =
       ExUnit.CaptureIO.capture_io(:stderr, fn ->
         assert {1, out} = CLI.run(["--json", "propose", path], unwritable_after_post(path, @made))
-        assert JSON.decode!(out) == @made
+        # IO-179: recs-db's answer under --json
+        assert [json, said] = String.split(out, "\n", trim: true), "--json propose gives two lines on stdout"
+        # IO-179: recs-db's answer under --json
+        assert JSON.decode!(json) == @made, "the first line is the value the service answered with"
+        # IO-179: recs-db's answer under --json
+        # IO-178 §1: Exit statuses and streams of recs-db
+        assert said == "TRF-7: Define a quote was proposed, and #{path} was left as it was", "the second line says the file was left as it was"
       end)
 
-    assert err == "TRF-7: Define a quote was proposed, and #{path} was left as it was\n"
+    # IO-178 §1: Exit statuses and streams of recs-db
+    assert err == "", "nothing is written to stderr"
   end
 
   test "supersede refuses a record that names nothing it supersedes, before sending" do
@@ -835,6 +843,29 @@ defmodule RecsDb.CLITest do
         # IO-178 §1: Exit statuses and streams of recs-db
         assert CLI.run(["--json" | cmd], fake(routes)) == {1, JSON.encode!(answer) <> "\n"},
                "--json #{Enum.join(cmd, " ")} answered #{JSON.encode!(answer)} ends 1, with that value on one line"
+      end
+    end
+  end
+
+  describe "a file not written back, under --json" do
+    test "propose and revise end with status 1, the service's value on one line then the words given without --json, on stdout alone" do
+      for {cmd, fixture, answer, said} <- [
+            {"propose", "define-a-quote", @made, "was proposed"},
+            {"revise", "revision-replace", @revised, "was revised"}
+          ] do
+        path = copy(fixture)
+        words = "TRF-7: Define a quote #{said}, and #{path} was left as it was\n"
+
+        err =
+          ExUnit.CaptureIO.capture_io(:stderr, fn ->
+            # IO-179: recs-db's answer under --json
+            # IO-178 §1: Exit statuses and streams of recs-db
+            assert CLI.run(["--json", cmd, path], unwritable_after_post(path, answer)) == {1, JSON.encode!(answer) <> "\n" <> words},
+                   "--json #{cmd} of a file not written back ends 1, with the service's value on one line, then #{inspect(words)}"
+          end)
+
+        # IO-178 §1: Exit statuses and streams of recs-db
+        assert err == "", "--json #{cmd} of a file not written back writes nothing to standard error"
       end
     end
   end

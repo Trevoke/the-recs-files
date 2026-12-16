@@ -257,7 +257,8 @@ defmodule RecsDb.CLI do
 
         case done.(answer) do
           :ok -> {0, out}
-          {:error, message} when is_map_key(f, :json) -> IO.write(:stderr, message <> "\n") && {1, out}
+          # IO-179: recs-db's answer under --json
+          # IO-178 §1: Exit statuses and streams of recs-db
           {:error, message} -> {1, out <> message <> "\n"}
         end
 
