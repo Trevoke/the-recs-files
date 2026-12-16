@@ -766,7 +766,8 @@ defmodule RecsDb.CLITest do
         assert out =~ ~s({"error":"boom"}), "#{said} gives what the service answered"
       end
 
-      assert_received {:request, :post, "/changes", _}
+      # IO-178 §3: Exit statuses and streams of recs-db
+      assert_received {:request, :post, "/changes", _}, "propose sent its proposal to the service that failed"
     end
   end
 end
