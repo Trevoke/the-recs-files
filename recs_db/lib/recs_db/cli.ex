@@ -33,6 +33,20 @@ defmodule RecsDb.CLI do
   The service is at --service, else RECS_SERVICE, else http://127.0.0.1:4790.
   """
 
+  # DD-54: Category
+  @categories %{
+    "UC" => "use case",
+    "BR" => "business rule",
+    "DD" => "data description",
+    "IO" => "input/output format",
+    "UI" => "user interface record",
+    "PERF" => "performance record",
+    "SG" => "style guide record",
+    "UL" => "ubiquitous language record",
+    "ADR" => "architectural decision",
+    "BC" => "bounded context"
+  }
+
   def usage, do: @usage
 
   def run(argv, http) do
@@ -81,6 +95,11 @@ defmodule RecsDb.CLI do
   defp command(["lineage", id], f, http),
     do: held(http, id, f, fn _held -> get(http, "/records/#{seg(id)}/lineage", f, read_q(f), &lineage/1) end)
   defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context/1)
+
+  # DD-54: Category
+  # IO-178 §2: Exit statuses and streams of recs-db
+  defp command(["projection", prefix], _f, _http) when not is_map_key(@categories, prefix),
+    do: {2, "no projection of kind #{prefix}\n"}
 
   defp command(["projection", kind], f, http) do
     f = Map.put_new(f, :proposed, false)
@@ -312,20 +331,6 @@ defmodule RecsDb.CLI do
           Enum.map_join(o["proposals"], "", &("    " <> name(&1["id"], &1["title"]) <> "\n"))
       end)
   end
-
-  # DD-54: Category
-  @categories %{
-    "UC" => "use case",
-    "BR" => "business rule",
-    "DD" => "data description",
-    "IO" => "input/output format",
-    "UI" => "user interface record",
-    "PERF" => "performance record",
-    "SG" => "style guide record",
-    "UL" => "ubiquitous language record",
-    "ADR" => "architectural decision",
-    "BC" => "bounded context"
-  }
 
   defp category(prefix), do: Map.fetch!(@categories, prefix)
 

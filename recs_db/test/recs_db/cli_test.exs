@@ -755,6 +755,21 @@ defmodule RecsDb.CLITest do
                "projection XX #{Enum.join(flags, " ")} ends 2, saying there is no projection of kind XX"
       end
     end
+
+    test "is refused by recs-db without asking the service, though the service would answer 200" do
+      served = fake([], {200, [%{"id" => "F-1", "title" => "Served"}]})
+
+      for prefix <- ["F", "UW", "MSG", "uc"], flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
+        said = Enum.join(flags ++ ["projection", prefix], " ")
+
+        # DD-54: Category
+        # IO-178 §2: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ ["projection", prefix], served) == {2, "no projection of kind #{prefix}\n"},
+               "#{said} ends 2, saying there is no projection of kind #{prefix}"
+        # IO-178 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
+    end
   end
 
   describe "a service that fails" do
