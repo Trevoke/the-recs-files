@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: cf04291
 ---
 1. Write tests in recs_db/test/recs_db/cli_test.exs, beside the test that a file recs-db refuses is not sent, on a proposal file drafting a use case of level User goal that cites an I/O record, and that I/O record with IO-177's first refused example as its text, "Grammar (ABNF, RFC 5234), …" where "Format:" would open: `recs-db propose` refuses the whole file and sends nothing, the use case with it, answering "[path of the file, as given]:[number of the line]: [what is wrong there]", the number that of the grammar's line in the file counted from 1, for `BR-229: A file or object not wholly in its form is refused whole`, `UC-221 §1a1: Send a proposal` and `UI-113: The reply recs-db gives when it refuses a file`.
 2. Write tests, on files like the one of step 1: one whose I/O record's "Each rule:" reads "Each part:", refused at that line; one whose I/O record gives the key barcode in a second entry, refused at that entry's line; one whose I/O record gives "- Shelf mark: …" then "- shelf  mark: …", refused at the second; each sending nothing and writing no "#+PROPOSAL:" and no ":IDENTIFIER:" line into the file, for `IO-177: The text of an I/O record`, `BR-229: A file or object not wholly in its form is refused whole` and `UI-113: The reply recs-db gives when it refuses a file`.
