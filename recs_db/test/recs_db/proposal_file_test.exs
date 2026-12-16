@@ -39,8 +39,6 @@ defmodule RecsDb.ProposalFileTest do
            }
   end
 
-  # IO-167: A proposal as sent to the service
-  # IO-177: The text of an I/O record
   test "an I/O record is sent with the sections its lists give" do
     p =
       file(
@@ -52,12 +50,17 @@ defmodule RecsDb.ProposalFileTest do
           "Example:\n\n    31000417 2026-12-23\n\nThe book 31000417 is due back on 23 December 2026.\n"
       )
 
-    assert {:ok, %{payload: %{"records" => [record]}}} = ProposalFile.read(p)
+    result = ProposalFile.read(p)
+    # IO-167: A proposal as sent to the service
+    assert {:ok, %{payload: %{"records" => [record]}}} = result, "the file is read as a proposal of one record"
 
+    # IO-167: A proposal as sent to the service
+    # IO-177: The text of an I/O record
     assert record["sections"] == [
              %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default."},
              %{"kind" => "Section", "key" => "due", "text" => "the day the book is due back. It has no default."}
-           ]
+           ],
+           "the record is sent with §barcode and §due, each with its entry's text"
   end
 
   test "each handle's title is given" do

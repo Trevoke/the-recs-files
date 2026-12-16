@@ -29,6 +29,7 @@ defmodule RecsDb.RecordText do
                  ]
   @adr ["Context", "Decision", "Consequences"]
   @io_list ~r/^Each (rule|member|section|field|exit status):$/
+  @io_example ~r/^Example(, [^\r\n]+)?:$/
   @uses_edge ~r/\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]/u
   @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
   @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/
@@ -227,19 +228,34 @@ defmodule RecsDb.RecordText do
   def form("IO", lines, _cites) do
     spans = spans(lines)
 
+    opens? = fn line, i ->
+      i > 0 and String.trim(Enum.at(lines, i - 1)) == "" and not in_block?(spans, i) and
+        Regex.match?(@io_example, line)
+    end
+
+    examples =
+      Enum.find_index(Enum.with_index(lines), fn {line, i} -> opens?.(line, i) end) ||
+        length(lines)
+
     sections =
       lines
+      |> Enum.take(examples)
       |> Enum.with_index()
       |> Enum.chunk_while(
         nil,
         fn {line, i}, list ->
           cond do
-            in_block?(spans, i) -> {:cont, list, nil}
-            list != nil and String.starts_with?(line, "- ") -> {:cont, [line | list]}
+            in_block?(spans, i) ->
+              {:cont, list, nil}
+
+            list != nil and String.starts_with?(line, "- ") ->
+              {:cont, [line | list]}
+
             Regex.match?(@io_list, line) and i > 0 and String.trim(Enum.at(lines, i - 1)) == "" ->
               {:cont, list, []}
 
-            true -> {:cont, list, nil}
+            true ->
+              {:cont, list, nil}
           end
         end,
         fn list -> {:cont, list, nil} end
