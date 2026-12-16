@@ -648,4 +648,55 @@ defmodule RecsDb.RecordTextTest do
     # BR-229: A file or object not wholly in its form is refused whole
     assert io_refused(text) == 9, "the entry x of the second list, x being the key of the first list's entry, is refused"
   end
+
+  test "an entry giving one key twice is refused at that entry" do
+    for entry <- ["- x, x: y.", "- Shelf mark, shelf  mark: y."] do
+      # IO-177: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert io_refused(io_list("rule", [entry])) == 5, "#{inspect(entry)}, its second key the key of its first, is refused"
+    end
+  end
+
+  @io_example_tail "\nExample:\n\n    z\n\nz.\n"
+
+  test "a paragraph opening The writer out of the writer's form is refused at the line out of it" do
+    for {writer, at} <- [
+          {"The writer writes.\nMore.\n", 5},
+          {"The writers say.\n", 4},
+          {"The writer:\n- writes it;\nMore.\n", 6},
+          {"The writer:\nwrites it.\n", 5}
+        ] do
+      # IO-177: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert io_refused("D.\n\nFormat: F.\n\n" <> writer <> @io_example_tail) == at,
+             "#{inspect(writer)} is refused at line #{at} of the text"
+    end
+  end
+
+  test "a writer paragraph of one line, or of The writer: and its list, is in the form" do
+    for writer <- ["The writer writes one slip.\n", "The writer:\n- writes it;\n- reads it.\n"] do
+      # IO-177: The text of an I/O record
+      assert io_sections("D.\n\nFormat: F.\n\n" <> writer <> @io_example_tail) == [], "#{inspect(writer)} is in the form"
+    end
+  end
+
+  test "a second blank line where a paragraph or an example opens is refused at that line" do
+    for {text, at} <- [
+          {"D.\n\n\nFormat: F.\n" <> @io_example_tail, 2},
+          {"D.\n\nFormat: F.\n\n\nEach rule:\n- x: y.\n" <> @io_example_tail, 4},
+          {"D.\n\nFormat: F.\n\nExample:\n\n#+begin_example\nz\n#+end_example\n\n\nz.\n", 10},
+          {"D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz.\n\n\nExample:\n\n    y\n\ny.\n", 10}
+        ] do
+      # IO-177: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert io_refused(text) == at, "#{inspect(text)} is refused at its second blank line, line #{at}"
+    end
+  end
+
+  test "a block with a blank line in an example's reading paragraph is read whole" do
+    text = "D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz reads:\n#+begin_example\na\n\nb\n#+end_example\n"
+    # IO-177: The text of an I/O record
+    # IO-107: A block in a record's text
+    assert io_sections(text) == [], "the block in the reading paragraph is read whole, the text in the form"
+  end
 end
