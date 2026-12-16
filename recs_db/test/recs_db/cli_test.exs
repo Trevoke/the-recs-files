@@ -871,7 +871,7 @@ defmodule RecsDb.CLITest do
 
   describe "a projection that finds no record" do
     test "names the category in words and ends with status 0, for each category" do
-      for {kind, words} <- [
+      for {prefix, words} <- [
             {"UC", "use case"},
             {"BR", "business rule"},
             {"DD", "data description"},
@@ -883,19 +883,19 @@ defmodule RecsDb.CLITest do
             {"ADR", "architectural decision"},
             {"BC", "bounded context"}
           ] do
-        empty = fake([{{:get, "/projections/#{kind}"}, {200, []}}, {{:get, "/projections/#{kind}?proposed=true"}, {200, []}}])
+        empty = fake([{{:get, "/projections/#{prefix}"}, {200, []}}, {{:get, "/projections/#{prefix}?proposed=true"}, {200, []}}])
 
         # UI-112 §1: The reply that lists a projection's records
         # DD-54: Category
         # IO-178 §0: Exit statuses and streams of recs-db
-        assert CLI.run(["projection", kind], empty) == {0, "No #{words} stands.\n"},
-               "projection #{kind} finding no record ends 0, saying 'No #{words} stands.'"
+        assert CLI.run(["projection", prefix], empty) == {0, "No #{words} stands.\n"},
+               "projection #{prefix} finding no record ends 0, saying 'No #{words} stands.'"
 
         # UI-112 §2: The reply that lists a projection's records
         # DD-54: Category
         # IO-178 §0: Exit statuses and streams of recs-db
-        assert CLI.run(["projection", kind, "--proposed"], empty) == {0, "No #{words} is proposed.\n"},
-               "projection #{kind} --proposed finding no record ends 0, saying 'No #{words} is proposed.'"
+        assert CLI.run(["projection", prefix, "--proposed"], empty) == {0, "No #{words} is proposed.\n"},
+               "projection #{prefix} --proposed finding no record ends 0, saying 'No #{words} is proposed.'"
       end
     end
   end

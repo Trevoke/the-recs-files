@@ -310,7 +310,7 @@ defmodule RecsDb.CLI do
     "BC" => "bounded context"
   }
 
-  defp category(kind), do: Map.fetch!(@categories, kind)
+  defp category(prefix), do: Map.fetch!(@categories, prefix)
 
   # IO-178 §1: Exit statuses and streams of recs-db
   # UI-115 §4: The reply that lists a record's edges
