@@ -337,20 +337,23 @@ defmodule RecsDb.CLITest do
   test "a file recs-db refuses is not sent, and the refusal points at its line" do
     path = copy("define-a-quote")
     File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: F"))
-    assert {2, "#{path}:6: a record of KIND F is no longer drafted\n"} == CLI.run(["propose", path], fake([]))
+    # IO-178: Exit statuses and streams of recs-db
+    assert {1, "#{path}:6: a record of KIND F is no longer drafted\n"} == CLI.run(["propose", path], fake([]))
     refute_received {:request, :post, _, _}
   end
 
   test "a retired record whose title the records database does not hold is refused before sending" do
     path = copy("define-a-quote")
     held = {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Serve over HTTP"}}}}
-    assert {2, "#{path}:11: the records database holds EX-4 as Serve over HTTP\n"} == CLI.run(["propose", path], fake([held]))
+    # IO-178: Exit statuses and streams of recs-db
+    assert {1, "#{path}:11: the records database holds EX-4 as Serve over HTTP\n"} == CLI.run(["propose", path], fake([held]))
     refute_received {:request, :post, _, _}
   end
 
   test "a retired record the records database does not hold is refused at its line before sending" do
     path = copy("define-a-quote")
-    assert {2, "#{path}:11: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no EX-4"}}}]))
+    # IO-178: Exit statuses and streams of recs-db
+    assert {1, "#{path}:11: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no EX-4"}}}]))
     refute_received {:request, :post, _, _}
   end
 
@@ -453,7 +456,8 @@ defmodule RecsDb.CLITest do
 
   test "supersede refuses a record that names nothing it supersedes, before sending" do
     path = copy("define-a-quote")
-    assert {2, "#{path}:4: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))
+    # IO-178: Exit statuses and streams of recs-db
+    assert {1, "#{path}:4: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))
     refute_received {:request, :post, _, _}
   end
 
@@ -686,5 +690,47 @@ defmodule RecsDb.CLITest do
 
     assert File.read!(path) ==
              "#+TITLE: TRF-7: Define a quote\n#+STATUS: open\n\n* EX-36 Quote\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
+  end
+
+  describe "a file recs-db refuses for its form, or cannot read" do
+    defp out_of_form(fixture) do
+      path = copy(fixture)
+      File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: F"))
+      path
+    end
+
+    test "check form, propose and supersede end with status 1 and the refused line" do
+      path = out_of_form("define-a-quote")
+
+      for cmd <- [["check", "form"], ["propose"], ["supersede"]] do
+        # IO-178: Exit statuses and streams of recs-db
+        # UI-113: The reply recs-db gives when it refuses a file
+        assert CLI.run(cmd ++ [path], fake([@ex4])) == {1, "#{path}:6: a record of KIND F is no longer drafted\n"},
+               "#{Enum.join(cmd, " ")} of a file out of its form ends 1, giving the file's path, the line's number and what is wrong there"
+      end
+
+      refute_received {:request, :post, _, _}
+    end
+
+    test "revise ends with status 1 and the refused line" do
+      path = out_of_form("revision-replace")
+
+      # IO-178: Exit statuses and streams of recs-db
+      # UI-113: The reply recs-db gives when it refuses a file
+      assert CLI.run(["revise", path], fake([])) == {1, "#{path}:5: a record of KIND F is no longer drafted\n"},
+             "revise of a file out of its form ends 1, giving the file's path, the line's number and what is wrong there"
+
+      refute_received {:request, :post, _, _}
+    end
+
+    test "check form, propose, supersede and revise of a file that does not exist end with status 2" do
+      path = RecsDb.TestTmp.path("no-such-file")
+
+      for cmd <- [["check", "form"], ["propose"], ["supersede"], ["revise"]] do
+        # IO-178: Exit statuses and streams of recs-db
+        assert {2, _} = CLI.run(cmd ++ [path], fake([])),
+               "#{Enum.join(cmd, " ")} of a file that does not exist ends 2"
+      end
+    end
   end
 end

@@ -96,7 +96,11 @@ defmodule RecsDb.CLI do
         handle_titles: read.handle_titles
       )
     else
-      {:error, message} -> {2, message <> "\n"}
+      # IO-178: Exit statuses and streams of recs-db
+      {:cannot_read, message} -> {2, message <> "\n"}
+      # IO-178: Exit statuses and streams of recs-db
+      # UI-113: The reply recs-db gives when it refuses a file
+      {:error, message} -> {1, message <> "\n"}
       {:failed, other} -> failed(other)
     end
   end
@@ -192,7 +196,11 @@ defmodule RecsDb.CLI do
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
       send_op(http, read.payload, f, dry_run, &proposed/1, done: &write_back(file, &1), file: file, headings: read.headings, handle_titles: read.handle_titles)
     else
-      {:error, message} -> {2, message <> "\n"}
+      # IO-178: Exit statuses and streams of recs-db
+      {:cannot_read, message} -> {2, message <> "\n"}
+      # IO-178: Exit statuses and streams of recs-db
+      # UI-113: The reply recs-db gives when it refuses a file
+      {:error, message} -> {1, message <> "\n"}
       {:failed, other} -> failed(other)
     end
   end
