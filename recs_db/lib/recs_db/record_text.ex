@@ -336,7 +336,7 @@ defmodule RecsDb.RecordText do
     do: {:error, at + 1, io_no_writer_item()}
 
   defp io_writer("The writer:", _at, items) do
-    case Enum.find(items, fn {line, _} -> not Regex.match?(~r/^- \S/, line) end) do
+    case Enum.find(items, fn {line, _} -> not Regex.match?(~r/^- ./, line) end) do
       nil -> :ok
       {_, i} -> {:error, i, io_no_writer_item()}
     end
@@ -371,12 +371,21 @@ defmodule RecsDb.RecordText do
         sections ->
           sections
           |> Enum.with_index()
-          |> Enum.find(fn {s, k} ->
-            Enum.any?(before ++ acc ++ Enum.take(sections, k), &(&1["key"] == s["key"]))
+          |> Enum.find_value(fn {s, k} ->
+            cond do
+              Enum.any?(before ++ acc, &(&1["key"] == s["key"])) ->
+                "#{s["key"]} is the key of an earlier entry"
+
+              Enum.any?(Enum.take(sections, k), &(&1["key"] == s["key"])) ->
+                "this entry gives the key #{s["key"]} twice"
+
+              true ->
+                nil
+            end
           end)
           |> case do
             nil -> {:cont, {:ok, acc ++ sections}}
-            {s, _} -> {:halt, {:error, i, "#{s["key"]} is the key of an earlier entry"}}
+            sentence -> {:halt, {:error, i, sentence}}
           end
       end
     end)

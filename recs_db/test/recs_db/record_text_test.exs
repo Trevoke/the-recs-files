@@ -650,11 +650,17 @@ defmodule RecsDb.RecordTextTest do
   end
 
   test "an entry giving one key twice is refused at that entry" do
-    for entry <- ["- x, x: y.", "- Shelf mark, shelf  mark: y."] do
+    for {entry, key} <- [{"- x, x: y.", "x"}, {"- Shelf mark, shelf  mark: y.", "shelf-mark"}] do
       # IO-177: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole
-      assert io_refused(io_list("rule", [entry])) == 5, "#{inspect(entry)}, its second key the key of its first, is refused"
+      assert form("IO", io_list("rule", [entry])) == {:error, 5, "this entry gives the key #{key} twice"},
+             "#{inspect(entry)}, its second key the key of its first, is refused at its line as giving #{key} twice"
     end
+
+    # IO-177: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert form("IO", io_list("rule", ["- x: y.", "- y, x: z."])) == {:error, 6, "x is the key of an earlier entry"},
+           "an entry giving the key of an earlier entry is refused at its line as giving that entry's key"
   end
 
   @io_example_tail "\nExample:\n\n    z\n\nz.\n"
@@ -664,7 +670,8 @@ defmodule RecsDb.RecordTextTest do
           {"The writer writes.\nMore.\n", 5},
           {"The writers say.\n", 4},
           {"The writer:\n- writes it;\nMore.\n", 6},
-          {"The writer:\nwrites it.\n", 5}
+          {"The writer:\nwrites it.\n", 5},
+          {"The writer:\n- writes it;\n- \n", 6}
         ] do
       # IO-177: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole
@@ -674,7 +681,7 @@ defmodule RecsDb.RecordTextTest do
   end
 
   test "a writer paragraph of one line, or of The writer: and its list, is in the form" do
-    for writer <- ["The writer writes one slip.\n", "The writer:\n- writes it;\n- reads it.\n"] do
+    for writer <- ["The writer writes one slip.\n", "The writer:\n- writes it;\n- reads it.\n", "The writer:\n-  writes it.\n"] do
       # IO-177: The text of an I/O record
       assert io_sections("D.\n\nFormat: F.\n\n" <> writer <> @io_example_tail) == [], "#{inspect(writer)} is in the form"
     end
