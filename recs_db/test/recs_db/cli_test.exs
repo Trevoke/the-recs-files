@@ -446,7 +446,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-7: Define a quote proposed at V\nTRF-7: Define a quote was proposed, and #{path} was left as it was\n"
   end
 
-  test "with --json a failed write-back gives the JSON on its line, then says the file was left as it was, both on standard output" do
+  test "with --json a file not written back gives the value the service answered with on its line, then says the file was left as it was, both on standard output" do
     path = copy("define-a-quote")
 
     err =
@@ -845,7 +845,7 @@ defmodule RecsDb.CLITest do
   end
 
   describe "a file not written back, under --json" do
-    test "propose and revise end with status 1, the service's value on one line then the words given without --json, on standard output alone" do
+    test "propose and revise end with status 1, the value the service answered with on one line then the words given without --json, on standard output alone" do
       for {cmd, fixture, answer, said} <- [
             {"propose", "define-a-quote", @made, "was proposed"},
             {"revise", "revision-replace", @revised, "was revised"}
@@ -858,7 +858,7 @@ defmodule RecsDb.CLITest do
             # IO-179: recs-db's answer under --json
             # IO-178 §1: Exit statuses and streams of recs-db
             assert CLI.run(["--json", cmd, path], unwritable_after_post(path, answer)) == {1, JSON.encode!(answer) <> "\n" <> words},
-                   "--json #{cmd} of a file not written back ends 1, with the service's value on one line, then #{inspect(words)}"
+                   "--json #{cmd} of a file not written back ends 1, with the value the service answered with on one line, then #{inspect(words)}"
           end)
 
         # IO-178 §1: Exit statuses and streams of recs-db
