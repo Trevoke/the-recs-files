@@ -484,9 +484,10 @@ defmodule RecsDb.CLI do
       "#{s["status"]} since #{last["at"]}#{reason}",
       for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at), do: "#{f}: #{field(r[f])}"),
       for(o <- s["supersedes"], do: "Supersedes " <> name(o["id"], o["title"])),
-      for(q <- s["proposals"] || [], do: proposed_by(q)),
+      Enum.flat_map(s["proposals"] || [], &proposed_by/1),
       "",
-      text.(r["text"]),
+      # UI-114: The reply that shows a record
+      text.(String.trim_trailing(r["text"], "\n")),
       if(s["sections"] != [], do: ["", for(p <- s["sections"], do: section(p, text))], else: []),
       if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
     ]
@@ -495,11 +496,13 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  defp proposed_by(%{"rel" => "RETIRES"} = q), do: "Would be retired by " <> name(q["id"], q["title"]) <> open_note(q["status"])
-  defp proposed_by(q), do: "Proposed by " <> name(q["id"], q["title"]) <> open_note(q["status"])
-
-  defp open_note(nil), do: " (Open)"
-  defp open_note(status), do: status_note(status)
+  # UI-114 §3: The reply that shows a record
+  defp proposed_by(%{"rel" => "RETIRES", "status" => nil} = q), do: ["Would be retired by " <> name(q["id"], q["title"]) <> " (Open)"]
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  defp proposed_by(%{"rel" => "RETIRES"}), do: []
+  # UI-114: The reply that shows a record
+  # SG-34: A proposal named in a reply
+  defp proposed_by(q), do: ["Proposed by " <> name(q["id"], q["title"])]
 
   defp field(v) when is_list(v), do: Enum.join(v, ", ")
   defp field(v), do: to_string(v)
