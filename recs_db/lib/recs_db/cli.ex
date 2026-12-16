@@ -68,10 +68,16 @@ defmodule RecsDb.CLI do
     q = read_q(f) ++ if(f[:proposed], do: [{"proposed", "true"}], else: [])
     which = if f[:proposed], do: "proposed", else: "standing"
 
-    get(http, "/projections/#{seg(kind)}", f, q, fn
+    render = fn
       [] -> "No #{which} #{kind} records.\n"
       rows -> lines(rows, fn r -> name(r["id"], r["title"]) end)
-    end)
+    end
+
+    case http.(:get, path("/projections/#{seg(kind)}", q), nil) do
+      # IO-178 §2: Exit statuses and streams of recs-db
+      {:ok, 404, %{"error" => message}} -> {2, message <> "\n"}
+      other -> answered(other, f, render)
+    end
   end
 
   defp command(["read", cypher], _f, http) do
@@ -284,13 +290,11 @@ defmodule RecsDb.CLI do
       end)
   end
 
-  defp get(http, base, f, q, render) do
-    case http.(:get, path(base, q), nil) do
-      {:ok, 200, answer} when is_map_key(f, :json) -> {0, JSON.encode!(answer) <> "\n"}
-      {:ok, 200, answer} -> {0, render.(answer)}
-      other -> failed(other)
-    end
-  end
+  defp get(http, base, f, q, render), do: answered(http.(:get, path(base, q), nil), f, render)
+
+  defp answered({:ok, 200, answer}, f, _render) when is_map_key(f, :json), do: {0, JSON.encode!(answer) <> "\n"}
+  defp answered({:ok, 200, answer}, _f, render), do: {0, render.(answer)}
+  defp answered(other, _f, _render), do: failed(other)
 
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
   # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire

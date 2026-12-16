@@ -285,7 +285,8 @@ defmodule RecsDb.CLITest do
   end
 
   test "an unknown kind is reported as the service says" do
-    {1, out} = CLI.run(["projection", "XYZ"], fake([]) |> always(404, %{"error" => "no projection of kind XYZ"}))
+    # IO-178 §2: Exit statuses and streams of recs-db
+    {2, out} = CLI.run(["projection", "XYZ"], fake([]) |> always(404, %{"error" => "no projection of kind XYZ"}))
     assert out == "no projection of kind XYZ\n"
   end
 
@@ -730,6 +731,19 @@ defmodule RecsDb.CLITest do
         # IO-178 §2: Exit statuses and streams of recs-db
         assert {2, _} = CLI.run(cmd ++ [path], fake([])),
                "#{Enum.join(cmd, " ")} of a file that does not exist ends 2"
+      end
+    end
+  end
+
+  describe "a prefix that is no category's, given to projection" do
+    test "ends with status 2 and says what is wrong, with and without --proposed and --json" do
+      no_projection = fake([{{:get, "/projections/XX"}, {404, %{"error" => "no projection of kind XX"}}},
+                            {{:get, "/projections/XX?proposed=true"}, {404, %{"error" => "no projection of kind XX"}}}])
+
+      for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
+        # IO-178 §2: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ ["projection", "XX"], no_projection) == {2, "no projection of kind XX\n"},
+               "projection XX #{Enum.join(flags, " ")} ends 2, saying there is no projection of kind XX"
       end
     end
   end
