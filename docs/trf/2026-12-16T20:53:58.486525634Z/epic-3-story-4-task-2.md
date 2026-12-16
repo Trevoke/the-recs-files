@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 0446bac
 ---
 1. Write a failing test in recs_db/test/recs_db/cli_test.exs, in a describe block of its own, with the tests' fake service answering an empty list for /search, that search for "renewl overdew" ends with status 0 and says 'No standing record holds renewl or overdew.', with `--all` 'No record holds renewl or overdew.', and a search for one word 'No standing record holds renewl.', for `UI-118 §2, §3: The reply that lists the records a search finds` and `IO-178 §0: Exit statuses and streams of recs-db`; and that under `--json` it writes the value the service answered with, `[]`, status 0, for `IO-179: recs-db's answer under --json`.
 2. Write a test, with the fake answering two records, one with section keys and one without, that search lists them in the order the service gave, '[record name] (at [key], [key])' and '[record name]' alone, keys as the service gave them, for `UI-118 §1: The reply that lists the records a search finds`, its order as the records store ranks them, and inference 7; where it passes on the code as it stands, change nothing for it.
