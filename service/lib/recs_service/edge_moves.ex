@@ -24,6 +24,7 @@ defmodule RecsService.EdgeMoves do
   def edge_pattern(name_start \\ ""),
     do: "\\[\\[(?:(#{name_start}#{@edge_name})(#{@sections})|(#{name_start}#{@edge_name})\\]\\[(#{@description}))\\]\\]"
 
+  # BR-224 §5: A proposed record's text cites only records it has an edge to
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
   # BR-244 §2: A proposed record's text cites a record with no words of its own

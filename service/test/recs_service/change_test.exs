@@ -134,6 +134,7 @@ defmodule RecsService.ChangeTest do
     assert {:malformed, [%{at: "change.moves[0].successor"}]} = moving([mv(%{"successor" => "?absent"})])
   end
 
+  # BR-229: A file or object not wholly in its form is refused whole
   # IO-167: A proposal as sent to the service
   test "a moved edge's from is the key of a section of the record the edge goes from" do
     assert {:malformed, problems} = moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "CITES", "from" => ""}})])
@@ -177,6 +178,7 @@ defmodule RecsService.ChangeTest do
     assert {:malformed, [%{at: "change.moves[0].record"}]} = moving([mv(%{"record" => "UC-abc"})])
   end
 
+  # BR-229: A file or object not wholly in its form is refused whole
   # IO-167: A proposal as sent to the service
   test "a record's sections are a list" do
     assert {:malformed, problems} =
@@ -186,6 +188,7 @@ defmodule RecsService.ChangeTest do
     assert %{at: "change.records[0].sections", problem: "sections are a list"} in problems
   end
 
+  # BR-229: A file or object not wholly in its form is refused whole
   # IO-167: A proposal as sent to the service
   test "a section is an object" do
     assert {:malformed, problems} =
@@ -234,6 +237,7 @@ defmodule RecsService.ChangeTest do
     end
   end
 
+  # BR-229: A file or object not wholly in its form is refused whole
   # IO-167: A proposal as sent to the service
   test "an edge's from is the key of a section" do
     assert {:malformed, problems} =

@@ -211,6 +211,7 @@ defmodule RecsService.Change do
 
   defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
 
+  # BR-229: A file or object not wholly in its form is refused whole
   # IO-167: A proposal as sent to the service
   defp need_identifier(errors, map, key, at) do
     case map[key] do
@@ -224,6 +225,7 @@ defmodule RecsService.Change do
     end
   end
 
+  # BR-229: A file or object not wholly in its form is refused whole
   # IO-160: A revision file
   defp need_successor(errors, move, at) do
     case move["successor"] do
@@ -249,6 +251,7 @@ defmodule RecsService.Change do
     end
   end
 
+  # BR-229: A file or object not wholly in its form is refused whole
   # IO-167: A proposal as sent to the service
   defp check_move_edge(errors, edge, at) when is_map(edge) do
     eat = "#{at}.edge"

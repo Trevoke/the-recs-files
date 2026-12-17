@@ -13,6 +13,8 @@ defmodule RecsService.HandlesTest do
 
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
+  # IO-126: A record in a file
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle in a described edge is replaced and its description kept, a handle in the description and in a block left" do
     ids = %{"?quote" => "UL-36"}
     text = "A [[?quote][quote]] or [[?quote][the ?quote]], and [[?quote §2][quote]].\n#+begin_example\n[[?quote][quote]]\n#+end_example"

@@ -62,7 +62,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
     assert {:ok, _} = agree(w, ola)
   end
 
-  # BR-225 §2: A proposal moves each standing record's edge to what it supersedes
+  # BR-225: A proposal moves each standing record's edge to what it supersedes
   test "a proposal being made holds no move and is not refused by this rule", %{writer: w} do
     assert {:ok, _} = propose(w, renew_successor())
   end

@@ -47,7 +47,7 @@ defmodule RecsService.ProposalsTest do
 
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-157: A handle or an identifier in a file
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle in an edge whose section holds a tab is replaced by the identifier drawn", %{writer: w, conn: c} do
     step = "A reserved book is refused, as [[?lend §4\t]] says."
 
@@ -60,11 +60,11 @@ defmodule RecsService.ProposalsTest do
     # UC-225 §2: Send a proposal
     assert {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
     {:ok, shown} = Reads.show(c, hold)
-    # IO-157: A handle or an identifier in a file
+    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-164: An edge in a record's text
     assert shown.record["text"] == "2. A reserved book is refused, as [[#{lend} §4\t]] says.\n",
            "the record's text names #{lend} in place of ?lend, keeping the tab in the edge's section"
-    # IO-157: A handle or an identifier in a file
+    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-164: An edge in a record's text
     assert ["A reserved book is refused, as [[#{lend} §4\t]] says."] == Enum.map(shown.sections, & &1["text"]),
            "the step names #{lend} in place of ?lend, keeping the tab in the edge's section"

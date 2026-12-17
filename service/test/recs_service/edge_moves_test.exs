@@ -215,7 +215,7 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "UC-1", "sections" => ["4"]}], ^before} = EdgeMoves.undo([edge], now, moves, "2026-12-06T00:00:00Z")
   end
 
-  # IO-164: An edge in a record's text
+  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "an imports edge's citation in the line before the block is rewritten to the successor, and read as of before the move it is as it was" do
     text = "[[ADR-81 §Decision]], [[DD-1]], [[DD-4]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
@@ -292,6 +292,7 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # IO-164: An edge in a record's text
+  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   test "a calls edge's described citation in a step is rewritten in the text and the section" do
     move = %{"from" => "3", "rel" => "CALLS", "to" => "UC-30", "edge_sections" => [], "successor" => "UC-31", "sections" => []}
     {r, _} = EdgeMoves.rewrite(rec([{"3", "The agent [[UC-30][validates the proposal against the standing records]]."}]), move, ["3"])
@@ -321,6 +322,7 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "UL-9"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
   end
 
+  # BR-224 §5: A proposed record's text cites only records it has an edge to
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
   test "brackets gives the record each double bracket outside a block names, in either form, the first time it is named" do
@@ -336,6 +338,7 @@ defmodule RecsService.EdgeMovesTest do
     assert ["?expiry", "EX-20261203-tjhx", "EX-12"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()
   end
 
+  # BR-224 §5: A proposed record's text cites only records it has an edge to
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
   test "each bracket outside a block is given once, with the section that holds it and whether it has words" do
@@ -354,6 +357,7 @@ defmodule RecsService.EdgeMovesTest do
            "each bracket outside a block is given once: outside every section with no section, in a section with its key, a citation of sections with words as having words and giving sections"
   end
 
+  # BR-224 §5: A proposed record's text cites only records it has an edge to
   # IO-107: A block in a record's text
   test "a bracket inside a section's block is not given for that section" do
     record = %{"id" => "UI-2", "text" => "t", "sections" => [%{"key" => "Context", "text" => "#+begin_src\n[[UL-4][x]]\n#+end_src\n"}]}
