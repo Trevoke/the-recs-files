@@ -103,10 +103,23 @@ defmodule RecsDb.CLI do
 
   defp answering(args, http) do
     fn method, path, body ->
-      case http.(method, path, body) do
+      case not_held(path) || http.(method, path, body) do
         {:ok, status, answer} -> if fails?(args, status), do: {:fails, status, answer}, else: {:ok, status, decoded(answer)}
         unreached -> unreached
       end
+    end
+  end
+
+  # UI-119: The reply that shows a record
+  # UI-128: The reply that lists a record's edges
+  # UI-129: The reply that lists the records with an edge to a record
+  # UI-117: The reply that lists the records a record supersedes and its successors
+  # DD-63: Identifier
+  defp not_held(path) do
+    # docs/knowledge-base/httpc-takes-a-segment-of-one-dot-or-two-out-of-a-path-percent-encoded-or-not-before-it-sends-the-request.org: httpc takes a segment of one dot or two out of a path, percent-encoded or not, before it sends the request
+    case Regex.run(~r/\A\/(record|proposal)s\/(\.\.?)(?:[\/?]|\z)/, path) do
+      [_, kind, id] -> {:not_held, "no #{kind} #{id}"}
+      nil -> nil
     end
   end
 
@@ -389,6 +402,7 @@ defmodule RecsDb.CLI do
       case http.(:get, "/records/#{seg(id)}", nil) do
         {:ok, 200, %{"record" => %{"title" => title}}} -> {:ok, title}
         {:ok, 404, _} -> :none
+        {:not_held, _} -> :none
         other -> {:failed, other}
       end
     end
@@ -487,6 +501,9 @@ defmodule RecsDb.CLI do
   defp failed({:ok, _status, answer}, f) when is_map_key(f, :json), do: {1, JSON.encode!(answer) <> "\n"}
   defp failed(other, _f), do: failed(other)
 
+  # IO-179: recs-db's answer under --json
+  # IO-182 §1: Exit statuses and streams of recs-db
+  defp failed({:not_held, said}), do: {1, said <> "\n"}
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
