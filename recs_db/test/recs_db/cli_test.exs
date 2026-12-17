@@ -1817,7 +1817,7 @@ defmodule RecsDb.CLITest do
 
     test "names its words alone, no piece that holds no letter or digit" do
       for {all, who} <- [{[], "No standing record"}, {["--all"], "No record"}] do
-        # UI-118 §2, §3: The reply that lists the records a search finds
+        # UI-118: The reply that lists the records a search finds
         # BR-248 §4: A search finds each record holding any one of its words, whole
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["search", "renewl", "—", "overdew" | all], fake([], {200, []})) == {0, "#{who} holds renewl or overdew.\n"},
@@ -2417,7 +2417,8 @@ defmodule RecsDb.CLITest do
       term = ~S"(?: \[?(?:--[a-z-]+(?: [A-Z][A-Z-]*)?|[A-Z][A-Z-]*(?:\.\.\.)?)\]?(?![^ ]))"
       entry = "(?:check )?[a-z][a-z-]*#{term}*"
 
-      for [entries] <- Regex.scan(~r/(?<![^ ])#{entry}(?: \| #{entry})*(?![^ ])/, Enum.join(String.split(list), " ")),
+      for line <- String.split(list, "\n"),
+          [entries] <- [Regex.run(~r/^#{entry}(?: \| #{entry})*(?![^ ])/, String.trim(line))],
           alternatives = String.split(entries, " | "),
           alternative <- alternatives,
           [_, terms] <- [Regex.run(~r/^#{command}(#{term}*)$/, alternative)],
