@@ -83,5 +83,47 @@ defmodule RecsDb.MainTest do
       assert {status, File.read!(out), errors} == {"0\n", "The change would be applied; nothing was written.\n", ""},
              "propose --dry-run ends 0, the one line that the change would be applied on standard output and nothing on standard error"
     end
+
+    test "a file refused for its form ends 1, the one line pointing at the refused line on standard output alone" do
+      path = RecsDb.TestTmp.path("lend-a-book")
+      File.write!(path, String.replace(File.read!("test/fixtures/lend-a-book"), ":KIND: UC", ":KIND: F"))
+      out = RecsDb.TestTmp.path("stdout")
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
+
+      # UC-225 §1a1: Send a proposal
+      # UI-125: The reply recs-db gives when it refuses a file
+      # IO-178: Exit statuses and streams of recs-db
+      assert {status, File.read!(out), errors} == {"1\n", "#{path}:6: a record of KIND F is no longer drafted\n", ""},
+             "propose of a file out of its form ends 1, the one line pointing at the KIND line on standard output and nothing on standard error"
+    end
+
+    test "a file refused for an edge out of its form ends 1, the one line pointing at the edge's line on standard output alone" do
+      path = RecsDb.TestTmp.path("lend-a-book")
+      text = String.replace(File.read!("test/fixtures/lend-a-book"), "1. The librarian lends a book.", "1. The librarian lends a book, as [[EX-3 §2: Renew a loan]] says.")
+      File.write!(path, text)
+      out = RecsDb.TestTmp.path("stdout")
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
+
+      # UC-225 §1a1: Send a proposal
+      # UI-125: The reply recs-db gives when it refuses a file
+      # IO-178: Exit statuses and streams of recs-db
+      assert {status, File.read!(out), errors} == {"1\n", "#{path}:16: [[EX-3 §2: Renew a loan]] is no edge recs-db reads\n", ""},
+             "propose of a file holding an edge out of its form ends 1, the one line pointing at the edge's line on standard output and nothing on standard error"
+    end
+
+    test "a dry run the service refuses, answered 409, ends 1, the reply given to the same refusal sent without --dry-run on standard output alone" do
+      refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+      port = serve(JSON.encode!(refused), "409 Conflict")
+      path = RecsDb.TestTmp.path("lend-a-book")
+      File.cp!("test/fixtures/lend-a-book", path)
+      {1, reply} = RecsDb.CLI.run(["propose", path], fn :post, "/changes", _ -> {:ok, 409, refused} end)
+      out = RecsDb.TestTmp.path("stdout")
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
+
+      # UC-225 §var 2: Send a proposal
+      # IO-178: Exit statuses and streams of recs-db
+      assert {status, File.read!(out), errors} == {"1\n", reply, ""},
+             "propose --dry-run answered 409 ends 1, the reply given to the same refusal sent without --dry-run on standard output and nothing on standard error"
+    end
   end
 end
