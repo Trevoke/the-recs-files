@@ -15,7 +15,7 @@ WHERE EXISTS {
   MATCH (n)-[:STATUS_CHANGE]->(y:StatusChange {status: 'Accepted'})
   WHERE y.at < datetime($stamp)
 }
-WITH s, status, at, reason, n.id AS successor
+WITH s, status, at, reason, n.id AS successor ORDER BY Ordering.cypher(successor)
 RETURN s.new AS record, s.old AS superseded, status, toString(at) AS version, reason,
        [c IN collect(successor) WHERE c IS NOT NULL] AS successors
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), split(superseded, '-')[0], toInteger(split(superseded, '-')[1])
+ORDER BY Ordering.cypher(record), Ordering.cypher(superseded)

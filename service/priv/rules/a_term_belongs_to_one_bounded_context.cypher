@@ -15,4 +15,4 @@ CALL {
   RETURN t.id AS record, 0 AS bounded_contexts
 }
 RETURN record, bounded_contexts
-ORDER BY record
+ORDER BY Ordering.cypher(record)

@@ -14,4 +14,4 @@ WHERE NOT (
   OR (before = 'Accepted' AND s.status IN ['Superseded', 'Retired'])
 )
 RETURN r.id AS record, before, s.status AS status
-ORDER BY record
+ORDER BY Ordering.cypher(record)

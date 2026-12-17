@@ -6,4 +6,4 @@ OPTIONAL MATCH (q:Proposal {id: id})
 WITH id, count(DISTINCT r) + count(DISTINCT q) AS n
 WHERE n > 1
 RETURN id AS record, n
-ORDER BY record
+ORDER BY Ordering.cypher(record)

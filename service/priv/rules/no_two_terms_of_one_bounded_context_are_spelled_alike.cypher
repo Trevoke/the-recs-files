@@ -37,7 +37,7 @@ CALL (o) {
   LIMIT 1
 }
 WITH t, bc, o WHERE o.id IN live OR (now = 'Accepted' AND NOT o.id IN replaced + retired)
-WITH t, bc, o ORDER BY split(o.id, '-')[0], toInteger(split(o.id, '-')[1])
+WITH t, bc, o ORDER BY Ordering.cypher(o.id)
 WITH t, bc, collect(o.id) AS spelled_alike
 RETURN t.id AS record, t.title AS title, bc.id AS bounded_context, spelled_alike
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1])
+ORDER BY Ordering.cypher(record), Ordering.cypher(bounded_context)

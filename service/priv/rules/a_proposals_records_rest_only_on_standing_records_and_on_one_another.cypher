@@ -26,7 +26,7 @@ CALL (t) {
     MATCH (n)-[:STATUS_CHANGE]->(z:StatusChange {status: 'Accepted'})
     WHERE z.at < datetime($version)
   }
-  WITH n ORDER BY split(n.id, '-')[0], toInteger(split(n.id, '-')[1])
+  WITH n ORDER BY Ordering.cypher(n.id)
   RETURN [s IN collect(n.id) WHERE s IS NOT NULL] AS successors
 }
 CALL (t) {
@@ -35,4 +35,4 @@ CALL (t) {
 }
 RETURN r.id AS record, CASE WHEN src:Section THEN src.key ELSE null END AS section, type(e) AS rel,
        t.id AS cited, status, toString(at) AS version, reason, successors, proposal
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), section, split(cited, '-')[0], toInteger(split(cited, '-')[1])
+ORDER BY Ordering.cypher(record), section, Ordering.cypher(cited)

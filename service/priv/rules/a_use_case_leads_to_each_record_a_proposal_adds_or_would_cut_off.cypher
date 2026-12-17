@@ -43,4 +43,4 @@ WITH p, would, retired, proposed + [y IN cut WHERE NOT y IN proposed] AS targets
 UNWIND targets AS target
 WITH target, led WHERE NOT target IN led
 RETURN target AS record
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1])
+ORDER BY Ordering.cypher(record)

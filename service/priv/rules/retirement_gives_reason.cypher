@@ -3,4 +3,4 @@
 UNWIND $retires AS x
 WITH x WHERE x.reason IS NULL OR trim(x.reason) = ''
 RETURN x.id AS record
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1])
+ORDER BY Ordering.cypher(record)

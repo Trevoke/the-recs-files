@@ -185,4 +185,4 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 WHERE found IS NOT NULL
 RETURN r.id AS record, found AS chain
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1])
+ORDER BY Ordering.cypher(record)

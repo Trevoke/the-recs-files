@@ -9,4 +9,4 @@ WHERE b.gives_sections OR NOT EXISTS {
   WHERE type(e) IN ['USES', 'CALLS']
 }
 RETURN DISTINCT r.id AS record, b.section AS section, b.cited AS cited
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), section, split(cited, '-')[0], toInteger(split(cited, '-')[1])
+ORDER BY Ordering.cypher(record), section, Ordering.cypher(cited)

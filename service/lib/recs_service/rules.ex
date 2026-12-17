@@ -1,5 +1,5 @@
 defmodule RecsService.Rules do
-  alias RecsService.Relate
+  alias RecsService.{Ordering, Relate}
 
   def dir, do: Application.app_dir(:recs_service, "priv/rules")
 
@@ -8,8 +8,12 @@ defmodule RecsService.Rules do
     |> Path.join("*.cypher")
     |> Path.wildcard()
     |> Enum.sort()
-    |> Enum.map(&{Path.basename(&1, ".cypher"), File.read!(&1)})
+    |> Enum.map(&{Path.basename(&1, ".cypher"), &1 |> File.read!() |> ordered()})
   end
+
+  # DD-63: Identifier
+  defp ordered(cypher),
+    do: Regex.replace(~r/Ordering\.cypher\(([\w.]+)\)/, cypher, fn _, identifier -> Ordering.cypher(identifier) end)
 
   def check(tx, rules, params, handles \\ %{}) do
     for {name, cypher} <- rules,

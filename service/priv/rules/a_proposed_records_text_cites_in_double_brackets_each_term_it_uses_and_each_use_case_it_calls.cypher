@@ -12,4 +12,4 @@ WHERE NOT any(b IN said WHERE b.cited = t.id)
   AND NOT (rel = 'USES' AND section IS NOT NULL AND any(b IN said WHERE b.cited IN called))
   AND NOT (rel = 'USES' AND section IS NULL AND r.kind = 'UC' AND any(f IN $fields WHERE f.record = r.id))
 RETURN r.id AS record, section, rel, t.id AS cited
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), section, split(cited, '-')[0], toInteger(split(cited, '-')[1])
+ORDER BY Ordering.cypher(record), section, Ordering.cypher(cited)

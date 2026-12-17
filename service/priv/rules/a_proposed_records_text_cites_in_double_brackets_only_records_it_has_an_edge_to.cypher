@@ -7,4 +7,4 @@ WHERE NOT EXISTS {
   WHERE type(e) IN ['SUPERSEDES', 'CITES', 'USES', 'CALLS', 'IMPORTS', 'BELONGS_TO']
 }
 RETURN DISTINCT r.id AS record, b.cited AS cited
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), split(cited, '-')[0], toInteger(split(cited, '-')[1])
+ORDER BY Ordering.cypher(record), Ordering.cypher(cited)
