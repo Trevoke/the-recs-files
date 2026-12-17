@@ -47,7 +47,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
            "the proposal of the UI record showing BR-1 with words inside a block, with no edge to it, is made"
   end
 
-  test "a cite with a section and words of a business rule is refused", %{writer: w} do
+  test "a citation of a section with words of a business rule is refused", %{writer: w} do
     %{"?late" => "BR-1", "?fine" => "UC-1"} =
       late_book_fined!(w, %{"text" => "Rule: A late book is fined.\n\n1. The one where a book is late\n",
                             "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where a book is late"}]})

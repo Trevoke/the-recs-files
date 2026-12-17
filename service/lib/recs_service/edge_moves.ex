@@ -15,7 +15,7 @@ defmodule RecsService.EdgeMoves do
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-72: A block is read whole, from its begin line to its end line
-  # UI-106 §1: The reply that says why a write rule refused a record change
+  # BR-244 §2: A proposed record's text cites a record with no words of its own
   def brackets(%{"id" => id} = record) do
     text = record["text"] || ""
     sections = record["sections"] || []
@@ -36,7 +36,7 @@ defmodule RecsService.EdgeMoves do
   defp bracket(id, name, section, described),
     do: %{"record" => id, "cited" => name, "section" => section, "described" => described}
 
-  # UI-106 §1: The reply that says why a write rule refused a record change
+  # BR-244 §2: A proposed record's text cites a record with no words of its own
   defp verbatim_spans(text, sections) do
     {spans, _} =
       Enum.flat_map_reduce(sections, 0, fn section, cursor ->

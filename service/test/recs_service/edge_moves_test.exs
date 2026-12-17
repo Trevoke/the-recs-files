@@ -350,7 +350,7 @@ defmodule RecsService.EdgeMovesTest do
              %{"record" => "UC-5", "cited" => "UL-3", "section" => "2", "described" => false},
              %{"record" => "UC-5", "cited" => "BR-4", "section" => "2", "described" => true}
            ],
-           "each bracket outside a block is given once: outside every section with no section, in a section with its key, a cite with sections and words as having words"
+           "each bracket outside a block is given once: outside every section with no section, in a section with its key, a citation of sections with words as having words"
   end
 
   # IO-72: A block is read whole, from its begin line to its end line
