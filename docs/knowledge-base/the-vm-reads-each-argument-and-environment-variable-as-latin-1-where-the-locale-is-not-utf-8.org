@@ -1,0 +1,27 @@
+* The VM reads each argument and environment variable as Latin-1 where the locale is not UTF-8
+
+Established by a run on 2026-12-17, Elixir 1.19.5 on Erlang/OTP 28.3, Linux 7.3.7.
+
+Where the locale is not UTF-8, as under `LC_ALL=C`, `:file.native_name_encoding()` is `:latin1`, and each byte of an argument or of an environment variable's value is read as a letter of its own, so "é", the bytes C3 A9, reaches the program as two letters, held as C3 83 C2 A9; a file of that name is not found by it. `:unicode.characters_to_binary(argument, :utf8, :latin1)` gives the bytes as they were given, by which the file is found. Under a UTF-8 locale the bytes are read as given.
+
+`arguments.exs`, run in a folder holding a file named é:
+
+#+begin_src elixir
+for argument <- System.argv() do
+  given = if :file.native_name_encoding() == :latin1, do: :unicode.characters_to_binary(argument, :utf8, :latin1), else: argument
+  IO.puts("#{:file.native_name_encoding()}: read as #{Base.encode16(argument)}, given as #{Base.encode16(given)}")
+  IO.puts("File.read of it as read: #{inspect(File.read(argument))}, as given: #{inspect(File.read(given))}")
+end
+IO.puts("System.get_env: #{Base.encode16(System.get_env("NAME", ""))}")
+#+end_src
+
+#+begin_example
+$ LC_ALL=C.UTF-8 NAME=é elixir arguments.exs é
+utf8: read as C3A9, given as C3A9
+File.read of it as read: {:ok, "hi"}, as given: {:ok, "hi"}
+System.get_env: C3A9
+$ LC_ALL=C NAME=é elixir arguments.exs é
+latin1: read as C383C2A9, given as C3A9
+File.read of it as read: {:error, :enoent}, as given: {:ok, "hi"}
+System.get_env: C383C2A9
+#+end_example
