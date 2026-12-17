@@ -1420,6 +1420,40 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  test "an address holding a byte that is not UTF-8 is answered as no address of an HTTP service" do
+    for service <- ["http://127.0.0.1:1/" <> <<0xE9>>, "http://x" <> <<0xE9>> <> ":1"], flags <- [[], ["--json"]] do
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # IO-182 §3: Exit statuses and streams of recs-db
+      assert CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {service, :timeout}} end) ==
+               {3, "cannot reach the service at " <> service <> ": invalid argument\n"},
+             "#{Enum.join(flags ++ ["proposals"], " ")} on the address #{inspect(service)} ends 3 with the one line saying it cannot reach the service at the address as given: invalid argument"
+    end
+  end
+
+  test "a command that sends what it is given in JSON, given a byte that is not UTF-8, ends 2 with the sentence naming it, then the list, sending nothing" do
+    byte = <<0xE9>>
+
+    for [cmd | _] = argv <- [
+          ["read", "RETURN '" <> byte <> "'"],
+          ["accept", "TRF-7" <> byte],
+          ["abandon", "TRF-7" <> byte],
+          ["retire", "EX-4" <> byte, "--reason", "No loan is fined.", "--title", "Fine no loan"],
+          ["retire", "EX-4", "--reason", "No loan is fined" <> byte, "--title", "Fine no loan"],
+          ["retire", "EX-4", "--reason", "No loan is fined.", "--title", "Fine no loan" <> byte]
+        ],
+        flags <- [[], ["--json"]] do
+      said = inspect(flags ++ argv)
+
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # IO-182 §2: Exit statuses and streams of recs-db
+      assert CLI.run(flags ++ argv, fake([])) == {2, "#{cmd} was given the wrong arguments.\n" <> CLI.usage()},
+             "#{said} ends 2 with '#{cmd} was given the wrong arguments.', then the list"
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # IO-182 §2: Exit statuses and streams of recs-db
+      refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+    end
+  end
+
   test "an address whose host holds a % not followed by two hexadecimal digits is answered as no address of an HTTP service" do
     answers =
       for service <- ["http://%", "http://%2", "http://x%", "http://x%2", "http://%:80", "https://%"], flags <- [[], ["--json"]] do

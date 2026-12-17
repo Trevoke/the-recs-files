@@ -91,7 +91,7 @@ defmodule RecsDb.CLI do
       # UI-126: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
-      invalid != [] or not takes?(args, Keyword.keys(flags)) -> called_wrongly(args)
+      invalid != [] or not takes?(args, Keyword.keys(flags)) or not json_holds?(args, Keyword.values(flags)) -> called_wrongly(args)
       true -> command(args, Map.new(flags, &given/1), answering(args, http))
     end
   end
@@ -122,6 +122,11 @@ defmodule RecsDb.CLI do
   end
 
   defp takes?(args, options), do: options -- [:json, :service | options(args)] == []
+
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp json_holds?([cmd | args], values) when cmd in ~w(read accept abandon retire), do: Enum.all?(args ++ values, &(not is_binary(&1) or String.valid?(&1)))
+  defp json_holds?(_args, _values), do: true
 
   defp options(["check", check | _]), do: Map.get(@options, "check #{check}", [])
   defp options([cmd | _]), do: Map.get(@options, cmd, [])

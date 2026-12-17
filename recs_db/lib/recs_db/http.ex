@@ -8,7 +8,7 @@ defmodule RecsDb.HTTP do
   # IO-182 §3: Exit statuses and streams of recs-db
   def address?(service) do
     %URI{host: host, port: port} = URI.parse(service)
-    to_string(host) =~ ~r/\A([^%]|%[0-9A-Fa-f]{2})+\z/ and (port == nil or port <= 65_535)
+    String.valid?(service) and to_string(host) =~ ~r/\A([^%]|%[0-9A-Fa-f]{2})+\z/ and (port == nil or port <= 65_535)
   end
 
   # UI-122: The reply recs-db gives when the service cannot be reached or fails

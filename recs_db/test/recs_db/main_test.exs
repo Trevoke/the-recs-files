@@ -33,18 +33,18 @@ defmodule RecsDb.MainTest do
   defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir(), locale \\ []) do
     {argv, env} =
       case port || serve(JSON.encode!(@record)) do
-        {:recs_service, service} -> {args, [{"RECS_SERVICE", service}]}
-        port when is_integer(port) -> {["--service", "http://127.0.0.1:#{port}" | args], []}
-        service -> {["--service", service | args], []}
+        {:recs_service, service} -> {args, "RECS_SERVICE='#{service}' "}
+        port when is_integer(port) -> {["--service", "http://127.0.0.1:#{port}" | args], ""}
+        service -> {["--service", service | args], ""}
       end
 
     errors = Path.join(dir, "stderr")
     status = Path.join(dir, "status")
     ebin = Mix.Project.compile_path()
     main = "RecsDb.Main.main([#{Enum.map_join(argv, ", ", &~s("#{&1}"))}])"
-    elixir = ~s[elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
+    elixir = ~s[#{env}elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
 
-    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], env: env ++ locale)
+    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], env: locale)
 
     {File.read!(errors), File.read!(status)}
   end
@@ -317,11 +317,14 @@ defmodule RecsDb.MainTest do
           {flags ++ cmd, serve(body, "#{status} #{reason}"), "the service answered #{status}: #{said}\n"}
         end
 
+      {under, following} =
+        if locale == [], do: {"", ""}, else: {" under " <> Enum.map_join(locale, " ", fn {name, value} -> "#{name}=#{value}" end), " after Elixir's own warning"}
+
       for {{args, _, line}, ended} <- Enum.zip(calls, each_ended(for({args, service, _} <- calls, do: {args, service}), locale)) do
         # UI-122: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended == {"3\n", "", warned <> line},
-               "#{Enum.join(args, " ")} ends 3, the one line #{inspect(line)} on standard error and nothing on standard output"
+               "#{Enum.join(args, " ")}#{under} ends 3, the one line #{inspect(line)} on standard error#{following} and nothing on standard output"
       end
     end
 
@@ -389,6 +392,19 @@ defmodule RecsDb.MainTest do
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended == {"3\n", "", warned <> "cannot reach the service at é: invalid argument\n"},
                "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line 'cannot reach the service at é: invalid argument' on standard error after Elixir's own warning, and nothing on standard output"
+      end
+    end
+
+    test "under LC_ALL=C an address holding a byte that is not UTF-8, given by --service or RECS_SERVICE, ends 3, the address as given on standard error alone" do
+      warned = warned()
+      address = "http://127.0.0.1:1/" <> <<0xE9>>
+      calls = for service <- [address, {:recs_service, address}], flags <- [[], ["--json"]], do: {flags ++ ["proposals"], service}
+
+      for {{args, service}, ended} <- Enum.zip(calls, each_ended(calls, @lc_all_c)) do
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended == {"3\n", "", warned <> "cannot reach the service at " <> address <> ": invalid argument\n"},
+               "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line saying it cannot reach the service at the address as given: invalid argument, on standard error after Elixir's own warning, and nothing on standard output"
       end
     end
 
