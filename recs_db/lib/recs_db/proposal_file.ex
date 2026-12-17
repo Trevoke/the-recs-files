@@ -329,6 +329,7 @@ defmodule RecsDb.ProposalFile do
 
     entries =
       for r <- p["records"],
+          not removed?(r, p),
           do: "* #{r["id"]} #{r["title"]}\n" <> ends(RecsDb.RecordText.fill(r["text"], r["cites"] || []))
 
     retired = for r <- p["retires"], do: "* Retire #{r["id"]} #{r["title"]}\n" <> ends(r["reason"])
@@ -336,6 +337,15 @@ defmodule RecsDb.ProposalFile do
     case replace(path, Enum.join([head | entries ++ retired ++ moved(p["moves"] || [])], "\n")) do
       :ok -> :ok
       {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
+    end
+  end
+
+  # BR-214: A record a revision removes from its proposal is abandoned
+  # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
+  defp removed?(record, proposal) do
+    case List.last(record["history"] || []) do
+      %{"status" => "Abandoned", "at" => at} -> at not in Enum.map(proposal["history"], & &1["at"])
+      _ -> false
     end
   end
 

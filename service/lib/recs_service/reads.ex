@@ -654,7 +654,7 @@ defmodule RecsService.Reads do
 
         records =
           if Keyword.get(opts, :text, false),
-            do: Enum.map(records, fn r -> {:ok, s} = show(conn, r["id"]); Map.merge(r, %{"text" => s.record["text"], "sections" => s.sections, "cites" => s.cites}) end),
+            do: Enum.map(records, fn r -> {:ok, s} = show(conn, r["id"]); Map.merge(r, %{"text" => s.record["text"], "sections" => s.sections, "cites" => s.cites, "history" => s.history}) end),
             else: records
 
         retires =
