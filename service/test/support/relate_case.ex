@@ -153,8 +153,8 @@ defmodule RecsService.RelateCase do
   end
 
   # BR-244 §1: A proposed record's text cites a record with no words of its own
-  def late_book_fined!(writer) do
-    late = draft("BR", "?late", %{"title" => "A late book is fined"})
+  def late_book_fined!(writer, overrides \\ %{}) do
+    late = draft("BR", "?late", Map.merge(%{"title" => "A late book is fined"}, overrides))
     standing!(writer, [late | use_case_leading_to([late], "?fine")])
   end
 

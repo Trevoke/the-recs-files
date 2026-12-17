@@ -6,18 +6,28 @@ defmodule RecsService.EdgeMoves do
   # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
 
   @cited ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
+  # BR-244: A proposed record's text cites a record with no words of its own
+  # ADR-169 §Consequences: Hold the write rules in the records service
+  @bracket ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)(?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?\]\[([^\[\]\r\n]+))\]\]/u
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @name ~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/
   @described ~r/^\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]$/u
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-72: A block is read whole, from its begin line to its end line
+  # UI-106 §1: The reply that says why a write rule refused a record change
   def brackets(%{"id" => id} = record) do
-    whole = for {name, described} <- scan(record["text"] || ""), do: bracket(id, name, nil, described)
+    text = record["text"] || ""
+    sections = record["sections"] || []
+    held_spans = verbatim_spans(text, sections)
+
+    whole =
+      for {at, name, described} <- scan(text), not in_ranges?(held_spans, at),
+          do: bracket(id, name, nil, described)
 
     held =
-      for %{"key" => key} = section <- record["sections"] || [],
-          {name, described} <- scan(section["text"] || ""),
+      for %{"key" => key} = section <- sections,
+          {_, name, described} <- scan(section["text"] || ""),
           do: bracket(id, name, key, described)
 
     Enum.uniq(whole ++ held)
@@ -26,17 +36,33 @@ defmodule RecsService.EdgeMoves do
   defp bracket(id, name, section, described),
     do: %{"record" => id, "cited" => name, "section" => section, "described" => described}
 
+  # UI-106 §1: The reply that says why a write rule refused a record change
+  defp verbatim_spans(text, sections) do
+    {spans, _} =
+      Enum.flat_map_reduce(sections, 0, fn section, cursor ->
+        s = section["text"] || ""
+        rest = binary_part(text, cursor, byte_size(text) - cursor)
+
+        case s != "" and :binary.match(rest, s) do
+          {at, len} -> {[{cursor + at, cursor + at + len}], cursor + at + len}
+          _ -> {[], cursor}
+        end
+      end)
+
+    spans
+  end
+
   defp scan(text) do
     ranges = blocks(text)
 
-    @cited
+    @bracket
     |> Regex.scan(text, return: :index)
     |> Enum.reject(fn [{at, _} | _] -> in_ranges?(ranges, at) end)
     |> Enum.map(fn
-      [_, {n, nl} | _] when n >= 0 -> {binary_part(text, n, nl), false}
-      [_, _, _, {n, nl} | _] -> {binary_part(text, n, nl), true}
+      [{at, _}, {n, nl} | _] when n >= 0 -> {at, binary_part(text, n, nl), false}
+      [{at, _}, _, _, {n, nl} | _] -> {at, binary_part(text, n, nl), true}
     end)
-    |> Enum.filter(fn {name, _} -> Regex.match?(@name, name) end)
+    |> Enum.filter(fn {_, name, _} -> Regex.match?(@name, name) end)
   end
 
   def rewrite(record, move, holders, whole_edge? \\ false) do

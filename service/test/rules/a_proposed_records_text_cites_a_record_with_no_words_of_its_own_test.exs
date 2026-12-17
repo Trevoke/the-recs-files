@@ -47,6 +47,46 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
            "the proposal of the UI record showing BR-1 with words inside a block, with no edge to it, is made"
   end
 
+  test "a cite with a section and words of a business rule is refused", %{writer: w} do
+    %{"?late" => "BR-1", "?fine" => "UC-1"} =
+      late_book_fined!(w, %{"text" => "Rule: A late book is fined.\n\n1. The one where a book is late\n",
+                            "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where a book is late"}]})
+
+    # BR-244: A proposed record's text cites a record with no words of its own
+    # UC-221 §2b1: Send a proposal
+    assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1 §1][the fine rule]]", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"], "from" => "2"}]})) ==
+             {:refused, [%{rule: @rule, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
+           "the proposal is refused by BR-244's rule alone, naming ?fine, its step 2 and BR-1"
+  end
+
+  test "a bracket with words outside every section, for a term only a section uses, is made", %{writer: w} do
+    loan = term("?loan", %{"title" => "Loan"})
+    %{"?loan" => "UL-1"} = standing!(w, [loan | use_case_leading_to([loan])])
+    example = "The one where a [[UL-1][loan]] ends late"
+    late = draft("BR", "?late", %{"title" => "A late book is fined", "text" => "Rule: A [[UL-1][loan]] ended late is fined.\n\n1. #{example}\n",
+                                  "sections" => [%{"kind" => "Example", "key" => "1", "text" => example}],
+                                  "cites" => [%{"to" => "UL-1", "rel" => "USES", "from" => "1"}]})
+
+    # BR-244: A proposed record's text cites a record with no words of its own
+    assert match?({:ok, %{ids: %{"?late" => "BR-1"}}}, propose(w, [late | use_case_leading_to([late])])),
+           "the proposal of the rule whose Rule paragraph cites UL-1 with words, which only its example 1 uses, is made"
+  end
+
+  test "a bracket with words outside every section, for a term no section uses, is refused naming no section", %{writer: w} do
+    loan = term("?loan", %{"title" => "Loan"})
+    %{"?loan" => "UL-1"} = standing!(w, [loan | use_case_leading_to([loan])])
+    late = draft("BR", "?late", %{"title" => "A late book is fined", "text" => "Rule: A [[UL-1][loan]] ended late is fined.\n\n1. The one where a book is late\n",
+                                  "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where a book is late"}]})
+
+    # BR-244: A proposed record's text cites a record with no words of its own
+    # BR-224 §2: A proposed record's text cites only records it has an edge to
+    # UC-221 §2b1: Send a proposal
+    assert propose(w, [late | use_case_leading_to([late])]) ==
+             {:refused, [%{rule: @rule, rows: [%{"record" => "?late", "section" => nil, "cited" => "UL-1"}]},
+                         %{rule: @edge_rule, rows: [%{"record" => "?late", "cited" => "UL-1"}]}]},
+           "the proposal is refused by BR-244's rule, naming ?late with no section and UL-1, and by BR-224's"
+  end
+
   test "a step calling a use case in double brackets with the words the step says is made", %{writer: w} do
     %{"?renew" => "UC-1"} = standing!(w, draft("UC", "?renew", %{"title" => "Renew a loan"}))
     step = "The borrower [[UC-1][renews the loan]]."
