@@ -89,7 +89,28 @@ defmodule RecsDb.CLI do
       # IO-182 §2: Exit statuses and streams of recs-db
       unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
       invalid != [] or not takes?(args, Keyword.keys(flags)) -> called_wrongly(args)
-      true -> command(args, Map.new(flags), http)
+      true -> command(args, Map.new(flags), answering(args, http))
+    end
+  end
+
+  defp answering(args, http) do
+    fn method, path, body ->
+      case http.(method, path, body) do
+        {:ok, status, answer} -> if fails?(args, status), do: {:fails, status, answer}, else: {:ok, status, decoded(answer)}
+        unreached -> unreached
+      end
+    end
+  end
+
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp fails?(["projection", _], 404), do: true
+  defp fails?(_args, status), do: status >= 500
+
+  defp decoded(answer) do
+    case JSON.decode(answer) do
+      {:ok, decoded} -> decoded
+      {:error, _} -> %{"error" => answer}
     end
   end
 
@@ -160,11 +181,7 @@ defmodule RecsDb.CLI do
       rows -> lines(rows, fn r -> name(r["id"], r["title"]) end)
     end
 
-    case http.(:get, path("/projections/#{seg(prefix)}", q), nil) do
-      # IO-178 §3: Exit statuses and streams of recs-db
-      {:ok, 404, answer} -> {3, "the service answered 404: #{JSON.encode!(answer)}\n"}
-      other -> answered(other, f, render)
-    end
+    get(http, "/projections/#{seg(prefix)}", f, q, render)
   end
 
   defp command(["read", cypher], f, http) do
@@ -424,8 +441,6 @@ defmodule RecsDb.CLI do
   defp answered({:ok, 200, answer}, _f, render), do: {0, render.(answer)}
   defp answered(other, f, _render), do: failed(other, f)
 
-  # IO-178 §3: Exit statuses and streams of recs-db
-  defp failed({:ok, status, _} = other, _f) when status in 500..599, do: failed(other)
   # IO-179: recs-db's answer under --json
   # IO-178 §1: Exit statuses and streams of recs-db
   defp failed({:ok, _status, answer}, f) when is_map_key(f, :json), do: {1, JSON.encode!(answer) <> "\n"}
@@ -434,14 +449,16 @@ defmodule RecsDb.CLI do
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
   # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
-  # IO-178 §3: Exit statuses and streams of recs-db
-  defp failed({:ok, status, answer}) when status in 500..599, do: {3, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp failed({:fails, status, answer}), do: {3, "the service answered #{status}: #{String.replace(answer, ~r/[\r\n]+\z/, "")}\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
 
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
   defp why(:timeout), do: why(:etimedout)
   defp why(reason) when reason in [:closed, :socket_closed_remotely, {:shutdown, :server_closed}], do: why(:econnreset)
   defp why(reason) when reason in [{:no_scheme}, :invalid_uri] or (is_tuple(reason) and elem(reason, 0) == :bad_scheme), do: why(:einval)

@@ -11,11 +11,8 @@ defmodule RecsDb.HTTP do
       end
 
     case :httpc.request(method, request, opts, body_format: :binary) do
-      {:ok, {{_, status, _}, _headers, answer}} ->
-        case JSON.decode(answer) do
-          {:ok, decoded} -> {:ok, status, decoded}
-          {:error, _} -> {:ok, status, %{"error" => answer}}
-        end
+      {:ok, {{_, status, _}, _headers, body}} ->
+        {:ok, status, body}
 
       {:error, {:failed_connect, [_, {_, _, reason} | _]}} ->
         {:error, {service, reason}}
@@ -25,6 +22,7 @@ defmodule RecsDb.HTTP do
     end
   end
 
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp tls("https:" <> _), do: [ssl: [{:log_level, :none} | :httpc.ssl_verify_host_options(true)]]
   defp tls(_service), do: []

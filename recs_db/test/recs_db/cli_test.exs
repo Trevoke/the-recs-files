@@ -10,12 +10,15 @@ defmodule RecsDb.CLITest do
       send(me, {:request, method, path, body})
 
       case {Enum.find(routes, fn {{m, p}, _} -> m == method and p == path end), otherwise} do
-        {{_, {status, answer}}, _} -> {:ok, status, answer}
-        {nil, {status, answer}} -> {:ok, status, answer}
-        {nil, nil} -> {:ok, 404, %{"error" => "nothing at #{path}"}}
+        {{_, {status, answer}}, _} -> {:ok, status, body(answer)}
+        {nil, {status, answer}} -> {:ok, status, body(answer)}
+        {nil, nil} -> {:ok, 404, body(%{"error" => "nothing at #{path}"})}
       end
     end
   end
+
+  defp body(answer) when is_binary(answer), do: answer
+  defp body(answer), do: JSON.encode!(answer)
 
   @term %{
     "record" => %{"id" => "UL-20261015-jvrn", "kind" => "UL", "title" => "Term", "text" => "A word, or a few words."},
@@ -1051,9 +1054,10 @@ defmodule RecsDb.CLITest do
 
   test "a service that errors on the title lookup fails the propose before sending" do
     path = copy("define-a-quote")
-    # IO-178 §3: Exit statuses and streams of recs-db
-    assert {3, "the service answered 500: {\"error\":\"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, %{"error" => "boom"}}}])),
-           "propose on a service answering 500 to the title lookup ends 3 with 'the service answered 500: {\"error\":\"boom\"}'"
+    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §3: Exit statuses and streams of recs-db
+    assert {3, "the service answered 500: {\"error\": \"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, ~s({"error": "boom"})}}])),
+           "propose on a service answering 500 to the title lookup ends 3 with 'the service answered 500: {\"error\": \"boom\"}'"
     refute_received {:request, :post, _, _}
   end
 
@@ -1130,7 +1134,7 @@ defmodule RecsDb.CLITest do
     fn method, p, body ->
       if method == :post do
         File.chmod!(dir, 0o555)
-        {:ok, 200, answer}
+        {:ok, 200, body(answer)}
       else
         fake([@ex4]).(method, p, body)
       end
@@ -1392,7 +1396,7 @@ defmodule RecsDb.CLITest do
 
     fn method, path, body ->
       send(me, {:request, method, path, body})
-      {:ok, status, answer}
+      {:ok, status, body(answer)}
     end
   end
 
@@ -1543,18 +1547,13 @@ defmodule RecsDb.CLITest do
 
   describe "a category's prefix the service answers 404 for, given to projection" do
     test "ends with status 3, giving the status and what the service answered, with and without --proposed and --json" do
-      no_projection = fake([], {404, %{"error" => "no projection of kind UC"}})
+      no_projection = fake([], {404, ~s({"error": "no projection of kind UC"})})
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
-        {code, out} = CLI.run(flags ++ ["projection", "UC"], no_projection)
-        said = "projection UC #{Enum.join(flags, " ")} on a service answering 404"
-
-        # IO-178 §3: Exit statuses and streams of recs-db
-        assert code == 3, "#{said} ends 3"
-        # IO-178 §3: Exit statuses and streams of recs-db
-        assert out =~ "404", "#{said} gives the status the service answered"
-        # IO-178 §3: Exit statuses and streams of recs-db
-        assert out =~ ~s({"error":"no projection of kind UC"}), "#{said} gives what the service answered"
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ ["projection", "UC"], no_projection) == {3, ~s(the service answered 404: {"error": "no projection of kind UC"}\n)},
+               "projection UC #{Enum.join(flags, " ")} on a service answering 404 ends 3 with the one line giving the status and what the service answered, as it sent it"
       end
     end
   end
@@ -1563,19 +1562,15 @@ defmodule RecsDb.CLITest do
     test "show, propose and check citations end with status 3, saying how the service failed, with and without --json" do
       path = copy("define-a-quote")
 
-      for status <- [500, 503], flags <- [[], ["--json"]], cmd <- [["show", "EX-5"], ["propose", path], ["check", "citations"]] do
-        {code, out} = CLI.run(flags ++ cmd, fake([@ex4], {status, %{"error" => "boom"}}))
-        said = "#{Enum.join(flags ++ cmd, " ")} on a service answering #{status}"
-
-        # IO-178 §3: Exit statuses and streams of recs-db
-        assert code == 3, "#{said} ends 3"
-        # IO-178 §3: Exit statuses and streams of recs-db
-        assert out =~ "#{status}", "#{said} gives the status the service answered"
-        # IO-178 §3: Exit statuses and streams of recs-db
-        assert out =~ ~s({"error":"boom"}), "#{said} gives what the service answered"
+      for status <- [500, 503, 600], flags <- [[], ["--json"]], cmd <- [["show", "EX-5"], ["propose", path], ["check", "citations"]] do
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ cmd, fake([@ex4], {status, ~s({"error": "boom"})})) == {3, ~s(the service answered #{status}: {"error": "boom"}\n)},
+               "#{Enum.join(flags ++ cmd, " ")} on a service answering #{status} ends 3 with the one line giving the status and what the service answered, as it sent it"
       end
 
-      # IO-178 §3: Exit statuses and streams of recs-db
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # IO-182 §3: Exit statuses and streams of recs-db
       assert_received {:request, :post, "/changes", _}, "propose sent its proposal to the service that failed"
     end
   end

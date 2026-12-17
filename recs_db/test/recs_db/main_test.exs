@@ -28,11 +28,11 @@ defmodule RecsDb.MainTest do
     port
   end
 
-  defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil) do
+  defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir()) do
     port = port || serve(JSON.encode!(@record))
     service = if is_integer(port), do: "http://127.0.0.1:#{port}", else: port
-    errors = RecsDb.TestTmp.path("stderr")
-    status = RecsDb.TestTmp.path("status")
+    errors = Path.join(dir, "stderr")
+    status = Path.join(dir, "status")
     ebin = Mix.Project.compile_path()
     main = "RecsDb.Main.main([#{Enum.map_join(["--service", service | args], ", ", &~s("#{&1}"))}])"
     elixir = ~s[elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
@@ -121,7 +121,7 @@ defmodule RecsDb.MainTest do
       # UC-225 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
       # IO-178: Exit statuses and streams of recs-db
-      assert {1, reply} = RecsDb.CLI.run(["propose", path], fn :post, "/changes", _ -> {:ok, 409, refused} end),
+      assert {1, reply} = RecsDb.CLI.run(["propose", path], fn :post, "/changes", _ -> {:ok, 409, JSON.encode!(refused)} end),
              "propose sent without --dry-run and answered 409 ends 1"
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
@@ -133,9 +133,9 @@ defmodule RecsDb.MainTest do
              "propose --dry-run answered 409 ends 1, the reply given to the same refusal sent without --dry-run on standard output and nothing on standard error"
     end
 
-    defp ended(args, service) do
-      out = RecsDb.TestTmp.path("stdout")
-      {errors, status} = run(~s[(ELIXIR) >"#{out}"], args, service)
+    defp ended(args, service, dir \\ RecsDb.TestTmp.dir()) do
+      out = Path.join(dir, "stdout")
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], args, service, dir)
       {status, File.read!(out), errors}
     end
 
@@ -179,6 +179,55 @@ defmodule RecsDb.MainTest do
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: #{why}\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on #{serving} ends 3, the one line 'cannot reach the service at #{service}: #{why}' on standard error and nothing on standard output"
       end
+    end
+
+    defp each_ended(calls) do
+      calls
+      |> Enum.map(fn {args, service} -> {args, service, RecsDb.TestTmp.dir()} end)
+      |> Task.async_stream(fn {args, service, dir} -> ended(args, service, dir) end, max_concurrency: 8, timeout: 60_000)
+      |> Enum.map(fn {:ok, ended} -> ended end)
+    end
+
+    defp assert_fails(cmds, answers) do
+      calls =
+        for {status, reason, body, said} <- answers, cmd <- cmds, flags <- [[], ["--json"]] do
+          {flags ++ cmd, serve(body, "#{status} #{reason}"), "the service answered #{status}: #{said}\n"}
+        end
+
+      for {{args, _, line}, ended} <- Enum.zip(calls, each_ended(for {args, service, _} <- calls, do: {args, service})) do
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended == {"3\n", "", line},
+               "#{Enum.join(args, " ")} ends 3, the one line #{inspect(line)} on standard error and nothing on standard output"
+      end
+    end
+
+    test "a service that fails ends 3, its status and its answer as it sent it on standard error alone, the file as it was" do
+      sent = given("lend-a-book")
+      looked_up = given("define-a-quote")
+
+      assert_fails(
+        [["show", "EX-5"], ["proposals"], ["search", "loan"], ["check", "citations"], ["propose", sent], ["propose", looked_up]],
+        [
+          {500, "Internal Server Error", ~s({"rule" : "é",  "error":"timeout"}\n), ~s({"rule" : "é",  "error":"timeout"})},
+          {503, "Service Unavailable", "the library is closed\r\n\r\n", "the library is closed"}
+        ]
+      )
+
+      # UC-225 §2c1: Send a proposal
+      assert {File.read!(sent), File.read!(looked_up)} == {File.read!("test/fixtures/lend-a-book"), File.read!("test/fixtures/define-a-quote")},
+             "the proposal files are as they were"
+    end
+
+    test "a projection of a category the service answers 404 for ends 3, the status and the answer as the service sent it on standard error alone" do
+      # DD-54: Category
+      assert_fails(
+        [["projection", "UC"], ["projection", "UC", "--proposed"]],
+        [
+          {404, "Not Found", ~s({"rule" : "é",  "error":"not found"}\n), ~s({"rule" : "é",  "error":"not found"})},
+          {404, "Not Found", "nothing here\r\n\r\n", "nothing here"}
+        ]
+      )
     end
   end
 end
