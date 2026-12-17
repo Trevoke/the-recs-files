@@ -195,7 +195,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
 
     # BR-245: A use case leads to each record a proposal adds or would cut off
     assert match?({:ok, %{proposal: "TRF-2"}}, agree(w, "TRF-2")),
-           "agreeing to the proposal is accepted"
+           "the proposal is accepted"
 
     # UC-194 §5: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-3")),
