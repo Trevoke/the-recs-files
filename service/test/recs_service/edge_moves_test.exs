@@ -342,7 +342,7 @@ defmodule RecsService.EdgeMovesTest do
     record = %{"id" => "UC-5", "text" => "A [[UL-2][loan]] ends.\n1. Ola [[UC-1][renews the loan]].\n2. See [[UL-3]], as [[BR-4 §1][the rule]] says.\n#+begin_example\n[[UL-4][x]]\n#+end_example\n",
                "sections" => [%{"key" => "1", "text" => "Ola [[UC-1][renews the loan]]."}, %{"key" => "2", "text" => "See [[UL-3]], as [[BR-4 §1][the rule]] says."}]}
 
-    # UI-106 §1: The reply that says why a write rule refused a record change
+    # BR-244 §2: A proposed record's text cites a record with no words of its own
     # BR-244: A proposed record's text cites a record with no words of its own
     assert EdgeMoves.brackets(record) == [
              %{"record" => "UC-5", "cited" => "UL-2", "section" => nil, "described" => true},
