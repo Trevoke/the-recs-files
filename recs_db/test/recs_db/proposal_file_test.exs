@@ -404,6 +404,32 @@ defmodule RecsDb.ProposalFileTest do
     assert out =~ "* Retire EX-4 Old\nGone.\n\n* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n\n* Move EX-12 Lend a book\n- USES EX-3 to EX-13\n"
   end
 
+  defp review_moving(ids),
+    do: review(%{"id" => "TRF-9", "title" => "T", "status" => nil, "moves" => Enum.map(ids, &%{@move5 | "record" => &1})})
+
+  defp moves_in_order(ids),
+    do: "#+TITLE: TRF-9: T\n#+STATUS: open\n" <> Enum.map_join(ids, "", &"\n* Move #{&1} Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n")
+
+  test "the records whose edges move come by their category's prefix, BC first and PERF last, then by number" do
+    # IO-183 §moved: A review file
+    # DD-63: Identifier
+    assert review_moving(~w(PERF-1 BR-10 ADR-7 UL-1 DD-6 BR-9 IO-5 BC-2 SG-4 UC-10 UI-3)) ==
+             moves_in_order(~w(BC-2 UL-1 UC-10 BR-9 BR-10 UI-3 SG-4 IO-5 DD-6 ADR-7 PERF-1)),
+           "the review file lists the moves of records of the ten categories by prefix, BC first and PERF last, then by number"
+  end
+
+  test "the records whose edges move and whose prefix is F, UW or MSG come after PERF, in that order, then those of any other prefix, by prefix" do
+    assert review_moving(~w(TRF-1 MSG-1 EX-2 F-1 PERF-2 UW-1)) == moves_in_order(~w(PERF-2 F-1 UW-1 MSG-1 EX-2 TRF-1)),
+           "the review file lists the moves of F, UW and MSG records after PERF's, in that order, then EX's, then TRF's"
+  end
+
+  test "the records whose edges move and whose identifiers have one prefix and one number come by what follows the number" do
+    ordered = for a <- ?a..?z, b <- ?a..?b, do: "ADR-20261205-#{<<a, b>>}"
+
+    assert review_moving(Enum.reverse(ordered)) == moves_in_order(ordered),
+           "the review file lists the moves of 52 records numbered ADR-20261205 by the letters that follow the number"
+  end
+
   test "a revision replaces a record by its identifier and removes a retirement, and keeps the title" do
     assert {:ok, %{payload: payload}} = ProposalFile.read_revision("test/fixtures/revision-replace")
 
