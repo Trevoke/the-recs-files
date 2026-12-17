@@ -125,6 +125,8 @@ always reaches back to the vision and the stakeholders' interests.
 
 - Next after the I/O change: the data description of a proposal, its JSON's I/O record, and the data description text form drawn from it (rework.org, 2026-12-03).
 
+- Right after the TRF-214 epic is merged (record keeper, 2026-12-17): enable a read-only follower, so that committing and pushing the records' updates no longer needs the database taken down. Found, not tried: `relate serve --read-only=live` opens an existing store without the writer lease and follows the writer's commits; `relate clone SOURCE DEST` copies a store without writing the source, and does not follow. Open: what the follower is to serve; what git is to hold, as a follower of `records/store` reads the same files the writer changes; whether AGENTS.md's rule (committed only with the service stopped) goes. No standing record holds it: `ADR-175` gives one writing `relate serve` behind the service. Starts with recs-brainstorming.
+
 ## Held back
 - `Every change to a record supersedes it` (in the change 2 drafts) abolishes
   clarification and retires three records. Take it as a change of its own,
