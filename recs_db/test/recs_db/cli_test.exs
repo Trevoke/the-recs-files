@@ -1361,6 +1361,28 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  test "an address whose host holds a % not followed by two hexadecimal digits is answered as no address of an HTTP service" do
+    answers =
+      for service <- ["http://%", "http://%2", "http://x%", "http://x%2", "http://%:80", "https://%"], flags <- [[], ["--json"]] do
+        {service, flags, CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {service, :nxdomain}} end)}
+      end
+
+    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §3: Exit statuses and streams of recs-db
+    assert answers == for({service, flags, _} <- answers, do: {service, flags, {3, "cannot reach the service at #{service}: invalid argument\n"}}),
+           "proposals on each address, with and without --json, ends 3 with the one line 'cannot reach the service at [the address]: invalid argument'"
+  end
+
+  test "a named host that cannot be resolved, its % followed by two hexadecimal digits, is answered as a name that does not resolve" do
+    for service <- ["http://library.example", "http://x%2d.example"] do
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # IO-182 §3: Exit statuses and streams of recs-db
+      assert CLI.run(["proposals"], fn _, _, _ -> {:error, {service, :nxdomain}} end) ==
+               {3, "cannot reach the service at #{service}: non-existing domain\n"},
+             "proposals on the address #{service} ends 3 with the one line 'cannot reach the service at #{service}: non-existing domain'"
+    end
+  end
+
   test "an unknown command ends 2 with the sentence naming it, then the list" do
     # UI-126: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db

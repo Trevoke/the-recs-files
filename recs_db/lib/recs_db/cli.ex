@@ -459,8 +459,7 @@ defmodule RecsDb.CLI do
 
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
-  defp why(service, :nxdomain), do: why(if(URI.parse(service).host in [nil, ""], do: :einval, else: :nxdomain))
-  defp why(_service, reason), do: why(reason)
+  defp why(service, reason), do: why(if(to_string(URI.parse(service).host) =~ ~r/\A([^%]|%[0-9A-Fa-f]{2})+\z/, do: reason, else: :einval))
 
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
