@@ -412,7 +412,7 @@ defmodule RecsDb.RecordTextTest do
   defp io_list(word, entries),
     do: "D.\n\nFormat: F.\n\nEach #{word}:\n" <> Enum.join(entries, "\n") <> "\n\nExample:\n\n    z\n\nz.\n"
 
-  test "an I/O record's entries are its sections, each keyed by its entry key, its text after the first colon" do
+  test "an I/O record's entries are its sections, each keyed by its entry-key, its text after the first colon" do
     # IO-180: The text of an I/O record
     assert io_sections(@slip) == [
              %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default."},
@@ -421,7 +421,7 @@ defmodule RecsDb.RecordTextTest do
            "the sections are §barcode and §due, each with its entry's text after the first colon"
   end
 
-  test "an entry of two entry keys is two sections, each with the entry's text" do
+  test "an entry of two entry-keys is two sections, each with the entry's text" do
     text = io_list("member", ["- from, to: the first and the last day of the loan. It has no default."])
 
     # IO-180: The text of an I/O record
@@ -439,7 +439,7 @@ defmodule RecsDb.RecordTextTest do
            "the one section is §op, its text everything after the first colon and space"
   end
 
-  test "an entry key holding a space or a uses edge is its words in lowercase, each run of spaces a hyphen" do
+  test "an entry-key holding a space or a uses edge is its words in lowercase, each run of spaces a hyphen" do
     text =
       io_list("rule", [
         "- [[EX-37][Due date]]: the day the book is due back. It has no default.",
@@ -452,7 +452,7 @@ defmodule RecsDb.RecordTextTest do
            "the keys are §due-date, §shelf-mark and §first-due-date"
   end
 
-  test "only a run of spaces in an entry key is one hyphen, and a tab stays in the key" do
+  test "only a run of spaces in an entry-key is one hyphen, and a tab stays in the key" do
     text = io_list("rule", ["- Shelf  mark\tA: x."])
     # IO-180: The text of an I/O record
     assert Enum.map(io_sections(text), & &1["key"]) == ["shelf-mark\ta"],
