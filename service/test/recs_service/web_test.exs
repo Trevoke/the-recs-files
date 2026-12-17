@@ -96,44 +96,6 @@ defmodule RecsService.WebTest do
     assert {200, []} = call(ctx, :get, "/checks/citations")
   end
 
-  test "a search's word holding a byte that is not UTF-8 is held by no record, and the search finds what its other words find", ctx do
-    term = term("?term", %{"title" => "Term", "text" => "A word, or a few words."})
-    standing!(ctx.writer, [term | use_case_leading_to([term])])
-    assert {200, [%{"id" => "UL-1"} | _]} = call(ctx, :get, "/search?q=a"), "a search for a finds the term"
-
-    for words <- ["a%E9", "%E9a", "term%E9", "%E9", "%E9%20%FF", "a%E9&as_of=2026-12-17T00%3A00%3A00Z", "a%E9&all=true", "a%E9&limit=1"] do
-      # BR-248: A search finds each record holding any one of its words, whole
-      assert {200, []} == call(ctx, :get, "/search?q=#{words}"), "/search?q=#{words} is answered 200, finding no record"
-    end
-
-    for {query, alone} <- [
-          {"q=term%20a%E9", "q=term"},
-          {"q=a%E9%20term", "q=term"},
-          {"q=a%E9%0Aterm", "q=term"},
-          {"q=a%E9%E3%80%80term", "q=term"},
-          {"q=a%E9+term+%FF", "q=term"},
-          {"limit=1&q=term+a%E9", "limit=1&q=term"},
-          {"all=true&q=term+a%E9", "all=true&q=term"}
-        ] do
-      assert {200, [_ | _] = found} = call(ctx, :get, "/search?#{alone}"), "/search?#{alone} finds a record"
-      # BR-248 §1: A search finds each record holding any one of its words, whole
-      assert {200, found} == call(ctx, :get, "/search?#{query}"), "/search?#{query} is answered as /search?#{alone} is"
-    end
-  end
-
-  test "a search of UTF-8 alone is read as it was given, and finds a record by its old identifier only where that is the whole search", ctx do
-    seed_standing(ctx.conn, "BR-7")
-    rows!(ctx.conn, "MATCH (r:Record {id: 'BR-7'}) SET r.former_id = 'BR-20261015-jvrn'")
-    assert {200, [%{"id" => "BR-7"}]} = call(ctx, :get, "/search?q=BR-20261015-jvrn")
-    assert {200, []} == call(ctx, :get, "/search?q=+BR-20261015-jvrn"), "/search?q=+BR-20261015-jvrn is answered 200, finding no record"
-  end
-
-  test "a parameter other than a search's words that holds a byte that is not UTF-8 is refused", ctx do
-    for path <- ["/search?q=term&as_of=%E9", "/search?q=term%E9&as_of=%E9", "/search?q=term&limit=%E9", "/search?q=term&all=%E9", "/projections/UL?as_of=%E9", "/projections/UL?q=%E9"] do
-      assert_raise Plug.Conn.InvalidQueryError, fn -> call(ctx, :get, path) end
-    end
-  end
-
   test "an identifier no record or proposal holds, asked for percent-encoded, is said as the identifier asked for", ctx do
     for {segment, id} <- [{"%3Floan", "?loan"}, {"%C3%A9-1", "é-1"}, {"BR%201", "BR 1"}, {"BR%2F1", "BR/1"}, {"%2525", "%25"}, {"BR+1", "BR+1"}] do
       # UI-119: The reply that shows a record

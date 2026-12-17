@@ -1,13 +1,8 @@
 defmodule RecsDb.Main do
-  def main(argv) do
-    # docs/knowledge-base/the-main-function-an-escript-of-mixs-calls-cannot-take-an-argument-that-is-not-utf-8-unless-the-projects-language-is-erlang.org: The main function an escript of Mix's calls cannot take an argument that is not UTF-8, unless the project's language is :erlang
-    Kernel.CLI.run(fn _ -> answer(argv) end)
-  end
-
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly
   # IO-182 §0, §1, §2, §3: Exit statuses and streams of recs-db
-  defp answer(argv) do
+  def main(argv) do
     {service, argv} = argv |> Enum.map(&as_given/1) |> service()
     {code, out} = RecsDb.CLI.run(argv, &RecsDb.HTTP.request(service, &1, &2, &3))
     write(if(code in [0, 1], do: :stdio, else: :stderr), out)
@@ -56,14 +51,9 @@ defmodule RecsDb.Main do
 
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly
-  # docs/knowledge-base/the-main-function-an-escript-of-mixs-calls-cannot-take-an-argument-that-is-not-utf-8-unless-the-projects-language-is-erlang.org: The main function an escript of Mix's calls cannot take an argument that is not UTF-8, unless the project's language is :erlang
-  defp as_given({_, read, rest}), do: as_given(read) <> rest
-
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
-  # UI-126: The reply recs-db gives when it is called wrongly
   defp as_given(value) do
     # docs/knowledge-base/the-vm-reads-each-argument-and-environment-variable-as-latin-1-where-the-locale-is-not-utf-8.org: The VM reads each argument and environment variable as Latin-1 where the locale is not UTF-8
-    :unicode.characters_to_binary(value, :utf8, :file.native_name_encoding())
+    if :file.native_name_encoding() == :latin1, do: :unicode.characters_to_binary(value, :utf8, :latin1), else: value
   end
 
   defp service(argv) do
@@ -72,18 +62,7 @@ defmodule RecsDb.Main do
     case Enum.split_while(argv, &(&1 != "--service" and not String.starts_with?(&1, "--service="))) do
       {before, ["--service=" <> url | rest]} -> {url, before ++ rest}
       {before, ["--service", url | rest]} -> {url, before ++ rest}
-      _ -> {recs_service(), argv}
-    end
-  end
-
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
-  defp recs_service do
-    # docs/knowledge-base/where-the-locale-is-utf-8-the-vm-reads-the-byte-e9-of-an-environment-variable-as-it-reads-c3-a9-and-proc-self-environ-holds-the-bytes-given.org: Where the locale is UTF-8, the VM reads the byte E9 of an environment variable as it reads C3 A9, and /proc/self/environ holds the bytes given
-    with {:ok, held} <- File.read("/proc/self/environ"),
-         "RECS_SERVICE=" <> address <- held |> :binary.split(<<0>>, [:global]) |> Enum.find(&String.starts_with?(&1, "RECS_SERVICE=")) do
-      address
-    else
-      _ -> as_given(System.get_env("RECS_SERVICE", "http://127.0.0.1:4790"))
+      _ -> {as_given(System.get_env("RECS_SERVICE", "http://127.0.0.1:4790")), argv}
     end
   end
 end

@@ -13,30 +13,11 @@ defmodule RecsService.Web do
   end
 
   def call(conn, opts) do
-    conn = conn |> searched() |> Plug.Parsers.call(@parsers) |> fetch_query_params()
+    conn = conn |> Plug.Parsers.call(@parsers) |> fetch_query_params()
     route(conn, conn.method, Enum.map(conn.path_info, &decoded/1), opts)
   rescue
     error in Plug.Parsers.ParseError -> reply(conn, 400, %{"error" => Exception.message(error)})
   end
-
-  defp searched(%{path_info: ["search"]} = conn),
-    do: %{conn | query_string: conn.query_string |> String.split("&") |> Enum.map_join("&", &held_words/1)}
-
-  defp searched(conn), do: conn
-
-  # BR-248: A search finds each record holding any one of its words, whole
-  # docs/knowledge-base/plug-refuses-a-query-string-holding-a-byte-that-is-not-utf-8-in-any-of-its-parameters-before-a-route-reads-one.org: Plug refuses a query string holding a byte that is not UTF-8 in any of its parameters, before a route reads one
-  defp held_words("q=" <> given) do
-    words = URI.decode_www_form(given)
-
-    if String.valid?(words) do
-      "q=" <> given
-    else
-      "q=" <> (words |> String.split() |> Enum.map_join(" ", &if(String.valid?(&1), do: &1, else: "\uFFFD")) |> URI.encode_www_form())
-    end
-  end
-
-  defp held_words(parameter), do: parameter
 
   # UI-119: The reply that shows a record
   # UI-128: The reply that lists a record's edges
