@@ -3,11 +3,11 @@ defmodule RecsService.OrderingTest do
 
   alias RecsService.{Ordering, Reads}
 
-  test "key of a dated identifier is its kind, its number and its suffix" do
+  test "key of a dated identifier is the place of its prefix, its prefix, its number and its suffix" do
     assert Ordering.key("UC-20261205-h9yd") == {2, "UC", 20261205, "h9yd"}
   end
 
-  test "key of an undated identifier has an empty suffix" do
+  test "key of an undated identifier is the place of its prefix, its prefix, its number and an empty suffix" do
     assert Ordering.key("EX-12") == {13, "EX", 12, ""}
   end
 

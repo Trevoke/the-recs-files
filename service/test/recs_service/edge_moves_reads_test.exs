@@ -153,6 +153,17 @@ defmodule RecsService.EdgeOrderReadsTest do
     assert Reads.cited_by(c, "BR-9") == cited, "cited-by gives edges alike but for the sections they mean by those sections"
   end
 
+  test "check citations gives edges alike but for the sections they mean by those sections", %{conn: c} do
+    seed_status(c, "BR-9", "Retired", 2)
+    for sections <- [["3"], ["1", "2"], [], ["2"], ["1"]], do: seed_edge(c, "UC-2", "10", "CITES", "BR-9", sections)
+
+    assert Reads.check_citations(c) ==
+             for(sections <- [[], ["1"], ["1", "2"], ["2"], ["3"]],
+               do: %{"from" => "UC-2", "title" => "Return a book", "section" => "10", "rel" => "CITES", "sections" => sections,
+                     "to" => "BR-9", "to_title" => "t", "status" => "Retired", "successors" => []}),
+           "check citations gives edges alike but for the sections they mean by those sections"
+  end
+
   test "the records with an edge to a record come by identifier, and one's edges in its own order, now and as of a version before a move", %{writer: w, conn: c} do
     {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
     {:ok, _} = agree(w, p)
