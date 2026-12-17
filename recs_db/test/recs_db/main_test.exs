@@ -263,21 +263,24 @@ defmodule RecsDb.MainTest do
       ])
     end
 
-    test "--service=URL, before the command or after it, ends 3 where nothing answers at URL, its address and why on standard error alone, sending nothing to the service RECS_SERVICE names" do
-      address = "http://127.0.0.1:1"
-
+    test "--service=URL, before the command or after it, ends 3 where nothing answers at URL, or no URL is after the =, the address and why on standard error alone, sending nothing to the service RECS_SERVICE names" do
       calls =
-        for flags <- [[], ["--json"]], argv <- [["--service=#{address}" | flags] ++ ["proposals"], flags ++ ["proposals", "--service=#{address}"]] do
-          {argv, serve("[]")}
+        for {address, line} <- [
+              {"http://127.0.0.1:1", "cannot reach the service at http://127.0.0.1:1: connection refused\n"},
+              {"", "cannot reach the service at : invalid argument\n"}
+            ],
+            flags <- [[], ["--json"]],
+            argv <- [["--service=#{address}" | flags] ++ ["proposals"], flags ++ ["proposals", "--service=#{address}"]] do
+          {argv, serve("[]"), line}
         end
 
-      for {{argv, recs_service}, ended} <- Enum.zip(calls, each_ended(for {argv, port} <- calls, do: {argv, {:recs_service, "http://127.0.0.1:#{port}"}})) do
+      for {{argv, recs_service, line}, ended} <- Enum.zip(calls, each_ended(for {argv, port, _} <- calls, do: {argv, {:recs_service, "http://127.0.0.1:#{port}"}})) do
         said = Enum.join(argv, " ")
 
         # UI-122: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
-        assert ended == {"3\n", "", "cannot reach the service at #{address}: connection refused\n"},
-               "#{said} ends 3, the one line 'cannot reach the service at #{address}: connection refused' on standard error and nothing on standard output"
+        assert ended == {"3\n", "", line},
+               "#{said} ends 3, the one line #{inspect(line)} on standard error and nothing on standard output"
         # UI-122: The reply recs-db gives when the service cannot be reached or fails
         refute_received {:request, ^recs_service}, "#{said} sends nothing to the service RECS_SERVICE names"
       end

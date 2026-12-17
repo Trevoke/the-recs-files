@@ -77,6 +77,7 @@ defmodule RecsDb.CLI do
 
   # UI-126: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
+  # docs/knowledge-base/optionparser-reads-no-json-and-json-false-as-a-boolean-option-and-refuses-both-as-a-count.org: OptionParser reads "--no-json" and "--json=false" as a boolean option, and refuses both as a count
   @option_types [as_of: :string, all: :count, proposed: :count, dry_run: :count, limit: :integer, reason: :string, title: :string, json: :count, service: :string, file: :string]
   @option_names for {option, _} <- @option_types, do: "--" <> String.replace(Atom.to_string(option), "_", "-")
 
