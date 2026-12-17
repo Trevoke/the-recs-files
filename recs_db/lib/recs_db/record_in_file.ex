@@ -1,4 +1,5 @@
 # IO-126: A record in a file
+# BR-229: A file or object not wholly in its form is refused whole
 defmodule RecsDb.RecordInFile do
   alias RecsDb.RecordText
 

@@ -368,6 +368,7 @@ defmodule RecsDb.CLITest do
     path = copy("define-a-quote")
     File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: F"))
     # IO-182 §1: Exit statuses and streams of recs-db
+    # BR-229: A file or object not wholly in its form is refused whole
     assert {1, "#{path}:6: a record of KIND F is no longer drafted\n"} == CLI.run(["propose", path], fake([]))
     refute_received {:request, :post, _, _}
   end
@@ -913,6 +914,7 @@ defmodule RecsDb.CLITest do
     {proposed_status, proposed} = CLI.run(["propose", given], fake([]))
     {checked_status, checked} = CLI.run(["check", "form", given], fake([]))
     # UI-125: The reply recs-db gives when it refuses a file
+    # BR-229: A file or object not wholly in its form is refused whole
     assert checked == "#{given}:33: this entry's key holds a cites edge, where a key holds only a uses edge\n",
            "check form refuses the file at line 33, saying what that line holds"
 
@@ -1012,6 +1014,7 @@ defmodule RecsDb.CLITest do
     {status, out} = CLI.run(["propose", path], fake([]))
     # UI-125: The reply recs-db gives when it refuses a file
     # UC-225 §1a1: Send a proposal
+    # BR-229: A file or object not wholly in its form is refused whole
     assert out == refusal, "the file named by its absolute path is refused at line 31 by that absolute path"
 
     # UC-225 §1a1: Send a proposal
@@ -1027,6 +1030,7 @@ defmodule RecsDb.CLITest do
 
     {check_status, check_out} = CLI.run(["check", "form", path], fake([]))
     # UI-125: The reply recs-db gives when it refuses a file
+    # BR-229: A file or object not wholly in its form is refused whole
     assert check_out == refusal, "check form refuses the file at the same line in the same words"
 
     # UC-225 §1a1: Send a proposal
@@ -1042,6 +1046,7 @@ defmodule RecsDb.CLITest do
     path = copy("define-a-quote")
     held = {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Serve over HTTP"}}}}
     # IO-182 §1: Exit statuses and streams of recs-db
+    # BR-229 §6: A file or object not wholly in its form is refused whole
     assert {1, "#{path}:11: the records database holds EX-4 as Serve over HTTP\n"} == CLI.run(["propose", path], fake([held]))
     refute_received {:request, :post, _, _}
   end
@@ -1049,6 +1054,7 @@ defmodule RecsDb.CLITest do
   test "a retired record the records database does not hold is refused at its line before sending" do
     path = copy("define-a-quote")
     # IO-182 §1: Exit statuses and streams of recs-db
+    # BR-229: A file or object not wholly in its form is refused whole
     assert {1, "#{path}:11: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no EX-4"}}}]))
     refute_received {:request, :post, _, _}
   end
@@ -1304,6 +1310,7 @@ defmodule RecsDb.CLITest do
   end
 
   # UC-194 §5b1: Agree to a proposal
+  # BR-202 §3: A proposal is accepted or abandoned once
   test "a refused accept prints the rule that refused it and what it found" do
     refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
     {1, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {409, refused}}]))
@@ -1340,6 +1347,7 @@ defmodule RecsDb.CLITest do
   test "retire under no title is refused before sending" do
     # UI-126: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
+    # BR-211 §2: A proposal has a title
     assert CLI.run(["retire", "ADR-4", "--reason", "No longer holds."], fake([])) == {2, "retire was given the wrong arguments.\n" <> CLI.usage()},
            "retire with no --title ends 2 with 'retire was given the wrong arguments.', then the list"
     refute_received {:request, _, _, _}

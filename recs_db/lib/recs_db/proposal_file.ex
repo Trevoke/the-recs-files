@@ -2,6 +2,7 @@ defmodule RecsDb.ProposalFile do
   alias RecsDb.RecordInFile
 
   # IO-158: A proposal file
+  # BR-229: A file or object not wholly in its form is refused whole
   def read(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
@@ -31,6 +32,7 @@ defmodule RecsDb.ProposalFile do
   end
 
   # IO-160: A revision file
+  # BR-229: A file or object not wholly in its form is refused whole
   def read_revision(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
@@ -217,6 +219,7 @@ defmodule RecsDb.ProposalFile do
   @moved ~w(BELONGS_TO CITES USES CALLS IMPORTS)
 
   # IO-158: A proposal file
+  # BR-229: A file or object not wholly in its form is refused whole
   defp move(%{at: at, lines: lines}, rest) do
     [id | title] = String.split(rest, " ", parts: 2)
 

@@ -158,6 +158,7 @@ defmodule RecsDb.MainTest do
       # UC-225 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
+      # BR-229: A file or object not wholly in its form is refused whole
       assert {status, File.read!(out), errors} == {"1\n", "#{path}:6: a record of KIND F is no longer drafted\n", ""},
              "propose of a file out of its form ends 1, the one line pointing at the KIND line on standard output and nothing on standard error"
     end
@@ -172,6 +173,7 @@ defmodule RecsDb.MainTest do
       # UC-225 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
+      # BR-229: A file or object not wholly in its form is refused whole
       assert {status, File.read!(out), errors} == {"1\n", "#{path}:16: [[EX-3 §2: Renew a loan]] is no edge recs-db reads\n", ""},
              "propose of a file holding an edge out of its form ends 1, the one line pointing at the edge's line on standard output and nothing on standard error"
     end

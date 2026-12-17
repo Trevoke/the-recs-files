@@ -203,11 +203,14 @@ defmodule RecsDb.CLI do
   end
 
   # UC-225 §var 2: Send a proposal
+  # BR-221 §2: recs-db writes the identifiers the service drew into the file
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
 
   # IO-160: A revision file
   # UC-199 §4, §4c: Revise a proposal
+  # BR-214: A record a revision removes from its proposal is abandoned
+  # BR-229: A file or object not wholly in its form is refused whole
   defp command(["revise", file], f, http) do
     with {:ok, read} <- ProposalFile.read_revision(file),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
@@ -242,7 +245,7 @@ defmodule RecsDb.CLI do
   end
 
   # IO-167: A proposal as sent to the service
-  # BR-211 §1: A proposal has a title
+  # BR-211 §1, §2: A proposal has a title
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
   defp command(["retire", id], %{reason: reason, title: title} = f, http) do
     send_op(http, %{"op" => "propose", "title" => title, "source" => id, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
@@ -315,6 +318,8 @@ defmodule RecsDb.CLI do
 
   # IO-158: A proposal file
   # UC-225 §1: Send a proposal
+  # BR-206: recs-db sends a file's records as the file holds them
+  # BR-229: A file or object not wholly in its form is refused whole
   defp send_proposal_file(file, f, http, dry_run, superseding) do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),
