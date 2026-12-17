@@ -552,7 +552,11 @@ defmodule RecsDb.RecordTextTest do
            [
              ~s(this entry's key holds an edge whose name, "foo", is no handle and no identifier),
              ~s(this entry's key holds an edge whose name, "bar", is no handle and no identifier)
-           ]}
+           ]},
+          {"- [[EX-37][a]]]: y.", [~s(this entry's key holds a "]" outside a uses edge)]},
+          {"- [[EX-3 §2]][[EX-37][a]]: x.", ["this entry's key holds a cites edge, where a key holds only a uses edge"]},
+          {"- [[foo][a]][[EX-37][b]]: x.", [~s(this entry's key holds an edge whose name, "foo", is no handle and no identifier)]},
+          {"- [[EX-37][a]][[EX-38][b]]: x.", ["this entry's key holds a uses edge with no space between it and the word beside it"]}
         ],
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
       refused = if match?([_], sentences), do: hd(sentences), else: sentences

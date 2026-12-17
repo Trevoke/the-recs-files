@@ -676,7 +676,7 @@ defmodule RecsDb.RecordText do
          {Enum.any?(masked_split, &String.contains?(&1, ",")),
           ~s(this entry's key holds a "," with no space after it)},
          {Enum.any?(masked_split, &String.contains?(&1, ":")), ~s(this entry's key holds a ":")},
-         {Enum.any?(split, fn key -> Enum.any?(uses, &io_beside_word?(key, &1)) end),
+         {Enum.any?(split, fn key -> Enum.any?(uses, &io_beside_word?(key, &1, uses)) end),
           "this entry's key holds a uses edge with no space between it and the word beside it"}
        ])
     |> Enum.flat_map(fn {held, sentence} -> if held, do: [sentence], else: [] end)
@@ -688,9 +688,10 @@ defmodule RecsDb.RecordText do
   end
 
   # IO-181 §section: The text of an I/O record
-  defp io_beside_word?(key, edge) do
+  defp io_beside_word?(key, edge, uses) do
+    word = Enum.join(["[^ ,:\\[\\]]" | Enum.map(uses, &Regex.escape/1)], "|")
     edge = Regex.escape(edge)
-    Regex.match?(~r/[^ ,:]#{edge}|#{edge}[^ ,:]/u, key)
+    Regex.match?(~r/(?:#{word})#{edge}|#{edge}(?:#{word})/u, key)
   end
 
   # IO-164: An edge in a record's text
