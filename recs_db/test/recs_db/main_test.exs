@@ -63,12 +63,14 @@ defmodule RecsDb.MainTest do
       assert {status, File.read!(out) != "", errors} == {"1\n", true, ""}, "a record not held ends 1, its answer on standard output and nothing on standard error"
     end
 
-    test "an answer of status 2 is written to standard error" do
+    test "show with no identifier ends 2, its sentence then the list on standard error alone" do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["show"], 1)
 
-      # IO-178 §2: Exit statuses and streams of recs-db
-      assert {status, File.read!(out), errors != ""} == {"2\n", "", true}, "a call made wrongly ends 2, what is wrong on standard error and nothing on standard output"
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # IO-182 §2: Exit statuses and streams of recs-db
+      assert {status, File.read!(out), errors} == {"2\n", "", "show was given the wrong arguments.\n" <> RecsDb.CLI.usage()},
+             "show with no identifier ends 2, 'show was given the wrong arguments.' then the list on standard error and nothing on standard output"
     end
 
     test "an answer of status 0, propose --dry-run, is written to standard output alone" do

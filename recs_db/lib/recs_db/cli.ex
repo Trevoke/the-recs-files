@@ -9,7 +9,7 @@ defmodule RecsDb.CLI do
     show ID [--as-of STAMP]
     search WORDS... [--all] [--limit N] [--as-of STAMP]
     uses ID | cites ID | cited-by ID [--all] [--as-of STAMP]
-    lineage ID
+    lineage ID [--as-of STAMP]
     projection KIND [--proposed] [--as-of STAMP]
     context USE-CASE [--as-of STAMP]
     since VERSION [--as-of VERSION]
@@ -30,7 +30,8 @@ defmodule RecsDb.CLI do
     retire ID --reason SENTENCE --title TITLE
   check:
     check form FILE     the proposal file propose would send, as a dry run
-    check citations     standing records that cite one no longer standing
+    check citations [--as-of STAMP]
+                        standing records that cite one no longer standing
 
   The service is at --service, else RECS_SERVICE, else http://127.0.0.1:4790.
   """
@@ -49,34 +50,66 @@ defmodule RecsDb.CLI do
     "BC" => "bounded context"
   }
 
-  @commands ~w(show search uses cites cited-by lineage projection context since proposals proposal read propose supersede revise accept abandon retire check)
+  # UI-126: The reply recs-db gives when it is called wrongly
+  @options %{
+    "show" => [:as_of],
+    "search" => [:all, :limit, :as_of],
+    "uses" => [:all, :as_of],
+    "cites" => [:all, :as_of],
+    "cited-by" => [:all, :as_of],
+    "lineage" => [:as_of],
+    "projection" => [:proposed, :as_of],
+    "context" => [:as_of],
+    "since" => [:as_of],
+    "proposals" => [],
+    "proposal" => [:file],
+    "read" => [],
+    "propose" => [:dry_run],
+    "supersede" => [:dry_run],
+    "revise" => [:dry_run],
+    "accept" => [],
+    "abandon" => [],
+    "retire" => [:reason, :title],
+    "check form" => [],
+    "check citations" => [:as_of]
+  }
+  @commands for {command, _} <- @options, do: hd(String.split(command))
+
+  @option_types [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, title: :string, json: :boolean, service: :string, file: :string]
+  @option_names for {option, _} <- @option_types, do: "--" <> String.replace(Atom.to_string(option), "_", "-")
 
   def usage, do: @usage
 
   def run(argv, http) do
-    {flags, args, invalid} =
-      OptionParser.parse(argv,
-        strict: [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, title: :string, json: :boolean, service: :string, file: :string]
-      )
+    {flags, args, invalid} = OptionParser.parse(argv, strict: @option_types)
+    unread = Enum.find(invalid, fn {option, _} -> option not in @option_names end)
 
-    if invalid != [] do
-      {2, "unknown option #{elem(hd(invalid), 0)}\n" <> @usage}
-    else
-      command(args, Map.new(flags), http)
+    cond do
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # IO-182 §2: Exit statuses and streams of recs-db
+      unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
+      invalid != [] or not takes?(args, Keyword.keys(flags)) -> called_wrongly(args)
+      true -> command(args, Map.new(flags), http)
     end
   end
 
+  defp takes?(args, options), do: options -- [:json, :service | options(args)] == []
+
+  defp options(["check", check | _]), do: Map.get(@options, "check #{check}", [])
+  defp options([cmd | _]), do: Map.get(@options, cmd, [])
+  defp options([]), do: []
+
   defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f), &show/1)
 
-  defp command(["search" | words], f, http) when words != [] do
-    if Enum.flat_map(words, &String.split/1) == [] do
-      # IO-178 §2: Exit statuses and streams of recs-db
-      # BR-246: A search finds each record holding any one of its words, whole
-      command(["search"], f, http)
+  defp command(["search" | given], f, http) when given != [] do
+    if words(given) == [] do
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # IO-182 §2: Exit statuses and streams of recs-db
+      {2, "search needs a word.\n" <> @usage}
     else
-      q = [{"q", Enum.join(words, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
+      q = [{"q", Enum.join(given, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
       render = fn
-        [] -> holds_none(words, f)
+        [] -> holds_none(words(given), f)
         hits -> lines(hits, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end)
       end
 
@@ -187,8 +220,6 @@ defmodule RecsDb.CLI do
     send_op(http, %{"op" => "propose", "title" => title, "source" => id, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
   end
 
-  defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
-
   # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
   # UI-36: The reply that lists the open proposals, each by its source record
   defp command(["proposals"], f, http) do
@@ -247,16 +278,13 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # IO-178 §2: Exit statuses and streams of recs-db
-  defp command(["search"], _, _), do: {2, "search needs a word.\n" <> @usage}
+  defp command(args, _f, _http), do: called_wrongly(args)
 
-  # IO-178 §2: Exit statuses and streams of recs-db
-  defp command([cmd | _], _, _) when cmd in @commands, do: {2, "#{cmd} was given the wrong arguments.\n" <> @usage}
-
-  # IO-178 §2: Exit statuses and streams of recs-db
-  defp command([cmd | _], _, _), do: {2, "#{cmd} is no command recs-db reads.\n" <> @usage}
-
-  defp command([], _, _), do: {2, @usage}
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp called_wrongly([cmd | _]) when cmd in @commands, do: {2, "#{cmd} was given the wrong arguments.\n" <> @usage}
+  defp called_wrongly([cmd | _]), do: {2, "#{cmd} is no command recs-db reads.\n" <> @usage}
+  defp called_wrongly([]), do: {2, @usage}
 
   # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
   # UC-101 §1: Send a proposal
@@ -380,11 +408,14 @@ defmodule RecsDb.CLI do
     "#{who} #{edge} #{held_name(held)}.\n"
   end
 
+  # BR-248: A search finds each record holding any one of its words, whole
+  defp words(given), do: given |> Enum.flat_map(&String.split/1) |> Enum.filter(&String.match?(&1, ~r/[\p{L}\p{N}]/u))
+
   defp holds_none(words, f) do
     # UI-118 §2, §3: The reply that lists the records a search finds
     who = if f[:all], do: "No record", else: "No standing record"
     # UI-118 §2, §3: The reply that lists the records a search finds
-    "#{who} holds #{words |> Enum.flat_map(&String.split/1) |> Enum.join(" or ")}.\n"
+    "#{who} holds #{Enum.join(words, " or ")}.\n"
   end
 
   defp get(http, base, f, q, render), do: answered(http.(:get, path(base, q), nil), f, render)
