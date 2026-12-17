@@ -168,6 +168,7 @@ defmodule RecsService.Migration do
     {Enum.map(proposals, &Map.put(&1, :moves, Map.get(held, &1.id, []))), problems}
   end
 
+  # BR-208: An updated edge names the successor sections its record rests on
   # ADR-193 §Decision, §Consequences: Migrate the records once, in place
   def edit_list(edits, rows, numbers) do
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)

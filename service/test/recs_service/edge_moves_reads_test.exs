@@ -363,6 +363,7 @@ defmodule RecsService.EdgeMovesStaleReadsTest do
     %{made: made, agreed: agreed}
   end
 
+  # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-191 §Consequences: Keep a node for each move of an edge
   # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
   test "check citations as of before the agreement lists the unmoved stale edge once and not the moved one", %{conn: c, made: made, agreed: agreed} do
