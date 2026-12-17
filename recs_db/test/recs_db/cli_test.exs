@@ -368,12 +368,11 @@ defmodule RecsDb.CLITest do
   end
 
   test "propose of a file holding a record of KIND MSG is refused at its KIND line and sends nothing" do
-    path = copy("define-a-quote")
-    File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: MSG"))
+    path = copy("define-a-quote", [{":KIND: UL", ":KIND: MSG"}])
     before = File.read!(path)
     # BR-229: A file or object not wholly in its form is refused whole
     # UI-125: The reply recs-db gives when it refuses a file
-    # IO-178 §1: Exit statuses and streams of recs-db
+    # IO-178: Exit statuses and streams of recs-db
     assert {1, "#{path}:6: MSG is no category's prefix\n"} == CLI.run(["propose", path], fake([])),
            "propose ends 1 with the one line pointing at the KIND line on standard output"
 
