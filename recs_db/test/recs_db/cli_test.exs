@@ -2054,4 +2054,106 @@ defmodule RecsDb.CLITest do
       end
     end
   end
+
+  describe "a proposal the service makes" do
+    @renew %{"version" => "V", "proposal" => "TRF-8", "title" => "Renew loans for a fixed period", "ids" => %{"?renew" => "UC-40"}}
+    @retired %{"version" => "V", "proposal" => "TRF-15", "title" => "Stop serving over HTTP", "ids" => %{}}
+    @ex5 {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
+    @retire ["retire", "ADR-4", "--reason", "No longer holds.", "--title", "Stop serving over HTTP"]
+
+    test "propose ends 0 with the one line naming the proposal and its version, and writes the identifiers into the file" do
+      path = copy("define-a-quote")
+
+      # UC-225 §2: Send a proposal
+      # UI-123: The reply recs-db gives when a proposal is made
+      # IO-178: Exit statuses and streams of recs-db
+      assert CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, @made}}])) == {0, "TRF-7: Define a quote proposed at V\n"},
+             "propose ends 0 with the one line 'TRF-7: Define a quote proposed at V'"
+
+      # BR-221 §1: recs-db writes the identifiers the service drew into the file
+      assert File.read!(path) ==
+               "#+TITLE: Define a quote\n#+SOURCE_RECORD: ?quote\n#+PROPOSAL: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:IDENTIFIER: UL-36\n:END:\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n",
+             "recs-db writes #+PROPOSAL: TRF-7 under the source record's line and :IDENTIFIER: UL-36 into the edges of ?quote, and changes nothing else in the file"
+    end
+
+    test "supersede ends 0 with the one line naming the proposal and its version, and writes the identifiers into the file" do
+      path = copy("move-proposal")
+
+      # UC-225 §2: Send a proposal
+      # UI-123: The reply recs-db gives when a proposal is made
+      # IO-178: Exit statuses and streams of recs-db
+      assert CLI.run(["supersede", path], fake([@ex5, {{:post, "/changes"}, {200, @renew}}])) == {0, "TRF-8: Renew loans for a fixed period proposed at V\n"},
+             "supersede ends 0 with the one line 'TRF-8: Renew loans for a fixed period proposed at V'"
+
+      # BR-221 §1: recs-db writes the identifiers the service drew into the file
+      assert File.read!(path) ==
+               "#+TITLE: Renew loans for a fixed period\n#+SOURCE_RECORD: ?renew\n#+PROPOSAL: TRF-8\n\n* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UC\n:SUPERSEDES: EX-3\n:IDENTIFIER: UC-40\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Main success scenario\n5. The library refuses a reserved book.\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 §4 from 2 to ?renew §5\n:END:\n",
+             "recs-db writes #+PROPOSAL: TRF-8 under the source record's line and :IDENTIFIER: UC-40 into the edges of ?renew, and changes nothing else in the file"
+    end
+
+    test "retire ends 0 with the one line naming the proposal and its version" do
+      # UC-225 §2: Send a proposal
+      # UI-123: The reply recs-db gives when a proposal is made
+      # IO-178: Exit statuses and streams of recs-db
+      assert CLI.run(@retire, fake([{{:post, "/changes"}, {200, @retired}}])) == {0, "TRF-15: Stop serving over HTTP proposed at V\n"},
+             "retire ends 0 with the one line 'TRF-15: Stop serving over HTTP proposed at V'"
+    end
+
+    test "under --json, propose, supersede and retire each end 0 with the value the service answered with, on one line" do
+      calls = [
+        {["propose", copy("define-a-quote")], [@ex4], @made,
+         ~s({"ids":{"?quote":"UL-36"},"proposal":"TRF-7","title":"Define a quote","version":"V"}\n)},
+        {["supersede", copy("move-proposal")], [@ex5], @renew,
+         ~s({"ids":{"?renew":"UC-40"},"proposal":"TRF-8","title":"Renew loans for a fixed period","version":"V"}\n)},
+        {@retire, [], @retired, ~s({"ids":{},"proposal":"TRF-15","title":"Stop serving over HTTP","version":"V"}\n)}
+      ]
+
+      for {args, routes, answer, line} <- calls do
+        # UI-123: The reply recs-db gives when a proposal is made
+        # IO-179: recs-db's answer under --json
+        # IO-178: Exit statuses and streams of recs-db
+        assert CLI.run(["--json" | args], fake(routes ++ [{{:post, "/changes"}, {200, answer}}])) == {0, line},
+               "--json #{hd(args)} ends 0 with #{String.trim(line)} alone"
+      end
+    end
+  end
+
+  describe "a dry run nothing refuses" do
+    @dry %{"version" => "V", "dry_run" => true}
+    @ex5_title {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
+
+    defp dry_runs do
+      [
+        {"propose --dry-run", "define-a-quote", &["propose", &1, "--dry-run"], [@ex4]},
+        {"supersede --dry-run", "move-proposal", &["supersede", &1, "--dry-run"], [@ex5_title]},
+        {"revise --dry-run", "revision-replace", &["revise", &1, "--dry-run"], [@ex4]},
+        {"check form", "define-a-quote", &["check", "form", &1], [@ex4]}
+      ]
+    end
+
+    test "propose, supersede and revise with --dry-run, and check form, each end 0 with the one line that the change would be applied, and leave the file as it was" do
+      for {said, fixture, args, routes} <- dry_runs() do
+        path = copy(fixture)
+
+        # UC-225 §var 2: Send a proposal
+        # UI-124: The reply recs-db gives to a dry run nothing refuses
+        # IO-178: Exit statuses and streams of recs-db
+        assert CLI.run(args.(path), fake(routes ++ [{{:post, "/changes"}, {200, @dry}}])) == {0, "The change would be applied; nothing was written.\n"},
+               "#{said} ends 0 with the one line 'The change would be applied; nothing was written.'"
+
+        # UC-225 §var 2: Send a proposal
+        assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "#{said} leaves the file as it was"
+      end
+    end
+
+    test "under --json, propose, supersede and revise with --dry-run, and check form, each end 0 with the value the service answered with, on one line" do
+      for {said, fixture, args, routes} <- dry_runs() do
+        # UI-124: The reply recs-db gives to a dry run nothing refuses
+        # IO-179: recs-db's answer under --json
+        # IO-178: Exit statuses and streams of recs-db
+        assert CLI.run(["--json" | args.(copy(fixture))], fake(routes ++ [{{:post, "/changes"}, {200, @dry}}])) == {0, ~s({"dry_run":true,"version":"V"}\n)},
+               "--json #{said} ends 0 with {\"dry_run\":true,\"version\":\"V\"} alone"
+      end
+    end
+  end
 end

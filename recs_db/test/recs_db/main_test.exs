@@ -70,5 +70,18 @@ defmodule RecsDb.MainTest do
       # IO-178 §2: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors != ""} == {"2\n", "", true}, "a call made wrongly ends 2, what is wrong on standard error and nothing on standard output"
     end
+
+    test "an answer of status 0, propose --dry-run, is written to standard output alone" do
+      port = serve(JSON.encode!(%{"version" => "V", "dry_run" => true}))
+      path = RecsDb.TestTmp.path("lend-a-book")
+      File.cp!("test/fixtures/lend-a-book", path)
+      out = RecsDb.TestTmp.path("stdout")
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
+
+      # UI-124: The reply recs-db gives to a dry run nothing refuses
+      # IO-178: Exit statuses and streams of recs-db
+      assert {status, File.read!(out), errors} == {"0\n", "The change would be applied; nothing was written.\n", ""},
+             "propose --dry-run ends 0, the one line that the change would be applied on standard output and nothing on standard error"
+    end
   end
 end
