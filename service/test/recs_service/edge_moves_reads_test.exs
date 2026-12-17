@@ -67,7 +67,7 @@ defmodule RecsService.EdgeOrderReadsTest do
     {"2", "CITES", "SG-1"},
     {"2", "CITES", "BR-9"},
     {nil, "CITES", "BR-9"},
-    {"2", "CITES", "UC-2"},
+    {"2", "CITES", "UC-3"},
     {"2", "CITES", "IO-1"},
     {"1a", "USES", "UL-1"},
     {"2", "CITES", "UI-1"},
@@ -77,8 +77,12 @@ defmodule RecsService.EdgeOrderReadsTest do
   ]
 
   setup %{writer: w, conn: c} do
-    %{"?return" => "UC-3"} = return_in_three_sections!(w)
-    for id <- ~w(PERF-1 ADR-1 BR-10 DD-1 UL-1 SG-1 BR-9 IO-1 UI-1 BC-99), do: seed_standing(c, id)
+    library!(w, [%{"kind" => "Step", "key" => "10", "text" => "The book is shelved."},
+                 %{"kind" => "Extension", "key" => "1a", "text" => "The book is late."}])
+
+    standing!(w, draft("UC", "?hold", %{"title" => "Hold a book"}))
+    seed_bounded_context(c)
+    for id <- ~w(PERF-1 ADR-1 BR-10 DD-1 UL-1 SG-1 BR-9 IO-1 UI-1), do: seed_standing(c, id)
     :ok
   end
 
@@ -96,57 +100,74 @@ defmodule RecsService.EdgeOrderReadsTest do
   end
 
   test "a record's edges come the whole record's first, then each section's in the record's order, now and as of a version before a move", %{writer: w, conn: c} do
-    for {section, rel, to} <- @held, do: seed_edge(c, "UC-3", section, rel, to)
+    for {section, rel, to} <- @held, do: seed_edge(c, "UC-2", section, rel, to)
 
-    stood = return_edges([edge("2", "CITES", "UC-1", "Renew a loan", ["4"]), edge("2", "CITES", "UC-2", "Hold a book")])
-    moved = return_edges([edge("2", "CITES", "UC-2", "Hold a book"), edge("2", "CITES", "UC-4", "Renew a loan", ["5"])])
+    stood = return_edges([edge("2", "CITES", "UC-1", "Renew a loan", ["4"]), edge("2", "CITES", "UC-3", "Hold a book")])
+    moved = return_edges([edge("2", "CITES", "UC-3", "Hold a book"), edge("2", "CITES", "UC-4", "Renew a loan", ["5"])])
 
     # UI-128: The reply that lists a record's edges
-    assert Reads.cites(c, "UC-3") == stood,
+    assert Reads.cites(c, "UC-2") == stood,
            "cites gives the whole record's edges first, then each section's in the record's order, those of one by identifier"
 
     # UI-119: The reply that shows a record
-    assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-3"), "show gives a record's edges in the order cites gives them"
+    assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2"), "show gives a record's edges in the order cites gives them"
 
-    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move(%{"record" => "UC-3"})])
+    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
     {:ok, %{version: agreed}} = agree(w, p)
 
     # UI-128: The reply that lists a record's edges
-    assert Reads.cites(c, "UC-3", as_of: made) == stood,
+    assert Reads.cites(c, "UC-2", as_of: made) == stood,
            "cites as of a version before a move gives the edges as they stood, in the order it gave them then"
 
     # UI-119: The reply that shows a record
-    assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-3", as_of: made),
+    assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
            "show as of a version before a move gives the edges in the order it gave them then"
 
     # UI-128: The reply that lists a record's edges
-    assert Reads.cites(c, "UC-3") == moved, "cites gives the moved edge at the place of the record it now names"
+    assert Reads.cites(c, "UC-2") == moved, "cites gives the moved edge at the place of the record it now names"
 
     # UI-128: The reply that lists a record's edges
-    assert Reads.cites(c, "UC-3", as_of: agreed) == moved, "cites as of the version of the move gives the same order"
+    assert Reads.cites(c, "UC-2", as_of: agreed) == moved, "cites as of the version of the move gives the same order"
 
     # UI-119: The reply that shows a record
-    assert {:ok, %{cites: ^moved}} = Reads.show(c, "UC-3"), "show gives the moved edge at the place of the record it now names"
+    assert {:ok, %{cites: ^moved}} = Reads.show(c, "UC-2"), "show gives the moved edge at the place of the record it now names"
   end
 
   defp citing(from, section, rel, title \\ "t", sections \\ []),
     do: %{"from" => from, "title" => title, "kind" => from |> String.split("-") |> hd(), "section" => section, "rel" => rel, "sections" => sections, "status" => "Accepted"}
 
+  test "edges of one section, to one record and of one name come by the sections they mean, now and as of a version before a move", %{writer: w, conn: c} do
+    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
+    {:ok, _} = agree(w, p)
+    for sections <- [["3"], ["1", "2"], [], ["2"], ["1"]], do: seed_edge(c, "UC-2", "10", "CITES", "BR-9", sections)
+
+    ordered = for sections <- [[], ["1"], ["1", "2"], ["2"], ["3"]], do: edge("10", "CITES", "BR-9", "t", sections)
+    cited = for sections <- [[], ["1"], ["1", "2"], ["2"], ["3"]], do: citing("UC-2", "10", "CITES", "Return a book", sections)
+
+    assert Reads.cites(c, "UC-2") == [edge("2", "CITES", "UC-4", "Renew a loan", ["5"]) | ordered],
+           "cites gives edges alike but for the sections they mean by those sections"
+
+    assert Reads.cites(c, "UC-2", as_of: made) == [edge("2", "CITES", "UC-1", "Renew a loan", ["4"]) | ordered],
+           "cites as of a version before a move gives edges alike but for the sections they mean by those sections"
+
+    assert Reads.cited_by(c, "BR-9") == cited, "cited-by gives edges alike but for the sections they mean by those sections"
+  end
+
   test "the records with an edge to a record come by identifier, and one's edges in its own order, now and as of a version before a move", %{writer: w, conn: c} do
-    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move(%{"record" => "UC-3"})])
+    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
     {:ok, _} = agree(w, p)
 
     for {from, section, rel} <- [
-          {"UC-3", "1a", "USES"},
+          {"UC-2", "1a", "USES"},
           {"PERF-1", nil, "CITES"},
           {"ADR-1", nil, "USES"},
           {"BR-10", nil, "CITES"},
-          {"UC-3", "10", "CITES"},
+          {"UC-2", "10", "CITES"},
           {"DD-1", nil, "CITES"},
           {"UL-1", nil, "USES"},
-          {"UC-3", "2", "USES"},
+          {"UC-2", "2", "USES"},
           {"IO-1", nil, "CITES"},
-          {"UC-3", nil, "USES"},
+          {"UC-2", nil, "USES"},
           {"SG-1", nil, "CITES"},
           {"BR-9", nil, "USES"},
           {"UI-1", nil, "CITES"},
@@ -155,15 +176,15 @@ defmodule RecsService.EdgeOrderReadsTest do
         do: seed_edge(c, from, section, rel, "UC-1")
 
     listed = fn moved ->
-      [citing("BC-99", nil, "CITES"), citing("UL-1", nil, "USES"), citing("UC-3", nil, "USES", "Return a book")] ++
+      [citing("BC-99", nil, "CITES"), citing("UL-1", nil, "USES"), citing("UC-2", nil, "USES", "Return a book")] ++
         moved ++
-        [citing("UC-3", "2", "USES", "Return a book"), citing("UC-3", "10", "CITES", "Return a book"),
-         citing("UC-3", "1a", "USES", "Return a book"), citing("BR-9", nil, "USES"), citing("BR-10", nil, "CITES"),
+        [citing("UC-2", "2", "USES", "Return a book"), citing("UC-2", "10", "CITES", "Return a book"),
+         citing("UC-2", "1a", "USES", "Return a book"), citing("BR-9", nil, "USES"), citing("BR-10", nil, "CITES"),
          citing("UI-1", nil, "CITES"), citing("SG-1", nil, "CITES"), citing("IO-1", nil, "CITES"),
          citing("DD-1", nil, "CITES"), citing("ADR-1", nil, "USES"), citing("PERF-1", nil, "CITES")]
     end
 
-    stood = listed.([citing("UC-3", "2", "CITES", "Return a book", ["4"])])
+    stood = listed.([citing("UC-2", "2", "CITES", "Return a book", ["4"])])
     used = &Enum.filter(&1, fn row -> row["rel"] == "USES" end)
 
     # UI-129: The reply that lists the records with an edge to a record
@@ -187,14 +208,14 @@ defmodule RecsService.EdgeOrderReadsTest do
     for id <- ~w(ADR-1 UL-1 BR-9), do: seed_edge(c, id, nil, "SUPERSEDES", "BR-7")
 
     for {from, section, to} <- [
-          {"UC-3", "1a", "BR-7"},
+          {"UC-2", "1a", "BR-7"},
           {"ADR-1", nil, "BR-7"},
-          {"UC-3", "10", "ADR-7"},
+          {"UC-2", "10", "ADR-7"},
           {"BR-10", nil, "BR-7"},
-          {"UC-3", "2", "BR-7"},
-          {"UC-3", "10", "UL-7"},
+          {"UC-2", "2", "BR-7"},
+          {"UC-2", "10", "UL-7"},
           {"UL-1", nil, "BR-7"},
-          {"UC-3", nil, "BR-7"},
+          {"UC-2", nil, "BR-7"},
           {"BR-9", nil, "BR-7"}
         ],
         do: seed_edge(c, from, section, "CITES", to)
@@ -208,11 +229,11 @@ defmodule RecsService.EdgeOrderReadsTest do
 
     listed = [
       stale.("UL-1", nil, "BR-7", "t", after_rule),
-      stale.("UC-3", nil, "BR-7", "Return a book", after_rule),
-      stale.("UC-3", "2", "BR-7", "Return a book", after_rule),
-      stale.("UC-3", "10", "UL-7", "Return a book", []),
-      stale.("UC-3", "10", "ADR-7", "Return a book", []),
-      stale.("UC-3", "1a", "BR-7", "Return a book", after_rule),
+      stale.("UC-2", nil, "BR-7", "Return a book", after_rule),
+      stale.("UC-2", "2", "BR-7", "Return a book", after_rule),
+      stale.("UC-2", "10", "UL-7", "Return a book", []),
+      stale.("UC-2", "10", "ADR-7", "Return a book", []),
+      stale.("UC-2", "1a", "BR-7", "Return a book", after_rule),
       stale.("BR-9", nil, "BR-7", "t", after_rule),
       stale.("BR-10", nil, "BR-7", "t", after_rule),
       stale.("ADR-1", nil, "BR-7", "t", after_rule)
@@ -222,7 +243,7 @@ defmodule RecsService.EdgeOrderReadsTest do
     assert Reads.check_citations(c) == listed,
            "check citations gives the citing records by identifier, one's edges in its own order, and each successor by identifier"
 
-    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move(%{"record" => "UC-3"})])
+    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
     {:ok, _} = agree(w, p)
 
     # DD-63: Identifier

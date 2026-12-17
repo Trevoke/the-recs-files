@@ -132,12 +132,15 @@ defmodule RecsService.RelateCase do
     end
   end
 
-  def library!(writer) do
+  def library!(writer, return_sections \\ []) do
+    step = %{"kind" => "Step", "key" => "2", "text" => "A reserved book is refused, as [[?renew §4]] says."}
+    sections = [step | return_sections]
+
     standing!(writer, [
       draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. The library refuses a reserved book.\n",
                               "sections" => [%{"kind" => "Step", "key" => "4", "text" => "The library refuses a reserved book."}]}),
-      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. A reserved book is refused, as [[?renew §4]] says.\n",
-                               "sections" => [%{"kind" => "Step", "key" => "2", "text" => "A reserved book is refused, as [[?renew §4]] says."}],
+      draft("UC", "?return", %{"title" => "Return a book", "text" => Enum.map_join(sections, &"#{&1["key"]}. #{&1["text"]}\n"),
+                               "sections" => sections,
                                "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "2"}]})
     ])
   end
@@ -241,21 +244,6 @@ defmodule RecsService.RelateCase do
       )
 
     :ok
-  end
-
-  def return_in_three_sections!(writer) do
-    step = "A reserved book is refused, as [[?renew §4]] says."
-
-    standing!(writer, [
-      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. The library refuses a reserved book.\n",
-                              "sections" => [%{"kind" => "Step", "key" => "4", "text" => "The library refuses a reserved book."}]}),
-      draft("UC", "?hold", %{"title" => "Hold a book"}),
-      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. #{step}\n10. The book is shelved.\n1a. The book is late.\n",
-                               "sections" => [%{"kind" => "Step", "key" => "2", "text" => step},
-                                              %{"kind" => "Step", "key" => "10", "text" => "The book is shelved."},
-                                              %{"kind" => "Extension", "key" => "1a", "text" => "The book is late."}],
-                               "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "2"}]})
-    ])
   end
 
   def broken_rules({:refused, refusals}), do: refusals |> Enum.map(& &1.rule) |> Enum.sort()

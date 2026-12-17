@@ -31,11 +31,9 @@ defmodule RecsService.OrderingTest do
     ordered = ~w(PERF-2 F-1 F-2 UW-1 MSG-1 EX-1 TRF-1 TRF-20261205-aaaa TRF-20261205-bbbb)
     shuffled = ~w(TRF-20261205-bbbb EX-1 MSG-1 F-2 TRF-1 UW-1 TRF-20261205-aaaa PERF-2 F-1)
 
-    # DD-63: Identifier
     assert Enum.sort_by(shuffled, &Ordering.key/1) == ordered,
            "the key sorts F, UW and MSG after PERF, then any other prefix, and dated identifiers by their suffix"
 
-    # DD-63: Identifier
     assert queried(c, shuffled) == ordered,
            "a query sorts F, UW and MSG after PERF, then any other prefix, and dated identifiers by their suffix"
   end
