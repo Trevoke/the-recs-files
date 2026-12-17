@@ -1,0 +1,52 @@
+#+TITLE: A committed copy of records/store opens only once its lock files name each directory's role
+
+*What it establishes.* Relate 1.2.0 refuses to open a copy of =records/store=
+taken with =git archive=: the repository's =.gitignore= leaves out
+=.cypherlite.lock= and =.cypherlite.writer=, and the =.cypherlite.lock= of
+the store's directory and of its =wal/= each name that directory's storage
+role. Without them =relate serve= stops with "ambiguous legacy storage
+role", and =relate clone= cannot read the copy either. Writing the two lock
+files as the working tree's store holds them, =root= at the top and =wal=
+under =wal/=, lets the copy open and serve.
+
+*On the sources.* Runs on Linux on 2026-12-17, with
+=.relate/bin/relate= (v1.2.0) on =git archive 6e44841 records/store=, for the
+reification checks of docs/trf/2026-12-17T04:05:08.893023751Z/.
+
+* The copy as committed is refused
+
+#+begin_example
+$ git archive 6e44841 records/store | tar -x -C copy
+$ relate clone copy/records/store copy-store
+Failed to clone database: storage error: read-only open requires an existing database at copy/records/store
+#+end_example
+
+A records service started on it stops with:
+
+#+begin_example
+Error: Failed to open Relate: storage error: ambiguous legacy storage role at copy/records/store/wal; explicit offline migration required
+#+end_example
+
+Empty =.cypherlite.writer= files alone change nothing.
+
+* The working tree's store names each role in its lock file
+
+#+begin_example
+$ od -c records/store/.cypherlite.lock
+0000000   C   Y   P   H   E   R   L   I   T   E   -   L   O   C   K   -
+0000020   v   1       r   o   o   t  \n
+$ od -c records/store/wal/.cypherlite.lock
+0000000   C   Y   P   H   E   R   L   I   T   E   -   L   O   C   K   -
+0000020   v   1       w   a   l  \n
+#+end_example
+
+* With the two lock files written, the copy serves
+
+#+begin_src sh
+C=copy/records/store
+printf 'CYPHERLITE-LOCK-v1 root\n' > $C/.cypherlite.lock
+printf 'CYPHERLITE-LOCK-v1 wal\n' > $C/wal/.cypherlite.lock
+#+end_src
+
+A records service started on =$C= then answers =GET /projections/ADR= with
+200.
