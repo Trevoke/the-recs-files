@@ -288,11 +288,14 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :get, "/projections/UL", nil}
   end
 
-  test "projection passes --proposed and --as-of to the service" do
-    {0, _} = CLI.run(["projection", "UC", "--proposed", "--as-of", "2026-11-28T05:31:12Z"], fake([]) |> always(200, []))
+  test "projection passes --proposed, and --as-of, to the service" do
+    {0, _} = CLI.run(["projection", "UC", "--proposed"], fake([]) |> always(200, []))
     # UI-112: The reply that lists a projection's records
-    assert_received {:request, :get, "/projections/UC?as_of=2026-11-28T05%3A31%3A12Z&proposed=true", nil},
-                    "projection UC --proposed --as-of asks the service for the proposed use cases as of that stamp"
+    assert_received {:request, :get, "/projections/UC?proposed=true", nil}, "projection UC --proposed asks the service for the proposed use cases"
+    {0, _} = CLI.run(["projection", "UC", "--as-of", "2026-11-28T05:31:12Z"], fake([]) |> always(200, []))
+    # UI-112: The reply that lists a projection's records
+    assert_received {:request, :get, "/projections/UC?as_of=2026-11-28T05%3A31%3A12Z", nil},
+                    "projection UC --as-of asks the service for the use cases as of that stamp"
   end
 
   test "an empty projection says so" do
@@ -1533,10 +1536,12 @@ defmodule RecsDb.CLITest do
     assert out =~ "UL-20261015-jvrn was renumbered UL-30: Term.\nUL-30: Term\n"
   end
 
-  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "a read the service refuses prints the service's reason" do
-    {1, out} = CLI.run(["projection", "UL", "--proposed", "--as-of", @version], fake([]) |> always(400, %{"error" => "proposals are read only as they are now"}))
-    assert out == "proposals are read only as they are now\n"
+    reason = ~s(syntax error: parse error: unexpected token "RETRUN")
+    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §1: Exit statuses and streams of recs-db
+    assert CLI.run(["read", "RETRUN 1"], fake([]) |> always(400, %{"error" => reason})) == {1, reason <> "\n"},
+           "read of a statement the service refuses ends 1 with the service's reason alone"
   end
 
   test "show names each proposal that proposes the record, with no status, and no proposal that no longer would retire it" do
@@ -2702,6 +2707,7 @@ defmodule RecsDb.CLITest do
         {["frob", "--limit", "x"], "frob is no command recs-db reads.\n"},
         {["search", "—", "--proposed"], "search was given the wrong arguments.\n"},
         {["projection", "XX", "--all"], "projection was given the wrong arguments.\n"},
+        {["projection", "XX", "--proposed", "--as-of", @version], "projection was given the wrong arguments.\n"},
         {["--all"], ""}
       ]
 
@@ -2776,7 +2782,7 @@ defmodule RecsDb.CLITest do
             {"cites", ["ID", "[--all]", "[--as-of STAMP]"]},
             {"cited-by", ["ID", "[--all]", "[--as-of STAMP]"]},
             {"lineage", ["ID", "[--as-of STAMP]"]},
-            {"projection", ["KIND", "[--proposed]", "[--as-of STAMP]"]},
+            {"projection", ["KIND", "--proposed", "[--as-of STAMP]"]},
             {"context", ["USE-CASE", "[--as-of STAMP]"]},
             {"since", ["VERSION", "[--as-of VERSION]"]},
             {"proposals", []},
@@ -2796,6 +2802,32 @@ defmodule RecsDb.CLITest do
         # UI-126: The reply recs-db gives when it is called wrongly
         assert held && Enum.sort(held) == Enum.sort(arguments_and_options),
                "the list names #{command} with #{inspect(arguments_and_options)} and no other argument or option, where it holds #{inspect(held)}"
+      end
+    end
+
+    test "give a projection --as-of or --proposed, one to a line of the list" do
+      # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+      # UI-112: The reply that lists a projection's records
+      # UI-126: The reply recs-db gives when it is called wrongly
+      assert for("projection " <> _ = line <- Enum.map(String.split(CLI.usage(), "\n"), &String.trim/1), do: line) ==
+               ["projection KIND [--as-of STAMP]", "projection KIND --proposed"],
+             "the list gives projection with --as-of on one line and with --proposed on another"
+    end
+
+    test "given --proposed and --as-of together, in either order, refuse the projection, ending 2 with the sentence that it was given the wrong arguments, then the list, sending no request" do
+      for together <- [["--proposed", "--as-of", @version], ["--as-of", @version, "--proposed"]], flags <- [[], ["--json"]] do
+        args = flags ++ ["projection", "UC" | together]
+        said = Enum.join(args, " ")
+
+        # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert CLI.run(args, fake([], {200, []})) == {2, "projection was given the wrong arguments.\n" <> CLI.usage()},
+               "#{said} ends 2 with 'projection was given the wrong arguments.', then the list"
+        # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
     end
 
