@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 806cad6
 ---
 Carried out in the worktree of epic 1, on its branch. The service running on 127.0.0.1:4790 is neither stopped nor restarted for it, nor written to. recs-db is never run, by a test or by hand, with standard output closed, nor with it open for reading alone through a version manager's shim: each such run names the install's own `elixir`, `erl` and `escript`, found from the running VM, first on its PATH, and has standard output name a scratch file the run made, in a scratch folder. Each step writes its test and sees it fail before it changes the code.
 
