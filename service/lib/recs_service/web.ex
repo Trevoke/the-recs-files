@@ -14,9 +14,23 @@ defmodule RecsService.Web do
 
   def call(conn, opts) do
     conn = conn |> Plug.Parsers.call(@parsers) |> fetch_query_params()
-    route(conn, conn.method, conn.path_info, opts)
+    route(conn, conn.method, Enum.map(conn.path_info, &decoded/1), opts)
   rescue
     error in Plug.Parsers.ParseError -> reply(conn, 400, %{"error" => Exception.message(error)})
+  end
+
+  # UI-119: The reply that shows a record
+  # UI-128: The reply that lists a record's edges
+  # UI-129: The reply that lists the records with an edge to a record
+  # UI-117: The reply that lists the records a record supersedes and its successors
+  defp decoded(segment) do
+    with false <- segment =~ ~r/%(?![0-9A-Fa-f]{2})/,
+         decoded = URI.decode(segment),
+         true <- String.valid?(decoded) do
+      decoded
+    else
+      _ -> segment
+    end
   end
 
   defp route(conn, "POST", ["changes"], o) do
