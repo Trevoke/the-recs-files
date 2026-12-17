@@ -2296,33 +2296,65 @@ defmodule RecsDb.CLITest do
     end
 
     test "propose, supersede and revise with --dry-run, and check form, answered 409 or 400, end 1 with the reply given to the same refusal sent without --dry-run, and leave the file as it was" do
-      for {said, fixture, dry, sent, routes} <- refused_dry_runs(), {status, answer} <- [{409, @refused}, {400, @malformed}] do
-        answered = fake(routes ++ [{{:post, "/changes"}, {status, answer}}])
+      for {said, fixture, dry, sent, routes} <- refused_dry_runs() do
+        refused = fake(routes ++ [{{:post, "/changes"}, {409, @refused}}])
         path = copy(fixture)
-        {_, reply} = CLI.run(sent.(path), answered)
 
-        # UC-225 §var 2, §2b1: Send a proposal
+        # UC-225 §2b1, §var 2: Send a proposal
         # IO-178: Exit statuses and streams of recs-db
-        assert CLI.run(dry.(path), answered) == {1, reply},
-               "#{said} answered #{status} ends 1 with the reply given to the same refusal sent without --dry-run"
+        {1, reply} = CLI.run(sent.(path), refused)
+
+        # UC-225 §2b1, §var 2: Send a proposal
+        # IO-178: Exit statuses and streams of recs-db
+        assert CLI.run(dry.(path), refused) == {1, reply},
+               "#{said} answered 409 ends 1 with the reply given to the same refusal sent without --dry-run"
 
         # BR-221 §2: recs-db writes the identifiers the service drew into the file
-        assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "#{said} answered #{status} leaves the file as it was"
+        assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "#{said} answered 409 leaves the file as it was"
+
+        malformed = fake(routes ++ [{{:post, "/changes"}, {400, @malformed}}])
+        path = copy(fixture)
+
+        # UC-225 §var 2: Send a proposal
+        # BR-229: A file or object not wholly in its form is refused whole
+        # IO-178: Exit statuses and streams of recs-db
+        {1, reply} = CLI.run(sent.(path), malformed)
+
+        # UC-225 §var 2: Send a proposal
+        # BR-229: A file or object not wholly in its form is refused whole
+        # IO-178: Exit statuses and streams of recs-db
+        assert CLI.run(dry.(path), malformed) == {1, reply},
+               "#{said} answered 400 ends 1 with the reply given to the same refusal sent without --dry-run"
+
+        # BR-221 §2: recs-db writes the identifiers the service drew into the file
+        assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "#{said} answered 400 leaves the file as it was"
       end
     end
 
     test "under --json, propose, supersede and revise with --dry-run, and check form, answered 409 or 400, end 1 with the value the service answered with, on one line, and leave the file as it was" do
-      for {said, fixture, dry, _sent, routes} <- refused_dry_runs(), {status, answer} <- [{409, @refused}, {400, @malformed}] do
+      for {said, fixture, dry, _sent, routes} <- refused_dry_runs() do
         path = copy(fixture)
 
-        # UC-225 §var 2, §2b1: Send a proposal
+        # UC-225 §2b1, §var 2: Send a proposal
         # IO-179: recs-db's answer under --json
         # IO-178: Exit statuses and streams of recs-db
-        assert CLI.run(["--json" | dry.(path)], fake(routes ++ [{{:post, "/changes"}, {status, answer}}])) == {1, JSON.encode!(answer) <> "\n"},
-               "--json #{said} answered #{status} ends 1 with #{JSON.encode!(answer)} alone"
+        assert CLI.run(["--json" | dry.(path)], fake(routes ++ [{{:post, "/changes"}, {409, @refused}}])) == {1, JSON.encode!(@refused) <> "\n"},
+               "--json #{said} answered 409 ends 1 with #{JSON.encode!(@refused)} alone"
 
         # BR-221 §2: recs-db writes the identifiers the service drew into the file
-        assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "--json #{said} answered #{status} leaves the file as it was"
+        assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "--json #{said} answered 409 leaves the file as it was"
+
+        path = copy(fixture)
+
+        # UC-225 §var 2: Send a proposal
+        # BR-229: A file or object not wholly in its form is refused whole
+        # IO-179: recs-db's answer under --json
+        # IO-178: Exit statuses and streams of recs-db
+        assert CLI.run(["--json" | dry.(path)], fake(routes ++ [{{:post, "/changes"}, {400, @malformed}}])) == {1, JSON.encode!(@malformed) <> "\n"},
+               "--json #{said} answered 400 ends 1 with #{JSON.encode!(@malformed)} alone"
+
+        # BR-221 §2: recs-db writes the identifiers the service drew into the file
+        assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "--json #{said} answered 400 leaves the file as it was"
       end
     end
   end
