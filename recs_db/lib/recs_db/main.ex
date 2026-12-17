@@ -6,7 +6,14 @@ defmodule RecsDb.Main do
     System.halt(code)
   end
 
-  defp write(:stderr, out), do: IO.write(:stderr, out)
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2, §3: Exit statuses and streams of recs-db
+  defp write(:stderr, out) do
+    # docs/knowledge-base/a-raw-file-on-dev-stderr-takes-bytes-that-are-not-utf-8-where-io-write-raises-and-io-binwrite-writes-each-byte-as-a-letter-of-its-own.org: A raw file on /dev/stderr takes bytes that are not UTF-8, where IO.write raises and IO.binwrite writes each byte as a letter of its own
+    :ok = :io.setopts(:standard_error, encoding: :latin1)
+    IO.binwrite(:stderr, out)
+  end
 
   defp write(:stdio, out) do
     # docs/knowledge-base/a-raw-file-on-dev-stdout-gives-the-cause-of-a-failed-write-which-io-write-hides-behind-terminated.org: A raw file on /dev/stdout gives the cause of a failed write, which IO.write hides behind :terminated

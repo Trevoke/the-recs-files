@@ -152,6 +152,18 @@ defmodule RecsDb.MainTest do
       path
     end
 
+    test "a call made wrongly that names letters outside ASCII ends 2, its sentence in UTF-8 on standard error alone" do
+      for {args, said} <- [
+            {["é"], "é is no command recs-db reads.\n" <> RecsDb.CLI.usage()},
+            {["propose", "é.org"], "cannot read é.org: no such file or directory\n"}
+          ] do
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert ended(args, 1) == {"2\n", "", said},
+               "#{Enum.join(args, " ")} ends 2, #{inspect(said)} on standard error and nothing on standard output"
+      end
+    end
+
     test "propose of a file recs-db cannot write into ends 0, its two lines on standard output alone" do
       path = given("lend-a-book")
       dir = Path.dirname(path)
@@ -202,6 +214,17 @@ defmodule RecsDb.MainTest do
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: #{why}\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on #{serving} ends 3, the one line 'cannot reach the service at #{service}: #{why}' on standard error and nothing on standard output"
       end
+    end
+
+    test "an address whose port is over 65535 ends 3 at once, the address as given and why on standard error alone" do
+      service = "http://127.0.0.1:65536"
+      dir = RecsDb.TestTmp.dir()
+      run = Task.async(fn -> ended(["proposals"], service, dir) end)
+
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # IO-182 §3: Exit statuses and streams of recs-db
+      assert (Task.yield(run, 30_000) || Task.shutdown(run, :brutal_kill)) == {:ok, {"3\n", "", "cannot reach the service at #{service}: invalid argument\n"}},
+             "proposals on #{service} ends 3 before the two minutes a request is given run out, the one line 'cannot reach the service at #{service}: invalid argument' on standard error and nothing on standard output"
     end
 
     test "a service redirecting to an https address that answers with no TLS ends 3, the address as given and why on standard error alone" do
@@ -317,6 +340,19 @@ defmodule RecsDb.MainTest do
       # UC-225 §2c1: Send a proposal
       assert {File.read!(sent), File.read!(looked_up)} == {File.read!("test/fixtures/lend-a-book"), File.read!("test/fixtures/define-a-quote")},
              "the proposal files are as they were"
+    end
+
+    test "a service that fails with an answer holding bytes that are not UTF-8 ends 3, its status and its answer byte for byte on standard error alone" do
+      assert_fails([["proposals"]], [{503, "Service Unavailable", "ferm" <> <<0xE9>> <> " é\n", "ferm" <> <<0xE9>> <> " é"}])
+    end
+
+    test "a projection of a category answered 404 with bytes that are not UTF-8 ends 3, the status and the answer byte for byte on standard error alone" do
+      # DD-54: Category
+      assert_fails([["projection", "UC"]], [{404, "Not Found", "rien " <> <<0xE0>> <> " prêter\n", "rien " <> <<0xE0>> <> " prêter"}])
+    end
+
+    test "a service that fails with an answer of UTF-8 letters outside ASCII ends 3, its status and its answer byte for byte on standard error alone" do
+      assert_fails([["proposals"]], [{503, "Service Unavailable", "la bibliothèque est fermée, 図書館\n", "la bibliothèque est fermée, 図書館"}])
     end
 
     test "a projection of a category the service answers 404 for ends 3, the status and the answer as the service sent it on standard error alone" do

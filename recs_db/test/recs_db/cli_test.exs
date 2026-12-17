@@ -1410,6 +1410,16 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  test "an address whose port is over 65535 is answered as no address of an HTTP service" do
+    for service <- ["http://127.0.0.1:65536", "http://127.0.0.1:99999", "https://127.0.0.1:99999/"], flags <- [[], ["--json"]] do
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # IO-182 §3: Exit statuses and streams of recs-db
+      assert CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {service, :timeout}} end) ==
+               {3, "cannot reach the service at #{service}: invalid argument\n"},
+             "#{Enum.join(flags ++ ["proposals"], " ")} on the address #{service} ends 3 with the one line 'cannot reach the service at #{service}: invalid argument'"
+    end
+  end
+
   test "an address whose host holds a % not followed by two hexadecimal digits is answered as no address of an HTTP service" do
     answers =
       for service <- ["http://%", "http://%2", "http://x%", "http://x%2", "http://%:80", "https://%"], flags <- [[], ["--json"]] do
