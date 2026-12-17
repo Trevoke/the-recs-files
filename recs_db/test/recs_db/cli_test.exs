@@ -1321,9 +1321,30 @@ defmodule RecsDb.CLITest do
   end
 
   test "a service that does not answer is named with its address" do
-    down = fn _, _, _ -> {:error, :econnrefused} end
-    assert {3, out} = CLI.run(["show", "X"], down)
-    assert out =~ "econnrefused"
+    down = fn _, _, _ -> {:error, {"http://127.0.0.1:1", :econnrefused}} end
+    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §3: Exit statuses and streams of recs-db
+    assert CLI.run(["show", "X"], down) == {3, "cannot reach the service at http://127.0.0.1:1: connection refused\n"},
+           "show ends 3 with the one line 'cannot reach the service at http://127.0.0.1:1: connection refused'"
+  end
+
+  test "a service that cannot be reached is answered with the system's words for the cause, and with no value of the code's own" do
+    for {reason, why} <- [
+          {:nxdomain, "non-existing domain"},
+          {:timeout, "connection timed out"},
+          {:etimedout, "connection timed out"},
+          {:closed, "connection reset by peer"},
+          {:econnreset, "connection reset by peer"},
+          {{:chunk_size, ~c"zz"}, "protocol error"},
+          {:no_posix_error, "protocol error"}
+        ],
+        flags <- [[], ["--json"]] do
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # IO-182 §3: Exit statuses and streams of recs-db
+      assert CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {"http://library.example", reason}} end) ==
+               {3, "cannot reach the service at http://library.example: #{why}\n"},
+             "#{Enum.join(flags ++ ["proposals"], " ")} on a service not reached for #{inspect(reason)} ends 3 with the one line 'cannot reach the service at http://library.example: #{why}'"
+    end
   end
 
   test "an unknown command ends 2 with the sentence naming it, then the list" do

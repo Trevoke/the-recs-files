@@ -10,7 +10,10 @@ defmodule RecsDb.MainTest do
     "supersedes" => []
   }
 
-  defp serve(body, status \\ "200 OK") do
+  defp serve(body, status \\ "200 OK"),
+    do: serve_bytes("HTTP/1.1 #{status}\r\ncontent-type: application/json\r\ncontent-length: #{byte_size(body)}\r\nconnection: close\r\n\r\n" <> body)
+
+  defp serve_bytes(bytes) do
     {:ok, listen} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(listen)
 
@@ -18,11 +21,7 @@ defmodule RecsDb.MainTest do
       {:ok, socket} = :gen_tcp.accept(listen)
       {:ok, _} = :gen_tcp.recv(socket, 0)
 
-      :gen_tcp.send(
-        socket,
-        "HTTP/1.1 #{status}\r\ncontent-type: application/json\r\ncontent-length: #{byte_size(body)}\r\nconnection: close\r\n\r\n" <> body
-      )
-
+      :gen_tcp.send(socket, bytes)
       :gen_tcp.close(socket)
     end)
 
@@ -31,11 +30,12 @@ defmodule RecsDb.MainTest do
 
   defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil) do
     port = port || serve(JSON.encode!(@record))
+    service = if is_integer(port), do: "http://127.0.0.1:#{port}", else: port
     errors = RecsDb.TestTmp.path("stderr")
     status = RecsDb.TestTmp.path("status")
     ebin = Mix.Project.compile_path()
-    main = "RecsDb.Main.main([#{Enum.map_join(["--service", "http://127.0.0.1:#{port}" | args], ", ", &~s("#{&1}"))}])"
-    elixir = ~s[elixir -pa "#{ebin}" -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
+    main = "RecsDb.Main.main([#{Enum.map_join(["--service", service | args], ", ", &~s("#{&1}"))}])"
+    elixir = ~s[elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
 
     System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)])
 
@@ -131,6 +131,54 @@ defmodule RecsDb.MainTest do
       # IO-178: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"1\n", reply, ""},
              "propose --dry-run answered 409 ends 1, the reply given to the same refusal sent without --dry-run on standard output and nothing on standard error"
+    end
+
+    defp ended(args, service) do
+      out = RecsDb.TestTmp.path("stdout")
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], args, service)
+      {status, File.read!(out), errors}
+    end
+
+    defp given(fixture) do
+      path = RecsDb.TestTmp.path(fixture)
+      File.cp!("test/fixtures/#{fixture}", path)
+      path
+    end
+
+    test "a service nothing answers for ends 3, its address as given and why on standard error alone, the file as it was" do
+      path = given("lend-a-book")
+
+      for service <- ["http://127.0.0.1:1", "http://127.0.0.1:1/"], cmd <- [["proposals"], ["propose", path]], flags <- [[], ["--json"]] do
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UC-225 §2c1: Send a proposal
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended(flags ++ cmd, service) == {"3\n", "", "cannot reach the service at #{service}: connection refused\n"},
+               "#{Enum.join(flags ++ cmd, " ")} ends 3, the one line 'cannot reach the service at #{service}: connection refused' on standard error and nothing on standard output"
+      end
+
+      # UC-225 §2c1: Send a proposal
+      assert File.read!(path) == File.read!("test/fixtures/lend-a-book"), "the proposal file is as it was"
+    end
+
+    test "a service that cannot be reached for a cause of any kind ends 3, the line giving the system's words for it on standard error alone" do
+      for {serving, service, why} <- [
+            {"a server closing the connection with nothing sent", fn -> "http://127.0.0.1:#{serve_bytes("")}" end, "connection reset by peer"},
+            {"a server closing the connection in the middle of its body", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 200 OK\r\ncontent-length: 10\r\n\r\n[]")}" end, "connection reset by peer"},
+            {"a server closing a TLS connection with nothing sent", fn -> "https://127.0.0.1:#{serve_bytes("")}" end, "connection reset by peer"},
+            {"an address of no scheme", fn -> "foo" end, "invalid argument"},
+            {"an address of a host and a port alone", fn -> "127.0.0.1:1" end, "invalid argument"},
+            {"an address of another scheme", fn -> "ftp://x" end, "invalid argument"},
+            {"a server answering with a status that is no number", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 abc OK\r\n\r\n")}" end, "protocol error"},
+            {"a server answering a TLS connection with no TLS", fn -> "https://127.0.0.1:#{serve_bytes("HTTP/1.1 400 Bad Request\r\n\r\n")}" end, "protocol error"}
+          ],
+          flags <- [[], ["--json"]] do
+        service = service.()
+
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: #{why}\n"},
+               "#{Enum.join(flags ++ ["proposals"], " ")} on #{serving} ends 3, the one line 'cannot reach the service at #{service}: #{why}' on standard error and nothing on standard output"
+      end
     end
   end
 end

@@ -2,7 +2,7 @@ defmodule RecsDb.HTTP do
   def request(service, method, path, body) do
     {:ok, _} = Application.ensure_all_started(:inets)
     url = String.to_charlist(String.trim_trailing(service, "/") <> path)
-    opts = [timeout: 120_000, connect_timeout: 5_000]
+    opts = [timeout: 120_000, connect_timeout: 5_000] ++ tls(String.downcase(service))
 
     request =
       case body do
@@ -24,4 +24,8 @@ defmodule RecsDb.HTTP do
         {:error, {service, reason}}
     end
   end
+
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp tls("https:" <> _), do: [ssl: [{:log_level, :none} | :httpc.ssl_verify_host_options(true)]]
+  defp tls(_service), do: []
 end

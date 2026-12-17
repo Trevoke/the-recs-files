@@ -437,7 +437,23 @@ defmodule RecsDb.CLI do
   # IO-178 §3: Exit statuses and streams of recs-db
   defp failed({:ok, status, answer}) when status in 500..599, do: {3, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
-  defp failed({:error, reason}), do: {3, "cannot reach the service: #{inspect(reason)}\n"}
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
+
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  defp why(:timeout), do: why(:etimedout)
+  defp why(reason) when reason in [:closed, :socket_closed_remotely, {:shutdown, :server_closed}], do: why(:econnreset)
+  defp why(reason) when reason in [{:no_scheme}, :invalid_uri] or (is_tuple(reason) and elem(reason, 0) == :bad_scheme), do: why(:einval)
+
+  defp why(reason) when is_atom(reason) do
+    case List.to_string(:inet.format_error(reason)) do
+      "unknown POSIX error" <> _ -> why(:eproto)
+      words -> words
+    end
+  end
+
+  defp why(_reason), do: why(:eproto)
 
   defp read_q(f) do
     Enum.flat_map([as_of: "as_of", all: "all"], fn {k, name} ->
