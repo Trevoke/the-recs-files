@@ -1751,7 +1751,7 @@ defmodule RecsDb.CLITest do
 
   describe "uses, cites, cited-by and lineage of a record not held" do
     @no_ex99 %{"error" => "no record EX-99"}
-    @edge_reads [{"uses", [], [["--all"], ["--as-of", @version]]}, {"cites", [], [["--all"], ["--as-of", @version]]},
+    @edge_reads [{"uses", [], [["--all"], ["--as-of", @version]]}, {"cites", [], [["--as-of", @version]]},
                  {"cited-by", [], [["--all"], ["--as-of", @version]]},
                  {"lineage", %{"predecessors" => [], "successors" => []}, [["--as-of", @version]]}]
 
@@ -2732,7 +2732,7 @@ defmodule RecsDb.CLITest do
         {["show", "EX-5"], ["--as-of"]},
         {["search", "loan"], ["--all", "--limit", "--as-of"]},
         {["uses", "EX-5"], ["--all", "--as-of"]},
-        {["cites", "EX-5"], ["--all", "--as-of"]},
+        {["cites", "EX-5"], ["--as-of"]},
         {["cited-by", "EX-5"], ["--all", "--as-of"]},
         {["lineage", "EX-5"], ["--as-of"]},
         {["projection", "UC"], ["--proposed", "--as-of"]},
@@ -2778,7 +2778,7 @@ defmodule RecsDb.CLITest do
             {"show", ["ID", "[--as-of STAMP]"]},
             {"search", ["WORDS...", "[--all]", "[--limit N]", "[--as-of STAMP]"]},
             {"uses", ["ID", "[--all]", "[--as-of STAMP]"]},
-            {"cites", ["ID", "[--all]", "[--as-of STAMP]"]},
+            {"cites", ["ID", "[--as-of STAMP]"]},
             {"cited-by", ["ID", "[--all]", "[--as-of STAMP]"]},
             {"lineage", ["ID", "[--as-of STAMP]"]},
             {"projection", ["KIND", "--proposed", "[--as-of STAMP]"]},
@@ -2824,6 +2824,22 @@ defmodule RecsDb.CLITest do
         assert CLI.run(args, fake([], {200, []})) == {2, "projection was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with 'projection was given the wrong arguments.', then the list"
         # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
+    end
+
+    test "given --all, refuse cites, ending 2 with the sentence that it was given the wrong arguments, then the list, sending no request" do
+      for flags <- [[], ["--json"]] do
+        args = flags ++ ["cites", "EX-36", "--all"]
+        said = Enum.join(args, " ")
+
+        # UI-128: The reply that lists a record's edges
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert CLI.run(args, held_with_none()) == {2, "cites was given the wrong arguments.\n" <> CLI.usage()},
+               "#{said} ends 2 with 'cites was given the wrong arguments.', then the list"
         # UI-126: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
@@ -2974,7 +2990,6 @@ defmodule RecsDb.CLITest do
         {["search", "loan", "--as-of", @version], "/search?q=loan&as_of=#{@asked_version}"},
         {["uses", "EX-5", "--all"], "/records/EX-5/uses?all=true"},
         {["uses", "EX-5", "--as-of", @version], "/records/EX-5/uses?as_of=#{@asked_version}"},
-        {["cites", "EX-5", "--all"], "/records/EX-5/cites?all=true"},
         {["cites", "EX-5", "--as-of", @version], "/records/EX-5/cites?as_of=#{@asked_version}"},
         {["cited-by", "EX-5", "--all"], "/records/EX-5/cited-by?all=true"},
         {["cited-by", "EX-5", "--as-of", @version], "/records/EX-5/cited-by?as_of=#{@asked_version}"},
