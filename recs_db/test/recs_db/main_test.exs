@@ -60,7 +60,7 @@ defmodule RecsDb.MainTest do
     assert status != "0\n"
   end
 
-  defp run_reading_alone(args, service) do
+  defp run_reading_alone(args, port) do
     installs = [Path.join(:code.root_dir(), "bin"), Path.expand("../../bin", Application.app_dir(:elixir))]
 
     for command <- ["elixir", "erl", "escript"],
@@ -69,7 +69,8 @@ defmodule RecsDb.MainTest do
     path = Enum.join(installs ++ [System.get_env("PATH")], ":")
     file = RecsDb.TestTmp.path("stdout")
     File.write!(file, "kept\n")
-    run(~s[(ELIXIR) 1<"#{file}"], args, service, RecsDb.TestTmp.dir(), [{"PATH", path}])
+    run(~s[(ELIXIR) 1<"#{file}"], args, port, RecsDb.TestTmp.dir(), [{"PATH", path}])
+    assert_received {:request, ^port}, "the test's server received recs-db's request"
     File.read!(file)
   end
 
