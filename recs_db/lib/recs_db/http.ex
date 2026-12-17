@@ -1,8 +1,12 @@
 defmodule RecsDb.HTTP do
   def request(service, method, path, body) do
-    {:ok, _} = Application.ensure_all_started(:inets)
+    {:ok, _} = Application.ensure_all_started([:inets, :ssl])
+    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §3: Exit statuses and streams of recs-db
+    # docs/knowledge-base/otps-ssl-writes-a-tls-alert-to-standard-output-as-a-notice-unless-its-log-level-is-none.org: OTP's ssl writes a TLS alert to standard output as a notice, unless its log_level is none
+    :ok = :logger.set_application_level(:ssl, :none)
     url = String.to_charlist(String.trim_trailing(service, "/") <> path)
-    opts = [timeout: 120_000, connect_timeout: 5_000] ++ tls(String.downcase(service))
+    opts = [timeout: 120_000, connect_timeout: 5_000]
 
     request =
       case body do
@@ -21,10 +25,4 @@ defmodule RecsDb.HTTP do
         {:error, {service, reason}}
     end
   end
-
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
-  # IO-182 §3: Exit statuses and streams of recs-db
-  # docs/knowledge-base/otps-ssl-writes-a-tls-alert-to-standard-output-as-a-notice-unless-its-log-level-is-none.org: OTP's ssl writes a TLS alert to standard output as a notice, unless its log_level is none
-  defp tls("https:" <> _), do: [ssl: [{:log_level, :none} | :httpc.ssl_verify_host_options(true)]]
-  defp tls(_service), do: []
 end

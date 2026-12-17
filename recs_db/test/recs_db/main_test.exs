@@ -165,9 +165,11 @@ defmodule RecsDb.MainTest do
             {"a server closing the connection with nothing sent", fn -> "http://127.0.0.1:#{serve_bytes("")}" end, "connection reset by peer"},
             {"a server closing the connection in the middle of its body", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 200 OK\r\ncontent-length: 10\r\n\r\n[]")}" end, "connection reset by peer"},
             {"a server closing a TLS connection with nothing sent", fn -> "https://127.0.0.1:#{serve_bytes("")}" end, "connection reset by peer"},
+            {"a server sending what is not HTTP and closing the connection", fn -> "http://127.0.0.1:#{serve_bytes("hello")}" end, "connection reset by peer"},
             {"an address of no scheme", fn -> "foo" end, "invalid argument"},
             {"an address of a host and a port alone", fn -> "127.0.0.1:1" end, "invalid argument"},
             {"an address of another scheme", fn -> "ftp://x" end, "invalid argument"},
+            {"an address whose % opens no two hexadecimal digits", fn -> "http://%zz" end, "invalid argument"},
             {"a server answering with a status that is no number", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 abc OK\r\n\r\n")}" end, "protocol error"},
             {"a server answering a TLS connection with no TLS", fn -> "https://127.0.0.1:#{serve_bytes("HTTP/1.1 400 Bad Request\r\n\r\n")}" end, "protocol error"}
           ],
@@ -178,6 +180,18 @@ defmodule RecsDb.MainTest do
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: #{why}\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on #{serving} ends 3, the one line 'cannot reach the service at #{service}: #{why}' on standard error and nothing on standard output"
+      end
+    end
+
+    test "a service redirecting to an https address that answers with no TLS ends 3, the address as given and why on standard error alone" do
+      for flags <- [[], ["--json"]] do
+        unsecured = serve_bytes("HTTP/1.1 400 Bad Request\r\n\r\n")
+        service = "http://127.0.0.1:#{serve_bytes("HTTP/1.1 302 Found\r\nlocation: https://127.0.0.1:#{unsecured}/proposals\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")}"
+
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: protocol error\n"},
+               "#{Enum.join(flags ++ ["proposals"], " ")} on a server redirecting to an https address ends 3, the one line 'cannot reach the service at #{service}: protocol error' on standard error and nothing on standard output"
       end
     end
 

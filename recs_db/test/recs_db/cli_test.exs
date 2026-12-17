@@ -1351,6 +1351,16 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  test "an address that names no host is answered as no address of an HTTP service" do
+    for service <- ["http://", "http:", "http:///x"], flags <- [[], ["--json"]] do
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # IO-182 §3: Exit statuses and streams of recs-db
+      assert CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {service, :nxdomain}} end) ==
+               {3, "cannot reach the service at #{service}: invalid argument\n"},
+             "#{Enum.join(flags ++ ["proposals"], " ")} on the address #{service} ends 3 with the one line 'cannot reach the service at #{service}: invalid argument'"
+    end
+  end
+
   test "an unknown command ends 2 with the sentence naming it, then the list" do
     # UI-126: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
