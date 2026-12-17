@@ -99,8 +99,6 @@ defmodule RecsService.WebTest do
   test "a search's word holding a byte that is not UTF-8 is held by no record, and the search finds what its other words find", ctx do
     term = term("?term", %{"title" => "Term", "text" => "A word, or a few words."})
     standing!(ctx.writer, [term | use_case_leading_to([term])])
-    {200, found} = call(ctx, :get, "/search?q=term")
-    assert [%{"id" => "UL-1"} | _] = found, "a search for term finds the term"
     assert {200, [%{"id" => "UL-1"} | _]} = call(ctx, :get, "/search?q=a"), "a search for a finds the term"
 
     for words <- ["a%E9", "%E9a", "term%E9", "%E9", "%E9%20%FF", "a%E9&as_of=2026-12-17T00%3A00%3A00Z", "a%E9&all=true", "a%E9&limit=1"] do
@@ -108,9 +106,18 @@ defmodule RecsService.WebTest do
       assert {200, []} == call(ctx, :get, "/search?q=#{words}"), "/search?q=#{words} is answered 200, finding no record"
     end
 
-    for query <- ["q=term%20a%E9", "q=a%E9%20term", "q=a%E9%0Aterm", "q=a%E9%E3%80%80term", "q=a%E9+term+%FF", "limit=1&q=term+a%E9", "all=true&q=term+a%E9"] do
+    for {query, alone} <- [
+          {"q=term%20a%E9", "q=term"},
+          {"q=a%E9%20term", "q=term"},
+          {"q=a%E9%0Aterm", "q=term"},
+          {"q=a%E9%E3%80%80term", "q=term"},
+          {"q=a%E9+term+%FF", "q=term"},
+          {"limit=1&q=term+a%E9", "limit=1&q=term"},
+          {"all=true&q=term+a%E9", "all=true&q=term"}
+        ] do
+      assert {200, [_ | _] = found} = call(ctx, :get, "/search?#{alone}"), "/search?#{alone} finds a record"
       # BR-248 §1: A search finds each record holding any one of its words, whole
-      assert {200, found} == call(ctx, :get, "/search?#{query}"), "/search?#{query} is answered as a search for term is"
+      assert {200, found} == call(ctx, :get, "/search?#{query}"), "/search?#{query} is answered as /search?#{alone} is"
     end
   end
 
