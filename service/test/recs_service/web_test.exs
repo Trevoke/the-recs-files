@@ -221,4 +221,43 @@ defmodule RecsService.WebTest do
     {:ok, _} = propose(ctx.writer, renew_successor(), moves: [return_move()])
     assert {200, %{"moves" => [%{"record" => "UC-2", "to" => "UC-1", "successor" => "UC-3", "sections" => ["5"]}]}} = call(ctx, :get, "/proposals/TRF-2")
   end
+
+  defp define_a_loan(records) do
+    %{"op" => "propose", "title" => "Define a loan", "source" => "?loan", "records" => records ++ use_case_leading_to(records)}
+  end
+
+  # BR-229 §7: A file or object not wholly in its form is refused whole
+  # IO-159: The service's answer to a proposal
+  test "the one where the object sent holds a member the service does not read", ctx do
+    body = Map.put(define_a_loan([term("?loan", %{"title" => "Loan"})]), "retire", [%{"id" => "BC-99", "reason" => "Gone."}])
+
+    # BR-229 §7: A file or object not wholly in its form is refused whole
+    # IO-159: The service's answer to a proposal
+    assert {400, %{"malformed" => [%{"at" => "change.retire", "problem" => "no member the service reads"}]}} ==
+             call(ctx, :post, "/changes", body),
+           "the service refuses the whole object, answering that change.retire is no member it reads"
+
+    # BR-229 §7: A file or object not wholly in its form is refused whole
+    assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
+    # BR-229 §7: A file or object not wholly in its form is refused whole
+    assert {200, []} == call(ctx, :get, "/projections/UL?proposed=true"), "the service writes no record"
+  end
+
+  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # DD-62 §v5: Proposal
+  test "the one where a value breaks an invariant", ctx do
+    loan = term("?loan", %{"title" => "Loan", "cites" => [%{"to" => "?due-date", "rel" => "USES"}]})
+
+    # BR-229 §8: A file or object not wholly in its form is refused whole
+    # DD-62 §v5: Proposal
+    assert {400, %{"malformed" => [%{"at" => "change.records[0].cites[1].to",
+                                     "problem" => "each handle an edge names is the handle of one of the proposal's records"}]}} ==
+             call(ctx, :post, "/changes", define_a_loan([loan])),
+           "the service refuses the whole object, naming the invariant ?due-date breaks"
+
+    # BR-229 §8: A file or object not wholly in its form is refused whole
+    assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
+    # BR-229 §8: A file or object not wholly in its form is refused whole
+    assert {200, []} == call(ctx, :get, "/projections/UL?proposed=true"), "the service writes no record"
+  end
 end

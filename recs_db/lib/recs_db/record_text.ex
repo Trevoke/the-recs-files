@@ -67,8 +67,9 @@ defmodule RecsDb.RecordText do
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
-  @double_brackets ~r/\[\[([^\[\]]+)\](?:\[([^\[\]]+)\])?\]/u
-  @sections ~r/^(?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?$/u
+  @double_brackets ~r/\[\[.*?\]\]/u
+  @cited ~r/^\[\[([^\s\[\]]+)(?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?\]\]$/u
+  @described ~r/^\[\[([^\s\[\]]+)\]\[[^\[\]\t\r\n]+\]\]$/u
 
   # IO-164: An edge in a record's text
   # ADR-152 §Decision: Write each edge in a record's text with no record name
@@ -83,20 +84,18 @@ defmodule RecsDb.RecordText do
     |> Enum.find_value(fn {line, i} ->
       @double_brackets
       |> Regex.scan(line)
-      |> Enum.find_value(fn [whole | parts] ->
-        if not edge_in_form?(parts), do: {:error, i, "#{whole} is no edge recs-db reads"}
+      |> Enum.find_value(fn [pair] ->
+        if not edge_in_form?(pair), do: {:error, i, "#{pair} is no edge recs-db reads"}
       end)
     end)
   end
 
-  defp edge_in_form?([target]) do
-    case String.split(target, " ", parts: 2) do
-      [name] -> name?(name)
-      [name, sections] -> name?(name) and Regex.match?(@sections, " " <> sections)
+  defp edge_in_form?(pair) do
+    case Regex.run(@cited, pair) || Regex.run(@described, pair) do
+      [_, name] -> name?(name)
+      nil -> false
     end
   end
-
-  defp edge_in_form?([name, _description]), do: name?(name)
 
   defp name?(name), do: RecsDb.RecordInFile.handle?(name) or RecsDb.RecordInFile.identifier?(name)
 

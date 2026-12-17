@@ -200,19 +200,6 @@ defmodule RecsService.ChangeTest do
     assert [%{"sections" => [%{"key" => "1", "kind" => "Step", "order" => 0}]}] = change.records
   end
 
-  defp define_a_loan(overrides),
-    do: Map.merge(%{"op" => "propose", "title" => "Define a loan", "source" => "?loan", "records" => [draft("?loan")]}, overrides)
-
-  # BR-229 §7: A file or object not wholly in its form is refused whole
-  # IO-167: A proposal as sent to the service
-  test "the one where the object sent holds a member the service does not read" do
-    # BR-229 §7: A file or object not wholly in its form is refused whole
-    # IO-159: The service's answer to a proposal
-    assert {:malformed, [%{at: "change.retire", problem: "no member the service reads"}]} ==
-             Change.parse_op(define_a_loan(%{"retire" => [%{"id" => "ADR-4", "reason" => "Gone."}]})),
-           "the service refuses the whole object, answering that change.retire is no member it reads"
-  end
-
   # BR-229 §7: A file or object not wholly in its form is refused whole
   # IO-167: A proposal as sent to the service
   test "a member the service does not read is refused in a record, a section, an edge, a retirement and a move" do
@@ -233,17 +220,5 @@ defmodule RecsService.ChangeTest do
              Enum.sort(["change.records[0].note", "change.records[0].sections[0].note", "change.records[0].cites[0].note",
                         "change.retires[0].note", "change.moves[0].note", "change.moves[0].edge.note"]),
            "the service names each member it does not read, by its path"
-  end
-
-  # BR-229 §8: A file or object not wholly in its form is refused whole
-  # DD-62 §v5: Proposal
-  test "the one where a value breaks an invariant" do
-    loan = Map.put(draft("?loan"), "cites", [%{"to" => "BC-2", "rel" => "BELONGS_TO"}, %{"to" => "?due-date", "rel" => "USES"}])
-
-    # BR-229 §8: A file or object not wholly in its form is refused whole
-    # DD-62 §v5: Proposal
-    assert {:malformed, [%{at: "change.records[0].cites[1].to", problem: "each handle an edge names is the handle of one of the proposal's records"}]} ==
-             Change.parse_op(define_a_loan(%{"records" => [loan]})),
-           "the service refuses the whole object, naming the invariant ?due-date breaks"
   end
 end

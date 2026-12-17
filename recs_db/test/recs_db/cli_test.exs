@@ -398,6 +398,25 @@ defmodule RecsDb.CLITest do
   # IO-164: An edge in a record's text
   # BR-229: A file or object not wholly in its form is refused whole
   # UC-221 §1a1: Send a proposal
+  test "recs-db refuses the whole proposal file where an edge's words are empty or hold a bracket" do
+    for edge <- ["[[EX-3][]]", "[[EX-3][a [b] c]]"] do
+      path = copy("define-a-quote", [{@quote_text, "valid until #{edge} is due."}])
+
+      # UC-221 §1a1: Send a proposal
+      assert {_, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+      # BR-229: A file or object not wholly in its form is refused whole
+      # UI-113: The reply recs-db gives when it refuses a file
+      assert out == "#{path}:9: #{edge} is no edge recs-db reads\n",
+             "recs-db points at the line of #{edge}, saying what is wrong there"
+
+      # UC-221 §1a1: Send a proposal
+      refute_received {:request, :post, _, _}, "recs-db sends nothing for #{edge}"
+    end
+  end
+
+  # IO-164: An edge in a record's text
+  # BR-229: A file or object not wholly in its form is refused whole
+  # UC-221 §1a1: Send a proposal
   test "recs-db refuses the whole proposal file where an edge in a record's text gives both sections and words" do
     path = copy("define-a-quote", [{@quote_text, "valid until #{@described_edge_with_sections} is due."}])
 
