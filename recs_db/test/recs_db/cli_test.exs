@@ -709,6 +709,24 @@ defmodule RecsDb.CLITest do
     refute_received {:request, :post, _, _}
   end
 
+  # UC-221 §var 2: Send a proposal
+  # BR-221 §2: recs-db writes the identifiers the service drew into the file
+  test "propose and supersede --dry-run send the proposal file as a dry run and leave it as it was" do
+    ex5 = {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
+
+    for {command, fixture, routes} <- [{"propose", "define-a-quote", [@ex4]}, {"supersede", "move-proposal", [ex5]}] do
+      path = copy(fixture)
+      text = File.read!(path)
+      {0, "The change would be applied; nothing was written.\n"} = CLI.run([command, path, "--dry-run"], fake(routes ++ [{{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
+
+      # UC-221 §var 2: Send a proposal
+      assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}},
+                      "#{command} --dry-run sends the proposal as a dry run"
+      # BR-221 §2: recs-db writes the identifiers the service drew into the file
+      assert File.read!(path) == text, "#{command} --dry-run leaves the proposal file as it was"
+    end
+  end
+
   test "check form sends the proposal file as a dry run" do
     path = copy("define-a-quote")
     {0, out} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))

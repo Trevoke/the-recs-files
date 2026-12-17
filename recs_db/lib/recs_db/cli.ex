@@ -20,8 +20,10 @@ defmodule RecsDb.CLI do
                         writes the proposal, each record's text, to PATH
     read CYPHER
   write (one record change each):
-    propose FILE        a proposal file
-    supersede FILE      as propose; each record names what it supersedes
+    propose FILE [--dry-run]
+                        a proposal file
+    supersede FILE [--dry-run]
+                        as propose; each record names what it supersedes
     revise FILE [--dry-run]
                         a revision file
     accept TRF-N | abandon TRF-N
@@ -81,8 +83,9 @@ defmodule RecsDb.CLI do
     end
   end
 
+  # UC-221 §var 2: Send a proposal
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
-    do: send_proposal_file(file, f, http, false, cmd == "supersede")
+    do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
 
   # IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
   # UC-97 §4, §4c: Revise a proposal
