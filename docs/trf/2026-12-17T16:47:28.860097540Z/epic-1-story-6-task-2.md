@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 9a9eef6
 ---
 Carried out in the worktree of epic 1, on its branch. The service running on 127.0.0.1:4790 is neither stopped nor restarted for it, nor written to. recs-db is run with none of its standard streams closed or open for reading alone. Only comments and test names change: no code and no assertion.
 
