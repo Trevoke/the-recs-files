@@ -1,8 +1,13 @@
 defmodule RecsDb.Main do
+  def main(argv) do
+    # docs/knowledge-base/the-main-function-an-escript-of-mixs-calls-cannot-take-an-argument-that-is-not-utf-8-unless-the-projects-language-is-erlang.org: The main function an escript of Mix's calls cannot take an argument that is not UTF-8, unless the project's language is :erlang
+    Kernel.CLI.run(fn _ -> answer(argv) end)
+  end
+
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly
   # IO-182 §0, §1, §2, §3: Exit statuses and streams of recs-db
-  def main(argv) do
+  defp answer(argv) do
     {service, argv} = argv |> Enum.map(&as_given/1) |> service()
     {code, out} = RecsDb.CLI.run(argv, &RecsDb.HTTP.request(service, &1, &2, &3))
     write(if(code in [0, 1], do: :stdio, else: :stderr), out)
@@ -51,9 +56,14 @@ defmodule RecsDb.Main do
 
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly
+  # docs/knowledge-base/the-main-function-an-escript-of-mixs-calls-cannot-take-an-argument-that-is-not-utf-8-unless-the-projects-language-is-erlang.org: The main function an escript of Mix's calls cannot take an argument that is not UTF-8, unless the project's language is :erlang
+  defp as_given({_, read, rest}), do: as_given(read) <> rest
+
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # UI-126: The reply recs-db gives when it is called wrongly
   defp as_given(value) do
     # docs/knowledge-base/the-vm-reads-each-argument-and-environment-variable-as-latin-1-where-the-locale-is-not-utf-8.org: The VM reads each argument and environment variable as Latin-1 where the locale is not UTF-8
-    if :file.native_name_encoding() == :latin1, do: :unicode.characters_to_binary(value, :utf8, :latin1), else: value
+    :unicode.characters_to_binary(value, :utf8, :file.native_name_encoding())
   end
 
   defp service(argv) do
