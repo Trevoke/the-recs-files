@@ -239,6 +239,8 @@ defmodule RecsDb.MainTest do
       for {{argv, named, others, line}, ended} <- Enum.zip(calls, ended) do
         said = Enum.join(argv, " ")
 
+        # UI-93: The reply that lists the open proposals
+        # IO-179: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
         assert ended == {"0\n", line, ""}, "#{said} ends 0, the answer of the service at port #{named} on standard output and nothing on standard error"
         # UI-122: The reply recs-db gives when the service cannot be reached or fails

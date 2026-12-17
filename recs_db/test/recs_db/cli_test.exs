@@ -2487,6 +2487,7 @@ defmodule RecsDb.CLITest do
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
 
+      # BR-221: recs-db writes the identifiers the service drew into the file
       # UI-126: The reply recs-db gives when it is called wrongly
       assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "propose --no-dry-run leaves the file as it was"
     end
@@ -2515,6 +2516,7 @@ defmodule RecsDb.CLITest do
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
 
+      # BR-221: recs-db writes the identifiers the service drew into the file
       # UI-126: The reply recs-db gives when it is called wrongly
       assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "propose --dry-run=false and propose --dry-run=true leave the file as it was"
     end
@@ -2532,7 +2534,11 @@ defmodule RecsDb.CLITest do
       for {option, args, reply, {method, asked}} <- calls, times <- 1..3, options = List.duplicate(option, times), argv <- [args ++ options, options ++ args] do
         said = Enum.join(argv, " ")
 
+        # UI-112: The reply that lists a projection's records
+        # UI-118: The reply that lists the records a search finds
+        # UI-124: The reply recs-db gives to a dry run nothing refuses
         # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-179: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(argv, fake([@ex4, {{:post, "/changes"}, {200, @dry}}], {200, []})) == {0, reply}, "#{said} ends 0 with #{inspect(reply)}"
         # UI-126: The reply recs-db gives when it is called wrongly

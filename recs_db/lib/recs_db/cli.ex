@@ -96,6 +96,8 @@ defmodule RecsDb.CLI do
     end
   end
 
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
   defp given({option, value}), do: {option, @option_types[option] == :count or value}
 
   defp answering(args, http) do
