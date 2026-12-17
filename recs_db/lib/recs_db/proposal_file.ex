@@ -24,7 +24,7 @@ defmodule RecsDb.ProposalFile do
           {:ok, read_of(%{"op" => "propose", "title" => title, "source" => source}, items)}
 
         {line, message} ->
-          {:error, "#{path}:#{line}: #{message}"}
+          {:error, RecordInFile.refusal(path, line, message)}
       end
     end
   end
@@ -59,7 +59,7 @@ defmodule RecsDb.ProposalFile do
           {:ok, put_in(read, [:payload, "remove"], for({:remove, r} <- items, do: r.id))}
 
         {line, message} ->
-          {:error, "#{path}:#{line}: #{message}"}
+          {:error, RecordInFile.refusal(path, line, message)}
       end
     end
   end

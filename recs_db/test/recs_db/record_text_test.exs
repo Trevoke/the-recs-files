@@ -518,6 +518,36 @@ defmodule RecsDb.RecordTextTest do
     end
   end
 
+  test "an entry whose keys hold more than one thing out of their form is refused at its entry with each sentence, each once, in the order they are checked" do
+    for {entry, sentences} <- [
+          {"- due [[EX-3 §2]] [[EX-37][ ]]: the day.",
+           [
+             "this entry's key holds a cites edge, where a key holds only a uses edge",
+             "this entry's key holds a uses edge whose words open or end with a space"
+           ]},
+          {"- due [[EX-3 §2]], [[EX-4 §1]]: the day.",
+           ["this entry's key holds a cites edge, where a key holds only a uses edge"]},
+          {"- a], b[: the day.",
+           [
+             ~s(this entry's key holds a "[" outside a uses edge),
+             ~s(this entry's key holds a "]" outside a uses edge)
+           ]},
+          {"- [[EX-37][ due]] , x: the day.",
+           [
+             "this entry's key holds a uses edge whose words open or end with a space",
+             "this entry's key ends with a space"
+           ]}
+        ],
+        {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
+      refused = if match?([_], sentences), do: hd(sentences), else: sentences
+      # IO-181 §section: The text of an I/O record
+      # UI-125: The reply recs-db gives when it refuses a file
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("IO", io_list("rule", entries)) == {:error, at, refused},
+             "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentences)}, each once"
+    end
+  end
+
   test "a key-edge whose words open or end with a space, or are only spaces, is refused at its entry, the list's first or after one" do
     for entry <- [
           "- [[EX-37][ due]]: the day.",

@@ -315,6 +315,20 @@ defmodule RecsDb.RecordInFileTest do
            "the record is refused at line 9 of the file, the line Each rule:, as opening a list with no entry"
   end
 
+  test "an I/O record whose entry's keys hold two things out of their form is refused with a line for each, at that entry, and none for a later line" do
+    text =
+      "* ?slip Loan slip\n:PROPERTIES:\n:KIND: IO\n:END:\nD.\n\nFormat: F.\n\nEach rule:\n" <>
+        "- due [[EX-3 §2]] [[EX-37][ ]]: the day.\n- due]: the day.\n\nExample:\n\n    z\n\nz.\n"
+
+    # UI-125: The reply recs-db gives when it refuses a file
+    # IO-181 §section: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert refused(text) ==
+             "f.org:10: this entry's key holds a cites edge, where a key holds only a uses edge\n" <>
+               "f.org:10: this entry's key holds a uses edge whose words open or end with a space",
+           "the record is refused with two lines at line 10, one for each thing its keys hold out of their form, and none for line 11"
+  end
+
   test "an I/O record with no text is refused as having no decision" do
     text = "* ?slip Loan slip\n:PROPERTIES:\n:KIND: IO\n:END:\n"
     # IO-180: The text of an I/O record

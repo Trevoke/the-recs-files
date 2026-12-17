@@ -635,62 +635,49 @@ defmodule RecsDb.RecordText do
   defp io_entry(_line), do: []
 
   # IO-180: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
+  # UI-125: The reply recs-db gives when it refuses a file
   # BR-229: A file or object not wholly in its form is refused whole
   defp io_key_form(keys, masked_keys) do
     edges = Regex.scan(@io_key_edge, keys) |> Enum.map(&hd/1)
     split = io_split_keys(keys, masked_keys)
+    masked_split = io_split_keys(masked_keys, masked_keys)
 
-    names = Enum.map(edges, &io_edge_name/1)
+    named = Enum.filter(edges, &Regex.match?(@io_name, io_edge_name(&1)))
+    both = Enum.filter(named, &Regex.match?(~r/^\[\[[^\]]* §[^\]]*\]\[/u, &1))
+    edges_read = named -- both
+    {uses, cites} = Enum.split_with(edges_read, &Regex.match?(@io_uses_edge, &1))
+    words = Enum.map(uses, &io_edge_words/1)
 
-    cond do
-      name = Enum.find(names, &(not Regex.match?(@io_name, &1))) ->
-        {:error,
-         ~s(this entry's key holds an edge whose name, "#{name}", is no handle and no identifier)}
-
-      Enum.any?(edges, &Regex.match?(~r/^\[\[[^\]]* §[^\]]*\]\[/u, &1)) ->
-        {:error,
-         "this entry's key holds an edge with both sections and words, which no edge in a record's text holds"}
-
-      Enum.any?(edges, &(not Regex.match?(@io_uses_edge, &1))) ->
-        {:error, "this entry's key holds a cites edge, where a key holds only a uses edge"}
-
-      Enum.any?(edges, &String.contains?(io_edge_words(&1), ",")) ->
-        {:error, ~s(this entry's key holds a uses edge whose words hold ",")}
-
-      Enum.any?(edges, &String.contains?(io_edge_words(&1), ":")) ->
-        {:error, ~s(this entry's key holds a uses edge whose words hold ":")}
-
-      # IO-181 §section: The text of an I/O record
-      Enum.any?(edges, &Regex.match?(~r/^ | $/u, io_edge_words(&1))) ->
-        {:error, "this entry's key holds a uses edge whose words open or end with a space"}
-
-      String.contains?(masked_keys, "[") ->
-        {:error, ~s(this entry's key holds a "[" outside a uses edge)}
-
-      String.contains?(masked_keys, "]") ->
-        {:error, ~s(this entry's key holds a "]" outside a uses edge)}
-
-      Enum.any?(split, &(&1 == "")) ->
-        {:error, ~s(this entry gives no key before its ", " or ": ")}
-
-      Enum.any?(split, &String.starts_with?(&1, " ")) ->
-        {:error, "this entry's key opens with a space"}
-
-      Enum.any?(split, &String.ends_with?(&1, " ")) ->
-        {:error, "this entry's key ends with a space"}
-
-      Enum.any?(io_split_keys(masked_keys, masked_keys), &String.contains?(&1, ",")) ->
-        {:error, ~s(this entry's key holds a "," with no space after it)}
-
-      Enum.any?(io_split_keys(masked_keys, masked_keys), &String.contains?(&1, ":")) ->
-        {:error, ~s(this entry's key holds a ":")}
-
-      Enum.any?(split, &Regex.match?(~r/[^ ]\[\[|\]\][^ ]/u, &1)) ->
-        {:error,
-         "this entry's key holds a uses edge with no space between it and the word beside it"}
-
-      true ->
-        :ok
+    [
+      {Enum.find(edges, &(&1 not in named)),
+       &~s(this entry's key holds an edge whose name, "#{io_edge_name(&1)}", is no handle and no identifier)},
+      {both != [],
+       "this entry's key holds an edge with both sections and words, which no edge in a record's text holds"},
+      {cites != [], "this entry's key holds a cites edge, where a key holds only a uses edge"},
+      {Enum.any?(words, &String.contains?(&1, ",")), ~s(this entry's key holds a uses edge whose words hold ",")},
+      {Enum.any?(words, &String.contains?(&1, ":")), ~s(this entry's key holds a uses edge whose words hold ":")},
+      {Enum.any?(words, &Regex.match?(~r/^ | $/u, &1)),
+       "this entry's key holds a uses edge whose words open or end with a space"},
+      {String.contains?(masked_keys, "["), ~s(this entry's key holds a "[" outside a uses edge)},
+      {String.contains?(masked_keys, "]"), ~s(this entry's key holds a "]" outside a uses edge)},
+      {Enum.any?(split, &(&1 == "")), ~s(this entry gives no key before its ", " or ": ")},
+      {Enum.any?(split, &String.starts_with?(&1, " ")), "this entry's key opens with a space"},
+      {Enum.any?(split, &String.ends_with?(&1, " ")), "this entry's key ends with a space"},
+      {Enum.any?(masked_split, &String.contains?(&1, ",")), ~s(this entry's key holds a "," with no space after it)},
+      {Enum.any?(masked_split, &String.contains?(&1, ":")), ~s(this entry's key holds a ":")},
+      {Enum.any?(split, &Regex.match?(~r/[^ ,:]\[\[|\]\][^ ,:]/u, &1)),
+       "this entry's key holds a uses edge with no space between it and the word beside it"}
+    ]
+    |> Enum.flat_map(fn
+      {held, _sentence} when held in [nil, false] -> []
+      {_, sentence} when is_binary(sentence) -> [sentence]
+      {edge, sentence} -> [sentence.(edge)]
+    end)
+    |> case do
+      [] -> :ok
+      [sentence] -> {:error, sentence}
+      sentences -> {:error, sentences}
     end
   end
 

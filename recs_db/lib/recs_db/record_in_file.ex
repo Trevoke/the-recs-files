@@ -39,10 +39,14 @@ defmodule RecsDb.RecordInFile do
 
   def read(chunk, path) do
     case read_fault(chunk) do
-      {:error, {line, message}} -> {:error, "#{path}:#{line}: #{message}"}
+      {:error, {line, message}} -> {:error, refusal(path, line, message)}
       ok -> ok
     end
   end
+
+  # UI-125: The reply recs-db gives when it refuses a file
+  def refusal(path, line, message),
+    do: message |> List.wrap() |> Enum.map_join("\n", &"#{path}:#{line}: #{&1}")
 
   def read_fault(%{at: at, heading: "* " <> heading, lines: lines}) do
     {name, title} =

@@ -804,6 +804,46 @@ defmodule RecsDb.CLITest do
     refute_received {:request, _, _, _}, "nothing is sent, the dry run with it, on propose or on check form"
   end
 
+  test "propose and check form refuse a file whose I/O entry's keys hold two things out of their form with a line for each, with and without --json, and send nothing" do
+    path =
+      lending_with(
+        @due,
+        "- due [[EX-3 §2]] [[EX-37][ ]]: the day the book is due back. It has no default.\n- due]: the day. It has no default.\n"
+      )
+
+    written = File.read!(path)
+    given = as_given(path)
+
+    refusal =
+      "#{given}:33: this entry's key holds a cites edge, where a key holds only a uses edge\n" <>
+        "#{given}:33: this entry's key holds a uses edge whose words open or end with a space\n"
+
+    for args <- [["propose", given], ["--json", "propose", given], ["check", "form", given], ["--json", "check", "form", given]] do
+      err =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          {status, out} = CLI.run(args, fake([]))
+          # UI-125: The reply recs-db gives when it refuses a file
+          # IO-179: recs-db's answer under --json
+          # IO-181 §section: The text of an I/O record
+          # UC-225 §1a1: Send a proposal
+          assert out == refusal,
+                 "#{Enum.join(args, " ")} answers the two lines at line 33, one for each thing the entry's keys hold out of their form, each once, and none for line 34"
+
+          # IO-178: Exit statuses and streams of recs-db
+          assert status == 1, "#{Enum.join(args, " ")} ends with status 1"
+        end)
+
+      # IO-178: Exit statuses and streams of recs-db
+      assert err == "", "#{Enum.join(args, " ")} writes nothing to standard error"
+
+      # BR-229: A file or object not wholly in its form is refused whole
+      refute_received {:request, _, _, _}, "#{Enum.join(args, " ")} sends nothing to the service"
+
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert File.read!(path) == written, "#{Enum.join(args, " ")} leaves the file as it was"
+    end
+  end
+
   test "a proposal file whose I/O record's entry-keys are not in lowercase sends its sections keyed in lowercase, and show writes them so" do
     path = lending_with("- barcode: ", "- Barcode: ") |> tap(&File.write!(&1, String.replace(File.read!(&1), "- due: ", "- Due: ")))
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Print a loan slip when a book is lent", "ids" => %{}}

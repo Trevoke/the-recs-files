@@ -63,6 +63,34 @@ defmodule RecsDb.ProposalFileTest do
            "the record is sent with §barcode and §due, each with its entry's text"
   end
 
+  test "a proposal or revision file whose I/O entry's keys hold two things out of their form is refused with a line for each, at that entry, and none for a later line" do
+    record =
+      "* ?slip Loan slip\n:PROPERTIES:\n:KIND: IO\n:END:\nD.\n\nFormat: F.\n\nEach rule:\n" <>
+        "- due [[EX-3 §2]] [[EX-37][ ]]: the day.\n- due]: the day.\n\nExample:\n\n    z\n\nz.\n"
+
+    p = file("#+TITLE: Print a loan slip\n#+SOURCE_RECORD: ?slip\n\n" <> record)
+
+    # UI-125: The reply recs-db gives when it refuses a file
+    # IO-181 §section: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert ProposalFile.read(p) ==
+             {:error,
+              "#{p}:13: this entry's key holds a cites edge, where a key holds only a uses edge\n" <>
+                "#{p}:13: this entry's key holds a uses edge whose words open or end with a space"},
+           "the proposal file is refused with two lines at line 13, one for each thing the entry's keys hold out of their form, and none for line 14"
+
+    r = file("#+REVISES: TRF-7\n\n" <> record)
+
+    # UI-125: The reply recs-db gives when it refuses a file
+    # IO-181 §section: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert ProposalFile.read_revision(r) ==
+             {:error,
+              "#{r}:12: this entry's key holds a cites edge, where a key holds only a uses edge\n" <>
+                "#{r}:12: this entry's key holds a uses edge whose words open or end with a space"},
+           "the revision file is refused with two lines at line 12, one for each thing the entry's keys hold out of their form, and none for line 13"
+  end
+
   test "each handle's title is given" do
     assert {:ok, %{handle_titles: %{"?quote" => "Quote"}}} = ProposalFile.read("test/fixtures/define-a-quote")
   end
