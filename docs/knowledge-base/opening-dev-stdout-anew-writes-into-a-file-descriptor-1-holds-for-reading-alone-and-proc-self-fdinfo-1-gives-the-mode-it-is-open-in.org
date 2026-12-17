@@ -85,9 +85,34 @@ elixir mode.exs | cat
 flags:	01
 #+end_example
 
-Each run with `big`, its standard output the write end of a pipe set not to block, whose reader starts two seconds later and then reads to the end:
+`prim.exs` to a full device, then to a pipe whose reader ends at once:
+
+#+begin_src sh
+elixir prim.exs >/dev/full
+elixir prim.exs big | head -c0
+#+end_src
 
 #+begin_example
-raw.exs    :ok                   3000000 bytes read
-prim.exs   {:error, :eagain}     65536 bytes read
+{:error, :enospc}
+{:error, :epipe}
+#+end_example
+
+`raw.exs`, then `prim.exs`, with `big`, to a pipe GNU dd sets not to block, whose reader starts two seconds later and then counts what it reads to the end:
+
+#+begin_src sh
+(dd oflag=nonblock count=0 status=none </dev/null; elixir raw.exs big) | (sleep 2; wc -c)
+#+end_src
+
+#+begin_example
+:ok
+3000000
+#+end_example
+
+#+begin_src sh
+(dd oflag=nonblock count=0 status=none </dev/null; elixir prim.exs big) | (sleep 2; wc -c)
+#+end_src
+
+#+begin_example
+{:error, :eagain}
+65536
 #+end_example

@@ -15,7 +15,9 @@ as the working tree's store holds them, =root= at the top and =wal= under
 scratch folder, =kb=, and the second =relate clone=, the one with the empty
 writer files, in a second scratch folder, =kb2=, for the reification checks of
 docs/trf/2026-12-17T04:05:08.893023751Z/. =R= names =.relate/bin/relate=
-and =$C= the copy's =records/store=.
+and =$C= the copy's =records/store=. =git archive= reads the repository, and =tar=
+unpacks the copy in the scratch folder: at the repository's root it would
+write over the repository's own =records/store=.
 
 #+begin_src sh
 $R --version
