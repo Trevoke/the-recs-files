@@ -16,11 +16,13 @@ defmodule RecsDb.MainTest do
   defp serve_bytes(bytes) do
     {:ok, listen} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(listen)
+    me = self()
 
     spawn_link(fn ->
       {:ok, socket} = :gen_tcp.accept(listen)
       {:ok, _} = :gen_tcp.recv(socket, 0)
 
+      send(me, {:request, port})
       :gen_tcp.send(socket, bytes)
       :gen_tcp.close(socket)
     end)
@@ -29,15 +31,20 @@ defmodule RecsDb.MainTest do
   end
 
   defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir()) do
-    port = port || serve(JSON.encode!(@record))
-    service = if is_integer(port), do: "http://127.0.0.1:#{port}", else: port
+    {argv, env} =
+      case port || serve(JSON.encode!(@record)) do
+        {:recs_service, service} -> {args, [{"RECS_SERVICE", service}]}
+        port when is_integer(port) -> {["--service", "http://127.0.0.1:#{port}" | args], []}
+        service -> {["--service", service | args], []}
+      end
+
     errors = Path.join(dir, "stderr")
     status = Path.join(dir, "status")
     ebin = Mix.Project.compile_path()
-    main = "RecsDb.Main.main([#{Enum.map_join(["--service", service | args], ", ", &~s("#{&1}"))}])"
+    main = "RecsDb.Main.main([#{Enum.map_join(argv, ", ", &~s("#{&1}"))}])"
     elixir = ~s[elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
 
-    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)])
+    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], env: env)
 
     {File.read!(errors), File.read!(status)}
   end
@@ -214,6 +221,66 @@ defmodule RecsDb.MainTest do
       |> Enum.map(fn {args, service} -> {args, service, RecsDb.TestTmp.dir()} end)
       |> Task.async_stream(fn {args, service, dir} -> ended(args, service, dir) end, max_concurrency: 8, timeout: 60_000)
       |> Enum.map(fn {:ok, ended} -> ended end)
+    end
+
+    defp assert_reaches(spellings) do
+      proposals = [%{"id" => "TRF-7", "title" => "Define a quote", "source" => "EX-4", "source_title" => "Quote", "records" => 1, "retires" => 0}]
+
+      calls =
+        for spelling <- spellings, flags <- [[], ["--json"]], placed <- [&(&1 ++ &2), &(&2 ++ &1)] do
+          [named, other, recs_service] = for _ <- 1..3, do: serve(JSON.encode!(proposals))
+          argv = placed.(spelling.("http://127.0.0.1:#{named}", "http://127.0.0.1:#{other}"), flags ++ ["proposals"])
+          line = if flags == [], do: "TRF-7: Define a quote, for EX-4: Quote (proposes 1, retires 0)\n", else: JSON.encode!(proposals) <> "\n"
+          {argv, named, [other, recs_service], line}
+        end
+
+      ended = each_ended(for {argv, _, [_, recs_service], _} <- calls, do: {argv, {:recs_service, "http://127.0.0.1:#{recs_service}"}})
+
+      for {{argv, named, others, line}, ended} <- Enum.zip(calls, ended) do
+        said = Enum.join(argv, " ")
+
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert ended == {"0\n", line, ""}, "#{said} ends 0, the answer of the service at port #{named} on standard output and nothing on standard error"
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        assert_received {:request, ^named}, "#{said} reaches the service at port #{named}"
+
+        for other <- others do
+          # UI-122: The reply recs-db gives when the service cannot be reached or fails
+          refute_received {:request, ^other}, "#{said} sends nothing to the service at port #{other}"
+        end
+      end
+    end
+
+    test "--service=URL, before the command or after it, reaches the service at URL and no other, as --service URL does" do
+      assert_reaches([fn url, _ -> ["--service", url] end, fn url, _ -> ["--service=#{url}"] end])
+    end
+
+    test "--service given more than once, in either spelling, reaches the service the first names and no other" do
+      assert_reaches([
+        fn first, second -> ["--service=#{first}", "--service", second] end,
+        fn first, second -> ["--service", first, "--service=#{second}"] end,
+        fn first, second -> ["--service=#{first}", "--service=#{second}"] end
+      ])
+    end
+
+    test "--service=URL, before the command or after it, ends 3 where nothing answers at URL, its address and why on standard error alone, sending nothing to the service RECS_SERVICE names" do
+      address = "http://127.0.0.1:1"
+
+      calls =
+        for flags <- [[], ["--json"]], argv <- [["--service=#{address}" | flags] ++ ["proposals"], flags ++ ["proposals", "--service=#{address}"]] do
+          {argv, serve("[]")}
+        end
+
+      for {{argv, recs_service}, ended} <- Enum.zip(calls, each_ended(for {argv, port} <- calls, do: {argv, {:recs_service, "http://127.0.0.1:#{port}"}})) do
+        said = Enum.join(argv, " ")
+
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended == {"3\n", "", "cannot reach the service at #{address}: connection refused\n"},
+               "#{said} ends 3, the one line 'cannot reach the service at #{address}: connection refused' on standard error and nothing on standard output"
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        refute_received {:request, ^recs_service}, "#{said} sends nothing to the service RECS_SERVICE names"
+      end
     end
 
     defp assert_fails(cmds, answers) do

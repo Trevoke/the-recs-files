@@ -2463,6 +2463,86 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  describe "an option that takes no value" do
+    test "written with --no- before its name, ends 2 with the sentence that recs-db does not read it, then the list, sending no request and leaving the file as it was" do
+      path = copy("define-a-quote")
+
+      calls = [
+        {["--no-json", "proposals"], "--no-json"},
+        {["accept", "TRF-7", "--no-dry-run"], "--no-dry-run"},
+        {["propose", path, "--no-dry-run"], "--no-dry-run"},
+        {["search", "loan", "--no-all"], "--no-all"},
+        {["projection", "UC", "--no-proposed"], "--no-proposed"}
+      ]
+
+      for {args, option} <- calls, flags <- [[], ["--json"]] do
+        said = Enum.join(flags ++ args, " ")
+
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ args, fake([@ex4, {{:post, "/changes"}, {200, @dry}}], {200, []})) == {2, "#{option} is no option recs-db reads.\n" <> CLI.usage()},
+               "#{said} ends 2 with '#{option} is no option recs-db reads.', then the list"
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
+
+      # UI-126: The reply recs-db gives when it is called wrongly
+      assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "propose --no-dry-run leaves the file as it was"
+    end
+
+    test "given a value after =, ends 2 with the sentence that the command was given the wrong arguments, then the list, sending no request and leaving the file as it was" do
+      path = copy("define-a-quote")
+
+      calls = [
+        {["--json=false", "proposals"], "proposals"},
+        {["--json=true", "proposals"], "proposals"},
+        {["propose", path, "--dry-run=false"], "propose"},
+        {["propose", path, "--dry-run=true"], "propose"},
+        {["search", "loan", "--all=false"], "search"},
+        {["projection", "UC", "--proposed=true"], "projection"}
+      ]
+
+      for {args, command} <- calls, flags <- [[], ["--json"]] do
+        said = Enum.join(flags ++ args, " ")
+
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ args, fake([@ex4, {{:post, "/changes"}, {200, @dry}}], {200, []})) == {2, "#{command} was given the wrong arguments.\n" <> CLI.usage()},
+               "#{said} ends 2 with '#{command} was given the wrong arguments.', then the list"
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
+
+      # UI-126: The reply recs-db gives when it is called wrongly
+      assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "propose --dry-run=false and propose --dry-run=true leave the file as it was"
+    end
+
+    test "written alone, once or more than once, before the argument or after it, is read" do
+      path = copy("define-a-quote")
+
+      calls = [
+        {"--json", ["proposals"], "[]\n", {:get, "/proposals"}},
+        {"--all", ["search", "loan"], "No record holds loan.\n", {:get, "/search?q=loan&all=true"}},
+        {"--proposed", ["projection", "UC"], "No use case is proposed.\n", {:get, "/projections/UC?proposed=true"}},
+        {"--dry-run", ["propose", path], "The change would be applied; nothing was written.\n", {:post, "/changes"}}
+      ]
+
+      for {option, args, reply, {method, asked}} <- calls, times <- 1..3, options = List.duplicate(option, times), argv <- [args ++ options, options ++ args] do
+        said = Enum.join(argv, " ")
+
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert CLI.run(argv, fake([@ex4, {{:post, "/changes"}, {200, @dry}}], {200, []})) == {0, reply}, "#{said} ends 0 with #{inspect(reply)}"
+        # UI-126: The reply recs-db gives when it is called wrongly
+        assert_received {:request, ^method, ^asked, body}, "#{said} asks the service for #{asked}"
+        # UC-225 §var 2: Send a proposal
+        assert body["dry_run"] == if(option == "--dry-run", do: true), "#{said} sends dry_run true where it is given --dry-run"
+      end
+    end
+  end
+
   describe "a call wrong in more than one way" do
     test "is answered in one sentence: an option recs-db does not read, then a command it does not read, then the command's arguments and options, then a search's words or a projection's prefix" do
       calls = [

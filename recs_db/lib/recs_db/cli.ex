@@ -75,7 +75,9 @@ defmodule RecsDb.CLI do
   }
   @commands for {command, _} <- @options, do: hd(String.split(command))
 
-  @option_types [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, title: :string, json: :boolean, service: :string, file: :string]
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  @option_types [as_of: :string, all: :count, proposed: :count, dry_run: :count, limit: :integer, reason: :string, title: :string, json: :count, service: :string, file: :string]
   @option_names for {option, _} <- @option_types, do: "--" <> String.replace(Atom.to_string(option), "_", "-")
 
   def usage, do: @usage
@@ -89,9 +91,11 @@ defmodule RecsDb.CLI do
       # IO-182 §2: Exit statuses and streams of recs-db
       unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
       invalid != [] or not takes?(args, Keyword.keys(flags)) -> called_wrongly(args)
-      true -> command(args, Map.new(flags), answering(args, http))
+      true -> command(args, Map.new(flags, &given/1), answering(args, http))
     end
   end
+
+  defp given({option, value}), do: {option, @option_types[option] == :count or value}
 
   defp answering(args, http) do
     fn method, path, body ->

@@ -25,7 +25,10 @@ defmodule RecsDb.Main do
   end
 
   defp service(argv) do
-    case Enum.split_while(argv, &(&1 != "--service")) do
+    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §3: Exit statuses and streams of recs-db
+    case Enum.split_while(argv, &(&1 != "--service" and not String.starts_with?(&1, "--service="))) do
+      {before, ["--service=" <> url | rest]} -> {url, before ++ rest}
       {before, ["--service", url | rest]} -> {url, before ++ rest}
       _ -> {System.get_env("RECS_SERVICE", "http://127.0.0.1:4790"), argv}
     end
