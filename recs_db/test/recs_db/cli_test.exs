@@ -1454,6 +1454,23 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  test "accept given a later --service whose address is not UTF-8 sends the request it sends without it" do
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "attention" => []}
+
+    for service <- [[], ["--service", <<0xE9>>]] do
+      said = inspect(["accept", "TRF-7" | service])
+
+      # UC-109 §5: Agree to a proposal
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["accept", "TRF-7" | service], fake([{{:post, "/changes"}, {200, answer}}])) == {0, "TRF-7: Define a quote accepted at V\n"},
+             "#{said} ends 0 with the one line 'TRF-7: Define a quote accepted at V'"
+      # UC-109 §5: Agree to a proposal
+      assert_received {:request, :post, "/changes", body}, "#{said} sends the agreement to the service"
+      # UC-109 §5: Agree to a proposal
+      assert body == %{"op" => "agree", "proposal" => "TRF-7", "dry_run" => false}, "#{said} sends the agreement of TRF-7 and nothing else"
+    end
+  end
+
   test "an address whose host holds a % not followed by two hexadecimal digits is answered as no address of an HTTP service" do
     answers =
       for service <- ["http://%", "http://%2", "http://x%", "http://x%2", "http://%:80", "https://%"], flags <- [[], ["--json"]] do
@@ -1978,7 +1995,7 @@ defmodule RecsDb.CLITest do
     test "for a word holding a byte that is not UTF-8 sends it and names it as given" do
       word = "x" <> <<0xE9>>
 
-      # UI-118 §2: The reply that lists the records a search finds
+      # UI-118: The reply that lists the records a search finds
       # BR-248: A search finds each record holding any one of its words, whole
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["search", word], fake([{{:get, "/search?q=x%E9"}, {200, []}}])) == {0, "No standing record holds " <> word <> ".\n"},
