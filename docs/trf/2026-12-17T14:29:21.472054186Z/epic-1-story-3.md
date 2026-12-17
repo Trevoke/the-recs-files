@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 9d73de3
 ---
 1. recs-db answers a call made wrongly in the one sentence `UI-126: The reply recs-db gives when it is called wrongly` gives, with the list of the commands it reads where the call is of no command's form, and status 2: an option it does not read, a command given an argument or an option it does not take or lacking one it needs, retire without its reason or its title and search with no argument among them, and a search given no word; nothing is sent; the list gives each command every option it takes; and the reply to a search that found nothing names its words alone, for `UI-126: The reply recs-db gives when it is called wrongly`, `BR-248: A search finds each record holding any one of its words, whole`, `UI-118: The reply that lists the records a search finds`, `UC-225 §1b1: Send a proposal` and `IO-182 §2: Exit statuses and streams of recs-db`, from inferences 4, 5, 6 and 7.
 2. recs-db answers a service it cannot reach by its address and the reason the system gives, and one that fails by the HTTP status and the answer as the service gave it, with status 3 on standard error, for `UI-122: The reply recs-db gives when the service cannot be reached or fails`, `UC-225 §2c1: Send a proposal` and `IO-182 §3: Exit statuses and streams of recs-db`, from inferences 8 and 9.
