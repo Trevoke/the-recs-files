@@ -32,6 +32,9 @@ defmodule RecsDb.CLITest do
     "supersedes" => []
   }
 
+  @version "2026-12-03T09:58:01.204117350Z"
+  @asked_version "2026-12-03T09%3A58%3A01.204117350Z"
+
   test "show names the record by its record name, with its status and text" do
     {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([{{:get, "/records/UL-20261015-jvrn"}, {200, @term}}]))
     assert out =~ "UL-20261015-jvrn: Term\n"
@@ -89,7 +92,7 @@ defmodule RecsDb.CLITest do
 
   test "show --as-of fills in from the edges the service gave as of that version" do
     s = shown("As [[EX-15 §3]] says.\n", [%{"to" => "EX-15", "title" => "Renew a loan again", "sections" => ["3"], "rel" => "CITES"}])
-    {0, out} = CLI.run(["show", "EX-5", "--as-of", "V"], fake([{{:get, "/records/EX-5?as_of=V"}, {200, s}}]))
+    {0, out} = CLI.run(["show", "EX-5", "--as-of", @version], fake([{{:get, "/records/EX-5?as_of=#{@asked_version}"}, {200, s}}]))
     assert out =~ "As [[EX-15 §3][EX-15 §3: Renew a loan again]] says."
   end
 
@@ -1532,7 +1535,7 @@ defmodule RecsDb.CLITest do
 
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "a read the service refuses prints the service's reason" do
-    {1, out} = CLI.run(["projection", "UL", "--proposed", "--as-of", "V"], fake([]) |> always(400, %{"error" => "proposals are read only as they are now"}))
+    {1, out} = CLI.run(["projection", "UL", "--proposed", "--as-of", @version], fake([]) |> always(400, %{"error" => "proposals are read only as they are now"}))
     assert out == "proposals are read only as they are now\n"
   end
 
@@ -1744,13 +1747,13 @@ defmodule RecsDb.CLITest do
 
   describe "uses, cites, cited-by and lineage of a record not held" do
     @no_ex99 %{"error" => "no record EX-99"}
-    @edge_reads [{"uses", [], [["--all"], ["--as-of", "V"]]}, {"cites", [], [["--all"], ["--as-of", "V"]]},
-                 {"cited-by", [], [["--all"], ["--as-of", "V"]]},
-                 {"lineage", %{"predecessors" => [], "successors" => []}, [["--as-of", "V"]]}]
+    @edge_reads [{"uses", [], [["--all"], ["--as-of", @version]]}, {"cites", [], [["--all"], ["--as-of", @version]]},
+                 {"cited-by", [], [["--all"], ["--as-of", @version]]},
+                 {"lineage", %{"predecessors" => [], "successors" => []}, [["--as-of", @version]]}]
 
     defp not_held do
       fake(
-        for {read, empty, _} <- @edge_reads, q <- ["", "?all=true", "?as_of=V"], route <- [
+        for {read, empty, _} <- @edge_reads, q <- ["", "?all=true", "?as_of=#{@asked_version}"], route <- [
               {{:get, "/records/EX-99" <> if(q == "?all=true", do: "", else: q)}, {404, @no_ex99}},
               {{:get, "/records/EX-99/#{read}#{q}"}, {200, empty}}
             ],
@@ -2729,7 +2732,7 @@ defmodule RecsDb.CLITest do
         {["lineage", "EX-5"], ["--as-of"]},
         {["projection", "UC"], ["--proposed", "--as-of"]},
         {["context", "EX-5"], ["--as-of"]},
-        {["since", "V"], ["--as-of"]},
+        {["since", @version], ["--as-of"]},
         {["proposals"], []},
         {["proposal", "TRF-7"], ["--file"]},
         {["read", "RETURN 1"], []},
@@ -2797,7 +2800,7 @@ defmodule RecsDb.CLITest do
     end
 
     test "which the list does not give the command are refused, ending 2 with the sentence that it was given the wrong arguments, then the list, sending no request" do
-      options = [["--as-of", "V"], ["--all"], ["--proposed"], ["--dry-run"], ["--limit", "5"], ["--reason", "Gone."], ["--title", "Gone"], ["--file", RecsDb.TestTmp.path("review")]]
+      options = [["--as-of", @version], ["--all"], ["--proposed"], ["--dry-run"], ["--limit", "5"], ["--reason", "Gone."], ["--title", "Gone"], ["--file", RecsDb.TestTmp.path("review")]]
 
       for {args, taken} <- calls(), [name | _] = option <- options, name not in taken, flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ args ++ option, " ")
@@ -2812,24 +2815,126 @@ defmodule RecsDb.CLITest do
       end
     end
 
+    test "given a limit under 1, refuse the search, ending 2 with the sentence that it was given the wrong arguments, then the list, sending no request" do
+      for limit <- [["--limit", "0"], ["--limit", "-1"], ["--limit=-1"], ["--limit", "0", "--limit", "5"]], flags <- [[], ["--json"]] do
+        said = Enum.join(flags ++ ["search", "loan" | limit], " ")
+
+        # UI-118: The reply that lists the records a search finds
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ ["search", "loan" | limit], fake([], {200, []})) == {2, "search was given the wrong arguments.\n" <> CLI.usage()},
+               "#{said} ends 2 with 'search was given the wrong arguments.', then the list"
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
+    end
+
+    test "given a limit of 1, send it to the service" do
+      # UI-118: The reply that lists the records a search finds
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["--json", "search", "loan", "--limit", "1"], fake([], {200, []})) == {0, "[]\n"}, "--json search loan --limit 1 ends 0 with the service's answer"
+      # UI-118: The reply that lists the records a search finds
+      assert_received {:request, :get, "/search?q=loan&limit=1", nil}, "search loan --limit 1 asks the service for one record"
+    end
+
+    test "given an empty argument for an identifier, end 2 with the sentence that the command was given the wrong arguments, then the list, sending no request" do
+      calls =
+        for(cmd <- ~w(show uses cites cited-by lineage context proposal accept abandon), do: [cmd, ""]) ++
+          [["proposal", "", "--file", RecsDb.TestTmp.path("review")], ["retire", "", "--reason", "No longer holds.", "--title", "Stop serving over HTTP"]]
+
+      for args <- calls, flags <- [[], ["--json"]] do
+        said = Enum.map_join(flags ++ args, " ", &inspect/1)
+
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ args, fake([])) == {2, "#{hd(args)} was given the wrong arguments.\n" <> CLI.usage()},
+               "#{said} ends 2 with '#{hd(args)} was given the wrong arguments.', then the list"
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
+    end
+
+    defp taking_as_of, do: for({args, taken} <- calls(), "--as-of" in taken, do: args)
+
+    defp paths_asked do
+      receive do
+        {:request, :get, path, nil} -> [path | paths_asked()]
+      after
+        0 -> []
+      end
+    end
+
+    test "given a version that is no time, end 2 with the sentence that the command was given the wrong arguments, then the list, sending no request" do
+      no_times = [
+        "", "garbage", <<0xE9>>, "2026-12-03", "2026-12-03T09:58:01", "2026-12-03 09:58:01Z", " 2026-12-03T09:58:01Z", "2026-12-03T09:58:01Z\n",
+        "2026-12-03T09:58Z", "2026-12-03T24:00:00Z", "2026-12-03T09:60:00Z", "2026-12-03T09:58:61Z", "2026-13-03T09:58:01Z", "2026-02-29T09:58:01Z",
+        "2026-12-03T09:58:01.Z", "2026-12-03T09:58:01,2Z", "2026-12-03T09:58:01+0100", "2026-12-03T09:58:01+24:00", "2026-12-03T09:58:01+01:60"
+      ]
+
+      for no_time <- no_times,
+          args <- [["since", no_time], ["since", no_time, "--as-of", @version] | Enum.map(taking_as_of(), &(&1 ++ ["--as-of", no_time]))],
+          flags <- [[], ["--json"]] do
+        said = Enum.map_join(flags ++ args, " ", &inspect/1)
+
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ args, fake([], {500, ""})) == {2, "#{hd(args)} was given the wrong arguments.\n" <> CLI.usage()},
+               "#{said} ends 2 with '#{hd(args)} was given the wrong arguments.', then the list"
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
+    end
+
+    test "given a version that is a time, with any number of digits of fraction, in UTC or at an offset, send it to the service as it was given" do
+      times = [
+        {@version, @asked_version},
+        {"2026-12-03T09:58:01.2Z", "2026-12-03T09%3A58%3A01.2Z"},
+        {"2026-12-03T09:58:01Z", "2026-12-03T09%3A58%3A01Z"},
+        {"2026-12-03T09:58:01.2041173509Z", "2026-12-03T09%3A58%3A01.2041173509Z"},
+        {"2026-12-03T09:58:01+01:00", "2026-12-03T09%3A58%3A01%2B01%3A00"},
+        {"2026-12-03T09:58:01.204117350-05:30", "2026-12-03T09%3A58%3A01.204117350-05%3A30"},
+        {"2026-12-03T09:58:01-00:00", "2026-12-03T09%3A58%3A01-00%3A00"},
+        {"2026-12-03T09:58:01+23:59", "2026-12-03T09%3A58%3A01%2B23%3A59"},
+        {"2026-12-03T23:59:60Z", "2026-12-03T23%3A59%3A60Z"},
+        {"2024-02-29T00:00:00Z", "2024-02-29T00%3A00%3A00Z"},
+        {"2026-12-03t09:58:01z", "2026-12-03t09%3A58%3A01z"}
+      ]
+
+      for {time, asked} <- times,
+          {args, query} <- [{["since", time], "since=#{asked}"} | Enum.map(taking_as_of(), &{&1 ++ ["--as-of", time], "as_of=#{asked}"})] do
+        said = Enum.join(["--json" | args], " ")
+
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert CLI.run(["--json" | args], fake([], {200, []})) == {0, "[]\n"}, "#{said} ends 0 with the service's answer"
+        # UI-126: The reply recs-db gives when it is called wrongly
+        assert [_ | _] = asked_for = paths_asked(), "#{said} asks the service"
+        # UI-126: The reply recs-db gives when it is called wrongly
+        assert Enum.all?(asked_for, &(query in String.split(&1, ["?", "&"]))), "#{said} sends #{query}, the time as it was given, where it asked for #{inspect(asked_for)}"
+      end
+    end
+
     test "which the list gives a command that reads are sent to the service" do
       calls = [
-        {["show", "EX-5", "--as-of", "V"], "/records/EX-5?as_of=V"},
+        {["show", "EX-5", "--as-of", @version], "/records/EX-5?as_of=#{@asked_version}"},
         {["search", "loan", "--all"], "/search?q=loan&all=true"},
         {["search", "loan", "--limit", "5"], "/search?q=loan&limit=5"},
-        {["search", "loan", "--as-of", "V"], "/search?q=loan&as_of=V"},
+        {["search", "loan", "--as-of", @version], "/search?q=loan&as_of=#{@asked_version}"},
         {["uses", "EX-5", "--all"], "/records/EX-5/uses?all=true"},
-        {["uses", "EX-5", "--as-of", "V"], "/records/EX-5/uses?as_of=V"},
+        {["uses", "EX-5", "--as-of", @version], "/records/EX-5/uses?as_of=#{@asked_version}"},
         {["cites", "EX-5", "--all"], "/records/EX-5/cites?all=true"},
-        {["cites", "EX-5", "--as-of", "V"], "/records/EX-5/cites?as_of=V"},
+        {["cites", "EX-5", "--as-of", @version], "/records/EX-5/cites?as_of=#{@asked_version}"},
         {["cited-by", "EX-5", "--all"], "/records/EX-5/cited-by?all=true"},
-        {["cited-by", "EX-5", "--as-of", "V"], "/records/EX-5/cited-by?as_of=V"},
-        {["lineage", "EX-5", "--as-of", "V"], "/records/EX-5/lineage?as_of=V"},
+        {["cited-by", "EX-5", "--as-of", @version], "/records/EX-5/cited-by?as_of=#{@asked_version}"},
+        {["lineage", "EX-5", "--as-of", @version], "/records/EX-5/lineage?as_of=#{@asked_version}"},
         {["projection", "UC", "--proposed"], "/projections/UC?proposed=true"},
-        {["projection", "UC", "--as-of", "V"], "/projections/UC?as_of=V"},
-        {["context", "EX-5", "--as-of", "V"], "/records/EX-5/context?as_of=V"},
-        {["since", "V", "--as-of", "W"], "/since?since=V&as_of=W"},
-        {["check", "citations", "--as-of", "V"], "/checks/citations?as_of=V"}
+        {["projection", "UC", "--as-of", @version], "/projections/UC?as_of=#{@asked_version}"},
+        {["context", "EX-5", "--as-of", @version], "/records/EX-5/context?as_of=#{@asked_version}"},
+        {["since", @version, "--as-of", "2026-12-11T22:30:10.735039770Z"], "/since?since=#{@asked_version}&as_of=2026-12-11T22%3A30%3A10.735039770Z"},
+        {["check", "citations", "--as-of", @version], "/checks/citations?as_of=#{@asked_version}"}
       ]
 
       for {args, path} <- calls do
