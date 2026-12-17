@@ -1,8 +1,15 @@
 defmodule RecsDb.RecordText do
-  @one_edge "(?:\\[\\[[^\\s\\[\\]§]+(?: §[^\\s,\\]]+(?:, §[^\\s,\\]]+)*)?\\]\\]|\\[\\[[^\\s\\[\\]§]+\\]\\[[^\\[\\]\\r\\n]+\\]\\])"
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  # IO-157: A handle or an identifier in a file
+  @name "[^ \\[\\]§\\r\\n]+"
+  @section "§[^ ,\\]\\r\\n]+"
+  @sections "(?: #{@section}(?:, #{@section})*)?"
+  @description "[^\\[\\]\\r\\n]+"
+  @one_edge "(?:\\[\\[#{@name}#{@sections}\\]\\]|\\[\\[#{@name}\\]\\[#{@description}\\]\\])"
   @cites_line Regex.compile!("^#{@one_edge}(?:, #{@one_edge})*$", "u")
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  @edge ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
+  @edge Regex.compile!("\\[\\[(?:(#{@name})(#{@sections})|(#{@name})\\]\\[(#{@description}))\\]\\]", "u")
 
   @uc_fields [
     {"Primary actor", "actor"},
@@ -68,8 +75,8 @@ defmodule RecsDb.RecordText do
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
   @double_brackets ~r/\[\[(?:.*?\]\]|.*$)/u
-  @cited ~r/^\[\[([^ \[\]\r\n]+)(?: §[^ ,\]\r\n]+(?:, §[^ ,\]\r\n]+)*)?\]\]$/u
-  @described ~r/^\[\[([^ \[\]\r\n]+)\]\[[^\[\]\r\n]+\]\]$/u
+  @cited Regex.compile!("^\\[\\[(#{@name})#{@sections}\\]\\]$", "u")
+  @described Regex.compile!("^\\[\\[(#{@name})\\]\\[#{@description}\\]\\]$", "u")
 
   # IO-164: An edge in a record's text
   # ADR-152 §Decision: Write each edge in a record's text with no record name

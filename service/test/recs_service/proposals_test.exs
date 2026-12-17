@@ -45,6 +45,30 @@ defmodule RecsService.ProposalsTest do
     assert [%{"to" => "UL-1", "rel" => "USES"}] = shown.cites
   end
 
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  # IO-157: A handle or an identifier in a file
+  test "a handle in an edge whose section holds a tab is replaced by the identifier drawn", %{writer: w, conn: c} do
+    step = "A reserved book is refused, as [[?lend §4\t]] says."
+
+    drafts = [
+      draft("UC", "?lend", %{"text" => "4\t. x\n", "sections" => [%{"kind" => "Step", "key" => "4\t", "text" => "x"}]}),
+      draft("UC", "?hold", %{"text" => "2. #{step}\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => step}],
+                             "cites" => [%{"to" => "?lend", "sections" => ["4\t"], "from" => "2"}]})
+    ]
+
+    assert {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
+    assert {:ok, shown} = Reads.show(c, hold), "the service shows the record"
+    # IO-157: A handle or an identifier in a file
+    # IO-164: An edge in a record's text
+    assert shown.record["text"] == "2. A reserved book is refused, as [[#{lend} §4\t]] says.\n",
+           "the record's text names #{lend} in place of ?lend, keeping the tab in the edge's section"
+    # IO-157: A handle or an identifier in a file
+    # IO-164: An edge in a record's text
+    assert ["A reserved book is refused, as [[#{lend} §4\t]] says."] == Enum.map(shown.sections, & &1["text"]),
+           "the step names #{lend} in place of ?lend, keeping the tab in the edge's section"
+  end
+
   test "a retirement is an edge with its reason, and the record still stands", %{writer: w, conn: c} do
     standing_adr!(c)
 

@@ -5,13 +5,24 @@ defmodule RecsService.EdgeMoves do
   # IO-72: A block is read whole, from its begin line to its end line
   # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
 
-  @cited ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  # IO-157: A handle or an identifier in a file
+  @edge_name "[^ \\[\\]§\\r\\n]+"
+  @sections "(?: §[^ ,\\]\\r\\n]+(?:, §[^ ,\\]\\r\\n]+)*)?"
+  @description "[^\\[\\]\\r\\n]+"
+  @cited Regex.compile!("\\[\\[(?:(#{@edge_name})(#{@sections})|(#{@edge_name})\\]\\[(#{@description}))\\]\\]", "u")
   # BR-244: A proposed record's text cites a record with no words of its own
   # ADR-169 §Consequences: Hold the write rules in the records service
-  @bracket ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)\]\[([^\[\]\r\n]+))\]\]/u
+  @bracket Regex.compile!("\\[\\[(?:(#{@edge_name})(#{@sections})|(#{@edge_name})(#{@sections})\\]\\[(#{@description}))\\]\\]", "u")
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @name ~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/
-  @described ~r/^\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]$/u
+  @described Regex.compile!("^\\[\\[#{@edge_name}\\]\\[(#{@description})\\]\\]$", "u")
+
+  # IO-164: An edge in a record's text
+  # IO-157: A handle or an identifier in a file
+  def edge_pattern(name_start \\ ""),
+    do: "\\[\\[(?:(#{name_start}#{@edge_name})(#{@sections})|(#{name_start}#{@edge_name})\\]\\[(#{@description}))\\]\\]"
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-72: A block is read whole, from its begin line to its end line

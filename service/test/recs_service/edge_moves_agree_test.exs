@@ -26,6 +26,39 @@ defmodule RecsService.EdgeMovesAgreeTest do
             }} = Reads.show(c, "UC-2")
   end
 
+  # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
+  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  test "agreeing rewrites the text where it cites an edge whose section holds a tab", %{writer: w, conn: c} do
+    step = "A reserved book is refused, as [[?lend §4\t]] says."
+
+    drafts = [
+      draft("UC", "?lend", %{"title" => "Lend a book", "text" => "4\t. x\n", "sections" => [%{"kind" => "Step", "key" => "4\t", "text" => "x"}]}),
+      draft("UC", "?hold", %{"title" => "Hold a book", "text" => "2. #{step}\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => step}],
+                             "cites" => [%{"to" => "?lend", "sections" => ["4\t"], "from" => "2"}]})
+    ]
+
+    %{"?lend" => lend, "?hold" => hold, "?use-case" => use_case} = standing!(w, drafts ++ use_case_leading_to(drafts))
+    successor = draft("UC", "?lend2", %{"title" => "Lend a book", "supersedes" => [lend], "text" => "5. x\n", "sections" => [%{"kind" => "Step", "key" => "5", "text" => "x"}]})
+    move = %{"record" => hold, "edge" => %{"to" => lend, "rel" => "CITES", "sections" => ["4\t"], "from" => "2"}, "successor" => "?lend2", "sections" => ["5"]}
+
+    assert {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
+    assert {:ok, _} = agree(w, p), "the service accepts the proposal"
+
+    # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
+    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+    assert {:ok, %{record: %{"text" => text}, sections: [%{"text" => section}]}} = Reads.show(c, hold), "the service shows the record"
+    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+    # IO-164: An edge in a record's text
+    assert text == "2. A reserved book is refused, as [[#{lend2} §5]] says.\n", "the record's text cites #{lend2} §5 in place of #{lend} §4 and its tab"
+    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+    # IO-164: An edge in a record's text
+    assert section == "A reserved book is refused, as [[#{lend2} §5]] says.", "the step cites #{lend2} §5 in place of #{lend} §4 and its tab"
+    # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
+    assert [%{"to" => ^lend2, "sections" => ["5"], "from" => "2"} | _] = Reads.cites(c, hold), "the edge names #{lend2} §5"
+  end
+
   # ADR-96 §Decision: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "the move is kept on a node joined to the record, at the agreement's version", %{writer: w, conn: c} do
     {:ok, %{version: v}} = agree(w, "TRF-2")
