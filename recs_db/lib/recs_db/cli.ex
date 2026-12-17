@@ -435,7 +435,7 @@ defmodule RecsDb.CLI do
   end
 
   # BR-248: A search finds each record holding any one of its words, whole
-  defp words(given), do: given |> Enum.flat_map(&String.split/1) |> Enum.filter(&String.match?(&1, ~r/[\p{L}\p{N}]/u))
+  defp words(given), do: given |> Enum.flat_map(&String.split/1) |> Enum.filter(&String.match?(String.replace_invalid(&1), ~r/[\p{L}\p{N}]/u))
 
   defp holds_none(words, f) do
     # UI-118 §2, §3: The reply that lists the records a search finds

@@ -1941,6 +1941,16 @@ defmodule RecsDb.CLITest do
       end
     end
 
+    test "for a word holding a byte that is not UTF-8 sends it and names it as given" do
+      word = "x" <> <<0xE9>>
+
+      # UI-118 §2: The reply that lists the records a search finds
+      # BR-248: A search finds each record holding any one of its words, whole
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["search", word], fake([{{:get, "/search?q=x%E9"}, {200, []}}])) == {0, "No standing record holds " <> word <> ".\n"},
+             "search #{inspect(word)} asks the service for x%E9 and, finding no record, ends 0, saying no standing record holds the word as given"
+    end
+
     test "under --json ends with status 0 and the value the service answered with, on one line" do
       # IO-179: recs-db's answer under --json
       # IO-178 §0: Exit statuses and streams of recs-db
@@ -1979,6 +1989,17 @@ defmodule RecsDb.CLITest do
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
+    end
+
+    test "a byte that is not UTF-8 alone, ends with status 2, saying search needs a word, then the list, without asking the service" do
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # BR-248: A search finds each record holding any one of its words, whole
+      # IO-182 §2: Exit statuses and streams of recs-db
+      assert CLI.run(["search", <<0xE9>>], fake([], {200, []})) == {2, "search needs a word.\n" <> CLI.usage()},
+             "search <<0xE9>> ends 2 with 'search needs a word.', then the list"
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # IO-182 §2: Exit statuses and streams of recs-db
+      refute_received {:request, _, _, _}, "search <<0xE9>> sends no request to the service"
     end
 
     test "given options alone, ends with status 2, saying search was given the wrong arguments, then the list, without asking the service" do
