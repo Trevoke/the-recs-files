@@ -26,6 +26,7 @@ defmodule RecsService.RelateTest do
 
   for {why, cypher, said} <- @refused do
     test "a statement #{why} is answered with what Relate says of it", %{conn: c} do
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
       assert {:error, unquote(said) <> _} = Relate.query(c, unquote(cypher))
     end
 
