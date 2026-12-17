@@ -590,6 +590,10 @@ defmodule RecsDb.RecordText do
         {:error,
          ~s(this entry's key holds an edge whose name, "#{name}", is no handle and no identifier)}
 
+      Enum.any?(edges, &Regex.match?(~r/^\[\[[^\]]* §[^\]]*\]\[/u, &1)) ->
+        {:error,
+         "this entry's key holds an edge with both sections and words, which no edge in a record's text holds"}
+
       Enum.any?(edges, &(not Regex.match?(@io_uses_edge, &1))) ->
         {:error, "this entry's key holds a cites edge, where a key holds only a uses edge"}
 
