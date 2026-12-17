@@ -660,6 +660,10 @@ defmodule RecsDb.RecordText do
       Enum.any?(edges, &String.contains?(io_edge_words(&1), ":")) ->
         {:error, ~s(this entry's key holds a uses edge whose words hold ":")}
 
+      # IO-181 §section: The text of an I/O record
+      Enum.any?(edges, &Regex.match?(~r/^ | $/u, io_edge_words(&1))) ->
+        {:error, "this entry's key holds a uses edge whose words open or end with a space"}
+
       String.contains?(masked_keys, "[") ->
         {:error, ~s(this entry's key holds a "[" outside a uses edge)}
 

@@ -518,6 +518,35 @@ defmodule RecsDb.RecordTextTest do
     end
   end
 
+  test "a key-edge whose words open or end with a space, or are only spaces, is refused at its entry, the list's first or after one" do
+    for entry <- [
+          "- [[EX-37][ due]]: the day.",
+          "- [[EX-37][due ]]: the day.",
+          "- first [[EX-37][due ]]: the day.",
+          "- [[EX-37][ ]]: the day.",
+          "- [[EX-37][   ]]: the day."
+        ],
+        {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
+      sentence = "this entry's key holds a uses edge whose words open or end with a space"
+      # IO-181 §section: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("IO", io_list("rule", entries)) == {:error, at, sentence},
+             "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentence)} once"
+    end
+  end
+
+  test "a key-edge whose words hold a run of spaces between two words is in the form" do
+    text = io_list("rule", ["- [[EX-37][due  date]]: the day."])
+    # IO-181 §section: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert match?({:ok, _, _}, form("IO", text)),
+           "the entry [[EX-37][due  date]] is in the form"
+
+    # IO-181 §section: The text of an I/O record
+    assert Enum.map(io_sections(text), & &1["key"]) == ["due-date"],
+           "its key is due-date, the run of spaces one hyphen"
+  end
+
   test "a second entry of one key in lowercase is refused at that entry" do
     # IO-180: The text of an I/O record
     # BR-229: A file or object not wholly in its form is refused whole
