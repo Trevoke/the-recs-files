@@ -10,6 +10,13 @@ defmodule RecsDb.MainTest do
     "supersedes" => []
   }
 
+  setup_all do
+    dir = RecsDb.TestTmp.dir()
+    for name <- ["lib", "mix.exs", ".tool-versions"], do: File.cp_r!(name, Path.join(dir, name))
+    {_, 0} = System.cmd("mix", ["escript.build"], cd: dir, stderr_to_stdout: true)
+    %{recs_db: Path.join(dir, "recs-db")}
+  end
+
   defp serve(body, status \\ "200 OK"),
     do: serve_bytes("HTTP/1.1 #{status}\r\ncontent-type: application/json\r\ncontent-length: #{byte_size(body)}\r\nconnection: close\r\n\r\n" <> body)
 
@@ -20,9 +27,10 @@ defmodule RecsDb.MainTest do
 
     spawn_link(fn ->
       {:ok, socket} = :gen_tcp.accept(listen)
-      {:ok, _} = :gen_tcp.recv(socket, 0)
+      {:ok, request} = :gen_tcp.recv(socket, 0)
 
       send(me, {:request, port})
+      send(me, {:asked, port, request |> String.split(" ") |> Enum.at(1)})
       :gen_tcp.send(socket, bytes)
       :gen_tcp.close(socket)
     end)
@@ -30,7 +38,7 @@ defmodule RecsDb.MainTest do
     port
   end
 
-  defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir(), locale \\ []) do
+  defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir(), locale \\ [], recs_db \\ nil) do
     {argv, env} =
       case port || serve(JSON.encode!(@record)) do
         {:recs_service, service} -> {args, "RECS_SERVICE='#{service}' "}
@@ -40,14 +48,19 @@ defmodule RecsDb.MainTest do
 
     errors = Path.join(dir, "stderr")
     status = Path.join(dir, "status")
-    ebin = Mix.Project.compile_path()
-    main = "RecsDb.Main.main([#{Enum.map_join(argv, ", ", &~s("#{&1}"))}])"
-    elixir = ~s[#{env}elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
+    elixir = ~s[#{env}#{command(recs_db, argv)} 2>"#{errors}"; echo $? >"#{status}"]
 
     System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], env: locale)
 
     {File.read!(errors), File.read!(status)}
   end
+
+  defp command(nil, argv) do
+    main = "RecsDb.Main.main([#{Enum.map_join(argv, ", ", &~s("#{&1}"))}])"
+    ~s[elixir -pa "#{Mix.Project.compile_path()}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}']
+  end
+
+  defp command(recs_db, argv), do: Enum.map_join([recs_db | argv], " ", &"'#{&1}'")
 
   test "an output closed early ends recs-db quietly, the read having succeeded" do
     assert run("(ELIXIR) | head -c1 >/dev/null") == {"", "0\n"}
@@ -198,9 +211,9 @@ defmodule RecsDb.MainTest do
              "propose --dry-run answered 409 ends 1, the reply given to the same refusal sent without --dry-run on standard output and nothing on standard error"
     end
 
-    defp ended(args, service, dir \\ RecsDb.TestTmp.dir(), locale \\ []) do
+    defp ended(args, service, dir \\ RecsDb.TestTmp.dir(), locale \\ [], recs_db \\ nil) do
       out = Path.join(dir, "stdout")
-      {errors, status} = run(~s[(ELIXIR) >"#{out}"], args, service, dir, locale)
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], args, service, dir, locale, recs_db)
       {status, File.read!(out), errors}
     end
 
@@ -297,10 +310,10 @@ defmodule RecsDb.MainTest do
       end
     end
 
-    defp each_ended(calls, locale \\ []) do
+    defp each_ended(calls, locale \\ [], recs_db \\ nil) do
       calls
       |> Enum.map(fn {args, service} -> {args, service, RecsDb.TestTmp.dir()} end)
-      |> Task.async_stream(fn {args, service, dir} -> ended(args, service, dir, locale) end, max_concurrency: 8, timeout: 60_000)
+      |> Task.async_stream(fn {args, service, dir} -> ended(args, service, dir, locale, recs_db) end, max_concurrency: 8, timeout: 60_000)
       |> Enum.map(fn {:ok, ended} -> ended end)
     end
 
@@ -463,6 +476,101 @@ defmodule RecsDb.MainTest do
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended == {"3\n", "", warned <> "cannot reach the service at " <> address <> ": invalid argument\n"},
                "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line saying it cannot reach the service at the address as given: invalid argument, on standard error after Elixir's own warning, and nothing on standard output"
+      end
+    end
+
+    defp locales, do: [{[{"LC_ALL", "C.UTF-8"}], ""}, {@lc_all_c, warned()}]
+
+    defp not_utf8, do: [<<0xE9>>, "a" <> <<0xE9>> <> "b", "é" <> <<0xFF>> <> "é" <> <<0xC3>>]
+
+    test "recs-db as built, given an argument holding a byte that is not UTF-8, ends 2 naming it as given or saying the command does not take it, on standard error alone, in a locale of UTF-8 or not", %{recs_db: recs_db} do
+      calls =
+        for given <- ["é" | not_utf8()], flags <- [[], ["--json"]] do
+          [
+            {flags ++ [given], "#{given} is no command recs-db reads.\n" <> RecsDb.CLI.usage()},
+            {flags ++ ["proposals", "--#{given}"], "--#{given} is no option recs-db reads.\n" <> RecsDb.CLI.usage()},
+            {flags ++ ["projection", given], "#{given} is a prefix that is no category's.\n"},
+            {flags ++ ["propose", given <> ".org"], "cannot read #{given}.org: no such file or directory\n"}
+          ]
+        end ++
+          for given <- not_utf8(),
+              {cmd, args} <- [{"read", [given]}, {"accept", [given]}, {"abandon", [given]}, {"retire", [given, "--reason", "Gone.", "--title", "Gone"]}, {"retire", ["EX-4", "--reason", given, "--title", "Gone"]}] do
+            [{[cmd | args], "#{cmd} was given the wrong arguments.\n" <> RecsDb.CLI.usage()}]
+          end
+
+      calls = List.flatten(calls)
+
+      for {locale, warned} <- locales(), {{args, said}, ended} <- Enum.zip(calls, each_ended(for({args, _} <- calls, do: {args, 1}), locale, recs_db)) do
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert ended == {"2\n", "", warned <> said}, "#{inspect(args)} under #{inspect(locale)} ends 2, #{inspect(said)} on standard error and nothing on standard output"
+      end
+    end
+
+    test "recs-db as built sends an identifier and a search holding a byte that is not UTF-8 to the service as they were given, in a locale of UTF-8 or not", %{recs_db: recs_db} do
+      for {locale, warned} <- locales() do
+        calls =
+          for given <- ["é" | not_utf8()],
+              asked = URI.encode(given, &URI.char_unreserved?/1),
+              call <- [
+                {["show", given], serve(JSON.encode!(%{"error" => "no record #{asked}"}), "404 Not Found"), "/records/#{asked}", {"1\n", "no record #{asked}\n", warned}},
+                {["search", "a" <> given], serve("[]"), "/search?q=a#{asked}", {"0\n", "No standing record holds a#{given}.\n", warned}}
+              ],
+              do: call
+
+        for {{args, port, asked, reply}, ended} <- Enum.zip(calls, each_ended(for({args, port, _, _} <- calls, do: {args, port}), locale, recs_db)) do
+          # UI-119: The reply that shows a record
+          # UI-118: The reply that lists the records a search finds
+          # IO-182 §0, §1: Exit statuses and streams of recs-db
+          assert ended == reply, "#{inspect(args)} under #{inspect(locale)} ends with #{inspect(reply)}"
+          # UI-119: The reply that shows a record
+          # BR-248: A search finds each record holding any one of its words, whole
+          assert_received {:asked, ^port, ^asked}, "#{inspect(args)} under #{inspect(locale)} asks the service for #{asked}"
+        end
+      end
+    end
+
+    test "recs-db as built, given an address holding a byte that is not UTF-8, ends 3, the address as given on standard error alone, in a locale of UTF-8 or not", %{recs_db: recs_db} do
+      address = "http://127.0.0.1:1/" <> <<0xE9>>
+
+      for {locale, warned} <- locales(), flags <- [[], ["--json"]] do
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended(flags ++ ["proposals"], address, RecsDb.TestTmp.dir(), locale, recs_db) == {"3\n", "", warned <> "cannot reach the service at " <> address <> ": invalid argument\n"},
+               "proposals under #{inspect(locale)} ends 3, the one line saying it cannot reach the service at the address as given: invalid argument, on standard error and nothing on standard output"
+      end
+    end
+
+    test "recs-db as built reads and writes the file at a path of any bytes, in a locale of UTF-8 or not", %{recs_db: recs_db} do
+      made = %{"version" => "V", "proposal" => "TRF-7", "title" => "Print a loan slip when a book is lent", "ids" => %{"?lend" => "UC-40", "?slip" => "UI-41"}}
+      reviewed = %{"id" => "TRF-7", "title" => "Print a loan slip", "source" => "UC-40", "status" => nil, "history" => [], "records" => [], "retires" => [], "moves" => []}
+
+      for {locale, warned} <- locales(), name <- ["é" | not_utf8()] do
+        path = given("lend-a-book")
+        named = Path.join(Path.dirname(path), name)
+        File.rename!(path, named)
+
+        # UI-123: The reply recs-db gives when a proposal is made
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert ended(["propose", named], serve(JSON.encode!(made)), RecsDb.TestTmp.dir(), locale, recs_db) == {"0\n", "TRF-7: Print a loan slip when a book is lent proposed at V\n", warned},
+               "propose #{inspect(name)} under #{inspect(locale)} ends 0, the line naming TRF-7 and its version on standard output"
+        # BR-221 §2: recs-db writes the identifiers the service drew into the file
+        assert File.read!(named) =~ "TRF-7", "propose #{inspect(name)} under #{inspect(locale)} writes the identifiers into the file of that name"
+
+        File.rm!(named)
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert ended(["proposal", "TRF-7", "--file", named], serve(JSON.encode!(reviewed)), RecsDb.TestTmp.dir(), locale, recs_db) == {"0\n", named <> "\n", warned},
+               "proposal TRF-7 --file #{inspect(name)} under #{inspect(locale)} ends 0, the path as given on standard output"
+        # BR-218: recs-db writes a review file whole, at the path asked for
+        assert File.ls!(Path.dirname(named)) == [name], "proposal TRF-7 --file #{inspect(name)} under #{inspect(locale)} writes the file of that name and no other"
+      end
+    end
+
+    test "recs-db as built, its output taking no write, ends with status 1 and the system's words for why, in a locale of UTF-8 or not", %{recs_db: recs_db} do
+      for {locale, _} <- locales() do
+        {errors, status} = run("(ELIXIR) >/dev/full", ["show", "UL-20261015-jvrn"], nil, RecsDb.TestTmp.dir(), locale, recs_db)
+        assert status == "1\n", "show under #{inspect(locale)} ends 1 where its output takes no write"
+        assert errors =~ ~s[** (File.Error) could not write "/dev/stdout": no space left on device], "show under #{inspect(locale)} says why its output takes no write"
       end
     end
 
