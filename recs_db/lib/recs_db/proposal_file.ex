@@ -351,10 +351,14 @@ defmodule RecsDb.ProposalFile do
   defp sections(s) when s in [nil, []], do: ""
   defp sections(s), do: " " <> Enum.map_join(s, ", ", &("§" <> &1))
 
+  # DD-63: Identifier
+  @places ~w(BC UL UC BR UI SG IO DD ADR PERF F UW MSG) |> Enum.with_index() |> Map.new()
+
+  # DD-63: Identifier
   defp identifier_order(id) do
     [prefix, number] = String.split(id, "-", parts: 2)
     {n, rest} = Integer.parse(number)
-    {prefix, n, rest}
+    {Map.get(@places, prefix, map_size(@places)), prefix, n, rest}
   end
 
   defp ends(""), do: ""
