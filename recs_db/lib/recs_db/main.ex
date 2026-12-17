@@ -20,9 +20,22 @@ defmodule RecsDb.Main do
 
   defp write(:stdio, out) do
     # docs/knowledge-base/a-raw-file-on-dev-stdout-gives-the-cause-of-a-failed-write-which-io-write-hides-behind-terminated.org: A raw file on /dev/stdout gives the cause of a failed write, which IO.write hides behind :terminated
+    # docs/knowledge-base/opening-dev-stdout-anew-writes-into-a-file-descriptor-1-holds-for-reading-alone-and-proc-self-fdinfo-1-gives-the-mode-it-is-open-in.org: Opening /dev/stdout anew writes into a file descriptor 1 holds for reading alone, and /proc/self/fdinfo/1 gives the mode it is open in
+    if reading_alone?(), do: not_written(:ebadf)
+
     case :file.open(~c"/dev/stdout", [:append, :raw, :binary]) do
       {:ok, device} -> raw_write(device, out)
       {:error, _} -> IO.write(:stdio, out)
+    end
+  end
+
+  defp reading_alone? do
+    # docs/knowledge-base/opening-dev-stdout-anew-writes-into-a-file-descriptor-1-holds-for-reading-alone-and-proc-self-fdinfo-1-gives-the-mode-it-is-open-in.org: Opening /dev/stdout anew writes into a file descriptor 1 holds for reading alone, and /proc/self/fdinfo/1 gives the mode it is open in
+    with {:ok, info} <- File.read("/proc/self/fdinfo/1"),
+         [_, flags] <- Regex.run(~r/^flags:\s*([0-7]+)$/m, info) do
+      rem(String.to_integer(flags, 8), 4) == 0
+    else
+      _ -> false
     end
   end
 
@@ -30,9 +43,11 @@ defmodule RecsDb.Main do
     case :file.write(device, out) do
       :ok -> :ok
       {:error, :epipe} -> :ok
-      {:error, reason} -> raise File.Error, reason: reason, action: "write", path: "/dev/stdout"
+      {:error, reason} -> not_written(reason)
     end
   end
+
+  defp not_written(reason), do: raise(File.Error, reason: reason, action: "write", path: "/dev/stdout")
 
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly

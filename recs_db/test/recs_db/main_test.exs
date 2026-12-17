@@ -60,6 +60,69 @@ defmodule RecsDb.MainTest do
     assert status != "0\n"
   end
 
+  defp run_reading_alone(args, service) do
+    installs = [Path.join(:code.root_dir(), "bin"), Path.expand("../../bin", Application.app_dir(:elixir))]
+
+    for command <- ["elixir", "erl", "escript"],
+        do: assert(Enum.any?(installs, &File.regular?(Path.join(&1, command))), "#{command} is in the install's own folder")
+
+    path = Enum.join(installs ++ [System.get_env("PATH")], ":")
+    file = RecsDb.TestTmp.path("stdout")
+    File.write!(file, "kept\n")
+    {errors, status} = run(~s[(ELIXIR) 1<"#{file}"], args, service, RecsDb.TestTmp.dir(), [{"PATH", path}])
+    {File.read!(file), errors, status}
+  end
+
+  test "an answer of status 0, its standard output open for reading alone, leaves that file as it was and ends recs-db with an error" do
+    {held, errors, status} = run_reading_alone(["show", "UL-20261015-jvrn"], serve(JSON.encode!(@record)))
+
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert held == "kept\n", "the file standard output is open on for reading alone holds what it held"
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert errors =~ "bad file number", "the cause of the failed write is on standard error"
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert status != "0\n", "recs-db ends with a status other than 0"
+  end
+
+  test "an answer of status 1, its standard output open for reading alone, leaves that file as it was and ends recs-db with an error" do
+    {held, errors, status} = run_reading_alone(["show", "EX-99"], serve(JSON.encode!(%{"error" => "no record EX-99"}), "404 Not Found"))
+
+    # IO-182 §1: Exit statuses and streams of recs-db
+    assert held == "kept\n", "the file standard output is open on for reading alone holds what it held"
+    # IO-182 §1: Exit statuses and streams of recs-db
+    assert errors =~ "bad file number", "the cause of the failed write is on standard error"
+    # IO-182 §1: Exit statuses and streams of recs-db
+    assert status != "0\n", "recs-db ends with a status other than 0"
+  end
+
+  defp shown do
+    {0, shown} = RecsDb.CLI.run(["show", "UL-20261015-jvrn"], fn :get, _, _ -> {:ok, 200, JSON.encode!(@record)} end)
+    shown
+  end
+
+  test "an answer of status 0 is added after what a file opened for appending holds" do
+    file = RecsDb.TestTmp.path("stdout")
+    File.write!(file, "kept\n")
+    ended = run(~s[(ELIXIR) >>"#{file}"])
+
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert {ended, File.read!(file) == "kept\n" <> shown()} == {{"", "0\n"}, true},
+           "show ends 0, the file holding what it held, then the whole answer, and nothing on standard error"
+  end
+
+  test "an answer of status 0 longer than a pipe holds is written whole to one that does not block, whose reader starts late" do
+    file = RecsDb.TestTmp.path("stdout")
+    flags = RecsDb.TestTmp.path("flags")
+    unblocked = ~s[dd oflag=nonblock count=0 status=none </dev/null; cat /proc/self/fdinfo/3 3>&1 >"#{flags}"]
+    ended = run(~s[(#{unblocked}; ELIXIR) | (sleep 2; cat >"#{file}")])
+
+    assert [_, octal] = Regex.run(~r/^flags:\s*([0-7]+)$/m, File.read!(flags))
+    assert Bitwise.band(String.to_integer(octal, 8), 0o4000) != 0, "the pipe does not block"
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert {ended, File.read!(file) == shown()} == {{"", "0\n"}, true},
+           "show ends 0, the whole answer in the pipe and nothing on standard error"
+  end
+
   describe "the stream of an answer" do
     test "an answer of status 1 is written to standard output" do
       port = serve(JSON.encode!(%{"error" => "no record EX-99"}), "404 Not Found")
