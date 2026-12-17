@@ -5,11 +5,13 @@ defmodule RecsService.Ordering do
   @whens Enum.map_join(Enum.with_index(@prefixes), " ", fn {prefix, place} -> "WHEN '#{prefix}' THEN #{place}" end)
 
   # DD-63: Identifier
+  # Relate's toInteger raises on a number past 64 bits, and the length of its digits, then the digits as text, order numbers of any length
   def cypher(expr) do
     prefix = "split(#{expr}, '-')[0]"
+    digits = "ltrim(split(#{expr}, '-')[1], '0')"
 
     "CASE #{prefix} #{@whens} ELSE #{length(@prefixes)} END, #{prefix}, " <>
-      "toInteger(split(#{expr}, '-')[1]), coalesce(split(#{expr}, '-')[2], '')"
+      "size(#{digits}), #{digits}, coalesce(split(#{expr}, '-')[2], '')"
   end
 
   # DD-63: Identifier

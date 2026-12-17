@@ -1,0 +1,50 @@
+#+TITLE: Relate's toInteger raises on a number past 64 bits, and the length of its digits, then the digits as text, order numbers of any length
+
+*What it establishes.* In the Relate bundled at =.relate/bin/relate=
+(v1.2.0), =toInteger()= of a text whose number is past 64 bits, a run of
+digits above 9223372036854775807 or an exponent such as =1e30=, fails the
+whole query, where a text that is no number, an empty one and =null= give
+=null=. =size()= of the digits, then the digits as text, orders numbers of any
+length and raises on none of these; =ltrim(digits, '0')= takes off the zeros a
+number opens with, without which 010 comes after 11. A dated identifier's
+eight digits order by the same two, and an identifier with no digits part
+comes last, its size being =null=.
+
+*On the sources.* Runs on 2026-12-17 of the script below, on a store it makes
+in a directory of its own, with =digits.sh .relate/bin/relate DIR=. It was
+found when a proposal citing =UL-9223372036854775808=, which no store holds,
+was answered with Relate's error and not with a refusal.
+
+#+begin_src sh
+#!/bin/sh
+# usage: digits.sh RELATE DIR
+R=$1; D=$2; rm -rf "$D"
+q() { $R -d "$D" --jsonl "$1" 2>/dev/null | cut -c1-260; }
+echo "== toInteger of a number in 64 bits, one past them, an exponent, and what is no number"
+for n in "'9223372036854775807'" "'9223372036854775808'" "'1e30'" "'abc'" "''" "null"; do
+q "RETURN toInteger($n) AS n"
+done
+echo "== identifiers by the length of their digits, then the digits, with and without the zeros they open with"
+for d in "split(id, '-')[1]" "ltrim(split(id, '-')[1], '0')"; do
+q "UNWIND ['UL-9223372036854775809', 'UL-11', 'UL-1e30', 'UL', 'UL-abd', 'UL-10000000000000000000000', 'UL-', 'UL-20261205-bbbb', 'UL-9', 'UL-20261205-aaaa', 'UL-abc', 'UL-010', 'UL-9223372036854775808'] AS id WITH id, $d AS digits ORDER BY size(digits), digits, coalesce(split(id, '-')[2], '') RETURN collect(id) AS ids" | fold -w 78
+echo
+done
+#+end_src
+
+#+begin_example
+== toInteger of a number in 64 bits, one past them, an exponent, and what is no number
+{"n":9223372036854775807}
+{"error":{"code":"validation_error","exit_code":6,"kind":"type","message":"type error: InvalidArgumentValue: toInteger() expected 'input' to be of type INTEGER and in the range -9223372036854775808 to 9223372036854775807 but found 9223372036854775808","retryab
+{"error":{"code":"validation_error","exit_code":6,"kind":"type","message":"type error: InvalidArgumentValue: toInteger() expected 'input' to be of type INTEGER and in the range -9223372036854775808 to 9223372036854775807 but found 1e30","retryable":false}}
+{"n":null}
+{"n":null}
+{"n":null}
+== identifiers by the length of their digits, then the digits, with and without the zeros they open with
+{"ids":["UL-","UL-9","UL-11","UL-010","UL-abc","UL-abd","UL-1e30","UL-20261205
+-aaaa","UL-20261205-bbbb","UL-9223372036854775808","UL-9223372036854775809","U
+L-10000000000000000000000","UL"]}
+
+{"ids":["UL-","UL-9","UL-010","UL-11","UL-abc","UL-abd","UL-1e30","UL-20261205
+-aaaa","UL-20261205-bbbb","UL-9223372036854775808","UL-9223372036854775809","U
+L-10000000000000000000000","UL"]}
+#+end_example
