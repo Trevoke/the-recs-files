@@ -221,5 +221,42 @@ defmodule RecsService.RelateCase do
     :ok
   end
 
+  def seed_standing(conn, id) do
+    seed_record(conn, id, id |> String.split("-") |> hd(), 1)
+    seed_status(conn, id, "Accepted", 1)
+  end
+
+  def seed_edge(conn, from, section, rel, to, sections \\ []) do
+    [_] =
+      rows!(
+        conn,
+        """
+        MATCH (r:Record {id: $from}), (t:Record {id: $to})
+        OPTIONAL MATCH (r)-[:HAS_SECTION]->(s:Section {key: $section})
+        WITH t, CASE WHEN $section IS NULL THEN r ELSE s END AS src
+        CREATE (src)-[e:#{rel} {sections: $sections}]->(t)
+        RETURN type(e) AS rel
+        """,
+        %{"from" => from, "section" => section, "to" => to, "sections" => sections}
+      )
+
+    :ok
+  end
+
+  def return_in_three_sections!(writer) do
+    step = "A reserved book is refused, as [[?renew §4]] says."
+
+    standing!(writer, [
+      draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. The library refuses a reserved book.\n",
+                              "sections" => [%{"kind" => "Step", "key" => "4", "text" => "The library refuses a reserved book."}]}),
+      draft("UC", "?hold", %{"title" => "Hold a book"}),
+      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. #{step}\n10. The book is shelved.\n1a. The book is late.\n",
+                               "sections" => [%{"kind" => "Step", "key" => "2", "text" => step},
+                                              %{"kind" => "Step", "key" => "10", "text" => "The book is shelved."},
+                                              %{"kind" => "Extension", "key" => "1a", "text" => "The book is late."}],
+                               "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "2"}]})
+    ])
+  end
+
   def broken_rules({:refused, refusals}), do: refusals |> Enum.map(& &1.rule) |> Enum.sort()
 end

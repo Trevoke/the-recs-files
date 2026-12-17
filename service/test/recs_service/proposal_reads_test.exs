@@ -38,14 +38,30 @@ defmodule RecsService.ProposalReadsTest do
     {:ok, _} = propose(w, [a | use_case_leading_to([a])], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Define a quote")
 
     assert {:ok, %{"id" => "TRF-2", "title" => "Define a quote", "status" => nil,
-                   "records" => [%{"id" => "UC-2", "title" => "Title of ?use-case", "status" => "Proposed"}, %{"id" => "UL-1", "title" => "Quote", "status" => "Proposed"}],
+                   "records" => [%{"id" => "UL-1", "title" => "Quote", "status" => "Proposed"}, %{"id" => "UC-2", "title" => "Title of ?use-case", "status" => "Proposed"}],
                    "retires" => [%{"id" => "ADR-1", "reason" => "Gone."}]}} = Reads.proposal(c, "TRF-2")
+  end
+
+  test "one proposal gives the records it proposes and those it retires in the order of their identifiers", %{writer: w, conn: c} do
+    for id <- ~w(UL-90 PERF-90 ADR-90 BR-90 DD-90 IO-90 BR-100 UI-90), do: seed_standing(c, id)
+    records = [draft("PERF", "?perf"), draft("ADR", "?adr"), draft("DD", "?dd"), draft("IO", "?io"), draft("UI", "?ui"), draft("BR", "?br"), term("?ul")]
+    retires = for id <- ~w(UI-90 ADR-90 BR-100 UL-90 PERF-90 IO-90 DD-90 BR-90), do: %{"id" => id, "reason" => "Gone."}
+    {:ok, %{proposal: p}} = propose(w, records ++ use_case_leading_to(records), retires: retires)
+    assert {:ok, shown} = Reads.proposal(c, p)
+
+    # IO-183 §entry: A review file
+    assert Enum.map(shown["records"], & &1["id"]) == ~w(UL-1 UC-1 BR-1 UI-1 IO-1 DD-1 ADR-1 PERF-1),
+           "a proposal gives the records it proposes by their category's prefix"
+
+    # IO-183 §retired: A review file
+    assert shown["retires"] == for(id <- ~w(UL-90 BR-90 BR-100 UI-90 IO-90 DD-90 ADR-90 PERF-90), do: %{"id" => id, "title" => "t", "reason" => "Gone."}),
+           "a proposal gives the records it retires by their category's prefix, then by number"
   end
 
   test "one proposal with each record's text, for review", %{writer: w, conn: c} do
     a = term("?a", %{"text" => "A price offered."})
     {:ok, _} = propose(w, [a | use_case_leading_to([a])])
-    assert {:ok, %{"records" => [%{"id" => "UC-1"}, %{"id" => "UL-1", "text" => "A price offered.", "sections" => [], "cites" => [_]}]}} = Reads.proposal(c, "TRF-1", text: true)
+    assert {:ok, %{"records" => [%{"id" => "UL-1", "text" => "A price offered.", "sections" => [], "cites" => [_]}, %{"id" => "UC-1"}]}} = Reads.proposal(c, "TRF-1", text: true)
   end
 
   test "a read of proposals as of a version is refused, and so is the proposed projection's", ctx do
@@ -66,7 +82,7 @@ defmodule RecsService.ProposalReadsTest do
 
     assert [] = Reads.proposals(c)
 
-    assert {:ok, %{"status" => "Accepted", "history" => [_ | _], "records" => [%{"id" => "UC-1", "status" => "Accepted"}, %{"id" => "UL-1", "status" => "Accepted"}]}} =
+    assert {:ok, %{"status" => "Accepted", "history" => [_ | _], "records" => [%{"id" => "UL-1", "status" => "Accepted"}, %{"id" => "UC-1", "status" => "Accepted"}]}} =
              Reads.proposal(c, "TRF-1")
   end
 

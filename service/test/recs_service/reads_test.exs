@@ -265,7 +265,7 @@ defmodule RecsService.ReadsTest do
     {v1, v2, v3}
   end
 
-  # UI-109: The reply that names each record standing at one version and not the other
+  # UI-130: The reply that names each record standing at one version and not the other
   # ADR-197 §Consequences: Write each record change under a version of its own
   test "since names each record standing at one version and not the other, against the latest version", %{writer: w, conn: c} do
     {v1, _v2, v3} = since_seed(w)
@@ -275,19 +275,70 @@ defmodule RecsService.ReadsTest do
               version: ^v3,
               since: ^v1,
               records: [
+                %{"id" => "UC-1", "title" => "Title of ?use-case", "stands" => true},
                 %{"id" => @old, "title" => "Older", "stands" => false},
-                %{"id" => @new, "title" => "Newer", "stands" => true},
-                %{"id" => "UC-1", "title" => "Title of ?use-case", "stands" => true}
+                %{"id" => @new, "title" => "Newer", "stands" => true}
               ]
             }} = Reads.since(c, v1),
            "since names the superseded and the superseding record and the use case agreed to between, not the record retired between, against the latest version"
   end
 
-  # UI-109: The reply that names each record standing at one version and not the other
+  @by_identifier ~w(BC-1 UL-1 UC-1 BR-9 BR-10 UI-1 SG-1 IO-1 DD-1 ADR-1 PERF-1)
+
+  test "since names records of several categories in the order of their identifiers", %{conn: c} do
+    for id <- Enum.sort(@by_identifier, :desc) do
+      seed_record(c, id, id |> String.split("-") |> hd(), 1)
+      seed_status(c, id, "Proposed", 1)
+      seed_status(c, id, "Accepted", 2)
+    end
+
+    # UI-130: The reply that names each record standing at one version and not the other
+    assert {:ok, %{version: stamp(3), since: stamp(1), records: Enum.map(@by_identifier, &%{"id" => &1, "title" => "t", "stands" => true})}} ==
+             Reads.since(c, stamp(1), as_of: stamp(3)),
+           "since names the records by their category's prefix, then by number"
+  end
+
+  test "lineage gives the records equally near, and a search those equally good, in the order of their identifiers", %{conn: c} do
+    for id <- Enum.sort(@by_identifier, :desc), do: seed_standing(c, id)
+    seed_standing(c, "BR-2")
+    for id <- @by_identifier, do: seed_edge(c, id, nil, "SUPERSEDES", "BR-2")
+    seed_standing(c, "BR-11")
+    for id <- @by_identifier, do: seed_edge(c, "BR-11", nil, "SUPERSEDES", id)
+
+    # DD-63: Identifier
+    assert Enum.map(Reads.lineage(c, "BR-2").successors, & &1["id"]) == @by_identifier ++ ["BR-11"],
+           "lineage gives the successors equally near by identifier"
+
+    # DD-63: Identifier
+    assert Enum.map(Reads.lineage(c, "BR-11").predecessors, & &1["id"]) == @by_identifier ++ ["BR-2"],
+           "lineage gives the predecessors equally near by identifier"
+
+    assert {:ok, %{supersedes: supersedes}} = Reads.show(c, "BR-11")
+
+    # DD-63: Identifier
+    assert Enum.map(supersedes, & &1["id"]) == @by_identifier, "show gives the records a record supersedes by identifier"
+
+    # DD-63: Identifier
+    assert Enum.map(Reads.search(c, "t"), & &1["id"]) ==
+             ~w(BC-1 BC-99 UL-1 UC-1 BR-2 BR-9 BR-10 BR-11 UI-1 SG-1 IO-1 DD-1 ADR-1 PERF-1),
+           "a search gives the records equally good by identifier"
+  end
+
+  test "context gives the records a use case cites in the order of their identifiers", %{conn: c} do
+    for id <- Enum.sort(@by_identifier, :desc), do: seed_standing(c, id)
+    seed_standing(c, "UC-5")
+    for id <- Enum.sort(@by_identifier, :desc), do: seed_edge(c, "UC-5", nil, "CITES", id)
+    assert {:ok, %{cited: cited}} = Reads.context(c, "UC-5")
+
+    # DD-63: Identifier
+    assert Enum.map(cited, & &1["id"]) == @by_identifier, "context gives the cited records by their category's prefix, then by number"
+  end
+
+  # UI-130: The reply that names each record standing at one version and not the other
   test "since against a later version given names the records as they stood at it", %{writer: w, conn: c} do
     {v1, v2, _v3} = since_seed(w)
 
-    assert {:ok, %{version: ^v2, records: [%{"id" => @old, "stands" => false}, %{"id" => @new, "stands" => true}, %{"id" => "UC-1", "stands" => true}]}} =
+    assert {:ok, %{version: ^v2, records: [%{"id" => "UC-1", "stands" => true}, %{"id" => @old, "stands" => false}, %{"id" => @new, "stands" => true}]}} =
              Reads.since(c, v1, as_of: v2),
              "since names each record as it stood at the later version given"
   end
@@ -387,8 +438,8 @@ defmodule RecsService.ReadsTest do
       :ok = retire!(w, @t2, "no longer needed")
 
       assert [
-               %{"from" => @rule, "to" => @t1, "rel" => "USES"},
-               %{"from" => "UC-1", "section" => "1", "to" => @t2, "rel" => "USES", "status" => "Retired"}
+               %{"from" => "UC-1", "section" => "1", "to" => @t2, "rel" => "USES", "status" => "Retired"},
+               %{"from" => @rule, "to" => @t1, "rel" => "USES"}
              ] = Reads.check_citations(c)
     end
 

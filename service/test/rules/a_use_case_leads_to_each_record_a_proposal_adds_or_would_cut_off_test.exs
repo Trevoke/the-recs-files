@@ -132,9 +132,9 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
 
     # UI-96 §2: The end of a reply that refuses a record change
     assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
-                          "records" => [%{"id" => "BR-1", "status" => "Proposed"}, %{"id" => "UC-1", "status" => "Proposed"}]}},
+                          "records" => [%{"id" => "UC-1", "status" => "Proposed"}, %{"id" => "BR-1", "status" => "Proposed"}]}},
                   Reads.proposal(c, "TRF-1")),
-           "the proposal is still open, proposing BR-1 and UC-1 alone, with no retirement and no move"
+           "the proposal is still open, proposing UC-1 and BR-1 alone, with no retirement and no move"
   end
 
   test "agreeing to a proposal whose successor drops a rule a second use case no longer leads to is refused and leaves the proposal open", %{writer: w, conn: c} do
@@ -177,9 +177,9 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
 
     # UI-96 §2: The end of a reply that refuses a record change
     assert match?({:ok, %{"history" => [], "records" => [], "moves" => [],
-                          "retires" => [%{"id" => "BR-1"}, %{"id" => "UC-1"}]}},
+                          "retires" => [%{"id" => "UC-1"}, %{"id" => "BR-1"}]}},
                   Reads.proposal(c, "TRF-2")),
-           "the proposal is still open, retiring BR-1 and UC-1 alone, with no record and no move"
+           "the proposal is still open, retiring UC-1 and BR-1 alone, with no record and no move"
 
     # UI-96 §2: The end of a reply that refuses a record change
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")) and match?({:ok, %{status: "Accepted"}}, Reads.show(c, "BR-1")),

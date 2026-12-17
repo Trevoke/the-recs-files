@@ -168,10 +168,10 @@ defmodule RecsService.WebTest do
     {:ok, %{proposal: p}} = propose(ctx.writer, [term | use_case_leading_to([term])])
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
-    # UI-109: The reply that names each record standing at one version and not the other
-    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UC-2", "stands" => true}, %{"id" => "UL-2", "title" => "Term", "stands" => true}]}} =
+    # UI-130: The reply that names each record standing at one version and not the other
+    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UL-2", "title" => "Term", "stands" => true}, %{"id" => "UC-2", "stands" => true}]}} =
              call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}"),
-           "since answers 200 with the latest version, and the use case and the term that stand since"
+           "since answers 200 with the latest version, and the term and the use case that stand since"
 
     # UI-109: The reply that names each record standing at one version and not the other
     assert {200, %{"version" => ^before, "records" => []}} =
@@ -186,13 +186,13 @@ defmodule RecsService.WebTest do
            "since answers 422 naming both versions where the later is earlier than the other"
   end
 
-  # UI-109: The reply that names each record standing at one version and not the other
+  # UI-130: The reply that names each record standing at one version and not the other
   test "since with an empty as_of takes the latest version", ctx do
     term = term("?term", %{"title" => "Term"})
     {:ok, %{proposal: p}} = propose(ctx.writer, [term | use_case_leading_to([term])])
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
-    assert {200, %{"version" => ^v, "records" => [%{"id" => "UC-1"}, %{"id" => "UL-1"}]}} =
+    assert {200, %{"version" => ^v, "records" => [%{"id" => "UL-1"}, %{"id" => "UC-1"}]}} =
              call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.000000002Z&as_of="),
            "since answers 200 with the latest version where as_of is empty"
   end
@@ -231,7 +231,7 @@ defmodule RecsService.WebTest do
 
   test "an abandonment's answer names the records it abandoned", ctx do
     {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
-    assert {200, %{"abandoned" => [%{"id" => "UC-1", "title" => "Title of ?use-case"}, %{"id" => "UL-1", "title" => "Title of ?a"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
+    assert {200, %{"abandoned" => [%{"id" => "UL-1", "title" => "Title of ?a"}, %{"id" => "UC-1", "title" => "Title of ?use-case"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
   end
 
   test "a shown record names its proposals", ctx do

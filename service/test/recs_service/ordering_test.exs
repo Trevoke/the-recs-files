@@ -4,11 +4,40 @@ defmodule RecsService.OrderingTest do
   alias RecsService.{Ordering, Reads}
 
   test "key of a dated identifier is its kind, its number and its suffix" do
-    assert Ordering.key("UC-20261205-h9yd") == {"UC", 20261205, "h9yd"}
+    assert Ordering.key("UC-20261205-h9yd") == {2, "UC", 20261205, "h9yd"}
   end
 
   test "key of an undated identifier has an empty suffix" do
-    assert Ordering.key("EX-12") == {"EX", 12, ""}
+    assert Ordering.key("EX-12") == {13, "EX", 12, ""}
+  end
+
+  @ordered ~w(BC-2 UL-1 UC-10 BR-9 BR-10 UI-3 SG-4 IO-5 DD-6 ADR-7 PERF-1)
+  @shuffled ~w(PERF-1 BR-10 ADR-7 UL-1 DD-6 BR-9 IO-5 BC-2 SG-4 UC-10 UI-3)
+
+  defp queried(conn, ids),
+    do: conn |> rows!("UNWIND $ids AS id RETURN id ORDER BY #{Ordering.cypher("id")}", %{ids: ids}) |> Enum.map(& &1["id"])
+
+  test "identifiers are ordered by their category's prefix, then by their number", %{conn: c} do
+    # DD-63: Identifier
+    assert Enum.sort_by(@shuffled, &Ordering.key/1) == @ordered,
+           "the key sorts identifiers of the ten categories by prefix, BC first and PERF last, then by number"
+
+    # DD-63: Identifier
+    assert queried(c, @shuffled) == @ordered,
+           "a query sorts identifiers of the ten categories by prefix, BC first and PERF last, then by number"
+  end
+
+  test "identifiers of any other prefix come after PERF, and dated ones by their suffix", %{conn: c} do
+    ordered = ~w(PERF-2 F-1 F-2 UW-1 MSG-1 EX-1 TRF-1 TRF-20261205-aaaa TRF-20261205-bbbb)
+    shuffled = ~w(TRF-20261205-bbbb EX-1 MSG-1 F-2 TRF-1 UW-1 TRF-20261205-aaaa PERF-2 F-1)
+
+    # DD-63: Identifier
+    assert Enum.sort_by(shuffled, &Ordering.key/1) == ordered,
+           "the key sorts F, UW and MSG after PERF, then any other prefix, and dated identifiers by their suffix"
+
+    # DD-63: Identifier
+    assert queried(c, shuffled) == ordered,
+           "a query sorts F, UW and MSG after PERF, then any other prefix, and dated identifiers by their suffix"
   end
 
   test "uses lists the citing dated identifiers in order", %{conn: c} do
