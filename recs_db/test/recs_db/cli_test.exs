@@ -109,6 +109,20 @@ defmodule RecsDb.CLITest do
     assert out =~ "Step 1: Follow [[EX-7][EX-7: Loan]]"
   end
 
+  test "show writes an I/O record's sections after its text, one to a line, in the order given" do
+    s =
+      Map.put(shown("Each loan slip is one line.\n", []), "sections", [
+        %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default.", "stakeholder" => nil},
+        %{"kind" => "Section", "key" => "due", "text" => "the day the book is due back. It has no default.", "stakeholder" => nil}
+      ])
+
+    {0, out} = CLI.run(["show", "IO-5"], fake([{{:get, "/records/IO-5"}, {200, s}}]))
+    # UI-114: The reply that shows a record
+    assert out =~
+             ~r/Each loan slip is one line\.\n\n+Section barcode: the book's barcode\. It has no default\.\nSection due: the day the book is due back\. It has no default\.\n\z/,
+           "show writes each Section after the text, one to a line, in the order the service gave them"
+  end
+
   test "a section holds no space, so a citation with one is shown as it is" do
     s = shown("See [[EX-7 §2 3]].\n", [edge("EX-7", "Loan")])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5"}, {200, s}}]))
@@ -649,6 +663,184 @@ defmodule RecsDb.CLITest do
 
     # BR-230 §4: recs-db does not send a file twice
     refute_received {:request, :post, _, _}, "recs-db sends nothing the second time"
+  end
+
+  defp lending(io_text) do
+    path = copy("lend-a-book")
+    [head, _] = String.split(File.read!(path), ":KIND: IO\n:END:\n")
+    File.write!(path, head <> ":KIND: IO\n:END:\n" <> io_text)
+    path
+  end
+
+  defp as_given(path), do: Path.relative_to(path, File.cwd!(), force: true)
+
+  defp lending_with(from, to) do
+    text = File.read!("test/fixtures/lend-a-book") |> String.split(":KIND: IO\n:END:\n") |> List.last()
+    lending(String.replace(text, from, to))
+  end
+
+  @each_part {"Each rule:", "Each part:"}
+  @second_barcode {"- due: the day the book is due back. It has no default.\n",
+                   "- due: the day the book is due back. It has no default.\n- barcode: the copy's barcode. It has no default.\n"}
+  @shelf_marks {"- due: the day the book is due back. It has no default.\n",
+                "- due: the day the book is due back. It has no default.\n- Shelf mark: where the book is shelved. It has no default.\n- shelf  mark: the shelf. It has no default.\n"}
+
+  test "a proposal file whose I/O record gives its form after Grammar, not Format, is refused whole at the grammar's line and not sent" do
+    path =
+      lending("""
+      Grammar (ABNF, RFC 5234), for the slip printed when a book is lent.
+
+          slip     = barcode SP due LF
+
+      Each part:
+      - barcode: the book's barcode. It has no default.
+      """)
+
+    given = as_given(path)
+    {_status, out} = CLI.run(["propose", given], fake([]))
+    # BR-229: A file or object not wholly in its form is refused whole
+    # UC-221 §1a1: Send a proposal
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert out == "#{given}:25: this line opens no \"Format: \", where the form is given after the decision and a blank line\n",
+           "the file is refused at the grammar's line, 25, by its path as given, saying what that line holds"
+
+    # BR-229: A file or object not wholly in its form is refused whole
+    refute_received {:request, _, _, _}, "nothing is sent to the service, the use case with it"
+  end
+
+  test "a proposal file whose I/O record is out of its form only in a list is refused at that list's line and not sent" do
+    for {{from, to}, line, sentence} <- [
+          {@each_part, 31, "this paragraph opens \"Each \" with no list-word: rule, member, section, field or exit status"},
+          {@second_barcode, 34, "barcode is the key of an earlier entry"},
+          {@shelf_marks, 35, "shelf-mark is the key of an earlier entry"}
+        ] do
+      path = lending_with(from, to)
+      written = File.read!(path)
+      given = as_given(path)
+      {_status, out} = CLI.run(["propose", given], fake([]))
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      # UI-113: The reply recs-db gives when it refuses a file
+      assert out == "#{given}:#{line}: #{sentence}\n", "#{inspect(to)} is refused at line #{line}, saying what that line holds"
+
+      # BR-229: A file or object not wholly in its form is refused whole
+      refute_received {:request, _, _, _}, "nothing is sent for #{inspect(to)}"
+
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert File.read!(path) == written, "no #+PROPOSAL: and no :IDENTIFIER: line is written into the file refused for #{inspect(to)}"
+    end
+  end
+
+  @due "- due: the day the book is due back. It has no default.\n"
+  @barcode "- barcode: the book's barcode. It has no default.\n"
+
+  test "a proposal file whose I/O record has an entry-key out of its grammar is refused at that entry's line and not sent" do
+    for {{from, to}, line, sentence} <- [
+          {{@due, "- due [[EX-3 §2]]: the day the book is due back. It has no default.\n"}, 33,
+           "this entry's key holds a cites edge, where a key holds only a uses edge"},
+          {{@barcode, "- due [[EX-3 §2]]: the book's barcode. It has no default.\n"}, 32,
+           "this entry's key holds a cites edge, where a key holds only a uses edge"},
+          {{@due, "- due]: the day the book is due back. It has no default.\n"}, 33, "this entry's key holds a \"]\" outside a uses edge"},
+          {{@due, "- [[EX-37][Due, date]]: the day the book is due back. It has no default.\n"}, 33,
+           "this entry's key holds a uses edge whose words hold \",\""},
+          {{@due, "- [[EX-37][Due: date]]: the day the book is due back. It has no default.\n"}, 33,
+           "this entry's key holds a uses edge whose words hold \":\""},
+          {{@due, "-  due: the day the book is due back. It has no default.\n"}, 33, "this entry's key opens with a space"},
+          {{@due, "- due : the day the book is due back. It has no default.\n"}, 33, "this entry's key ends with a space"},
+          {{@due, @due <> "- Due: the day the copy is due back. It has no default.\n"}, 34, "due is the key of an earlier entry"}
+        ] do
+      path = lending_with(from, to)
+      written = File.read!(path)
+      given = as_given(path)
+      {_status, out} = CLI.run(["propose", given], fake([]))
+      # UC-221 §1a1: Send a proposal
+      # UI-113: The reply recs-db gives when it refuses a file
+      # IO-180: The text of an I/O record
+      assert out == "#{given}:#{line}: #{sentence}\n", "#{inspect(to)} is refused at line #{line}, saying what that line holds"
+
+      # BR-229: A file or object not wholly in its form is refused whole
+      refute_received {:request, _, _, _}, "nothing is sent for #{inspect(to)}"
+
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert File.read!(path) == written, "the file refused for #{inspect(to)} is left as it was"
+    end
+  end
+
+  test "check form refuses a proposal file whose I/O record's entry-key holds a cites edge in the words propose gives, and sends nothing" do
+    path = lending_with(@due, "- due [[EX-3 §2]]: the day the book is due back. It has no default.\n")
+    given = as_given(path)
+    {_status, proposed} = CLI.run(["propose", given], fake([]))
+    {_status, checked} = CLI.run(["check", "form", given], fake([]))
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert checked == "#{given}:33: this entry's key holds a cites edge, where a key holds only a uses edge\n",
+           "check form refuses the file at line 33, saying what that line holds"
+
+    # UC-221 §var 2: Send a proposal
+    assert checked == proposed, "check form refuses the file in the words propose refuses it in"
+
+    # UC-221 §var 2: Send a proposal
+    refute_received {:request, _, _, _}, "nothing is sent, the dry run with it, on propose or on check form"
+  end
+
+  test "a proposal file whose I/O record's entry-keys are not in lowercase sends its sections keyed in lowercase, and show writes them so" do
+    path = lending_with("- barcode: ", "- Barcode: ") |> tap(&File.write!(&1, String.replace(File.read!(&1), "- due: ", "- Due: ")))
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Print a loan slip when a book is lent", "ids" => %{}}
+    {_status, _out} = CLI.run(["propose", path], fake([{{:post, "/changes"}, {200, answer}}]))
+    assert_received {:request, :post, "/changes", %{"op" => "propose", "records" => records}}
+    slip = Enum.find(records, &(&1["handle"] == "?slip"))
+
+    # IO-180 §section: The text of an I/O record
+    # UC-221 §1: Send a proposal
+    assert slip["sections"] == [
+             %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default."},
+             %{"kind" => "Section", "key" => "due", "text" => "the day the book is due back. It has no default."}
+           ],
+           "the I/O record is sent with its sections keyed barcode and due, each with its entry's text"
+
+    s =
+      shown("Each loan slip is one line.\n", [])
+      |> put_in(["record", "id"], "IO-5")
+      |> put_in(["record", "kind"], "IO")
+      |> put_in(["record", "title"], "Loan slip")
+      |> Map.put("sections", for(p <- slip["sections"], do: Map.put(p, "stakeholder", nil)))
+
+    {0, out} = CLI.run(["show", "IO-5"], fake([{{:get, "/records/IO-5"}, {200, s}}]))
+    # UI-114: The reply that shows a record
+    assert out =~ "Section barcode: the book's barcode. It has no default.\nSection due: the day the book is due back. It has no default.\n",
+           "show writes Section barcode and Section due, each with its text"
+  end
+
+  test "the proposal file of the loan slip in its form is sent" do
+    path = copy("lend-a-book")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Print a loan slip when a book is lent", "ids" => %{}}
+    {_status, _out} = CLI.run(["propose", path], fake([{{:post, "/changes"}, {200, answer}}]))
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert_received {:request, :post, "/changes", %{"op" => "propose"}}, "the file whose I/O record is in its form is sent"
+  end
+
+  test "a proposal file refused for its I/O record's form is refused alike by its absolute path, under --json and on check form" do
+    {from, to} = @each_part
+    path = lending_with(from, to)
+    refusal = "#{path}:31: this paragraph opens \"Each \" with no list-word: rule, member, section, field or exit status\n"
+
+    {status, out} = CLI.run(["propose", path], fake([]))
+    # UI-113: The reply recs-db gives when it refuses a file
+    # UC-221 §1a1: Send a proposal
+    assert out == refusal, "the file named by its absolute path is refused at line 31 by that absolute path"
+
+    {json_status, json_out} = CLI.run(["--json", "propose", path], fake([]))
+    # IO-179: recs-db's answer under --json
+    assert json_out == refusal, "under --json the refusal is in the words recs-db gives without --json"
+    # IO-178: Exit statuses and streams of recs-db
+    assert json_status == status, "under --json the refusal ends with the exit status it ends with without --json"
+
+    {_status, check_out} = CLI.run(["check", "form", path], fake([]))
+    # UC-221 §var 2: Send a proposal
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert check_out == refusal, "check form refuses the file at the same line in the same words"
+
+    # BR-229: A file or object not wholly in its form is refused whole
+    refute_received {:request, _, _, _}, "nothing is sent on propose, under --json or on check form"
   end
 
   test "a retired record whose title the records database does not hold is refused before sending" do

@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 2ba520e
 ---
 1. Write failing tests in recs_db/test/recs_db/record_text_test.exs, beside the use case's and the business rule's, that `RecsDb.RecordText.form("IO", lines, cites)` gives the sections of `IO-177: The text of an I/O record`, each of kind "Section": the loan slip of its first example gives §barcode and §due, each with its entry's text after the first ": "; "- from, to: …" under "Each member:" gives §from and §to, each with that text; an entry whose text holds a second ": " keeps it in its text; the entries "- [[EX-37][Due date]]: …", "- Shelf mark: …" and "- first [[EX-37][due date]]: …" give §due-date, §shelf-mark and §first-due-date; a plain key with no space, as §KIND, stays as written; each "Each" list-word, "rule", "member", "section", "field" and "exit status", opens a list read so.
 2. Write failing tests that no section is read from a line inside a block, as `IO-107: A block in a record's text` gives, nor from an example's lines indented four spaces, and that a text with no "Each" list has no sections, for `IO-177: The text of an I/O record`.

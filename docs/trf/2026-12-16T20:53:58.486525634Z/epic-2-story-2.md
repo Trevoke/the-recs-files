@@ -1,0 +1,5 @@
+---
+reviewed: 9d73eb1
+---
+1. recs-db's form of an I/O record's text refuses a text out of the form `IO-177: The text of an I/O record` gives, at the line, counted in the text, where it is first out of it, with one sentence of what that line holds that its form does not allow: no "Format:" line where the grammar opens it, a paragraph opening "Each " with no list-word, a list with no entry, no example, an example out of its form, a paragraph after the examples that is no example, and a second entry of one key, the key compared after it is normalized, at that entry, for `IO-177: The text of an I/O record` and `BR-229: A file or object not wholly in its form is refused whole`.
+2. recs-db refuses a proposal file holding such an I/O record whole, on propose and on check form alike, sending nothing, and answers "[path of the file, as given]:[number of the line]: [what is wrong there]", the same line under --json, for `BR-229: A file or object not wholly in its form is refused whole`, `UC-221 §1a1, §var 2: Send a proposal` and `UI-113: The reply recs-db gives when it refuses a file`.

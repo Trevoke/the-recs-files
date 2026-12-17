@@ -379,4 +379,488 @@ defmodule RecsDb.RecordTextTest do
   test "a data description's line of citations holds its IMPORTS edges, handles among them" do
     assert {:ok, %{}, [%{"key" => "v1"}]} = form("DD", "[[ADR-76 §Decision]], [[DD-25]], [[?identifier]]\n" <> @dd, @imports)
   end
+
+  @slip """
+  Each loan slip is one line: the book's barcode, a space, and the day the book is due back.
+
+  Format: ABNF (RFC 5234), for the slip printed when a book is lent. date-fullyear, date-month and date-mday are as RFC 3339 gives them.
+
+      slip     = barcode SP due LF
+      barcode  = 8DIGIT
+      due      = date-fullyear "-" date-month "-" date-mday
+
+  Each rule:
+  - barcode: the book's barcode. It has no default.
+  - due: the day the book is due back. It has no default.
+
+  The writer writes one slip for each book lent.
+
+  Example:
+
+      31000417 2026-12-23
+
+  The book 31000417 is due back on 23 December 2026.
+  """
+
+  defp io_sections(text) do
+    result = form("IO", text)
+    # IO-180: The text of an I/O record
+    assert {:ok, %{}, sections} = result, "the text is read as an I/O record's text, not refused"
+    sections
+  end
+
+  defp io_list(word, entries),
+    do: "D.\n\nFormat: F.\n\nEach #{word}:\n" <> Enum.join(entries, "\n") <> "\n\nExample:\n\n    z\n\nz.\n"
+
+  test "an I/O record's entries are its sections, each keyed by its entry-key, its text after the first colon" do
+    # IO-180: The text of an I/O record
+    assert io_sections(@slip) == [
+             %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default."},
+             %{"kind" => "Section", "key" => "due", "text" => "the day the book is due back. It has no default."}
+           ],
+           "the sections are §barcode and §due, each with its entry's text after the first colon"
+  end
+
+  test "an entry of two entry-keys is two sections, each with the entry's text" do
+    text = io_list("member", ["- from, to: the first and the last day of the loan. It has no default."])
+
+    # IO-180: The text of an I/O record
+    assert io_sections(text) == [
+             %{"kind" => "Section", "key" => "from", "text" => "the first and the last day of the loan. It has no default."},
+             %{"kind" => "Section", "key" => "to", "text" => "the first and the last day of the loan. It has no default."}
+           ],
+           "the entry from, to is two sections, §from and §to, each with the entry's text"
+  end
+
+  test "an entry's text keeps a second colon and space" do
+    sections = io_sections(io_list("member", ["- op: \"propose\": the operation. It has no default."]))
+    # IO-180: The text of an I/O record
+    assert match?([%{"key" => "op", "text" => "\"propose\": the operation. It has no default."}], sections),
+           "the one section is §op, its text everything after the first colon and space"
+  end
+
+  test "an entry-key holding a space or a uses edge is its words in lowercase, each run of spaces a hyphen" do
+    text =
+      io_list("rule", [
+        "- [[EX-37][Due date]]: the day the book is due back. It has no default.",
+        "- Shelf mark: where the book is shelved. It has no default.",
+        "- first [[EX-37][due date]]: the day the book was first due back. It has no default."
+      ])
+
+    # IO-180: The text of an I/O record
+    assert Enum.map(io_sections(text), & &1["key"]) == ["due-date", "shelf-mark", "first-due-date"],
+           "the keys are §due-date, §shelf-mark and §first-due-date"
+  end
+
+  test "only a run of spaces in an entry-key is one hyphen, and a tab stays in the key" do
+    text = io_list("rule", ["- Shelf  mark\tA: x."])
+    # IO-180: The text of an I/O record
+    assert Enum.map(io_sections(text), & &1["key"]) == ["shelf-mark\ta"],
+           "the key is shelf-mark, a tab and a: two spaces one hyphen, the tab kept"
+  end
+
+  test "an entry-key with no space and no uses edge is its word in lowercase" do
+    sections = io_sections(io_list("field", ["- KIND: the record's category."]))
+    # IO-180: The text of an I/O record
+    assert match?([%{"key" => "kind"}], sections), "the one section is §kind, the entry-key in lowercase"
+  end
+
+  test "the entry-keys of IO-180's example of entry-keys lowercased are each in lowercase" do
+    text =
+      io_list("rule", [
+        "- ISBN: the book's ISBN. It has no default.",
+        "- [[EX-37][Due date]]: the day the book is due back. It has no default.",
+        "- Shelf mark: where the book is shelved. It has no default.",
+        "- first [[EX-37][due date]]: the day the book was first due back. It has no default."
+      ])
+
+    # IO-180: The text of an I/O record
+    assert Enum.map(io_sections(text), & &1["key"]) == ["isbn", "due-date", "shelf-mark", "first-due-date"],
+           "the keys are §isbn, §due-date, §shelf-mark and §first-due-date"
+  end
+
+  test "each entry-key of an entry of two is in lowercase" do
+    # IO-180: The text of an I/O record
+    assert Enum.map(io_sections(io_list("member", ["- From, TO: the loan's days."])), & &1["key"]) == ["from", "to"],
+           "the entry From, TO is two sections, §from and §to"
+  end
+
+  test "an entry-key out of the grammar is refused at its entry, the list's first or after one" do
+    for {entry, sentence} <- [
+          {"- due [[EX-3 §2]]: the day the book is due back.", "this entry's key holds a cites edge, where a key holds only a uses edge"},
+          {"- due]: the day.", ~s(this entry's key holds a "]" outside a uses edge)},
+          {"- [due: the day.", ~s(this entry's key holds a "[" outside a uses edge)},
+          {"- [[EX-37][Due, date]]: the day.", ~s(this entry's key holds a uses edge whose words hold ",")},
+          {"- [[EX-37][Due: date]]: the day.", ~s(this entry's key holds a uses edge whose words hold ":")},
+          {"-  due: the day.", "this entry's key opens with a space"},
+          {"- due : the day.", "this entry's key ends with a space"},
+          {"- from,  to: the days.", "this entry's key opens with a space"},
+          {"- first[[EX-37][due date]]: the day.", "this entry's key holds a uses edge with no space between it and the word beside it"},
+          {"- x, : the day.", ~s(this entry gives no key before its ", " or ": ")},
+          {"- due,date: the day.", ~s(this entry's key holds a "," with no space after it)},
+          {"- [[EX-37][Due]],x: the day.", ~s(this entry's key holds a "," with no space after it)},
+          {"- [[EX 37][x]]: the day.", ~s(this entry's key holds an edge whose name, "EX 37", is no handle and no identifier)},
+          {"- [[EX,37][Due]]: the day.", ~s(this entry's key holds an edge whose name, "EX,37", is no handle and no identifier)},
+          {"- [[EX:37][Due]]: the day.", ~s(this entry's key holds an edge whose name, "EX:37", is no handle and no identifier)},
+          {"- due [[EX 37]]: the day.", ~s(this entry's key holds an edge whose name, "EX 37", is no handle and no identifier)},
+          {"- due [[?slip]]: the day.", "this entry's key holds a cites edge, where a key holds only a uses edge"},
+          {"- [[EX-37 §2][Due]]: the day.", "this entry's key holds an edge with both sections and words, which no edge in a record's text holds"},
+          {"- due:date: the day.", ~s(this entry's key holds a ":")},
+          {"- due]: ", ~s(this entry's key holds a "]" outside a uses edge)},
+          {"- due [[EX-3 §2]]: ", "this entry's key holds a cites edge, where a key holds only a uses edge"},
+          {"- due : ", "this entry's key ends with a space"}
+        ],
+        {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("IO", io_list("rule", entries)) == {:error, at, sentence},
+             "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentence)}"
+    end
+  end
+
+  test "a second entry of one key in lowercase is refused at that entry" do
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert form("IO", io_list("rule", ["- ISBN: the book's ISBN.", "- isbn: the ISBN."])) ==
+             {:error, 6, "isbn is the key of an earlier entry"},
+           "the entry isbn, the key of the entry ISBN once lowercased, is refused at line 6"
+  end
+
+  test "each list-word opens a list of sections" do
+    for word <- ["rule", "member", "section", "field", "exit status"] do
+      sections = io_sections(io_list(word, ["- x: y."]))
+      # IO-180: The text of an I/O record
+      assert match?([%{"key" => "x"}], sections), "Each #{word} opens a list whose one section is §x"
+    end
+  end
+
+  test "a word other than a list-word opens no list of sections" do
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert form("IO", io_list("part", ["- x: y."])) ==
+             {:error, 4,
+              ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)},
+           "the text is refused at its Each part: line, line 4, part being no list-word"
+  end
+
+  test "no section is read from a line inside a block" do
+    text = "D.\n\nFormat: F.\n\n#+begin_example\nEach rule:\n- x: y.\n#+end_example\n\nExample:\n\n    z\n\nz.\n"
+    # IO-180: The text of an I/O record
+    # IO-107: A block in a record's text
+    assert io_sections(text) == [], "no section is read from the Each line inside the example block"
+  end
+
+  test "an Each line that does not begin a paragraph opens no list of sections" do
+    for text <- [
+          "D.\n\nFormat: F.\nEach rule:\n- x: y.\n\nExample:\n\n    z\n\nz.\n",
+          "D.\n\nFormat: F.\n\nSome prose.\nEach rule:\n- x: y.\n\nExample:\n\n    z\n\nz.\n"
+        ] do
+      # IO-180: The text of an I/O record
+      assert {:ok, %{}, []} = form("IO", text), "the text is read with no section, from #{inspect(text)}"
+    end
+  end
+
+  test "no section is read from an example's lines indented four spaces" do
+    text = "D.\n\nFormat: F.\n\nExample, entries:\n\n    Each rule:\n    - x: y.\n\nTwo lines.\n"
+    # IO-180: The text of an I/O record
+    assert io_sections(text) == [], "no section is read from the example's indented Each line"
+  end
+
+  test "no section is read from a paragraph after an example begins" do
+    for opener <- ["Example:", "Example, a list:"] do
+      text = "D.\n\nFormat: F.\n\n#{opener}\n\n    z\n\nEach rule:\n- x: y.\n"
+      # IO-180: The text of an I/O record
+      assert io_sections(text) == [], "no section is read from an Each line after #{opener}"
+    end
+  end
+
+  test "an I/O record's text with no list has no sections" do
+    text = "D.\n\nFormat: F.\n\nThe writer writes it.\n\nExample:\n\n    z\n\nz.\n"
+    # IO-180: The text of an I/O record
+    assert io_sections(text) == [], "a text with no Each line has no sections"
+  end
+
+  @slip_refused """
+  Example, refused:
+
+      3100041 2026-12-23
+
+  The barcode has seven digits; the slip is out of the form at barcode.
+  """
+
+  test "the loan slip of the I/O record form's first example, its refused example with it, is read whole" do
+    # IO-180: The text of an I/O record
+    assert Enum.map(io_sections(@slip <> "\n" <> @slip_refused), & &1["key"]) == ["barcode", "due"],
+           "the slip with both its examples is in the form, its sections §barcode and §due"
+  end
+
+  defp io_refused(text) do
+    case form("IO", text) do
+      {:error, i, sentence} when is_integer(i) and is_binary(sentence) -> i
+      other -> other
+    end
+  end
+
+  test "a text whose form is given after Grammar, not Format, is refused at the grammar's line" do
+    text = """
+    Grammar (ABNF, RFC 5234), for the slip printed when a book is lent.
+
+        slip     = barcode SP due LF
+
+    Each part:
+    - barcode: the book's barcode. It has no default.
+    """
+
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert io_refused(text) == 2, "the text is refused at its third line, where \"Format: \" would open"
+  end
+
+  test "a decision whose next line is not blank is refused at that line" do
+    text = "D.\nFormat: F.\n\nExample:\n\n    z\n\nz.\n"
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert io_refused(text) == 1, "the text is refused at its second line, which follows the decision with no blank line"
+  end
+
+  test "a paragraph opening Each with no list-word is refused at that line" do
+    text = io_list("part", ["- x: y."])
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert io_refused(text) == 4, "the text is refused at Each part:, part being no list-word"
+  end
+
+  test "a list whose next line is no entry is refused at that line" do
+    for entry <- ["- x y.", "x: y.", "- x:", "- x, : y.", ""] do
+      text = "D.\n\nFormat: F.\n\nEach rule:\n#{entry}\n\nExample:\n\n    z\n\nz.\n"
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert io_refused(text) == 5, "the text is refused at #{inspect(entry)}, the line after Each rule:, as no entry"
+    end
+  end
+
+  test "a list whose next line is no entry says what an entry holds, its entry-key among it" do
+    text = "D.\n\nFormat: F.\n\nEach rule:\n- x y.\n\nExample:\n\n    z\n\nz.\n"
+    # IO-180: The text of an I/O record
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert form("IO", text) ==
+             {:error, 5, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
+           "the line after Each rule: is refused at line 5, saying an entry is \"- \", an entry-key, \": \" and its text"
+  end
+
+  test "a text with no example is refused" do
+    text = "D.\n\nFormat: F.\n\nEach rule:\n- x: y.\n"
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert io_refused(text) == 0, "a text with no example is refused at its first line"
+  end
+
+  test "an example out of its form is refused where it is first out of it" do
+    head = "D.\n\nFormat: F.\n\n"
+
+    for {example, at} <- [
+          {"Examples:\n\n    z\n\nz.\n", 4},
+          {"Example of a slip:\n\n    z\n\nz.\n", 4},
+          {"Example:\n    z\n\nz.\n", 5},
+          {"Example:\n\nz\n\nz.\n", 6},
+          {"Example:\n\n  z\n\nz.\n", 6},
+          {"Example:\n\n    z\nz.\n", 7},
+          {"Example:\n\n#+begin_example\nz\n#+end_example\nz.\n", 9},
+          {"Example:\n\n    z\n", 4},
+          {"Example:\n\n#+begin_example\nz\n#+end_example\n", 4},
+          {"Example:\n", 4}
+        ] do
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert io_refused(head <> example) == at, "#{inspect(example)} is refused at line #{at} of the text"
+    end
+  end
+
+  test "an example's text shown in a block or indented with blank lines between is in the form" do
+    for example <- [
+          "Example:\n\n#+begin_example\n    Each rule:\n\n    - x: y.\n#+end_example\n\nz.\nz.\n",
+          "Example, two lines:\n\n    z\n\n    z\n\nz.\n\nExample, refused:\n\n    y\n\ny.\n"
+        ] do
+      # IO-180: The text of an I/O record
+      assert io_sections("D.\n\nFormat: F.\n\n" <> example) == [], "#{inspect(example)} is in the form, with no section"
+    end
+  end
+
+  test "a paragraph after the first example that opens with no Example is refused at its first line" do
+    text = "D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz.\n\nEach rule:\n- x: y.\n"
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert io_refused(text) == 10, "the paragraph Each rule:, after the example, is refused at its first line"
+  end
+
+  test "a second entry of one key is refused at that entry" do
+    text =
+      io_list("rule", [
+        "- barcode: the book's barcode. It has no default.",
+        "- due: the day the book is due back. It has no default.",
+        "- barcode: the copy's barcode. It has no default."
+      ])
+
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert io_refused(text) == 7, "the third entry, the second to give the key barcode, is refused"
+  end
+
+  test "a second entry of one key is found after the key is normalized" do
+    for entries <- [
+          ["- Shelf mark: where the book is shelved.", "- shelf  mark: the shelf."],
+          ["- [[EX-37][Due date]]: the day the book is due back.", "- due date: the day."]
+        ] do
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert io_refused(io_list("rule", entries)) == 6, "#{inspect(entries)}: the second entry, of one key normalized, is refused"
+    end
+  end
+
+  test "a second entry of one key in a second list is refused at that entry" do
+    text = "D.\n\nFormat: F.\n\nEach rule:\n- x: y.\n\nEach member:\n- y: z.\n- x: w.\n\nExample:\n\n    z\n\nz.\n"
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert io_refused(text) == 9, "the entry x of the second list, x being the key of the first list's entry, is refused"
+  end
+
+  test "an entry giving one key twice is refused at that entry" do
+    for {entry, key} <- [{"- x, x: y.", "x"}, {"- Shelf mark, shelf  mark: y.", "shelf-mark"}] do
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("IO", io_list("rule", [entry])) == {:error, 5, "this entry gives the key #{key} twice"},
+             "#{inspect(entry)}, its second key the key of its first, is refused at its line as giving #{key} twice"
+    end
+
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert form("IO", io_list("rule", ["- x: y.", "- y, x: z."])) == {:error, 6, "x is the key of an earlier entry"},
+           "an entry giving the key of an earlier entry is refused at its line as giving that entry's key"
+  end
+
+  @io_example_tail "\nExample:\n\n    z\n\nz.\n"
+
+  test "a paragraph opening The writer out of the writer's form is refused at the line out of it" do
+    for {writer, at} <- [
+          {"The writer writes.\nMore.\n", 5},
+          {"The writers say.\n", 4},
+          {"The writer:\n- writes it;\nMore.\n", 6},
+          {"The writer:\nwrites it.\n", 5},
+          {"The writer:\n- writes it;\n- \n", 6}
+        ] do
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert io_refused("D.\n\nFormat: F.\n\n" <> writer <> @io_example_tail) == at,
+             "#{inspect(writer)} is refused at line #{at} of the text"
+    end
+  end
+
+  test "a writer paragraph of one line, or of The writer: and its list, is in the form" do
+    for writer <- ["The writer writes one slip.\n", "The writer:\n- writes it;\n- reads it.\n", "The writer:\n-  writes it.\n"] do
+      # IO-180: The text of an I/O record
+      assert io_sections("D.\n\nFormat: F.\n\n" <> writer <> @io_example_tail) == [], "#{inspect(writer)} is in the form"
+    end
+  end
+
+  test "a second blank line where a paragraph or an example opens is refused at that line" do
+    for {text, at} <- [
+          {"D.\n\n\nFormat: F.\n" <> @io_example_tail, 2},
+          {"D.\n\nFormat: F.\n\n\nEach rule:\n- x: y.\n" <> @io_example_tail, 4},
+          {"D.\n\nFormat: F.\n\nExample:\n\n#+begin_example\nz\n#+end_example\n\n\nz.\n", 10},
+          {"D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz.\n\n\nExample:\n\n    y\n\ny.\n", 10}
+        ] do
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert io_refused(text) == at, "#{inspect(text)} is refused at its second blank line, line #{at}"
+    end
+  end
+
+  test "a block with a blank line in the paragraph that reads the example is read whole" do
+    text = "D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz reads:\n#+begin_example\na\n\nb\n#+end_example\n"
+    # IO-180: The text of an I/O record
+    # IO-107: A block in a record's text
+    assert io_sections(text) == [], "the block in the paragraph that reads the example is read whole, the text in the form"
+  end
+
+  test "a line of spaces or a tab is a line, not a blank line" do
+    for {text, at} <- [
+          {"D.\n   \nFormat: F.\n" <> @io_example_tail, 1},
+          {"D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz.\n\t\nExample:\n\n    y\n\ny.\n", 12},
+          {"D.\n\nFormat: F.\n\nEach rule:\n- x: y.\n \n\nExample:\n\n    z\n\nz.\n", nil}
+        ] do
+      result = form("IO", text)
+      # IO-180: The text of an I/O record
+      # IO-107: A block in a record's text
+      # BR-229: A file or object not wholly in its form is refused whole
+      if at,
+        do: assert(match?({:error, ^at, _}, result), "#{inspect(text)} is refused at line #{at}"),
+        else: assert(match?({:ok, _, [%{"key" => "x"}]}, result), "#{inspect(text)} is in the form, its line of a space part of the list's paragraph")
+
+      # IO-180: The text of an I/O record
+      refute match?({:error, _, "this line is blank" <> _}, result), "no line holding a space or a tab is called blank"
+    end
+  end
+
+  test "a line of four spaces alone is no line of the text the example shows" do
+    text = "D.\n\nFormat: F.\n\nExample:\n\n    z\n    \nz.\n"
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert match?({:error, 7, _}, form("IO", text)), "the line of four spaces, holding no line after them, is refused at line 7"
+  end
+
+  test "a decision opening Example is a decision" do
+    text = "Examples of a loan are kept a year.\n\nFormat: F.\n" <> @io_example_tail
+    # IO-180: The text of an I/O record
+    assert io_sections(text) == [], "the decision opening Examples is read as the decision, the text in the form"
+  end
+
+  test "a text out of the form at a line and with no example is refused at that line" do
+    text = "D.\n\nFormat: F.\n\n\nEach rule:\n- x: y.\n"
+    # IO-180: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert match?({:error, 4, _}, form("IO", text)), "the text is refused at its second blank line, not at its first line"
+  end
+
+  test "a refusal says what the line holds" do
+    for {text, refusal} <- [
+          {"D.\n\nFormat: F.\n\nEach rule: things\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "Each rule:")}},
+          {"D.\n\nFormat: \n" <> @io_example_tail, {:error, 2, ~s(this line gives no notation after "Format: ")}},
+          {"\nD.\n\nFormat: F.\n" <> @io_example_tail, {:error, 0, "this line is blank where the decision opens the text"}},
+          {"D.\n\nFormat: F.\n\nThe writers say.\n" <> @io_example_tail, {:error, 4, ~s(this line opens "The writer" with neither " " nor ":" after it)}},
+          {"D.\n\nFormat: F.\n\nThe writer: writes it.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "The writer:")}},
+          {"D.\n\nFormat: F.\n\nThe writer \n" <> @io_example_tail, {:error, 4, ~s(this line holds no words after "The writer ")}},
+          {"D.\n\nFormat: F.\n\nExamples:\n\n    z\n\nz.\n", {:error, 4, ~s(this line opens "Example" with neither ":" nor ", " after it)}},
+          {"D.\n\nFormat: F.\n\nExample: a slip\n\n    z\n\nz.\n", {:error, 4, ~s(this line holds text after "Example:")}},
+          {"D.\n\nFormat: F.\n\nExample, a slip\n\n    z\n\nz.\n", {:error, 4, ~s(this line holds no ":" after "Example, " and what it shows)}},
+          {"D.\n\nFormat: F.\n\nExample, :\n\n    z\n\nz.\n", {:error, 4, ~s(this line gives no words of what the example shows after "Example, ")}},
+          {"D.\n\nFormat: F.\n\nExample, refused: more\n\n    z\n\nz.\n", {:error, 4, ~s(this line holds text after its last ":")}},
+          {"D.\n", {:error, 0, ~s(this I/O record's text has no "Format: " line)}},
+          {"", {:error, 0, "this I/O record's text has no decision"}},
+          {"\n\n", {:error, 0, "this I/O record's text has no decision"}},
+          {"D.\n\nFormat: F.\n\nEach rule\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each rule")}},
+          {"D.\n\nFormat: F.\n\nEach rule :\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "Each rule" and before its ":")}},
+          {"D.\n\nFormat: F.\n\nEach member  : x\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "Each member" and before its ":")}},
+          {"D.\n\nFormat: F.\n\nEach rule x\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each rule")}},
+          {"D.\n\nFormat: F.\n\nEach rule-x: y\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}},
+          {"D.\n\nFormat: F.\n\nEach exit status\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds no ":" after "Each exit status")}},
+          {"D.\n\nFormat: F.\n\nEach rules:\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}},
+          {"D.\n\nFormat: F.\n\nEach part:\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}}
+        ] do
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("IO", text) == refusal, "#{inspect(text)} is refused as #{inspect(refusal)}"
+    end
+  end
+
+  test "a list or a writer's list opening the text's last line is refused at that line" do
+    for {opener, sentence} <- [
+          {"Each rule:", ~s(this line opens a list "Each rule:" with no entry under it)},
+          {"The writer:", ~s(this line opens a list "The writer:" with no line of the list under it)}
+        ] do
+      # IO-180: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("IO", "D.\n\nFormat: F.\n\n#{opener}\n") == {:error, 4, sentence},
+             "#{opener}, the text's last line, is refused at its own line as having nothing under it"
+    end
+  end
 end
