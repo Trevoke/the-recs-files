@@ -2141,6 +2141,7 @@ defmodule RecsDb.CLITest do
                "#{said} ends 0 with the one line 'The change would be applied; nothing was written.'"
 
         # UC-225 §var 2: Send a proposal
+        # BR-221 §2: recs-db writes the identifiers the service drew into the file
         assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "#{said} leaves the file as it was"
       end
     end
