@@ -1786,8 +1786,63 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  describe "an answer of no from the service, under --json" do
+  describe "a dot or two given for an identifier" do
     @refused %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+
+    test "ends each read with status 1, saying no record or no proposal of that identifier, in words under --json too, sending no request" do
+      review = RecsDb.TestTmp.path("review")
+      reads = [{["show"], "record", [["--as-of", @version]]}, {["context"], "record", [["--as-of", @version]]}, {["proposal"], "proposal", [["--file", review]]}]
+      edge_reads = for {read, _, more} <- @edge_reads, do: {[read], "record", more}
+
+      for {cmd, kind, more} <- reads ++ edge_reads, id <- [".", ".."], flags <- [[], ["--json"]], option <- [[] | more] do
+        args = flags ++ cmd ++ [id | option]
+        said = Enum.join(args, " ")
+
+        # UI-119: The reply that shows a record
+        # UI-128: The reply that lists a record's edges
+        # UI-129: The reply that lists the records with an edge to a record
+        # UI-117: The reply that lists the records a record supersedes and its successors
+        # IO-179: recs-db's answer under --json
+        # IO-182 §1: Exit statuses and streams of recs-db
+        assert CLI.run(args, fake([])) == {1, "no #{kind} #{id}\n"}, "#{said} ends 1, saying no #{kind} #{id}"
+        # DD-63: Identifier
+        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+      end
+
+      refute File.exists?(review), "proposal . --file writes no file"
+    end
+
+    test "among other characters is sent to the service as any identifier is" do
+      for {id, asked} <- [{"...", "..."}, {".a", ".a"}, {"a.", "a."}, {"..a", "..a"}, {"./.", ".%2F."}, {"%2E", "%252E"}, {".?", ".%3F"}],
+          {cmd, path, no} <- [{"show", "/records/#{asked}", %{"error" => "no record #{id}"}}, {"proposal", "/proposals/#{asked}", %{"error" => "no proposal #{id}"}}] do
+        # UI-119: The reply that shows a record
+        # IO-182 §1: Exit statuses and streams of recs-db
+        assert CLI.run([cmd, id], fake([{{:get, path}, {404, no}}])) == {1, no["error"] <> "\n"}, "#{cmd} #{id} ends 1, with the service's answer"
+        assert_received {:request, :get, ^path, nil}, "#{cmd} #{id} asks the service for #{path}"
+      end
+    end
+
+    test "is sent to the service by accept and abandon, which name the proposal in what they send" do
+      for cmd <- ["accept", "abandon"], id <- [".", ".."] do
+        # IO-182 §1: Exit statuses and streams of recs-db
+        assert {1, _} = CLI.run([cmd, id], fake([{{:post, "/changes"}, {409, @refused}}])), "#{cmd} #{id} ends 1, the service refusing it"
+        # IO-167: A proposal as sent to the service
+        assert_received {:request, :post, "/changes", %{"proposal" => ^id}}, "#{cmd} #{id} sends #{id} as the proposal"
+      end
+    end
+
+    test "in a retirement of a proposal file refuses the file at the retirement's line, the records database holding no record of that identifier" do
+      path = copy("define-a-quote", [{"Retire EX-4", "Retire ."}])
+
+      # UI-125: The reply recs-db gives when it refuses a file
+      # IO-182 §1: Exit statuses and streams of recs-db
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert CLI.run(["propose", path], fake([])) == {1, "#{path}:11: the records database holds no .\n"},
+             "propose of a file that retires . ends 1, pointing at the retirement's line"
+    end
+  end
+
+  describe "an answer of no from the service, under --json" do
     @malformed %{"malformed" => [%{"at" => "records[0].kind", "problem" => "is no kind"}]}
     @no_trf99 %{"error" => "no proposal TRF-99"}
 
