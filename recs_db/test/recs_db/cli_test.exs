@@ -391,7 +391,7 @@ defmodule RecsDb.CLITest do
     assert out == "#{path}:9: #{@titled_edge} is no edge recs-db reads\n",
            "recs-db points at the line of the edge, saying what is wrong there"
 
-    # UC-221 §1a1: Send a proposal
+    # BR-229: A file or object not wholly in its form is refused whole
     refute_received {:request, :post, _, _}, "recs-db sends nothing"
   end
 
@@ -410,7 +410,7 @@ defmodule RecsDb.CLITest do
       assert out == "#{path}:9: #{opened} opens an edge that does not close on its line\n",
              "recs-db points at the line of the [[, saying the edge does not close on it"
 
-      # UC-221 §1a1: Send a proposal
+      # BR-229: A file or object not wholly in its form is refused whole
       refute_received {:request, :post, _, _}, "recs-db sends nothing for #{inspect(text)}"
     end
   end
@@ -453,7 +453,7 @@ defmodule RecsDb.CLITest do
       assert out == "#{path}:9: ?nope heads no record of this file\n",
              "recs-db points at the line of #{inspect(edge)}, saying ?nope heads no record of this file"
 
-      # UC-221 §1a1: Send a proposal
+      # BR-229: A file or object not wholly in its form is refused whole
       refute_received {:request, :post, _, _}, "recs-db sends nothing for #{inspect(edge)}"
     end
   end
@@ -472,7 +472,7 @@ defmodule RecsDb.CLITest do
       assert out == "#{path}:9: #{edge} is no edge recs-db reads\n",
              "recs-db points at the line of #{edge}, saying what is wrong there"
 
-      # UC-221 §1a1: Send a proposal
+      # BR-229: A file or object not wholly in its form is refused whole
       refute_received {:request, :post, _, _}, "recs-db sends nothing for #{edge}"
     end
   end
@@ -490,7 +490,7 @@ defmodule RecsDb.CLITest do
     assert out == "#{path}:9: #{@described_edge_with_sections} is no edge recs-db reads\n",
            "recs-db points at the line of the edge, saying what is wrong there"
 
-    # UC-221 §1a1: Send a proposal
+    # BR-229: A file or object not wholly in its form is refused whole
     refute_received {:request, :post, _, _}, "recs-db sends nothing"
   end
 
@@ -509,7 +509,7 @@ defmodule RecsDb.CLITest do
       assert out == "#{path}:8: #{edge} is no edge recs-db reads\n",
              "recs-db points at the line of #{edge}, saying what is wrong there"
 
-      # UC-221 §1a1: Send a proposal
+      # BR-229: A file or object not wholly in its form is refused whole
       refute_received {:request, :post, _, _}, "recs-db sends nothing for #{edge}"
     end
   end
