@@ -402,7 +402,7 @@ defmodule RecsDb.RecordText do
 
   defp io_no_entry(opener),
     do:
-      ~s(this line is no entry of the list "#{opener}" opens: "- ", an entry key, ": " and its text)
+      ~s(this line is no entry of the list "#{opener}" opens: "- ", an entry-key, ": " and its text)
 
   defp io_entries(lines, before) do
     lines

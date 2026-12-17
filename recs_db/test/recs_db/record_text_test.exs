@@ -639,6 +639,15 @@ defmodule RecsDb.RecordTextTest do
     end
   end
 
+  test "a list whose next line is no entry says what an entry holds, its entry-key among it" do
+    text = "D.\n\nFormat: F.\n\nEach rule:\n- x y.\n\nExample:\n\n    z\n\nz.\n"
+    # IO-180: The text of an I/O record
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert form("IO", text) ==
+             {:error, 5, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
+           "the line after Each rule: is refused at line 5, saying an entry is \"- \", an entry-key, \": \" and its text"
+  end
+
   test "a text with no example is refused" do
     text = "D.\n\nFormat: F.\n\nEach rule:\n- x: y.\n"
     # IO-180: The text of an I/O record
