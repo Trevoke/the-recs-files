@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 203641d
 ---
 1. Run the whole test suites of recs_db and of the service, and note each count of tests and that each passes, the state each later step is measured against, for `BR-241: Work is reported done only on checks run after its last change`.
 2. Write first, in service/test/, with the tests' own fixtures in `RecsService.RelateCase`, for `BR-239 §1: A test uses the tests' own fixtures and setup before adding its own`, tests that a proposal sent as a dry run to /changes is answered as sending would answer it, and nothing is written, read through the service, for `UC-221 §var 2: Send a proposal` and `ADR-169 §Consequences: Hold the write rules in the records service`: one the write rules keep, answered that it would be made; one the rule `BR-245: A use case leads to each record a proposal adds or would cut off` gives refuses, and one the rule `BR-244: A proposed record's text cites a record with no words of its own` gives refuses, each answered with status 409 and the same refusal sending gives, as `IO-159: The service's answer to a proposal` gives; and a revision sent as a dry run that the rule of BR-245 refuses, answered so, the proposal as it was.
