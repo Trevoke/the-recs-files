@@ -10,7 +10,8 @@ defmodule RecsDb.CLI do
     search WORDS... [--all] [--limit N] [--as-of STAMP]
     uses ID | cites ID | cited-by ID [--all] [--as-of STAMP]
     lineage ID [--as-of STAMP]
-    projection KIND [--proposed] [--as-of STAMP]
+    projection KIND [--as-of STAMP]
+    projection KIND --proposed
     context USE-CASE [--as-of STAMP]
     since VERSION [--as-of VERSION]
                         each record standing at one version and not the other
@@ -122,7 +123,10 @@ defmodule RecsDb.CLI do
     end
   end
 
-  defp takes?(args, options), do: options -- [:json, :service | options(args)] == []
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp takes?(args, options), do: options -- [:json, :service | options(args)] == [] and [:proposed, :as_of] -- options != []
 
   # UI-126: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
@@ -490,7 +494,8 @@ defmodule RecsDb.CLI do
   defp failed(other, _f), do: failed(other)
 
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
-  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §1: Exit statuses and streams of recs-db
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
