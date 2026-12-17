@@ -2414,28 +2414,28 @@ defmodule RecsDb.CLITest do
     end
 
     defp listed(list, command) do
-      term = ~S"(?: \[?(?:--[a-z-]+(?: [A-Z][A-Z-]*)?|[A-Z][A-Z-]*(?:\.\.\.)?)\]?(?![^ ]))"
-      entry = "(?:check )?[a-z][a-z-]*#{term}*"
+      argument_or_option = ~S"(?: \[?(?:--[a-z-]+(?: [A-Z][A-Z-]*)?|[A-Z][A-Z-]*(?:\.\.\.)?)\]?(?![^ ]))"
+      entry = "(?:check )?[a-z][a-z-]*#{argument_or_option}*"
 
       for line <- String.split(list, "\n"),
           [entries] <- [Regex.run(~r/^#{entry}(?: \| #{entry})*(?![^ ])/, String.trim(line))],
           alternatives = String.split(entries, " | "),
           alternative <- alternatives,
-          [_, terms] <- [Regex.run(~r/^#{command}(#{term}*)$/, alternative)],
+          [_, arguments_and_options] <- [Regex.run(~r/^#{command}(#{argument_or_option}*)$/, alternative)],
           [_, options] = Regex.run(~r/((?: \[?--[a-z-]+(?: [A-Z][A-Z-]*)?\]?)*)$/, List.last(alternatives)),
           reduce: nil do
-        held -> Enum.uniq((held || []) ++ terms_of(terms) ++ terms_of(options))
+        held -> Enum.uniq((held || []) ++ each_argument_and_option(arguments_and_options) ++ each_argument_and_option(options))
       end
     end
 
-    defp terms_of(terms), do: ~r/\[[^\]]*\]|--[a-z-]+ [A-Z-]+|[^ ]+/ |> Regex.scan(terms) |> List.flatten()
+    defp each_argument_and_option(arguments_and_options), do: ~r/\[[^\]]*\]|--[a-z-]+ [A-Z-]+|[^ ]+/ |> Regex.scan(arguments_and_options) |> List.flatten()
 
     test "are each listed with the command" do
       # UI-126: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       assert {2, list} = CLI.run([], fake([])), "recs-db with no arguments ends 2"
 
-      for {command, terms} <- [
+      for {command, arguments_and_options} <- [
             {"show", ["ID", "[--as-of STAMP]"]},
             {"search", ["WORDS...", "[--all]", "[--limit N]", "[--as-of STAMP]"]},
             {"uses", ["ID", "[--all]", "[--as-of STAMP]"]},
@@ -2460,8 +2460,8 @@ defmodule RecsDb.CLITest do
         held = listed(list, command)
 
         # UI-126: The reply recs-db gives when it is called wrongly
-        assert held && Enum.sort(held) == Enum.sort(terms),
-               "the list names #{command} with #{inspect(terms)} and no other argument or option, where it holds #{inspect(held)}"
+        assert held && Enum.sort(held) == Enum.sort(arguments_and_options),
+               "the list names #{command} with #{inspect(arguments_and_options)} and no other argument or option, where it holds #{inspect(held)}"
       end
     end
 
