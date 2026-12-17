@@ -40,6 +40,19 @@ defmodule RecsService.MigrationStore do
 
   def grow_unedged!(conn), do: {:ok, _} = Relate.query(conn, @grown)
 
+  @feature """
+  MATCH (t:Record {id: 'UL-20261015-aaaa'})
+  CREATE (f:Record:F {id: 'F-20261015-ffff', kind: 'F', title: 'Do', text: '1. Uses `UL-20261015-aaaa: Term`.\n2. Rests on UL-20261015-aaaa.\n', recorded_at: datetime('2026-11-28T01:00:00.000000000Z')})
+  CREATE (f)-[:STATUS_CHANGE]->(:StatusChange {status: 'Proposed', at: datetime('2026-11-28T01:00:00.000000000Z')})
+  CREATE (f)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime('2026-11-28T02:00:00.000000000Z')})
+  CREATE (f)-[:STATUS_CHANGE]->(:StatusChange {status: 'Superseded', at: datetime('2026-11-28T03:00:00.000000000Z')})
+  CREATE (f)-[:HAS_PART]->(:Part:Section {kind: 'Requirement', key: '2', text: 'Rests on UL-20261015-aaaa.', order: 1})
+  CREATE (f)-[:HAS_PART]->(:Part:Section {kind: 'Requirement', key: '1', text: 'Uses `UL-20261015-aaaa: Term`.', order: 0})
+  CREATE (f)-[:USES {sections: []}]->(t)
+  """
+
+  def grow_feature!(conn), do: {:ok, _} = Relate.query(conn, @feature)
+
   @moved """
   CREATE (dddd:Record:ADR {id: 'ADR-20261015-dddd', kind: 'ADR', title: 'Decide', text: 'Decides.', recorded_at: datetime('2026-11-28T04:00:00.000000000Z')})
   CREATE (ffff:Record:ADR {id: 'ADR-20261015-ffff', kind: 'ADR', title: 'Rest', text: 'Intro.\nCites `ADR-20261015-dddd §Decision` here.\n', recorded_at: datetime('2026-11-28T04:00:00.000000000Z')})

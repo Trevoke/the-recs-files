@@ -2175,6 +2175,26 @@ defmodule RecsDb.CLITest do
                        %{"kind" => "Section", "key" => "Consequences", "stakeholder" => nil, "text" => "A lost store loses at most a day of loans."}
                      ])
 
+    @lending_superseded @term
+                        |> put_in(["record"], %{
+                          "id" => "F-1",
+                          "kind" => "F",
+                          "title" => "Lend a book",
+                          "recorded_at" => "2026-11-28T05:31:12.896550442Z",
+                          "text" => "1. The library shall lend each book.\n2. The library shall renew a loan once.\n10. The library shall fine a late book.\n"
+                        })
+                        |> Map.put("status", "Superseded")
+                        |> Map.put("history", [
+                          %{"status" => "Proposed", "at" => "2026-11-28T05:31:12.896550442Z", "reason" => nil},
+                          %{"status" => "Accepted", "at" => "2026-11-28T05:31:13.000000001Z", "reason" => nil},
+                          %{"status" => "Superseded", "at" => "2026-12-03T09:58:01.204117350Z", "reason" => nil}
+                        ])
+                        |> Map.put("sections", [
+                          %{"kind" => "Requirement", "key" => "1", "stakeholder" => nil, "text" => "The library shall lend each book."},
+                          %{"kind" => "Requirement", "key" => "2", "stakeholder" => nil, "text" => "The library shall renew a loan once."},
+                          %{"kind" => "Requirement", "key" => "10", "stakeholder" => nil, "text" => "The library shall fine a late book."}
+                        ])
+
     @pub_sub_to_retire @term
                        |> put_in(["record"], %{
                          "id" => "EX-4",
@@ -2298,6 +2318,25 @@ defmodule RecsDb.CLITest do
       # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
       refute elem(CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9"}, {200, @backups_retired}}])), 1) =~ "Would be retired by",
              "show EX-9 gives no 'Would be retired by' line for the accepted EXP-8 that retired it"
+    end
+
+    test "show of a superseded F record gives a line 'Requirement [key]: [text of the section]' for each of its Requirement sections, in the record's order" do
+      # UI-119: The reply that shows a record
+      assert CLI.run(["show", "F-1"], fake([{{:get, "/records/F-1"}, {200, @lending_superseded}}])) ==
+               {0,
+                """
+                F-1: Lend a book
+                Superseded since 2026-12-03T09:58:01.204117350Z
+
+                1. The library shall lend each book.
+                2. The library shall renew a loan once.
+                10. The library shall fine a late book.
+
+                Requirement 1: The library shall lend each book.
+                Requirement 2: The library shall renew a loan once.
+                Requirement 10: The library shall fine a late book.
+                """},
+             "show F-1 gives its status, its text, then a line for each of its three Requirement sections, in the record's order"
     end
 
     test "show of a record an open proposal would retire names the proposal, then (Open)" do

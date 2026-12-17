@@ -121,6 +121,27 @@ defmodule RecsService.MigrationRunTest do
     assert p["text"] == "Also [[UL-1]]."
   end
 
+  test "a superseded F record is renumbered, the citations in its Requirement sections rewritten, each section's kind, key and order kept", %{conn: c} do
+    seed!(c)
+    RecsService.MigrationStore.grow_feature!(c)
+    sections!(c)
+    assert {:ok, _} = migrate!(c)
+    assert {:ok, %{record: r, status: status, sections: sections}} = Reads.show(c, "F-1")
+
+    # ADR-193 §Decision: Migrate the records once, in place
+    assert {r["former_id"], status} == {"F-20261015-ffff", "Superseded"}, "F-20261015-ffff is renumbered F-1, superseded still"
+
+    # ADR-193 §Decision: Migrate the records once, in place
+    assert r["text"] == "1. Uses [[UL-1]].\n2. Rests on [[UL-1]].\n", "each citation in F-1's text is rewritten as an edge in double brackets"
+
+    # ADR-193 §Decision: Migrate the records once, in place
+    assert Enum.map(sections, &Map.take(&1, ["kind", "key", "text"])) == [
+             %{"kind" => "Requirement", "key" => "1", "text" => "Uses [[UL-1]]."},
+             %{"kind" => "Requirement", "key" => "2", "text" => "Rests on [[UL-1]]."}
+           ],
+           "F-1 holds its two Requirement sections, their kinds, keys and order kept and each citation rewritten as an edge in double brackets"
+  end
+
   test "read as of a point before the migration, the record shows the rewritten text", %{conn: c} do
     seed!(c)
     grow!(c)

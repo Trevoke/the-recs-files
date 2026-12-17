@@ -56,6 +56,31 @@ defmodule RecsService.ReadsTest do
            ] = shown.cites
   end
 
+  test "show gives a superseded F record's Requirement sections, in the record's order", %{conn: c} do
+    seed_record(c, "F-1", "F", 1)
+    for {status, n} <- Enum.with_index(~w(Proposed Accepted Superseded), 1), do: seed_status(c, "F-1", status, n)
+
+    rows!(c, """
+    MATCH (f:Record {id: 'F-1'})
+    CREATE (f)-[:HAS_SECTION]->(:Section {kind: 'Requirement', key: '10', text: 'The library shall fine a late book.', order: 2})
+    CREATE (f)-[:HAS_SECTION]->(:Section {kind: 'Requirement', key: '2', text: 'The library shall renew a loan once.', order: 1})
+    CREATE (f)-[:HAS_SECTION]->(:Section {kind: 'Requirement', key: '1', text: 'The library shall lend each book.', order: 0})
+    """)
+
+    {:ok, shown} = Reads.show(c, "F-1")
+
+    # UI-119: The reply that shows a record
+    assert shown.status == "Superseded", "F-1 is shown superseded"
+
+    # UI-119: The reply that shows a record
+    assert Enum.map(shown.sections, &Map.take(&1, ["kind", "key", "text"])) == [
+             %{"kind" => "Requirement", "key" => "1", "text" => "The library shall lend each book."},
+             %{"kind" => "Requirement", "key" => "2", "text" => "The library shall renew a loan once."},
+             %{"kind" => "Requirement", "key" => "10", "text" => "The library shall fine a late book."}
+           ],
+           "F-1 is shown with its three Requirement sections, each with its kind, key and text, in the record's order"
+  end
+
   test "show of a record not in the store is not found", %{conn: c} do
     assert :not_found = Reads.show(c, "UC-20261128-zzzz")
   end

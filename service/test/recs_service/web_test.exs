@@ -287,6 +287,28 @@ defmodule RecsService.WebTest do
 
   defp dry_run(body), do: Map.put(body, "dry_run", true)
 
+  for kind <- ~w(Trigger Requirement), {sent, dry_run} <- [{"sent", false}, {"sent as a dry run", true}] do
+    # BR-229: A file or object not wholly in its form is refused whole
+    # IO-159: The service's answer to a proposal
+    test "a proposal holding a section of kind #{kind}, #{sent}, is malformed at that section's kind, and nothing is written", ctx do
+      lend = draft("UC", "?lend", %{"title" => "Lend a book", "sections" => [%{"kind" => unquote(kind), "key" => "1", "text" => "A borrower asks for a book."}]})
+      body = %{"op" => "propose", "title" => "Lend a book", "source" => "?lend", "records" => [lend]}
+
+      # IO-167: A proposal as sent to the service
+      # BR-229: A file or object not wholly in its form is refused whole
+      # IO-159: The service's answer to a proposal
+      assert {400, %{"malformed" => [%{"at" => "change.records[0].sections[0].kind",
+                                       "problem" => "one of Step, Extension, Variation, Interest, Example, Violation, Section"}]}} ==
+               call(ctx, :post, "/changes", if(unquote(dry_run), do: dry_run(body), else: body)),
+             "the service refuses the whole object, naming the kind of the section of kind #{unquote(kind)}"
+
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert {200, []} == call(ctx, :get, "/projections/UC?proposed=true"), "the service writes no record"
+    end
+  end
+
   # UC-221 §var 2: Send a proposal
   # ADR-169 §Consequences: Hold the write rules in the records service
   test "a proposal the write rules keep, sent as a dry run, is answered that it would be made, and nothing is written", ctx do

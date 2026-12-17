@@ -195,6 +195,45 @@ defmodule RecsService.ChangeTest do
     assert %{at: "change.records[0].sections[0]", problem: "a section is an object"} in problems
   end
 
+  for kind <- ~w(Trigger Requirement Chapter) do
+    test "a proposal holding a section of kind #{kind} is malformed at that section's kind and nowhere else" do
+      record = Map.merge(draft("?a"), %{"kind" => "UC", "sections" => [%{"kind" => "Step", "key" => "1", "text" => "a"}, %{"kind" => unquote(kind), "key" => "2", "text" => "b"}]})
+
+      # IO-167: A proposal as sent to the service
+      # IO-159: The service's answer to a proposal
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a", "records" => [record]}) ==
+               {:malformed, [%{at: "change.records[0].sections[1].kind", problem: "one of Step, Extension, Variation, Interest, Example, Violation, Section"}]},
+             "a proposed section of kind #{unquote(kind)} is malformed at change.records[0].sections[1].kind and nowhere else"
+    end
+
+    test "a revision holding a section of kind #{kind} is malformed at that section's kind and nowhere else" do
+      record = Map.merge(draft(nil), %{"id" => "UC-3", "kind" => "UC", "sections" => [%{"kind" => "Step", "key" => "1", "text" => "a"}, %{"kind" => unquote(kind), "key" => "2", "text" => "b"}]})
+
+      # IO-167: A proposal as sent to the service
+      # IO-159: The service's answer to a proposal
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "records" => [record]}) ==
+               {:malformed, [%{at: "change.records[0].sections[1].kind", problem: "one of Step, Extension, Variation, Interest, Example, Violation, Section"}]},
+             "a revised section of kind #{unquote(kind)} is malformed at change.records[0].sections[1].kind and nowhere else"
+    end
+  end
+
+  test "a section of each kind a section is of is parsed" do
+    for {prefix, kind} <- [{"UC", "Interest"}, {"UC", "Step"}, {"UC", "Extension"}, {"UC", "Variation"}, {"BR", "Example"}, {"ADR", "Section"}, {"DD", "Violation"}] do
+      section = Map.merge(%{"kind" => kind, "key" => "1", "text" => "a"}, if(kind == "Interest", do: %{"stakeholder" => "Borrower"}, else: %{}))
+      record = Map.merge(draft("?a"), %{"kind" => prefix, "sections" => [section]})
+
+      # IO-167: A proposal as sent to the service
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert {:ok, %{records: [%{"sections" => [parsed]}]}} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a", "records" => [record]}),
+             "a proposed section of kind #{kind} is parsed"
+
+      # IO-167: A proposal as sent to the service
+      assert Map.take(parsed, Map.keys(section)) == section, "the section of kind #{kind} is parsed with the members it was sent with"
+    end
+  end
+
   # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
   test "an edge's from is the key of a section" do
     assert {:malformed, problems} =
