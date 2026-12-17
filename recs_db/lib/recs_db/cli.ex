@@ -145,12 +145,15 @@ defmodule RecsDb.CLI do
   defp versions(["since", version]), do: [version]
   defp versions(_args), do: []
 
-  # IO-171: A version file
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: Relate's datetime reads a date alone and a time without seconds or offset, and refuses a day that does not exist
   defp version?(given) do
-    case Regex.run(~r/\A(\d{4}-\d\d-\d\d)[Tt]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)\z/, given) do
-      [_, date | _] -> match?({:ok, _}, Date.from_iso8601(date))
-      nil -> false
-    end
+    given =~ ~r/\A\d{4}(-?W?\d\d?(-?\d\d?)?)?([T ]([01]?\d|2[0-3])(:?[0-5]\d(:?[0-5]\d(\.\d+)?)?)?)?(Z|[+-]\d\d?(:?\d\d)?)?\z/ and
+      case Regex.run(~r/\A(\d{4})(?|-(\d\d?)-(\d\d?)|(\d\d)(\d\d))/, given, capture: :all_but_first) do
+        nil -> true
+        day -> apply(Calendar.ISO, :valid_date?, Enum.map(day, &String.to_integer/1))
+      end
   end
 
   defp options(["check", check | _]), do: Map.get(@options, "check #{check}", [])
