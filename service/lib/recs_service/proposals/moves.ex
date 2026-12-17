@@ -23,7 +23,7 @@ defmodule RecsService.Proposals.Moves do
   end
 
   # DD-58: Edge move
-  # BR-225 §10: A proposal moves each standing record's edge to what it supersedes
+  # BR-225: A proposal moves each standing record's edge to what it supersedes
   def check(_tx, [], _withdrawn, _place), do: :ok
 
   def check(tx, moves, withdrawn, {label, offset}) do

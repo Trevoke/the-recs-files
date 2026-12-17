@@ -555,6 +555,7 @@ defmodule RecsService.Migration do
     end
   end
 
+  # BR-227: A record has edges only to its category and those it points to
   # ADR-193 §Consequences: Migrate the records once, in place
   defp pointed?(record, successor) do
     from = kind_of(record)

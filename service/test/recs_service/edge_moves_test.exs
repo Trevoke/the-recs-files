@@ -119,7 +119,7 @@ defmodule RecsService.EdgeMovesTest do
     assert now.text == "** Scope\nThe `lib` as [[UC-3 §5]] says.\n"
   end
 
-  # IO-162: The text of a use case
+  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   test "a field that cites nothing of the edge and is not found is left alone" do
     record = %{text: "** Scope\nThe library.\n", sections: [], fields: %{"scope" => "somewhere else"}}
     assert {^record, []} = EdgeMoves.rewrite(record, @whole, [])

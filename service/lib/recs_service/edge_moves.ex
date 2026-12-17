@@ -1,8 +1,6 @@
 defmodule RecsService.EdgeMoves do
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
-  # IO-164: An edge in a record's text
   # ADR-176 §Consequences: Every change to what an accepted record says supersedes it
-  # IO-107: A block in a record's text
   # ADR-191 §Consequences: Keep a node for each move of an edge
 
   # IO-164: An edge in a record's text
@@ -27,7 +25,7 @@ defmodule RecsService.EdgeMoves do
   # BR-224 §5: A proposed record's text cites only records it has an edge to
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
-  # BR-244 §2: A proposed record's text cites a record with no words of its own
+  # BR-244: A proposed record's text cites a record with no words of its own
   def brackets(%{"id" => id} = record) do
     text = record["text"] || ""
     sections = record["sections"] || []

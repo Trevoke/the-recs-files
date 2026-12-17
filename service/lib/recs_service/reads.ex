@@ -375,7 +375,7 @@ defmodule RecsService.Reads do
     if Keyword.get(opts, :all, false), do: rows, else: Enum.filter(rows, &(&1[key] == "Accepted"))
   end
 
-  # BR-248 §1, §3, §4: A search finds each record holding any one of its words, whole
+  # BR-248: A search finds each record holding any one of its words, whole
   # docs/knowledge-base/recs-db-search-finds-a-record-holding-any-one-of-its-words-whole-whatever-its-case-each-read-as-a-word-and-gives-its-section-keys-in-the-records-order.org: Relate 1.2.0's full-text query reads each word as a word once AND, OR and NOT are lower case, its syntax escaped and a word of no letter or digit left out
   @operators ~w(AND OR NOT)
   @syntax ~r/[\\+\-!(){}\[\]^"~*?:\/&|]/
@@ -661,6 +661,7 @@ defmodule RecsService.Reads do
           rows(conn, "MATCH (:Proposal {id: $id})-[e:RETIRES]->(o:Record) RETURN o.id AS id, o.title AS title, e.reason AS reason ORDER BY #{Ordering.cypher("id")}", %{id: id})
 
         # IO-183 §moved: A review file
+        # UI-99: The reply that shows a proposal
         moves =
           rows(
             conn,

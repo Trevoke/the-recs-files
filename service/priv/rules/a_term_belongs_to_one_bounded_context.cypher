@@ -1,4 +1,4 @@
-// BR-203 §2, §3, §5: A term belongs to one bounded context
+// BR-203: A term belongs to one bounded context
 // ADR-162 §Decision: Each term and each bounded context is a record of its own
 CALL {
   UNWIND $cites AS c

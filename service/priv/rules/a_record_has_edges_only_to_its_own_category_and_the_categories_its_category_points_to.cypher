@@ -1,4 +1,4 @@
-// BR-227 §1, §2, §3: A record has edges only to its category and those it points to
+// BR-227: A record has edges only to its category and those it points to
 UNWIND $cites AS c
 WITH c WHERE c.rel IN ['CITES', 'USES', 'CALLS', 'IMPORTS', 'BELONGS_TO']
   AND NOT any(s IN $supersedes WHERE s.new = c.from AND s.old = c.to)
