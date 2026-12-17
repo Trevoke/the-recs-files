@@ -97,43 +97,52 @@ defmodule RecsService.WebTest do
   end
 
   test "an identifier no record or proposal holds, asked for percent-encoded, is said as the identifier asked for", ctx do
-    for {segment, id} <- [{"%3Floan", "?loan"}, {"%C3%A9-1", "é-1"}, {"BR%201", "BR 1"}, {"BR%2F1", "BR/1"}, {"%2525", "%25"}, {"BR+1", "BR+1"}],
-        {path, said} <- [
-          {"/records/#{segment}", "no record #{id}"},
-          {"/records/#{segment}/context", "no record #{id}"},
-          {"/proposals/#{segment}", "no proposal #{id}"},
-          {"/projections/#{segment}", "no projection of kind #{id}"}
-        ] do
+    for {segment, id} <- [{"%3Floan", "?loan"}, {"%C3%A9-1", "é-1"}, {"BR%201", "BR 1"}, {"BR%2F1", "BR/1"}, {"%2525", "%25"}, {"BR+1", "BR+1"}] do
       # UI-119: The reply that shows a record
-      # UI-128: The reply that lists a record's edges
-      # UI-129: The reply that lists the records with an edge to a record
-      # UI-117: The reply that lists the records a record supersedes and its successors
-      assert {404, %{"error" => said}} == call(ctx, :get, path), "#{path} is answered 404, saying #{said}"
+      assert {404, %{"error" => "no record #{id}"}} == call(ctx, :get, "/records/#{segment}"),
+             "/records/#{segment} is answered 404, saying no record #{id}"
+
+      assert {404, %{"error" => "no record #{id}"}} == call(ctx, :get, "/records/#{segment}/context"),
+             "/records/#{segment}/context is answered 404, saying no record #{id}"
+
+      assert {404, %{"error" => "no proposal #{id}"}} == call(ctx, :get, "/proposals/#{segment}"),
+             "/proposals/#{segment} is answered 404, saying no proposal #{id}"
+
+      # DD-54: Category
+      assert {404, %{"error" => "no projection of kind #{id}"}} == call(ctx, :get, "/projections/#{segment}"),
+             "/projections/#{segment} is answered 404, saying no projection of kind #{id}"
     end
+  end
+
+  defp assert_answered_alike(ctx, encoded, written) do
+    assert {200, answer} = call(ctx, :get, written), "#{written} is answered 200"
+    assert {200, answer} == call(ctx, :get, encoded), "#{encoded} is answered as #{written} is"
   end
 
   test "a record, a proposal and a projection asked for percent-encoded are answered as they are asked for as written", ctx do
     rule = draft("BR", "?rule", %{"text" => "A [[?term][word]].", "cites" => [%{"to" => "?term", "rel" => "USES"}]})
     standing!(ctx.writer, [term("?term", %{"title" => "Term"}), rule | use_case_leading_to([rule])])
 
-    for {encoded, written} <- [
-          {"/records/BR%2D1", "/records/BR-1"},
-          {"/records/BR%2D1/context", "/records/BR-1/context"},
-          {"/records/BR%2D1/cites", "/records/BR-1/cites"},
-          {"/records/UL%2D1/cited-by", "/records/UL-1/cited-by"},
-          {"/records/UL%2D1/uses", "/records/UL-1/uses"},
-          {"/records/BR%2D1/lineage", "/records/BR-1/lineage"},
-          {"/proposals/TRF%2D1", "/proposals/TRF-1"},
-          {"/projections/%42R", "/projections/BR"}
-        ] do
-      assert {200, answer} = call(ctx, :get, written), "#{written} is answered 200"
+    # UI-119: The reply that shows a record
+    assert_answered_alike(ctx, "/records/BR%2D1", "/records/BR-1")
 
-      # UI-119: The reply that shows a record
-      # UI-128: The reply that lists a record's edges
-      # UI-129: The reply that lists the records with an edge to a record
-      # UI-117: The reply that lists the records a record supersedes and its successors
-      assert {200, answer} == call(ctx, :get, encoded), "#{encoded} is answered as #{written} is"
-    end
+    # UI-128: The reply that lists a record's edges
+    assert_answered_alike(ctx, "/records/BR%2D1/cites", "/records/BR-1/cites")
+
+    # UI-129: The reply that lists the records with an edge to a record
+    assert_answered_alike(ctx, "/records/UL%2D1/cited-by", "/records/UL-1/cited-by")
+
+    # UI-129: The reply that lists the records with an edge to a record
+    assert_answered_alike(ctx, "/records/UL%2D1/uses", "/records/UL-1/uses")
+
+    # UI-117: The reply that lists the records a record supersedes and its successors
+    assert_answered_alike(ctx, "/records/BR%2D1/lineage", "/records/BR-1/lineage")
+
+    # UI-112: The reply that lists a projection's records
+    assert_answered_alike(ctx, "/projections/%42R", "/projections/BR")
+
+    assert_answered_alike(ctx, "/records/BR%2D1/context", "/records/BR-1/context")
+    assert_answered_alike(ctx, "/proposals/TRF%2D1", "/proposals/TRF-1")
   end
 
   test "a segment whose percent-encoding is malformed, or holds bytes that are not UTF-8, is answered as it was given", ctx do
