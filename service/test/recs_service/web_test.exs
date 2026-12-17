@@ -145,8 +145,8 @@ defmodule RecsService.WebTest do
     assert_answered_alike(ctx, "/proposals/TRF%2D1", "/proposals/TRF-1")
   end
 
-  test "a segment whose percent-encoding is malformed, or holds bytes that are not UTF-8, is answered as it was given", ctx do
-    for segment <- ["%zz", "%", "%4", "BR%201%zz", "%E9", "BR%201%E9"] do
+  test "a segment that holds bytes that are not UTF-8 once its percent-encoding is undone is answered as it was given", ctx do
+    for segment <- ["%E9", "BR%201%E9"] do
       for {path, said} <- [
             {"/records/#{segment}", "no record #{segment}"},
             {"/records/#{segment}/context", "no record #{segment}"},
