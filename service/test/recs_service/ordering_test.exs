@@ -1,7 +1,7 @@
 defmodule RecsService.OrderingTest do
   use RecsService.RelateCase, async: false
 
-  alias RecsService.{Ordering, Reads, Rules}
+  alias RecsService.{Ordering, Reads, Relate, Rules}
 
   test "key of a dated identifier is the place of its prefix, its prefix, its number and its suffix" do
     assert Ordering.key("UC-20261205-h9yd") == {2, "UC", 20261205, "h9yd"}
@@ -71,5 +71,18 @@ defmodule RecsService.OrderingTest do
     # DD-63: Identifier
     assert Enum.reject(keys, fn {_, key} -> key =~ ~r/^(Ordering\.cypher\([\w.]+\)|section|\w+\.at DESC)$/ end) == [],
            "each key a write rule's file orders by is Ordering's order of an identifier, a section's key or a version"
+  end
+
+  test "identifiers of one prefix are ordered by their number, however long and whatever zeros it opens with", %{conn: c} do
+    ordered = ~w(UL-9 UL-010 UL-11 UL-9223372036854775808 UL-9223372036854775809 UL-10000000000000000000000)
+    shuffled = ~w(UL-9223372036854775809 UL-11 UL-10000000000000000000000 UL-9 UL-9223372036854775808 UL-010)
+
+    # DD-63: Identifier
+    assert Enum.sort_by(shuffled, &Ordering.key/1) == ordered,
+           "the key sorts UL-010 between UL-9 and UL-11, and the numbers past 64 bits after them, by their value"
+
+    # DD-63: Identifier
+    assert Relate.query(c, "UNWIND $ids AS id RETURN id ORDER BY #{Ordering.cypher("id")}", %{ids: shuffled}) == {:ok, Enum.map(ordered, &%{"id" => &1})},
+           "a query sorts UL-010 between UL-9 and UL-11, and the numbers past 64 bits after them, by their value"
   end
 end
