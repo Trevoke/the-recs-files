@@ -71,7 +71,7 @@ defmodule RecsDb.ProposalFileTest do
     p = file("#+TITLE: Print a loan slip\n#+SOURCE_RECORD: ?slip\n\n" <> record)
 
     # UI-125: The reply recs-db gives when it refuses a file
-    # IO-181 §section: The text of an I/O record
+    # IO-181: The text of an I/O record
     # BR-229: A file or object not wholly in its form is refused whole
     assert ProposalFile.read(p) ==
              {:error,
@@ -82,7 +82,7 @@ defmodule RecsDb.ProposalFileTest do
     r = file("#+REVISES: TRF-7\n\n" <> record)
 
     # UI-125: The reply recs-db gives when it refuses a file
-    # IO-181 §section: The text of an I/O record
+    # IO-181: The text of an I/O record
     # BR-229: A file or object not wholly in its form is refused whole
     assert ProposalFile.read_revision(r) ==
              {:error,

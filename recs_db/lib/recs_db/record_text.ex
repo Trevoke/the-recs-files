@@ -452,24 +452,27 @@ defmodule RecsDb.RecordText do
     do:
       ~s(this line is no entry of the list "#{opener}" opens: "- ", an entry-key, ": " and its text)
 
-  # IO-181 §section: The text of an I/O record
+  # IO-181: The text of an I/O record
   # BR-229: A file or object not wholly in its form is refused whole
   defp io_entries(lines, before, opener) do
     lines
     |> Enum.with_index()
-    |> Enum.reduce_while({:ok, []}, fn {{line, i}, place}, {:ok, acc} ->
+    |> Enum.reduce_while({:ok, [], false}, fn {{line, i}, place}, {:ok, acc, passed} ->
       case {String.starts_with?(line, "- "), io_entry(line)} do
         {false, _} when place == 0 ->
-          {:halt, {:ok, acc}}
+          {:halt, {:ok, acc, passed}}
 
         {false, _} ->
-          {:cont, {:ok, acc}}
+          {:cont, {:ok, acc, true}}
 
         {true, []} ->
           {:halt, {:error, i, io_no_entry(opener)}}
 
         {true, {:error, sentence}} ->
           {:halt, {:error, i, sentence}}
+
+        {true, _} when passed ->
+          {:halt, {:error, i, "this entry follows a line of the list that is no entry, where the entries come first"}}
 
         {true, sections} ->
           sections
@@ -487,11 +490,15 @@ defmodule RecsDb.RecordText do
             end
           end)
           |> case do
-            nil -> {:cont, {:ok, acc ++ sections}}
+            nil -> {:cont, {:ok, acc ++ sections, passed}}
             sentence -> {:halt, {:error, i, sentence}}
           end
       end
     end)
+    |> case do
+      {:ok, acc, _} -> {:ok, acc}
+      error -> error
+    end
   end
 
   # IO-180: The text of an I/O record
@@ -635,7 +642,7 @@ defmodule RecsDb.RecordText do
   defp io_entry(_line), do: []
 
   # IO-180: The text of an I/O record
-  # IO-181 §section: The text of an I/O record
+  # IO-181: The text of an I/O record
   # UI-125: The reply recs-db gives when it refuses a file
   # BR-229: A file or object not wholly in its form is refused whole
   defp io_key_form(keys, masked_keys) do
@@ -687,7 +694,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-181 §section: The text of an I/O record
+  # IO-181: The text of an I/O record
   defp io_beside_word?(key, edge, uses) do
     word = Enum.join(["[^ ,:\\[\\]]" | Enum.map(uses, &Regex.escape/1)], "|")
     edge = Regex.escape(edge)

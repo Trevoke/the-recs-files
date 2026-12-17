@@ -824,7 +824,7 @@ defmodule RecsDb.CLITest do
           {status, out} = CLI.run(args, fake([]))
           # UI-125: The reply recs-db gives when it refuses a file
           # IO-179: recs-db's answer under --json
-          # IO-181 §section: The text of an I/O record
+          # IO-181: The text of an I/O record
           # UC-225 §1a1: Send a proposal
           assert out == refusal,
                  "#{Enum.join(args, " ")} answers the two lines at line 33, one for each thing the entry's keys hold out of their form, each once, and none for line 34"

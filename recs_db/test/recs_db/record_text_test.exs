@@ -560,7 +560,7 @@ defmodule RecsDb.RecordTextTest do
         ],
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
       refused = if match?([_], sentences), do: hd(sentences), else: sentences
-      # IO-181 §section: The text of an I/O record
+      # IO-181: The text of an I/O record
       # UI-125: The reply recs-db gives when it refuses a file
       # BR-229: A file or object not wholly in its form is refused whole
       assert form("IO", io_list("rule", entries)) == {:error, at, refused},
@@ -578,7 +578,7 @@ defmodule RecsDb.RecordTextTest do
         ],
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
       sentence = "this entry's key holds a uses edge whose words open or end with a space"
-      # IO-181 §section: The text of an I/O record
+      # IO-181: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole
       assert form("IO", io_list("rule", entries)) == {:error, at, sentence},
              "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentence)} once"
@@ -587,7 +587,7 @@ defmodule RecsDb.RecordTextTest do
 
   test "a key-edge whose words hold a run of spaces between two words is in the form" do
     text = io_list("rule", ["- [[EX-37][due  date]]: the day."])
-    # IO-181 §section: The text of an I/O record
+    # IO-181: The text of an I/O record
     # BR-229: A file or object not wholly in its form is refused whole
     assert match?({:ok, _, _}, form("IO", text)),
            "the entry [[EX-37][due  date]] is in the form"
@@ -721,7 +721,7 @@ defmodule RecsDb.RecordTextTest do
   test "a line opening \"- \" after an entry, out of an entry's form, is refused at that line" do
     for line <- ["- x y.", "- x:", "- [[EX-37][due: date]] the day the book is due back."] do
       text = io_list("rule", ["- barcode: the book's barcode. It has no default.", line])
-      # IO-181 §section: The text of an I/O record
+      # IO-181: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole
       assert form("IO", text) ==
                {:error, 6, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
@@ -729,19 +729,25 @@ defmodule RecsDb.RecordTextTest do
     end
   end
 
-  test "an entry after a line not opening \"- \" is read as an entry of the list" do
+  test "an entry after a line not opening \"- \" is refused at that entry" do
     text = io_list("rule", ["- x: a.", "the list goes on.", "- y: z."])
+    # IO-181: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert form("IO", text) ==
+             {:error, 7, "this entry follows a line of the list that is no entry, where the entries come first"},
+           "- y: z., after a line not opening \"- \", is refused at line 7 as an entry after a line of the list that is no entry"
+  end
+
+  test "a line not opening \"- \" after the list's entries, with no entry after it, is passed over" do
+    text = io_list("rule", ["- x: a.", "the list goes on."])
     # IO-181 §section: The text of an I/O record
-    assert io_sections(text) == [
-             %{"kind" => "Section", "key" => "x", "text" => "a."},
-             %{"kind" => "Section", "key" => "y", "text" => "z."}
-           ],
-           "the sections are §x and §y, in that order, the line between them passed over"
+    assert io_sections(text) == [%{"kind" => "Section", "key" => "x", "text" => "a."}],
+           "the one section is §x, the line after it passed over"
   end
 
   test "a line opening \"- \" after a line not opening it, out of an entry's form, is refused at that line" do
     text = io_list("rule", ["- x: a.", "the list goes on.", "- y z."])
-    # IO-181 §section: The text of an I/O record
+    # IO-181: The text of an I/O record
     # BR-229: A file or object not wholly in its form is refused whole
     assert form("IO", text) ==
              {:error, 7, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
