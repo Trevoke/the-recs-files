@@ -174,6 +174,17 @@ defmodule RecsService.WebTest do
     assert {400, %{"error" => _}} = call(ctx, :post, "/read", %{"cypher" => "THIS IS NOT CYPHER"})
   end
 
+  test "a record is answered after each read Relate refuses", ctx do
+    for n <- 1..20 do
+      assert {400, %{"error" => _}} = call(ctx, :post, "/read", %{"cypher" => "MATCH (r:Record) RETRUN r"})
+      assert_raise RuntimeError, fn -> call(ctx, :get, "/records/BC-99?as_of=2026-13-40") end
+
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # IO-182 §3: Exit statuses and streams of recs-db
+      assert match?({200, %{"record" => %{"id" => "BC-99"}}}, call(ctx, :get, "/records/BC-99")), "the record is answered after #{2 * n} refused reads"
+    end
+  end
+
   test "a temporal value read through Cypher comes back as a string", ctx do
     assert {200, %{"rows" => [%{"t" => t}]}} =
              call(ctx, :post, "/read", %{"cypher" => "MATCH (k:Clock) RETURN k.last AS t"})

@@ -39,6 +39,30 @@ defmodule RecsService.RelateCase do
     port
   end
 
+  def on_every_connection(conn, fun) do
+    test = self()
+
+    held =
+      for _ <- connections() do
+        Task.async(fn ->
+          DBConnection.run(conn, fn c ->
+            send(test, {:held, self()})
+            receive do: (:all_held -> fun.(c))
+          end)
+        end)
+      end
+
+    for %{pid: pid} <- held, do: assert_receive({:held, ^pid}, 5_000)
+    for %{pid: pid} <- held, do: send(pid, :all_held)
+    Task.await_many(held)
+  end
+
+  def connections do
+    for {_, pool, _, _} <- DynamicSupervisor.which_children(DBConnection.ConnectionPool.Supervisor),
+        {_, connection, _, _} <- Supervisor.which_children(pool),
+        do: connection
+  end
+
   # BR-245: A use case leads to each record a proposal adds or would cut off
   def draft(kind, handle, overrides \\ %{}) do
     fields = if kind == "UC", do: %{"fields" => Map.merge(%{"level" => "User goal"}, Map.get(overrides, "fields", %{}))}, else: %{}
