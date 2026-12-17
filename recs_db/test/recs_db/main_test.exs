@@ -30,7 +30,7 @@ defmodule RecsDb.MainTest do
     port
   end
 
-  defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir()) do
+  defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir(), locale \\ []) do
     {argv, env} =
       case port || serve(JSON.encode!(@record)) do
         {:recs_service, service} -> {args, [{"RECS_SERVICE", service}]}
@@ -44,7 +44,7 @@ defmodule RecsDb.MainTest do
     main = "RecsDb.Main.main([#{Enum.map_join(argv, ", ", &~s("#{&1}"))}])"
     elixir = ~s[elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
 
-    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], env: env)
+    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], env: env ++ locale)
 
     {File.read!(errors), File.read!(status)}
   end
@@ -140,9 +140,9 @@ defmodule RecsDb.MainTest do
              "propose --dry-run answered 409 ends 1, the reply given to the same refusal sent without --dry-run on standard output and nothing on standard error"
     end
 
-    defp ended(args, service, dir \\ RecsDb.TestTmp.dir()) do
+    defp ended(args, service, dir \\ RecsDb.TestTmp.dir(), locale \\ []) do
       out = Path.join(dir, "stdout")
-      {errors, status} = run(~s[(ELIXIR) >"#{out}"], args, service, dir)
+      {errors, status} = run(~s[(ELIXIR) >"#{out}"], args, service, dir, locale)
       {status, File.read!(out), errors}
     end
 
@@ -239,10 +239,10 @@ defmodule RecsDb.MainTest do
       end
     end
 
-    defp each_ended(calls) do
+    defp each_ended(calls, locale \\ []) do
       calls
       |> Enum.map(fn {args, service} -> {args, service, RecsDb.TestTmp.dir()} end)
-      |> Task.async_stream(fn {args, service, dir} -> ended(args, service, dir) end, max_concurrency: 8, timeout: 60_000)
+      |> Task.async_stream(fn {args, service, dir} -> ended(args, service, dir, locale) end, max_concurrency: 8, timeout: 60_000)
       |> Enum.map(fn {:ok, ended} -> ended end)
     end
 
@@ -311,16 +311,16 @@ defmodule RecsDb.MainTest do
       end
     end
 
-    defp assert_fails(cmds, answers) do
+    defp assert_fails(cmds, answers, locale \\ [], warned \\ "") do
       calls =
         for {status, reason, body, said} <- answers, cmd <- cmds, flags <- [[], ["--json"]] do
           {flags ++ cmd, serve(body, "#{status} #{reason}"), "the service answered #{status}: #{said}\n"}
         end
 
-      for {{args, _, line}, ended} <- Enum.zip(calls, each_ended(for {args, service, _} <- calls, do: {args, service})) do
+      for {{args, _, line}, ended} <- Enum.zip(calls, each_ended(for({args, service, _} <- calls, do: {args, service}), locale)) do
         # UI-122: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
-        assert ended == {"3\n", "", line},
+        assert ended == {"3\n", "", warned <> line},
                "#{Enum.join(args, " ")} ends 3, the one line #{inspect(line)} on standard error and nothing on standard output"
       end
     end
@@ -353,6 +353,55 @@ defmodule RecsDb.MainTest do
 
     test "a service that fails with an answer of UTF-8 letters outside ASCII ends 3, its status and its answer byte for byte on standard error alone" do
       assert_fails([["proposals"]], [{503, "Service Unavailable", "la bibliothèque est fermée, 図書館\n", "la bibliothèque est fermée, 図書館"}])
+    end
+
+    @lc_all_c [{"LC_ALL", "C"}]
+
+    defp warned do
+      {warned, 0} = System.cmd("elixir", ["-e", ":ok"], env: @lc_all_c, stderr_to_stdout: true)
+      warned
+    end
+
+    test "under LC_ALL=C a call made wrongly that names letters outside ASCII ends 2, naming them as given on standard error alone" do
+      warned = warned()
+
+      calls = [
+        {["é"], "é is no command recs-db reads.\n" <> RecsDb.CLI.usage()},
+        {["proposals", "--é"], "--é is no option recs-db reads.\n" <> RecsDb.CLI.usage()},
+        {["propose", "é.org"], "cannot read é.org: no such file or directory\n"},
+        {["projection", "É"], "É is a prefix that is no category's.\n"}
+      ]
+
+      for {{args, said}, ended} <- Enum.zip(calls, each_ended(for({args, _} <- calls, do: {args, 1}), @lc_all_c)) do
+        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-182 §2: Exit statuses and streams of recs-db
+        assert ended == {"2\n", "", warned <> said},
+               "#{Enum.join(args, " ")} under LC_ALL=C ends 2, #{inspect(said)} on standard error after Elixir's own warning, and nothing on standard output"
+      end
+    end
+
+    test "under LC_ALL=C an address of letters outside ASCII, given by --service or RECS_SERVICE, ends 3, the address as given on standard error alone" do
+      warned = warned()
+      calls = for service <- ["é", {:recs_service, "é"}], flags <- [[], ["--json"]], do: {flags ++ ["proposals"], service}
+
+      for {{args, service}, ended} <- Enum.zip(calls, each_ended(calls, @lc_all_c)) do
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended == {"3\n", "", warned <> "cannot reach the service at é: invalid argument\n"},
+               "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line 'cannot reach the service at é: invalid argument' on standard error after Elixir's own warning, and nothing on standard output"
+      end
+    end
+
+    test "under LC_ALL=C a service that fails ends 3, its status and its answer byte for byte on standard error alone" do
+      assert_fails(
+        [["proposals"]],
+        [
+          {503, "Service Unavailable", "ferm" <> <<0xE9>> <> " é\n", "ferm" <> <<0xE9>> <> " é"},
+          {503, "Service Unavailable", "la bibliothèque est fermée, 図書館\n", "la bibliothèque est fermée, 図書館"}
+        ],
+        @lc_all_c,
+        warned()
+      )
     end
 
     test "a projection of a category the service answers 404 for ends 3, the status and the answer as the service sent it on standard error alone" do
