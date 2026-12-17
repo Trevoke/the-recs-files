@@ -1,4 +1,4 @@
-# IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
+# IO-126: A record in a file
 defmodule RecsDb.RecordInFile do
   alias RecsDb.RecordText
 
@@ -9,7 +9,8 @@ defmodule RecsDb.RecordInFile do
   def handle?(name), do: name =~ @handle
   def identifier?(name), do: name =~ @identifier
 
-  # IO-72: A block is read whole, from its begin line to its end line
+  # BR-201: recs-db reads no line of a block as a heading, edge or section
+  # BR-229 §2: A file or object not wholly in its form is refused whole
   def split(lines, path) do
     case RecordText.block_spans(lines) do
       {:unclosed, i} ->
@@ -88,7 +89,7 @@ defmodule RecsDb.RecordInFile do
     Map.merge(handle, %{line: at + 1, edges: edges, text_lines: text_lines})
   end
 
-  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-167: A proposal as sent to the service
   def payload(record), do: Map.reject(record, fn {k, _} -> is_atom(k) end)
 
   def citation(value) do
@@ -119,10 +120,10 @@ defmodule RecsDb.RecordInFile do
 
   @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
 
-  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
-  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # IO-71: A record is named in a file by its handle or its identifier
-  # IO-72: A block is read whole, from its begin line to its end line
+  # IO-164: An edge in a record's text
+  # IO-157: A handle or an identifier in a file
+  # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
+  # BR-204: recs-db refuses a file that shows it would break an invariant
   def check_handles(records, path) do
     case handle_fault(records) do
       nil -> :ok

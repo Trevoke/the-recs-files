@@ -122,7 +122,7 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["show", "EX-99"], port)
 
-      # IO-178 §1: Exit statuses and streams of recs-db
+      # IO-182 §1: Exit statuses and streams of recs-db
       assert {status, File.read!(out) != "", errors} == {"1\n", true, ""}, "a record not held ends 1, its answer on standard output and nothing on standard error"
     end
 
@@ -144,7 +144,7 @@ defmodule RecsDb.MainTest do
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
 
       # UI-124: The reply recs-db gives to a dry run nothing refuses
-      # IO-178: Exit statuses and streams of recs-db
+      # IO-182 §0: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"0\n", "The change would be applied; nothing was written.\n", ""},
              "propose --dry-run ends 0, the one line that the change would be applied on standard output and nothing on standard error"
     end
@@ -157,7 +157,7 @@ defmodule RecsDb.MainTest do
 
       # UC-225 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
-      # IO-178: Exit statuses and streams of recs-db
+      # IO-182 §1: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"1\n", "#{path}:6: a record of KIND F is no longer drafted\n", ""},
              "propose of a file out of its form ends 1, the one line pointing at the KIND line on standard output and nothing on standard error"
     end
@@ -171,7 +171,7 @@ defmodule RecsDb.MainTest do
 
       # UC-225 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
-      # IO-178: Exit statuses and streams of recs-db
+      # IO-182 §1: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"1\n", "#{path}:16: [[EX-3 §2: Renew a loan]] is no edge recs-db reads\n", ""},
              "propose of a file holding an edge out of its form ends 1, the one line pointing at the edge's line on standard output and nothing on standard error"
     end
@@ -183,7 +183,7 @@ defmodule RecsDb.MainTest do
       File.cp!("test/fixtures/lend-a-book", path)
       # UC-225 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
-      # IO-178: Exit statuses and streams of recs-db
+      # IO-182 §1: Exit statuses and streams of recs-db
       assert {1, reply} = RecsDb.CLI.run(["propose", path], fn :post, "/changes", _ -> {:ok, 409, JSON.encode!(refused)} end),
              "propose sent without --dry-run and answered 409 ends 1"
       out = RecsDb.TestTmp.path("stdout")
@@ -191,7 +191,7 @@ defmodule RecsDb.MainTest do
 
       # UC-225 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
-      # IO-178: Exit statuses and streams of recs-db
+      # IO-182 §1: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"1\n", reply, ""},
              "propose --dry-run answered 409 ends 1, the reply given to the same refusal sent without --dry-run on standard output and nothing on standard error"
     end

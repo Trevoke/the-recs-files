@@ -13,7 +13,7 @@ defmodule RecsDb.RecordInFileTest do
     message
   end
 
-  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
+  # IO-126: A record in a file
   test "a heading names the record by its handle, then its title" do
     {:ok, r} = read("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:END:\nThe last day.\n")
 
@@ -28,14 +28,14 @@ defmodule RecsDb.RecordInFileTest do
     assert r.line == 1
   end
 
-  # IO-71: A record is named in a file by its handle or its identifier
+  # IO-157: A handle or an identifier in a file
   test "a heading names a record the records database holds by its identifier" do
     {:ok, r} = read("* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
     assert %{"id" => "EX-36", "title" => "Quote"} = r
     refute Map.has_key?(r, "handle")
   end
 
-  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-167: A proposal as sent to the service
   test "each edge becomes the record's cites and supersedes, sections without their §, the section after from" do
     {:ok, r} =
       read(
@@ -65,7 +65,7 @@ defmodule RecsDb.RecordInFileTest do
     refute Map.has_key?(r, "identifier")
   end
 
-  # IO-72: A block is read whole, from its begin line to its end line
+  # BR-201: recs-db reads no line of a block as a heading, edge or section
   test "the text runs to the next heading outside a block, its trailing blank lines left out" do
     text =
       "* ?screen The review screen\n:PROPERTIES:\n:KIND: UI\n:END:\nIt lists:\n#+begin_src html\n* not a heading\n#+end_src\n\n" <>
@@ -81,7 +81,7 @@ defmodule RecsDb.RecordInFileTest do
     assert {r["fields"], r["sections"]} == {%{}, []}
   end
 
-  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # IO-167: A proposal as sent to the service
   test "payload/1 gives only the members a record is sent with" do
     {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-36\n:END:\nA price.\n")
 
@@ -98,13 +98,15 @@ defmodule RecsDb.RecordInFileTest do
              }
   end
 
-  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
+  # IO-126: A record in a file
+  # BR-229: A file or object not wholly in its form is refused whole
   test "an edge whose value is no citation is refused at its line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1 2\n:END:\n") ==
              "f.org:4: USES holds a citation recs-db cannot read"
   end
 
-  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
+  # IO-126: A record in a file
+  # BR-229: A file or object not wholly in its form is refused whole
   test "an edge name recs-db does not read is refused at its line" do
     assert refused("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USE: ?quote\n:END:\n") ==
              "f.org:4: USE is no edge name recs-db reads"
@@ -197,8 +199,8 @@ defmodule RecsDb.RecordInFileTest do
              RecordInFile.check_handles(edge, "f.org")
   end
 
-  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
-  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # BR-204 §1: recs-db refuses a file that shows it would break an invariant
+  # IO-164: An edge in a record's text
   test "a handle in a described edge that heads a record of the file is read" do
     rs =
       records(
@@ -260,7 +262,7 @@ defmodule RecsDb.RecordInFileTest do
     assert :ok = RecordInFile.check_handles(rs, "f.org")
   end
 
-  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
+  # IO-126: A record in a file
   test "a use case in a file is sent with the fields and sections read out of its text" do
     {:ok, r} =
       read(
@@ -276,14 +278,16 @@ defmodule RecsDb.RecordInFileTest do
     assert r["sections"] == [%{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}]
   end
 
-  # IO-83: A record in a file is a heading of its handle or identifier and its title, its category and edges, and its text
+  # IO-126: A record in a file
+  # BR-229: A file or object not wholly in its form is refused whole
   test "a refusal of the text's form points at its line in the file" do
     assert refused(
              "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
            ) == "f.org:11: Notes is no section of a use case"
   end
 
-  # IO-82: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-165: The text of a data description
+  # BR-204: recs-db refuses a file that shows it would break an invariant
   test "a handle in the line citing a data description's IMPORTS edges that heads no record of the file is refused at its line" do
     text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:IMPORTS: ?base\n:END:\n[[?base]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
 
@@ -309,7 +313,7 @@ defmodule RecsDb.RecordInFileTest do
 
   test "an I/O record's text ending at a list's opening line is refused at that line, not at the heading" do
     text = "* ?slip Loan slip\n:PROPERTIES:\n:KIND: IO\n:END:\nD.\n\nFormat: F.\n\nEach rule:\n"
-    # IO-180: The text of an I/O record
+    # IO-181: The text of an I/O record
     # BR-229: A file or object not wholly in its form is refused whole
     assert refused(text) == ~s(f.org:9: this line opens a list "Each rule:" with no entry under it),
            "the record is refused at line 9 of the file, the line Each rule:, as opening a list with no entry"
@@ -331,7 +335,7 @@ defmodule RecsDb.RecordInFileTest do
 
   test "an I/O record with no text is refused as having no decision" do
     text = "* ?slip Loan slip\n:PROPERTIES:\n:KIND: IO\n:END:\n"
-    # IO-180: The text of an I/O record
+    # IO-181: The text of an I/O record
     # BR-229: A file or object not wholly in its form is refused whole
     assert refused(text) == "f.org:5: this I/O record's text has no decision",
            "the record with no text is refused at line 5, where its text would open, as having no decision"

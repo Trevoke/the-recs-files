@@ -46,7 +46,7 @@ defmodule RecsDb.RecordText do
   @interest ~r/^- (i\d+)\. (.+?) – (.*)$/u
   @variation ~r/^var (\d+[a-z]*'*)\. (.*)$/
 
-  # IO-72: A block is read whole, from its begin line to its end line
+  # IO-107: A block in a record's text
   def block_spans(lines) do
     lines
     |> Enum.with_index()
@@ -68,7 +68,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
+  # IO-164: An edge in a record's text
   def edge_names(line) do
     for match <- Regex.scan(@edge, line) do
       case match do
@@ -121,8 +121,8 @@ defmodule RecsDb.RecordText do
 
   defp name?(name), do: RecsDb.RecordInFile.handle?(name) or RecsDb.RecordInFile.identifier?(name)
 
-  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # ADR-114 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
+  # IO-164: An edge in a record's text
+  # ADR-152 §Decision: Write each edge in a record's text with no record name
   def fill(text, _edges) when text in [nil, ""], do: text || ""
 
   def fill(text, edges) do
@@ -155,7 +155,8 @@ defmodule RecsDb.RecordText do
     end)
   end
 
-  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
+  # IO-162: The text of a use case
+  # BR-229: A file or object not wholly in its form is refused whole
   def form("UC", lines, _cites) do
     with {:ok, headings} <- h2_sections(lines),
          :ok <- uc_names(headings),
@@ -175,7 +176,8 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-74: A business rule's text opens with its rule and numbers its examples
+  # IO-169: The text of a business rule
+  # BR-229: A file or object not wholly in its form is refused whole
   def form("BR", ["Rule: " <> _ | rest] = lines, _cites) do
     spans = spans(lines)
 
@@ -220,7 +222,8 @@ defmodule RecsDb.RecordText do
 
   def form("BR", _lines, _cites), do: {:error, 0, "a business rule's text opens with \"Rule: \""}
 
-  # IO-75: An architectural decision's text holds its context, decision and consequences, in that order
+  # IO-161: The text of an architectural decision
+  # BR-229: A file or object not wholly in its form is refused whole
   def form("ADR", lines, _cites) do
     with {:ok, sections} <- h2_sections(lines),
          nil <- named_once(sections, @adr, "an architectural decision") do
@@ -244,7 +247,8 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-82: A data description's text is a line citing its edges, where it cites any, and one Lean block that defines one type, with a docstring on it and on each field and case, and its invariants numbered
+  # IO-165: The text of a data description
+  # BR-229: A file or object not wholly in its form is refused whole
   def form("DD", lines, _cites) do
     spans = spans(lines)
 
@@ -275,7 +279,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-180: The text of an I/O record
+  # IO-181: The text of an I/O record
   # BR-229: A file or object not wholly in its form is refused whole
   def form("IO", lines, _cites) do
     lines = lines |> Enum.reverse() |> Enum.drop_while(&(&1 == "")) |> Enum.reverse()
@@ -328,7 +332,8 @@ defmodule RecsDb.RecordText do
     |> Enum.reject(&(&1 == []))
   end
 
-  # IO-180: The text of an I/O record
+  # IO-181: The text of an I/O record
+  # BR-229: A file or object not wholly in its form is refused whole
   defp io_one_blank(lines, spans) do
     blank? = fn i -> Enum.at(lines, i) == "" and not in_block?(spans, i) end
 
@@ -341,7 +346,8 @@ defmodule RecsDb.RecordText do
   defp io_second_blank,
     do: "this line is blank where a paragraph opens: one blank line parts two paragraphs"
 
-  # IO-180: The text of an I/O record
+  # IO-181: The text of an I/O record
+  # BR-229: A file or object not wholly in its form is refused whole
   defp io_decision(head, lines) do
     case head do
       [[{_, 0}], [{"Format: " <> f, 2} | _] | _] when f != "" ->
@@ -368,7 +374,8 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-180: The text of an I/O record
+  # IO-181: The text of an I/O record
+  # BR-229: A file or object not wholly in its form is refused whole
   defp io_lists(paragraphs, n) do
     Enum.reduce_while(paragraphs, {:ok, []}, fn [{first, at} | rest], {:ok, acc} ->
       cond do
@@ -404,7 +411,8 @@ defmodule RecsDb.RecordText do
     end)
   end
 
-  # IO-180: The text of an I/O record
+  # IO-181: The text of an I/O record
+  # BR-229: A file or object not wholly in its form is refused whole
   defp io_writer("The writer:", at, [], n) when at + 1 >= n,
     do: {:error, at, io_nothing_under("The writer:", "line of the list")}
 
@@ -501,8 +509,9 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-180: The text of an I/O record
+  # IO-181: The text of an I/O record
   # IO-107: A block in a record's text
+  # BR-229: A file or object not wholly in its form is refused whole
   defp io_examples([], _lines, _spans), do: {:lacks, 0, "this I/O record's text has no example"}
 
   defp io_examples([[{_, at} | _] | _], lines, spans) do
@@ -568,7 +577,7 @@ defmodule RecsDb.RecordText do
 
   defp io_shown(i, [], _spans), do: {:ok, {:none, i}}
 
-  # IO-180: The text of an I/O record
+  # IO-181: The text of an I/O record
   defp io_shown_line?(line), do: String.starts_with?(line, "    ") and byte_size(line) > 4
 
   # IO-107: A block in a record's text
@@ -622,7 +631,7 @@ defmodule RecsDb.RecordText do
     end
   end
 
-  # IO-180: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp io_entry("- " <> entry) do
     masked = Regex.replace(@io_key_edge, entry, &String.duplicate("e", String.length(&1)))
 
@@ -641,7 +650,6 @@ defmodule RecsDb.RecordText do
 
   defp io_entry(_line), do: []
 
-  # IO-180: The text of an I/O record
   # IO-181: The text of an I/O record
   # UI-125: The reply recs-db gives when it refuses a file
   # BR-229: A file or object not wholly in its form is refused whole
@@ -724,7 +732,7 @@ defmodule RecsDb.RecordText do
     |> elem(0)
   end
 
-  # IO-180: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp io_key(key) do
     @uses_edge
     |> Regex.replace(key, "\\1")
