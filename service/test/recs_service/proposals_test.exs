@@ -59,8 +59,7 @@ defmodule RecsService.ProposalsTest do
 
     # UC-221 §2: Send a proposal
     assert {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
-    # UI-114: The reply that shows a record
-    assert {:ok, shown} = Reads.show(c, hold), "the service shows the record"
+    {:ok, shown} = Reads.show(c, hold)
     # IO-157: A handle or an identifier in a file
     # IO-164: An edge in a record's text
     assert shown.record["text"] == "2. A reserved book is refused, as [[#{lend} §4\t]] says.\n",

@@ -428,9 +428,9 @@ defmodule RecsDb.CLITest do
       assert {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
              "recs-db sends the proposal file holding #{inspect(edge)}"
 
-      # IO-164: An edge in a record's text
+      # BR-206: recs-db sends a file's records as the file holds them
       assert_received {:request, :post, "/changes", %{"records" => [%{"text" => text}]}}, "recs-db sends the record"
-      # IO-164: An edge in a record's text
+      # BR-206: recs-db sends a file's records as the file holds them
       assert text =~ edge, "recs-db sends #{inspect(edge)} as the file holds it"
     end
   end
@@ -526,8 +526,9 @@ defmodule RecsDb.CLITest do
     assert {0, _} = CLI.run(["propose", proposal], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
            "recs-db sends the proposal file"
 
-    # IO-107: A block in a record's text
+    # BR-206: recs-db sends a file's records as the file holds them
     assert_received {:request, :post, "/changes", %{"op" => "propose", "records" => [%{"text" => text}]}}, "recs-db sends the record"
+    # BR-206 §1: recs-db sends a file's records as the file holds them
     # IO-107: A block in a record's text
     assert text == block <> "\n", "recs-db sends the block as the file holds it"
 
@@ -536,8 +537,9 @@ defmodule RecsDb.CLITest do
     assert {0, _} = CLI.run(["revise", revision], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
            "recs-db sends the revision file"
 
-    # IO-107: A block in a record's text
+    # BR-206: recs-db sends a file's records as the file holds them
     assert_received {:request, :post, "/changes", %{"op" => "revise", "records" => [%{"text" => text}]}}, "recs-db sends the record"
+    # BR-206 §1: recs-db sends a file's records as the file holds them
     # IO-107: A block in a record's text
     assert text == block <> "\n", "recs-db sends the block as the file holds it"
   end

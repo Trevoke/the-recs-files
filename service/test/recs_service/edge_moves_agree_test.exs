@@ -48,9 +48,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     # UC-194 §5: Agree to a proposal
     assert {:ok, _} = agree(w, p), "the service accepts the proposal"
 
-    # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
-    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
-    assert {:ok, %{record: %{"text" => text}, sections: [%{"text" => section}]}} = Reads.show(c, hold), "the service shows the record"
+    {:ok, %{record: %{"text" => text}, sections: [%{"text" => section}]}} = Reads.show(c, hold)
     # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
     # IO-164: An edge in a record's text
     assert text == "2. A reserved book is refused, as [[#{lend2} §5]] says.\n", "the record's text cites #{lend2} §5 in place of #{lend} §4 and its tab"
