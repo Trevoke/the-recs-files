@@ -472,7 +472,7 @@ defmodule RecsDb.CLITest do
     refute_received {:request, _, _, _}, "nothing is sent, the dry run with it, on propose or on check form"
   end
 
-  test "a proposal file whose I/O record's entry-keys are capitalised sends its sections keyed in lowercase, and show writes them so" do
+  test "a proposal file whose I/O record's entry-keys are not in lowercase sends its sections keyed in lowercase, and show writes them so" do
     path = lending_with("- barcode: ", "- Barcode: ") |> tap(&File.write!(&1, String.replace(File.read!(&1), "- due: ", "- Due: ")))
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Print a loan slip when a book is lent", "ids" => %{}}
     {_status, _out} = CLI.run(["propose", path], fake([{{:post, "/changes"}, {200, answer}}]))
@@ -487,7 +487,13 @@ defmodule RecsDb.CLITest do
            ],
            "the I/O record is sent with its sections keyed barcode and due, each with its entry's text"
 
-    s = Map.put(shown("Each loan slip is one line.\n", []), "sections", for(p <- slip["sections"], do: Map.put(p, "stakeholder", nil)))
+    s =
+      shown("Each loan slip is one line.\n", [])
+      |> put_in(["record", "id"], "IO-5")
+      |> put_in(["record", "kind"], "IO")
+      |> put_in(["record", "title"], "Loan slip")
+      |> Map.put("sections", for(p <- slip["sections"], do: Map.put(p, "stakeholder", nil)))
+
     {0, out} = CLI.run(["show", "IO-5"], fake([{{:get, "/records/IO-5"}, {200, s}}]))
     # UI-114: The reply that shows a record
     assert out =~ "Section barcode: the book's barcode. It has no default.\nSection due: the day the book is due back. It has no default.\n",
