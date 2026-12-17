@@ -1586,6 +1586,7 @@ defmodule RecsDb.CLITest do
   end
 
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
+  # SG-31: A record name in a reply recs-db gives
   test "proposal shows its status, its records and retirements by record name, with no text" do
     p = %{"id" => "TRF-14", "title" => "Define a quote", "status" => nil, "history" => [],
           "records" => [%{"id" => "UL-36", "title" => "Quote", "kind" => "UL", "status" => "Proposed"}],
@@ -1596,6 +1597,7 @@ defmodule RecsDb.CLITest do
   end
 
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  # SG-31: A record name in a reply recs-db gives
   test "proposal shows an Accepted proposal's status at its last history entry, and a record's status that is not Proposed" do
     p = %{"id" => "TRF-14", "title" => "Define a quote", "status" => "Accepted",
           "history" => [%{"status" => "Accepted", "at" => "2026-12-05T10:00:00.000000001Z"}],
@@ -1606,6 +1608,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote\nAccepted at 2026-12-05T10:00:00.000000001Z\nProposes:\n  UL-36: Quote\n  UL-37: Offer (Superseded)\n"
   end
 
+  # SG-31: A record name in a reply recs-db gives
   test "proposal prints each edge it moves, by the records' names and the sections they move to" do
     p = %{"id" => "TRF-14", "title" => "Renew a loan", "status" => nil, "history" => [], "records" => [], "retires" => [],
           "moves" => [%{"record" => "EX-5", "title" => "Return a book", "rel" => "CITES", "from" => "2", "to" => "EX-3", "to_title" => "Renew a loan",
@@ -1645,6 +1648,7 @@ defmodule RecsDb.CLITest do
         {code, out} = CLI.run(cmd ++ [path], fake([@ex4]))
         # IO-182 §1: Exit statuses and streams of recs-db
         # UI-125: The reply recs-db gives when it refuses a file
+        # BR-229: A file or object not wholly in its form is refused whole
         assert code == 1 and String.starts_with?(out, "#{path}:6: ") and String.trim(String.replace_prefix(out, "#{path}:6: ", "")) != "",
                "#{Enum.join(cmd, " ")} of a file out of its form ends 1, giving the file's path, the line's number and a sentence that is not empty"
       end
@@ -1658,6 +1662,7 @@ defmodule RecsDb.CLITest do
       {code, out} = CLI.run(["revise", path], fake([]))
       # IO-182 §1: Exit statuses and streams of recs-db
       # UI-125: The reply recs-db gives when it refuses a file
+      # BR-229: A file or object not wholly in its form is refused whole
       assert code == 1 and String.starts_with?(out, "#{path}:5: ") and String.trim(String.replace_prefix(out, "#{path}:5: ", "")) != "",
              "revise of a file out of its form ends 1, giving the file's path, the line's number and a sentence that is not empty"
 

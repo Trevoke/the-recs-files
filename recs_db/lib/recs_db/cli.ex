@@ -537,6 +537,7 @@ defmodule RecsDb.CLI do
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
 
+  # SG-31: A record name in a reply recs-db gives
   defp moved(m) do
     rel = m["rel"] |> String.downcase() |> String.replace("_", " ")
 
@@ -544,6 +545,8 @@ defmodule RecsDb.CLI do
       ", which moves to " <> m["successor"] <> sections(m["sections"]) <> ": " <> m["successor_title"]
   end
 
+  # SG-31: A record name in a reply recs-db gives
+  # SG-34: A proposal named in a reply
   defp proposal(p) do
     last = List.last(p["history"]) || %{}
     status = if p["status"], do: "#{p["status"]} at #{last["at"]}", else: "Open"
