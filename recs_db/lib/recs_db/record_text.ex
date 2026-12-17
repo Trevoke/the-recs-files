@@ -563,7 +563,8 @@ defmodule RecsDb.RecordText do
     masked = Regex.replace(@io_key_edge, entry, &String.duplicate("e", String.length(&1)))
 
     with [masked_keys, _] <- String.split(masked, ": ", parts: 2),
-         {keys, ": " <> text} when text != "" <- String.split_at(entry, String.length(masked_keys)),
+         {keys, ": " <> text} when text != "" <-
+           String.split_at(entry, String.length(masked_keys)),
          :ok <- io_key_form(keys, masked_keys) do
       keys
       |> io_split_keys(masked_keys)
@@ -586,7 +587,8 @@ defmodule RecsDb.RecordText do
 
     cond do
       name = Enum.find(names, &(not Regex.match?(@io_name, &1))) ->
-        {:error, ~s(this entry's key holds an edge whose name, "#{name}", is no handle and no identifier)}
+        {:error,
+         ~s(this entry's key holds an edge whose name, "#{name}", is no handle and no identifier)}
 
       Enum.any?(edges, &(not Regex.match?(@io_uses_edge, &1))) ->
         {:error, "this entry's key holds a cites edge, where a key holds only a uses edge"}
@@ -619,7 +621,8 @@ defmodule RecsDb.RecordText do
         {:error, ~s(this entry's key holds a ":")}
 
       Enum.any?(split, &Regex.match?(~r/[^ ]\[\[|\]\][^ ]/u, &1)) ->
-        {:error, "this entry's key holds a uses edge with no space between it and the word beside it"}
+        {:error,
+         "this entry's key holds a uses edge with no space between it and the word beside it"}
 
       true ->
         :ok
