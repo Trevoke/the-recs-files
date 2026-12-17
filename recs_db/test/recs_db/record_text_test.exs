@@ -639,6 +639,36 @@ defmodule RecsDb.RecordTextTest do
     end
   end
 
+  test "a line opening \"- \" after an entry, out of an entry's form, is refused at that line" do
+    for line <- ["- x y.", "- x:", "- [[EX-37][due: date]] the day the book is due back."] do
+      text = io_list("rule", ["- barcode: the book's barcode. It has no default.", line])
+      # IO-181 §section: The text of an I/O record
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("IO", text) ==
+               {:error, 6, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
+             "#{inspect(line)}, after an entry, is refused at line 6 as no entry of the list Each rule:"
+    end
+  end
+
+  test "an entry after a line not opening \"- \" is read as an entry of the list" do
+    text = io_list("rule", ["- x: a.", "the list goes on.", "- y: z."])
+    # IO-181 §section: The text of an I/O record
+    assert io_sections(text) == [
+             %{"kind" => "Section", "key" => "x", "text" => "a."},
+             %{"kind" => "Section", "key" => "y", "text" => "z."}
+           ],
+           "the sections are §x and §y, in that order, the line between them passed over"
+  end
+
+  test "a line opening \"- \" after a line not opening it, out of an entry's form, is refused at that line" do
+    text = io_list("rule", ["- x: a.", "the list goes on.", "- y z."])
+    # IO-181 §section: The text of an I/O record
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert form("IO", text) ==
+             {:error, 7, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
+           "- y z., after a line not opening \"- \", is refused at line 7 as no entry of the list Each rule:"
+  end
+
   test "a list whose next line is no entry says what an entry holds, its entry-key among it" do
     text = "D.\n\nFormat: F.\n\nEach rule:\n- x y.\n\nExample:\n\n    z\n\nz.\n"
     # IO-180: The text of an I/O record

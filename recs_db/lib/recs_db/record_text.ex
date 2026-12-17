@@ -373,7 +373,7 @@ defmodule RecsDb.RecordText do
     Enum.reduce_while(paragraphs, {:ok, []}, fn [{first, at} | rest], {:ok, acc} ->
       cond do
         Regex.match?(@io_list, first) ->
-          case io_entries(rest, acc) do
+          case io_entries(rest, acc, first) do
             {:ok, []} when at + 1 >= n -> {:halt, {:error, at, io_nothing_under(first, "entry")}}
             {:ok, []} -> {:halt, {:error, at + 1, io_no_entry(first)}}
             {:ok, sections} -> {:cont, {:ok, acc ++ sections}}
@@ -452,17 +452,26 @@ defmodule RecsDb.RecordText do
     do:
       ~s(this line is no entry of the list "#{opener}" opens: "- ", an entry-key, ": " and its text)
 
-  defp io_entries(lines, before) do
+  # IO-181 §section: The text of an I/O record
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp io_entries(lines, before, opener) do
     lines
-    |> Enum.reduce_while({:ok, []}, fn {line, i}, {:ok, acc} ->
-      case io_entry(line) do
-        [] ->
+    |> Enum.with_index()
+    |> Enum.reduce_while({:ok, []}, fn {{line, i}, place}, {:ok, acc} ->
+      case {String.starts_with?(line, "- "), io_entry(line)} do
+        {false, _} when place == 0 ->
           {:halt, {:ok, acc}}
 
-        {:error, sentence} ->
+        {false, _} ->
+          {:cont, {:ok, acc}}
+
+        {true, []} ->
+          {:halt, {:error, i, io_no_entry(opener)}}
+
+        {true, {:error, sentence}} ->
           {:halt, {:error, i, sentence}}
 
-        sections ->
+        {true, sections} ->
           sections
           |> Enum.with_index()
           |> Enum.find_value(fn {s, k} ->
