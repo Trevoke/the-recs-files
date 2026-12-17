@@ -1538,7 +1538,6 @@ defmodule RecsDb.CLITest do
 
   test "a read the service refuses prints the service's reason" do
     reason = ~s(syntax error: parse error: unexpected token "RETRUN")
-    # UI-122: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §1: Exit statuses and streams of recs-db
     assert CLI.run(["read", "RETRUN 1"], fake([]) |> always(400, %{"error" => reason})) == {1, reason <> "\n"},
            "read of a statement the service refuses ends 1 with the service's reason alone"

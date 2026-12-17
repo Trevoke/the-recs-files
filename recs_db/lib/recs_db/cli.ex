@@ -494,7 +494,6 @@ defmodule RecsDb.CLI do
   defp failed(other, _f), do: failed(other)
 
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §1: Exit statuses and streams of recs-db
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
