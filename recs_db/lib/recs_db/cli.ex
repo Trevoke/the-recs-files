@@ -469,11 +469,7 @@ defmodule RecsDb.CLI do
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
-  defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(service, reason)}\n"}
-
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
-  # IO-182 §3: Exit statuses and streams of recs-db
-  defp why(service, reason), do: why(if(RecsDb.HTTP.address?(service), do: reason, else: :einval))
+  defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
 
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
