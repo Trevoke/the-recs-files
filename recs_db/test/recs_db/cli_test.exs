@@ -1949,6 +1949,76 @@ defmodule RecsDb.CLITest do
              "show EX-4 says 'Would be retired by EXP-11: Stop sending overdue notices over pub/sub (Open)', then its text and its three sections"
     end
 
+    test "show gives a record's text without the line feeds and carriage returns that end it, a space before them kept" do
+      for {ending, kept} <- [{"\r\n", ""}, {"\n\n\r\n", ""}, {" \n", " "}] do
+        ended = update_in(@backups_retired, ["record", "text"], &(String.trim_trailing(&1, "\n") <> ending))
+
+        # UI-119: The reply that shows a record
+        # IO-178: Exit statuses and streams of recs-db
+        assert CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9"}, {200, ended}}])) ==
+                 {0,
+                  """
+                  EX-9: Back up the loans every night
+                  Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised.
+
+                  ** Context
+                  The loans are kept in one store.
+                  ** Decision
+                  We will back up the loans every night.
+                  ** Consequences
+                  A lost store loses at most a day of loans.#{kept}
+
+                  Section Context: The loans are kept in one store.
+                  Section Decision: We will back up the loans every night.
+                  Section Consequences: A lost store loses at most a day of loans.
+                  """},
+               "show EX-9 of a text ending #{inspect(ending)} gives its text ending 'loans.#{kept}', then a blank line and its three sections, and ends 0"
+      end
+    end
+
+    @renews_twice_reply """
+    EX-12: A loan renews twice
+    Accepted since 2026-12-03T09:58:01.204117350Z
+    Supersedes EX-1: A loan lasts 14 days and renews twice
+
+    Rule: A [[EX-36][loan]] renews twice; how long it lasts is as [[EX-11][EX-11: A loan lasts 14 days]] gives.
+
+    1. The one where a [[EX-19][borrower]] renews a loan a second time
+    Given Ola renewed the loan of Dune once
+    When Ola renews it again
+    Then the library moves its due date
+
+    Example 1: The one where a [[EX-19][borrower]] renews a loan a second time
+    Given Ola renewed the loan of Dune once
+    When Ola renews it again
+    Then the library moves its due date
+
+    1 uses EX-19: Borrower
+    cites EX-11: A loan lasts 14 days
+    uses EX-36: Loan
+    """
+
+    @renews_twice_renumbered put_in(@renews_twice, ["record", "former_id"], "EX-20261201-k3v9")
+
+    test "show gives no line for the identifier a record held before it was renumbered" do
+      # UI-119: The reply that shows a record
+      # ADR-193 §Decision: Migrate the records once, in place
+      # IO-178: Exit statuses and streams of recs-db
+      assert CLI.run(["show", "EX-12"], fake([{{:get, "/records/EX-12"}, {200, @renews_twice_renumbered}}])) == {0, @renews_twice_reply},
+             "show EX-12, its record holding former_id EX-20261201-k3v9, gives no 'former_id:' line, its other lines as before, and ends 0"
+    end
+
+    test "show of the identifier a record held before it was renumbered opens with the line that says so, then the same reply" do
+      shown = Map.put(@renews_twice_renumbered, "renumbered_from", "EX-20261201-k3v9")
+
+      # UI-119: The reply that shows a record
+      # ADR-193 §Decision: Migrate the records once, in place
+      # IO-178: Exit statuses and streams of recs-db
+      assert CLI.run(["show", "EX-20261201-k3v9"], fake([{{:get, "/records/EX-20261201-k3v9"}, {200, shown}}])) ==
+               {0, "EX-20261201-k3v9 was renumbered EX-12: A loan renews twice.\n" <> @renews_twice_reply},
+             "show EX-20261201-k3v9 opens 'EX-20261201-k3v9 was renumbered EX-12: A loan renews twice.', then gives the reply of show EX-12 with no 'former_id:' line, and ends 0"
+    end
+
     test "cites lists each edge by the section that holds it, its name in lower case, what it names and the sections it means, and the status of what no longer stands" do
       # UI-115: The reply that lists a record's edges
       # UI-115 §1, §2: The reply that lists a record's edges

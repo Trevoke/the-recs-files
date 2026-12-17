@@ -496,12 +496,13 @@ defmodule RecsDb.CLI do
       renumbered,
       name(r["id"], r["title"]),
       "#{s["status"]} since #{last["at"]}#{reason}",
-      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at), do: "#{f}: #{field(r[f])}"),
+      # UI-119: The reply that shows a record
+      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at former_id), do: "#{f}: #{field(r[f])}"),
       for(o <- s["supersedes"], do: "Supersedes " <> name(o["id"], o["title"])),
       Enum.flat_map(s["proposals"] || [], &proposed_by/1),
       "",
-      # UI-114: The reply that shows a record
-      text.(String.trim_trailing(r["text"], "\n")),
+      # UI-119: The reply that shows a record
+      text.(String.replace(r["text"], ~r/[\r\n]+\z/, "")),
       if(s["sections"] != [], do: ["", for(p <- s["sections"], do: section(p, text))], else: []),
       if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
     ]
