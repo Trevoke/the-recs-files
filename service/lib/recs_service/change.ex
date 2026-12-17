@@ -1,7 +1,8 @@
 defmodule RecsService.Change do
   # DD-54: Category
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR BC)
-  @section_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
+  # IO-167: A proposal as sent to the service
+  @section_kinds ~w(Step Extension Variation Interest Example Violation Section)
   @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
   @handle ~r/^\?[a-z0-9-]+$/
