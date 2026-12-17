@@ -243,6 +243,7 @@ defmodule RecsService.Migration do
     |> then(fn {gs, ps} -> {gs, Enum.sort_by(ps, & &1.at)} end)
   end
 
+  # BR-203: A term belongs to one bounded context
   # ADR-162 §Decision: Each term and each bounded context is a record of its own
   defp links(rows, grouping, placed, numbers, latest) do
     linked = MapSet.new(rows.belongs, & &1["term"])
@@ -591,6 +592,8 @@ defmodule RecsService.Migration do
 
   defp holder(_text, _offset, _sections), do: nil
 
+  # BR-208: An updated edge names the successor sections its record rests on
+  # BR-227: A record has edges only to its category and those it points to
   # ADR-193 §Decision: Migrate the records once, in place
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   defp cite_records(tx, plan) do
@@ -881,6 +884,9 @@ defmodule RecsService.Migration do
     end
   end
 
+  # BR-203: A term belongs to one bounded context
+  # BR-205: A proposed record belongs to one proposal
+  # BR-227: A record has edges only to its category and those it points to
   # ADR-193 §Decision, §Consequences: Migrate the records once, in place
   defp problems_after(tx, plan, clock) do
     standing = standing_ids(tx)

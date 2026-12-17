@@ -20,11 +20,13 @@ defmodule RecsService.EdgeMovesReadsTest do
             }} = Reads.show(c, "UC-2", as_of: made)
   end
 
+  # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
   test "show now gives the moved edge", %{conn: c} do
     assert {:ok, %{cites: [%{"to" => "UC-3", "sections" => ["5"]}]}} = Reads.show(c, "UC-2")
   end
 
+  # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "cited-by follows the edge as it stood", %{conn: c, made: made} do
     assert [%{"from" => "UC-2"}] = Reads.cited_by(c, "UC-1", as_of: made)
@@ -33,6 +35,7 @@ defmodule RecsService.EdgeMovesReadsTest do
     assert [%{"from" => "UC-2", "sections" => ["5"]}] = Reads.cited_by(c, "UC-3")
   end
 
+  # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "check citations as of the agreement lists nothing for the moved edge", %{conn: c, agreed: agreed} do
     assert [] = Reads.check_citations(c, as_of: agreed)
@@ -43,6 +46,7 @@ defmodule RecsService.EdgeMovesReadsTest do
     assert {:ok, %{cited: [%{"id" => "UC-1"}]}} = Reads.context(c, "UC-2", as_of: made)
   end
 
+  # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "a read as of a version after every move reads no move", %{conn: c, agreed: agreed} do
     assert {:ok, %{cites: [%{"to" => "UC-3"}]}} = Reads.show(c, "UC-2", as_of: agreed)

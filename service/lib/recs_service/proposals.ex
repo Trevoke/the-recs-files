@@ -2,6 +2,7 @@ defmodule RecsService.Proposals do
   alias RecsService.Proposals.Moves
   alias RecsService.{EdgeMoves, Handles, RecordWrites, Relate, Sequence}
 
+  # BR-205 §1: A proposed record belongs to one proposal
   # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
   def write(tx, %{op: :propose} = c, version) do
     trf = "TRF-#{Sequence.draw(tx, "TRF")}"
@@ -92,6 +93,10 @@ defmodule RecsService.Proposals do
   }
   """
 
+  # BR-152: Only a proposed or an accepted record changes status
+  # BR-202 §1: A proposal is accepted or abandoned once
+  # BR-209 §1: A successor replaces only a standing record
+  # BR-210 §1: A proposal retires only a standing record
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   # UC-194 §5: Agree to a proposal
   def write(tx, %{op: :agree, proposal: id}, version) do
@@ -147,6 +152,8 @@ defmodule RecsService.Proposals do
     }
   end
 
+  # BR-152: Only a proposed or an accepted record changes status
+  # BR-202: A proposal is accepted or abandoned once
   # UC-198 §2: Abandon a proposal
   def write(tx, %{op: :abandon, proposal: id}, version) do
     title = close(tx, id, "Abandoned", version)

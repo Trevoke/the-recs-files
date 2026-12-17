@@ -74,6 +74,7 @@ defmodule RecsService.ProposalReadsTest do
     assert {404, %{"error" => "no proposal TRF-99"}} = get(ctx, "/proposals/TRF-99")
   end
 
+  # BR-202 §1: A proposal is accepted or abandoned once
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "an agreed proposal leaves the open proposals and stays readable, Accepted, with its history", %{writer: w, conn: c} do
     a = term("?a", %{"title" => "Quote"})

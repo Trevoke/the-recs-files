@@ -1,4 +1,5 @@
 defmodule RecsService.EdgeMoves do
+  # BR-225: A proposal moves each standing record's edge to what it supersedes
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-176 §Consequences: Every change to what an accepted record says supersedes it
   # ADR-191 §Consequences: Keep a node for each move of an edge

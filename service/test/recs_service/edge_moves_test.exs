@@ -1,3 +1,4 @@
+# BR-225: A proposal moves each standing record's edge to what it supersedes
 defmodule RecsService.EdgeMovesTest do
   use ExUnit.Case, async: true
 
@@ -331,6 +332,7 @@ defmodule RecsService.EdgeMovesTest do
     assert ["UL-36", "UC-84"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()
   end
 
+  # BR-212: A file or object is read in any case or order only where this rule says
   # IO-157: A handle or an identifier in a file
   test "brackets gives the record a bracket names by IO-157's handle or by either form of identifier, and no other" do
     text = "[[?expiry]] [[EX-20261203-tjhx]] [[ex-5]] [[?Expiry]] [[EXAMPL-5]] [[EX-20261203-TJHX]] [[EX-12]]\n"
@@ -364,6 +366,7 @@ defmodule RecsService.EdgeMovesTest do
     assert EdgeMoves.brackets(record) == []
   end
 
+  # BR-224: A proposed record's text cites only records it has an edge to
   # IO-164: An edge in a record's text
   test "a bracket naming no record or handle is not given" do
     record = %{"id" => "UL-9", "text" => "Read [[file:docs/x.org::*H][the heading]] and [[?quote][a quote]].\n", "sections" => []}
