@@ -60,6 +60,20 @@ defmodule RecsService.ChangeTest do
     end
   end
 
+  test "a proposed record of F, UW or MSG is malformed at its kind, as a record of a prefix that is no category's" do
+    for prefix <- ~w(F UW MSG XYZ) do
+      record = Map.put(draft("?q"), "kind", prefix)
+
+      # DD-54: Category
+      # IO-167: A proposal as sent to the service
+      # IO-159: The service's answer to a proposal
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert {:malformed, [%{at: "change.records[0].kind"}]} =
+               Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q", "records" => [record]}),
+             "a proposed record of #{prefix} is malformed at change.records[0].kind and nowhere else"
+    end
+  end
+
   test "a retirement gives a reason" do
     assert {:malformed, [%{at: "change.retires[0]"}]} =
              Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "ADR-4", "retires" => [%{"id" => "ADR-4"}]})

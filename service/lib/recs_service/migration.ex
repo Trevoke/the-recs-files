@@ -20,7 +20,8 @@ defmodule RecsService.Migration do
   # ADR-114 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-72: A block is read whole, from its begin line to its end line
-  @kinds RecsService.Change.kinds()
+  # ADR-193 §Decision: Migrate the records once, in place
+  @kinds ~w(UC BR DD IO UI PERF SG UL ADR BC F UW MSG)
   @id "(?:#{Enum.join(@kinds, "|")})-\\d{8}-[0-9a-z]{4}"
   @token "§[^\\s,:`\\]]+"
   @sections "(?:\\s+#{@token}(?:,\\s+#{@token})*)?"

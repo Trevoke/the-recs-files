@@ -147,6 +147,18 @@ defmodule RecsService.WebTest do
     assert error =~ "XYZ"
   end
 
+  test "a projection of F, UW or MSG is not found, naming the prefix, as of any prefix that is no category's", ctx do
+    for prefix <- ~w(F UW MSG), path <- ["/projections/#{prefix}", "/projections/#{prefix}?proposed=true"] do
+      # DD-54: Category
+      # IO-178: Exit statuses and streams of recs-db
+      # UI-121: The reply recs-db gives when it is called wrongly
+      assert {404, %{"error" => error}} = call(ctx, :get, path),
+             "#{path} is answered 404, as the projection of a prefix that is no category's"
+
+      assert error =~ prefix, "the answer to #{path} names #{prefix}"
+    end
+  end
+
   # UI-109: The reply that names each record standing at one version and not the other
   test "since answers the later version and each record standing at one version and not the other", ctx do
     first = term("?first", %{"title" => "First"})
