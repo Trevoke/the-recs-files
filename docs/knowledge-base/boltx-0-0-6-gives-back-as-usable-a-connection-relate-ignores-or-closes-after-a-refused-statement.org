@@ -3,16 +3,18 @@
 *What it establishes.* Relate 1.2.0 ends a transaction as it refuses a
 statement in it, and then ignores every message on that connection but
 RESET. Boltx 0.0.6 sends RESET after a syntax error, or one Relate names
-=SemanticError=, and after no other, a division by zero or a time
-=datetime()= does not read among them; and after each it tells DBConnection
-the connection can still be used. After the RESET, the ROLLBACK DBConnection
-asks for is refused, as no transaction is open, and Relate closes the
-connection; with no RESET, the ROLLBACK, or the next statement, is ignored.
-Boltx raises on either, and DBConnection then ends the connection's process.
-By the restart limits of an Elixir supervisor, three in five seconds, the
-fourth such process ends the pool, and the fourth such pool ends the
-supervisor above it. A callback that gives =:disconnect= has the connection's
-process open a new connection, and ends no process.
+=SemanticError=, and after no other, a division by zero among them. A time
+=datetime()= does not read is a syntax error where the statement holds it as
+a literal, and a type error, with no RESET, where it is a parameter or is
+built in the statement. After each error Boltx tells DBConnection the
+connection can still be used. After the RESET, the ROLLBACK DBConnection asks
+for is refused, as no transaction is open, and Relate closes the connection;
+with no RESET, the ROLLBACK, or the next statement, is ignored. Boltx raises
+on either, and DBConnection then ends the connection's process. By the
+restart limits of an Elixir supervisor, three in five seconds, the fourth
+such process ends the pool, and the fourth such pool ends the supervisor
+above it. A callback that gives =:disconnect= has the connection's process
+open a new connection, and ends no process.
 
 *On the sources.* A run on 2026-12-17, on Linux, of Boltx 0.0.6 and
 DBConnection 2.6.0 against =relate serve= 1.2.0 on a store of its own, with
@@ -73,6 +75,21 @@ IO.puts("RUN SET k.n = k.n + 10, on another connection -> #{run.(next, "MATCH (k
 {:ok, statement} = Client.run_statement(next, "MATCH (k:K) RETURN k.n AS n", %{}, %{})
 IO.puts("k.n -> #{inspect(Boltx.Response.new(statement).results)}\n")
 
+for {cypher, params} <- [{"RETURN datetime('2026-13-40')", %{}}, {"RETURN datetime('2026-13-' + '40')", %{}}, {"RETURN datetime($t)", %{"t" => "2026-13-40"}}] do
+  {:ok, state} = Boltx.Connection.connect(opts)
+  {:error, %{bolt: %{code: code}}, _} = Boltx.Connection.handle_execute(%Boltx.Query{statement: cypher}, params, [], state)
+
+  next =
+    case Boltx.Connection.handle_execute(%Boltx.Query{statement: "RETURN 1"}, %{}, [], state) do
+      {:ok, _, _, _} -> "SUCCESS"
+      {:error, %{message: %CaseClauseError{term: term}}} -> "IGNORED, raised as #{inspect(term)}"
+    end
+
+  IO.puts("#{cypher} #{inspect(params)} -> #{code}, then RETURN 1 -> #{next}")
+end
+
+IO.puts("")
+
 for cypher <- [syntax, type] do
   {:ok, state} = Boltx.Connection.connect(opts)
   returned = Boltx.Connection.handle_execute(%Boltx.Query{statement: cypher}, %{}, [], state)
@@ -131,6 +148,17 @@ after:
           action.(client)
         end
 #+end_src
+
+* A time datetime() does not read is a syntax error as a literal, and a type error as a parameter or built in the statement
+
+Each statement and the one after it, sent through =Boltx.Connection=, which
+sends the RESET itself:
+
+#+begin_example
+RETURN datetime('2026-13-40') %{} -> Neo.ClientError.Statement.SyntaxError, then RETURN 1 -> SUCCESS
+RETURN datetime('2026-13-' + '40') %{} -> Neo.ClientError.Statement.TypeError, then RETURN 1 -> IGNORED, raised as {:ignored, [0, 0]}
+RETURN datetime($t) %{"t" => "2026-13-40"} -> Neo.ClientError.Statement.TypeError, then RETURN 1 -> IGNORED, raised as {:ignored, [0, 0]}
+#+end_example
 
 * Relate ends the transaction as it refuses the statement
 

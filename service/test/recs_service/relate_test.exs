@@ -64,7 +64,7 @@ defmodule RecsService.RelateTest do
                  Relate.query(tx, "CREATE (:Probe {n: 2})")
                end)
 
-      # ADR-197 §Consequences: Write each record change under a version of its own
+      # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
       assert [[%{"n" => 0}], [%{"n" => 0}]] == on_every_connection(c, &rows!(&1, "MATCH (p:Probe) RETURN count(p) AS n")),
              "nothing the transaction wrote, before the refused statement or after it, is in the store"
 
