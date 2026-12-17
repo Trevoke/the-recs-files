@@ -28,8 +28,8 @@ defmodule RecsService.OrderingTest do
   end
 
   test "identifiers of any other prefix come after PERF, and dated ones by their suffix", %{conn: c} do
-    ordered = ~w(PERF-2 F-1 F-2 UW-1 MSG-1 EX-1 TRF-1 TRF-20261205-aaaa TRF-20261205-bbbb)
-    shuffled = ~w(TRF-20261205-bbbb EX-1 MSG-1 F-2 TRF-1 UW-1 TRF-20261205-aaaa PERF-2 F-1)
+    ordered = ~w(PERF-2 F-1 F-2 UW-1 MSG-1 EX-2 TRF-1 TRF-20261205-aaaa TRF-20261205-bbbb)
+    shuffled = ~w(TRF-20261205-bbbb EX-2 MSG-1 F-2 TRF-1 UW-1 TRF-20261205-aaaa PERF-2 F-1)
 
     assert Enum.sort_by(shuffled, &Ordering.key/1) == ordered,
            "the key sorts F, UW and MSG after PERF, then any other prefix, and dated identifiers by their suffix"
