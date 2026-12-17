@@ -96,6 +96,63 @@ defmodule RecsService.WebTest do
     assert {200, []} = call(ctx, :get, "/checks/citations")
   end
 
+  test "an identifier no record or proposal holds, asked for percent-encoded, is said as the identifier asked for", ctx do
+    for {segment, id} <- [{"%3Floan", "?loan"}, {"%C3%A9-1", "é-1"}, {"BR%201", "BR 1"}, {"BR%2F1", "BR/1"}, {"%2525", "%25"}, {"BR+1", "BR+1"}],
+        {path, said} <- [
+          {"/records/#{segment}", "no record #{id}"},
+          {"/records/#{segment}/context", "no record #{id}"},
+          {"/proposals/#{segment}", "no proposal #{id}"},
+          {"/projections/#{segment}", "no projection of kind #{id}"}
+        ] do
+      # UI-119: The reply that shows a record
+      # UI-128: The reply that lists a record's edges
+      # UI-129: The reply that lists the records with an edge to a record
+      # UI-117: The reply that lists the records a record supersedes and its successors
+      assert {404, %{"error" => said}} == call(ctx, :get, path), "#{path} is answered 404, saying #{said}"
+    end
+  end
+
+  test "a record, a proposal and a projection asked for percent-encoded are answered as they are asked for as written", ctx do
+    rule = draft("BR", "?rule", %{"text" => "A [[?term][word]].", "cites" => [%{"to" => "?term", "rel" => "USES"}]})
+    standing!(ctx.writer, [term("?term", %{"title" => "Term"}), rule | use_case_leading_to([rule])])
+
+    for {encoded, written} <- [
+          {"/records/BR%2D1", "/records/BR-1"},
+          {"/records/BR%2D1/context", "/records/BR-1/context"},
+          {"/records/BR%2D1/cites", "/records/BR-1/cites"},
+          {"/records/UL%2D1/cited-by", "/records/UL-1/cited-by"},
+          {"/records/UL%2D1/uses", "/records/UL-1/uses"},
+          {"/records/BR%2D1/lineage", "/records/BR-1/lineage"},
+          {"/proposals/TRF%2D1", "/proposals/TRF-1"},
+          {"/projections/%42R", "/projections/BR"}
+        ] do
+      assert {200, answer} = call(ctx, :get, written), "#{written} is answered 200"
+
+      # UI-119: The reply that shows a record
+      # UI-128: The reply that lists a record's edges
+      # UI-129: The reply that lists the records with an edge to a record
+      # UI-117: The reply that lists the records a record supersedes and its successors
+      assert {200, answer} == call(ctx, :get, encoded), "#{encoded} is answered as #{written} is"
+    end
+  end
+
+  test "a segment whose percent-encoding is malformed, or holds bytes that are not UTF-8, is answered as it was given", ctx do
+    for segment <- ["%zz", "%", "%4", "BR%201%zz", "%E9", "BR%201%E9"] do
+      for {path, said} <- [
+            {"/records/#{segment}", "no record #{segment}"},
+            {"/records/#{segment}/context", "no record #{segment}"},
+            {"/proposals/#{segment}", "no proposal #{segment}"},
+            {"/projections/#{segment}", "no projection of kind #{segment}"}
+          ] do
+        assert {404, %{"error" => said}} == call(ctx, :get, path), "#{path} is answered 404, saying #{said}"
+      end
+
+      for {read, answer} <- [{"cites", []}, {"cited-by", []}, {"uses", []}, {"lineage", %{"predecessors" => [], "successors" => []}}] do
+        assert {200, answer} == call(ctx, :get, "/records/#{segment}/#{read}"), "/records/#{segment}/#{read} is answered 200, finding nothing"
+      end
+    end
+  end
+
   test "a Cypher read answers rows and writes nothing", ctx do
     assert {200, %{"rows" => [%{"n" => 1}]}} =
              call(ctx, :post, "/read", %{"cypher" => "MATCH (r:Record) RETURN count(r) AS n"})
