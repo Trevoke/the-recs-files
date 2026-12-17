@@ -388,10 +388,15 @@ defmodule RecsDb.CLITest do
     path = copy("define-a-quote", [{"The price offered", "#+begin_src html\n<ol>\n</ol>\nThe price offered"}])
 
     # UC-221 §1a1: Send a proposal
-    assert {_, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
     # BR-229 §2: A file or object not wholly in its form is refused whole
     # UI-113: The reply recs-db gives when it refuses a file
     assert out == "#{path}:9: this block has no end line\n", "recs-db points at the line that begins the block"
+
+    # UC-225 §1a1: Send a proposal
+    # UI-125: The reply recs-db gives when it refuses a file
+    # IO-178: Exit statuses and streams of recs-db
+    assert status == 1, "recs-db ends the refusal with status 1"
 
     # BR-229 §2: A file or object not wholly in its form is refused whole
     refute_received {:request, :post, _, _}, "recs-db sends nothing"
@@ -812,12 +817,17 @@ defmodule RecsDb.CLITest do
       """)
 
     given = as_given(path)
-    {_status, out} = CLI.run(["propose", given], fake([]))
+    {status, out} = CLI.run(["propose", given], fake([]))
     # BR-229: A file or object not wholly in its form is refused whole
     # UC-221 §1a1: Send a proposal
     # UI-113: The reply recs-db gives when it refuses a file
     assert out == "#{given}:25: this line opens no \"Format: \", where the form is given after the decision and a blank line\n",
            "the file is refused at the grammar's line, 25, by its path as given, saying what that line holds"
+
+    # UC-225 §1a1: Send a proposal
+    # UI-125: The reply recs-db gives when it refuses a file
+    # IO-178: Exit statuses and streams of recs-db
+    assert status == 1, "recs-db ends the refusal with status 1"
 
     # BR-229: A file or object not wholly in its form is refused whole
     refute_received {:request, _, _, _}, "nothing is sent to the service, the use case with it"
@@ -832,11 +842,16 @@ defmodule RecsDb.CLITest do
       path = lending_with(from, to)
       written = File.read!(path)
       given = as_given(path)
-      {_status, out} = CLI.run(["propose", given], fake([]))
+      {status, out} = CLI.run(["propose", given], fake([]))
       # IO-180: The text of an I/O record
       # BR-229: A file or object not wholly in its form is refused whole
       # UI-113: The reply recs-db gives when it refuses a file
       assert out == "#{given}:#{line}: #{sentence}\n", "#{inspect(to)} is refused at line #{line}, saying what that line holds"
+
+      # UC-225 §1a1: Send a proposal
+      # UI-125: The reply recs-db gives when it refuses a file
+      # IO-178: Exit statuses and streams of recs-db
+      assert status == 1, "the refusal of #{inspect(to)} ends with status 1"
 
       # BR-229: A file or object not wholly in its form is refused whole
       refute_received {:request, _, _, _}, "nothing is sent for #{inspect(to)}"
@@ -867,11 +882,16 @@ defmodule RecsDb.CLITest do
       path = lending_with(from, to)
       written = File.read!(path)
       given = as_given(path)
-      {_status, out} = CLI.run(["propose", given], fake([]))
+      {status, out} = CLI.run(["propose", given], fake([]))
       # UC-221 §1a1: Send a proposal
       # UI-113: The reply recs-db gives when it refuses a file
       # IO-180: The text of an I/O record
       assert out == "#{given}:#{line}: #{sentence}\n", "#{inspect(to)} is refused at line #{line}, saying what that line holds"
+
+      # UC-225 §1a1: Send a proposal
+      # UI-125: The reply recs-db gives when it refuses a file
+      # IO-178: Exit statuses and streams of recs-db
+      assert status == 1, "the refusal of #{inspect(to)} ends with status 1"
 
       # BR-229: A file or object not wholly in its form is refused whole
       refute_received {:request, _, _, _}, "nothing is sent for #{inspect(to)}"
@@ -884,11 +904,16 @@ defmodule RecsDb.CLITest do
   test "check form refuses a proposal file whose I/O record's entry-key holds a cites edge in the words propose gives, and sends nothing" do
     path = lending_with(@due, "- due [[EX-3 §2]]: the day the book is due back. It has no default.\n")
     given = as_given(path)
-    {_status, proposed} = CLI.run(["propose", given], fake([]))
-    {_status, checked} = CLI.run(["check", "form", given], fake([]))
+    {proposed_status, proposed} = CLI.run(["propose", given], fake([]))
+    {checked_status, checked} = CLI.run(["check", "form", given], fake([]))
     # UI-113: The reply recs-db gives when it refuses a file
     assert checked == "#{given}:33: this entry's key holds a cites edge, where a key holds only a uses edge\n",
            "check form refuses the file at line 33, saying what that line holds"
+
+    # UC-225 §1a1: Send a proposal
+    # UI-125: The reply recs-db gives when it refuses a file
+    # IO-178: Exit statuses and streams of recs-db
+    assert {proposed_status, checked_status} == {1, 1}, "propose and check form each end the refusal with status 1"
 
     # UC-221 §var 2: Send a proposal
     assert checked == proposed, "check form refuses the file in the words propose refuses it in"
@@ -983,16 +1008,26 @@ defmodule RecsDb.CLITest do
     # UC-221 §1a1: Send a proposal
     assert out == refusal, "the file named by its absolute path is refused at line 31 by that absolute path"
 
+    # UC-225 §1a1: Send a proposal
+    # UI-125: The reply recs-db gives when it refuses a file
+    # IO-178: Exit statuses and streams of recs-db
+    assert status == 1, "the refusal by the absolute path ends with status 1"
+
     {json_status, json_out} = CLI.run(["--json", "propose", path], fake([]))
     # IO-179: recs-db's answer under --json
     assert json_out == refusal, "under --json the refusal is in the words recs-db gives without --json"
     # IO-178: Exit statuses and streams of recs-db
     assert json_status == status, "under --json the refusal ends with the exit status it ends with without --json"
 
-    {_status, check_out} = CLI.run(["check", "form", path], fake([]))
+    {check_status, check_out} = CLI.run(["check", "form", path], fake([]))
     # UC-221 §var 2: Send a proposal
     # UI-113: The reply recs-db gives when it refuses a file
     assert check_out == refusal, "check form refuses the file at the same line in the same words"
+
+    # UC-225 §1a1: Send a proposal
+    # UI-125: The reply recs-db gives when it refuses a file
+    # IO-178: Exit statuses and streams of recs-db
+    assert check_status == 1, "check form ends the refusal with status 1"
 
     # BR-229: A file or object not wholly in its form is refused whole
     refute_received {:request, _, _, _}, "nothing is sent on propose, under --json or on check form"
