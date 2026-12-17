@@ -2120,12 +2120,11 @@ defmodule RecsDb.CLITest do
 
   describe "a dry run nothing refuses" do
     @dry %{"version" => "V", "dry_run" => true}
-    @ex5_title {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
 
     defp dry_runs do
       [
         {"propose --dry-run", "define-a-quote", &["propose", &1, "--dry-run"], [@ex4]},
-        {"supersede --dry-run", "move-proposal", &["supersede", &1, "--dry-run"], [@ex5_title]},
+        {"supersede --dry-run", "move-proposal", &["supersede", &1, "--dry-run"], [@ex5]},
         {"revise --dry-run", "revision-replace", &["revise", &1, "--dry-run"], [@ex4]},
         {"check form", "define-a-quote", &["check", "form", &1], [@ex4]}
       ]
