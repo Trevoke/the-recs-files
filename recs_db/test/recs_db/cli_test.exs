@@ -1127,7 +1127,7 @@ defmodule RecsDb.CLITest do
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "the proposal file is as it was"
   end
 
-  defp unwritable_after_post(path, answer) do
+  defp unwritable_after_post(path, answer, routes \\ [@ex4]) do
     dir = Path.dirname(path)
     on_exit(fn -> File.chmod!(dir, 0o755) end)
 
@@ -1136,48 +1136,97 @@ defmodule RecsDb.CLITest do
         File.chmod!(dir, 0o555)
         {:ok, 200, body(answer)}
       else
-        fake([@ex4]).(method, p, body)
+        fake(routes).(method, p, body)
       end
     end
   end
 
   @made %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+  @renew %{"version" => "V", "proposal" => "TRF-8", "title" => "Renew loans for a fixed period", "ids" => %{"?renew" => "UC-40"}}
+  @ex5 {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
   @revised %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
 
-  test "a write-back that fails says the proposal was made and the file was left as it was" do
+  test "a write-back that fails ends 0, says the proposal was made and the file was left as it was" do
     path = copy("define-a-quote")
-    {1, out} = CLI.run(["propose", path], unwritable_after_post(path, @made))
-    assert out == "TRF-7: Define a quote proposed at V\nTRF-7: Define a quote was proposed, and #{path} was left as it was\n"
+
+    # UC-225 §2: Send a proposal
+    # UI-123: The reply recs-db gives when a proposal is made
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["propose", path], unwritable_after_post(path, @made)) ==
+             {0, "TRF-7: Define a quote proposed at V\nTRF-7: Define a quote was proposed, and #{path} was left as it was\n"},
+           "propose ends 0, says that TRF-7 was proposed at V, then that it was proposed and the file was left as it was"
+
+    # UI-123: The reply recs-db gives when a proposal is made
+    assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "the proposal file is as it was"
   end
 
-  test "with --json a file not written back gives the value the service answered with on its line, then says the file was left as it was, both on standard output" do
+  test "supersede of a file not written back ends 0, says the proposal was made and the file was left as it was" do
+    path = copy("move-proposal")
+
+    # UC-225 §2: Send a proposal
+    # UI-123: The reply recs-db gives when a proposal is made
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["supersede", path], unwritable_after_post(path, @renew, [@ex5])) ==
+             {0,
+              "TRF-8: Renew loans for a fixed period proposed at V\nTRF-8: Renew loans for a fixed period was proposed, and #{path} was left as it was\n"},
+           "supersede ends 0, says that TRF-8 was proposed at V, then that it was proposed and the file was left as it was"
+
+    # UI-123: The reply recs-db gives when a proposal is made
+    assert File.read!(path) == File.read!("test/fixtures/move-proposal"), "the proposal file is as it was"
+  end
+
+  test "with --json a file not written back ends 0, gives the value the service answered with on its line, then says the file was left as it was, both on standard output" do
     path = copy("define-a-quote")
 
     err =
       ExUnit.CaptureIO.capture_io(:stderr, fn ->
-        assert {1, out} = CLI.run(["--json", "propose", path], unwritable_after_post(path, @made))
+        # UI-123: The reply recs-db gives when a proposal is made
         # IO-179: recs-db's answer under --json
-        # IO-178 §1: Exit statuses and streams of recs-db
-        assert out == JSON.encode!(@made) <> "\n" <> "TRF-7: Define a quote was proposed, and #{path} was left as it was\n",
-               "standard output is the value the service answered with on one line, then the words saying the file was left as it was"
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert CLI.run(["--json", "propose", path], unwritable_after_post(path, @made)) ==
+                 {0, JSON.encode!(@made) <> "\n" <> "TRF-7: Define a quote was proposed, and #{path} was left as it was\n"},
+               "--json propose ends 0, standard output being the value the service answered with on one line, then the words saying the file was left as it was"
       end)
 
-    # IO-178 §1: Exit statuses and streams of recs-db
+    # IO-182 §0: Exit statuses and streams of recs-db
     assert err == "", "nothing is written to standard error"
+
+    # UI-123: The reply recs-db gives when a proposal is made
+    assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "the proposal file is as it was"
   end
 
-  # BR-221 §5: recs-db writes the identifiers the service drew into the file
-  # UI-92 §2: The reply recs-db gives when a proposal is revised
   test "the one where the revision file cannot be written" do
     path = copy("revision-add")
-    revised = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?expiry" => "UL-37"}, "abandoned" => []}
-    {_, out} = CLI.run(["revise", path], unwritable_after_post(path, revised))
+    revised = %{@revised | "ids" => %{"?expiry" => "UL-37"}}
 
-    # UI-92 §2: The reply recs-db gives when a proposal is revised
-    assert out == "TRF-7: Define a quote revised at V\nTRF-7: Define a quote was revised, and #{path} was left as it was\n",
-           "recs-db answers that TRF-7 was revised at V, then that it was revised and the file was left as it was"
+    # UI-92: The reply recs-db gives when a proposal is revised
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["revise", path], unwritable_after_post(path, revised)) ==
+             {0, "TRF-7: Define a quote revised at V\nTRF-7: Define a quote was revised, and #{path} was left as it was\n"},
+           "revise ends 0, says that TRF-7 was revised at V, then that it was revised and the file was left as it was"
+
     # BR-221 §5: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/revision-add"), "the revision file is as it was"
+  end
+
+  test "a revision that abandoned records, its file not written back, gives the records it abandoned, then says the file was left as it was" do
+    path = copy("revision-add", [{"The last day.\n", "The last day.\n\n* Remove UL-36 Quote\n\n* Remove UL-38 Offer\n"}])
+    sent = File.read!(path)
+    revised = %{@revised | "ids" => %{"?expiry" => "UL-37"}, "abandoned" => [%{"id" => "UL-36", "title" => "Quote"}, %{"id" => "UL-38", "title" => "Offer"}]}
+
+    proposed =
+      for {id, title} <- [{"UL-36", "Quote"}, {"UL-38", "Offer"}],
+          do: {{:get, "/records/#{id}"}, {200, %{"record" => %{"id" => id, "title" => title}}}}
+
+    # UI-92: The reply recs-db gives when a proposal is revised
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["revise", path], unwritable_after_post(path, revised, proposed)) ==
+             {0,
+              "TRF-7: Define a quote revised at V\nAbandoned:\n  UL-36: Quote\n  UL-38: Offer\nTRF-7: Define a quote was revised, and #{path} was left as it was\n"},
+           "revise ends 0, says that TRF-7 was revised at V, gives UL-36 and UL-38 under 'Abandoned:', then says that TRF-7 was revised and the file was left as it was"
+
+    # BR-221 §5: recs-db writes the identifiers the service drew into the file
+    assert File.read!(path) == sent, "the revision file is as it was"
   end
 
   test "supersede refuses a record that names nothing it supersedes, before sending" do
@@ -1676,40 +1725,49 @@ defmodule RecsDb.CLITest do
   end
 
   describe "a file not written back, under --json" do
-    test "revise ends with status 1, the value the service answered with on one line then the words given without --json, on standard output alone" do
+    test "revise ends with status 0, the value the service answered with on one line then the words given without --json, on standard output alone" do
       path = copy("revision-replace")
       words = "TRF-7: Define a quote was revised, and #{path} was left as it was\n"
 
       err =
         ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          # UI-92: The reply recs-db gives when a proposal is revised
           # IO-179: recs-db's answer under --json
-          # IO-178 §1: Exit statuses and streams of recs-db
-          # UI-92 §2: The reply recs-db gives when a proposal is revised
-          assert CLI.run(["--json", "revise", path], unwritable_after_post(path, @revised)) == {1, JSON.encode!(@revised) <> "\n" <> words},
-                 "--json revise of a file not written back ends 1, with the value the service answered with on one line, then #{inspect(words)}"
+          # IO-182 §0: Exit statuses and streams of recs-db
+          assert CLI.run(["--json", "revise", path], unwritable_after_post(path, @revised)) == {0, JSON.encode!(@revised) <> "\n" <> words},
+                 "--json revise of a file not written back ends 0, with the value the service answered with on one line, then #{inspect(words)}"
         end)
 
-      # IO-178 §1: Exit statuses and streams of recs-db
+      # IO-182 §0: Exit statuses and streams of recs-db
       assert err == "", "--json revise of a file not written back writes nothing to standard error"
+
+      # BR-221 §5: recs-db writes the identifiers the service drew into the file
+      assert File.read!(path) == File.read!("test/fixtures/revision-replace"), "the revision file is as it was"
     end
 
-    test "propose ends with status 1, the value the service answered with on one line then a line that is not empty, on standard output alone" do
-      path = copy("define-a-quote")
+    test "propose and supersede end with status 0, the value the service answered with on one line then the words given without --json, on standard output alone" do
+      for {cmd, fixture, answer, routes, named} <- [
+            {"propose", "define-a-quote", @made, [@ex4], "TRF-7: Define a quote"},
+            {"supersede", "move-proposal", @renew, [@ex5], "TRF-8: Renew loans for a fixed period"}
+          ] do
+        path = copy(fixture)
+        words = "#{named} was proposed, and #{path} was left as it was\n"
 
-      err =
-        ExUnit.CaptureIO.capture_io(:stderr, fn ->
-          {code, out} = CLI.run(["--json", "propose", path], unwritable_after_post(path, @made))
-          [first | rest] = String.split(out, "\n", parts: 2)
-          # IO-178 §1: Exit statuses and streams of recs-db
-          assert code == 1, "--json propose of a file not written back ends 1"
-          # IO-179: recs-db's answer under --json
-          assert first == JSON.encode!(@made), "--json propose of a file not written back gives the value the service answered with on its first line"
-          # IO-178 §1: Exit statuses and streams of recs-db
-          assert String.trim(Enum.join(rest)) != "", "--json propose of a file not written back gives a second line that is not empty"
-        end)
+        err =
+          ExUnit.CaptureIO.capture_io(:stderr, fn ->
+            # UI-123: The reply recs-db gives when a proposal is made
+            # IO-179: recs-db's answer under --json
+            # IO-182 §0: Exit statuses and streams of recs-db
+            assert CLI.run(["--json", cmd, path], unwritable_after_post(path, answer, routes)) == {0, JSON.encode!(answer) <> "\n" <> words},
+                   "--json #{cmd} of a file not written back ends 0, with the value the service answered with on one line, then #{inspect(words)}"
+          end)
 
-      # IO-178 §1: Exit statuses and streams of recs-db
-      assert err == "", "--json propose of a file not written back writes nothing to standard error"
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert err == "", "--json #{cmd} of a file not written back writes nothing to standard error"
+
+        # UI-123: The reply recs-db gives when a proposal is made
+        assert File.read!(path) == File.read!("test/fixtures/#{fixture}"), "the file sent with #{cmd} is as it was"
+      end
     end
   end
 
@@ -2306,9 +2364,7 @@ defmodule RecsDb.CLITest do
   end
 
   describe "a proposal the service makes" do
-    @renew %{"version" => "V", "proposal" => "TRF-8", "title" => "Renew loans for a fixed period", "ids" => %{"?renew" => "UC-40"}}
     @retired %{"version" => "V", "proposal" => "TRF-15", "title" => "Stop serving over HTTP", "ids" => %{}}
-    @ex5 {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
     @retire ["retire", "ADR-4", "--reason", "No longer holds.", "--title", "Stop serving over HTTP"]
 
     test "propose ends 0 with the one line naming the proposal and its version, and writes the identifiers into the file" do

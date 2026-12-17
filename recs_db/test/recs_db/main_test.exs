@@ -145,6 +145,20 @@ defmodule RecsDb.MainTest do
       path
     end
 
+    test "propose of a file recs-db cannot write into ends 0, its two lines on standard output alone" do
+      path = given("lend-a-book")
+      dir = Path.dirname(path)
+      on_exit(fn -> File.chmod!(dir, 0o755) end)
+      File.chmod!(dir, 0o555)
+      named = "TRF-7: Print a loan slip when a book is lent"
+      made = %{"version" => "V", "proposal" => "TRF-7", "title" => "Print a loan slip when a book is lent", "ids" => %{"?lend" => "UC-40", "?slip" => "UI-41"}}
+
+      # UI-123: The reply recs-db gives when a proposal is made
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert ended(["propose", path], serve(JSON.encode!(made))) == {"0\n", "#{named} proposed at V\n#{named} was proposed, and #{path} was left as it was\n", ""},
+             "propose of a file recs-db cannot write into ends 0, the line naming TRF-7 and its version then the line naming the file left as it was on standard output and nothing on standard error"
+    end
+
     test "a service nothing answers for ends 3, its address as given and why on standard error alone, the file as it was" do
       path = given("lend-a-book")
 
