@@ -17,13 +17,28 @@ opts = [ssl: log ++ :httpc.ssl_verify_host_options(true)]
 IO.puts(:stderr, inspect(reason))
 #+end_src
 
+#+begin_src sh
+elixir tls.exs 2>/dev/null
+#+end_src
+
 #+begin_example
-$ elixir tls.exs 2>/dev/null
 
 09:56:48.340 [notice] TLS :client: In state :hello at tls_record.erl:543 generated CLIENT ALERT: Fatal - Unexpected Message
  - {:unsupported_record_type, 72}
-$ elixir tls.exs none 2>/dev/null
-$ elixir tls.exs none
+#+end_example
+
+#+begin_src sh
+elixir tls.exs none 2>/dev/null
+#+end_src
+
+#+begin_example
+#+end_example
+
+#+begin_src sh
+elixir tls.exs none
+#+end_src
+
+#+begin_example
 {:tls_alert, {:unexpected_message, ~c"TLS client: In state hello at tls_record.erl:543 generated CLIENT ALERT: Fatal - Unexpected Message\n {unsupported_record_type,72}"}}
 #+end_example
 
@@ -48,15 +63,24 @@ for scheme <- ["https", "http"] do
 end
 #+end_src
 
+#+begin_src sh
+elixir redir.exs 2>/dev/null
+#+end_src
+
 #+begin_example
-$ elixir redir.exs 2>/dev/null
 
 10:00:04.655 [notice] TLS :client: In state :hello at tls_record.erl:543 generated CLIENT ALERT: Fatal - Unexpected Message
  - {:unsupported_record_type, 72}
 
 10:00:04.669 [notice] TLS :client: In state :hello at tls_record.erl:543 generated CLIENT ALERT: Fatal - Unexpected Message
  - {:unsupported_record_type, 72}
-$ elixir redir.exs none
+#+end_example
+
+#+begin_src sh
+elixir redir.exs none
+#+end_src
+
+#+begin_example
 :ok
 https: :tls_alert
 http: :tls_alert

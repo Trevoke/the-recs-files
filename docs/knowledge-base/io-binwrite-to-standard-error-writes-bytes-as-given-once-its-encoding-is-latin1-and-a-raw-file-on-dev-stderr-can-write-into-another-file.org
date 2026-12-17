@@ -22,20 +22,53 @@ case System.argv() do
 end
 #+end_src
 
+#+begin_src sh
+elixir bytes.exs write 2>&1 >/dev/null | head -1 | xxd
+#+end_src
+
 #+begin_example
-$ elixir bytes.exs write 2>&1 >/dev/null | head -1 | xxd
 00000000: 2a2a 2028 4172 6775 6d65 6e74 4572 726f  ** (ArgumentErro
 00000010: 7229 2065 7272 6f72 7320 7765 7265 2066  r) errors were f
 00000020: 6f75 6e64 2061 7420 7468 6520 6769 7665  ound at the give
 00000030: 6e20 6172 6775 6d65 6e74 733a 0a         n arguments:.
-$ elixir bytes.exs binwrite 2>&1 >/dev/null | head -1 | xxd
+#+end_example
+
+#+begin_src sh
+elixir bytes.exs binwrite 2>&1 >/dev/null | head -1 | xxd
+#+end_src
+
+#+begin_example
 00000000: 6361 66c3 a920 c383 c2a9 0a              caf.. .....
-$ elixir bytes.exs latin1 2>&1 >/dev/null | head -1 | xxd
+#+end_example
+
+#+begin_src sh
+elixir bytes.exs latin1 2>&1 >/dev/null | head -1 | xxd
+#+end_src
+
+#+begin_example
 00000000: 6361 66e9 20c3 a90a                      caf. ...
-$ elixir bytes.exs raw 2>&1 >/dev/null | head -1 | xxd
+#+end_example
+
+#+begin_src sh
+elixir bytes.exs raw 2>&1 >/dev/null | head -1 | xxd
+#+end_src
+
+#+begin_example
 00000000: 6361 66e9 20c3 a90a                      caf. ...
-$ echo kept > other.txt; elixir bytes.exs latin1 2<other.txt; xxd other.txt
+#+end_example
+
+#+begin_src sh
+echo kept > other.txt; elixir bytes.exs latin1 2<other.txt; xxd other.txt
+#+end_src
+
+#+begin_example
 00000000: 6b65 7074 0a                             kept.
-$ echo kept > other.txt; elixir bytes.exs raw 2<other.txt; xxd other.txt
+#+end_example
+
+#+begin_src sh
+echo kept > other.txt; elixir bytes.exs raw 2<other.txt; xxd other.txt
+#+end_src
+
+#+begin_example
 00000000: 6b65 7074 0a63 6166 e920 c3a9 0a         kept.caf. ...
 #+end_example

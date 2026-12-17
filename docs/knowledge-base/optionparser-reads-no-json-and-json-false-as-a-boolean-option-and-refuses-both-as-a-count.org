@@ -12,8 +12,11 @@ for type <- [:boolean, :count], argv <- [["--json"], ["--json", "--json"], ["--n
 end
 #+end_src
 
+#+begin_src sh
+elixir options.exs
+#+end_src
+
 #+begin_example
-$ elixir options.exs
 boolean --json: {[json: true], [], []}
 boolean --json --json: {[json: true], [], []}
 boolean --no-json: {[json: false], [], []}

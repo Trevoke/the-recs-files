@@ -26,23 +26,62 @@ IO.puts(:stderr, inspect(:prim_file.write(f, data)))
 IO.puts(:stderr, Enum.find(String.split(info, "\n"), &String.starts_with?(&1, "flags:")))
 #+end_src
 
+#+begin_src sh
+echo kept > other.txt; elixir raw.exs 1<other.txt; cat other.txt
+#+end_src
+
 #+begin_example
-$ echo kept > other.txt; elixir raw.exs 1<other.txt; cat other.txt
 :ok
 kept
 def
-$ echo kept > other.txt; elixir prim.exs 1<other.txt; cat other.txt
+#+end_example
+
+#+begin_src sh
+echo kept > other.txt; elixir prim.exs 1<other.txt; cat other.txt
+#+end_src
+
+#+begin_example
 {:error, :ebadf}
 kept
-$ elixir mode.exs 1<other.txt
+#+end_example
+
+#+begin_src sh
+elixir mode.exs 1<other.txt
+#+end_src
+
+#+begin_example
 flags:	0100000
-$ elixir mode.exs >out.txt
+#+end_example
+
+#+begin_src sh
+elixir mode.exs >out.txt
+#+end_src
+
+#+begin_example
 flags:	0100001
-$ elixir mode.exs >>out.txt
+#+end_example
+
+#+begin_src sh
+elixir mode.exs >>out.txt
+#+end_src
+
+#+begin_example
 flags:	0102001
-$ elixir mode.exs 1<>out.txt
+#+end_example
+
+#+begin_src sh
+elixir mode.exs 1<>out.txt
+#+end_src
+
+#+begin_example
 flags:	0100002
-$ elixir mode.exs | cat
+#+end_example
+
+#+begin_src sh
+elixir mode.exs | cat
+#+end_src
+
+#+begin_example
 flags:	01
 #+end_example
 

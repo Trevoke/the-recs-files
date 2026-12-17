@@ -15,12 +15,21 @@ end
 IO.puts("System.get_env: #{Base.encode16(System.get_env("NAME", ""))}")
 #+end_src
 
+#+begin_src sh
+LC_ALL=C.UTF-8 NAME=é elixir arguments.exs é
+#+end_src
+
 #+begin_example
-$ LC_ALL=C.UTF-8 NAME=é elixir arguments.exs é
 utf8: read as C3A9, given as C3A9
 File.read of it as read: {:ok, "hi"}, as given: {:ok, "hi"}
 System.get_env: C3A9
-$ LC_ALL=C NAME=é elixir arguments.exs é
+#+end_example
+
+#+begin_src sh
+LC_ALL=C NAME=é elixir arguments.exs é
+#+end_src
+
+#+begin_example
 latin1: read as C383C2A9, given as C3A9
 File.read of it as read: {:error, :enoent}, as given: {:ok, "hi"}
 System.get_env: C383C2A9
