@@ -8,7 +8,8 @@ defmodule RecsDb.CLI do
   read:
     show ID [--as-of STAMP]
     search WORDS... [--all] [--limit N] [--as-of STAMP]
-    uses ID | cites ID | cited-by ID [--all] [--as-of STAMP]
+    uses ID | cited-by ID [--all] [--as-of STAMP]
+    cites ID [--as-of STAMP]
     lineage ID [--as-of STAMP]
     projection KIND [--as-of STAMP]
     projection KIND --proposed
@@ -56,7 +57,7 @@ defmodule RecsDb.CLI do
     "show" => [:as_of],
     "search" => [:all, :limit, :as_of],
     "uses" => [:all, :as_of],
-    "cites" => [:all, :as_of],
+    "cites" => [:as_of],
     "cited-by" => [:all, :as_of],
     "lineage" => [:as_of],
     "projection" => [:proposed, :as_of],
