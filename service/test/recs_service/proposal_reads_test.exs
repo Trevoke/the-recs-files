@@ -88,7 +88,7 @@ defmodule RecsService.ProposalReadsTest do
   end
 
   # IO-183 §moved: A review file
-  # UI-99: The reply that shows a proposal
+  # SG-31: A record name in a reply recs-db gives
   test "one proposal gives each edge it moves, by the records' names", %{writer: w, conn: c} do
     _ = library!(w)
     {:ok, _} = propose(w, renew_successor(), moves: [return_move()])

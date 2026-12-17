@@ -334,7 +334,7 @@ defmodule RecsService.EdgeMovesTest do
 
   # BR-212: A file or object is read in any case or order only where this rule says
   # IO-157: A handle or an identifier in a file
-  test "brackets gives the record a bracket names by IO-157's handle or by either form of identifier, and no other" do
+  test "brackets gives the record a bracket names by a handle in the form a file gives it or by either form of identifier, and no other" do
     text = "[[?expiry]] [[EX-20261203-tjhx]] [[ex-5]] [[?Expiry]] [[EXAMPL-5]] [[EX-20261203-TJHX]] [[EX-12]]\n"
     record = %{"id" => "X-1", "text" => text, "sections" => []}
     assert ["?expiry", "EX-20261203-tjhx", "EX-12"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()

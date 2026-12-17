@@ -23,8 +23,8 @@ defmodule RecsService.ChangeTest do
              Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "ADR-4", "retires" => [%{"id" => "ADR-4", "reason" => "Gone."}]})
   end
 
-  # BR-229 §8: A file or object not wholly in its form is refused whole
-  # DD-62 §v8: Proposal
+  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-167: A proposal as sent to the service
   test "a proposal under no source record is malformed" do
     assert {:malformed, [%{at: "change.source"}]} = Change.parse_op(%{"op" => "propose", "title" => "t", "records" => [draft("?q")]})
     assert {:malformed, [%{at: "change.source"}]} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "", "records" => [draft("?q")]})

@@ -661,7 +661,7 @@ defmodule RecsService.Reads do
           rows(conn, "MATCH (:Proposal {id: $id})-[e:RETIRES]->(o:Record) RETURN o.id AS id, o.title AS title, e.reason AS reason ORDER BY #{Ordering.cypher("id")}", %{id: id})
 
         # IO-183 §moved: A review file
-        # UI-99: The reply that shows a proposal
+        # SG-31: A record name in a reply recs-db gives
         moves =
           rows(
             conn,
