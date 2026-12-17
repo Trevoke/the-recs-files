@@ -1,5 +1,5 @@
 // BR-245: A use case leads to each record a proposal adds or would cut off
-// UC-221 §2b1: Send a proposal
+// UC-225 §2b1: Send a proposal
 // UC-194 §5b1: Agree to a proposal
 MATCH (p:Proposal {id: $proposal}) WHERE $op IN ['propose', 'revise', 'agree']
 MATCH (s:Record)-[:STATUS_CHANGE]->(x:StatusChange)

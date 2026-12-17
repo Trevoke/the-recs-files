@@ -117,34 +117,34 @@ defmodule RecsService.ReadsTest do
 
   test "search reads AND between words as a word", %{writer: w, conn: c} do
     seed(w)
-    # BR-246 §1: A search finds each record holding any one of its words, whole
+    # BR-248 §1: A search finds each record holding any one of its words, whole
     assert @uc in Enum.map(Reads.search(c, "spelling AND zzzqqq"), & &1["id"]),
            "a search for spelling AND zzzqqq finds the record holding spelling"
   end
 
   test "search reads a trailing * as part of the word", %{writer: w, conn: c} do
     seed(w)
-    # BR-246 §3: A search finds each record holding any one of its words, whole
+    # BR-248 §3: A search finds each record holding any one of its words, whole
     refute @uc in Enum.map(Reads.search(c, "spell*"), & &1["id"]),
            "a search for spell* does not find the record holding only spelling"
   end
 
   test "search reads a word in quotes or with a colon as a word", %{writer: w, conn: c} do
     seed(w)
-    # BR-246: A search finds each record holding any one of its words, whole
+    # BR-248: A search finds each record holding any one of its words, whole
     assert @uc in Enum.map(Reads.search(c, ~s("spelling)), & &1["id"]),
            "a search for a word after an unclosed quote finds the record holding the word"
-    # BR-246 §1: A search finds each record holding any one of its words, whole
+    # BR-248 §1: A search finds each record holding any one of its words, whole
     assert @uc in Enum.map(Reads.search(c, ~s("spelling" zzzqqq)), & &1["id"]),
            "a search for a word in quotes and a word no record holds finds the record holding the quoted word"
-    # BR-246 §1: A search finds each record holding any one of its words, whole
+    # docs/knowledge-base/recs-db-search-finds-a-record-holding-any-one-of-its-words-whole-whatever-its-case-each-read-as-a-word-and-gives-its-section-keys-in-the-records-order.org: Relate 1.2.0's full-text query reads each word as a word once AND, OR and NOT are lower case, its syntax escaped and a word of no letter or digit left out
     assert @uc in Enum.map(Reads.search(c, "zzzqqq:spelling"), & &1["id"]),
            "a search for a word after a colon finds the record holding the word"
   end
 
   test "search in upper case finds a record whose title holds the word", %{writer: w, conn: c} do
     seed(w)
-    # BR-246 §2: A search finds each record holding any one of its words, whole
+    # BR-248 §2: A search finds each record holding any one of its words, whole
     assert @uc in Enum.map(Reads.search(c, "RENAME"), & &1["id"]),
            "a search for RENAME finds the record titled Rename a term"
   end
@@ -343,7 +343,7 @@ defmodule RecsService.ReadsTest do
              "since names each record as it stood at the later version given"
   end
 
-  # UI-109: The reply that names each record standing at one version and not the other
+  # UI-130: The reply that names each record standing at one version and not the other
   test "since names no record where none stands at one version and not the other", %{writer: w, conn: c} do
     {_v1, v2, v3} = since_seed(w)
     assert {:ok, %{version: ^v3, records: []}} = Reads.since(c, v2), "since names no record where none differs"
@@ -356,14 +356,14 @@ defmodule RecsService.ReadsTest do
              "since gives both versions with nine digits of fraction"
   end
 
-  # UI-109: The reply that names each record standing at one version and not the other
+  # UI-130: The reply that names each record standing at one version and not the other
   test "since refuses a later version earlier than the other, naming both", %{writer: w, conn: c} do
     {v1, v2, _v3} = since_seed(w)
     assert {:earlier, %{version: ^v1, since: ^v2}} = Reads.since(c, v2, as_of: v1),
            "since names both versions where the later is earlier than the other"
   end
 
-  # UI-109: The reply that names each record standing at one version and not the other
+  # UI-130: The reply that names each record standing at one version and not the other
   test "since against the same version names no record", %{writer: w, conn: c} do
     {v1, _v2, _v3} = since_seed(w)
     assert {:ok, %{version: ^v1, records: []}} = Reads.since(c, v1, as_of: v1),

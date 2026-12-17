@@ -1,4 +1,4 @@
-// BR-72: No citation joins a missing record or section
+// BR-223 §4: No citation joins a missing record or section
 UNWIND $cites AS c
 WITH c
 WHERE c.section IS NOT NULL

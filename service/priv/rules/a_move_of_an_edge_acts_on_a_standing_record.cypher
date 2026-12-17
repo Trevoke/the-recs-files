@@ -1,5 +1,4 @@
-// UC-109 §5a: Agree to a proposal
-// ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+// BR-225 §9: A proposal moves each standing record's edge to what it supersedes
 UNWIND $moves AS m
 MATCH (r:Record {id: m.record})
 CALL (r) {

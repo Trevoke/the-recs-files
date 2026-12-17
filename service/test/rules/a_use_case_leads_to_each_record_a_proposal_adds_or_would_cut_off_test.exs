@@ -125,12 +125,12 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     {:ok, %{proposal: "TRF-1", ids: %{"?14" => "BR-1", "?lend" => "UC-1"}}} = propose(w, [lasts | use_case_leading_to([lasts], "?lend")])
 
     # BR-245: A use case leads to each record a proposal adds or would cut off
-    # UC-221 §2b1: Send a proposal
+    # UC-225 §2b1: Send a proposal
     assert revise(w, "TRF-1", %{"records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?late"}]}]},
            "the revision is refused by BR-245's rule alone, naming ?late"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UI-96: The end of a reply that refuses a record change
     assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
                           "records" => [%{"id" => "UC-1", "status" => "Proposed"}, %{"id" => "BR-1", "status" => "Proposed"}]}},
                   Reads.proposal(c, "TRF-1")),
@@ -150,13 +150,13 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
            "agreeing to the proposal is refused by BR-245's rule alone, naming BR-1"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UI-96: The end of a reply that refuses a record change
     assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
                           "records" => [%{"id" => "UC-3", "status" => "Proposed"}]}},
                   Reads.proposal(c, "TRF-2")),
            "the proposal is still open, proposing UC-3 alone, with no retirement and no move"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UI-96: The end of a reply that refuses a record change
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")),
            "UC-1, which the proposal supersedes, still stands"
   end
@@ -175,13 +175,13 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
            "agreeing to the proposal is refused by BR-245's rule alone, naming BR-1"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UI-96: The end of a reply that refuses a record change
     assert match?({:ok, %{"history" => [], "records" => [], "moves" => [],
                           "retires" => [%{"id" => "UC-1"}, %{"id" => "BR-1"}]}},
                   Reads.proposal(c, "TRF-2")),
            "the proposal is still open, retiring UC-1 and BR-1 alone, with no record and no move"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UI-96: The end of a reply that refuses a record change
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")) and match?({:ok, %{status: "Accepted"}}, Reads.show(c, "BR-1")),
            "UC-1 and BR-1, which the proposal retires, still stand"
   end

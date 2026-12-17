@@ -1,4 +1,4 @@
-# BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+# BR-198: A proposed record's text cites each term used and use case called
 defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItUsesAndEachUseCaseItCallsTest do
   use RecsService.RelateCase, async: false
 
@@ -35,7 +35,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
     do: standing!(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "1. The borrower pays.\n",
                                             "sections" => [%{"kind" => "Step", "key" => "1", "text" => "The borrower pays."}]}))["?fine"]
 
-  # BR-60 §1: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198 §1: A proposed record's text cites each term used and use case called
   test "the one where the term used is cited", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
@@ -45,7 +45,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
     assert {:ok, _} = propose(w, [expiry | use_case_leading_to([expiry])])
   end
 
-  # BR-60 §2: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198 §2: A proposed record's text cites each term used and use case called
   test "the one where the term used is not cited", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
@@ -57,7 +57,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?expiry", nil, "USES", q)
   end
 
-  # BR-60 §3: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198 §3: A proposed record's text cites each term used and use case called
   test "the one where the step that calls a use case does not cite it", %{writer: w} do
     renew = renew!(w)
 
@@ -66,7 +66,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?return", "3", "CALLS", renew)
   end
 
-  # BR-60 §4: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198 §4: A proposed record's text cites each term used and use case called
   test "the one where another section cites the term", %{writer: w} do
     l = standing_term!(w, "?loan", "Loan")
 
@@ -76,7 +76,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?return", "2", "USES", l)
   end
 
-  # BR-60 §5: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198 §5: A proposed record's text cites each term used and use case called
   test "the one where the citation is inside a block", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
@@ -88,7 +88,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?screen", nil, "USES", q)
   end
 
-  # BR-60 §6: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198 §6: A proposed record's text cites each term used and use case called
   test "the one where a revision adds the edge", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
     period = standing_term!(w, "?period", "Loan period")
@@ -103,7 +103,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              expiry, nil, "USES", period)
   end
 
-  # BR-60 §7: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198 §7: A proposed record's text cites each term used and use case called
   test "the one where a standing record uses a term it does not cite", %{writer: w, conn: c} do
     l = standing_term!(w, "?loan", "Loan")
     return = standing!(w, return_book([{"1", "The borrower brings the book back."}], []))["?return"]
@@ -115,7 +115,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
                                                "cites" => [%{"to" => return, "rel" => "CALLS", "from" => "3"}]}))
   end
 
-  # BR-60 §8: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198 §8: A proposed record's text cites each term used and use case called
   test "the one where the term is said inside a call's double brackets", %{writer: w} do
     l = standing_term!(w, "?loan", "Loan")
     renew = renew!(w)
@@ -125,7 +125,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
                                     [%{"to" => l, "rel" => "USES", "from" => "3"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}]))
   end
 
-  # BR-60 §9: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198 §9: A proposed record's text cites each term used and use case called
   test "the one where a use case's field says the term", %{writer: w} do
     b = standing_term!(w, "?borrower", "Borrower")
 
@@ -133,7 +133,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              propose(w, return_book([{"1", "The borrower brings the book back."}], [%{"to" => b, "rel" => "USES"}], %{"fields" => %{"actor" => "Borrower"}}))
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198: A proposed record's text cites each term used and use case called
   test "a field does not cite a term used from a section", %{writer: w} do
     b = standing_term!(w, "?borrower", "Borrower")
 
@@ -143,7 +143,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?return", "1", "USES", b)
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198: A proposed record's text cites each term used and use case called
   test "a call's double brackets do not cite a term the whole use case uses", %{writer: w} do
     l = standing_term!(w, "?loan", "Loan")
     renew = renew!(w)
@@ -154,7 +154,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
     refused_with(propose(w, [return | use_case_leading_to([return])]), "?return", nil, "USES", l)
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198: A proposed record's text cites each term used and use case called
   test "another call's double brackets in the same step do not cite a called use case", %{writer: w} do
     renew = renew!(w)
     fine = pay_fine!(w)
@@ -165,7 +165,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?return", "3", "CALLS", fine)
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198: A proposed record's text cites each term used and use case called
   test "a use case's field does not cite a use case it calls", %{writer: w} do
     renew = renew!(w)
 
@@ -175,7 +175,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?return", nil, "CALLS", renew)
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198: A proposed record's text cites each term used and use case called
   test "a call's double brackets in another section do not cite a called use case", %{writer: w} do
     renew = renew!(w)
     fine = pay_fine!(w)
@@ -186,7 +186,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?return", "2", "CALLS", fine)
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198: A proposed record's text cites each term used and use case called
   test "a call's double brackets in another section do not cite the term", %{writer: w} do
     l = standing_term!(w, "?loan", "Loan")
     renew = renew!(w)
@@ -197,7 +197,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?return", "2", "USES", l)
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198: A proposed record's text cites each term used and use case called
   test "double brackets without words do not cite a term", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
@@ -209,7 +209,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              "?expiry", nil, "USES", q)
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198: A proposed record's text cites each term used and use case called
   test "double brackets without words do not cite a called use case", %{writer: w} do
     renew = renew!(w)
 

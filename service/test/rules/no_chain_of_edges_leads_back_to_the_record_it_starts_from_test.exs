@@ -6,7 +6,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
   defp rule_rows_of({:refused, refusals}), do: Enum.find(refusals, &(&1.rule == @rule)).rows
   defp citing(ids), do: %{"cites" => Enum.map(ids, &%{"from" => nil, "to" => &1, "rel" => "CITES", "sections" => []})}
 
-  # BR-67 §1: No chain of edges leads back to the record it starts from
+  # BR-226 §1: No chain of up to eleven edges leads back to its start
   test "the one where an I/O format cites the one that cites it", %{writer: w} do
     _ = standing!(w, [draft("IO", "?date", %{"title" => "The date format"}) | use_case_leading_to([draft("IO", "?date")])])
     _ = standing!(w, [draft("IO", "?export", Map.put(citing(["IO-1"]), "title", "The loan export")) | use_case_leading_to([draft("IO", "?export")])])
@@ -14,7 +14,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     assert [%{"record" => "?date2", "chain" => ["?date2", "IO-2", "IO-1"]}] = rule_rows_of(propose(w, successor, moves: [leading_move("UC-1", "IO-1", "?date2")]))
   end
 
-  # BR-67 §2: No chain of edges leads back to the record it starts from
+  # BR-226 §2: No chain of up to eleven edges leads back to its start
   test "the one where three decisions close a loop", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?db", %{"title" => "Run one database"}) | use_case_leading_to([draft("ADR", "?db")])])
     _ = standing!(w, [draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres")) | use_case_leading_to([draft("ADR", "?postgres")])])
@@ -23,7 +23,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     assert [%{"record" => "?db2", "chain" => ["?db2", "ADR-3", "ADR-2", "ADR-1"]}] = rule_rows_of(propose(w, successor, moves: [leading_move("UC-1", "ADR-1", "?db2")]))
   end
 
-  # BR-67 §3: No chain of edges leads back to the record it starts from
+  # BR-226 §3: No chain of up to eleven edges leads back to its start
   test "the one where two decisions cite a third", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?db", %{"title" => "Run one database"}) | use_case_leading_to([draft("ADR", "?db")])])
     _ = standing!(w, [draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres")) | use_case_leading_to([draft("ADR", "?postgres")])])
@@ -32,7 +32,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     assert {:ok, _} = propose(w, [both | use_case_leading_to([both])])
   end
 
-  # BR-67: No chain of edges leads back to the record it starts from
+  # BR-226: No chain of up to eleven edges leads back to its start
   test "a loop already standing is not refused for a change that does not write it", %{writer: w, conn: conn} do
     _ = standing!(w, draft("UC", "?first", %{"title" => "Lend a book"}))
     _ = standing!(w, draft("UC", "?second", Map.put(citing(["UC-1"]), "title", "Return a book")))
@@ -41,13 +41,13 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     assert {:ok, _} = propose(w, draft("UC", "?third", citing(["UC-1"])))
   end
 
-  # BR-67: No chain of edges leads back to the record it starts from
+  # BR-226: No chain of up to eleven edges leads back to its start
   test "a successor that cites the record it supersedes is outside the rule", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?db", %{"title" => "Run one database"}) | use_case_leading_to([draft("ADR", "?db")])])
     assert {:ok, _} = propose(w, draft("ADR", "?db2", Map.merge(citing(["ADR-1"]), %{"title" => "Run one database", "supersedes" => ["ADR-1"]})), moves: [leading_move("UC-1", "ADR-1", "?db2")])
   end
 
-  # BR-67: No chain of edges leads back to the record it starts from
+  # BR-226: No chain of up to eleven edges leads back to its start
   test "a held move of an edge counts as the edge it will become", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?db", %{"title" => "Run one database"}) | use_case_leading_to([draft("ADR", "?db")])])
     _ = standing!(w, [draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres")) | use_case_leading_to([draft("ADR", "?postgres")])])
@@ -56,7 +56,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     assert [%{"record" => "?db2", "chain" => ["?db2", "ADR-2", "ADR-1"]}] = rule_rows_of(propose(w, successor, moves: [move, leading_move("UC-1", "ADR-1", "?db2")]))
   end
 
-  # BR-67: No chain of edges leads back to the record it starts from
+  # BR-226: No chain of up to eleven edges leads back to its start
   test "a record another proposal proposes is not a link of a chain", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?db", %{"title" => "Run one database"}) | use_case_leading_to([draft("ADR", "?db")])])
     postgres = draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres"))
@@ -65,7 +65,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     refute @rule in broken_rules(propose(w, successor, moves: [leading_move("UC-1", "ADR-1", "?db2")]))
   end
 
-  # BR-67: No chain of edges leads back to the record it starts from
+  # BR-226: No chain of up to eleven edges leads back to its start
   test "a loop that needs two held moves is refused", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?o2", %{"title" => "Run one database"}) | use_case_leading_to([draft("ADR", "?o2")])])
     _ = standing!(w, [draft("ADR", "?o3", %{"title" => "Queue jobs in Postgres"}) | use_case_leading_to([draft("ADR", "?o3")])])

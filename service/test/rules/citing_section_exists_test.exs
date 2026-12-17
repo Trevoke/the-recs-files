@@ -5,7 +5,7 @@ defmodule RecsService.Rules.CitingSectionExistsTest do
 
   setup %{conn: c}, do: seed_bounded_context(c)
 
-  # BR-72: No citation joins a missing record or section
+  # BR-223 §4: No citation joins a missing record or section
   test "an edge from a section the record does not have is refused, naming the section", %{writer: w} do
     renew = standing!(w, draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "1. The library renews the loan.\n",
                                                  "sections" => [%{"kind" => "Step", "key" => "1", "text" => "The library renews the loan."}]}))["?renew"]

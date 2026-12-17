@@ -1,4 +1,4 @@
-// BR-70: A proposal's records rest only on standing records and on one another
+// BR-220: A proposal's records rest only on standing ones and one another
 MATCH (p:Proposal {id: $proposal})-[:PROPOSES]->(r:Record)
 CALL (r) {
   OPTIONAL MATCH (r)-[:STATUS_CHANGE]->(x:StatusChange)

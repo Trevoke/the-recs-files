@@ -2,7 +2,7 @@ defmodule RecsService.Proposals do
   alias RecsService.Proposals.Moves
   alias RecsService.{EdgeMoves, Handles, RecordWrites, Relate, Sequence}
 
-  # ADR-107 §Decision: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
   def write(tx, %{op: :propose} = c, version) do
     trf = "TRF-#{Sequence.draw(tx, "TRF")}"
     ids = draw(tx, c.records)
@@ -28,7 +28,7 @@ defmodule RecsService.Proposals do
     }
   end
 
-  # UC-97 §4, §4c: Revise a proposal
+  # UC-199 §4, §4c: Revise a proposal
   def write(tx, %{op: :revise, proposal: id} = c, version) do
     {added, replaced} = Enum.split_with(c.records, &(&1["handle"] != nil))
     ids = draw(tx, added)
@@ -43,7 +43,7 @@ defmodule RecsService.Proposals do
     Enum.each(added ++ replaced, &RecordWrites.cite(tx, &1))
     link(tx, id, Enum.map(added, & &1["id"]))
 
-    # BR-77: A record a revision removes from its proposal is abandoned
+    # BR-214: A record a revision removes from its proposal is abandoned
     abandoned = if c.remove == [], do: [], else: abandon_records(tx, id, c.remove, version)
 
     unretired =
@@ -91,8 +91,8 @@ defmodule RecsService.Proposals do
   }
   """
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UC-109 §5: Agree to a proposal
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  # UC-194 §5: Agree to a proposal
   def write(tx, %{op: :agree, proposal: id}, version) do
     title = close(tx, id, "Accepted", version)
 
@@ -146,7 +146,7 @@ defmodule RecsService.Proposals do
     }
   end
 
-  # UC-91 §2: Abandon a proposal
+  # UC-198 §2: Abandon a proposal
   def write(tx, %{op: :abandon, proposal: id}, version) do
     title = close(tx, id, "Abandoned", version)
     abandoned = abandon_records(tx, id, nil, version)
@@ -187,7 +187,7 @@ defmodule RecsService.Proposals do
     end
   end
 
-  # ADR-108 §Decision: Number each category of record, and proposals, from a sequence of its own that the service draws
+  # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
   defp draw(tx, records) do
     for r <- records, r["handle"] != nil, into: %{},
         do: {r["handle"], "#{r["kind"]}-#{Sequence.draw(tx, r["kind"])}"}
@@ -208,7 +208,7 @@ defmodule RecsService.Proposals do
     )
   end
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
   defp set_retires(_tx, _trf, []), do: :ok
 
   defp set_retires(tx, trf, retires) do

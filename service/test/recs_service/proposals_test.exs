@@ -57,7 +57,7 @@ defmodule RecsService.ProposalsTest do
                              "cites" => [%{"to" => "?lend", "sections" => ["4\t"], "from" => "2"}]})
     ]
 
-    # UC-221 §2: Send a proposal
+    # UC-225 §2: Send a proposal
     assert {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
     {:ok, shown} = Reads.show(c, hold)
     # IO-157: A handle or an identifier in a file
@@ -311,7 +311,7 @@ defmodule RecsService.ProposalsTest do
            "an abandonment answers the records it abandons by their category's prefix"
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  # BR-198: A proposed record's text cites each term used and use case called
   test "a field that is empty, whatever its empty form, is not given to the rules", %{} do
     record = %{"id" => "UC-1", "fields" => %{"actor" => "Borrower", "a" => "", "b" => [], "c" => nil, "d" => %{}}, "cites" => [], "supersedes" => [], "text" => "", "sections" => []}
 

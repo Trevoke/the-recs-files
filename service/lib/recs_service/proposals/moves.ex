@@ -14,7 +14,7 @@ defmodule RecsService.Proposals.Moves do
 
   def bind(moves, ids), do: Enum.map(moves, &Map.update!(&1, "successor", fn s -> Map.get(ids, s, s) end))
 
-  # IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-160: A revision file
   def revise(tx, id, moves, remove) do
     unmoved = drop(tx, id, Enum.uniq(Enum.map(moves, & &1["record"]) ++ remove))
     hold(tx, id, moves, next_order(tx, id))
@@ -22,8 +22,8 @@ defmodule RecsService.Proposals.Moves do
     unmoved
   end
 
-  # DD-42: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
-  # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
+  # DD-58: Edge move
+  # BR-225 §10: A proposal moves each standing record's edge to what it supersedes
   def check(_tx, [], _withdrawn, _place), do: :ok
 
   def check(tx, moves, withdrawn, {label, offset}) do
@@ -93,7 +93,7 @@ defmodule RecsService.Proposals.Moves do
     n
   end
 
-  # DD-43 §v6: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # DD-62 §v6: Proposal
   defp check_held(tx, id, sent) do
     case held(tx, id) do
       [] ->
@@ -172,8 +172,8 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.any?()
   end
 
-  # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # ADR-96 §Decision: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # ADR-191 §Decision: Keep a node for each move of an edge
   def agree(tx, id, version) do
     tx
     |> Relate.query!(

@@ -27,7 +27,7 @@ defmodule RecsService.Reads do
 
   @own ~w(id kind title text recorded_at former_id)
 
-  # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # ADR-191 §Consequences: Keep a node for each move of an edge
   defp moves_after(conn, opts, ids) do
     if opts[:as_of] do
       {where, params} = if ids == :all, do: {"", %{}}, else: {" AND r.id IN $ids", %{ids: ids}}
@@ -141,7 +141,7 @@ defmodule RecsService.Reads do
 
   defp without_ord(edges), do: Enum.map(edges, &Map.delete(&1, "ord"))
 
-  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-193 §Consequences: Migrate the records once, in place
   def resolve(conn, id) do
     case rows(conn, "MATCH (r:Record) WHERE r.id = $id OR r.former_id = $id RETURN r.id AS id", %{id: id}) do
       [%{"id" => ^id}] -> {id, nil}
@@ -219,7 +219,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp proposals(conn, id) do
     rows(
       conn,
@@ -375,7 +375,7 @@ defmodule RecsService.Reads do
     if Keyword.get(opts, :all, false), do: rows, else: Enum.filter(rows, &(&1[key] == "Accepted"))
   end
 
-  # BR-246 §1, §3: A search finds each record holding any one of its words, whole
+  # BR-248 §1, §3, §4: A search finds each record holding any one of its words, whole
   # docs/knowledge-base/recs-db-search-finds-a-record-holding-any-one-of-its-words-whole-whatever-its-case-each-read-as-a-word-and-gives-its-section-keys-in-the-records-order.org: Relate 1.2.0's full-text query reads each word as a word once AND, OR and NOT are lower case, its syntax escaped and a word of no letter or digit left out
   @operators ~w(AND OR NOT)
   @syntax ~r/[\\+\-!(){}\[\]^"~*?:\/&|]/
@@ -564,7 +564,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # UC-109 §6, §6a: Agree to a proposal
+  # UC-194 §6, §6a: Agree to a proposal
   def attention(conn, proposal) do
     withdrawn =
       rows(
@@ -607,7 +607,7 @@ defmodule RecsService.Reads do
     |> Enum.reject(&(&1["records"] == [] and &1["proposals"] == []))
   end
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   def proposals(conn) do
     rows(
       conn,
@@ -629,7 +629,7 @@ defmodule RecsService.Reads do
     )
   end
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   def proposal(conn, id, opts \\ []) do
     case rows(conn, "MATCH (p:Proposal {id: $id}) RETURN p.id AS id, p.title AS title, toString(p.recorded_at) AS recorded_at", %{id: id}) do
       [] ->
@@ -660,7 +660,7 @@ defmodule RecsService.Reads do
         retires =
           rows(conn, "MATCH (:Proposal {id: $id})-[e:RETIRES]->(o:Record) RETURN o.id AS id, o.title AS title, e.reason AS reason ORDER BY #{Ordering.cypher("id")}", %{id: id})
 
-        # UI-37: The reply that shows a proposal
+        # IO-183 §moved: A review file
         moves =
           rows(
             conn,
