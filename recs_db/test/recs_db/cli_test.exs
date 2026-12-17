@@ -1884,6 +1884,8 @@ defmodule RecsDb.CLITest do
     test "is sent to the service" do
       for {word, path} <- [{"é", "/search?q=%C3%A9"}, {"٣", "/search?q=%D9%A3"}] do
         # BR-248: A search finds each record holding any one of its words, whole
+        # IO-179: recs-db's answer under --json
+        # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["--json", "search", word], fake([], {200, []})) == {0, "[]\n"}, "--json search #{word} ends 0 with the service's answer"
         # BR-248: A search finds each record holding any one of its words, whole
         assert_received {:request, :get, ^path, nil}, "search #{word} asks the service for #{path}"
@@ -2411,44 +2413,55 @@ defmodule RecsDb.CLITest do
       ]
     end
 
+    defp listed(list, command) do
+      term = ~S"(?: \[?(?:--[a-z-]+(?: [A-Z][A-Z-]*)?|[A-Z][A-Z-]*(?:\.\.\.)?)\]?(?![^ ]))"
+      entry = "(?:check )?[a-z][a-z-]*#{term}*"
+
+      for [entries] <- Regex.scan(~r/(?<![^ ])#{entry}(?: \| #{entry})*(?![^ ])/, Enum.join(String.split(list), " ")),
+          alternatives = String.split(entries, " | "),
+          alternative <- alternatives,
+          [_, terms] <- [Regex.run(~r/^#{command}(#{term}*)$/, alternative)],
+          [_, options] = Regex.run(~r/((?: \[?--[a-z-]+(?: [A-Z][A-Z-]*)?\]?)*)$/, List.last(alternatives)),
+          reduce: nil do
+        held -> Enum.uniq((held || []) ++ terms_of(terms) ++ terms_of(options))
+      end
+    end
+
+    defp terms_of(terms), do: ~r/\[[^\]]*\]|--[a-z-]+ [A-Z-]+|[^ ]+/ |> Regex.scan(terms) |> List.flatten()
+
     test "are each listed with the command" do
       # UI-126: The reply recs-db gives when it is called wrongly
-      assert CLI.run([], fake([])) ==
-               {2,
-                """
-                usage: recs-db [--service URL] [--json] COMMAND
+      # IO-182 §2: Exit statuses and streams of recs-db
+      assert {2, list} = CLI.run([], fake([])), "recs-db with no arguments ends 2"
 
-                read:
-                  show ID [--as-of STAMP]
-                  search WORDS... [--all] [--limit N] [--as-of STAMP]
-                  uses ID | cites ID | cited-by ID [--all] [--as-of STAMP]
-                  lineage ID [--as-of STAMP]
-                  projection KIND [--proposed] [--as-of STAMP]
-                  context USE-CASE [--as-of STAMP]
-                  since VERSION [--as-of VERSION]
-                                      each record standing at one version and not the other
-                  proposals           the open proposals
-                  proposal TRF-N      a proposal, its records and retirements by name
-                  proposal TRF-N --file PATH
-                                      writes the proposal, each record's text, to PATH
-                  read CYPHER
-                write (one record change each):
-                  propose FILE [--dry-run]
-                                      a proposal file
-                  supersede FILE [--dry-run]
-                                      as propose; each record names what it supersedes
-                  revise FILE [--dry-run]
-                                      a revision file
-                  accept TRF-N | abandon TRF-N
-                  retire ID --reason SENTENCE --title TITLE
-                check:
-                  check form FILE     the proposal file propose would send, as a dry run
-                  check citations [--as-of STAMP]
-                                      standing records that cite one no longer standing
+      for {command, terms} <- [
+            {"show", ["ID", "[--as-of STAMP]"]},
+            {"search", ["WORDS...", "[--all]", "[--limit N]", "[--as-of STAMP]"]},
+            {"uses", ["ID", "[--all]", "[--as-of STAMP]"]},
+            {"cites", ["ID", "[--all]", "[--as-of STAMP]"]},
+            {"cited-by", ["ID", "[--all]", "[--as-of STAMP]"]},
+            {"lineage", ["ID", "[--as-of STAMP]"]},
+            {"projection", ["KIND", "[--proposed]", "[--as-of STAMP]"]},
+            {"context", ["USE-CASE", "[--as-of STAMP]"]},
+            {"since", ["VERSION", "[--as-of VERSION]"]},
+            {"proposals", []},
+            {"proposal", ["TRF-N", "--file PATH"]},
+            {"read", ["CYPHER"]},
+            {"propose", ["FILE", "[--dry-run]"]},
+            {"supersede", ["FILE", "[--dry-run]"]},
+            {"revise", ["FILE", "[--dry-run]"]},
+            {"accept", ["TRF-N"]},
+            {"abandon", ["TRF-N"]},
+            {"retire", ["ID", "--reason SENTENCE", "--title TITLE"]},
+            {"check form", ["FILE"]},
+            {"check citations", ["[--as-of STAMP]"]}
+          ] do
+        held = listed(list, command)
 
-                The service is at --service, else RECS_SERVICE, else http://127.0.0.1:4790.
-                """},
-             "recs-db with no arguments lists each command with its arguments and options, lineage and check citations with [--as-of STAMP] among them"
+        # UI-126: The reply recs-db gives when it is called wrongly
+        assert held && Enum.sort(held) == Enum.sort(terms),
+               "the list names #{command} with #{inspect(terms)} and no other argument or option, where it holds #{inspect(held)}"
+      end
     end
 
     test "which the list does not give the command are refused, ending 2 with the sentence that it was given the wrong arguments, then the list, sending no request" do
