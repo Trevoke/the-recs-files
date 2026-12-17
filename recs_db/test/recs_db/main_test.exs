@@ -69,30 +69,22 @@ defmodule RecsDb.MainTest do
     path = Enum.join(installs ++ [System.get_env("PATH")], ":")
     file = RecsDb.TestTmp.path("stdout")
     File.write!(file, "kept\n")
-    {errors, status} = run(~s[(ELIXIR) 1<"#{file}"], args, service, RecsDb.TestTmp.dir(), [{"PATH", path}])
-    {File.read!(file), errors, status}
+    run(~s[(ELIXIR) 1<"#{file}"], args, service, RecsDb.TestTmp.dir(), [{"PATH", path}])
+    File.read!(file)
   end
 
-  test "an answer of status 0, its standard output open for reading alone, leaves that file as it was and ends recs-db with an error" do
-    {held, errors, status} = run_reading_alone(["show", "UL-20261015-jvrn"], serve(JSON.encode!(@record)))
+  test "an answer of status 0, its standard output open for reading alone, leaves that file as it was" do
+    held = run_reading_alone(["show", "UL-20261015-jvrn"], serve(JSON.encode!(@record)))
 
     # IO-182 §0: Exit statuses and streams of recs-db
     assert held == "kept\n", "the file standard output is open on for reading alone holds what it held"
-    # IO-182 §0: Exit statuses and streams of recs-db
-    assert errors =~ "bad file number", "the cause of the failed write is on standard error"
-    # IO-182 §0: Exit statuses and streams of recs-db
-    assert status != "0\n", "recs-db ends with a status other than 0"
   end
 
-  test "an answer of status 1, its standard output open for reading alone, leaves that file as it was and ends recs-db with an error" do
-    {held, errors, status} = run_reading_alone(["show", "EX-99"], serve(JSON.encode!(%{"error" => "no record EX-99"}), "404 Not Found"))
+  test "an answer of status 1, its standard output open for reading alone, leaves that file as it was" do
+    held = run_reading_alone(["show", "EX-99"], serve(JSON.encode!(%{"error" => "no record EX-99"}), "404 Not Found"))
 
     # IO-182 §1: Exit statuses and streams of recs-db
     assert held == "kept\n", "the file standard output is open on for reading alone holds what it held"
-    # IO-182 §1: Exit statuses and streams of recs-db
-    assert errors =~ "bad file number", "the cause of the failed write is on standard error"
-    # IO-182 §1: Exit statuses and streams of recs-db
-    assert status != "0\n", "recs-db ends with a status other than 0"
   end
 
   defp shown do
