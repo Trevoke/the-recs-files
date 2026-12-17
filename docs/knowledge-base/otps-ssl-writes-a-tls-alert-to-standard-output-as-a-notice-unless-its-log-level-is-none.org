@@ -1,0 +1,28 @@
+* OTP's ssl writes a TLS alert to standard output as a notice, unless its log_level is none
+
+Established by a run on 2026-12-17, Elixir 1.19.5 on Erlang/OTP 28.3 (ssl 11.5).
+
+A request `:httpc` makes to an https address whose server answers with something that is not TLS fails with a TLS alert, which it returns as the reason. Beside that, ssl logs the alert at the level notice, and Elixir's default logger writes it to standard output. `log_level: :none` among the request's ssl options stops the line; the reason returned is the same. The ssl options given replace `:httpc`'s own, so those that verify the server's certificate, `:httpc.ssl_verify_host_options(true)`, are given with it.
+
+`tls.exs`:
+
+#+begin_src elixir
+{:ok, _} = Application.ensure_all_started([:inets, :ssl])
+{:ok, l} = :gen_tcp.listen(0, [:binary, active: false])
+{:ok, port} = :inet.port(l)
+spawn(fn -> {:ok, s} = :gen_tcp.accept(l); :gen_tcp.recv(s, 0); :gen_tcp.send(s, "HTTP/1.1 400 Bad Request\r\n\r\n"); :gen_tcp.close(s) end)
+log = if System.argv() == ["none"], do: [log_level: :none], else: []
+opts = [ssl: log ++ :httpc.ssl_verify_host_options(true)]
+{:error, {:failed_connect, [_, {_, _, reason}]}} = :httpc.request(:get, {~c"https://127.0.0.1:#{port}/", []}, opts, [])
+IO.puts(:stderr, inspect(reason))
+#+end_src
+
+#+begin_example
+$ elixir tls.exs 2>/dev/null
+
+09:56:48.340 [notice] TLS :client: In state :hello at tls_record.erl:543 generated CLIENT ALERT: Fatal - Unexpected Message
+ - {:unsupported_record_type, 72}
+$ elixir tls.exs none 2>/dev/null
+$ elixir tls.exs none
+{:tls_alert, {:unexpected_message, ~c"TLS client: In state hello at tls_record.erl:543 generated CLIENT ALERT: Fatal - Unexpected Message\n {unsupported_record_type,72}"}}
+#+end_example
