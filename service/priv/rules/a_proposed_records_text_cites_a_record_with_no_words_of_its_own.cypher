@@ -4,7 +4,7 @@ UNWIND $brackets AS b
 WITH b
 WHERE b.described
 MATCH (r:Record {id: b.record})
-WHERE NOT EXISTS {
+WHERE b.gives_sections OR NOT EXISTS {
   MATCH (r)-[:HAS_SECTION*0..1]->()-[e]->(:Record {id: b.cited})
   WHERE type(e) IN ['USES', 'CALLS']
 }

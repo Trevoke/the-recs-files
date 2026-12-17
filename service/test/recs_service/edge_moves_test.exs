@@ -344,13 +344,14 @@ defmodule RecsService.EdgeMovesTest do
 
     # BR-244 §2: A proposed record's text cites a record with no words of its own
     # BR-244: A proposed record's text cites a record with no words of its own
+    # IO-164: An edge in a record's text
     assert EdgeMoves.brackets(record) == [
-             %{"record" => "UC-5", "cited" => "UL-2", "section" => nil, "described" => true},
-             %{"record" => "UC-5", "cited" => "UC-1", "section" => "1", "described" => true},
-             %{"record" => "UC-5", "cited" => "UL-3", "section" => "2", "described" => false},
-             %{"record" => "UC-5", "cited" => "BR-4", "section" => "2", "described" => true}
+             %{"record" => "UC-5", "cited" => "UL-2", "section" => nil, "described" => true, "gives_sections" => false},
+             %{"record" => "UC-5", "cited" => "UC-1", "section" => "1", "described" => true, "gives_sections" => false},
+             %{"record" => "UC-5", "cited" => "UL-3", "section" => "2", "described" => false, "gives_sections" => false},
+             %{"record" => "UC-5", "cited" => "BR-4", "section" => "2", "described" => true, "gives_sections" => true}
            ],
-           "each bracket outside a block is given once: outside every section with no section, in a section with its key, a citation of sections with words as having words"
+           "each bracket outside a block is given once: outside every section with no section, in a section with its key, a citation of sections with words as having words and giving sections"
   end
 
   # IO-72: A block is read whole, from its begin line to its end line

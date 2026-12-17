@@ -99,6 +99,21 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
            "the proposal of the use case whose step 3 calls UC-1 with the words the step says is made"
   end
 
+  test "a step calling a use case with sections and words, with its calls edge, is refused", %{writer: w} do
+    %{"?renew" => "UC-1"} =
+      standing!(w, draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "2. The library renews the loan.\n",
+                                           "sections" => [%{"kind" => "Step", "key" => "2", "text" => "The library renews the loan."}]}))
+    step = "The borrower [[UC-1 §2][renews the loan]]."
+
+    # BR-244: A proposed record's text cites a record with no words of its own
+    # UC-221 §2b1: Send a proposal
+    assert propose(w, draft("UC", "?return", %{"title" => "Return a book", "text" => "3. #{step}\n",
+                                               "sections" => [%{"kind" => "Step", "key" => "3", "text" => step}],
+                                               "cites" => [%{"to" => "UC-1", "rel" => "CALLS", "from" => "3"}]})) ==
+             {:refused, [%{rule: @rule, rows: [%{"record" => "?return", "section" => "3", "cited" => "UC-1"}]}]},
+           "the proposal is refused by BR-244's rule alone, naming ?return, its step 3 and UC-1"
+  end
+
   test "a revision whose record cites a business rule with words is refused and leaves the proposal as it was", %{writer: w, conn: c} do
     %{"?late" => "BR-1", "?fine" => "UC-1"} = late_book_fined!(w)
     {:ok, %{proposal: "TRF-2", ids: %{"?fine" => "UC-2"}}} = propose(w, fine_successor("UC-1", "BR-1", "[[BR-1]]"))
