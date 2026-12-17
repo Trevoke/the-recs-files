@@ -24,6 +24,7 @@ defmodule RecsDb.HTTP do
 
   # UI-122: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
+  # docs/knowledge-base/otps-ssl-writes-a-tls-alert-to-standard-output-as-a-notice-unless-its-log-level-is-none.org: OTP's ssl writes a TLS alert to standard output as a notice, unless its log_level is none
   defp tls("https:" <> _), do: [ssl: [{:log_level, :none} | :httpc.ssl_verify_host_options(true)]]
   defp tls(_service), do: []
 end
