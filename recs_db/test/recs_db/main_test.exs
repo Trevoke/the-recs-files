@@ -561,8 +561,10 @@ defmodule RecsDb.MainTest do
         # IO-182 §0: Exit statuses and streams of recs-db
         assert ended(["proposal", "TRF-7", "--file", named], serve(JSON.encode!(reviewed)), RecsDb.TestTmp.dir(), locale, recs_db) == {"0\n", named <> "\n", warned},
                "proposal TRF-7 --file #{inspect(name)} under #{inspect(locale)} ends 0, the path as given on standard output"
+        {:ok, names} = :file.list_dir_all(Path.dirname(named))
         # BR-218: recs-db writes a review file whole, at the path asked for
-        assert File.ls!(Path.dirname(named)) == [name], "proposal TRF-7 --file #{inspect(name)} under #{inspect(locale)} writes the file of that name and no other"
+        assert {File.regular?(named), length(names)} == {true, 1},
+               "proposal TRF-7 --file #{inspect(name)} under #{inspect(locale)} writes the file of that name and no other"
       end
     end
 
