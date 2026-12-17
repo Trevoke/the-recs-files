@@ -39,6 +39,7 @@ defmodule RecsDb.RecordInFile do
 
   def read(chunk, path) do
     case read_fault(chunk) do
+      # UI-125: The reply recs-db gives when it refuses a file
       {:error, {line, message}} -> {:error, refusal(path, line, message)}
       ok -> ok
     end
