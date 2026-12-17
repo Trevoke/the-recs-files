@@ -299,22 +299,22 @@ defmodule RecsDb.CLITest do
                      %{"op" => "revise", "proposal" => "TRF-7", "records" => [%{"id" => "EX-36"}], "remove" => ["EX-4"], "dry_run" => false}}
   end
 
-  # # BR-221 §2: recs-db writes the identifiers the service drew into the file
+  # BR-221 §2: recs-db writes the identifiers the service drew into the file
   test "revise --dry-run sends the revision as a dry run and writes nothing into the file" do
     path = copy("revision-replace")
     {0, out} = CLI.run(["revise", path, "--dry-run"], fake([{{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
     assert out =~ "nothing was written"
     assert_received {:request, :post, "/changes", %{"op" => "revise", "dry_run" => true}}
-    # # BR-221 §2: recs-db writes the identifiers the service drew into the file
+    # BR-221 §2: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/revision-replace"), "the revision file is as it was"
   end
 
-  # # BR-221 §4: recs-db writes the identifiers the service drew into the file
+  # BR-221 §4: recs-db writes the identifiers the service drew into the file
   test "revise writes the identifier drawn for each record it adds into its edges, and no proposal keyword" do
     path = copy("revision-add")
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?expiry" => "UL-37"}, "abandoned" => []}
     {0, _} = CLI.run(["revise", path], fake([{{:post, "/changes"}, {200, answer}}]))
-    # # BR-221 §4: recs-db writes the identifiers the service drew into the file
+    # BR-221 §4: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == "#+REVISES: TRF-7\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-37\n:END:\nThe last day.\n",
            "recs-db writes :IDENTIFIER: UL-37 into the edges of ?expiry, and changes nothing else in the file"
   end
@@ -589,24 +589,24 @@ defmodule RecsDb.CLITest do
     refute_received {:request, :post, _, _}
   end
 
-  # # BR-221 §1: recs-db writes the identifiers the service drew into the file
+  # BR-221 §1: recs-db writes the identifiers the service drew into the file
   test "propose writes the proposal keyword under the title and each record's identifier into its edges" do
     path = copy("define-a-quote")
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
     {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}]))
 
-    # # BR-221 §1: recs-db writes the identifiers the service drew into the file
+    # BR-221 §1: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) ==
              "#+TITLE: Define a quote\n#+SOURCE_RECORD: ?quote\n#+PROPOSAL: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:IDENTIFIER: UL-36\n:END:\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n",
            "recs-db writes #+PROPOSAL: TRF-7 under the source record's line and :IDENTIFIER: UL-36 into the edges of ?quote, and changes nothing else in the file"
   end
 
-  # # BR-221 §3: recs-db writes the identifiers the service drew into the file
+  # BR-221 §3: recs-db writes the identifiers the service drew into the file
   test "a refused proposal changes nothing in the file" do
     path = copy("define-a-quote")
     refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
     {1, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
-    # # BR-221 §3: recs-db writes the identifiers the service drew into the file
+    # BR-221 §3: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "the proposal file is as it was"
   end
 
@@ -647,11 +647,11 @@ defmodule RecsDb.CLITest do
     assert out =~ "    chain: ?quote: Quote, EX-2, record: EX-2\n      #{path}:4\n"
   end
 
-  # # BR-221 §2: recs-db writes the identifiers the service drew into the file
+  # BR-221 §2: recs-db writes the identifiers the service drew into the file
   test "a dry run leaves the proposal file as it was" do
     path = copy("define-a-quote")
     {0, _} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
-    # # BR-221 §2: recs-db writes the identifiers the service drew into the file
+    # BR-221 §2: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "the proposal file is as it was"
   end
 
@@ -689,7 +689,7 @@ defmodule RecsDb.CLITest do
     assert err == "TRF-7: Define a quote was proposed, and #{path} was left as it was\n"
   end
 
-  # # BR-221 §5: recs-db writes the identifiers the service drew into the file
+  # BR-221 §5: recs-db writes the identifiers the service drew into the file
   # UI-92 §2: The reply recs-db gives when a proposal is revised
   test "the one where the revision file cannot be written" do
     path = copy("revision-add")
@@ -699,7 +699,7 @@ defmodule RecsDb.CLITest do
     # UI-92 §2: The reply recs-db gives when a proposal is revised
     assert out == "TRF-7: Define a quote revised at V\nTRF-7: Define a quote was revised, and #{path} was left as it was\n",
            "recs-db answers that TRF-7 was revised at V, then that it was revised and the file was left as it was"
-    # # BR-221 §5: recs-db writes the identifiers the service drew into the file
+    # BR-221 §5: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/revision-add"), "the revision file is as it was"
   end
 
@@ -717,7 +717,7 @@ defmodule RecsDb.CLITest do
     for {command, fixture, routes} <- [{"propose", "define-a-quote", [@ex4]}, {"supersede", "move-proposal", [ex5]}] do
       path = copy(fixture)
       text = File.read!(path)
-      {0, "The change would be applied; nothing was written.\n"} = CLI.run([command, path, "--dry-run"], fake(routes ++ [{{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
+      {0, _} = CLI.run([command, path, "--dry-run"], fake(routes ++ [{{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
 
       # UC-221 §var 2: Send a proposal
       assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}},

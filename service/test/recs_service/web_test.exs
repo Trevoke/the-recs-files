@@ -289,11 +289,11 @@ defmodule RecsService.WebTest do
 
   # UC-221 §var 2: Send a proposal
   # BR-245 §2: A use case leads to each record a proposal adds or would cut off
-  test "a proposal the reaching rule refuses, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
+  test "a proposal BR-245's rule refuses, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
     body = %{"op" => "propose", "title" => "Fine late books", "source" => "?late", "records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}
     refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "rows" => [%{"record" => "?late"}]}]}
 
-    # UC-221 §2b1, §var 2: Send a proposal
+    # UC-221 §var 2: Send a proposal
     # BR-245 §2: A use case leads to each record a proposal adds or would cut off
     # IO-159: The service's answer to a proposal
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
@@ -318,7 +318,7 @@ defmodule RecsService.WebTest do
                                 "rows" => [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]}
     {200, proposals} = call(ctx, :get, "/proposals")
 
-    # UC-221 §2b1, §var 2: Send a proposal
+    # UC-221 §var 2: Send a proposal
     # BR-244 §2: A proposed record's text cites a record with no words of its own
     # IO-159: The service's answer to a proposal
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
@@ -336,14 +336,14 @@ defmodule RecsService.WebTest do
 
   # UC-221 §var 2: Send a proposal
   # BR-245: A use case leads to each record a proposal adds or would cut off
-  test "a revision the reaching rule refuses, sent as a dry run, is answered with the refusal revising gives, the proposal as it was", ctx do
+  test "a revision BR-245's rule refuses, sent as a dry run, is answered with the refusal revising gives, the proposal as it was", ctx do
     lasts = draft("BR", "?14", %{"title" => "A loan lasts 14 days"})
     {200, %{"proposal" => "TRF-1"}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "Lend a book", "source" => "?14", "records" => [lasts | use_case_leading_to([lasts], "?lend")]})
     {200, proposal} = call(ctx, :get, "/proposals/TRF-1")
     body = %{"op" => "revise", "proposal" => "TRF-1", "records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}
     refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "rows" => [%{"record" => "?late"}]}]}
 
-    # UC-221 §2b1, §var 2: Send a proposal
+    # UC-221 §var 2: Send a proposal
     # BR-245: A use case leads to each record a proposal adds or would cut off
     # IO-159: The service's answer to a proposal
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
