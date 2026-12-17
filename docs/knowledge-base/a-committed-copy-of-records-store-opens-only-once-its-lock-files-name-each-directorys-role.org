@@ -16,6 +16,12 @@ scratch folder, for the reification checks of
 docs/trf/2026-12-17T04:05:08.893023751Z/. =R= names =.relate/bin/relate=
 and =$C= the copy's =records/store=.
 
+#+begin_example
+$ $R --version
+Relate v1.2.0
+License: Apache 2.0 (binary)
+#+end_example
+
 * The copy as committed is refused
 
 #+begin_example
@@ -36,6 +42,10 @@ $ echo $?
 $ touch records/store/.cypherlite.writer records/store/wal/.cypherlite.writer
 $ $R serve --database records/store --bolt 17695 --auth none
 Error: Failed to open Relate: storage error: ambiguous legacy storage role at /tmp/claude-1000/s/121389789206/scratchpad/kb/records/store/wal; explicit offline migration required
+$ echo $?
+1
+$ $R clone records/store copy-store
+Failed to clone database: storage error: read-only open requires an existing database at /tmp/claude-1000/s/121389789206/scratchpad/kb2/records/store
 $ echo $?
 1
 #+end_example
