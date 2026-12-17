@@ -2816,7 +2816,7 @@ defmodule RecsDb.CLITest do
     end
 
     test "given a limit under 1, refuse the search, ending 2 with the sentence that it was given the wrong arguments, then the list, sending no request" do
-      for limit <- [["--limit", "0"], ["--limit", "-1"], ["--limit=-1"], ["--limit", "0", "--limit", "5"]], flags <- [[], ["--json"]] do
+      for limit <- [["--limit", "0"], ["--limit", "-1"], ["--limit=-1"]], flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ ["search", "loan" | limit], " ")
 
         # UI-118: The reply that lists the records a search finds

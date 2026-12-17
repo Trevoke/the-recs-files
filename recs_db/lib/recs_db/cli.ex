@@ -92,6 +92,7 @@ defmodule RecsDb.CLI do
       # IO-182 §2: Exit statuses and streams of recs-db
       unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
       invalid != [] or not takes?(args, Keyword.keys(flags)) or not json_holds?(args, Keyword.values(Keyword.delete(flags, :service))) -> called_wrongly(args)
+      not of_their_kind?(args, flags) -> called_wrongly(args)
       true -> command(args, Map.new(flags, &given/1), answering(args, http))
     end
   end
@@ -127,6 +128,30 @@ defmodule RecsDb.CLI do
   # IO-182 §2: Exit statuses and streams of recs-db
   defp json_holds?([cmd | args], values) when cmd in ~w(read accept abandon retire), do: Enum.all?(args ++ values, &(not is_binary(&1) or String.valid?(&1)))
   defp json_holds?(_args, _values), do: true
+
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-118: The reply that lists the records a search finds
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp of_their_kind?(args, flags) do
+    identifier?(args) and Enum.all?(versions(args) ++ Keyword.get_values(flags, :as_of), &version?/1) and
+      Keyword.get(flags, :limit, 1) >= 1
+  end
+
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp identifier?([cmd, ""]) when cmd in ~w(show uses cites cited-by lineage context proposal accept abandon retire), do: false
+  defp identifier?(_args), do: true
+
+  defp versions(["since", version]), do: [version]
+  defp versions(_args), do: []
+
+  # IO-171: A version file
+  defp version?(given) do
+    case Regex.run(~r/\A(\d{4}-\d\d-\d\d)[Tt]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)\z/, given) do
+      [_, date | _] -> match?({:ok, _}, Date.from_iso8601(date))
+      nil -> false
+    end
+  end
 
   defp options(["check", check | _]), do: Map.get(@options, "check #{check}", [])
   defp options([cmd | _]), do: Map.get(@options, cmd, [])
