@@ -67,9 +67,9 @@ defmodule RecsDb.RecordText do
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
-  @double_brackets ~r/\[\[.*?\]\]/u
-  @cited ~r/^\[\[([^\s\[\]]+)(?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?\]\]$/u
-  @described ~r/^\[\[([^\s\[\]]+)\]\[[^\[\]\t\r\n]+\]\]$/u
+  @double_brackets ~r/\[\[(?:.*?\]\]|.*$)/u
+  @cited ~r/^\[\[([^ \[\]\r\n]+)(?: §[^ ,\]\r\n]+(?:, §[^ ,\]\r\n]+)*)?\]\]$/u
+  @described ~r/^\[\[([^ \[\]\r\n]+)\]\[[^\[\]\r\n]+\]\]$/u
 
   # IO-164: An edge in a record's text
   # ADR-152 §Decision: Write each edge in a record's text with no record name
@@ -85,7 +85,11 @@ defmodule RecsDb.RecordText do
       @double_brackets
       |> Regex.scan(line)
       |> Enum.find_value(fn [pair] ->
-        if not edge_in_form?(pair), do: {:error, i, "#{pair} is no edge recs-db reads"}
+        cond do
+          not String.ends_with?(pair, "]]") -> {:error, i, "#{pair} opens an edge that does not close on its line"}
+          not edge_in_form?(pair) -> {:error, i, "#{pair} is no edge recs-db reads"}
+          true -> nil
+        end
       end)
     end)
   end

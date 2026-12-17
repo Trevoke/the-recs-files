@@ -398,6 +398,46 @@ defmodule RecsDb.CLITest do
   # IO-164: An edge in a record's text
   # BR-229: A file or object not wholly in its form is refused whole
   # UC-221 §1a1: Send a proposal
+  test "recs-db refuses the whole proposal file where an edge opened by [[ does not close on its line" do
+    for {text, opened} <- [{"valid until its expiry date, as [[EX-3\n§2]] says.", "[[EX-3"}, {"valid until [[EX-3 is due.", "[[EX-3 is due."}] do
+      path = copy("define-a-quote", [{@quote_text, text}])
+
+      # UC-221 §1a1: Send a proposal
+      assert {_, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+      # IO-164: An edge in a record's text
+      # BR-229: A file or object not wholly in its form is refused whole
+      # UI-113: The reply recs-db gives when it refuses a file
+      assert out == "#{path}:9: #{opened} opens an edge that does not close on its line\n",
+             "recs-db points at the line of the [[, saying the edge does not close on it"
+
+      # UC-221 §1a1: Send a proposal
+      refute_received {:request, :post, _, _}, "recs-db sends nothing for #{inspect(text)}"
+    end
+  end
+
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  # BR-229: A file or object not wholly in its form is refused whole
+  test "recs-db sends a proposal file whose edge holds a tab or a no-break space where the grammar of an edge allows any VCHAR" do
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
+
+    for edge <- ["[[EX-3][a\tb]]", "[[EX-3 §a\u00A0b]]", "[[EX-3 §2\t]]"] do
+      path = copy("define-a-quote", [{@quote_text, "valid as long as #{edge} says."}])
+
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
+             "recs-db sends the proposal file holding #{inspect(edge)}"
+
+      # IO-164: An edge in a record's text
+      assert_received {:request, :post, "/changes", %{"records" => [%{"text" => text}]}}, "recs-db sends the record"
+      # IO-164: An edge in a record's text
+      assert text =~ edge, "recs-db sends #{inspect(edge)} as the file holds it"
+    end
+  end
+
+  # IO-164: An edge in a record's text
+  # BR-229: A file or object not wholly in its form is refused whole
+  # UC-221 §1a1: Send a proposal
   test "recs-db refuses the whole proposal file where an edge's words are empty or hold a bracket" do
     for edge <- ["[[EX-3][]]", "[[EX-3][a [b] c]]"] do
       path = copy("define-a-quote", [{@quote_text, "valid until #{edge} is due."}])
