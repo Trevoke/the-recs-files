@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: a15fe06
 ---
 1. recs-db reads each line of an I/O record's list of entries that opens "- " as an entry, after an entry or a line that is no entry as well as first, and refuses one not in the entry's form at that line, its only ": " inside an edge's words among them, where it took such a line before as the end of the list, for `IO-181 §section: The text of an I/O record`, `BR-229: A file or object not wholly in its form is refused whole` and `UC-225 §1a1: Send a proposal`, from inference 12.
 2. recs-db refuses an entry whose key holds a key-edge whose words open or end with a space, words only of spaces among them, at that entry, for `IO-181 §section: The text of an I/O record` and `BR-229: A file or object not wholly in its form is refused whole`, from inference 13.
