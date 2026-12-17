@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: e4d6966
 ---
 Carried out in the worktree of epic 1, on its branch. The service running on 127.0.0.1:4790 is neither stopped nor restarted for it, nor written to. Each step writes its tests and sees them fail before it changes recs_db/lib/recs_db/http.ex or recs_db/lib/recs_db/cli.ex. The tests through `RecsDb.Main` go in recs_db/test/recs_db/main_test.exs, in its describe block "the stream of an answer", on servers the tests start on free ports, extending its serve; the others in recs_db/test/recs_db/cli_test.exs.
 
