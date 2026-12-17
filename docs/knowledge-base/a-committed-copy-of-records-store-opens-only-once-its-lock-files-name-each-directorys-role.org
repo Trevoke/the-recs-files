@@ -5,29 +5,40 @@ taken with =git archive=: the repository's =.gitignore= leaves out
 =.cypherlite.lock= and =.cypherlite.writer=, and the =.cypherlite.lock= of
 the store's directory and of its =wal/= each name that directory's storage
 role. Without them =relate serve= stops with "ambiguous legacy storage
-role", and =relate clone= cannot read the copy either. Writing the two lock
-files as the working tree's store holds them, =root= at the top and =wal=
-under =wal/=, lets the copy open and serve.
+role", and =relate clone= cannot read the copy either; empty
+=.cypherlite.writer= files do not change that. Writing the two lock files
+as the working tree's store holds them, =root= at the top and =wal= under
+=wal/=, lets a records service open the copy and serve it.
 
 *On the sources.* Runs on Linux on 2026-12-17, with
-=.relate/bin/relate= (v1.2.0) on =git archive 6e44841 records/store=, for the
-reification checks of docs/trf/2026-12-17T04:05:08.893023751Z/.
+=.relate/bin/relate= (v1.2.0) on =git archive 6e44841 records/store=, in a
+scratch folder, for the reification checks of
+docs/trf/2026-12-17T04:05:08.893023751Z/. =R= names =.relate/bin/relate=
+and =$C= the copy's =records/store=.
 
 * The copy as committed is refused
 
 #+begin_example
-$ git archive 6e44841 records/store | tar -x -C copy
-$ relate clone copy/records/store copy-store
-Failed to clone database: storage error: read-only open requires an existing database at copy/records/store
+$ git archive 6e44841 records/store | tar -x -C .
+$ $R serve --database records/store --bolt 17695 --auth none
+Error: Failed to open Relate: storage error: ambiguous legacy storage role at /tmp/claude-1000/s/121389789206/scratchpad/kb/records/store/wal; explicit offline migration required
+$ echo $?
+1
+$ $R clone records/store copy-store
+Failed to clone database: storage error: read-only open requires an existing database at /tmp/claude-1000/s/121389789206/scratchpad/kb/records/store
+$ echo $?
+1
 #+end_example
 
-A records service started on it stops with:
+* Empty writer files alone change nothing
 
 #+begin_example
-Error: Failed to open Relate: storage error: ambiguous legacy storage role at copy/records/store/wal; explicit offline migration required
+$ touch records/store/.cypherlite.writer records/store/wal/.cypherlite.writer
+$ $R serve --database records/store --bolt 17695 --auth none
+Error: Failed to open Relate: storage error: ambiguous legacy storage role at /tmp/claude-1000/s/121389789206/scratchpad/kb/records/store/wal; explicit offline migration required
+$ echo $?
+1
 #+end_example
-
-Empty =.cypherlite.writer= files alone change nothing.
 
 * The working tree's store names each role in its lock file
 
@@ -40,13 +51,23 @@ $ od -c records/store/wal/.cypherlite.lock
 0000020   v   1       w   a   l  \n
 #+end_example
 
-* With the two lock files written, the copy serves
+* With the two lock files written, a records service serves the copy
+
+Run from =service/=:
 
 #+begin_src sh
-C=copy/records/store
 printf 'CYPHERLITE-LOCK-v1 root\n' > $C/.cypherlite.lock
 printf 'CYPHERLITE-LOCK-v1 wal\n' > $C/wal/.cypherlite.lock
+RECS_RELATE_BIN=$R RECS_STORE=$C RECS_PORT=4795 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17695 \
+  nohup mix run --no-halt </dev/null >service.log 2>&1 &
+curl -s -o /dev/null -w "%{http_code}\n" 127.0.0.1:4795/projections/ADR
+curl -s 127.0.0.1:4795/projections/ADR | head -c 150
 #+end_src
 
-A records service started on =$C= then answers =GET /projections/ADR= with
-200.
+#+begin_example
+200
+[{"id":"ADR-103","title":"Serve the records service over HTTP"},{"id":"ADR-135","title":"Write the skill text once, in words no harness owns"},{"id":"
+#+end_example
+
+The service's log holds
+=Running RecsService.Web with Bandit 1.15.0 at 127.0.0.1:4795 (http)=.
