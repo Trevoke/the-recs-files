@@ -134,6 +134,7 @@ defmodule RecsService.Change do
     end)
   end
 
+  # BR-229 §8: A file or object not wholly in its form is refused whole
   # DD-62 §v8: Proposal
   defp source_errors(source, records, retires, listed?) do
     cond do
@@ -177,6 +178,7 @@ defmodule RecsService.Change do
   defp retirement(_, at),
     do: {:error, [%{at: at, problem: "a retirement names a record and gives its reason"}]}
 
+  # BR-229 §8: A file or object not wholly in its form is refused whole
   # DD-58 §v1, §v2: Edge move
   defp move(move, at) when is_map(move) do
     edge = move["edge"]
@@ -286,6 +288,7 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
+  # BR-229 §8: A file or object not wholly in its form is refused whole
   # DD-62 §v6, §v7: Proposal
   defp move_pairing_errors(moves, records, raw_records, tag) do
     dropped = dropped_handles(records, raw_records)
