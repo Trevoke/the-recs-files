@@ -64,6 +64,47 @@ defmodule RecsService.ProposalReadsTest do
     assert {:ok, %{"records" => [%{"id" => "UL-1", "text" => "A price offered.", "sections" => [], "cites" => [_]}, %{"id" => "UC-1"}]}} = Reads.proposal(c, "TRF-1", text: true)
   end
 
+  describe "a proposal a revision removed a record from, with each record's text" do
+    setup %{writer: w} do
+      [kept, _] = terms = [term("?kept"), term("?removed")]
+      {:ok, %{proposal: "TRF-1", version: proposed}} = propose(w, terms ++ use_case_leading_to(terms))
+      [use_case] = use_case_leading_to([%{kept | "handle" => "UL-1"}])
+
+      {:ok, %{version: revised, abandoned: [%{"id" => "UL-2"}]}} =
+        revise(w, "TRF-1", %{"records" => [use_case |> Map.delete("handle") |> Map.put("id", "UC-1")], "remove" => ["UL-2"]})
+
+      %{proposed: proposed, revised: revised}
+    end
+
+    defp histories(conn) do
+      {:ok, p} = Reads.proposal(conn, "TRF-1", text: true)
+      last = fn history -> (history || []) |> List.last() |> then(&(&1 && {&1["status"], &1["at"]})) end
+      {last.(p["history"]), Map.new(p["records"], &{&1["id"], last.(&1["history"])})}
+    end
+
+    test "gives the removed record as abandoned at the revision while the proposal is open", %{conn: c, proposed: proposed, revised: revised} do
+      # BR-214 §1, §2: A record a revision removes from its proposal is abandoned
+      assert histories(c) == {nil, %{"UL-1" => {"Proposed", proposed}, "UC-1" => {"Proposed", proposed}, "UL-2" => {"Abandoned", revised}}},
+             "the removed record is Abandoned at the revision's version, and the kept and the reworded record are Proposed"
+    end
+
+    test "gives the removed record as abandoned at the revision once the proposal is accepted", %{writer: w, conn: c, revised: revised} do
+      {:ok, %{version: agreed}} = agree(w, "TRF-1")
+
+      # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+      assert histories(c) == {{"Accepted", agreed}, %{"UL-1" => {"Accepted", agreed}, "UC-1" => {"Accepted", agreed}, "UL-2" => {"Abandoned", revised}}},
+             "the removed record is Abandoned at the revision's version, and the others are Accepted at the proposal's"
+    end
+
+    test "gives the removed record as abandoned before the proposal was", %{writer: w, conn: c, revised: revised} do
+      {:ok, %{version: abandoned}} = abandon(w, "TRF-1")
+
+      # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
+      assert histories(c) == {{"Abandoned", abandoned}, %{"UL-1" => {"Abandoned", abandoned}, "UC-1" => {"Abandoned", abandoned}, "UL-2" => {"Abandoned", revised}}},
+             "the removed record is Abandoned at the revision's version, and the others at the proposal's"
+    end
+  end
+
   test "a read of proposals as of a version is refused, and so is the proposed projection's", ctx do
     assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/proposals?as_of=2026-12-01T00:00:00.000000000Z")
     assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/proposals/TRF-1?as_of=2026-12-01T00:00:00.000000000Z")

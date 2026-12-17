@@ -377,6 +377,43 @@ defmodule RecsDb.ProposalFileTest do
              "#+TITLE: TRF-10: Renew loans for a fixed period\n#+STATUS: Abandoned\n\n* EX-13 Renew a loan\n** Primary actor\nBorrower\n"
   end
 
+  describe "the review file of a proposal a revision removed a record from" do
+    @proposed_at "2026-12-01T00:00:00.000000000Z"
+    @revised_at "2026-12-02T00:00:00.000000000Z"
+    @closed_at "2026-12-03T00:00:00.000000000Z"
+
+    defp review_after_removal(status) do
+      closed = if status, do: [%{"status" => status, "at" => @closed_at}], else: []
+      changed = fn changes -> [%{"status" => "Proposed", "at" => @proposed_at, "reason" => nil} | Enum.map(changes, &Map.put(&1, "reason", nil))] end
+
+      review(%{"id" => "TRF-7", "title" => "Define a loan", "status" => status, "history" => closed,
+               "records" => [%{"id" => "EX-36", "title" => "Loan", "text" => "A book lent.\n", "cites" => [], "history" => changed.(closed)},
+                             %{"id" => "EX-37", "title" => "Shelf", "text" => "Where a book stands.\n", "cites" => [],
+                               "history" => changed.([%{"status" => "Abandoned", "at" => @revised_at}])}]})
+    end
+
+    test "has no entry for the removed record while the proposal is open" do
+      # IO-183 §entry: A review file
+      # BR-214 §1: A record a revision removes from its proposal is abandoned
+      assert review_after_removal(nil) == "#+TITLE: TRF-7: Define a loan\n#+STATUS: open\n\n* EX-36 Loan\nA book lent.\n",
+             "the review file has an entry for the record still proposed alone"
+    end
+
+    test "has no entry for the removed record once the proposal is accepted" do
+      # IO-183 §entry: A review file
+      # BR-214 §1: A record a revision removes from its proposal is abandoned
+      assert review_after_removal("Accepted") == "#+TITLE: TRF-7: Define a loan\n#+STATUS: Accepted\n\n* EX-36 Loan\nA book lent.\n",
+             "the review file has an entry for the accepted record alone"
+    end
+
+    test "has an entry for each record abandoned with the proposal, and none for the removed record" do
+      # IO-183 §entry: A review file
+      # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
+      assert review_after_removal("Abandoned") == "#+TITLE: TRF-7: Define a loan\n#+STATUS: Abandoned\n\n* EX-36 Loan\nA book lent.\n",
+             "the review file has an entry for the record abandoned with the proposal alone"
+    end
+  end
+
   test "each entry's text shows each edge with the citation of the record it names" do
     out = review(%{"id" => "TRF-9", "title" => "T", "status" => nil,
                    "records" => [%{"id" => "EX-5", "title" => "Return a book", "text" => "A reserved book is refused, as [[EX-12 §2]] says.\n",
