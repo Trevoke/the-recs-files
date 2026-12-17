@@ -154,7 +154,7 @@ defmodule RecsDb.CLI do
   # IO-182 §2: Exit statuses and streams of recs-db
   # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: Relate's datetime reads a date alone and a time without seconds or offset, and refuses a day that does not exist
   defp version?(given) do
-    given =~ ~r/\A\d{4}(-?W?\d\d?(-?\d\d?)?)?([T ]([01]?\d|2[0-3])(:?[0-5]\d(:?[0-5]\d(\.\d+)?)?)?)?(Z|[+-]\d\d?(:?\d\d)?)?\z/ and
+    given =~ ~r/\A(?!\d{4}-\d\z)\d{4}(-?(0[1-9]|1[0-2]|[0-2]\d\d|3[0-5]\d|36[0-6]|W(([0-4]\d|5[0-3])(-?\d)?|\d(-\d)?))|-\d\d?-\d\d?|\d{4})?([T ]([01]?\d|2[0-3])(:?[0-5]\d(:?[0-5]\d(\.\d+)?)?)?)?(Z|[+-](0\d|1[0-8])(:?\d\d)?|[+-]\d(:\d\d)?)?\z/ and
       case Regex.run(~r/\A(\d{4})(?|-(\d\d?)-(\d\d?)|(\d\d)(\d\d))/, given, capture: :all_but_first) do
         nil -> true
         day -> apply(Calendar.ISO, :valid_date?, Enum.map(day, &String.to_integer/1))
