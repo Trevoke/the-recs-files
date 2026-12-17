@@ -2286,6 +2286,9 @@ defmodule RecsDb.CLITest do
   end
 
   describe "a dry run the service refuses" do
+    @chain_refused %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from",
+                                     "rows" => [%{"record" => "EX-2", "chain" => ["?quote", "EX-2"]}]}]}
+
     defp refused_dry_runs do
       [
         {"propose --dry-run", "define-a-quote", &["propose", &1, "--dry-run"], &["propose", &1], [@ex4]},
@@ -2303,7 +2306,7 @@ defmodule RecsDb.CLITest do
         # UC-225 §2a1, §var 2: Send a proposal
         # BR-210: A proposal retires only a standing record
         # IO-178: Exit statuses and streams of recs-db
-        {1, reply} = CLI.run(sent.(path), refused)
+        assert {1, reply} = CLI.run(sent.(path), refused), "#{said} sent without --dry-run and answered 409 ends 1"
 
         # UC-225 §2a1, §var 2: Send a proposal
         # BR-210: A proposal retires only a standing record
@@ -2311,8 +2314,25 @@ defmodule RecsDb.CLITest do
         assert CLI.run(dry.(path), refused) == {1, reply},
                "#{said} answered 409 ends 1 with the reply given to the same refusal sent without --dry-run"
 
-        # BR-221 §2: recs-db writes the identifiers the service drew into the file
+        # BR-221: recs-db writes the identifiers the service drew into the file
         assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "#{said} answered 409 leaves the file as it was"
+
+        chain_refused = fake(routes ++ [{{:post, "/changes"}, {409, @chain_refused}}])
+        path = copy(fixture)
+
+        # UC-225 §2b1, §var 2: Send a proposal
+        # BR-226: No chain of up to eleven edges leads back to its start
+        # IO-178: Exit statuses and streams of recs-db
+        assert {1, reply} = CLI.run(sent.(path), chain_refused), "#{said} sent without --dry-run and refused by a write rule ends 1"
+
+        # UC-225 §2b1, §var 2: Send a proposal
+        # BR-226: No chain of up to eleven edges leads back to its start
+        # IO-178: Exit statuses and streams of recs-db
+        assert CLI.run(dry.(path), chain_refused) == {1, reply},
+               "#{said} refused by a write rule ends 1 with the reply given to the same refusal sent without --dry-run"
+
+        # BR-221 §3: recs-db writes the identifiers the service drew into the file
+        assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "#{said} refused by a write rule leaves the file as it was"
 
         malformed = fake(routes ++ [{{:post, "/changes"}, {400, @malformed}}])
         path = copy(fixture)
@@ -2320,7 +2340,7 @@ defmodule RecsDb.CLITest do
         # UC-225 §var 2: Send a proposal
         # BR-229: A file or object not wholly in its form is refused whole
         # IO-178: Exit statuses and streams of recs-db
-        {1, reply} = CLI.run(sent.(path), malformed)
+        assert {1, reply} = CLI.run(sent.(path), malformed), "#{said} sent without --dry-run and answered 400 ends 1"
 
         # UC-225 §var 2: Send a proposal
         # BR-229: A file or object not wholly in its form is refused whole
@@ -2328,7 +2348,7 @@ defmodule RecsDb.CLITest do
         assert CLI.run(dry.(path), malformed) == {1, reply},
                "#{said} answered 400 ends 1 with the reply given to the same refusal sent without --dry-run"
 
-        # BR-221 §2: recs-db writes the identifiers the service drew into the file
+        # BR-221: recs-db writes the identifiers the service drew into the file
         assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "#{said} answered 400 leaves the file as it was"
       end
     end
@@ -2344,8 +2364,20 @@ defmodule RecsDb.CLITest do
         assert CLI.run(["--json" | dry.(path)], fake(routes ++ [{{:post, "/changes"}, {409, @refused}}])) == {1, JSON.encode!(@refused) <> "\n"},
                "--json #{said} answered 409 ends 1 with #{JSON.encode!(@refused)} alone"
 
-        # BR-221 §2: recs-db writes the identifiers the service drew into the file
+        # BR-221: recs-db writes the identifiers the service drew into the file
         assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "--json #{said} answered 409 leaves the file as it was"
+
+        path = copy(fixture)
+
+        # UC-225 §2b1, §var 2: Send a proposal
+        # BR-226: No chain of up to eleven edges leads back to its start
+        # IO-179: recs-db's answer under --json
+        # IO-178: Exit statuses and streams of recs-db
+        assert CLI.run(["--json" | dry.(path)], fake(routes ++ [{{:post, "/changes"}, {409, @chain_refused}}])) == {1, JSON.encode!(@chain_refused) <> "\n"},
+               "--json #{said} refused by a write rule ends 1 with #{JSON.encode!(@chain_refused)} alone"
+
+        # BR-221 §3: recs-db writes the identifiers the service drew into the file
+        assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "--json #{said} refused by a write rule leaves the file as it was"
 
         path = copy(fixture)
 
@@ -2356,7 +2388,7 @@ defmodule RecsDb.CLITest do
         assert CLI.run(["--json" | dry.(path)], fake(routes ++ [{{:post, "/changes"}, {400, @malformed}}])) == {1, JSON.encode!(@malformed) <> "\n"},
                "--json #{said} answered 400 ends 1 with #{JSON.encode!(@malformed)} alone"
 
-        # BR-221 §2: recs-db writes the identifiers the service drew into the file
+        # BR-221: recs-db writes the identifiers the service drew into the file
         assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "--json #{said} answered 400 leaves the file as it was"
       end
     end

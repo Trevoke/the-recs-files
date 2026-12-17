@@ -116,7 +116,11 @@ defmodule RecsDb.MainTest do
       port = serve(JSON.encode!(refused), "409 Conflict")
       path = RecsDb.TestTmp.path("lend-a-book")
       File.cp!("test/fixtures/lend-a-book", path)
-      {1, reply} = RecsDb.CLI.run(["propose", path], fn :post, "/changes", _ -> {:ok, 409, refused} end)
+      # UC-225 §2a1, §var 2: Send a proposal
+      # BR-210: A proposal retires only a standing record
+      # IO-178: Exit statuses and streams of recs-db
+      assert {1, reply} = RecsDb.CLI.run(["propose", path], fn :post, "/changes", _ -> {:ok, 409, refused} end),
+             "propose sent without --dry-run and answered 409 ends 1"
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
 
