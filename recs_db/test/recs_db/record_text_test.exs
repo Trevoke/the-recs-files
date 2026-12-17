@@ -497,7 +497,13 @@ defmodule RecsDb.RecordTextTest do
           {"- from,  to: the days.", "this entry's key opens with a space"},
           {"- first[[EX-37][due date]]: the day.", "this entry's key holds a uses edge with no space between it and the word beside it"},
           {"- x, : the day.", ~s(this entry gives no key before its ", " or ": ")},
-          {"- due,date: the day.", ~s(this entry's key holds a ",")},
+          {"- due,date: the day.", ~s(this entry's key holds a "," with no space after it)},
+          {"- [[EX-37][Due]],x: the day.", ~s(this entry's key holds a "," with no space after it)},
+          {"- [[EX 37][x]]: the day.", ~s(this entry's key holds an edge whose name, "EX 37", is no handle and no identifier)},
+          {"- [[EX,37][Due]]: the day.", ~s(this entry's key holds an edge whose name, "EX,37", is no handle and no identifier)},
+          {"- [[EX:37][Due]]: the day.", ~s(this entry's key holds an edge whose name, "EX:37", is no handle and no identifier)},
+          {"- due [[EX 37]]: the day.", ~s(this entry's key holds an edge whose name, "EX 37", is no handle and no identifier)},
+          {"- due [[?slip]]: the day.", "this entry's key holds a cites edge, where a key holds only a uses edge"},
           {"- due:date: the day.", ~s(this entry's key holds a ":")}
         ],
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do

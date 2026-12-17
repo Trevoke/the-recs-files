@@ -32,6 +32,7 @@ defmodule RecsDb.RecordText do
   @io_example ~r/^Example(, [^\r\n]+)?:$/
   @uses_edge ~r/\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]/u
   @io_key_edge ~r/\[\[[^\[\]\r\n]+\](?:\[[^\[\]\r\n]+\])?\]/u
+  @io_name ~r/^(?:\?[a-z0-9-]+|[A-Z]{1,4}-(?:\d+|\d{8}-[a-z0-9]{4}))$/
   @io_uses_edge ~r/^\[\[[^\s\[\]§]+\]\[[^\[\]\r\n]+\]\]$/u
   @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
   @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/
@@ -581,14 +582,19 @@ defmodule RecsDb.RecordText do
     edges = Regex.scan(@io_key_edge, keys) |> Enum.map(&hd/1)
     split = io_split_keys(keys, masked_keys)
 
+    names = Enum.map(edges, &io_edge_name/1)
+
     cond do
+      name = Enum.find(names, &(not Regex.match?(@io_name, &1))) ->
+        {:error, ~s(this entry's key holds an edge whose name, "#{name}", is no handle and no identifier)}
+
       Enum.any?(edges, &(not Regex.match?(@io_uses_edge, &1))) ->
         {:error, "this entry's key holds a cites edge, where a key holds only a uses edge"}
 
-      Enum.any?(edges, &String.contains?(&1, ",")) ->
+      Enum.any?(edges, &String.contains?(io_edge_words(&1), ",")) ->
         {:error, ~s(this entry's key holds a uses edge whose words hold ",")}
 
-      Enum.any?(edges, &String.contains?(&1, ":")) ->
+      Enum.any?(edges, &String.contains?(io_edge_words(&1), ":")) ->
         {:error, ~s(this entry's key holds a uses edge whose words hold ":")}
 
       String.contains?(masked_keys, "[") ->
@@ -606,14 +612,31 @@ defmodule RecsDb.RecordText do
       Enum.any?(split, &String.ends_with?(&1, " ")) ->
         {:error, "this entry's key ends with a space"}
 
+      Enum.any?(io_split_keys(masked_keys, masked_keys), &String.contains?(&1, ",")) ->
+        {:error, ~s(this entry's key holds a "," with no space after it)}
+
+      Enum.any?(io_split_keys(masked_keys, masked_keys), &String.contains?(&1, ":")) ->
+        {:error, ~s(this entry's key holds a ":")}
+
       Enum.any?(split, &Regex.match?(~r/[^ ]\[\[|\]\][^ ]/u, &1)) ->
         {:error, "this entry's key holds a uses edge with no space between it and the word beside it"}
 
-      key = Enum.find(io_split_keys(masked_keys, masked_keys), &String.contains?(&1, [",", ":"])) ->
-        {:error, ~s(this entry's key holds a "#{if String.contains?(key, ","), do: ",", else: ":"}")}
-
       true ->
         :ok
+    end
+  end
+
+  # IO-164: An edge in a record's text
+  defp io_edge_name(edge) do
+    case Regex.run(~r/^\[\[(.*?)(?:\]\[| §|\]\]$)/u, edge) do
+      [_, name] -> name
+    end
+  end
+
+  defp io_edge_words(edge) do
+    case Regex.run(~r/\]\[(.*)\]\]$/u, edge) do
+      [_, words] -> words
+      nil -> ""
     end
   end
 
