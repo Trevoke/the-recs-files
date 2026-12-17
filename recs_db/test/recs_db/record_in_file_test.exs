@@ -206,7 +206,11 @@ defmodule RecsDb.RecordInFileTest do
     assert {:error, "f.org:6: ?quote heads no record of this file"} =
              RecordInFile.check_handles(rs, "f.org")
 
-    assert :ok = RecordInFile.check_handles(records("* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\nSee [[?quote §2][quote]].\n"), "f.org")
+    # IO-164: An edge in a record's text
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert refused("* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\nSee [[?quote §2][quote]].\n") ==
+             "f.org:5: [[?quote §2][quote]] is no edge recs-db reads",
+           "a described edge with sections is refused at its line as no edge, not as a handle that heads no record"
   end
 
   test "two records headed by one handle are refused at the second" do

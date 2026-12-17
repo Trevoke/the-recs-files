@@ -14,6 +14,7 @@ defmodule RecsDb.ProposalFile do
         file_faults(kept) ++
           errors([source_record(elem(kept, 0), items, outlines)]) ++
           item_faults ++
+          added_with_identifier(items) ++
           List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :propose)
 
       case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
@@ -88,6 +89,7 @@ defmodule RecsDb.ProposalFile do
     |> elem(1)
   end
 
+  # BR-230 §2, §4: recs-db does not send a file twice
   defp added_with_identifier(items),
     do:
       for(

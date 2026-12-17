@@ -252,7 +252,9 @@ defmodule RecsDb.RecordInFile do
   end
 
   defp form(kind, text_lines, cites, at) do
-    case RecordText.form(kind, Enum.map(text_lines, &elem(&1, 0)), cites) do
+    lines = Enum.map(text_lines, &elem(&1, 0))
+
+    case earliest_in_text(RecordText.form(kind, lines, cites), RecordText.edge_fault(lines)) do
       {:ok, fields, sections} ->
         {:ok, fields, sections}
 
@@ -266,4 +268,8 @@ defmodule RecsDb.RecordInFile do
         {:error, {line, message}}
     end
   end
+
+  defp earliest_in_text(form, nil), do: form
+  defp earliest_in_text({:error, i, _} = form, {:error, j, _}) when i <= j, do: form
+  defp earliest_in_text(_form, edge_fault), do: edge_fault
 end

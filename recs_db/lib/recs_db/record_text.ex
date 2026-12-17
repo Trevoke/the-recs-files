@@ -67,6 +67,39 @@ defmodule RecsDb.RecordText do
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
+  @double_brackets ~r/\[\[([^\[\]]+)\](?:\[([^\[\]]+)\])?\]/u
+  @sections ~r/^(?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?$/u
+
+  # IO-164: An edge in a record's text
+  # ADR-152 §Decision: Write each edge in a record's text with no record name
+  # IO-107: A block in a record's text
+  # BR-229: A file or object not wholly in its form is refused whole
+  def edge_fault(lines) do
+    spans = spans(lines)
+
+    lines
+    |> Enum.with_index()
+    |> Enum.reject(fn {_, i} -> in_block?(spans, i) end)
+    |> Enum.find_value(fn {line, i} ->
+      @double_brackets
+      |> Regex.scan(line)
+      |> Enum.find_value(fn [whole | parts] ->
+        if not edge_in_form?(parts), do: {:error, i, "#{whole} is no edge recs-db reads"}
+      end)
+    end)
+  end
+
+  defp edge_in_form?([target]) do
+    case String.split(target, " ", parts: 2) do
+      [name] -> name?(name)
+      [name, sections] -> name?(name) and Regex.match?(@sections, " " <> sections)
+    end
+  end
+
+  defp edge_in_form?([name, _description]), do: name?(name)
+
+  defp name?(name), do: RecsDb.RecordInFile.handle?(name) or RecsDb.RecordInFile.identifier?(name)
+
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-114 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says
   def fill(text, _edges) when text in [nil, ""], do: text || ""

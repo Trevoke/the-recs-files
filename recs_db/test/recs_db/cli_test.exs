@@ -317,9 +317,10 @@ defmodule RecsDb.CLITest do
 
   @ex4 {{:get, "/records/EX-4"}, {200, %{"record" => %{"id" => "EX-4", "title" => "Use pub/sub for job notifications"}}}}
 
-  defp copy(fixture) do
+  defp copy(fixture, replacements \\ []) do
     path = RecsDb.TestTmp.path(fixture)
-    File.cp!(Path.join("test/fixtures", fixture), path)
+    text = File.read!(Path.join("test/fixtures", fixture))
+    File.write!(path, Enum.reduce(replacements, text, fn {from, to}, t -> String.replace(t, from, to) end))
     path
   end
 
@@ -339,6 +340,146 @@ defmodule RecsDb.CLITest do
     File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: F"))
     assert {2, "#{path}:6: a record of KIND F is no longer drafted\n"} == CLI.run(["propose", path], fake([]))
     refute_received {:request, :post, _, _}
+  end
+
+  # BR-229 §2: A file or object not wholly in its form is refused whole
+  # IO-107: A block in a record's text
+  test "the one where a block has no end line" do
+    path = copy("define-a-quote", [{"The price offered", "#+begin_src html\n<ol>\n</ol>\nThe price offered"}])
+
+    # UC-221 §1a1: Send a proposal
+    assert {_, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # BR-229 §2: A file or object not wholly in its form is refused whole
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert out == "#{path}:9: this block has no end line\n", "recs-db points at the line that begins the block"
+
+    # BR-229 §2: A file or object not wholly in its form is refused whole
+    refute_received {:request, :post, _, _}, "recs-db sends nothing"
+  end
+
+  # BR-229 §3: A file or object not wholly in its form is refused whole
+  # IO-126: A record in a file
+  test "the one where one record of two has an edge name recs-db does not read" do
+    expiry = "* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:USE: ?quote\n:END:\nThe last day.\n\n* Retire EX-4"
+    path = copy("define-a-quote", [{"* Retire EX-4", expiry}])
+
+    # UC-221 §1a1: Send a proposal
+    assert {_, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # BR-229 §3: A file or object not wholly in its form is refused whole
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert out == "#{path}:15: USE is no edge name recs-db reads\n", "recs-db points at the line of :USE:"
+
+    # BR-229 §3: A file or object not wholly in its form is refused whole
+    refute_received {:request, :post, _, _}, "recs-db sends nothing, ?quote with it"
+  end
+
+  @quote_text "valid until its expiry date."
+  @titled_edge "[[EX-3 §2: Renew a loan]]"
+  @described_edge_with_sections "[[EX-3 §2][the renewal]]"
+
+  # IO-164: An edge in a record's text
+  # ADR-152 §Decision: Write each edge in a record's text with no record name
+  # BR-229: A file or object not wholly in its form is refused whole
+  # UC-221 §1a1: Send a proposal
+  test "recs-db refuses the whole proposal file where an edge in a record's text holds the title of the record it names" do
+    path = copy("define-a-quote", [{@quote_text, "valid until its expiry date, as #{@titled_edge} says."}])
+
+    # UC-221 §1a1: Send a proposal
+    assert {_, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # BR-229: A file or object not wholly in its form is refused whole
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert out == "#{path}:9: #{@titled_edge} is no edge recs-db reads\n",
+           "recs-db points at the line of the edge, saying what is wrong there"
+
+    # UC-221 §1a1: Send a proposal
+    refute_received {:request, :post, _, _}, "recs-db sends nothing"
+  end
+
+  # IO-164: An edge in a record's text
+  # BR-229: A file or object not wholly in its form is refused whole
+  # UC-221 §1a1: Send a proposal
+  test "recs-db refuses the whole proposal file where an edge in a record's text gives both sections and words" do
+    path = copy("define-a-quote", [{@quote_text, "valid until #{@described_edge_with_sections} is due."}])
+
+    # UC-221 §1a1: Send a proposal
+    assert {_, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # BR-229: A file or object not wholly in its form is refused whole
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert out == "#{path}:9: #{@described_edge_with_sections} is no edge recs-db reads\n",
+           "recs-db points at the line of the edge, saying what is wrong there"
+
+    # UC-221 §1a1: Send a proposal
+    refute_received {:request, :post, _, _}, "recs-db sends nothing"
+  end
+
+  # IO-164: An edge in a record's text
+  # ADR-152 §Decision: Write each edge in a record's text with no record name
+  # BR-229: A file or object not wholly in its form is refused whole
+  # UC-221 §1a1: Send a proposal
+  test "recs-db refuses the whole revision file where an edge in a record's text holds a title, or both sections and words" do
+    for edge <- [@titled_edge, @described_edge_with_sections] do
+      path = copy("revision-replace", [{"valid for thirty days.", "valid as long as #{edge} says."}])
+
+      # UC-221 §1a1: Send a proposal
+      assert {_, out} = CLI.run(["revise", path], fake([@ex4])), "recs-db answers the send"
+      # BR-229: A file or object not wholly in its form is refused whole
+      # UI-113: The reply recs-db gives when it refuses a file
+      assert out == "#{path}:8: #{edge} is no edge recs-db reads\n",
+             "recs-db points at the line of #{edge}, saying what is wrong there"
+
+      # UC-221 §1a1: Send a proposal
+      refute_received {:request, :post, _, _}, "recs-db sends nothing for #{edge}"
+    end
+  end
+
+  # IO-107: A block in a record's text
+  # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
+  # BR-229: A file or object not wholly in its form is refused whole
+  test "recs-db sends a proposal file or a revision file whose record's text holds, inside a block, an edge with a title or with both sections and words" do
+    block = "#+begin_example\nAs #{@titled_edge} says.\nUntil #{@described_edge_with_sections} is due.\n#+end_example"
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
+
+    proposal = copy("define-a-quote", [{"The price offered for a set of line items, #{@quote_text}", block}])
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert {0, _} = CLI.run(["propose", proposal], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
+           "recs-db sends the proposal file"
+
+    # IO-107: A block in a record's text
+    assert_received {:request, :post, "/changes", %{"op" => "propose", "records" => [%{"text" => text}]}}, "recs-db sends the record"
+    # IO-107: A block in a record's text
+    assert text == block <> "\n", "recs-db sends the block as the file holds it"
+
+    revision = copy("revision-replace", [{"The price offered for a set of line items, valid for thirty days.", block}])
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert {0, _} = CLI.run(["revise", revision], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
+           "recs-db sends the revision file"
+
+    # IO-107: A block in a record's text
+    assert_received {:request, :post, "/changes", %{"op" => "revise", "records" => [%{"text" => text}]}}, "recs-db sends the record"
+    # IO-107: A block in a record's text
+    assert text == block <> "\n", "recs-db sends the block as the file holds it"
+  end
+
+  # BR-230 §4: recs-db does not send a file twice
+  # UC-221 §1a1: Send a proposal
+  test "recs-db refuses the whole proposal file sent again without its proposal keyword, pointing at the IDENTIFIER's line" do
+    path = copy("define-a-quote")
+    answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
+    # BR-221: recs-db writes the identifiers the service drew into the file
+    assert {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}])), "the service makes the proposal"
+    # BR-221: recs-db writes the identifiers the service drew into the file
+    assert_received {:request, :post, "/changes", _}, "recs-db sends the file once"
+
+    File.write!(path, String.replace(File.read!(path), "#+PROPOSAL: TRF-7\n", ""))
+    # UC-221 §1a1: Send a proposal
+    assert {_, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # BR-230 §4: recs-db does not send a file twice
+    # UI-113: The reply recs-db gives when it refuses a file
+    assert out == "#{path}:8: ?quote carries an identifier already\n",
+           "recs-db points at the line of the IDENTIFIER"
+
+    # BR-230 §4: recs-db does not send a file twice
+    refute_received {:request, :post, _, _}, "recs-db sends nothing the second time"
   end
 
   test "a retired record whose title the records database does not hold is refused before sending" do
