@@ -26,3 +26,38 @@ $ elixir tls.exs none 2>/dev/null
 $ elixir tls.exs none
 {:tls_alert, {:unexpected_message, ~c"TLS client: In state hello at tls_record.erl:543 generated CLIENT ALERT: Fatal - Unexpected Message\n {unsupported_record_type,72}"}}
 #+end_example
+
+`:httpc` follows a redirect by itself, so a request to an http address the server redirects to an https one writes the same line, whatever the address asked for opens with. `:logger.set_application_level(:ssl, :none)`, called once ssl is loaded, stops the line for every request and leaves the request's ssl options, the verification of the certificate among them, as `:httpc` sets them.
+
+`redir.exs`:
+
+#+begin_src elixir
+{:ok, _} = Application.ensure_all_started([:inets, :ssl])
+serve = fn reply ->
+  {:ok, l} = :gen_tcp.listen(0, [:binary, active: false])
+  {:ok, port} = :inet.port(l)
+  spawn(fn -> {:ok, s} = :gen_tcp.accept(l); :gen_tcp.recv(s, 0); :gen_tcp.send(s, reply); :gen_tcp.close(s) end)
+  port
+end
+if System.argv() == ["none"], do: IO.puts(:stderr, inspect(:logger.set_application_level(:ssl, :none)))
+for scheme <- ["https", "http"] do
+  plain = serve.("HTTP/1.1 400 Bad Request\r\n\r\n")
+  port = if scheme == "https", do: plain, else: serve.("HTTP/1.1 302 Found\r\nlocation: https://127.0.0.1:#{plain}/\r\ncontent-length: 0\r\n\r\n")
+  {:error, {:failed_connect, [_, {_, _, reason}]}} = :httpc.request(:get, {~c"#{scheme}://127.0.0.1:#{port}/", []}, [], [])
+  IO.puts(:stderr, "#{scheme}: #{inspect(elem(reason, 0))}")
+end
+#+end_src
+
+#+begin_example
+$ elixir redir.exs 2>/dev/null
+
+10:00:04.655 [notice] TLS :client: In state :hello at tls_record.erl:543 generated CLIENT ALERT: Fatal - Unexpected Message
+ - {:unsupported_record_type, 72}
+
+10:00:04.669 [notice] TLS :client: In state :hello at tls_record.erl:543 generated CLIENT ALERT: Fatal - Unexpected Message
+ - {:unsupported_record_type, 72}
+$ elixir redir.exs none
+:ok
+https: :tls_alert
+http: :tls_alert
+#+end_example
