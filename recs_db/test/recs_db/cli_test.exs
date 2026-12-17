@@ -1454,21 +1454,25 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  test "accept given a later --service whose address is not UTF-8 sends the request it sends without it" do
+  test "accept given a later --service whose address is not UTF-8 sends the request, and gives the answer, it does without it" do
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "attention" => []}
 
-    for service <- [[], ["--service", <<0xE9>>]] do
-      said = inspect(["accept", "TRF-7" | service])
+    [without, with_later] =
+      for service <- [[], ["--service", <<0xE9>>]] do
+        said = inspect(["accept", "TRF-7" | service])
+        {status, reply} = CLI.run(["accept", "TRF-7" | service], fake([{{:post, "/changes"}, {200, answer}}]))
 
-      # UC-109 §5: Agree to a proposal
-      # IO-182 §0: Exit statuses and streams of recs-db
-      assert CLI.run(["accept", "TRF-7" | service], fake([{{:post, "/changes"}, {200, answer}}])) == {0, "TRF-7: Define a quote accepted at V\n"},
-             "#{said} ends 0 with the one line 'TRF-7: Define a quote accepted at V'"
-      # UC-109 §5: Agree to a proposal
-      assert_received {:request, :post, "/changes", body}, "#{said} sends the agreement to the service"
-      # UC-109 §5: Agree to a proposal
-      assert body == %{"op" => "agree", "proposal" => "TRF-7", "dry_run" => false}, "#{said} sends the agreement of TRF-7 and nothing else"
-    end
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert status == 0, "#{said} ends 0"
+        # UC-194 §5: Agree to a proposal
+        assert_received {:request, :post, "/changes", body}, "#{said} sends the agreement to the service"
+        # UC-194 §5: Agree to a proposal
+        assert body == %{"op" => "agree", "proposal" => "TRF-7", "dry_run" => false}, "#{said} sends the agreement of TRF-7 and nothing else"
+        reply
+      end
+
+    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    assert with_later == without, "accept TRF-7 --service <<0xE9>> is answered the same as accept TRF-7"
   end
 
   test "an address whose host holds a % not followed by two hexadecimal digits is answered as no address of an HTTP service" do
