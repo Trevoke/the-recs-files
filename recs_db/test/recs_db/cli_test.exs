@@ -2300,11 +2300,13 @@ defmodule RecsDb.CLITest do
         refused = fake(routes ++ [{{:post, "/changes"}, {409, @refused}}])
         path = copy(fixture)
 
-        # UC-225 §2b1, §var 2: Send a proposal
+        # UC-225 §2a1, §var 2: Send a proposal
+        # BR-210: A proposal retires only a standing record
         # IO-178: Exit statuses and streams of recs-db
         {1, reply} = CLI.run(sent.(path), refused)
 
-        # UC-225 §2b1, §var 2: Send a proposal
+        # UC-225 §2a1, §var 2: Send a proposal
+        # BR-210: A proposal retires only a standing record
         # IO-178: Exit statuses and streams of recs-db
         assert CLI.run(dry.(path), refused) == {1, reply},
                "#{said} answered 409 ends 1 with the reply given to the same refusal sent without --dry-run"
@@ -2335,7 +2337,8 @@ defmodule RecsDb.CLITest do
       for {said, fixture, dry, _sent, routes} <- refused_dry_runs() do
         path = copy(fixture)
 
-        # UC-225 §2b1, §var 2: Send a proposal
+        # UC-225 §2a1, §var 2: Send a proposal
+        # BR-210: A proposal retires only a standing record
         # IO-179: recs-db's answer under --json
         # IO-178: Exit statuses and streams of recs-db
         assert CLI.run(["--json" | dry.(path)], fake(routes ++ [{{:post, "/changes"}, {409, @refused}}])) == {1, JSON.encode!(@refused) <> "\n"},

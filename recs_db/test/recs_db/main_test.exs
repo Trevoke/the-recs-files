@@ -120,7 +120,8 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
 
-      # UC-225 §var 2: Send a proposal
+      # UC-225 §2a1, §var 2: Send a proposal
+      # BR-210: A proposal retires only a standing record
       # IO-178: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"1\n", reply, ""},
              "propose --dry-run answered 409 ends 1, the reply given to the same refusal sent without --dry-run on standard output and nothing on standard error"
