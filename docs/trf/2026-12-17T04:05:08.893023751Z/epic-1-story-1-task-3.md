@@ -1,0 +1,10 @@
+---
+carried-out: false
+---
+Carried out in the worktree of task 1, on its branch. The service running on 127.0.0.1:4790 is neither stopped nor restarted for it, nor written to.
+
+1. Write a failing test in recs_db/test/recs_db/record_in_file_test.exs, beside the test "a KIND that is no category's prefix is refused at its line", that a record of KIND MSG is refused at its KIND line with "MSG is no category's prefix", as a record of KIND XX is, for `DD-54: Category`, `IO-126: A record in a file` and `BR-229: A file or object not wholly in its form is refused whole`, from inference 11.
+2. Write a failing test in recs_db/test/recs_db/cli_test.exs, beside the test that proposes a file holding a record of KIND F, that `propose` of a proposal file holding a record of KIND MSG answers status 1 with the one line '[path]:[number of the KIND line]: MSG is no category's prefix' on standard output, sends nothing to the service, and leaves the file as it was, for `BR-229: A file or object not wholly in its form is refused whole`, `UI-125: The reply recs-db gives when it refuses a file` and `IO-178 §1: Exit statuses and streams of recs-db`, from inference 11.
+3. Drop MSG from @kinds in recs_db/lib/recs_db/record_in_file.ex, leaving the ten prefixes `DD-54: Category` gives, until the tests of steps 1 and 2 pass, from inference 11.
+4. Where another test of recs-db fails for drafting a record of KIND MSG, bring it to a category of `DD-54: Category`, asserting no less, from `BR-238: A test is removed or loosened only where a record it cites was withdrawn`; where none fails, change nothing.
+5. Run recs-db's whole test suite and see it pass; then, in a scratch folder of the task's own, write a proposal file holding one record of KIND MSG and run `./recs-db --service http://127.0.0.1:1 propose` on it: see it end with status 1, the one line pointing at the KIND line on standard output, and no word of a service it cannot reach, so nothing was sent, for `BR-241: Work is reported done only on checks run after its last change`.
