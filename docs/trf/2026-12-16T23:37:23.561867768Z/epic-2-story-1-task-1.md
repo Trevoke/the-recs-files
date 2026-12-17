@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: b7f5fa6
 ---
 Carried out in the worktree .worktrees/epic-2, on branch trf-2026-12-16-epic-2.
 
