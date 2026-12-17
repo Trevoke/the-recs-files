@@ -563,9 +563,9 @@ defmodule RecsDb.RecordText do
     masked = Regex.replace(@io_key_edge, entry, &String.duplicate("e", String.length(&1)))
 
     with [masked_keys, _] <- String.split(masked, ": ", parts: 2),
-         {keys, ": " <> text} when text != "" <-
-           String.split_at(entry, String.length(masked_keys)),
-         :ok <- io_key_form(keys, masked_keys) do
+         {keys, ": " <> text} <- String.split_at(entry, String.length(masked_keys)),
+         :ok <- io_key_form(keys, masked_keys),
+         true <- text != "" do
       keys
       |> io_split_keys(masked_keys)
       |> Enum.map(&%{"kind" => "Section", "key" => io_key(&1), "text" => text})

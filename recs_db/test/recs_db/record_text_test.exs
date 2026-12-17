@@ -505,7 +505,10 @@ defmodule RecsDb.RecordTextTest do
           {"- due [[EX 37]]: the day.", ~s(this entry's key holds an edge whose name, "EX 37", is no handle and no identifier)},
           {"- due [[?slip]]: the day.", "this entry's key holds a cites edge, where a key holds only a uses edge"},
           {"- [[EX-37 §2][Due]]: the day.", "this entry's key holds an edge with both sections and words, which no edge in a record's text holds"},
-          {"- due:date: the day.", ~s(this entry's key holds a ":")}
+          {"- due:date: the day.", ~s(this entry's key holds a ":")},
+          {"- due]: ", ~s(this entry's key holds a "]" outside a uses edge)},
+          {"- due [[EX-3 §2]]: ", "this entry's key holds a cites edge, where a key holds only a uses edge"},
+          {"- due : ", "this entry's key ends with a space"}
         ],
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
       # IO-180: The text of an I/O record
