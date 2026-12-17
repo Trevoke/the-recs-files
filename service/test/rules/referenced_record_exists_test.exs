@@ -30,4 +30,12 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
                draft("UC", "?uc", %{"cites" => [%{"to" => "?br"}]})
              ])
   end
+
+  test "the rows come in the order of their records' identifiers, then of the referenced records'", %{conn: c} do
+    rows = rule_rows(c, "referenced_record_exists", %{"references" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "referenced" => t})})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, &{&1["record"], &1["referenced"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),
+           "the rows come by the record, UL-9, UL-10, UC-11 and BR-12, then by the referenced record, UL-8, UL-20, UC-13 and BR-14"
+  end
 end

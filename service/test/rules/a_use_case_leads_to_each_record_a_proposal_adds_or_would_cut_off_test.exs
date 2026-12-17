@@ -201,4 +201,14 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-3")),
            "UC-3, the successor the proposal proposes, stands"
   end
+
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    seed_proposal(c, "TRF-9", ~w(UL-10 BR-12 UL-9 UC-11))
+
+    rows = rule_rows(c, @rule, %{"op" => "propose", "proposal" => "TRF-9", "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
 end

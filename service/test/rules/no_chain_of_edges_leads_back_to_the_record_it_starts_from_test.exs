@@ -81,4 +81,16 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
            ] =
              rule_rows_of(propose(w, [s2, s3], moves: [move.("ADR-3", "ADR-1", "?s2"), move.("ADR-4", "ADR-2", "?s3"), leading_move("UC-1", "ADR-1", "?s2"), leading_move("UC-2", "ADR-2", "?s3")]))
   end
+
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    seed_proposal(c, "TRF-9", ~w(UL-10 BR-12 UL-9 UC-11))
+    seed_standing(c, "ADR-9")
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), {from, to} <- [{id, "ADR-9"}, {"ADR-9", id}], do: seed_edge(c, from, nil, "CITES", to)
+
+    rows = rule_rows(c, @rule, %{"op" => "propose", "proposal" => "TRF-9", "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
 end

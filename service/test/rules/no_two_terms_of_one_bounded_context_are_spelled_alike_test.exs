@@ -317,4 +317,21 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
 
     assert {:ok, _} = abandon(w, "TRF-3")
   end
+
+  test "the rows come in the order of their records' identifiers, then of their bounded contexts', each listing the terms spelled alike in that order", %{conn: c} do
+    seed_proposal(c, "TRF-9", ["UL-10", "UL-9"])
+    for id <- ["UL-8", "UL-20"], do: seed_standing(c, id)
+
+    for bc <- ["BC-10", "BC-9", "BC-11"] do
+      seed_standing(c, bc)
+      for id <- ["UL-8", "UL-10", "UL-20", "UL-9"], do: seed_edge(c, id, nil, "BELONGS_TO", bc)
+    end
+
+    rows = rule_rows(c, @rule, %{"op" => "propose", "proposal" => "TRF-9", "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert rows ==
+             for({id, alike} <- [{"UL-9", ["UL-8", "UL-10", "UL-20"]}, {"UL-10", ["UL-8", "UL-9", "UL-20"]}], bc <- ["BC-9", "BC-10", "BC-11"], do: row(id, "t", alike, bc)),
+           "the rows come by the term, UL-9 and UL-10, then by the bounded context, BC-9, BC-10 and BC-11, each listing the terms spelled alike by their identifiers"
+  end
 end

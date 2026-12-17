@@ -50,4 +50,15 @@ defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesI
 
     assert table == RecsService.Migration.points_to()
   end
+
+  test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
+    for id <- ~w(UL-10 IO-12 UL-9 BR-11 SG-10 UC-13 SG-9), do: seed_standing(c, id)
+    cites = for r <- ~w(UL-10 IO-12 UL-9 BR-11), t <- ~w(SG-10 UC-13 SG-9), do: %{"from" => r, "to" => t, "rel" => "CITES", "section" => nil}
+
+    rows = rule_rows(c, @rule, %{"cites" => cites, "supersedes" => []})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, &{&1["record"], &1["cited"]}) == for(r <- ~w(UL-9 UL-10 BR-11 IO-12), t <- ~w(UC-13 SG-9 SG-10), do: {r, t}),
+           "the rows come by the record, UL-9, UL-10, BR-11 and IO-12, then by the cited record, UC-13, SG-9 and SG-10"
+  end
 end

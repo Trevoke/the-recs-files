@@ -46,4 +46,14 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
               %{rule: "revise_only_proposed", rows: [%{"record" => "UL-404", "status" => nil}]}
             ]} = revise(w, "TRF-1", %{"records" => [revised("UL-404")]})
   end
+
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
+
+    rows = rule_rows(c, "revise_only_proposed", %{"revised" => ~w(UL-10 BR-12 UL-9 UC-11)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
 end

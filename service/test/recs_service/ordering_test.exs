@@ -1,7 +1,7 @@
 defmodule RecsService.OrderingTest do
   use RecsService.RelateCase, async: false
 
-  alias RecsService.{Ordering, Reads}
+  alias RecsService.{Ordering, Reads, Rules}
 
   test "key of a dated identifier is the place of its prefix, its prefix, its number and its suffix" do
     assert Ordering.key("UC-20261205-h9yd") == {2, "UC", 20261205, "h9yd"}
@@ -59,5 +59,17 @@ defmodule RecsService.OrderingTest do
 
     assert Enum.map(Reads.projection(c, "UL", all: true), & &1["id"]) ==
              ["UL-20261205-aaaa", "UL-20261205-bbbb"]
+  end
+
+  test "no write rule's file orders by an identifier but as Ordering does" do
+    keys =
+      for path <- Path.wildcard(Path.join(Rules.dir(), "*.cypher")),
+          [_, keys] <- Regex.scan(~r/ORDER\s+BY\s+([^\n]+)/i, String.replace(File.read!(path), ~r/\s*,\s*/, ",")),
+          key <- String.split(keys, ","),
+          do: {Path.basename(path), String.trim(key)}
+
+    # DD-63: Identifier
+    assert Enum.reject(keys, fn {_, key} -> key =~ ~r/^(Ordering\.cypher\([\w.]+\)|section|\w+\.at DESC)$/ end) == [],
+           "each key a write rule's file orders by is Ordering's order of an identifier, a section's key or a version"
   end
 end

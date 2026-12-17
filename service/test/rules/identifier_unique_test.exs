@@ -21,4 +21,14 @@ defmodule RecsService.Rules.IdentifierUniqueTest do
 
     assert [%{"record" => "UL-1"}] = rule_rows(c, "identifier_unique", %{"ids" => ["UL-1"]})
   end
+
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), n <- [1, 2], do: seed_record(c, id, id |> String.split("-") |> hd(), n)
+
+    rows = rule_rows(c, "identifier_unique", %{"ids" => ~w(UL-10 BR-12 UL-9 UC-11)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
 end

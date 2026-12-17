@@ -217,4 +217,16 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
              propose(w, return_book([{"3", "The borrower renews, as [[#{renew}]] says."}], [%{"to" => renew, "rel" => "CALLS", "from" => "3"}])),
              "?return", "3", "CALLS", renew)
   end
+
+  test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
+    for id <- ~w(UL-20 BR-14 UL-8 UC-13), do: seed_standing(c, id)
+    for r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: seed_edge(c, r, nil, "USES", t)
+
+    rows = rule_rows(c, @rule, %{"ids" => ~w(UL-10 BR-12 UL-9 UC-11), "revised" => [], "brackets" => [], "fields" => []})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, &{&1["record"], &1["cited"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),
+           "the rows come by the record, UL-9, UL-10, UC-11 and BR-12, then by the cited record, UL-8, UL-20, UC-13 and BR-14"
+  end
 end

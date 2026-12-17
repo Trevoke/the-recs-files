@@ -42,4 +42,15 @@ defmodule RecsService.Rules.BelongsToRunsFromTermToBoundedContextTest do
     assert [%{"to" => "BC-2"}] =
              rows!(c, "MATCH (:Record {id:'UL-1'})-[:BELONGS_TO]->(t) RETURN t.id AS to")
   end
+
+  test "the rows come in the order of their records' identifiers, then of those they belong to", %{conn: c} do
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
+    for id <- ~w(UL-20 BR-14 UL-8 UC-13), do: seed_standing(c, id)
+
+    rows = rule_rows(c, "belongs_to_runs_from_term_to_bounded_context", %{"cites" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"from" => r, "to" => t, "rel" => "BELONGS_TO"})})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, &{&1["record"], &1["belongs_to"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),
+           "the rows come by the record, UL-9, UL-10, UC-11 and BR-12, then by the one it belongs to, UL-8, UL-20, UC-13 and BR-14"
+  end
 end

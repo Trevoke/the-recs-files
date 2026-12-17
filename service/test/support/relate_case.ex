@@ -189,8 +189,8 @@ defmodule RecsService.RelateCase do
   end
 
   def rule_rows(conn, name, params) do
-    {:ok, rows} =
-      RecsService.Relate.query(conn, File.read!(Path.join(RecsService.Rules.dir(), name <> ".cypher")), params)
+    {_, cypher} = List.keyfind(RecsService.Rules.load(), name, 0)
+    {:ok, rows} = RecsService.Relate.query(conn, cypher, params)
 
     rows
   end
@@ -244,6 +244,23 @@ defmodule RecsService.RelateCase do
       )
 
     :ok
+  end
+
+  def seed_successors(conn, old, ids) do
+    for id <- ids do
+      seed_standing(conn, id)
+      seed_edge(conn, id, nil, "SUPERSEDES", old)
+    end
+  end
+
+  def seed_proposal(conn, id, proposed) do
+    rows!(conn, "CREATE (:Proposal {id: $id, recorded_at: datetime($at)})", %{"id" => id, "at" => stamp(1)})
+
+    for record <- proposed do
+      seed_record(conn, record, record |> String.split("-") |> hd(), 1)
+      seed_status(conn, record, "Proposed", 1)
+      rows!(conn, "MATCH (p:Proposal {id: $id}), (r:Record {id: $record}) CREATE (p)-[:PROPOSES]->(r)", %{"id" => id, "record" => record})
+    end
   end
 
   def broken_rules({:refused, refusals}), do: refusals |> Enum.map(& &1.rule) |> Enum.sort()

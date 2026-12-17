@@ -339,6 +339,27 @@ defmodule RecsService.EdgeMovesAgreeTest do
              agree(w, "TRF-2")
   end
 
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    for {id, n} <- Enum.with_index(~w(UL-10 BR-12 UL-9 UC-11), 1), do: seed_record(c, id, id |> String.split("-") |> hd(), n)
+
+    rows = rule_rows(c, @rule, %{"moves" => for(id <- ~w(UL-10 BR-12 UL-9 UC-11), do: %{"record" => id}), "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
+
+  test "a row lists the successors in the order of their identifiers", %{conn: c} do
+    seed_record(c, "ADR-9", "ADR", 1)
+    seed_successors(c, "ADR-9", ~w(UL-10 BR-12 UL-9 UC-11))
+
+    rows = rule_rows(c, @rule, %{"moves" => [%{"record" => "ADR-9"}], "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["successors"]) == [~w(UL-9 UL-10 UC-11 BR-12)],
+           "the row lists the successors UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
+
   defp trf(c, record) do
     [%{"p" => p}] = rows!(c, "MATCH (q:Proposal)-[:PROPOSES]->(:Record {id: $id}) RETURN q.id AS p", %{id: record})
     String.trim_leading(p, "TRF-")

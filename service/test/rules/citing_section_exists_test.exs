@@ -18,4 +18,14 @@ defmodule RecsService.Rules.CitingSectionExistsTest do
     assert [%{"record" => "?return", "section" => "9", "referenced" => ^renew}] =
              for(%{rule: @rule, rows: rows} <- refusals, row <- rows, do: row)
   end
+
+  test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
+
+    rows = rule_rows(c, @rule, %{"cites" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"from" => r, "section" => "9", "to" => t})})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, &{&1["record"], &1["referenced"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),
+           "the rows come by the record, UL-9, UL-10, UC-11 and BR-12, then by the cited record, UL-8, UL-20, UC-13 and BR-14"
+  end
 end
