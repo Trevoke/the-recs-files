@@ -42,7 +42,8 @@ defmodule RecsService.MigrationRunTest do
     seed!(c)
     {:ok, _} = migrate!(c)
     assert [%{"bc" => "BC-1"}] = rows!(c, "MATCH (:Record {id: 'UL-1'})-[:BELONGS_TO]->(b) RETURN b.id AS bc")
-    assert {:ok, %{proposal: "TRF-4", ids: %{"?n" => "UL-2"}}} = propose(w, draft("UL", "?n", %{"cites" => [%{"to" => "BC-1", "rel" => "BELONGS_TO"}]}))
+    n = draft("UL", "?n", %{"cites" => [%{"to" => "BC-1", "rel" => "BELONGS_TO"}]})
+    assert {:ok, %{proposal: "TRF-4", ids: %{"?n" => "UL-2"}}} = propose(w, [n | use_case_leading_to([n])])
   end
 
   test "a store that already has a proposal or a sequence is not migrated again", %{conn: c} do

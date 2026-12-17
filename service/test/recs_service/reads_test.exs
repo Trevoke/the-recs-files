@@ -8,41 +8,30 @@ defmodule RecsService.ReadsTest do
   @term "UL-1"
   @rule "BR-1"
   @uc "UC-1"
-  @old "F-1"
-  @new "F-2"
+  @old "ADR-1"
+  @new "ADR-2"
 
   defp seed(w) do
-    %{"?term" => @term} =
-      standing!(
-        w,
-        term("?term", %{"title" => "Term", "text" => "A word defined within one bounded context."})
-      )
-
-    %{"?rule" => @rule} =
-      standing!(
-        w,
+    %{"?term" => @term, "?rule" => @rule, "?uc" => @uc} =
+      standing!(w, [
+        term("?term", %{"title" => "Term", "text" => "A word defined within one bounded context."}),
         draft("BR", "?rule", %{
           "title" => "A term is defined once",
-          "text" => "Text of ?rule, about a [[UL-1][term]].",
+          "text" => "Text of ?rule, about a [[?term][term]].",
           "sections" => [
             %{"kind" => "Example", "key" => "1", "text" => "The one where the word is taken"}
           ],
-          "cites" => [%{"to" => @term, "rel" => "USES"}]
-        })
-      )
-
-    %{"?uc" => @uc} =
-      standing!(
-        w,
+          "cites" => [%{"to" => "?term", "rel" => "USES"}]
+        }),
         draft("UC", "?uc", %{
           "title" => "Rename a term",
           "sections" => [
             %{"kind" => "Step", "key" => "1", "text" => "Record keeper names the term"},
             %{"kind" => "Step", "key" => "2", "text" => "Agent checks the new spelling"}
           ],
-          "cites" => [%{"to" => @rule, "from" => "2", "sections" => ["1"]}]
+          "cites" => [%{"to" => "?rule", "from" => "2", "sections" => ["1"]}]
         })
-      )
+      ])
   end
 
   test "show gives a record with its status, history, sections and citations", %{writer: w, conn: c} do
@@ -93,14 +82,16 @@ defmodule RecsService.ReadsTest do
   end
 
   test "search leaves out records that are not standing unless asked", %{writer: w, conn: c} do
-    {:ok, _} = propose(w, term("?category", %{"title" => "Category"}))
+    category = term("?category", %{"title" => "Category"})
+    {:ok, _} = propose(w, [category | use_case_leading_to([category])])
     assert [] == Reads.search(c, "category")
     assert ["UL-1"] == Enum.map(Reads.search(c, "category", all: true), & &1["id"])
   end
 
   test "lineage gives what a record superseded and what superseded it", %{writer: w, conn: c} do
-    standing!(w, draft("F", "?old"))
-    standing!(w, draft("F", "?new", %{"supersedes" => [@old]}))
+    old = draft("ADR", "?old")
+    standing!(w, [old | use_case_leading_to([old])])
+    standing!(w, draft("ADR", "?new", %{"supersedes" => [@old]}), moves: [leading_move("UC-1", @old, "?new")])
 
     assert %{predecessors: [%{"id" => @old}], successors: []} = Reads.lineage(c, @new)
 
@@ -109,10 +100,11 @@ defmodule RecsService.ReadsTest do
   end
 
   test "a read as of a stamp gives the records as they stood then", %{writer: w, conn: c} do
-    standing!(w, draft("F", "?old"))
+    old = draft("ADR", "?old")
+    standing!(w, [old | use_case_leading_to([old])])
     {:ok, shown} = Reads.show(c, @old)
     before = List.last(shown.history)["at"]
-    standing!(w, draft("F", "?new", %{"supersedes" => [@old]}))
+    standing!(w, draft("ADR", "?new", %{"supersedes" => [@old]}), moves: [leading_move("UC-1", @old, "?new")])
 
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, @old, as_of: before)
     assert {:ok, %{status: "Superseded"}} = Reads.show(c, @old)
@@ -123,28 +115,37 @@ defmodule RecsService.ReadsTest do
     writer: w,
     conn: c
   } do
-    {:ok, %{proposal: first}} = propose(w, draft("F", "?old", %{"title" => "Older"}))
-    {:ok, %{proposal: second}} = propose(w, draft("F", "?new", %{"title" => "Newer"}))
+    old = draft("ADR", "?old", %{"title" => "Older"})
+    new = draft("ADR", "?new", %{"title" => "Newer"})
+    later = draft("ADR", "?later", %{"title" => "Not yet"})
+    {:ok, %{proposal: first}} = propose(w, [old | use_case_leading_to([old])])
+    {:ok, %{proposal: second}} = propose(w, [new | use_case_leading_to([new])])
     {:ok, _} = agree(w, second)
     {:ok, _} = agree(w, first)
     standing!(w, draft("UC", "?uc"))
-    {:ok, _} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))
+    {:ok, _} = propose(w, [later | use_case_leading_to([later])])
 
     assert [%{"id" => @old, "title" => "Older"}, %{"id" => @new, "title" => "Newer"}] ==
-             Reads.projection(c, "F")
+             Reads.projection(c, "ADR")
   end
 
   test "projection orders a kind's records by the number of the identifier", %{writer: w, conn: c} do
-    for n <- 1..10, do: standing!(w, draft("F", "?f#{n}", %{"title" => "Feature #{n}"}))
+    for n <- 1..10 do
+      adr = draft("ADR", "?adr#{n}", %{"title" => "Decision #{n}"})
+      standing!(w, [adr | use_case_leading_to([adr])])
+    end
 
-    assert Enum.map(1..10, &"F-#{&1}") == Enum.map(Reads.projection(c, "F"), & &1["id"])
+    assert Enum.map(1..10, &"ADR-#{&1}") == Enum.map(Reads.projection(c, "ADR"), & &1["id"])
   end
 
   test "context orders the records a workflow cites by the number of the identifier", %{
     writer: w,
     conn: c
   } do
-    for n <- 1..10, do: standing!(w, draft("UI", "?ui#{n}", %{"title" => "Screen #{n}"}))
+    for n <- 1..10 do
+      ui = draft("UI", "?ui#{n}", %{"title" => "Screen #{n}"})
+      standing!(w, [ui | use_case_leading_to([ui])])
+    end
 
     standing!(
       w,
@@ -155,37 +156,44 @@ defmodule RecsService.ReadsTest do
       })
     )
 
-    assert {:ok, %{cited: cited}} = Reads.context(c, "UC-1")
+    assert {:ok, %{cited: cited}} = Reads.context(c, "UC-11")
     assert ["UI-2", "UI-10"] == Enum.map(cited, & &1["id"])
   end
 
   test "projection gives the proposed records of a kind when asked", %{writer: w, conn: c} do
-    standing!(w, draft("F", "?old", %{"title" => "Older"}))
-    {:ok, _} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))
+    old = draft("ADR", "?old", %{"title" => "Older"})
+    later = draft("ADR", "?later", %{"title" => "Not yet"})
+    standing!(w, [old | use_case_leading_to([old])])
+    {:ok, _} = propose(w, [later | use_case_leading_to([later])])
 
-    assert [%{"id" => "F-2", "title" => "Not yet"}] ==
-             Reads.projection(c, "F", proposed: true)
+    assert [%{"id" => "ADR-2", "title" => "Not yet"}] ==
+             Reads.projection(c, "ADR", proposed: true)
   end
 
   test "projection as of a stamp gives the records as they stood then", %{writer: w, conn: c} do
-    standing!(w, draft("F", "?old"))
+    old = draft("ADR", "?old")
+    standing!(w, [old | use_case_leading_to([old])])
     {:ok, shown} = Reads.show(c, @old)
     before = List.last(shown.history)["at"]
-    standing!(w, draft("F", "?new", %{"supersedes" => [@old]}))
+    standing!(w, draft("ADR", "?new", %{"supersedes" => [@old]}), moves: [leading_move("UC-1", @old, "?new")])
 
-    assert [@old] == Enum.map(Reads.projection(c, "F", as_of: before), & &1["id"])
-    assert [@new] == Enum.map(Reads.projection(c, "F"), & &1["id"])
+    assert [@old] == Enum.map(Reads.projection(c, "ADR", as_of: before), & &1["id"])
+    assert [@new] == Enum.map(Reads.projection(c, "ADR"), & &1["id"])
   end
 
   defp since_seed(w) do
-    {:ok, %{proposal: gone}} = propose(w, draft("BR", "?gone", %{"title" => "Gone"}))
-    {:ok, %{proposal: first}} = propose(w, draft("F", "?old", %{"title" => "Older"}))
+    gone = draft("BR", "?gone", %{"title" => "Gone"})
+    old = draft("ADR", "?old", %{"title" => "Older"})
+    later = draft("ADR", "?later", %{"title" => "Not yet"})
+    {:ok, %{proposal: gone}} = propose(w, [gone | use_case_leading_to([gone])])
+    {:ok, %{proposal: first}} = propose(w, [old | use_case_leading_to([old])])
     {:ok, %{version: v1}} = agree(w, first)
     {:ok, _} = agree(w, gone)
     :ok = retire!(w, "BR-1", "No longer needed.")
-    {:ok, %{proposal: second}} = propose(w, draft("F", "?new", %{"title" => "Newer", "supersedes" => [@old]}))
+    {:ok, %{proposal: second}} =
+      propose(w, draft("ADR", "?new", %{"title" => "Newer", "supersedes" => [@old]}), moves: [leading_move("UC-2", @old, "?new")])
     {:ok, %{version: v2}} = agree(w, second)
-    {:ok, %{version: v3}} = propose(w, draft("F", "?later", %{"title" => "Not yet"}))
+    {:ok, %{version: v3}} = propose(w, [later | use_case_leading_to([later])])
     {v1, v2, v3}
   end
 
@@ -200,17 +208,18 @@ defmodule RecsService.ReadsTest do
               since: ^v1,
               records: [
                 %{"id" => @old, "title" => "Older", "stands" => false},
-                %{"id" => @new, "title" => "Newer", "stands" => true}
+                %{"id" => @new, "title" => "Newer", "stands" => true},
+                %{"id" => "UC-1", "title" => "Title of ?use-case", "stands" => true}
               ]
             }} = Reads.since(c, v1),
-           "since names the superseded and the superseding record, not the one retired between, against the latest version"
+           "since names the superseded and the superseding record and the use case agreed to between, not the record retired between, against the latest version"
   end
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since against a later version given names the records as they stood at it", %{writer: w, conn: c} do
     {v1, v2, _v3} = since_seed(w)
 
-    assert {:ok, %{version: ^v2, records: [%{"id" => @old, "stands" => false}, %{"id" => @new, "stands" => true}]}} =
+    assert {:ok, %{version: ^v2, records: [%{"id" => @old, "stands" => false}, %{"id" => @new, "stands" => true}, %{"id" => "UC-1", "stands" => true}]}} =
              Reads.since(c, v1, as_of: v2),
              "since names each record as it stood at the later version given"
   end
@@ -246,25 +255,33 @@ defmodule RecsService.ReadsTest do
     writer: w,
     conn: c
   } do
-    standing!(w, draft("UI", "?old"))
-    standing!(w, [draft("UI", "?new", %{"supersedes" => ["UI-1"]}), draft("UC", "?uc", %{"cites" => [%{"to" => "UI-1"}]})])
+    old = draft("UI", "?old")
+    standing!(w, [old | use_case_leading_to([old])])
+    standing!(w, [draft("UI", "?new", %{"supersedes" => ["UI-1"]}), draft("UC", "?uc", %{"cites" => [%{"to" => "UI-1"}]})],
+      moves: [leading_move("UC-1", "UI-1", "?new")]
+    )
 
-    assert [%{"from" => @uc, "to" => "UI-1", "status" => "Superseded", "successors" => ["UI-2"]}] =
+    assert [%{"from" => "UC-2", "to" => "UI-1", "status" => "Superseded", "successors" => ["UI-2"]}] =
              Reads.check_citations(c)
   end
 
   test "check_citations gives the section that cites a record no longer standing", %{writer: w, conn: c} do
-    standing!(w, draft("UI", "?old"))
+    old = draft("UI", "?old")
+    standing!(w, [old | use_case_leading_to([old])])
 
-    standing!(w, [
-      draft("UI", "?new", %{"supersedes" => ["UI-1"]}),
-      draft("UC", "?uc", %{
-        "sections" => [%{"kind" => "Step", "key" => "1", "text" => "Record keeper looks"}],
-        "cites" => [%{"to" => "UI-1", "from" => "1"}]
-      })
-    ])
+    standing!(
+      w,
+      [
+        draft("UI", "?new", %{"supersedes" => ["UI-1"]}),
+        draft("UC", "?uc", %{
+          "sections" => [%{"kind" => "Step", "key" => "1", "text" => "Record keeper looks"}],
+          "cites" => [%{"to" => "UI-1", "from" => "1"}]
+        })
+      ],
+      moves: [leading_move("UC-1", "UI-1", "?new")]
+    )
 
-    assert [%{"from" => @uc, "to" => "UI-1", "section" => "1"}] = Reads.check_citations(c)
+    assert [%{"from" => "UC-2", "to" => "UI-1", "section" => "1"}] = Reads.check_citations(c)
   end
 
   describe "check_citations on a use of a term" do
@@ -272,38 +289,52 @@ defmodule RecsService.ReadsTest do
     @t2 "UL-2"
 
     test "a use of a superseded term with a standing successor is stale", %{writer: w, conn: c} do
-      standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})])
+      t1 = term("?t1")
+      standing!(w, [t1 | use_case_leading_to([t1])])
+      rule = draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [leading_move("UC-1", @t1, "?t2")])
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES", "status" => "Superseded"}] =
                Reads.check_citations(c)
     end
 
     test "a use of a term superseded twice is stale", %{writer: w, conn: c} do
-      standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})])
-      standing!(w, term("?t3", %{"supersedes" => [@t2]}))
+      t1 = term("?t1")
+      standing!(w, [t1 | use_case_leading_to([t1])])
+      rule = draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [leading_move("UC-1", @t1, "?t2")])
+      standing!(w, term("?t3", %{"supersedes" => [@t2]}),
+        moves: [leading_move("UC-1", @t2, "?t3")]
+      )
 
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
     end
 
     test "a use of a term whose successor is retired is stale", %{writer: w, conn: c} do
-      standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})])
+      t1 = term("?t1")
+      standing!(w, [t1 | use_case_leading_to([t1])])
+      rule = draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule, "BC-99"])], moves: [leading_move("UC-1", @t1, "?t2")])
 
       :ok = retire!(w, @t2, "no longer needed")
 
-      assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
+      assert [
+               %{"from" => @rule, "to" => @t1, "rel" => "USES"},
+               %{"from" => "UC-1", "section" => "1", "to" => @t2, "rel" => "USES", "status" => "Retired"}
+             ] = Reads.check_citations(c)
     end
 
     test "a citation of a superseded term is still stale", %{writer: w, conn: c} do
-      standing!(w, term("?t1"))
-      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "CITES"}]})])
+      t1 = term("?t1")
+      standing!(w, [t1 | use_case_leading_to([t1])])
+      rule = draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "CITES"}]})
+      standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [leading_move("UC-1", @t1, "?t2")])
       assert [%{"from" => @rule, "to" => @t1, "rel" => "CITES"}] = Reads.check_citations(c)
     end
 
     test "a use of a proposed term is stale as before", %{writer: w, conn: c} do
-      {:ok, _} = propose(w, term("?t1"))
+      t1 = term("?t1")
+      {:ok, _} = propose(w, [t1 | use_case_leading_to([t1])])
       seed_record(c, @rule, "BR", 8)
       seed_status(c, @rule, "Accepted", 9)
       rows!(c, "MATCH (a:Record {id: $a}), (b:Record {id: $b}) CREATE (a)-[:USES {sections: []}]->(b)", %{"a" => @rule, "b" => @t1})
@@ -348,14 +379,16 @@ defmodule RecsService.ReadsTest do
   end
 
   test "show names the proposal that proposed a record, and its status", %{writer: w, conn: c} do
-    _ = standing!(w, term("?a"), title: "Define a quote")
+    a = term("?a")
+    _ = standing!(w, [a | use_case_leading_to([a])], title: "Define a quote")
 
     assert {:ok, %{proposals: [%{"id" => "TRF-1", "title" => "Define a quote", "rel" => "PROPOSES", "status" => "Accepted"}]}} =
              Reads.show(c, "UL-1")
   end
 
   test "show names an open proposal that would retire a record, and gives none as of a version", %{writer: w, conn: c} do
-    _ = standing!(w, draft("ADR", "?a"))
+    a = draft("ADR", "?a")
+    _ = standing!(w, [a | use_case_leading_to([a])])
     {:ok, %{version: v}} = propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Retire it")
 
     assert {:ok, %{proposals: [_, %{"id" => "TRF-2", "rel" => "RETIRES", "status" => nil}]}} = Reads.show(c, "ADR-1")

@@ -1,0 +1,64 @@
+#+TITLE: A reduce whose stages each match a pattern walks a chain of as many edges as it has stages in Relate, and one walk from the use cases costs less than one from each record
+
+*What it establishes.* In the Relate bundled at =.relate/bin/relate=
+(v1.2.0), a =reduce= over =range(1, n)= whose accumulator holds the records
+reached and those the last stage reached, each stage matching a pattern
+comprehension anchored on each record the last stage reached, follows a chain
+of up to =n= edges: over a chain of 50 records it reaches 11 with 10 stages
+and all 50 with 100. A pattern comprehension in a =reduce= sees the
+=reduce='s variables. A stage with no records left to walk from costs about
+0.3 µs: the same walk over 1000000 stages takes 312 ms, against 0.5 ms over
+100. Over a store of 10 use cases each citing 100 rules, each rule using the
+first 50 of 100 terms, one walk forward from the use cases, each term then
+looked for in what it reached, takes 17 ms; one walk backward from each term
+until it meets a use case takes 297 ms, each of the 50 terms no record uses
+being walked from on its own. Both find the same 50 terms unreached.
+
+*On the sources.* Runs on 2026-12-16 of the script below, on a store it makes
+in a directory of its own, with =walk.sh .relate/bin/relate DIR=.
+
+#+begin_src sh
+#!/bin/sh
+# usage: walk.sh RELATE DIR
+R=$1; D=$2; rm -rf "$D"
+q() { $R -d "$D" --timings --jsonl "$1" 2>&1 | tr '\n' ' ' | sed 's/"planCache[^{]*{/{/' | grep -o '{"[a-z]*":[^}]*}\|"execute_ms":[0-9.]*' | tr '\n' ' '; echo; }
+echo "== a chain of 50 records, walked by a reduce of 10 and of 100 stages"
+q "UNWIND range(1, 49) AS i MERGE (a:N {id: 'n' + toString(i)}) MERGE (b:N {id: 'n' + toString(i + 1)}) CREATE (a)-[:E]->(b) RETURN count(*) AS made"
+for n in 10 100; do
+q "RETURN size(reduce(w = {seen: ['n1'], frontier: ['n1']}, i IN range(1, $n) | CASE WHEN size(w.frontier) = 0 THEN w ELSE reduce(s = {seen: w.seen, frontier: []}, x IN reduce(o = [], f IN w.frontier | o + [(:N {id: f})-[:E]->(y) | y.id]) | CASE WHEN x IN s.seen THEN s ELSE {seen: s.seen + x, frontier: s.frontier + x} END) END).seen) AS reached"
+done
+echo "== the same walk over 100 and over 1000000 stages"
+for n in 100 1000000; do
+q "RETURN size(reduce(w = {seen: ['n1'], frontier: ['n1']}, i IN range(1, $n) | CASE WHEN size(w.frontier) = 0 THEN w ELSE reduce(s = {seen: w.seen, frontier: []}, x IN reduce(o = [], f IN w.frontier | o + [(:N {id: f})-[:E]->(y) | y.id]) | CASE WHEN x IN s.seen THEN s ELSE {seen: s.seen + x, frontier: s.frontier + x} END) END).seen) AS reached"
+done
+echo "== 10 use cases each citing 100 rules, each rule using 50 terms, and 50 terms no record uses"
+q "UNWIND range(1, 10) AS i CREATE (:UC {id: 'UC-' + toString(i)}) RETURN count(*) AS made"
+q "UNWIND range(1, 100) AS i CREATE (:BR {id: 'BR-' + toString(i)}) RETURN count(*) AS made"
+q "UNWIND range(1, 100) AS i CREATE (:UL {id: 'UL-' + toString(i)}) RETURN count(*) AS made"
+q "MATCH (u:UC), (b:BR) CREATE (u)-[:E]->(b) RETURN count(*) AS made"
+q "MATCH (b:BR), (t:UL) WHERE toInteger(substring(t.id, 3)) <= 50 CREATE (b)-[:E]->(t) RETURN count(*) AS made"
+echo "== forward, one walk from the use cases, then each term checked against what it reached"
+q "MATCH (u:UC) WITH collect(u.id) AS starts MATCH (t:UL) WITH starts, collect(t.id) AS targets WITH targets, reduce(w = {seen: starts, frontier: starts}, i IN range(1, 300) | CASE WHEN size(w.frontier) = 0 THEN w ELSE reduce(s = {seen: w.seen, frontier: []}, x IN reduce(o = [], f IN w.frontier | o + [({id: f})-[:E]->(y) | y.id]) | CASE WHEN x IN s.seen THEN s ELSE {seen: s.seen + x, frontier: s.frontier + x} END) END).seen AS led RETURN size([t IN targets WHERE NOT t IN led]) AS unreached"
+echo "== backward, one walk from each term until it meets a use case"
+q "MATCH (u:UC) WITH collect(u.id) AS roots MATCH (t:UL) WITH roots, t.id AS target WITH target, reduce(w = {seen: [target], frontier: [target], found: false}, i IN range(1, 300) | CASE WHEN w.found OR size(w.frontier) = 0 THEN w ELSE reduce(s = {seen: w.seen, frontier: [], found: false}, x IN reduce(o = [], f IN w.frontier | o + [({id: f})<-[:E]-(y) | y.id]) | CASE WHEN x IN s.seen THEN s ELSE {seen: s.seen + x, frontier: s.frontier + x, found: s.found OR x IN roots} END) END) AS w WITH target WHERE NOT w.found RETURN count(target) AS unreached"
+#+end_src
+
+#+begin_example
+== a chain of 50 records, walked by a reduce of 10 and of 100 stages
+{"made":49} "execute_ms":0.88676 
+{"reached":11} "execute_ms":0.19045 
+{"reached":50} "execute_ms":0.5228999999999999 
+== the same walk over 100 and over 1000000 stages
+{"reached":50} "execute_ms":0.49950600000000006 
+{"reached":50} "execute_ms":312.181031 
+== 10 use cases each citing 100 rules, each rule using 50 terms, and 50 terms no record uses
+{"made":10} "execute_ms":0.18368700000000002 
+{"made":100} "execute_ms":0.45180600000000004 
+{"made":100} "execute_ms":0.44463199999999997 
+{"made":1000} "execute_ms":4.051573 
+{"made":5000} "execute_ms":24.924482 
+== forward, one walk from the use cases, then each term checked against what it reached
+{"unreached":50} "execute_ms":17.117608 
+== backward, one walk from each term until it meets a use case
+{"unreached":50} "execute_ms":297.08712599999996 
+#+end_example

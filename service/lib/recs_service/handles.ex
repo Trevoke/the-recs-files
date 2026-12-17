@@ -1,6 +1,8 @@
 defmodule RecsService.Handles do
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  @edge ~r/\[\[(?:(\?[^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|(\?[^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
+  # IO-164: An edge in a record's text
+  # IO-157: A handle or an identifier in a file
+  @edge Regex.compile!(RecsService.EdgeMoves.edge_pattern("\\?"), "u")
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-72: A block is read whole, from its begin line to its end line

@@ -5,9 +5,12 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
     %{"?br" => "BR-1"} =
       standing!(
         w,
-        draft("BR", "?br", %{
-          "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
-        })
+        [
+          draft("BR", "?br", %{
+            "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
+          })
+          | use_case_leading_to([draft("BR", "?br")])
+        ]
       )
 
     :ok

@@ -1,8 +1,15 @@
 defmodule RecsDb.RecordText do
-  @one_edge "(?:\\[\\[[^\\s\\[\\]§]+(?: §[^\\s,\\]]+(?:, §[^\\s,\\]]+)*)?\\]\\]|\\[\\[[^\\s\\[\\]§]+\\]\\[[^\\[\\]\\r\\n]+\\]\\])"
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  # IO-157: A handle or an identifier in a file
+  @name "[^ \\[\\]§\\r\\n]+"
+  @section "§[^ ,\\]\\r\\n]+"
+  @sections "(?: #{@section}(?:, #{@section})*)?"
+  @description "[^\\[\\]\\r\\n]+"
+  @one_edge "(?:\\[\\[#{@name}#{@sections}\\]\\]|\\[\\[#{@name}\\]\\[#{@description}\\]\\])"
   @cites_line Regex.compile!("^#{@one_edge}(?:, #{@one_edge})*$", "u")
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  @edge ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
+  @edge Regex.compile!("\\[\\[(?:(#{@name})(#{@sections})|(#{@name})\\]\\[(#{@description}))\\]\\]", "u")
 
   @uc_fields [
     {"Primary actor", "actor"},
@@ -65,7 +72,48 @@ defmodule RecsDb.RecordText do
     end
   end
 
+  # IO-164: An edge in a record's text
+  def described_edges(line) do
+    for [pair, "", "", name, _] <- Regex.scan(@edge, line), do: {pair, name}
+  end
+
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
+
+  @double_brackets ~r/\[\[(?:.*?\]\]|.*$)/u
+  @cited Regex.compile!("^\\[\\[(#{@name})#{@sections}\\]\\]$", "u")
+  @described Regex.compile!("^\\[\\[(#{@name})\\]\\[#{@description}\\]\\]$", "u")
+
+  # IO-164: An edge in a record's text
+  # ADR-152 §Decision: Write each edge in a record's text with no record name
+  # IO-107: A block in a record's text
+  # BR-229: A file or object not wholly in its form is refused whole
+  def edge_fault(lines) do
+    spans = spans(lines)
+
+    lines
+    |> Enum.with_index()
+    |> Enum.reject(fn {_, i} -> in_block?(spans, i) end)
+    |> Enum.find_value(fn {line, i} ->
+      @double_brackets
+      |> Regex.scan(line)
+      |> Enum.find_value(fn [pair] ->
+        cond do
+          not String.ends_with?(pair, "]]") -> {:error, i, "#{pair} opens an edge that does not close on its line"}
+          not edge_in_form?(pair) -> {:error, i, "#{pair} is no edge recs-db reads"}
+          true -> nil
+        end
+      end)
+    end)
+  end
+
+  defp edge_in_form?(pair) do
+    case Regex.run(@cited, pair) || Regex.run(@described, pair) do
+      [_, name] -> name?(name)
+      nil -> false
+    end
+  end
+
+  defp name?(name), do: RecsDb.RecordInFile.handle?(name) or RecsDb.RecordInFile.identifier?(name)
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-114 §Decision: A record's text cites each of its edges without the record name of the record it names, and a term or a called use case with the words its sentence says

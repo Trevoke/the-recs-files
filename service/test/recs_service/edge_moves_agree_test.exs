@@ -26,6 +26,39 @@ defmodule RecsService.EdgeMovesAgreeTest do
             }} = Reads.show(c, "UC-2")
   end
 
+  # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
+  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  test "agreeing rewrites the text where it cites an edge whose section holds a tab", %{writer: w, conn: c} do
+    step = "A reserved book is refused, as [[?lend §4\t]] says."
+
+    drafts = [
+      draft("UC", "?lend", %{"title" => "Lend a book", "text" => "4\t. x\n", "sections" => [%{"kind" => "Step", "key" => "4\t", "text" => "x"}]}),
+      draft("UC", "?hold", %{"title" => "Hold a book", "text" => "2. #{step}\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => step}],
+                             "cites" => [%{"to" => "?lend", "sections" => ["4\t"], "from" => "2"}]})
+    ]
+
+    %{"?lend" => lend, "?hold" => hold, "?use-case" => use_case} = standing!(w, drafts ++ use_case_leading_to(drafts))
+    successor = draft("UC", "?lend2", %{"title" => "Lend a book", "supersedes" => [lend], "text" => "5. x\n", "sections" => [%{"kind" => "Step", "key" => "5", "text" => "x"}]})
+    move = %{"record" => hold, "edge" => %{"to" => lend, "rel" => "CITES", "sections" => ["4\t"], "from" => "2"}, "successor" => "?lend2", "sections" => ["5"]}
+
+    # UC-221 §2: Send a proposal
+    assert {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
+    # UC-194 §5: Agree to a proposal
+    assert {:ok, _} = agree(w, p), "the service accepts the proposal"
+
+    {:ok, %{record: %{"text" => text}, sections: [%{"text" => section}]}} = Reads.show(c, hold)
+    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+    # IO-164: An edge in a record's text
+    assert text == "2. A reserved book is refused, as [[#{lend2} §5]] says.\n", "the record's text cites #{lend2} §5 in place of #{lend} §4 and its tab"
+    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+    # IO-164: An edge in a record's text
+    assert section == "A reserved book is refused, as [[#{lend2} §5]] says.", "the step cites #{lend2} §5 in place of #{lend} §4 and its tab"
+    # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
+    assert [%{"to" => ^lend2, "sections" => ["5"], "from" => "2"} | _] = Reads.cites(c, hold), "the edge names #{lend2} §5"
+  end
+
   # ADR-96 §Decision: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "the move is kept on a node joined to the record, at the agreement's version", %{writer: w, conn: c} do
     {:ok, %{version: v}} = agree(w, "TRF-2")
@@ -75,7 +108,8 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   test "a term's edge to its bounded context moves to the bounded context's successor", %{writer: w, conn: c} do
-    _ = standing!(w, [draft("BC", "?bc"), draft("UL", "?loan", %{"cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]})])
+    loan = draft("UL", "?loan", %{"cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]})
+    _ = standing!(w, [draft("BC", "?bc"), loan | use_case_leading_to([loan])])
 
     {:ok, %{proposal: p}} =
       propose(w, draft("BC", "?bc2", %{"supersedes" => ["BC-1"]}),
@@ -89,14 +123,16 @@ defmodule RecsService.EdgeMovesAgreeTest do
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "an imports edge moves to the successor, and its citation in the text with it", %{writer: w, conn: c} do
-    ids = standing!(w, draft("DD", "?base"))
+    ids = standing!(w, [draft("DD", "?base") | use_case_leading_to([draft("DD", "?base")])])
     base = ids["?base"]
     text = "[[#{base}]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
-    importer = standing!(w, draft("DD", "?importer", %{"text" => text, "cites" => [%{"to" => base, "rel" => "IMPORTS"}]}))["?importer"]
+    importing = draft("DD", "?importer", %{"text" => text, "cites" => [%{"to" => base, "rel" => "IMPORTS"}]})
+    importer = standing!(w, [importing | use_case_leading_to([importing])])["?importer"]
 
     {:ok, %{ids: new, version: made}} =
       propose(w, draft("DD", "?base2", %{"supersedes" => [base]}),
-        moves: [%{"record" => importer, "edge" => %{"to" => base, "rel" => "IMPORTS"}, "successor" => "?base2"}]
+        moves: [%{"record" => importer, "edge" => %{"to" => base, "rel" => "IMPORTS"}, "successor" => "?base2"},
+                leading_move(ids["?use-case"], base, "?base2")]
       )
 
     {:ok, _} = agree(w, "TRF-" <> trf(c, new["?base2"]))
@@ -111,15 +147,19 @@ defmodule RecsService.EdgeMovesAgreeTest do
   # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "a uses edge moves to the term's successor, and its citation in the text keeps its words", %{writer: w, conn: c} do
-    bc = standing!(w, draft("BC", "?bc"))["?bc"]
+    bc = standing!(w, [draft("BC", "?bc") | use_case_leading_to([draft("BC", "?bc")])])["?bc"]
     belongs = [%{"to" => bc, "rel" => "BELONGS_TO"}]
-    lend = standing!(w, draft("UL", "?lend", %{"title" => "Lend", "cites" => belongs}))["?lend"]
+    lending = draft("UL", "?lend", %{"title" => "Lend", "cites" => belongs})
+    lent = standing!(w, [lending | use_case_leading_to([lending])])
+    lend = lent["?lend"]
     text = "The library [[#{lend}][lent]] the book to Ola on 1 October.\n"
-    loan = standing!(w, draft("UL", "?loan", %{"title" => "Loan", "text" => text, "cites" => belongs ++ [%{"to" => lend, "rel" => "USES"}]}))["?loan"]
+    loaning = draft("UL", "?loan", %{"title" => "Loan", "text" => text, "cites" => belongs ++ [%{"to" => lend, "rel" => "USES"}]})
+    loan = standing!(w, [loaning | use_case_leading_to([loaning])])["?loan"]
 
     {:ok, %{ids: new, version: made}} =
       propose(w, draft("UL", "?lend2", %{"title" => "Lend", "supersedes" => [lend], "cites" => belongs}),
-        moves: [%{"record" => loan, "edge" => %{"to" => lend, "rel" => "USES"}, "successor" => "?lend2"}]
+        moves: [%{"record" => loan, "edge" => %{"to" => lend, "rel" => "USES"}, "successor" => "?lend2"},
+                leading_move(lent["?use-case"], lend, "?lend2")]
       )
 
     {:ok, _} = agree(w, "TRF-" <> trf(c, new["?lend2"]))
@@ -139,6 +179,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
         draft("UL", "?quote", %{"title" => "Quote", "cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]}),
         draft("UL", "?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[?quote][quote]] can be accepted.\n",
                                  "cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}, %{"to" => "?quote", "rel" => "USES"}]})
+        | use_case_leading_to([draft("UL", "?expiry")])
       ])
 
     quote = ids["?quote"]
@@ -164,13 +205,15 @@ defmodule RecsService.EdgeMovesAgreeTest do
   # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
   test "a move rewrites the edge in the text outside the section that holds it, and a read before gives it as it stood", %{writer: w, conn: c} do
-    rule = standing!(w, draft("BR", "?rule"))["?rule"]
+    ruled = standing!(w, [draft("BR", "?rule") | use_case_leading_to([draft("BR", "?rule")])])
+    rule = ruled["?rule"]
     steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}, %{"kind" => "Step", "key" => "8", "text" => "The agent gives."}]
     text = "7. The agent drafts.\n8. The agent gives.\n\n** Business rules\n- 7, 8: [[#{rule}]]\n"
     cites = [%{"to" => rule, "from" => "7"}, %{"to" => rule, "from" => "8"}]
     holder = standing!(w, draft("UC", "?holder", %{"text" => text, "sections" => steps, "cites" => cites}))["?holder"]
 
     moves = for from <- ["7", "8"], do: %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => from}, "successor" => "?rule2"}
+    moves = moves ++ [leading_move(ruled["?use-case"], rule, "?rule2")]
     {:ok, %{ids: new, version: made}} = propose(w, draft("BR", "?rule2", %{"supersedes" => [rule]}), moves: moves)
     {:ok, _} = agree(w, "TRF-" <> trf(c, new["?rule2"]))
 
@@ -183,7 +226,8 @@ defmodule RecsService.EdgeMovesAgreeTest do
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
   test "a section's edge moved leaves the citation outside the sections where the record holds a whole-record edge of the same record", %{writer: w, conn: c} do
-    rule = standing!(w, draft("BR", "?rule"))["?rule"]
+    ruled = standing!(w, [draft("BR", "?rule") | use_case_leading_to([draft("BR", "?rule")])])
+    rule = ruled["?rule"]
     steps = [%{"kind" => "Step", "key" => "7", "text" => "The agent drafts."}]
     text = "7. The agent drafts.\n\n** Business rules\n- 7: [[#{rule}]]\n"
     cites = [%{"to" => rule, "from" => "7"}, %{"to" => rule}]
@@ -191,7 +235,8 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
     moves = [
       %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES", "from" => "7"}, "successor" => "?rule2"},
-      %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES"}, "successor" => "?rule2"}
+      %{"record" => holder, "edge" => %{"to" => rule, "rel" => "CITES"}, "successor" => "?rule2"},
+      leading_move(ruled["?use-case"], rule, "?rule2")
     ]
 
     {:ok, %{ids: new}} = propose(w, draft("BR", "?rule2", %{"supersedes" => [rule]}), moves: moves)

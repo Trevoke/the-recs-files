@@ -13,9 +13,9 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
   end
 
   test "refuses superseding a record not in the store", %{writer: w} do
-    assert "referenced_record_exists" in broken_rules(
-             propose(w, draft("BR", "?br", %{"supersedes" => ["F-404"]}))
-           )
+    br = draft("BR", "?br", %{"supersedes" => ["F-404"]})
+
+    assert "referenced_record_exists" in broken_rules(propose(w, [br | use_case_leading_to([br])]))
   end
 
   test "refuses retiring a record not in the store", %{writer: w} do

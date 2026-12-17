@@ -199,4 +199,26 @@ defmodule RecsService.ChangeTest do
 
     assert [%{"sections" => [%{"key" => "1", "kind" => "Step", "order" => 0}]}] = change.records
   end
+
+  # BR-229 §7: A file or object not wholly in its form is refused whole
+  # IO-167: A proposal as sent to the service
+  test "a member the service does not read is refused in a record, a section, an edge, a retirement and a move" do
+    record = Map.merge(draft("?n"), %{"kind" => "UC", "supersedes" => ["UC-1"], "note" => "x",
+                                      "sections" => [%{"kind" => "Step", "key" => "1", "text" => "a", "note" => "x"}],
+                                      "cites" => [%{"to" => "UL-1", "rel" => "USES", "note" => "x"}]})
+
+    op = %{"op" => "propose", "title" => "t", "source" => "?n", "records" => [record],
+           "retires" => [%{"id" => "ADR-4", "reason" => "Gone.", "note" => "x"}],
+           "moves" => [mv(%{"note" => "x", "edge" => %{"to" => "UC-1", "sections" => ["4"], "from" => "2", "note" => "x"}})]}
+
+    # BR-229 §7: A file or object not wholly in its form is refused whole
+    # IO-159: The service's answer to a proposal
+    assert {:malformed, problems} = Change.parse_op(op), "the service refuses the whole object"
+
+    # BR-229 §7: A file or object not wholly in its form is refused whole
+    assert Enum.sort(for p <- problems, p.problem == "no member the service reads", do: p.at) ==
+             Enum.sort(["change.records[0].note", "change.records[0].sections[0].note", "change.records[0].cites[0].note",
+                        "change.retires[0].note", "change.moves[0].note", "change.moves[0].edge.note"]),
+           "the service names each member it does not read, by its path"
+  end
 end

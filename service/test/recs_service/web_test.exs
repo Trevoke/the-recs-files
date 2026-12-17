@@ -22,8 +22,10 @@ defmodule RecsService.WebTest do
     {conn.status, JSON.decode!(conn.resp_body)}
   end
 
-  defp propose_body(kind, handle, extra \\ %{}),
-    do: %{"op" => "propose", "title" => "A proposal", "source" => handle, "records" => [if(kind == "UL", do: term(handle, extra), else: draft(kind, handle, extra))]}
+  defp propose_body(kind, handle, extra \\ %{}) do
+    records = [if(kind == "UL", do: term(handle, extra), else: draft(kind, handle, extra))]
+    %{"op" => "propose", "title" => "A proposal", "source" => handle, "records" => records ++ use_case_leading_to(records)}
+  end
 
   test "a record change is applied and answered with its stamp", ctx do
     assert {200, %{"version" => version}} = call(ctx, :post, "/changes", propose_body("UL", "?term"))
@@ -56,7 +58,8 @@ defmodule RecsService.WebTest do
   end
 
   test "a record is shown, as of now or as of a stamp", ctx do
-    standing!(ctx.writer, term("?term", %{"title" => "Term"}))
+    term = term("?term", %{"title" => "Term"})
+    standing!(ctx.writer, [term | use_case_leading_to([term])])
 
     assert {200,
             %{"record" => %{"title" => "Term"}, "status" => "Accepted", "history" => [first, _]}} =
@@ -71,9 +74,8 @@ defmodule RecsService.WebTest do
   end
 
   test "named reads answer by path", ctx do
-    standing!(ctx.writer, term("?term", %{"title" => "Term"}))
-
-    standing!(ctx.writer, draft("BR", "?rule", %{"text" => "A [[UL-1][word]].", "cites" => [%{"to" => "UL-1", "rel" => "USES"}]}))
+    rule = draft("BR", "?rule", %{"text" => "A [[?term][word]].", "cites" => [%{"to" => "?term", "rel" => "USES"}]})
+    standing!(ctx.writer, [term("?term", %{"title" => "Term"}), rule | use_case_leading_to([rule])])
 
     assert {200, [%{"from" => "BR-1"}]} =
              call(ctx, :get, "/records/UL-1/uses")
@@ -114,8 +116,10 @@ defmodule RecsService.WebTest do
   end
 
   test "a projection answers by kind, standing or proposed", ctx do
-    standing!(ctx.writer, term("?term", %{"title" => "Term"}))
-    {:ok, _} = propose(ctx.writer, term("?category", %{"title" => "Category"}))
+    term = term("?term", %{"title" => "Term"})
+    standing!(ctx.writer, [term | use_case_leading_to([term])])
+    category = term("?category", %{"title" => "Category"})
+    {:ok, _} = propose(ctx.writer, [category | use_case_leading_to([category])])
 
     assert {200, [%{"id" => "UL-1", "title" => "Term"}]} =
              call(ctx, :get, "/projections/UL")
@@ -133,15 +137,17 @@ defmodule RecsService.WebTest do
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since answers the later version and each record standing at one version and not the other", ctx do
-    {:ok, %{proposal: first}} = propose(ctx.writer, term("?first", %{"title" => "First"}))
+    first = term("?first", %{"title" => "First"})
+    {:ok, %{proposal: first}} = propose(ctx.writer, [first | use_case_leading_to([first])])
     {:ok, %{version: before}} = agree(ctx.writer, first)
-    {:ok, %{proposal: p}} = propose(ctx.writer, term("?term", %{"title" => "Term"}))
+    term = term("?term", %{"title" => "Term"})
+    {:ok, %{proposal: p}} = propose(ctx.writer, [term | use_case_leading_to([term])])
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
     # UI-109: The reply that names each record standing at one version and not the other
-    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UL-2", "title" => "Term", "stands" => true}]}} =
+    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UC-2", "stands" => true}, %{"id" => "UL-2", "title" => "Term", "stands" => true}]}} =
              call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}"),
-           "since answers 200 with the latest version and the record that stands since"
+           "since answers 200 with the latest version, and the use case and the term that stand since"
 
     # UI-109: The reply that names each record standing at one version and not the other
     assert {200, %{"version" => ^before, "records" => []}} =
@@ -158,10 +164,11 @@ defmodule RecsService.WebTest do
 
   # UI-109: The reply that names each record standing at one version and not the other
   test "since with an empty as_of takes the latest version", ctx do
-    {:ok, %{proposal: p}} = propose(ctx.writer, term("?term", %{"title" => "Term"}))
+    term = term("?term", %{"title" => "Term"})
+    {:ok, %{proposal: p}} = propose(ctx.writer, [term | use_case_leading_to([term])])
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
-    assert {200, %{"version" => ^v, "records" => [%{"id" => "UL-1"}]}} =
+    assert {200, %{"version" => ^v, "records" => [%{"id" => "UC-1"}, %{"id" => "UL-1"}]}} =
              call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.000000002Z&as_of="),
            "since answers 200 with the latest version where as_of is empty"
   end
@@ -177,7 +184,7 @@ defmodule RecsService.WebTest do
     assert {200, %{"version" => v, "proposal" => "TRF-1", "title" => "Define a quote", "ids" => %{"?q" => "UL-1"}}} =
              call(ctx, :post, "/changes", %{
                "op" => "propose", "title" => "Define a quote", "source" => "?q",
-               "records" => [term("?q", %{"title" => "Quote", "text" => "A price."})]
+               "records" => [term("?q", %{"title" => "Quote", "text" => "A price."}) | use_case_leading_to([term("?q")])]
              })
 
     assert v =~ ~r/\.\d{9}Z$/
@@ -194,17 +201,17 @@ defmodule RecsService.WebTest do
 
   # UC-109 §6: Agree to a proposal
   test "an agreement's answer carries what now needs attention", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
     assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})
   end
 
   test "an abandonment's answer names the records it abandoned", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
-    assert {200, %{"abandoned" => [%{"id" => "UL-1", "title" => "Title of ?a"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
+    assert {200, %{"abandoned" => [%{"id" => "UC-1", "title" => "Title of ?use-case"}, %{"id" => "UL-1", "title" => "Title of ?a"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
   end
 
   test "a shown record names its proposals", ctx do
-    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a")]})
+    {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
     assert {200, %{"proposals" => [%{"id" => ^p, "rel" => "PROPOSES"}]}} = call(ctx, :get, "/records/UL-1")
   end
 
@@ -213,5 +220,142 @@ defmodule RecsService.WebTest do
     _ = library!(ctx.writer)
     {:ok, _} = propose(ctx.writer, renew_successor(), moves: [return_move()])
     assert {200, %{"moves" => [%{"record" => "UC-2", "to" => "UC-1", "successor" => "UC-3", "sections" => ["5"]}]}} = call(ctx, :get, "/proposals/TRF-2")
+  end
+
+  defp define_a_loan(records) do
+    %{"op" => "propose", "title" => "Define a loan", "source" => "?loan", "records" => records ++ use_case_leading_to(records)}
+  end
+
+  # BR-229 §7: A file or object not wholly in its form is refused whole
+  # IO-159: The service's answer to a proposal
+  test "the one where the object sent holds a member the service does not read", ctx do
+    body = Map.put(define_a_loan([term("?loan", %{"title" => "Loan"})]), "retire", [%{"id" => "BC-99", "reason" => "Gone."}])
+
+    # BR-229 §7: A file or object not wholly in its form is refused whole
+    # IO-159: The service's answer to a proposal
+    assert {400, %{"malformed" => [%{"at" => "change.retire", "problem" => "no member the service reads"}]}} ==
+             call(ctx, :post, "/changes", body),
+           "the service refuses the whole object, answering that change.retire is no member it reads"
+
+    # BR-229 §7: A file or object not wholly in its form is refused whole
+    assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
+    # BR-229 §7: A file or object not wholly in its form is refused whole
+    assert {200, []} == call(ctx, :get, "/projections/UL?proposed=true"), "the service writes no record"
+  end
+
+  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # DD-62 §v5: Proposal
+  test "the one where a value breaks an invariant", ctx do
+    loan = term("?loan", %{"title" => "Loan", "cites" => [%{"to" => "?due-date", "rel" => "USES"}]})
+
+    # BR-229 §8: A file or object not wholly in its form is refused whole
+    # DD-62 §v5: Proposal
+    assert {400, %{"malformed" => [%{"at" => "change.records[0].cites[1].to",
+                                     "problem" => "each handle an edge names is the handle of one of the proposal's records"}]}} ==
+             call(ctx, :post, "/changes", define_a_loan([loan])),
+           "the service refuses the whole object, naming the invariant ?due-date breaks"
+
+    # BR-229 §8: A file or object not wholly in its form is refused whole
+    assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
+    # BR-229 §8: A file or object not wholly in its form is refused whole
+    assert {200, []} == call(ctx, :get, "/projections/UL?proposed=true"), "the service writes no record"
+  end
+
+  defp dry_run(body), do: Map.put(body, "dry_run", true)
+
+  # UC-221 §var 2: Send a proposal
+  # ADR-169 §Consequences: Hold the write rules in the records service
+  test "a proposal the write rules keep, sent as a dry run, is answered that it would be made, and nothing is written", ctx do
+    body = define_a_loan([term("?loan", %{"title" => "Loan"})])
+
+    # UC-221 §var 2: Send a proposal
+    # IO-159: The service's answer to a proposal
+    assert {200, %{"version" => version, "dry_run" => true} = answer} = call(ctx, :post, "/changes", dry_run(body)),
+           "the service answers that it would make the proposal, at a version"
+
+    # IO-159: The service's answer to a proposal
+    assert answer == %{"version" => version, "dry_run" => true}, "the answer holds the version and dry_run alone, no identifier drawn"
+    # UC-221 §var 2: Send a proposal
+    assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
+    # UC-221 §var 2: Send a proposal
+    assert {200, []} == call(ctx, :get, "/projections/UL?proposed=true"), "the service writes no term"
+    # UC-221 §var 2: Send a proposal
+    assert {200, []} == call(ctx, :get, "/projections/UC?proposed=true"), "the service writes no use case"
+
+    # UC-221 §2, §var 2: Send a proposal
+    assert {200, %{"proposal" => "TRF-1", "ids" => %{"?loan" => "UL-1", "?use-case" => "UC-1"}}} = call(ctx, :post, "/changes", body),
+           "the proposal sent after the dry run is made as TRF-1, drawing UL-1 and UC-1, as the dry run drew no identifier"
+  end
+
+  # UC-221 §var 2: Send a proposal
+  # BR-245 §2: A use case leads to each record a proposal adds or would cut off
+  test "a proposal BR-245's rule refuses, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
+    body = %{"op" => "propose", "title" => "Fine late books", "source" => "?late", "records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}
+    refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "rows" => [%{"record" => "?late"}]}]}
+
+    # UC-221 §var 2: Send a proposal
+    # BR-245 §2: A use case leads to each record a proposal adds or would cut off
+    # IO-159: The service's answer to a proposal
+    assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
+           "the dry run is answered 409, refused by BR-245's rule alone, naming ?late"
+
+    # UC-221 §var 2: Send a proposal
+    assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
+    # UC-221 §var 2: Send a proposal
+    assert {200, []} == call(ctx, :get, "/projections/BR?proposed=true"), "the service writes no business rule"
+
+    # UC-221 §var 2: Send a proposal
+    # ADR-169 §Consequences: Hold the write rules in the records service
+    assert {409, refusal} == call(ctx, :post, "/changes", body), "sending the proposal gives the same refusal as the dry run"
+  end
+
+  # UC-221 §var 2: Send a proposal
+  # BR-244 §2: A proposed record's text cites a record with no words of its own
+  test "a proposal whose record's text cites a rule with words of its own, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
+    %{"?late" => "BR-1", "?fine" => "UC-1"} = late_book_fined!(ctx.writer)
+    body = %{"op" => "propose", "title" => "Fine a late book", "source" => "?fine", "records" => [fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]")]}
+    refusal = %{"refused" => [%{"rule" => "a_proposed_records_text_cites_a_record_with_no_words_of_its_own",
+                                "rows" => [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]}
+    {200, proposals} = call(ctx, :get, "/proposals")
+
+    # UC-221 §var 2: Send a proposal
+    # BR-244 §2: A proposed record's text cites a record with no words of its own
+    # IO-159: The service's answer to a proposal
+    assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
+           "the dry run is answered 409, refused by BR-244's rule alone, naming ?fine, its step 2 and BR-1"
+
+    # UC-221 §var 2: Send a proposal
+    assert {200, proposals} == call(ctx, :get, "/proposals"), "the service makes no proposal"
+    # UC-221 §var 2: Send a proposal
+    assert {200, []} == call(ctx, :get, "/projections/UC?proposed=true"), "the service writes no use case"
+
+    # UC-221 §var 2: Send a proposal
+    # ADR-169 §Consequences: Hold the write rules in the records service
+    assert {409, refusal} == call(ctx, :post, "/changes", body), "sending the proposal gives the same refusal as the dry run"
+  end
+
+  # UC-221 §var 2: Send a proposal
+  # BR-245: A use case leads to each record a proposal adds or would cut off
+  test "a revision BR-245's rule refuses, sent as a dry run, is answered with the refusal revising gives, the proposal as it was", ctx do
+    lasts = draft("BR", "?14", %{"title" => "A loan lasts 14 days"})
+    {200, %{"proposal" => "TRF-1"}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "Lend a book", "source" => "?14", "records" => [lasts | use_case_leading_to([lasts], "?lend")]})
+    {200, proposal} = call(ctx, :get, "/proposals/TRF-1")
+    body = %{"op" => "revise", "proposal" => "TRF-1", "records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}
+    refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "rows" => [%{"record" => "?late"}]}]}
+
+    # UC-221 §var 2: Send a proposal
+    # BR-245: A use case leads to each record a proposal adds or would cut off
+    # IO-159: The service's answer to a proposal
+    assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
+           "the dry run of the revision is answered 409, refused by BR-245's rule alone, naming ?late"
+
+    # UC-221 §var 2: Send a proposal
+    assert {200, proposal} == call(ctx, :get, "/proposals/TRF-1"), "TRF-1 is as it was"
+    # UC-221 §var 2: Send a proposal
+    assert {404, %{"error" => "no record BR-2"}} == call(ctx, :get, "/records/BR-2"), "the service writes no business rule for ?late"
+
+    # UC-221 §var 2: Send a proposal
+    # ADR-169 §Consequences: Hold the write rules in the records service
+    assert {409, refusal} == call(ctx, :post, "/changes", body), "revising gives the same refusal as the dry run"
   end
 end

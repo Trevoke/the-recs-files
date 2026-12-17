@@ -53,9 +53,9 @@ defmodule RecsService.SectionMigrationTest do
   end
 
   test "an architectural decision's section reads by its key once migrated", %{writer: w, conn: c} do
-    %{"?adr" => adr} =
-      standing!(w, draft("ADR", "?adr", %{"title" => "Decide", "text" => "** Context\nThe context.\n",
-                                          "sections" => [%{"kind" => "Section", "key" => "Context", "text" => "The context."}]}))
+    decision = draft("ADR", "?adr", %{"title" => "Decide", "text" => "** Context\nThe context.\n",
+                                      "sections" => [%{"kind" => "Section", "key" => "Context", "text" => "The context."}]})
+    %{"?adr" => adr} = standing!(w, [decision | use_case_leading_to([decision])])
 
     expected = Reads.show(c, adr)
     unmigrate!(c)

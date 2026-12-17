@@ -338,16 +338,20 @@ defmodule RecsService.EdgeMovesTest do
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-72: A block is read whole, from its begin line to its end line
-  test "each bracket outside a block is given with the section that holds it and whether it has words" do
-    record = %{"id" => "UC-5", "text" => "1. Ola [[UC-1][renews the loan]].\n2. See [[UL-3]].\n#+begin_example\n[[UL-4][x]]\n#+end_example\n",
-               "sections" => [%{"key" => "1", "text" => "Ola [[UC-1][renews the loan]]."}, %{"key" => "2", "text" => "See [[UL-3]]."}]}
+  test "each bracket outside a block is given once, with the section that holds it and whether it has words" do
+    record = %{"id" => "UC-5", "text" => "A [[UL-2][loan]] ends.\n1. Ola [[UC-1][renews the loan]].\n2. See [[UL-3]], as [[BR-4 §1][the rule]] says.\n#+begin_example\n[[UL-4][x]]\n#+end_example\n",
+               "sections" => [%{"key" => "1", "text" => "Ola [[UC-1][renews the loan]]."}, %{"key" => "2", "text" => "See [[UL-3]], as [[BR-4 §1][the rule]] says."}]}
 
+    # BR-244 §2: A proposed record's text cites a record with no words of its own
+    # BR-244: A proposed record's text cites a record with no words of its own
+    # IO-164: An edge in a record's text
     assert EdgeMoves.brackets(record) == [
-             %{"record" => "UC-5", "cited" => "UC-1", "section" => nil, "described" => true},
-             %{"record" => "UC-5", "cited" => "UL-3", "section" => nil, "described" => false},
-             %{"record" => "UC-5", "cited" => "UC-1", "section" => "1", "described" => true},
-             %{"record" => "UC-5", "cited" => "UL-3", "section" => "2", "described" => false}
-           ]
+             %{"record" => "UC-5", "cited" => "UL-2", "section" => nil, "described" => true, "gives_sections" => false},
+             %{"record" => "UC-5", "cited" => "UC-1", "section" => "1", "described" => true, "gives_sections" => false},
+             %{"record" => "UC-5", "cited" => "UL-3", "section" => "2", "described" => false, "gives_sections" => false},
+             %{"record" => "UC-5", "cited" => "BR-4", "section" => "2", "described" => true, "gives_sections" => true}
+           ],
+           "each bracket outside a block is given once: outside every section with no section, in a section with its key, a citation of sections with words as having words and giving sections"
   end
 
   # IO-72: A block is read whole, from its begin line to its end line

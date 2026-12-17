@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 14492ed
 ---
 1. The record keeper's proposal that no use case would lead to is refused when it is sent, revised or agreed to, a use case retired with the only rule it cites included, and a successor of a cited rule reached only through a move the proposal holds, for `BR-245 §1, §2, §3, §4, §5, §6: A use case leads to each record a proposal adds or would cut off`, `BR-225: A proposal moves each standing record's edge to what it supersedes`, `UC-221 §2b1: Send a proposal` and `UC-194 §5b1: Agree to a proposal`.
 2. The record keeper's proposal whose record's text cites a record with words of its own, or a record it has no edge to, is refused by the service, naming the record, the section and the record cited, for `BR-244 §1, §2, §3, §4: A proposed record's text cites a record with no words of its own`, `BR-224 §6: A proposed record's text cites only records it has an edge to`, `UC-221 §2b1: Send a proposal` and `UI-106: The reply that says why a write rule refused a record change`.

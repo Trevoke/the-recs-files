@@ -252,7 +252,11 @@ defmodule RecsDb.RecordInFile do
   end
 
   defp form(kind, text_lines, cites, at) do
-    case RecordText.form(kind, Enum.map(text_lines, &elem(&1, 0)), cites) do
+    lines = Enum.map(text_lines, &elem(&1, 0))
+
+    edge_fault = earliest_in_text(RecordText.edge_fault(lines), words_fault(lines, cites))
+
+    case earliest_in_text(RecordText.form(kind, lines, cites), edge_fault) do
       {:ok, fields, sections} ->
         {:ok, fields, sections}
 
@@ -266,4 +270,31 @@ defmodule RecsDb.RecordInFile do
         {:error, {line, message}}
     end
   end
+
+  # IO-164: An edge in a record's text
+  # IO-126: A record in a file
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp words_fault(lines, cites) do
+    used_or_called = for %{"rel" => rel, "to" => to} <- cites, rel in ~w(USES CALLS), into: MapSet.new(), do: to
+    spans =
+      case RecordText.block_spans(lines) do
+        {:ok, s} -> s
+        {:unclosed, i} -> [{i, length(lines) - 1}]
+      end
+
+    lines
+    |> Enum.with_index()
+    |> Enum.reject(fn {_, i} -> RecordText.in_block?(spans, i) end)
+    |> Enum.find_value(fn {line, i} ->
+      Enum.find_value(RecordText.described_edges(line), fn {pair, name} ->
+        if not MapSet.member?(used_or_called, name),
+          do: {:error, i, "#{pair} gives words for #{name}, which this record neither uses nor calls"}
+      end)
+    end)
+  end
+
+  defp earliest_in_text(nil, fault), do: fault
+  defp earliest_in_text(form, nil), do: form
+  defp earliest_in_text({:error, i, _} = form, {:error, j, _}) when i <= j, do: form
+  defp earliest_in_text(_form, edge_fault), do: edge_fault
 end

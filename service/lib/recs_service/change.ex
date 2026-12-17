@@ -60,7 +60,10 @@ defmodule RecsService.Change do
 
     source_errors = if tag == :propose, do: source_errors(op["source"], records, retires, record_errors ++ retire_errors == []), else: []
 
-    case title_errors ++ proposal_errors ++ source_errors ++ record_errors ++ retire_errors ++ remove_errors ++ move_errors ++ empty do
+    member_errors = if tag == :propose, do: unread_members(op), else: []
+
+    case title_errors ++ proposal_errors ++ source_errors ++ record_errors ++ retire_errors ++ remove_errors ++ move_errors ++ empty ++
+           member_errors ++ unheaded_handles(op) do
       [] ->
         {:ok,
          %{
@@ -77,6 +80,56 @@ defmodule RecsService.Change do
       errors ->
         {:malformed, errors}
     end
+  end
+
+  @members %{
+    change: ~w(op title source records retires moves dry_run),
+    record: ~w(handle kind title text fields sections cites supersedes),
+    section: ~w(kind key text stakeholder),
+    cite: ~w(to rel sections from),
+    retirement: ~w(id reason),
+    move: ~w(record edge successor sections),
+    edge: ~w(to rel sections from)
+  }
+
+  # BR-229 §7: A file or object not wholly in its form is refused whole
+  # IO-167: A proposal as sent to the service
+  defp unread_members(op) do
+    unread(op, :change, "change") ++
+      each(op["records"], "change.records", fn r, at ->
+        unread(r, :record, at) ++
+          each(r["sections"], "#{at}.sections", &unread(&1, :section, &2)) ++
+          each(r["cites"], "#{at}.cites", &unread(&1, :cite, &2))
+      end) ++
+      each(op["retires"], "change.retires", &unread(&1, :retirement, &2)) ++
+      each(op["moves"], "change.moves", fn m, at ->
+        unread(m, :move, at) ++ if(is_map(m["edge"]), do: unread(m["edge"], :edge, "#{at}.edge"), else: [])
+      end)
+  end
+
+  defp unread(map, kind, at),
+    do: for(key <- Map.keys(map), key not in @members[kind], do: %{at: "#{at}.#{key}", problem: "no member the service reads"})
+
+  defp each(items, at, fun) when is_list(items),
+    do: for({item, i} <- Enum.with_index(items), is_map(item), error <- fun.(item, "#{at}[#{i}]"), do: error)
+
+  defp each(_, _at, _fun), do: []
+
+  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # DD-62 §v5: Proposal
+  defp unheaded_handles(op) do
+    records = if is_list(op["records"]), do: Enum.filter(op["records"], &is_map/1), else: []
+    headed = for r <- records, do: r["handle"]
+
+    each(op["records"], "change.records", fn r, at ->
+      each(r["cites"], "#{at}.cites", fn c, cat ->
+        to = c["to"]
+
+        if is_binary(to) and to =~ @handle and to not in headed,
+          do: [%{at: "#{cat}.to", problem: "each handle an edge names is the handle of one of the proposal's records"}],
+          else: []
+      end)
+    end)
   end
 
   # DD-43: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves

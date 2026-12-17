@@ -9,7 +9,7 @@ defmodule RecsService.WriterTest do
     writer: w,
     conn: c
   } do
-    {:ok, %{version: stamp}} = propose(w, term("?term"))
+    {:ok, %{version: stamp}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
 
     assert [
              %{
@@ -30,12 +30,12 @@ defmodule RecsService.WriterTest do
   end
 
   test "the stamp carries nanoseconds as a string", %{writer: w} do
-    {:ok, %{version: stamp}} = propose(w, term("?term"))
+    {:ok, %{version: stamp}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert stamp =~ ~r/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{9}Z$/
   end
 
   test "every record and status change in one change shares one stamp", %{writer: w, conn: c} do
-    {:ok, %{version: stamp}} = propose(w, [term("?a"), term("?b")])
+    {:ok, %{version: stamp}} = propose(w, [term("?a"), term("?b") | use_case_leading_to([term("?a"), term("?b")])])
 
     assert [%{"n" => 1, "same" => true}] =
              rows!(
@@ -51,7 +51,7 @@ defmodule RecsService.WriterTest do
   test "stamps strictly increase from change to change", %{writer: w} do
     stamps =
       for n <- 1..5 do
-        {:ok, %{version: s}} = propose(w, term("?term#{n}"))
+        {:ok, %{version: s}} = propose(w, [term("?term#{n}") | use_case_leading_to([term("?term#{n}")])])
         s
       end
 
@@ -65,14 +65,14 @@ defmodule RecsService.WriterTest do
       "MATCH (k:Clock {id:'recs'}) SET k.last = datetime('2999-01-01T00:00:00.000000000Z')"
     )
 
-    {:ok, %{version: stamp}} = propose(w, term("?term"))
+    {:ok, %{version: stamp}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert stamp == "2999-01-01T00:00:00.000000001Z"
   end
 
   test "changes sent at once are applied one at a time, each with its own stamp", %{writer: w} do
     results =
       1..8
-      |> Enum.map(fn n -> Task.async(fn -> propose(w, term("?term#{n}")) end) end)
+      |> Enum.map(fn n -> Task.async(fn -> propose(w, [term("?term#{n}") | use_case_leading_to([term("?term#{n}")])]) end) end)
       |> Enum.map(&Task.await(&1, 30_000))
 
     stamps = for {:ok, %{version: s}} <- results, do: s
@@ -82,18 +82,18 @@ defmodule RecsService.WriterTest do
 
   test "a change that breaks a write rule leaves the store unchanged", %{writer: w, conn: c} do
     [%{"last" => before}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
-    assert {:refused, _} = propose(w, [term("?a"), term("?b", %{"cites" => [%{"to" => "BR-404"}]})])
+    assert {:refused, _} = propose(w, [term("?a"), term("?b", %{"cites" => [%{"to" => "BR-404"}]}) | use_case_leading_to([term("?a"), term("?b")])])
     assert [%{"n" => 1}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
     assert [%{"last" => ^before}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
   end
 
   test "a refusal names each broken rule and what broke it", %{writer: w} do
     assert {:refused, [%{rule: "referenced_record_exists", rows: [%{"referenced" => "BR-404"}]}]} =
-             propose(w, term("?a", %{"cites" => [%{"to" => "BR-404"}]}))
+             propose(w, [term("?a", %{"cites" => [%{"to" => "BR-404"}]}) | use_case_leading_to([term("?a")])])
   end
 
   test "a dry run reports what the change would do and writes nothing", %{writer: w, conn: c} do
-    assert {:ok, %{version: _, dry_run: true}} = propose(w, term("?term"), dry_run: true)
+    assert {:ok, %{version: _, dry_run: true}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])], dry_run: true)
     assert [%{"n" => 1}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
   end
 
@@ -107,7 +107,7 @@ defmodule RecsService.WriterTest do
     {:ok, _} =
       propose(
         w,
-        draft("UW", "?uw", %{
+        draft("UC", "?uc", %{
           "sections" => [
             %{"kind" => "Step", "key" => "1", "text" => "Record keeper names the term"},
             %{"kind" => "Extension", "key" => "2a", "text" => "The spelling is taken"}
@@ -126,7 +126,7 @@ defmodule RecsService.WriterTest do
                WITH p, labels(p) AS l UNWIND l AS x WITH p, x ORDER BY x
                RETURN p.key AS key, collect(x) AS l ORDER BY key
                """,
-               %{id: "UW-1"}
+               %{id: "UC-1"}
              )
   end
 
@@ -159,13 +159,8 @@ defmodule RecsService.WriterTest do
     writer: w,
     conn: c
   } do
-    %{"?br" => "BR-1"} =
-      standing!(
-        w,
-        draft("BR", "?br", %{
-          "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]
-        })
-      )
+    br = draft("BR", "?br", %{"sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where"}]})
+    %{"?br" => "BR-1"} = standing!(w, [br | use_case_leading_to([br])])
 
     {:ok, _} =
       propose(
@@ -178,14 +173,14 @@ defmodule RecsService.WriterTest do
 
     assert [%{"key" => "3", "sections" => ["1"]}] =
              rows!(c, """
-             MATCH (:Record {id: 'UC-1'})-[:HAS_SECTION]->(p:Step)-[e:CITES]->(:Record {id: 'BR-1'})
+             MATCH (:Record {id: 'UC-2'})-[:HAS_SECTION]->(p:Step)-[e:CITES]->(:Record {id: 'BR-1'})
              RETURN p.key AS key, e.sections AS sections
              """)
   end
 
   test "a citation may be a use of a term, a call or an import", %{writer: w, conn: c} do
     %{"?ul" => "UL-1", "?uc" => "UC-1", "?dd" => "DD-1"} =
-      standing!(w, [term("?ul"), draft("UC", "?uc"), draft("DD", "?dd")])
+      standing!(w, [term("?ul"), draft("UC", "?uc"), draft("DD", "?dd") | use_case_leading_to([term("?ul"), draft("DD", "?dd")])])
 
     {:ok, _} =
       propose(
@@ -203,7 +198,7 @@ defmodule RecsService.WriterTest do
     assert [%{"t" => ["CALLS", "IMPORTS", "USES"]}] =
              rows!(
                c,
-               "MATCH (:Record {id: 'UC-2'})-[e]->(:Record) WITH type(e) AS t ORDER BY t RETURN collect(t) AS t"
+               "MATCH (:Record {id: 'UC-3'})-[e]->(:Record) WITH type(e) AS t ORDER BY t RETURN collect(t) AS t"
              )
 
     assert {:malformed, _} =
@@ -217,15 +212,16 @@ defmodule RecsService.WriterTest do
     writer: w,
     conn: c
   } do
-    %{"?old" => "F-1"} = standing!(w, draft("F", "?old"))
-    {:ok, %{proposal: p}} = propose(w, draft("F", "?new", %{"supersedes" => ["F-1"]}))
+    old = draft("ADR", "?old")
+    %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])
+    {:ok, %{proposal: p}} = propose(w, draft("ADR", "?new", %{"supersedes" => ["ADR-1"]}), moves: [leading_move("UC-1", "ADR-1", "?new")])
     {:ok, %{version: stamp}} = agree(w, p)
 
     assert [%{"status" => "Superseded", "at" => true}] =
              rows!(
                c,
                """
-               MATCH (r:Record {id: 'F-1'})-[:STATUS_CHANGE]->(s) WITH s ORDER BY s.at DESC LIMIT 1
+               MATCH (r:Record {id: 'ADR-1'})-[:STATUS_CHANGE]->(s) WITH s ORDER BY s.at DESC LIMIT 1
                RETURN s.status AS status, s.at = datetime($stamp) AS at
                """,
                %{stamp: stamp}
@@ -233,7 +229,8 @@ defmodule RecsService.WriterTest do
   end
 
   test "a retirement carries its reason", %{writer: w, conn: c} do
-    %{"?term" => "UL-1"} = standing!(w, term("?term"))
+    term = term("?term")
+    %{"?term" => "UL-1"} = standing!(w, [term | use_case_leading_to([term, "BC-99"])])
     :ok = retire!(w, "UL-1", "Nothing uses it.")
 
     assert [%{"reason" => "Nothing uses it."}] =

@@ -5,38 +5,76 @@ defmodule RecsService.EdgeMoves do
   # IO-72: A block is read whole, from its begin line to its end line
   # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
 
-  @cited ~r/\[\[(?:([^\s\[\]§]+)((?: §[^\s,\]]+(?:, §[^\s,\]]+)*)?)|([^\s\[\]§]+)\]\[([^\[\]\r\n]+))\]\]/u
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  # IO-157: A handle or an identifier in a file
+  @edge_name "[^ \\[\\]§\\r\\n]+"
+  @sections "(?: §[^ ,\\]\\r\\n]+(?:, §[^ ,\\]\\r\\n]+)*)?"
+  @description "[^\\[\\]\\r\\n]+"
+  @cited Regex.compile!("\\[\\[(?:(#{@edge_name})(#{@sections})|(#{@edge_name})\\]\\[(#{@description}))\\]\\]", "u")
+  # BR-244: A proposed record's text cites a record with no words of its own
+  # ADR-169 §Consequences: Hold the write rules in the records service
+  @bracket Regex.compile!("\\[\\[(?:(#{@edge_name})(#{@sections})|(#{@edge_name})(#{@sections})\\]\\[(#{@description}))\\]\\]", "u")
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @name ~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/
-  @described ~r/^\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]$/u
+  @described Regex.compile!("^\\[\\[#{@edge_name}\\]\\[(#{@description})\\]\\]$", "u")
+
+  # IO-164: An edge in a record's text
+  # IO-157: A handle or an identifier in a file
+  def edge_pattern(name_start \\ ""),
+    do: "\\[\\[(?:(#{name_start}#{@edge_name})(#{@sections})|(#{name_start}#{@edge_name})\\]\\[(#{@description}))\\]\\]"
 
   # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
   # IO-72: A block is read whole, from its begin line to its end line
+  # BR-244 §2: A proposed record's text cites a record with no words of its own
   def brackets(%{"id" => id} = record) do
-    whole = for {name, described} <- scan(record["text"] || ""), do: bracket(id, name, nil, described)
+    text = record["text"] || ""
+    sections = record["sections"] || []
+    held_spans = verbatim_spans(text, sections)
+
+    whole =
+      for {at, name, described, gives_sections} <- scan(text), not in_ranges?(held_spans, at),
+          do: bracket(id, name, nil, described, gives_sections)
 
     held =
-      for %{"key" => key} = section <- record["sections"] || [],
-          {name, described} <- scan(section["text"] || ""),
-          do: bracket(id, name, key, described)
+      for %{"key" => key} = section <- sections,
+          {_, name, described, gives_sections} <- scan(section["text"] || ""),
+          do: bracket(id, name, key, described, gives_sections)
 
     Enum.uniq(whole ++ held)
   end
 
-  defp bracket(id, name, section, described),
-    do: %{"record" => id, "cited" => name, "section" => section, "described" => described}
+  # IO-164: An edge in a record's text
+  defp bracket(id, name, section, described, gives_sections),
+    do: %{"record" => id, "cited" => name, "section" => section, "described" => described, "gives_sections" => gives_sections}
+
+  # BR-244 §2: A proposed record's text cites a record with no words of its own
+  defp verbatim_spans(text, sections) do
+    {spans, _} =
+      Enum.flat_map_reduce(sections, 0, fn section, cursor ->
+        s = section["text"] || ""
+        rest = binary_part(text, cursor, byte_size(text) - cursor)
+
+        case s != "" and :binary.match(rest, s) do
+          {at, len} -> {[{cursor + at, cursor + at + len}], cursor + at + len}
+          _ -> {[], cursor}
+        end
+      end)
+
+    spans
+  end
 
   defp scan(text) do
     ranges = blocks(text)
 
-    @cited
+    @bracket
     |> Regex.scan(text, return: :index)
     |> Enum.reject(fn [{at, _} | _] -> in_ranges?(ranges, at) end)
     |> Enum.map(fn
-      [_, {n, nl} | _] when n >= 0 -> {binary_part(text, n, nl), false}
-      [_, _, _, {n, nl} | _] -> {binary_part(text, n, nl), true}
+      [{at, _}, {n, nl}, {_, sl} | _] when n >= 0 -> {at, binary_part(text, n, nl), false, sl > 0}
+      [{at, _}, _, _, {n, nl}, {_, sl} | _] -> {at, binary_part(text, n, nl), true, sl > 0}
     end)
-    |> Enum.filter(fn {name, _} -> Regex.match?(@name, name) end)
+    |> Enum.filter(fn {_, name, _, _} -> Regex.match?(@name, name) end)
   end
 
   def rewrite(record, move, holders, whole_edge? \\ false) do

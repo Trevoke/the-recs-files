@@ -6,7 +6,10 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
 
   setup %{conn: c}, do: seed_bounded_context(c)
 
-  defp standing_term!(w, handle, title), do: standing!(w, term(handle, %{"title" => title}))[handle]
+  defp standing_term!(w, handle, title) do
+    term = term(handle, %{"title" => title})
+    standing!(w, [term | use_case_leading_to([term])])[handle]
+  end
 
   defp renew!(w),
     do: standing!(w, draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "1. The library renews the loan.\n",
@@ -36,18 +39,21 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
   test "the one where the term used is cited", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
-    assert {:ok, _} =
-             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n",
-                                          "cites" => [%{"to" => q, "rel" => "USES"}]}))
+    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n",
+                               "cites" => [%{"to" => q, "rel" => "USES"}]})
+
+    assert {:ok, _} = propose(w, [expiry | use_case_leading_to([expiry])])
   end
 
   # BR-60 §2: A proposed record's text cites in double brackets each term it uses and each use case it calls
   test "the one where the term used is not cited", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
+    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a quote can be accepted.\n",
+                               "cites" => [%{"to" => q, "rel" => "USES"}]})
+
     refused_with(
-             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a quote can be accepted.\n",
-                                               "cites" => [%{"to" => q, "rel" => "USES"}]})),
+             propose(w, [expiry | use_case_leading_to([expiry])]),
              "?expiry", nil, "USES", q)
   end
 
@@ -74,9 +80,11 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
   test "the one where the citation is inside a block", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
+    screen = draft("UI", "?screen", %{"title" => "The quote screen", "text" => "#+begin_example\nA [[#{q}][quote]].\n#+end_example\n",
+                                      "cites" => [%{"to" => q, "rel" => "USES"}]})
+
     refused_with(
-             propose(w, draft("UI", "?screen", %{"title" => "The quote screen", "text" => "#+begin_example\nA [[#{q}][quote]].\n#+end_example\n",
-                                                      "cites" => [%{"to" => q, "rel" => "USES"}]})),
+             propose(w, [screen | use_case_leading_to([screen])]),
              "?screen", nil, "USES", q)
   end
 
@@ -85,8 +93,8 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
     q = standing_term!(w, "?quote", "Quote")
     period = standing_term!(w, "?period", "Loan period")
 
-    {:ok, %{proposal: ola, ids: %{"?expiry" => expiry}}} =
-      propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "A [[#{q}][quote]].\n", "cites" => [%{"to" => q, "rel" => "USES"}]}))
+    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "A [[#{q}][quote]].\n", "cites" => [%{"to" => q, "rel" => "USES"}]})
+    {:ok, %{proposal: ola, ids: %{"?expiry" => expiry}}} = propose(w, [expiry | use_case_leading_to([expiry])])
 
     uses = [%{"to" => "BC-99", "rel" => "BELONGS_TO"}, %{"to" => q, "rel" => "USES"}, %{"to" => period, "rel" => "USES"}]
 
@@ -140,10 +148,10 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
     l = standing_term!(w, "?loan", "Loan")
     renew = renew!(w)
 
-    refused_with(
-             propose(w, return_book([{"3", "The borrower [[#{renew}][renews the loan]]."}],
-                                         [%{"to" => l, "rel" => "USES"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}])),
-             "?return", nil, "USES", l)
+    return = return_book([{"3", "The borrower [[#{renew}][renews the loan]]."}],
+                         [%{"to" => l, "rel" => "USES"}, %{"to" => renew, "rel" => "CALLS", "from" => "3"}], %{"fields" => %{"level" => ""}})
+
+    refused_with(propose(w, [return | use_case_leading_to([return])]), "?return", nil, "USES", l)
   end
 
   # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
@@ -193,9 +201,11 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
   test "double brackets without words do not cite a term", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
+    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}]] can be accepted.\n",
+                               "cites" => [%{"to" => q, "rel" => "USES"}]})
+
     refused_with(
-             propose(w, term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}]] can be accepted.\n",
-                                               "cites" => [%{"to" => q, "rel" => "USES"}]})),
+             propose(w, [expiry | use_case_leading_to([expiry])]),
              "?expiry", nil, "USES", q)
   end
 

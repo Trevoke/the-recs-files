@@ -7,8 +7,8 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
   @rule "no_two_terms_of_one_bounded_context_are_spelled_alike"
 
   setup %{writer: w} do
-    %{"?sales" => "BC-1", "?shipping" => "BC-2"} =
-      standing!(w, [draft("BC", "?sales", %{"title" => "Sales"}), draft("BC", "?shipping", %{"title" => "Shipping"})])
+    contexts = [draft("BC", "?sales", %{"title" => "Sales"}), draft("BC", "?shipping", %{"title" => "Shipping"})]
+    %{"?sales" => "BC-1", "?shipping" => "BC-2"} = standing!(w, contexts ++ use_case_leading_to(contexts))
 
     :ok
   end
@@ -44,41 +44,41 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
 
   # BR-82 §4: No two terms of one bounded context are spelled alike
   test "refuses a new term spelled like a term of its bounded context", %{writer: w} do
-    %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
+    %{"?offer" => "UL-3"} = standing!(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])])
 
-    assert {:refused, [%{rule: @rule, rows: rows}]} = propose(w, term_in("?new", "Offer", "BC-1"))
-    assert rows == [row("?new", "Offer", ["UL-1"])]
+    assert {:refused, [%{rule: @rule, rows: rows}]} = propose(w, [term_in("?new", "Offer", "BC-1") | use_case_leading_to([term_in("?new", "Offer", "BC-1")])])
+    assert rows == [row("?new", "Offer", ["UL-3"])]
   end
 
   # BR-82 §7: No two terms of one bounded context are spelled alike
   test "refuses a new term spelled like a term of its bounded context, whatever its case", %{writer: w} do
-    %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
+    %{"?offer" => "UL-3"} = standing!(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])])
 
-    assert {:refused, [%{rule: @rule, rows: rows}]} = propose(w, term_in("?new", "offer", "BC-1"))
-    assert rows == [row("?new", "offer", ["UL-1"])]
+    assert {:refused, [%{rule: @rule, rows: rows}]} = propose(w, [term_in("?new", "offer", "BC-1") | use_case_leading_to([term_in("?new", "offer", "BC-1")])])
+    assert rows == [row("?new", "offer", ["UL-3"])]
   end
 
   # BR-82: No two terms of one bounded context are spelled alike
   test "refuses two terms of one proposal spelled alike in one bounded context", %{writer: w} do
     assert {:refused, [%{rule: @rule, rows: rows}]} =
-             propose(w, [term_in("?a", "Offer", "BC-1"), term_in("?b", "OFFER", "BC-1")])
+             propose(w, [term_in("?a", "Offer", "BC-1"), term_in("?b", "OFFER", "BC-1")] ++ use_case_leading_to([term_in("?a", "Offer", "BC-1"), term_in("?b", "OFFER", "BC-1")]))
 
     assert rows == [row("?a", "Offer", ["?b"]), row("?b", "OFFER", ["?a"])]
   end
 
   # BR-82 §3: No two terms of one bounded context are spelled alike
   test "takes a successor spelled like a term of another bounded context", %{writer: w} do
-    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
-      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")])
+    %{"?quote" => "UL-3", "?offer" => "UL-4"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")] ++ use_case_leading_to([term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")]))
 
-    assert {:ok, _} = propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]}))
+    assert {:ok, _} = propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-3"]}), moves: [leading_move("UC-2", "UL-3", "?new", "1")])
   end
 
   # BR-82: No two terms of one bounded context are spelled alike
   test "refuses nothing for a clash in the store that the proposal has no term in", %{writer: w, conn: c} do
     seed_alike_terms(c)
 
-    assert {:ok, _} = propose(w, term_in("?bid", "Bid", "BC-1"))
+    assert {:ok, _} = propose(w, [term_in("?bid", "Bid", "BC-1") | use_case_leading_to([term_in("?bid", "Bid", "BC-1")])])
   end
 
   # BR-82: No two terms of one bounded context are spelled alike
@@ -86,7 +86,7 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
     seed_alike_terms(c)
 
     assert {:refused, [%{rule: @rule, rows: rows}]} =
-             propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-90"]}))
+             propose(w, [term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-90"]}) | use_case_leading_to([term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-90"]})])])
 
     assert rows == [row("?new", "Offer", ["UL-91"])]
   end
@@ -96,222 +96,222 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
     seed_alike_terms(c)
 
     assert {:ok, _} =
-             propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-90"]}),
+             propose(w, [term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-90"]}) | use_case_leading_to([term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-90"]})])],
                retires: [%{"id" => "UL-91", "reason" => "Offer is one term."}]
              )
   end
 
   # BR-82 §1: No two terms of one bounded context are spelled alike
   test "takes a successor spelled unlike any term of its bounded context", %{writer: w} do
-    %{"?quote" => "UL-1"} = standing!(w, term_in("?quote", "Quote", "BC-1"))
+    %{"?quote" => "UL-3"} = standing!(w, [term_in("?quote", "Quote", "BC-1") | use_case_leading_to([term_in("?quote", "Quote", "BC-1")])])
 
-    assert {:ok, _} = propose(w, term_in("?offer", "Offer", "BC-1", %{"supersedes" => ["UL-1"]}))
+    assert {:ok, _} = propose(w, term_in("?offer", "Offer", "BC-1", %{"supersedes" => ["UL-3"]}), moves: [leading_move("UC-2", "UL-3", "?offer", "1")])
   end
 
   # BR-82 §2: No two terms of one bounded context are spelled alike
   test "refuses a successor spelled like another term of its bounded context", %{writer: w, conn: c} do
-    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
-      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+    %{"?quote" => "UL-3", "?offer" => "UL-4"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")] ++ use_case_leading_to([term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")]))
 
     assert {:refused, [%{rule: @rule, rows: rows}]} =
-             propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]}))
+             propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-3"]}), moves: [leading_move("UC-2", "UL-3", "?new", "1")])
 
-    assert rows == [row("?new", "Offer", ["UL-2"])]
-    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UL-1")
+    assert rows == [row("?new", "Offer", ["UL-4"])]
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "UL-3")
   end
 
   # BR-82 §5: No two terms of one bounded context are spelled alike
   test "takes a term spelled like a term its own proposal supersedes", %{writer: w} do
-    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
-      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+    %{"?quote" => "UL-3", "?offer" => "UL-4"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")] ++ use_case_leading_to([term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")]))
 
     assert {:ok, _} =
              propose(w, [
-               term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-2"]}),
-               term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})
-             ])
+               term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-4"]}),
+               term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-3"]})
+             ], moves: [leading_move("UC-2", "UL-4", "?bid", "2"), leading_move("UC-2", "UL-3", "?new", "1")])
   end
 
   # BR-82: No two terms of one bounded context are spelled alike
   test "takes a term spelled like a term its own proposal retires", %{writer: w} do
-    %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
+    %{"?offer" => "UL-3"} = standing!(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])])
 
     assert {:ok, _} =
-             propose(w, term_in("?new", "Offer", "BC-1"), retires: [%{"id" => "UL-1", "reason" => "Offer is redefined."}])
+             propose(w, [term_in("?new", "Offer", "BC-1") | use_case_leading_to([term_in("?new", "Offer", "BC-1")])], retires: [%{"id" => "UL-3", "reason" => "Offer is redefined."}])
   end
 
   # BR-82 §1: No two terms of one bounded context are spelled alike
   test "takes a revised successor spelled unlike any term of its bounded context", %{writer: w} do
-    %{"?quote" => "UL-1"} = standing!(w, term_in("?quote", "Quote", "BC-1"))
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-1"]}))
+    %{"?quote" => "UL-3"} = standing!(w, [term_in("?quote", "Quote", "BC-1") | use_case_leading_to([term_in("?quote", "Quote", "BC-1")])])
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-3"]}), moves: [leading_move("UC-2", "UL-3", "?bid", "1")])
 
     assert {:ok, _} =
-             revise(w, "TRF-3", %{"records" => [revised_term("UL-2", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})]})
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-4", "Offer", "BC-1", %{"supersedes" => ["UL-3"]})]})
   end
 
   # BR-82 §2: No two terms of one bounded context are spelled alike
   test "refuses a revised successor spelled like another term of its bounded context", %{writer: w, conn: c} do
-    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
-      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+    %{"?quote" => "UL-3", "?offer" => "UL-4"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")] ++ use_case_leading_to([term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")]))
 
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-1"]}))
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-3"]}), moves: [leading_move("UC-2", "UL-3", "?bid", "1")])
 
     assert {:refused, [%{rule: @rule, rows: rows}]} =
-             revise(w, "TRF-3", %{"records" => [revised_term("UL-3", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})]})
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-5", "Offer", "BC-1", %{"supersedes" => ["UL-3"]})]})
 
-    assert rows == [row("UL-3", "Offer", ["UL-2"])]
-    assert {:ok, %{record: %{"title" => "Bid"}, status: "Proposed"}} = Reads.show(c, "UL-3")
+    assert rows == [row("UL-5", "Offer", ["UL-4"])]
+    assert {:ok, %{record: %{"title" => "Bid"}, status: "Proposed"}} = Reads.show(c, "UL-5")
   end
 
   # BR-82 §3: No two terms of one bounded context are spelled alike
   test "takes a revised successor spelled like a term of another bounded context", %{writer: w} do
-    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
-      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")])
+    %{"?quote" => "UL-3", "?offer" => "UL-4"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")] ++ use_case_leading_to([term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")]))
 
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-1"]}))
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-3"]}), moves: [leading_move("UC-2", "UL-3", "?bid", "1")])
 
     assert {:ok, _} =
-             revise(w, "TRF-3", %{"records" => [revised_term("UL-3", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})]})
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-5", "Offer", "BC-1", %{"supersedes" => ["UL-3"]})]})
   end
 
   # BR-82 §4: No two terms of one bounded context are spelled alike
   test "refuses a revised new term spelled like a term of its bounded context", %{writer: w} do
-    %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1"))
+    %{"?offer" => "UL-3"} = standing!(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])])
+    {:ok, %{proposal: "TRF-3"}} = propose(w, [term_in("?bid", "Bid", "BC-1") | use_case_leading_to([term_in("?bid", "Bid", "BC-1")])])
 
     assert {:refused, [%{rule: @rule, rows: rows}]} =
-             revise(w, "TRF-3", %{"records" => [revised_term("UL-2", "Offer", "BC-1")]})
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-4", "Offer", "BC-1")]})
 
-    assert rows == [row("UL-2", "Offer", ["UL-1"])]
+    assert rows == [row("UL-4", "Offer", ["UL-3"])]
   end
 
   # BR-82 §5: No two terms of one bounded context are spelled alike
   test "takes a term added by revision spelled like a term its proposal supersedes", %{writer: w} do
-    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
-      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+    %{"?quote" => "UL-3", "?offer" => "UL-4"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")] ++ use_case_leading_to([term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")]))
 
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-2"]}))
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-4"]}), moves: [leading_move("UC-2", "UL-4", "?bid", "2")])
 
     assert {:ok, _} =
-             revise(w, "TRF-3", %{"records" => [term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})]})
+             revise(w, "TRF-3", %{"records" => [term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-3"]})], "moves" => [leading_move("UC-2", "UL-4", "UL-5", "2"), leading_move("UC-2", "UL-3", "?new", "1")]})
   end
 
   # BR-82 §5: No two terms of one bounded context are spelled alike
   test "refuses a term left spelled like a term whose successor a revision removes", %{writer: w} do
-    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
-      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+    %{"?quote" => "UL-3", "?offer" => "UL-4"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")] ++ use_case_leading_to([term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")]))
 
-    {:ok, %{proposal: "TRF-3", ids: %{"?bid" => "UL-3", "?new" => "UL-4"}}} =
+    {:ok, %{proposal: "TRF-3", ids: %{"?bid" => "UL-5", "?new" => "UL-6"}}} =
       propose(w, [
-        term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-2"]}),
-        term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})
-      ])
+        term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-4"]}),
+        term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-3"]})
+      ], moves: [leading_move("UC-2", "UL-4", "?bid", "2"), leading_move("UC-2", "UL-3", "?new", "1")])
 
-    assert {:refused, [%{rule: @rule, rows: rows}]} = revise(w, "TRF-3", %{"remove" => ["UL-3"]})
-    assert rows == [row("UL-4", "Offer", ["UL-2"])]
+    assert {:refused, [%{rule: @rule, rows: rows}]} = revise(w, "TRF-3", %{"remove" => ["UL-5"], "moves" => [leading_move("UC-2", "UL-3", "UL-6", "1")]})
+    assert rows == [row("UL-6", "Offer", ["UL-4"])]
   end
 
   # BR-82 §7: No two terms of one bounded context are spelled alike
   test "refuses a revised term spelled like a term of its bounded context, whatever its case", %{writer: w} do
-    %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?bid", "Bid", "BC-1"))
+    %{"?offer" => "UL-3"} = standing!(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])])
+    {:ok, %{proposal: "TRF-3"}} = propose(w, [term_in("?bid", "Bid", "BC-1") | use_case_leading_to([term_in("?bid", "Bid", "BC-1")])])
 
     assert {:refused, [%{rule: @rule, rows: rows}]} =
-             revise(w, "TRF-3", %{"records" => [revised_term("UL-2", "OFFER", "BC-1")]})
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-4", "OFFER", "BC-1")]})
 
-    assert rows == [row("UL-2", "OFFER", ["UL-1"])]
+    assert rows == [row("UL-4", "OFFER", ["UL-3"])]
   end
 
   # BR-82 §6: No two terms of one bounded context are spelled alike
   test "refuses the acceptance of a term spelled like a term another proposal had accepted", %{writer: w, conn: c} do
-    {:ok, %{proposal: "TRF-2", ids: %{"?offer" => "UL-1"}}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
-    {:ok, %{proposal: "TRF-3", ids: %{"?offer" => "UL-2"}}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Mara's")
+    {:ok, %{proposal: "TRF-2", ids: %{"?offer" => "UL-3"}}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Ola's")
+    {:ok, %{proposal: "TRF-3", ids: %{"?offer" => "UL-4"}}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Mara's")
 
     assert {:ok, _} = agree(w, "TRF-2")
     assert {:refused, [%{rule: @rule, rows: rows}]} = agree(w, "TRF-3")
-    assert rows == [row("UL-2", "Offer", ["UL-1"])]
-    assert {:ok, %{status: "Proposed"}} = Reads.show(c, "UL-2")
+    assert rows == [row("UL-4", "Offer", ["UL-3"])]
+    assert {:ok, %{status: "Proposed"}} = Reads.show(c, "UL-4")
   end
 
   # BR-82 §6: No two terms of one bounded context are spelled alike
   test "refuses the revision of a term spelled like a term another proposal had accepted", %{writer: w} do
-    {:ok, %{proposal: "TRF-2"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Mara's")
+    {:ok, %{proposal: "TRF-2"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Ola's")
+    {:ok, %{proposal: "TRF-3"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Mara's")
     {:ok, _} = agree(w, "TRF-2")
 
     assert {:refused, [%{rule: @rule, rows: rows}]} =
-             revise(w, "TRF-3", %{"records" => [revised_term("UL-2", "Offer", "BC-1")]})
+             revise(w, "TRF-3", %{"records" => [revised_term("UL-4", "Offer", "BC-1")]})
 
-    assert rows == [row("UL-2", "Offer", ["UL-1"])]
+    assert rows == [row("UL-4", "Offer", ["UL-3"])]
   end
 
   # BR-82 §7: No two terms of one bounded context are spelled alike
   test "refuses the acceptance of a term spelled like an accepted term, whatever its case", %{writer: w} do
-    {:ok, %{proposal: "TRF-2"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?offer", "offer", "BC-1"), title: "Mara's")
+    {:ok, %{proposal: "TRF-2"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Ola's")
+    {:ok, %{proposal: "TRF-3"}} = propose(w, [term_in("?offer", "offer", "BC-1") | use_case_leading_to([term_in("?offer", "offer", "BC-1")])], title: "Mara's")
 
     assert {:ok, _} = agree(w, "TRF-2")
     assert {:refused, [%{rule: @rule, rows: rows}]} = agree(w, "TRF-3")
-    assert rows == [row("UL-2", "offer", ["UL-1"])]
+    assert rows == [row("UL-4", "offer", ["UL-3"])]
   end
 
   # BR-82 §1: No two terms of one bounded context are spelled alike
   test "accepts a successor spelled unlike any term of its bounded context", %{writer: w, conn: c} do
-    %{"?quote" => "UL-1"} = standing!(w, term_in("?quote", "Quote", "BC-1"))
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?offer", "Offer", "BC-1", %{"supersedes" => ["UL-1"]}))
+    %{"?quote" => "UL-3"} = standing!(w, [term_in("?quote", "Quote", "BC-1") | use_case_leading_to([term_in("?quote", "Quote", "BC-1")])])
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?offer", "Offer", "BC-1", %{"supersedes" => ["UL-3"]}), moves: [leading_move("UC-2", "UL-3", "?offer", "1")])
 
     assert {:ok, _} = agree(w, "TRF-3")
-    assert {:ok, %{status: "Superseded"}} = Reads.show(c, "UL-1")
+    assert {:ok, %{status: "Superseded"}} = Reads.show(c, "UL-3")
   end
 
   # BR-82 §3: No two terms of one bounded context are spelled alike
   test "accepts a successor spelled like a term of another bounded context", %{writer: w} do
-    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
-      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")])
+    %{"?quote" => "UL-3", "?offer" => "UL-4"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")] ++ use_case_leading_to([term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-2")]))
 
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]}))
+    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-3"]}), moves: [leading_move("UC-2", "UL-3", "?new", "1")])
     assert {:ok, _} = agree(w, "TRF-3")
   end
 
   # BR-82 §5: No two terms of one bounded context are spelled alike
   test "accepts a term spelled like a term its own proposal supersedes", %{writer: w, conn: c} do
-    %{"?quote" => "UL-1", "?offer" => "UL-2"} =
-      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")])
+    %{"?quote" => "UL-3", "?offer" => "UL-4"} =
+      standing!(w, [term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")] ++ use_case_leading_to([term_in("?quote", "Quote", "BC-1"), term_in("?offer", "Offer", "BC-1")]))
 
     {:ok, %{proposal: "TRF-3"}} =
       propose(w, [
-        term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-2"]}),
-        term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-1"]})
-      ])
+        term_in("?bid", "Bid", "BC-1", %{"supersedes" => ["UL-4"]}),
+        term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-3"]})
+      ], moves: [leading_move("UC-2", "UL-4", "?bid", "2"), leading_move("UC-2", "UL-3", "?new", "1")])
 
     assert {:ok, _} = agree(w, "TRF-3")
-    assert {:ok, %{status: "Superseded"}} = Reads.show(c, "UL-2")
+    assert {:ok, %{status: "Superseded"}} = Reads.show(c, "UL-4")
   end
 
   # BR-82: No two terms of one bounded context are spelled alike
   test "accepts a term spelled like a term its own proposal retires", %{writer: w, conn: c} do
-    %{"?offer" => "UL-1"} = standing!(w, term_in("?offer", "Offer", "BC-1"))
+    %{"?offer" => "UL-3"} = standing!(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])])
 
     {:ok, %{proposal: "TRF-3"}} =
-      propose(w, term_in("?new", "Offer", "BC-1"), retires: [%{"id" => "UL-1", "reason" => "Offer is redefined."}])
+      propose(w, [term_in("?new", "Offer", "BC-1") | use_case_leading_to([term_in("?new", "Offer", "BC-1")])], retires: [%{"id" => "UL-3", "reason" => "Offer is redefined."}])
 
     assert {:ok, _} = agree(w, "TRF-3")
-    assert {:ok, %{status: "Retired"}} = Reads.show(c, "UL-1")
+    assert {:ok, %{status: "Retired"}} = Reads.show(c, "UL-3")
   end
 
   # BR-82: No two terms of one bounded context are spelled alike
   test "refuses the acceptance of two terms of one proposal spelled alike", %{writer: w, conn: c} do
-    {:ok, %{proposal: "TRF-2"}} = propose(w, [term_in("?a", "Offer", "BC-1"), term_in("?b", "Bid", "BC-1")])
-    rows!(c, "MATCH (r:Record {id: 'UL-2'}) SET r.title = 'OFFER'")
+    {:ok, %{proposal: "TRF-2"}} = propose(w, [term_in("?a", "Offer", "BC-1"), term_in("?b", "Bid", "BC-1")] ++ use_case_leading_to([term_in("?a", "Offer", "BC-1"), term_in("?b", "Bid", "BC-1")]))
+    rows!(c, "MATCH (r:Record {id: 'UL-4'}) SET r.title = 'OFFER'")
 
     assert {:refused, [%{rule: @rule, rows: rows}]} = agree(w, "TRF-2")
-    assert rows == [row("UL-1", "Offer", ["UL-2"]), row("UL-2", "OFFER", ["UL-1"])]
+    assert rows == [row("UL-3", "Offer", ["UL-4"]), row("UL-4", "OFFER", ["UL-3"])]
   end
 
   # UC-91: Abandon a proposal
   test "abandons a proposal refused at acceptance", %{writer: w} do
-    {:ok, %{proposal: "TRF-2"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Ola's")
-    {:ok, %{proposal: "TRF-3"}} = propose(w, term_in("?offer", "Offer", "BC-1"), title: "Mara's")
+    {:ok, %{proposal: "TRF-2"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Ola's")
+    {:ok, %{proposal: "TRF-3"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Mara's")
     {:ok, _} = agree(w, "TRF-2")
     {:refused, _} = agree(w, "TRF-3")
 
