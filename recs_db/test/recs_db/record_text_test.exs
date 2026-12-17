@@ -459,13 +459,13 @@ defmodule RecsDb.RecordTextTest do
            "the key is shelf-mark, a tab and a: two spaces one hyphen, the tab kept"
   end
 
-  test "an entry key with no space and no uses edge is its word in lowercase" do
+  test "an entry-key with no space and no uses edge is its word in lowercase" do
     sections = io_sections(io_list("field", ["- KIND: the record's category."]))
     # IO-180: The text of an I/O record
-    assert match?([%{"key" => "kind"}], sections), "the one section is §kind, the entry key in lowercase"
+    assert match?([%{"key" => "kind"}], sections), "the one section is §kind, the entry-key in lowercase"
   end
 
-  test "the entry keys of IO-180's example of entry keys lowercased are each in lowercase" do
+  test "the entry-keys of IO-180's example of entry-keys lowercased are each in lowercase" do
     text =
       io_list("rule", [
         "- ISBN: the book's ISBN. It has no default.",
@@ -479,13 +479,13 @@ defmodule RecsDb.RecordTextTest do
            "the keys are §isbn, §due-date, §shelf-mark and §first-due-date"
   end
 
-  test "each entry key of an entry of two is in lowercase" do
+  test "each entry-key of an entry of two is in lowercase" do
     # IO-180: The text of an I/O record
     assert Enum.map(io_sections(io_list("member", ["- From, TO: the loan's days."])), & &1["key"]) == ["from", "to"],
            "the entry From, TO is two sections, §from and §to"
   end
 
-  test "an entry key out of the grammar is refused at its entry, the list's first or after one" do
+  test "an entry-key out of the grammar is refused at its entry, the list's first or after one" do
     for {entry, sentence} <- [
           {"- due [[EX-3 §2]]: the day the book is due back.", "this entry's key holds a cites edge, where a key holds only a uses edge"},
           {"- due]: the day.", ~s(this entry's key holds a "]" outside a uses edge)},
