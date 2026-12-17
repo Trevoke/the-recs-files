@@ -8,7 +8,7 @@ defmodule RecsService.Ordering do
   def cypher(expr) do
     prefix = "split(#{expr}, '-')[0]"
 
-    "CASE #{prefix} #{@whens} ELSE #{length(@prefixes)} END, " <>
+    "CASE #{prefix} #{@whens} ELSE #{length(@prefixes)} END, #{prefix}, " <>
       "toInteger(split(#{expr}, '-')[1]), coalesce(split(#{expr}, '-')[2], '')"
   end
 

@@ -132,10 +132,12 @@ defmodule RecsService.Reads do
 
   # UI-128: The reply that lists a record's edges
   defp edge_order(edges),
-    do: edges |> Enum.sort_by(&{place(&1, "from"), Ordering.key(&1["to"])}) |> without_ord()
+    do: edges |> Enum.sort_by(&{place(&1, "from"), Ordering.key(&1["to"]), rel_and_sections(&1)}) |> without_ord()
 
   # UI-128: The reply that lists a record's edges
   defp place(edge, section), do: {not is_nil(edge[section]), edge["ord"]}
+
+  defp rel_and_sections(edge), do: {edge["rel"], edge["sections"]}
 
   defp without_ord(edges), do: Enum.map(edges, &Map.delete(&1, "ord"))
 
@@ -336,7 +338,7 @@ defmodule RecsService.Reads do
     moved = touching(conn, id, opts)
 
     (current_citing(conn, id, rels, opts, moved) ++ stood_citing(conn, id, rels, opts, moved))
-    |> Enum.sort_by(&{Ordering.key(&1["from"]), place(&1, "section")})
+    |> Enum.sort_by(&{Ordering.key(&1["from"]), place(&1, "section"), rel_and_sections(&1)})
     |> without_ord()
     |> standing(opts, "status")
   end
@@ -478,7 +480,7 @@ defmodule RecsService.Reads do
     moves = moves_after(conn, opts, :all)
 
     (stale_edges(conn, opts, Map.keys(moves)) ++ stood_stale(conn, opts, moves))
-    |> Enum.sort_by(&{Ordering.key(&1["from"]), place(&1, "section")})
+    |> Enum.sort_by(&{Ordering.key(&1["from"]), place(&1, "section"), Ordering.key(&1["to"]), rel_and_sections(&1)})
     |> without_ord()
   end
 
