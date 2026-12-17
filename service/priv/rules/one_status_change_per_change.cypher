@@ -3,4 +3,4 @@ WHERE s.at = datetime($stamp)
 WITH r, collect(s.status) AS statuses
 WHERE size(statuses) > 1
 RETURN r.id AS record, statuses
-ORDER BY record
+ORDER BY Ordering.cypher(record)

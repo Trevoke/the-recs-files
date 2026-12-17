@@ -1,7 +1,8 @@
 defmodule RecsDb.ProposalFile do
   alias RecsDb.RecordInFile
 
-  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-158: A proposal file
+  # BR-229: A file or object not wholly in its form is refused whole
   def read(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
@@ -23,13 +24,15 @@ defmodule RecsDb.ProposalFile do
           %{"SOURCE_RECORD" => %{value: source}} = elem(kept, 0)
           {:ok, read_of(%{"op" => "propose", "title" => title, "source" => source}, items)}
 
+        # UI-125: The reply recs-db gives when it refuses a file
         {line, message} ->
-          {:error, "#{path}:#{line}: #{message}"}
+          {:error, RecordInFile.refusal(path, line, message)}
       end
     end
   end
 
-  # IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # IO-160: A revision file
+  # BR-229: A file or object not wholly in its form is refused whole
   def read_revision(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
@@ -58,8 +61,9 @@ defmodule RecsDb.ProposalFile do
           read = read_of(base, items)
           {:ok, put_in(read, [:payload, "remove"], for({:remove, r} <- items, do: r.id))}
 
+        # UI-125: The reply recs-db gives when it refuses a file
         {line, message} ->
-          {:error, "#{path}:#{line}: #{message}"}
+          {:error, RecordInFile.refusal(path, line, message)}
       end
     end
   end
@@ -214,7 +218,8 @@ defmodule RecsDb.ProposalFile do
 
   @moved ~w(BELONGS_TO CITES USES CALLS IMPORTS)
 
-  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-158: A proposal file
+  # BR-229: A file or object not wholly in its form is refused whole
   defp move(%{at: at, lines: lines}, rest) do
     [id | title] = String.split(rest, " ", parts: 2)
 
@@ -278,7 +283,8 @@ defmodule RecsDb.ProposalFile do
         do: {mv.line, "#{mv["successor"]} heads no record of this file"}
   end
 
-  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # IO-158: A proposal file
+  # BR-229: A file or object not wholly in its form is refused whole
   def check_titles(titles, path, lookup) do
     Enum.reduce_while(titles, :ok, fn %{id: id, title: title, line: line}, :ok ->
       case lookup.(id) do
@@ -297,7 +303,7 @@ defmodule RecsDb.ProposalFile do
     end)
   end
 
-  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
+  # BR-221: recs-db writes the identifiers the service drew into the file
   def write_pairs(path, proposal, ids) do
     with {:ok, contents} <- File.read(path),
          lines = String.split(contents, "\n"),
@@ -316,12 +322,14 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
-  # IO-73: A review file holds the proposal's name and status, each record's text, each retirement's reason and each edge it moves
+  # IO-183: A review file
+  # BR-218: recs-db writes a review file whole, at the path asked for
   def write_review(path, p) do
     head = "#+TITLE: #{p["id"]}: #{p["title"]}\n#+STATUS: #{p["status"] || "open"}\n"
 
     entries =
       for r <- p["records"],
+          not removed?(r, p),
           do: "* #{r["id"]} #{r["title"]}\n" <> ends(RecsDb.RecordText.fill(r["text"], r["cites"] || []))
 
     retired = for r <- p["retires"], do: "* Retire #{r["id"]} #{r["title"]}\n" <> ends(r["reason"])
@@ -329,6 +337,15 @@ defmodule RecsDb.ProposalFile do
     case replace(path, Enum.join([head | entries ++ retired ++ moved(p["moves"] || [])], "\n")) do
       :ok -> :ok
       {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
+    end
+  end
+
+  # BR-214: A record a revision removes from its proposal is abandoned
+  # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
+  defp removed?(record, proposal) do
+    case List.last(record["history"] || []) do
+      %{"status" => "Abandoned", "at" => at} -> at not in Enum.map(proposal["history"], & &1["at"])
+      _ -> false
     end
   end
 
@@ -349,10 +366,14 @@ defmodule RecsDb.ProposalFile do
   defp sections(s) when s in [nil, []], do: ""
   defp sections(s), do: " " <> Enum.map_join(s, ", ", &("§" <> &1))
 
+  # DD-63: Identifier
+  @places ~w(BC UL UC BR UI SG IO DD ADR PERF F UW MSG) |> Enum.with_index() |> Map.new()
+
+  # DD-63: Identifier
   defp identifier_order(id) do
     [prefix, number] = String.split(id, "-", parts: 2)
     {n, rest} = Integer.parse(number)
-    {prefix, n, rest}
+    {Map.get(@places, prefix, map_size(@places)), prefix, n, rest}
   end
 
   defp ends(""), do: ""
@@ -410,7 +431,6 @@ defmodule RecsDb.ProposalFile do
           do: %{id: r.id, title: r.title, line: r.line}
         ),
       headings: Map.new(for({kind, r} <- items, kind in [:record, :retire], do: {r.name, r.line})),
-      # UI-34: The reply that tells the record keeper why a write rule refused a change
       handle_titles: Map.new(for({:record, r} <- items, String.starts_with?(r.name, "?"), do: {r.name, r["title"]}))
     }
   end

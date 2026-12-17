@@ -1,0 +1,118 @@
+* Opening /dev/stdout anew writes into a file descriptor 1 holds for reading alone, and /proc/self/fdinfo/1 gives the mode it is open in
+
+Established by runs on 2026-12-17, Elixir 1.19.5 on Erlang/OTP 28.3, Linux 7.3.7.
+
+On Linux `/dev/stdout` leads to `/proc/self/fd/1`, and opening it opens the file descriptor 1 names anew, in the mode asked for and not in the one descriptor 1 is open in. A raw file opened there for writing therefore writes into a file descriptor 1 holds for reading alone. Where descriptor 1 is closed when a program starts, the next file opened takes its number, as "IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file" found of descriptor 2, and the write goes into that file.
+
+The line `flags:` of `/proc/self/fdinfo/1` gives, in octal, the flags descriptor 1 is open with; its last two bits are 0 for reading alone, 1 for writing alone and 2 for both (`open(2)`, `proc(5)`).
+
+A write through descriptor 1 itself, by OTP's internal `:prim_file.file_desc_to_ref/2`, is refused with `:ebadf` where the descriptor is open for reading alone, and gives `:enospc` and `:epipe` as the raw file does; but where descriptor 1 is a pipe that does not block, it stops at `:eagain` once the pipe is full, not saying how much it wrote, where the raw file, opened anew and so blocking, writes the whole.
+
+`raw.exs`, `prim.exs` and `mode.exs`:
+
+#+begin_src elixir
+# raw.exs
+data = if System.argv() == ["big"], do: String.duplicate("x", 3_000_000), else: "def\n"
+{:ok, f} = :file.open(~c"/dev/stdout", [:append, :raw, :binary])
+IO.puts(:stderr, inspect(:file.write(f, data)))
+
+# prim.exs
+data = if System.argv() == ["big"], do: String.duplicate("x", 3_000_000), else: "def\n"
+{:ok, f} = :prim_file.file_desc_to_ref(1, [:append, :raw, :binary])
+IO.puts(:stderr, inspect(:prim_file.write(f, data)))
+
+# mode.exs
+{:ok, info} = File.read("/proc/self/fdinfo/1")
+IO.puts(:stderr, Enum.find(String.split(info, "\n"), &String.starts_with?(&1, "flags:")))
+#+end_src
+
+#+begin_src sh
+echo kept > other.txt; elixir raw.exs 1<other.txt; cat other.txt
+#+end_src
+
+#+begin_example
+:ok
+kept
+def
+#+end_example
+
+#+begin_src sh
+echo kept > other.txt; elixir prim.exs 1<other.txt; cat other.txt
+#+end_src
+
+#+begin_example
+{:error, :ebadf}
+kept
+#+end_example
+
+#+begin_src sh
+elixir mode.exs 1<other.txt
+#+end_src
+
+#+begin_example
+flags:	0100000
+#+end_example
+
+#+begin_src sh
+elixir mode.exs >out.txt
+#+end_src
+
+#+begin_example
+flags:	0100001
+#+end_example
+
+#+begin_src sh
+elixir mode.exs >>out.txt
+#+end_src
+
+#+begin_example
+flags:	0102001
+#+end_example
+
+#+begin_src sh
+elixir mode.exs 1<>out.txt
+#+end_src
+
+#+begin_example
+flags:	0100002
+#+end_example
+
+#+begin_src sh
+elixir mode.exs | cat
+#+end_src
+
+#+begin_example
+flags:	01
+#+end_example
+
+`prim.exs` to a full device, then to a pipe whose reader ends at once:
+
+#+begin_src sh
+elixir prim.exs >/dev/full
+elixir prim.exs big | head -c0
+#+end_src
+
+#+begin_example
+{:error, :enospc}
+{:error, :epipe}
+#+end_example
+
+`raw.exs`, then `prim.exs`, with `big`, to a pipe GNU dd sets not to block, whose reader starts two seconds later and then counts what it reads to the end:
+
+#+begin_src sh
+(dd oflag=nonblock count=0 status=none </dev/null; elixir raw.exs big) | (sleep 2; wc -c)
+#+end_src
+
+#+begin_example
+:ok
+3000000
+#+end_example
+
+#+begin_src sh
+(dd oflag=nonblock count=0 status=none </dev/null; elixir prim.exs big) | (sleep 2; wc -c)
+#+end_src
+
+#+begin_example
+{:error, :eagain}
+65536
+#+end_example

@@ -33,4 +33,14 @@ defmodule RecsService.Rules.AProposedRecordBelongsToOneProposalTest do
     assert {:refused, refusals} = revise(w, "TRF-2", %{"remove" => ["UL-1"]})
     assert %{rows: [%{"record" => "UL-1"}]} = Enum.find(refusals, &(&1.rule == @rule))
   end
+
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    for {id, n} <- Enum.with_index(~w(UL-10 BR-12 UL-9 UC-11), 1), do: seed_record(c, id, id |> String.split("-") |> hd(), n)
+
+    rows = rule_rows(c, @rule, %{"proposal" => "TRF-9", "revised" => ~w(UL-10 BR-12 UL-9 UC-11), "removed" => []})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
 end

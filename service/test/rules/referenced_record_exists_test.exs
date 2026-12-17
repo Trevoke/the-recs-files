@@ -30,4 +30,42 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
                draft("UC", "?uc", %{"cites" => [%{"to" => "?br"}]})
              ])
   end
+
+  test "the rows come in the order of their records' identifiers, then of the referenced records'", %{conn: c} do
+    rows = rule_rows(c, "referenced_record_exists", %{"references" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "referenced" => t})})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, &{&1["record"], &1["referenced"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),
+           "the rows come by the record, UL-9, UL-10, UC-11 and BR-12, then by the referenced record, UL-8, UL-20, UC-13 and BR-14"
+  end
+
+  test "refuses a citation of a record not in the store whose number is past 64 bits", %{writer: w} do
+    # BR-223 §3: No citation joins a missing record or section
+    assert propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "UL-9223372036854775808"}]})) ==
+             {:refused, [%{rule: "referenced_record_exists", rows: [%{"record" => "?uc", "referenced" => "UL-9223372036854775808"}]}]},
+           "the proposal is refused, naming ?uc and UL-9223372036854775808"
+  end
+
+  test "refuses superseding a record not in the store whose number is past 64 bits", %{writer: w} do
+    # IO-159: The service's answer to a proposal
+    assert propose(w, draft("UC", "?uc", %{"supersedes" => ["UL-9223372036854775808"]})) ==
+             {:refused, [%{rule: "referenced_record_exists", rows: [%{"record" => "?uc", "referenced" => "UL-9223372036854775808"}]}]},
+           "the proposal is refused, naming ?uc and UL-9223372036854775808"
+  end
+
+  test "refuses retiring a record not in the store whose number is past 64 bits", %{writer: w} do
+    # IO-159: The service's answer to a proposal
+    assert propose(w, [], retires: [%{"id" => "UL-9223372036854775808", "reason" => "Gone."}]) ==
+             {:refused, [%{rule: "referenced_record_exists", rows: [%{"record" => "TRF-1", "referenced" => "UL-9223372036854775808"}]}]},
+           "the proposal is refused, naming TRF-1 and UL-9223372036854775808"
+  end
+
+  test "refuses a revision removing a record not in the store whose number is past 64 bits", %{writer: w} do
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UC", "?uc"))
+
+    # IO-159: The service's answer to a proposal
+    assert revise(w, "TRF-1", %{"remove" => ["UL-9223372036854775808"]}) ==
+             {:refused, [%{rule: "referenced_record_exists", rows: [%{"record" => "TRF-1", "referenced" => "UL-9223372036854775808"}]}]},
+           "the revision is refused, naming TRF-1 and UL-9223372036854775808"
+  end
 end

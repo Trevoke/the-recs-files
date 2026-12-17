@@ -1,4 +1,34 @@
 defmodule RecsService.Relate do
+  defmodule Connection do
+    @behaviour DBConnection
+
+    defdelegate connect(opts), to: Boltx.Connection
+    defdelegate disconnect(error, state), to: Boltx.Connection
+    defdelegate checkout(state), to: Boltx.Connection
+    defdelegate ping(state), to: Boltx.Connection
+    defdelegate handle_status(opts, state), to: Boltx.Connection
+    defdelegate handle_begin(opts, state), to: Boltx.Connection
+    defdelegate handle_commit(opts, state), to: Boltx.Connection
+    defdelegate handle_rollback(opts, state), to: Boltx.Connection
+    defdelegate handle_prepare(query, opts, state), to: Boltx.Connection
+    defdelegate handle_close(query, opts, state), to: Boltx.Connection
+    defdelegate handle_declare(query, params, opts, state), to: Boltx.Connection
+    defdelegate handle_fetch(query, cursor, opts, state), to: Boltx.Connection
+    defdelegate handle_deallocate(query, cursor, opts, state), to: Boltx.Connection
+
+    # docs/knowledge-base/boltx-0-0-6-gives-back-as-usable-a-connection-relate-ignores-or-closes-after-a-refused-statement.org: A callback that gives :disconnect has the same process open a new connection
+    def handle_execute(query, params, opts, state) do
+      case Boltx.Connection.handle_execute(query, params, opts, state) do
+        {:error, error, state} ->
+          refusal = DBConnection.ConnectionError.exception(message: RecsService.Relate.describe(error), severity: :debug)
+          {:disconnect, refusal, state}
+
+        answer ->
+          answer
+      end
+    end
+  end
+
   def child_spec(opts) do
     address = Keyword.fetch!(opts, :address)
 
@@ -10,7 +40,7 @@ defmodule RecsService.Relate do
         backoff_type: :rand_exp
       ] ++ name_opt(Keyword.get(opts, :name, __MODULE__))
 
-    %{id: Keyword.get(opts, :id, __MODULE__), start: {Boltx, :start_link, [boltx_opts]}}
+    %{id: Keyword.get(opts, :id, __MODULE__), start: {DBConnection, :start_link, [Connection, boltx_opts]}}
   end
 
   defp name_opt(nil), do: []

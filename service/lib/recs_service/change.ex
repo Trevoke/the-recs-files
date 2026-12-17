@@ -1,6 +1,8 @@
 defmodule RecsService.Change do
-  @kinds ~w(UC BR DD IO UI PERF SG UL ADR F UW MSG BC)
-  @section_kinds ~w(Step Extension Variation Trigger Interest Example Violation Section Requirement)
+  # DD-54: Category
+  @kinds ~w(UC BR DD IO UI PERF SG UL ADR BC)
+  # IO-167: A proposal as sent to the service
+  @section_kinds ~w(Step Extension Variation Interest Example Violation Section)
   @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
   @handle ~r/^\?[a-z0-9-]+$/
@@ -9,7 +11,7 @@ defmodule RecsService.Change do
   def section_kinds, do: @section_kinds
   def rels, do: @rels
 
-  # ADR-109 §Decision: Send each record change as its smallest unique representation
+  # ADR-185 §Consequences: Send each record change as its smallest unique representation
   def parse_op(%{"op" => "propose"} = op), do: proposal_op(op, :propose)
   def parse_op(%{"op" => "revise"} = op), do: proposal_op(op, :revise)
   def parse_op(%{"op" => "agree"} = op), do: close_op(op, :agree)
@@ -30,7 +32,7 @@ defmodule RecsService.Change do
   defp proposal_op(op, tag) do
     title = op["title"]
 
-    # BR-78: A proposal has a title
+    # BR-211: A proposal has a title
     title_errors =
       cond do
         tag == :revise and is_nil(title) -> []
@@ -132,7 +134,8 @@ defmodule RecsService.Change do
     end)
   end
 
-  # DD-43: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # DD-62 §v8: Proposal
   defp source_errors(source, records, retires, listed?) do
     cond do
       not (is_binary(source) and source != "") ->
@@ -175,7 +178,8 @@ defmodule RecsService.Change do
   defp retirement(_, at),
     do: {:error, [%{at: at, problem: "a retirement names a record and gives its reason"}]}
 
-  # DD-42 §v1, §v2: A move of an edge is an edge of a standing record, and the record of the proposal and sections it moves to
+  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # DD-58 §v1, §v2: Edge move
   defp move(move, at) when is_map(move) do
     edge = move["edge"]
 
@@ -209,7 +213,8 @@ defmodule RecsService.Change do
 
   defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
 
-  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-167: A proposal as sent to the service
   defp need_identifier(errors, map, key, at) do
     case map[key] do
       id when is_binary(id) ->
@@ -222,7 +227,8 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
+  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-160: A revision file
   defp need_successor(errors, move, at) do
     case move["successor"] do
       s when is_binary(s) ->
@@ -247,7 +253,8 @@ defmodule RecsService.Change do
     end
   end
 
-  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
+  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-167: A proposal as sent to the service
   defp check_move_edge(errors, edge, at) when is_map(edge) do
     eat = "#{at}.edge"
     rel = Map.get(edge, "rel", "CITES")
@@ -281,7 +288,8 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
-  # DD-43 §v6, §v7: A proposal is its title, its source record, the records it proposes, the records it would retire and the edges it moves
+  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # DD-62 §v6, §v7: Proposal
   defp move_pairing_errors(moves, records, raw_records, tag) do
     dropped = dropped_handles(records, raw_records)
 

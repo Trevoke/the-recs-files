@@ -3,7 +3,7 @@ defmodule RecsService.ReviseTest do
 
   alias RecsService.Reads
 
-  defp section(key, text), do: %{"kind" => "Requirement", "key" => key, "text" => text}
+  defp section(key, text), do: %{"kind" => "Section", "key" => key, "text" => text}
 
   defp replacement(id, extra \\ %{}) do
     kind = id |> String.split("-") |> hd()

@@ -46,4 +46,27 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
               %{rule: "revise_only_proposed", rows: [%{"record" => "UL-404", "status" => nil}]}
             ]} = revise(w, "TRF-1", %{"records" => [revised("UL-404")]})
   end
+
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
+
+    rows = rule_rows(c, "revise_only_proposed", %{"revised" => ~w(UL-10 BR-12 UL-9 UC-11)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
+
+  test "refuses revising a record that does not exist whose number is past 64 bits", %{writer: w} do
+    {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
+
+    # IO-159: The service's answer to a proposal
+    assert revise(w, "TRF-1", %{"records" => [revised("UL-9223372036854775808")]}) ==
+             {:refused,
+              [
+                %{rule: "referenced_record_exists", rows: [%{"record" => "TRF-1", "referenced" => "UL-9223372036854775808"}]},
+                %{rule: "revise_only_proposed", rows: [%{"record" => "UL-9223372036854775808", "status" => nil}]}
+              ]},
+           "the revision is refused by both rules, naming UL-9223372036854775808"
+  end
 end

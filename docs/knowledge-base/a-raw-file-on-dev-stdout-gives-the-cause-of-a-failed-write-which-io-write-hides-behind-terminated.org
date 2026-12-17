@@ -76,12 +76,36 @@ $ elixir t4.exs | head -c0
 {:error, :epipe}
 #+end_example
 
-Matching the cause, in `recs_db/lib/recs_db/main.ex`:
+The raw file opens descriptor 1's file anew, so it also writes where the descriptor is open for reading alone, as "Opening /dev/stdout anew writes into a file descriptor 1 holds for reading alone, and /proc/self/fdinfo/1 gives the mode it is open in" establishes; the mode is therefore read first.
+
+Reading the mode, then matching the cause, in `recs_db/lib/recs_db/main.ex`, its citations left out:
 
 #+begin_src elixir
-case :file.write(device, out) do
-  :ok -> :ok
-  {:error, :epipe} -> :ok
-  {:error, reason} -> raise File.Error, reason: reason, action: "write", path: "/dev/stdout"
+defp write(:stdio, out) do
+  if reading_alone?(), do: not_written(:ebadf)
+
+  case :file.open(~c"/dev/stdout", [:append, :raw, :binary]) do
+    {:ok, device} -> raw_write(device, out)
+    {:error, _} -> IO.write(:stdio, out)
+  end
 end
+
+defp reading_alone? do
+  with {:ok, info} <- File.read("/proc/self/fdinfo/1"),
+       [_, flags] <- Regex.run(~r/^flags:\s*([0-7]+)$/m, info) do
+    rem(String.to_integer(flags, 8), 4) == 0
+  else
+    _ -> false
+  end
+end
+
+defp raw_write(device, out) do
+  case :file.write(device, out) do
+    :ok -> :ok
+    {:error, :epipe} -> :ok
+    {:error, reason} -> not_written(reason)
+  end
+end
+
+defp not_written(reason), do: raise(File.Error, reason: reason, action: "write", path: "/dev/stdout")
 #+end_src

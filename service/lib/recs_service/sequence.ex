@@ -7,7 +7,8 @@ defmodule RecsService.Sequence do
   RETURN s.last AS n
   """
 
-  # ADR-108 §Decision: Number each category of record, and proposals, from a sequence of its own that the service draws
+  # BR-213 §2: An abandoned record keeps its text and its identifier
+  # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
   def draw(tx, prefix) do
     [%{"n" => n}] = Relate.query!(tx, @draw, %{prefix: prefix})
     n

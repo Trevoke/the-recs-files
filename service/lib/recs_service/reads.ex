@@ -27,7 +27,7 @@ defmodule RecsService.Reads do
 
   @own ~w(id kind title text recorded_at former_id)
 
-  # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # ADR-191 §Consequences: Keep a node for each move of an edge
   defp moves_after(conn, opts, ids) do
     if opts[:as_of] do
       {where, params} = if ids == :all, do: {"", %{}}, else: {" AND r.id IN $ids", %{ids: ids}}
@@ -87,7 +87,8 @@ defmodule RecsService.Reads do
       WHERE type(e) IN $rels
       #{status_of("t", "status")}
       RETURN t.id AS to, t.title AS title, type(e) AS rel, e.sections AS sections,
-             CASE WHEN src:Section THEN src.key ELSE null END AS from, status, t.recorded_at <= datetime($p) AS visible
+             CASE WHEN src:Section THEN src.key ELSE null END AS from, src.order AS ord, status,
+             t.recorded_at <= datetime($p) AS visible
       """,
       %{id: id, p: p(opts), rels: @citing}
     )
@@ -129,10 +130,18 @@ defmodule RecsService.Reads do
     {for(e <- edges, e["visible"], do: Map.delete(e, "visible")), record}
   end
 
+  # UI-128: The reply that lists a record's edges
   defp edge_order(edges),
-    do: Enum.sort_by(edges, &{is_nil(&1["from"]), &1["from"], Ordering.key(&1["to"])})
+    do: edges |> Enum.sort_by(&{place(&1, "from"), Ordering.key(&1["to"]), rel_and_sections(&1)}) |> without_ord()
 
-  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # UI-128: The reply that lists a record's edges
+  defp place(edge, section), do: {not is_nil(edge[section]), edge["ord"]}
+
+  defp rel_and_sections(edge), do: {edge["rel"], edge["sections"]}
+
+  defp without_ord(edges), do: Enum.map(edges, &Map.delete(&1, "ord"))
+
+  # ADR-193 §Consequences: Migrate the records once, in place
   def resolve(conn, id) do
     case rows(conn, "MATCH (r:Record) WHERE r.id = $id OR r.former_id = $id RETURN r.id AS id", %{id: id}) do
       [%{"id" => ^id}] -> {id, nil}
@@ -210,7 +219,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp proposals(conn, id) do
     rows(
       conn,
@@ -242,11 +251,11 @@ defmodule RecsService.Reads do
       WHERE type(e) IN $rels AND t.recorded_at <= datetime($p)
       #{status_of("t", "status")}
       RETURN t.id AS to, t.title AS title, type(e) AS rel, e.sections AS sections,
-             CASE WHEN src:Section THEN src.key ELSE null END AS from, status
-      ORDER BY from, #{Ordering.cypher("to")}
+             CASE WHEN src:Section THEN src.key ELSE null END AS from, src.order AS ord, status
       """,
       %{id: id, p: p(opts), rels: @citing}
     )
+    |> edge_order()
   end
 
   defp supersedes(conn, id, opts) do
@@ -275,7 +284,7 @@ defmodule RecsService.Reads do
     )
   end
 
-  # UI-109: The reply that names each record standing at one version and not the other
+  # UI-130: The reply that names each record standing at one version and not the other
   def since(conn, since, opts \\ []) do
     later = Keyword.get(opts, :as_of) || latest(conn)
 
@@ -324,11 +333,13 @@ defmodule RecsService.Reads do
 
   def uses(conn, id, opts \\ []), do: citing(conn, id, ["USES"], opts)
 
+  # UI-129: The reply that lists the records with an edge to a record
   defp citing(conn, id, rels, opts) do
     moved = touching(conn, id, opts)
 
     (current_citing(conn, id, rels, opts, moved) ++ stood_citing(conn, id, rels, opts, moved))
-    |> Enum.sort_by(&{Ordering.key(&1["from"]), is_nil(&1["section"]), &1["section"]})
+    |> Enum.sort_by(&{Ordering.key(&1["from"]), place(&1, "section"), rel_and_sections(&1)})
+    |> without_ord()
     |> standing(opts, "status")
   end
 
@@ -342,7 +353,7 @@ defmodule RecsService.Reads do
         {edge, _} <- [turned(conn, r, opts, moves[r], state(conn, r))],
         e <- edge,
         e["to"] == id and e["rel"] in rels do
-      %{"from" => r, "title" => head["title"], "kind" => head["kind"], "rel" => e["rel"], "sections" => e["sections"], "section" => e["from"], "status" => head["status"]}
+      %{"from" => r, "title" => head["title"], "kind" => head["kind"], "rel" => e["rel"], "sections" => e["sections"], "section" => e["from"], "ord" => e["ord"], "status" => head["status"]}
     end
   end
 
@@ -354,8 +365,7 @@ defmodule RecsService.Reads do
       WHERE type(e) IN $rels AND r.recorded_at <= datetime($p) AND NOT r.id IN $moved
       #{status_of("r", "status")}
       RETURN r.id AS from, r.title AS title, r.kind AS kind, type(e) AS rel, e.sections AS sections,
-             CASE WHEN src:Section THEN src.key ELSE null END AS section, status
-      ORDER BY #{Ordering.cypher("from")}, section
+             CASE WHEN src:Section THEN src.key ELSE null END AS section, src.order AS ord, status
       """,
       %{id: id, p: p(opts), rels: rels, moved: moved}
     )
@@ -365,7 +375,7 @@ defmodule RecsService.Reads do
     if Keyword.get(opts, :all, false), do: rows, else: Enum.filter(rows, &(&1[key] == "Accepted"))
   end
 
-  # BR-246 §1, §3: A search finds each record holding any one of its words, whole
+  # BR-248: A search finds each record holding any one of its words, whole
   # docs/knowledge-base/recs-db-search-finds-a-record-holding-any-one-of-its-words-whole-whatever-its-case-each-read-as-a-word-and-gives-its-section-keys-in-the-records-order.org: Relate 1.2.0's full-text query reads each word as a word once AND, OR and NOT are lower case, its syntax escaped and a word of no letter or digit left out
   @operators ~w(AND OR NOT)
   @syntax ~r/[\\+\-!(){}\[\]^"~*?:\/&|]/
@@ -464,11 +474,14 @@ defmodule RecsService.Reads do
     %{predecessors: predecessors, successors: successors}
   end
 
+  # DD-63: Identifier
+  # UI-128: The reply that lists a record's edges
   def check_citations(conn, opts \\ []) do
     moves = moves_after(conn, opts, :all)
 
     (stale_edges(conn, opts, Map.keys(moves)) ++ stood_stale(conn, opts, moves))
-    |> Enum.sort_by(&{Ordering.key(&1["from"]), is_nil(&1["section"]), &1["section"], Ordering.key(&1["to"])})
+    |> Enum.sort_by(&{Ordering.key(&1["from"]), place(&1, "section"), Ordering.key(&1["to"]), rel_and_sections(&1)})
+    |> without_ord()
   end
 
   defp stood_stale(conn, opts, moves) do
@@ -482,6 +495,7 @@ defmodule RecsService.Reads do
         "from" => r,
         "title" => head["title"],
         "section" => e["from"],
+        "ord" => e["ord"],
         "rel" => e["rel"],
         "sections" => e["sections"],
         "to" => e["to"],
@@ -511,9 +525,8 @@ defmodule RecsService.Reads do
       OPTIONAL MATCH (n:Record)-[:SUPERSEDES]->(t)
       WITH r, src, e, t, status, n ORDER BY #{Ordering.cypher("n.id")}
       RETURN r.id AS from, r.title AS title, CASE WHEN src:Section THEN src.key ELSE null END AS section,
-             type(e) AS rel, e.sections AS sections, t.id AS to, t.title AS to_title, status,
+             src.order AS ord, type(e) AS rel, e.sections AS sections, t.id AS to, t.title AS to_title, status,
              [x IN collect(n.id) WHERE x IS NOT NULL] AS successors
-      ORDER BY #{Ordering.cypher("from")}, section, #{Ordering.cypher("to")}
       """,
       %{p: p(opts), rels: @citing, skip: skip}
     )
@@ -551,7 +564,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # UC-109 §6, §6a: Agree to a proposal
+  # UC-194 §6, §6a: Agree to a proposal
   def attention(conn, proposal) do
     withdrawn =
       rows(
@@ -594,7 +607,7 @@ defmodule RecsService.Reads do
     |> Enum.reject(&(&1["records"] == [] and &1["proposals"] == []))
   end
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   def proposals(conn) do
     rows(
       conn,
@@ -616,7 +629,7 @@ defmodule RecsService.Reads do
     )
   end
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   def proposal(conn, id, opts \\ []) do
     case rows(conn, "MATCH (p:Proposal {id: $id}) RETURN p.id AS id, p.title AS title, toString(p.recorded_at) AS recorded_at", %{id: id}) do
       [] ->
@@ -641,13 +654,14 @@ defmodule RecsService.Reads do
 
         records =
           if Keyword.get(opts, :text, false),
-            do: Enum.map(records, fn r -> {:ok, s} = show(conn, r["id"]); Map.merge(r, %{"text" => s.record["text"], "sections" => s.sections, "cites" => s.cites}) end),
+            do: Enum.map(records, fn r -> {:ok, s} = show(conn, r["id"]); Map.merge(r, %{"text" => s.record["text"], "sections" => s.sections, "cites" => s.cites, "history" => s.history}) end),
             else: records
 
         retires =
           rows(conn, "MATCH (:Proposal {id: $id})-[e:RETIRES]->(o:Record) RETURN o.id AS id, o.title AS title, e.reason AS reason ORDER BY #{Ordering.cypher("id")}", %{id: id})
 
-        # UI-37: The reply that shows a proposal
+        # IO-183 §moved: A review file
+        # SG-31: A record name in a reply recs-db gives
         moves =
           rows(
             conn,

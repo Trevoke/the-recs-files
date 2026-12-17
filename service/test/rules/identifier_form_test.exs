@@ -35,4 +35,14 @@ defmodule RecsService.Rules.IdentifierFormTest do
 
     assert [%{"record" => "TRF-01", "kind" => "TRF"}] = rule_rows(c, "identifier_form", %{"stamp" => stamp(1)})
   end
+
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    for id <- ~w(UL-010 BR-012 UL-09 UC-011), do: seed_record(c, id, kind(id), 1)
+
+    rows = rule_rows(c, "identifier_form", %{"stamp" => stamp(1)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-09 UL-010 UC-011 BR-012),
+           "the rows name UL-09, UL-010, UC-011 and BR-012 in the order of their identifiers"
+  end
 end

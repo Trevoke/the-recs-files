@@ -58,4 +58,16 @@ defmodule RecsService.Rules.ATermBelongsToOneBoundedContextTest do
                })
              )
   end
+
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
+    for id <- ["BC-1", "BC-2"], do: seed_standing(c, id)
+    for r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ["BC-1", "BC-2"], do: seed_edge(c, r, nil, "BELONGS_TO", t)
+
+    rows = rule_rows(c, @rule, %{"cites" => for(id <- ~w(UL-10 BR-12 UL-9 UC-11), do: %{"from" => id}), "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
 end

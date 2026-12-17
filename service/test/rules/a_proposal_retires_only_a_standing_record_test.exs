@@ -36,4 +36,25 @@ defmodule RecsService.Rules.AProposalRetiresOnlyAStandingRecordTest do
     assert {:refused, [%{rule: @rule, rows: [%{"retired" => "ADR-1", "status" => "Superseded", "successors" => ["ADR-2"]}]}]} =
              propose(w, [], retiring("ADR-1"))
   end
+
+  test "the rows come in the order of the identifiers of the records retired", %{conn: c} do
+    for {id, n} <- Enum.with_index(~w(UL-10 BR-12 UL-9 UC-11), 1), do: seed_record(c, id, id |> String.split("-") |> hd(), n)
+
+    rows = rule_rows(c, @rule, %{"proposal" => "TRF-9", "retires" => for(id <- ~w(UL-10 BR-12 UL-9 UC-11), do: %{"id" => id}), "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["retired"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
+
+  test "a row lists the successors in the order of their identifiers", %{conn: c} do
+    seed_record(c, "ADR-9", "ADR", 1)
+    seed_successors(c, "ADR-9", ~w(UL-10 BR-12 UL-9 UC-11))
+
+    rows = rule_rows(c, @rule, %{"proposal" => "TRF-9", "retires" => [%{"id" => "ADR-9"}], "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["successors"]) == [~w(UL-9 UL-10 UC-11 BR-12)],
+           "the row lists the successors UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
 end

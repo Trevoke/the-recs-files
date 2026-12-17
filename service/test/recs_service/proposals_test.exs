@@ -47,7 +47,7 @@ defmodule RecsService.ProposalsTest do
 
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-157: A handle or an identifier in a file
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle in an edge whose section holds a tab is replaced by the identifier drawn", %{writer: w, conn: c} do
     step = "A reserved book is refused, as [[?lend §4\t]] says."
 
@@ -57,14 +57,14 @@ defmodule RecsService.ProposalsTest do
                              "cites" => [%{"to" => "?lend", "sections" => ["4\t"], "from" => "2"}]})
     ]
 
-    # UC-221 §2: Send a proposal
+    # UC-225 §2: Send a proposal
     assert {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
     {:ok, shown} = Reads.show(c, hold)
-    # IO-157: A handle or an identifier in a file
+    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-164: An edge in a record's text
     assert shown.record["text"] == "2. A reserved book is refused, as [[#{lend} §4\t]] says.\n",
            "the record's text names #{lend} in place of ?lend, keeping the tab in the edge's section"
-    # IO-157: A handle or an identifier in a file
+    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-164: An edge in a record's text
     assert ["A reserved book is refused, as [[#{lend} §4\t]] says."] == Enum.map(shown.sections, & &1["text"]),
            "the step names #{lend} in place of ?lend, keeping the tab in the edge's section"
@@ -130,7 +130,7 @@ defmodule RecsService.ProposalsTest do
   test "abandoning marks the proposal and every record it proposes Abandoned, and a retired record still stands", %{writer: w, conn: c} do
     standing_adr!(c)
     {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
-    assert {:ok, %{proposal: "TRF-1", abandoned: [%{"id" => "UC-1", "title" => "Title of ?use-case"}, %{"id" => "UL-1", "title" => "Title of ?a"}]}} = abandon(w, "TRF-1")
+    assert {:ok, %{proposal: "TRF-1", abandoned: [%{"id" => "UL-1", "title" => "Title of ?a"}, %{"id" => "UC-1", "title" => "Title of ?use-case"}]}} = abandon(w, "TRF-1")
     assert %{"status" => "Abandoned"} = List.last(statuses(c, "TRF-1"))
     assert {:ok, %{status: "Abandoned"}} = Reads.show(c, "UL-1")
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
@@ -279,7 +279,39 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{attention: [%{"id" => "BR-1"}, %{"id" => "BR-2"}]}} = agree(w, p)
   end
 
-  # BR-60: A proposed record's text cites in double brackets each term it uses and each use case it calls
+  test "an agreement answers withdrawn records of several categories, and those that cite them, in the order of their identifiers", %{writer: w, conn: c} do
+    withdrawn = ~w(UL-90 BR-90 BR-100 UI-90 IO-90 DD-90 ADR-90 PERF-90)
+    citing = ~w(UL-80 UC-80 BR-80 UI-80 IO-80 DD-80 ADR-80 PERF-80)
+    for id <- Enum.sort(withdrawn ++ citing, :desc), do: seed_standing(c, id)
+    for from <- Enum.sort(citing, :desc), to <- withdrawn, do: seed_edge(c, from, nil, "CITES", to)
+    {:ok, %{proposal: p}} = propose(w, [], retires: for(id <- Enum.reverse(withdrawn), do: %{"id" => id, "reason" => "Gone."}))
+    records = for id <- citing, do: %{"id" => id, "title" => "t", "rel" => "CITES", "section" => nil}
+    assert {:ok, %{attention: attention}} = agree(w, p)
+
+    # DD-63: Identifier
+    assert attention == for(id <- withdrawn, do: %{"id" => id, "title" => "t", "status" => "Retired", "records" => records, "proposals" => []}),
+           "an agreement answers the withdrawn records, and the records that cite each, by their category's prefix, then by number"
+  end
+
+  test "a revision and an abandonment answer the records they abandon in the order of their identifiers", %{writer: w} do
+    records = [draft("PERF", "?perf"), draft("ADR", "?adr"), draft("DD", "?dd"), draft("IO", "?io"), draft("UI", "?ui"), draft("BR", "?br"), term("?ul")]
+    {:ok, %{proposal: p}} = propose(w, records ++ use_case_leading_to(records) ++ use_case_leading_to("BC-99", "?kept"))
+    {:ok, %{proposal: q}} = propose(w, records ++ use_case_leading_to(records))
+    removed = ~w(UL-1 UC-1 BR-1 UI-1 IO-1 DD-1 ADR-1 PERF-1)
+
+    assert {:ok, %{abandoned: abandoned}} = revise(w, p, %{"remove" => Enum.reverse(removed)})
+
+    # DD-63: Identifier
+    assert Enum.map(abandoned, & &1["id"]) == removed, "a revision answers the records it abandons by their category's prefix"
+
+    assert {:ok, %{abandoned: abandoned}} = abandon(w, q)
+
+    # DD-63: Identifier
+    assert Enum.map(abandoned, & &1["id"]) == ~w(UL-3 UC-3 BR-2 UI-2 IO-2 DD-2 ADR-2 PERF-2),
+           "an abandonment answers the records it abandons by their category's prefix"
+  end
+
+  # BR-198: A proposed record's text cites each term used and use case called
   test "a field that is empty, whatever its empty form, is not given to the rules", %{} do
     record = %{"id" => "UC-1", "fields" => %{"actor" => "Borrower", "a" => "", "b" => [], "c" => nil, "d" => %{}}, "cites" => [], "supersedes" => [], "text" => "", "sections" => []}
 

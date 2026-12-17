@@ -8,9 +8,11 @@ defmodule RecsDb.CLI do
   read:
     show ID [--as-of STAMP]
     search WORDS... [--all] [--limit N] [--as-of STAMP]
-    uses ID | cites ID | cited-by ID [--all] [--as-of STAMP]
-    lineage ID
-    projection KIND [--proposed] [--as-of STAMP]
+    uses ID | cited-by ID [--all] [--as-of STAMP]
+    cites ID [--as-of STAMP]
+    lineage ID [--as-of STAMP]
+    projection KIND [--as-of STAMP]
+    projection KIND --proposed
     context USE-CASE [--as-of STAMP]
     since VERSION [--as-of VERSION]
                         each record standing at one version and not the other
@@ -30,7 +32,8 @@ defmodule RecsDb.CLI do
     retire ID --reason SENTENCE --title TITLE
   check:
     check form FILE     the proposal file propose would send, as a dry run
-    check citations     standing records that cite one no longer standing
+    check citations [--as-of STAMP]
+                        standing records that cite one no longer standing
 
   The service is at --service, else RECS_SERVICE, else http://127.0.0.1:4790.
   """
@@ -49,34 +52,130 @@ defmodule RecsDb.CLI do
     "BC" => "bounded context"
   }
 
-  @commands ~w(show search uses cites cited-by lineage projection context since proposals proposal read propose supersede revise accept abandon retire check)
+  # UI-126: The reply recs-db gives when it is called wrongly
+  @options %{
+    "show" => [:as_of],
+    "search" => [:all, :limit, :as_of],
+    "uses" => [:all, :as_of],
+    "cites" => [:as_of],
+    "cited-by" => [:all, :as_of],
+    "lineage" => [:as_of],
+    "projection" => [:proposed, :as_of],
+    "context" => [:as_of],
+    "since" => [:as_of],
+    "proposals" => [],
+    "proposal" => [:file],
+    "read" => [],
+    "propose" => [:dry_run],
+    "supersede" => [:dry_run],
+    "revise" => [:dry_run],
+    "accept" => [],
+    "abandon" => [],
+    "retire" => [:reason, :title],
+    "check form" => [],
+    "check citations" => [:as_of]
+  }
+  @commands for {command, _} <- @options, do: hd(String.split(command))
+
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  # docs/knowledge-base/optionparser-reads-no-json-and-json-false-as-a-boolean-option-and-refuses-both-as-a-count.org: OptionParser reads "--no-json" and "--json=false" as a boolean option, and refuses both as a count
+  @option_types [as_of: :string, all: :count, proposed: :count, dry_run: :count, limit: :integer, reason: :string, title: :string, json: :count, service: :string, file: :string]
+  @option_names for {option, _} <- @option_types, do: "--" <> String.replace(Atom.to_string(option), "_", "-")
 
   def usage, do: @usage
 
   def run(argv, http) do
-    {flags, args, invalid} =
-      OptionParser.parse(argv,
-        strict: [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, title: :string, json: :boolean, service: :string, file: :string]
-      )
+    {flags, args, invalid} = OptionParser.parse(argv, strict: @option_types)
+    unread = Enum.find(invalid, fn {option, _} -> option not in @option_names end)
 
-    if invalid != [] do
-      {2, "unknown option #{elem(hd(invalid), 0)}\n" <> @usage}
-    else
-      command(args, Map.new(flags), http)
+    cond do
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # IO-182 §2: Exit statuses and streams of recs-db
+      unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
+      invalid != [] or not takes?(args, Keyword.keys(flags)) or not json_holds?(args, Keyword.values(Keyword.delete(flags, :service))) -> called_wrongly(args)
+      not of_their_kind?(args, flags) -> called_wrongly(args)
+      true -> command(args, Map.new(flags, &given/1), answering(args, http))
     end
   end
 
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp given({option, value}), do: {option, @option_types[option] == :count or value}
+
+  defp answering(args, http) do
+    fn method, path, body ->
+      case http.(method, path, body) do
+        {:ok, status, answer} -> if fails?(args, status), do: {:fails, status, answer}, else: {:ok, status, decoded(answer)}
+        unreached -> unreached
+      end
+    end
+  end
+
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp fails?(["projection", _], 404), do: true
+  defp fails?(_args, status), do: status >= 500
+
+  defp decoded(answer) do
+    case JSON.decode(answer) do
+      {:ok, decoded} -> decoded
+      {:error, _} -> %{"error" => answer}
+    end
+  end
+
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp takes?(args, options), do: options -- [:json, :service | options(args)] == [] and [:proposed, :as_of] -- options != []
+
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp json_holds?([cmd | args], values) when cmd in ~w(read accept abandon retire), do: Enum.all?(args ++ values, &(not is_binary(&1) or String.valid?(&1)))
+  defp json_holds?(_args, _values), do: true
+
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-118: The reply that lists the records a search finds
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp of_their_kind?(args, flags) do
+    identifier?(args) and Enum.all?(versions(args) ++ Keyword.get_values(flags, :as_of), &version?/1) and
+      Keyword.get(flags, :limit, 1) >= 1
+  end
+
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp identifier?([cmd, ""]) when cmd in ~w(show uses cites cited-by lineage context proposal accept abandon retire), do: false
+  defp identifier?(_args), do: true
+
+  defp versions(["since", version]), do: [version]
+  defp versions(_args), do: []
+
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: Relate's datetime reads a date alone and a time without seconds or offset, and refuses a day that does not exist
+  defp version?(given) do
+    given =~ ~r/\A(?!\d{4}-\d\z)\d{4}(-?(0[1-9]|1[0-2]|[0-2]\d\d|3[0-5]\d|36[0-6]|W(([0-4]\d|5[0-3])(-?\d)?|\d(-\d)?))|-\d\d?-\d\d?|\d{4})?([T ]([01]?\d|2[0-3])(:?[0-5]\d(:?[0-5]\d(\.\d+)?)?)?)?(Z|[+-](0\d|1[0-8])(:?\d\d)?|[+-]\d(:\d\d)?)?\z/ and
+      case Regex.run(~r/\A(\d{4})(?|-(\d\d?)-(\d\d?)|(\d\d)(\d\d))/, given, capture: :all_but_first) do
+        nil -> true
+        day -> apply(Calendar.ISO, :valid_date?, Enum.map(day, &String.to_integer/1))
+      end
+  end
+
+  defp options(["check", check | _]), do: Map.get(@options, "check #{check}", [])
+  defp options([cmd | _]), do: Map.get(@options, cmd, [])
+  defp options([]), do: []
+
   defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f), &show/1)
 
-  defp command(["search" | words], f, http) when words != [] do
-    if Enum.flat_map(words, &String.split/1) == [] do
-      # IO-178 §2: Exit statuses and streams of recs-db
-      # BR-246: A search finds each record holding any one of its words, whole
-      command(["search"], f, http)
+  defp command(["search" | given], f, http) when given != [] do
+    if words(given) == [] do
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # IO-182 §2: Exit statuses and streams of recs-db
+      {2, "search needs a word.\n" <> @usage}
     else
-      q = [{"q", Enum.join(words, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
+      q = [{"q", Enum.join(given, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
       render = fn
-        [] -> holds_none(words, f)
+        [] -> holds_none(words(given), f)
         hits -> lines(hits, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end)
       end
 
@@ -98,7 +197,7 @@ defmodule RecsDb.CLI do
   defp command(["cites", id], f, http) do
     held(http, id, f, fn held ->
       render = fn
-        # UI-115 §3: The reply that lists a record's edges
+        # UI-128: The reply that lists a record's edges
         [] -> held_name(held) <> " has no edges.\n"
         rows -> lines(rows, fn r -> cited(r) end)
       end
@@ -112,26 +211,21 @@ defmodule RecsDb.CLI do
   defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context/1)
 
   # DD-54: Category
-  # IO-178 §2: Exit statuses and streams of recs-db
+  # IO-182 §2: Exit statuses and streams of recs-db
   defp command(["projection", prefix], _f, _http) when not is_map_key(@categories, prefix),
     do: {2, "#{prefix} is a prefix that is no category's.\n"}
 
   defp command(["projection", prefix], f, http) do
     f = Map.put_new(f, :proposed, false)
     q = read_q(f) ++ if(f[:proposed], do: [{"proposed", "true"}], else: [])
+    # UI-112: The reply that lists a projection's records
     render = fn
-      # UI-112 §2: The reply that lists a projection's records
       [] when f.proposed -> "No #{category(prefix)} is proposed.\n"
-      # UI-112 §1: The reply that lists a projection's records
       [] -> "No #{category(prefix)} stands.\n"
       rows -> lines(rows, fn r -> name(r["id"], r["title"]) end)
     end
 
-    case http.(:get, path("/projections/#{seg(prefix)}", q), nil) do
-      # IO-178 §3: Exit statuses and streams of recs-db
-      {:ok, 404, answer} -> {3, "the service answered 404: #{JSON.encode!(answer)}\n"}
-      other -> answered(other, f, render)
-    end
+    get(http, "/projections/#{seg(prefix)}", f, q, render)
   end
 
   defp command(["read", cypher], f, http) do
@@ -141,12 +235,15 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-221 §var 2: Send a proposal
+  # UC-225 §var 2: Send a proposal
+  # BR-221 §2: recs-db writes the identifiers the service drew into the file
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
 
-  # IO-78: A revision file names its proposal and holds only the records, retirements and moves of edges it replaces, adds or removes
-  # UC-97 §4, §4c: Revise a proposal
+  # IO-160: A revision file
+  # UC-199 §4, §4c: Revise a proposal
+  # BR-214: A record a revision removes from its proposal is abandoned
+  # BR-229: A file or object not wholly in its form is refused whole
   defp command(["revise", file], f, http) do
     with {:ok, read} <- ProposalFile.read_revision(file),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
@@ -157,10 +254,10 @@ defmodule RecsDb.CLI do
         handle_titles: read.handle_titles
       )
     else
-      # IO-178 §2: Exit statuses and streams of recs-db
+      # IO-182 §2: Exit statuses and streams of recs-db
       {:cannot_read, message} -> {2, message <> "\n"}
-      # IO-178 §1: Exit statuses and streams of recs-db
-      # UI-113: The reply recs-db gives when it refuses a file
+      # IO-182 §1: Exit statuses and streams of recs-db
+      # UI-125: The reply recs-db gives when it refuses a file
       {:error, message} -> {1, message <> "\n"}
       {:failed, other} -> failed(other, f)
     end
@@ -168,9 +265,9 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-109 §5, §6: Agree to a proposal
-  # UC-91 §2: Abandon a proposal
-  # ADR-109 §Consequences: Send each record change as its smallest unique representation
+  # UC-194 §5, §6: Agree to a proposal
+  # UC-198 §2: Abandon a proposal
+  # ADR-185 §Consequences: Send each record change as its smallest unique representation
   defp command([move, trf], f, http) when move in ~w(accept abandon) do
     op = if move == "accept", do: "agree", else: "abandon"
     said = if move == "accept", do: "accepted", else: "abandoned"
@@ -180,17 +277,14 @@ defmodule RecsDb.CLI do
     end)
   end
 
-  # IO-80: A proposal is sent to the service as one JSON object of its title, its source record, its records, its retirements and the edges it moves
-  # BR-78 §1, §2: A proposal has a title
-  # ADR-109 §Consequences: Send each record change as its smallest unique representation
+  # IO-167: A proposal as sent to the service
+  # BR-211 §1, §2: A proposal has a title
+  # ADR-185 §Consequences: Send each record change as its smallest unique representation
   defp command(["retire", id], %{reason: reason, title: title} = f, http) do
     send_op(http, %{"op" => "propose", "title" => title, "source" => id, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
   end
 
-  defp command(["retire", _], _f, _http), do: {2, "retire needs --reason SENTENCE and --title TITLE\n"}
-
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UI-36: The reply that lists the open proposals, each by its source record
+  # UI-93: The reply that lists the open proposals
   defp command(["proposals"], f, http) do
     get(http, "/proposals", f, [], fn
       [] -> "No open proposals.\n"
@@ -198,8 +292,8 @@ defmodule RecsDb.CLI do
     end)
   end
 
-  # UC-92 §3: Review a proposal
-  # UI-37: The reply that shows a proposal
+  # UC-192 §3: Review a proposal
+  # BR-218: recs-db writes a review file whole, at the path asked for
   defp command(["proposal", trf], %{file: path} = f, http) do
     case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
       {:ok, 200, p} ->
@@ -213,8 +307,8 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
-  # UC-92 §1: Review a proposal
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  # ADR-185 §Consequences: Send each record change as its smallest unique representation
   defp command(["proposal", trf], f, http) when not is_map_key(f, :file),
     do: get(http, "/proposals/#{seg(trf)}", f, [], &proposal/1)
 
@@ -227,7 +321,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-209 §3: Bring the reification up to the standing records
+  # UC-219 §3: Bring the reification up to the standing records
   defp command(["since", version], f, http) do
     q = [{"since", version}] ++ if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])
 
@@ -238,7 +332,7 @@ defmodule RecsDb.CLI do
       {:ok, 200, answer} ->
         {0, since(answer)}
 
-      # IO-147: Exit statuses and streams of recs-db
+      # IO-182 §1: Exit statuses and streams of recs-db
       {:ok, 422, %{"version" => later, "since" => earlier}} ->
         {1, "#{later} is earlier than #{earlier}.\n"}
 
@@ -247,29 +341,28 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # IO-178 §2: Exit statuses and streams of recs-db
-  defp command(["search"], _, _), do: {2, "search needs a word.\n" <> @usage}
+  defp command(args, _f, _http), do: called_wrongly(args)
 
-  # IO-178 §2: Exit statuses and streams of recs-db
-  defp command([cmd | _], _, _) when cmd in @commands, do: {2, "#{cmd} was given the wrong arguments.\n" <> @usage}
+  # UI-126: The reply recs-db gives when it is called wrongly
+  # IO-182 §2: Exit statuses and streams of recs-db
+  defp called_wrongly([cmd | _]) when cmd in @commands, do: {2, "#{cmd} was given the wrong arguments.\n" <> @usage}
+  defp called_wrongly([cmd | _]), do: {2, "#{cmd} is no command recs-db reads.\n" <> @usage}
+  defp called_wrongly([]), do: {2, @usage}
 
-  # IO-178 §2: Exit statuses and streams of recs-db
-  defp command([cmd | _], _, _), do: {2, "#{cmd} is no command recs-db reads.\n" <> @usage}
-
-  defp command([], _, _), do: {2, @usage}
-
-  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  # UC-101 §1: Send a proposal
+  # IO-158: A proposal file
+  # UC-225 §1: Send a proposal
+  # BR-206: recs-db sends a file's records as the file holds them
+  # BR-229: A file or object not wholly in its form is refused whole
   defp send_proposal_file(file, f, http, dry_run, superseding) do
     with {:ok, read} <- ProposalFile.read(file),
          :ok <- names_what_it_supersedes(read, file, superseding),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
       send_op(http, read.payload, f, dry_run, &proposed/1, done: &write_back(file, &1), file: file, headings: read.headings, handle_titles: read.handle_titles)
     else
-      # IO-178 §2: Exit statuses and streams of recs-db
+      # IO-182 §2: Exit statuses and streams of recs-db
       {:cannot_read, message} -> {2, message <> "\n"}
-      # IO-178 §1: Exit statuses and streams of recs-db
-      # UI-113: The reply recs-db gives when it refuses a file
+      # IO-182 §1: Exit statuses and streams of recs-db
+      # UI-125: The reply recs-db gives when it refuses a file
       {:error, message} -> {1, message <> "\n"}
       {:failed, other} -> failed(other, f)
     end
@@ -320,9 +413,11 @@ defmodule RecsDb.CLI do
 
         case done.(answer) do
           :ok -> {0, out}
+          # UI-123: The reply recs-db gives when a proposal is made
+          # UI-92: The reply recs-db gives when a proposal is revised
           # IO-179: recs-db's answer under --json
-          # IO-178 §1: Exit statuses and streams of recs-db
-          {:error, message} -> {1, out <> message <> "\n"}
+          # IO-182 §0: Exit statuses and streams of recs-db
+          {:error, message} -> {0, out <> message <> "\n"}
         end
 
       # IO-179: recs-db's answer under --json
@@ -359,10 +454,10 @@ defmodule RecsDb.CLI do
 
   defp category(prefix), do: Map.fetch!(@categories, prefix)
 
-  # IO-178 §1: Exit statuses and streams of recs-db
-  # UI-115 §4: The reply that lists a record's edges
-  # UI-116 §6: The reply that lists the records with an edge to a record
-  # UI-117 §3: The reply that lists the records a record supersedes and its successors
+  # IO-182 §1: Exit statuses and streams of recs-db
+  # UI-128: The reply that lists a record's edges
+  # UI-129: The reply that lists the records with an edge to a record
+  # UI-117: The reply that lists the records a record supersedes and its successors
   defp held(http, id, f, list) do
     case http.(:get, path("/records/#{seg(id)}", if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])), nil) do
       {:ok, 200, held} -> list.(held)
@@ -372,19 +467,20 @@ defmodule RecsDb.CLI do
 
   defp held_name(%{"record" => r}), do: name(r["id"], r["title"])
 
+  # UI-129: The reply that lists the records with an edge to a record
   defp no_edge_to(read, f, held) do
-    # UI-116 §5: The reply that lists the records with an edge to a record
     who = if f[:all], do: "No record", else: "No standing record"
-    # UI-116 §3, §4: The reply that lists the records with an edge to a record
     edge = if read == "uses", do: "uses", else: "has an edge to"
     "#{who} #{edge} #{held_name(held)}.\n"
   end
 
+  # BR-248: A search finds each record holding any one of its words, whole
+  defp words(given), do: given |> Enum.flat_map(&String.split/1) |> Enum.filter(&String.match?(String.replace_invalid(&1), ~r/[\p{L}\p{N}]/u))
+
+  # UI-118: The reply that lists the records a search finds
   defp holds_none(words, f) do
-    # UI-118 §2, §3: The reply that lists the records a search finds
     who = if f[:all], do: "No record", else: "No standing record"
-    # UI-118 §2, §3: The reply that lists the records a search finds
-    "#{who} holds #{words |> Enum.flat_map(&String.split/1) |> Enum.join(" or ")}.\n"
+    "#{who} holds #{Enum.join(words, " or ")}.\n"
   end
 
   defp get(http, base, f, q, render), do: answered(http.(:get, path(base, q), nil), f, render)
@@ -393,20 +489,36 @@ defmodule RecsDb.CLI do
   defp answered({:ok, 200, answer}, _f, render), do: {0, render.(answer)}
   defp answered(other, f, _render), do: failed(other, f)
 
-  # IO-178 §3: Exit statuses and streams of recs-db
-  defp failed({:ok, status, _} = other, _f) when status in 500..599, do: failed(other)
   # IO-179: recs-db's answer under --json
-  # IO-178 §1: Exit statuses and streams of recs-db
+  # IO-182 §1: Exit statuses and streams of recs-db
   defp failed({:ok, _status, answer}, f) when is_map_key(f, :json), do: {1, JSON.encode!(answer) <> "\n"}
   defp failed(other, _f), do: failed(other)
 
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # IO-182 §1: Exit statuses and streams of recs-db
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
-  # IO-178 §3: Exit statuses and streams of recs-db
-  defp failed({:ok, status, answer}) when status in 500..599, do: {3, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp failed({:fails, status, answer}), do: {3, "the service answered #{status}: #{String.replace(answer, ~r/[\r\n]+\z/, "")}\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
-  defp failed({:error, reason}), do: {3, "cannot reach the service: #{inspect(reason)}\n"}
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
+
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp why(:timeout), do: why(:etimedout)
+  defp why(reason) when reason in [:closed, :socket_closed_remotely, {:shutdown, :server_closed}], do: why(:econnreset)
+  defp why(reason) when reason in [{:no_scheme}, :invalid_uri, :invalid_percent_encoding] or (is_tuple(reason) and elem(reason, 0) == :bad_scheme), do: why(:einval)
+
+  defp why(reason) when is_atom(reason) do
+    case List.to_string(:inet.format_error(reason)) do
+      "unknown POSIX error" <> _ -> why(:eproto)
+      words -> words
+    end
+  end
+
+  defp why(_reason), do: why(:eproto)
 
   defp read_q(f) do
     Enum.flat_map([as_of: "as_of", all: "all"], fn {k, name} ->
@@ -458,7 +570,7 @@ defmodule RecsDb.CLI do
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
 
-  # UI-37: The reply that shows a proposal
+  # SG-31: A record name in a reply recs-db gives
   defp moved(m) do
     rel = m["rel"] |> String.downcase() |> String.replace("_", " ")
 
@@ -466,6 +578,8 @@ defmodule RecsDb.CLI do
       ", which moves to " <> m["successor"] <> sections(m["sections"]) <> ": " <> m["successor_title"]
   end
 
+  # SG-31: A record name in a reply recs-db gives
+  # SG-34: A proposal named in a reply
   defp proposal(p) do
     last = List.last(p["history"]) || %{}
     status = if p["status"], do: "#{p["status"]} at #{last["at"]}", else: "Open"
@@ -482,8 +596,8 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-193 §Consequences: Migrate the records once, in place
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp show(s) do
     r = s["record"]
     text = &RecordText.fill(&1, s["cites"])
@@ -496,12 +610,13 @@ defmodule RecsDb.CLI do
       renumbered,
       name(r["id"], r["title"]),
       "#{s["status"]} since #{last["at"]}#{reason}",
-      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at), do: "#{f}: #{field(r[f])}"),
+      # UI-119: The reply that shows a record
+      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at former_id), do: "#{f}: #{field(r[f])}"),
       for(o <- s["supersedes"], do: "Supersedes " <> name(o["id"], o["title"])),
       Enum.flat_map(s["proposals"] || [], &proposed_by/1),
       "",
-      # UI-114: The reply that shows a record
-      text.(String.trim_trailing(r["text"], "\n")),
+      # UI-119: The reply that shows a record
+      text.(String.replace(r["text"], ~r/[\r\n]+\z/, "")),
       if(s["sections"] != [], do: ["", for(p <- s["sections"], do: section(p, text))], else: []),
       if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
     ]
@@ -510,11 +625,11 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # UI-114 §3: The reply that shows a record
+  # UI-119: The reply that shows a record
   defp proposed_by(%{"rel" => "RETIRES", "status" => nil} = q), do: ["Would be retired by " <> name(q["id"], q["title"]) <> " (Open)"]
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp proposed_by(%{"rel" => "RETIRES"}), do: []
-  # UI-114: The reply that shows a record
+  # UI-119: The reply that shows a record
   # SG-34: A proposal named in a reply
   defp proposed_by(q), do: ["Proposed by " <> name(q["id"], q["title"])]
 
@@ -526,7 +641,7 @@ defmodule RecsDb.CLI do
     "#{p["kind"]} #{p["key"]}#{held}: #{text.(p["text"])}"
   end
 
-  # UI-109: The reply that names each record standing at one version and not the other
+  # UI-130: The reply that names each record standing at one version and not the other
   defp since(%{"version" => version, "records" => []}),
     do: version <> "\nNo record stands at one version and not the other.\n"
 
@@ -564,8 +679,8 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # IO-79: A proposal file holds the proposal's title, its source record, each record it proposes under a handle, each retirement with its reason, and each edge it moves
-  # UI-34: The reply that tells the record keeper why a write rule refused a change
+  # BR-217: recs-db points the service's refusal at the named record's heading
+  # IO-159: The service's answer to a proposal
   defp refused(refusals, file, headings, titles) do
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->

@@ -1,4 +1,4 @@
-# BR-81: A proposed record's text cites in double brackets only records it has an edge to
+# BR-224: A proposed record's text cites only records it has an edge to
 defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecordsItHasAnEdgeToTest do
   use RecsService.RelateCase, async: false
 
@@ -18,7 +18,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
     standing!(w, [quote | use_case_leading_to([quote])])["?quote"]
   end
 
-  # BR-81 §1: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-224 §1: A proposed record's text cites only records it has an edge to
   test "the one where the term cited is one of the record's edges", %{writer: w} do
     q = quote!(w)
 
@@ -42,7 +42,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
            "the proposal is refused by BR-224's rule and BR-244's, each naming ?expiry and the term it cites with the word quote"
   end
 
-  # BR-81 §3: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-224 §3: A proposed record's text cites only records it has an edge to
   test "the one where the cited record is of the same proposal", %{writer: w} do
     terms = [term("?quote", %{"title" => "Quote"}),
              term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[?quote]] can be accepted.\n"})]
@@ -51,7 +51,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
              propose(w, terms ++ use_case_leading_to(terms))
   end
 
-  # BR-81 §4: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-224 §4: A proposed record's text cites only records it has an edge to
   test "the one where a revision adds the citation", %{writer: w} do
     q = quote!(w)
     period = term("?period", %{"title" => "Loan period"})
@@ -65,7 +65,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
              revise(w, ola, %{"records" => [revised(expiry, %{"title" => "Expiry date", "text" => "A [[#{q}][quote]], within the [[#{period}]].\n", "cites" => uses})]})
   end
 
-  # BR-81 §5: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-224 §5: A proposed record's text cites only records it has an edge to
   test "the one where the citation is inside a block", %{writer: w} do
     q = quote!(w)
 
@@ -86,19 +86,30 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
            "the proposal of the use case citing UC-2, whose text cites UC-1 with no edge to it, is made"
   end
 
-  # UL-80: Citation
+  # BR-224: A proposed record's text cites only records it has an edge to
+  # UL-129: Citation
   test "the one where the text links a knowledge base heading and holds no edge for it", %{writer: w} do
     expiry = term("?expiry", %{"title" => "Expiry date", "text" => "Read [[file:docs/knowledge-base/evans-ubiquitous-language.org::*Citation][the heading]].\n"})
 
     assert {:ok, _} = propose(w, [expiry | use_case_leading_to([expiry])])
   end
 
-  # BR-81: A proposed record's text cites in double brackets only records it has an edge to
+  # BR-224: A proposed record's text cites only records it has an edge to
   test "the one where a record cites the same record in its text and its section is named once", %{writer: w} do
     q = quote!(w)
 
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "?screen", "cited" => ^q}]}]} =
              propose(w, draft("UC", "?screen", %{"title" => "Quote", "text" => "1. A [[#{q}]].\n",
                                                  "sections" => [%{"kind" => "Step", "key" => "1", "text" => "A [[#{q}]]."}]}))
+  end
+
+  test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
+
+    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "gives_sections" => false})})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, &{&1["record"], &1["cited"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),
+           "the rows come by the record, UL-9, UL-10, UC-11 and BR-12, then by the cited record, UL-8, UL-20, UC-13 and BR-14"
   end
 end

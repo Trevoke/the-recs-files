@@ -39,6 +39,30 @@ defmodule RecsService.RelateCase do
     port
   end
 
+  def on_every_connection(conn, fun) do
+    test = self()
+
+    held =
+      for _ <- connections() do
+        Task.async(fn ->
+          DBConnection.run(conn, fn c ->
+            send(test, {:held, self()})
+            receive do: (:all_held -> fun.(c))
+          end)
+        end)
+      end
+
+    for %{pid: pid} <- held, do: assert_receive({:held, ^pid}, 5_000)
+    for %{pid: pid} <- held, do: send(pid, :all_held)
+    Task.await_many(held)
+  end
+
+  def connections do
+    for {_, pool, _, _} <- DynamicSupervisor.which_children(DBConnection.ConnectionPool.Supervisor),
+        {_, connection, _, _} <- Supervisor.which_children(pool),
+        do: connection
+  end
+
   # BR-245: A use case leads to each record a proposal adds or would cut off
   def draft(kind, handle, overrides \\ %{}) do
     fields = if kind == "UC", do: %{"fields" => Map.merge(%{"level" => "User goal"}, Map.get(overrides, "fields", %{}))}, else: %{}
@@ -132,12 +156,15 @@ defmodule RecsService.RelateCase do
     end
   end
 
-  def library!(writer) do
+  def library!(writer, return_sections \\ []) do
+    step = %{"kind" => "Step", "key" => "2", "text" => "A reserved book is refused, as [[?renew §4]] says."}
+    sections = [step | return_sections]
+
     standing!(writer, [
       draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. The library refuses a reserved book.\n",
                               "sections" => [%{"kind" => "Step", "key" => "4", "text" => "The library refuses a reserved book."}]}),
-      draft("UC", "?return", %{"title" => "Return a book", "text" => "2. A reserved book is refused, as [[?renew §4]] says.\n",
-                               "sections" => [%{"kind" => "Step", "key" => "2", "text" => "A reserved book is refused, as [[?renew §4]] says."}],
+      draft("UC", "?return", %{"title" => "Return a book", "text" => Enum.map_join(sections, &"#{&1["key"]}. #{&1["text"]}\n"),
+                               "sections" => sections,
                                "cites" => [%{"to" => "?renew", "sections" => ["4"], "from" => "2"}]})
     ])
   end
@@ -186,8 +213,8 @@ defmodule RecsService.RelateCase do
   end
 
   def rule_rows(conn, name, params) do
-    {:ok, rows} =
-      RecsService.Relate.query(conn, File.read!(Path.join(RecsService.Rules.dir(), name <> ".cypher")), params)
+    {_, cypher} = List.keyfind(RecsService.Rules.load(), name, 0)
+    {:ok, rows} = RecsService.Relate.query(conn, cypher, params)
 
     rows
   end
@@ -219,6 +246,45 @@ defmodule RecsService.RelateCase do
     seed_record(conn, id, "UL", 1)
     for {status, n} <- Enum.with_index(statuses, 1), do: seed_status(conn, id, status, n)
     :ok
+  end
+
+  def seed_standing(conn, id) do
+    seed_record(conn, id, id |> String.split("-") |> hd(), 1)
+    seed_status(conn, id, "Accepted", 1)
+  end
+
+  def seed_edge(conn, from, section, rel, to, sections \\ []) do
+    [_] =
+      rows!(
+        conn,
+        """
+        MATCH (r:Record {id: $from}), (t:Record {id: $to})
+        OPTIONAL MATCH (r)-[:HAS_SECTION]->(s:Section {key: $section})
+        WITH t, CASE WHEN $section IS NULL THEN r ELSE s END AS src
+        CREATE (src)-[e:#{rel} {sections: $sections}]->(t)
+        RETURN type(e) AS rel
+        """,
+        %{"from" => from, "section" => section, "to" => to, "sections" => sections}
+      )
+
+    :ok
+  end
+
+  def seed_successors(conn, old, ids) do
+    for id <- ids do
+      seed_standing(conn, id)
+      seed_edge(conn, id, nil, "SUPERSEDES", old)
+    end
+  end
+
+  def seed_proposal(conn, id, proposed) do
+    rows!(conn, "CREATE (:Proposal {id: $id, recorded_at: datetime($at)})", %{"id" => id, "at" => stamp(1)})
+
+    for record <- proposed do
+      seed_record(conn, record, record |> String.split("-") |> hd(), 1)
+      seed_status(conn, record, "Proposed", 1)
+      rows!(conn, "MATCH (p:Proposal {id: $id}), (r:Record {id: $record}) CREATE (p)-[:PROPOSES]->(r)", %{"id" => id, "record" => record})
+    end
   end
 
   def broken_rules({:refused, refusals}), do: refusals |> Enum.map(& &1.rule) |> Enum.sort()

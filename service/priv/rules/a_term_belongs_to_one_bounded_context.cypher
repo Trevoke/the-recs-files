@@ -1,5 +1,5 @@
-// BR-75 §2, §3, §5: A term belongs to one bounded context
-// ADR-115 §Decision: Each term and each bounded context is a record of its own
+// BR-203: A term belongs to one bounded context
+// ADR-162 §Decision: Each term and each bounded context is a record of its own
 CALL {
   UNWIND $cites AS c
   WITH DISTINCT c.from AS id
@@ -15,4 +15,4 @@ CALL {
   RETURN t.id AS record, 0 AS bounded_contexts
 }
 RETURN record, bounded_contexts
-ORDER BY record
+ORDER BY Ordering.cypher(record)

@@ -1,0 +1,211 @@
+#+TITLE: Boltx 0.0.6 gives back as usable a connection Relate ignores or closes after a refused statement
+
+*What it establishes.* Relate 1.2.0 ends a transaction as it refuses a
+statement in it, and then ignores every message on that connection but
+RESET. Boltx 0.0.6 sends RESET after a syntax error, or one Relate names
+=SemanticError=, and after no other, a division by zero among them. A time
+=datetime()= does not read is a syntax error where the statement holds it as
+a literal, and a type error, with no RESET, where it is a parameter or is
+built in the statement. After each error Boltx tells DBConnection the
+connection can still be used. After the RESET, the ROLLBACK DBConnection asks
+for is refused, as no transaction is open, and Relate closes the connection;
+with no RESET, the ROLLBACK, or the next statement, is ignored. Boltx raises
+on either, and DBConnection then ends the connection's process. By the
+restart limits of an Elixir supervisor, three in five seconds, the fourth
+such process ends the pool, and the fourth such pool ends the supervisor
+above it. A callback that gives =:disconnect= has the connection's process
+open a new connection, and ends no process.
+
+*On the sources.* A run on 2026-12-17, on Linux, of Boltx 0.0.6 and
+DBConnection 2.6.0 against =relate serve= 1.2.0 on a store of its own, with
+the script below as =refused.exs=, from =service/=; =R= names
+=.relate/bin/relate=. The rest is the source of the two, under
+=service/deps/=.
+
+#+begin_src sh
+$R serve --database kb-store --bolt 18130 --auth none &
+mix run --no-start refused.exs 18130
+#+end_src
+
+#+begin_src elixir
+Logger.configure(level: :none)
+{:ok, _} = Application.ensure_all_started(:boltx)
+alias Boltx.Client
+[port] = System.argv()
+opts = [uri: "bolt://127.0.0.1:#{port}", auth: [username: "neo4j", password: "none"]]
+
+open = fn ->
+  {:ok, client} = Client.connect(Client.Config.new(opts))
+  {:ok, _} = Client.send_hello(client, opts)
+  {:ok, _} = Client.send_logon(client, opts)
+  client
+end
+
+answer = fn fun ->
+  try do
+    case fun.() do
+      {:ok, _} -> "SUCCESS"
+      {:error, %{bolt: %{code: code, message: message}}} -> "FAILURE #{code}: #{message |> String.split("\n") |> hd()}"
+      {:error, reason} -> inspect(reason)
+    end
+  rescue
+    error in CaseClauseError -> "IGNORED, raised as #{inspect(error.term)}"
+  end
+end
+
+run = fn client, cypher -> answer.(fn -> Client.run_statement(client, cypher, %{}, %{}) end) end
+syntax = "RETRUN 1"
+type = "RETURN 1/0"
+
+for {cypher, reset?} <- [{syntax, true}, {type, false}] do
+  client = open.()
+  IO.puts("BEGIN -> #{answer.(fn -> Client.send_begin(client, %{}) end)}")
+  IO.puts("RUN #{cypher} -> #{run.(client, cypher)}")
+  if reset?, do: IO.puts("RESET -> #{answer.(fn -> Client.send_reset(client) end)}")
+  IO.puts("ROLLBACK -> #{answer.(fn -> Client.send_rollback(client) end)}")
+  IO.puts("RUN RETURN 1 -> #{run.(client, "RETURN 1")}\n")
+end
+
+{refused, next} = {open.(), open.()}
+run.(next, "CREATE (:K {n: 0})")
+{:ok, _} = Client.send_begin(refused, %{})
+IO.puts("RUN SET k.n = 1, uncommitted -> #{run.(refused, "MATCH (k:K) SET k.n = 1")}")
+IO.puts("RUN #{type}, after it -> #{run.(refused, type)}")
+IO.puts("RUN SET k.n = k.n + 10, on another connection -> #{run.(next, "MATCH (k:K) SET k.n = k.n + 10")}")
+{:ok, statement} = Client.run_statement(next, "MATCH (k:K) RETURN k.n AS n", %{}, %{})
+IO.puts("k.n -> #{inspect(Boltx.Response.new(statement).results)}\n")
+
+for {cypher, params} <- [{"RETURN datetime('2026-13-40')", %{}}, {"RETURN datetime('2026-13-' + '40')", %{}}, {"RETURN datetime($t)", %{"t" => "2026-13-40"}}] do
+  {:ok, state} = Boltx.Connection.connect(opts)
+  {:error, %{bolt: %{code: code}}, _} = Boltx.Connection.handle_execute(%Boltx.Query{statement: cypher}, params, [], state)
+
+  next =
+    case Boltx.Connection.handle_execute(%Boltx.Query{statement: "RETURN 1"}, %{}, [], state) do
+      {:ok, _, _, _} -> "SUCCESS"
+      {:error, %{message: %CaseClauseError{term: term}}} -> "IGNORED, raised as #{inspect(term)}"
+    end
+
+  IO.puts("#{cypher} #{inspect(params)} -> #{code}, then RETURN 1 -> #{next}")
+end
+
+IO.puts("")
+
+for cypher <- [syntax, type] do
+  {:ok, state} = Boltx.Connection.connect(opts)
+  returned = Boltx.Connection.handle_execute(%Boltx.Query{statement: cypher}, %{}, [], state)
+  IO.puts("handle_execute #{cypher} -> {#{inspect(elem(returned, 0))}, _, state}, state as before: #{elem(returned, 2) == state}")
+end
+
+Process.flag(:trap_exit, true)
+{:ok, top} = Supervisor.start_link([%{id: :pool, start: {Boltx, :start_link, [[pool_size: 2, name: :pool] ++ opts]}}], strategy: :rest_for_one)
+
+Enum.reduce_while(1..40, Process.whereis(:pool), fn n, pool ->
+  try do
+    Boltx.transaction(:pool, fn tx -> Boltx.query!(tx, syntax) end)
+  rescue
+    _ -> :refused
+  catch
+    :exit, _ -> :refused
+  end
+
+  receive do
+    {:EXIT, ^top, reason} ->
+      IO.puts("refused transaction #{n}: the supervisor above the pool ends, #{inspect(reason)}")
+      {:halt, :ok}
+  after
+    100 ->
+      now = Process.whereis(:pool)
+      if now != pool, do: IO.puts("refused transaction #{n}: the pool ends, and a new one is started")
+      {:cont, now}
+  end
+end)
+#+end_src
+
+* After a syntax error Boltx sends RESET, and the ROLLBACK after it is refused and closes the connection
+
+#+begin_example
+BEGIN -> SUCCESS
+RUN RETRUN 1 -> FAILURE Neo.ClientError.Statement.SyntaxError: syntax error: parse error: unexpected token "RETRUN"
+RESET -> SUCCESS
+ROLLBACK -> FAILURE Neo.ClientError.Request.Invalid: Message of type RollbackMessage cannot be handled by a session in the READY state.
+RUN RETURN 1 -> :closed
+#+end_example
+
+* After an error that is neither a syntax nor a semantic one Boltx sends no RESET, and what follows is ignored
+
+#+begin_example
+BEGIN -> SUCCESS
+RUN RETURN 1/0 -> FAILURE Neo.ClientError.Statement.ArithmeticError: type error: / by zero
+ROLLBACK -> IGNORED, raised as {:ignored, [0, 0]}
+RUN RETURN 1 -> IGNORED, raised as {:ignored, [0, 0]}
+#+end_example
+
+=execute/4= in =boltx/lib/boltx/connection.ex= names the two it sends RESET
+after:
+
+#+begin_src elixir
+        if error_code in [:syntax_error, :semantic_error] do
+          action.(client)
+        end
+#+end_src
+
+* A time datetime() does not read is a syntax error as a literal, and a type error as a parameter or built in the statement
+
+Each statement and the one after it, sent through =Boltx.Connection=, which
+sends the RESET itself:
+
+#+begin_example
+RETURN datetime('2026-13-40') %{} -> Neo.ClientError.Statement.SyntaxError, then RETURN 1 -> SUCCESS
+RETURN datetime('2026-13-' + '40') %{} -> Neo.ClientError.Statement.TypeError, then RETURN 1 -> IGNORED, raised as {:ignored, [0, 0]}
+RETURN datetime($t) %{"t" => "2026-13-40"} -> Neo.ClientError.Statement.TypeError, then RETURN 1 -> IGNORED, raised as {:ignored, [0, 0]}
+#+end_example
+
+* Relate ends the transaction as it refuses the statement
+
+Nothing is sent after the refusal, and another connection writes what the
+transaction had written, whose own write is undone:
+
+#+begin_example
+RUN SET k.n = 1, uncommitted -> SUCCESS
+RUN RETURN 1/0, after it -> FAILURE Neo.ClientError.Statement.ArithmeticError: type error: / by zero
+RUN SET k.n = k.n + 10, on another connection -> SUCCESS
+k.n -> [%{"n" => 10}]
+#+end_example
+
+* Boltx tells DBConnection the connection can still be used
+
+#+begin_example
+handle_execute RETRUN 1 -> {:error, _, state}, state as before: true
+handle_execute RETURN 1/0 -> {:error, _, state}, state as before: true
+#+end_example
+
+* The fourth refused transaction within five seconds ends the pool, and the sixteenth the supervisor above it
+
+#+begin_example
+refused transaction 4: the pool ends, and a new one is started
+refused transaction 8: the pool ends, and a new one is started
+refused transaction 12: the pool ends, and a new one is started
+refused transaction 16: the supervisor above the pool ends, :shutdown
+#+end_example
+
+=handle_common_result/3= in =db_connection/lib/db_connection.ex= ends the
+connection's process where a callback raised.
+
+* A callback that gives :disconnect has the same process open a new connection
+
+The end of a disconnect, in =db_connection/lib/db_connection/connection.ex=:
+
+#+begin_src elixir
+      _ ->
+        {:keep_state, s, {:next_event, :internal, {:connect, :disconnect}}}
+#+end_src
+
+Every later call on that connection in the transaction, its ROLLBACK or
+COMMIT included, is answered by DBConnection and reaches neither Boltx nor
+Relate, in =db_connection/lib/db_connection/holder.ex=:
+
+#+begin_src elixir
+      [conn(status: :error)] ->
+        msg = "connection is closed because of an error, disconnect or timeout"
+        {:disconnect, DBConnection.ConnectionError.exception(msg), _state = :unused}
+#+end_src

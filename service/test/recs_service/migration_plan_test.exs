@@ -36,7 +36,7 @@ defmodule RecsService.MigrationPlanTest do
     {:ok, plan} = Migration.plan(@rows, @grouping, @titles, %{})
 
     assert [
-             %{id: "TRF-1", title: "First", made_at: "2026-11-28T00:00:00.000000000Z", agreed_at: "2026-11-28T00:30:00.000000000Z", records: ["ADR-1", "BC-1"], retires: []},
+             %{id: "TRF-1", title: "First", made_at: "2026-11-28T00:00:00.000000000Z", agreed_at: "2026-11-28T00:30:00.000000000Z", records: ["BC-1", "ADR-1"], retires: []},
              %{id: "TRF-2", title: "Two terms", records: ["UL-1", "UL-2"]},
              %{id: "TRF-3", title: "Retire it", made_at: "2026-11-28T03:00:00.000000000Z", agreed_at: "2026-11-28T03:00:00.000000000Z", records: [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}]}
            ] = plan.proposals

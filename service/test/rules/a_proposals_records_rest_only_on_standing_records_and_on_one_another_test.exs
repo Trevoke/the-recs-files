@@ -75,4 +75,29 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
   test "the one where a record cites another record of its own proposal", %{writer: w} do
     assert {:ok, _} = propose(w, [draft("BR", "?rule"), draft("UC", "?uc", %{"sections" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "?rule", "from" => "3", "rel" => "CITES"}]})])
   end
+
+  test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
+    seed_proposal(c, "TRF-9", ~w(UL-10 BR-12 UL-9 UC-11))
+    for {id, n} <- Enum.with_index(~w(UL-20 BR-14 UL-8 UC-13), 1), do: seed_record(c, id, id |> String.split("-") |> hd(), n)
+    for r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: seed_edge(c, r, nil, "CITES", t)
+
+    rows = rule_rows(c, @rule, %{"op" => "propose", "proposal" => "TRF-9", "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, &{&1["record"], &1["cited"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),
+           "the rows come by the record, UL-9, UL-10, UC-11 and BR-12, then by the cited record, UL-8, UL-20, UC-13 and BR-14"
+  end
+
+  test "a row lists the successors in the order of their identifiers", %{conn: c} do
+    seed_proposal(c, "TRF-9", ["UC-20"])
+    seed_record(c, "ADR-9", "ADR", 1)
+    seed_edge(c, "UC-20", nil, "CITES", "ADR-9")
+    seed_successors(c, "ADR-9", ~w(UL-10 BR-12 UL-9 UC-11))
+
+    rows = rule_rows(c, @rule, %{"op" => "propose", "proposal" => "TRF-9", "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["successors"]) == [~w(UL-9 UL-10 UC-11 BR-12)],
+           "the row lists the successors UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
+  end
 end

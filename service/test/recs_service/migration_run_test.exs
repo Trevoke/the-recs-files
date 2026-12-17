@@ -33,7 +33,7 @@ defmodule RecsService.MigrationRunTest do
     seed!(c)
     [%{"last" => clock}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
     {:ok, _} = migrate!(c)
-    assert {:ok, %{"title" => "Define a term", "status" => "Accepted", "recorded_at" => "2026-11-28T01:00:00.000000000Z", "records" => [%{"id" => "ADR-1"}, %{"id" => "UL-1"}]}} = Reads.proposal(c, "TRF-2")
+    assert {:ok, %{"title" => "Define a term", "status" => "Accepted", "recorded_at" => "2026-11-28T01:00:00.000000000Z", "records" => [%{"id" => "UL-1"}, %{"id" => "ADR-1"}]}} = Reads.proposal(c, "TRF-2")
     assert {:ok, %{"retires" => [%{"id" => "ADR-1", "reason" => "Gone."}], "history" => [%{"at" => "2026-11-28T03:00:00.000000000Z"}]}} = Reads.proposal(c, "TRF-3")
     assert [%{"last" => ^clock}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
   end
@@ -121,6 +121,27 @@ defmodule RecsService.MigrationRunTest do
     assert p["text"] == "Also [[UL-1]]."
   end
 
+  test "a superseded F record is renumbered, the citations in its Requirement sections rewritten, each section's kind, key and order kept", %{conn: c} do
+    seed!(c)
+    RecsService.MigrationStore.grow_feature!(c)
+    sections!(c)
+    assert {:ok, _} = migrate!(c)
+    assert {:ok, %{record: r, status: status, sections: sections}} = Reads.show(c, "F-1")
+
+    # ADR-193 §Decision: Migrate the records once, in place
+    assert {r["former_id"], status} == {"F-20261015-ffff", "Superseded"}, "F-20261015-ffff is renumbered F-1, superseded still"
+
+    # ADR-193 §Decision: Migrate the records once, in place
+    assert r["text"] == "1. Uses [[UL-1]].\n2. Rests on [[UL-1]].\n", "each citation in F-1's text is rewritten as an edge in double brackets"
+
+    # ADR-193 §Decision: Migrate the records once, in place
+    assert Enum.map(sections, &Map.take(&1, ["kind", "key", "text"])) == [
+             %{"kind" => "Requirement", "key" => "1", "text" => "Uses [[UL-1]]."},
+             %{"kind" => "Requirement", "key" => "2", "text" => "Rests on [[UL-1]]."}
+           ],
+           "F-1 holds its two Requirement sections, their kinds, keys and order kept and each citation rewritten as an edge in double brackets"
+  end
+
   test "read as of a point before the migration, the record shows the rewritten text", %{conn: c} do
     seed!(c)
     grow!(c)
@@ -137,7 +158,7 @@ defmodule RecsService.MigrationRunTest do
     assert {:ok, %{cited_as_edges: 5, left: 1, left_places: [%{record: "ADR-1", id: "BR-20261202-zz9q"}]}} = migrate!(c)
   end
 
-  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-193 §Decision: Migrate the records once, in place
   test "a made-up numbered identifier in an old text stays text, and only the dated citation of the record it collides with becomes the edge", %{conn: c} do
     seed!(c)
     rows!(c, "MATCH (r:Record {id: 'ADR-20261015-cccc'}) SET r.text = 'Uses UL-20261015-aaaa and the made-up UL-1.'")
@@ -147,7 +168,7 @@ defmodule RecsService.MigrationRunTest do
     assert [] = for(%{id: "UL-1"} = p <- left, do: p)
   end
 
-  # ADR-111 §Consequences: Migrate the records once: renumber each record, rewrite its citations as edges in double brackets and bring them into the categories each category points to in place, and write a node for each past proposal at its own versions
+  # ADR-193 §Consequences: Migrate the records once, in place
   test "an edit-list entry whose text holds an old dated identifier applies to the original text", %{conn: c} do
     seed!(c)
     grow!(c)
@@ -224,7 +245,7 @@ defmodule RecsService.MigrationRunTest do
     rows!(c, "MATCH (k:Record {id: 'IO-20261206-kkkk'}), (p:Record {id: 'IO-20261203-pppp'}) CREATE (k)-[:SUPERSEDES {sections: []}]->(p)")
   end
 
-  # BR-80 §1, §2: An updated edge goes to the successor and sections that carry what its record rests on
+  # BR-208: An updated edge names the successor sections its record rests on
   test "an asking place resolved to text stays as written, writes no edge, and is counted and listed as left", %{conn: c} do
     seed!(c)
     second_successor!(c)

@@ -1,4 +1,4 @@
-// BR-74: A proposal retires only a standing record
+// BR-210: A proposal retires only a standing record
 UNWIND $retires AS x
 MATCH (o:Record {id: x.id})
 CALL (o) {
@@ -14,7 +14,7 @@ WHERE EXISTS {
   MATCH (n)-[:STATUS_CHANGE]->(y:StatusChange {status: 'Accepted'})
   WHERE y.at < datetime($version)
 }
-WITH o, status, at, reason, n.id AS successor
+WITH o, status, at, reason, n.id AS successor ORDER BY Ordering.cypher(successor)
 RETURN $proposal AS proposal, o.id AS retired, status, toString(at) AS version, reason,
        [s IN collect(successor) WHERE s IS NOT NULL] AS successors
-ORDER BY split(retired, '-')[0], toInteger(split(retired, '-')[1])
+ORDER BY Ordering.cypher(retired)

@@ -125,16 +125,16 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     {:ok, %{proposal: "TRF-1", ids: %{"?14" => "BR-1", "?lend" => "UC-1"}}} = propose(w, [lasts | use_case_leading_to([lasts], "?lend")])
 
     # BR-245: A use case leads to each record a proposal adds or would cut off
-    # UC-221 §2b1: Send a proposal
+    # UC-225 §2b1: Send a proposal
     assert revise(w, "TRF-1", %{"records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?late"}]}]},
            "the revision is refused by BR-245's rule alone, naming ?late"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UI-96: The end of a reply that refuses a record change
     assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
-                          "records" => [%{"id" => "BR-1", "status" => "Proposed"}, %{"id" => "UC-1", "status" => "Proposed"}]}},
+                          "records" => [%{"id" => "UC-1", "status" => "Proposed"}, %{"id" => "BR-1", "status" => "Proposed"}]}},
                   Reads.proposal(c, "TRF-1")),
-           "the proposal is still open, proposing BR-1 and UC-1 alone, with no retirement and no move"
+           "the proposal is still open, proposing UC-1 and BR-1 alone, with no retirement and no move"
   end
 
   test "agreeing to a proposal whose successor drops a rule a second use case no longer leads to is refused and leaves the proposal open", %{writer: w, conn: c} do
@@ -150,13 +150,13 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
            "agreeing to the proposal is refused by BR-245's rule alone, naming BR-1"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UI-96: The end of a reply that refuses a record change
     assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
                           "records" => [%{"id" => "UC-3", "status" => "Proposed"}]}},
                   Reads.proposal(c, "TRF-2")),
            "the proposal is still open, proposing UC-3 alone, with no retirement and no move"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UC-194: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")),
            "UC-1, which the proposal supersedes, still stands"
   end
@@ -175,13 +175,13 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
            "agreeing to the proposal is refused by BR-245's rule alone, naming BR-1"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UI-96: The end of a reply that refuses a record change
     assert match?({:ok, %{"history" => [], "records" => [], "moves" => [],
-                          "retires" => [%{"id" => "BR-1"}, %{"id" => "UC-1"}]}},
+                          "retires" => [%{"id" => "UC-1"}, %{"id" => "BR-1"}]}},
                   Reads.proposal(c, "TRF-2")),
-           "the proposal is still open, retiring BR-1 and UC-1 alone, with no record and no move"
+           "the proposal is still open, retiring UC-1 and BR-1 alone, with no record and no move"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UC-194: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")) and match?({:ok, %{status: "Accepted"}}, Reads.show(c, "BR-1")),
            "UC-1 and BR-1, which the proposal retires, still stand"
   end
@@ -200,5 +200,15 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # UC-194 §5: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-3")),
            "UC-3, the successor the proposal proposes, stands"
+  end
+
+  test "the rows come in the order of their records' identifiers", %{conn: c} do
+    seed_proposal(c, "TRF-9", ~w(UL-10 BR-12 UL-9 UC-11))
+
+    rows = rule_rows(c, @rule, %{"op" => "propose", "proposal" => "TRF-9", "version" => stamp(9)})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
+           "the rows name UL-9, UL-10, UC-11 and BR-12 in the order of their identifiers"
   end
 end

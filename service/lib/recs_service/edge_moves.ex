@@ -1,9 +1,8 @@
 defmodule RecsService.EdgeMoves do
-  # ADR-110 §Decision: Move each edge that says what a record rests on to the successor of the record it names, in place
-  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # ADR-113 §Consequences: Every change to what an accepted record says supersedes it
-  # IO-72: A block is read whole, from its begin line to its end line
-  # ADR-96 §Consequences: Keep a node for each move of an edge, with what the edge named before and the text it rewrote
+  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # ADR-176 §Consequences: Every change to what an accepted record says supersedes it
+  # ADR-191 §Consequences: Keep a node for each move of an edge
 
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
@@ -24,9 +23,10 @@ defmodule RecsService.EdgeMoves do
   def edge_pattern(name_start \\ ""),
     do: "\\[\\[(?:(#{name_start}#{@edge_name})(#{@sections})|(#{name_start}#{@edge_name})\\]\\[(#{@description}))\\]\\]"
 
-  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # IO-72: A block is read whole, from its begin line to its end line
-  # BR-244 §2: A proposed record's text cites a record with no words of its own
+  # BR-224 §5: A proposed record's text cites only records it has an edge to
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  # BR-244: A proposed record's text cites a record with no words of its own
   def brackets(%{"id" => id} = record) do
     text = record["text"] || ""
     sections = record["sections"] || []
@@ -164,7 +164,7 @@ defmodule RecsService.EdgeMoves do
     to_string(before ++ String.to_charlist(cited) ++ Enum.drop(rest, width))
   end
 
-  # IO-76: A use case's text gives its fields and sections by its section headings and the keys of its lines
+  # IO-162: The text of a use case
   defp normalized(text) do
     {chars, _} =
       for(<<c::utf8 <- text>>, do: <<c::utf8>>)

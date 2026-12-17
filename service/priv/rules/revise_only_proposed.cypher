@@ -9,4 +9,4 @@ CALL (r) {
 WITH id, status
 WHERE status IS NULL OR status <> 'Proposed'
 RETURN id AS record, status
-ORDER BY record
+ORDER BY Ordering.cypher(record)

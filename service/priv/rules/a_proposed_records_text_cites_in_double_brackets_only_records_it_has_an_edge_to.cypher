@@ -1,5 +1,5 @@
-// BR-81: A proposed record's text cites in double brackets only records it has an edge to
-// UC-101 §2b1: Send a proposal
+// BR-224: A proposed record's text cites only records it has an edge to
+// UC-225 §2b1: Send a proposal
 UNWIND $brackets AS b
 MATCH (r:Record {id: b.record})
 WHERE NOT EXISTS {
@@ -7,4 +7,4 @@ WHERE NOT EXISTS {
   WHERE type(e) IN ['SUPERSEDES', 'CITES', 'USES', 'CALLS', 'IMPORTS', 'BELONGS_TO']
 }
 RETURN DISTINCT r.id AS record, b.cited AS cited
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), split(cited, '-')[0], toInteger(split(cited, '-')[1])
+ORDER BY Ordering.cypher(record), Ordering.cypher(cited)

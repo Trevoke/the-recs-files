@@ -1,0 +1,50 @@
+#+TITLE: Relate's datetime reads a date alone and a time without seconds or offset, and refuses a day that does not exist
+
+*What it establishes.* Relate 1.2.0's =datetime()= reads a date alone, as its
+midnight in UTC; a date and a time without seconds, or without minutes; a
+time without an offset, as one in UTC; a space for the "T"; an offset written
+=+01:00=, =+0100= or =+01=; the compact form, without "-" or ":"; a month or
+a day of one digit; a week and its day; and a day of the year. It reads
+=2026-12= as the start of 2026 at the offset -12:00, not as December, and
+=202612= as December. It refuses a day that does not exist, an hour of 24, a
+minute of 60, and what is no time.
+
+*On the sources.* A run on 2026-12-17 of Relate 1.2.0's command line, on
+Linux, on no store. =R= names =.relate/bin/relate=.
+
+#+begin_src sh
+for t in 2026-12-16 2026-12-6 20261216 2026 202612 2026-12 2026-W51-3 2026-350 \
+         2026-12-16T09:58:01.204117350Z 2026-12-16T09:58:01 2026-12-16T09:58Z 2026-12-16T9:58 2026-12-16T09 \
+         '2026-12-16 09:58:01Z' 2026-12-16T09:58:01+01:00 2026-12-16T09:58:01+0100 2026-12-16T09:58:01+01 2026-12-16+01:00 20261216T095801Z \
+         garbage '' 2026-02-29 2026-12-16T24:00:00Z 2026-12-16T09:60:00Z; do
+  read=$($R --csv --noheader --param "t=\"$t\"" 'RETURN toString(datetime($t)) AS t' 2>/dev/null </dev/null) || read=refused
+  echo "'$t' -> $read"
+done
+#+end_src
+
+#+begin_example
+'2026-12-16' -> 2026-12-16T00:00:00Z
+'2026-12-6' -> 2026-12-06T00:00:00Z
+'20261216' -> 2026-12-16T00:00:00Z
+'2026' -> 2026-01-01T00:00:00Z
+'202612' -> 2026-12-01T00:00:00Z
+'2026-12' -> 2026-01-01T00:00:00-12:00
+'2026-W51-3' -> 2026-12-16T00:00:00Z
+'2026-350' -> 2026-12-16T00:00:00Z
+'2026-12-16T09:58:01.204117350Z' -> 2026-12-16T09:58:01.20411735Z
+'2026-12-16T09:58:01' -> 2026-12-16T09:58:01Z
+'2026-12-16T09:58Z' -> 2026-12-16T09:58:00Z
+'2026-12-16T9:58' -> 2026-12-16T09:58:00Z
+'2026-12-16T09' -> 2026-12-16T09:00:00Z
+'2026-12-16 09:58:01Z' -> 2026-12-16T09:58:01Z
+'2026-12-16T09:58:01+01:00' -> 2026-12-16T09:58:01+01:00
+'2026-12-16T09:58:01+0100' -> 2026-12-16T09:58:01+01:00
+'2026-12-16T09:58:01+01' -> 2026-12-16T09:58:01+01:00
+'2026-12-16+01:00' -> 2026-12-16T00:00:00+01:00
+'20261216T095801Z' -> 2026-12-16T09:58:01Z
+'garbage' -> refused
+'' -> refused
+'2026-02-29' -> refused
+'2026-12-16T24:00:00Z' -> refused
+'2026-12-16T09:60:00Z' -> refused
+#+end_example

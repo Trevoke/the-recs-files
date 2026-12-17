@@ -1,7 +1,7 @@
-// BR-82: No two terms of one bounded context are spelled alike
-// ADR-115 §Decision: Each term and each bounded context is a record of its own
-// UC-101 §2b1: Send a proposal
-// UC-109 §5b1: Agree to a proposal
+// BR-215: No two terms of one bounded context are spelled alike
+// ADR-162 §Decision: Each term and each bounded context is a record of its own
+// UC-225 §2b1: Send a proposal
+// UC-194 §5b1: Agree to a proposal
 MATCH (p:Proposal {id: $proposal})
 CALL (p) {
   OPTIONAL MATCH (p)-[:PROPOSES]->(n:Record)
@@ -37,7 +37,7 @@ CALL (o) {
   LIMIT 1
 }
 WITH t, bc, o WHERE o.id IN live OR (now = 'Accepted' AND NOT o.id IN replaced + retired)
-WITH t, bc, o ORDER BY split(o.id, '-')[0], toInteger(split(o.id, '-')[1])
+WITH t, bc, o ORDER BY Ordering.cypher(o.id)
 WITH t, bc, collect(o.id) AS spelled_alike
 RETURN t.id AS record, t.title AS title, bc.id AS bounded_context, spelled_alike
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1])
+ORDER BY Ordering.cypher(record), Ordering.cypher(bounded_context)

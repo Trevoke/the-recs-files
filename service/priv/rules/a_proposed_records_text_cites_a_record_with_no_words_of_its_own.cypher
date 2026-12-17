@@ -1,5 +1,5 @@
 // BR-244: A proposed record's text cites a record with no words of its own
-// UC-221 §2b1: Send a proposal
+// UC-225 §2b1: Send a proposal
 UNWIND $brackets AS b
 WITH b
 WHERE b.described
@@ -9,4 +9,4 @@ WHERE b.gives_sections OR NOT EXISTS {
   WHERE type(e) IN ['USES', 'CALLS']
 }
 RETURN DISTINCT r.id AS record, b.section AS section, b.cited AS cited
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1]), section, split(cited, '-')[0], toInteger(split(cited, '-')[1])
+ORDER BY Ordering.cypher(record), section, Ordering.cypher(cited)

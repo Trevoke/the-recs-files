@@ -1,5 +1,4 @@
-// UC-109 §5a: Agree to a proposal
-// ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+// BR-225 §9: A proposal moves each standing record's edge to what it supersedes
 UNWIND $moves AS m
 MATCH (r:Record {id: m.record})
 CALL (r) {
@@ -15,7 +14,7 @@ WHERE EXISTS {
   MATCH (n)-[:STATUS_CHANGE]->(y:StatusChange {status: 'Accepted'})
   WHERE y.at < datetime($version)
 }
-WITH r, status, at, reason, n.id AS successor
+WITH r, status, at, reason, n.id AS successor ORDER BY Ordering.cypher(successor)
 RETURN r.id AS record, status, toString(at) AS version, reason,
        [c IN collect(successor) WHERE c IS NOT NULL] AS successors
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1])
+ORDER BY Ordering.cypher(record)

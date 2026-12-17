@@ -4,8 +4,9 @@ defmodule RecsService.Handles do
   # IO-157: A handle or an identifier in a file
   @edge Regex.compile!(RecsService.EdgeMoves.edge_pattern("\\?"), "u")
 
-  # IO-81: An edge is written in a record's text as the handle or identifier of the record it names and the sections it means, and a term's or a called use case's with the words its sentence says, in double brackets
-  # IO-72: A block is read whole, from its begin line to its end line
+  # IO-126: A record in a file
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # IO-107: A block in a record's text
   def replace_edges(text, ids) when is_binary(text) do
     text
     |> String.split("\n")
@@ -40,7 +41,7 @@ defmodule RecsService.Handles do
     end)
   end
 
-  # ADR-108 §Consequences: Number each category of record, and proposals, from a sequence of its own that the service draws
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   def bind(record, ids) do
     id = record["id"] || Map.fetch!(ids, record["handle"])
 

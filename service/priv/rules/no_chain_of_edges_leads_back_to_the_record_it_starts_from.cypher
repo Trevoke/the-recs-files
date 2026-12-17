@@ -1,4 +1,4 @@
-// BR-67: No chain of edges leads back to the record it starts from
+// BR-226: No chain of up to eleven edges leads back to its start
 // A variable-length path with a node filter enumerates every path in Relate, and a staged expansion does not
 MATCH (s:Record)-[:STATUS_CHANGE]->(x:StatusChange)
 WHERE x.at <= datetime($version)
@@ -185,4 +185,4 @@ WITH standing, own, r, targets, next AS frontier, seen + [f IN next | f.id] AS s
      coalesce(found, head([f IN next WHERE f.id IN targets | f.chain])) AS found
 WHERE found IS NOT NULL
 RETURN r.id AS record, found AS chain
-ORDER BY split(record, '-')[0], toInteger(split(record, '-')[1])
+ORDER BY Ordering.cypher(record)

@@ -21,8 +21,8 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     %{"?late" => "BR-1", "?fine" => "UC-1"} = late_book_fined!(w)
 
     # BR-244 §2: A proposed record's text cites a record with no words of its own
-    # UC-221 §2b1: Send a proposal
-    # UI-106 §1: The reply that says why a write rule refused a record change
+    # UC-225 §2b1: Send a proposal
+    # UI-106: The reply that says why a write rule refused a record change
     assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]")) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
            "the proposal is refused by BR-244's rule alone, naming ?fine, its step 2 and BR-1"
@@ -53,7 +53,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
                             "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where a book is late"}]})
 
     # BR-244: A proposed record's text cites a record with no words of its own
-    # UC-221 §2b1: Send a proposal
+    # UC-225 §2b1: Send a proposal
     assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1 §1][the fine rule]]", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"], "from" => "2"}]})) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
            "the proposal is refused by BR-244's rule alone, naming ?fine, its step 2 and BR-1"
@@ -80,7 +80,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
 
     # BR-244: A proposed record's text cites a record with no words of its own
     # BR-224 §2: A proposed record's text cites only records it has an edge to
-    # UC-221 §2b1: Send a proposal
+    # UC-225 §2b1: Send a proposal
     assert propose(w, [late | use_case_leading_to([late])]) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?late", "section" => nil, "cited" => "UL-1"}]},
                          %{rule: @edge_rule, rows: [%{"record" => "?late", "cited" => "UL-1"}]}]},
@@ -106,7 +106,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     step = "The borrower [[UC-1 §2][renews the loan]]."
 
     # BR-244: A proposed record's text cites a record with no words of its own
-    # UC-221 §2b1: Send a proposal
+    # UC-225 §2b1: Send a proposal
     assert propose(w, draft("UC", "?return", %{"title" => "Return a book", "text" => "3. #{step}\n",
                                                "sections" => [%{"kind" => "Step", "key" => "3", "text" => step}],
                                                "cites" => [%{"to" => "UC-1", "rel" => "CALLS", "from" => "3"}]})) ==
@@ -120,12 +120,12 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     proposed = Reads.show(c, "UC-2")
 
     # BR-244: A proposed record's text cites a record with no words of its own
-    # UC-221 §2b1: Send a proposal
+    # UC-225 §2b1: Send a proposal
     assert revise(w, "TRF-2", %{"records" => [fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]", %{"handle" => nil, "id" => "UC-2"})]}) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "section" => "2", "cited" => "BR-1"}]}]},
            "the revision is refused by BR-244's rule alone, naming UC-2, its step 2 and BR-1"
 
-    # UI-96 §2: The end of a reply that refuses a record change
+    # UI-96: The end of a reply that refuses a record change
     assert Reads.show(c, "UC-2") == proposed,
            "UC-2 is as it was proposed"
   end
@@ -137,10 +137,20 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
 
     # BR-244: A proposed record's text cites a record with no words of its own
     # BR-224 §2: A proposed record's text cites only records it has an edge to
-    # UC-221 §2b1: Send a proposal
+    # UC-225 §2b1: Send a proposal
     assert propose(w, [due | use_case_leading_to([due])]) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?due-date", "section" => nil, "cited" => "UL-1"}]},
                          %{rule: @edge_rule, rows: [%{"record" => "?due-date", "cited" => "UL-1"}]}]},
            "the proposal is refused by BR-244's rule and BR-224's, each naming ?due-date and UL-1"
+  end
+
+  test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
+    for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
+
+    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "gives_sections" => false})})
+
+    # DD-63: Identifier
+    assert Enum.map(rows, &{&1["record"], &1["cited"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),
+           "the rows come by the record, UL-9, UL-10, UC-11 and BR-12, then by the cited record, UL-8, UL-20, UC-13 and BR-14"
   end
 end

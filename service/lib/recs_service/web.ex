@@ -14,15 +14,25 @@ defmodule RecsService.Web do
 
   def call(conn, opts) do
     conn = conn |> Plug.Parsers.call(@parsers) |> fetch_query_params()
-    route(conn, conn.method, conn.path_info, opts)
+    route(conn, conn.method, Enum.map(conn.path_info, &decoded/1), opts)
   rescue
     error in Plug.Parsers.ParseError -> reply(conn, 400, %{"error" => Exception.message(error)})
   end
 
+  # UI-119: The reply that shows a record
+  # UI-128: The reply that lists a record's edges
+  # UI-129: The reply that lists the records with an edge to a record
+  # UI-117: The reply that lists the records a record supersedes and its successors
+  defp decoded(segment) do
+    decoded = URI.decode(segment)
+    if String.valid?(decoded), do: decoded, else: segment
+  end
+
   defp route(conn, "POST", ["changes"], o) do
     case conn.body_params do
-      # ADR-109 §Decision: Send each record change as its smallest unique representation
-      # ADR-100 §Decision: Pass each version between the service and its clients as a string, to the nanosecond
+      # ADR-185 §Consequences: Send each record change as its smallest unique representation
+      # IO-159: The service's answer to a proposal
+      # ADR-151 §Decision: Pass each version as a string, to the nanosecond
       %{"op" => _} = body ->
         op = Map.delete(body, "dry_run")
 
@@ -88,14 +98,14 @@ defmodule RecsService.Web do
 
   @now_only %{"error" => "proposals are read only as they are now"}
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp route(conn, "GET", ["proposals"], o) do
     if conn.query_params["as_of"],
       do: reply(conn, 400, @now_only),
       else: reply(conn, 200, Reads.proposals(o.relate))
   end
 
-  # ADR-107 §Consequences: Hold each proposal as a node that links the records it proposes and the accepted records it would retire
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp route(conn, "GET", ["proposals", id], o) do
     if conn.query_params["as_of"] do
       reply(conn, 400, @now_only)
@@ -122,7 +132,7 @@ defmodule RecsService.Web do
     end
   end
 
-  # UC-209 §3: Bring the reification up to the standing records
+  # UC-219 §3: Bring the reification up to the standing records
   defp route(conn, "GET", ["since"], o) do
     case conn.query_params["since"] do
       since when is_binary(since) and since != "" ->

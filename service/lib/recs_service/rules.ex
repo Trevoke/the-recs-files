@@ -1,5 +1,5 @@
 defmodule RecsService.Rules do
-  alias RecsService.Relate
+  alias RecsService.{Ordering, Relate}
 
   def dir, do: Application.app_dir(:recs_service, "priv/rules")
 
@@ -8,8 +8,12 @@ defmodule RecsService.Rules do
     |> Path.join("*.cypher")
     |> Path.wildcard()
     |> Enum.sort()
-    |> Enum.map(&{Path.basename(&1, ".cypher"), File.read!(&1)})
+    |> Enum.map(&{Path.basename(&1, ".cypher"), &1 |> File.read!() |> ordered()})
   end
+
+  # DD-63: Identifier
+  defp ordered(cypher),
+    do: Regex.replace(~r/Ordering\.cypher\(([\w.]+)\)/, cypher, fn _, identifier -> Ordering.cypher(identifier) end)
 
   def check(tx, rules, params, handles \\ %{}) do
     for {name, cypher} <- rules,
@@ -18,8 +22,8 @@ defmodule RecsService.Rules do
         do: %{rule: name, rows: Enum.map(rows, &spell(&1, handles))}
   end
 
-  # IO-77: The service answers a proposal with its version, its identifier and title, and the identifier it drew for each handle
-  # ADR-100 §Consequences: Pass each version between the service and its clients as a string, to the nanosecond
+  # IO-159: The service's answer to a proposal
+  # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
   defp spell(row, handles) do
     Map.new(row, fn
       {k, v} when k in ["version", "at"] and is_binary(v) -> {k, RecsService.Stamp.nine(v)}

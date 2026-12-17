@@ -1,0 +1,30 @@
+* OptionParser reads "--no-json" and "--json=false" as a boolean option, and refuses both as a count
+
+Established by a run on 2026-12-17, Elixir 1.19.5 on Erlang/OTP 28.3.
+
+In `strict`, an option typed `:boolean` is also read in a spelling that turns it off, "--no-" before its name, and with "=true" or "=false" after it, though no list of options names those spellings. Typed `:count`, each of those is among the invalid options, the first as an option with no value and the others with the value given, and the option written alone is read as the number of times it was given.
+
+`options.exs`:
+
+#+begin_src elixir
+for type <- [:boolean, :count], argv <- [["--json"], ["--json", "--json"], ["--no-json"], ["--json=false"], ["--json=true"]] do
+  IO.puts("#{type} #{Enum.join(argv, " ")}: #{inspect(OptionParser.parse(argv, strict: [json: type]))}")
+end
+#+end_src
+
+#+begin_src sh
+elixir options.exs
+#+end_src
+
+#+begin_example
+boolean --json: {[json: true], [], []}
+boolean --json --json: {[json: true], [], []}
+boolean --no-json: {[json: false], [], []}
+boolean --json=false: {[json: false], [], []}
+boolean --json=true: {[json: true], [], []}
+count --json: {[json: 1], [], []}
+count --json --json: {[json: 2], [], []}
+count --no-json: {[], [], [{"--no-json", nil}]}
+count --json=false: {[], [], [{"--json", "false"}]}
+count --json=true: {[], [], [{"--json", "true"}]}
+#+end_example
