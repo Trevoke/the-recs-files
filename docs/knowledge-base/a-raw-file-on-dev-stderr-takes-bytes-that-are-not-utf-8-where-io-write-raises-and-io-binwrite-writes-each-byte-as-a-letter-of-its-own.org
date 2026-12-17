@@ -1,0 +1,30 @@
+* A raw file on /dev/stderr takes bytes that are not UTF-8, where IO.write raises and IO.binwrite writes each byte as a letter of its own
+
+Established by a run on 2026-12-17, Elixir 1.19.5 on Erlang/OTP 28.3.
+
+`IO.write(:stderr, …)` raises an ArgumentError for bytes that are not UTF-8. `IO.binwrite(:stderr, …)` takes each byte for a Latin-1 letter and writes that letter in UTF-8, so the bytes E9 and C3 A9 come out as C3 A9 and C3 83 C2 A9. A raw file opened on `/dev/stderr` with `[:append, :raw, :binary]` writes the bytes as given.
+
+`bytes.exs`, the byte E9 alone, then "é" in UTF-8, C3 A9:
+
+#+begin_src elixir
+bytes = "caf" <> <<0xE9>> <> " é\n"
+case System.argv() do
+  ["write"] -> IO.write(:stderr, bytes)
+  ["binwrite"] -> IO.binwrite(:stderr, bytes)
+  ["raw"] ->
+    {:ok, device} = :file.open(~c"/dev/stderr", [:append, :raw, :binary])
+    :ok = :file.write(device, bytes)
+end
+#+end_src
+
+#+begin_example
+$ elixir bytes.exs write 2>&1 >/dev/null | head -2 | xxd
+00000000: 2a2a 2028 4172 6775 6d65 6e74 4572 726f  ** (ArgumentErro
+00000010: 7229 2065 7272 6f72 7320 7765 7265 2066  r) errors were f
+00000020: 6f75 6e64 2061 7420 7468 6520 6769 7665  ound at the give
+00000030: 6e20 6172 6775 6d65 6e74 733a 0a0a       n arguments:..
+$ elixir bytes.exs binwrite 2>&1 >/dev/null | head -2 | xxd
+00000000: 6361 66c3 a920 c383 c2a9 0a              caf.. .....
+$ elixir bytes.exs raw 2>&1 >/dev/null | head -2 | xxd
+00000000: 6361 66e9 20c3 a90a                      caf. ...
+#+end_example
