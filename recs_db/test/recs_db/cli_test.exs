@@ -367,6 +367,22 @@ defmodule RecsDb.CLITest do
     refute_received {:request, :post, _, _}
   end
 
+  test "propose of a file holding a record of KIND MSG is refused at its KIND line and sends nothing" do
+    path = copy("define-a-quote")
+    File.write!(path, String.replace(File.read!(path), ":KIND: UL", ":KIND: MSG"))
+    before = File.read!(path)
+    # BR-229: A file or object not wholly in its form is refused whole
+    # UI-125: The reply recs-db gives when it refuses a file
+    # IO-178 §1: Exit statuses and streams of recs-db
+    assert {1, "#{path}:6: MSG is no category's prefix\n"} == CLI.run(["propose", path], fake([])),
+           "propose ends 1 with the one line pointing at the KIND line on standard output"
+
+    # BR-229: A file or object not wholly in its form is refused whole
+    refute_received {:request, _, _, _}, "recs-db sends nothing to the service"
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert File.read!(path) == before, "the file is left as it was"
+  end
+
   # BR-229 §2: A file or object not wholly in its form is refused whole
   # IO-107: A block in a record's text
   test "the one where a block has no end line" do

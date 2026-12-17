@@ -185,7 +185,7 @@ defmodule RecsDb.RecordInFile do
   defp drawer([]), do: {[], nil, []}
 
   @edge_names ~w(KIND SUPERSEDES BELONGS_TO CITES USES CALLS IMPORTS IDENTIFIER)
-  @kinds ~w(UC BR DD IO UI PERF SG UL ADR MSG BC)
+  @kinds ~w(UC BR DD IO UI PERF SG UL ADR BC)
 
   defp edge_lines(inside) do
     Enum.reduce(inside, {[], nil}, fn {line, i}, {acc, fault} ->

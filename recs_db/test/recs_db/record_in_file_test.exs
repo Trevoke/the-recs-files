@@ -132,6 +132,14 @@ defmodule RecsDb.RecordInFileTest do
              "f.org:3: XX is no category's prefix"
   end
 
+  test "a KIND of MSG is refused at its line as a KIND that is no category's prefix" do
+    # DD-54: Category
+    # IO-126: A record in a file
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert refused("* ?q Q\n:PROPERTIES:\n:KIND: MSG\n:END:\n") == "f.org:3: MSG is no category's prefix",
+           "a record of KIND MSG is refused at its KIND line, MSG being no category's prefix"
+  end
+
   test "a feature or a user workflow is refused at its KIND line" do
     assert refused("* ?export Export takes a saved filter\n:PROPERTIES:\n:KIND: F\n:END:\n") ==
              "f.org:3: a record of KIND F is no longer drafted"
