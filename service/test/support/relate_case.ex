@@ -152,6 +152,21 @@ defmodule RecsService.RelateCase do
                 "successor" => "?renew2", "sections" => ["5"]}, overrides)
   end
 
+  # BR-244 §1: A proposed record's text cites a record with no words of its own
+  def late_book_fined!(writer) do
+    late = draft("BR", "?late", %{"title" => "A late book is fined"})
+    standing!(writer, [late | use_case_leading_to([late], "?fine")])
+  end
+
+  # BR-244 §1, §2: A proposed record's text cites a record with no words of its own
+  def fine_successor(use_case, rule, bracket, overrides \\ %{}) do
+    step = "The library fines the borrower, as #{bracket} says."
+
+    draft("UC", "?fine", Map.merge(%{"title" => "Fine a late book", "supersedes" => [use_case], "text" => "2. #{step}\n",
+                                     "sections" => [%{"kind" => "Step", "key" => "2", "text" => step}],
+                                     "cites" => [%{"to" => rule, "from" => "2"}]}, overrides))
+  end
+
   def revise(writer, proposal, changes, opts \\ []) when is_binary(proposal),
     do: RecsService.Writer.apply_change(writer, Map.merge(%{"op" => "revise", "proposal" => proposal}, changes), opts)
 

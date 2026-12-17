@@ -32,7 +32,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
   test "the one where the record holds no edge to the term its text cites", %{writer: w} do
     q = quote!(w)
 
-    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n"})
+    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}]] can be accepted.\n"})
 
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "?expiry", "cited" => ^q}]}]} =
              propose(w, [expiry | use_case_leading_to([expiry])])
@@ -41,7 +41,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
   # BR-81 §3: A proposed record's text cites in double brackets only records it has an edge to
   test "the one where the cited record is of the same proposal", %{writer: w} do
     terms = [term("?quote", %{"title" => "Quote"}),
-             term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[?quote][quote]] can be accepted.\n"})]
+             term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[?quote]] can be accepted.\n"})]
 
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "?expiry", "cited" => "?quote"}]}]} =
              propose(w, terms ++ use_case_leading_to(terms))
@@ -58,7 +58,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
     {:ok, %{proposal: ola, ids: %{"?expiry" => expiry}}} = propose(w, [expiry | use_case_leading_to([expiry])])
 
     assert {:refused, [%{rule: @rule, rows: [%{"record" => ^expiry, "cited" => ^period}]}]} =
-             revise(w, ola, %{"records" => [revised(expiry, %{"title" => "Expiry date", "text" => "A [[#{q}][quote]], within the [[#{period}][loan period]].\n", "cites" => uses})]})
+             revise(w, ola, %{"records" => [revised(expiry, %{"title" => "Expiry date", "text" => "A [[#{q}][quote]], within the [[#{period}]].\n", "cites" => uses})]})
   end
 
   # BR-81 §5: A proposed record's text cites in double brackets only records it has an edge to
@@ -70,15 +70,16 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
     assert {:ok, _} = propose(w, [screen | use_case_leading_to([screen])])
   end
 
-  # BR-81 §6: A proposed record's text cites in double brackets only records it has an edge to
   test "the one where a standing record's text cites a record it has no edge to", %{writer: w, conn: c} do
     %{"?renew" => renew, "?return" => return} = library!(w)
     rows!(c, "MATCH (r:Record {id: $id})-[:HAS_SECTION]->(:Section)-[e:CITES]->(:Record {id: $renew}) DELETE e", %{"id" => return, "renew" => renew})
 
-    assert {:ok, _} =
-             propose(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "3. Ola pays, as [[#{return}]] says.\n",
-                                               "sections" => [%{"kind" => "Step", "key" => "3", "text" => "Ola pays, as [[#{return}]] says."}],
-                                               "cites" => [%{"to" => return, "from" => "3"}]}))
+    # BR-224 §6: A proposed record's text cites only records it has an edge to
+    assert match?({:ok, %{ids: %{"?fine" => "UC-3"}}},
+                  propose(w, draft("UC", "?fine", %{"title" => "Pay a fine", "text" => "3. Ola pays, as [[#{return}]] says.\n",
+                                                    "sections" => [%{"kind" => "Step", "key" => "3", "text" => "Ola pays, as [[#{return}]] says."}],
+                                                    "cites" => [%{"to" => return, "from" => "3"}]}))),
+           "the proposal of the use case citing UC-2, whose text cites UC-1 with no edge to it, is made"
   end
 
   # UL-80: Citation
@@ -93,7 +94,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
     q = quote!(w)
 
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "?screen", "cited" => ^q}]}]} =
-             propose(w, draft("UC", "?screen", %{"title" => "Quote", "text" => "1. A [[#{q}][quote]].\n",
-                                                 "sections" => [%{"kind" => "Step", "key" => "1", "text" => "A [[#{q}][quote]]."}]}))
+             propose(w, draft("UC", "?screen", %{"title" => "Quote", "text" => "1. A [[#{q}]].\n",
+                                                 "sections" => [%{"kind" => "Step", "key" => "1", "text" => "A [[#{q}]]."}]}))
   end
 end
