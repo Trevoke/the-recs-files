@@ -72,7 +72,18 @@ defmodule RecsDb.Main do
     case Enum.split_while(argv, &(&1 != "--service" and not String.starts_with?(&1, "--service="))) do
       {before, ["--service=" <> url | rest]} -> {url, before ++ rest}
       {before, ["--service", url | rest]} -> {url, before ++ rest}
-      _ -> {as_given(System.get_env("RECS_SERVICE", "http://127.0.0.1:4790")), argv}
+      _ -> {recs_service(), argv}
+    end
+  end
+
+  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  defp recs_service do
+    # docs/knowledge-base/where-the-locale-is-utf-8-the-vm-reads-the-byte-e9-of-an-environment-variable-as-it-reads-c3-a9-and-proc-self-environ-holds-the-bytes-given.org: Where the locale is UTF-8, the VM reads the byte E9 of an environment variable as it reads C3 A9, and /proc/self/environ holds the bytes given
+    with {:ok, held} <- File.read("/proc/self/environ"),
+         "RECS_SERVICE=" <> address <- held |> :binary.split(<<0>>, [:global]) |> Enum.find(&String.starts_with?(&1, "RECS_SERVICE=")) do
+      address
+    else
+      _ -> as_given(System.get_env("RECS_SERVICE", "http://127.0.0.1:4790"))
     end
   end
 end

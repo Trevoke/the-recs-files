@@ -1,0 +1,26 @@
+* Where the locale is UTF-8, the VM reads the byte E9 of an environment variable as it reads C3 A9, and /proc/self/environ holds the bytes given
+
+Established by a run on 2026-12-17, Elixir 1.19.5 on Erlang/OTP 28.3, Linux 7.3.7.
+
+Where the locale is UTF-8 and a variable's value is not, the VM reads each of its bytes as a letter in Latin-1, so `System.get_env` gives "é" for the byte E9 as for the bytes C3 A9, and the value cannot tell which was given. /proc/self/environ holds each variable the program was started with, its name, "=" and its value, as the bytes given, each ended by a zero byte.
+
+`environ.exs`:
+
+#+begin_src elixir
+{:ok, held} = File.read("/proc/self/environ")
+"NAME=" <> given = held |> :binary.split(<<0>>, [:global]) |> Enum.find(&String.starts_with?(&1, "NAME="))
+IO.puts("#{:file.native_name_encoding()}: System.get_env #{Base.encode16(System.get_env("NAME"))}, /proc/self/environ #{Base.encode16(given)}")
+#+end_src
+
+#+begin_src sh
+for locale in C.UTF-8 C; do
+  for value in '\303\251' '\351'; do LC_ALL=$locale NAME=$(printf "$value") elixir environ.exs 2>/dev/null; done
+done
+#+end_src
+
+#+begin_example
+utf8: System.get_env C3A9, /proc/self/environ C3A9
+utf8: System.get_env C3A9, /proc/self/environ E9
+latin1: System.get_env C383C2A9, /proc/self/environ C3A9
+latin1: System.get_env C3A9, /proc/self/environ E9
+#+end_example
