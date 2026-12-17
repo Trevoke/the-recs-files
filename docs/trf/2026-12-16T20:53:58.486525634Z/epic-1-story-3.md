@@ -1,4 +1,4 @@
 ---
-reviewed: false
+reviewed: 63bf0fa
 ---
 1. recs-db refuses the record keeper's proposal file or revision file where a record's text holds, outside a block, double brackets out of the form `IO-164: An edge in a record's text` gives, words with sections or a title inside them among them, and a proposal file whose record headed by a handle carries an IDENTIFIER, sending nothing and pointing at that line; and each example of `BR-229: A file or object not wholly in its form is refused whole` and `BR-230: recs-db does not send a file twice` has a test, for `BR-229 §1, §2, §3, §4, §5, §6, §7, §8: A file or object not wholly in its form is refused whole`, `IO-164: An edge in a record's text`, `ADR-152 §Decision: Write each edge in a record's text with no record name`, `BR-230 §1, §2, §3, §4: recs-db does not send a file twice`, `UC-221 §1a1: Send a proposal` and `UI-113: The reply recs-db gives when it refuses a file`.
