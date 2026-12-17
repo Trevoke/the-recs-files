@@ -42,6 +42,7 @@ defmodule RecsDb.MainTest do
     {argv, env} =
       case port || serve(JSON.encode!(@record)) do
         {:recs_service, service} -> {args, "RECS_SERVICE='#{service}' "}
+        :default -> {args, "env -u RECS_SERVICE "}
         port when is_integer(port) -> {["--service", "http://127.0.0.1:#{port}" | args], ""}
         service -> {["--service", service | args], ""}
       end
@@ -530,14 +531,36 @@ defmodule RecsDb.MainTest do
       end
     end
 
-    test "recs-db as built, given an address holding a byte that is not UTF-8, ends 3, the address as given on standard error alone, in a locale of UTF-8 or not", %{recs_db: recs_db} do
-      address = "http://127.0.0.1:1/" <> <<0xE9>>
-
-      for {locale, warned} <- locales(), flags <- [[], ["--json"]] do
+    test "recs-db as built, given an address of any bytes by --service or RECS_SERVICE, ends 3, the address as given on standard error alone, in a locale of UTF-8 or not", %{recs_db: recs_db} do
+      for {locale, warned} <- locales(), flags <- [[], ["--json"]], path <- ["é" | not_utf8()], address <- ["http://127.0.0.1:1/" <> path], service <- [address, {:recs_service, address}] do
         # UI-122: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
-        assert ended(flags ++ ["proposals"], address, RecsDb.TestTmp.dir(), locale, recs_db) == {"3\n", "", warned <> "cannot reach the service at " <> address <> ": invalid argument\n"},
-               "proposals under #{inspect(locale)} ends 3, the one line saying it cannot reach the service at the address as given: invalid argument, on standard error and nothing on standard output"
+        assert ended(flags ++ ["proposals"], service, RecsDb.TestTmp.dir(), locale, recs_db) == {"3\n", "", warned <> "cannot reach the service at " <> address <> ": invalid argument\n"},
+               "proposals on #{inspect(service)} under #{inspect(locale)} ends 3, the one line saying it cannot reach the service at the address as given: invalid argument, on standard error and nothing on standard output"
+      end
+    end
+
+    test "recs-db as built reaches the service RECS_SERVICE names, takes an empty one as an empty address, and with none goes to http://127.0.0.1:4790, in a locale of UTF-8 or not", %{recs_db: recs_db} do
+      for {locale, warned} <- locales() do
+        port = serve("[]")
+
+        # UI-93: The reply that lists the open proposals
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert ended(["proposals"], {:recs_service, "http://127.0.0.1:#{port}"}, RecsDb.TestTmp.dir(), locale, recs_db) == {"0\n", "No open proposals.\n", warned},
+               "proposals under #{inspect(locale)} ends 0 with the answer of the service RECS_SERVICE names"
+
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended(["proposals"], {:recs_service, ""}, RecsDb.TestTmp.dir(), locale, recs_db) == {"3\n", "", warned <> "cannot reach the service at : invalid argument\n"},
+               "proposals under #{inspect(locale)}, RECS_SERVICE empty, ends 3, the one line naming the empty address"
+
+        unconnected = [{"ERL_ZFLAGS", "-kernel inet_default_connect_options [{ip,{192,0,2,1}}]"} | locale]
+        {status, out, errors} = ended(["proposals"], :default, RecsDb.TestTmp.dir(), unconnected, recs_db)
+
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert {status, out, String.starts_with?(errors, warned <> "cannot reach the service at http://127.0.0.1:4790: ")} == {"3\n", "", true},
+               "proposals under #{inspect(locale)}, RECS_SERVICE unset and no connection made, ends 3, the one line naming http://127.0.0.1:4790"
       end
     end
 
