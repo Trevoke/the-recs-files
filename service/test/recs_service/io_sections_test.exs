@@ -54,7 +54,7 @@ defmodule RecsService.IoSectionsTest do
 
   test "the service stores a proposed I/O record's sections and gives them with the record", %{writer: w, conn: c} do
     {:ok, %{ids: %{"?slip" => slip_id}}} =
-      propose(w, [lend("The library prints a slip, as [[?slip]] gives.", %{}), slip()], source: "?lend")
+      propose(w, [slip() | use_case_leading_to([slip()])])
 
     {:ok, shown} = Reads.show(c, slip_id)
 
