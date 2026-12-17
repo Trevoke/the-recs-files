@@ -23,6 +23,7 @@ defmodule RecsDb.ProposalFile do
           %{"SOURCE_RECORD" => %{value: source}} = elem(kept, 0)
           {:ok, read_of(%{"op" => "propose", "title" => title, "source" => source}, items)}
 
+        # UI-125: The reply recs-db gives when it refuses a file
         {line, message} ->
           {:error, RecordInFile.refusal(path, line, message)}
       end
@@ -58,6 +59,7 @@ defmodule RecsDb.ProposalFile do
           read = read_of(base, items)
           {:ok, put_in(read, [:payload, "remove"], for({:remove, r} <- items, do: r.id))}
 
+        # UI-125: The reply recs-db gives when it refuses a file
         {line, message} ->
           {:error, RecordInFile.refusal(path, line, message)}
       end
