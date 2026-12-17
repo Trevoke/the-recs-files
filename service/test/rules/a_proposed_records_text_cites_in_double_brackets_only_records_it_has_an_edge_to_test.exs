@@ -86,6 +86,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
            "the proposal of the use case citing UC-2, whose text cites UC-1 with no edge to it, is made"
   end
 
+  # BR-224: A proposed record's text cites only records it has an edge to
   # UL-129: Citation
   test "the one where the text links a knowledge base heading and holds no edge for it", %{writer: w} do
     expiry = term("?expiry", %{"title" => "Expiry date", "text" => "Read [[file:docs/knowledge-base/evans-ubiquitous-language.org::*Citation][the heading]].\n"})

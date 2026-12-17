@@ -21,7 +21,8 @@ defmodule RecsService.Web do
 
   defp route(conn, "POST", ["changes"], o) do
     case conn.body_params do
-      # ADR-185 §Decision: Send each record change as its smallest unique representation
+      # ADR-185 §Consequences: Send each record change as its smallest unique representation
+      # IO-159: The service's answer to a proposal
       # ADR-151 §Decision: Pass each version as a string, to the nanosecond
       %{"op" => _} = body ->
         op = Map.delete(body, "dry_run")

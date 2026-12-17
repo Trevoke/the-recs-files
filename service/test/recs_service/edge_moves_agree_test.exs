@@ -1,3 +1,4 @@
+# BR-225: A proposal moves each standing record's edge to what it supersedes
 defmodule RecsService.EdgeMovesAgreeTest do
   use RecsService.RelateCase, async: false
 
@@ -187,13 +188,13 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert text == "The last day on which a [[#{quote}][quote]] can be accepted.\n"
   end
 
-  # UC-198 §2: Abandon a proposal
+  # UC-198: Abandon a proposal
   test "abandoning the proposal moves nothing", %{writer: w, conn: c} do
     {:ok, _} = abandon(w, "TRF-2")
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
   end
 
-  # UC-194 §5: Agree to a proposal
+  # UC-194 §i1, §5: Agree to a proposal
   test "an agreement whose held edge is gone is refused, and nothing is moved", %{writer: w, conn: c} do
     _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_SECTION]->(:Section {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
     assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")
@@ -331,7 +332,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
              agree(w, second)
   end
 
-  # BR-225 §9: A proposal moves each standing record's edge to what it supersedes
+  # BR-225: A proposal moves each standing record's edge to what it supersedes
   test "the record retired first: the acceptance is refused, naming the retirement and its reason", %{writer: w} do
     :ok = retire!(w, "UC-2", "Returns are taken at the desk.")
 

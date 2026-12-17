@@ -11,7 +11,7 @@ defmodule RecsService.Change do
   def section_kinds, do: @section_kinds
   def rels, do: @rels
 
-  # ADR-185 §Decision: Send each record change as its smallest unique representation
+  # ADR-185 §Consequences: Send each record change as its smallest unique representation
   def parse_op(%{"op" => "propose"} = op), do: proposal_op(op, :propose)
   def parse_op(%{"op" => "revise"} = op), do: proposal_op(op, :revise)
   def parse_op(%{"op" => "agree"} = op), do: close_op(op, :agree)

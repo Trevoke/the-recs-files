@@ -74,7 +74,7 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
     assert {:ok, _} = propose(w, term_in("?new", "Offer", "BC-1", %{"supersedes" => ["UL-3"]}), moves: [leading_move("UC-2", "UL-3", "?new", "1")])
   end
 
-  # BR-215: No two terms of one bounded context are spelled alike
+  # BR-215 §1: No two terms of one bounded context are spelled alike
   test "refuses nothing for a clash in the store that the proposal has no term in", %{writer: w, conn: c} do
     seed_alike_terms(c)
 
@@ -233,7 +233,7 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
     assert {:ok, %{status: "Proposed"}} = Reads.show(c, "UL-4")
   end
 
-  # BR-215 §6: No two terms of one bounded context are spelled alike
+  # BR-215 §4: No two terms of one bounded context are spelled alike
   test "refuses the revision of a term spelled like a term another proposal had accepted", %{writer: w} do
     {:ok, %{proposal: "TRF-2"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Ola's")
     {:ok, %{proposal: "TRF-3"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Mara's")
@@ -245,7 +245,7 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
     assert rows == [row("UL-4", "Offer", ["UL-3"])]
   end
 
-  # BR-215 §7: No two terms of one bounded context are spelled alike
+  # BR-215 §6, §7: No two terms of one bounded context are spelled alike
   test "refuses the acceptance of a term spelled like an accepted term, whatever its case", %{writer: w} do
     {:ok, %{proposal: "TRF-2"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Ola's")
     {:ok, %{proposal: "TRF-3"}} = propose(w, [term_in("?offer", "offer", "BC-1") | use_case_leading_to([term_in("?offer", "offer", "BC-1")])], title: "Mara's")

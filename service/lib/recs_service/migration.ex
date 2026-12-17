@@ -17,9 +17,7 @@ defmodule RecsService.Migration do
   def repoint(list, numbers) when is_list(list), do: Enum.map(list, &repoint(&1, numbers))
   def repoint(other, _numbers), do: other
 
-  # ADR-152 §Decision: Write each edge in a record's text with no record name
   # IO-164: An edge in a record's text
-  # IO-107: A block in a record's text
   # ADR-193 §Decision: Migrate the records once, in place
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR BC F UW MSG)
   @id "(?:#{Enum.join(@kinds, "|")})-\\d{8}-[0-9a-z]{4}"
@@ -38,6 +36,8 @@ defmodule RecsService.Migration do
   @named Regex.compile!("(#{@id})(#{@sections})", "u")
 
   # ADR-193 §Decision: Migrate the records once, in place
+  # ADR-152 §Decision: Write each edge in a record's text with no record name
+  # IO-107: A block in a record's text
   def cite_as_edges(text, edges, numbers) do
     blocks = RecsService.EdgeMoves.blocks(text)
 

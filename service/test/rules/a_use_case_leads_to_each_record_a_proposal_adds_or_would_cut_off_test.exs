@@ -156,7 +156,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
                   Reads.proposal(c, "TRF-2")),
            "the proposal is still open, proposing UC-3 alone, with no retirement and no move"
 
-    # UI-96: The end of a reply that refuses a record change
+    # UC-194: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")),
            "UC-1, which the proposal supersedes, still stands"
   end
@@ -181,7 +181,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
                   Reads.proposal(c, "TRF-2")),
            "the proposal is still open, retiring UC-1 and BR-1 alone, with no record and no move"
 
-    # UI-96: The end of a reply that refuses a record change
+    # UC-194: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")) and match?({:ok, %{status: "Accepted"}}, Reads.show(c, "BR-1")),
            "UC-1 and BR-1, which the proposal retires, still stand"
   end

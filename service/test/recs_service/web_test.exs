@@ -202,7 +202,7 @@ defmodule RecsService.WebTest do
            "since answers 400 where no version is given"
   end
 
-  # ADR-185 §Decision: Send each record change as its smallest unique representation
+  # IO-159: The service's answer to a proposal
   # ADR-151 §Decision: Pass each version as a string, to the nanosecond
   test "a proposal operation is answered with its version, proposal and identifiers", ctx do
     assert {200, %{"version" => v, "proposal" => "TRF-1", "title" => "Define a quote", "ids" => %{"?q" => "UL-1"}}} =

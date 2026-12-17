@@ -32,7 +32,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     assert {:ok, _} = propose(w, [both | use_case_leading_to([both])])
   end
 
-  # BR-226: No chain of up to eleven edges leads back to its start
+  # BR-226 §3: No chain of up to eleven edges leads back to its start
   test "a loop already standing is not refused for a change that does not write it", %{writer: w, conn: conn} do
     _ = standing!(w, draft("UC", "?first", %{"title" => "Lend a book"}))
     _ = standing!(w, draft("UC", "?second", Map.put(citing(["UC-1"]), "title", "Return a book")))
@@ -56,7 +56,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
     assert [%{"record" => "?db2", "chain" => ["?db2", "ADR-2", "ADR-1"]}] = rule_rows_of(propose(w, successor, moves: [move, leading_move("UC-1", "ADR-1", "?db2")]))
   end
 
-  # BR-226: No chain of up to eleven edges leads back to its start
+  # BR-220 §2: A proposal's records rest only on standing ones and one another
   test "a record another proposal proposes is not a link of a chain", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?db", %{"title" => "Run one database"}) | use_case_leading_to([draft("ADR", "?db")])])
     postgres = draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres"))

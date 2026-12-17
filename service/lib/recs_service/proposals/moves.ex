@@ -172,6 +172,7 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.any?()
   end
 
+  # BR-225: A proposal moves each standing record's edge to what it supersedes
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-191 §Decision: Keep a node for each move of an edge
   def agree(tx, id, version) do

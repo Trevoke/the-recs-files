@@ -28,7 +28,8 @@ defmodule RecsService.Proposals do
     }
   end
 
-  # UC-199 §4, §4c: Revise a proposal
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  # UC-199 §4c: Revise a proposal
   def write(tx, %{op: :revise, proposal: id} = c, version) do
     {added, replaced} = Enum.split_with(c.records, &(&1["handle"] != nil))
     ids = draw(tx, added)
