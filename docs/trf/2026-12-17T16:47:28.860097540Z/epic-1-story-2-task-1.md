@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: edd69d0
 ---
 Carried out in the worktree of epic 1, on its branch. The service running on 127.0.0.1:4790 is neither stopped nor restarted for it, nor written to; a service a step starts has a port, a records store and a RECS_RELATE_ADDRESS of its own, none of them 4790, 4791, bolt 17687 or bolt 17688. Each step writes its tests before it changes the code.
 
