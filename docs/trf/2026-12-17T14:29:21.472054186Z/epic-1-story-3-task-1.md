@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 1df0de1
 ---
 Carried out in the worktree of epic 1, on its branch. The service running on 127.0.0.1:4790 is neither stopped nor restarted for it, nor written to. Each step writes its tests in recs_db/test/recs_db/cli_test.exs and sees them fail before it changes recs_db/lib/recs_db/cli.ex. "The list" is what recs-db run with no arguments gives.
 
