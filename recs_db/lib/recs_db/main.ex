@@ -10,7 +10,7 @@ defmodule RecsDb.Main do
   # UI-126: The reply recs-db gives when it is called wrongly
   # IO-182 §2, §3: Exit statuses and streams of recs-db
   defp write(:stderr, out) do
-    # docs/knowledge-base/a-raw-file-on-dev-stderr-takes-bytes-that-are-not-utf-8-where-io-write-raises-and-io-binwrite-writes-each-byte-as-a-letter-of-its-own.org: A raw file on /dev/stderr takes bytes that are not UTF-8, where IO.write raises and IO.binwrite writes each byte as a letter of its own
+    # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file
     :ok = :io.setopts(:standard_error, encoding: :latin1)
     IO.binwrite(:stderr, out)
   end
