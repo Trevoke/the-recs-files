@@ -649,36 +649,48 @@ defmodule RecsDb.RecordText do
     {uses, cites} = Enum.split_with(edges_read, &Regex.match?(@io_uses_edge, &1))
     words = Enum.map(uses, &io_edge_words/1)
 
-    [
-      {Enum.find(edges, &(&1 not in named)),
-       &~s(this entry's key holds an edge whose name, "#{io_edge_name(&1)}", is no handle and no identifier)},
-      {both != [],
-       "this entry's key holds an edge with both sections and words, which no edge in a record's text holds"},
-      {cites != [], "this entry's key holds a cites edge, where a key holds only a uses edge"},
-      {Enum.any?(words, &String.contains?(&1, ",")), ~s(this entry's key holds a uses edge whose words hold ",")},
-      {Enum.any?(words, &String.contains?(&1, ":")), ~s(this entry's key holds a uses edge whose words hold ":")},
-      {Enum.any?(words, &Regex.match?(~r/^ | $/u, &1)),
-       "this entry's key holds a uses edge whose words open or end with a space"},
-      {String.contains?(masked_keys, "["), ~s(this entry's key holds a "[" outside a uses edge)},
-      {String.contains?(masked_keys, "]"), ~s(this entry's key holds a "]" outside a uses edge)},
-      {Enum.any?(split, &(&1 == "")), ~s(this entry gives no key before its ", " or ": ")},
-      {Enum.any?(split, &String.starts_with?(&1, " ")), "this entry's key opens with a space"},
-      {Enum.any?(split, &String.ends_with?(&1, " ")), "this entry's key ends with a space"},
-      {Enum.any?(masked_split, &String.contains?(&1, ",")), ~s(this entry's key holds a "," with no space after it)},
-      {Enum.any?(masked_split, &String.contains?(&1, ":")), ~s(this entry's key holds a ":")},
-      {Enum.any?(split, &Regex.match?(~r/[^ ,:]\[\[|\]\][^ ,:]/u, &1)),
-       "this entry's key holds a uses edge with no space between it and the word beside it"}
-    ]
-    |> Enum.flat_map(fn
-      {held, _sentence} when held in [nil, false] -> []
-      {_, sentence} when is_binary(sentence) -> [sentence]
-      {edge, sentence} -> [sentence.(edge)]
-    end)
+    misnamed =
+      for name <- edges |> Enum.reject(&(&1 in named)) |> Enum.map(&io_edge_name/1) |> Enum.uniq(),
+          do:
+            {true,
+             ~s(this entry's key holds an edge whose name, "#{name}", is no handle and no identifier)}
+
+    (misnamed ++
+       [
+         {both != [],
+          "this entry's key holds an edge with both sections and words, which no edge in a record's text holds"},
+         {cites != [], "this entry's key holds a cites edge, where a key holds only a uses edge"},
+         {Enum.any?(words, &String.contains?(&1, ",")),
+          ~s(this entry's key holds a uses edge whose words hold ",")},
+         {Enum.any?(words, &String.contains?(&1, ":")),
+          ~s(this entry's key holds a uses edge whose words hold ":")},
+         {Enum.any?(words, &Regex.match?(~r/^ | $/u, &1)),
+          "this entry's key holds a uses edge whose words open or end with a space"},
+         {String.contains?(masked_keys, "["),
+          ~s(this entry's key holds a "[" outside a uses edge)},
+         {String.contains?(masked_keys, "]"),
+          ~s(this entry's key holds a "]" outside a uses edge)},
+         {Enum.any?(split, &(&1 == "")), ~s(this entry gives no key before its ", " or ": ")},
+         {Enum.any?(split, &String.starts_with?(&1, " ")), "this entry's key opens with a space"},
+         {Enum.any?(split, &String.ends_with?(&1, " ")), "this entry's key ends with a space"},
+         {Enum.any?(masked_split, &String.contains?(&1, ",")),
+          ~s(this entry's key holds a "," with no space after it)},
+         {Enum.any?(masked_split, &String.contains?(&1, ":")), ~s(this entry's key holds a ":")},
+         {Enum.any?(split, fn key -> Enum.any?(uses, &io_beside_word?(key, &1)) end),
+          "this entry's key holds a uses edge with no space between it and the word beside it"}
+       ])
+    |> Enum.flat_map(fn {held, sentence} -> if held, do: [sentence], else: [] end)
     |> case do
       [] -> :ok
       [sentence] -> {:error, sentence}
       sentences -> {:error, sentences}
     end
+  end
+
+  # IO-181 §section: The text of an I/O record
+  defp io_beside_word?(key, edge) do
+    edge = Regex.escape(edge)
+    Regex.match?(~r/[^ ,:]#{edge}|#{edge}[^ ,:]/u, key)
   end
 
   # IO-164: An edge in a record's text

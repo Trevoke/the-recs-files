@@ -536,6 +536,22 @@ defmodule RecsDb.RecordTextTest do
            [
              "this entry's key holds a uses edge whose words open or end with a space",
              "this entry's key ends with a space"
+           ]},
+          {"- [[EX-3]]x: the day.", ["this entry's key holds a cites edge, where a key holds only a uses edge"]},
+          {"- due[[EX-3 §2]]: the day.", ["this entry's key holds a cites edge, where a key holds only a uses edge"]},
+          {"- due[[foo][x]]: the day.", [~s(this entry's key holds an edge whose name, "foo", is no handle and no identifier)]},
+          {"- due[[EX-3 §2][x]]: the day.",
+           ["this entry's key holds an edge with both sections and words, which no edge in a record's text holds"]},
+          {"- [[EX-37]][x]: the day.",
+           [
+             "this entry's key holds a cites edge, where a key holds only a uses edge",
+             ~s(this entry's key holds a "[" outside a uses edge),
+             ~s(this entry's key holds a "]" outside a uses edge)
+           ]},
+          {"- [[foo][a]] [[bar][b]]: the day.",
+           [
+             ~s(this entry's key holds an edge whose name, "foo", is no handle and no identifier),
+             ~s(this entry's key holds an edge whose name, "bar", is no handle and no identifier)
            ]}
         ],
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
