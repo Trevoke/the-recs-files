@@ -72,6 +72,11 @@ defmodule RecsDb.RecordText do
     end
   end
 
+  # IO-164: An edge in a record's text
+  def described_edges(line) do
+    for [pair, "", "", name, _] <- Regex.scan(@edge, line), do: {pair, name}
+  end
+
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
   @double_brackets ~r/\[\[(?:.*?\]\]|.*$)/u

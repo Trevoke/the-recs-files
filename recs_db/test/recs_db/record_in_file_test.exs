@@ -201,10 +201,19 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   test "a handle in a described edge that heads no record of the file is refused at its line, and a described edge with sections is no edge" do
-    rs = records("* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\nThe last day on which a [[?quote][quote]] can be accepted.\n")
+    rs = records("* ?e E\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nA price.\nThe last day on which a [[?quote][quote]] can be accepted.\n")
 
-    assert {:error, "f.org:6: ?quote heads no record of this file"} =
-             RecordInFile.check_handles(rs, "f.org")
+    # IO-157: A handle or an identifier in a file
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert {:error, "f.org:4: ?quote heads no record of this file"} =
+             RecordInFile.check_handles(rs, "f.org"),
+           "a handle the record uses that heads no record of the file is refused at the first line naming it"
+
+    # IO-164: An edge in a record's text
+    # BR-229: A file or object not wholly in its form is refused whole
+    assert refused("* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\nThe last day on which a [[?quote][quote]] can be accepted.\n") ==
+             "f.org:6: [[?quote][quote]] gives words for ?quote, which this record neither uses nor calls",
+           "a described edge naming a handle the record neither uses nor calls is refused at its line"
 
     # IO-164: An edge in a record's text
     # BR-229: A file or object not wholly in its form is refused whole
