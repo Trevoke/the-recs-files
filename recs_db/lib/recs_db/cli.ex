@@ -147,7 +147,8 @@ defmodule RecsDb.CLI do
 
   # IO-171: A version file
   defp version?(given) do
-    case Regex.run(~r/\A(\d{4}-\d\d-\d\d)[Tt]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)\z/, given) do
+    # docs/knowledge-base/relates-datetime-reads-an-offset-of-up-to-18-00-and-upper-case-letters-alone-and-reads-a-second-of-60-as-59-1.org: Relate's datetime reads an offset of up to 18:00 and upper-case letters alone, and reads a second of 60 as 59.1
+    case Regex.run(~r/\A(\d{4}-\d\d-\d\d)T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-](0\d|1[0-7]):[0-5]\d|[+-]18:00)\z/, given) do
       [_, date | _] -> match?({:ok, _}, Date.from_iso8601(date))
       nil -> false
     end
