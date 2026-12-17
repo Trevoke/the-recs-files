@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 03f7754
 ---
 1. A proposal file or a revision file recs-db refuses for its form ends with status 1, the reply on standard output, and a file recs-db cannot read with status 2, on standard error, for `IO-178: Exit statuses and streams of recs-db` and `UI-113: The reply recs-db gives when it refuses a file`.
 2. A prefix that is no category's, given to projection, ends with status 2, on standard error, for `IO-178: Exit statuses and streams of recs-db`.

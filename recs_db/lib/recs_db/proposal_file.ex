@@ -116,7 +116,7 @@ defmodule RecsDb.ProposalFile do
   defp lines(path) do
     case File.read(path) do
       {:ok, contents} -> {:ok, String.split(contents, "\n")}
-      {:error, reason} -> {:error, "cannot read #{path}: #{:file.format_error(reason)}"}
+      {:error, reason} -> {:cannot_read, "cannot read #{path}: #{:file.format_error(reason)}"}
     end
   end
 

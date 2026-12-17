@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 48b0075
 ---
 1. Write a failing test in recs_db/test/recs_db/cli_test.exs, with its own fake service, that check form, propose, supersede and revise, given a file recs-db refuses for its form, end with status 1 and the reply '[path of the file, as given]:[number of the line]: [what is wrong there]', for `IO-178: Exit statuses and streams of recs-db`, where a proposal refused by recs-db for its file's form is an answer of no, and `UI-113: The reply recs-db gives when it refuses a file`.
 2. Write a failing test that each of those commands, given a file that does not exist, still ends with status 2, for `IO-178: Exit statuses and streams of recs-db`, where a file recs-db cannot read is a call made wrongly.

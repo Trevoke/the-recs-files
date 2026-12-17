@@ -130,6 +130,18 @@ defmodule RecsService.WebTest do
     assert {200, []} = call(ctx, :get, "/projections/UL?as_of=2000-01-01T00:00:00Z")
   end
 
+  test "a projection lists a category's standing records lowest number first, one of fewer digits before one of more", ctx do
+    # BR-245: A use case leads to each record a proposal adds or would cut off
+    use_cases = for n <- 1..10, do: draft("UC", "?uc#{n}", %{"title" => "Use case #{n}", "fields" => %{"level" => "User goal"}})
+    standing!(ctx.writer, use_cases)
+
+    assert {200, listed} = call(ctx, :get, "/projections/UC")
+
+    # UI-112: The reply that lists a projection's records
+    assert Enum.map(listed, & &1["id"]) == Enum.map(1..10, &"UC-#{&1}"),
+           "the projection of UC lists UC-1 to UC-9 before UC-10, in the order of the numbers of their identifiers"
+  end
+
   test "a projection of an unknown kind is not found, naming the kind", ctx do
     assert {404, %{"error" => error}} = call(ctx, :get, "/projections/XYZ")
     assert error =~ "XYZ"

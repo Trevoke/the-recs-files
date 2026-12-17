@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 829148b
 ---
 1. Each recs-db command ends with the exit status of its outcome and writes its answer to the stream of that status: a file refused for its form 1 on standard output, a file not read 2, a prefix that is no category's 2, a service that fails 3, each on standard error, and uses, cites, cited-by and lineage on a record not held 1, saying 'no record [identifier]', for `IO-178: Exit statuses and streams of recs-db`, `UI-113: The reply recs-db gives when it refuses a file`, `UI-114: The reply that shows a record`, `UI-115: The reply that lists a record's edges`, `UI-116: The reply that lists the records with an edge to a record` and `UI-117: The reply that lists the records a record supersedes and its successors`.
 2. Under --json, recs-db writes the answer the service gave it as one JSON value on one line, a refusal and a record not held included, and an answer of its own in the words it gives without --json, a file it cannot write back included, for `IO-179: recs-db's answer under --json` and `IO-178: Exit statuses and streams of recs-db`.
