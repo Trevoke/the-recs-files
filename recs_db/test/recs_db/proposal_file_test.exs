@@ -345,8 +345,8 @@ defmodule RecsDb.ProposalFileTest do
 
     # UI-123 §1: The reply recs-db gives when a proposal is made
     # IO-182 §0: Exit statuses and streams of recs-db
-    assert {:error, "cannot write " <> _} = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"}),
-           "write_pairs of a read-only file gives the error that it cannot write it"
+    assert {:error, "cannot write " <> ^p <> ": " <> _} = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"}),
+           "write_pairs of a read-only file gives the error that it cannot write it, naming its path"
 
     # UI-123 §1: The reply recs-db gives when a proposal is made
     assert File.read!(p) == text, "the read-only file's contents are as they were"

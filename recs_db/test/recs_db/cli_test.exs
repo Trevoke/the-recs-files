@@ -1260,6 +1260,21 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  test "a revision that adds no record, sent from a read-only file, gives no line naming the file, and the file keeps its contents and its mode" do
+    path = copy("revision-retitle")
+    revised = %{@revised | "title" => "Define a quote and stop the broker"}
+
+    # UI-92 §2: The reply recs-db gives when a proposal is revised
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["revise", path], read_only_after_post(path, revised)) == {0, "TRF-7: Define a quote and stop the broker revised at V\n"},
+           "revise of a read-only file that adds no record ends 0, its one line saying that TRF-7 was revised at V"
+
+    # BR-221 §5: recs-db writes the identifiers the service drew into the file
+    assert File.read!(path) == File.read!("test/fixtures/revision-retitle"), "the read-only revision file's contents are as they were"
+    # BR-221 §5: recs-db writes the identifiers the service drew into the file
+    assert Bitwise.band(File.stat!(path).mode, 0o777) == 0o444, "the read-only revision file's mode is as it was"
+  end
+
   test "a revision that abandoned records, its file not written back, gives the records it abandoned, then says the file was left as it was" do
     path = copy("revision-add", [{"The last day.\n", "The last day.\n\n* Remove UL-36 Quote\n\n* Remove UL-38 Offer\n"}])
     sent = File.read!(path)

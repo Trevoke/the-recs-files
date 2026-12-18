@@ -314,10 +314,13 @@ defmodule RecsDb.ProposalFile do
              %{titled: proposal == nil, record: nil},
              &pair_line(&1, &2, proposal, ids, spans)
            ),
-         :ok <- writable(path),
-         :ok <- replace(path, Enum.join(out, "\n")) do
+         written = Enum.join(out, "\n"),
+         :ok <- writable(path, written == contents),
+         :ok <- replace(path, written) do
       :ok
     else
+      # UI-92 §2: The reply recs-db gives when a proposal is revised
+      :unchanged -> :ok
       {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
       {:unclosed, _} -> {:error, "cannot write #{path}: a block has no end line"}
     end
@@ -383,8 +386,12 @@ defmodule RecsDb.ProposalFile do
   # BR-221 §5: recs-db writes the identifiers the service drew into the file
   # UI-123 §1: The reply recs-db gives when a proposal is made
   # UI-92 §2: The reply recs-db gives when a proposal is revised
-  defp writable(path) do
-    with {:ok, file} <- File.open(path, [:append]), do: File.close(file)
+  defp writable(path, unchanged) do
+    case File.open(path, [:append]) do
+      {:ok, file} -> File.close(file)
+      {:error, _} when unchanged -> :unchanged
+      {:error, _} = error -> error
+    end
   end
 
   defp replace(path, contents) do
