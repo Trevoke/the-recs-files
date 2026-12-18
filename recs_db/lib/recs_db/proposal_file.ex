@@ -315,12 +315,13 @@ defmodule RecsDb.ProposalFile do
              &pair_line(&1, &2, proposal, ids, spans)
            ),
          written = Enum.join(out, "\n"),
-         :ok <- writable(path, written == contents),
+         true <- written != contents,
+         :ok <- writable(path),
          :ok <- replace(path, written) do
       :ok
     else
       # UI-92 §2: The reply recs-db gives when a proposal is revised
-      :unchanged -> :ok
+      false -> :ok
       {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
       {:unclosed, _} -> {:error, "cannot write #{path}: a block has no end line"}
     end
@@ -386,12 +387,9 @@ defmodule RecsDb.ProposalFile do
   # BR-221 §5: recs-db writes the identifiers the service drew into the file
   # UI-123 §1: The reply recs-db gives when a proposal is made
   # UI-92 §2: The reply recs-db gives when a proposal is revised
-  defp writable(path, unchanged) do
-    case File.open(path, [:append]) do
-      {:ok, file} -> File.close(file)
-      {:error, _} when unchanged -> :unchanged
-      {:error, _} = error -> error
-    end
+  # docs/knowledge-base/a-read-only-file-in-a-folder-one-can-write-into-is-replaced-by-a-rename-and-refuses-only-an-open-to-write-into-it.org: A read-only file in a folder one can write into is replaced by a rename, and refuses only an open to write into it
+  defp writable(path) do
+    with {:ok, file} <- File.open(path, [:append]), do: File.close(file)
   end
 
   defp replace(path, contents) do

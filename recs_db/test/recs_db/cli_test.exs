@@ -1275,6 +1275,19 @@ defmodule RecsDb.CLITest do
     assert Bitwise.band(File.stat!(path).mode, 0o777) == 0o444, "the read-only revision file's mode is as it was"
   end
 
+  test "a revision that adds no record, sent from a folder recs-db cannot write into, gives no line naming the file, and the file is as it was" do
+    path = copy("revision-retitle")
+    revised = %{@revised | "title" => "Define a quote and stop the broker"}
+
+    # UI-92 §2: The reply recs-db gives when a proposal is revised
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["revise", path], unwritable_after_post(path, revised)) == {0, "TRF-7: Define a quote and stop the broker revised at V\n"},
+           "revise from a folder recs-db cannot write into, adding no record, ends 0, its one line saying that TRF-7 was revised at V"
+
+    # BR-221 §5: recs-db writes the identifiers the service drew into the file
+    assert File.read!(path) == File.read!("test/fixtures/revision-retitle"), "the revision file is as it was"
+  end
+
   test "a revision that abandoned records, its file not written back, gives the records it abandoned, then says the file was left as it was" do
     path = copy("revision-add", [{"The last day.\n", "The last day.\n\n* Remove UL-36 Quote\n\n* Remove UL-38 Offer\n"}])
     sent = File.read!(path)
@@ -1873,7 +1886,8 @@ defmodule RecsDb.CLITest do
 
   describe "a file not written back, under --json" do
     test "revise ends with status 0, the value the service answered with on one line then the words given without --json, on standard output alone" do
-      path = copy("revision-replace")
+      path = copy("revision-add")
+      revised = %{@revised | "ids" => %{"?expiry" => "UL-37"}}
       words = "TRF-7: Define a quote was revised, and #{path} was left as it was\n"
 
       err =
@@ -1881,7 +1895,7 @@ defmodule RecsDb.CLITest do
           # UI-92: The reply recs-db gives when a proposal is revised
           # IO-179: recs-db's answer under --json
           # IO-182 §0: Exit statuses and streams of recs-db
-          assert CLI.run(["--json", "revise", path], unwritable_after_post(path, @revised)) == {0, JSON.encode!(@revised) <> "\n" <> words},
+          assert CLI.run(["--json", "revise", path], unwritable_after_post(path, revised)) == {0, JSON.encode!(revised) <> "\n" <> words},
                  "--json revise of a file not written back ends 0, with the value the service answered with on one line, then #{inspect(words)}"
         end)
 
@@ -1889,7 +1903,7 @@ defmodule RecsDb.CLITest do
       assert err == "", "--json revise of a file not written back writes nothing to standard error"
 
       # BR-221 §5: recs-db writes the identifiers the service drew into the file
-      assert File.read!(path) == File.read!("test/fixtures/revision-replace"), "the revision file is as it was"
+      assert File.read!(path) == File.read!("test/fixtures/revision-add"), "the revision file is as it was"
     end
 
     test "propose and supersede end with status 0, the value the service answered with on one line then the words given without --json, on standard output alone" do
