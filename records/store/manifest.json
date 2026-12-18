@@ -22,8 +22,8 @@
       "bytes": 515638
     }
   ],
-  "bytes_per_node": 77.1534441145997,
-  "bytes_per_rel": 12.141983515207249,
+  "bytes_per_node": 77.17281704268476,
+  "bytes_per_rel": 12.141071214070376,
   "codec": "parquet",
   "indexes": [
     {
