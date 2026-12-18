@@ -1,5 +1,5 @@
 ---
-carried-out: 19bb20d
+carried-out: b605a1a
 ---
 1. Write first, in recs_db/test/recs_db/proposal_file_test.exs, a test that `write_pairs` of a read-only file in a folder recs-db can write into gives the error `cannot write [path]: ...`, and leaves the file as it was, its contents and its mode, for `UI-123 §1: The reply recs-db gives when a proposal is made` and `IO-182 §0: Exit statuses and streams of recs-db`, from inference 35; and see it fail.
 2. Write first, in recs_db/test/recs_db/cli_test.exs, tests that `propose`, `--json propose` and `revise` of a file made read-only once the service has answered, in a folder recs-db can write into, each end 0, with the reply `UI-123: The reply recs-db gives when a proposal is made` or `UI-92: The reply recs-db gives when a proposal is revised` gives and its line naming the file left as it was, and leave the file as it was, its contents and its mode, for `UI-123 §1: The reply recs-db gives when a proposal is made`, `UI-92 §2: The reply recs-db gives when a proposal is revised`, `IO-179: recs-db's answer under --json` and `IO-182 §0: Exit statuses and streams of recs-db`, from inference 35; and see them fail.
