@@ -337,6 +337,23 @@ defmodule RecsDb.ProposalFileTest do
     assert File.read!(p) == "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n"
   end
 
+  test "write_pairs leaves a read-only file in a writable folder as it was, its contents and its mode" do
+    text = "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\nx\n"
+    p = file(text)
+    File.chmod!(p, 0o444)
+    on_exit(fn -> File.chmod(p, 0o644) end)
+
+    # UI-123 §1: The reply recs-db gives when a proposal is made
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert {:error, "cannot write " <> _} = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"}),
+           "write_pairs of a read-only file gives the error that it cannot write it"
+
+    # UI-123 §1: The reply recs-db gives when a proposal is made
+    assert File.read!(p) == text, "the read-only file's contents are as they were"
+    # UI-123 §1: The reply recs-db gives when a proposal is made
+    assert Bitwise.band(File.stat!(p).mode, 0o777) == 0o444, "the read-only file's mode is as it was"
+  end
+
   test "write_pairs gives no IDENTIFIER to a record whose handle the ids do not hold" do
     p =
       file(

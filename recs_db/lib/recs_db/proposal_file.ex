@@ -314,6 +314,7 @@ defmodule RecsDb.ProposalFile do
              %{titled: proposal == nil, record: nil},
              &pair_line(&1, &2, proposal, ids, spans)
            ),
+         :ok <- writable(path),
          :ok <- replace(path, Enum.join(out, "\n")) do
       :ok
     else
@@ -378,6 +379,12 @@ defmodule RecsDb.ProposalFile do
 
   defp ends(""), do: ""
   defp ends(text), do: if(String.ends_with?(text, "\n"), do: text, else: text <> "\n")
+
+  # UI-123 §1: The reply recs-db gives when a proposal is made
+  # UI-92 §2: The reply recs-db gives when a proposal is revised
+  defp writable(path) do
+    with {:ok, file} <- File.open(path, [:append]), do: File.close(file)
+  end
 
   defp replace(path, contents) do
     temporary = "#{path}.#{System.unique_integer([:positive])}.tmp"
