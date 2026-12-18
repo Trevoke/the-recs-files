@@ -380,6 +380,7 @@ defmodule RecsDb.ProposalFile do
   defp ends(""), do: ""
   defp ends(text), do: if(String.ends_with?(text, "\n"), do: text, else: text <> "\n")
 
+  # BR-221 §5: recs-db writes the identifiers the service drew into the file
   # UI-123 §1: The reply recs-db gives when a proposal is made
   # UI-92 §2: The reply recs-db gives when a proposal is revised
   defp writable(path) do
