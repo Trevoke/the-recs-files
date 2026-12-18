@@ -320,7 +320,7 @@ defmodule RecsDb.ProposalFile do
          :ok <- replace(path, written) do
       :ok
     else
-      # BR-221 §5: recs-db writes the identifiers the service drew into the file
+      # BR-221: recs-db writes the identifiers the service drew into the file
       # UI-92 §2: The reply recs-db gives when a proposal is revised
       false -> :ok
       {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}

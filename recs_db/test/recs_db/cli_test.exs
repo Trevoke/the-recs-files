@@ -1269,9 +1269,9 @@ defmodule RecsDb.CLITest do
     assert CLI.run(["revise", path], read_only_after_post(path, revised)) == {0, "TRF-7: Define a quote and stop the broker revised at V\n"},
            "revise of a read-only file that adds no record ends 0, its one line saying that TRF-7 was revised at V"
 
-    # BR-221 §5: recs-db writes the identifiers the service drew into the file
+    # BR-221: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/revision-retitle"), "the read-only revision file's contents are as they were"
-    # BR-221 §5: recs-db writes the identifiers the service drew into the file
+    # BR-221: recs-db writes the identifiers the service drew into the file
     assert Bitwise.band(File.stat!(path).mode, 0o777) == 0o444, "the read-only revision file's mode is as it was"
   end
 
@@ -1284,7 +1284,7 @@ defmodule RecsDb.CLITest do
     assert CLI.run(["revise", path], unwritable_after_post(path, revised)) == {0, "TRF-7: Define a quote and stop the broker revised at V\n"},
            "revise from a folder recs-db cannot write into, adding no record, ends 0, its one line saying that TRF-7 was revised at V"
 
-    # BR-221 §5: recs-db writes the identifiers the service drew into the file
+    # BR-221: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/revision-retitle"), "the revision file is as it was"
   end
 
