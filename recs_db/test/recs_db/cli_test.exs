@@ -1153,6 +1153,19 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  defp read_only_after_post(path, answer, routes \\ [@ex4]) do
+    on_exit(fn -> File.chmod(path, 0o644) end)
+
+    fn method, p, body ->
+      if method == :post do
+        File.chmod!(path, 0o444)
+        {:ok, 200, body(answer)}
+      else
+        fake(routes).(method, p, body)
+      end
+    end
+  end
+
   @made %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
   @renew %{"version" => "V", "proposal" => "TRF-8", "title" => "Renew loans for a fixed period", "ids" => %{"?renew" => "UC-40"}}
   @ex5 {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
@@ -1219,6 +1232,60 @@ defmodule RecsDb.CLITest do
 
     # BR-221 §5: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/revision-add"), "the revision file is as it was"
+  end
+
+  test "a read-only file in a writable folder ends 0, says the file was left as it was, and keeps its contents and its mode" do
+    revised = %{@revised | "ids" => %{"?expiry" => "UL-37"}}
+
+    for {args, fixture, answer, said} <- [
+          {["propose"], "define-a-quote", @made, &"TRF-7: Define a quote proposed at V\nTRF-7: Define a quote was proposed, and #{&1} was left as it was\n"},
+          {["--json", "propose"], "define-a-quote", @made, &(JSON.encode!(@made) <> "\nTRF-7: Define a quote was proposed, and #{&1} was left as it was\n")},
+          {["revise"], "revision-add", revised, &"TRF-7: Define a quote revised at V\nTRF-7: Define a quote was revised, and #{&1} was left as it was\n"}
+        ] do
+      path = copy(fixture)
+
+      # UI-123 §1: The reply recs-db gives when a proposal is made
+      # UI-92 §2: The reply recs-db gives when a proposal is revised
+      # IO-179: recs-db's answer under --json
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert CLI.run(args ++ [path], read_only_after_post(path, answer)) == {0, said.(path)},
+             "#{Enum.join(args, " ")} of a read-only file ends 0, its reply then the line saying the file was left as it was"
+
+      # UI-123 §1: The reply recs-db gives when a proposal is made
+      # BR-221 §5: recs-db writes the identifiers the service drew into the file
+      assert File.read!(path) == File.read!("test/fixtures/#{fixture}"), "#{Enum.join(args, " ")} leaves the read-only file's contents as they were"
+      # UI-123 §1: The reply recs-db gives when a proposal is made
+      # BR-221 §5: recs-db writes the identifiers the service drew into the file
+      assert Bitwise.band(File.stat!(path).mode, 0o777) == 0o444, "#{Enum.join(args, " ")} leaves the read-only file's mode as it was"
+    end
+  end
+
+  test "a revision that adds no record, sent from a read-only file, gives no line naming the file, and the file keeps its contents and its mode" do
+    path = copy("revision-retitle")
+    revised = %{@revised | "title" => "Define a quote and stop the broker"}
+
+    # UI-92 §2: The reply recs-db gives when a proposal is revised
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["revise", path], read_only_after_post(path, revised)) == {0, "TRF-7: Define a quote and stop the broker revised at V\n"},
+           "revise of a read-only file that adds no record ends 0, its one line saying that TRF-7 was revised at V"
+
+    # BR-221: recs-db writes the identifiers the service drew into the file
+    assert File.read!(path) == File.read!("test/fixtures/revision-retitle"), "the read-only revision file's contents are as they were"
+    # BR-221: recs-db writes the identifiers the service drew into the file
+    assert Bitwise.band(File.stat!(path).mode, 0o777) == 0o444, "the read-only revision file's mode is as it was"
+  end
+
+  test "a revision that adds no record, sent from a folder recs-db cannot write into, gives no line naming the file, and the file is as it was" do
+    path = copy("revision-retitle")
+    revised = %{@revised | "title" => "Define a quote and stop the broker"}
+
+    # UI-92 §2: The reply recs-db gives when a proposal is revised
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["revise", path], unwritable_after_post(path, revised)) == {0, "TRF-7: Define a quote and stop the broker revised at V\n"},
+           "revise from a folder recs-db cannot write into, adding no record, ends 0, its one line saying that TRF-7 was revised at V"
+
+    # BR-221: recs-db writes the identifiers the service drew into the file
+    assert File.read!(path) == File.read!("test/fixtures/revision-retitle"), "the revision file is as it was"
   end
 
   test "a revision that abandoned records, its file not written back, gives the records it abandoned, then says the file was left as it was" do
@@ -1819,7 +1886,8 @@ defmodule RecsDb.CLITest do
 
   describe "a file not written back, under --json" do
     test "revise ends with status 0, the value the service answered with on one line then the words given without --json, on standard output alone" do
-      path = copy("revision-replace")
+      path = copy("revision-add")
+      revised = %{@revised | "ids" => %{"?expiry" => "UL-37"}}
       words = "TRF-7: Define a quote was revised, and #{path} was left as it was\n"
 
       err =
@@ -1827,7 +1895,7 @@ defmodule RecsDb.CLITest do
           # UI-92: The reply recs-db gives when a proposal is revised
           # IO-179: recs-db's answer under --json
           # IO-182 §0: Exit statuses and streams of recs-db
-          assert CLI.run(["--json", "revise", path], unwritable_after_post(path, @revised)) == {0, JSON.encode!(@revised) <> "\n" <> words},
+          assert CLI.run(["--json", "revise", path], unwritable_after_post(path, revised)) == {0, JSON.encode!(revised) <> "\n" <> words},
                  "--json revise of a file not written back ends 0, with the value the service answered with on one line, then #{inspect(words)}"
         end)
 
@@ -1835,7 +1903,7 @@ defmodule RecsDb.CLITest do
       assert err == "", "--json revise of a file not written back writes nothing to standard error"
 
       # BR-221 §5: recs-db writes the identifiers the service drew into the file
-      assert File.read!(path) == File.read!("test/fixtures/revision-replace"), "the revision file is as it was"
+      assert File.read!(path) == File.read!("test/fixtures/revision-add"), "the revision file is as it was"
     end
 
     test "propose and supersede end with status 0, the value the service answered with on one line then the words given without --json, on standard output alone" do

@@ -1,0 +1,34 @@
+#+TITLE: A read-only file in a folder one can write into is replaced by a rename, and refuses only an open to write into it
+
+*What it establishes.* On Linux, a file whose mode lets no one write into it,
+in a folder its user can write into, is replaced whole when another file of
+that folder is renamed over it: =File.rename= answers =:ok=, the file takes
+the new file's text and the new file's mode, and nothing is refused.
+Opening the file to add to it, =File.open(path, [:append])=, is refused with
+=:eacces=, and writes nothing. So a program that writes a file whole beside
+it and renames that over it learns that it cannot write into the file only
+by asking first, as by opening it to add to it.
+
+*On the sources.* A run on Linux 7.3.7, on 2026-12-17, as a user other than
+root (uid 1000), since a mode that lets no one write does not stop root,
+with Elixir 1.19.5 on Erlang/OTP 28, in a scratch folder, for the fault
+fixed in docs/trf/2026-12-17T16:47:28.860097540Z/epic-1-story-3-task-7.md.
+
+#+begin_src elixir
+File.write!("f.org", "text\n")
+File.chmod!("f.org", 0o444)
+IO.inspect(File.stat!("f.org").mode |> Bitwise.band(0o777) |> Integer.to_string(8), label: "mode before")
+IO.inspect(File.open("f.org", [:append]), label: "open to add")
+File.write!("f.org.1.tmp", "new\n")
+IO.inspect(File.rename("f.org.1.tmp", "f.org"), label: "rename over it")
+IO.inspect(File.read!("f.org"), label: "contents after")
+IO.inspect(File.stat!("f.org").mode |> Bitwise.band(0o777) |> Integer.to_string(8), label: "mode after")
+#+end_src
+
+#+begin_example
+mode before: "444"
+open to add: {:error, :eacces}
+rename over it: :ok
+contents after: "new\n"
+mode after: "644"
+#+end_example
