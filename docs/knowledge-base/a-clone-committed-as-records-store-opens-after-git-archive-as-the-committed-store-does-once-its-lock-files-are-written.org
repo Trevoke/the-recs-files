@@ -1,0 +1,84 @@
+#+TITLE: A clone committed as records/store opens after git archive as the committed store does, once its lock files are written
+
+*What it establishes.* A =relate clone= of a store a writable
+=relate serve= holds, taken while it writes, committed to git as
+=records/store= under the repository's =.gitignore=, and taken out again
+with =git archive=, behaves as the committed store does in
+[[./a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org][A committed copy of records/store opens only once its lock files name each directory's role]].
+The clone writes its own =.cypherlite.lock= files, =root= at the top and
+=wal= under =wal/=, the same bytes as the working tree's store, and empty
+=.cypherlite.writer= files; =.gitignore= leaves all four out, so the
+commit holds five files: =manifest.json=, =.relate/schema/schema.cypher=,
+one =nodes/= and one =relationships/= Parquet shard, and an 8-byte
+=wal/00000001.log=. As archived, =relate serve= refuses it with
+"ambiguous legacy storage role"; with the two lock files written, it
+serves, holding a node count between the source's just before the clone
+and just after it. In the clone =wal/00000001.log= and
+=.relate/schema/schema.cypher= are written after =manifest.json=, by
+under a millisecond, though the log holds no write. It held in the one run
+made; that clones under writes open and are whole held 20 of 20 in
+[[./relate-clone-beside-a-writing-relate-serve-folds-every-commit-into-the-copys-data-files-and-leaves-the-source-and-the-writer-untouched.org][relate clone beside a writing relate serve folds every commit into the copy's data files and leaves the source and the writer untouched]].
+
+*On the sources.* A run on Linux on 2026-12-22 with =.relate/bin/relate=
+(v1.2.0), on the scratch copy of =records/store= of that entry, its writer
+writing throughout, and a scratch git repository holding the project's
+=.gitignore= of commit 83bae20. =$B= is the scratch folder, =$SRC= the
+writer's store, and =cnt PORT= counts the nodes over the HTTP Query API.
+
+#+begin_src sh
+ls -l $SRC/wal
+echo "source nodes just before clone: $(cnt $WH)"
+mkdir -p $B/repo/records && $R clone $SRC $B/repo/records/store >/dev/null; echo "clone rc $?"
+echo "source nodes just after clone: $(cnt $WH)"
+(cd $B/repo/records/store && find . -type f -printf '%s %TT %p\n' | sort -k3)
+cd $B/repo && git init -q && cp /home/stag/src/workbench/recs-files-relatedb/.gitignore . \
+  && git add .gitignore records && git commit -q -m clone && git ls-files records
+mkdir $B/arch && git archive HEAD records/store | tar -x -C $B/arch
+$R serve --database $B/arch/records/store --http 17751 --auth none; echo "exit $?"
+printf 'CYPHERLITE-LOCK-v1 root\n' > $B/arch/records/store/.cypherlite.lock
+printf 'CYPHERLITE-LOCK-v1 wal\n' > $B/arch/records/store/wal/.cypherlite.lock
+$R serve --database $B/arch/records/store --http 17751 --auth none >$B/arch.log 2>&1 & P=$!
+echo "archived clone nodes: $(cnt 17751)"
+kill $P; wait $P; echo "exit $?"
+#+end_src
+
+#+begin_example
+source wal at clone:
+833264 13:07:13.732659053 00000122.log
+source nodes just before clone: 182360
+clone rc 0
+source nodes just after clone: 183662
+clone files, size and mtime:
+24 13:07:13.9661040220 ./.cypherlite.lock
+0 13:07:13.9663090790 ./.cypherlite.writer
+3689 13:07:14.1596651570 ./manifest.json
+3520387 13:07:14.1326647710 ./nodes/0-262144-1562e36d0657ff7d50280f6b72c686c3.parquet
+607 13:07:14.1605836540 ./.relate/schema/schema.cypher
+516042 13:07:14.1576651290 ./relationships/0-262144-62e8d885400efe1bcec0d20e289b2853.parquet
+8 13:07:14.1606424440 ./wal/00000001.log
+23 13:07:13.9663090790 ./wal/.cypherlite.lock
+0 13:07:13.9663090790 ./wal/.cypherlite.writer
+records/store/.relate/schema/schema.cypher
+records/store/manifest.json
+records/store/nodes/0-262144-1562e36d0657ff7d50280f6b72c686c3.parquet
+records/store/relationships/0-262144-62e8d885400efe1bcec0d20e289b2853.parquet
+records/store/wal/00000001.log
+Error: Failed to open Relate: storage error: ambiguous legacy storage role at .../arch/records/store/wal; explicit offline migration required
+exit 1
+archived clone nodes: 182687
+exit 0
+#+end_example
+
+The lock files of one of the five clones of the paused writer's store, in
+the same day's run of the entry on cloning beside a writer:
+
+#+begin_example
+clone .cypherlite.lock b'CYPHERLITE-LOCK-v1 root\n'
+clone wal/.cypherlite.lock b'CYPHERLITE-LOCK-v1 wal\n'
+clone .cypherlite.writer b''
+clone wal/.cypherlite.writer b''
+#+end_example
+
+The archived clone's 182,687 nodes lie between the source's 182,360 before
+the clone and 183,662 after it. Its WAL file is named =00000001.log=, where
+the source's was =00000122.log=: a clone starts its own WAL numbering.

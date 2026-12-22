@@ -1,0 +1,50 @@
+#+TITLE: relate serve --read-only=live follows only the directory it opens, and a clone of a writer's store never moves
+
+*What it establishes.* On Relate 1.2.0, =relate serve --read-only=live=
+tails the WAL of the directory it opens and no other. Opened on a clone of
+a store a writable =relate serve= holds, it opens and serves the clone,
+and shows none of the writes the writer makes to its own directory
+afterwards: over 5 s in which the source took 14,278 writes, the follower
+on the clone kept the count the clone was taken at. =relate clone= itself
+"does not follow" (its help). =relate serve= has no flag naming a WAL
+directory apart from its store. So a follower that is to show the writer's
+writes opens the writer's own directory, as in
+[[./relate-serve-read-only-live-follows-a-writing-relate-serve-on-its-directory-from-a-port-of-its-own-and-writes-nothing-there.org][relate serve --read-only=live follows a writing relate serve on its directory from a port of its own, and writes nothing there]].
+It held in the one run made.
+
+*On the sources.* =relate clone --help= and =relate serve --help= of
+Relate v1.2.0, and a run on Linux on 2026-12-22 with the same scratch copy
+of =records/store=, writer and =serve= as that entry. The script is not
+kept; its essential part is below.
+
+=relate clone --help=:
+
+#+begin_quote
+clone copies a database into a new store and exits. Each side is a
+native directory, or a single-file bundle when its path ends in .rl.
+It reads the LSN visible on open, does not follow, and does not write
+the source.
+#+end_quote
+
+The usage line of =relate serve --help= offers =--database PATH= and no
+WAL directory; =--wal-dir= is a flag of =relate clone= alone, naming the
+source's WAL.
+
+* A live follower on a clone shows none of the source's later writes
+
+#+begin_src python
+w = serve(SRC, WH)
+subprocess.run([R, "clone", SRC, C], check=True, capture_output=True)
+src_at_clone = q(WH, CNT)[0][0]
+f = serve(C, CH, "--read-only=live")
+print("live on clone up:", f.poll() is None, "count:", q(CH, CNT)[0][0], "source:", src_at_clone)
+wr = Writer(WH); wr.acked = wr.attempted = src_at_clone; wr.start(); time.sleep(5); wr.running = False; wr.join()
+time.sleep(1)
+print("after 5 s of writes to the source: source", q(WH, CNT)[0][0], "follower on clone", q(CH, CNT)[0][0], "writer errors", len(wr.errors))
+#+end_src
+
+#+begin_example
+live on clone up: True count: 142885 source: 142885
+after 5 s of writes to the source: source 157163 follower on clone 142885 writer errors 0
+exit codes: follower 0 writer 0
+#+end_example

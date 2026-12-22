@@ -1,0 +1,164 @@
+#+TITLE: relate clone beside a writing relate serve folds every commit into the copy's data files and leaves the source and the writer untouched
+
+*What it establishes.* =relate clone STORE DEST= (Relate 1.2.0), run on a
+copy of =records/store= while a writable =relate serve= on it takes a
+steady stream of writes, succeeded 20 times of 20. Each clone opened in a
+writable =relate serve=, and held a whole committed state: every write the
+writer had acknowledged before the clone started, none it had not sent by
+the time the clone ended, and no write in part. Each clone's write-ahead
+log was one 8-byte file, =wal/00000001.log=, whatever the source's held
+(833,264 bytes in one run): the clone carries no uncheckpointed write, its
+state is in its own Parquet files. The writer saw no failed write across
+the 20 clones. Of the source, a clone changes nothing: with the writer
+paused, five clones left every file of the source with the size,
+modification time, change time and inode it had, its lock files included;
+under writes, the only changes were the writer's own, its WAL growing and
+its checkpoints. A clone took 0.26 to 0.81 s on a store of 22,000 to 69,000
+nodes. That a clone holds one committed state, over 247 clones of a store
+taking four concurrent writers, is in
+[[./relate-clone-taken-while-relate-serve-writes-holds-one-committed-state.org][relate clone taken while relate serve writes holds one committed state]];
+this entry adds that the clone opens in =relate serve=, its WAL, and the
+source and writer it leaves.
+
+*On the sources.* Runs on Linux on 2026-12-22, with =.relate/bin/relate=
+(v1.2.0), on =git archive 83bae20 records/store= unpacked in a scratch
+folder with its two lock files written as
+[[./a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org][A committed copy of records/store opens only once its lock files name each directory's role]]
+says; 19,294 nodes before the writes. The writer is a =relate serve
+--database STORE --http PORT --auth none=; one Python thread writes
+through its HTTP Query API, one =CREATE (:Probe {i: $i})= after another,
+=i= counting from 0, so the committed probes are always =0..n-1=. The
+scripts are not kept; their essential parts are below. =R= names
+=.relate/bin/relate=.
+
+* The writer, the listing and the check
+
+#+begin_src python
+def q(port, stmt, params=None, timeout=10):
+    body = json.dumps({"statement": stmt, "parameters": params or {}}).encode()
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/db/neo4j/query/v2", body,
+                                 {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        d = json.loads(r.read())
+    if d.get("errors"):
+        raise RuntimeError(d["errors"])
+    return d["data"]["values"]
+
+def listing(d):
+    out = {}
+    for root, _, fs in os.walk(d):
+        for f in fs:
+            path = os.path.join(root, f); st = os.stat(path)
+            out[os.path.relpath(path, d)] = (st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino)
+    return out
+
+class Writer(threading.Thread):
+    def run(self):
+        while self.running:
+            if self.paused: time.sleep(0.01); continue
+            i = self.acked; self.attempted = i + 1
+            try:
+                q(self.port, "CREATE (:Probe {i: $i})", {"i": i})
+                self.acked = i + 1; self.acked_at[i] = time.monotonic()
+            except Exception as e:
+                self.errors.append((i, repr(e)[:200])); time.sleep(0.05)
+#+end_src
+
+Each clone, while the writer writes:
+
+#+begin_src python
+before = listing(SRC); a0 = wr.acked; t0 = time.monotonic()
+p = subprocess.run([R, "clone", SRC, dest], capture_output=True, text=True)
+t1 = time.monotonic(); a1 = wr.attempted; after = listing(SRC)
+wal = {f: os.path.getsize(os.path.join(dest, "wal", f)) for f in sorted(os.listdir(os.path.join(dest, "wal")))}
+s = serve(dest, CH)          # relate serve --database dest --http CH --auth none, writable
+n = q(CH, "MATCH (n) RETURN count(n)")[0][0]
+pr = q(CH, "MATCH (n:Probe) RETURN count(n), min(n.i), max(n.i), count(DISTINCT n.i)")[0]
+whole = (n == base + pr[0] and pr[0] == pr[3] and (pr[1] == 0 and pr[2] == pr[0] - 1) and a0 <= pr[0] <= a1)
+#+end_src
+
+* Twenty clones under writes: each opens and is whole, with an 8-byte WAL
+
+Each row: the clone, the writes acknowledged before it started, the probes
+in the clone, the writes sent by the time it ended, and its seconds.
+
+#+begin_example
+ k  acked-before  in-clone  sent-by-end  secs
+ 0      3070        3288       5536     0.810
+ 1      8851        9088      10991     0.801
+ 2     14016       14223      14777     0.261
+ 3     15881       16104      16733     0.278
+ 4     17887       18129      18758     0.285
+ 5     19888       20237      20839     0.430
+ 6     22001       22188      22805     0.262
+ 7     23967       24173      24801     0.274
+ 8     25957       26185      26832     0.287
+ 9     27999       28233      28897     0.296
+10     30000       30299      30878     0.389
+11     32184       32388      32976     0.270
+12     34154       34363      34984     0.278
+13     36169       36385      37026     0.288
+14     38240       38485      39171     0.308
+15     40899       41096      41709     0.278
+16     42918       43128      43760     0.281
+17     44998       45236      45906     0.299
+18     47122       47353      48083     0.333
+19     49322       49581      50001     0.357
+writer: acked 51138 errors 0 []
+source probes after: 51138
+writer serve exit 0
+SUMMARY clones 20 rc0 20 opened 20 whole 20 clone wal sizes [(23, 0, 8)]
+#+end_example
+
+The WAL sizes are of =wal/.cypherlite.lock=, =wal/.cypherlite.writer= and
+=wal/00000001.log=. Every clone's files were the same nine:
+
+#+begin_example
+'.cypherlite.lock', '.cypherlite.writer', '.relate/schema/schema.cypher', 'manifest.json',
+'nodes/0-262144-....parquet', 'relationships/0-262144-....parquet',
+'wal/.cypherlite.lock', 'wal/.cypherlite.writer', 'wal/00000001.log'
+#+end_example
+
+In every clone the probes ran from 0 with none missing or doubled, and the
+node count was the 19,294 before the writes plus the probes.
+
+* Under writes, the source changes only as its writer changes it
+
+The changes in the source's files across a clone were the writer's WAL
+growing, and in four clones a checkpoint the writer made meanwhile:
+
+#+begin_example
+k=0  src_changes: [('changed', 'wal/00000103.log')]
+k=1  src_changes: [('changed', '.relate/schema/schema.cypher'), ('changed', 'manifest.json'),
+                   ('gone', 'nodes/0-262144-9771a5e98fc90d831eaa62ee8d62f213.parquet'),
+                   ('new', 'nodes/0-262144-ec3ef70508f1adf927144d03d47ae5df.parquet'),
+                   ('gone', 'wal/00000103.log'), ('new', 'wal/00000104.log')]
+#+end_example
+
+No clone changed =.cypherlite.lock= or =.cypherlite.writer= in the
+source's directory or its =wal/=.
+
+* With the writer paused, five clones change nothing in the source
+
+#+begin_src python
+wr.paused = True; time.sleep(0.5)
+before = listing(SRC)
+for k in range(5):
+    p = subprocess.run([R, "clone", SRC, os.path.join(B, f"i{k}")], capture_output=True, text=True)
+after = listing(SRC)
+print("source changes across 5 clones of an idle writer's store (size, mtime, ctime, inode):", diff(before, after))
+#+end_src
+
+#+begin_example
+writer paused after 3129 writes; source wal: {'.cypherlite.lock': 23, '.cypherlite.writer': 0, '00000109.log': 433829}
+clone 0 rc 0
+clone 1 rc 0
+clone 2 rc 0
+clone 3 rc 0
+clone 4 rc 0
+source changes across 5 clones of an idle writer's store (size, mtime, ctime, inode): []
+writer errors: []
+#+end_example
+
+The source held 433,829 bytes of WAL not yet checkpointed; it still held
+them after the clones.

@@ -1,0 +1,59 @@
+#+TITLE: relate serve --read-only=snapshot beside a writing relate serve holds the state at its open and writes nothing into the directory
+
+*What it establishes.* On Relate 1.2.0, =relate serve --read-only=snapshot=
+opens on the directory store a writable =relate serve= already holds, and
+serves on a port of its own beside it. It holds the store as it stood when
+it opened: while the writer committed some 68,600 writes over 25 s, and
+replaced its WAL file seven times, it went on showing the count it opened with.
+Opened beside an idle writer and stopped again, it left every file of the
+directory as it was: size, modification time, change time and inode, the
+lock files and their contents included. The writer saw no failed write.
+Each held in the one run made. The live freshness, which follows the
+writer, is in
+[[./relate-serve-read-only-live-follows-a-writing-relate-serve-on-its-directory-from-a-port-of-its-own-and-writes-nothing-there.org][relate serve --read-only=live follows a writing relate serve on its directory from a port of its own, and writes nothing there]].
+
+*On the sources.* =relate serve --help= of Relate v1.2.0, and the run of
+2026-12-22 of the entry on =--read-only=live=, on the same scratch copy of
+=records/store= and with the same writer, =serve=, =listing= and =locks=.
+
+#+begin_quote
+--read-only[=FRESHNESS]  Open the existing store read-only:
+                  no writer lease, never creates it; every
+                  write fails. FRESHNESS is snapshot (default: a frozen
+                  snapshot at open) or live: tail the WAL and
+                  follow the writer's commits; refuses .rl and :memory:.
+#+end_quote
+
+* Opened and stopped beside an idle writer, it changes no file
+
+#+begin_src python
+wr.paused = True; time.sleep(0.3)
+before, lb = listing(SRC), locks(SRC)
+f = serve(SRC, FH, "--read-only=snapshot")
+up = f.poll() is None
+c = q(FH, CNT)[0][0] if up else None
+stop(f)
+after, la = listing(SRC), locks(SRC)
+#+end_src
+
+#+begin_example
+--read-only=snapshot: up=True sees=56790 writer_acked=56790; files changed: []; lock contents same: True
+   its output: serve: opened the store read-only — no writer lease and never creates the store; every write fails | ... | serve: HTTP Query API v2 listening on http://127.0.0.1:17742 (auth: none) | serve: shutting down
+#+end_example
+
+* Under writes it keeps the state it opened with
+
+The snapshot serve was started on port 17743 beside the writer and the
+live follower, and read again once the live follower's 25 s of sampling
+was done:
+
+#+begin_src python
+s = serve(SRC, SH, "--read-only=snapshot")
+snap0 = q(SH, CNT)[0][0]
+# ... 25 s of writes ...
+print("snapshot count at open", snap0, "and now", q(SH, CNT)[0][0], "; writer acked", wr.acked)
+#+end_src
+
+#+begin_example
+snapshot count at open 57358 and now 57358 ; writer acked 125987
+#+end_example

@@ -1,0 +1,108 @@
+#+TITLE: relate serve --read-only=live follows a writing relate serve on its directory from a port of its own, and writes nothing there
+
+*What it establishes.* On Relate 1.2.0, =relate serve --read-only=live=
+opens on the directory store a writable =relate serve= already holds,
+serves on a port of its own beside it, and shows the writer's commits as
+they land: a single write showed in the follower 1 to 50 ms after the
+writer acknowledged it (20 of 20 writes; 16 of them within 3 ms), and
+under a steady stream of writes, sampled 485 times over 25 s, the follower
+lagged the writer by a median 0.15 s, at most 0.52 s, the time of the
+follower's own count query included. It never showed a write the writer
+had not sent. It kept following while the writer checkpointed and
+replaced its WAL file seven times, and through the writer's stop and a
+new writable serve on the same directory. Opened beside an idle writer and
+stopped again, it left every file of the directory as it was: size,
+modification time, change time and inode, the lock files and their
+contents included. The writer saw no failed write. Each held in the one
+run made. A follower started before the writer, with =relate run= as the
+writer, is in
+[[./a-relate-extension-opens-the-store-as-its-writer-and-cannot-run-beside-a-writing-relate-serve.org][A Relate extension opens the store as its writer and cannot run beside a writing relate serve]];
+that a =.rl= bundle cannot be followed is in
+[[./relate-serve-offers-a-fixed-mcp-tool-set-and-follows-only-a-directory-store-live.org][relate serve offers a fixed MCP tool set and follows only a directory store live]].
+
+*On the sources.* A run on Linux on 2026-12-22, with =.relate/bin/relate=
+(v1.2.0), on a scratch copy of =records/store= (=git archive 83bae20=,
+its two lock files written), already holding some 56,000 =Probe= nodes
+from earlier runs. The writer, the writing thread and =listing= are those of
+[[./relate-clone-beside-a-writing-relate-serve-folds-every-commit-into-the-copys-data-files-and-leaves-the-source-and-the-writer-untouched.org][relate clone beside a writing relate serve folds every commit into the copy's data files and leaves the source and the writer untouched]].
+=serve(store, port, *flags)= starts =relate serve --database store --http
+port --auth none *flags= and waits for it to answer. The script is not kept;
+its essential parts are below.
+
+* Opened and stopped beside an idle writer, it changes no file
+
+#+begin_src python
+wr.paused = True; time.sleep(0.3)
+before, lb = listing(SRC), locks(SRC)          # locks: the bytes of both .cypherlite.lock and .cypherlite.writer
+f = serve(SRC, FH, "--read-only=live")
+up = f.poll() is None
+c = q(FH, CNT)[0][0] if up else None
+stop(f)
+after, la = listing(SRC), locks(SRC)
+print(f"--read-only=live: up={up} sees={c} writer_acked={wr.acked}; files changed: {diff(before, after)}; lock contents same: {lb == la}")
+#+end_src
+
+#+begin_example
+--read-only=live: up=True sees=56790 writer_acked=56790; files changed: []; lock contents same: True
+   its output: serve: opened the store read-only and following the WAL — the writer's committed frames appear as they land | ... | serve: HTTP Query API v2 listening on http://127.0.0.1:17742 (auth: none) | serve: shutting down
+#+end_example
+
+* Under steady writes it lags by a fraction of a second
+
+The follower's count of probes is sampled every 50 ms for 25 s; its lag is
+the time since the writer acknowledged the first probe it does not show.
+
+#+begin_src python
+f = serve(SRC, FH, "--read-only=live")
+while time.monotonic() < t_end:
+    t = time.monotonic(); c = q(FH, CNT)[0][0]
+    if c < wr.acked and c in wr.acked_at: stale.append(t - wr.acked_at[c])
+    elif c >= wr.acked: stale.append(0.0)
+    if c > wr.attempted: print("follower ahead of writer?!", c, wr.attempted)
+    time.sleep(0.05)
+#+end_src
+
+#+begin_example
+live up: True snapshot up: True writer still answers: True
+samples 485; staleness s: median 0.1507 p90 0.2977 max 0.5181
+WAL files the writer went through while followed: ['00000110.log', '00000111.log', '00000112.log', '00000113.log', '00000114.log', '00000115.log', '00000116.log', '00000117.log']
+#+end_example
+
+The writer acknowledged some 68,000 writes in those 25 s.
+
+* One write, the writer otherwise idle, shows within milliseconds
+
+#+begin_src python
+for k in range(20):
+    wr.paused = True; time.sleep(0.2)
+    n0 = wr.acked
+    q(WH, "CREATE (:Probe {i: $i})", {"i": n0}); t0 = time.monotonic()
+    while q(FH, CNT)[0][0] < n0 + 1: time.sleep(0.002)
+    lat.append(time.monotonic() - t0)
+    wr.paused = False; time.sleep(0.2)
+#+end_src
+
+#+begin_example
+latency s: [0.001, 0.001, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.006, 0.028, 0.05, 0.05]
+#+end_example
+
+* It follows a writer that stops and a new one that starts
+
+#+begin_src python
+stop(w); print("writer stopped, exit", w.returncode, "; follower still answers:", q(FH, CNT)[0][0], "acked", wr.acked)
+w = serve(SRC, WH)
+q(WH, "CREATE (:Probe {i: $i})", {"i": wr.acked}); wr.acked += 1
+time.sleep(1.0); print("follower after restart+1 write:", q(FH, CNT)[0][0], "acked", wr.acked)
+wr.paused = False; time.sleep(2); wr.paused = True; time.sleep(1.0)
+print("after 2 s more writes: follower", q(FH, CNT)[0][0], "acked", wr.acked)
+#+end_src
+
+#+begin_example
+writer stopped, exit 0 ; follower still answers: 136919 acked 136919
+writer restarted, up: True
+follower after restart+1 write: 136920 acked 136920
+after 2 s more writes: follower 142885 acked 142885
+writer errors: 0 []
+exit codes: live 0 snapshot 0 writer 0
+lock contents after: {'.cypherlite.lock': b'CYPHERLITE-LOCK-v1 root\n', 'wal/.cypherlite.lock': b'CYPHERLITE-LOCK-v1 wal\n', '.cypherlite.writer': b'', 'wal/.cypherlite.writer': b''}
+#+end_example
