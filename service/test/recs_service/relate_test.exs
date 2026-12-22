@@ -53,6 +53,7 @@ defmodule RecsService.RelateTest do
     for size <- [15, 16, 255, 256, 45_418, 45_419, 45_420] do
       string = String.duplicate("a", size)
 
+      # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-record-and-hands-each-record-whole-to-the-socket-module-of-its-client-first.org: A chunk of 45,425 bytes has the first two bytes of a record as its length
       assert {:ok, [%{"s" => string}]} == Reads.read(c, "RETURN $s AS s", %{s: string}), "a string of #{size} characters is read as it is"
     end
   end

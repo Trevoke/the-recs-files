@@ -36,6 +36,7 @@ defmodule RecsService.RelateSocketTest do
           {"the length of a chunk, of the bytes a record starts with", <<0xB1, 0x71>>}
         ] do
       # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-record-and-hands-each-record-whole-to-the-socket-module-of-its-client-first.org: A record of more than one chunk is not read
+      # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-record-and-hands-each-record-whole-to-the-socket-module-of-its-client-first.org: A chunk of 45,425 bytes has the first two bytes of a record as its length
       assert bytes == received(sockets, bytes), "#{what} is given as it came"
     end
   end

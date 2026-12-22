@@ -8,6 +8,7 @@ defmodule RecsService.RelateSocket do
     with {:ok, bytes} <- transport.recv(socket, length, timeout), do: {:ok, versions_as_strings(bytes)}
   end
 
+  # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-record-and-hands-each-record-whole-to-the-socket-module-of-its-client-first.org: A chunk of 45,425 bytes has the first two bytes of a record as its length
   defp versions_as_strings(<<0xB1, 0x71, values::binary>> = message) when values != "" do
     if binary_part(message, byte_size(message), -2) == <<0, 0>>, do: walk(values, <<0xB1, 0x71>>), else: message
   end
