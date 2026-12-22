@@ -3,10 +3,11 @@ defmodule RecsService.Writer do
 
   alias RecsService.{Change, Relate, Rules}
 
+  # ADR-205 §Decision: Take each record change's version from Relate's clock
   @stamp """
   MATCH (k:Clock {id:'recs'})
   WITH k, CASE WHEN datetime.statement() > k.last THEN datetime.statement()
-               ELSE k.last + duration({nanoseconds: 1}) END AS t
+               ELSE k.last + duration({nanoseconds: $step}) END AS t
   SET k.last = t
   RETURN toString(t) AS t
   """
@@ -34,7 +35,7 @@ defmodule RecsService.Writer do
 
     result =
       Relate.transaction(state.conn, fn tx ->
-        [%{"t" => t}] = Relate.query!(tx, @stamp)
+        [%{"t" => t}] = Relate.query!(tx, @stamp, %{"step" => :rand.uniform(1_000_000_000)})
         version = RecsService.Stamp.nine(t)
         done = RecsService.Proposals.write(tx, change, version)
         unmatched = Map.get(done, :unmatched, [])
