@@ -131,4 +131,85 @@ defmodule RecsService.ReviseTest do
 
     assert {:ok, %{record: %{"title" => "Title of " <> _}}} = Reads.show(c, "ADR-1", [])
   end
+
+  defp kept(conn, proposal) do
+    [%{"kept" => kept}] =
+      rows!(conn, "MATCH (p:Proposal {id: $id}) RETURN [v IN coalesce(p.revised_at, []) | toString(v)] AS kept", %{id: proposal})
+
+    Enum.map(kept, &RecsService.Stamp.nine/1)
+  end
+
+  # ADR-204 §Decision, §Consequences: Write each record change under a version of its own
+  test "a proposal keeps the version of each of its revisions, in their order, and once it is accepted", %{writer: w, conn: c} do
+    _ = library!(w)
+    %{"?lend" => "UC-3"} = standing!(w, draft("UC", "?lend"))
+    {:ok, %{proposal: "TRF-3", ids: %{"?renew2" => "UC-4"}}} = propose(w, renew_successor(), moves: [return_move()])
+
+    renewed = fn keys ->
+      renew_successor(%{"id" => "UC-4", "sections" => for(key <- keys, do: %{"kind" => "Step", "key" => key, "text" => "Step #{key}"})})
+      |> Map.delete("handle")
+    end
+
+    revisions = [
+      %{"records" => [renewed.(["5"])]},
+      %{"records" => [renewed.(["5", "6"])]},
+      %{"title" => "Renew loans for a fixed period"},
+      %{"retires" => [%{"id" => "UC-3", "reason" => "Books are lent by post"}]},
+      %{"moves" => [return_move(%{"successor" => "UC-4", "sections" => ["6"]})]},
+      %{"records" => [draft("UC", "?reserve")]},
+      %{"remove" => ["UC-5"]}
+    ]
+
+    versions =
+      for revision <- revisions do
+        assert {:ok, %{version: version}} = revise(w, "TRF-3", revision)
+        version
+      end
+
+    # ADR-204 §Decision, §Consequences: Write each record change under a version of its own
+    assert kept(c, "TRF-3") == versions, "the proposal keeps the version of each revision, in their order"
+
+    {:ok, _} = agree(w, "TRF-3")
+
+    # ADR-204 §Decision, §Consequences: Write each record change under a version of its own
+    assert kept(c, "TRF-3") == versions, "the accepted proposal keeps the version of each revision, and none more"
+  end
+
+  # ADR-151 §Decision: Pass each version as a string, to the nanosecond
+  test "a proposal keeps two versions that differ in their last digit alone apart, as datetimes", %{writer: w, conn: c} do
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UC", "?lend"))
+    rows!(c, "MATCH (k:Clock {id: 'recs'}) SET k.last = datetime('2999-01-01T00:00:00.000000000Z')")
+
+    {:ok, %{version: "2999-01-01T00:00:00.000000001Z"}} = revise(w, "TRF-1", %{"title" => "Lend a book"})
+    {:ok, %{version: "2999-01-01T00:00:00.000000002Z"}} = revise(w, "TRF-1", %{"title" => "Lend a book for a fixed period"})
+
+    # ADR-151 §Decision, §Consequences: Pass each version as a string, to the nanosecond
+    assert [%{"n" => 2, "first" => true, "second" => true, "third" => false}] ==
+             rows!(c, """
+             MATCH (p:Proposal {id: 'TRF-1'})
+             RETURN size(coalesce(p.revised_at, [])) AS n,
+                    datetime('2999-01-01T00:00:00.000000001Z') IN coalesce(p.revised_at, []) AS first,
+                    datetime('2999-01-01T00:00:00.000000002Z') IN coalesce(p.revised_at, []) AS second,
+                    datetime('2999-01-01T00:00:00.000000003Z') IN coalesce(p.revised_at, []) AS third
+             """),
+           "the proposal keeps both versions, and no other, each found as a datetime"
+  end
+
+  # ADR-204 §Consequences: Write each record change under a version of its own
+  test "a revision refused, or sent as a dry run, leaves the versions a proposal keeps, and a proposal not revised keeps none", %{writer: w, conn: c} do
+    {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UC", "?lend"))
+    {:ok, %{proposal: "TRF-2"}} = propose(w, draft("UC", "?return"))
+    {:ok, %{version: version}} = revise(w, "TRF-1", %{"title" => "Lend a book"})
+
+    assert {:refused, _} = revise(w, "TRF-1", %{"records" => [replacement("UC-1", %{"fields" => %{"level" => "User goal"}, "cites" => [%{"to" => "ADR-404"}]})]})
+    # ADR-204 §Consequences: Write each record change under a version of its own
+    assert kept(c, "TRF-1") == [version], "a refused revision leaves the versions the proposal keeps"
+
+    assert {:ok, %{dry_run: true}} = revise(w, "TRF-1", %{"title" => "Lend a book by post"}, dry_run: true)
+    # ADR-204 §Consequences: Write each record change under a version of its own
+    assert kept(c, "TRF-1") == [version], "a revision sent as a dry run leaves the versions the proposal keeps"
+
+    # ADR-204 §Consequences: Write each record change under a version of its own
+    assert kept(c, "TRF-2") == [], "a proposal not revised keeps no version of a revision"
+  end
 end
