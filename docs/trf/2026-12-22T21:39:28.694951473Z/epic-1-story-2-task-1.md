@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 6bf1b3664f48978271370eaac2982b9d45e0b162
 ---
 1. Write the tests that fail by it, as `BR-242: Code is written only after a failing test of it` has it, with RelateCase's own setup and helpers, as `BR-239: A test uses the tests' own fixtures and setup before adding its own` has it. After a revision that replaces a record, a second that replaces it again, one that changes only the proposal's title, one that changes only a retirement, one that changes only where an edge moves, one that adds a record and one that removes a record, the proposal holds the version each revision's answer gave, in their order, and still holds them once it is accepted, for `ADR-204 §Decision, §Consequences: Write each record change under a version of its own`; and two versions that differ in their last digit alone are both kept, as datetimes, for `ADR-151 §Decision: Pass each version as a string, to the nanosecond`.
 2. Test too what is not kept: a revision refused, and one sent as a dry run, leave the versions the proposal holds as they were; and a proposal not revised holds none, for `ADR-204 §Consequences: Write each record change under a version of its own`.
