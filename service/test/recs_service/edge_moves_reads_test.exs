@@ -90,8 +90,8 @@ defmodule RecsService.EdgeOrderReadsTest do
     :ok
   end
 
-  defp edge(from, rel, to, title \\ "t", sections \\ []),
-    do: %{"from" => from, "rel" => rel, "to" => to, "title" => title, "sections" => sections, "status" => "Accepted"}
+  defp edge(from, rel, to, title \\ "t", sections \\ [], status \\ "Accepted"),
+    do: %{"from" => from, "rel" => rel, "to" => to, "title" => title, "sections" => sections, "status" => status}
 
   defp return_edges(ucs) do
     [edge(nil, "USES", "UL-1"), edge(nil, "CITES", "BR-9"), edge(nil, "CITES", "ADR-1"),
@@ -137,8 +137,8 @@ defmodule RecsService.EdgeOrderReadsTest do
     assert {:ok, %{cites: ^moved}} = Reads.show(c, "UC-2"), "show gives the moved edge at the place of the record it now names"
   end
 
-  defp citing(from, section, rel, title \\ "t", sections \\ []),
-    do: %{"from" => from, "title" => title, "kind" => from |> String.split("-") |> hd(), "section" => section, "rel" => rel, "sections" => sections, "status" => "Accepted"}
+  defp citing(from, section, rel, title \\ "t", sections \\ [], status \\ "Accepted"),
+    do: %{"from" => from, "title" => title, "kind" => from |> String.split("-") |> hd(), "section" => section, "rel" => rel, "sections" => sections, "status" => status}
 
   @by_name for section <- ["10", "1a"], to <- ["BR-9", "BR-10"], rel <- ["CALLS", "CITES", "USES"], do: {section, rel, to}
 
@@ -288,6 +288,65 @@ defmodule RecsService.EdgeOrderReadsTest do
 
     # UI-132: The reply that lists the records with an edge to a record
     assert Reads.uses(c, "UC-1") == used.(listed.([])), "uses gives the records by identifier, one's edges in its own order"
+  end
+
+  @by_status [{"BR-9", "Superseded"}, {"BR-10", "Retired"}, {"BR-11", "Proposed"}, {"BR-12", "Abandoned"}, {"BR-13", "Accepted"}]
+
+  defp seed_by_status(conn) do
+    for id <- ~w(BR-11 BR-12 BR-13) do
+      seed_record(conn, id, "BR", 1)
+      seed_status(conn, id, "Proposed", 1)
+    end
+
+    for {id, status} <- @by_status, status != "Proposed", do: seed_status(conn, id, status, 2)
+  end
+
+  test "cites gives each record an edge names with its own status, now and as of a version before a move", %{writer: w, conn: c} do
+    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
+    {:ok, _} = agree(w, p)
+    seed_by_status(c)
+    for {id, _} <- @by_status, do: seed_edge(c, "UC-2", "10", "CITES", id)
+    seed_edge(c, "UC-3", nil, "CITES", "UC-1")
+    named = for {id, status} <- @by_status, do: edge("10", "CITES", id, "t", [], status)
+
+    # UI-131: The reply that lists a record's edges
+    assert Reads.cites(c, "UC-2") == [edge("2", "CITES", "UC-4", "Renew a loan", ["5"]) | named],
+           "cites gives each record an edge names as Superseded, Retired, Proposed, Abandoned or Accepted, as it is"
+
+    # UI-131: The reply that lists a record's edges
+    assert Reads.cites(c, "UC-2", as_of: made) == [edge("2", "CITES", "UC-1", "Renew a loan", ["4"]) | named],
+           "cites as of a version before a move gives each record an edge names with the status it had then"
+
+    # UI-131: The reply that lists a record's edges
+    assert Reads.cites(c, "UC-3") == [edge(nil, "CITES", "UC-1", "Renew a loan", [], "Superseded")],
+           "cites gives the record the moved edge named as Superseded, once its successor stands"
+  end
+
+  test "cited-by and uses of all give each record with an edge with its own status, now and as of a version before a move", %{writer: w, conn: c} do
+    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
+    {:ok, _} = agree(w, p)
+    seed_by_status(c)
+    for {id, _} <- @by_status, do: seed_edge(c, id, nil, "USES", "UC-1")
+    having = for {id, status} <- @by_status, do: citing(id, nil, "USES", "t", [], status)
+
+    for {read, given} <- [{"cited-by", &Reads.cited_by/3}, {"uses", &Reads.uses/3}] do
+      # UI-132: The reply that lists the records with an edge to a record
+      assert given.(c, "UC-1", all: true) == having,
+             "#{read} of all gives each record with an edge as Superseded, Retired, Proposed, Abandoned or Accepted, as it is"
+
+      # UI-132: The reply that lists the records with an edge to a record
+      assert given.(c, "UC-1", []) == [citing("BR-13", nil, "USES")], "#{read} gives the standing record alone"
+    end
+
+    # UI-132: The reply that lists the records with an edge to a record
+    assert Reads.cited_by(c, "UC-1", all: true, as_of: made) == [citing("UC-2", "2", "CITES", "Return a book", ["4"]) | having],
+           "cited-by of all as of a version before a move gives each record with an edge with the status it had then"
+
+    :ok = retire!(w, "UC-2", "Books are no longer returned.")
+
+    # UI-132: The reply that lists the records with an edge to a record
+    assert Reads.cited_by(c, "UC-4", all: true) == [citing("UC-2", "2", "CITES", "Return a book", ["5"], "Retired")],
+           "cited-by of all gives the record with the moved edge as Retired, once it is retired"
   end
 
   test "the standing records that cite one no longer standing come in the order of identifiers, now and as of a version before a move", %{writer: w, conn: c} do
