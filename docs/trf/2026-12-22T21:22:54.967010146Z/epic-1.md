@@ -1,0 +1,8 @@
+---
+reviewed: false
+---
+1. The record keeper's temporary folder is left as it was by a run of the service's tests, whether or not relate is found, from inference 3.
+2. The record keeper can find each revision of a proposal by its version, one that only changed the proposal's title, a retirement or the move of an edge included, and one a later revision wrote over, for `ADR-204 §Decision, §Consequences: Write each record change under a version of its own`, from inference 4.
+3. Two copies of a records store written apart with a clock behind give their record changes different versions: a change the clock has not passed the last version for steps on by a random one nanosecond to one second, for `ADR-205 §Decision, §Consequences: Take each record change's version from Relate's clock`.
+4. Someone who gives the service a version, with an offset or fewer digits, gets it back in the one spelling of a version file, for `ADR-151 §Decision, §Consequences: Pass each version as a string, to the nanosecond`, `IO-171: A version file` and `UI-130: The reply that names each record standing at one version and not the other`.
+5. The record keeper follows each citation in service/ and recs_db/ of a record TRF-218 or TRF-219 withdrew to the record that stands, and a record listed that does not stand is marked with its status, for `UI-131 §2: The reply that lists a record's edges`, `UI-132 §2: The reply that lists the records with an edge to a record`, `ADR-204 §Consequences: Write each record change under a version of its own`, `ADR-205 §Decision: Take each record change's version from Relate's clock` and `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`.
