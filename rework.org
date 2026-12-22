@@ -921,9 +921,9 @@ Plans: =docs/trf/2026-12-16T18:38:50.563083679Z/= (3421f10), reification checks 
             - Draft: =rework-material/drafts/live-store/=, being finished; brought to the record keeper before it is sent.
               - Ruled (record keeper, 2026-12-22): a proposal keeps the version of each of its revisions ((a), over keeping nothing more), so that every record change is found by its version; successors of ADR-197 and probably ADR-196.
                 - Why: 69 case runs on scratch copies. Two stores share every version up to where they parted, so the side with the earlier latest version is held by the other where the other holds that version. A revision overwrites the revised record's time, and one of a title, a retirement or moves leaves its version on the clock alone, so today's store wrongly refused 11 cases. All 98 committed versions of records/store compare rightly, with no conversion.
-              - [ ] The foreman's picks, brought twice, not yet ruled:
+              - [X] Agreed (record keeper, 2026-12-22): the live-store proposal, with the foreman's picks in it:
                 - Where the clock has not passed the last version, step on by a random 1 ns to 1 s, not 1 ns (a successor of ADR-157): with a clock put back, two machines gave one version to different changes, and a start lost one (2 cases of 2).
-                - The name file is written once, when a system's records are set up, and a start that does not find it refuses (over the service writing it, which on an older branch would make a second live store). Its path, docs/records-store.name, is a candidate.
+                - The name file is written once, when a system's records are set up, and a start that does not find it refuses (over the service writing it, which on an older branch would make a second live store). Its path is docs/records-store.name.
                 - The agent makes the copy, at the record keeper's direction, just before it is committed.
                 - Out of a refusal: one store is set aside by hand, and what only it held is proposed again.
                 - Any other failed start refuses, says why on standard error and ends 1.
