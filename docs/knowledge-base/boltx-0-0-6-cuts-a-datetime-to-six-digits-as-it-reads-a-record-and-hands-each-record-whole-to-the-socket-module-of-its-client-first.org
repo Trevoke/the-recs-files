@@ -9,7 +9,10 @@ it, =:gen_tcp= or =:ssl=, and asks that module for each message of one
 chunk whole: a module put there is given a record, from its first byte =B1=,
 =71= after it, to the two zero bytes that end the message, before Boltx reads
 it. A record of more than 65,535 bytes comes in more than one chunk, and
-Boltx raises on it.
+Boltx raises on it. Boltx asks the module for the two bytes of a chunk's
+length by themselves before the chunk, and the length 45,425 is =B1 71=, the
+two bytes a record starts with: two bytes given alone are a length, never a
+record.
 
 *On the sources.* A run on 2026-12-22, on Linux, of Boltx 0.0.6 against
 =relate serve= 1.2.0 on a store of its own, with the script below as
@@ -79,3 +82,59 @@ The last statement of the script gives a string of 81,600 characters:
 recv 65537: 65537 bytes, B17192CA00013EC0D200013EC03031323334353637383961
 UNWIND range(1, 17) AS i WITH collect('0123456789abcdef') AS a UNWIND  -> %{code: :failure, message: %MatchError{term: "0123456789abcdef0123456789abcdef[...]
 #+end_example
+
+* A chunk of 45,425 bytes has the first two bytes of a record as its length
+
+The script below, =lengths.exs=, run as the first is, against a
+=relate serve= started as there, on the same day, reads a string whose record
+is one byte shorter than 45,425 bytes, one whose record is as long, and one
+whose record is one byte longer, and prints each answer of the socket that starts with =B1 71=:
+
+#+begin_src sh
+mix run --no-start lengths.exs 18377
+#+end_src
+
+#+begin_src elixir
+Logger.configure(level: :none)
+{:ok, _} = Application.ensure_all_started(:boltx)
+[port] = System.argv()
+
+defmodule Seen do
+  def recv(sock, length, timeout) do
+    with {:ok, bytes} <- :gen_tcp.recv(sock, length, timeout) do
+      if match?(<<0xB1, 0x71, _::binary>>, bytes), do: IO.puts("recv #{length}: #{byte_size(bytes)} bytes, #{bytes |> binary_part(0, min(8, byte_size(bytes))) |> Base.encode16()}")
+      {:ok, bytes}
+    end
+  end
+
+  defdelegate send(sock, data), to: :gen_tcp
+  defdelegate close(sock), to: :gen_tcp
+end
+
+{:ok, state} = Boltx.Connection.connect(uri: "bolt://127.0.0.1:#{port}", auth: [username: "neo4j", password: "none"])
+{:gen_tcp, sock} = state.client.sock
+state = put_in(state.client.sock, {Seen, sock})
+
+for size <- [45_418, 45_419, 45_420] do
+  IO.puts("a string of #{size} characters")
+  {:ok, _, response, _} = Boltx.Connection.handle_execute(%Boltx.Query{statement: "RETURN $s AS s"}, %{s: String.duplicate("a", size)}, [], state)
+  [%{"s" => s}] = response.results
+  IO.puts("-> #{byte_size(s)} characters")
+end
+#+end_src
+
+#+begin_example
+a string of 45418 characters
+recv 45426: 45426 bytes, B17191D1B16A6161
+-> 45418 characters
+a string of 45419 characters
+recv 2: 2 bytes, B171
+recv 45427: 45427 bytes, B17191D1B16B6161
+-> 45419 characters
+a string of 45420 characters
+recv 45428: 45428 bytes, B17191D1B16C6161
+-> 45420 characters
+#+end_example
+
+Boltx asks for a chunk with the two bytes that follow it, so each =recv= of
+a record is two bytes longer than the record.
