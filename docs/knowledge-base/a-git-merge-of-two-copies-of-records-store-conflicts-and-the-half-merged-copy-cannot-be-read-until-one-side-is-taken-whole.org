@@ -1,0 +1,40 @@
+#+TITLE: A git merge of two copies of records/store conflicts, and the half-merged copy cannot be read until one side is taken whole
+
+*What it establishes.* Two branches each commit a =relate clone= at
+=records/store= of a store that went on from one ancestor. Merging them
+conflicts: in =manifest.json=, whose =path= lines name other Parquet files on each
+side, and in the Parquet files, renamed apart. The half-merged copy
+holds both sides' Parquet files and a manifest with conflict marks; Relate
+1.2.0 refuses it, to a read-only open and to =relate clone= alike, with "key
+must be a string". With one side's =manifest.json= taken, the copy is that
+side's store whole, the other side's Parquet files lying unread beside it. No
+merge joins the two sides' records. Where only one branch changed the copy,
+git takes it with no conflict, and it reads.
+
+*On the sources.* A run on Linux on 2026-12-22 with =.relate/bin/relate=
+(v1.2.0) and a scratch git repository holding this repository's
+=.gitignore= and a clone of =git archive 12ebc85 records/store=. Each branch's store
+took one record and its status change, setting the clock node, before
+it was cloned. That the manifests always differ rests on each record change
+setting the clock node, which gives the =nodes/= file another name.
+
+#+begin_src sh
+git checkout B; git merge A
+$R -d records/store --read-only --json "MATCH (k:Clock) MATCH (n) RETURN toString(k.last) AS last, count(n) AS n"
+$R clone records/store ../half; echo "clone rc $?"
+git checkout --ours records/store/manifest.json; git add -A
+$R -d records/store --read-only --json "MATCH (k:Clock) MATCH (n) RETURN toString(k.last) AS last, count(n) AS n"
+#+end_src
+
+#+begin_example
+CONFLICT (content): Merge conflict in records/store/manifest.json
+CONFLICT (rename/rename): records/store/nodes/0-262144-9beba....parquet renamed to ...c0e54....parquet in HEAD and to ...42058....parquet in A.
+CONFLICT (rename/rename): records/store/relationships/0-262144-44689....parquet renamed to ...a227c....parquet in HEAD and to ...a94d5....parquet in A.
+Failed to open Relate: storage error: key must be a string at line 9 column 1
+Failed to clone database: storage error: key must be a string at line 9 column 1
+clone rc 1
+{"data":[{"last":"2026-12-24T00:00:00Z","n":19296}]}
+#+end_example
+
+The last line is branch B's store: its clock node, and the 19,294 nodes of
+the ancestor with the two B wrote.

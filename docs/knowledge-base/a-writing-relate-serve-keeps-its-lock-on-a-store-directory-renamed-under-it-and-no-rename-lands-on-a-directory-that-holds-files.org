@@ -1,0 +1,41 @@
+#+TITLE: A writing relate serve keeps its lock on a store directory renamed under it, and no rename lands on a directory that holds files
+
+*What it establishes.* On Linux, with Relate 1.2.0, a store's directory can
+be renamed while a writable =relate serve= holds it. The serve goes on
+holding the renamed directory: a second writable serve on it is refused
+with "storage locked", under its new name. Another store renamed into the
+old place opens for a writer of its own, beside the first. Once the first
+serve has stopped, the renamed store opens whole. A rename of a directory
+onto one that holds files is refused, by =rename(2)= with "Directory not
+empty" and by Elixir's =File.rename/2= with =:eexist=, and both stay. So
+two renames put a store in another's place, with a moment between them in
+which nothing is there, and at each point the store that was there, or the
+new one, is whole on disk.
+
+*On the sources.* Runs on Linux (tmpfs) on 2026-12-22 with
+=.relate/bin/relate= (v1.2.0), on scratch clones of =git archive 12ebc85
+records/store=. =$R= names the binary. Not run on macOS, nor across a loss of
+power.
+
+#+begin_src sh
+$R clone a S; $R clone b S.copy
+$R serve --database S --bolt 18802 --auth none &          # holds S
+mv S S.before
+$R serve --database S.before --bolt 18803 --auth none
+mv S.copy S
+$R serve --database S --bolt 18804 --auth none &
+$R serve --database S --bolt 18805 --auth none
+kill %1 %2; wait
+$R serve --database S.before --bolt 18803 --auth none
+mkdir X; perl -e 'rename("X","S") or print "$!\n"'
+elixir -e 'IO.inspect File.rename("X", "S")'
+#+end_src
+
+#+begin_example
+18803: Error: Failed to open Relate: storage locked: .../S.before/.cypherlite.writer
+18804: serve: Bolt listening on bolt://127.0.0.1:18804 (auth: none)
+18805: Error: Failed to open Relate: storage locked: .../S/.cypherlite.writer
+18803, after the first stopped: serve: Bolt listening on bolt://127.0.0.1:18803 (auth: none)
+Directory not empty
+{:error, :eexist}
+#+end_example

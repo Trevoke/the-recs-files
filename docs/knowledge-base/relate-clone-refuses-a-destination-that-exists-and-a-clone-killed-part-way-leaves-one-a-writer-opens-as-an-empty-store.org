@@ -1,0 +1,86 @@
+#+TITLE: relate clone refuses a destination that exists, and a clone killed part way leaves one a writer opens as an empty store
+
+*What it establishes.* =relate clone STORE DEST= (Relate 1.2.0) refuses a
+DEST that is there, an empty directory included, with "clone destination
+already exists" and exit 1, and changes nothing in it; it makes no parent
+of DEST either. It writes straight into DEST: killed part way, it leaves
+there lock files and some of the Parquet files, with no write-ahead log
+until near its end. A read-only open refuses such a directory. A writable
+=relate serve= opens it, with no error, as an empty store of no nodes. So
+a clone is made beside the place it is for, and renamed into it once the
+command has ended 0.
+
+*On the sources.* Runs on Linux on 2026-12-22 with =.relate/bin/relate=
+(v1.2.0), on =git archive 12ebc85 records/store= in a scratch folder, =a=,
+its two lock files written as
+[[./a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org][A committed copy of records/store opens only once its lock files name each directory's role]]
+says; 19,294 nodes. =$R= names the binary; the hint line Relate adds to each
+error is left out.
+
+* A destination that is there is refused and left as it was
+
+#+begin_src sh
+mkdir empty; $R clone a empty; echo "empty dir: $?"
+$R clone a b; echo "fresh: $?"
+$R clone a b; echo "store there: $?"       # sha1sum of every file of b, before and after: unchanged
+$R clone a no/such/dir/c; echo "parents missing: $?"
+#+end_src
+
+#+begin_example
+Failed to clone database: storage error: clone destination already exists
+empty dir: 1
+fresh: 0
+Failed to clone database: storage error: clone destination already exists
+store there: 1
+unchanged
+Failed to clone database: storage error: clone destination parent does not exist: no/such/dir
+parents missing: 1
+#+end_example
+
+* Killed part way, it leaves a directory only a read-only open refuses
+
+A clone takes about 0.22 s here. Each is killed with =kill -9= after the
+milliseconds its name gives, then opened with =--read-only=.
+
+#+begin_src sh
+$R clone a kk/k$ms & P=$!; sleep 0.$ms; kill -9 $P; wait $P
+$R -d kk/k$ms --read-only --json "MATCH (n) RETURN count(n) AS n"
+#+end_src
+
+#+begin_example
+100 nothing at DEST
+120 four lock and writer files                       read-only open requires an existing WAL
+160 and one file under nodes/                        read-only open requires an existing WAL
+200 and one under relationships/                     read-only open requires an existing WAL
+220 and manifest.json and wal/00000001.log           19294
+#+end_example
+
+The one of 160 ms, opened by a writer, and then read:
+
+#+begin_src sh
+$R serve --database k160 --bolt 18801 --auth none   # then stopped
+$R -d k160 --read-only --json "MATCH (n) RETURN count(n) AS n"
+#+end_src
+
+#+begin_example
+serve: Bolt listening on bolt://127.0.0.1:18801 (auth: none)
+{"data":[{"n":0}]}
+#+end_example
+
+* A copy made beside records/store takes its place in git
+
+With a writable =relate serve= holding =live=, in a scratch git repository
+holding a clone at =records/store= and this repository's =.gitignore=:
+
+#+begin_src sh
+$R clone ../live records/store.new && rm -rf records/store && mv records/store.new records/store
+git add -A records/store; git status --short
+#+end_src
+
+#+begin_example
+M  records/store/manifest.json
+R  records/store/nodes/0-262144-9beba....parquet -> records/store/nodes/0-262144-1dfe5....parquet
+R  records/store/relationships/0-262144-44689....parquet -> records/store/relationships/0-262144-a8e3b....parquet
+#+end_example
+
+The copy, committed, holds the two writes the serve had acknowledged.

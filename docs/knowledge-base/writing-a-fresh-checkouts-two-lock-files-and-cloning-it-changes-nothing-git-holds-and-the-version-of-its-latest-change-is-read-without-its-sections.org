@@ -1,0 +1,73 @@
+#+TITLE: Writing a fresh checkout's two lock files and cloning it changes nothing git holds, and the version of its latest change is read without its sections
+
+*What it establishes.* In a fresh git checkout, =records/store= has no lock
+files. Relate 1.2.0 reads it only once both are written, the one at the top
+and the one under =wal/=. Writing them, and reading the store with
+=relate clone= or with =relate -d STORE --read-only=, leaves
+=git status= clean and adds no other file: the two are ignored. The
+version of the latest record change, on the clock node, and whether a
+store holds a record change of a version, on its records, status changes
+and proposals, are read alike in a store whose sections are in the earlier
+shape, labelled =Part=, as the migration to =Section= sets no version. Such a
+store cannot be served: the records service's =StoreCheck= refuses it. No
+commit sampled of this repository's =records/store= holds that shape. A
+Relate list property holds datetimes to the nanosecond, and =IN= finds one.
+
+*On the sources.* Runs on Linux on 2026-12-22 with =.relate/bin/relate=
+(v1.2.0) on scratch copies. The history's copies are =git archive= of 13 of
+the 98 commits that touch =records/store=, every eighth from 52dbe89.
+
+* The lock files leave git status clean
+
+#+begin_src sh
+git clone -q repo fresh; cd fresh
+printf 'CYPHERLITE-LOCK-v1 root\n' > records/store/.cypherlite.lock
+printf 'CYPHERLITE-LOCK-v1 wal\n' > records/store/wal/.cypherlite.lock
+$R clone records/store ../taken; echo "clone $?"
+git status --short --ignored; git diff --stat
+#+end_src
+
+#+begin_example
+clone 0
+!! records/store/.cypherlite.lock
+!! records/store/wal/.cypherlite.lock
+#+end_example
+
+With the top one alone, a read-only open says "read-only open requires an
+existing WAL"; with the one under =wal/= alone, or neither, "read-only open requires
+an existing database".
+
+* One store holds another's latest record change where a node carries its version
+
+#+begin_src sh
+$R -d $c --read-only --json "MATCH (k:Clock) RETURN toString(k.last) AS last"
+$R -d HEAD --read-only --json --param 'v="..."' \
+  "OPTIONAL MATCH (s:StatusChange) WHERE s.at = datetime(\$v) RETURN count(s) AS s"
+#+end_src
+
+#+begin_example
+52dbe89 last=2026-12-07T23:48:51.900905635Z   held by 12ebc85: s 13
+07ac07e last=2026-12-11T05:15:43.462790686Z   s 65
+4d89819 last=2026-12-16T20:53:58.486525634Z   s 21
+6e44841 last=2026-12-17T04:05:08.893023751Z   s 17
+c84cec6 last=2026-12-17T16:47:28.86009754Z    s 11
+12ebc85 last=2026-12-18T01:00:19.729107816Z   held by c84cec6: s 0
+#+end_example
+
+* The earlier shape is read the same, and not served
+
+A clone of 12ebc85 with its 5,784 =Section= nodes relabelled =Part= and their
+=HAS_SECTION= edges =HAS_PART= gives the same latest version, and holds it by
+5 status changes. A records service started on it ends 1 with "the store
+holds sections in the earlier shape (label :Part)". Of the 13 commits none
+holds a =Part= node.
+
+* A list property holds each version to the nanosecond
+
+#+begin_src sh
+$R -d b --json "MATCH (p:Proposal {id:'TRF-218'}) SET p.revised_at = coalesce(p.revised_at, []) + datetime('2026-12-22T21:22:54.967010146Z') SET p.revised_at = coalesce(p.revised_at, []) + datetime('2026-12-22T21:22:54.96701014Z') RETURN [x IN p.revised_at | toString(x)] AS l, datetime('2026-12-22T21:22:54.967010140Z') IN p.revised_at AS has, datetime('2026-12-22T21:22:54.967010148Z') IN p.revised_at AS hasnot, toString(p.revised_at[0] + duration({nanoseconds: 1000000000})) AS stepped"
+#+end_src
+
+#+begin_example
+{"data":[{"has":true,"hasnot":false,"l":["2026-12-22T21:22:54.967010146Z","2026-12-22T21:22:54.96701014Z"],"stepped":"2026-12-22T21:22:55.967010146Z"}]}
+#+end_example
