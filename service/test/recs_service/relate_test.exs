@@ -19,6 +19,53 @@ defmodule RecsService.RelateTest do
     assert [%{"n" => 1}] = rows!(c, "MATCH (p:Probe) RETURN count(p) AS n")
   end
 
+  @integers [0, 1, -1, -16, -17, 127, 128, -128, -129, 32_767, 32_768, -32_768, -32_769, 2_147_483_647, 2_147_483_648, -2_147_483_648, -2_147_483_649, 9_223_372_036_854_775_807]
+
+  test "a value that is no datetime with an offset is read as it is, beside one that is", %{conn: c} do
+    for {cypher, value} <- [
+          {"''", ""},
+          {"'é'", "é"},
+          {"$long", String.duplicate("a", 200)},
+          {"$longer", String.duplicate("b", 40_000)},
+          {inspect(@integers, limit: :infinity, charlists: :as_lists), @integers},
+          {"range(1, 300)", Enum.to_list(1..300)},
+          {"[1.5, -0.1]", [1.5, -0.1]},
+          {"[true, false, null, [], {}]", [true, false, nil, [], %{}]},
+          {"$map", Map.new(1..300, &{"k#{&1}", &1})},
+          {"duration({months: 1, days: 2, seconds: 3, nanoseconds: 4})", Boltx.Types.Duration.create(1, 2, 3, 4)},
+          {"date('2026-12-22')", ~D[2026-12-22]},
+          {"localtime('10:11:12.123456789')", ~T[10:11:12.123456]},
+          {"time('10:11:12.123456789+02:00')", Boltx.Types.TimeWithTZOffset.create(~T[10:11:12.123456], 7200)},
+          {"localdatetime('2026-12-22T10:11:12.123456789')", ~N[2026-12-22 10:11:12.123456]},
+          {"point({x: 1.0, y: 2.0})", Boltx.Types.Point.create(7203, 1.0, 2.0)},
+          {"point({x: 1.0, y: 2.0, z: 3.0})", Boltx.Types.Point.create(9157, 1.0, 2.0, 3.0)}
+        ] do
+      params = %{long: String.duplicate("a", 200), longer: String.duplicate("b", 40_000), map: Map.new(1..300, &{"k#{&1}", &1}), at: stamp(1)}
+
+      # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+      assert {:ok, [%{"before" => stamp(1), "value" => value, "after" => stamp(1)}]} ==
+               Reads.read(c, "RETURN datetime($at) AS before, #{cypher} AS value, datetime($at) AS after", params),
+             "#{cypher} is read as it is, and the version on each side of it as a string"
+    end
+  end
+
+  test "a string of any length is read as it is, one whose record's length has the bytes a record starts with included", %{conn: c} do
+    for size <- [15, 16, 255, 256, 45_418, 45_419, 45_420] do
+      string = String.duplicate("a", size)
+
+      assert {:ok, [%{"s" => string}]} == Reads.read(c, "RETURN $s AS s", %{s: string}), "a string of #{size} characters is read as it is"
+    end
+  end
+
+  test "a datetime of a year Elixir's DateTime does not hold is read as Boltx reads it", %{conn: c} do
+    read = Boltx.Types.DateTimeWithTZOffset.create(~N[2000-01-01 02:00:00.123456] |> Map.put(:year, 12_000), 7200)
+
+    # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+    assert {:ok, [%{"t" => read, "v" => stamp(1)}]} ==
+             Reads.read(c, "RETURN datetime('+12000-01-01T02:00:00.123456789+02:00') AS t, datetime($at) AS v", %{at: stamp(1)}),
+           "the datetime is read as Boltx reads it, and the version beside it as a string"
+  end
+
   @refused [
     {"it cannot parse", "RETRUN 1", "syntax error: "},
     {"whose time it cannot read", "RETURN datetime('2026-13-' + '40')", "type error: "}

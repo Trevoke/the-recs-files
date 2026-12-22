@@ -192,6 +192,59 @@ defmodule RecsService.WebTest do
     assert is_binary(t)
   end
 
+  defp read!(ctx, cypher, params \\ %{}) do
+    assert {200, %{"rows" => rows}} = call(ctx, :post, "/read", %{"cypher" => cypher, "params" => params})
+    rows
+  end
+
+  test "a version read through Cypher is the version the record change was answered with, inside a node, an edge, a path, a list and a map too", ctx do
+    {:ok, %{proposal: p, version: made}} = propose(ctx.writer, [draft("UC", "?renew")])
+    revised = for title <- ["Renew", "Return"], {:ok, %{version: v}} = revise(ctx.writer, p, %{"title" => title}), do: v
+    last = List.last(revised)
+
+    for {what, cypher, read} <- [
+          {"by itself", "MATCH (r:Record {id: 'UC-1'}) RETURN r.recorded_at AS v", made},
+          {"in a node", "MATCH (r:Record {id: 'UC-1'}) RETURN r AS v", %{"labels" => ["Record", "UC"], "properties" => %{"recorded_at" => made}}},
+          {"in an edge", "CREATE (:Probe)-[e:PROBE {at: datetime($last)}]->(:Probe) RETURN e AS v", %{"type" => "PROBE", "properties" => %{"at" => last}}},
+          {"in a list", "MATCH (p:Proposal) RETURN p.revised_at AS v", revised},
+          {"in a map", "MATCH (p:Proposal) RETURN {made: p.recorded_at, revised: [{at: p.revised_at}]} AS v", %{"made" => made, "revised" => [%{"at" => revised}]}}
+        ] do
+      assert [%{"v" => v}] = read!(ctx, cypher, %{"last" => last})
+
+      # ADR-151 §Decision, §Consequences: Pass each version as a string, to the nanosecond
+      assert read == held(v, read), "a version #{what} is given digit for digit as the record change was answered"
+    end
+
+    assert [%{"v" => %{"nodes" => nodes}}] = read!(ctx, "MATCH v = (:Proposal)-[:PROPOSES]->(:Record {id: 'UC-1'}) RETURN v")
+
+    # ADR-151 §Decision, §Consequences: Pass each version as a string, to the nanosecond
+    assert [made, made] == Enum.map(nodes, & &1["properties"]["recorded_at"]), "each version in a path is given digit for digit as the record change was answered"
+  end
+
+  defp held(%{} = given, %{} = read), do: Map.new(read, fn {k, v} -> {k, held(given[k], v)} end)
+  defp held(given, _), do: given
+
+  test "a datetime read through Cypher is given in UTC, with nine digits and Z", ctx do
+    for {datetime, version} <- [
+          {"2026-12-22T21:39:28.694951473Z", "2026-12-22T21:39:28.694951473Z"},
+          {"2026-12-22T21:39:28.694951474Z", "2026-12-22T21:39:28.694951474Z"},
+          {"2026-12-22T23:39:28.694951473+02:00", "2026-12-22T21:39:28.694951473Z"},
+          {"2026-12-22T19:09:28.694951473-02:30", "2026-12-22T21:39:28.694951473Z"},
+          {"2026-12-22T21:39:28Z", "2026-12-22T21:39:28.000000000Z"},
+          {"2026-12-22T21:39:28.69495Z", "2026-12-22T21:39:28.694950000Z"},
+          {"2026-12-22T21:39:28.000000001Z", "2026-12-22T21:39:28.000000001Z"},
+          {"1970-01-01T00:00:00Z", "1970-01-01T00:00:00.000000000Z"},
+          {"1969-12-31T23:59:59.5Z", "1969-12-31T23:59:59.500000000Z"},
+          {"1815-12-10T01:00:00.000000001+02:00", "1815-12-09T23:00:00.000000001Z"},
+          {"9999-12-31T23:59:59.999999999Z", "9999-12-31T23:59:59.999999999Z"}
+        ] do
+      # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+      # IO-171: A version file
+      assert [%{"v" => version}] == read!(ctx, "RETURN datetime($datetime) AS v", %{"datetime" => datetime}),
+             "#{datetime} is given as #{version}"
+    end
+  end
+
   test "a projection answers by kind, standing or proposed", ctx do
     term = term("?term", %{"title" => "Term"})
     standing!(ctx.writer, [term | use_case_leading_to([term])])
