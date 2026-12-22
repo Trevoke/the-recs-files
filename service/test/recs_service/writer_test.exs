@@ -5,6 +5,38 @@ defmodule RecsService.WriterTest do
 
   alias RecsService.Writer
 
+  defp set_last_version(conn, version),
+    do: rows!(conn, "MATCH (k:Clock {id: 'recs'}) SET k.last = datetime($version)", %{version: version})
+
+  defp last_version(conn) do
+    [%{"last" => last}] = rows!(conn, "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last")
+    RecsService.Stamp.nine(last)
+  end
+
+  defp clock_reading(conn) do
+    [%{"reading" => reading}] = rows!(conn, "RETURN toString(datetime.statement()) AS reading")
+    reading
+  end
+
+  defp nanoseconds_between(conn, from, to) do
+    [%{"n" => n}] =
+      rows!(
+        conn,
+        """
+        WITH datetime($from) AS a, datetime($to) AS b
+        RETURN (b.epochSeconds - a.epochSeconds) * 1000000000 + b.nanosecond - a.nanosecond AS n
+        """,
+        %{from: from, to: to}
+      )
+
+    n
+  end
+
+  defp next_version(writer, n) do
+    {:ok, %{version: version}} = propose(writer, [term("?term#{n}") | use_case_leading_to([term("?term#{n}")])])
+    version
+  end
+
   test "a proposed record is recorded with its stamp and a Proposed status change", %{
     writer: w,
     conn: c
@@ -59,14 +91,49 @@ defmodule RecsService.WriterTest do
     assert stamps == Enum.uniq(stamps)
   end
 
-  test "a stamp moves past the clock node when the wall clock is behind it", %{writer: w, conn: c} do
-    rows!(
-      c,
-      "MATCH (k:Clock {id:'recs'}) SET k.last = datetime('2999-01-01T00:00:00.000000000Z')"
-    )
+  # ADR-205 §Decision, §Consequences: Take each record change's version from Relate's clock
+  test "while the clock is behind the last version, each version is a random step of one nanosecond to one second past the last", %{writer: w, conn: c} do
+    last = "2999-01-01T00:00:00.000000000Z"
+    set_last_version(c, last)
 
-    {:ok, %{version: stamp}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
-    assert stamp == "2999-01-01T00:00:00.000000001Z"
+    versions = for n <- 1..5, do: next_version(w, n)
+    steps = [last | versions] |> Enum.zip(versions) |> Enum.map(fn {from, to} -> nanoseconds_between(c, from, to) end)
+
+    # ADR-205 §Decision: Take each record change's version from Relate's clock
+    assert Enum.all?(steps, &(&1 in 1..1_000_000_000)), "each version is one nanosecond to one second past the last: #{inspect(steps)}"
+    # ADR-205 §Decision: Take each record change's version from Relate's clock
+    assert length(Enum.uniq(steps)) > 1, "the steps are not all alike: #{inspect(steps)}"
+    # ADR-205 §Decision: Take each record change's version from Relate's clock
+    assert last_version(c) == List.last(versions), "the clock node holds the last version"
+  end
+
+  # ADR-205 §Decision, §Consequences: Take each record change's version from Relate's clock
+  test "two records stores that hold one last version, ahead of the clock, give their next record changes different versions", ctx do
+    other = start_records_store!(&{&1, :other})
+    seed_bounded_context(other.conn)
+    stores = [ctx, other]
+    for %{conn: c} <- stores, do: set_last_version(c, "2999-01-01T00:00:00.000000000Z")
+
+    [version, other_version] = for %{writer: w} <- stores, do: next_version(w, 1)
+
+    # ADR-205 §Consequences: Take each record change's version from Relate's clock
+    assert version != other_version, "the two records stores give their next record changes different versions"
+  end
+
+  # ADR-205 §Decision: Take each record change's version from Relate's clock
+  test "once the clock has passed the last version, a record change takes the clock's reading", %{writer: w, conn: c} do
+    set_last_version(c, "2026-01-01T00:00:00.000000000Z")
+
+    before = clock_reading(c)
+    version = next_version(w, 1)
+    later = clock_reading(c)
+
+    # ADR-205 §Decision: Take each record change's version from Relate's clock
+    assert nanoseconds_between(c, before, version) >= 0, "the version is no earlier than the clock's reading before the change"
+    # ADR-205 §Decision: Take each record change's version from Relate's clock
+    assert nanoseconds_between(c, version, later) >= 0, "the version is no later than the clock's reading after the change"
+    # ADR-205 §Decision: Take each record change's version from Relate's clock
+    assert last_version(c) == version, "the clock node holds the version"
   end
 
   test "changes sent at once are applied one at a time, each with its own stamp", %{writer: w} do
@@ -93,8 +160,11 @@ defmodule RecsService.WriterTest do
   end
 
   test "a dry run reports what the change would do and writes nothing", %{writer: w, conn: c} do
+    before = last_version(c)
     assert {:ok, %{version: _, dry_run: true}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])], dry_run: true)
     assert [%{"n" => 1}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
+    # ADR-205 §Decision: Take each record change's version from Relate's clock
+    assert last_version(c) == before, "a dry run leaves the clock node as it was"
   end
 
   test "a malformed change is refused before it reaches the store", %{writer: w} do

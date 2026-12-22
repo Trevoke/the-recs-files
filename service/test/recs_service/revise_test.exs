@@ -176,23 +176,26 @@ defmodule RecsService.ReviseTest do
   end
 
   # ADR-151 §Decision: Pass each version as a string, to the nanosecond
-  test "a proposal keeps two versions that differ in their last digit alone apart, as datetimes", %{writer: w, conn: c} do
+  # ADR-205 §Consequences: Take each record change's version from Relate's clock
+  test "a proposal keeps each version to its last digit, as a datetime, and not one a nanosecond off it", %{writer: w, conn: c} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UC", "?lend"))
     rows!(c, "MATCH (k:Clock {id: 'recs'}) SET k.last = datetime('2999-01-01T00:00:00.000000000Z')")
 
-    {:ok, %{version: "2999-01-01T00:00:00.000000001Z"}} = revise(w, "TRF-1", %{"title" => "Lend a book"})
-    {:ok, %{version: "2999-01-01T00:00:00.000000002Z"}} = revise(w, "TRF-1", %{"title" => "Lend a book for a fixed period"})
+    {:ok, %{version: first}} = revise(w, "TRF-1", %{"title" => "Lend a book"})
+    {:ok, %{version: second}} = revise(w, "TRF-1", %{"title" => "Lend a book for a fixed period"})
 
-    # ADR-151 §Decision, §Consequences: Pass each version as a string, to the nanosecond
-    assert [%{"n" => 2, "first" => true, "second" => true, "third" => false}] ==
-             rows!(c, """
-             MATCH (p:Proposal {id: 'TRF-1'})
-             RETURN size(coalesce(p.revised_at, [])) AS n,
-                    datetime('2999-01-01T00:00:00.000000001Z') IN coalesce(p.revised_at, []) AS first,
-                    datetime('2999-01-01T00:00:00.000000002Z') IN coalesce(p.revised_at, []) AS second,
-                    datetime('2999-01-01T00:00:00.000000003Z') IN coalesce(p.revised_at, []) AS third
-             """),
-           "the proposal keeps both versions, and no other, each found as a datetime"
+    for version <- [first, second] do
+      # ADR-151 §Decision, §Consequences: Pass each version as a string, to the nanosecond
+      assert [%{"n" => 2, "kept" => true, "before" => false, "after" => false}] ==
+               rows!(c, """
+               MATCH (p:Proposal {id: 'TRF-1'})
+               RETURN size(coalesce(p.revised_at, [])) AS n,
+                      datetime($version) IN coalesce(p.revised_at, []) AS kept,
+                      datetime($version) - duration({nanoseconds: 1}) IN coalesce(p.revised_at, []) AS before,
+                      datetime($version) + duration({nanoseconds: 1}) IN coalesce(p.revised_at, []) AS after
+               """, %{version: version}),
+             "the proposal keeps both versions, each found as a datetime, and none a nanosecond off #{version}"
+    end
   end
 
   # ADR-204 §Consequences: Write each record change under a version of its own
