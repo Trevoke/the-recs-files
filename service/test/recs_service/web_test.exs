@@ -279,6 +279,128 @@ defmodule RecsService.WebTest do
            "since answers 400 where no version is given"
   end
 
+  defp at_offset(ctx, version, offset) do
+    [%{"v" => v}] =
+      rows!(ctx.conn, "RETURN toString(datetime({datetime: datetime($version), timezone: $offset})) AS v", %{version: version, offset: offset})
+
+    v
+  end
+
+  defp with_versions(path, versions) do
+    path <> if(path =~ "?", do: "&", else: "?") <> URI.encode_query(versions)
+  end
+
+  test "since gives back each version given at another offset, or without its trailing zeros, in UTC with nine digits and Z", ctx do
+    for {since, later} <- [
+          {"2026-12-03T02:00:00.1+02:00", "2026-12-02T22:00:00.2-02:00"},
+          {"2026-12-02T22:00:00.100000000-02:00", "2026-12-03T02:00:00.200000000+02:00"},
+          {"2026-12-03T00:00:00.1Z", "2026-12-03T00:00:00.2Z"}
+        ] do
+      # UI-130: The reply that names each record standing at one version and not the other
+      # IO-171: A version file
+      assert {200, %{"since" => "2026-12-03T00:00:00.100000000Z", "version" => "2026-12-03T00:00:00.200000000Z", "records" => []}} ==
+               call(ctx, :get, with_versions("/since", since: since, as_of: later)),
+             "since #{since} and as of #{later} are given back in UTC with nine digits and Z"
+
+      # UI-130 §2: The reply that names each record standing at one version and not the other
+      # IO-171: A version file
+      assert {422, %{"since" => "2026-12-03T00:00:00.200000000Z", "version" => "2026-12-03T00:00:00.100000000Z"}} ==
+               call(ctx, :get, with_versions("/since", since: later, as_of: since)),
+             "#{since} is answered as earlier than #{later}, each in UTC with nine digits and Z"
+    end
+  end
+
+  test "since given one version in two spellings finds no record, and calls neither earlier than the other", ctx do
+    term = term("?term", %{"title" => "Term"})
+    {:ok, %{proposal: p}} = propose(ctx.writer, [term | use_case_leading_to([term])])
+    {:ok, %{version: v}} = agree(ctx.writer, p)
+
+    for offset <- ["-02:00", "+02:00"], spelled = at_offset(ctx, v, offset), {since, later} <- [{spelled, v}, {v, spelled}] do
+      # UI-130 §1: The reply that names each record standing at one version and not the other
+      # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+      assert {200, %{"since" => v, "version" => v, "records" => []}} == call(ctx, :get, with_versions("/since", since: since, as_of: later)),
+             "since #{since} as of #{later} names one version, and no record"
+    end
+  end
+
+  test "each read as of the version of a record change, given at another offset, holds that record change", ctx do
+    library!(ctx.writer)
+    step = "The library refuses a reserved book of a [[?loan][loan]]."
+
+    renew =
+      renew_successor(%{"text" => "5. #{step}\n", "sections" => [%{"kind" => "Step", "key" => "5", "text" => step}],
+                        "cites" => [%{"to" => "?loan", "rel" => "USES", "from" => "5"}]})
+
+    extend = draft("UC", "?extend", %{"title" => "Extend a loan", "cites" => [%{"to" => "UC-1"}]})
+    {:ok, %{version: made, proposal: p}} = propose(ctx.writer, [renew, extend, term("?loan", %{"title" => "Loan"})], moves: [return_move()])
+    {:ok, %{version: agreed}} = agree(ctx.writer, p)
+    offsets = for offset <- ["-02:00", "+02:00"], do: at_offset(ctx, agreed, offset)
+
+    for path <- ~w(/records/UC-3 /records/UC-2 /records/UC-2/context /records/UC-2/cites /records/UC-3/cited-by /records/UL-1/uses
+                   /records/UC-1/lineage /search?q=reserved /projections/UC /checks/citations) do
+      {200, before} = call(ctx, :get, with_versions(path, as_of: made))
+      {200, held} = call(ctx, :get, with_versions(path, as_of: agreed))
+
+      # ADR-204 §Consequences: Write each record change under a version of its own
+      assert held != before, "#{path} as of the version of the agreement holds the agreement"
+
+      for spelled <- offsets do
+        # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+        # ADR-204 §Consequences: Write each record change under a version of its own
+        assert {200, held} == call(ctx, :get, with_versions(path, as_of: spelled)),
+               "#{path} as of #{spelled} holds the agreement, as it does as of #{agreed}"
+      end
+    end
+
+    {200, since} = call(ctx, :get, with_versions("/since", since: made, as_of: agreed))
+
+    # UI-130: The reply that names each record standing at one version and not the other
+    assert ["UL-1", "UC-1", "UC-3", "UC-4"] == Enum.map(since["records"], & &1["id"]),
+           "since the proposal was made, as of the version of the agreement, names each record the agreement had stand or no longer stand"
+
+    for spelled <- offsets do
+      # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+      # ADR-204 §Consequences: Write each record change under a version of its own
+      assert {200, since} == call(ctx, :get, with_versions("/since", since: made, as_of: spelled)),
+             "since as of #{spelled} holds the agreement, as it does as of #{agreed}"
+    end
+  end
+
+  test "a version Relate's datetime does not read, or an empty one, is given to each read as it is", ctx do
+    library!(ctx.writer)
+
+    for version <- ["", "2026-13-40", "garbage"] do
+      for path <- ~w(/records/UC-2 /records/UC-2/context /records/UC-2/cites /records/UC-1/cited-by /records/UC-1/uses /records/UC-1/lineage
+                     /search?q=book /projections/UC /checks/citations) do
+        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        assert_raise RuntimeError, "type error: cannot parse localdatetime '#{version}'", fn ->
+          call(ctx, :get, with_versions(path, as_of: version))
+        end
+      end
+
+      for {path, status, said} <- [
+            {"/records/UC-99", 404, "no record UC-99"},
+            {"/search", 400, "search needs q"},
+            {"/since", 400, "since needs a version"},
+            {"/proposals", 400, "proposals are read only as they are now"}
+          ] do
+        assert {status, %{"error" => said}} == call(ctx, :get, with_versions(path, as_of: version)),
+               "#{path} as of #{inspect(version)} is answered #{status}, saying #{said}"
+      end
+    end
+
+    for {since, later, unread} <- [{"garbage", "", "garbage"}, {"2026-13-40", "2026-12-03", "2026-13-40"}, {"2026-12-03", "2026-13-40", "2026-13-40"}] do
+      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      assert_raise RuntimeError, "type error: cannot parse localdatetime '#{unread}'", fn ->
+        call(ctx, :get, with_versions("/since", since: since, as_of: later))
+      end
+    end
+
+    for path <- ["/since?since=", "/since?since[]=2026-12-03", "/since?since[year]=2026"] do
+      assert {400, %{"error" => "since needs a version"}} == call(ctx, :get, path), "#{path} is answered 400, saying since needs a version"
+    end
+  end
+
   # IO-159: The service's answer to a proposal
   # ADR-151 §Decision: Pass each version as a string, to the nanosecond
   test "a proposal operation is answered with its version, proposal and identifiers", ctx do
