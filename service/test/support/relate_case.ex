@@ -8,14 +8,8 @@ defmodule RecsService.RelateCase do
   end
 
   setup do
-    dir =
-      Path.join(
-        System.tmp_dir!(),
-        "recs-test-#{Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)}"
-      )
-
+    dir = make_folder!("recs-test")
     store = Path.join(dir, "store")
-    File.mkdir_p!(dir)
     port = free_port()
 
     relate =
@@ -28,8 +22,14 @@ defmodule RecsService.RelateCase do
     :ok = RecsService.Schema.ensure(conn)
     writer = start_supervised!({RecsService.Writer, conn: conn, name: nil})
 
-    on_exit(fn -> File.rm_rf(dir) end)
     %{conn: conn, writer: writer, relate: relate, store: store, port: port}
+  end
+
+  def make_folder!(name) do
+    dir = Path.join(System.tmp_dir!(), "#{name}-#{Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)}")
+    on_exit(fn -> File.rm_rf(dir) end)
+    File.mkdir_p!(dir)
+    dir
   end
 
   def free_port do

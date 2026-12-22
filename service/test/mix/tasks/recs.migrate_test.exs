@@ -8,12 +8,11 @@ defmodule Mix.Tasks.Recs.MigrateTest do
   alias RecsService.Relate
 
   setup do
-    dir = Path.join(System.tmp_dir!(), "recs-migrate-#{Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)}")
+    dir = RecsService.RelateCase.make_folder!("recs-migrate")
     store = Path.join(dir, "store")
     docs = Path.join(dir, "docs")
     File.mkdir_p!(docs)
     File.write!(Path.join(docs, "ubiquitous-language.org"), "#+TITLE: Ubiquitous language\n\n* Record management\n- UL-20261015-aaaa :: [[./x.org][Term]]\n")
-    on_exit(fn -> File.rm_rf(dir) end)
     %{dir: dir, store: store, docs: docs}
   end
 
