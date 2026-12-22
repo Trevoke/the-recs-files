@@ -197,7 +197,7 @@ defmodule RecsDb.CLI do
   defp command(["cites", id], f, http) do
     held(http, id, f, fn held ->
       render = fn
-        # UI-128: The reply that lists a record's edges
+        # UI-131: The reply that lists a record's edges
         [] -> held_name(held) <> " has no edges.\n"
         rows -> lines(rows, fn r -> cited(r) end)
       end
@@ -455,8 +455,8 @@ defmodule RecsDb.CLI do
   defp category(prefix), do: Map.fetch!(@categories, prefix)
 
   # IO-182 §1: Exit statuses and streams of recs-db
-  # UI-128: The reply that lists a record's edges
-  # UI-129: The reply that lists the records with an edge to a record
+  # UI-131: The reply that lists a record's edges
+  # UI-132: The reply that lists the records with an edge to a record
   # UI-117: The reply that lists the records a record supersedes and its successors
   defp held(http, id, f, list) do
     case http.(:get, path("/records/#{seg(id)}", if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])), nil) do
@@ -467,7 +467,7 @@ defmodule RecsDb.CLI do
 
   defp held_name(%{"record" => r}), do: name(r["id"], r["title"])
 
-  # UI-129: The reply that lists the records with an edge to a record
+  # UI-132: The reply that lists the records with an edge to a record
   defp no_edge_to(read, f, held) do
     who = if f[:all], do: "No record", else: "No standing record"
     edge = if read == "uses", do: "uses", else: "has an edge to"

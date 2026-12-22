@@ -130,16 +130,25 @@ defmodule RecsService.Reads do
     {for(e <- edges, e["visible"], do: Map.delete(e, "visible")), record}
   end
 
-  # UI-128: The reply that lists a record's edges
+  # UI-131: The reply that lists a record's edges
   defp edge_order(edges),
     do: edges |> Enum.sort_by(&{place(&1, "from"), Ordering.key(&1["to"]), rel_and_sections(&1)}) |> without_ord()
 
-  # UI-128: The reply that lists a record's edges
+  # UI-131: The reply that lists a record's edges
   defp place(edge, section), do: {not is_nil(edge[section]), edge["ord"]}
 
   defp rel_and_sections(edge), do: {edge["rel"], edge["sections"]}
 
   defp without_ord(edges), do: Enum.map(edges, &Map.delete(&1, "ord"))
+
+  # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+  # docs/knowledge-base/relate-orders-two-datetimes-of-one-instant-by-their-offsets-and-equals-them-only-where-the-offsets-are-equal.org: Relate orders two datetimes of one instant by their offsets, and equals them only where the offsets are equal
+  def in_utc(conn, version) do
+    case Relate.query(conn, "RETURN toString(datetime({datetime: datetime($version), timezone: 'Z'})) AS version", %{version: version}) do
+      {:ok, [%{"version" => utc}]} -> Stamp.nine(utc)
+      {:error, _} -> version
+    end
+  end
 
   # ADR-193 §Consequences: Migrate the records once, in place
   def resolve(conn, id) do
@@ -321,8 +330,8 @@ defmodule RecsService.Reads do
     end
   end
 
-  # ADR-197 §Consequences: Write each record change under a version of its own
-  # ADR-157 §Decision: Take each record change's version from Relate's clock
+  # ADR-204 §Consequences: Write each record change under a version of its own
+  # ADR-205 §Decision: Take each record change's version from Relate's clock
   defp latest(conn) do
     [%{"last" => last}] = rows(conn, "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last", %{})
     last
@@ -333,7 +342,7 @@ defmodule RecsService.Reads do
 
   def uses(conn, id, opts \\ []), do: citing(conn, id, ["USES"], opts)
 
-  # UI-129: The reply that lists the records with an edge to a record
+  # UI-132: The reply that lists the records with an edge to a record
   defp citing(conn, id, rels, opts) do
     moved = touching(conn, id, opts)
 
@@ -475,7 +484,7 @@ defmodule RecsService.Reads do
   end
 
   # DD-63: Identifier
-  # UI-128: The reply that lists a record's edges
+  # UI-131: The reply that lists a record's edges
   def check_citations(conn, opts \\ []) do
     moves = moves_after(conn, opts, :all)
 

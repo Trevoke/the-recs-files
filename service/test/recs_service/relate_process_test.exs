@@ -60,6 +60,27 @@ defmodule RecsService.RelateProcessTest do
     assert {_, 1} = System.cmd("kill", ["-0", os_pid], stderr_to_stdout: true)
   end
 
+  test "a folder a test is given is removed once the test ends though its relate serve did not start", %{store: store} do
+    Process.flag(:trap_exit, true)
+    name = "#{store |> Path.dirname() |> Path.basename()}-not-started"
+
+    on_exit(fn ->
+      assert Path.wildcard(Path.join(System.tmp_dir!(), "#{name}-*")) == [],
+             "the folder is removed once the test ends"
+    end)
+
+    dir = make_folder!(name)
+    assert File.dir?(dir), "the folder is there while the test runs"
+
+    assert {:error, {%ArgumentError{}, _}} =
+             RecsService.RelateProcess.start_link(
+               bin: Path.join(dir, "no-relate"),
+               store: Path.join(dir, "store"),
+               port: free_port(),
+               name: nil
+             )
+  end
+
   test "the child spec allows the shutdown its terminate can take" do
     assert %{shutdown: 12_000} = RecsService.RelateProcess.child_spec([])
   end

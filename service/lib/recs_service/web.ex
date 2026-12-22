@@ -13,15 +13,22 @@ defmodule RecsService.Web do
   end
 
   def call(conn, opts) do
-    conn = conn |> Plug.Parsers.call(@parsers) |> fetch_query_params()
+    conn = conn |> Plug.Parsers.call(@parsers) |> fetch_query_params() |> versions_in_utc(opts)
     route(conn, conn.method, Enum.map(conn.path_info, &decoded/1), opts)
   rescue
     error in Plug.Parsers.ParseError -> reply(conn, 400, %{"error" => Exception.message(error)})
   end
 
+  # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+  defp versions_in_utc(conn, o) do
+    given = for {name, version} when name in ~w(as_of since) and is_binary(version) <- conn.query_params, into: %{}, do: {name, Reads.in_utc(o.relate, version)}
+
+    %{conn | query_params: Map.merge(conn.query_params, given)}
+  end
+
   # UI-119: The reply that shows a record
-  # UI-128: The reply that lists a record's edges
-  # UI-129: The reply that lists the records with an edge to a record
+  # UI-131: The reply that lists a record's edges
+  # UI-132: The reply that lists the records with an edge to a record
   # UI-117: The reply that lists the records a record supersedes and its successors
   defp decoded(segment) do
     decoded = URI.decode(segment)

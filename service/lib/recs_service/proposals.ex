@@ -37,6 +37,13 @@ defmodule RecsService.Proposals do
     added = Enum.map(added, &Handles.bind(&1, ids))
     replaced = Enum.map(replaced, &Handles.bind(&1, ids))
 
+    # ADR-204 §Decision, §Consequences: Write each record change under a version of its own
+    Relate.query!(
+      tx,
+      "MATCH (p:Proposal {id: $id}) SET p.revised_at = coalesce(p.revised_at, []) + datetime($t)",
+      %{id: id, t: version}
+    )
+
     if c.title,
       do: Relate.query!(tx, "MATCH (p:Proposal {id: $id}) SET p.title = $title", %{id: id, title: c.title})
 

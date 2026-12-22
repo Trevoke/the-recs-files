@@ -1,0 +1,140 @@
+#+TITLE: Boltx 0.0.6 cuts a datetime to six digits as it reads a record, and hands each record whole to the socket module of its client first
+
+*What it establishes.* Relate 1.2.0 sends a datetime over Bolt with every
+digit, as its seconds since 1970, its nanoseconds and its offset in seconds,
+the seconds counted in UTC whatever the offset. Boltx 0.0.6 reads it into a
+=NaiveDateTime=, which keeps six digits of a second, and keeps nothing of
+the rest. Boltx reads from a socket through the module its client names beside
+it, =:gen_tcp= or =:ssl=, and asks that module for each message of one
+chunk whole: a module put there is given a record, from its first byte =B1=,
+=71= after it, to the two zero bytes that end the message, before Boltx reads
+it. A record of more than 65,535 bytes comes in more than one chunk, and
+Boltx raises on it. Boltx asks the module for the two bytes of a chunk's
+length by themselves before the chunk, and the length 45,425 is =B1 71=, the
+two bytes a record starts with: two bytes given alone are a length, never a
+record.
+
+*On the sources.* A run on 2026-12-22, on Linux, of Boltx 0.0.6 against
+=relate serve= 1.2.0 on a store of its own, with the script below as
+=digits.exs=, from =service/=; =R= names =.relate/bin/relate=. How many digits
+Elixir keeps is in
+[[./elixir-datetime-keeps-six-digits-of-a-second-so-two-stamps-a-nanosecond-apart-parse-equal.org][Elixir's DateTime keeps six digits of a second, so two stamps a nanosecond apart parse equal]].
+
+#+begin_src sh
+$R serve --database kb-store --bolt 18377 --auth none &
+mix run --no-start digits.exs 18377
+#+end_src
+
+#+begin_src elixir
+Logger.configure(level: :none)
+{:ok, _} = Application.ensure_all_started(:boltx)
+[port] = System.argv()
+opts = [uri: "bolt://127.0.0.1:#{port}", auth: [username: "neo4j", password: "none"]]
+
+defmodule Seen do
+  def recv(sock, length, timeout) do
+    with {:ok, bytes} <- :gen_tcp.recv(sock, length, timeout) do
+      if match?(<<0xB1, 0x71, _::binary>>, bytes), do: IO.puts("recv #{length}: #{byte_size(bytes)} bytes, #{bytes |> binary_part(0, min(24, byte_size(bytes))) |> Base.encode16()}")
+      {:ok, bytes}
+    end
+  end
+
+  defdelegate send(sock, data), to: :gen_tcp
+  defdelegate close(sock), to: :gen_tcp
+end
+
+{:ok, state} = Boltx.Connection.connect(opts)
+{:gen_tcp, sock} = state.client.sock
+state = put_in(state.client.sock, {Seen, sock})
+
+for cypher <- ["RETURN datetime('2026-12-22T21:39:28.694951473Z') AS t", "RETURN datetime('2026-12-22T23:39:28.694951473+02:00') AS t",
+     "RETURN [datetime('2026-12-22T21:39:28.6949514Z')] AS t", "RETURN datetime('1969-12-31T23:59:59.5Z') AS t",
+     "UNWIND range(1, 17) AS i WITH collect('0123456789abcdef') AS a UNWIND a AS x UNWIND range(1, 300) AS j WITH collect(x) AS xs RETURN size(reduce(s = '', x IN xs | s + x)) AS n, reduce(s = '', x IN xs | s + x) AS s"] do
+  case Boltx.Connection.handle_execute(%Boltx.Query{statement: cypher}, %{}, [], state) do
+    {:ok, _, response, _} -> IO.puts("#{String.slice(cypher, 0, 70)} -> #{response.results |> inspect(limit: 3, printable_limit: 40)}")
+    other -> IO.puts("#{String.slice(cypher, 0, 70)} -> #{inspect(elem(other, 1), limit: 5) |> String.slice(0, 200)}")
+  end
+end
+#+end_src
+
+* A record reaches the socket module with every digit, and leaves Boltx with six
+
+=B3 49= opens a datetime of three parts. =CA 6B2AEE10= is its seconds, the
+same for the first two, =CA 296C1E31= the nanoseconds 694951473, and =00= or
+=C9 1C20= the offset, 0 or 7,200 seconds.
+
+#+begin_example
+recv 18: 18 bytes, B17191B349CA6B2AEE10CA296C1E31000000
+RETURN datetime('2026-12-22T21:39:28.694951473Z') AS t -> [%{"t" => %Boltx.Types.DateTimeWithTZOffset{naive_datetime: ~N[2026-12-22 21:39:28.694951], ...}}]
+recv 20: 20 bytes, B17191B349CA6B2AEE10CA296C1E31C91C200000
+RETURN datetime('2026-12-22T23:39:28.694951473+02:00') AS t -> [%{"t" => %Boltx.Types.DateTimeWithTZOffset{naive_datetime: ~N[2026-12-22 23:39:28.694951], ...}}]
+recv 19: 19 bytes, B1719191B349CA6B2AEE10CA296C1DE8000000
+RETURN [datetime('2026-12-22T21:39:28.6949514Z')] AS t -> [%{"t" => [%Boltx.Types.DateTimeWithTZOffset{...}]}]
+recv 14: 14 bytes, B17191B349FFCA1DCD6500000000
+RETURN datetime('1969-12-31T23:59:59.5Z') AS t -> [%{"t" => %Boltx.Types.DateTimeWithTZOffset{naive_datetime: ~N[1969-12-31 23:59:59.500000], ...}}]
+#+end_example
+
+* A record of more than one chunk is not read
+
+The last statement of the script gives a string of 81,600 characters:
+
+#+begin_example
+recv 65537: 65537 bytes, B17192CA00013EC0D200013EC03031323334353637383961
+UNWIND range(1, 17) AS i WITH collect('0123456789abcdef') AS a UNWIND  -> %{code: :failure, message: %MatchError{term: "0123456789abcdef0123456789abcdef[...]
+#+end_example
+
+* A chunk of 45,425 bytes has the first two bytes of a record as its length
+
+The script below, =lengths.exs=, run as the first is, against a
+=relate serve= started as there, on the same day, reads a string whose record
+is one byte shorter than 45,425 bytes, one whose record is as long, and one
+whose record is one byte longer, and prints each answer of the socket that starts with =B1 71=:
+
+#+begin_src sh
+mix run --no-start lengths.exs 18377
+#+end_src
+
+#+begin_src elixir
+Logger.configure(level: :none)
+{:ok, _} = Application.ensure_all_started(:boltx)
+[port] = System.argv()
+
+defmodule Seen do
+  def recv(sock, length, timeout) do
+    with {:ok, bytes} <- :gen_tcp.recv(sock, length, timeout) do
+      if match?(<<0xB1, 0x71, _::binary>>, bytes), do: IO.puts("recv #{length}: #{byte_size(bytes)} bytes, #{bytes |> binary_part(0, min(8, byte_size(bytes))) |> Base.encode16()}")
+      {:ok, bytes}
+    end
+  end
+
+  defdelegate send(sock, data), to: :gen_tcp
+  defdelegate close(sock), to: :gen_tcp
+end
+
+{:ok, state} = Boltx.Connection.connect(uri: "bolt://127.0.0.1:#{port}", auth: [username: "neo4j", password: "none"])
+{:gen_tcp, sock} = state.client.sock
+state = put_in(state.client.sock, {Seen, sock})
+
+for size <- [45_418, 45_419, 45_420] do
+  IO.puts("a string of #{size} characters")
+  {:ok, _, response, _} = Boltx.Connection.handle_execute(%Boltx.Query{statement: "RETURN $s AS s"}, %{s: String.duplicate("a", size)}, [], state)
+  [%{"s" => s}] = response.results
+  IO.puts("-> #{byte_size(s)} characters")
+end
+#+end_src
+
+#+begin_example
+a string of 45418 characters
+recv 45426: 45426 bytes, B17191D1B16A6161
+-> 45418 characters
+a string of 45419 characters
+recv 2: 2 bytes, B171
+recv 45427: 45427 bytes, B17191D1B16B6161
+-> 45419 characters
+a string of 45420 characters
+recv 45428: 45428 bytes, B17191D1B16C6161
+-> 45420 characters
+#+end_example
+
+Boltx asks for a chunk with the two bytes that follow it, so each =recv= of
+a record is two bytes longer than the record.

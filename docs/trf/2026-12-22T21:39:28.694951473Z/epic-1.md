@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 55be893701c3aa8b2c79c8d74fa24858464208fb
 ---
 1. The record keeper's temporary folder is left as it was by a run of the service's tests, whether or not relate is found, from inference 3 of docs/trf/2026-12-22T21:22:54.967010146Z/inferences.md.
 2. The record keeper can find each revision of a proposal by its version, one that only changed the proposal's title, a retirement or the move of an edge included, and one a later revision wrote over, for `ADR-204 §Decision, §Consequences: Write each record change under a version of its own`, from inference 4 of docs/trf/2026-12-22T21:22:54.967010146Z/inferences.md.

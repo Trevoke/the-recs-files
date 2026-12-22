@@ -7,29 +7,32 @@ defmodule RecsService.RelateCase do
     end
   end
 
-  setup do
-    dir =
-      Path.join(
-        System.tmp_dir!(),
-        "recs-test-#{Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)}"
-      )
+  setup do: start_records_store!()
 
+  def start_records_store!(id \\ & &1) do
+    dir = make_folder!("recs-test")
     store = Path.join(dir, "store")
-    File.mkdir_p!(dir)
     port = free_port()
+    start = fn {module, _} = child -> start_supervised!(child, id: id.(module)) end
 
     relate =
-      start_supervised!(
+      start.(
         {RecsService.RelateProcess,
          bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil}
       )
 
-    conn = start_supervised!({RecsService.Relate, address: "bolt://127.0.0.1:#{port}", name: nil})
+    conn = start.({RecsService.Relate, address: "bolt://127.0.0.1:#{port}", name: nil})
     :ok = RecsService.Schema.ensure(conn)
-    writer = start_supervised!({RecsService.Writer, conn: conn, name: nil})
+    writer = start.({RecsService.Writer, conn: conn, name: nil})
 
-    on_exit(fn -> File.rm_rf(dir) end)
     %{conn: conn, writer: writer, relate: relate, store: store, port: port}
+  end
+
+  def make_folder!(name) do
+    dir = Path.join(System.tmp_dir!(), "#{name}-#{Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)}")
+    on_exit(fn -> File.rm_rf(dir) end)
+    File.mkdir_p!(dir)
+    dir
   end
 
   def free_port do

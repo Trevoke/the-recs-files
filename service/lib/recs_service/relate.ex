@@ -2,7 +2,6 @@ defmodule RecsService.Relate do
   defmodule Connection do
     @behaviour DBConnection
 
-    defdelegate connect(opts), to: Boltx.Connection
     defdelegate disconnect(error, state), to: Boltx.Connection
     defdelegate checkout(state), to: Boltx.Connection
     defdelegate ping(state), to: Boltx.Connection
@@ -15,6 +14,10 @@ defmodule RecsService.Relate do
     defdelegate handle_declare(query, params, opts, state), to: Boltx.Connection
     defdelegate handle_fetch(query, cursor, opts, state), to: Boltx.Connection
     defdelegate handle_deallocate(query, cursor, opts, state), to: Boltx.Connection
+
+    def connect(opts) do
+      with {:ok, state} <- Boltx.Connection.connect(opts), do: {:ok, update_in(state.client.sock, &{RecsService.RelateSocket, &1})}
+    end
 
     # docs/knowledge-base/boltx-0-0-6-gives-back-as-usable-a-connection-relate-ignores-or-closes-after-a-refused-statement.org: A callback that gives :disconnect has the same process open a new connection
     def handle_execute(query, params, opts, state) do

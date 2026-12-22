@@ -7,14 +7,7 @@ defmodule Mix.Tasks.Recs.MigrateSectionsTest do
   import RecsService.MigrationStore, only: [with_store: 2]
 
   setup do
-    dir =
-      Path.join(
-        System.tmp_dir!(),
-        "recs-sections-#{Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)}"
-      )
-
-    File.mkdir_p!(dir)
-    on_exit(fn -> File.rm_rf(dir) end)
+    dir = RecsService.RelateCase.make_folder!("recs-sections")
     %{store: Path.join(dir, "store")}
   end
 
