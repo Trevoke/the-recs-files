@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 55581bf327e8ff35b650dd08a0f6aa1c0c4217da
 ---
 1. See the fault: from service/, run the tests with TMPDIR naming an empty folder of the task's own and RECS_RELATE_BIN naming a file that is not there, and count the recs-test-* folders left in it: one for each test whose setup is RelateCase's.
 2. Write the test that fails by it, as `BR-242: Code is written only after a failing test of it` has it, using RelateCase's setup as `BR-239: A test uses the tests' own fixtures and setup before adding its own` has it: a folder RelateCase gives a test is removed once the test ends though the test's relate serve did not start. Give the making of the folder a function of its own in service/test/support/relate_case.ex, which asks for the removal and then makes the folder, so that the test can reach it without a relate that is missing.
