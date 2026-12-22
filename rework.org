@@ -914,11 +914,13 @@ Plans: =docs/trf/2026-12-16T18:38:50.563083679Z/= (3421f10), reification checks 
             - Ruled (record keeper, 2026-12-22), the foreman's picks taken:
               - A new use case holds starting the service, the comparison of the two stores and the refusal (over a step of UC-206).
               - [project-name] is a readable name and a short identifier generated once, both kept in a committed file: stores/<name>-<id>.
-              - Each git worktree gets a live store of its own.
+              - Corrected (record keeper, 2026-12-22): the git worktrees of a repository share one live store (over one each, the foreman's earlier pick, which would let two worktrees give one identifier to different records).
               - A start does not lose an open proposal either.
               - That records/store is committed stays this project's exception (2026-12-08), in its AGENTS.md; the default place of the store is a business rule (2026-11-28).
               - No new term: "the records store the service writes" and "the copy". A UI record gives the refusal's words.
             - Draft: =rework-material/drafts/live-store/=, being finished; brought to the record keeper before it is sent.
+              - [ ] The foreman's picks, not yet ruled: out of a refusal, one store is set aside by hand and what only it held is proposed again; the agent makes the copy, at the record keeper's direction, just before it is committed; the name file is docs/records-store.name, written by the service at the first start that finds none; any other failed start refuses, says why on standard error and ends 1; with neither a store nor a copy, the service starts on a new, empty one.
+              - [ ] Open: whether the store keeps enough to tell an older copy from one that has diverged, a revision overwriting the time of the earlier wording; settled before the proposal is sent.
           - Done: the live service restarted on a11d5ce (record keeper's direction, 2026-12-18), reconnect fix and all.
           - Done: TRF-218 accepted (record keeper's direction, 2026-12-18, at 2026-12-18T01:00:19.729107816Z): UI-131 (UI-128), UI-132 (UI-129): a record listed that does not stand is marked with its status; UC-222 §1, §4 and UI-119's edges moved. check citations clean, no proposal open. Owed in code: citations of UI-128 and UI-129 move.
           - [ ] Open from it: a writable proposal file does not keep its mode (0600 comes out 0644, a symlink becomes a plain file), against BR-221's "changes nothing else in the file" or not; a read-only review file is still replaced (IO-183); no rule says how an epic's line points at a user story re-planned in a later folder (inference 36); whether ADR-182 reaches .gitignore's comments.
