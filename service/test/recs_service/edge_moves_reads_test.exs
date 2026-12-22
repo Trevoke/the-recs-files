@@ -109,7 +109,7 @@ defmodule RecsService.EdgeOrderReadsTest do
     stood = return_edges([edge("2", "CITES", "UC-1", "Renew a loan", ["4"]), edge("2", "CITES", "UC-3", "Hold a book")])
     moved = return_edges([edge("2", "CITES", "UC-3", "Hold a book"), edge("2", "CITES", "UC-4", "Renew a loan", ["5"])])
 
-    # UI-128: The reply that lists a record's edges
+    # UI-131: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2") == stood,
            "cites gives the whole record's edges first, then each section's in the record's order, those of one by identifier"
 
@@ -119,7 +119,7 @@ defmodule RecsService.EdgeOrderReadsTest do
     {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
     {:ok, %{version: agreed}} = agree(w, p)
 
-    # UI-128: The reply that lists a record's edges
+    # UI-131: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2", as_of: made) == stood,
            "cites as of a version before a move gives the edges as they stood, in the order it gave them then"
 
@@ -127,10 +127,10 @@ defmodule RecsService.EdgeOrderReadsTest do
     assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
            "show as of a version before a move gives the edges in the order it gave them then"
 
-    # UI-128: The reply that lists a record's edges
+    # UI-131: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2") == moved, "cites gives the moved edge at the place of the record it now names"
 
-    # UI-128: The reply that lists a record's edges
+    # UI-131: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2", as_of: agreed) == moved, "cites as of the version of the move gives the same order"
 
     # UI-119: The reply that shows a record
@@ -275,18 +275,18 @@ defmodule RecsService.EdgeOrderReadsTest do
     stood = listed.([citing("UC-2", "2", "CITES", "Return a book", ["4"])])
     used = &Enum.filter(&1, fn row -> row["rel"] == "USES" end)
 
-    # UI-129: The reply that lists the records with an edge to a record
+    # UI-132: The reply that lists the records with an edge to a record
     assert Reads.cited_by(c, "UC-1", as_of: made) == stood,
            "cited-by as of a version before a move gives the records by identifier, one's edges the whole record's first, then in its sections' order"
 
-    # UI-129: The reply that lists the records with an edge to a record
+    # UI-132: The reply that lists the records with an edge to a record
     assert Reads.uses(c, "UC-1", as_of: made) == used.(stood),
            "uses as of a version before a move gives the records by identifier, one's edges in its own order"
 
-    # UI-129: The reply that lists the records with an edge to a record
+    # UI-132: The reply that lists the records with an edge to a record
     assert Reads.cited_by(c, "UC-1") == listed.([]), "cited-by gives the records by identifier, one's edges in its own order, the moved edge gone"
 
-    # UI-129: The reply that lists the records with an edge to a record
+    # UI-132: The reply that lists the records with an edge to a record
     assert Reads.uses(c, "UC-1") == used.(listed.([])), "uses gives the records by identifier, one's edges in its own order"
   end
 

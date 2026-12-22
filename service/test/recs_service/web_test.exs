@@ -126,13 +126,13 @@ defmodule RecsService.WebTest do
     # UI-119: The reply that shows a record
     assert_answered_alike(ctx, "/records/BR%2D1", "/records/BR-1")
 
-    # UI-128: The reply that lists a record's edges
+    # UI-131: The reply that lists a record's edges
     assert_answered_alike(ctx, "/records/BR%2D1/cites", "/records/BR-1/cites")
 
-    # UI-129: The reply that lists the records with an edge to a record
+    # UI-132: The reply that lists the records with an edge to a record
     assert_answered_alike(ctx, "/records/UL%2D1/cited-by", "/records/UL-1/cited-by")
 
-    # UI-129: The reply that lists the records with an edge to a record
+    # UI-132: The reply that lists the records with an edge to a record
     assert_answered_alike(ctx, "/records/UL%2D1/uses", "/records/UL-1/uses")
 
     # UI-117: The reply that lists the records a record supersedes and its successors

@@ -27,8 +27,8 @@ defmodule RecsService.Web do
   end
 
   # UI-119: The reply that shows a record
-  # UI-128: The reply that lists a record's edges
-  # UI-129: The reply that lists the records with an edge to a record
+  # UI-131: The reply that lists a record's edges
+  # UI-132: The reply that lists the records with an edge to a record
   # UI-117: The reply that lists the records a record supersedes and its successors
   defp decoded(segment) do
     decoded = URI.decode(segment)

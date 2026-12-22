@@ -268,7 +268,7 @@ defmodule RecsService.ReadsTest do
   end
 
   # UI-130: The reply that names each record standing at one version and not the other
-  # ADR-197 §Consequences: Write each record change under a version of its own
+  # ADR-204 §Consequences: Write each record change under a version of its own
   test "since names each record standing at one version and not the other, against the latest version", %{writer: w, conn: c} do
     {v1, _v2, v3} = since_seed(w)
 

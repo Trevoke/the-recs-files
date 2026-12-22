@@ -1837,8 +1837,8 @@ defmodule RecsDb.CLITest do
         said = Enum.join([read, "EX-99" | flags], " ")
 
         # IO-182 §1: Exit statuses and streams of recs-db
-        # UI-128: The reply that lists a record's edges
-        # UI-129: The reply that lists the records with an edge to a record
+        # UI-131: The reply that lists a record's edges
+        # UI-132: The reply that lists the records with an edge to a record
         # UI-117: The reply that lists the records a record supersedes and its successors
         assert CLI.run([read, "EX-99" | flags], not_held()) == {1, "no record EX-99\n"},
                "#{said} ends 1, saying no record EX-99"
@@ -1978,33 +1978,33 @@ defmodule RecsDb.CLITest do
     end
 
     test "cites ends with status 0 and says the record has no edges, by its name" do
-      # UI-128: The reply that lists a record's edges
+      # UI-131: The reply that lists a record's edges
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["cites", "EX-36"], held_with_none()) == {0, "EX-36: Loan has no edges.\n"},
              "cites EX-36 finding no edge ends 0, saying 'EX-36: Loan has no edges.'"
     end
 
     test "cited-by ends with status 0 and says no standing record has an edge to the record, by its name" do
-      # UI-129: The reply that lists the records with an edge to a record
+      # UI-132: The reply that lists the records with an edge to a record
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["cited-by", "EX-36"], held_with_none()) == {0, "No standing record has an edge to EX-36: Loan.\n"},
              "cited-by EX-36 finding no edge ends 0, saying 'No standing record has an edge to EX-36: Loan.'"
     end
 
     test "uses ends with status 0 and says no standing record uses the record, by its name" do
-      # UI-129: The reply that lists the records with an edge to a record
+      # UI-132: The reply that lists the records with an edge to a record
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["uses", "EX-36"], held_with_none()) == {0, "No standing record uses EX-36: Loan.\n"},
              "uses EX-36 finding no edge ends 0, saying 'No standing record uses EX-36: Loan.'"
     end
 
     test "cited-by and uses with --all end with status 0 and say 'No record' in place of 'No standing record'" do
-      # UI-129: The reply that lists the records with an edge to a record
+      # UI-132: The reply that lists the records with an edge to a record
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["cited-by", "EX-36", "--all"], held_with_none()) == {0, "No record has an edge to EX-36: Loan.\n"},
              "cited-by EX-36 --all finding no edge ends 0, saying 'No record has an edge to EX-36: Loan.'"
 
-      # UI-129: The reply that lists the records with an edge to a record
+      # UI-132: The reply that lists the records with an edge to a record
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["uses", "EX-36", "--all"], held_with_none()) == {0, "No record uses EX-36: Loan.\n"},
              "uses EX-36 --all finding no edge ends 0, saying 'No record uses EX-36: Loan.'"
@@ -2517,7 +2517,7 @@ defmodule RecsDb.CLITest do
     end
 
     test "cites lists each edge by the section that holds it, its name in lower case, what it names and the sections it means, and the status of what no longer stands" do
-      # UI-128: The reply that lists a record's edges
+      # UI-131: The reply that lists a record's edges
       # SG-31: A record name in a reply recs-db gives
       assert CLI.run(["cites", "EX-13"], fake([{{:get, "/records/EX-13"}, {200, @renew_a_loan}}, {{:get, "/records/EX-13/cites"}, {200, @renew_a_loan["cites"]}}])) ==
                {0, "1 calls EX-52: Find a loan\n2 cites EX-12 §1: A loan renews twice\n2 uses EX-20: Due date (Superseded)\n2 uses EX-36: Loan\n2a uses EX-36: Loan\nuses EX-36: Loan\n"},
@@ -2903,7 +2903,7 @@ defmodule RecsDb.CLITest do
         args = flags ++ ["cites", "EX-36", "--all"]
         said = Enum.join(args, " ")
 
-        # UI-128: The reply that lists a record's edges
+        # UI-131: The reply that lists a record's edges
         # UI-126: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(args, held_with_none()) == {2, "cites was given the wrong arguments.\n" <> CLI.usage()},
