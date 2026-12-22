@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 90d88bde77b573b94047509d9375cb9815624d59
 ---
 1. Write the tests that fail by it, as `BR-242: Code is written only after a failing test of it` has it, with RelateCase's own setup, as `BR-239: A test uses the tests' own fixtures and setup before adding its own` has it: with the last version set far ahead of the clock, each of several record changes takes a version from one nanosecond to one second after the one before it, the steps are not all alike, and the clock node holds the last of them; two records stores whose clock nodes hold one last version, ahead of the clock, give their next record changes different versions, for `ADR-205 §Decision, §Consequences: Take each record change's version from Relate's clock`.
 2. Test too that, once the clock has passed the last version, a record change takes the clock's reading: with the last version set before the clock's reading, the version lies between a reading of Relate's datetime.statement() made before the change and one made after it; a dry run and a refused change leave the clock node as it was, where no test shows it yet, for `ADR-205 §Decision: Take each record change's version from Relate's clock`.
