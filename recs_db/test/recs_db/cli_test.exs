@@ -2516,12 +2516,46 @@ defmodule RecsDb.CLITest do
              "show EX-20261201-k3v9 opens 'EX-20261201-k3v9 was renumbered EX-12: A loan renews twice.', then gives the reply of show EX-12 with no 'former_id:' line, and ends 0"
     end
 
-    test "cites lists each edge by the section that holds it, its name in lower case, what it names and the sections it means, and the status of what no longer stands" do
+    test "cites lists each edge by the section that holds it, its name in lower case, what it names and the sections it means, and the status of what does not stand" do
       # UI-131: The reply that lists a record's edges
       # SG-31: A record name in a reply recs-db gives
       assert CLI.run(["cites", "EX-13"], fake([{{:get, "/records/EX-13"}, {200, @renew_a_loan}}, {{:get, "/records/EX-13/cites"}, {200, @renew_a_loan["cites"]}}])) ==
                {0, "1 calls EX-52: Find a loan\n2 cites EX-12 §1: A loan renews twice\n2 uses EX-20: Due date (Superseded)\n2 uses EX-36: Loan\n2a uses EX-36: Loan\nuses EX-36: Loan\n"},
              "cites EX-13 lists '1 calls EX-52: Find a loan', '2 cites EX-12 §1: A loan renews twice', '2 uses EX-20: Due date (Superseded)', '2 uses EX-36: Loan', '2a uses EX-36: Loan' and 'uses EX-36: Loan'"
+    end
+
+    defp due_date_at(status), do: Enum.map(@renew_a_loan["cites"], &if(&1["to"] == "EX-20", do: %{&1 | "status" => status}, else: &1))
+
+    test "cites marks with its status what an edge names that does not stand, and leaves what stands unmarked" do
+      for {status, mark} <- [{"Superseded", " (Superseded)"}, {"Retired", " (Retired)"}, {"Proposed", " (Proposed)"}, {"Abandoned", " (Abandoned)"}, {"Accepted", ""}] do
+        # UI-131: The reply that lists a record's edges
+        assert CLI.run(["cites", "EX-13"], fake([{{:get, "/records/EX-13"}, {200, @renew_a_loan}}, {{:get, "/records/EX-13/cites"}, {200, due_date_at(status)}}])) ==
+                 {0, "1 calls EX-52: Find a loan\n2 cites EX-12 §1: A loan renews twice\n2 uses EX-20: Due date#{mark}\n2 uses EX-36: Loan\n2a uses EX-36: Loan\nuses EX-36: Loan\n"},
+               "cites EX-13, its edge to EX-20 naming a record that is #{status}, lists '2 uses EX-20: Due date#{mark}', and each other line unmarked"
+      end
+    end
+  end
+
+  describe "cited-by and uses of a record the service holds" do
+    test "cited-by and uses with --all mark with its status each record with an edge that does not stand, and leave one that stands unmarked" do
+      rows =
+        for {id, title, section, sections, status} <- [
+              {"EX-1", "A loan lasts 14 days and renews twice", "1", [], "Superseded"},
+              {"EX-3", "Renew a loan", "2", ["1"], "Accepted"},
+              {"EX-9", "Back up the loans every night", nil, [], "Retired"},
+              {"EX-13", "Renew a loan", "2", ["1"], "Proposed"},
+              {"EX-46", "Loan", nil, [], "Abandoned"},
+              {"EX-53", "The loan screen", nil, [], "Accepted"}
+            ],
+            do: %{"from" => id, "title" => title, "section" => section, "sections" => sections, "rel" => "USES", "status" => status}
+
+      for read <- ["cited-by", "uses"] do
+        # UI-132: The reply that lists the records with an edge to a record
+        assert CLI.run([read, "EX-36", "--all"], fake([{{:get, "/records/EX-36"}, {200, @loan}}, {{:get, "/records/EX-36/#{read}?all=true"}, {200, rows}}])) ==
+                 {0, "EX-1: A loan lasts 14 days and renews twice, at 1 (Superseded)\nEX-3: Renew a loan, at 2, cites §1\nEX-9: Back up the loans every night (Retired)\n" <>
+                       "EX-13: Renew a loan, at 2, cites §1 (Proposed)\nEX-46: Loan (Abandoned)\nEX-53: The loan screen\n"},
+               "#{read} EX-36 --all marks EX-1 (Superseded), EX-9 (Retired), EX-13 (Proposed) and EX-46 (Abandoned), each at the end of its line, and neither EX-3 nor EX-53"
+      end
     end
   end
 
