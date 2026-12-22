@@ -141,6 +141,15 @@ defmodule RecsService.Reads do
 
   defp without_ord(edges), do: Enum.map(edges, &Map.delete(&1, "ord"))
 
+  # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
+  # docs/knowledge-base/relate-orders-two-datetimes-of-one-instant-by-their-offsets-and-equals-them-only-where-the-offsets-are-equal.org: Relate orders two datetimes of one instant by their offsets, and equals them only where the offsets are equal
+  def in_utc(conn, version) do
+    case Relate.query(conn, "RETURN toString(datetime({datetime: datetime($version), timezone: 'Z'})) AS version", %{version: version}) do
+      {:ok, [%{"version" => utc}]} -> Stamp.nine(utc)
+      {:error, _} -> version
+    end
+  end
+
   # ADR-193 §Consequences: Migrate the records once, in place
   def resolve(conn, id) do
     case rows(conn, "MATCH (r:Record) WHERE r.id = $id OR r.former_id = $id RETURN r.id AS id", %{id: id}) do
