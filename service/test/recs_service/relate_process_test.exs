@@ -77,7 +77,7 @@ defmodule RecsService.RelateProcessTest do
              )
   end
 
-  defp bolt_port!(address) do
+  defp address_port!(address) do
     assert [_, port] = Regex.run(~r{\Abolt://127\.0\.0\.1:(\d+)\z}, address), "the address is of the form bolt://127.0.0.1:PORT"
     String.to_integer(port)
   end
@@ -92,7 +92,7 @@ defmodule RecsService.RelateProcessTest do
         id: :no_port
       )
 
-    port = bolt_port!(RecsService.RelateProcess.address(relate))
+    port = address_port!(RecsService.RelateProcess.address(relate))
     assert port != 0, "the port is not 0"
     assert {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false]), "a connection to the address is accepted"
     :gen_tcp.close(socket)
