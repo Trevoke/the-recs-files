@@ -70,7 +70,7 @@ defmodule RecsService.Copy do
       for name <- names,
           String.starts_with?(name, prefix),
           rest = String.replace_prefix(name, prefix, ""),
-          rest =~ ~r/\A[0-9a-f]{8}\z/ and rest =~ ~r/[a-f]/,
+          rest =~ ~r/\A[0-9a-f]{32}\z/,
           match?({:ok, %File.Stat{type: :directory}}, File.lstat(Path.join(parent, name))),
           do: File.rm_rf(Path.join(parent, name))
     end
@@ -101,10 +101,8 @@ defmodule RecsService.Copy do
     end
   end
 
-  defp draw_clone(store) do
-    name = Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
-    if name =~ ~r/[a-f]/, do: folder_of(store) <> ".copy-" <> name, else: draw_clone(store)
-  end
+  defp draw_clone(store),
+    do: folder_of(store) <> ".copy-" <> Base.encode16(:crypto.strong_rand_bytes(16), case: :lower)
 
   defp clone_failed(copy, output, status) do
     bin = Config.relate_bin()

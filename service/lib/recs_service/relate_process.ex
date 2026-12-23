@@ -83,7 +83,7 @@ defmodule RecsService.RelateProcess do
     bin = Keyword.fetch!(opts, :bin)
     store = Keyword.fetch!(opts, :store)
     named = Keyword.get(opts, :bin_as_given, bin)
-    make_folder!(Path.dirname(store))
+    make_folder!(Path.dirname(RecsService.Copy.folder_of(store)))
     check_bin!(bin, named)
 
     # ADR-206 §Decision: Run relate serve as the one writer of the records store
