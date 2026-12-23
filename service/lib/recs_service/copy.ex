@@ -24,6 +24,8 @@ defmodule RecsService.Copy do
   defp compare(_store, nil), do: :ignore
 
   defp compare(store, copy) do
+    File.mkdir_p!(Path.dirname(folder_of(store)))
+
     if same_folder?(store, copy), do: :ignore, else: settle(store, copy)
   end
 
@@ -36,8 +38,6 @@ defmodule RecsService.Copy do
   end
 
   defp settle(store, copy) do
-    File.mkdir_p!(Path.dirname(folder_of(store)))
-
     case File.lstat(folder_of(store)) do
       {:error, :enoent} ->
         clone_and_ask(nil, store, copy)
