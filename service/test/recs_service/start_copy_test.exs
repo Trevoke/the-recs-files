@@ -317,4 +317,55 @@ defmodule RecsService.StartCopyTest do
       assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store for #{ending}"
     end
   end
+
+  # UC-231 §3, §4: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "a relate binary named by a path relative to the folder the service is started in is asked and run, and is said as given" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = store_as_copied!(base)
+    [ahead] = write_rules!(store, [Enum.at(@titles, 1)])
+    {folder, _} = worktree!(base)
+    File.ln_s!(RecsService.Config.relate_bin(), Path.join(Path.dirname(folder), "relate-link"))
+
+    assert answer(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => "../relate-link"}, folder)) =~ ahead,
+           "the records store's rule is given"
+
+    assert refused_lines(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => "../relate-missing"}, folder)) ==
+             [@did_not_start <> "relate binary not found: ../relate-missing"]
+  end
+
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  # BR-249 §3: Starting the records service loses no record change
+  test "a refused start makes no folder for a records store that is not there, named with a last / or /." do
+    base = store_with!([Enum.at(@titles, 0)])
+    ahead = store_as_copied!(base)
+    write_rules!(ahead, [Enum.at(@titles, 1)])
+
+    for ending <- ["/", "/.", "/./"] do
+      store = Path.join(make_folder!("recs-test-store-parent"), "store")
+      {folder, copy} = worktree!(ahead)
+
+      assert refused_lines(run_service(%{"RECS_STORE" => store <> ending}, folder)) == copy_ahead(store <> ending, copy)
+
+      assert File.ls!(Path.dirname(store)) == [], "the folder of the records store is still not there for #{ending}"
+    end
+  end
+
+  # UC-231 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "a records store that is a link to a folder that is not there is refused with Relate's cause, not as one that is not there" do
+    base = store_with!([Enum.at(@titles, 0)])
+    ahead = store_as_copied!(base)
+    write_rules!(ahead, [Enum.at(@titles, 1)])
+    store = Path.join(make_folder!("recs-test-store-parent"), "store")
+    File.ln_s!(Path.join(make_folder!("recs-test-no-disk"), "not-mounted"), store)
+    {folder, copy} = worktree!(ahead)
+    copy_before = snapshot(copy)
+
+    [line] = refused_lines(run_service(%{"RECS_STORE" => store}, folder))
+
+    assert String.starts_with?(line, @did_not_start <> store <> ": "), "the cause is Relate's, said of the records store"
+    refute line =~ "the copy, at", "the copy is not said to be ahead of what was not read"
+    assert snapshot(copy) == copy_before, "the copy is as it was"
+  end
 end
