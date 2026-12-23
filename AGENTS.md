@@ -44,6 +44,8 @@ This project commits a copy of its records store at `records/store`, made with
   rm -rf records/store && mv records/store.new records/store
 ```
 
+Where an interrupted copy left `records/store.new`, remove it first.
+
 If `curl -s 127.0.0.1:4790/projections/ADR` answers nothing, start the service
 from `service/`:
 

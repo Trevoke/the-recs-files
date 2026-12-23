@@ -65,7 +65,8 @@ longer org files under `docs/`.
 
 This project commits a copy of its records store at `records/store`, made with
 `relate clone` while the service runs; `AGENTS.md` gives the command. A start
-compares the two, and takes the copy where it is ahead.
+compares the two: it takes the copy where that is ahead, and refuses, changing
+neither, where each holds a record change the other lacks.
 
 - `service/` is the records service, in Elixir. It supervises `relate serve`
   from `.relate/bin/relate` as the one writer of the store, holds the write
