@@ -53,8 +53,14 @@ defmodule RecsService.RelateProcess do
         GenServer.stop(conn)
       end
     after
-      GenServer.stop(relate)
+      stop(relate)
     end
+  end
+
+  defp stop(relate) do
+    GenServer.stop(relate)
+  catch
+    :exit, _ -> :ok
   end
 
   def make_folder!(folder) do
@@ -69,7 +75,9 @@ defmodule RecsService.RelateProcess do
   end
 
   # UI-137: The reply the service gives when a start fails
-  def refuse!(path, cause), do: raise(ArgumentError, path <> ": " <> to_string(:file.format_error(cause)))
+  def refuse!(path, cause), do: raise(ArgumentError, refusal(path, cause))
+
+  def refusal(path, cause), do: path <> ": " <> to_string(:file.format_error(cause))
 
   defp not_started(store, output) do
     if output =~ ~r/storage locked/i,
