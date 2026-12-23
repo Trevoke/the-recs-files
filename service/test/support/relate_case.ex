@@ -37,6 +37,7 @@ defmodule RecsService.RelateCase do
   @service_wait 30_000
 
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
+  # docs/knowledge-base/an-empty-value-in-the-env-of-an-erlang-port-takes-the-variable-out.org: An empty value in the env of an Erlang port takes the variable out
   def run_service(env \\ %{}, folder \\ nil) do
     dir = make_folder!("recs-test-service")
 
@@ -51,7 +52,7 @@ defmodule RecsService.RelateCase do
         env
       )
 
-    http_port = with {port, ""} when port in 1..65535 <- Integer.parse(env["RECS_PORT"]), do: port, else: (_ -> free_port())
+    http_port = with {port, ""} when port in 1..65535 <- Integer.parse(env["RECS_PORT"] || ""), do: port, else: (_ -> free_port())
     File.mkdir_p!(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")
@@ -61,16 +62,19 @@ defmodule RecsService.RelateCase do
     paths =
       for path <- :code.get_path(), not String.starts_with?(to_string(path), root), do: ["-pa ", quoted(path)]
 
+    exported = for {name, ""} <- env, do: "export #{name}=;"
+
     command =
       Enum.join(
-        [
-          "exec",
-          quoted(Path.join([root, "bin", "erl"])),
-          "-noshell +fnu",
-          Enum.intersperse(paths, " "),
-          "-eval #{quoted("{ok, _} = application:ensure_all_started(recs_service).")}",
-          ">#{quoted(out)} 2>#{quoted(err)}"
-        ],
+        exported ++
+          [
+            "exec",
+            quoted(Path.join([root, "bin", "erl"])),
+            "-noshell +fnu",
+            Enum.intersperse(paths, " "),
+            "-eval #{quoted("{ok, _} = application:ensure_all_started(recs_service).")}",
+            ">#{quoted(out)} 2>#{quoted(err)}"
+          ],
         " "
       )
 
@@ -78,10 +82,13 @@ defmodule RecsService.RelateCase do
       for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS RECS_HOST XDG_DATA_HOME), not Map.has_key?(env, name),
           do: {String.to_charlist(name), false}
 
-    set = for {name, value} <- env, do: {String.to_charlist(name), String.to_charlist(value)}
+    set =
+      for {name, value} <- env, value not in [nil, ""], do: {String.to_charlist(name), String.to_charlist(value)}
+
+    absent = for {name, value} <- env, value in [nil, ""], do: {String.to_charlist(name), false}
 
     port =
-      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: unset ++ set, cd: folder || dir])
+      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: unset ++ set ++ absent, cd: folder || dir])
 
     {:os_pid, os_pid} = Port.info(port, :os_pid)
     service = {{Integer.to_string(os_pid), start_time(os_pid)}, started}
