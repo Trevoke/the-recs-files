@@ -128,17 +128,19 @@ defmodule RecsService.RelateProcess do
 
   # UI-137: The reply the service gives when a start fails
   def cause(output) do
+    failed = "Failed to open Relate: "
+
     lines =
       for line <- String.split(output, "\n"),
           error? <- [String.starts_with?(line, "Error: ")],
-          line <- [line |> String.replace_prefix("Error: ", "")],
+          line <- [String.replace_prefix(line, "Error: ", "")],
+          opened? <- [String.starts_with?(line, failed)],
+          line <- [String.replace_prefix(line, failed, "")],
           String.trim(line) != "",
-          do: {error?, line}
+          do: {opened?, error?, line}
 
-    failed = Enum.find(lines, fn {_, line} -> String.starts_with?(line, "Failed to open Relate: ") end)
-
-    case failed || Enum.find(lines, &elem(&1, 0)) || List.first(lines) do
-      {_, line} -> String.replace_prefix(line, "Failed to open Relate: ", "")
+    case Enum.find(lines, &elem(&1, 0)) || Enum.find(lines, &elem(&1, 1)) || List.first(lines) do
+      {_, _, line} -> line
       nil -> nil
     end
   end
