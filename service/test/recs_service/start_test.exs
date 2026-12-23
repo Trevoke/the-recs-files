@@ -182,9 +182,28 @@ defmodule RecsService.StartTest do
   end
 
   # UI-137: The reply the service gives when a start fails
-  test "no reason ends in a colon" do
+  test "no reason ends in a colon where it is an exception's message, and none is empty" do
     assert Start.reason(%ArgumentError{message: "errors were found:\n\n  * one"}) == "errors were found"
-    assert Start.reason("why it failed:\nand more") == "why it failed"
+    assert Start.reason("path/ends/in:") == "path/ends/in:", "a string is kept as it is"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  test "no reason is empty" do
+    assert Start.reason(":") == ":"
+    assert Start.reason(%RuntimeError{message: ":"}) == "%RuntimeError{message: \":\"}"
+    assert Start.reason({:relate_serve_did_not_start, "Error: \n"}) == "Error:"
+    assert Start.reason({:relate_serve_did_not_start, "Error: Failed to open Relate: \nnext\n"}) == "Error: Failed to open Relate:"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a relate binary marked executable whose interpreter is not there is refused as one that cannot be run" do
+    file = Path.join(make_folder!("recs-test-no-interpreter"), "relate")
+    File.write!(file, "#!/no/such/interp\n")
+    File.chmod!(file, 0o755)
+
+    assert assert_refused(run_service(%{"RECS_RELATE_BIN" => file})) ==
+             @did_not_start <> "relate binary cannot be run: " <> file
   end
 
   # UI-137: The reply the service gives when a start fails
