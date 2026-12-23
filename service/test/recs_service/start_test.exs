@@ -399,6 +399,105 @@ defmodule RecsService.StartTest do
     assert reply =~ rule, "the records of the store are given"
   end
 
+  @file_name "docs/records-store.name"
+  @no_folder " is not there, and no other folder is named for the records store"
+
+  defp checkout!(folder, content, git \\ :folder) do
+    File.mkdir_p!(Path.join(folder, "docs"))
+    File.mkdir_p!(Path.join(folder, "service"))
+    if git == :folder, do: File.mkdir_p!(Path.join(folder, ".git")), else: File.write!(Path.join(folder, ".git"), "gitdir: elsewhere\n")
+    File.write!(Path.join(folder, @file_name), content)
+    Path.join(folder, "service")
+  end
+
+  # BR-251 §1, §4, §5: A committed file names the records store's folder, once
+  # UC-231 §2: Start the records service
+  test "the service started from each checkout of one repository gives the records of one records store", %{store: store, writer: writer} do
+    %{"?late" => rule} = late_book_fined!(writer)
+    stop_supervised!(RecsService.Writer)
+    stop_supervised!(RecsService.Relate)
+    stop_supervised!(RecsService.RelateProcess)
+
+    home = make_folder!("recs-test-home")
+    stores = Path.join(home, ".local/share/the-recs-files/stores")
+    File.mkdir_p!(stores)
+    File.rename!(store, Path.join(stores, "lending-library-7k3m9x2q"))
+    xdg = Path.join(make_folder!("recs-test-xdg"), "not-there")
+    named = "lending-library-7k3m9x2q\n"
+    base = %{"HOME" => home, "XDG_DATA_HOME" => xdg, "RECS_STORE" => nil}
+    first = make_folder!("recs-test-checkout")
+    moved = Path.join(make_folder!("recs-test-moved"), "elsewhere")
+
+    starts = fn service_folder, env ->
+      {:answering, %{http_port: port}} = service = run_service(env, service_folder)
+      reply = get(port, "/projections/BR")
+      stop_service(service)
+
+      assert reply =~ ~r/\AHTTP\/1\.[01] 200 /
+      assert reply =~ rule, "the records of the one store are given"
+    end
+
+    starts.(checkout!(first, named), base)
+    File.rename!(first, moved)
+    starts.(Path.join(moved, "service"), base)
+    starts.(checkout!(make_folder!("recs-test-checkout"), named, :file), base)
+    starts.(checkout!(make_folder!("recs-test-checkout"), named), Map.put(base, "RECS_STORE", ""))
+
+    refute File.exists?(xdg), "XDG_DATA_HOME names a folder that is still not there"
+    assert File.ls!(stores) == ["lending-library-7k3m9x2q"], "stores/ holds the one folder"
+  end
+
+  # UC-231 §2a, §2a1: Start the records service
+  # BR-252 §1: The records service starts only where its records store's folder is named
+  # BR-254 §3: RECS_STORE names another folder for the records store
+  # UI-135: The reply the service gives when nothing names its records store's folder
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start in a checkout with no file, RECS_STORE not set or empty, is refused with the path of the file" do
+    checkout = Path.join(make_folder!("recs-test-named"), "library é : ")
+    File.mkdir_p!(Path.join(checkout, ".git"))
+    home = make_folder!("recs-test-home")
+
+    for value <- [nil, ""] do
+      line = assert_refused(run_service(%{"HOME" => home, "RECS_STORE" => value}, checkout))
+
+      assert line == @did_not_start <> Path.join(checkout, @file_name) <> @no_folder
+      assert File.ls!(checkout) == [".git"], "the checkout holds .git alone"
+      assert File.ls!(home) == [], "HOME holds nothing"
+    end
+  end
+
+  # UC-231 §2b, §2b1: Start the records service
+  # UI-137 §1: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start with a file out of its form is refused with its path and the line it holds" do
+    home = make_folder!("recs-test-home")
+
+    for {content, line} <- [{"Lending Library-7k3m9x2q\n", "Lending Library-7k3m9x2q"}, {"", ""}, {"library-7k3m9x2q\r\n", "library-7k3m9x2q\r"}] do
+      folder = make_folder!("recs-test-checkout")
+      service = checkout!(folder, content)
+
+      assert assert_refused(run_service(%{"HOME" => home, "RECS_STORE" => nil}, service)) ==
+               @did_not_start <> Path.join(folder, @file_name) <> " does not name a folder: " <> line
+
+      assert File.ls!(home) == [], "HOME holds nothing"
+    end
+  end
+
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  test "a start with RECS_STORE an absolute path answers whatever the file holds" do
+    home = make_folder!("recs-test-home")
+
+    for content <- ["Lending Library-7k3m9x2q\n", "lending-library-7k3m9x2q\n"] do
+      service = checkout!(make_folder!("recs-test-checkout"), content)
+      {:answering, %{http_port: port}} = started = run_service(%{"HOME" => home}, service)
+      reply = get(port, "/projections/ADR")
+      stop_service(started)
+
+      assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
+      assert File.ls!(home) == [], "HOME holds nothing"
+    end
+  end
+
   # ADR-206 §Decision, §Consequences: Run relate serve as the one writer of the records store
   test "the service given RECS_RELATE_ADDRESS and RECS_RUN_RELATE starts as it would without them" do
     port = free_port()
