@@ -26,7 +26,7 @@ defmodule RecsService.Start do
   defp quiet(%{level: level}, _) when level in [:emergency, :alert, :critical, :error, :warning, :notice], do: :stop
   defp quiet(_, _), do: :ignore
 
-  # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1
+  # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file
   defp fail(reason) do
     :io.setopts(:standard_error, encoding: :latin1)
     IO.binwrite(:stderr, ["the service did not start: ", reason(reason), "\n"])
@@ -38,37 +38,26 @@ defmodule RecsService.Start do
 
   def reason({exception, stack}) when is_exception(exception) and is_list(stack), do: reason(exception)
   def reason({error, [{_, _, _, _} | _] = stack}), do: reason(Exception.normalize(:error, error, stack))
-  def reason(exception) when is_exception(exception), do: message_line(Exception.message(exception)) || inspected(exception)
+  def reason(exception) when is_exception(exception), do: first_line(Exception.message(exception)) || inspected(exception)
   def reason(text) when is_binary(text), do: first_line(text) || inspected(text)
   def reason({statement, message}) when is_binary(statement) and is_binary(message), do: reason(message)
   def reason(other), do: inspected(other)
 
   defp relate_reason(output) do
-    error =
-      for "Error: " <> error <- String.split(output, "\n"),
-          error = String.replace_prefix(error, "Failed to open Relate: ", ""),
-          String.trim(error) != "",
-          do: error
+    lines =
+      for line <- String.split(output, "\n"),
+          error? <- [String.starts_with?(line, "Error: ")],
+          line <- [line |> String.replace_prefix("Error: ", "") |> String.replace_prefix("Failed to open Relate: ", "")],
+          String.trim(line) != "",
+          do: {error?, line}
 
-    case error do
-      [error | _] -> error
-      [] -> first_line(output) || "relate serve did not answer"
+    case Enum.find(lines, &elem(&1, 0)) || List.first(lines) do
+      {_, line} -> line
+      nil -> "relate serve did not answer"
     end
   end
 
-  defp first_line(text) do
-    with line when is_binary(line) <- text |> String.split("\n") |> Enum.find(&(String.trim(&1) != "")),
-         do: String.trim_trailing(line)
-  end
-
-  defp message_line(message) do
-    with line when is_binary(line) <- first_line(message),
-         line when line != "" <- String.trim_trailing(line, ":") do
-      line
-    else
-      _ -> nil
-    end
-  end
+  defp first_line(text), do: text |> String.split("\n") |> Enum.find(&(String.trim(&1) != ""))
 
   defp inspected(term), do: term |> inspect(width: :infinity) |> String.replace(~r/\s*\n\s*/, " ")
 end
