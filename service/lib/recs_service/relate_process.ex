@@ -76,7 +76,8 @@ defmodule RecsService.RelateProcess do
 
     # ADR-206 §Decision: Run relate serve as the one writer of the records store
     # docs/knowledge-base/relate-serve-listens-on-127-0-0-1-alone-where-no-host-is-given-and-on-bolt-0-takes-a-free-port-and-prints-it.org: relate serve listens on 127.0.0.1 alone where no --host is given, and on --bolt 0 takes a free port and prints it
-    args = ["serve", "--database", store, "--bolt", "0", "--auth", "none"]
+    # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
+    args = ["serve", "--database", store, "--bolt", "0", "--mcp", "stdio", "--auth", "none"]
 
     os_port =
       try do
@@ -160,23 +161,33 @@ defmodule RecsService.RelateProcess do
     :ok
   end
 
+  # BR-256: However the service ends, nothing it started still holds its records store
   defp stop_os_process(%{port: nil}), do: :ok
 
   defp stop_os_process(%{port: port, os_pid: os_pid}) do
-    # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: The store lock outlives SIGTERM by the time the process takes to exit
-    System.cmd("kill", ["-TERM", Integer.to_string(os_pid)], stderr_to_stdout: true)
+    # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
+    if Port.info(port), do: Port.close(port)
 
-    receive do
-      {^port, {:exit_status, _}} -> :ok
-    after
-      5_000 ->
-        System.cmd("kill", ["-KILL", Integer.to_string(os_pid)], stderr_to_stdout: true)
+    # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: relate serve opens its Bolt port before its store and releases the store lock only when its OS process exits
+    unless gone?(os_pid, 500) do
+      System.cmd("kill", ["-KILL", Integer.to_string(os_pid)], stderr_to_stdout: true)
+      gone?(os_pid, 500)
+    end
 
-        receive do
-          {^port, {:exit_status, _}} -> :ok
-        after
-          5_000 -> :ok
-        end
+    :ok
+  end
+
+  defp gone?(os_pid, tries) do
+    case System.cmd("kill", ["-0", Integer.to_string(os_pid)], stderr_to_stdout: true) do
+      {_, 1} ->
+        true
+
+      _ when tries > 0 ->
+        Process.sleep(10)
+        gone?(os_pid, tries - 1)
+
+      _ ->
+        false
     end
   end
 end
