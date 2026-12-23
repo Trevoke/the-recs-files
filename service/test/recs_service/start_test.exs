@@ -182,17 +182,40 @@ defmodule RecsService.StartTest do
   end
 
   # UI-137: The reply the service gives when a start fails
-  test "no reason ends in a colon where it is an exception's message, and none is empty" do
-    assert Start.reason(%ArgumentError{message: "errors were found:\n\n  * one"}) == "errors were found"
-    assert Start.reason("path/ends/in:") == "path/ends/in:", "a string is kept as it is"
+  test "the reason of an exception is its line as the message has it, and none is empty" do
+    assert Start.reason(%ArgumentError{message: "errors were found:\n\n  * one"}) == "errors were found:"
+    assert Start.reason(%RuntimeError{message: ":"}) == ":"
+    assert Start.reason(%RuntimeError{message: "a path "}) == "a path "
+    assert Start.reason(%RuntimeError{message: "\n \n"}) == "%RuntimeError{message: \"\\n \\n\"}"
+    assert Start.reason("path/ends/in:") == "path/ends/in:"
   end
 
   # UI-137: The reply the service gives when a start fails
-  test "no reason is empty" do
-    assert Start.reason(":") == ":"
-    assert Start.reason(%RuntimeError{message: ":"}) == "%RuntimeError{message: \":\"}"
-    assert Start.reason({:relate_serve_did_not_start, "Error: \n"}) == "Error:"
-    assert Start.reason({:relate_serve_did_not_start, "Error: Failed to open Relate: \nnext\n"}) == "Error: Failed to open Relate:"
+  test "the reason of a relate serve that did not start is its first line that opened with Error and is not blank then, else its first line that is not blank then" do
+    assert Start.reason({:relate_serve_did_not_start, "Error: \nnext\n"}) == "next"
+    assert Start.reason({:relate_serve_did_not_start, "Error: Failed to open Relate: \nnext\n"}) == "next"
+    assert Start.reason({:relate_serve_did_not_start, "first\nError: second\n"}) == "second"
+    assert Start.reason({:relate_serve_did_not_start, "Error: \n"}) == "relate serve did not answer"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a relate binary path keeps its last colon and its last space in the line" do
+    folder = make_folder!("recs-test-slips")
+
+    for slip <- [":", " "] do
+      missing = Path.join(folder, "missing" <> slip)
+
+      assert assert_refused(run_service(%{"RECS_RELATE_BIN" => missing})) ==
+               @did_not_start <> "relate binary not found: " <> missing
+
+      file = Path.join(folder, "relate" <> slip)
+      File.write!(file, "not a program\n")
+      File.chmod!(file, 0o644)
+
+      assert assert_refused(run_service(%{"RECS_RELATE_BIN" => file})) ==
+               @did_not_start <> "relate binary cannot be run: " <> file
+    end
   end
 
   # UI-137: The reply the service gives when a start fails
