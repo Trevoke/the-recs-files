@@ -218,6 +218,48 @@ defmodule RecsService.RelateProcessTest do
     assert message == "relate binary cannot be run: " <> script
   end
 
+  # BR-256: However the service ends, nothing it started still holds its records store
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+  test "a relate serve ended by kill whose processes are all stopped is ended by a kill that takes a process group only after --" do
+    folder = make_folder!("recs-test-by-kill-kill")
+    refused = Path.join(folder, "refused")
+    called = Path.join(folder, "called")
+    store = Path.join(folder, "store")
+    real = System.find_executable("kill")
+    path = System.get_env("PATH")
+
+    File.write!(Path.join(folder, "kill"), """
+    #!/bin/sh
+    echo "$*" >> #{called}
+    case "$2" in -*[0-9]*) echo "$*" >> #{refused}; exit 64;; esac
+    exec #{real} "$@"
+    """)
+
+    File.chmod!(Path.join(folder, "kill"), 0o755)
+    relate = ended_by_kill!(RecsService.Config.relate_bin(), store)
+    os_pid = RecsService.RelateProcess.os_pid(relate)
+    {_, 0} = System.cmd(real, ["-STOP" | relate_serves(store)])
+    on_exit(fn -> System.put_env("PATH", path) end)
+    System.put_env("PATH", folder <> ":" <> path)
+
+    :ok = GenServer.stop(relate)
+
+    refute File.exists?(refused), "no process group is given without -- before it"
+    calls = called |> File.read!() |> String.split("\n", trim: true) |> Enum.uniq()
+    assert calls == ["-0 -- -#{os_pid}", "-KILL -- -#{os_pid}"], "the process group is asked for, then killed"
+    assert relate_serves(store) == [], "no relate serve holds the records store"
+  end
+
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+  test "what kill is given names one process or one process group, and is refused for an id that would reach any other" do
+    assert RecsService.RelateProcess.kill_args("KILL", 1234, false) == ["-KILL", "--", "1234"]
+    assert RecsService.RelateProcess.kill_args("KILL", 1234, true) == ["-KILL", "--", "-1234"]
+
+    for id <- [0, 1, -1, "1234"], group? <- [true, false] do
+      assert_raise FunctionClauseError, fn -> RecsService.RelateProcess.kill_args("KILL", id, group?) end
+    end
+  end
+
   defp address_port!(address) do
     assert [_, port] = Regex.run(~r{\Abolt://127\.0\.0\.1:(\d+)\z}, address), "the address is of the form bolt://127.0.0.1:PORT"
     String.to_integer(port)
