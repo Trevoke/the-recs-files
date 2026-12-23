@@ -11,8 +11,9 @@ another holds the store.
   shell ends that group alone: the shell, the reading shell, relate, and a
   script between them that waits for relate.
 - That kill ends the shell with relate, and not after it, so the shell's end is
-  no sign that relate has let the store go; =kill -0 -PGID= fails once none of
-  the group is left.
+  no sign that relate has let the store go; =kill -0 -- -PGID= ends with status 1
+  once none of the group is left. Without =--= that holds for util-linux's
+  =kill= and not for each procps-ng's, as "A process group given to kill" gives.
 - relate's standard input is a pipe the reading shell alone holds, so with
   =--mcp stdio= relate does not see it close before the kill. SIGHUP, SIGINT
   and SIGTERM, ignored by the shell, are ignored by relate with it, as =--mcp
@@ -68,3 +69,23 @@ first, the relate binary a script without =exec=:
 820385      1 820382 820382  /bin/sh -c ... serve ...
 820387 820384 820382 820382  .../.relate/bin/relate serve ...
 #+end_example
+
+* A process group given to kill
+
+=System.cmd= runs the =kill= program, not a shell's own. A process group is given
+to it after =--=: without it, some procps-ng releases, which Debian and Ubuntu
+ship, read the group as another. Runs of a review of this project on
+2026-12-23, on those packages, in a private pid namespace:
+
+#+begin_example
+                                    -0 -PGID, -KILL -PGID                              -0 -- -PGID, -KILL -- -PGID
+util-linux                          the group                                          the group
+procps 3.3.17                       its own group, so -0 never fails                   the group
+procps 4.0.2, 4.0.4                 the first digit alone, and -0's status turned
+                                    round: -KILL -1234 is kill(-1, SIGKILL), every
+                                    process of the user                                the group
+procps 3.3.16, 4.0.7                not given here                                     the group
+#+end_example
+
+4.0.4 was run as upstream's, Ubuntu's and Debian 13's. The =kill -KILL 0= of the
+text above is the shell's own =kill=.
