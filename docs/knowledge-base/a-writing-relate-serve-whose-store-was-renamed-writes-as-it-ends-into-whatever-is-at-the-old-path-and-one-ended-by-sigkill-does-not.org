@@ -47,3 +47,25 @@ What the first writes into =new='s =manifest.json=:
 
 =new= still read whole after it, and took a node more, with 1 and with 41
 nodes that =store= lacked; that it always does was not established.
+
+* What is at the old path then
+
+The renamed store was opened on 2026-12-23 once with every change in its data files, and
+once with the last one in its write-ahead log alone, as a relate serve that was
+killed leaves it. It holds 19,671 nodes; the store put in its place, a clone,
+40 nodes more. Then the standard input closed, by SIGKILL to the shell that held
+it. Each store is told by every node, relationship and property it gives:
+
+#+begin_example
+                        after the first rename                       after both
+changes in data files   a folder that a writer opens, as the         the store put there, with the
+                        renamed store; a read-only open refuses it   counters of the renamed one
+last one in the log     that folder and a wal/ in it, which no       the renamed store: its data files, log
+                        writer opens: ambiguous legacy storage role  and manifest.json; the others are gone
+#+end_example
+
+Killed at a moment drawn at random within its first 0.12 s, it left nothing at the
+old path after the first rename, or a folder of data files with no
+manifest.json, which no writer opens, or the above; and after both, one of the
+two stores whole, in 68 runs, and never a mix. The renamed store kept every byte
+in 444 runs. Neither kind lost a node to 40 more written, a kill and a new open.
