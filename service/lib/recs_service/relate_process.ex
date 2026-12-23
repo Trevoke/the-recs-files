@@ -89,7 +89,7 @@ defmodule RecsService.RelateProcess do
     # ADR-206 §Decision: Run relate serve as the one writer of the records store
     # docs/knowledge-base/relate-serve-listens-on-127-0-0-1-alone-where-no-host-is-given-and-on-bolt-0-takes-a-free-port-and-prints-it.org: relate serve listens on 127.0.0.1 alone where no --host is given, and on --bolt 0 takes a free port and prints it
     # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
-    args = ["serve", "--database", store, "--bolt", "0", "--mcp", "stdio", "--auth", "none"]
+    args = ["serve", "--database", RecsService.Copy.folder_of(store), "--bolt", "0", "--mcp", "stdio", "--auth", "none"]
 
     os_port =
       try do
