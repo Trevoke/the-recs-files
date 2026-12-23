@@ -37,7 +37,7 @@ defmodule RecsService.RelateCase do
   @service_wait 30_000
 
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
-  def run_service(env \\ %{}) do
+  def run_service(env \\ %{}, folder \\ nil) do
     dir = make_folder!("recs-test-service")
 
     env =
@@ -81,7 +81,7 @@ defmodule RecsService.RelateCase do
     set = for {name, value} <- env, do: {String.to_charlist(name), String.to_charlist(value)}
 
     port =
-      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: unset ++ set])
+      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: unset ++ set, cd: folder || dir])
 
     {:os_pid, os_pid} = Port.info(port, :os_pid)
     service = {{Integer.to_string(os_pid), start_time(os_pid)}, started}

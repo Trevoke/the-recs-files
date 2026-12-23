@@ -335,6 +335,33 @@ defmodule RecsService.StartTest do
     end
   end
 
+  # UC-231 §2c, §2c1: Start the records service
+  # BR-254 §5: RECS_STORE names another folder for the records store
+  # UI-137 §2: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a records store that is a relative path is refused as RECS_STORE is not an absolute path, and no folder is made" do
+    folder = make_folder!("recs-test-relative-store")
+
+    assert assert_refused(run_service(%{"RECS_STORE" => "library/store"}, folder)) ==
+             @did_not_start <> "RECS_STORE is not an absolute path: library/store"
+
+    assert File.ls!(folder) == [], "the folder the service was started in is still empty"
+  end
+
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  # BR-250 §2: The records store is kept outside the repository by default
+  # BR-252 §3: The records service starts only where its records store's folder is named
+  test "a records store named under folders that are not there is written there" do
+    store = Path.join([make_folder!("recs-test-named-store"), "srv", "library", "store"])
+
+    {:answering, %{http_port: port}} = service = run_service(%{"RECS_STORE" => store})
+    reply = get(port, "/projections/ADR")
+    stop_service(service)
+
+    assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
+    assert File.exists?(Path.join(store, "manifest.json")), "the folder named holds a manifest.json"
+  end
+
   # UC-231 §4: Start the records service
   test "the service started on an empty folder answers" do
     {:answering, %{http_port: port}} = service = run_service()
