@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 40deff2
 ---
 Start from the branch trf-2026-12-23-epic-2, in its worktree, with task 1 carried out at cb33749. Every path below is under service/ but for docs/. No service you start listens at port 4790 or 4791, opens records/store of the main checkout, or has your own HOME: each has a HOME in a scratch folder, so that nothing touches ~/.local/share/recs/ or ~/.local/share/the-recs-files/. Never print the environment. Write no docs/records-store.name in this repository: until the switch, a start here with RECS_STORE not set is refused.
 
