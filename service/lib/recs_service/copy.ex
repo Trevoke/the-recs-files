@@ -96,7 +96,7 @@ defmodule RecsService.Copy do
     prefix = Path.basename(folder) <> kind
 
     with {:ok, listed} <- :file.list_dir(parent) do
-      names = for name <- listed, do: :unicode.characters_to_binary(name, :unicode, :file.native_name_encoding())
+      names = Enum.map(listed, &on_disk/1)
 
       for name <- Enum.sort(names),
           String.starts_with?(name, prefix),
@@ -305,14 +305,19 @@ defmodule RecsService.Copy do
   defp place(store), do: follow(folder_of(store), 0)
 
   defp follow(folder, links) when links < @links do
-    case File.read_link(folder) do
-      {:ok, "/" <> _ = target} -> follow(folder_of(target), links + 1)
-      {:ok, target} -> follow(folder_of(Path.join(Path.dirname(folder), target)), links + 1)
+    case :file.read_link(folder) do
+      {:ok, target} -> follow_to(folder, on_disk(target), links)
       {:error, _} -> folder
     end
   end
 
   defp follow(folder, _links), do: folder
+
+  defp follow_to(_folder, "/" <> _ = target, links), do: follow(folder_of(target), links + 1)
+  defp follow_to(folder, target, links), do: follow(folder_of(Path.join(Path.dirname(folder), target)), links + 1)
+
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  defp on_disk(name), do: :unicode.characters_to_binary(name, :unicode, :file.native_name_encoding())
 
   def folder_of(store) do
     case String.replace(store, ~r{(/\.|/)+$}, "") do
