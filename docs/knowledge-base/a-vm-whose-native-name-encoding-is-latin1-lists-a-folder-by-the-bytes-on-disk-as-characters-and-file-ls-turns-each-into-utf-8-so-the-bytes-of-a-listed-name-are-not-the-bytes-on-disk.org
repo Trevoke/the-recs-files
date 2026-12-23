@@ -87,4 +87,7 @@ read_link raw (UTF-8): {:ok, [115, 117, 98, 47, 98, 252, 99, 104, 101, 114]}
 And for a link whose target "sub/bad" and the byte 255 is not UTF-8: with LANG=C,
 =:file.read_link/1= gives ={:ok, [115, 117, 98, 47, 98, 97, 100, 255]}=, =File.read_link/1=
 gives ={:ok, <<..., 195, 191>>}=, and the conversion gives =<<..., 255>>=; with
-LANG=en_US.UTF-8 both give ={:error, :einval}=.
+LANG=en_US.UTF-8 both give ={:error, :einval}=. =:file.read_link/1= gives
+={:error, :einval}= for a folder that is no link too, so only =File.lstat/1=, which gives
+=:symlink= for the first and =:directory= for the second, tells the two apart (run on the
+same day).
