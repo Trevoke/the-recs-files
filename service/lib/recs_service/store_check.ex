@@ -10,6 +10,9 @@ defmodule RecsService.StoreCheck do
     end
   end
 
+  def earlier_shape_line,
+    do: "the store holds sections in the earlier shape (label :Part); stop the service and run `mix recs.migrate_sections --store <path>`"
+
   @impl true
   def init(opts) do
     conn = Keyword.get(opts, :conn, Relate)
@@ -19,8 +22,7 @@ defmodule RecsService.StoreCheck do
       {:ok, conn}
     else
       {:ok, _} ->
-        {:stop,
-         "the store holds sections in the earlier shape (label :Part); stop the service and run `mix recs.migrate_sections --store <path>`"}
+        {:stop, earlier_shape_line()}
 
       {:error, reason} ->
         {:stop, reason}

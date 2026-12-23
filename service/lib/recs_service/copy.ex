@@ -1,5 +1,5 @@
 defmodule RecsService.Copy do
-  alias RecsService.{Config, Relate, RelateProcess, Stamp}
+  alias RecsService.{Config, Relate, RelateProcess, Stamp, StoreCheck}
 
   @latest "MATCH (k:Clock {id: 'recs'}) WHERE k.last > datetime('1970-01-01T00:00:00Z') RETURN toString(k.last) AS last"
 
@@ -13,7 +13,7 @@ defmodule RecsService.Copy do
 
   def child_spec(opts), do: %{id: __MODULE__, start: {__MODULE__, :start_link, [opts]}}
 
-  # UC-232 §3, §3a, §3c, §3d, §3e: Start the records service
+  # UC-232 §3, §3a, §3b, §3c, §3d, §3e: Start the records service
   # BR-249: Starting the records service loses no record change
   def start_link(opts) do
     compare(Keyword.fetch!(opts, :store), Keyword.fetch!(opts, :copy))
@@ -111,7 +111,7 @@ defmodule RecsService.Copy do
   # UC-232 §4: Start the records service
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   defp remove_left_over(store) do
-    folder = folder_of(store)
+    folder = place(store)
     parent = Path.dirname(folder)
     prefix = Path.basename(folder) <> ".copy-"
 
@@ -136,22 +136,25 @@ defmodule RecsService.Copy do
     # docs/knowledge-base/relate-clone-refuses-a-destination-that-exists-and-a-clone-killed-part-way-leaves-one-a-writer-opens-as-an-empty-store.org: relate clone refuses a destination that exists, and a clone killed part way leaves one a writer opens as an empty store
     clone = draw_clone(store)
 
-    try do
-      with {:error, cause} <- File.mkdir(clone), do: RelateProcess.refuse!(clone, cause)
-      with {:error, cause} <- File.rmdir(clone), do: RelateProcess.refuse!(clone, cause)
+    taken =
+      try do
+        with {:error, cause} <- File.mkdir(clone), do: RelateProcess.refuse!(clone, cause)
+        with {:error, cause} <- File.rmdir(clone), do: RelateProcess.refuse!(clone, cause)
 
-      # ADR-203 §Decision: Copy the records store with relate clone while the service runs
-      {output, status} = System.cmd(Config.relate_bin(), ["clone", copy, clone], stderr_to_stdout: true)
-      if status != 0, do: raise(clone_failed(copy, output, status))
+        # ADR-203 §Decision: Copy the records store with relate clone while the service runs
+        {output, status} = System.cmd(Config.relate_bin(), ["clone", copy, clone], stderr_to_stdout: true)
+        if status != 0, do: raise(clone_failed(copy, output, status))
 
-      unwrap(RelateProcess.while_held(clone, &outcome(held, &1, store, copy)))
-    after
-      File.rm_rf(clone)
-    end
+        unwrap(RelateProcess.while_held(clone, &outcome(held, &1, store, copy))) |> take(clone, store)
+      after
+        File.rm_rf(clone)
+      end
+
+    if taken == :retry, do: settle(store, copy), else: taken
   end
 
   defp draw_clone(store),
-    do: folder_of(store) <> ".copy-" <> Base.encode16(:crypto.strong_rand_bytes(16), case: :lower)
+    do: place(store) <> ".copy-" <> Base.encode16(:crypto.strong_rand_bytes(16), case: :lower)
 
   defp clone_failed(copy, output, status) do
     bin = Config.relate_bin()
@@ -169,8 +172,16 @@ defmodule RecsService.Copy do
     end
   end
 
-  # UC-232 §3, §3a, §3c, §3d: Start the records service
+  # UC-232 §3, §3a, §3b, §3c, §3d: Start the records service
   # BR-249: Starting the records service loses no record change
+  defp outcome(nil, cloned, _store, copy) do
+    case read_only_clock(copy) do
+      {:refused, line} -> raise ArgumentError, RelateProcess.named(copy, line)
+      {:version, version} when version in [nil, @epoch] -> if latest(cloned) == nil, do: :ignore, else: raise_not_latest(copy)
+      {:version, version} -> taken(cloned, copy, Stamp.nine(version))
+    end
+  end
+
   defp outcome(held, cloned, store, copy) do
     copy_latest = latest(cloned)
     store_latest = held && latest(held)
@@ -183,6 +194,51 @@ defmodule RecsService.Copy do
       true -> {:error, {:each_lacks, store, copy}}
     end
   end
+
+  defp taken(cloned, copy, version) do
+    if latest(cloned) != version, do: raise_not_latest(copy)
+
+    case Relate.query!(cloned, "MATCH (p:Part) RETURN count(p) AS n") do
+      [%{"n" => 0}] -> :take
+      _ -> raise ArgumentError, copy <> ": " <> StoreCheck.earlier_shape_line()
+    end
+  end
+
+  defp raise_not_latest(copy), do: raise(ArgumentError, copy <> ": relate clone gave a clone that does not hold its latest record change")
+
+  defp take(:take, clone, store) do
+    place = place(store)
+
+    with {:ok, %File.Stat{mode: mode}} <- File.stat(place),
+         {:error, cause} <- File.chmod(clone, Bitwise.band(mode, 0o7777)),
+         do: RelateProcess.refuse!(clone, cause)
+
+    # BR-249 §5: Starting the records service loses no record change
+    # UC-232 §3b, §3b1: Start the records service
+    # docs/knowledge-base/a-rename-puts-a-directory-in-the-place-of-an-empty-one-with-its-own-mode-and-is-refused-on-a-link-to-one.org: A rename puts a directory in the place of an empty one, with its own mode, and is refused on a link to one
+    # docs/knowledge-base/a-relate-serve-that-finds-no-store-makes-its-folder-then-its-lock-file-and-opens-whole-a-store-renamed-onto-that-folder-between.org: A relate serve that finds no store makes its folder, then its lock file, and opens whole a store renamed onto that folder between
+    case File.rename(clone, place) do
+      :ok -> :ignore
+      {:error, cause} when cause in [:eexist, :enotempty] -> :retry
+      {:error, cause} -> RelateProcess.refuse!(place, cause)
+    end
+  end
+
+  defp take(outcome, _clone, _store), do: outcome
+
+  @links 40
+
+  defp place(store), do: follow(folder_of(store), 0)
+
+  defp follow(folder, links) when links < @links do
+    case File.read_link(folder) do
+      {:ok, "/" <> _ = target} -> follow(folder_of(target), links + 1)
+      {:ok, target} -> follow(folder_of(Path.join(Path.dirname(folder), target)), links + 1)
+      {:error, _} -> folder
+    end
+  end
+
+  defp follow(folder, _links), do: folder
 
   def folder_of(store) do
     case String.replace(store, ~r{(/\.|/)+$}, "") do
