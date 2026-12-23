@@ -94,6 +94,8 @@ defmodule RecsService.RelateCase do
         {:exited, %{status: status, stdout: File.read!(out), stderr: File.read!(err)}}
     after
       100 ->
+        note_started(pid_file)
+
         cond do
           answers?(http_port) ->
             {:answering, %{os_pid: pid_file |> File.read!() |> String.trim(), http_port: http_port, pid_file: pid_file}}
@@ -119,30 +121,75 @@ defmodule RecsService.RelateCase do
     end
   end
 
-  defp stop_service_process(pid_file) do
+  # What the service starts is found by its parentage as it runs, each by its start time, so that one reused pid is never taken.
+  defp note_started(pid_file) do
     with {:ok, os_pid} <- File.read(pid_file), os_pid = String.trim(os_pid), true <- os_pid != "" do
-      System.cmd("kill", ["-TERM", os_pid], stderr_to_stdout: true)
+      known = known_started(pid_file)
 
-      unless wait_gone(os_pid, 150) do
-        System.cmd("kill", ["-KILL", os_pid], stderr_to_stdout: true)
-        wait_gone(os_pid, 50)
-      end
+      noted =
+        for pid <- [os_pid | descendants(os_pid)], time = start_time(pid), time != nil, {pid, time} not in known, do: {pid, time}
+
+      File.write!(pid_file <> ".started", Enum.map(noted, fn {pid, time} -> "#{pid} #{time}\n" end), [:append])
+      os_pid
+    else
+      _ -> nil
+    end
+  end
+
+  defp known_started(pid_file) do
+    case File.read(pid_file <> ".started") do
+      {:ok, text} -> for line <- String.split(text, "\n", trim: true), [pid, time] = String.split(line, " "), do: {pid, time}
+      _ -> []
+    end
+  end
+
+  defp descendants(pid) do
+    case System.cmd("pgrep", ["-P", pid], stderr_to_stdout: true) do
+      {out, 0} -> for child <- String.split(out, "\n", trim: true), do: [child | descendants(child)]
+      _ -> []
+    end
+    |> List.flatten()
+  end
+
+  defp start_time(pid) do
+    with {:ok, stat} <- File.read("/proc/#{pid}/stat"),
+         [_, after_name] <- String.split(stat, ") ", parts: 2) do
+      Enum.at(String.split(after_name, " "), 19)
+    else
+      _ -> nil
+    end
+  end
+
+  defp alive?({pid, time}), do: start_time(pid) == time
+
+  defp stop_service_process(pid_file) do
+    case note_started(pid_file) do
+      nil ->
+        :ok
+
+      os_pid ->
+        root = List.keyfind(known_started(pid_file), os_pid, 0)
+
+        if root && alive?(root) do
+          System.cmd("kill", ["-TERM", os_pid], stderr_to_stdout: true)
+          wait_gone(root, 150)
+        end
+
+        note_started(pid_file)
+
+        for {pid, _} = started <- known_started(pid_file), alive?(started),
+            do: System.cmd("kill", ["-KILL", pid], stderr_to_stdout: true)
+
+        Enum.each(known_started(pid_file), &wait_gone(&1, 50))
     end
 
     :ok
   end
 
-  defp wait_gone(os_pid, tries) do
-    case System.cmd("kill", ["-0", os_pid], stderr_to_stdout: true) do
-      {_, 0} when tries > 0 ->
-        Process.sleep(100)
-        wait_gone(os_pid, tries - 1)
-
-      {_, 0} ->
-        false
-
-      _ ->
-        true
+  defp wait_gone(started, tries) do
+    if alive?(started) and tries > 0 do
+      Process.sleep(100)
+      wait_gone(started, tries - 1)
     end
   end
 

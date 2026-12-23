@@ -52,7 +52,10 @@ defmodule RecsService.Start do
     end
   end
 
-  defp first_line(text), do: text |> String.split("\n") |> Enum.find(&(String.trim(&1) != ""))
+  defp first_line(text) do
+    with line when is_binary(line) <- text |> String.split("\n") |> Enum.find(&(String.trim(&1) != "")),
+         do: String.trim_trailing(line, ":")
+  end
 
   defp inspected(term), do: term |> inspect(width: :infinity) |> String.replace(~r/\s*\n\s*/, " ")
 end

@@ -2,6 +2,9 @@ defmodule RecsService.RelateProcess do
   use GenServer, shutdown: 12_000
   require Logger
 
+  # The errno a port's child ends with where its program cannot be executed: ENOEXEC and EACCES.
+  @exec_failed [8, 13]
+
   alias RecsService.{Relate, Schema}
 
   def start_link(opts) do
@@ -66,26 +69,38 @@ defmodule RecsService.RelateProcess do
     File.mkdir_p!(Path.dirname(store))
 
     unless File.exists?(bin), do: raise(ArgumentError, "relate binary not found: #{bin}")
+    unless runnable?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{bin}")
 
     os_port =
-      Port.open({:spawn_executable, bin}, [
-        :binary,
-        :exit_status,
-        :stderr_to_stdout,
-        args: ["serve", "--database", store, "--bolt", Integer.to_string(port), "--auth", "none"]
-      ])
+      try do
+        Port.open({:spawn_executable, bin}, [
+          :binary,
+          :exit_status,
+          :stderr_to_stdout,
+          args: ["serve", "--database", store, "--bolt", Integer.to_string(port), "--auth", "none"]
+        ])
+      rescue
+        ErlangError -> raise ArgumentError, "relate binary cannot be run: #{bin}"
+      end
 
-    {:os_pid, os_pid} = Port.info(os_port, :os_pid)
-    state = %{port: os_port, os_pid: os_pid, output: ""}
+    os_pid = with {:os_pid, os_pid} <- Port.info(os_port, :os_pid), do: os_pid
+    state = %{port: os_port, os_pid: os_pid, output: "", exit_status: nil}
 
     case await_listening(state, Keyword.get(opts, :tries, 100)) do
       {:ok, state} ->
         {:ok, state}
 
+      {:error, %{output: "", exit_status: status}} when status in @exec_failed ->
+        raise ArgumentError, "relate binary cannot be run: #{bin}"
+
       {:error, state} ->
         stop_os_process(state)
         {:stop, {:relate_serve_did_not_start, state.output}}
     end
+  end
+
+  defp runnable?(bin) do
+    match?({:ok, %File.Stat{type: :regular, mode: mode}} when Bitwise.band(mode, 0o111) != 0, File.stat(bin))
   end
 
   defp await_listening(state, 0), do: {:error, state}
@@ -95,8 +110,8 @@ defmodule RecsService.RelateProcess do
       {port, {:data, data}} when port == state.port ->
         await_listening(%{state | output: state.output <> data}, tries)
 
-      {port, {:exit_status, _}} when port == state.port ->
-        {:error, %{state | port: nil}}
+      {port, {:exit_status, status}} when port == state.port ->
+        {:error, %{state | port: nil, exit_status: status}}
     after
       0 ->
         # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: A connection to the Bolt port is no sign that the store is open
