@@ -304,6 +304,30 @@ defmodule RecsService.StartCopyTest do
 
   # UC-232 §3d, §3d1: Start the records service
   # BR-253 §1: A first start with no copy makes an empty records store
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  test "a records store that is not there, named with a last /. or /./, is made empty where there is no copy, or the copy holds no record change" do
+    empty = Path.join(make_folder!("recs-test-store-parent"), "store")
+    write_rules!(empty, [])
+
+    for {ending, copy_from} <- [{"/.", nil}, {"/./", nil}, {"/.", empty}, {"/./", empty}] do
+      {folder, _} = worktree!(copy_from)
+      parent = make_folder!("recs-test-store-parent")
+      store = Path.join(parent, "store") <> ending
+
+      assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ ~r/\r\n\r\n\[\]\z/, "no rule is given for #{ending}"
+      assert File.ls!(Path.join(parent, "store")) != [], "the records store is made for #{ending}"
+    end
+
+    {folder, _} = worktree!()
+    parent = make_folder!("recs-test-store-parent")
+    store = Path.join(parent, "x/y/.")
+
+    assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ ~r/\r\n\r\n\[\]\z/, "no rule is given for x/y/."
+    assert File.dir?(Path.join(parent, "x/y")), "the records store is made under the folders that were not there"
+  end
+
+  # UC-232 §3d, §3d1: Start the records service
+  # BR-253 §1: A first start with no copy makes an empty records store
   test "in a worktree with no copy, a records store that is not there is made empty" do
     {folder, _} = worktree!()
     store = Path.join(make_folder!("recs-test-store-parent"), "store")
