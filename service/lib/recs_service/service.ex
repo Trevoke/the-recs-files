@@ -2,8 +2,11 @@ defmodule RecsService.Service do
   alias RecsService.Config
 
   def children do
+    store = Config.store()
+
     [
-      {RecsService.RelateProcess, bin: Config.relate_bin(), store: Config.store()},
+      {RecsService.Copy, store: store, copy: Config.copy()},
+      {RecsService.RelateProcess, bin: Config.relate_bin(), store: store},
       {RecsService.Relate, relate: RecsService.RelateProcess},
       RecsService.StoreCheck,
       {RecsService.Writer, conn: RecsService.Relate},

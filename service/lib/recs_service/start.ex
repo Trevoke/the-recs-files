@@ -33,6 +33,16 @@ defmodule RecsService.Start do
     System.halt(1)
   end
 
+  # UI-133: The reply the service gives when it refuses to start
+  def reason({:each_lacks, store, copy}) do
+    "the records store it writes, at #{store}, and the copy, at #{copy}, each hold a record change the other lacks; neither was changed\n" <>
+      "to start on one, move the other to another folder and start the service again, then propose again what only the one you moved held"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  def reason({:copy_ahead, store, copy}),
+    do: "the copy, at #{copy}, holds a record change the records store it writes, at #{store}, lacks; neither was changed"
+
   def reason({:shutdown, {:failed_to_start_child, _child, reason}}), do: reason(reason)
   def reason({:relate_serve_did_not_start, output}), do: relate_reason(output)
 

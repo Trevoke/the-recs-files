@@ -16,13 +16,26 @@ defmodule RecsService.RelateProcess do
   def address(server), do: GenServer.call(server, :address)
 
   def with_store(store, fun) do
+    result =
+      while_held(store, fn conn ->
+        :ok = Schema.ensure(conn)
+        fun.(conn)
+      end)
+
+    case result do
+      {:error, {:relate_serve_did_not_start, output}} -> {:error, not_started(store, output)}
+      {:error, other} -> {:error, "relate serve did not start: #{inspect(other)}"}
+      ok -> ok
+    end
+  end
+
+  def while_held(store, fun) do
     trapping = Process.flag(:trap_exit, true)
 
     try do
       case start_link(bin: RecsService.Config.relate_bin(), store: store, name: nil) do
         {:ok, relate} -> {:ok, with_connection(relate, fun)}
-        {:error, {:relate_serve_did_not_start, output}} -> {:error, not_started(store, output)}
-        {:error, other} -> {:error, "relate serve did not start: #{inspect(other)}"}
+        {:error, _} = refused -> refused
       end
     after
       Process.flag(:trap_exit, trapping)
@@ -35,7 +48,6 @@ defmodule RecsService.RelateProcess do
       {:ok, conn} = apply(m, f, a)
 
       try do
-        :ok = Schema.ensure(conn)
         fun.(conn)
       after
         GenServer.stop(conn)

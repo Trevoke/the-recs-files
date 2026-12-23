@@ -23,7 +23,7 @@ defmodule RecsService.Config do
   # BR-250 §1: The records store is kept outside the repository by default
   # IO-184 §readable-name, §drawn: The file that names the records store's folder
   defp named_store do
-    file = Path.join(checkout(File.cwd!()), "docs/records-store.name")
+    file = Path.join(worktree(File.cwd!()) || File.cwd!(), "docs/records-store.name")
 
     case File.read(file) do
       {:ok, text} ->
@@ -45,11 +45,27 @@ defmodule RecsService.Config do
     end
   end
 
-  defp checkout(folder) do
+  defp worktree(folder) do
     cond do
       File.exists?(Path.join(folder, ".git")) -> folder
-      Path.dirname(folder) == folder -> File.cwd!()
-      true -> checkout(Path.dirname(folder))
+      Path.dirname(folder) == folder -> nil
+      true -> worktree(Path.dirname(folder))
+    end
+  end
+
+  # UC-231 §1, §3a: Start the records service
+  def copy do
+    case worktree(File.cwd!()) do
+      nil ->
+        nil
+
+      worktree ->
+        copy = Path.join(worktree, "records/store")
+
+        case File.stat(Path.join(copy, "manifest.json")) do
+          {:error, cause} when cause in [:enoent, :enotdir] -> nil
+          _ -> copy
+        end
     end
   end
 
