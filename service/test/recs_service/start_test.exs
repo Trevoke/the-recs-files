@@ -302,4 +302,67 @@ defmodule RecsService.StartTest do
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /
     assert reply =~ rule, "the records of the store are given"
   end
+
+  # ADR-206 §Decision, §Consequences: Run relate serve as the one writer of the records store
+  test "the service given RECS_RELATE_ADDRESS and RECS_RUN_RELATE starts as it would without them" do
+    port = free_port()
+    listening!(port)
+
+    {:answering, %{http_port: answered}} =
+      service = run_service(%{"RECS_RELATE_ADDRESS" => "bolt://127.0.0.1:#{port}", "RECS_RUN_RELATE" => "no"})
+
+    reply = get(answered, "/projections/ADR")
+    stop_service(service)
+
+    assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
+  end
+
+  defp relate_serves(store) do
+    {out, 0} = System.cmd("ps", ["-eo", "pid,args"])
+
+    for line <- String.split(out, "\n"),
+        String.contains?(line, "relate") and String.contains?(line, " serve ") and String.contains?(line, store),
+        [pid | _] = String.split(String.trim(line), " "),
+        do: pid
+  end
+
+  # ADR-206 §Consequences: Run relate serve as the one writer of the records store
+  test "the service answers again, on a relate serve started again, once its relate serve is killed", %{store: store, writer: writer} do
+    %{"?late" => rule} = late_book_fined!(writer)
+    stop_supervised!(RecsService.Writer)
+    stop_supervised!(RecsService.Relate)
+    stop_supervised!(RecsService.RelateProcess)
+
+    {:answering, %{http_port: port}} = service = run_service(%{"RECS_STORE" => store})
+    assert get(port, "/projections/BR") =~ rule, "the service gives the record before the kill"
+    assert [first] = relate_serves(store), "one relate serve runs on the records store"
+    {_, 0} = System.cmd("kill", ["-KILL", first])
+
+    answer =
+      Enum.reduce_while(1..100, nil, fn _, _ ->
+        Process.sleep(100)
+
+        with [other] when other != first <- relate_serves(store),
+             {:ok, reply} <- try_get(port, "/projections/BR"),
+             true <- reply =~ ~r/\AHTTP\/1\.[01] 200 / and reply =~ rule do
+          {:halt, {other, reply}}
+        else
+          _ -> {:cont, nil}
+        end
+      end)
+
+    stop_service(service)
+
+    assert {other, _} = answer, "within 10 seconds the service answers with the record, on another relate serve"
+    refute other == first
+  end
+
+  defp try_get(port, path) do
+    with {:ok, socket} <- :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false], 500) do
+      :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
+      reply = read_all(socket, "")
+      :gen_tcp.close(socket)
+      {:ok, reply}
+    end
+  end
 end

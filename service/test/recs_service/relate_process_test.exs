@@ -81,6 +81,61 @@ defmodule RecsService.RelateProcessTest do
              )
   end
 
+  defp bolt_port!(address) do
+    assert [_, port] = Regex.run(~r{\Abolt://127\.0\.0\.1:(\d+)\z}, address), "the address is of the form bolt://127.0.0.1:PORT"
+    String.to_integer(port)
+  end
+
+  # ADR-206 §Decision, §Consequences: Run relate serve as the one writer of the records store
+  test "a relate serve started with no port is at an address of the form bolt://127.0.0.1:PORT that accepts a connection" do
+    dir = make_folder!("recs-test-no-port")
+
+    relate =
+      start_supervised!(
+        {RecsService.RelateProcess, bin: RecsService.Config.relate_bin(), store: Path.join(dir, "store"), name: nil},
+        id: :no_port
+      )
+
+    port = bolt_port!(RecsService.RelateProcess.address(relate))
+    assert port != 0, "the port is not 0"
+    assert {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false]), "a connection to the address is accepted"
+    :gen_tcp.close(socket)
+  end
+
+  # ADR-206 §Decision, §Consequences: Run relate serve as the one writer of the records store
+  test "two relate serve started beside one another, each on a records store of its own, are at two addresses", %{relate: first} do
+    dir = make_folder!("recs-test-two")
+
+    second =
+      start_supervised!(
+        {RecsService.RelateProcess, bin: RecsService.Config.relate_bin(), store: Path.join(dir, "store"), name: nil},
+        id: :second
+      )
+
+    refute RecsService.RelateProcess.address(first) == RecsService.RelateProcess.address(second), "the two addresses differ"
+  end
+
+  # ADR-206 §Decision, §Consequences: Run relate serve as the one writer of the records store
+  test "a line with a port in two parts is read once the second part has come" do
+    dir = make_folder!("recs-test-in-parts")
+    script = Path.join(dir, "relate")
+
+    File.write!(script, """
+    #!/bin/sh
+    printf 'serve: Bolt listening on bolt://127.0.0.1:38'
+    sleep 0.5
+    printf '883 (auth: none)\\n'
+    exec sleep 300
+    """)
+
+    File.chmod!(script, 0o755)
+
+    relate =
+      start_supervised!({RecsService.RelateProcess, bin: script, store: Path.join(dir, "store"), name: nil}, id: :in_parts)
+
+    assert RecsService.RelateProcess.address(relate) == "bolt://127.0.0.1:38883"
+  end
+
   test "the child spec allows the shutdown its terminate can take" do
     assert %{shutdown: 12_000} = RecsService.RelateProcess.child_spec([])
   end
