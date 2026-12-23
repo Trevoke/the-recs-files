@@ -30,7 +30,7 @@ defmodule RecsService.RelateProcessTest do
                RecsService.RelateProcess.start_link(
                  bin: RecsService.Config.relate_bin(),
                  store: store,
-                   name: nil
+                 name: nil
                )
 
       assert output =~ "storage locked"

@@ -51,7 +51,7 @@ defmodule RecsService.RelateCase do
         env
       )
 
-    http_port = with {port, ""} <- Integer.parse(env["RECS_PORT"]), do: port, else: (_ -> free_port())
+    http_port = with {port, ""} when port in 1..65535 <- Integer.parse(env["RECS_PORT"]), do: port, else: (_ -> free_port())
     File.mkdir_p!(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")

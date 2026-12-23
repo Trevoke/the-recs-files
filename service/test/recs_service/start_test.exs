@@ -117,17 +117,77 @@ defmodule RecsService.StartTest do
 
   # UI-137: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP port in use is refused in one line" do
+  test "an HTTP port in use is refused as cannot bind its address, address already in use" do
     port = free_port()
     listening!(port)
 
-    assert String.starts_with?(assert_refused(run_service(%{"RECS_PORT" => "#{port}"})), @did_not_start)
+    assert assert_refused(run_service(%{"RECS_PORT" => "#{port}"})) ==
+             @did_not_start <> "cannot bind 127.0.0.1:#{port}: address already in use"
   end
 
   # UI-137: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP port that is no number is refused in one line" do
-    assert String.starts_with?(assert_refused(run_service(%{"RECS_PORT" => "abc"})), @did_not_start)
+  test "an HTTP port that is no number is refused as RECS_PORT is not a port, with its value as given" do
+    assert assert_refused(run_service(%{"RECS_PORT" => "abc"})) == @did_not_start <> "RECS_PORT is not a port: abc"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "an HTTP port past 65535 is refused as RECS_PORT is not a port, with its value as given" do
+    assert assert_refused(run_service(%{"RECS_PORT" => "99999"})) == @did_not_start <> "RECS_PORT is not a port: 99999"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "an HTTP host that is no IP address is refused as RECS_HOST is not an IP address, with its value as given" do
+    assert assert_refused(run_service(%{"RECS_HOST" => "localhost"})) ==
+             @did_not_start <> "RECS_HOST is not an IP address: localhost"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "an HTTP host the machine does not have is refused as cannot bind its address, can't assign requested address" do
+    port = free_port()
+
+    assert assert_refused(run_service(%{"RECS_HOST" => "192.0.2.1", "RECS_PORT" => "#{port}"})) ==
+             @did_not_start <> "cannot bind 192.0.2.1:#{port}: can't assign requested address"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a records store that is a file is refused with its path, as given, before Relate's cause" do
+    dir = make_folder!("recs-test-file-store")
+    file = Path.join(dir, "f")
+    File.write!(file, "")
+
+    assert assert_refused(run_service(%{"RECS_STORE" => file})) ==
+             @did_not_start <> "#{file}: io error: Not a directory (os error 20)"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a records store that is a file, spelled through .., is refused with its path as it was given" do
+    dir = make_folder!("recs-test-file-store")
+    File.write!(Path.join(dir, "f"), "")
+    File.mkdir_p!(Path.join(dir, "elsewhere"))
+    spelled = Path.join([dir, "elsewhere", "..", "f"])
+
+    assert assert_refused(run_service(%{"RECS_STORE" => spelled})) ==
+             @did_not_start <> "#{spelled}: io error: Not a directory (os error 20)"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a records store another relate serve holds, spelled through .., is refused with its storage locked and no path before it",
+       %{store: store} do
+    File.mkdir_p!(Path.join(Path.dirname(store), "elsewhere"))
+    spelled = Path.join([Path.dirname(store), "elsewhere", "..", "store"])
+
+    line = assert_refused(run_service(%{"RECS_STORE" => spelled}))
+
+    assert String.starts_with?(line, @did_not_start <> "storage locked: ")
+    assert String.contains?(line, store), "the path Relate adds is there"
+    refute String.contains?(line, ".."), "the path as given is not put before it"
   end
 
   # UI-137: The reply the service gives when a start fails
