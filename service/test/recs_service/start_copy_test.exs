@@ -368,4 +368,42 @@ defmodule RecsService.StartCopyTest do
     refute line =~ "the copy, at", "the copy is not said to be ahead of what was not read"
     assert snapshot(copy) == copy_before, "the copy is as it was"
   end
+
+  # UC-232 §3, §4: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "an absolute relate binary spelled through a link and .. is run as the system follows it" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = store_as_copied!(base)
+    [ahead] = write_rules!(store, [Enum.at(@titles, 1)])
+    {folder, _} = worktree!(base)
+    real = make_folder!("recs-test-relate-real")
+    File.ln_s!(RecsService.Config.relate_bin(), Path.join(real, "relate"))
+    File.mkdir_p!(Path.join(real, "sub"))
+    link = Path.join(make_folder!("recs-test-relate-link"), "L1")
+    File.ln_s!(Path.join(real, "sub"), link)
+
+    assert answer(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => link <> "/../relate"}, folder)) =~ ahead,
+           "the records store's rule is given"
+  end
+
+  # BR-249 §2: Starting the records service loses no record change
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  test "a records store spelled through a folder that is not there and .. is the records store that is there" do
+    base = store_with!([Enum.at(@titles, 0)])
+    parent = make_folder!("recs-test-store-parent")
+    store = Path.join(parent, "store")
+    File.cp_r!(base, store)
+    [ahead] = write_rules!(store, [Enum.at(@titles, 1)])
+    {folder, _} = worktree!(base)
+
+    assert answer(run_service(%{"RECS_STORE" => Path.join([parent, "none", "..", "store"])}, folder)) =~ ahead,
+           "the records store's rule is given"
+  end
+
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  test "the folder of a records store named / stays /, and a last / and /. are taken off any other" do
+    assert RecsService.Copy.folder_of("/") == "/"
+    assert RecsService.Copy.folder_of("/.") == "/"
+    assert RecsService.Copy.folder_of("/x/store/./") == "/x/store"
+  end
 end
