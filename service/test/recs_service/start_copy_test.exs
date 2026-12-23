@@ -508,8 +508,8 @@ defmodule RecsService.StartCopyTest do
 
       line = refused_line!(run_service(%{"RECS_STORE" => store}, folder))
 
-      assert line =~ ~r/\A#{Regex.escape(@did_not_start <> store <> ".copy-")}(?=[0-9]*[a-f])[0-9a-f]{8}: permission denied\z/,
-             "the clone's folder is said, with its eight characters: #{line}"
+      assert line =~ ~r/\A#{Regex.escape(@did_not_start <> store <> ".copy-")}[0-9a-f]{32}: permission denied\z/,
+             "the clone's folder is said, with its 32 characters: #{line}"
 
       assert snapshot(store) == before, "the records store is as it was"
     end
@@ -563,20 +563,36 @@ defmodule RecsService.StartCopyTest do
     beside = Path.dirname(store)
     {folder, _} = worktree!(base)
 
-    kept_folders = ~w(store.copy-20261223 store.copy-0a1b2c3 store.copy-0a1b2c3d4 store.copy-0A1B2C3D store.copy-mine store.before other.copy-0a1b2c3d)
-    for name <- ["store.copy-0a1b2c3d" | kept_folders], do: folder_with_lock!(Path.join(beside, name))
-    File.write!(Path.join(beside, "store.copy-aaaaaaaa"), "a file\n")
+    name = fn characters -> "store.copy-" <> characters end
+    clone = String.duplicate("0a1b2c3d", 4)
+    {file, link, closed_name} = {name.(String.duplicate("a", 32)), name.(String.duplicate("b", 32)), name.(String.duplicate("c", 32))}
+
+    kept_folders =
+      [
+        name.("20261223"),
+        name.("507fcf3a"),
+        name.(String.duplicate("507fcf3a", 5)),
+        name.(String.slice(clone, 1..-1//1)),
+        name.(clone <> "4"),
+        name.(String.upcase(clone)),
+        name.("mine"),
+        "store.before",
+        "other.copy-" <> clone
+      ]
+
+    for each <- [name.(clone) | kept_folders], do: folder_with_lock!(Path.join(beside, each))
+    File.write!(Path.join(beside, file), "a file\n")
     led_to = folder_with_lock!(Path.join(make_folder!("recs-test-led-to"), "folder"))
-    File.ln_s!(led_to, Path.join(beside, "store.copy-bbbbbbbb"))
-    closed_wal = folder_with_lock!(Path.join(beside, "store.copy-cccccccc"))
+    File.ln_s!(led_to, Path.join(beside, link))
+    closed_wal = folder_with_lock!(Path.join(beside, closed_name))
     File.chmod!(Path.join(closed_wal, "wal"), 0o555)
     on_exit(fn -> File.chmod(Path.join(closed_wal, "wal"), 0o755) end)
     id = rule_id(base)
 
     assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ id, "the records store's rule is given"
 
-    assert Enum.sort(File.ls!(beside)) == Enum.sort(["store", "store.copy-aaaaaaaa", "store.copy-bbbbbbbb", "store.copy-cccccccc"] ++ kept_folders),
-           "store.copy-0a1b2c3d alone is gone, and the one whose wal/ is closed stays"
+    assert Enum.sort(File.ls!(beside)) == Enum.sort(["store", file, link, closed_name] ++ kept_folders),
+           "the folder named for a clone alone is gone, and the one whose wal/ is closed stays"
 
     assert File.ls!(led_to) == ["wal"], "the folder the link leads to is as it was"
     assert File.exists?(Path.join(led_to, "wal/.cypherlite.lock")), "the folder the link leads to holds its lock file"
@@ -584,8 +600,8 @@ defmodule RecsService.StartCopyTest do
     File.chmod!(Path.join(closed_wal, "wal"), 0o755)
     assert answer(run_service(%{"RECS_STORE" => store <> "/."}, folder)) =~ id, "the records store's rule is given again"
 
-    assert Enum.sort(File.ls!(beside)) == Enum.sort(["store", "store.copy-aaaaaaaa", "store.copy-bbbbbbbb"] ++ kept_folders),
-           "store.copy-cccccccc is gone once its wal/ is opened"
+    assert Enum.sort(File.ls!(beside)) == Enum.sort(["store", file, link] ++ kept_folders),
+           "the folder whose wal/ was closed is gone once it is opened"
   end
 
   defp await_clone!(store, tries \\ 500) do

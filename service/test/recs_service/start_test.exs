@@ -72,6 +72,10 @@ defmodule RecsService.StartTest do
 
     assert assert_refused(run_service(%{"RECS_STORE" => Path.join(file, "store")})) ==
              @did_not_start <> file <> ": not a directory"
+
+    assert assert_refused(run_service(%{"RECS_STORE" => Path.join([closed, "none", "store"]) <> "/"})) ==
+             @did_not_start <> Path.join(closed, "none") <> ": permission denied",
+           "a records store given with a last / is in the folder before it"
   end
 
   # UI-137: The reply the service gives when a start fails
