@@ -1,0 +1,34 @@
+#+TITLE: relate serve listens on 127.0.0.1 alone where no --host is given, and on --bolt 0 takes a free port and prints it
+
+*What it establishes.* On Relate 1.2.0, =relate serve= given no =--host=
+binds each port it serves to 127.0.0.1 and to no other address, so no other
+machine reaches it. Given =--bolt 0=, it takes a port that is free and names
+it in the line it prints once it listens. It held in the
+one run made.
+
+*On the sources.* =relate serve --help= of Relate v1.2.0, and a run on Linux
+on 2026-12-22, on an empty store in a scratch folder.
+
+=relate serve --help=:
+
+#+begin_quote
+--host HOST    Bind host for every served surface. Default
+               127.0.0.1 (loopback only).
+#+end_quote
+
+The help says nothing of port 0.
+
+* The port taken, and the address it is bound to
+
+#+begin_src sh
+relate serve --database $S/store --bolt 0 --auth none >$S/out 2>$S/err & P=$!
+sleep 2; cat $S/out $S/err
+ss -ltnp | grep "pid=$P,"
+#+end_src
+
+#+begin_example
+auth: none (no credentials checked — publish ports only on trusted networks)
+hint: agents can report Relate friction to its developers — draft it, ask the person, then run 'relate agent-feedback'
+serve: Bolt listening on bolt://127.0.0.1:38883 (auth: none)
+LISTEN 0      128        127.0.0.1:38883      0.0.0.0:*    users:(("relate",pid=1708508,fd=3))
+#+end_example
