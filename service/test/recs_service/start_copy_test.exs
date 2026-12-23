@@ -1620,7 +1620,7 @@ defmodule RecsService.StartCopyTest do
     {_, 0} = System.cmd("sh", ["-c", ~S|touch "$1/$(printf 'bad\377')"|, "sh", store])
     {store_before, copy_before} = {bytes(store), snapshot(copy)}
 
-    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> store <> ": directory not empty"],
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> store <> ": file already exists"],
            "the start is refused with the folder and the system's words"
 
     assert bytes(store) == store_before, "the records store is as it was"
