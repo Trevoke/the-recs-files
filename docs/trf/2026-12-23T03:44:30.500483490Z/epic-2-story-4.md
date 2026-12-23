@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 9265de4
 ---
 After each task the start command of today starts the service on records/store of the worktree: the records store and the copy are one, and nothing is compared or taken.
 
