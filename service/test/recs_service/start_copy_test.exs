@@ -693,4 +693,107 @@ defmodule RecsService.StartCopyTest do
     assert answer(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_failing_clone()}, folder)) =~ rule_id(base),
            "the records store's rule is given"
   end
+
+  defp take_names!(store, globs \\ []) do
+    File.rm!(Path.join(store, "manifest.json"))
+    File.rm_rf!(Path.join(store, ".relate"))
+    for glob <- globs, file <- Path.wildcard(Path.join(store, glob)), do: File.rm!(file)
+    store
+  end
+
+  defp unnamed_line(given), do: [@did_not_start <> given <> " holds data files that no manifest.json names"]
+
+  defp refused_unnamed!(base, none, prepare) do
+    for {name, from} <- [{"one rule", base}, {"no record change", none}] do
+      {given, store} = prepare.(store_as_copied!(base))
+      {folder, copy} = worktree!(from)
+      {store_before, copy_before} = {snapshot(store), snapshot(copy)}
+
+      assert refused_lines(run_service(%{"RECS_STORE" => given}, folder)) == unnamed_line(given),
+             "the start is refused, with a copy of #{name}"
+
+      assert snapshot(store) == store_before, "the records store is as it was, with a copy of #{name}"
+      assert snapshot(copy) == copy_before, "the copy is as it was, with a copy of #{name}"
+      assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store, with a copy of #{name}"
+    end
+  end
+
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  # BR-249: Starting the records service loses no record change
+  test "a records store of data files no manifest.json names, with no manifest.json and no .relate/, is refused, as STORE/." do
+    refused_unnamed!(store_with!([Enum.at(@titles, 0)]), store_with!([]), fn store ->
+      {take_names!(store) <> "/.", store}
+    end)
+  end
+
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  # BR-249: Starting the records service loses no record change
+  test "a records store of data files no manifest.json names, and no write-ahead log, is refused, as a link to it" do
+    refused_unnamed!(store_with!([Enum.at(@titles, 0)]), store_with!([]), fn store ->
+      take_names!(store, ["wal/*.log"])
+      link = Path.join(make_folder!("recs-test-link"), "store")
+      File.ln_s!(store, link)
+      {link, store}
+    end)
+  end
+
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  # BR-249: Starting the records service loses no record change
+  test "a records store of data files whose manifest.json, written after, names none, is refused" do
+    refused_unnamed!(store_with!([Enum.at(@titles, 0)]), store_with!([]), fn store ->
+      take_names!(store)
+      {:ok, :ok} = RelateProcess.with_store(store, fn _ -> :ok end)
+      {store, store}
+    end)
+  end
+
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "a records store whose manifest.json holds <<< is refused with Relate's line" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = store_as_copied!(base)
+    File.write!(Path.join(store, "manifest.json"), "<<<")
+    {folder, _} = worktree!(base)
+
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) ==
+             [@did_not_start <> store <> ": storage error: expected value at line 1 column 1"]
+  end
+
+  # BR-249 §2: Starting the records service loses no record change
+  test "a records store with a data file its manifest.json does not name, beside a version, is started as it is" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = store_as_copied!(base)
+    File.write!(Path.join(store, "nodes/0-262144-left.parquet"), "left")
+    {folder, _} = worktree!(base)
+
+    assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ rule_id(base), "the records store's rule is given"
+  end
+
+  # BR-256 §2: However the service ends, nothing it started still holds its records store
+  # UC-232 §4: Start the records service
+  test "a first start cut short, with a data file no manifest.json names, is started on as an empty records store" do
+    Process.flag(:trap_exit, true)
+    store = Path.join(make_folder!("recs-test-store-parent"), "store")
+    {:ok, relate} = RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: store, name: nil)
+    os_pid = RelateProcess.os_pid(relate)
+    on_exit(fn -> System.cmd("kill", ["-KILL", Integer.to_string(os_pid)], stderr_to_stdout: true) end)
+    %{start: {m, f, a}} = RecsService.Relate.child_spec(relate: relate, name: nil)
+    {:ok, conn} = apply(m, f, a)
+    :ok = RecsService.Schema.ensure(conn)
+
+    {_, 0} = System.cmd("kill", ["-KILL", Integer.to_string(os_pid)])
+    assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
+    refute File.exists?(Path.join(store, "manifest.json")), "no manifest.json is written"
+    File.mkdir_p!(Path.join(store, "nodes"))
+    File.write!(Path.join(store, "nodes/0-262144-cut.parquet"), "cut")
+    {folder, _} = worktree!(store_with!([]))
+
+    assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ ~r/\r\n\r\n\[\]\z/, "no rule is given"
+  end
 end
