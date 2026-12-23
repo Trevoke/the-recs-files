@@ -1,0 +1,24 @@
+#+TITLE: Relate names the store by its real path in storage locked, and names no path in an io error
+
+*What it establishes.* Where =relate serve= (Relate 1.2.0) cannot open its
+store, the line it writes names the store's real path, every ".." and link
+of the path it was given followed, or names no path. So whether a line
+names the store cannot be told by looking for the path given.
+
+*On the sources.* A run on Linux on 2026-12-22, =$S= a scratch folder, =$S/link=
+a link to =$S/a=, =$S/f= a file, =$S/ro= a folder of mode 500, =$S/t= a folder
+whose =manifest.json= holds "<<<", with its two lock files. =$S/a/store= is held
+by another =relate serve=.
+
+#+begin_src sh
+relate serve --database PATH --bolt 0 --auth none
+#+end_src
+
+#+begin_example
+$S/a/b/../store  Error: Failed to open Relate: storage locked: $S/a/store/.cypherlite.writer
+$S/link/store    Error: Failed to open Relate: storage locked: $S/a/store/.cypherlite.writer
+$S/f             Error: Failed to open Relate: io error: Not a directory (os error 20)
+/proc/store      Error: Failed to open Relate: io error: No such file or directory (os error 2)
+$S/ro/store      Error: Failed to open Relate: io error: Permission denied (os error 13)
+$S/t             Error: Failed to open Relate: storage error: expected value at line 1 column 1
+#+end_example
