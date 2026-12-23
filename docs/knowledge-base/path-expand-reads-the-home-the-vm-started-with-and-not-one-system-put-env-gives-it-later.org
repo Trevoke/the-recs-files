@@ -1,0 +1,21 @@
+#+TITLE: Path.expand reads the HOME the VM started with, and not one System.put_env gives it later
+
+*What it establishes.* Elixir's =Path.expand("~/x")= and =System.user_home!/0=
+give the home folder HOME named when the VM started. =System.put_env("HOME", _)=
+changes what =System.get_env("HOME")= gives, and neither of the two. A program
+the VM starts with HOME in the =env:= of its port expands =~= to that one.
+
+*On the sources.* A run on Linux on 2026-12-22, Elixir 1.19.5 on Erlang/OTP
+28, of the script below, started with =HOME=/srv/library=.
+
+#+begin_src elixir
+System.put_env("HOME", "/srv/ola")
+IO.inspect({System.get_env("HOME"), System.user_home!(), Path.expand("~/x")})
+p = Port.open({:spawn_executable, "/bin/sh"}, [:binary, args: ["-c", "elixir -e 'IO.inspect(Path.expand(\"~/x\"))'"], env: [{~c"HOME", ~c"/srv/ola"}]])
+receive do {^p, {:data, d}} -> IO.write(d) end
+#+end_src
+
+#+begin_example
+{"/srv/ola", "/srv/library", "/srv/library/x"}
+"/srv/ola/x"
+#+end_example
