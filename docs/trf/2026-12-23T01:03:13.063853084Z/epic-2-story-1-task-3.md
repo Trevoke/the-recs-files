@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: d2a96b4
 ---
 Start from the branch trf-2026-12-23-epic-2, in its worktree, where task 2 is carried out at 7c94248. Every path below is under service/. No service you start listens at port 4790, 4791, 17687 or 17688, or opens records/store of the main checkout; never print the environment. Only how these causes are told changes. After "the service did not start: ", each line reads, for `UI-137: The reply the service gives when a start fails` and from inferences 25, 26 and 27:
 
