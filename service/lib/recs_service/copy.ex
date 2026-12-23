@@ -120,8 +120,6 @@ defmodule RecsService.Copy do
   end
 
   defp settle(store, copy, rounds) do
-    refuse_unreadable_link!(store)
-
     case File.lstat(folder_of(store)) do
       {:error, :enoent} ->
         clone_and_ask(nil, store, copy, rounds)
@@ -237,8 +235,11 @@ defmodule RecsService.Copy do
     end
   end
 
-  defp draw(store, kind),
-    do: place(store) <> kind <> Base.encode16(:crypto.strong_rand_bytes(16), case: :lower)
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  defp draw(store, kind) do
+    place = place(store)
+    if(String.valid?(place), do: place, else: folder_of(store)) <> kind <> Base.encode16(:crypto.strong_rand_bytes(16), case: :lower)
+  end
 
   defp clone_failed(copy, output, status) do
     said = output |> String.split("\n") |> Enum.find(&(String.trim(&1) != ""))
@@ -258,10 +259,9 @@ defmodule RecsService.Copy do
   # UC-232 §3, §3a, §3b, §3c, §3d: Start the records service
   # BR-249: Starting the records service loses no record change
   defp outcome(nil, cloned, _store, copy) do
-    case read_only_clock(copy) do
-      {:refused, line} -> raise ArgumentError, RelateProcess.named(copy, line)
-      {:version, version} when version in [nil, @epoch] -> if latest(cloned) == nil, do: :ignore, else: raise_not_latest(copy)
-      {:version, version} -> take_whole(cloned, copy, Stamp.nine(version))
+    case latest_of_copy(copy) do
+      nil -> if latest(cloned) == nil, do: :ignore, else: raise_not_latest(copy)
+      version -> take_whole(cloned, copy, version)
     end
   end
 
@@ -273,8 +273,16 @@ defmodule RecsService.Copy do
       copy_latest == nil -> :ignore
       holds?(held, copy_latest) -> :ignore
       store_latest == nil and unnamed_files(folder_of(store)) != [] -> raise_unnamed(store)
-      store_latest == nil or holds?(cloned, store_latest) -> take_whole(cloned, copy, copy_latest)
+      store_latest == nil or holds?(cloned, store_latest) -> take_whole(cloned, copy, latest_of_copy(copy))
       true -> {:error, {:each_lacks, store, copy}}
+    end
+  end
+
+  defp latest_of_copy(copy) do
+    case read_only_clock(copy) do
+      {:refused, line} -> raise ArgumentError, RelateProcess.named(copy, line)
+      {:version, version} when version in [nil, @epoch] -> nil
+      {:version, version} -> Stamp.nine(version)
     end
   end
 
@@ -290,6 +298,7 @@ defmodule RecsService.Copy do
   defp raise_not_latest(copy), do: raise(ArgumentError, copy <> ": relate clone gave a clone that does not hold its latest record change")
 
   defp take(:take, held, clone, store, rounds) do
+    refuse_unreadable_link!(store)
     place = place(store)
 
     with {:ok, %File.Stat{mode: mode}} <- File.stat(place),
