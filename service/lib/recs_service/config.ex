@@ -4,22 +4,51 @@ defmodule RecsService.Config do
       Path.expand("../../../.relate/bin/relate", __DIR__)
   end
 
-  # BR-254 §1, §4, §5: RECS_STORE names another folder for the records store
+  # BR-254 §1, §2, §3, §4, §5: RECS_STORE names another folder for the records store
   # UI-137 §2: The reply the service gives when a start fails
   def store do
     case System.get_env("RECS_STORE", "") do
       "" ->
-        Path.join([
-          System.get_env("XDG_DATA_HOME") || Path.expand("~/.local/share"),
-          "recs",
-          "store"
-        ])
+        named_store()
 
       "/" <> _ = path ->
         path
 
       value ->
         raise ArgumentError, "RECS_STORE is not an absolute path: " <> value
+    end
+  end
+
+  # BR-251: A committed file names the records store's folder, once
+  # BR-250 §1: The records store is kept outside the repository by default
+  # IO-184 §readable-name, §drawn: The file that names the records store's folder
+  defp named_store do
+    file = Path.join(checkout(File.cwd!()), "docs/records-store.name")
+
+    case File.read(file) do
+      {:ok, text} ->
+        if Regex.match?(~r/\A([a-z0-9]+-)+[a-z0-9]{8}\n\z/, text) do
+          Path.expand("~/.local/share/the-recs-files/stores/" <> String.trim_trailing(text, "\n"))
+        else
+          [line | _] = String.split(text, "\n", parts: 2)
+          raise ArgumentError, file <> " does not name a folder: " <> line
+        end
+
+      {:error, cause} when cause in [:enoent, :enotdir] ->
+        # UI-135: The reply the service gives when nothing names its records store's folder
+        raise ArgumentError, file <> " is not there, and no other folder is named for the records store"
+
+      {:error, cause} ->
+        # UI-137 §1: The reply the service gives when a start fails
+        raise ArgumentError, file <> ": " <> to_string(:file.format_error(cause))
+    end
+  end
+
+  defp checkout(folder) do
+    cond do
+      File.exists?(Path.join(folder, ".git")) -> folder
+      Path.dirname(folder) == folder -> File.cwd!()
+      true -> checkout(Path.dirname(folder))
     end
   end
 
