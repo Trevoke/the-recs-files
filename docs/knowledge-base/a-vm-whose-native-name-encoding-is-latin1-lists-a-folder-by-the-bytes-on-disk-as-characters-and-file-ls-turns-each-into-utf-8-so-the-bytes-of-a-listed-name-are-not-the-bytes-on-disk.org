@@ -47,3 +47,44 @@ list_dir: {:ok, [[98, 252, 99, 104, 101, 114, 45, 117, 116, 102, 56]]}
 converted: ["bücher-utf8"]
 [warning] Non-unicode filename <<98, 97, 100, 45, 255, 45, 98, 121, 116, 101>> ignored
 #+end_example
+
+*Other calls that give a name back.* In the same VM, =File.read_link/1= gives a link's
+target as =File.ls/1= gives a name: each byte on disk is a character, written in UTF-8, so
+"sub/bücher" on disk is given as "sub/bÃ¼cher"; =:file.read_link/1= gives the bytes on disk,
+and the same conversion has them in a binary. =File.cwd!/0= (and so =Path.absname/1= of a
+relative path) and =Path.wildcard/1= give their names the same way. =System.user_home/0= and
+=Path.expand("~/…")= give the bytes of HOME as they are (they do not go through
+=System.get_env/1=, which does, as the entry on it says). In a VM whose names are UTF-8,
+=File.read_link/1= and =:file.read_link/1= both give ={:error, :einval}= for a target that
+is not UTF-8.
+
+A run, with a folder "bücher" (bytes 195 188) as the working folder and HOME, a file
+"ü.txt" in it, and beside it a link to "sub/bücher":
+
+#+begin_src elixir
+IO.inspect(File.cwd!(), binaries: :as_binaries, label: "cwd")
+IO.inspect(Path.wildcard("*.txt"), binaries: :as_binaries, label: "wildcard")
+IO.inspect(File.read_link("../lnk"), binaries: :as_binaries, label: "read_link")
+IO.inspect(:file.read_link("../lnk"), label: "read_link raw")
+IO.inspect(Path.expand("~/x"), binaries: :as_binaries, label: "expand ~")
+IO.inspect(System.user_home(), binaries: :as_binaries, label: "user_home")
+#+end_src
+
+Run as =LANG=C LC_ALL=C elixir x.exs= (the bytes 195 131 194 188 are "bücher" turned from
+latin1 into UTF-8; 195 188 are as on disk), then as =LANG=en_US.UTF-8=:
+
+#+begin_example
+cwd (LANG=C):          ... 98, 195, 131, 194, 188, 99, 104, 101, 114   (b, then four bytes, cher)
+wildcard (LANG=C):     [<<195, 131, 194, 188, 46, 116, 120, 116>>]
+read_link (LANG=C):    {:ok, "sub/b" <> <<195, 131, 194, 188>> <> "cher"}
+read_link raw (C):     {:ok, [115, 117, 98, 47, 98, 195, 188, 99, 104, 101, 114]}
+expand ~ (LANG=C):     ... 98, 195, 188, 99, 104, 101, 114, 47, 120   (as on disk)
+user_home (LANG=C):    ... 98, 195, 188, 99, 104, 101, 114            (as on disk)
+cwd, wildcard, read_link (UTF-8): bytes as on disk: 98, 195, 188, ... and 195, 188, 46, 116, 120, 116
+read_link raw (UTF-8): {:ok, [115, 117, 98, 47, 98, 252, 99, 104, 101, 114]}
+#+end_example
+
+And for a link whose target "sub/bad" and the byte 255 is not UTF-8: with LANG=C,
+=:file.read_link/1= gives ={:ok, [115, 117, 98, 47, 98, 97, 100, 255]}=, =File.read_link/1=
+gives ={:ok, <<..., 195, 191>>}=, and the conversion gives =<<..., 255>>=; with
+LANG=en_US.UTF-8 both give ={:error, :einval}=.

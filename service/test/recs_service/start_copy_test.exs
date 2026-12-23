@@ -1538,4 +1538,74 @@ defmodule RecsService.StartCopyTest do
     answers!(latin1.(folder, %{"RECS_STORE" => given}), rule_id(base), "the rule is given beside a clone of an earlier start")
     assert File.ls!(Path.dirname(store)) == [Path.basename(store)], "the clone of an earlier start is removed"
   end
+
+  defp latin1_service(folder, env), do: run_service(Map.merge(%{"LANG" => "C", "LC_ALL" => "C"}, env), folder, fnu: false)
+
+  defp link_to_umlaut!(target) do
+    parent = beside!()
+    File.mkdir_p!(Path.join(parent, Path.dirname(target)))
+    link = Path.join(parent, "store")
+    File.ln_s!(target, link)
+    {parent, link, Path.join(parent, target)}
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # UC-232 §4: Start the records service
+  # UC-232 §4a, §4a1: Start the records service
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  test "a records store that is a link to a folder whose name holds ü is mended as any is, by a VM whose file names are latin1" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+    target = "sub/bücher"
+
+    cases = [
+      {"nothing at its place, one of more", nil, ahead, added, :put_back},
+      {"an empty folder at its place", :empty, ahead, added, :put_back},
+      {"one of the same at its place", base, base, rule_id(base), :removed},
+      {"one of more at its place, one of fewer set aside", ahead, base, added, :removed},
+      {"one of fewer at its place, one of more set aside", base, ahead, nil, :refused}
+    ]
+
+    for {said, place_from, aside_from, id, result} <- cases, beside <- [:link, :target] do
+      {folder, _} = worktree!()
+      {parent, link, place} = link_to_umlaut!(target)
+      if place_from == :empty, do: File.mkdir_p!(place)
+      if is_binary(place_from), do: place!(place, place_from)
+      aside = aside!(if(beside == :link, do: link, else: place), aside_from, @chars)
+      {aside_before, place_before} = {kept(aside), snapshot(place)}
+      said = "#{said}, set aside beside the #{beside}"
+
+      if result == :refused do
+        lines = latin1_service(folder, %{"RECS_STORE" => link}) |> refused_lines() |> Enum.reject(&String.starts_with?(&1, "warning: the VM is running with native name encoding"))
+        assert lines == aside_ahead(link, aside), "the start is refused with the line, #{said}"
+        assert kept(aside) == aside_before, "the records store set aside is as it was, #{said}"
+        assert snapshot(place) == place_before, "the records store at its place is as it was, #{said}"
+        assert File.dir?(aside), "the records store set aside is there, #{said}"
+      else
+        answers!(latin1_service(folder, %{"RECS_STORE" => link}), id, "the rule is given, #{said}")
+        assert File.ls!(Path.dirname(place)) == ["bücher"], "the folder the link leads to is alone beside itself, #{said}"
+        assert Enum.sort(File.ls!(parent)) == ["store", "sub"], "the link and its folder are alone, #{said}"
+      end
+
+      assert File.read_link!(link) == target, "the link is as it was, #{said}"
+    end
+  end
+
+  # BR-249 §5: Starting the records service loses no record change
+  # UC-232 §3b, §3b1: Start the records service
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  test "a copy is taken for a records store that is a link to a folder whose name holds ü, by a VM whose file names are latin1" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {folder, copy} = worktree!(base)
+    {parent, link, place} = link_to_umlaut!("sub/bücher")
+    File.mkdir_p!(place)
+    copy_before = snapshot(copy)
+
+    answers!(latin1_service(folder, %{"RECS_STORE" => link}), rule_id(base), "the copy's rule is given")
+
+    assert File.exists?(Path.join(place, "manifest.json")), "the folder the link leads to holds manifest.json"
+    assert File.ls!(Path.dirname(place)) == ["bücher"], "the folder the link leads to is alone beside itself"
+    assert Enum.sort(File.ls!(parent)) == ["store", "sub"], "the link and its folder are alone"
+    assert snapshot(copy) == copy_before, "the copy is as it was"
+  end
 end
