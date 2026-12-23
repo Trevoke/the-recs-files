@@ -84,8 +84,18 @@ defmodule RecsService.RelateProcess do
 
       {:error, state} ->
         stop_os_process(state)
-        {:stop, {:relate_serve_did_not_start, state.output}}
+        {:stop, {:relate_serve_did_not_start, name_store(state.output, store)}}
     end
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # docs/knowledge-base/relate-names-the-store-by-its-real-path-in-storage-locked-and-names-no-path-in-an-io-error.org: Relate names the store by its real path in storage locked, and names no path in an io error
+  defp name_store(output, store) do
+    Regex.replace(~r/^Error: Failed to open Relate: [^\n]*/m, output, fn line ->
+      prefix = "Error: Failed to open Relate: "
+      cause = String.replace_prefix(line, prefix, "")
+      if cause =~ ~r{(^| )/}, do: line, else: prefix <> store <> ": " <> cause
+    end, global: false)
   end
 
   defp runnable?(bin) do

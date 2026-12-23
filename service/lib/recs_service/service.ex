@@ -7,7 +7,25 @@ defmodule RecsService.Service do
       {RecsService.Relate, relate: RecsService.RelateProcess},
       RecsService.StoreCheck,
       {RecsService.Writer, conn: RecsService.Relate},
-      {Bandit, plug: RecsService.Web, ip: Config.http_ip(), port: Config.http_port()}
+      %{
+        id: Bandit,
+        start: {__MODULE__, :start_bandit, [Config.http_ip(), Config.http_port()]},
+        type: :supervisor
+      }
     ]
   end
+
+  # UI-137: The reply the service gives when a start fails
+  def start_bandit(ip, port) do
+    case Bandit.start_link(plug: RecsService.Web, ip: ip, port: port) do
+      {:error, {:shutdown, {:failed_to_start_child, :listener, cause}}} when is_atom(cause) ->
+        {:error, "cannot bind #{address(ip)}:#{port}: #{:inet.format_error(cause)}"}
+
+      other ->
+        other
+    end
+  end
+
+  defp address(ip) when tuple_size(ip) == 8, do: "[#{:inet.ntoa(ip)}]"
+  defp address(ip), do: to_string(:inet.ntoa(ip))
 end

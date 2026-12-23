@@ -14,11 +14,20 @@ defmodule RecsService.Config do
   end
 
   def http_ip do
-    {:ok, ip} =
-      System.get_env("RECS_HOST", "127.0.0.1") |> String.to_charlist() |> :inet.parse_address()
+    value = System.get_env("RECS_HOST", "127.0.0.1")
 
-    ip
+    case value |> String.to_charlist() |> :inet.parse_address() do
+      {:ok, ip} -> ip
+      {:error, _} -> raise ArgumentError, "RECS_HOST is not an IP address: " <> value
+    end
   end
 
-  def http_port, do: String.to_integer(System.get_env("RECS_PORT", "4790"))
+  def http_port do
+    value = System.get_env("RECS_PORT", "4790")
+
+    case Integer.parse(value) do
+      {port, ""} when port in 0..65535 -> port
+      _ -> raise ArgumentError, "RECS_PORT is not a port: " <> value
+    end
+  end
 end
