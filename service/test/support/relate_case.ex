@@ -38,11 +38,11 @@ defmodule RecsService.RelateCase do
 
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
   # docs/knowledge-base/an-empty-value-in-the-env-of-an-erlang-port-takes-the-variable-out.org: An empty value in the env of an Erlang port takes the variable out
-  def run_service(env \\ %{}, folder \\ nil) do
-    begin_service(env, folder) |> await_started()
+  def run_service(env \\ %{}, folder \\ nil, opts \\ []) do
+    begin_service(env, folder, opts) |> await_started()
   end
 
-  def begin_service(env \\ %{}, folder \\ nil) do
+  def begin_service(env \\ %{}, folder \\ nil, opts \\ []) do
     dir = make_folder!("recs-test-service")
 
     env =
@@ -74,7 +74,8 @@ defmodule RecsService.RelateCase do
           [
             "exec",
             quoted(Path.join([root, "bin", "erl"])),
-            "-noshell +fnu",
+            "-noshell",
+            if(Keyword.get(opts, :fnu, true), do: "+fnu", else: ""),
             Enum.intersperse(paths, " "),
             "-eval #{quoted("{ok, _} = application:ensure_all_started(recs_service).")}",
             ">#{quoted(out)} 2>#{quoted(err)}"

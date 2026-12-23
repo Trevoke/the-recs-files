@@ -1264,7 +1264,7 @@ defmodule RecsService.StartCopyTest do
   # UC-232 §4a, §4a1: Start the records service
   # UI-137: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
-  test "a start is refused with the line of what holds no manifest.json name or no open, and nothing is changed, with no copy" do
+  test "a start is refused with the line of data files no manifest.json names or of what Relate cannot open, and nothing is changed, with no copy" do
     base = store_with!([Enum.at(@titles, 0)])
 
     prepared = fn named ->
@@ -1274,7 +1274,6 @@ defmodule RecsService.StartCopyTest do
       {folder, parent, store, named}
     end
 
-    # place unnamed
     {folder, parent, store, _} = prepared.(nil)
     take_names!(place!(store, base))
     aside = aside!(store, base, @chars)
@@ -1283,7 +1282,6 @@ defmodule RecsService.StartCopyTest do
     assert {kept(store), kept(aside)} == {place_before, aside_before}, "both are as they were, place unnamed"
     assert Enum.sort(File.ls!(parent)) == ["store", Path.basename(aside)], "both are there, place unnamed"
 
-    # aside unnamed
     {folder, parent, store, _} = prepared.(nil)
     place!(store, base)
     aside = take_names!(aside!(store, base, @chars))
@@ -1292,7 +1290,6 @@ defmodule RecsService.StartCopyTest do
     assert {snapshot(store), kept(aside)} == {place_before, aside_before}, "both are as they were, aside unnamed"
     assert Enum.sort(File.ls!(parent)) == ["store", Path.basename(aside)], "both are there, aside unnamed"
 
-    # aside manifest <<<, nothing at place and place of base
     for place? <- [false, true] do
       {folder, parent, store, _} = prepared.(nil)
       if place?, do: place!(store, base)
@@ -1503,5 +1500,37 @@ defmodule RecsService.StartCopyTest do
       if File.ls!(parent) != ["store"], do: answers!(run_service(env, folder), id, "one more start gives the rule")
       assert File.ls!(parent) == ["store"], "the records store is alone beside itself"
     end
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # UC-232 §4: Start the records service
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  test "a records store whose last folder name holds ü is mended as any is, by a VM whose file names are latin1" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+    latin1 = fn folder, env -> run_service(Map.merge(%{"LANG" => "C", "LC_ALL" => "C"}, env), folder, fnu: false) end
+    named = fn -> Path.join(beside!(), "bücher") end
+
+    {folder, _} = worktree!()
+    store = named.()
+    aside!(store, ahead, @chars)
+    answers!(latin1.(folder, %{"RECS_STORE" => store}), added, "the rule the records store set aside holds is given, nothing at its place")
+    assert File.ls!(Path.dirname(store)) == ["bücher"], "the records store is alone beside itself, nothing at its place"
+
+    {folder, _} = worktree!()
+    store = named.()
+    place!(store, ahead)
+    aside!(store, base, @chars)
+    answers!(latin1.(folder, %{"RECS_STORE" => store}), added, "the rule of the records store at its place is given")
+    assert File.ls!(Path.dirname(store)) == ["bücher"], "the records store set aside is removed"
+
+    {folder, _} = worktree!(base)
+    store = named.()
+    place!(store, base)
+    left = store <> ".copy-" <> @chars
+    File.mkdir_p!(Path.join(left, "wal"))
+    File.write!(Path.join(left, "wal/.cypherlite.lock"), "CYPHERLITE-LOCK-v1 wal\n")
+    answers!(latin1.(folder, %{"RECS_STORE" => store}), rule_id(base), "the rule is given beside a clone of an earlier start")
+    assert File.ls!(Path.dirname(store)) == ["bücher"], "the clone of an earlier start is removed"
   end
 end

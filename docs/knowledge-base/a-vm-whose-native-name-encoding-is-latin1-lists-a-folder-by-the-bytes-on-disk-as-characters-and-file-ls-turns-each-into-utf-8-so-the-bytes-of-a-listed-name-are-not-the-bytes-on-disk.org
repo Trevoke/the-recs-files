@@ -1,0 +1,49 @@
+#+TITLE: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+
+*What it establishes.* Where the locale is not UTF-8 and the VM is not given =+fnu=,
+=:file.native_name_encoding()= is =:latin1=. =:file.list_dir/1= then gives each name as
+one character per byte on disk, a name that is not UTF-8 included; =File.ls/1= turns each
+of those from latin1 into UTF-8, so a name with "ü" (two bytes) is listed as four bytes,
+which neither matches a prefix of the bytes on disk nor leads back to the folder through
+=File.lstat/1= or =File.rename/2=, which take a binary path as its bytes. The bytes on disk
+are had again from the list by =:unicode.characters_to_binary(name, :unicode,
+:file.native_name_encoding())=, for a name that is not UTF-8 too, and with no error.
+Where the VM's names are UTF-8 (a UTF-8 locale, or =+fnu=), that call changes nothing,
+and both =:file.list_dir/1= and =File.ls/1= leave out a name that is not UTF-8, with a
+warning logged: =Non-unicode filename ... ignored=.
+
+*On the sources.* A run on Linux 7.3.7 (tmpfs), on 2026-12-23, with Elixir 1.19.5 on
+Erlang/OTP 28.3, in a scratch folder holding a file named "bücher-utf8" and one named
+"bad-" and the byte 255 and "-byte".
+
+#+begin_src elixir
+dir = System.argv() |> hd()
+IO.inspect(:file.native_name_encoding(), label: "native")
+IO.inspect(File.ls(dir), label: "File.ls")
+IO.inspect(:file.list_dir(dir), label: "list_dir")
+with {:ok, names} <- :file.list_dir(dir) do
+  IO.inspect(for(n <- names, do: :unicode.characters_to_binary(n, :unicode, :file.native_name_encoding())), label: "converted")
+end
+IO.inspect(File.lstat(Path.join(dir, "bücher-utf8")) |> elem(0), label: "lstat of the name as a binary")
+#+end_src
+
+Run as =LANG=C LC_ALL=C elixir x.exs DIR=:
+
+#+begin_example
+native: :latin1
+File.ls: {:ok, ["bad-\xFF-byte", "bücher-utf8"]}      # the second is "bÃ¼cher-utf8" as UTF-8
+list_dir: {:ok, [[98, 97, 100, 45, 255, 45, 98, 121, 116, 101],
+                 [98, 195, 188, 99, 104, 101, 114, 45, 117, 116, 102, 56]]}
+converted: [<<98, 97, 100, 45, 255, 45, 98, 121, 116, 101>>, "bücher-utf8"]
+lstat of the name as a binary: :ok
+#+end_example
+
+Run as =LANG=C LC_ALL=C elixir --erl "+fnu" x.exs DIR= and as =LANG=en_US.UTF-8=:
+
+#+begin_example
+native: :utf8
+File.ls: {:ok, ["bücher-utf8"]}
+list_dir: {:ok, [[98, 252, 99, 104, 101, 114, 45, 117, 116, 102, 56]]}
+converted: ["bücher-utf8"]
+[warning] Non-unicode filename <<98, 97, 100, 45, 255, 45, 98, 121, 116, 101>> ignored
+#+end_example
