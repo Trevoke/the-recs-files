@@ -1608,4 +1608,23 @@ defmodule RecsService.StartCopyTest do
     assert Enum.sort(File.ls!(parent)) == ["store", "sub"], "the link and its folder are alone"
     assert snapshot(copy) == copy_before, "the copy is as it was"
   end
+
+  # BR-249 §5: Starting the records service loses no record change
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a records store that holds only a file whose name is not UTF-8 is refused with the cause of the rename, and not taken for an empty one without end" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {folder, copy} = worktree!(base)
+    store = Path.join(beside!(), "store")
+    File.mkdir_p!(store)
+    {_, 0} = System.cmd("sh", ["-c", ~S|touch "$1/$(printf 'bad\377')"|, "sh", store])
+    {store_before, copy_before} = {bytes(store), snapshot(copy)}
+
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> store <> ": directory not empty"],
+           "the start is refused with the folder and the system's words"
+
+    assert bytes(store) == store_before, "the records store is as it was"
+    assert snapshot(copy) == copy_before, "the copy is as it was"
+    assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store"
+  end
 end
