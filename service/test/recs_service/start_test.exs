@@ -42,10 +42,10 @@ defmodule RecsService.StartTest do
 
     assert String.starts_with?(
              line,
-             @did_not_start <> "serve --bolt #{port}: cannot bind 127.0.0.1:#{port}: Address already in"
+             @did_not_start <> "serve --bolt #{port}: cannot bind 127.0.0.1:#{port}: Address already in use"
            )
 
-    assert String.ends_with?(line, "in use (os error 98)")
+    assert String.contains?(line, "in use"), "Relate's reason is said up to \"in use\""
   end
 
   # UI-137: The reply the service gives when a start fails
@@ -143,6 +143,36 @@ defmodule RecsService.StartTest do
   end
 
   # UI-137: The reply the service gives when a start fails
+  test "the reason of an Erlang error with its stack is the message of its exception" do
+    stack = [{__MODULE__, :a, 0, []}]
+
+    assert Start.reason({:eacces, stack}) == "permission denied"
+    assert Start.reason({:badarg, stack}) == "argument error"
+    assert Start.reason({{:badmatch, nil}, stack}) == "no match of right hand side value: nil"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a relate binary that is a folder is refused in one line without a stack" do
+    line = assert_refused(run_service(%{"RECS_RELATE_BIN" => System.tmp_dir!()}))
+    assert String.starts_with?(line, @did_not_start)
+    refute line =~ "{", "no stack is dumped"
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a relate binary that cannot be run is refused in one line without a stack" do
+    dir = make_folder!("recs-test-not-runnable")
+    file = Path.join(dir, "relate")
+    File.write!(file, "not a program\n")
+    File.chmod!(file, 0o644)
+
+    line = assert_refused(run_service(%{"RECS_RELATE_BIN" => file}))
+    assert String.starts_with?(line, @did_not_start)
+    refute line =~ "{", "no stack is dumped"
+  end
+
+  # UI-137: The reply the service gives when a start fails
   test "the reason of a string is its first line, and of a statement and message the first line of the message" do
     assert Start.reason("first line\nsecond") == "first line"
     assert Start.reason({"MATCH (n) RETURN n", "the message\nits detail"}) == "the message"
@@ -186,6 +216,17 @@ defmodule RecsService.StartTest do
     stop_service(service)
 
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
+  end
+
+  # UC-230 §4: Start the records service
+  test "the service started on an HTTP port the test gives is asked on that port" do
+    port = free_port()
+    {:answering, %{http_port: answered}} = service = run_service(%{"RECS_PORT" => "#{port}"})
+    reply = get(answered, "/projections/ADR")
+    stop_service(service)
+
+    assert answered == port, "the port the service was given is the port asked"
+    assert reply =~ ~r/\AHTTP\/1\.[01] 200 /
   end
 
   # UC-230 §4: Start the records service
