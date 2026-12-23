@@ -127,6 +127,7 @@ defmodule RecsService.RelateProcess do
   def named(store, cause), do: if(cause =~ ~r{(^| )/}, do: cause, else: store <> ": " <> cause)
 
   # UI-137: The reply the service gives when a start fails
+  # docs/knowledge-base/relate-writes-its-usage-metrics-notice-on-standard-error-before-a-refusal-the-first-time-a-user-asks-it-a-statement-and-not-for-serve-clone-or-version.org: relate writes its usage-metrics notice on standard error before a refusal, the first time a user asks it a statement, and not for serve, clone or --version
   def cause(output) do
     failed = "Failed to open Relate: "
 
