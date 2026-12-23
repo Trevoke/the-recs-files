@@ -57,6 +57,20 @@ defmodule RecsService.RelateProcess do
     end
   end
 
+  def make_folder!(folder) do
+    with {:error, cause} <- File.mkdir_p(folder), do: refuse!(folder, cause)
+    :ok
+  end
+
+  def check_bin!(bin, named) do
+    unless File.exists?(bin), do: raise(ArgumentError, "relate binary not found: #{named}")
+    unless runnable?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{named}")
+    :ok
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  def refuse!(path, cause), do: raise(ArgumentError, path <> ": " <> to_string(:file.format_error(cause)))
+
   defp not_started(store, output) do
     if output =~ ~r/storage locked/i,
       do: "#{store}: storage locked; a running service holds it, stop it first",
@@ -69,10 +83,8 @@ defmodule RecsService.RelateProcess do
     bin = Keyword.fetch!(opts, :bin)
     store = Keyword.fetch!(opts, :store)
     named = Keyword.get(opts, :bin_as_given, bin)
-    File.mkdir_p!(Path.dirname(store))
-
-    unless File.exists?(bin), do: raise(ArgumentError, "relate binary not found: #{named}")
-    unless runnable?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{named}")
+    make_folder!(Path.dirname(store))
+    check_bin!(bin, named)
 
     # ADR-206 §Decision: Run relate serve as the one writer of the records store
     # docs/knowledge-base/relate-serve-listens-on-127-0-0-1-alone-where-no-host-is-given-and-on-bolt-0-takes-a-free-port-and-prints-it.org: relate serve listens on 127.0.0.1 alone where no --host is given, and on --bolt 0 takes a free port and prints it

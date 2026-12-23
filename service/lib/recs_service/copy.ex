@@ -24,7 +24,7 @@ defmodule RecsService.Copy do
   defp compare(_store, nil), do: :ignore
 
   defp compare(store, copy) do
-    File.mkdir_p!(Path.dirname(folder_of(store)))
+    RelateProcess.make_folder!(Path.dirname(folder_of(store)))
 
     if same_folder?(store, copy), do: :ignore, else: settle(store, copy)
   end
@@ -49,27 +49,76 @@ defmodule RecsService.Copy do
 
           _ ->
             # ADR-206 §Decision: Run relate serve as the one writer of the records store
-            unwrap(RelateProcess.while_held(store, &clone_and_ask(&1, store, copy)))
+            unwrap(
+              RelateProcess.while_held(store, fn held ->
+                remove_left_over(store)
+                clone_and_ask(held, store, copy)
+              end)
+            )
         end
     end
   end
 
+  # UC-232 §4: Start the records service
+  # ADR-206 §Decision: Run relate serve as the one writer of the records store
+  defp remove_left_over(store) do
+    folder = folder_of(store)
+    parent = Path.dirname(folder)
+    prefix = Path.basename(folder) <> ".copy-"
+
+    with {:ok, names} <- File.ls(parent) do
+      for name <- names,
+          String.starts_with?(name, prefix),
+          rest = String.replace_prefix(name, prefix, ""),
+          rest =~ ~r/\A[0-9a-f]{8}\z/ and rest =~ ~r/[a-f]/,
+          match?({:ok, %File.Stat{type: :directory}}, File.lstat(Path.join(parent, name))),
+          do: File.rm_rf(Path.join(parent, name))
+    end
+
+    :ok
+  end
+
   defp clone_and_ask(held, store, copy) do
+    RelateProcess.check_bin!(Config.relate_bin(), Config.relate_bin_as_given())
     # docs/knowledge-base/a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org: A committed copy of records/store opens only once its lock files name each directory's role
     write_lock_file!(Path.join(copy, ".cypherlite.lock"), "CYPHERLITE-LOCK-v1 root\n")
     write_lock_file!(Path.join(copy, "wal/.cypherlite.lock"), "CYPHERLITE-LOCK-v1 wal\n")
 
     # docs/knowledge-base/relate-clone-refuses-a-destination-that-exists-and-a-clone-killed-part-way-leaves-one-a-writer-opens-as-an-empty-store.org: relate clone refuses a destination that exists, and a clone killed part way leaves one a writer opens as an empty store
-    clone = folder_of(store) <> ".copy-" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
+    clone = draw_clone(store)
 
     try do
+      with {:error, cause} <- File.mkdir(clone), do: RelateProcess.refuse!(clone, cause)
+      with {:error, cause} <- File.rmdir(clone), do: RelateProcess.refuse!(clone, cause)
+
       # ADR-203 §Decision: Copy the records store with relate clone while the service runs
       {output, status} = System.cmd(Config.relate_bin(), ["clone", copy, clone], stderr_to_stdout: true)
-      if status != 0, do: raise(copy <> ": " <> output)
+      if status != 0, do: raise(clone_failed(copy, output, status))
 
       unwrap(RelateProcess.while_held(clone, &outcome(held, &1, store, copy)))
     after
       File.rm_rf(clone)
+    end
+  end
+
+  defp draw_clone(store) do
+    name = Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
+    if name =~ ~r/[a-f]/, do: folder_of(store) <> ".copy-" <> name, else: draw_clone(store)
+  end
+
+  defp clone_failed(copy, output, status) do
+    bin = Config.relate_bin()
+
+    cond do
+      String.trim(output) != "" ->
+        copy <> ": " <> output
+
+      # docs/knowledge-base/system-cmd-raises-for-a-program-that-is-missing-or-not-executable-and-gives-only-an-exit-status-for-one-the-system-cannot-run.org: System.cmd raises for a program that is missing or not executable, and gives only an exit status for one the system cannot run
+      match?({"", version_status} when version_status != 0, System.cmd(bin, ["--version"], stderr_to_stdout: true)) ->
+        "relate binary cannot be run: " <> Config.relate_bin_as_given()
+
+      true ->
+        copy <> ": relate clone ended with exit status " <> Integer.to_string(status)
     end
   end
 
@@ -101,7 +150,7 @@ defmodule RecsService.Copy do
   defp write_lock_file!(path, content) do
     case File.stat(path) do
       {:ok, %File.Stat{size: size}} when size > 0 -> :ok
-      _ -> File.write!(path, content)
+      _ -> with {:error, cause} <- File.write(path, content), do: RelateProcess.refuse!(path, cause)
     end
   end
 

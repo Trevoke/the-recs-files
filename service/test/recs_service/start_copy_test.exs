@@ -570,12 +570,12 @@ defmodule RecsService.StartCopyTest do
     File.ln_s!(led_to, Path.join(beside, "store.copy-bbbbbbbb"))
     closed_wal = folder_with_lock!(Path.join(beside, "store.copy-cccccccc"))
     File.chmod!(Path.join(closed_wal, "wal"), 0o555)
-    on_exit(fn -> File.chmod!(Path.join(closed_wal, "wal"), 0o755) end)
+    on_exit(fn -> File.chmod(Path.join(closed_wal, "wal"), 0o755) end)
     id = rule_id(base)
 
     assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ id, "the records store's rule is given"
 
-    assert File.ls!(beside) == Enum.sort(["store", "store.copy-aaaaaaaa", "store.copy-bbbbbbbb", "store.copy-cccccccc"] ++ kept_folders),
+    assert Enum.sort(File.ls!(beside)) == Enum.sort(["store", "store.copy-aaaaaaaa", "store.copy-bbbbbbbb", "store.copy-cccccccc"] ++ kept_folders),
            "store.copy-0a1b2c3d alone is gone, and the one whose wal/ is closed stays"
 
     assert File.ls!(led_to) == ["wal"], "the folder the link leads to is as it was"
@@ -584,7 +584,7 @@ defmodule RecsService.StartCopyTest do
     File.chmod!(Path.join(closed_wal, "wal"), 0o755)
     assert answer(run_service(%{"RECS_STORE" => store <> "/."}, folder)) =~ id, "the records store's rule is given again"
 
-    assert File.ls!(beside) == Enum.sort(["store", "store.copy-aaaaaaaa", "store.copy-bbbbbbbb"] ++ kept_folders),
+    assert Enum.sort(File.ls!(beside)) == Enum.sort(["store", "store.copy-aaaaaaaa", "store.copy-bbbbbbbb"] ++ kept_folders),
            "store.copy-cccccccc is gone once its wal/ is opened"
   end
 
