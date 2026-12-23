@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 40deff2
 ---
 After each task the start command of today, whose RECS_STORE is an absolute path spelled through ".." to records/store, starts the service there, as the test "the service started on a records store spelled through .. gives its records" of service/test/recs_service/start_test.exs shows.
 
