@@ -1505,32 +1505,37 @@ defmodule RecsService.StartCopyTest do
   # BR-249: Starting the records service loses no record change
   # UC-232 §4: Start the records service
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  # docs/knowledge-base/system-get-env-in-a-vm-whose-native-name-encoding-is-latin1-gives-each-byte-of-a-value-as-a-character-so-a-path-with-a-non-ascii-name-is-given-in-other-bytes-than-were-set.org: System.get_env in a VM whose native name encoding is latin1 gives each byte of a value as a character, so a path with a non-ASCII name is given in other bytes than were set
   test "a records store whose last folder name holds ü is mended as any is, by a VM whose file names are latin1" do
     base = store_with!([Enum.at(@titles, 0)])
     {ahead, added} = ahead_of!(base)
     latin1 = fn folder, env -> run_service(Map.merge(%{"LANG" => "C", "LC_ALL" => "C"}, env), folder, fnu: false) end
-    named = fn -> Path.join(beside!(), "bücher") end
+
+    named = fn ->
+      given = Path.join(beside!(), "bücher")
+      {given, :unicode.characters_to_binary(given, :latin1, :utf8)}
+    end
 
     {folder, _} = worktree!()
-    store = named.()
+    {given, store} = named.()
     aside!(store, ahead, @chars)
-    answers!(latin1.(folder, %{"RECS_STORE" => store}), added, "the rule the records store set aside holds is given, nothing at its place")
-    assert File.ls!(Path.dirname(store)) == ["bücher"], "the records store is alone beside itself, nothing at its place"
+    answers!(latin1.(folder, %{"RECS_STORE" => given}), added, "the rule the records store set aside holds is given, nothing at its place")
+    assert File.ls!(Path.dirname(store)) == [Path.basename(store)], "the records store is alone beside itself, nothing at its place"
 
     {folder, _} = worktree!()
-    store = named.()
+    {given, store} = named.()
     place!(store, ahead)
     aside!(store, base, @chars)
-    answers!(latin1.(folder, %{"RECS_STORE" => store}), added, "the rule of the records store at its place is given")
-    assert File.ls!(Path.dirname(store)) == ["bücher"], "the records store set aside is removed"
+    answers!(latin1.(folder, %{"RECS_STORE" => given}), added, "the rule of the records store at its place is given")
+    assert File.ls!(Path.dirname(store)) == [Path.basename(store)], "the records store set aside is removed"
 
     {folder, _} = worktree!(base)
-    store = named.()
+    {given, store} = named.()
     place!(store, base)
     left = store <> ".copy-" <> @chars
     File.mkdir_p!(Path.join(left, "wal"))
     File.write!(Path.join(left, "wal/.cypherlite.lock"), "CYPHERLITE-LOCK-v1 wal\n")
-    answers!(latin1.(folder, %{"RECS_STORE" => store}), rule_id(base), "the rule is given beside a clone of an earlier start")
-    assert File.ls!(Path.dirname(store)) == ["bücher"], "the clone of an earlier start is removed"
+    answers!(latin1.(folder, %{"RECS_STORE" => given}), rule_id(base), "the rule is given beside a clone of an earlier start")
+    assert File.ls!(Path.dirname(store)) == [Path.basename(store)], "the clone of an earlier start is removed"
   end
 end
