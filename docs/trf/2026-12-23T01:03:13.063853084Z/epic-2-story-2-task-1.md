@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: cb33749
 ---
 Start from the branch trf-2026-12-23-epic-2, in its worktree, with user story 1 reviewed at d2a96b4. Every path below is under service/. No service you start listens at port 4790 or 4791, or opens records/store of the main checkout; never print the environment. Only RecsService.Config.store changes in lib/. What it gives, and the whole line of the refusal, for `BR-254 §1, §4, §5: RECS_STORE names another folder for the records store` and `UI-137 §2: The reply the service gives when a start fails`:
 
