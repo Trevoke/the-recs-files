@@ -8,7 +8,6 @@ defmodule RecsService.RelateProcessTest do
              RecsService.RelateProcess.start_link(
                bin: RecsService.Config.relate_bin(),
                store: store,
-               port: free_port(),
                name: nil
              )
 
@@ -31,8 +30,7 @@ defmodule RecsService.RelateProcessTest do
                RecsService.RelateProcess.start_link(
                  bin: RecsService.Config.relate_bin(),
                  store: store,
-                 port: free_port(),
-                 name: nil
+                   name: nil
                )
 
       assert output =~ "storage locked"
@@ -51,7 +49,6 @@ defmodule RecsService.RelateProcessTest do
              RecsService.RelateProcess.start_link(
                bin: script,
                store: Path.join(dir, "silent-store"),
-               port: free_port(),
                tries: 3,
                name: nil
              )
@@ -76,7 +73,6 @@ defmodule RecsService.RelateProcessTest do
              RecsService.RelateProcess.start_link(
                bin: Path.join(dir, "no-relate"),
                store: Path.join(dir, "store"),
-               port: free_port(),
                name: nil
              )
   end

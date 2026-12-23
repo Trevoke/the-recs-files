@@ -33,17 +33,20 @@ defmodule RecsService.Relate do
   end
 
   def child_spec(opts) do
-    address = Keyword.fetch!(opts, :address)
+    %{id: Keyword.get(opts, :id, __MODULE__), start: {__MODULE__, :start_link, [opts]}}
+  end
 
+  # ADR-206 §Consequences: Run relate serve as the one writer of the records store
+  def start_link(opts) do
     boltx_opts =
       [
-        uri: address,
+        uri: RecsService.RelateProcess.address(Keyword.fetch!(opts, :relate)),
         auth: [username: "neo4j", password: "none"],
         pool_size: Keyword.get(opts, :pool_size, 2),
         backoff_type: :rand_exp
       ] ++ name_opt(Keyword.get(opts, :name, __MODULE__))
 
-    %{id: Keyword.get(opts, :id, __MODULE__), start: {DBConnection, :start_link, [Connection, boltx_opts]}}
+    DBConnection.start_link(Connection, boltx_opts)
   end
 
   defp name_opt(nil), do: []

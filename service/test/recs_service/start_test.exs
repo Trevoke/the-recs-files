@@ -23,7 +23,7 @@ defmodule RecsService.StartTest do
 
   # UI-137: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
-  # ADR-138 §Decision: Run relate serve as the one writer of the records store
+  # ADR-206 §Decision: Run relate serve as the one writer of the records store
   test "a records store another relate serve holds is refused with its storage locked", %{store: store} do
     line = assert_refused(run_service(%{"RECS_STORE" => store}))
 
@@ -36,9 +36,18 @@ defmodule RecsService.StartTest do
   # IO-185 §1: Exit status and stream of a start that fails
   test "a bolt port in use is refused with what Relate says of it" do
     port = free_port()
-    listening!(port)
+    script = Path.join(make_folder!("recs-test-in-use"), "relate")
 
-    line = assert_refused(run_service(%{"RECS_RELATE_ADDRESS" => "bolt://127.0.0.1:#{port}"}))
+    File.write!(script, """
+    #!/bin/sh
+    echo "Error: serve --bolt #{port}: cannot bind 127.0.0.1:#{port}: Address already in use (os error 98)"
+    echo "hint: choose another port"
+    exit 1
+    """)
+
+    File.chmod!(script, 0o755)
+
+    line = assert_refused(run_service(%{"RECS_RELATE_BIN" => script}))
 
     assert String.starts_with?(
              line,
@@ -84,7 +93,7 @@ defmodule RecsService.StartTest do
 
   # UI-137: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
-  # ADR-138 §Decision: Run relate serve as the one writer of the records store
+  # ADR-206 §Decision: Run relate serve as the one writer of the records store
   test "a records store that holds sections in the earlier shape is refused as StoreCheck says, and left free",
        %{conn: conn, store: store} do
     rows!(conn, "CREATE (:Part)")
@@ -99,7 +108,7 @@ defmodule RecsService.StartTest do
     relate =
       start_supervised!(
         {RecsService.RelateProcess,
-         bin: RecsService.Config.relate_bin(), store: store, port: free_port(), name: nil},
+         bin: RecsService.Config.relate_bin(), store: store, name: nil},
         id: :reopened
       )
 
@@ -266,7 +275,7 @@ defmodule RecsService.StartTest do
     end
   end
 
-  # UC-230 §4: Start the records service
+  # UC-231 §4: Start the records service
   test "the service started on an empty folder answers" do
     {:answering, %{http_port: port}} = service = run_service()
     reply = get(port, "/projections/ADR")
@@ -275,7 +284,7 @@ defmodule RecsService.StartTest do
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
   end
 
-  # UC-230 §4: Start the records service
+  # UC-231 §4: Start the records service
   test "the service started on an HTTP port the test gives is asked on that port" do
     port = free_port()
     {:answering, %{http_port: answered}} = service = run_service(%{"RECS_PORT" => "#{port}"})
@@ -286,7 +295,7 @@ defmodule RecsService.StartTest do
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /
   end
 
-  # UC-230 §4: Start the records service
+  # UC-231 §4: Start the records service
   test "the service started on a records store spelled through .. gives its records", %{store: store, writer: writer} do
     %{"?late" => rule} = late_book_fined!(writer)
     stop_supervised!(RecsService.Writer)

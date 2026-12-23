@@ -12,20 +12,19 @@ defmodule RecsService.RelateCase do
   def start_records_store!(id \\ & &1) do
     dir = make_folder!("recs-test")
     store = Path.join(dir, "store")
-    port = free_port()
     start = fn {module, _} = child -> start_supervised!(child, id: id.(module)) end
 
     relate =
       start.(
         {RecsService.RelateProcess,
-         bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil}
+         bin: RecsService.Config.relate_bin(), store: store, name: nil}
       )
 
-    conn = start.({RecsService.Relate, address: "bolt://127.0.0.1:#{port}", name: nil})
+    conn = start.({RecsService.Relate, relate: relate, name: nil})
     :ok = RecsService.Schema.ensure(conn)
     writer = start.({RecsService.Writer, conn: conn, name: nil})
 
-    %{conn: conn, writer: writer, relate: relate, store: store, port: port}
+    %{conn: conn, writer: writer, relate: relate, store: store}
   end
 
   def make_folder!(name) do
@@ -46,7 +45,6 @@ defmodule RecsService.RelateCase do
         %{
           "RECS_STORE" => Path.join(dir, "store"),
           "RECS_RELATE_BIN" => RecsService.Config.relate_bin(),
-          "RECS_RELATE_ADDRESS" => "bolt://127.0.0.1:#{free_port()}",
           "RECS_PORT" => Integer.to_string(free_port()),
           "HOME" => Path.join(dir, "home")
         },
@@ -76,7 +74,10 @@ defmodule RecsService.RelateCase do
         " "
       )
 
-    unset = for name <- ~w(RECS_RUN_RELATE RECS_HOST XDG_DATA_HOME), do: {String.to_charlist(name), false}
+    unset =
+      for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS RECS_HOST XDG_DATA_HOME), not Map.has_key?(env, name),
+          do: {String.to_charlist(name), false}
+
     set = for {name, value} <- env, do: {String.to_charlist(name), String.to_charlist(value)}
 
     port =

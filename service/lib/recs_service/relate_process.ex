@@ -13,13 +13,14 @@ defmodule RecsService.RelateProcess do
 
   def os_pid(server), do: GenServer.call(server, :os_pid)
 
+  def address(server), do: GenServer.call(server, :address)
+
   def with_store(store, fun) do
     trapping = Process.flag(:trap_exit, true)
-    port = free_port()
 
     try do
-      case start_link(bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil) do
-        {:ok, relate} -> {:ok, with_connection(relate, port, fun)}
+      case start_link(bin: RecsService.Config.relate_bin(), store: store, name: nil) do
+        {:ok, relate} -> {:ok, with_connection(relate, fun)}
         {:error, {:relate_serve_did_not_start, output}} -> {:error, not_started(store, output)}
         {:error, other} -> {:error, "relate serve did not start: #{inspect(other)}"}
       end
@@ -28,9 +29,9 @@ defmodule RecsService.RelateProcess do
     end
   end
 
-  defp with_connection(relate, port, fun) do
+  defp with_connection(relate, fun) do
     try do
-      %{start: {m, f, a}} = Relate.child_spec(address: "bolt://127.0.0.1:#{port}", name: nil)
+      %{start: {m, f, a}} = Relate.child_spec(relate: relate, name: nil)
       {:ok, conn} = apply(m, f, a)
 
       try do
@@ -50,25 +51,19 @@ defmodule RecsService.RelateProcess do
       else: "relate serve did not start: #{output}"
   end
 
-  defp free_port do
-    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
-    {:ok, port} = :inet.port(socket)
-    :gen_tcp.close(socket)
-    port
-  end
-
   @impl true
   def init(opts) do
     Process.flag(:trap_exit, true)
     bin = Keyword.fetch!(opts, :bin)
     store = Keyword.fetch!(opts, :store)
-    port = Keyword.fetch!(opts, :port)
     File.mkdir_p!(Path.dirname(store))
 
     unless File.exists?(bin), do: raise(ArgumentError, "relate binary not found: #{bin}")
     unless runnable?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{bin}")
 
-    args = ["serve", "--database", store, "--bolt", Integer.to_string(port), "--auth", "none"]
+    # ADR-206 §Decision: Run relate serve as the one writer of the records store
+    # docs/knowledge-base/relate-serve-listens-on-127-0-0-1-alone-where-no-host-is-given-and-on-bolt-0-takes-a-free-port-and-prints-it.org: relate serve listens on 127.0.0.1 alone where no --host is given, and on --bolt 0 takes a free port and prints it
+    args = ["serve", "--database", store, "--bolt", "0", "--auth", "none"]
 
     os_port =
       try do
@@ -78,7 +73,7 @@ defmodule RecsService.RelateProcess do
       end
 
     os_pid = with {:os_pid, os_pid} <- Port.info(os_port, :os_pid), do: os_pid
-    state = %{port: os_port, os_pid: os_pid, output: "", exit_status: nil}
+    state = %{port: os_port, os_pid: os_pid, output: "", exit_status: nil, address: nil}
 
     case await_listening(state, Keyword.get(opts, :tries, 100)) do
       {:ok, state} ->
@@ -109,17 +104,20 @@ defmodule RecsService.RelateProcess do
     after
       0 ->
         # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: A connection to the Bolt port is no sign that the store is open
-        if state.output =~ "serve: Bolt listening on" do
-          {:ok, state}
-        else
-          Process.sleep(50)
-          await_listening(state, tries - 1)
+        case Regex.run(~r{serve: Bolt listening on (bolt://127\.0\.0\.1:\d+) }, state.output) do
+          [_, address] ->
+            {:ok, %{state | address: address}}
+
+          nil ->
+            Process.sleep(50)
+            await_listening(state, tries - 1)
         end
     end
   end
 
   @impl true
   def handle_call(:os_pid, _from, state), do: {:reply, state.os_pid, state}
+  def handle_call(:address, _from, state), do: {:reply, state.address, state}
 
   @impl true
   def handle_info({port, {:data, data}}, %{port: port} = state) do
