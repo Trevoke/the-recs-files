@@ -119,8 +119,7 @@ defmodule RecsService.RelateProcess do
       end
 
     os_pid = with {:os_pid, os_pid} <- Port.info(os_port, :os_pid), do: os_pid
-    signalled = if ends_by_kill, do: "-#{os_pid}", else: "#{os_pid}"
-    state = %{port: os_port, os_pid: os_pid, signalled: signalled, output: "", exit_status: nil, address: nil}
+    state = %{port: os_port, os_pid: os_pid, group?: ends_by_kill, output: "", exit_status: nil, address: nil}
 
     case await_listening(state, Keyword.get(opts, :tries, 100)) do
       {:ok, state} ->
@@ -219,27 +218,33 @@ defmodule RecsService.RelateProcess do
   # BR-256: However the service ends, nothing it started still holds its records store
   defp stop_os_process(%{port: nil}), do: :ok
 
-  defp stop_os_process(%{port: port, signalled: signalled}) do
+  defp stop_os_process(%{port: port} = state) do
     # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
     if Port.info(port), do: Port.close(port)
 
     # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: relate serve opens its Bolt port before its store and releases the store lock only when its OS process exits
-    unless gone?(signalled, 500) do
-      System.cmd("kill", ["-KILL", signalled], stderr_to_stdout: true)
-      gone?(signalled, 500)
+    unless gone?(state, 500) do
+      signal("KILL", state)
+      gone?(state, 500)
     end
 
     :ok
   end
 
-  defp gone?(signalled, tries) do
-    case System.cmd("kill", ["-0", signalled], stderr_to_stdout: true) do
+  defp signal(name, %{os_pid: os_pid, group?: group?}), do: System.cmd("kill", kill_args(name, os_pid, group?), stderr_to_stdout: true)
+
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+  def kill_args(name, os_pid, group?) when is_integer(os_pid) and os_pid > 1,
+    do: ["-" <> name, "--", if(group?, do: "-#{os_pid}", else: "#{os_pid}")]
+
+  defp gone?(state, tries) do
+    case signal("0", state) do
       {_, 1} ->
         true
 
       _ when tries > 0 ->
         Process.sleep(10)
-        gone?(signalled, tries - 1)
+        gone?(state, tries - 1)
 
       _ ->
         false
