@@ -148,6 +148,76 @@ defmodule RecsService.RelateProcessTest do
     refute File.exists?(store), "nothing is made at the old path"
   end
 
+  defp script!(lines) do
+    script = Path.join(make_folder!("recs-test-by-kill-script"), "relate")
+    File.write!(script, "#!/bin/sh\n" <> lines <> "\n")
+    File.chmod!(script, 0o755)
+    script
+  end
+
+  defp ended_by_kill!(bin, store) do
+    {:ok, relate} = RecsService.RelateProcess.start_link(bin: bin, store: store, name: nil, ends_by_kill: true)
+    on_exit(fn -> for pid <- relate_serves(store), do: System.cmd("kill", ["-KILL", pid], stderr_to_stdout: true) end)
+    relate
+  end
+
+  for signal <- ["TERM", "INT", "HUP"], reached <- ["relate serve alone", "each process started with it"] do
+    # BR-249: Starting the records service loses no record change
+    # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
+    # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
+    test "a relate serve ended by kill writes nothing at its old path where SIG#{signal} reaches #{reached}" do
+      Process.flag(:trap_exit, true)
+      folder = make_folder!("recs-test-by-kill-signalled")
+      store = Path.join(folder, "store")
+      relate = ended_by_kill!(RecsService.Config.relate_bin(), store)
+      started = relate_serves(store)
+      :ok = File.rename(store, Path.join(folder, "aside"))
+
+      reached =
+        if unquote(reached) == "relate serve alone",
+          do: Enum.filter(started, &(File.read_link!("/proc/#{&1}/exe") == Path.expand(RecsService.Config.relate_bin()))),
+          else: started
+
+      assert reached != [], "a process is there to signal"
+      {_, 0} = System.cmd("kill", ["-" <> unquote(signal) | reached])
+      Process.sleep(300)
+      Process.exit(relate, :kill)
+
+      assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
+      refute File.exists?(store), "nothing is made at the old path"
+    end
+  end
+
+  # BR-256 §3: However the service ends, nothing it started still holds its records store
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+  test "a relate serve ended by kill, run by a relate binary that is a script and waits for it, is gone once its RelateProcess has stopped" do
+    store = Path.join(make_folder!("recs-test-by-kill-no-exec"), "store")
+    script = script!("#{RecsService.Config.relate_bin()} \"$@\"")
+
+    for _ <- 1..5 do
+      :ok = GenServer.stop(ended_by_kill!(script, store))
+
+      assert relate_serves(store) == [], "no relate serve holds the records store"
+      assert {:ok, :ok} = RecsService.RelateProcess.with_store(store, fn _ -> :ok end), "the records store opens at once"
+    end
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+  test "a relate serve ended by kill that says nothing is refused as one that cannot be run, where LC_ALL names a locale that is not there" do
+    Process.flag(:trap_exit, true)
+    script = script!("[ \"$1\" = --version ] && echo relate\nexit 3")
+    store = Path.join(make_folder!("recs-test-by-kill-locale"), "store")
+    before = System.get_env("LC_ALL")
+    on_exit(fn -> if before, do: System.put_env("LC_ALL", before), else: System.delete_env("LC_ALL") end)
+    System.put_env("LC_ALL", "xx_XX.UTF-8")
+
+    assert {:error, {%ArgumentError{message: message}, _}} =
+             RecsService.RelateProcess.start_link(bin: script, store: store, name: nil, ends_by_kill: true)
+
+    assert message == "relate binary cannot be run: " <> script
+  end
+
   defp address_port!(address) do
     assert [_, port] = Regex.run(~r{\Abolt://127\.0\.0\.1:(\d+)\z}, address), "the address is of the form bolt://127.0.0.1:PORT"
     String.to_integer(port)
