@@ -320,18 +320,19 @@ defmodule RecsService.RelateProcessTest do
   end
   # UI-137: The reply the service gives when a start fails
   test "a relate serve killed while it is held leaves the holding to end as it was asked to" do
-    store = Path.join(make_folder!("recs-test-killed-while-held"), "store")
+    done = fn store ->
+      fn _ ->
+        for pid <- relate_serves(store), do: System.cmd("kill", ["-KILL", pid], stderr_to_stdout: true)
+        assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
+        Process.sleep(200)
+        :done
+      end
+    end
 
-    assert {:ok, :done} =
-             RecsService.RelateProcess.while_held(
-               store,
-               fn _ ->
-                 for pid <- relate_serves(store), do: System.cmd("kill", ["-KILL", pid], stderr_to_stdout: true)
-                 assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
-                 Process.sleep(200)
-                 :done
-               end,
-               ends_by_kill: true
-             )
+    store = Path.join(make_folder!("recs-test-killed-while-held"), "store")
+    assert RecsService.RelateProcess.while_held(store, done.(store)) == {:ok, :done}, "ended by the close of its standard input"
+
+    store = Path.join(make_folder!("recs-test-killed-while-held"), "store")
+    assert RecsService.RelateProcess.while_held(store, done.(store), ends_by_kill: true) == {:ok, :done}, "ended by kill"
   end
 end

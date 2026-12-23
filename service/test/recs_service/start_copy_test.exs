@@ -1819,8 +1819,8 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # BR-249 §1, §4: Starting the records service loses no record change
-  # BR-256 §2: However the service ends, nothing it started still holds its records store
+  # BR-249 §1: Starting the records service loses no record change
+  # BR-256 §1: However the service ends, nothing it started still holds its records store
   test "a start ended by kill -KILL at any moment of the replacement leaves no relate serve, and the next start takes the copy and leaves the records store alone" do
     base = store_with!([Enum.at(@titles, 0)])
     {ahead, added} = ahead_of!(base)
