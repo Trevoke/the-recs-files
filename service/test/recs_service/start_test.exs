@@ -143,33 +143,48 @@ defmodule RecsService.StartTest do
   end
 
   # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a relate binary that is a folder is refused as one that cannot be run" do
+    folder = make_folder!("recs-test-folder")
+
+    assert assert_refused(run_service(%{"RECS_RELATE_BIN" => folder})) ==
+             @did_not_start <> "relate binary cannot be run: " <> folder
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a relate binary with no execute permission is refused as one that cannot be run" do
+    file = Path.join(make_folder!("recs-test-not-executable"), "relate")
+    File.write!(file, "#!/bin/sh\nexit 0\n")
+    File.chmod!(file, 0o644)
+
+    assert assert_refused(run_service(%{"RECS_RELATE_BIN" => file})) ==
+             @did_not_start <> "relate binary cannot be run: " <> file
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a relate binary marked executable that this machine cannot run is refused as one that cannot be run" do
+    file = Path.join(make_folder!("recs-test-not-runnable"), "relate")
+    File.write!(file, "not a program\n")
+    File.chmod!(file, 0o755)
+
+    assert assert_refused(run_service(%{"RECS_RELATE_BIN" => file})) ==
+             @did_not_start <> "relate binary cannot be run: " <> file
+  end
+
+  # UI-137: The reply the service gives when a start fails
   test "the reason of an Erlang error with its stack is the message of its exception" do
     stack = [{__MODULE__, :a, 0, []}]
 
     assert Start.reason({:eacces, stack}) == "Erlang error: :eacces"
     assert Start.reason({:badarg, stack}) == "argument error"
-    assert Start.reason({{:badmatch, nil}, stack}) == "no match of right hand side value:"
   end
 
   # UI-137: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "a relate binary that is a folder is refused in one line without a stack" do
-    line = assert_refused(run_service(%{"RECS_RELATE_BIN" => System.tmp_dir!()}))
-    assert String.starts_with?(line, @did_not_start)
-    refute line =~ "{", "no stack is dumped"
-  end
-
-  # UI-137: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "a relate binary that cannot be run is refused in one line without a stack" do
-    dir = make_folder!("recs-test-not-runnable")
-    file = Path.join(dir, "relate")
-    File.write!(file, "not a program\n")
-    File.chmod!(file, 0o644)
-
-    line = assert_refused(run_service(%{"RECS_RELATE_BIN" => file}))
-    assert String.starts_with?(line, @did_not_start)
-    refute line =~ "{", "no stack is dumped"
+  test "no reason ends in a colon" do
+    assert Start.reason(%ArgumentError{message: "errors were found:\n\n  * one"}) == "errors were found"
+    assert Start.reason("why it failed:\nand more") == "why it failed"
   end
 
   # UI-137: The reply the service gives when a start fails
