@@ -83,24 +83,9 @@ defmodule RecsService.StartCopyTest do
 
   defp answer(started) do
     {:answering, %{http_port: port}} = started
-    reply = get(port, "/projections/BR")
+    reply = http_get(port, "/projections/BR")
     stop_service(started)
     reply
-  end
-
-  defp get(port, path) do
-    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false])
-    :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
-    reply = read_all(socket, "")
-    :gen_tcp.close(socket)
-    reply
-  end
-
-  defp read_all(socket, acc) do
-    case :gen_tcp.recv(socket, 0, 5_000) do
-      {:ok, data} -> read_all(socket, acc <> data)
-      {:error, _} -> acc
-    end
   end
 
   defp each_lacks(store, copy) do
@@ -127,7 +112,7 @@ defmodule RecsService.StartCopyTest do
     script
   end
 
-  # UC-231 §3, §3a: Start the records service
+  # UC-231 §3, §4: Start the records service
   # BR-249 §2, §8: Starting the records service loses no record change
   test "a records store with one more rule than the copy is started as it is, and the copy is left with its two lock files" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -291,5 +276,45 @@ defmodule RecsService.StartCopyTest do
     assert String.starts_with?(line, @did_not_start <> "storage locked: ")
     refute File.exists?(Path.join(copy, ".cypherlite.lock")), "the copy holds no lock file"
     refute File.exists?(Path.join(copy, "wal/.cypherlite.lock")), "the copy holds no write-ahead log lock file"
+  end
+
+  # UC-231 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  # BR-249 §3: Starting the records service loses no record change
+  test "a records store that is a file, or a folder no one may read, is refused with Relate's cause, beside a copy" do
+    base = store_with!([Enum.at(@titles, 0)])
+    parent = make_folder!("recs-test-store-parent")
+    file = Path.join(parent, "file")
+    File.write!(file, "not a records store\n")
+    closed = store_as_copied!(base)
+    File.chmod!(closed, 0o000)
+    on_exit(fn -> File.chmod!(closed, 0o755) end)
+
+    for {store, cause} <- [{file, "io error: Not a directory (os error 20)"}, {closed, "io error: Permission denied (os error 13)"}] do
+      {folder, copy} = worktree!(base)
+      copy_before = snapshot(copy)
+
+      assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> store <> ": " <> cause]
+
+      assert snapshot(copy) == copy_before, "the copy is as it was"
+    end
+  end
+
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  # UC-231 §3, §4: Start the records service
+  test "a records store named with a last /. or /./ is started as the folder it names, and nothing is made inside it" do
+    base = store_with!([Enum.at(@titles, 0)])
+
+    for ending <- ["/.", "/./", "/.//."] do
+      store = store_as_copied!(base)
+      [ahead] = write_rules!(store, [Enum.at(@titles, 1)])
+      {folder, _} = worktree!(base)
+      before = snapshot(store)
+
+      assert answer(run_service(%{"RECS_STORE" => store <> ending}, folder)) =~ ahead, "the records store's rule is given for #{ending}"
+
+      assert snapshot(store) == before, "the records store is as it was for #{ending}"
+      assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store for #{ending}"
+    end
   end
 end

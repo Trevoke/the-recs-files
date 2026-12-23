@@ -96,6 +96,21 @@ defmodule RecsService.RelateCase do
     await_service(port, service, http_port, {out, err}, System.monotonic_time(:millisecond) + @service_wait)
   end
 
+  def http_get(port, path) do
+    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false])
+    :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
+    reply = read_all(socket, "")
+    :gen_tcp.close(socket)
+    reply
+  end
+
+  def read_all(socket, acc) do
+    case :gen_tcp.recv(socket, 0, 5_000) do
+      {:ok, data} -> read_all(socket, acc <> data)
+      {:error, _} -> acc
+    end
+  end
+
   def stop_service({:answering, %{service: service}}), do: stop_service_process(service)
 
   defp await_service(port, service, http_port, {out, err}, deadline) do

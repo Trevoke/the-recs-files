@@ -320,21 +320,6 @@ defmodule RecsService.StartTest do
              ":eaddrinuse"
   end
 
-  defp get(port, path) do
-    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false])
-    :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
-    reply = read_all(socket, "")
-    :gen_tcp.close(socket)
-    reply
-  end
-
-  defp read_all(socket, acc) do
-    case :gen_tcp.recv(socket, 0, 5_000) do
-      {:ok, data} -> read_all(socket, acc <> data)
-      {:error, _} -> acc
-    end
-  end
-
   # UC-231 §2c, §2c1: Start the records service
   # BR-254 §5: RECS_STORE names another folder for the records store
   # UI-137 §2: The reply the service gives when a start fails
@@ -355,7 +340,7 @@ defmodule RecsService.StartTest do
     store = Path.join([make_folder!("recs-test-named-store"), "srv", "library", "store"])
 
     {:answering, %{http_port: port}} = service = run_service(%{"RECS_STORE" => store})
-    reply = get(port, "/projections/ADR")
+    reply = http_get(port, "/projections/ADR")
     stop_service(service)
 
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
@@ -365,7 +350,7 @@ defmodule RecsService.StartTest do
   # UC-231 §4: Start the records service
   test "the service started on an empty folder answers" do
     {:answering, %{http_port: port}} = service = run_service()
-    reply = get(port, "/projections/ADR")
+    reply = http_get(port, "/projections/ADR")
     stop_service(service)
 
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
@@ -392,7 +377,7 @@ defmodule RecsService.StartTest do
     File.mkdir_p!(Path.join(Path.dirname(store), "elsewhere"))
     spelled = Path.join([Path.dirname(store), "elsewhere", "..", "store"])
     {:answering, %{http_port: port}} = service = run_service(%{"RECS_STORE" => spelled})
-    reply = get(port, "/projections/BR")
+    reply = http_get(port, "/projections/BR")
     stop_service(service)
 
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /
@@ -430,7 +415,7 @@ defmodule RecsService.StartTest do
 
     starts = fn service_folder, env ->
       {:answering, %{http_port: port}} = service = run_service(env, service_folder)
-      reply = get(port, "/projections/BR")
+      reply = http_get(port, "/projections/BR")
       stop_service(service)
 
       assert reply =~ ~r/\AHTTP\/1\.[01] 200 /
@@ -490,7 +475,7 @@ defmodule RecsService.StartTest do
     for content <- ["Lending Library-7k3m9x2q\n", "lending-library-7k3m9x2q\n"] do
       service = checkout!(make_folder!("recs-test-checkout"), content)
       {:answering, %{http_port: port}} = started = run_service(%{"HOME" => home}, service)
-      reply = get(port, "/projections/ADR")
+      reply = http_get(port, "/projections/ADR")
       stop_service(started)
 
       assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
@@ -529,7 +514,7 @@ defmodule RecsService.StartTest do
     stop_supervised!(RecsService.RelateProcess)
 
     {:answering, %{http_port: port}} = service = run_service(%{"RECS_STORE" => store})
-    assert get(port, "/projections/BR") =~ rule, "the service gives the record before the kill"
+    assert http_get(port, "/projections/BR") =~ rule, "the service gives the record before the kill"
     assert [first] = relate_serves(store), "one relate serve runs on the records store"
     {_, 0} = System.cmd("kill", ["-KILL", first])
 
