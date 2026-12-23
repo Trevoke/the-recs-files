@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 3cff326
 ---
 Start from the branch trf-2026-12-23-epic-2, in its worktree, with task 1 carried out at 23fb968 and congruence merged at 567ee5f. Every path below is under service/ but for docs/. No service you start listens at port 4790 or 4791, opens records/store of the main checkout, or has your own HOME. Never print the environment. No line of a reply changes.
 
