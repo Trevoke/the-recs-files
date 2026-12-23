@@ -1036,6 +1036,67 @@ defmodule RecsService.StartCopyTest do
     assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store"
   end
 
+  defp relate_as_the_copy_gains(copy, gained, moment) do
+    gain = "if [ -d #{gained} ]; then rm -rf #{copy} && mv #{gained} #{copy}; fi"
+    clone = "#{RecsService.Config.relate_bin()} \"$@\""
+
+    case moment do
+      :after_the_clone -> relate_cloning("#{clone}\nstatus=$?\n#{gain}\nexit $status")
+      :before_the_clone -> relate_cloning("#{gain}\n#{clone}")
+    end
+  end
+
+  # UC-232 §3b, §3b1: Start the records service
+  # BR-249 §1: Starting the records service loses no record change
+  test "a copy that gains a record change as a start compares it replaces a records store it is ahead of" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+
+    for moment <- [:after_the_clone, :before_the_clone] do
+      gained = store_as_copied!(ahead)
+      [last] = write_rules!(gained, [Enum.at(@titles, 2)])
+      gained_before = snapshot(gained)
+      {folder, copy} = worktree!(ahead)
+      store = store_as_copied!(base)
+      env = %{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_as_the_copy_gains(copy, gained, moment)}
+
+      started = run_service(env, folder)
+
+      assert match?({:answering, _}, started), "the service answers, #{moment}, and does not end with #{inspect(started)}"
+      reply = answer(started)
+      assert reply =~ added, "the rule the copy held is given, #{moment}"
+      assert reply =~ last, "the rule the copy gained is given, #{moment}"
+      assert snapshot(copy) == gained_before, "the copy is as it was with the rule it gained, #{moment}"
+      assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself, #{moment}"
+    end
+  end
+
+  # BR-249 §1, §5: Starting the records service loses no record change
+  test "a copy that gains a record change as a start clones it is taken where no records store is there, and the next start has what it gained" do
+    base = store_with!([Enum.at(@titles, 0)])
+
+    for {said, from} <- [{"a copy of one rule", base}, {"a copy with no record change", store_with!([])}],
+        moment <- [:after_the_clone, :before_the_clone] do
+      gained = store_as_copied!(from)
+      [last] = write_rules!(gained, [Enum.at(@titles, 2)])
+      gained_before = snapshot(gained)
+      {folder, copy} = worktree!(from)
+      store = Path.join(make_folder!("recs-test-store-parent"), "store")
+      env = %{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_as_the_copy_gains(copy, gained, moment)}
+
+      started = run_service(env, folder)
+
+      assert match?({:answering, _}, started), "the service answers, #{said}, #{moment}, and does not end with #{inspect(started)}"
+      reply = answer(started)
+      assert from != base or reply =~ rule_id(base), "the rule the copy held is given, #{said}, #{moment}"
+      assert moment == :after_the_clone or reply =~ last, "the rule the clone holds is given, #{said}, #{moment}"
+      assert snapshot(copy) == gained_before, "the copy is as it was with the rule it gained, #{said}, #{moment}"
+
+      answers!(run_service(%{"RECS_STORE" => store}, folder), last, "the next start gives the rule the copy gained, #{said}, #{moment}")
+      assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself, #{said}, #{moment}"
+    end
+  end
+
   # BR-249 §2, §3: Starting the records service loses no record change
   test "another start that makes the records store first is not replaced, and is compared with" do
     base = store_with!([Enum.at(@titles, 0)])
