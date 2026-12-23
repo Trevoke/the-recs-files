@@ -81,16 +81,9 @@ defmodule RecsService.RelateProcess do
   # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
   # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
   @killed_as_input_closes """
-  exec 3<&0
-  "$@" 3<&- &
-  pid=$!
-  { while read -r _; do :; done; kill -KILL $pid; } <&3 >/dev/null 2>&1 &
-  watch=$!
-  exec 3<&-
-  wait $pid
-  status=$?
-  kill $watch
-  exit $status
+  trap '' HUP INT TERM
+  exec 3<&0 2>/dev/null
+  { { while read -r _; do :; done; kill -KILL 0; } <&3 & } | "$@" 2>&1 3<&-
   """
 
   # docs/knowledge-base/system-cmd-raises-for-a-program-that-is-missing-or-not-executable-and-gives-only-an-exit-status-for-one-the-system-cannot-run.org: System.cmd raises for a program that is missing or not executable, and gives only an exit status for one the system cannot run
@@ -113,20 +106,21 @@ defmodule RecsService.RelateProcess do
     ends_by_kill = Keyword.get(opts, :ends_by_kill, false)
     if ends_by_kill and not runs?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{named}")
 
-    {program, program_args} =
+    {program, program_args, env} =
       if ends_by_kill,
-        do: {"/bin/sh", ["-c", @killed_as_input_closes, "sh", bin | args -- ["--mcp", "stdio"]]},
-        else: {bin, args}
+        do: {"/bin/sh", ["-c", @killed_as_input_closes, "sh", bin | args], [{~c"LC_ALL", ~c"C"}]},
+        else: {bin, args, []}
 
     os_port =
       try do
-        Port.open({:spawn_executable, program}, [:binary, :exit_status, :stderr_to_stdout, args: program_args])
+        Port.open({:spawn_executable, program}, [:binary, :exit_status, :stderr_to_stdout, args: program_args, env: env])
       rescue
         ErlangError -> raise ArgumentError, "relate binary cannot be run: #{named}"
       end
 
     os_pid = with {:os_pid, os_pid} <- Port.info(os_port, :os_pid), do: os_pid
-    state = %{port: os_port, os_pid: os_pid, output: "", exit_status: nil, address: nil}
+    signalled = if ends_by_kill, do: "-#{os_pid}", else: "#{os_pid}"
+    state = %{port: os_port, os_pid: os_pid, signalled: signalled, output: "", exit_status: nil, address: nil}
 
     case await_listening(state, Keyword.get(opts, :tries, 100)) do
       {:ok, state} ->
@@ -225,27 +219,27 @@ defmodule RecsService.RelateProcess do
   # BR-256: However the service ends, nothing it started still holds its records store
   defp stop_os_process(%{port: nil}), do: :ok
 
-  defp stop_os_process(%{port: port, os_pid: os_pid}) do
+  defp stop_os_process(%{port: port, signalled: signalled}) do
     # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
     if Port.info(port), do: Port.close(port)
 
     # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: relate serve opens its Bolt port before its store and releases the store lock only when its OS process exits
-    unless gone?(os_pid, 500) do
-      System.cmd("kill", ["-KILL", Integer.to_string(os_pid)], stderr_to_stdout: true)
-      gone?(os_pid, 500)
+    unless gone?(signalled, 500) do
+      System.cmd("kill", ["-KILL", signalled], stderr_to_stdout: true)
+      gone?(signalled, 500)
     end
 
     :ok
   end
 
-  defp gone?(os_pid, tries) do
-    case System.cmd("kill", ["-0", Integer.to_string(os_pid)], stderr_to_stdout: true) do
+  defp gone?(signalled, tries) do
+    case System.cmd("kill", ["-0", signalled], stderr_to_stdout: true) do
       {_, 1} ->
         true
 
       _ when tries > 0 ->
         Process.sleep(10)
-        gone?(os_pid, tries - 1)
+        gone?(signalled, tries - 1)
 
       _ ->
         false
