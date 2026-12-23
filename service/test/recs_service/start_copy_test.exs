@@ -370,7 +370,6 @@ defmodule RecsService.StartCopyTest do
   end
 
   # UC-232 §3, §4: Start the records service
-  # UI-137: The reply the service gives when a start fails
   test "an absolute relate binary spelled through a link and .. is run as the system follows it" do
     base = store_with!([Enum.at(@titles, 0)])
     store = store_as_copied!(base)
@@ -405,5 +404,17 @@ defmodule RecsService.StartCopyTest do
     assert RecsService.Copy.folder_of("/") == "/"
     assert RecsService.Copy.folder_of("/.") == "/"
     assert RecsService.Copy.folder_of("/x/store/./") == "/x/store"
+  end
+
+  # BR-249 §4: Starting the records service loses no record change
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  test "where the copy is the records store itself, spelled through a folder that is not there and .., relate is not asked to clone" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {folder, copy} = worktree!(base)
+    for file <- @held_files, do: File.cp!(Path.join(base, file), Path.join(copy, file))
+    store = Path.join([Path.dirname(folder), "none", "..", "records/store"])
+
+    assert answer(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_failing_clone()}, folder)) =~ rule_id(base),
+           "the records store's rule is given"
   end
 end
