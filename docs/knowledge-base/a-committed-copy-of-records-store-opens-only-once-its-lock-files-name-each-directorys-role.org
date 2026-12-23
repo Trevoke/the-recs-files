@@ -101,7 +101,7 @@ Run from =service/=:
 #+begin_src sh
 printf 'CYPHERLITE-LOCK-v1 root\n' > $C/.cypherlite.lock
 printf 'CYPHERLITE-LOCK-v1 wal\n' > $C/wal/.cypherlite.lock
-RECS_RELATE_BIN=$R RECS_STORE=$C RECS_PORT=4795 RECS_RELATE_ADDRESS=bolt://127.0.0.1:17695 \
+RECS_RELATE_BIN=$R RECS_STORE=$C RECS_PORT=4795 \
   nohup mix run --no-halt </dev/null >service.log 2>&1 &
 curl -s -o /dev/null -w "%{http_code}\n" 127.0.0.1:4795/projections/ADR
 curl -s 127.0.0.1:4795/projections/ADR | head -c 150
