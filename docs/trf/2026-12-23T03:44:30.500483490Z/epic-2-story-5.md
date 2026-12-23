@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: b1f6539
 ---
 After each task the start command of today starts the service on records/store of the worktree: the records store and the copy are one, and nothing is compared or replaced. STORE, PLACE and ASIDE are as inferences 53 and 54 have them. Until task 3 nothing makes an ASIDE, and a copy that is ahead is refused as today.
 
