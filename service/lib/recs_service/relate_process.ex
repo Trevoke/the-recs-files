@@ -29,11 +29,11 @@ defmodule RecsService.RelateProcess do
     end
   end
 
-  def while_held(store, fun) do
+  def while_held(store, fun, opts \\ []) do
     trapping = Process.flag(:trap_exit, true)
 
     try do
-      case start_link(bin: RecsService.Config.relate_bin(), bin_as_given: RecsService.Config.relate_bin_as_given(), store: store, name: nil) do
+      case start_link([bin: RecsService.Config.relate_bin(), bin_as_given: RecsService.Config.relate_bin_as_given(), store: store, name: nil] ++ opts) do
         {:ok, relate} -> {:ok, with_connection(relate, fun)}
         {:error, _} = refused -> refused
       end
