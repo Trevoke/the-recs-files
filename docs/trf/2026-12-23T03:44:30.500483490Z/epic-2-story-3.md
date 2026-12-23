@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: fc3e450
 ---
 After each task the start command of today starts the service on records/store of the worktree, as docs/trf/2026-12-23T01:03:13.063853084Z/epic-2-story-3.md says before its tasks. The relate serve that ends with the service comes before the words of a failure and the .copy- folders, which were task 2 there: a start cut short then leaves no relate serve that refuses the next one, so the next start gets as far as removing the .copy- folder, and no relate serve still holds that folder while it is removed.
 
