@@ -77,6 +77,25 @@ defmodule RecsService.RelateProcess do
       else: "relate serve did not start: #{output}"
   end
 
+  # BR-256: However the service ends, nothing it started still holds its records store
+  # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+  @killed_as_input_closes """
+  exec 3<&0
+  "$@" 3<&- &
+  pid=$!
+  { while read -r _; do :; done; kill -KILL $pid; } <&3 >/dev/null 2>&1 &
+  watch=$!
+  exec 3<&-
+  wait $pid
+  status=$?
+  kill $watch
+  exit $status
+  """
+
+  # docs/knowledge-base/system-cmd-raises-for-a-program-that-is-missing-or-not-executable-and-gives-only-an-exit-status-for-one-the-system-cannot-run.org: System.cmd raises for a program that is missing or not executable, and gives only an exit status for one the system cannot run
+  def runs?(bin), do: not match?({"", status} when status != 0, System.cmd(bin, ["--version"], stderr_to_stdout: true))
+
   @impl true
   def init(opts) do
     Process.flag(:trap_exit, true)
@@ -91,9 +110,17 @@ defmodule RecsService.RelateProcess do
     # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
     args = ["serve", "--database", RecsService.Copy.folder_of(store), "--bolt", "0", "--mcp", "stdio", "--auth", "none"]
 
+    ends_by_kill = Keyword.get(opts, :ends_by_kill, false)
+    if ends_by_kill and not runs?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{named}")
+
+    {program, program_args} =
+      if ends_by_kill,
+        do: {"/bin/sh", ["-c", @killed_as_input_closes, "sh", bin | args -- ["--mcp", "stdio"]]},
+        else: {bin, args}
+
     os_port =
       try do
-        Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout, args: args])
+        Port.open({:spawn_executable, program}, [:binary, :exit_status, :stderr_to_stdout, args: program_args])
       rescue
         ErlangError -> raise ArgumentError, "relate binary cannot be run: #{named}"
       end

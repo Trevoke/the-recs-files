@@ -52,10 +52,14 @@ defmodule RecsService.Copy do
 
             # ADR-206 §Decision: Run relate serve as the one writer of the records store
             unwrap(
-              RelateProcess.while_held(store, fn held ->
-                remove_left_over(store)
-                clone_and_ask(held, store, copy)
-              end)
+              RelateProcess.while_held(
+                store,
+                fn held ->
+                  remove_left_over(store)
+                  clone_and_ask(held, store, copy)
+                end,
+                ends_by_kill: true
+              )
             )
         end
     end
@@ -163,8 +167,7 @@ defmodule RecsService.Copy do
       String.trim(output) != "" ->
         copy <> ": " <> output
 
-      # docs/knowledge-base/system-cmd-raises-for-a-program-that-is-missing-or-not-executable-and-gives-only-an-exit-status-for-one-the-system-cannot-run.org: System.cmd raises for a program that is missing or not executable, and gives only an exit status for one the system cannot run
-      match?({"", version_status} when version_status != 0, System.cmd(bin, ["--version"], stderr_to_stdout: true)) ->
+      not RelateProcess.runs?(bin) ->
         "relate binary cannot be run: " <> Config.relate_bin_as_given()
 
       true ->
