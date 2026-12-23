@@ -1,5 +1,13 @@
 defmodule RecsService.Config do
+  # UC-231 §3, §4: Start the records service
   def relate_bin do
+    case relate_bin_as_given() do
+      "" -> ""
+      given -> Path.expand(given)
+    end
+  end
+
+  def relate_bin_as_given do
     System.get_env("RECS_RELATE_BIN") ||
       Path.expand("../../../.relate/bin/relate", __DIR__)
   end

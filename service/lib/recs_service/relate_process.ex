@@ -33,7 +33,7 @@ defmodule RecsService.RelateProcess do
     trapping = Process.flag(:trap_exit, true)
 
     try do
-      case start_link(bin: RecsService.Config.relate_bin(), store: store, name: nil) do
+      case start_link(bin: RecsService.Config.relate_bin(), bin_as_given: RecsService.Config.relate_bin_as_given(), store: store, name: nil) do
         {:ok, relate} -> {:ok, with_connection(relate, fun)}
         {:error, _} = refused -> refused
       end
@@ -68,10 +68,11 @@ defmodule RecsService.RelateProcess do
     Process.flag(:trap_exit, true)
     bin = Keyword.fetch!(opts, :bin)
     store = Keyword.fetch!(opts, :store)
+    named = Keyword.get(opts, :bin_as_given, bin)
     File.mkdir_p!(Path.dirname(store))
 
-    unless File.exists?(bin), do: raise(ArgumentError, "relate binary not found: #{bin}")
-    unless runnable?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{bin}")
+    unless File.exists?(bin), do: raise(ArgumentError, "relate binary not found: #{named}")
+    unless runnable?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{named}")
 
     # ADR-206 §Decision: Run relate serve as the one writer of the records store
     # docs/knowledge-base/relate-serve-listens-on-127-0-0-1-alone-where-no-host-is-given-and-on-bolt-0-takes-a-free-port-and-prints-it.org: relate serve listens on 127.0.0.1 alone where no --host is given, and on --bolt 0 takes a free port and prints it
@@ -81,7 +82,7 @@ defmodule RecsService.RelateProcess do
       try do
         Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout, args: args])
       rescue
-        ErlangError -> raise ArgumentError, "relate binary cannot be run: #{bin}"
+        ErlangError -> raise ArgumentError, "relate binary cannot be run: #{named}"
       end
 
     os_pid = with {:os_pid, os_pid} <- Port.info(os_port, :os_pid), do: os_pid
@@ -92,7 +93,7 @@ defmodule RecsService.RelateProcess do
         {:ok, state}
 
       {:error, %{output: "", exit_status: status}} when status != nil ->
-        raise ArgumentError, "relate binary cannot be run: #{bin}"
+        raise ArgumentError, "relate binary cannot be run: #{named}"
 
       {:error, state} ->
         stop_os_process(state)

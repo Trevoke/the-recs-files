@@ -36,16 +36,19 @@ defmodule RecsService.Copy do
   end
 
   defp settle(store, copy) do
-    case File.ls(store) do
+    case File.lstat(folder_of(store)) do
       {:error, :enoent} ->
         clone_and_ask(nil, store, copy)
 
-      {:ok, []} ->
-        clone_and_ask(nil, store, copy)
-
       _ ->
-        # ADR-206 §Decision: Run relate serve as the one writer of the records store
-        unwrap(RelateProcess.while_held(store, &clone_and_ask(&1, store, copy)))
+        case File.ls(store) do
+          {:ok, []} ->
+            clone_and_ask(nil, store, copy)
+
+          _ ->
+            # ADR-206 §Decision: Run relate serve as the one writer of the records store
+            unwrap(RelateProcess.while_held(store, &clone_and_ask(&1, store, copy)))
+        end
     end
   end
 
@@ -53,10 +56,10 @@ defmodule RecsService.Copy do
     # docs/knowledge-base/a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org: A committed copy of records/store opens only once its lock files name each directory's role
     write_lock_file!(Path.join(copy, ".cypherlite.lock"), "CYPHERLITE-LOCK-v1 root\n")
     write_lock_file!(Path.join(copy, "wal/.cypherlite.lock"), "CYPHERLITE-LOCK-v1 wal\n")
-    File.mkdir_p!(Path.dirname(store))
+    File.mkdir_p!(Path.dirname(folder_of(store)))
 
     # docs/knowledge-base/relate-clone-refuses-a-destination-that-exists-and-a-clone-killed-part-way-leaves-one-a-writer-opens-as-an-empty-store.org: relate clone refuses a destination that exists, and a clone killed part way leaves one a writer opens as an empty store
-    clone = String.replace(store, ~r{(/\.|/)+$}, "") <> ".copy-" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
+    clone = folder_of(store) <> ".copy-" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
 
     try do
       # ADR-203 §Decision: Copy the records store with relate clone while the service runs
@@ -83,6 +86,8 @@ defmodule RecsService.Copy do
       true -> {:error, {:each_lacks, store, copy}}
     end
   end
+
+  defp folder_of(store), do: String.replace(store, ~r{(/\.|/)+$}, "")
 
   defp unwrap({:ok, outcome}), do: outcome
   defp unwrap({:error, _} = refused), do: refused
