@@ -57,6 +57,23 @@ defmodule RecsService.StartTest do
     assert String.contains?(line, "in use"), "Relate's reason is said up to \"in use\""
   end
 
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a records store in a folder that cannot be made is refused by the path of the folder, for one no one may write into and one that is a file" do
+    closed = make_folder!("recs-test-closed")
+    File.chmod!(closed, 0o555)
+    on_exit(fn -> File.chmod!(closed, 0o755) end)
+    file = Path.join(make_folder!("recs-test-file"), "file")
+    File.write!(file, "not a folder\n")
+
+    assert assert_refused(run_service(%{"RECS_STORE" => Path.join([closed, "none", "store"])})) ==
+             @did_not_start <> Path.join(closed, "none") <> ": permission denied"
+
+    assert assert_refused(run_service(%{"RECS_STORE" => Path.join(file, "store")})) ==
+             @did_not_start <> file <> ": not a directory"
+  end
+
   # UI-137: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary that is not there is refused with its path" do

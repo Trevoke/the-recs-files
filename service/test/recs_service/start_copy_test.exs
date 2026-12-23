@@ -81,6 +81,17 @@ defmodule RecsService.StartCopyTest do
 
   defp refused_lines(other), do: flunk("the service did not end its start: #{inspect(other)}")
 
+  defp closed!(folder) do
+    File.chmod!(folder, 0o555)
+    on_exit(fn -> File.chmod!(folder, 0o755) end)
+    folder
+  end
+
+  defp refused_line!(started) do
+    assert [line] = refused_lines(started), "one line is said"
+    line
+  end
+
   defp answer(started) do
     {:answering, %{http_port: port}} = started
     reply = http_get(port, "/projections/BR")
@@ -286,6 +297,9 @@ defmodule RecsService.StartCopyTest do
     [line] = refused_lines(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_failing_clone()}, folder))
 
     assert String.starts_with?(line, @did_not_start <> copy <> ":"), "the copy that relate clone could not read is named"
+
+    # UI-137: The reply the service gives when a start fails
+    assert line == @did_not_start <> copy <> ": relate clone ended with exit status 1", "the copy, and what relate clone ended with, are said"
   end
 
   # UC-232 §3d, §3d1: Start the records service
@@ -429,6 +443,196 @@ defmodule RecsService.StartCopyTest do
 
     assert answer(run_service(%{"RECS_STORE" => Path.join([parent, "none", "..", "store"])}, folder)) =~ ahead,
            "the records store's rule is given"
+  end
+
+  # UC-232 §3e, §3e1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "a copy that cannot be written into is refused by the path of the lock file that cannot be written" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {folder, copy} = worktree!(base)
+    store = store_as_copied!(base)
+    closed!(copy)
+
+    assert refused_line!(run_service(%{"RECS_STORE" => store}, folder)) ==
+             @did_not_start <> Path.join(copy, ".cypherlite.lock") <> ": permission denied"
+  end
+
+  # UC-232 §3e, §3e1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "a copy with no wal/ is refused by the path of the lock file that cannot be written, and no wal/ is made" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {folder, copy} = worktree!(base)
+    store = store_as_copied!(base)
+    File.rm_rf!(Path.join(copy, "wal"))
+
+    assert refused_line!(run_service(%{"RECS_STORE" => store}, folder)) ==
+             @did_not_start <> Path.join(copy, "wal/.cypherlite.lock") <> ": no such file or directory"
+
+    refute File.exists?(Path.join(copy, "wal")), "the copy has no wal/ still"
+  end
+
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "a records store in a folder no one may write into is refused by the path of the folder, with a copy" do
+    base = store_with!([Enum.at(@titles, 0)])
+    closed = closed!(make_folder!("recs-test-closed"))
+    {folder, _} = worktree!(base)
+
+    assert refused_line!(run_service(%{"RECS_STORE" => Path.join([closed, "none", "store"])}, folder)) ==
+             @did_not_start <> Path.join(closed, "none") <> ": permission denied"
+  end
+
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "a records store in a folder that is a file is refused by the path of the file, with a copy" do
+    base = store_with!([Enum.at(@titles, 0)])
+    file = Path.join(make_folder!("recs-test-file"), "file")
+    File.write!(file, "not a folder\n")
+    {folder, _} = worktree!(base)
+
+    assert refused_line!(run_service(%{"RECS_STORE" => Path.join(file, "store")}, folder)) ==
+             @did_not_start <> file <> ": not a directory"
+  end
+
+  for there? <- [true, false] do
+    # UC-232 §4a, §4a1: Start the records service
+    # UI-137: The reply the service gives when a start fails
+    test "a folder for the clone that cannot be made beside a records store #{if there?, do: "that is there", else: "that is not there"} is refused by the clone's path" do
+      base = store_with!([Enum.at(@titles, 0)])
+      parent = make_folder!("recs-test-store-parent")
+      store = Path.join(parent, "store")
+      if unquote(there?), do: File.cp_r!(base, store)
+      closed!(parent)
+      {folder, _} = worktree!(base)
+      before = snapshot(store)
+
+      line = refused_line!(run_service(%{"RECS_STORE" => store}, folder))
+
+      assert line =~ ~r/\A#{Regex.escape(@did_not_start <> store <> ".copy-")}(?=[0-9]*[a-f])[0-9a-f]{8}: permission denied\z/,
+             "the clone's folder is said, with its eight characters: #{line}"
+
+      assert snapshot(store) == before, "the records store is as it was"
+    end
+  end
+
+  for {name, said, locks?} <- [
+        {"missing", "relate binary not found: ", false},
+        {"../relate-missing", "relate binary not found: ", false},
+        {"no-permission", "relate binary cannot be run: ", false},
+        {"a-folder", "relate binary cannot be run: ", true},
+        {"no-program", "relate binary cannot be run: ", true},
+        {"no-interpreter", "relate binary cannot be run: ", true}
+      ] do
+    # UC-232 §4a, §4a1: Start the records service
+    # UI-137: The reply the service gives when a start fails
+    test "a relate binary #{name} is said as given, with nothing made beside the records store" do
+      name = unquote(name)
+      base = store_with!([Enum.at(@titles, 0)])
+      bins = make_folder!("recs-test-bins")
+      File.mkdir_p!(Path.join(bins, "a-folder"))
+      File.write!(Path.join(bins, "no-permission"), "#!/bin/sh\nexit 0\n")
+      File.write!(Path.join(bins, "no-program"), "not a program\n")
+      File.write!(Path.join(bins, "no-interpreter"), "#!/no/such/interp\n")
+      for each <- ~w(a-folder no-program no-interpreter), do: File.chmod!(Path.join(bins, each), 0o755)
+      bin = if String.starts_with?(name, "."), do: name, else: Path.join(bins, name)
+      {folder, copy} = worktree!(base)
+      store = Path.join(make_folder!("recs-test-store-parent"), "store")
+
+      assert refused_line!(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => bin}, folder)) == @did_not_start <> unquote(said) <> bin
+
+      assert File.ls!(Path.dirname(store)) == [], "nothing is made beside the records store"
+
+      unless unquote(locks?) do
+        refute File.exists?(Path.join(copy, ".cypherlite.lock")), "the copy holds no lock file"
+        refute File.exists?(Path.join(copy, "wal/.cypherlite.lock")), "the copy holds no write-ahead log lock file"
+      end
+    end
+  end
+
+  defp folder_with_lock!(path) do
+    File.mkdir_p!(Path.join(path, "wal"))
+    File.write!(Path.join(path, "wal/.cypherlite.lock"), "CYPHERLITE-LOCK-v1 wal\n")
+    path
+  end
+
+  # UC-232 §4: Start the records service
+  # BR-249: Starting the records service loses no record change
+  test "a start that holds the records store removes the folders beside it that are a clone's of an earlier start, and no other" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = store_as_copied!(base)
+    beside = Path.dirname(store)
+    {folder, _} = worktree!(base)
+
+    kept_folders = ~w(store.copy-20261223 store.copy-0a1b2c3 store.copy-0a1b2c3d4 store.copy-0A1B2C3D store.copy-mine store.before other.copy-0a1b2c3d)
+    for name <- ["store.copy-0a1b2c3d" | kept_folders], do: folder_with_lock!(Path.join(beside, name))
+    File.write!(Path.join(beside, "store.copy-aaaaaaaa"), "a file\n")
+    led_to = folder_with_lock!(Path.join(make_folder!("recs-test-led-to"), "folder"))
+    File.ln_s!(led_to, Path.join(beside, "store.copy-bbbbbbbb"))
+    closed_wal = folder_with_lock!(Path.join(beside, "store.copy-cccccccc"))
+    File.chmod!(Path.join(closed_wal, "wal"), 0o555)
+    on_exit(fn -> File.chmod!(Path.join(closed_wal, "wal"), 0o755) end)
+    id = rule_id(base)
+
+    assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ id, "the records store's rule is given"
+
+    assert File.ls!(beside) == Enum.sort(["store", "store.copy-aaaaaaaa", "store.copy-bbbbbbbb", "store.copy-cccccccc"] ++ kept_folders),
+           "store.copy-0a1b2c3d alone is gone, and the one whose wal/ is closed stays"
+
+    assert File.ls!(led_to) == ["wal"], "the folder the link leads to is as it was"
+    assert File.exists?(Path.join(led_to, "wal/.cypherlite.lock")), "the folder the link leads to holds its lock file"
+
+    File.chmod!(Path.join(closed_wal, "wal"), 0o755)
+    assert answer(run_service(%{"RECS_STORE" => store <> "/."}, folder)) =~ id, "the records store's rule is given again"
+
+    assert File.ls!(beside) == Enum.sort(["store", "store.copy-aaaaaaaa", "store.copy-bbbbbbbb"] ++ kept_folders),
+           "store.copy-cccccccc is gone once its wal/ is opened"
+  end
+
+  defp await_clone!(store, tries \\ 500) do
+    case Path.wildcard(store <> ".copy-*/manifest.json") do
+      [_ | _] = found -> found
+      [] when tries > 0 -> Process.sleep(10) && await_clone!(store, tries - 1)
+      [] -> flunk("no clone with a manifest.json beside #{store} within 5 seconds")
+    end
+  end
+
+  # BR-256 §2: However the service ends, nothing it started still holds its records store
+  # UC-232 §4: Start the records service
+  # ADR-206 §Decision: Run relate serve as the one writer of the records store
+  test "a clone folder is not removed by a start that does not hold the records store, and is by the start after, with the records store alone beside itself" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = store_as_copied!(base)
+    {folder, _} = worktree!(base)
+    relate = RecsService.Config.relate_bin()
+    script = Path.join(make_folder!("recs-test-clone-sleeps"), "relate")
+
+    File.write!(script, """
+    #!/bin/sh
+    if [ "$1" = clone ]; then
+      #{relate} "$@"
+      status=$?
+      sleep 5
+      exit $status
+    fi
+    exec #{relate} "$@"
+    """)
+
+    File.chmod!(script, 0o755)
+
+    %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => script}, folder)
+    [manifest] = await_clone!(store)
+    clone = Path.dirname(manifest)
+
+    assert String.starts_with?(refused_line!(run_service(%{"RECS_STORE" => store}, folder)), @did_not_start <> "storage locked: ")
+    assert File.exists?(manifest), "the clone's folder is still there, with its manifest.json"
+
+    {_, 0} = System.cmd("kill", ["-KILL", Integer.to_string(os_pid)])
+    assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
+    assert File.exists?(manifest), "the clone's folder is still there once the first start is killed"
+    assert File.dir?(clone)
+
+    assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ rule_id(base), "the records store's rule is given"
+    assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself"
   end
 
   # BR-254 §1: RECS_STORE names another folder for the records store
