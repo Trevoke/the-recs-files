@@ -1011,6 +1011,27 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
+  # UC-232 §3e, §3e1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  # BR-249 §1: Starting the records service loses no record change
+  test "a clone that holds more than the records store, and not the copy's latest record change, is refused, and the records store is as it was" do
+    base = store_with!([Enum.at(@titles, 0)])
+    partial = store_as_copied!(base)
+    write_rules!(partial, [Enum.at(@titles, 1)])
+    ahead = store_as_copied!(partial)
+    write_rules!(ahead, [Enum.at(@titles, 2)])
+    {folder, copy} = worktree!(ahead)
+    store = store_as_copied!(base)
+    script = relate_cloning("#{RecsService.Config.relate_bin()} clone #{partial} \"$3\"")
+    {store_before, copy_before} = {snapshot(store), snapshot(copy)}
+
+    assert refused_lines(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => script}, folder)) == clone_not_latest(copy), "the line is whole"
+
+    assert snapshot(store) == store_before, "the records store is as it was"
+    assert snapshot(copy) == copy_before, "the copy is as it was"
+    assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store"
+  end
+
   # BR-249 §2, §3: Starting the records service loses no record change
   test "another start that makes the records store first is not replaced, and is compared with" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -1529,6 +1550,8 @@ defmodule RecsService.StartCopyTest do
 
   defp latin1_service(folder, env), do: run_service(Map.merge(%{"LANG" => "C", "LC_ALL" => "C"}, env), folder, fnu: false)
 
+  defp without_encoding_warning(lines), do: Enum.reject(lines, &String.starts_with?(&1, "warning: the VM is running with native name encoding"))
+
   defp link_to_umlaut!(target) do
     parent = beside!()
     File.mkdir_p!(Path.join(parent, Path.dirname(target)))
@@ -1564,7 +1587,7 @@ defmodule RecsService.StartCopyTest do
       said = "#{said}, set aside beside the #{beside}"
 
       if result == :refused do
-        lines = latin1_service(folder, %{"RECS_STORE" => link}) |> refused_lines() |> Enum.reject(&String.starts_with?(&1, "warning: the VM is running with native name encoding"))
+        lines = latin1_service(folder, %{"RECS_STORE" => link}) |> refused_lines() |> without_encoding_warning()
         assert lines == aside_ahead(link, aside), "the start is refused with the line, #{said}"
         assert kept(aside) == aside_before, "the records store set aside is as it was, #{said}"
         assert snapshot(place) == place_before, "the records store at its place is as it was, #{said}"
@@ -1864,18 +1887,23 @@ defmodule RecsService.StartCopyTest do
     assert File.ls!(parent) == ["store"], "the records store is alone beside itself"
   end
 
+  defp link_to_not_utf8!(from) do
+    parent = beside!()
+    link = Path.join(parent, "store")
+    made = ~S|d="$1/$(printf 'bad\377')"; if [ -n "$3" ]; then cp -R "$3" "$d"; else mkdir "$d"; fi; ln -s "$(printf 'bad\377')" "$2"|
+    {_, 0} = System.cmd("sh", ["-c", made, "sh", parent, link, from])
+    {parent, link}
+  end
+
   # BR-249: Starting the records service loses no record change
   # UI-137: The reply the service gives when a start fails
   test "a records store that is a link to a folder whose name is not UTF-8 is refused with the link's path where a copy is to be taken, and started on with no copy" do
     base = store_with!([Enum.at(@titles, 0)])
     {ahead, _} = ahead_of!(base)
-    made = ~S|d="$1/$(printf 'bad\377')"; if [ -n "$3" ]; then cp -R "$3" "$d"; else mkdir "$d"; fi; ln -s "$(printf 'bad\377')" "$2"|
 
     for {said, from} <- [{"a records store", base}, {"an empty folder", ""}] do
       {folder, _} = worktree!(ahead)
-      parent = beside!()
-      link = Path.join(parent, "store")
-      {_, 0} = System.cmd("sh", ["-c", made, "sh", parent, link, from])
+      {parent, link} = link_to_not_utf8!(from)
       {:ok, before} = :file.list_dir_all(parent)
 
       assert refused_lines(run_service(%{"RECS_STORE" => link <> "/."}, folder)) == [@did_not_start <> link <> ": invalid argument"],
@@ -1887,6 +1915,35 @@ defmodule RecsService.StartCopyTest do
         {folder, _} = worktree!()
         answers!(run_service(%{"RECS_STORE" => link <> "/."}, folder), rule_id(base), "with no copy the rule is given")
       end
+    end
+  end
+
+  # BR-249 §2: Starting the records service loses no record change
+  # UI-137: The reply the service gives when a start fails
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  test "a records store that is a link to a folder whose name is not UTF-8 is started as it is where it holds one more rule than the copy, and refused where the copy does" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+
+    for {vm, start} <- [{"UTF-8", &run_service(&2, &1)}, {"latin1", &latin1_service/2}] do
+      {folder, _} = worktree!(base)
+      {parent, link} = link_to_not_utf8!(ahead)
+      {:ok, before} = :file.list_dir_all(parent)
+
+      answers!(start.(folder, %{"RECS_STORE" => link <> "/."}), added, "the records store's rule is given, by a VM whose file names are #{vm}")
+      assert :file.list_dir_all(parent) == {:ok, before}, "nothing is left beside the link, by a VM whose file names are #{vm}"
+
+      {folder, _} = worktree!(ahead)
+      {parent, link} = link_to_not_utf8!(base)
+      {:ok, before} = :file.list_dir_all(parent)
+      store_before = snapshot(link)
+
+      assert start.(folder, %{"RECS_STORE" => link <> "/."}) |> refused_lines() |> without_encoding_warning() ==
+               [@did_not_start <> link <> ": invalid argument"],
+             "the link and the system's words are said, by a VM whose file names are #{vm}"
+
+      assert snapshot(link) == store_before, "the records store is as it was, by a VM whose file names are #{vm}"
+      assert :file.list_dir_all(parent) == {:ok, before}, "nothing is left beside the link, by a VM whose file names are #{vm}"
     end
   end
 
