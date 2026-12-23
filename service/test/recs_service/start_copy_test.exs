@@ -1088,4 +1088,420 @@ defmodule RecsService.StartCopyTest do
     answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the one after it gives the rule")
     assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself"
   end
+
+  @chars String.duplicate("0a1b2c3d", 4)
+
+  defp cloned!(from, to) do
+    clone = Path.join(Path.dirname(to), "clone")
+    {_, 0} = System.cmd(RecsService.Config.relate_bin(), ["clone", from, clone], stderr_to_stdout: true)
+    {:ok, :ok} = RelateProcess.with_store(clone, fn _ -> :ok end)
+    File.rename!(clone, to)
+    to
+  end
+
+  defp aside!(store, from, characters), do: cloned!(from, store <> ".before-" <> characters)
+
+  defp place!(store, from), do: cloned!(from, store)
+
+  defp kept(folder), do: folder |> bytes() |> Map.drop(@held_files)
+
+  defp each_start(base, fun) do
+    for {said, from} <- [{"no copy", nil}, {"a copy of one rule", base}] do
+      {folder, _} = worktree!(from)
+      fun.(folder, said)
+    end
+  end
+
+  defp beside!, do: make_folder!("recs-test-store-parent")
+
+  defp aside_ahead(store, aside) do
+    [
+      @did_not_start <>
+        "the records store an earlier start set aside, at #{aside}, holds a record change the records store it writes, at #{store}, lacks; neither was changed"
+    ]
+  end
+
+  defp ahead_of!(base) do
+    ahead = store_as_copied!(base)
+    [added] = write_rules!(ahead, [Enum.at(@titles, 1)])
+    {ahead, added}
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # UC-232 §4: Start the records service
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  test "a records store set aside is put back where nothing, or an empty folder, is at its place, however the records store is named" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+
+    spellings = [
+      {"nothing there", & &1, fn _ -> :ok end, ["store"]},
+      {"an empty folder there", & &1, &File.mkdir_p!/1, ["store"]},
+      {"with a last /.", &(&1 <> "/."), fn _ -> :ok end, ["store"]},
+      {"through a folder not there and ..", &Path.join([Path.dirname(&1), "none", "..", Path.basename(&1)]), fn _ -> :ok end, ["none", "store"]}
+    ]
+
+    for {said, spell, prepare, left} <- spellings do
+      each_start(base, fn folder, copied ->
+        parent = beside!()
+        store = Path.join(parent, "store")
+        prepare.(store)
+        aside!(store, ahead, @chars)
+
+        answers!(run_service(%{"RECS_STORE" => spell.(store)}, folder), added, "the rule the records store set aside holds is given, #{said}, #{copied}")
+
+        assert Enum.sort(File.ls!(parent)) == left, "the records store is alone but for the folder not there, #{said}, #{copied}"
+      end)
+    end
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # UC-232 §4: Start the records service
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  test "a records store set aside is put back where a link leads, and the link stays one, with no copy" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+
+    for {said, named, prepare} <- [{"a link to nothing, set aside for real", :real, fn _ -> :ok end}, {"a link to an empty folder, set aside for store", :store, &File.mkdir_p!/1}] do
+      {folder, _} = worktree!()
+      parent = beside!()
+      real = Path.join(parent, "real")
+      link = Path.join(parent, "store")
+      File.ln_s!(real, link)
+      prepare.(real)
+      aside!(if(named == :real, do: real, else: link), ahead, @chars)
+
+      answers!(run_service(%{"RECS_STORE" => link}, folder), added, "the rule the records store set aside holds is given, #{said}")
+
+      assert File.read_link!(link) == real, "the link is still one, #{said}"
+      assert Enum.sort(File.ls!(parent)) == ["real", "store"], "real and the link are alone, #{said}"
+    end
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # UC-232 §4: Start the records service
+  # BR-254 §1: RECS_STORE names another folder for the records store
+  test "a records store set aside is put back at records/store of the worktree itself, where it is not there, with no copy" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+    {folder, copy} = worktree!()
+    File.mkdir_p!(Path.dirname(copy))
+    aside!(copy, ahead, @chars)
+
+    answers!(run_service(%{"RECS_STORE" => copy}, folder), added, "the rule the records store set aside holds is given")
+
+    assert File.ls!(Path.dirname(copy)) == ["store"], "the records store is alone beside itself"
+  end
+
+  # BR-249: Starting the records service loses no record change
+  test "a records store set aside is removed where the records store at its place holds its latest record change, or it holds none" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+    none = store_with!([])
+
+    cases = [
+      {"a records store of one more over one", ahead, added, base},
+      {"a records store of one rule over the same", base, rule_id(base), base},
+      {"a records store of one rule over one of none", base, rule_id(base), none}
+    ]
+
+    for {said, place_from, id, aside_from} <- cases do
+      each_start(base, fn folder, copied ->
+        parent = beside!()
+        store = Path.join(parent, "store")
+        place!(store, place_from)
+        aside!(store, aside_from, @chars)
+
+        answers!(run_service(%{"RECS_STORE" => store}, folder), id, "the rule of the records store at its place is given, #{said}, #{copied}")
+
+        assert File.ls!(parent) == ["store"], "the records store is alone beside itself, #{said}, #{copied}"
+      end)
+    end
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a records store set aside that holds a record change the records store at its place lacks refuses the start, and neither is changed" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, _} = ahead_of!(base)
+    other = store_with!(["A reserved book is refused"])
+
+    lock_alone = fn store ->
+      File.mkdir_p!(store)
+      File.write!(Path.join(store, ".cypherlite.lock"), "CYPHERLITE-LOCK-v1 root\n")
+    end
+
+    cases = [
+      {"a records store of one rule", ahead, &place!(&1, base), "", true},
+      {"a records store of none", ahead, &place!(&1, store_with!([])), "", true},
+      {"a folder of a lock file alone", ahead, lock_alone, "", false},
+      {"a records store of one rule, named with a last /.", ahead, &place!(&1, base), "/.", true},
+      {"a records store of one rule, set aside from another", other, &place!(&1, base), "", true}
+    ]
+
+    for {said, aside_from, prepare, given, whole?} <- cases do
+      each_start(base, fn folder, copied ->
+        parent = beside!()
+        store = Path.join(parent, "store")
+        prepare.(store)
+        aside = aside!(store, aside_from, @chars)
+        {aside_before, place_before} = {kept(aside), snapshot(store)}
+
+        assert refused_lines(run_service(%{"RECS_STORE" => store <> given}, folder)) == aside_ahead(store <> given, aside),
+               "the start is refused with the line, #{said}, #{copied}"
+
+        assert kept(aside) == aside_before, "the records store set aside is as it was, lock and writer files apart, #{said}, #{copied}"
+        assert not whole? or snapshot(store) == place_before, "the records store at its place is as it was, #{said}, #{copied}"
+        assert whole? or File.read!(Path.join(store, ".cypherlite.lock")) == "CYPHERLITE-LOCK-v1 root\n", "the lock file is as it was, #{said}, #{copied}"
+        assert Enum.sort(File.ls!(parent)) == ["store", Path.basename(aside)], "both are there, #{said}, #{copied}"
+      end)
+    end
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start is refused with the line of what holds no manifest.json name or no open, and nothing is changed, with no copy" do
+    base = store_with!([Enum.at(@titles, 0)])
+
+    prepared = fn named ->
+      {folder, _} = worktree!()
+      parent = beside!()
+      store = Path.join(parent, "store")
+      {folder, parent, store, named}
+    end
+
+    # place unnamed
+    {folder, parent, store, _} = prepared.(nil)
+    take_names!(place!(store, base))
+    aside = aside!(store, base, @chars)
+    {place_before, aside_before} = {kept(store), kept(aside)}
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == unnamed_line(store), "the records store at its place holds data files no manifest.json names"
+    assert {kept(store), kept(aside)} == {place_before, aside_before}, "both are as they were, place unnamed"
+    assert Enum.sort(File.ls!(parent)) == ["store", Path.basename(aside)], "both are there, place unnamed"
+
+    # aside unnamed
+    {folder, parent, store, _} = prepared.(nil)
+    place!(store, base)
+    aside = take_names!(aside!(store, base, @chars))
+    {place_before, aside_before} = {snapshot(store), kept(aside)}
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == unnamed_line(aside), "the records store set aside holds data files no manifest.json names"
+    assert {snapshot(store), kept(aside)} == {place_before, aside_before}, "both are as they were, aside unnamed"
+    assert Enum.sort(File.ls!(parent)) == ["store", Path.basename(aside)], "both are there, aside unnamed"
+
+    # aside manifest <<<, nothing at place and place of base
+    for place? <- [false, true] do
+      {folder, parent, store, _} = prepared.(nil)
+      if place?, do: place!(store, base)
+      aside = aside!(store, base, @chars)
+      File.write!(Path.join(aside, "manifest.json"), "<<<")
+      {place_before, aside_before} = {snapshot(store), kept(aside)}
+
+      assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> aside <> ": storage error: expected value at line 1 column 1"],
+             "Relate's line for the records store set aside, place #{place?}"
+
+      assert {snapshot(store), kept(aside)} == {place_before, aside_before}, "both are as they were, place #{place?}"
+      assert Enum.sort(File.ls!(parent)) == Enum.sort(if(place?, do: ["store"], else: []) ++ [Path.basename(aside)]), "only what was there is there, place #{place?}"
+    end
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start is refused with Relate's line for a records store at its place that is a file, and the records store set aside stays" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {folder, _} = worktree!()
+    parent = beside!()
+    store = Path.join(parent, "store")
+    File.write!(store, "a file")
+    aside = aside!(store, base, @chars)
+    aside_before = kept(aside)
+
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> store <> ": io error: Not a directory (os error 20)"],
+           "Relate's line for the file"
+
+    assert kept(aside) == aside_before, "the records store set aside is as it was"
+    assert File.read!(store) == "a file", "the file is as it was"
+  end
+
+  # ADR-206 §Decision: Run relate serve as the one writer of the records store
+  test "a records store set aside that another relate serve holds refuses the start as locked, and nothing is changed, whether the place is empty or holds a records store" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, _} = ahead_of!(base)
+
+    for place? <- [false, true] do
+      {folder, _} = worktree!()
+      parent = beside!()
+      store = Path.join(parent, "store")
+      if place?, do: place!(store, base)
+      aside = aside!(store, ahead, @chars)
+      place_before = snapshot(store)
+
+      {:ok, line} =
+        RelateProcess.with_store(aside, fn _ ->
+          refused_line!(run_service(%{"RECS_STORE" => store}, folder))
+        end)
+
+      assert String.starts_with?(line, @did_not_start <> "storage locked: "), "the line starts with storage locked, place #{place?}"
+      assert File.dir?(aside), "the records store set aside is there, place #{place?}"
+      assert snapshot(store) == place_before, "the place is as it was, place #{place?}"
+    end
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  test "a folder that cannot be written into is refused by the path of the records store, and the records store set aside stays or goes on" do
+    base = store_with!([Enum.at(@titles, 0)])
+
+    {folder, _} = worktree!()
+    parent = beside!()
+    store = Path.join(parent, "store")
+    aside = aside!(store, base, @chars)
+    aside_before = kept(aside)
+    closed!(parent)
+
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> store <> ": permission denied"], "the path and the system's words"
+    assert kept(aside) == aside_before, "the records store set aside is as it was"
+
+    {folder, _} = worktree!()
+    parent = beside!()
+    store = Path.join(parent, "store")
+    place!(store, base)
+    aside = aside!(store, base, @chars)
+    closed!(parent)
+
+    answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the rule is given where the records store set aside cannot be removed")
+    assert File.dir?(aside), "the records store set aside is there"
+  end
+
+  # BR-249: Starting the records service loses no record change
+  test "of more than one records store set aside, the first by name is put back, and each other is removed or refuses the start" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+    last = String.duplicate("f", 32)
+
+    {folder, _} = worktree!()
+    parent = beside!()
+    store = Path.join(parent, "store")
+    aside!(store, ahead, @chars)
+    aside!(store, base, last)
+
+    answers!(run_service(%{"RECS_STORE" => store}, folder), added, "the rule of the first is given")
+    assert File.ls!(parent) == ["store"], "the records store is alone beside itself"
+
+    {folder, _} = worktree!()
+    parent = beside!()
+    store = Path.join(parent, "store")
+    aside!(store, base, @chars)
+    second = aside!(store, ahead, last)
+    second_before = kept(second)
+
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == aside_ahead(store, second), "the second is refused with the line"
+    assert kept(second) == second_before, "the second is as it was"
+    assert Enum.sort(File.ls!(parent)) == ["store", Path.basename(second)], "the records store and the second are there"
+  end
+
+  # BR-249: Starting the records service loses no record change
+  test "a folder beside a records store that is not one set aside is as it was, and the start gives no rule, with no copy" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {folder, _} = worktree!()
+    parent = beside!()
+    store = Path.join(parent, "store")
+
+    folders =
+      for name <- [
+            "store.before",
+            "store.before-20261223",
+            "store.before-" <> String.slice(@chars, 1..-1//1),
+            "store.before-" <> @chars <> "0",
+            "store.before-" <> String.upcase(@chars),
+            "other.before-" <> @chars
+          ],
+          do: cloned!(base, Path.join(parent, name))
+
+    file = Path.join(parent, "store.before-" <> String.duplicate("a", 32))
+    File.write!(file, "a file")
+    link = Path.join(parent, "store.before-" <> String.duplicate("b", 32))
+    File.ln_s!("store.before", link)
+    before = for path <- folders, do: bytes(path)
+
+    assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ ~r/\r\n\r\n\[\]\z/, "no rule is given"
+
+    assert for(path <- folders, do: bytes(path)) == before, "each folder is as it was"
+    assert File.read!(file) == "a file", "the file is as it was"
+    assert File.read_link!(link) == "store.before", "the link is as it was"
+  end
+
+  defp relate_moving(spare, aside) do
+    script = Path.join(make_folder!("recs-test-relate-moving"), "relate")
+
+    File.write!(script, """
+    #!/bin/sh
+    if [ "$1" = serve ] && [ -d #{spare} ]; then mv #{spare} #{aside}; fi
+    exec #{RecsService.Config.relate_bin()} "$@"
+    """)
+
+    File.chmod!(script, 0o755)
+    script
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # ADR-206 §Decision: Run relate serve as the one writer of the records store
+  test "a records store set aside once the service's relate serve opens the records store is looked for again, with no copy" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+
+    for place? <- [false, true] do
+      {folder, _} = worktree!()
+      parent = beside!()
+      store = Path.join(parent, "store")
+      if place?, do: place!(store, base)
+      spare = cloned!(ahead, Path.join(parent, "spare"))
+      aside = store <> ".before-" <> @chars
+      env = %{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_moving(spare, aside)}
+      aside_before = kept(spare)
+
+      assert refused_lines(run_service(env, folder)) == aside_ahead(store, aside), "the line is said, place #{place?}"
+      assert kept(aside) == aside_before, "the records store set aside is as it was, place #{place?}"
+    end
+
+    {folder, _} = worktree!()
+    parent = beside!()
+    store = Path.join(parent, "store")
+    place!(store, ahead)
+    spare = cloned!(base, Path.join(parent, "spare"))
+    env = %{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_moving(spare, store <> ".before-" <> @chars)}
+
+    answers!(run_service(env, folder), added, "the rule of the records store at its place is given")
+    assert File.ls!(parent) == ["store"], "the records store is alone beside itself"
+  end
+
+  # BR-256 §4: However the service ends, nothing it started still holds its records store
+  test "of two starts at once that both find a records store set aside, one goes on and the other is refused as locked" do
+    base = store_with!([Enum.at(@titles, 0)])
+    id = rule_id(base)
+
+    for _ <- 1..10 do
+      {folder, _} = worktree!()
+      parent = beside!()
+      store = Path.join(parent, "store")
+      aside!(store, base, @chars)
+      env = %{"RECS_STORE" => store}
+
+      first = begin_service(env, folder)
+      second = begin_service(env, folder)
+      {answering, refused} = Enum.split_with([await_started(first), await_started(second)], &match?({:answering, _}, &1))
+
+      assert [one] = answering, "one start goes on"
+      assert [other] = refused, "one start is refused"
+      assert answer(one) =~ id, "the one gives the rule"
+      assert String.starts_with?(refused_line!(other), @did_not_start <> "storage locked: "), "the other is refused as locked"
+
+      if File.ls!(parent) != ["store"], do: answers!(run_service(env, folder), id, "one more start gives the rule")
+      assert File.ls!(parent) == ["store"], "the records store is alone beside itself"
+    end
+  end
 end
