@@ -57,7 +57,7 @@ defmodule RecsService.RelateCase do
     File.mkdir_p!(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")
-    pid_file = Path.join(dir, "pid")
+    started = Path.join(dir, "started")
     root = to_string(:code.root_dir())
 
     paths =
@@ -66,7 +66,7 @@ defmodule RecsService.RelateCase do
     command =
       Enum.join(
         [
-          "echo $$ > #{quoted(pid_file)}; exec",
+          "exec",
           quoted(Path.join([root, "bin", "erl"])),
           "-noshell +fnu",
           Enum.intersperse(paths, " "),
@@ -82,30 +82,32 @@ defmodule RecsService.RelateCase do
     port =
       Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: unset ++ set])
 
-    on_exit(fn -> stop_service_process(pid_file) end)
-    await_service(port, pid_file, http_port, {out, err}, System.monotonic_time(:millisecond) + @service_wait)
+    {:os_pid, os_pid} = Port.info(port, :os_pid)
+    service = {{Integer.to_string(os_pid), start_time(os_pid)}, started}
+    on_exit(fn -> stop_service_process(service) end)
+    await_service(port, service, http_port, {out, err}, System.monotonic_time(:millisecond) + @service_wait)
   end
 
-  def stop_service({:answering, %{pid_file: pid_file}}), do: stop_service_process(pid_file)
+  def stop_service({:answering, %{service: service}}), do: stop_service_process(service)
 
-  defp await_service(port, pid_file, http_port, {out, err}, deadline) do
+  defp await_service(port, service, http_port, {out, err}, deadline) do
     receive do
       {^port, {:exit_status, status}} ->
         {:exited, %{status: status, stdout: File.read!(out), stderr: File.read!(err)}}
     after
       100 ->
-        note_started(pid_file)
+        note_started(service)
 
         cond do
           answers?(http_port) ->
-            {:answering, %{os_pid: pid_file |> File.read!() |> String.trim(), http_port: http_port, pid_file: pid_file}}
+            {:answering, %{http_port: http_port, service: service}}
 
           System.monotonic_time(:millisecond) > deadline ->
-            stop_service_process(pid_file)
+            stop_service_process(service)
             flunk("the service neither ended nor answered in #{div(@service_wait, 1000)} seconds")
 
           true ->
-            await_service(port, pid_file, http_port, {out, err}, deadline)
+            await_service(port, service, http_port, {out, err}, deadline)
         end
     end
   end
@@ -121,23 +123,18 @@ defmodule RecsService.RelateCase do
     end
   end
 
-  # What the service starts is found by its parentage as it runs, each by its start time, so that one reused pid is never taken.
-  defp note_started(pid_file) do
-    with {:ok, os_pid} <- File.read(pid_file), os_pid = String.trim(os_pid), true <- os_pid != "" do
-      known = known_started(pid_file)
-
-      noted =
-        for pid <- [os_pid | descendants(os_pid)], time = start_time(pid), time != nil, {pid, time} not in known, do: {pid, time}
-
-      File.write!(pid_file <> ".started", Enum.map(noted, fn {pid, time} -> "#{pid} #{time}\n" end), [:append])
-      os_pid
-    else
-      _ -> nil
+  defp note_started({root, started} = service) do
+    if alive?(root) do
+      known = known_started(started)
+      noted = for pid <- descendants(elem(root, 0)), time = start_time(pid), {pid, time} not in known, do: {pid, time}
+      File.write!(started, Enum.map(noted, fn {pid, time} -> "#{pid} #{time}\n" end), [:append])
     end
+
+    service
   end
 
-  defp known_started(pid_file) do
-    case File.read(pid_file <> ".started") do
+  defp known_started(started) do
+    case File.read(started) do
       {:ok, text} -> for line <- String.split(text, "\n", trim: true), [pid, time] = String.split(line, " "), do: {pid, time}
       _ -> []
     end
@@ -160,30 +157,22 @@ defmodule RecsService.RelateCase do
     end
   end
 
+  defp alive?({_, nil}), do: false
   defp alive?({pid, time}), do: start_time(pid) == time
 
-  defp stop_service_process(pid_file) do
-    case note_started(pid_file) do
-      nil ->
-        :ok
-
-      os_pid ->
-        root = List.keyfind(known_started(pid_file), os_pid, 0)
-
-        if root && alive?(root) do
-          System.cmd("kill", ["-TERM", os_pid], stderr_to_stdout: true)
-          wait_gone(root, 150)
-        end
-
-        note_started(pid_file)
-
-        for {pid, _} = started <- known_started(pid_file), alive?(started),
-            do: System.cmd("kill", ["-KILL", pid], stderr_to_stdout: true)
-
-        Enum.each(known_started(pid_file), &wait_gone(&1, 50))
+  defp stop_service_process({{os_pid, _} = root, started} = service) do
+    if alive?(root) do
+      note_started(service)
+      System.cmd("kill", ["-TERM", os_pid], stderr_to_stdout: true)
+      wait_gone(root, 150)
+      note_started(service)
     end
 
-    :ok
+    for {pid, _} = descendant <- known_started(started), alive?(descendant),
+        do: System.cmd("kill", ["-KILL", pid], stderr_to_stdout: true)
+
+    if alive?(root), do: System.cmd("kill", ["-KILL", os_pid], stderr_to_stdout: true)
+    Enum.each([root | known_started(started)], &wait_gone(&1, 50))
   end
 
   defp wait_gone(started, tries) do

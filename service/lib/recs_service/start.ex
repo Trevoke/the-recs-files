@@ -38,23 +38,36 @@ defmodule RecsService.Start do
 
   def reason({exception, stack}) when is_exception(exception) and is_list(stack), do: reason(exception)
   def reason({error, [{_, _, _, _} | _] = stack}), do: reason(Exception.normalize(:error, error, stack))
-  def reason(exception) when is_exception(exception), do: first_line(Exception.message(exception)) || inspected(exception)
+  def reason(exception) when is_exception(exception), do: message_line(Exception.message(exception)) || inspected(exception)
   def reason(text) when is_binary(text), do: first_line(text) || inspected(text)
   def reason({statement, message}) when is_binary(statement) and is_binary(message), do: reason(message)
   def reason(other), do: inspected(other)
 
   defp relate_reason(output) do
-    lines = String.split(output, "\n")
+    error =
+      for "Error: " <> error <- String.split(output, "\n"),
+          error = String.replace_prefix(error, "Failed to open Relate: ", ""),
+          String.trim(error) != "",
+          do: error
 
-    case Enum.find(lines, &String.starts_with?(&1, "Error: ")) do
-      "Error: " <> error -> String.replace_prefix(error, "Failed to open Relate: ", "")
-      nil -> first_line(output) || "relate serve did not answer"
+    case error do
+      [error | _] -> error
+      [] -> first_line(output) || "relate serve did not answer"
     end
   end
 
   defp first_line(text) do
     with line when is_binary(line) <- text |> String.split("\n") |> Enum.find(&(String.trim(&1) != "")),
-         do: String.trim_trailing(line, ":")
+         do: String.trim_trailing(line)
+  end
+
+  defp message_line(message) do
+    with line when is_binary(line) <- first_line(message),
+         line when line != "" <- String.trim_trailing(line, ":") do
+      line
+    else
+      _ -> nil
+    end
   end
 
   defp inspected(term), do: term |> inspect(width: :infinity) |> String.replace(~r/\s*\n\s*/, " ")

@@ -2,9 +2,6 @@ defmodule RecsService.RelateProcess do
   use GenServer, shutdown: 12_000
   require Logger
 
-  # The errno a port's child ends with where its program cannot be executed: ENOEXEC and EACCES.
-  @exec_failed [8, 13]
-
   alias RecsService.{Relate, Schema}
 
   def start_link(opts) do
@@ -71,14 +68,11 @@ defmodule RecsService.RelateProcess do
     unless File.exists?(bin), do: raise(ArgumentError, "relate binary not found: #{bin}")
     unless runnable?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{bin}")
 
+    args = ["serve", "--database", store, "--bolt", Integer.to_string(port), "--auth", "none"]
+
     os_port =
       try do
-        Port.open({:spawn_executable, bin}, [
-          :binary,
-          :exit_status,
-          :stderr_to_stdout,
-          args: ["serve", "--database", store, "--bolt", Integer.to_string(port), "--auth", "none"]
-        ])
+        Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout, args: args])
       rescue
         ErlangError -> raise ArgumentError, "relate binary cannot be run: #{bin}"
       end
@@ -90,7 +84,7 @@ defmodule RecsService.RelateProcess do
       {:ok, state} ->
         {:ok, state}
 
-      {:error, %{output: "", exit_status: status}} when status in @exec_failed ->
+      {:error, %{output: "", exit_status: status}} when status != nil ->
         raise ArgumentError, "relate binary cannot be run: #{bin}"
 
       {:error, state} ->
