@@ -1751,15 +1751,12 @@ defmodule RecsService.StartCopyTest do
     base = store_with!([Enum.at(@titles, 0)])
     {part, _} = ahead_of!(base)
     {:ok, _} = RelateProcess.with_store(part, fn conn -> rows!(conn, "CREATE (:Part {key: '1', text: 'a step'})") end)
+    unnamed = take_names!(store_as_copied!(base))
+    {:ok, :ok} = RelateProcess.with_store(unnamed, fn _ -> :ok end)
 
     for {said, refusal} <- [{"a node labelled Part", &earlier_shape/1}, {"data files no manifest.json names", &unnamed_line/1}],
         kind <- [:there, :not_there] do
-      {folder, copy} = worktree!(if(said =~ "Part", do: part, else: base))
-
-      if said =~ "files" do
-        take_names!(copy)
-        {:ok, :ok} = RelateProcess.with_store(copy, fn _ -> :ok end)
-      end
+      {folder, copy} = worktree!(if(said =~ "Part", do: part, else: unnamed))
 
       parent = make_folder!("recs-test-store-parent")
       store = Path.join(parent, "store")
