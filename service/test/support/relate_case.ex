@@ -39,6 +39,10 @@ defmodule RecsService.RelateCase do
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
   # docs/knowledge-base/an-empty-value-in-the-env-of-an-erlang-port-takes-the-variable-out.org: An empty value in the env of an Erlang port takes the variable out
   def run_service(env \\ %{}, folder \\ nil) do
+    begin_service(env, folder) |> await_started()
+  end
+
+  def begin_service(env \\ %{}, folder \\ nil) do
     dir = make_folder!("recs-test-service")
 
     env =
@@ -93,7 +97,20 @@ defmodule RecsService.RelateCase do
     {:os_pid, os_pid} = Port.info(port, :os_pid)
     service = {{Integer.to_string(os_pid), start_time(os_pid)}, started}
     on_exit(fn -> stop_service_process(service) end)
-    await_service(port, service, http_port, {out, err}, System.monotonic_time(:millisecond) + @service_wait)
+    %{port: port, service: service, os_pid: os_pid, http_port: http_port, files: {out, err}}
+  end
+
+  def await_started(%{port: port, service: service, http_port: http_port, files: files}) do
+    await_service(port, service, http_port, files, System.monotonic_time(:millisecond) + @service_wait)
+  end
+
+  def relate_serves(store) do
+    {out, 0} = System.cmd("ps", ["-eo", "pid,args"])
+
+    for line <- String.split(out, "\n"),
+        String.contains?(line, "relate") and String.contains?(line, " serve ") and String.contains?(line, store),
+        [pid | _] = String.split(String.trim(line), " "),
+        do: pid
   end
 
   def http_get(port, path) do

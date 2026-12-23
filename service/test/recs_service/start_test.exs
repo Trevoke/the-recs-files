@@ -497,15 +497,6 @@ defmodule RecsService.StartTest do
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
   end
 
-  defp relate_serves(store) do
-    {out, 0} = System.cmd("ps", ["-eo", "pid,args"])
-
-    for line <- String.split(out, "\n"),
-        String.contains?(line, "relate") and String.contains?(line, " serve ") and String.contains?(line, store),
-        [pid | _] = String.split(String.trim(line), " "),
-        do: pid
-  end
-
   # ADR-206 §Consequences: Run relate serve as the one writer of the records store
   test "the service answers again, on a relate serve started again, once its relate serve is killed", %{store: store, writer: writer} do
     %{"?late" => rule} = late_book_fined!(writer)
