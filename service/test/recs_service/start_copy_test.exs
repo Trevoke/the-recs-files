@@ -117,32 +117,6 @@ defmodule RecsService.StartCopyTest do
 
   defp clone_not_latest(copy), do: [@did_not_start <> copy <> ": relate clone gave a clone that does not hold its latest record change"]
 
-  defp relate_failing_clone do
-    script = Path.join(make_folder!("recs-test-clone-fails"), "relate")
-
-    File.write!(script, """
-    #!/bin/sh
-    if [ "$1" = clone ]; then exit 1; fi
-    exec #{RecsService.Config.relate_bin()} "$@"
-    """)
-
-    File.chmod!(script, 0o755)
-    script
-  end
-
-  defp relate_slow_failing_clone do
-    script = Path.join(make_folder!("recs-test-clone-slow"), "relate")
-
-    File.write!(script, """
-    #!/bin/sh
-    if [ "$1" = clone ]; then sleep 3; exit 1; fi
-    exec #{RecsService.Config.relate_bin()} "$@"
-    """)
-
-    File.chmod!(script, 0o755)
-    script
-  end
-
   defp relate_cloning(lines) do
     script = Path.join(make_folder!("recs-test-clone-lines"), "relate")
 
@@ -179,7 +153,7 @@ defmodule RecsService.StartCopyTest do
     for signal <- ["KILL", "TERM"] do
       store = store_as_copied!(base)
       {folder, _} = worktree!(base)
-      %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_slow_failing_clone()}, folder)
+      %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_cloning("sleep 3\nexit 1")}, folder)
 
       assert [_ | _] = relate_serve_held(store), "a relate serve holds the records store"
 
@@ -302,7 +276,7 @@ defmodule RecsService.StartCopyTest do
   test "where the copy is the records store itself, by its path or a link, or there is no copy, relate is not asked to clone" do
     base = store_with!([Enum.at(@titles, 0)])
     id = rule_id(base)
-    script = %{"RECS_RELATE_BIN" => relate_failing_clone()}
+    script = %{"RECS_RELATE_BIN" => relate_cloning("exit 1")}
 
     {folder, copy} = worktree!(base)
     for file <- @held_files, do: File.cp!(Path.join(base, file), Path.join(copy, file))
@@ -326,7 +300,7 @@ defmodule RecsService.StartCopyTest do
     store = store_as_copied!(base)
     {folder, copy} = worktree!(base)
 
-    [line] = refused_lines(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_failing_clone()}, folder))
+    [line] = refused_lines(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_cloning("exit 1")}, folder))
 
     assert String.starts_with?(line, @did_not_start <> copy <> ":"), "the copy that relate clone could not read is named"
 
@@ -707,20 +681,7 @@ defmodule RecsService.StartCopyTest do
     store = store_as_copied!(base)
     {folder, _} = worktree!(base)
     relate = RecsService.Config.relate_bin()
-    script = Path.join(make_folder!("recs-test-clone-sleeps"), "relate")
-
-    File.write!(script, """
-    #!/bin/sh
-    if [ "$1" = clone ]; then
-      #{relate} "$@"
-      status=$?
-      sleep 5
-      exit $status
-    fi
-    exec #{relate} "$@"
-    """)
-
-    File.chmod!(script, 0o755)
+    script = relate_cloning("#{relate} \"$@\"\nstatus=$?\nsleep 5\nexit $status")
 
     %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => script}, folder)
     [manifest] = await_clone!(store)
@@ -753,7 +714,7 @@ defmodule RecsService.StartCopyTest do
     for file <- @held_files, do: File.cp!(Path.join(base, file), Path.join(copy, file))
     store = Path.join([Path.dirname(folder), "none", "..", "records/store"])
 
-    assert answer(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_failing_clone()}, folder)) =~ rule_id(base),
+    assert answer(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_cloning("exit 1")}, folder)) =~ rule_id(base),
            "the records store's rule is given"
   end
 
