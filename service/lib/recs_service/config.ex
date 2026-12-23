@@ -4,13 +4,23 @@ defmodule RecsService.Config do
       Path.expand("../../../.relate/bin/relate", __DIR__)
   end
 
+  # BR-254 §1, §4, §5: RECS_STORE names another folder for the records store
+  # UI-137 §2: The reply the service gives when a start fails
   def store do
-    System.get_env("RECS_STORE") ||
-      Path.join([
-        System.get_env("XDG_DATA_HOME") || Path.expand("~/.local/share"),
-        "recs",
-        "store"
-      ])
+    case System.get_env("RECS_STORE", "") do
+      "" ->
+        Path.join([
+          System.get_env("XDG_DATA_HOME") || Path.expand("~/.local/share"),
+          "recs",
+          "store"
+        ])
+
+      "/" <> _ = path ->
+        path
+
+      value ->
+        raise ArgumentError, "RECS_STORE is not an absolute path: " <> value
+    end
   end
 
   def http_ip do
