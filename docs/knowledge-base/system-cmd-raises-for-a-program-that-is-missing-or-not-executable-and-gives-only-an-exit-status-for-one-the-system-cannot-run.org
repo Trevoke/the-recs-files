@@ -1,0 +1,42 @@
+#+TITLE: System.cmd raises for a program that is missing or not executable, and gives only an exit status for one the system cannot run
+
+*What it establishes.* =System.cmd=, given the path of a program, raises an
+=ErlangError=, =:enoent= or =:eacces=, where the file is missing or has no
+execute permission. Where the file may be executed but the system cannot run
+it, no program in it, an interpreter that is not there, or a folder, it raises
+nothing: it gives no output and the system's error number as the exit status.
+A program that ran, said nothing and ended with that status gives the same,
+so the two are told apart only by asking the program for something it always
+says, as its version.
+
+*On the sources.* A run on Linux 7.3.7, on 2026-12-23, as a user other than
+root, with Elixir 1.19.5 on Erlang/OTP 28.3, in a scratch folder.
+
+#+begin_src elixir
+File.write!("no-permission", "#!/bin/sh\nexit 0\n")
+File.write!("no-program", "not a program\n")
+File.write!("no-interpreter", "#!/no/such/interp\n")
+File.write!("ends-1", "#!/bin/sh\nexit 1\n")
+for file <- ~w(no-program no-interpreter ends-1), do: File.chmod!(file, 0o755)
+File.mkdir_p!("folder")
+
+for file <- ~w(missing no-permission no-program no-interpreter folder ends-1) do
+  said =
+    try do
+      System.cmd(Path.absname(file), ["clone"], stderr_to_stdout: true)
+    rescue
+      error -> error
+    end
+
+  IO.puts("#{file}: #{inspect(said)}")
+end
+#+end_src
+
+#+begin_example
+missing: %ErlangError{original: :enoent, reason: nil}
+no-permission: %ErlangError{original: :eacces, reason: nil}
+no-program: {"", 8}
+no-interpreter: {"", 2}
+folder: {"", 13}
+ends-1: {"", 1}
+#+end_example
