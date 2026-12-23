@@ -56,13 +56,16 @@ cd recs_db
 
 ## The records store
 
-The records live in a Relate store, by default `~/.local/share/recs/store`
-(`RECS_STORE` overrides it). They are no longer org files under `docs/`.
-The store is a directory store, not a single `.rl` file. This project keeps
-its store at `records/store` in the repository, an exception for this project
-alone (the recs files recommend keeping it apart from the repository), and
-starts the service with `RECS_STORE` pointing at it; other projects keep the
-default `~/.local/share/recs/store`.
+The records live in a Relate store, a directory store and not a single `.rl`
+file, outside the repository: in the folder that `docs/records-store.name` names
+under `~/.local/share/the-recs-files/stores/`, or in the one `RECS_STORE` names
+by its absolute path. That folder is the service's own, and the service can
+replace it whole: keep no files of your own in it. The records are no
+longer org files under `docs/`.
+
+This project commits a copy of its records store at `records/store`, made with
+`relate clone` while the service runs; `AGENTS.md` gives the command. A start
+compares the two, and takes the copy where it is ahead.
 
 - `service/` is the records service, in Elixir. It supervises `relate serve`
   from `.relate/bin/relate` as the one writer of the store, holds the write

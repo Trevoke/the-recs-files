@@ -32,14 +32,23 @@ run with no arguments it prints its usage. Its read commands:
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
 - `check form FILE`, `check citations`: a proposal file as a dry run, and the standing records that cite one no longer standing.
 
-The vision is `docs/vision.org`, a single file with no identifiers. This project keeps its store in the repository, at `records/store`, committed
-only with the service stopped: an exception for this project.
+The vision is `docs/vision.org`, a single file with no identifiers.
+
+The records store is outside the repository, in the folder that
+`docs/records-store.name` names under `~/.local/share/the-recs-files/stores/`.
+This project commits a copy of its records store at `records/store`, made with
+`relate clone` while the service runs, from the root of the repository:
+
+```
+.relate/bin/relate clone ~/.local/share/the-recs-files/stores/$(cat docs/records-store.name) records/store.new &&
+  rm -rf records/store && mv records/store.new records/store
+```
 
 If `curl -s 127.0.0.1:4790/projections/ADR` answers nothing, start the service
 from `service/`:
 
 ```
-RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_STORE=$PWD/../records/store nohup mix run --no-halt </dev/null >"${TMPDIR:-/tmp}/recs-service.log" 2>&1 &
+RECS_RELATE_BIN=$PWD/../.relate/bin/relate nohup mix run --no-halt </dev/null >"${TMPDIR:-/tmp}/recs-service.log" 2>&1 &
 ```
 
 ## Records are read through recs-db
