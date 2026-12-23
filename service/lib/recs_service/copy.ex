@@ -36,6 +36,8 @@ defmodule RecsService.Copy do
   end
 
   defp settle(store, copy) do
+    File.mkdir_p!(Path.dirname(folder_of(store)))
+
     case File.lstat(folder_of(store)) do
       {:error, :enoent} ->
         clone_and_ask(nil, store, copy)
@@ -56,7 +58,6 @@ defmodule RecsService.Copy do
     # docs/knowledge-base/a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org: A committed copy of records/store opens only once its lock files name each directory's role
     write_lock_file!(Path.join(copy, ".cypherlite.lock"), "CYPHERLITE-LOCK-v1 root\n")
     write_lock_file!(Path.join(copy, "wal/.cypherlite.lock"), "CYPHERLITE-LOCK-v1 wal\n")
-    File.mkdir_p!(Path.dirname(folder_of(store)))
 
     # docs/knowledge-base/relate-clone-refuses-a-destination-that-exists-and-a-clone-killed-part-way-leaves-one-a-writer-opens-as-an-empty-store.org: relate clone refuses a destination that exists, and a clone killed part way leaves one a writer opens as an empty store
     clone = folder_of(store) <> ".copy-" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
@@ -87,7 +88,12 @@ defmodule RecsService.Copy do
     end
   end
 
-  defp folder_of(store), do: String.replace(store, ~r{(/\.|/)+$}, "")
+  def folder_of(store) do
+    case String.replace(store, ~r{(/\.|/)+$}, "") do
+      "" -> "/"
+      folder -> folder
+    end
+  end
 
   defp unwrap({:ok, outcome}), do: outcome
   defp unwrap({:error, _} = refused), do: refused
