@@ -30,6 +30,7 @@ defmodule RecsService.Config do
         if Regex.match?(~r/\A([a-z0-9]+-)+[a-z0-9]{8}\n\z/, text) do
           Path.expand("~/.local/share/the-recs-files/stores/" <> String.trim_trailing(text, "\n"))
         else
+          # UI-137 §1: The reply the service gives when a start fails
           [line | _] = String.split(text, "\n", parts: 2)
           raise ArgumentError, file <> " does not name a folder: " <> line
         end
@@ -39,7 +40,7 @@ defmodule RecsService.Config do
         raise ArgumentError, file <> " is not there, and no other folder is named for the records store"
 
       {:error, cause} ->
-        # UI-137 §1: The reply the service gives when a start fails
+        # UI-137: The reply the service gives when a start fails
         raise ArgumentError, file <> ": " <> to_string(:file.format_error(cause))
     end
   end

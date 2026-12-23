@@ -44,7 +44,6 @@ defmodule RecsService.ConfigTest do
   @file_name "docs/records-store.name"
   @kept "~/.local/share/the-recs-files/stores/"
 
-  # a checkout, being a folder with .git and docs/ in it
   defp checkout!(name, content) do
     folder = make_folder!(name)
     File.mkdir_p!(Path.join(folder, "docs"))
