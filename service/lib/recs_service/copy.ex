@@ -48,6 +48,8 @@ defmodule RecsService.Copy do
             clone_and_ask(nil, store, copy)
 
           _ ->
+            refuse_unnamed_files!(store)
+
             # ADR-206 §Decision: Run relate serve as the one writer of the records store
             unwrap(
               RelateProcess.while_held(store, fn held ->
@@ -56,6 +58,53 @@ defmodule RecsService.Copy do
               end)
             )
         end
+    end
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # UI-137: The reply the service gives when a start fails
+  defp refuse_unnamed_files!(store) do
+    folder = folder_of(store)
+    manifest = File.read(Path.join(folder, "manifest.json"))
+    text = with {:ok, text} <- manifest, do: text, else: (_ -> "")
+
+    unnamed? =
+      for kind <- ["nodes", "relationships"],
+          {:ok, names} <- [File.ls(Path.join(folder, kind))],
+          name <- names,
+          not String.contains?(text, "\"" <> kind <> "/" <> name <> "\""),
+          do: name
+
+    if unnamed? != [] do
+      RelateProcess.check_bin!(Config.relate_bin(), Config.relate_bin_as_given())
+      unnamed_refusal(store, manifest != {:error, :enoent}, read_only_clock(folder))
+    end
+
+    :ok
+  end
+
+  @epoch "1970-01-01T00:00:00Z"
+
+  # docs/knowledge-base/a-relate-killed-as-it-first-writes-a-store-can-leave-a-data-file-no-manifest-names-whose-log-holds-all-or-a-folder-no-writer-opens.org: A relate killed as it first writes a store can leave a data file no manifest names, whose log holds all, or a folder no writer opens
+  defp unnamed_refusal(_store, _manifest?, {:version, version}) when version not in [nil, @epoch], do: :ok
+  defp unnamed_refusal(_store, false, {:version, @epoch}), do: :ok
+  defp unnamed_refusal(_store, _manifest?, {:refused, ""}), do: :ok
+  defp unnamed_refusal(store, true, {:refused, line}), do: raise(ArgumentError, store <> ": " <> line)
+  defp unnamed_refusal(store, _manifest?, _), do: raise(ArgumentError, store <> " holds data files that no manifest.json names")
+
+  # docs/knowledge-base/a-read-only-open-writes-nothing-and-tells-another-relate-database-from-an-empty-records-store-and-data-files-with-no-manifest-read-as-empty.org: A read-only open writes nothing and tells another Relate database from an empty records store, and data files with no manifest read as empty
+  defp read_only_clock(folder) do
+    args = ["-d", folder, "--read-only", "--json", "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last"]
+
+    case System.cmd(Config.relate_bin(), args, stderr_to_stdout: true) do
+      {output, 0} ->
+        case Regex.run(~r/"last":"([^"]+)"/, output) do
+          [_, version] -> {:version, version}
+          nil -> {:version, nil}
+        end
+
+      {output, _} ->
+        {:refused, output |> String.split("\n") |> Enum.find("", &(String.trim(&1) != "")) |> String.replace_prefix("Error: ", "") |> String.replace_prefix("Failed to open Relate: ", "")}
     end
   end
 
