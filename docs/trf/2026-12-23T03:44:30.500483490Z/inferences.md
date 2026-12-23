@@ -10,3 +10,6 @@ The inferences are numbered from 38, after those of docs/trf/2026-12-23T01:03:13
     - A missing manifest.json alone says nothing: a records store whose relate serve was killed early has its record changes in its write-ahead log, and reads.
     - A folder that holds nothing but Relate's lock and writer files, as a first start cut short leaves it, is as an empty one. Any other folder a read-only open refuses refuses the start, with Relate's line.
     - The files are looked at too, as a writer that once opened such a folder has written a manifest.json that names none of them.
+
+42. RelateCase gives os_process_gone?(os_pid) and relate_serves_gone?(store) beside relate_serves(store), each asking every 20 ms for 5 seconds at most, so that the three test files ask "gone" one way, from `BR-256: However the service ends, nothing it started still holds its records store`.
+    - A test that ends a relate serve outside its own stop kills what it started with `kill -KILL` in an on_exit, so that a failing test leaves none.
