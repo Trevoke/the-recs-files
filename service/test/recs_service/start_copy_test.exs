@@ -112,6 +112,40 @@ defmodule RecsService.StartCopyTest do
     script
   end
 
+  defp relate_slow_failing_clone do
+    script = Path.join(make_folder!("recs-test-clone-slow"), "relate")
+
+    File.write!(script, """
+    #!/bin/sh
+    if [ "$1" = clone ]; then sleep 3; exit 1; fi
+    exec #{RecsService.Config.relate_bin()} "$@"
+    """)
+
+    File.chmod!(script, 0o755)
+    script
+  end
+
+  # BR-256 §2: However the service ends, nothing it started still holds its records store
+  test "a service ended by kill -KILL or kill -TERM while relate clone runs leaves no relate serve, and a start with relate gives the rule" do
+    base = store_with!([Enum.at(@titles, 0)])
+
+    for signal <- ["KILL", "TERM"] do
+      store = store_as_copied!(base)
+      {folder, _} = worktree!(base)
+      %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_slow_failing_clone()}, folder)
+
+      assert Enum.reduce_while(1..500, false, fn _, _ ->
+               if relate_serves(store) == [], do: (Process.sleep(10) && {:cont, false}), else: {:halt, true}
+             end), "a relate serve holds the records store"
+
+      Process.sleep(500)
+      {_, 0} = System.cmd("kill", ["-" <> signal, Integer.to_string(os_pid)])
+
+      assert relate_serves_gone?(store), "after kill -#{signal} no relate serve holds the records store within 5 seconds"
+      assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ rule_id(base), "a start with relate gives the rule"
+    end
+  end
+
   # UC-232 §3, §4: Start the records service
   # BR-249 §2, §8: Starting the records service loses no record change
   test "a records store with one more rule than the copy is started as it is, and the copy is left with its two lock files" do

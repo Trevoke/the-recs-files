@@ -104,6 +104,20 @@ defmodule RecsService.RelateCase do
     await_service(port, service, http_port, files, System.monotonic_time(:millisecond) + @service_wait)
   end
 
+  def os_process_gone?(os_pid) do
+    wait_until(fn -> match?({_, 1}, System.cmd("kill", ["-0", to_string(os_pid)], stderr_to_stdout: true)) end)
+  end
+
+  def relate_serves_gone?(store), do: wait_until(fn -> relate_serves(store) == [] end)
+
+  defp wait_until(done?, tries \\ 250) do
+    cond do
+      done?.() -> true
+      tries == 0 -> false
+      true -> Process.sleep(20) && wait_until(done?, tries - 1)
+    end
+  end
+
   def relate_serves(store) do
     {out, 0} = System.cmd("ps", ["-eo", "pid,args"])
 

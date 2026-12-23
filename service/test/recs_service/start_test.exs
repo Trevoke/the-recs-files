@@ -497,6 +497,57 @@ defmodule RecsService.StartTest do
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
   end
 
+  defp store_with_rule!(store, writer) do
+    %{"?late" => rule} = late_book_fined!(writer)
+    stop_supervised!(RecsService.Writer)
+    stop_supervised!(RecsService.Relate)
+    stop_supervised!(RecsService.RelateProcess)
+    assert relate_serves_gone?(store), "no relate serve holds the records store before the service starts"
+    rule
+  end
+
+  defp starts_again_with!(rule, store) do
+    {:answering, %{http_port: port}} = again = run_service(%{"RECS_STORE" => store})
+    reply = http_get(port, "/projections/BR")
+    stop_service(again)
+
+    assert reply =~ rule, "a second service gives the rule at /projections/BR"
+  end
+
+  defp relate_serve_held(store, tries \\ 500) do
+    case relate_serves(store) do
+      [_ | _] = held -> held
+      [] when tries > 0 -> Process.sleep(10) && relate_serve_held(store, tries - 1)
+      [] -> []
+    end
+  end
+
+  # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
+  # UC-232 §4: Start the records service
+  test "a service killed once it answers leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do
+    rule = store_with_rule!(store, writer)
+
+    {:answering, %{http_port: port, service: {{os_pid, _}, _}}} = run_service(%{"RECS_STORE" => store})
+    assert http_get(port, "/projections/BR") =~ rule, "the service gives the rule before the kill"
+    {_, 0} = System.cmd("kill", ["-KILL", os_pid])
+
+    assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
+    starts_again_with!(rule, store)
+  end
+
+  # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
+  # UC-232 §4: Start the records service
+  test "a service killed as soon as its relate serve is there leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do
+    rule = store_with_rule!(store, writer)
+
+    %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store})
+    assert [_] = relate_serve_held(store), "a relate serve holds the records store"
+    {_, 0} = System.cmd("kill", ["-KILL", Integer.to_string(os_pid)])
+
+    assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
+    starts_again_with!(rule, store)
+  end
+
   # ADR-206 §Consequences: Run relate serve as the one writer of the records store
   test "the service answers again, on a relate serve started again, once its relate serve is killed", %{store: store, writer: writer} do
     %{"?late" => rule} = late_book_fined!(writer)

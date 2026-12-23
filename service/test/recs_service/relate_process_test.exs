@@ -77,6 +77,19 @@ defmodule RecsService.RelateProcessTest do
              )
   end
 
+  # BR-256 §1, §3: However the service ends, nothing it started still holds its records store
+  test "a relate serve is gone once its RelateProcess is killed and no terminate runs" do
+    Process.flag(:trap_exit, true)
+    store = Path.join(make_folder!("recs-test-killed"), "store")
+    {:ok, relate} = RecsService.RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: store, name: nil)
+    os_pid = RecsService.RelateProcess.os_pid(relate)
+    on_exit(fn -> System.cmd("kill", ["-KILL", to_string(os_pid)], stderr_to_stdout: true) end)
+
+    Process.exit(relate, :kill)
+
+    assert os_process_gone?(os_pid), "the relate serve is gone within 5 seconds"
+  end
+
   defp address_port!(address) do
     assert [_, port] = Regex.run(~r{\Abolt://127\.0\.0\.1:(\d+)\z}, address), "the address is of the form bolt://127.0.0.1:PORT"
     String.to_integer(port)
