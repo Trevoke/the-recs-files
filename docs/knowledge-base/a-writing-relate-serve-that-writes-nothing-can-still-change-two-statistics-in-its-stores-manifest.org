@@ -1,0 +1,29 @@
+#+TITLE: A writing relate serve that writes nothing can still change two statistics in its store's manifest
+
+*What it establishes.* A writable =relate serve= (Relate 1.2.0) opened on a
+store and stopped, with no statement sent to it, can write =manifest.json=
+again with other values of =bytes_per_node= and =bytes_per_rel=, and
+changes no other file but its lock and writer files. On the copy committed
+at =records/store= it did so at each of two opens; on a fresh =relate clone=
+of that copy, and on a store made empty, it left every file as it was. So
+the checksums of a store a writer opened can differ though its records do
+not.
+
+*On the sources.* A run on Linux on 2026-12-22 with =.relate/bin/relate=
+(v1.2.0), on =git archive HEAD records/store= at 2f85d7b in a scratch folder,
+=D=, its two lock files written. =$R= names the binary.
+
+#+begin_src sh
+cp $D/manifest.json m0
+$R serve --database $D --bolt 17833 --auth none & P=$!; sleep 1.5; kill $P; wait $P
+diff m0 $D/manifest.json
+#+end_src
+
+#+begin_example
+25,26c25,26
+<   "bytes_per_node": 77.39368270840336,
+<   "bytes_per_rel": 12.135861001135897,
+---
+>   "bytes_per_node": 77.47356836084364,
+>   "bytes_per_rel": 12.135966187255251,
+#+end_example

@@ -1,0 +1,62 @@
+#+TITLE: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
+
+*What it establishes.* Where an application's =start/2= gives back an error,
+the runtime writes "Application ... exited" to standard output, through
+Logger's default handler, and =mix run= writes "Could not start application"
+to standard error, then ends 1. Where =start/2= calls =System.halt(1)=
+instead, neither is written, the exit status is 1, and what was written to
+=:stderr= before it is there whole. A line a child logs before that, as
+Bandit does for a port in use and DBConnection for a refused connection,
+still goes to standard output, unless a primary filter of =:logger= stops
+it. A supervisor whose child fails to start stops the children started
+before it, and only then gives its error back, so a =relate serve= started
+by one is gone by the time =start/2= halts.
+
+*On the sources.* Runs on Linux on 2026-12-22, Elixir 1.19.5 on Erlang/OTP
+28.3, on the application below, and on a scratch copy of =service/= at
+2f85d7b with the same three lines in its =RecsService.Application=: with a
+missing relate binary, a records store another =relate serve= holds, an HTTP
+port in use, and a =relate serve= elsewhere that does not answer, each start
+ended 1 with nothing on standard output and no =relate serve= left.
+
+#+begin_src elixir
+defmodule Halt do
+  use Application
+  require Logger
+
+  def start(_type, _args) do
+    way = System.get_env("WAY")
+    if way == "filter", do: :logger.add_primary_filter(:start, {fn _, _ -> :stop end, nil})
+    Logger.error("a child says why it fails")
+
+    if way in ["halt", "filter"] do
+      IO.puts(:stderr, "the service did not start: storage locked")
+      System.halt(1)
+    end
+
+    {:error, "storage locked"}
+  end
+end
+#+end_src
+
+#+begin_src sh
+for w in return halt filter; do
+  WAY=$w mix run --no-halt >out 2>err; echo "$w exit $?"
+  sed 's/^/out: /' out; sed 's/^/err: /' err
+done
+#+end_src
+
+#+begin_example
+return exit 1
+out: 
+out: 19:07:44.747 [error] a child says why it fails
+out: 
+out: 19:07:44.748 [notice] Application halt exited: Halt.start(:normal, []) returned an error: "storage locked"
+err: ** (Mix) Could not start application halt: Halt.start(:normal, []) returned an error: "storage locked"
+halt exit 1
+out: 
+out: 19:07:45.022 [error] a child says why it fails
+err: the service did not start: storage locked
+filter exit 1
+err: the service did not start: storage locked
+#+end_example
