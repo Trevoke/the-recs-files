@@ -119,9 +119,28 @@ defmodule RecsService.RelateProcess do
   defp name_store(output, store) do
     Regex.replace(~r/^Error: Failed to open Relate: [^\n]*/m, output, fn line ->
       prefix = "Error: Failed to open Relate: "
-      cause = String.replace_prefix(line, prefix, "")
-      if cause =~ ~r{(^| )/}, do: line, else: prefix <> store <> ": " <> cause
+      prefix <> named(store, String.replace_prefix(line, prefix, ""))
     end, global: false)
+  end
+
+  # UI-137: The reply the service gives when a start fails
+  def named(store, cause), do: if(cause =~ ~r{(^| )/}, do: cause, else: store <> ": " <> cause)
+
+  # UI-137: The reply the service gives when a start fails
+  def cause(output) do
+    lines =
+      for line <- String.split(output, "\n"),
+          error? <- [String.starts_with?(line, "Error: ")],
+          line <- [line |> String.replace_prefix("Error: ", "")],
+          String.trim(line) != "",
+          do: {error?, line}
+
+    failed = Enum.find(lines, fn {_, line} -> String.starts_with?(line, "Failed to open Relate: ") end)
+
+    case failed || Enum.find(lines, &elem(&1, 0)) || List.first(lines) do
+      {_, line} -> String.replace_prefix(line, "Failed to open Relate: ", "")
+      nil -> nil
+    end
   end
 
   defp runnable?(bin) do

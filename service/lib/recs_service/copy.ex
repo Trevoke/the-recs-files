@@ -89,7 +89,7 @@ defmodule RecsService.Copy do
   defp unnamed_refusal(_store, _manifest?, {:version, version}) when version not in [nil, @epoch], do: :ok
   defp unnamed_refusal(_store, false, {:version, @epoch}), do: :ok
   defp unnamed_refusal(_store, _manifest?, {:refused, ""}), do: :ok
-  defp unnamed_refusal(store, true, {:refused, line}), do: raise(ArgumentError, store <> ": " <> line)
+  defp unnamed_refusal(store, true, {:refused, line}), do: raise(ArgumentError, RelateProcess.named(store, line))
   defp unnamed_refusal(store, _manifest?, _), do: raise(ArgumentError, store <> " holds data files that no manifest.json names")
 
   # docs/knowledge-base/a-read-only-open-writes-nothing-and-tells-another-relate-database-from-an-empty-records-store-and-data-files-with-no-manifest-read-as-empty.org: A read-only open writes nothing and tells another Relate database from an empty records store, and data files with no manifest read as empty
@@ -104,7 +104,7 @@ defmodule RecsService.Copy do
         end
 
       {output, _} ->
-        {:refused, output |> String.split("\n") |> Enum.find("", &(String.trim(&1) != "")) |> String.replace_prefix("Error: ", "") |> String.replace_prefix("Failed to open Relate: ", "")}
+        {:refused, RelateProcess.cause(output) || ""}
     end
   end
 

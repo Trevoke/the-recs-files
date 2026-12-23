@@ -53,19 +53,7 @@ defmodule RecsService.Start do
   def reason({statement, message}) when is_binary(statement) and is_binary(message), do: reason(message)
   def reason(other), do: inspected(other)
 
-  defp relate_reason(output) do
-    lines =
-      for line <- String.split(output, "\n"),
-          error? <- [String.starts_with?(line, "Error: ")],
-          line <- [line |> String.replace_prefix("Error: ", "") |> String.replace_prefix("Failed to open Relate: ", "")],
-          String.trim(line) != "",
-          do: {error?, line}
-
-    case Enum.find(lines, &elem(&1, 0)) || List.first(lines) do
-      {_, line} -> line
-      nil -> "relate serve did not answer"
-    end
-  end
+  defp relate_reason(output), do: RecsService.RelateProcess.cause(output) || "relate serve did not answer"
 
   defp first_line(text), do: text |> String.split("\n") |> Enum.find(&(String.trim(&1) != ""))
 
