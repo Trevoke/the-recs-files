@@ -117,15 +117,17 @@ defmodule RecsService.Copy do
     end
   end
 
-  defp settle(store, copy) do
+  @rounds 3
+
+  defp settle(store, copy, rounds \\ @rounds) do
     case File.lstat(folder_of(store)) do
       {:error, :enoent} ->
-        clone_and_ask(nil, store, copy)
+        clone_and_ask(nil, store, copy, rounds)
 
       _ ->
         case File.ls(store) do
           {:ok, []} ->
-            clone_and_ask(nil, store, copy)
+            clone_and_ask(nil, store, copy, rounds)
 
           _ ->
             refuse_unnamed_files!(store)
@@ -136,7 +138,7 @@ defmodule RecsService.Copy do
                 store,
                 fn held ->
                   remove_left_over(store)
-                  clone_and_ask(held, store, copy)
+                  clone_and_ask(held, store, copy, rounds)
                 end,
                 ends_by_kill: true
               )
@@ -196,7 +198,7 @@ defmodule RecsService.Copy do
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   defp remove_left_over(store), do: Enum.each(drawn(place(store), ".copy-"), &File.rm_rf/1)
 
-  defp clone_and_ask(held, store, copy) do
+  defp clone_and_ask(held, store, copy, rounds) do
     RelateProcess.check_bin!(Config.relate_bin(), Config.relate_bin_as_given())
     # docs/knowledge-base/a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org: A committed copy of records/store opens only once its lock files name each directory's role
     write_lock_file!(Path.join(copy, ".cypherlite.lock"), "CYPHERLITE-LOCK-v1 root\n")
@@ -214,12 +216,12 @@ defmodule RecsService.Copy do
         {output, status} = System.cmd(Config.relate_bin(), ["clone", copy, clone], stderr_to_stdout: true)
         if status != 0, do: raise(clone_failed(copy, output, status))
 
-        unwrap(RelateProcess.while_held(clone, &outcome(held, &1, store, copy))) |> take(clone, store)
+        unwrap(RelateProcess.while_held(clone, &outcome(held, &1, store, copy))) |> take(clone, store, rounds)
       after
         File.rm_rf(clone)
       end
 
-    if taken == :retry, do: settle(store, copy), else: taken
+    if taken == :retry, do: settle(store, copy, rounds - 1), else: taken
   end
 
   defp draw_clone(store),
@@ -274,7 +276,7 @@ defmodule RecsService.Copy do
 
   defp raise_not_latest(copy), do: raise(ArgumentError, copy <> ": relate clone gave a clone that does not hold its latest record change")
 
-  defp take(:take, clone, store) do
+  defp take(:take, clone, store, rounds) do
     place = place(store)
 
     with {:ok, %File.Stat{mode: mode}} <- File.stat(place),
@@ -287,12 +289,12 @@ defmodule RecsService.Copy do
     # docs/knowledge-base/a-relate-serve-that-finds-no-store-makes-its-folder-then-its-lock-file-and-opens-whole-a-store-renamed-onto-that-folder-between.org: A relate serve that finds no store makes its folder, then its lock file, and opens whole a store renamed onto that folder between
     case File.rename(clone, place) do
       :ok -> :ignore
-      {:error, cause} when cause in [:eexist, :enotempty] -> :retry
+      {:error, cause} when cause in [:eexist, :enotempty] and rounds > 1 -> :retry
       {:error, cause} -> raise ArgumentError, refusal(cause, store, place)
     end
   end
 
-  defp take(outcome, _clone, _store), do: outcome
+  defp take(outcome, _clone, _store, _rounds), do: outcome
 
   # UI-137: The reply the service gives when a start fails
   def refusal(:ebusy, store, _place),
