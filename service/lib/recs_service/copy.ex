@@ -220,11 +220,17 @@ defmodule RecsService.Copy do
     case File.rename(clone, place) do
       :ok -> :ignore
       {:error, cause} when cause in [:eexist, :enotempty] -> :retry
-      {:error, cause} -> RelateProcess.refuse!(place, cause)
+      {:error, cause} -> raise ArgumentError, refusal(cause, store, place)
     end
   end
 
   defp take(outcome, _clone, _store), do: outcome
+
+  # UI-137: The reply the service gives when a start fails
+  def refusal(:ebusy, store, _place),
+    do: store <> " is where a disk is mounted, and the copy cannot take its place whole: name a folder in it"
+
+  def refusal(cause, _store, place), do: place <> ": " <> to_string(:file.format_error(cause))
 
   @links 40
 
