@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 493cb91
 ---
 The user stories of docs/trf/2026-12-23T01:03:13.063853084Z/epic-2.md, with their numbers, what it says before them, and their records and inferences, UC-231 read as `UC-232: Start the records service`. The reification checks of the epic and of each user story stay in that folder.
 
