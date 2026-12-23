@@ -1,0 +1,31 @@
+#+TITLE: A rename puts a directory in the place of an empty one, with its own mode, and is refused on a link to one
+
+*What it establishes.* On Linux, =File.rename/2= of a directory onto an empty
+directory puts it there in one step, and the mode is then the renamed
+directory's, not the one that was there. Onto a directory that holds
+something it gives =:eexist=, and onto a link to a directory, even an empty
+one, =:enotdir=; both stay as they were. So what takes the place of the
+folder a link leads to is renamed onto that folder's own path.
+
+*On the sources.* A run on Linux 7.3.7 (tmpfs), on 2026-12-23, with Elixir 1.19.5
+on Erlang/OTP 28.3, in a scratch folder.
+
+#+begin_src elixir
+for d <- ~w(new1 new2 new3 empty full/in real), do: File.mkdir_p!(d)
+for d <- ~w(new1 new2 new3), do: File.write!(d <> "/file", "")
+File.chmod!("empty", 0o750)
+File.ln_s!("real", "link")
+IO.inspect(File.rename("new1", "empty"), label: "onto an empty folder")
+IO.inspect({File.ls!("empty"), Integer.to_string(File.stat!("empty").mode, 8)}, label: "it then holds, and its mode")
+IO.inspect(File.rename("new2", "full"), label: "onto one that holds something")
+IO.inspect(File.rename("new3", "link"), label: "onto a link to an empty folder")
+IO.inspect({File.read_link("link"), File.ls!("real"), File.ls!("new3")}, label: "the link, its folder and the one to rename then")
+#+end_src
+
+#+begin_example
+onto an empty folder: :ok
+it then holds, and its mode: {["file"], "40755"}
+onto one that holds something: {:error, :eexist}
+onto a link to an empty folder: {:error, :enotdir}
+the link, its folder and the one to rename then: {{:ok, "real"}, [], ["file"]}
+#+end_example

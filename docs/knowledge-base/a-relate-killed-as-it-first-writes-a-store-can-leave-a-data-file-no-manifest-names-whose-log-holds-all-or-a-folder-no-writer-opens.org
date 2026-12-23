@@ -1,0 +1,53 @@
+#+TITLE: A relate killed as it first writes a store can leave a data file no manifest names, whose log holds all, or a folder no writer opens
+
+*What it establishes.* Relate 1.2.0, killed with SIGKILL as it writes a store
+for the first time, can leave a Parquet file under =nodes/= and no
+=manifest.json=: the write-ahead log then still holds every node, and a
+read-only open and a writer both read them, the clock node among them. So a
+data file that no manifest names is a loss only where the log does not give
+the clock node. In other moments, each about a millisecond long, it leaves a
+folder that no writer opens: "ambiguous legacy storage role", "truncated WAL
+magic", or a schema mirror that "is missing". Of a store whose =manifest.json= names its files
+and whose log files are gone, a read-only open says "read-only open requires
+an existing WAL", and a writer opens it with every node: a refusal
+of the read-only open is no sign that a writer would lose anything.
+
+*On the sources.* Runs on Linux on 2026-12-23 with =.relate/bin/relate=
+(v1.2.0), named by =R=, in a scratch folder. Each of 600 runs writes a new
+store, =n=, and is killed at a moment of its own; =ASK= is then asked
+read-only, and =relate serve= opens it where that is refused or a file is not
+named.
+
+#+begin_src python
+ASK = "OPTIONAL MATCH (n) WHERE NOT n:Clock WITH count(n) AS n OPTIONAL MATCH (k:Clock {id:'recs'}) RETURN n, toString(k.last) AS last"
+WRITE = {
+  "1970": "MERGE (k:Clock {id:'recs'}) SET k.last = datetime('1970-01-01T00:00:00Z')",
+  "set": "MERGE (k:Clock {id:'recs'}) SET k.last = datetime('2026-12-03T00:00:00.000000007Z') WITH k UNWIND range(1,3000) AS i CREATE (:Record {id: 'BR-'+toString(i), text: 'text of it'})"}
+# whole is the least time the write takes: 0.004 s for 1970, 0.020 s for set
+for i in range(300):
+    shutil.rmtree("n", ignore_errors=True)
+    p = subprocess.Popen([R, "-d", "n", "--json", WRITE[name]])
+    time.sleep(whole * (0.3 + 0.9 * i / 300)); p.kill(); p.wait()
+#+end_src
+
+#+begin_example
+1970: runs  manifest.json  files not named  read-only open                        a writer
+       44   no folder
+        8   no             0                requires a root database              opens it, empty
+       18   no             0                requires a root database              ambiguous legacy storage role
+       23   no             0                requires an existing WAL              opens it, empty
+       56   no             0                no clock node
+       11   no             0                clock node at 1970
+       20   no             1                clock node at 1970                    opens it, clock node at 1970
+        1   no             0                truncated WAL magic: 00000002.log     truncated WAL magic: 00000002.log
+      119   yes            0                clock node at 1970
+set:  137   no             0                no clock node
+       58   no             0                clock node set
+       27   no             1                clock node set                        opens it, clock node set
+       76   yes            0                clock node set
+        2   yes            0                schema mirror ... is missing          schema mirror ... is missing
+#+end_example
+
+A clone of =records/store= at TRF-224 with its =wal/*.log= removed: the
+read-only open is refused with "read-only open requires an existing WAL";
+=relate serve= opens it, and it reads as 19,630 nodes with its clock node set.
