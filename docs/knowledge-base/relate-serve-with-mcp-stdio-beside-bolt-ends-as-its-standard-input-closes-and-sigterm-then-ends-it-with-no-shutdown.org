@@ -6,6 +6,8 @@ it runs on. The pipe an Erlang port holds closes with the port, and with
 the VM, however the VM ends, so a relate serve started so ends with the
 VM. SIGTERM ends one given =--mcp stdio= at once, with status 143 and no
 shutdown: a new store then has no =manifest.json=, which a shutdown writes.
+So do SIGINT, SIGHUP and SIGQUIT. Each is left as relate was given it: one
+started with SIGHUP, SIGINT and SIGTERM ignored runs on when they come.
 A write not yet answered as standard input closes is not in the store, and
 does not hold the process: it was gone within 0.31 s.
 
@@ -46,4 +48,18 @@ input closed 0.3 s into that write; the script is not kept:
 gone after 0.31 s, status 0
 cut: RemoteDisconnected
 {"data":[{"x":300000,"y":0}]
+#+end_example
+
+* Signals beside --mcp stdio
+
+Runs on Linux on 2026-12-23, each on a store renamed once relate said "MCP
+(stdio) serving"; the script is not kept. Nothing was written at the old path:
+
+#+begin_example
+SIGTERM   ended by signal 15
+SIGINT    ended by signal 2
+SIGHUP    ended by signal 1
+SIGQUIT   ended by signal 3
+started by sh after trap '' HUP INT TERM, then SIGHUP, SIGINT, SIGTERM   runs on after each
+the same without --mcp stdio   SIGTERM and SIGINT: shuts down, status 0, written at the old path; SIGHUP: runs on
 #+end_example
