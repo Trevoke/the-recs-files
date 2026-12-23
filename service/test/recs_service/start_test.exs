@@ -360,7 +360,7 @@ defmodule RecsService.StartTest do
   test "the service started on an HTTP port the test gives is asked on that port" do
     port = free_port()
     {:answering, %{http_port: answered}} = service = run_service(%{"RECS_PORT" => "#{port}"})
-    reply = get(answered, "/projections/ADR")
+    reply = http_get(answered, "/projections/ADR")
     stop_service(service)
 
     assert answered == port, "the port the service was given is the port asked"
@@ -491,7 +491,7 @@ defmodule RecsService.StartTest do
     {:answering, %{http_port: answered}} =
       service = run_service(%{"RECS_RELATE_ADDRESS" => "bolt://127.0.0.1:#{port}", "RECS_RUN_RELATE" => "no"})
 
-    reply = get(answered, "/projections/ADR")
+    reply = http_get(answered, "/projections/ADR")
     stop_service(service)
 
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"

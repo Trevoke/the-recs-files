@@ -37,12 +37,15 @@ defmodule RecsService.Copy do
 
   defp settle(store, copy) do
     case File.ls(store) do
-      {:ok, [_ | _]} ->
-        # ADR-206 §Decision: Run relate serve as the one writer of the records store
-        unwrap(RelateProcess.while_held(store, &clone_and_ask(&1, store, copy)))
+      {:error, :enoent} ->
+        clone_and_ask(nil, store, copy)
+
+      {:ok, []} ->
+        clone_and_ask(nil, store, copy)
 
       _ ->
-        clone_and_ask(nil, store, copy)
+        # ADR-206 §Decision: Run relate serve as the one writer of the records store
+        unwrap(RelateProcess.while_held(store, &clone_and_ask(&1, store, copy)))
     end
   end
 
@@ -53,7 +56,7 @@ defmodule RecsService.Copy do
     File.mkdir_p!(Path.dirname(store))
 
     # docs/knowledge-base/relate-clone-refuses-a-destination-that-exists-and-a-clone-killed-part-way-leaves-one-a-writer-opens-as-an-empty-store.org: relate clone refuses a destination that exists, and a clone killed part way leaves one a writer opens as an empty store
-    clone = String.trim_trailing(store, "/") <> ".copy-" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
+    clone = String.replace(store, ~r{(/\.|/)+$}, "") <> ".copy-" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
 
     try do
       # ADR-203 §Decision: Copy the records store with relate clone while the service runs

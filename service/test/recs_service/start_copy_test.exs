@@ -290,7 +290,7 @@ defmodule RecsService.StartCopyTest do
     File.chmod!(closed, 0o000)
     on_exit(fn -> File.chmod!(closed, 0o755) end)
 
-    for {store, cause} <- [{file, "io error: Not a directory (os error 20)"}, {closed, "io error: Permission denied (os error 13)"}] do
+    for {store, cause} <- [{file, "io error: Not a directory (os error 20)"}, {closed, "storage error: inspecting the .cypherlite engine directory: Permission denied (os error 13)"}] do
       {folder, copy} = worktree!(base)
       copy_before = snapshot(copy)
 
