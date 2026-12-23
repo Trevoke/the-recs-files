@@ -1,0 +1,62 @@
+#+TITLE: A relate serve an application starts outlives a VM that is killed, or told to end while the application still starts
+
+*What it establishes.* A =relate serve= (Relate 1.2.0) that a GenServer
+starts through a port, and stops in its =terminate=, runs on where the VM
+gets SIGKILL, at any time, and where it gets SIGTERM while the
+application's =start/2= has not yet returned: no =terminate= runs then, and
+relate serve does not end as its standard input closes. Only SIGTERM after
+the application has started stops it. The one left holds its store, so
+the next writer there is refused with "storage locked" until that process
+is stopped; then the store opens whole.
+
+*On the sources.* Runs on Linux on 2026-12-22, Elixir 1.19.5 on Erlang/OTP
+28.3, =.relate/bin/relate= (v1.2.0), on the application below, whose second
+child takes SLOW milliseconds to start. =$R= names the binary, =$B= a scratch
+folder. In a scratch copy of the records service, cut while =relate clone=
+ran in its start, SIGKILL, SIGTERM, and SIGINT to the VM alone each left the
+relate serve, and the folder being cloned to; the next start said "storage
+locked: .../store/.cypherlite.writer", and answered once that relate serve
+was stopped.
+
+#+begin_src elixir
+defmodule Kb do
+  use Application
+
+  def start(_, _) do
+    children = [{RelateServe, System.fetch_env!("STORE")}, %{id: :slow, start: {Kb, :slow, [String.to_integer(System.fetch_env!("SLOW"))]}}]
+    Supervisor.start_link(children, strategy: :rest_for_one)
+  end
+
+  def slow(ms), do: (Process.sleep(ms); :ignore)
+end
+
+defmodule RelateServe do
+  use GenServer, shutdown: 12_000
+
+  def start_link(store), do: GenServer.start_link(__MODULE__, store)
+
+  def init(store) do
+    Process.flag(:trap_exit, true)
+    port = Port.open({:spawn_executable, System.fetch_env!("R")}, [:binary, args: ["serve", "--database", store, "--bolt", "0", "--auth", "none"]])
+    {:ok, Port.info(port, :os_pid) |> elem(1)}
+  end
+
+  def handle_info(_, os_pid), do: {:noreply, os_pid}
+  def terminate(_, os_pid), do: System.cmd("kill", ["-TERM", "#{os_pid}"])
+end
+#+end_src
+
+#+begin_src sh
+for slow in 0 5000; do for signal in TERM KILL; do
+  STORE=$B/s-$slow-$signal SLOW=$slow mix run --no-halt >/dev/null 2>&1 & vm=$!
+  sleep 2; kill -$signal $vm; wait $vm 2>/dev/null; sleep 0.5
+  echo "slow $slow, $signal: $(ps -eo args | grep -c "^$R serve --database $B/s-$slow-$signal ") relate serve left"
+done; done
+#+end_src
+
+#+begin_example
+slow 0, TERM: 0 relate serve left
+slow 0, KILL: 1 relate serve left
+slow 5000, TERM: 1 relate serve left
+slow 5000, KILL: 1 relate serve left
+#+end_example
