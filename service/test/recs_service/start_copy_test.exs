@@ -615,6 +615,39 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
+  for {name, said} <- [
+        {"missing", "relate binary not found: "},
+        {"../relate-missing", "relate binary not found: "},
+        {"no-permission", "relate binary cannot be run: "},
+        {"a-folder", "relate binary cannot be run: "},
+        {"no-program", "relate binary cannot be run: "},
+        {"no-interpreter", "relate binary cannot be run: "}
+      ] do
+    # UC-232 §4a, §4a1: Start the records service
+    # UI-137: The reply the service gives when a start fails
+    test "a relate binary #{name} is said as given, with nothing made beside a records store that is there" do
+      name = unquote(name)
+      base = store_with!([Enum.at(@titles, 0)])
+      bins = make_folder!("recs-test-bins")
+      File.mkdir_p!(Path.join(bins, "a-folder"))
+      File.write!(Path.join(bins, "no-permission"), "#!/bin/sh\nexit 0\n")
+      File.write!(Path.join(bins, "no-program"), "not a program\n")
+      File.write!(Path.join(bins, "no-interpreter"), "#!/no/such/interp\n")
+      for each <- ~w(a-folder no-program no-interpreter), do: File.chmod!(Path.join(bins, each), 0o755)
+      bin = if String.starts_with?(name, "."), do: name, else: Path.join(bins, name)
+      {folder, copy} = worktree!(base)
+      store = store_as_copied!(base)
+      before = bytes(store)
+
+      assert refused_line!(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => bin}, folder)) == @did_not_start <> unquote(said) <> bin
+
+      assert bytes(store) == before, "the records store is as it was"
+      assert File.ls!(Path.dirname(store)) == ["store"], "nothing is made beside the records store"
+      refute File.exists?(Path.join(copy, ".cypherlite.lock")), "the copy holds no lock file"
+      refute File.exists?(Path.join(copy, "wal/.cypherlite.lock")), "the copy holds no write-ahead log lock file"
+    end
+  end
+
   defp folder_with_lock!(path) do
     File.mkdir_p!(Path.join(path, "wal"))
     File.write!(Path.join(path, "wal/.cypherlite.lock"), "CYPHERLITE-LOCK-v1 wal\n")

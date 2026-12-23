@@ -90,6 +90,64 @@ defmodule RecsService.RelateProcessTest do
     assert os_process_gone?(os_pid), "the relate serve is gone within 5 seconds"
   end
 
+  defp store_beside_other!(folder) do
+    store = Path.join(folder, "store")
+    other = Path.join(folder, "other")
+    {:ok, :ok} = RecsService.RelateProcess.with_store(store, fn _ -> :ok end)
+    {_, 0} = System.cmd(RecsService.Config.relate_bin(), ["clone", store, other], stderr_to_stdout: true)
+
+    {:ok, _} =
+      RecsService.RelateProcess.with_store(other, fn conn ->
+        rows!(conn, "MERGE (k:Clock {id: 'recs'}) SET k.last = datetime('2027-01-01T00:00:00Z')")
+      end)
+
+    {store, other}
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
+  test "a relate serve ended by kill leaves the records store renamed onto its old path as it was" do
+    folder = make_folder!("recs-test-by-kill")
+    {store, other} = store_beside_other!(folder)
+    aside = Path.join(folder, "aside")
+    before = File.read!(Path.join(other, "manifest.json"))
+
+    assert {:ok, :ok} =
+             RecsService.RelateProcess.while_held(
+               store,
+               fn _ ->
+                 :ok = File.rename(store, aside)
+                 :ok = File.rename(other, store)
+               end,
+               ends_by_kill: true
+             )
+
+    assert File.read!(Path.join(store, "manifest.json")) == before, "the manifest.json at the old path is byte for byte what it was"
+    assert {:ok, :ok} = RecsService.RelateProcess.with_store(aside, fn _ -> :ok end), "the records store set aside still opens"
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # BR-256: However the service ends, nothing it started still holds its records store
+  # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
+  test "a relate serve ended by kill is gone, and writes nowhere, once its RelateProcess is killed" do
+    Process.flag(:trap_exit, true)
+    folder = make_folder!("recs-test-by-kill-killed")
+    store = Path.join(folder, "store")
+    aside = Path.join(folder, "aside")
+
+    {:ok, relate} =
+      RecsService.RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: store, name: nil, ends_by_kill: true)
+
+    os_pid = RecsService.RelateProcess.os_pid(relate)
+    on_exit(fn -> System.cmd("kill", ["-KILL", to_string(os_pid)], stderr_to_stdout: true) end)
+    :ok = File.rename(store, aside)
+
+    Process.exit(relate, :kill)
+
+    assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
+    refute File.exists?(store), "nothing is made at the old path"
+  end
+
   defp address_port!(address) do
     assert [_, port] = Regex.run(~r{\Abolt://127\.0\.0\.1:(\d+)\z}, address), "the address is of the form bolt://127.0.0.1:PORT"
     String.to_integer(port)
