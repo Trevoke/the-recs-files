@@ -225,12 +225,15 @@ defmodule RecsService.Copy do
       with {:error, cause} <- File.mkdir(clone), do: RelateProcess.refuse!(clone, cause)
       with {:error, cause} <- File.rmdir(clone), do: RelateProcess.refuse!(clone, cause)
 
+      # BR-249 §1: Starting the records service loses no record change
+      clock = read_only_clock(copy)
+
       # ADR-203 §Decision: Copy the records store with relate clone while the service runs
       {output, status} = System.cmd(Config.relate_bin(), ["clone", copy, clone], stderr_to_stdout: true)
       if status != 0, do: raise(clone_failed(copy, output, status))
       refuse_unnamed_files!(copy)
 
-      unwrap(RelateProcess.while_held(clone, &outcome(held, &1, store, copy))) |> take(held, clone, store, rounds)
+      unwrap(RelateProcess.while_held(clone, &outcome(held, &1, store, copy, clock))) |> take(held, clone, store, rounds)
     after
       File.rm_rf(clone)
     end
@@ -259,14 +262,12 @@ defmodule RecsService.Copy do
 
   # UC-232 §3, §3a, §3b, §3c, §3d: Start the records service
   # BR-249: Starting the records service loses no record change
-  defp outcome(nil, cloned, _store, copy) do
-    case latest_of_copy(copy) do
-      nil -> if latest(cloned) == nil, do: :ignore, else: raise_not_latest(copy)
-      version -> check_clone!(cloned, copy, version)
-    end
+  defp outcome(nil, cloned, _store, copy, clock) do
+    version = version_of_copy(copy, clock)
+    if version == nil and latest(cloned) == nil, do: :ignore, else: check_clone!(cloned, copy, version)
   end
 
-  defp outcome(held, cloned, store, copy) do
+  defp outcome(held, cloned, store, copy, clock) do
     copy_latest = latest(cloned)
     store_latest = latest(held)
 
@@ -274,13 +275,13 @@ defmodule RecsService.Copy do
       copy_latest == nil -> :ignore
       holds?(held, copy_latest) -> :ignore
       store_latest == nil and unnamed_files(folder_of(store)) != [] -> raise_unnamed(store)
-      store_latest == nil or holds?(cloned, store_latest) -> check_clone!(cloned, copy, latest_of_copy(copy))
+      store_latest == nil or holds?(cloned, store_latest) -> check_clone!(cloned, copy, version_of_copy(copy, clock))
       true -> {:error, {:each_lacks, store, copy}}
     end
   end
 
-  defp latest_of_copy(copy) do
-    case read_only_clock(copy) do
+  defp version_of_copy(copy, clock) do
+    case clock do
       {:refused, line} -> raise ArgumentError, RelateProcess.named(copy, line)
       {:version, version} when version in [nil, @epoch] -> nil
       {:version, version} -> Stamp.nine(version)
@@ -288,15 +289,14 @@ defmodule RecsService.Copy do
   end
 
   defp check_clone!(cloned, copy, version) do
-    if latest(cloned) != version, do: raise_not_latest(copy)
+    if version != nil and not holds?(cloned, version),
+      do: raise(ArgumentError, copy <> ": relate clone gave a clone that does not hold its latest record change")
 
     case Relate.query!(cloned, "MATCH (p:Part) RETURN count(p) AS n") do
       [%{"n" => 0}] -> :take
       _ -> raise ArgumentError, copy <> ": " <> StoreCheck.earlier_shape_line()
     end
   end
-
-  defp raise_not_latest(copy), do: raise(ArgumentError, copy <> ": relate clone gave a clone that does not hold its latest record change")
 
   defp take(:take, held, clone, store, rounds) do
     refuse_unreadable_link!(store)
