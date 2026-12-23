@@ -107,7 +107,7 @@ defmodule RecsService.ConfigTest do
     end
   end
 
-  # UC-231 §2, §2a: Start the records service
+  # UC-232 §2, §2a: Start the records service
   # UI-135: The reply the service gives when nothing names its records store's folder
   test "from a worktree in a checkout the nearest .git is the worktree's and its file is the one read" do
     outer = checkout!("recs-test-outer", "library-7k3m9x2q\n")
@@ -171,7 +171,7 @@ defmodule RecsService.ConfigTest do
     end
   end
 
-  # UC-231 §4: Start the records service
+  # UC-232 §4: Start the records service
   test "an HTTP port that reads well is the number it reads as, and 4790 where none is set" do
     for {value, port} <- [{"0", 0}, {"65535", 65535}, {"080", 80}, {"+80", 80}, {nil, 4790}] do
       with_env("RECS_PORT", value)
@@ -180,7 +180,7 @@ defmodule RecsService.ConfigTest do
     end
   end
 
-  # UC-231 §4: Start the records service
+  # UC-232 §4: Start the records service
   test "an HTTP host that reads well is the address it reads as, and 127.0.0.1 where none is set" do
     for {value, ip} <- [{nil, {127, 0, 0, 1}}, {"0.0.0.0", {0, 0, 0, 0}}, {"::1", {0, 0, 0, 0, 0, 0, 0, 1}}] do
       with_env("RECS_HOST", value)

@@ -1,7 +1,7 @@
 defmodule RecsService.Start do
   @quiet_until_started :recs_service_start
 
-  # UC-231 §4a, §4a1: Start the records service
+  # UC-232 §4a, §4a1: Start the records service
   # UI-137: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log

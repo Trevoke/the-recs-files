@@ -13,7 +13,7 @@ defmodule RecsService.Copy do
 
   def child_spec(opts), do: %{id: __MODULE__, start: {__MODULE__, :start_link, [opts]}}
 
-  # UC-231 §3, §3a, §3c, §3d, §3e: Start the records service
+  # UC-232 §3, §3a, §3c, §3d, §3e: Start the records service
   # BR-249: Starting the records service loses no record change
   def start_link(opts) do
     compare(Keyword.fetch!(opts, :store), Keyword.fetch!(opts, :copy))
@@ -73,7 +73,7 @@ defmodule RecsService.Copy do
     end
   end
 
-  # UC-231 §3, §3a, §3c, §3d: Start the records service
+  # UC-232 §3, §3a, §3c, §3d: Start the records service
   # BR-249: Starting the records service loses no record change
   defp outcome(held, cloned, store, copy) do
     copy_latest = latest(cloned)

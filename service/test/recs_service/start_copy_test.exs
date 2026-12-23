@@ -112,7 +112,7 @@ defmodule RecsService.StartCopyTest do
     script
   end
 
-  # UC-231 §3, §4: Start the records service
+  # UC-232 §3, §4: Start the records service
   # BR-249 §2, §8: Starting the records service loses no record change
   test "a records store with one more rule than the copy is started as it is, and the copy is left with its two lock files" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -130,7 +130,7 @@ defmodule RecsService.StartCopyTest do
     assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store"
   end
 
-  # UC-231 §3c, §3c1: Start the records service
+  # UC-232 §3c, §3c1: Start the records service
   # BR-249 §3: Starting the records service loses no record change
   # UI-133: The reply the service gives when it refuses to start
   # IO-185 §1: Exit status and stream of a start that fails
@@ -177,7 +177,7 @@ defmodule RecsService.StartCopyTest do
     assert File.ls!(empty) == [], "the empty records store is still empty"
   end
 
-  # UC-231 §3e, §3e1: Start the records service
+  # UC-232 §3e, §3e1: Start the records service
   # UI-137: The reply the service gives when a start fails
   test "a copy whose manifest.json cannot be read is refused with its path, for a records store there and not there" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -222,7 +222,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-249 §4: Starting the records service loses no record change
-  # UC-231 §3a: Start the records service
+  # UC-232 §3a: Start the records service
   # BR-254 §1: RECS_STORE names another folder for the records store
   test "where the copy is the records store itself, by its path or a link, or there is no copy, relate is not asked to clone" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -244,7 +244,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-249 §4: Starting the records service loses no record change
-  # UC-231 §3a: Start the records service
+  # UC-232 §3a: Start the records service
   # BR-254 §1: RECS_STORE names another folder for the records store
   test "a records store and a copy apart are compared by relate clone, which is asked" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -256,7 +256,7 @@ defmodule RecsService.StartCopyTest do
     assert String.starts_with?(line, @did_not_start <> copy <> ":"), "the copy that relate clone could not read is named"
   end
 
-  # UC-231 §3d, §3d1: Start the records service
+  # UC-232 §3d, §3d1: Start the records service
   # BR-253 §1: A first start with no copy makes an empty records store
   test "in a worktree with no copy, a records store that is not there is made empty" do
     {folder, _} = worktree!()
@@ -278,7 +278,7 @@ defmodule RecsService.StartCopyTest do
     refute File.exists?(Path.join(copy, "wal/.cypherlite.lock")), "the copy holds no write-ahead log lock file"
   end
 
-  # UC-231 §4a, §4a1: Start the records service
+  # UC-232 §4a, §4a1: Start the records service
   # UI-137: The reply the service gives when a start fails
   # BR-249 §3: Starting the records service loses no record change
   test "a records store that is a file, or a folder no one may read, is refused with Relate's cause, beside a copy" do
@@ -301,7 +301,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-254 §1: RECS_STORE names another folder for the records store
-  # UC-231 §3, §4: Start the records service
+  # UC-232 §3, §4: Start the records service
   test "a records store named with a last /. or /./ is started as the folder it names, and nothing is made inside it" do
     base = store_with!([Enum.at(@titles, 0)])
 
@@ -318,7 +318,7 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # UC-231 §3, §4: Start the records service
+  # UC-232 §3, §4: Start the records service
   # UI-137: The reply the service gives when a start fails
   test "a relate binary named by a path relative to the folder the service is started in is asked and run, and is said as given" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -351,7 +351,7 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # UC-231 §4a, §4a1: Start the records service
+  # UC-232 §4a, §4a1: Start the records service
   # UI-137: The reply the service gives when a start fails
   test "a records store that is a link to a folder that is not there is refused with Relate's cause, not as one that is not there" do
     base = store_with!([Enum.at(@titles, 0)])

@@ -61,7 +61,7 @@ defmodule RecsService.Config do
     end
   end
 
-  # UC-231 §1, §3a: Start the records service
+  # UC-232 §1, §3a: Start the records service
   def copy do
     case worktree(File.cwd!()) do
       nil ->

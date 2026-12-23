@@ -320,7 +320,7 @@ defmodule RecsService.StartTest do
              ":eaddrinuse"
   end
 
-  # UC-231 §2c, §2c1: Start the records service
+  # UC-232 §2c, §2c1: Start the records service
   # BR-254 §5: RECS_STORE names another folder for the records store
   # UI-137 §2: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
@@ -347,7 +347,7 @@ defmodule RecsService.StartTest do
     assert File.exists?(Path.join(store, "manifest.json")), "the folder named holds a manifest.json"
   end
 
-  # UC-231 §4: Start the records service
+  # UC-232 §4: Start the records service
   test "the service started on an empty folder answers" do
     {:answering, %{http_port: port}} = service = run_service()
     reply = http_get(port, "/projections/ADR")
@@ -356,7 +356,7 @@ defmodule RecsService.StartTest do
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
   end
 
-  # UC-231 §4: Start the records service
+  # UC-232 §4: Start the records service
   test "the service started on an HTTP port the test gives is asked on that port" do
     port = free_port()
     {:answering, %{http_port: answered}} = service = run_service(%{"RECS_PORT" => "#{port}"})
@@ -367,7 +367,7 @@ defmodule RecsService.StartTest do
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /
   end
 
-  # UC-231 §4: Start the records service
+  # UC-232 §4: Start the records service
   test "the service started on a records store spelled through .. gives its records", %{store: store, writer: writer} do
     %{"?late" => rule} = late_book_fined!(writer)
     stop_supervised!(RecsService.Writer)
@@ -396,7 +396,7 @@ defmodule RecsService.StartTest do
   end
 
   # BR-251 §1, §4, §5: A committed file names the records store's folder, once
-  # UC-231 §2: Start the records service
+  # UC-232 §2: Start the records service
   test "the service started from each checkout of one repository gives the records of one records store", %{store: store, writer: writer} do
     %{"?late" => rule} = late_book_fined!(writer)
     stop_supervised!(RecsService.Writer)
@@ -432,7 +432,7 @@ defmodule RecsService.StartTest do
     assert File.ls!(stores) == ["lending-library-7k3m9x2q"], "stores/ holds the one folder"
   end
 
-  # UC-231 §2a, §2a1: Start the records service
+  # UC-232 §2a, §2a1: Start the records service
   # BR-252 §1: The records service starts only where its records store's folder is named
   # BR-254 §3: RECS_STORE names another folder for the records store
   # UI-135: The reply the service gives when nothing names its records store's folder
@@ -451,7 +451,7 @@ defmodule RecsService.StartTest do
     end
   end
 
-  # UC-231 §2b, §2b1: Start the records service
+  # UC-232 §2b, §2b1: Start the records service
   # UI-137 §1: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a start with a file out of its form is refused with its path and the line it holds" do
