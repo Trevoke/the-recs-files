@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 23fb968
 ---
 Start from the branch trf-2026-12-23-epic-2, in its worktree, with user story 2 reviewed at 40deff2. Every path below is under service/ but for docs/ and records/. No service you start listens at port 4790 or 4791, opens records/store of the main checkout, or has your own HOME. Never print the environment.
 
