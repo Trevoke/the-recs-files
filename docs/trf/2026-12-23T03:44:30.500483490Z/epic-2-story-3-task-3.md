@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 6626241
 ---
 Start from the branch trf-2026-12-23-epic-2, in its worktree, with task 2 carried out at 3cff326. Every path below is under service/ but for docs/. No service you start listens at port 4790 or 4791, opens records/store of the main checkout, or has your own HOME. Never print the environment. Signal only process ids you started.
 
