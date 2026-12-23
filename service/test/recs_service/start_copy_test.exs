@@ -231,7 +231,7 @@ defmodule RecsService.StartCopyTest do
 
   # BR-249 §1, §5: Starting the records service loses no record change
   # UC-232 §3b, §3b1: Start the records service
-  test "a copy with one more rule replaces a records store as it was copied, and is taken for one not there and an empty one, and nothing else is made" do
+  test "a copy with one more rule replaces a records store as it was copied, and becomes the records store where it is not there or empty" do
     base = store_with!([Enum.at(@titles, 0)])
     ahead = store_as_copied!(base)
     [added] = write_rules!(ahead, [Enum.at(@titles, 1)])
@@ -847,9 +847,7 @@ defmodule RecsService.StartCopyTest do
     assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ rule_id(base), "the records store's rule is given"
   end
 
-  # BR-256 §2: However the service ends, nothing it started still holds its records store
-  # UC-232 §4: Start the records service
-  test "a first start cut short, with a data file no manifest.json names, is started on as an empty records store" do
+  defp cut_short_store! do
     Process.flag(:trap_exit, true)
     store = Path.join(make_folder!("recs-test-store-parent"), "store")
     {:ok, relate} = RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: store, name: nil)
@@ -858,12 +856,18 @@ defmodule RecsService.StartCopyTest do
     %{start: {m, f, a}} = RecsService.Relate.child_spec(relate: relate, name: nil)
     {:ok, conn} = apply(m, f, a)
     :ok = RecsService.Schema.ensure(conn)
-
     {_, 0} = System.cmd("kill", ["-KILL", Integer.to_string(os_pid)])
     assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
     refute File.exists?(Path.join(store, "manifest.json")), "no manifest.json is written"
     File.mkdir_p!(Path.join(store, "nodes"))
     File.write!(Path.join(store, "nodes/0-262144-cut.parquet"), "cut")
+    store
+  end
+
+  # BR-256 §2: However the service ends, nothing it started still holds its records store
+  # UC-232 §4: Start the records service
+  test "a first start cut short, with a data file no manifest.json names, is started on as an empty records store" do
+    store = cut_short_store!()
     {folder, _} = worktree!(store_with!([]))
 
     assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ ~r/\r\n\r\n\[\]\z/, "no rule is given"
@@ -1359,7 +1363,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # UI-137: The reply the service gives when a start fails
-  test "a folder that cannot be written into is refused by the path of the records store, and the records store set aside stays or goes on" do
+  test "in a folder that cannot be written into, a records store set aside that cannot be put back refuses the start, and one that cannot be removed does not" do
     base = store_with!([Enum.at(@titles, 0)])
 
     {folder, _} = worktree!()
@@ -1511,6 +1515,8 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
+  defp latin1_service(folder, env), do: run_service(Map.merge(%{"LANG" => "C", "LC_ALL" => "C"}, env), folder, fnu: false)
+
   # BR-249: Starting the records service loses no record change
   # UC-232 §4: Start the records service
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
@@ -1518,7 +1524,6 @@ defmodule RecsService.StartCopyTest do
   test "a records store whose last folder name holds ü is mended as any is, by a VM whose file names are latin1" do
     base = store_with!([Enum.at(@titles, 0)])
     {ahead, added} = ahead_of!(base)
-    latin1 = fn folder, env -> run_service(Map.merge(%{"LANG" => "C", "LC_ALL" => "C"}, env), folder, fnu: false) end
 
     named = fn ->
       given = Path.join(beside!(), "bücher")
@@ -1528,14 +1533,14 @@ defmodule RecsService.StartCopyTest do
     {folder, _} = worktree!()
     {given, store} = named.()
     aside!(store, ahead, @chars)
-    answers!(latin1.(folder, %{"RECS_STORE" => given}), added, "the rule the records store set aside holds is given, nothing at its place")
+    answers!(latin1_service(folder, %{"RECS_STORE" => given}), added, "the rule the records store set aside holds is given, nothing at its place")
     assert File.ls!(Path.dirname(store)) == [Path.basename(store)], "the records store is alone beside itself, nothing at its place"
 
     {folder, _} = worktree!()
     {given, store} = named.()
     place!(store, ahead)
     aside!(store, base, @chars)
-    answers!(latin1.(folder, %{"RECS_STORE" => given}), added, "the rule of the records store at its place is given")
+    answers!(latin1_service(folder, %{"RECS_STORE" => given}), added, "the rule of the records store at its place is given")
     assert File.ls!(Path.dirname(store)) == [Path.basename(store)], "the records store set aside is removed"
 
     {folder, _} = worktree!(base)
@@ -1544,11 +1549,9 @@ defmodule RecsService.StartCopyTest do
     left = store <> ".copy-" <> @chars
     File.mkdir_p!(Path.join(left, "wal"))
     File.write!(Path.join(left, "wal/.cypherlite.lock"), "CYPHERLITE-LOCK-v1 wal\n")
-    answers!(latin1.(folder, %{"RECS_STORE" => given}), rule_id(base), "the rule is given beside a clone of an earlier start")
+    answers!(latin1_service(folder, %{"RECS_STORE" => given}), rule_id(base), "the rule is given beside a clone of an earlier start")
     assert File.ls!(Path.dirname(store)) == [Path.basename(store)], "the clone of an earlier start is removed"
   end
-
-  defp latin1_service(folder, env), do: run_service(Map.merge(%{"LANG" => "C", "LC_ALL" => "C"}, env), folder, fnu: false)
 
   defp without_encoding_warning(lines), do: Enum.reject(lines, &String.starts_with?(&1, "warning: the VM is running with native name encoding"))
 
@@ -1561,8 +1564,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-249: Starting the records service loses no record change
-  # UC-232 §4: Start the records service
-  # UC-232 §4a, §4a1: Start the records service
+  # UC-232 §4, §4a, §4a1: Start the records service
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   test "a records store that is a link to a folder whose name holds ü is mended as any is, by a VM whose file names are latin1" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -1638,6 +1640,7 @@ defmodule RecsService.StartCopyTest do
     assert snapshot(copy) == copy_before, "the copy is as it was"
     assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store"
   end
+
   # BR-249 §1: Starting the records service loses no record change
   # UC-232 §3b, §3b1: Start the records service
   # BR-254 §1: RECS_STORE names another folder for the records store
@@ -1724,22 +1727,6 @@ defmodule RecsService.StartCopyTest do
       assert reply =~ title, "the proposal is given with the title #{title}"
       assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself"
     end
-  end
-
-  defp cut_short_store! do
-    Process.flag(:trap_exit, true)
-    store = Path.join(make_folder!("recs-test-store-parent"), "store")
-    {:ok, relate} = RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: store, name: nil)
-    os_pid = RelateProcess.os_pid(relate)
-    on_exit(fn -> System.cmd("kill", ["-KILL", Integer.to_string(os_pid)], stderr_to_stdout: true) end)
-    %{start: {m, f, a}} = RecsService.Relate.child_spec(relate: relate, name: nil)
-    {:ok, conn} = apply(m, f, a)
-    :ok = RecsService.Schema.ensure(conn)
-    {_, 0} = System.cmd("kill", ["-KILL", Integer.to_string(os_pid)])
-    assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
-    File.mkdir_p!(Path.join(store, "nodes"))
-    File.write!(Path.join(store, "nodes/0-262144-cut.parquet"), "cut")
-    store
   end
 
   # BR-249: Starting the records service loses no record change

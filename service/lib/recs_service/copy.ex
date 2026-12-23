@@ -34,7 +34,7 @@ defmodule RecsService.Copy do
   # BR-249: Starting the records service loses no record change
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   def look_again(store, conn) do
-    with :ok <- release(conn, store), do: :ignore
+    with :ok <- remove_or_refuse_set_aside(conn, store), do: :ignore
   rescue
     error -> {:error, {error, __STACKTRACE__}}
   end
@@ -50,7 +50,7 @@ defmodule RecsService.Copy do
           with :ok <- unwrap(RelateProcess.while_held(aside, fn _ -> put_back(aside, place(store)) end, ends_by_kill: true)), do: mend(store)
         else
           refuse_unnamed_files!(store)
-          unwrap(RelateProcess.while_held(store, &release(&1, store), ends_by_kill: true))
+          unwrap(RelateProcess.while_held(store, &remove_or_refuse_set_aside(&1, store), ends_by_kill: true))
         end
     end
   end
@@ -65,7 +65,7 @@ defmodule RecsService.Copy do
   end
 
   # BR-249: Starting the records service loses no record change
-  defp release(held, store) do
+  defp remove_or_refuse_set_aside(held, store) do
     Enum.reduce_while(set_aside(store), :ok, fn aside, :ok ->
       refuse_unnamed_files!(aside)
 
@@ -137,7 +137,7 @@ defmodule RecsService.Copy do
               RelateProcess.while_held(
                 store,
                 fn held ->
-                  with :ok <- release(held, store) do
+                  with :ok <- remove_or_refuse_set_aside(held, store) do
                     remove_left_over(store)
                     clone_and_ask(held, store, copy, rounds)
                   end
@@ -149,6 +149,7 @@ defmodule RecsService.Copy do
     end
   end
 
+  # BR-249: Starting the records service loses no record change
   # UI-137: The reply the service gives when a start fails
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   defp refuse_unreadable_link!(store) do
@@ -159,12 +160,12 @@ defmodule RecsService.Copy do
 
   # BR-249: Starting the records service loses no record change
   # UI-137: The reply the service gives when a start fails
-  defp refuse_unnamed_files!(store) do
-    folder = folder_of(store)
+  defp refuse_unnamed_files!(named) do
+    folder = folder_of(named)
 
     if unnamed_files(folder) != [] do
       RelateProcess.check_bin!(Config.relate_bin(), Config.relate_bin_as_given())
-      unnamed_refusal(store, File.read(Path.join(folder, "manifest.json")) != {:error, :enoent}, read_only_clock(folder))
+      go_on_or_refuse!(named, File.read(Path.join(folder, "manifest.json")) != {:error, :enoent}, read_only_clock(folder))
     end
 
     :ok
@@ -180,16 +181,16 @@ defmodule RecsService.Copy do
         do: name
   end
 
-  defp raise_unnamed(store), do: raise(ArgumentError, store <> " holds data files that no manifest.json names")
+  defp raise_unnamed(named), do: raise(ArgumentError, named <> " holds data files that no manifest.json names")
 
   @epoch "1970-01-01T00:00:00Z"
 
   # docs/knowledge-base/a-relate-killed-as-it-first-writes-a-store-can-leave-a-data-file-no-manifest-names-whose-log-holds-all-or-a-folder-no-writer-opens.org: A relate killed as it first writes a store can leave a data file no manifest names, whose log holds all, or a folder no writer opens
-  defp unnamed_refusal(_store, _manifest?, {:version, version}) when version not in [nil, @epoch], do: :ok
-  defp unnamed_refusal(_store, false, {:version, @epoch}), do: :ok
-  defp unnamed_refusal(_store, _manifest?, {:refused, ""}), do: :ok
-  defp unnamed_refusal(store, true, {:refused, line}), do: raise(ArgumentError, RelateProcess.named(store, line))
-  defp unnamed_refusal(store, _manifest?, _), do: raise_unnamed(store)
+  defp go_on_or_refuse!(_named, _manifest?, {:version, version}) when version not in [nil, @epoch], do: :ok
+  defp go_on_or_refuse!(_named, false, {:version, @epoch}), do: :ok
+  defp go_on_or_refuse!(_named, _manifest?, {:refused, ""}), do: :ok
+  defp go_on_or_refuse!(named, true, {:refused, line}), do: raise(ArgumentError, RelateProcess.named(named, line))
+  defp go_on_or_refuse!(named, _manifest?, _), do: raise_unnamed(named)
 
   # docs/knowledge-base/a-read-only-open-writes-nothing-and-tells-another-relate-database-from-an-empty-records-store-and-data-files-with-no-manifest-read-as-empty.org: A read-only open writes nothing and tells another Relate database from an empty records store, and data files with no manifest read as empty
   defp read_only_clock(folder) do
@@ -261,7 +262,7 @@ defmodule RecsService.Copy do
   defp outcome(nil, cloned, _store, copy) do
     case latest_of_copy(copy) do
       nil -> if latest(cloned) == nil, do: :ignore, else: raise_not_latest(copy)
-      version -> take_whole(cloned, copy, version)
+      version -> check_clone!(cloned, copy, version)
     end
   end
 
@@ -273,7 +274,7 @@ defmodule RecsService.Copy do
       copy_latest == nil -> :ignore
       holds?(held, copy_latest) -> :ignore
       store_latest == nil and unnamed_files(folder_of(store)) != [] -> raise_unnamed(store)
-      store_latest == nil or holds?(cloned, store_latest) -> take_whole(cloned, copy, latest_of_copy(copy))
+      store_latest == nil or holds?(cloned, store_latest) -> check_clone!(cloned, copy, latest_of_copy(copy))
       true -> {:error, {:each_lacks, store, copy}}
     end
   end
@@ -286,7 +287,7 @@ defmodule RecsService.Copy do
     end
   end
 
-  defp take_whole(cloned, copy, version) do
+  defp check_clone!(cloned, copy, version) do
     if latest(cloned) != version, do: raise_not_latest(copy)
 
     case Relate.query!(cloned, "MATCH (p:Part) RETURN count(p) AS n") do
@@ -326,11 +327,12 @@ defmodule RecsService.Copy do
   end
 
   # BR-249 §1: Starting the records service loses no record change
+  # UC-232 §3b1: Start the records service
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
   defp replace(clone, place, store, rounds) do
     aside = draw(store, ".before-")
-    with {:error, cause} <- File.rename(place, aside), do: raise(ArgumentError, refusal(cause, store, place))
+    with {:error, cause} <- File.rename(place, aside), do: raise(ArgumentError, refusal(store, place, cause))
 
     case File.rename(clone, place) do
       :ok ->
@@ -343,13 +345,13 @@ defmodule RecsService.Copy do
   end
 
   defp again_or_refuse(cause, _place, _store, rounds) when cause in [:eexist, :enotempty] and rounds > 1, do: {:again, rounds - 1}
-  defp again_or_refuse(cause, place, store, _rounds), do: raise(ArgumentError, refusal(cause, store, place))
+  defp again_or_refuse(cause, place, store, _rounds), do: raise(ArgumentError, refusal(store, place, cause))
 
   # UI-137: The reply the service gives when a start fails
-  def refusal(:ebusy, store, _place),
+  def refusal(store, _place, :ebusy),
     do: store <> " is where a disk is mounted, and the copy cannot take its place whole: name a folder in it"
 
-  def refusal(cause, _store, place), do: RelateProcess.refusal(place, cause)
+  def refusal(_store, place, cause), do: RelateProcess.refusal(place, cause)
 
   @links 40
 
