@@ -1,0 +1,52 @@
+---
+carried-out: false
+---
+Start from the branch trf-2026-12-23-epic-2, in its worktree, with task 1 reviewed at 3a337fe. Every path below is under service/ but for docs/. No service you start listens at port 4790 or 4791, opens records/store of the main checkout, or has your own HOME. Never print the environment. Signal only process ids you started.
+
+STORE is the records store's path as the service was given it; COPY is records/store of the worktree. PLACE is Copy.folder_of(STORE), and where that is a link, the folder it leads to. CLONE is PLACE, ".copy-" and the 32 characters drawn. Where a copy is there and STORE is not there, or is an empty folder or a link to one, the start does, in this order:
+
+| step | killed after it, PLACE is | the start holds |
+|---|---|---|
+| 1. relate clone COPY CLONE | as it was; CLONE is left | nothing |
+| 2. ask COPY's clock node by a read-only open, and CLONE by a relate serve | as before | CLONE |
+| 3. end that relate serve | as before | nothing |
+| 4. give CLONE the mode of PLACE, where that is there | as before | nothing |
+| 5. rename CLONE to PLACE | the copy's records, whole | nothing |
+| 6. RelateProcess starts relate serve on STORE, as today | the same | the records store |
+
+A second start before 5 finds no records store and makes a clone of its own; whichever renames first is taken. Between 5 and 6 it finds the records store there and holds it while it compares, and the first is then refused with "storage locked". After 6 the second is.
+
+What the start says or does, after 2:
+
+| COPY's clock node | CLONE | the start |
+|---|---|---|
+| a version | holds it as its latest, and no node labelled Part | goes on to 4 |
+| a version | holds it as its latest, and a node labelled Part | COPY: the store holds sections in the earlier shape (label :Part); stop the service and run `mix recs.migrate_sections --store <path>` |
+| none, or 1970 | has none either | starts on a new, empty records store, as today; CLONE is removed |
+| refused | any | Relate's line, by RelateProcess.named(COPY, line) |
+| any other | | COPY: relate clone gave a clone that does not hold its latest record change |
+
+A refusal is one line after "the service did not start: ", status 1, nothing on standard output; PLACE is as it was, and CLONE is removed.
+
+1. In lib/recs_service/relate_process.ex, above `cause`, add the citation docs/knowledge-base/relate-writes-its-usage-metrics-notice-on-standard-error-before-a-refusal-the-first-time-a-user-asks-it-a-statement-and-not-for-serve-clone-or-version.org, path, colon and title whole, as the others there. Commit it alone.
+2. Write the tests in test/recs_service/start_copy_test.exs, each with its citations above it, one to a line, and see each fail first, as `BR-242: Code is written only after a failing test of it` has it. Today each start of them that finds no records store says "the copy, at COPY, holds a record change the records store it writes, at STORE, lacks; neither was changed". BASE is store_with! of one rule, and COPY a checkout of it by worktree!, where nothing else is said. "Alone" is File.ls! of the parent. A helper writes a relate script that runs the lines it is given for `clone`, and else relate with exec, as the test "a clone folder is not removed by a start that does not hold the records store…" writes its own.
+   - The copy is taken. STORE not there, given as it is, with a last "/", a last "/./", and through a folder not there and ".."; and STORE an empty folder of mode 0750: the service answers with BASE's rule, twice, snapshot(COPY) is as before, "store" is alone but for the folder not there, and the 0750 folder has that mode still. Cites `BR-249 §5: Starting the records service loses no record change`, `UC-232 §3b, §3b1: Start the records service`, `BR-253 §2: A first start with no copy makes an empty records store` and `BR-254 §1: RECS_STORE names another folder for the records store`.
+   - Through a link to an empty folder: STORE a link by its whole path, given with a last "/."; and STORE a link "disk/none/../second", disk/second being a link "real/". The service answers with the rule twice, each link is as it was, the last folder holds manifest.json, and nothing named .copy- is beside it or beside STORE. Cites `BR-249 §5: Starting the records service loses no record change` and `BR-254 §1: RECS_STORE names another folder for the records store`.
+   - Refused, for STORE not there and STORE an empty folder, each given with a last "/.", the line whole; STORE still not there or empty, and nothing named .copy- beside it: COPY of a store with a node made by rows!(conn, "CREATE (:Part {key: '1', text: 'a step'})"); and COPY of BASE with one more rule, where the script clones BASE to "$3", and where it clones a store of store_with!([]). Cites `UC-232 §3e, §3e1: Start the records service`, `UI-137: The reply the service gives when a start fails`, `IO-185 §1: Exit status and stream of a start that fails` and, for the last, `BR-253 §2: A first start with no copy makes an empty records store`.
+   - Another start is first: the script runs relate clone and then, where STORE is not there, `cp -r OTHER STORE`, and ends with relate clone's status. OTHER of BASE with one more rule: the service answers with that rule. OTHER of a rule of its own alone: the two lines of each_lacks, and snapshot(STORE) is OTHER's. "store" is alone each time. Cites `BR-249 §2, §3: Starting the records service loses no record change`.
+   - Two first starts: begin_service with a script that sleeps 4 seconds after relate clone; after await_clone!(STORE), run_service with relate itself answers; await_started of the first is refused with "storage locked: "; the second still gives the rule, and "store" is alone. Cites `BR-249 §5: Starting the records service loses no record change` and `ADR-206 §Decision: Run relate serve as the one writer of the records store`.
+   - Cut short: the same script, the service ended by `kill -KILL` after await_clone!(STORE): STORE is not there. The next start answers with the rule; after the one after it "store" is alone. Cites `BR-256 §2: However the service ends, nothing it started still holds its records store` and `BR-249 §5: Starting the records service loses no record change`.
+   - Two tests there are change, as what they assert of a records store that is not there was until this user story, by inference 47, and is against `BR-249 §5: Starting the records service loses no record change`; `BR-238: A test is removed or loosened only where a record it cites was withdrawn` keeps the rest:
+     - "a copy with one more rule is refused, for a records store as it was copied, one not there and an empty one, and nothing is made": the one as it was copied keeps every assertion. The one not there and the empty one answer with the copy's added rule instead, COPY as it was and "store" alone. Its name says so.
+     - "a refused start makes no folder for a records store that is not there, named with a last / or /.": COPY is of a store with a Part node, as above, and the line is that of the table; that the parent is empty stays.
+3. In lib/recs_service/copy.ex:
+   - A private function follows File.read_link from folder_of(store) while it gives a target: one that starts with "/" as it is, another joined to the link's Path.dirname with nothing taken out of it, folder_of of each. It gives PLACE. draw_clone and remove_left_over use it in place of folder_of(store). A link to nothing is refused by Relate, as today: settle still asks File.lstat of folder_of(store) and File.ls of STORE.
+   - Where nothing is held, outcome gives what the second table says, from read_only_clock(COPY), through Stamp.nine, and latest(cloned); `MATCH (p:Part) RETURN count(p) AS n` is asked of the clone. For the earlier shape, StoreCheck's line is taken out of lib/recs_service/store_check.ex into a public function both call, its words unchanged. Where a records store is held, nothing changes.
+   - Where the copy is taken, after while_held(clone, ...) has returned, and so after its relate serve is gone: File.chmod! of CLONE to File.stat(PLACE)'s mode, Bitwise.band 0o7777, where that is there; then File.rename(CLONE, PLACE). :ok starts on STORE, by :ignore. {:error, :eexist} or :enotempty calls settle(store, copy) again, which compares with what is there now. Another cause is refuse!(PLACE, cause). Never remove PLACE, or anything in it.
+   - Cite at the rename `BR-249 §5: Starting the records service loses no record change`, `UC-232 §3b, §3b1: Start the records service`, docs/knowledge-base/a-rename-puts-a-directory-in-the-place-of-an-empty-one-with-its-own-mode-and-is-refused-on-a-link-to-one.org and docs/knowledge-base/a-relate-serve-that-finds-no-store-makes-its-folder-then-its-lock-file-and-opens-whole-a-store-renamed-onto-that-folder-between.org, each path, colon and title whole; add §3b to what is cited of UC-232 at start_link and at outcome.
+4. From service/, run `RECS_RELATE_BIN=RELATE mix test`, RELATE being the absolute path of .relate/bin/relate of the main checkout, with no warning of service/ as it compiles, as `BR-241: Work is reported done only on checks run after its last change` has it. TMPDIR, where you set it, is outside any copy of the repository. No relate serve and no recs-test-* folder of a test is left.
+5. Then `git clone --no-hardlinks` this worktree to a scratch folder, copy service/deps into it, and start it from its service/ by `mix run --no-halt`, HOME a scratch folder, RECS_RELATE_BIN set and a free RECS_PORT each time. Show for each what GET /projections/ADR gives, `git status --short records`, and what is beside the records store:
+   - docs/records-store.name holding "lending-library-7k3m9x2q", RECS_STORE not set, started twice: the copy's records, in HOME/.local/share/the-recs-files/stores/lending-library-7k3m9x2q; git shows nothing of records/.
+   - RECS_STORE a link to an empty folder of your own under /dev/shm, where `df` shows that as another filesystem than the link's: the copy's records, and the link is still one.
+   - `RECS_STORE=$PWD/../records/store`, the start command of today, with an empty HOME: the same records; no .copy- folder beside records/store, and nothing under HOME/.local/share/the-recs-files. git shows records/store/manifest.json changed, by the two statistics of docs/knowledge-base/a-writing-relate-serve-that-writes-nothing-can-still-change-two-statistics-in-its-stores-manifest.org.
+   Stop only what you started, by its process id, and remove each folder by its name.
