@@ -1,0 +1,46 @@
+#+TITLE: A read-only open writes nothing and tells another Relate database from an empty records store, and data files with no manifest read as empty
+
+*What it establishes.* =relate -d STORE --read-only= (Relate 1.2.0) leaves every
+file of STORE as it was. It reads record changes that are in the
+write-ahead log alone, in a store whose first =relate serve= was killed
+before it wrote =manifest.json=. Another Relate database reads as nodes and
+no clock node; an empty records store as no node but the clock node. Parquet
+files under =nodes/= and =relationships/= that no =manifest.json= names are read as
+nothing, with no error, or the open is refused, by what else is there. A
+writer opens such a store as empty and writes a =manifest.json= that names
+none of them, so from then on only the unnamed files tell that there
+was more.
+
+*On the sources.* Runs on Linux on 2026-12-22 with =.relate/bin/relate=
+(v1.2.0), on scratch copies of =records/store= at TRF-224, its two lock
+files written, 19,631 nodes. Every file's bytes were the same before and after
+each read-only open. The question asked of each:
+
+#+begin_src sh
+relate -d STORE --read-only --json "OPTIONAL MATCH (n) WHERE NOT n:Clock WITH count(n) AS n OPTIONAL MATCH (k:Clock {id:'recs'}) RETURN n, toString(k.last) AS last"
+#+end_src
+
+#+begin_example
+STORE                                                    answer            data files, not named
+another database, of one node                            n 1, last null    1, 0
+opened and stopped, nothing written                      n 0, last null    0, 0
+killed before its manifest.json, nothing written         n 0, last null    0, 0
+killed before its manifest.json, its clock node set      n 0, last set     0, 0
+manifest.json and .relate/ taken away                    n 0, last null    2, 2
+manifest.json, .relate/ and wal/*.log taken away         refused           2, 2
+manifest.json alone taken away                           refused           2, 2
+the two lock files alone                                 refused           0, 0
+a folder of other files                                  refused           0, 0
+#+end_example
+
+* What a writer makes of them
+
+=relate serve= on a copy of each, then stopped:
+
+#+begin_example
+manifest.json and .relate/ taken away              opens; manifest.json written; n 0, last null; data files 2, not named 2
+manifest.json, .relate/ and wal/*.log taken away   opens; manifest.json written; n 0, last null; data files 2, not named 2
+manifest.json alone taken away                     Error: Failed to open Relate: storage error: schema mirror .relate/schema/schema.cypher differs from ...
+the two lock files alone                           opens, as an empty store
+a folder of other files                            Error: Failed to open Relate: storage error: ambiguous legacy storage role at ...
+#+end_example

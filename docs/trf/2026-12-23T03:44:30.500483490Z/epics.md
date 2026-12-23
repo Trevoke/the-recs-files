@@ -1,0 +1,6 @@
+The reification in service/ and recs_db/ is brought up to the records standing at 2026-12-23T03:44:30.500483490Z: the records TRF-224 made stand, `UC-232: Start the records service`, which supersedes UC-231 and keeps each of its steps, and `BR-256: However the service ends, nothing it started still holds its records store`, with what remains of the change planned in docs/trf/2026-12-23T01:03:13.063853084Z/. The epics keep the numbers they have there, and what its epics.md says of their order, their files and the switch holds.
+
+The places that cite a withdrawn record are on the branch trf-2026-12-23-epic-2 alone: UC-231 in service/lib/recs_service/config.ex, copy.ex and start.ex, and in service/test/recs_service/config_test.exs, start_copy_test.exs and start_test.exs. Each section cited is the same in UC-232. Epic 2's user story 3, task 2, moves them.
+
+2. The records service starts without losing a record change, on a relate serve of its own that ends with it, for what docs/trf/2026-12-23T01:03:13.063853084Z/epics.md gives, UC-231 read as `UC-232: Start the records service`, and for `BR-256 §1, §2, §3, §4: However the service ends, nothing it started still holds its records store`. Its user stories are in epic-2.md.
+3. As planned in docs/trf/2026-12-23T01:03:13.063853084Z/epics.md, unchanged.
