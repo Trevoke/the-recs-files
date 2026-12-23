@@ -701,6 +701,12 @@ defmodule RecsService.StartCopyTest do
     store
   end
 
+  defp bytes(folder) do
+    for path <- Path.wildcard(Path.join(folder, "**"), match_dot: true), into: %{} do
+      {Path.relative_to(path, folder), if(File.dir?(path), do: :folder, else: File.read!(path))}
+    end
+  end
+
   defp unnamed_line(given), do: [@did_not_start <> given <> " holds data files that no manifest.json names"]
 
   defp refused_unnamed!(base, none, prepare) do
@@ -708,6 +714,7 @@ defmodule RecsService.StartCopyTest do
       {given, store} = prepare.(store_as_copied!(base))
       {folder, copy} = worktree!(from)
       {store_before, copy_before} = {snapshot(store), snapshot(copy)}
+      {store_bytes, copy_bytes} = {bytes(store), bytes(copy)}
 
       assert refused_lines(run_service(%{"RECS_STORE" => given}, folder)) == unnamed_line(given),
              "the start is refused, with a copy of #{name}"
@@ -715,6 +722,8 @@ defmodule RecsService.StartCopyTest do
       assert snapshot(store) == store_before, "the records store is as it was, with a copy of #{name}"
       assert snapshot(copy) == copy_before, "the copy is as it was, with a copy of #{name}"
       assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store, with a copy of #{name}"
+      assert bytes(store) == store_bytes, "the records store holds the same files, lock and writer files too, with a copy of #{name}"
+      assert bytes(copy) == copy_bytes, "the copy holds the same files, lock and writer files too, with a copy of #{name}"
     end
   end
 
@@ -795,5 +804,34 @@ defmodule RecsService.StartCopyTest do
     {folder, _} = worktree!(store_with!([]))
 
     assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ ~r/\r\n\r\n\[\]\z/, "no rule is given"
+  end
+
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "a records store whose manifest.json holds <<< is refused with Relate's line at the first start of a relate that never ran" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = store_as_copied!(base)
+    File.write!(Path.join(store, "manifest.json"), "<<<")
+    {folder, _} = worktree!(base)
+    home = make_folder!("recs-test-home")
+
+    env = %{"RECS_STORE" => store, "HOME" => home, "XDG_CONFIG_HOME" => Path.join(home, "config")}
+
+    assert refused_lines(run_service(env, folder)) == [@did_not_start <> store <> ": storage error: expected value at line 1 column 1"]
+  end
+
+  # UC-232 §4a, §4a1: Start the records service
+  # UI-137: The reply the service gives when a start fails
+  test "a refusal whose cause holds the path of the records store says it once" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = store_as_copied!(base)
+    File.write!(Path.join(store, "nodes/0-262144-left.parquet"), "left")
+    File.rm_rf!(Path.join(store, ".relate"))
+    File.rm_rf!(Path.join(store, "wal"))
+    for file <- ~w(.cypherlite.lock .cypherlite.writer), do: File.rm_rf!(Path.join(store, file))
+    {folder, _} = worktree!(base)
+
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) ==
+             [@did_not_start <> "storage error: read-only open requires an existing database at " <> store]
   end
 end
