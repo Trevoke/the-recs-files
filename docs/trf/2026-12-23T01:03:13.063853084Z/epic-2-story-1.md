@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: d2a96b4
 ---
 1. A start that fails ends 1 at once with one line on standard error and nothing on standard output, whatever failed, and leaves no relate serve of its own running. Its plan is docs/trf/2026-12-23T00:02:55.446023098Z/epic-2-story-1-task-1.md, and it is carried out, and marked, from there.
 2. The service always starts its own relate serve, at a port relate serve finds free, and its connection follows it there, a relate serve started again included; RECS_RELATE_ADDRESS and RECS_RUN_RELATE leave the code; and each citation of UC-230 and ADR-138 moves to its successor, for `ADR-206 §Decision, §Consequences: Run relate serve as the one writer of the records store` and `UC-231 §4: Start the records service`. From inferences 22, 23 and 24.

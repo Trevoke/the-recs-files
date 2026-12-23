@@ -89,9 +89,8 @@ defmodule RecsService.MigrationStore do
   def grow_moved_twice!(conn), do: {:ok, _} = Relate.query(conn, @moved_twice)
 
   def with_store(store, fun) do
-    port = RecsService.RelateCase.free_port()
-    {:ok, relate} = RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil)
-    %{start: {m, f, a}} = Relate.child_spec(address: "bolt://127.0.0.1:#{port}", name: nil)
+    {:ok, relate} = RelateProcess.start_link(bin: RecsService.Config.relate_bin(), store: store, name: nil)
+    %{start: {m, f, a}} = Relate.child_spec(relate: relate, name: nil)
     {:ok, conn} = apply(m, f, a)
 
     try do

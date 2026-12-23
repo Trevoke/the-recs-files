@@ -1,0 +1,7 @@
+---
+reviewed: 9265de4
+---
+After each task the start command of today starts the service on records/store of the worktree: the records store and the copy are one, and nothing is compared or taken.
+
+1. Where a copy is there to compare, a start refuses a records store's folder that holds data files no manifest.json names, before a writer opens it, for `BR-249: Starting the records service loses no record change`, `UC-232 §4a, §4a1: Start the records service`, `UI-137: The reply the service gives when a start fails` and `IO-185 §1: Exit status and stream of a start that fails`. From inferences 41 and 46.
+2. Where nothing is at the records store's path, or an empty folder or a link to one, the copy becomes the records store, whole or not at all, whatever cuts the start short and whichever of two first starts is first; a copy in the earlier shape is refused before anything is put there, for `UC-232 §3b, §3b1, §3e, §3e1: Start the records service`, `BR-249 §5: Starting the records service loses no record change`, `BR-253 §1, §2: A first start with no copy makes an empty records store`, `ADR-203 §Decision: Copy the records store with relate clone while the service runs` and `UI-137: The reply the service gives when a start fails`. From inferences 47 and 49, and 12 and 14 of docs/trf/2026-12-22T21:22:54.967010146Z/inferences.md. "the copy, at COPY, holds a record change the records store it writes, at STORE, lacks; neither was changed" is then said only where a records store is there.

@@ -1,0 +1,40 @@
+#+TITLE: A relate serve that finds no store makes its folder, then its lock file, and opens whole a store renamed onto that folder between
+
+*What it establishes.* Where nothing is at the path, a writing =relate serve=
+(Relate 1.2.0) makes the folder, and a few calls later makes
+=.cypherlite.lock= in it, only if it is not there. In between, the folder is
+empty, and another process can rename a store onto it. Relate asks for each file by its path
+and keeps nothing of the folder it made: it then opens the renamed store, holds
+that store's own lock, writer and log files, and refuses a second writer
+with "storage locked". The same holds where the rename lands before it makes
+the folder, and where the folder was there, empty, before; at one moment there it
+refuses to start instead, with "ambiguous legacy storage role", and the
+renamed store is whole. Once =.cypherlite.lock= is there, no rename lands,
+as the folder holds a file. So no such moment gives two stores, or writes into
+one that is gone.
+
+*On the sources.* Runs on Linux on 2026-12-23 with =.relate/bin/relate=
+(v1.2.0) under gdb, which stops it at each system call that names the
+store's path, =st=, numbered in order. At the call chosen, =cl=, a clone of
+=records/store= at TRF-224 (19,630 nodes, its clock node set), is renamed onto
+=st=, and relate goes on. "Holds" is what its =/proc/PID/fd= names under =st=.
+
+#+begin_src python
+gdb.execute("catch syscall open openat mkdir mkdirat stat lstat newfstatat statx rename renameat renameat2 unlink flock fcntl access faccessat2 readlink")
+gdb.execute("run serve --database " + S + " --bolt 0 --auth none > out 2>&1 < /dev/null")
+# at each entry into a call whose path holds S: n += 1
+if n == AT: os.rename("cl", S)
+gdb.execute("continue")
+#+end_src
+
+#+begin_example
+nothing at st: 14 statx st, 15 mkdir st, 16 readlink st, 17 statx st, 18 openat st/.cypherlite.lock (O_CREAT|O_EXCL)
+  renamed before 4, 14, 15, 16, 17, 18   listens; st then reads as 19,630 nodes, its clock node set
+an empty folder at st: 31 mkdir st, 32 statx, 33 readlink, 34 statx, 35 openat st/.cypherlite.lock (O_CREAT|O_EXCL)
+  renamed before 4, 8, 13 to 16, 18 to 21, 23, 26, 27, 29, 31, 32, 34, 35
+                                         listens; st then reads the same
+  renamed before 25, openat st           Error: ... ambiguous legacy storage role; st then reads the same
+asked at 16 and 18 of the first, and 26, 32, 34 and 35 of the second:
+  holds st/.cypherlite.lock st/.cypherlite.writer st/wal/.cypherlite.lock st/wal/.cypherlite.writer st/wal/00000001.log
+  a second writer: storage locked
+#+end_example

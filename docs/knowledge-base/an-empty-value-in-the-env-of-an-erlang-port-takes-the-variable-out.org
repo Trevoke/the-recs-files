@@ -1,0 +1,20 @@
+#+TITLE: An empty value in the env of an Erlang port takes the variable out
+
+*What it establishes.* =Port.open/2= given ={~c"NAME", ~c""}= in =env:= runs the
+program with NAME not set, as it does for ={~c"NAME", false}=, and not set to
+an empty value. A program is given an empty value through a shell, or, within
+one VM, by =System.put_env/2=, which keeps it.
+
+*On the sources.* A run on Linux on 2026-12-22, Elixir 1.19.5 on Erlang/OTP
+28.3, with RECS_PORT set to 7 in the VM's own environment.
+
+#+begin_src elixir
+p = Port.open({:spawn_executable, "/bin/sh"}, [:binary, args: ["-c", "echo ${RECS_PORT+set}/${RECS_PORT:-none}"], env: [{~c"RECS_PORT", ~c""}]])
+receive do {^p, {:data, d}} -> IO.inspect(d) end
+System.put_env("RECS_PORT", ""); IO.inspect(System.get_env("RECS_PORT"))
+#+end_src
+
+#+begin_example
+"/none\n"
+""
+#+end_example

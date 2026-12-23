@@ -12,20 +12,19 @@ defmodule RecsService.RelateCase do
   def start_records_store!(id \\ & &1) do
     dir = make_folder!("recs-test")
     store = Path.join(dir, "store")
-    port = free_port()
     start = fn {module, _} = child -> start_supervised!(child, id: id.(module)) end
 
     relate =
       start.(
         {RecsService.RelateProcess,
-         bin: RecsService.Config.relate_bin(), store: store, port: port, name: nil}
+         bin: RecsService.Config.relate_bin(), store: store, name: nil}
       )
 
-    conn = start.({RecsService.Relate, address: "bolt://127.0.0.1:#{port}", name: nil})
+    conn = start.({RecsService.Relate, relate: relate, name: nil})
     :ok = RecsService.Schema.ensure(conn)
     writer = start.({RecsService.Writer, conn: conn, name: nil})
 
-    %{conn: conn, writer: writer, relate: relate, store: store, port: port}
+    %{conn: conn, writer: writer, relate: relate, store: store}
   end
 
   def make_folder!(name) do
@@ -34,6 +33,216 @@ defmodule RecsService.RelateCase do
     File.mkdir_p!(dir)
     dir
   end
+
+  @service_wait 30_000
+
+  # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
+  # docs/knowledge-base/an-empty-value-in-the-env-of-an-erlang-port-takes-the-variable-out.org: An empty value in the env of an Erlang port takes the variable out
+  def run_service(env \\ %{}, folder \\ nil, opts \\ []) do
+    begin_service(env, folder, opts) |> await_started()
+  end
+
+  def begin_service(env \\ %{}, folder \\ nil, opts \\ []) do
+    dir = make_folder!("recs-test-service")
+
+    env =
+      Map.merge(
+        %{
+          "RECS_STORE" => Path.join(dir, "store"),
+          "RECS_RELATE_BIN" => RecsService.Config.relate_bin(),
+          "RECS_PORT" => Integer.to_string(free_port()),
+          "HOME" => Path.join(dir, "home")
+        },
+        env
+      )
+
+    http_port = with {port, ""} when port in 1..65535 <- Integer.parse(env["RECS_PORT"] || ""), do: port, else: (_ -> free_port())
+    File.mkdir_p!(env["HOME"])
+    out = Path.join(dir, "stdout")
+    err = Path.join(dir, "stderr")
+    started = Path.join(dir, "started")
+    root = to_string(:code.root_dir())
+
+    paths =
+      for path <- :code.get_path(), not String.starts_with?(to_string(path), root), do: ["-pa ", quoted(path)]
+
+    exported = for {name, ""} <- env, do: "export #{name}=;"
+
+    command =
+      Enum.join(
+        exported ++
+          [
+            "exec",
+            quoted(Path.join([root, "bin", "erl"])),
+            "-noshell",
+            if(Keyword.get(opts, :fnu, true), do: "+fnu", else: ""),
+            Enum.intersperse(paths, " "),
+            "-eval #{quoted("{ok, _} = application:ensure_all_started(recs_service).")}",
+            ">#{quoted(out)} 2>#{quoted(err)}"
+          ],
+        " "
+      )
+
+    unset =
+      for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS RECS_HOST XDG_DATA_HOME), not Map.has_key?(env, name),
+          do: {String.to_charlist(name), false}
+
+    set =
+      for {name, value} <- env, value not in [nil, ""], do: {String.to_charlist(name), String.to_charlist(value)}
+
+    absent = for {name, value} <- env, value in [nil, ""], do: {String.to_charlist(name), false}
+
+    port =
+      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: unset ++ set ++ absent, cd: folder || dir])
+
+    {:os_pid, os_pid} = Port.info(port, :os_pid)
+    service = {{Integer.to_string(os_pid), start_time(os_pid)}, started}
+    on_exit(fn -> stop_service_process(service) end)
+    %{port: port, service: service, os_pid: os_pid, http_port: http_port, files: {out, err}}
+  end
+
+  def await_started(%{port: port, service: service, http_port: http_port, files: files}) do
+    await_service(port, service, http_port, files, System.monotonic_time(:millisecond) + @service_wait)
+  end
+
+  def os_process_gone?(os_pid) do
+    wait_until(fn -> match?({_, 1}, System.cmd("kill", ["-0", to_string(os_pid)], stderr_to_stdout: true)) end)
+  end
+
+  def relate_serves_gone?(store), do: wait_until(fn -> relate_serves(store) == [] end)
+
+  def relate_serve_held(store) do
+    wait_until(fn -> relate_serves(store) != [] end)
+    relate_serves(store)
+  end
+
+  defp wait_until(done?, tries \\ 250) do
+    cond do
+      done?.() -> true
+      tries == 0 -> false
+      true -> Process.sleep(20) && wait_until(done?, tries - 1)
+    end
+  end
+
+  def relate_serves(store) do
+    {out, 0} = System.cmd("ps", ["-eo", "pid,args"])
+
+    for line <- String.split(out, "\n"),
+        String.contains?(line, "relate") and String.contains?(line, " serve ") and String.contains?(line, store),
+        [pid | _] = String.split(String.trim(line), " "),
+        do: pid
+  end
+
+  def http_get(port, path) do
+    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false])
+    :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
+    reply = read_all(socket, "")
+    :gen_tcp.close(socket)
+    reply
+  end
+
+  def read_all(socket, acc) do
+    case :gen_tcp.recv(socket, 0, 5_000) do
+      {:ok, data} -> read_all(socket, acc <> data)
+      {:error, _} -> acc
+    end
+  end
+
+  def stop_service({:answering, %{service: service}}), do: stop_service_process(service)
+
+  defp await_service(port, service, http_port, {out, err}, deadline) do
+    receive do
+      {^port, {:exit_status, status}} ->
+        {:exited, %{status: status, stdout: File.read!(out), stderr: File.read!(err)}}
+    after
+      100 ->
+        note_started(service)
+
+        cond do
+          answers?(http_port) ->
+            {:answering, %{http_port: http_port, service: service}}
+
+          System.monotonic_time(:millisecond) > deadline ->
+            stop_service_process(service)
+            flunk("the service neither ended nor answered in #{div(@service_wait, 1000)} seconds")
+
+          true ->
+            await_service(port, service, http_port, {out, err}, deadline)
+        end
+    end
+  end
+
+  defp answers?(port) do
+    with {:ok, socket} <- :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false], 500) do
+      :gen_tcp.send(socket, "GET /projections/ADR HTTP/1.0\r\n\r\n")
+      reply = :gen_tcp.recv(socket, 0, 2_000)
+      :gen_tcp.close(socket)
+      match?({:ok, "HTTP/1." <> _}, reply)
+    else
+      _ -> false
+    end
+  end
+
+  defp note_started({root, started} = service) do
+    if alive?(root) do
+      known = known_started(started)
+      noted = for pid <- descendants(elem(root, 0)), time = start_time(pid), {pid, time} not in known, do: {pid, time}
+      File.write!(started, Enum.map(noted, fn {pid, time} -> "#{pid} #{time}\n" end), [:append])
+    end
+
+    service
+  end
+
+  defp known_started(started) do
+    case File.read(started) do
+      {:ok, text} -> for line <- String.split(text, "\n", trim: true), [pid, time] = String.split(line, " "), do: {pid, time}
+      _ -> []
+    end
+  end
+
+  defp descendants(pid) do
+    case System.cmd("pgrep", ["-P", pid], stderr_to_stdout: true) do
+      {out, 0} -> for child <- String.split(out, "\n", trim: true), do: [child | descendants(child)]
+      _ -> []
+    end
+    |> List.flatten()
+  end
+
+  defp start_time(pid) do
+    with {:ok, stat} <- File.read("/proc/#{pid}/stat"),
+         [_, after_name] <- String.split(stat, ") ", parts: 2) do
+      Enum.at(String.split(after_name, " "), 19)
+    else
+      _ -> nil
+    end
+  end
+
+  defp alive?({_, nil}), do: false
+  defp alive?({pid, time}), do: start_time(pid) == time
+
+  defp stop_service_process({{os_pid, _} = root, started} = service) do
+    if alive?(root) do
+      note_started(service)
+      System.cmd("kill", ["-TERM", os_pid], stderr_to_stdout: true)
+      wait_gone(root, 150)
+      note_started(service)
+    end
+
+    for {pid, _} = descendant <- known_started(started), alive?(descendant),
+        do: System.cmd("kill", ["-KILL", pid], stderr_to_stdout: true)
+
+    if alive?(root), do: System.cmd("kill", ["-KILL", os_pid], stderr_to_stdout: true)
+    Enum.each([root | known_started(started)], &wait_gone(&1, 50))
+  end
+
+  defp wait_gone(started, tries) do
+    if alive?(started) and tries > 0 do
+      Process.sleep(100)
+      wait_gone(started, tries - 1)
+    end
+  end
+
+  defp quoted(text), do: "'" <> String.replace(to_string(text), "'", "'\\''") <> "'"
 
   def free_port do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])

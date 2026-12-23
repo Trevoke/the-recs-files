@@ -42,13 +42,11 @@ defmodule Mix.Tasks.Recs.MigrateSectionsTest do
 
   test "a store a running service holds is refused", %{store: store} do
     File.mkdir_p!(store)
-    port = RecsService.RelateCase.free_port()
 
     {:ok, relate} =
       RecsService.RelateProcess.start_link(
         bin: RecsService.Config.relate_bin(),
         store: store,
-        port: port,
         name: nil
       )
 

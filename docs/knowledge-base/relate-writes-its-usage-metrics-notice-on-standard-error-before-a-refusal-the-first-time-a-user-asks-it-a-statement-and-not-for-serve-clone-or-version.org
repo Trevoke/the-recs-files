@@ -1,0 +1,51 @@
+#+TITLE: relate writes its usage-metrics notice on standard error before a refusal, the first time a user asks it a statement, and not for serve, clone or --version
+
+*What it establishes.* The first time a user runs =relate -d STORE --read-only
+--json STATEMENT= (Relate 1.2.0), standard error opens with the line "relate
+collects anonymous usage metrics; disable anytime: relate telemetry off", and
+where the open is refused, "Failed to open Relate: ..." comes after it. The next
+run does not say it. =relate serve=, =relate clone= and =relate --version= do not
+say it, and one of them run first does not take it away: the first statement
+after them does. Relate keeps what it has said under =.config/relate/= of HOME.
+So the first line of what such a run writes is not always why it was refused.
+
+*On the sources.* A run on Linux on 2026-12-23 with =.relate/bin/relate=
+(v1.2.0), named by =R=, in a scratch folder named by =B=, each =new= a HOME of
+its own. =none= is not there, =good= is a store, and =file= is a file.
+
+#+begin_src sh
+new() { export HOME=$B/$1; mkdir -p $HOME; unset XDG_CONFIG_HOME; }
+said() { "$@" 2>&1 >/dev/null </dev/null | cut -c1-79 | head -2; }
+new a; echo "1 read-only, refused"; said $R -d none --read-only --json "RETURN 1"
+echo "2 again"; said $R -d none --read-only --json "RETURN 1"
+new b; echo "3 read-only, answered"; said $R -d good --read-only --json "RETURN 1"
+new c; echo "4 serve"; said $R serve --database file --bolt 0 --auth none
+echo "5 clone"; said $R clone none x; echo "6 --version"; said $R --version
+echo "7 then read-only"; said $R -d none --read-only --json "RETURN 1"
+cd $HOME; find . -type f
+#+end_src
+
+#+begin_example
+1 read-only, refused
+relate collects anonymous usage metrics; disable anytime: relate telemetry off
+Failed to open Relate: storage error: read-only open requires an existing datab
+2 again
+Failed to open Relate: storage error: read-only open requires an existing datab
+hint: agents can report Relate friction to its developers — draft it, ask the p
+3 read-only, answered
+relate collects anonymous usage metrics; disable anytime: relate telemetry off
+4 serve
+Error: Failed to open Relate: io error: Not a directory (os error 20)
+hint: agents can report Relate friction to its developers — draft it, ask the p
+5 clone
+Failed to clone database: storage error: read-only open requires an existing da
+hint: agents can report Relate friction to its developers — draft it, ask the p
+6 --version
+7 then read-only
+relate collects anonymous usage metrics; disable anytime: relate telemetry off
+Failed to open Relate: storage error: read-only open requires an existing datab
+./.config/relate/telemetry-spool-8454ccd8-a8e4-40a0-add9-8e4828b8d0a0.jsonl
+./.config/relate/telemetry-claim-0608004d-2227-4050-a6a9-117d46f6c534.jsonl
+./.config/relate/state.json
+./.config/relate/state.lock
+#+end_example

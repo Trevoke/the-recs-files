@@ -1,0 +1,21 @@
+#+TITLE: System.get_env in a VM whose native name encoding is latin1 gives each byte of a value as a character, so a path with a non-ASCII name is given in other bytes than were set
+
+*What it establishes.* Where the locale is not UTF-8 and the VM is not given =+fnu=,
+=System.get_env/1= gives a value whose bytes are each turned into a character and
+that character written in UTF-8: "ü" set as the two bytes 195 188 is given as the four
+bytes 195 131 194 188. A path taken from the environment then names, by the bytes a
+binary path is taken as, another folder than the one set. Every use of that path is of
+the other folder alike, so what is made or looked for beside it is named for the four
+bytes.
+
+*On the sources.* A run on Linux 7.3.7 (tmpfs), on 2026-12-23, with Elixir 1.19.5 on
+Erlang/OTP 28.3.
+
+#+begin_src sh
+LANG=C LC_ALL=C X=$(printf '/t/b\xc3\xbccher') elixir -e 'IO.inspect(System.get_env("X"), binaries: :as_binaries); IO.inspect(:os.getenv(~c"X"))'
+#+end_src
+
+#+begin_example
+<<47, 116, 47, 98, 195, 131, 194, 188, 99, 104, 101, 114>>
+[47, 116, 47, 98, 195, 188, 99, 104, 101, 114]
+#+end_example

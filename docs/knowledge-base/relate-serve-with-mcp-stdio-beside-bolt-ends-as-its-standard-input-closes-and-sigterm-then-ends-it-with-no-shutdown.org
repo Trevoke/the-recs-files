@@ -1,0 +1,65 @@
+#+TITLE: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
+
+*What it establishes.* =relate serve= (Relate 1.2.0) given =--mcp stdio= beside
+=--bolt= shuts down and exits 0 once its standard input closes; without it,
+it runs on. The pipe an Erlang port holds closes with the port, and with
+the VM, however the VM ends, so a relate serve started so ends with the
+VM. SIGTERM ends one given =--mcp stdio= at once, with status 143 and no
+shutdown: a new store then has no =manifest.json=, which a shutdown writes.
+So do SIGINT, SIGHUP and SIGQUIT. Each is left as relate was given it: one
+started with SIGHUP, SIGINT and SIGTERM ignored runs on when they come.
+A write not yet answered as standard input closes is not in the store, and
+does not hold the process: it was gone within 0.31 s.
+
+*On the sources.* =relate serve --help= (v1.2.0): "the `stdio` keyword serves the
+stdio transport in the foreground [...] until the host closes stdin". Runs on
+Linux on 2026-12-22 with =.relate/bin/relate= (v1.2.0). Not run on macOS. The
+"auth" and "hint" lines relate serve writes first are left out.
+
+#+begin_src sh
+mkfifo in
+relate serve --database s --bolt 0 --mcp stdio --auth none <in & exec 9>in; sleep 1; exec 9>&-; wait $!; echo "$? $(ls s | tr '\n' ' ')"
+relate serve --database t --bolt 0 --mcp stdio --auth none <in & exec 9>in; sleep 1; kill -TERM $!; wait $!; echo "$? $(ls t | tr '\n' ' ')"
+relate serve --database u --bolt 0 --auth none <in & exec 9>in; sleep 1; exec 9>&-; sleep 1; kill -TERM $!; wait $!; echo "$? $(ls u | tr '\n' ' ')"
+#+end_src
+
+#+begin_example
+serve: Bolt listening on bolt://127.0.0.1:35409 (auth: none)
+serve: MCP (stdio) serving on stdin/stdout (auth: none)
+serve: stdin closed, shutting down
+0 manifest.json wal
+serve: Bolt listening on bolt://127.0.0.1:43923 (auth: none)
+serve: MCP (stdio) serving on stdin/stdout (auth: none)
+143 wal
+serve: Bolt listening on bolt://127.0.0.1:38141 (auth: none)
+serve: shutting down
+0 manifest.json wal
+#+end_example
+
+The third, without =--mcp stdio=, still ran a second after its standard input
+closed, until SIGTERM.
+
+* A long write under way
+
+300,000 nodes =X= written and answered in 1.21 s, then as many =Y=, standard
+input closed 0.3 s into that write; the script is not kept:
+
+#+begin_example
+gone after 0.31 s, status 0
+cut: RemoteDisconnected
+{"data":[{"x":300000,"y":0}]
+#+end_example
+
+* Signals beside --mcp stdio
+
+Runs on Linux on 2026-12-23, each on a store renamed once relate said "MCP
+(stdio) serving"; the script is not kept. Nothing was written at the old path:
+
+#+begin_example
+SIGTERM   ended by signal 15
+SIGINT    ended by signal 2
+SIGHUP    ended by signal 1
+SIGQUIT   ended by signal 3
+started by sh after trap '' HUP INT TERM, then SIGHUP, SIGINT, SIGTERM   runs on after each
+the same without --mcp stdio   SIGTERM and SIGINT: shuts down, status 0, written at the old path; SIGHUP: runs on
+#+end_example

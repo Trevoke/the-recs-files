@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 7c94248
 ---
 Start from the branch trf-2026-12-23-epic-2 as task 1 leaves it, a3d7126 or later, in its worktree. Every path below is under service/. No relate serve or service you start takes port 4790, 4791, 17687 or 17688, or opens records/store of the main checkout.
 

@@ -1,0 +1,61 @@
+#+TITLE: A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM
+
+*What it establishes.* An Erlang VM (OTP 28.3) catches SIGTERM early in its
+boot, and acts on it only once the kernel application has added its handler.
+One that arrives between the two is dropped: nothing is written, the VM does
+not end, and the start goes on as if none had been sent. A second SIGTERM, sent
+once the VM has started, ends it with exit status 0. This comes before any
+code of an application of one's own runs, so none there can prevent it.
+
+*From the sources.* Read in OTP 28.3, and the same on its master branch on
+2026-12-23:
+
+- =erts/emulator/sys/unix/sys.c=: =erts_sys_unix_later_init= puts the VM's own
+  catcher in the place of SIGTERM's default action. =signal_notify_requested=
+  sends what is caught to the process registered as =erl_signal_server=, and
+  does nothing where there is none.
+- =lib/kernel/src/kernel.erl=: =start/2= starts =kernel_sup=, which starts
+  =erl_signal_server= as a =gen_event= with no handler, and only then calls
+  =erl_signal_handler:start/0=, which adds the one that calls =init:stop/0=. An
+  event that comes between the two reaches no handler.
+
+*From runs.* On Linux on 2026-12-23, Erlang/OTP 28.3. The text below, run three
+times with bash 5, gave the same each time. It sends SIGTERM as soon as
+=/proc/PID/status= shows it caught, then, to another VM, 2 seconds after that.
+
+#+begin_src sh
+catches() { grep -q beam.smp /proc/$1/comm && [ $((0x$(awk '/^SigCgt/ {print $2}' /proc/$1/status) & 0x4000)) -ne 0 ]; }
+for wait in 0 2; do
+  erl -noshell >out 2>&1 & vm=$!
+  until catches $vm; do :; done
+  sleep $wait; kill -TERM $vm; sleep 3
+  if kill -0 $vm 2>/dev/null; then
+    echo "SIGTERM $wait s after it is caught: the VM runs on, $(wc -c <out) bytes written"
+    kill -TERM $vm; wait $vm; echo "a second SIGTERM: exit status $?, $(grep SIGTERM out)"
+  else
+    wait $vm; echo "SIGTERM $wait s after it is caught: exit status $?, $(grep SIGTERM out)"
+  fi
+done
+#+end_src
+
+#+begin_example
+SIGTERM 0 s after it is caught: the VM runs on, 0 bytes written
+a second SIGTERM: exit status 0, SIGTERM received - shutting down
+SIGTERM 2 s after it is caught: exit status 0, SIGTERM received - shutting down
+#+end_example
+
+Further runs that day, on a scratch copy of =service/= at ecae888 and at 13e27e5,
+Elixir 1.19.5, started with =mix run --no-halt=:
+
+- With a =kernel.beam= that waits 3 seconds at one place, a SIGTERM during the
+  wait was dropped where the wait came before =kernel_sup= was started, and where
+  it came between that and =erl_signal_handler:start/0=. It ended the VM where the
+  wait came just after the handler was added.
+- With one SIGTERM to each start, 0 to 995 ms after it was first caught, in steps
+  of 5 ms, each dropped one came in the first 140 ms at ecae888 and the first
+  235 ms at 13e27e5, which ran while the machine was busier. The records service
+  then answered, with its =relate serve= running.
+- Five SIGTERMs within the first 50 ms were all dropped.
+
+*Inferred, not measured.* That the length of that stretch follows how long the VM
+takes to boot, and so differs by machine and load.
