@@ -37,6 +37,7 @@ defmodule RecsService.Start do
   def reason({:relate_serve_did_not_start, output}), do: relate_reason(output)
 
   def reason({exception, stack}) when is_exception(exception) and is_list(stack), do: reason(exception)
+  def reason({error, [{_, _, _, _} | _] = stack}), do: reason(Exception.normalize(:error, error, stack))
   def reason(exception) when is_exception(exception), do: first_line(Exception.message(exception)) || inspected(exception)
   def reason(text) when is_binary(text), do: first_line(text) || inspected(text)
   def reason({statement, message}) when is_binary(statement) and is_binary(message), do: reason(message)

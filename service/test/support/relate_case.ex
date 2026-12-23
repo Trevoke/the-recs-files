@@ -37,11 +37,9 @@ defmodule RecsService.RelateCase do
 
   @service_wait 30_000
 
-  # The service as a process of its own, as a start that fails ends the VM it runs in.
-  # Gives {:exited, %{status: _, stdout: _, stderr: _}}, or {:answering, %{os_pid: _, http_port: _}} where it answers.
+  # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
   def run_service(env \\ %{}) do
     dir = make_folder!("recs-test-service")
-    http_port = free_port()
 
     env =
       Map.merge(
@@ -49,12 +47,13 @@ defmodule RecsService.RelateCase do
           "RECS_STORE" => Path.join(dir, "store"),
           "RECS_RELATE_BIN" => RecsService.Config.relate_bin(),
           "RECS_RELATE_ADDRESS" => "bolt://127.0.0.1:#{free_port()}",
-          "RECS_PORT" => Integer.to_string(http_port),
+          "RECS_PORT" => Integer.to_string(free_port()),
           "HOME" => Path.join(dir, "home")
         },
         env
       )
 
+    http_port = with {port, ""} <- Integer.parse(env["RECS_PORT"]), do: port, else: (_ -> free_port())
     File.mkdir_p!(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")

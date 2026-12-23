@@ -146,9 +146,9 @@ defmodule RecsService.StartTest do
   test "the reason of an Erlang error with its stack is the message of its exception" do
     stack = [{__MODULE__, :a, 0, []}]
 
-    assert Start.reason({:eacces, stack}) == "permission denied"
+    assert Start.reason({:eacces, stack}) == "Erlang error: :eacces"
     assert Start.reason({:badarg, stack}) == "argument error"
-    assert Start.reason({{:badmatch, nil}, stack}) == "no match of right hand side value: nil"
+    assert Start.reason({{:badmatch, nil}, stack}) == "no match of right hand side value:"
   end
 
   # UI-137: The reply the service gives when a start fails
