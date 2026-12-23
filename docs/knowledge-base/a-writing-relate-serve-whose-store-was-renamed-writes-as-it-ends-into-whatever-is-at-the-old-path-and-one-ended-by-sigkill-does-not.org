@@ -1,0 +1,49 @@
+#+TITLE: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
+
+*What it establishes.* A writable =relate serve= (Relate 1.2.0) that shuts down,
+as its standard input closes or on SIGTERM without =--mcp stdio=, writes by
+the path it was given, made absolute, also where it was given as =.= and its
+folder was renamed since. Where another store is at that path by then, it writes its own
+=manifest.json= over that store's: an earlier =next_node_id=, =checkpoint_lsn=
+and =commit_ts= than the ones that were there. Where nothing is there, it makes a
+folder with a =manifest.json=, =.relate/= and its data files, and no lock file and no
+=wal/=. The renamed store keeps every byte. Ended by SIGKILL it writes nothing
+at either path, and both stores open with what they held. While it runs and is
+asked nothing, it writes nothing.
+
+*On the sources.* Runs on Linux on 2026-12-23 with =.relate/bin/relate=
+(v1.2.0), named by =R=. =store= is the copy committed at =records/store=, its two
+lock files written; =new= is a clone of it with one record more. The compared
+files are by their checksums.
+
+#+begin_src python
+h = subprocess.Popen([R, 'serve', '--database', 'store', '--bolt', '0', '--mcp', 'stdio', '--auth', 'none'], stdin=PIPE, stdout=PIPE)
+# once it says "Bolt listening"
+os.rename('store', 'aside')
+os.rename('new', 'store')      # the first case alone
+h.stdin.close(); h.wait()      # or h.kill()
+#+end_src
+
+#+begin_example
+input closed after both renames       changed in new: manifest.json     changed in aside: nothing
+input closed after the first rename   made at store: manifest.json, .relate/, nodes/, relationships/
+                                      changed in aside: nothing
+SIGKILL after the first rename        made at store: nothing            changed in new, in aside: nothing
+given as ".", input closed after the first rename   made at store, as above
+#+end_example
+
+What the first writes into =new='s =manifest.json=:
+
+#+begin_example
+-  "next_node_id": 80285,
++  "next_node_id": 80284,
+-  "checkpoint_lsn": 464,
+-  "commit_ts": 176907,
++  "checkpoint_lsn": 463,
++  "commit_ts": 176906,
+-  "bytes_per_node": 87.72615032418412,
++  "bytes_per_node": 87.75129116824917,
+#+end_example
+
+=new= still read whole after it, and took a node more, with 1 and with 41
+nodes that =store= lacked; that it always does was not established.

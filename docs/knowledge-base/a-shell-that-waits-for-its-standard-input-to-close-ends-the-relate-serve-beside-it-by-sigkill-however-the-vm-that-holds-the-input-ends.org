@@ -1,0 +1,50 @@
+#+TITLE: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+
+*What it establishes.* A =/bin/sh= an Erlang port starts, with the text below and
+the relate binary and its arguments after it, runs a writable =relate serve=
+(Relate 1.2.0) that is ended by SIGKILL as the port closes, or as the VM ends
+in any way, and that is refused with "storage locked" as any other where
+another holds the store. The shell ends once relate has, so its process id
+stands for both. It ended 7 ms after the input closed. Where the shell alone
+is killed, relate runs on until the input closes, and is then killed too. The
+program an Erlang port starts has a session and a process group of its own,
+which Ctrl-C at the terminal does not reach. The shell runs a file that is no
+program, and has no =#!= line, as shell text, so whether the relate binary runs is asked
+before it, by =relate --version=.
+
+*On the sources.* Runs on Linux on 2026-12-23 with =.relate/bin/relate=
+(v1.2.0) and bash 5 as =/bin/sh=, as such and with =--posix=, on Erlang/OTP 28.3.
+It uses POSIX.1-2024's shell alone; not run with another shell, nor on
+macOS.
+
+#+begin_src sh
+exec 3<&0
+"$@" 3<&- &
+pid=$!
+{ while read -r _; do :; done; kill -KILL $pid; } <&3 >/dev/null 2>&1 &
+watch=$!
+exec 3<&-
+wait $pid
+status=$?
+kill $watch
+exit $status
+#+end_src
+
+#+begin_src python
+h = subprocess.Popen(['/bin/sh', '-c', TEXT, 'sh', R, 'serve', '--database', D, '--bolt', '0', '--auth', 'none'], stdin=PIPE, stdout=PIPE)
+#+end_src
+
+#+begin_example
+a second relate serve on the store       storage locked
+a second one on it, renamed              storage locked
+input closed                             status 137 after 7.3 ms, no process left, no file of either store changed
+the shell killed                         relate and the reading shell left; none left once the input closed
+the store held by another                Error: Failed to open Relate: storage locked; status 1
+SIGINT or SIGTERM to the whole group     relate shuts down, and writes by its path
+#+end_example
+
+The process of a relate serve started by the service's port, by =ps -o pid,ppid,pgid,sid=:
+
+#+begin_example
+ 335493  335300  335493  335493
+#+end_example

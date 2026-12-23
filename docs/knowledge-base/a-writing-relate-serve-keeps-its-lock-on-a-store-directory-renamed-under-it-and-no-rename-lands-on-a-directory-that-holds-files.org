@@ -12,6 +12,11 @@ two renames put a store in another's place, with a moment between them in
 which nothing is there, and at each point the store that was there, or the
 new one, is whole on disk.
 
+That is so of the two renames alone. The serve writes by its old path as it
+shuts down, as "A writing relate serve whose store was renamed writes, as it
+ends, into whatever is at the old path, and one ended by SIGKILL does not"
+gives.
+
 *On the sources.* Runs on Linux (tmpfs) on 2026-12-22 with
 =.relate/bin/relate= (v1.2.0), on scratch clones of =git archive 12ebc85
 records/store=. =$R= names the binary. Not run on macOS, nor across a loss of
