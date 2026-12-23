@@ -90,11 +90,14 @@ defmodule RecsService.Copy do
     for folder <- Enum.uniq([folder_of(store), place(store)]), aside <- drawn(folder, ".before-"), do: aside
   end
 
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   defp drawn(folder, kind) do
     parent = Path.dirname(folder)
     prefix = Path.basename(folder) <> kind
 
-    with {:ok, names} <- File.ls(parent) do
+    with {:ok, listed} <- :file.list_dir(parent) do
+      names = for name <- listed, do: :unicode.characters_to_binary(name, :unicode, :file.native_name_encoding())
+
       for name <- Enum.sort(names),
           String.starts_with?(name, prefix),
           String.replace_prefix(name, prefix, "") =~ ~r/\A[0-9a-f]{32}\z/,
