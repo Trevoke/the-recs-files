@@ -514,14 +514,6 @@ defmodule RecsService.StartTest do
     assert reply =~ rule, "a second service gives the rule at /projections/BR"
   end
 
-  defp relate_serve_held(store, tries \\ 500) do
-    case relate_serves(store) do
-      [_ | _] = held -> held
-      [] when tries > 0 -> Process.sleep(10) && relate_serve_held(store, tries - 1)
-      [] -> []
-    end
-  end
-
   # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
   # UC-232 §4: Start the records service
   test "a service killed once it answers leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do

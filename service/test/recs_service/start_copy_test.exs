@@ -134,9 +134,7 @@ defmodule RecsService.StartCopyTest do
       {folder, _} = worktree!(base)
       %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_slow_failing_clone()}, folder)
 
-      assert Enum.reduce_while(1..500, false, fn _, _ ->
-               if relate_serves(store) == [], do: (Process.sleep(10) && {:cont, false}), else: {:halt, true}
-             end), "a relate serve holds the records store"
+      assert [_ | _] = relate_serve_held(store), "a relate serve holds the records store"
 
       Process.sleep(500)
       {_, 0} = System.cmd("kill", ["-" <> signal, Integer.to_string(os_pid)])

@@ -110,6 +110,11 @@ defmodule RecsService.RelateCase do
 
   def relate_serves_gone?(store), do: wait_until(fn -> relate_serves(store) == [] end)
 
+  def relate_serve_held(store) do
+    wait_until(fn -> relate_serves(store) != [] end)
+    relate_serves(store)
+  end
+
   defp wait_until(done?, tries \\ 250) do
     cond do
       done?.() -> true
