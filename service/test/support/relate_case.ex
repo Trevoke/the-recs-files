@@ -35,6 +35,120 @@ defmodule RecsService.RelateCase do
     dir
   end
 
+  @service_wait 30_000
+
+  # The service as a process of its own, as a start that fails ends the VM it runs in.
+  # Gives {:exited, %{status: _, stdout: _, stderr: _}}, or {:answering, %{os_pid: _, http_port: _}} where it answers.
+  def run_service(env \\ %{}) do
+    dir = make_folder!("recs-test-service")
+    http_port = free_port()
+
+    env =
+      Map.merge(
+        %{
+          "RECS_STORE" => Path.join(dir, "store"),
+          "RECS_RELATE_BIN" => RecsService.Config.relate_bin(),
+          "RECS_RELATE_ADDRESS" => "bolt://127.0.0.1:#{free_port()}",
+          "RECS_PORT" => Integer.to_string(http_port),
+          "HOME" => Path.join(dir, "home")
+        },
+        env
+      )
+
+    File.mkdir_p!(env["HOME"])
+    out = Path.join(dir, "stdout")
+    err = Path.join(dir, "stderr")
+    pid_file = Path.join(dir, "pid")
+    root = to_string(:code.root_dir())
+
+    paths =
+      for path <- :code.get_path(), not String.starts_with?(to_string(path), root), do: ["-pa ", quoted(path)]
+
+    command =
+      Enum.join(
+        [
+          "echo $$ > #{quoted(pid_file)}; exec",
+          quoted(Path.join([root, "bin", "erl"])),
+          "-noshell +fnu",
+          Enum.intersperse(paths, " "),
+          "-eval #{quoted("{ok, _} = application:ensure_all_started(recs_service).")}",
+          ">#{quoted(out)} 2>#{quoted(err)}"
+        ],
+        " "
+      )
+
+    unset = for name <- ~w(RECS_RUN_RELATE RECS_HOST XDG_DATA_HOME), do: {String.to_charlist(name), false}
+    set = for {name, value} <- env, do: {String.to_charlist(name), String.to_charlist(value)}
+
+    port =
+      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: unset ++ set])
+
+    on_exit(fn -> stop_service_process(pid_file) end)
+    await_service(port, pid_file, http_port, {out, err}, System.monotonic_time(:millisecond) + @service_wait)
+  end
+
+  def stop_service({:answering, %{pid_file: pid_file}}), do: stop_service_process(pid_file)
+
+  defp await_service(port, pid_file, http_port, {out, err}, deadline) do
+    receive do
+      {^port, {:exit_status, status}} ->
+        {:exited, %{status: status, stdout: File.read!(out), stderr: File.read!(err)}}
+    after
+      100 ->
+        cond do
+          answers?(http_port) ->
+            {:answering, %{os_pid: pid_file |> File.read!() |> String.trim(), http_port: http_port, pid_file: pid_file}}
+
+          System.monotonic_time(:millisecond) > deadline ->
+            stop_service_process(pid_file)
+            flunk("the service neither ended nor answered in #{div(@service_wait, 1000)} seconds")
+
+          true ->
+            await_service(port, pid_file, http_port, {out, err}, deadline)
+        end
+    end
+  end
+
+  defp answers?(port) do
+    with {:ok, socket} <- :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false], 500) do
+      :gen_tcp.send(socket, "GET /projections/ADR HTTP/1.0\r\n\r\n")
+      reply = :gen_tcp.recv(socket, 0, 2_000)
+      :gen_tcp.close(socket)
+      match?({:ok, "HTTP/1." <> _}, reply)
+    else
+      _ -> false
+    end
+  end
+
+  defp stop_service_process(pid_file) do
+    with {:ok, os_pid} <- File.read(pid_file), os_pid = String.trim(os_pid), true <- os_pid != "" do
+      System.cmd("kill", ["-TERM", os_pid], stderr_to_stdout: true)
+
+      unless wait_gone(os_pid, 150) do
+        System.cmd("kill", ["-KILL", os_pid], stderr_to_stdout: true)
+        wait_gone(os_pid, 50)
+      end
+    end
+
+    :ok
+  end
+
+  defp wait_gone(os_pid, tries) do
+    case System.cmd("kill", ["-0", os_pid], stderr_to_stdout: true) do
+      {_, 0} when tries > 0 ->
+        Process.sleep(100)
+        wait_gone(os_pid, tries - 1)
+
+      {_, 0} ->
+        false
+
+      _ ->
+        true
+    end
+  end
+
+  defp quoted(text), do: "'" <> String.replace(to_string(text), "'", "'\\''") <> "'"
+
   def free_port do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(socket)
