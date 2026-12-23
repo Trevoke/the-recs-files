@@ -43,6 +43,10 @@ defmodule RecsService.Start do
   def reason({:copy_ahead, store, copy}),
     do: "the copy, at #{copy}, holds a record change the records store it writes, at #{store}, lacks; neither was changed"
 
+  # UI-137: The reply the service gives when a start fails
+  def reason({:set_aside_ahead, store, aside}),
+    do: "the records store an earlier start set aside, at #{aside}, holds a record change the records store it writes, at #{store}, lacks; neither was changed"
+
   def reason({:shutdown, {:failed_to_start_child, _child, reason}}), do: reason(reason)
   def reason({:relate_serve_did_not_start, output}), do: relate_reason(output)
 

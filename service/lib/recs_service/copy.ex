@@ -21,12 +21,89 @@ defmodule RecsService.Copy do
     error -> {:error, {error, __STACKTRACE__}}
   end
 
-  defp compare(_store, nil), do: :ignore
-
   defp compare(store, copy) do
     RelateProcess.make_folder!(Path.dirname(folder_of(store)))
 
-    if same_folder?(store, copy), do: :ignore, else: settle(store, copy)
+    with :ok <- mend(store) do
+      if copy == nil or same_folder?(store, copy), do: :ignore, else: settle(store, copy)
+    end
+  end
+
+  # BR-249: Starting the records service loses no record change
+  # ADR-206 §Decision: Run relate serve as the one writer of the records store
+  def look_again(store, conn) do
+    with :ok <- release(conn, store), do: :ignore
+  rescue
+    error -> {:error, {error, __STACKTRACE__}}
+  end
+
+  # BR-249: Starting the records service loses no record change
+  defp mend(store) do
+    case set_aside(store) do
+      [] ->
+        :ok
+
+      [aside | _] ->
+        if nothing_at?(place(store)) do
+          with :ok <- unwrap(RelateProcess.while_held(aside, fn _ -> put_back(aside, place(store)) end, ends_by_kill: true)), do: mend(store)
+        else
+          refuse_unnamed_files!(store)
+          unwrap(RelateProcess.while_held(store, &release(&1, store), ends_by_kill: true))
+        end
+    end
+  end
+
+  defp nothing_at?(place), do: File.lstat(place) == {:error, :enoent} or File.ls(place) == {:ok, []}
+
+  # UI-137: The reply the service gives when a start fails
+  # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
+  defp put_back(aside, place) do
+    with {:error, cause} <- File.rename(aside, place), true <- nothing_at?(place), do: RelateProcess.refuse!(place, cause)
+    :ok
+  end
+
+  # BR-249: Starting the records service loses no record change
+  defp release(held, store) do
+    Enum.reduce_while(set_aside(store), :ok, fn aside, :ok ->
+      refuse_unnamed_files!(aside)
+
+      case unwrap(RelateProcess.while_held(aside, &remove_if_held(&1, held, store, aside), ends_by_kill: true)) do
+        :ok -> {:cont, :ok}
+        refused -> {:halt, refused}
+      end
+    end)
+  end
+
+  defp remove_if_held(conn, held, store, aside) do
+    latest = latest(conn)
+    if latest == nil or holds?(held, latest), do: remove(aside), else: {:error, {:set_aside_ahead, store, aside}}
+  end
+
+  # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
+  defp remove(aside) do
+    left = String.replace(aside, ~r/\.before-([0-9a-f]{32})\z/, ".copy-\\1")
+    if File.rename(aside, left) == :ok, do: File.rm_rf(left)
+    :ok
+  end
+
+  defp set_aside(store) do
+    for folder <- Enum.uniq([folder_of(store), place(store)]), aside <- drawn(folder, ".before-"), do: aside
+  end
+
+  defp drawn(folder, kind) do
+    parent = Path.dirname(folder)
+    prefix = Path.basename(folder) <> kind
+
+    with {:ok, names} <- File.ls(parent) do
+      for name <- Enum.sort(names),
+          String.starts_with?(name, prefix),
+          String.replace_prefix(name, prefix, "") =~ ~r/\A[0-9a-f]{32}\z/,
+          path = Path.join(parent, name),
+          match?({:ok, %File.Stat{type: :directory}}, File.lstat(path)),
+          do: path
+    else
+      _ -> []
+    end
   end
 
   defp same_folder?(store, copy) do
@@ -114,22 +191,7 @@ defmodule RecsService.Copy do
 
   # UC-232 §4: Start the records service
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
-  defp remove_left_over(store) do
-    folder = place(store)
-    parent = Path.dirname(folder)
-    prefix = Path.basename(folder) <> ".copy-"
-
-    with {:ok, names} <- File.ls(parent) do
-      for name <- names,
-          String.starts_with?(name, prefix),
-          rest = String.replace_prefix(name, prefix, ""),
-          rest =~ ~r/\A[0-9a-f]{32}\z/,
-          match?({:ok, %File.Stat{type: :directory}}, File.lstat(Path.join(parent, name))),
-          do: File.rm_rf(Path.join(parent, name))
-    end
-
-    :ok
-  end
+  defp remove_left_over(store), do: Enum.each(drawn(place(store), ".copy-"), &File.rm_rf/1)
 
   defp clone_and_ask(held, store, copy) do
     RelateProcess.check_bin!(Config.relate_bin(), Config.relate_bin_as_given())

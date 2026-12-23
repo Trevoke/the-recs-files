@@ -8,6 +8,7 @@ defmodule RecsService.Service do
       {RecsService.Copy, store: store, copy: Config.copy()},
       {RecsService.RelateProcess, bin: Config.relate_bin(), bin_as_given: Config.relate_bin_as_given(), store: store},
       {RecsService.Relate, relate: RecsService.RelateProcess},
+      %{id: :look_again, start: {RecsService.Copy, :look_again, [store, RecsService.Relate]}},
       RecsService.StoreCheck,
       {RecsService.Writer, conn: RecsService.Relate},
       %{
