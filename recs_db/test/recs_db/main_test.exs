@@ -36,7 +36,7 @@ defmodule RecsDb.MainTest do
   # BR-258: Every system's service is at one usual place by default
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   @guard """
-  folder = :unicode.characters_to_binary(File.cwd!(), :utf8, :file.native_name_encoding())
+  folders = [File.cwd!(), :unicode.characters_to_binary(File.cwd!(), :utf8, :file.native_name_encoding())]
 
   named =
     Enum.flat_map(Enum.zip(argv, Enum.drop(argv, 1) ++ [""]), fn
@@ -45,7 +45,7 @@ defmodule RecsDb.MainTest do
       _ -> []
     end)
 
-  found = with {:ok, place} <- RecsDb.Place.place(folder), do: [place], else: (_ -> [])
+  found = for folder <- folders, {:ok, place} <- [RecsDb.Place.place(folder)], do: place
   if Enum.any?([System.get_env("RECS_SERVICE", "") | found ++ named], &(URI.parse(&1).port == 4790)), do: System.halt(#{@refused})
   """
 
@@ -58,8 +58,15 @@ defmodule RecsDb.MainTest do
         service -> {["--service", service | args], @nowhere, @nowhere}
       end
 
-    for folder <- [".git", "docs"], do: File.mkdir_p!(Path.join(dir, folder))
-    File.write!(Path.join(dir, "docs/records-service.place"), place)
+    # BR-258: Every system's service is at one usual place by default
+    # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+    outer = Path.dirname(dir)
+    around = if String.starts_with?(Path.basename(outer), "recs-db-test-"), do: [{outer, "http://127.0.0.1:2"}], else: []
+
+    for {worktree, place} <- [{dir, place} | around] do
+      for folder <- [".git", "docs"], do: File.mkdir_p!(Path.join(worktree, folder))
+      File.write!(Path.join(worktree, "docs/records-service.place"), place)
+    end
 
     errors = Path.join(dir, "stderr")
     status = Path.join(dir, "status")
