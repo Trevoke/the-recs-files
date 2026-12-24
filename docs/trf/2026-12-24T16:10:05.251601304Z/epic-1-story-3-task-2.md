@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 7f4b9f576334a77f836bd0211a9f06a1ddcaf899
 ---
 Every command is run in bash from recs_db/ of the worktree, on the branch trf-2026-12-23-place-epic-2, once task 1 is carried out, but where a step says otherwise. Never print the environment. TMPDIR, where you set it, is a folder outside any copy of the repository, and in no git worktree. No recs-db a test runs may ask at port 4790, where the system's own service is, not in a run made to see a test fail either: every run of tests is made in a network of its own, which reaches no port of the machine's, and first sees that nothing answers at 4790 there; and each call the scratch tests make is one recs-db answers without asking anything, `show` with no identifier or another call made wrongly. The commands are
 
