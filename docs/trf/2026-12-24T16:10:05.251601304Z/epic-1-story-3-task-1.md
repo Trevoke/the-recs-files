@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 88990a00b89117497634aba663efa4307bedaf17
 ---
 Every command is run in bash from recs_db/ of the worktree, on the branch trf-2026-12-23-place-epic-2, but where a step says otherwise. Never print the environment. TMPDIR, where you set it, is a folder outside any copy of the repository, and in no git worktree. No test of this task starts a service, asks one, or runs recs-db. Every run of tests is made in a network of its own, which reaches no port of the machine's. The commands are
 
