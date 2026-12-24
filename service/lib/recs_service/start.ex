@@ -2,7 +2,7 @@ defmodule RecsService.Start do
   @quiet_until_started :recs_service_start
 
   # UC-239 §4a, §4a1: Start the records service
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
   def start_link(children, opts) do
@@ -39,7 +39,7 @@ defmodule RecsService.Start do
       "to start on one, move the other to another folder and start the service again, then propose again what only the one you moved held"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   def reason({:set_aside_ahead, store, aside}),
     do: "the records store an earlier start set aside, at #{aside}, holds a record change the records store it writes, at #{store}, lacks; neither was changed"
 

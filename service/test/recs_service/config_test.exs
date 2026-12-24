@@ -32,7 +32,7 @@ defmodule RecsService.ConfigTest do
   end
 
   # BR-254 §5: RECS_STORE names another folder for the records store
-  # UI-137 §2: The reply the service gives when a start fails
+  # UI-143 §2: The reply the service gives when a start fails
   test "a records store that is no absolute path raises RECS_STORE is not an absolute path, with its value" do
     for value <- ["library/store", "./store", "../store", "~/store", " ", " /srv/library/store", "library/store ", "library/store:"] do
       with_env("RECS_STORE", value)
@@ -148,7 +148,7 @@ defmodule RecsService.ConfigTest do
     assert store_in(folder) == kept("library-7k3m9x2q"), "a file in its form names the folder"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "a file that cannot be read is refused with its path and the system's words for the cause" do
     folder = checkout!("recs-test-checkout", "library-7k3m9x2q\n")
     file = Path.join(folder, @file_name)

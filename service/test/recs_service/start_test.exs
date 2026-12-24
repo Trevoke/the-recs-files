@@ -21,7 +21,7 @@ defmodule RecsService.StartTest do
     socket
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   test "a records store another relate serve holds is refused with its storage locked", %{store: store} do
@@ -32,7 +32,7 @@ defmodule RecsService.StartTest do
     refute line =~ "hint", "the hint is not said"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a bolt port in use is refused with what Relate says of it" do
     port = free_port()
@@ -58,7 +58,7 @@ defmodule RecsService.StartTest do
   end
 
   # UC-239 §4a, §4a1: Start the records service
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store in a folder that cannot be made is refused by the path of the folder, for one no one may write into and one that is a file" do
     closed = make_folder!("recs-test-closed")
@@ -78,7 +78,7 @@ defmodule RecsService.StartTest do
            "a records store given with a last / is in the folder before it"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary that is not there is refused with its path" do
     path = Path.join(System.tmp_dir!(), "no-relate-#{System.unique_integer([:positive])}")
@@ -87,7 +87,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary not found: " <> path
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary whose path holds é is refused with its letters as given" do
     path = Path.join(System.tmp_dir!(), "no-relate-é-#{System.unique_integer([:positive])}")
@@ -96,7 +96,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary not found: " <> path
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary that says nothing is refused as one that did not answer, and its process is gone" do
     dir = make_folder!("recs-test-silent")
@@ -112,7 +112,7 @@ defmodule RecsService.StartTest do
     assert {_, 1} = System.cmd("kill", ["-0", os_pid], stderr_to_stdout: true), "the script's process is gone"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   test "a records store that holds sections in the earlier shape is refused as StoreCheck says, and left free",
@@ -174,7 +174,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "cannot bind 192.0.2.1:#{port}: can't assign requested address"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store that is a file is refused with its path, as given, before Relate's cause" do
     dir = make_folder!("recs-test-file-store")
@@ -185,7 +185,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "#{file}: io error: Not a directory (os error 20)"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store that is a file, spelled through .., is refused with its path as it was given" do
     dir = make_folder!("recs-test-file-store")
@@ -197,7 +197,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "#{spelled}: io error: Not a directory (os error 20)"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store another relate serve holds, spelled through .., is refused with its storage locked and no path before it",
        %{store: store} do
@@ -211,7 +211,7 @@ defmodule RecsService.StartTest do
     refute String.contains?(line, ".."), "the path as given is not put before it"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of a relate serve that did not start is the line of its error" do
     assert Start.reason({:relate_serve_did_not_start, "Error: Failed to open Relate: storage locked: /s\nhint: x\n"}) ==
              "storage locked: /s"
@@ -224,7 +224,7 @@ defmodule RecsService.StartTest do
     assert Start.reason({:relate_serve_did_not_start, "\n \n"}) == "relate serve did not answer"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of an exception is the first line of its message that is not blank" do
     error = %RuntimeError{message: "\nwhy it failed\nand more"}
 
@@ -232,7 +232,7 @@ defmodule RecsService.StartTest do
     assert Start.reason({error, [{__MODULE__, :a, 0, []}]}) == "why it failed"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary that is a folder is refused as one that cannot be run" do
     folder = make_folder!("recs-test-folder")
@@ -241,7 +241,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary cannot be run: " <> folder
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary with no execute permission is refused as one that cannot be run" do
     file = Path.join(make_folder!("recs-test-not-executable"), "relate")
@@ -252,7 +252,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary cannot be run: " <> file
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary marked executable that this machine cannot run is refused as one that cannot be run" do
     file = Path.join(make_folder!("recs-test-not-runnable"), "relate")
@@ -263,7 +263,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary cannot be run: " <> file
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of an Erlang error with its stack is the message of its exception" do
     stack = [{__MODULE__, :a, 0, []}]
 
@@ -271,7 +271,7 @@ defmodule RecsService.StartTest do
     assert Start.reason({:badarg, stack}) == "argument error"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of an exception is its line as the message has it, and none is empty" do
     assert Start.reason(%ArgumentError{message: "errors were found:\n\n  * one"}) == "errors were found:"
     assert Start.reason(%RuntimeError{message: ":"}) == ":"
@@ -280,7 +280,7 @@ defmodule RecsService.StartTest do
     assert Start.reason("path/ends/in:") == "path/ends/in:"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of a relate serve that did not start is its first line that opened with Error and is not blank then, else its first line that is not blank then" do
     assert Start.reason({:relate_serve_did_not_start, "Error: \nnext\n"}) == "next"
     assert Start.reason({:relate_serve_did_not_start, "Error: Failed to open Relate: \nnext\n"}) == "next"
@@ -288,7 +288,7 @@ defmodule RecsService.StartTest do
     assert Start.reason({:relate_serve_did_not_start, "Error: \n"}) == "relate serve did not answer"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary path keeps its last colon and its last space in the line" do
     folder = make_folder!("recs-test-slips")
@@ -308,7 +308,7 @@ defmodule RecsService.StartTest do
     end
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary marked executable whose interpreter is not there is refused as one that cannot be run" do
     file = Path.join(make_folder!("recs-test-no-interpreter"), "relate")
@@ -319,13 +319,13 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary cannot be run: " <> file
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of a string is its first line, and of a statement and message the first line of the message" do
     assert Start.reason("first line\nsecond") == "first line"
     assert Start.reason({"MATCH (n) RETURN n", "the message\nits detail"}) == "the message"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of anything else is inspect of it on one line" do
     assert Start.reason(:eaddrinuse) == ":eaddrinuse"
     reason = Start.reason({:a, %{b: String.duplicate("long ", 40)}, [1, 2]})
@@ -333,7 +333,7 @@ defmodule RecsService.StartTest do
     assert reason != ""
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of a supervisor that failed to start a child is that of the child's, nested once more for Bandit" do
     assert Start.reason({:shutdown, {:failed_to_start_child, X, "child said"}}) == "child said"
 
@@ -343,7 +343,7 @@ defmodule RecsService.StartTest do
 
   # UC-239 §2c, §2c1: Start the records service
   # BR-254 §5: RECS_STORE names another folder for the records store
-  # UI-137 §2: The reply the service gives when a start fails
+  # UI-143 §2: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store that is a relative path is refused as RECS_STORE is not an absolute path, and no folder is made" do
     folder = make_folder!("recs-test-relative-store")

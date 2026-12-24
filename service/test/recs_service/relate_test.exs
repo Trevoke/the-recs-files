@@ -83,7 +83,7 @@ defmodule RecsService.RelateTest do
       for refused <- [&Relate.query(&1, unquote(cypher)), &Reads.read(&1, unquote(cypher))] do
         assert [{:error, _}, {:error, _}] = on_every_connection(c, refused)
 
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert [{:ok, [%{"n" => 1}]}, {:ok, [%{"n" => 1}]}] == on_every_connection(c, &Relate.query(&1, "RETURN 1 AS n")),
                "each connection answers the read after the refused statement"
@@ -96,7 +96,7 @@ defmodule RecsService.RelateTest do
       assert {:error, _} = Reads.read(c, unquote(cypher))
       assert {:error, _} = Relate.query(c, unquote(cypher))
 
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert match?({:ok, %{proposal: _}}, propose(w, use_case_leading_to([draft("BR", "?late")]) ++ [draft("BR", "?late")])),
              "the record change after the refused reads is made"
@@ -126,7 +126,7 @@ defmodule RecsService.RelateTest do
         assert {:error, _} = Reads.read(c, unquote(cypher))
         assert {:error, _} = Relate.query(c, unquote(cypher))
 
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert {:ok, [%{"n" => n}]} == Reads.read(c, "RETURN #{n} AS n"), "the read after #{2 * n} refused statements is answered"
       end

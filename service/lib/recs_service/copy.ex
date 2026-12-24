@@ -57,7 +57,7 @@ defmodule RecsService.Copy do
 
   defp nothing_at?(place), do: File.lstat(place) == {:error, :enoent} or File.ls(place) == {:ok, []}
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
   defp put_back(aside, place) do
     with {:error, cause} <- File.rename(aside, place), true <- nothing_at?(place), do: RelateProcess.refuse!(place, cause)
@@ -150,7 +150,7 @@ defmodule RecsService.Copy do
   end
 
   # BR-249: Starting the records service loses no record change
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   defp refuse_unreadable_link!(store) do
     place = place(store)
@@ -159,7 +159,7 @@ defmodule RecsService.Copy do
   end
 
   # BR-249: Starting the records service loses no record change
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   defp refuse_unnamed_files!(named) do
     folder = folder_of(named)
 
@@ -347,7 +347,7 @@ defmodule RecsService.Copy do
   defp again_or_refuse(cause, _place, _store, rounds) when cause in [:eexist, :enotempty] and rounds > 1, do: {:again, rounds - 1}
   defp again_or_refuse(cause, place, store, _rounds), do: raise(ArgumentError, refusal(store, place, cause))
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   def refusal(store, _place, :ebusy),
     do: store <> " is where a disk is mounted, and the copy cannot take its place whole: name a folder in it"
 

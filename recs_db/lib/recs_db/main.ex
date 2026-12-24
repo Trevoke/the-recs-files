@@ -1,5 +1,5 @@
 defmodule RecsDb.Main do
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly
   # IO-182 §0, §1, §2, §3: Exit statuses and streams of recs-db
   def main(argv) do
@@ -9,7 +9,7 @@ defmodule RecsDb.Main do
     System.halt(code)
   end
 
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly
   # IO-182 §2, §3: Exit statuses and streams of recs-db
   defp write(:stderr, out) do
@@ -49,7 +49,7 @@ defmodule RecsDb.Main do
 
   defp not_written(reason), do: raise(File.Error, reason: reason, action: "write", path: "/dev/stdout")
 
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly
   defp as_given(value) do
     # docs/knowledge-base/the-vm-reads-each-argument-and-environment-variable-as-latin-1-where-the-locale-is-not-utf-8.org: The VM reads each argument and environment variable as Latin-1 where the locale is not UTF-8
@@ -57,7 +57,7 @@ defmodule RecsDb.Main do
   end
 
   defp service(argv) do
-    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # UI-144: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     case Enum.split_while(argv, &(&1 != "--service" and not String.starts_with?(&1, "--service="))) do
       {before, ["--service=" <> url | rest]} -> {url, before ++ rest}

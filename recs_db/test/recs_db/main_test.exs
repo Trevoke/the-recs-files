@@ -240,7 +240,7 @@ defmodule RecsDb.MainTest do
       path = given("lend-a-book")
 
       for service <- ["http://127.0.0.1:1", "http://127.0.0.1:1/"], cmd <- [["proposals"], ["propose", path]], flags <- [[], ["--json"]] do
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # UC-236 §2c1: Send a proposal
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ cmd, service) == {"3\n", "", "cannot reach the service at #{service}: connection refused\n"},
@@ -267,7 +267,7 @@ defmodule RecsDb.MainTest do
           flags <- [[], ["--json"]] do
         service = service.()
 
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: #{why}\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on #{serving} ends 3, the one line 'cannot reach the service at #{service}: #{why}' on standard error and nothing on standard output"
@@ -279,7 +279,7 @@ defmodule RecsDb.MainTest do
       dir = RecsDb.TestTmp.dir()
       run = Task.async(fn -> ended(["proposals"], service, dir) end)
 
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert (Task.yield(run, 30_000) || Task.shutdown(run, :brutal_kill)) == {:ok, {"3\n", "", "cannot reach the service at #{service}: invalid argument\n"}},
              "proposals on #{service} ends 3 before the two minutes a request is given run out, the one line 'cannot reach the service at #{service}: invalid argument' on standard error and nothing on standard output"
@@ -290,7 +290,7 @@ defmodule RecsDb.MainTest do
         unsecured = serve_bytes("HTTP/1.1 400 Bad Request\r\n\r\n")
         service = "http://127.0.0.1:#{serve_bytes("HTTP/1.1 302 Found\r\nlocation: https://127.0.0.1:#{unsecured}/proposals\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")}"
 
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: protocol error\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on a server redirecting to an https address ends 3, the one line 'cannot reach the service at #{service}: protocol error' on standard error and nothing on standard output"
@@ -324,7 +324,7 @@ defmodule RecsDb.MainTest do
         # IO-179: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
         assert ended == {"0\n", line, ""}, "#{said} ends 0, the answer of the service at port #{named} on standard output and nothing on standard error"
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         assert_received {:request, ^named}, "#{said} reaches the service at port #{named}"
 
         for other <- others do
@@ -379,7 +379,7 @@ defmodule RecsDb.MainTest do
         if locale == [], do: {"", ""}, else: {" under " <> Enum.map_join(locale, " ", fn {name, value} -> "#{name}=#{value}" end), " after Elixir's own warning"}
 
       for {{args, _, line}, ended} <- Enum.zip(calls, each_ended(for({args, service, _} <- calls, do: {args, service}), locale)) do
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended == {"3\n", "", warned <> line},
                "#{Enum.join(args, " ")}#{under} ends 3, the one line #{inspect(line)} on standard error#{following} and nothing on standard output"

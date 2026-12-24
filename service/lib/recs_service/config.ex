@@ -13,7 +13,7 @@ defmodule RecsService.Config do
   end
 
   # BR-254 §1, §2, §3, §4, §5: RECS_STORE names another folder for the records store
-  # UI-137 §2: The reply the service gives when a start fails
+  # UI-143 §2: The reply the service gives when a start fails
   def store do
     case System.get_env("RECS_STORE", "") do
       "" ->
@@ -48,7 +48,7 @@ defmodule RecsService.Config do
         raise ArgumentError, file <> " is not there, and no other folder is named for the records store"
 
       {:error, cause} ->
-        # UI-137: The reply the service gives when a start fails
+        # UI-143: The reply the service gives when a start fails
         raise ArgumentError, file <> ": " <> to_string(:file.format_error(cause))
     end
   end

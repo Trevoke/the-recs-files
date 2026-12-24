@@ -1067,7 +1067,7 @@ defmodule RecsDb.CLITest do
 
   test "a service that errors on the title lookup fails the propose before sending" do
     path = copy("define-a-quote")
-    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # UI-144: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert {3, "the service answered 500: {\"error\": \"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, ~s({"error": "boom"})}}])),
            "propose on a service answering 500 to the title lookup ends 3 with 'the service answered 500: {\"error\": \"boom\"}'"
@@ -1456,7 +1456,7 @@ defmodule RecsDb.CLITest do
 
   test "a service that does not answer is named with its address" do
     down = fn _, _, _ -> {:error, {"http://127.0.0.1:1", :econnrefused}} end
-    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # UI-144: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert CLI.run(["show", "X"], down) == {3, "cannot reach the service at http://127.0.0.1:1: connection refused\n"},
            "show ends 3 with the one line 'cannot reach the service at http://127.0.0.1:1: connection refused'"
@@ -1473,7 +1473,7 @@ defmodule RecsDb.CLITest do
           {:no_posix_error, "protocol error"}
         ],
         flags <- [[], ["--json"]] do
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {"http://library.example", reason}} end) ==
                {3, "cannot reach the service at http://library.example: #{why}\n"},
@@ -1483,7 +1483,7 @@ defmodule RecsDb.CLITest do
 
   test "an address that names no host is answered as no address of an HTTP service" do
     for service <- ["http://", "http:", "http:///x"], flags <- [[], ["--json"]] do
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3)) ==
                {3, "cannot reach the service at #{service}: invalid argument\n"},
@@ -1493,7 +1493,7 @@ defmodule RecsDb.CLITest do
 
   test "an address whose port is over 65535 is answered as no address of an HTTP service" do
     for service <- ["http://127.0.0.1:65536", "http://127.0.0.1:99999", "https://127.0.0.1:99999/"], flags <- [[], ["--json"]] do
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3)) ==
                {3, "cannot reach the service at #{service}: invalid argument\n"},
@@ -1503,7 +1503,7 @@ defmodule RecsDb.CLITest do
 
   test "an address holding a byte that is not UTF-8 is answered as no address of an HTTP service" do
     for service <- ["http://127.0.0.1:1/" <> <<0xE9>>, "http://x" <> <<0xE9>> <> ":1"], flags <- [[], ["--json"]] do
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3)) ==
                {3, "cannot reach the service at " <> service <> ": invalid argument\n"},
@@ -1552,7 +1552,7 @@ defmodule RecsDb.CLITest do
         reply
       end
 
-    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # UI-144: The reply recs-db gives when the service cannot be reached or fails
     assert with_later == without, "accept TRF-7 --service <<0xE9>> is answered the same as accept TRF-7"
   end
 
@@ -1562,7 +1562,7 @@ defmodule RecsDb.CLITest do
         {service, flags, CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3))}
       end
 
-    # UI-122: The reply recs-db gives when the service cannot be reached or fails
+    # UI-144: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert answers == for({service, flags, _} <- answers, do: {service, flags, {3, "cannot reach the service at #{service}: invalid argument\n"}}),
            "proposals on each address, with and without --json, ends 3 with the one line 'cannot reach the service at [the address]: invalid argument'"
@@ -1570,7 +1570,7 @@ defmodule RecsDb.CLITest do
 
   test "a named host that cannot be resolved, its % followed by two hexadecimal digits, is answered as a name that does not resolve" do
     for service <- ["http://library.example", "http://x%2d.example"] do
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(["proposals"], fn _, _, _ -> {:error, {service, :nxdomain}} end) ==
                {3, "cannot reach the service at #{service}: non-existing domain\n"},
@@ -1580,7 +1580,7 @@ defmodule RecsDb.CLITest do
 
   test "a service at a named host, or at one whose % is followed by two hexadecimal digits, where nothing answers, is answered as one that refuses the connection" do
     for service <- ["http://localhost:1", "http://127%2e0.0.1:1", "http://loc%61lhost:1"], flags <- [[], ["--json"]] do
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3)) ==
                {3, "cannot reach the service at #{service}: connection refused\n"},
@@ -1791,7 +1791,7 @@ defmodule RecsDb.CLITest do
       no_projection = fake([], {404, ~s({"error": "no projection of kind UC"})})
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["projection", "UC"], no_projection) == {3, ~s(the service answered 404: {"error": "no projection of kind UC"}\n)},
                "projection UC #{Enum.join(flags, " ")} on a service answering 404 ends 3 with the one line giving the status and what the service answered, as it sent it"
@@ -1804,13 +1804,13 @@ defmodule RecsDb.CLITest do
       path = copy("define-a-quote")
 
       for status <- [500, 503, 600], flags <- [[], ["--json"]], cmd <- [["show", "EX-5"], ["propose", path], ["check", "citations"]] do
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ cmd, fake([@ex4], {status, ~s({"error": "boom"})})) == {3, ~s(the service answered #{status}: {"error": "boom"}\n)},
                "#{Enum.join(flags ++ cmd, " ")} on a service answering #{status} ends 3 with the one line giving the status and what the service answered, as it sent it"
       end
 
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert_received {:request, :post, "/changes", _}, "propose sent its proposal to the service that failed"
     end

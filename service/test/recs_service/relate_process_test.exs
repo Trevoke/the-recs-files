@@ -202,7 +202,7 @@ defmodule RecsService.RelateProcessTest do
     end
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
   test "a relate serve ended by kill that says nothing is refused as one that cannot be run, where LC_ALL names a locale that is not there" do
     Process.flag(:trap_exit, true)
@@ -319,7 +319,7 @@ defmodule RecsService.RelateProcessTest do
     assert %{shutdown: 12_000} = RecsService.RelateProcess.child_spec([])
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "a relate serve killed while it is held leaves the holding to end as it was asked to" do
     done = fn store ->
       fn _ ->
