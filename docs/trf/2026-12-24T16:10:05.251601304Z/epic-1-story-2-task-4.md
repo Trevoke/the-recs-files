@@ -11,6 +11,8 @@ Every command is run in bash from service/ of the worktree, on the branch trf-20
 
    "The tests touched" are run by `touched`, in about 70 seconds.
 
+   Steps 1 to 4 are done: the worktree holds their work, not committed, in service/lib/recs_service/service.ex, service/test/recs_service/start_test.exs and service/test/recs_service/start_copy_test.exs, `git diff --shortstat` giving 3 files changed, 158 insertions(+), 21 deletions(-). Leave it as it is and go on from step 5. The code of step 4 has a fault: from the closing of the held socket until Bandit listens, nothing listens at the place, so another start can take it there, and then neither answers. "of two starts at once at one place…" failed on it once, and in 6 of 360 rounds under load. Steps 5 to 7 are for that fault.
+
 1. In service/test/recs_service/start_test.exs, `alias RecsService.Start` becomes `alias RecsService.{Service, Start}`. The two tests that cite UI-137, withdrawn, "an HTTP port in use is refused as cannot bind its address, address already in use" and "an HTTP host the machine does not have is refused as cannot bind its address, can't assign requested address", take the words of the record that superseded it, and assert no less, for `BR-238: A test is removed or loosened only where a record it cites was withdrawn`. In their place, with their citations, go the four below, for `UC-239 §2f, §2f1: Start the records service`, `UI-143 §8, §9: The reply the service gives when a start fails`, `IO-185 §1: Exit status and stream of a start that fails` and `BR-258: Every system's service is at one usual place by default`; from inferences 73, 97, 98 and 108. The first and the second are the two; the usual place is said by the function alone, and no service is started there:
 
          # UC-239 §2f, §2f1: Start the records service
@@ -205,8 +207,141 @@ Every command is run in bash from service/ of the worktree, on the branch trf-20
          def refusal(%{place: place}, cause), do: "#{place}: #{:inet.format_error(cause)}"
        end
 
-   The tests touched give 76 tests, 0 failures, with no warning of this project's code.
-5. See that a port nothing listens at is not said to be taken for want of SO_REUSEADDR, for `BR-261 §2: RECS_PLACE names the service's place for one start of it`, by which the next start answers at the place of a service just stopped, and `BR-242: Code is written only after a failing test of it`. The test "a start with RECS_PLACE answers there, beside the service at the place the file holds, and the next start is at the file's again" is there from task 3, and fails where the start listens without it:
+   The tests touched give 76 tests, 0 failures, with no warning of this project's code, but where "of two starts at once at one place…" meets the fault.
+5. In service/test/recs_service/start_test.exs, right above the citations of the test "a second start at the place the file holds…", add the following, for `UC-239 §2f, §2f1: Start the records service`, `BR-256 §4: However the service ends, nothing it started still holds its records store` and `BR-242: Code is written only after a failing test of it`; from inferences 108 and 110:
+
+         # UC-239 §2f, §2f1: Start the records service
+         # BR-256 §4: However the service ends, nothing it started still holds its records store
+         @tag :capture_log
+         test "nothing else can listen at a start's place from when the start takes it until the service answers there" do
+           Process.flag(:trap_exit, true)
+
+           for _ <- 1..20 do
+             port = free_port()
+             place = %{place: "http://127.0.0.1:#{port}", host: "127.0.0.1", port: port, named_by: "docs/records-service.place"}
+             held = Service.hold!(place, {127, 0, 0, 1})
+             test = self()
+             other = Task.async(fn -> tries_to_listen(port, fn -> send(test, :tried) end) end)
+             assert_receive :tried, 5_000
+             started = Service.start_bandit(place, {127, 0, 0, 1}, held)
+             send(other.pid, :enough)
+
+             assert Task.await(other) == :never_listened, "the place is never free"
+             assert {:ok, bandit} = started
+             Supervisor.stop(bandit)
+           end
+         end
+
+         defp tries_to_listen(port, tried \\ fn -> :ok end) do
+           case :gen_tcp.listen(port, ip: {127, 0, 0, 1}, reuseaddr: true) do
+             {:ok, _} ->
+               :listened
+
+             {:error, :eaddrinuse} ->
+               tried.()
+               receive do: (:enough -> :never_listened), after: (0 -> tries_to_listen(port))
+           end
+         end
+
+   See it fail on the code of step 4:
+
+       own_network mix test test/recs_service/start_test.exs:$(line start_test.exs "nothing else can listen")
+
+   The run gives 1 test, 1 failure, on "the place is never free", every time: the other process listens there in one of the 20 rounds. "of two starts at once at one place…" stays as it is.
+6. Write docs/knowledge-base/on-linux-a-listener-given-so-reuseport-after-its-bind-lets-another-that-has-it-listen-beside-it-and-keeps-out-one-that-has-not.org, for `ADR-182 §Consequences: A comment in code or a test is a citation and nothing else`, by which a fact that took a run to establish is there before code cites it:
+
+       #+TITLE: On Linux a listener given SO_REUSEPORT after its bind lets another that has it listen beside it, and keeps out one that has not
+
+       *What it establishes.* On Linux, a socket that listens at a port without
+       SO_REUSEPORT and is given it only then lets another listener that has it take
+       the port beside it, and still keeps out one that has not. The port stays taken
+       as the first of the two closes, and is free once both have. So a program can
+       pass a port from one of its sockets to another with no moment at which a
+       program that does not set SO_REUSEPORT could take it. All of them have
+       SO_REUSEADDR here.
+
+       *On the sources.* A run on Linux 7.3.7 on 2026-12-24, Elixir 1.19.5 on Erlang/OTP
+       28.3, from =service/=, with the script in a scratch folder $S. It was run on Linux
+       alone, and whether macOS does the same is not established. socket(7) of Linux
+       says other than the run: that the option must be set on each socket, the first
+       included, before it is bound. Erlang has the option =reuseport= as of OTP 26.0
+       (=inet.erl= of its kernel application).
+
+       =beside.exs=:
+
+       #+begin_src elixir
+       listen = fn options -> :gen_tcp.listen(20_000, [ip: {127, 0, 0, 1}, reuseaddr: true] ++ options) end
+
+       said = fn label, options ->
+         case listen.(options) do
+           {:ok, socket} -> IO.puts("#{label}: listens") && :gen_tcp.close(socket)
+           {:error, cause} -> IO.puts("#{label}: #{cause}")
+         end
+       end
+
+       {:ok, first} = listen.([])
+       said.("one with it, beside a first without it", reuseport: true)
+       :ok = :inet.setopts(first, reuseport: true)
+       said.("one without it, beside the first given it", [])
+       {:ok, second} = listen.(reuseport: true)
+       IO.puts("one with it, beside the first given it: listens")
+       said.("one without it, beside both", [])
+       :ok = :gen_tcp.close(first)
+       said.("one without it, beside the second alone", [])
+       :ok = :gen_tcp.close(second)
+       said.("one without it, once both are closed", [])
+       #+end_src
+
+       #+begin_src sh
+       elixir $S/beside.exs
+       #+end_src
+
+       #+begin_example
+       one with it, beside a first without it: eaddrinuse
+       one without it, beside the first given it: eaddrinuse
+       one with it, beside the first given it: listens
+       one without it, beside both: eaddrinuse
+       one without it, beside the second alone: eaddrinuse
+       one without it, once both are closed: listens
+       #+end_example
+
+   Run its script as it is written, from service/, with S a new folder of your scratchpad, by `own_network elixir $S/beside.exs`: it gives the output above.
+
+   Then, in service/lib/recs_service/service.ex, start_bandit/3, with its citation, becomes the following, for `UC-239 §2f, §2f1: Start the records service` and `ADR-170 §Context: Write the records service in Elixir`; from inferences 108, 109 and 110. Bandit listens beside the held socket, which is closed only then; where the system refuses that, the held socket is closed and Bandit listens once more, and only where that is refused too is the place said to be taken:
+
+         # UC-239 §2f, §2f1: Start the records service
+         # docs/knowledge-base/on-linux-a-listener-given-so-reuseport-after-its-bind-lets-another-that-has-it-listen-beside-it-and-keeps-out-one-that-has-not.org: On Linux a listener given SO_REUSEPORT after its bind lets another that has it listen beside it, and keeps out one that has not
+         def start_bandit(place, ip, held) do
+           :inet.setopts(held, reuseport: true)
+           beside = bandit(place, ip)
+           :ok = :gen_tcp.close(held)
+
+           case if(beside == {:error, :eaddrinuse}, do: bandit(place, ip), else: beside) do
+             {:error, cause} when is_atom(cause) -> {:error, refusal(place, cause)}
+             other -> other
+           end
+         end
+
+         defp bandit(place, ip) do
+           options = [transport_options: [reuseport: true]]
+
+           case Bandit.start_link(plug: RecsService.Web, ip: ip, port: place.port, thousand_island_options: options) do
+             {:error, {:shutdown, {:failed_to_start_child, :listener, cause}}} when is_atom(cause) -> {:error, cause}
+             other -> other
+           end
+         end
+
+   The run of step 5 gives 1 test, 0 failures, and the tests touched 77 tests, 0 failures, with no warning of this project's code. "a place another process takes as the service comes to answer there…" goes through both of Bandit's tries.
+7. See that a start succeeds where the system does not let Bandit listen beside the held socket, for `ADR-170 §Context: Write the records service in Elixir`, by which the service runs on macOS too, where that is not established; from inference 108. Without SO_REUSEPORT on the held socket Linux refuses it:
+
+       cp lib/recs_service/service.ex "${TMPDIR:-/tmp}/service.ex.kept"
+       sed -i '/:inet.setopts(held, reuseport: true)/d' lib/recs_service/service.ex
+       touched
+       mv "${TMPDIR:-/tmp}/service.ex.kept" lib/recs_service/service.ex
+       touch lib/recs_service/service.ex
+
+   The tests touched give 77 tests, 1 failure, "nothing else can listen at a start's place…", as the place is then free for a moment; each start that is to answer does. "of two starts at once at one place…" may fail too, on that moment.
+8. See that a port nothing listens at is not said to be taken for want of SO_REUSEADDR, for `BR-261 §2: RECS_PLACE names the service's place for one start of it`, by which the next start answers at the place of a service just stopped, and `BR-242: Code is written only after a failing test of it`. The test "a start with RECS_PLACE answers there, beside the service at the place the file holds, and the next start is at the file's again" is there from task 3, and fails where the start listens without it:
 
        cp lib/recs_service/service.ex "${TMPDIR:-/tmp}/service.ex.kept"
        sed -i 's/ip: ip, reuseaddr: true/ip: ip/' lib/recs_service/service.ex
@@ -215,16 +350,18 @@ Every command is run in bash from service/ of the worktree, on the branch trf-20
        touch lib/recs_service/service.ex
 
    The run gives 1 test, 1 failure, on "http://127.0.0.1:PORT is taken; …", said of a place where nothing listens.
-6. Run both suites after the last change, for `BR-241: Work is reported done only on checks run after its last change`:
-   - from service/, first the tests touched, by `touched`: 76 tests, 0 failures; then `own_network mix test`, about 8 minutes: 826 tests, 0 failures, the 820 there were with the 6 that steps 1 and 2 add;
+9. Run both suites after the last change, for `BR-241: Work is reported done only on checks run after its last change`:
+   - from service/, first the tests touched, by `touched`: 77 tests, 0 failures; then `own_network mix test`, about 8 minutes: 827 tests, 0 failures, the 820 there were with the 6 that steps 1 and 2 add and the one of step 5;
    - from recs_db/, `own_network mix test`: 395 tests, 0 failures.
    Where "of two starts at once that both find a records store set aside…" alone fails, a test of a race, run the suite once more. No process and no recs-test-* folder of a test is left.
-7. `git grep -n "UI-137\|UC-232\|IO-184" -- .` from service/ gives the 6 lines of user story 5, in config.ex, config_test.exs and start_test.exs, and none in service.ex; `git grep -n "cannot bind" -- lib` finds nothing. `git status --short` names service.ex, start_test.exs and start_copy_test.exs alone. Commit the 3 files, each staged by its name, `git show --shortstat` giving 3 files changed, 158 insertions(+), 21 deletions(-), with this message above the attribution lines your session gives you:
+10. `git grep -n "UI-137\|UC-232\|IO-184" -- .` from service/ gives the 6 lines of user story 5, in config.ex, config_test.exs and start_test.exs, and none in service.ex; `git grep -n "cannot bind" -- lib` finds nothing. `git status --short` names service.ex, start_test.exs, start_copy_test.exs and the entry of step 6 alone. Commit the 4 files, each staged by its name, `git show --shortstat` giving 4 files changed, 257 insertions(+), 21 deletions(-), with this message above the attribution lines your session gives you:
 
        service: a start whose place is taken says so before it touches the records store or the copy
 
        A start listens at its place before it compares the records store with
-       the copy, and lets it go only as the service comes to answer there. A
+       the copy, and lets it go only once the service listens there, so another
+       start cannot take it in between. Where the system does not let the
+       service listen beside the start, the start lets the place go first. A
        request sent there meanwhile waits, is cut off then, and never reaches
        the service.
 
@@ -232,3 +369,4 @@ Every command is run in bash from service/ of the worktree, on the branch trf-20
        BR-256 §4: However the service ends, nothing it started still holds its records store
        UI-143 §8, §9: The reply the service gives when a start fails
        IO-185 §1: Exit status and stream of a start that fails
+       ADR-170 §Context: Write the records service in Elixir
