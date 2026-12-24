@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: c7b7738c2dd0ee7bca9d74fa0c399aae58b30dfd
 ---
 Every command is run in bash from service/ of the worktree, on the branch trf-2026-12-23-place-epic-2, but where a step says otherwise. Never print the environment. TMPDIR, where you set it, is outside any copy of the repository. No start may land on port 4790 of the machine, where the system's own service is, so every run of tests but those of step 12 is made in a network of its own, which reaches no port of the machine's, by
 
