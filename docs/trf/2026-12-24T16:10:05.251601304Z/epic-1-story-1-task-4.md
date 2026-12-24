@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 9f74b208f4a0d8a40b5ff6477e6b1cbb29d10df9
 ---
 Every command is run in bash from the root of the worktree, on the branch trf-2026-12-23-place-epic-2, once task 3 is committed, but where a step says otherwise. Never print the environment.
 
