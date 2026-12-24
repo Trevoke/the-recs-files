@@ -51,7 +51,7 @@ now:
 ```sh
 cd recs_db
 ./recs-db projection UC
-./recs-db show UC-88
+./recs-db show UC-188
 ```
 
 ## The records store
@@ -96,8 +96,8 @@ A record change is a proposal, numbered `TRF-n`. In outline:
    commit of its own.
 
 The records that govern this are the use cases, starting from
-`UC-88: Change the standing records`, with `UC-93: Create a proposal`,
-`UC-101: Send a proposal` and `UC-102: Agree to a proposal`. Read them with
+`UC-188: Change the standing records`, with `UC-193: Create a proposal`,
+`UC-236: Send a proposal` and `UC-194: Agree to a proposal`. Read them with
 `./recs-db show`; each names the business rules its steps rest on.
 
 ## The skills
