@@ -1,5 +1,5 @@
 // BR-198: A proposed record's text cites each term used and use case called
-// UC-225 §2b1: Send a proposal
+// UC-236 §2b1: Send a proposal
 MATCH (r:Record) WHERE r.id IN $ids + $revised
 MATCH (r)-[:HAS_SECTION*0..1]->(src)-[e]->(t:Record)
 WHERE type(e) IN ['USES', 'CALLS']

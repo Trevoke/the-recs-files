@@ -155,7 +155,7 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
 
-      # UC-225 §1a1: Send a proposal
+      # UC-236 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       # BR-229: A file or object not wholly in its form is refused whole
@@ -170,7 +170,7 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
 
-      # UC-225 §1a1: Send a proposal
+      # UC-236 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       # BR-229: A file or object not wholly in its form is refused whole
@@ -183,7 +183,7 @@ defmodule RecsDb.MainTest do
       port = serve(JSON.encode!(refused), "409 Conflict")
       path = RecsDb.TestTmp.path("lend-a-book")
       File.cp!("test/fixtures/lend-a-book", path)
-      # UC-225 §2a1, §var 2: Send a proposal
+      # UC-236 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
       # IO-182 §1: Exit statuses and streams of recs-db
       assert {1, reply} = RecsDb.CLI.run(["propose", path], fn :post, "/changes", _ -> {:ok, 409, JSON.encode!(refused)} end),
@@ -191,7 +191,7 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
 
-      # UC-225 §2a1, §var 2: Send a proposal
+      # UC-236 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
       # IO-182 §1: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"1\n", reply, ""},
@@ -241,13 +241,13 @@ defmodule RecsDb.MainTest do
 
       for service <- ["http://127.0.0.1:1", "http://127.0.0.1:1/"], cmd <- [["proposals"], ["propose", path]], flags <- [[], ["--json"]] do
         # UI-122: The reply recs-db gives when the service cannot be reached or fails
-        # UC-225 §2c1: Send a proposal
+        # UC-236 §2c1: Send a proposal
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ cmd, service) == {"3\n", "", "cannot reach the service at #{service}: connection refused\n"},
                "#{Enum.join(flags ++ cmd, " ")} ends 3, the one line 'cannot reach the service at #{service}: connection refused' on standard error and nothing on standard output"
       end
 
-      # UC-225 §2c1: Send a proposal
+      # UC-236 §2c1: Send a proposal
       assert File.read!(path) == File.read!("test/fixtures/lend-a-book"), "the proposal file is as it was"
     end
 
@@ -398,7 +398,7 @@ defmodule RecsDb.MainTest do
         ]
       )
 
-      # UC-225 §2c1: Send a proposal
+      # UC-236 §2c1: Send a proposal
       assert {File.read!(sent), File.read!(looked_up)} == {File.read!("test/fixtures/lend-a-book"), File.read!("test/fixtures/define-a-quote")},
              "the proposal files are as they were"
     end
