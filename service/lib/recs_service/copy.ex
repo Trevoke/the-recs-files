@@ -327,6 +327,7 @@ defmodule RecsService.Copy do
   end
 
   # BR-249 §1: Starting the records service loses no record change
+  # BR-257: The records store's folder is the service's own, and is replaced whole
   # UC-239 §3b1: Start the records service
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not

@@ -1706,6 +1706,37 @@ defmodule RecsService.StartCopyTest do
     assert File.ls!(disk) == ["real"], "nothing is beside the folder it leads to"
   end
 
+  # BR-257 §1, §2, §4: The records store's folder is the service's own, and is replaced whole
+  # UC-239 §3b1: Start the records service
+  test "a file a person put in the folder of a records store goes with it where the copy replaces it, and one beside the folder stays" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+    store = store_as_copied!(base)
+    inside = Path.join(store, "notes.txt")
+    beside = Path.join(Path.dirname(store), "notes.txt")
+    for file <- [inside, beside], do: File.write!(file, "a note")
+    {folder, _} = worktree!(ahead)
+
+    answers!(run_service(%{"RECS_STORE" => store}, folder), added, "the start is not refused for the file, and the copy's added rule is given")
+
+    refute File.exists?(inside), "the file in the folder is gone with it"
+    assert File.read(beside) == {:ok, "a note"}, "the file beside the folder is as it was"
+  end
+
+  # BR-257 §3: The records store's folder is the service's own, and is replaced whole
+  # UC-239 §3, §4: Start the records service
+  test "a file a person put in the folder of a records store stays where the copy replaces nothing" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = store_as_copied!(base)
+    inside = Path.join(store, "notes.txt")
+    File.write!(inside, "a note")
+    {folder, _} = worktree!(base)
+
+    answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the start is not refused for the file, and the records store's rule is given")
+
+    assert File.read(inside) == {:ok, "a note"}, "the file in the folder is as it was"
+  end
+
   defp proposal_made!(from, change) do
     store = store_as_copied!(from)
 
