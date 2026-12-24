@@ -8,23 +8,23 @@ digraph skill_flow {
 
   rk_204    [shape=plaintext, label="record keeper:\nwhat the system should do"];
   rk_210    [shape=plaintext, label="record keeper:\nbring the reification up\nto the standing records"];
-  rk_checks [shape=plaintext, label="record keeper runs\na reification check\n(UC-220 §11a, §11b; UC-219 §6a)"];
+  rk_checks [shape=plaintext, label="record keeper runs\na reification check\n(UC-240 §11a, §11b; UC-219 §6a)"];
 
   subgraph cluster_step1 {
     label="(1) records congruent and complete enough"; style=filled; color="#eef3fb";
-    "recs-brainstorming" [step=1, label="recs-brainstorming\nUC-204 §1, §1a1, §2, §3, §3a\nUC-159 §1, §1a1, §1a2\nUC-189 §1c1, §3b1, §8, §9a1\nUC-220 §11a1"];
+    "recs-brainstorming" [step=1, label="recs-brainstorming\nUC-204 §1, §1a1, §2, §3, §3a\nUC-159 §1, §1a1, §1a2\nUC-189 §1c1, §3b1, §8, §9a1\nUC-240 §11a1"];
     "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1, var 1 (UC-176, UC-177)\n(UC-193, UC-192, UC-194)\nUC-156 §2d1 (UC-151)"];
   }
 
   subgraph cluster_step2 {
     label="(2) plan"; style=filled; color="#f2f8ee";
-    "recs-finding-the-change" [step=2, label="recs-finding-the-change\nUC-219 §1a1, §2, §3 (UI-110), §3a1, §3b1, §3c1, §4, §5b1\nUC-159 §1, §1a1, §1a2\nUC-220 §1, §2 (UI-108)"];
+    "recs-finding-the-change" [step=2, label="recs-finding-the-change\nUC-219 §1a1, §2, §3 (UI-130), §3a1, §3b1, §3c1, §4, §5b1\nUC-159 §1, §1a1, §1a2\nUC-240 §1, §2 (UI-108)"];
     subgraph cluster_plans {
       label="recs-writing-plans"; style=rounded; color="#5a7a4a";
-      plan_epics   [step=2, kb=true, peripheries=2, label="the change and its epics\nUC-220 §3, §3a, §3a1, §3a1a1, §3b1 (UC-151), §4 (IO-176), §4a\nUC-189 §8, §9a1"];
-      plan_stories [step=2, label="the epic's user stories\nUC-220 §5 (IO-176), §5a"];
-      plan_tasks   [step=2, label="the user story's tasks\nUC-220 §6, §6a"];
-      plan_task    [step=2, label="the task's plan\nUC-220 §7, §7a"];
+      plan_epics   [step=2, kb=true, peripheries=2, label="the change and its epics\nUC-240 §3, §3a, §3a1, §3a1a1, §3b1 (UC-151), §4 (IO-188), §4a\nUC-189 §8, §9a1"];
+      plan_stories [step=2, label="the epic's user stories\nUC-240 §5 (IO-188), §5a"];
+      plan_tasks   [step=2, label="the user story's tasks\nUC-240 §6 (IO-188), §6a"];
+      plan_task    [step=2, label="the task's plan\nUC-240 §7, §7a"];
     }
   }
 
@@ -32,11 +32,11 @@ digraph skill_flow {
     label="(3) carry out the plan"; style=filled; color="#fbf5ea";
     subgraph cluster_carry {
       label="one of"; style=dashed; color="#a08050";
-      "recs-subagent-driven-development" [step=3, label="recs-subagent-driven-development\nUC-220 §8 (IO-176, BR-241, BR-243), §8b1a1, §8b1a2\nUC-189 §8, §9a1"];
-      "recs-executing-plans" [step=3, kb=true, peripheries=2, label="recs-executing-plans\nUC-220 §8 (IO-176, BR-241, BR-243), §8a1, §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1\nUC-189 §8, §9a1"];
+      "recs-subagent-driven-development" [step=3, label="recs-subagent-driven-development\nUC-240 §8 (IO-188, BR-241, BR-243), §8b1a1, §8b1a2\nUC-189 §8, §9a1"];
+      "recs-executing-plans" [step=3, kb=true, peripheries=2, label="recs-executing-plans\nUC-240 §8 (IO-188, BR-241, BR-243), §8a1, §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1\nUC-189 §8, §9a1"];
     }
-    "recs-test-driven-development" [step=3, label="recs-test-driven-development\nUC-220 §8 (BR-237, BR-238, BR-239, BR-242), §8a1, §8b1a1"];
-    "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-220 §8a1 (BR-238), §8a1a1 (UC-151), §9a1 (IO-176), §10a, §11b"];
+    "recs-test-driven-development" [step=3, label="recs-test-driven-development\nUC-240 §8 (BR-237, BR-238, BR-239, BR-242), §8a1, §8b1a1"];
+    "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-240 §8a1 (BR-238), §8a1a1 (UC-151), §9a1 (IO-188), §10a, §11b"];
     "recs-using-git-worktrees" [step=3, label="recs-using-git-worktrees\nADR-202, ADR-171 §Decision"];
   }
 
@@ -44,51 +44,51 @@ digraph skill_flow {
     label="(4) review"; style=filled; color="#f7eef5";
     subgraph cluster_reviewing {
       label="recs-reviewing-code takes in all three reviews"; style=rounded; color="#8a5a7a";
-      "recs-reviewing-code" [step=4, label="recs-reviewing-code\nUC-220 §8 (IO-176, BR-207, BR-237, BR-238, BR-239, BR-240, BR-242, BR-243), §8b1, §8c1, §8d1 (IO-170)"];
+      "recs-reviewing-code" [step=4, label="recs-reviewing-code\nUC-240 §8 (IO-188, BR-207, BR-237, BR-238, BR-239, BR-240, BR-242, BR-243), §8b1, §8c1, §8d1 (IO-170)"];
     }
-    "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-220 §1, §8 (BR-207, BR-241), §8b1, §8b1a1 (BR-219), §8b1a2"];
-    "recs-reification-checks" [step=4, label="recs-reification-checks\nUC-220 §4, §5, §10 (IO-176, BR-207, UI-111)"];
-    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-220 §3a1, §9, §9a, §9a1, §10, §10a, §10b, §11, §11b (UI-111, BR-241, IO-176)\nUC-219 §3b1, §5a1, §6 (IO-171)"];
+    "recs-receiving-code-review" [step=4, label="recs-receiving-code-review\nUC-240 §1, §8 (BR-207, BR-241), §8b1, §8b1a1 (BR-219), §8b1a2"];
+    "recs-reification-checks" [step=4, label="recs-reification-checks\nUC-240 §4, §6, §10 (IO-188, BR-207, BR-247, UI-111)"];
+    "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-240 §3a1, §9, §9a, §9a1, §10, §10a, §10b, §11, §11b (UI-111, BR-241, IO-188)\nUC-219 §3b1, §5a1, §6 (IO-171)"];
   }
 
   rk_204 -> "recs-brainstorming" [kind="hand off", style=bold, label="UC-204 §1, §1a1"];
-  "recs-brainstorming" -> "recs-writing-records" [kind=load, label="UC-204 §3; UC-220 §11a1"];
+  "recs-brainstorming" -> "recs-writing-records" [kind=load, label="UC-204 §3; UC-240 §11a1"];
 
   rk_210 -> "recs-finding-the-change" [kind="hand off", style=bold, label="UC-219 §1"];
-  "recs-finding-the-change" -> plan_epics [kind="hand off", style=bold, label="UC-219 §5\nUC-220 §3"];
+  "recs-finding-the-change" -> plan_epics [kind="hand off", style=bold, label="UC-219 §5\nUC-240 §3"];
   "recs-finding-the-change" -> "recs-finishing-a-development-branch" [kind="hand off", style=bold, constraint=false, label="UC-219 §3b1:\ncontinue at 6"];
-  plan_epics   -> plan_stories [kind="hand off", style=bold, label="UC-220 §5"];
-  plan_stories -> plan_tasks   [kind="hand off", style=bold, label="UC-220 §6"];
-  plan_tasks   -> plan_task    [kind="hand off", style=bold, label="UC-220 §7"];
-  plan_task -> "recs-subagent-driven-development" [kind="hand off", style=bold, lhead=cluster_carry, label="UC-220 §8"];
+  plan_epics   -> plan_stories [kind="hand off", style=bold, label="UC-240 §5"];
+  plan_stories -> plan_tasks   [kind="hand off", style=bold, label="UC-240 §6"];
+  plan_tasks   -> plan_task    [kind="hand off", style=bold, label="UC-240 §7"];
+  plan_task -> "recs-subagent-driven-development" [kind="hand off", style=bold, lhead=cluster_carry, label="UC-240 §8"];
 
-  "recs-executing-plans" -> "recs-using-git-worktrees" [kind=load, ltail=cluster_carry, label="ADR-202: before the first task of the change\nUC-220 §9a1: and before a fix's task"];
-  "recs-subagent-driven-development" -> "recs-executing-plans" [kind=delegate, style=dashed, label="UC-220 §8"];
-  "recs-executing-plans" -> "recs-test-driven-development" [kind=load, label="UC-220 §8"];
-  "recs-executing-plans" -> "recs-systematic-debugging" [kind=load, label="UC-220 §8a1"];
+  "recs-executing-plans" -> "recs-using-git-worktrees" [kind=load, ltail=cluster_carry, label="ADR-202: before the first task of the change\nUC-240 §9a1: and before a fix's task"];
+  "recs-subagent-driven-development" -> "recs-executing-plans" [kind=delegate, style=dashed, label="UC-240 §8"];
+  "recs-executing-plans" -> "recs-test-driven-development" [kind=load, label="UC-240 §8"];
+  "recs-executing-plans" -> "recs-systematic-debugging" [kind=load, label="UC-240 §8a1"];
 
-  "recs-subagent-driven-development" -> "recs-reviewing-code" [kind=delegate, style=dashed, label="UC-220 §8\n(BR-243)"];
-  "recs-subagent-driven-development" -> "recs-receiving-code-review" [kind=load, label="UC-220 §8"];
-  "recs-executing-plans" -> "recs-reviewing-code" [kind=load, label="UC-220 §8\n(BR-243)"];
-  "recs-executing-plans" -> "recs-receiving-code-review" [kind=load, label="UC-220 §8"];
+  "recs-subagent-driven-development" -> "recs-reviewing-code" [kind=delegate, style=dashed, label="UC-240 §8\n(BR-243)"];
+  "recs-subagent-driven-development" -> "recs-receiving-code-review" [kind=load, label="UC-240 §8"];
+  "recs-executing-plans" -> "recs-reviewing-code" [kind=load, label="UC-240 §8\n(BR-243)"];
+  "recs-executing-plans" -> "recs-receiving-code-review" [kind=load, label="UC-240 §8"];
 
-  "recs-subagent-driven-development" -> plan_task    [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-220 §8: next task,\nback to 7"];
-  "recs-subagent-driven-development" -> plan_tasks   [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-220 §8: next user story,\nback to 6"];
-  "recs-subagent-driven-development" -> plan_stories [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-220 §8: next epic,\nback to 5"];
-  "recs-subagent-driven-development" -> "recs-finishing-a-development-branch" [kind="hand off", style=bold, ltail=cluster_carry, label="UC-220 §9: no epic left\n§9a1: from 8 back to 9\nUC-219 §6a1: back to 6"];
+  "recs-subagent-driven-development" -> plan_task    [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-240 §8: next task,\nback to 7"];
+  "recs-subagent-driven-development" -> plan_tasks   [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-240 §8: next user story,\nback to 6"];
+  "recs-subagent-driven-development" -> plan_stories [kind="hand off", style=bold, color="#5a7a4a", ltail=cluster_carry, constraint=false, label="UC-240 §8: next epic,\nback to 5"];
+  "recs-subagent-driven-development" -> "recs-finishing-a-development-branch" [kind="hand off", style=bold, ltail=cluster_carry, label="UC-240 §9: no epic left\n§9a1: from 8 back to 9\nUC-219 §6a1: back to 6"];
 
-  plan_epics   -> "recs-reification-checks" [kind=delegate, style=dashed, constraint=false, label="UC-220 §4"];
-  plan_stories -> "recs-reification-checks" [kind=delegate, style=dashed, constraint=false, label="UC-220 §5"];
-  "recs-finishing-a-development-branch" -> "recs-reification-checks" [kind=delegate, style=dashed, label="UC-220 §10"];
-  "recs-finishing-a-development-branch" -> "recs-systematic-debugging" [kind=load, color="#5a7a4a", constraint=false, label="UC-220 §9a1; §10a: continue at 9a1"];
-  "recs-finishing-a-development-branch" -> rk_checks [kind="hand off", style=bold, label="UC-220 §11, §11a"];
+  plan_epics   -> "recs-reification-checks" [kind=delegate, style=dashed, constraint=false, label="UC-240 §4"];
+  plan_tasks   -> "recs-reification-checks" [kind=delegate, style=dashed, constraint=false, label="UC-240 §6"];
+  "recs-finishing-a-development-branch" -> "recs-reification-checks" [kind=delegate, style=dashed, label="UC-240 §10"];
+  "recs-finishing-a-development-branch" -> "recs-systematic-debugging" [kind=load, color="#5a7a4a", constraint=false, label="UC-240 §9a1; §10a: continue at 9a1"];
+  "recs-finishing-a-development-branch" -> rk_checks [kind="hand off", style=bold, label="UC-240 §11, §11a"];
 
-  plan_epics -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_plans, constraint=false, label="UC-220 §3a1a2\n(§4a, §5a, §6a, §7a)"];
-  "recs-finishing-a-development-branch" -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-220 §10b: §3a1a2"];
-  "recs-subagent-driven-development" -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_carry, constraint=false, label="UC-220 §8b1a1, §8b1a2"];
-  "recs-systematic-debugging" -> plan_task [kind="hand off", style=bold, color="#5a7a4a", label="UC-220 §9a1: back to 7"];
-  rk_checks -> "recs-systematic-debugging" [kind="hand off", style=bold, color="#5a7a4a", constraint=false, label="UC-220 §11b: continue at 9a1"];
-  rk_checks -> "recs-brainstorming" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-220 §11a1"];
-  "recs-brainstorming" -> "recs-finding-the-change" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-220 §11a1: back to 1"];
-  "recs-writing-records" -> "recs-finding-the-change" [kind="hand off", style=bold, color=red, fontcolor=red, label="UC-220 §3a1a2, §8b1a2, §11a1:\nback to 1"];
+  plan_epics -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_plans, constraint=false, label="UC-240 §3a1a2\n(§4a, §5a, §6a, §7a)"];
+  "recs-finishing-a-development-branch" -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-240 §10b: §3a1a2"];
+  "recs-subagent-driven-development" -> "recs-writing-records" [kind="hand off", style=bold, color=red, fontcolor=red, ltail=cluster_carry, constraint=false, label="UC-240 §8b1a1, §8b1a2"];
+  "recs-systematic-debugging" -> plan_task [kind="hand off", style=bold, color="#5a7a4a", label="UC-240 §9a1: back to 7"];
+  rk_checks -> "recs-systematic-debugging" [kind="hand off", style=bold, color="#5a7a4a", constraint=false, label="UC-240 §11b: continue at 9a1"];
+  rk_checks -> "recs-brainstorming" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-240 §11a1"];
+  "recs-brainstorming" -> "recs-finding-the-change" [kind="hand off", style=bold, color=red, fontcolor=red, constraint=false, label="UC-240 §11a1: back to 1"];
+  "recs-writing-records" -> "recs-finding-the-change" [kind="hand off", style=bold, color=red, fontcolor=red, label="UC-240 §3a1a2, §8b1a2, §11a1:\nback to 1"];
 }
