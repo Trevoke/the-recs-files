@@ -63,11 +63,13 @@ defmodule RecsService.StartCopyTest do
     to
   end
 
-  defp worktree!(copy_from \\ nil) do
+  defp worktree!(copy_from \\ nil, place \\ nil) do
     worktree = make_folder!("recs-test-worktree")
     File.mkdir_p!(Path.join(worktree, ".git"))
     File.mkdir_p!(Path.join(worktree, "service"))
     if copy_from, do: copy_as_checked_out!(copy_from, Path.join(worktree, "records/store"))
+    if place, do: File.mkdir_p!(Path.join(worktree, "docs"))
+    if place, do: File.write!(Path.join(worktree, "docs/records-service.place"), place)
     {Path.join(worktree, "service"), Path.join(worktree, "records/store")}
   end
 
@@ -258,6 +260,30 @@ defmodule RecsService.StartCopyTest do
 
     not_there = Path.join(make_folder!("recs-test-store-parent"), "store")
     assert answer(run_service(%{"RECS_STORE" => not_there}, folder)) =~ ~r/\r\n\r\n\[\]\z/, "no rule is given"
+  end
+
+  # UC-239 §2, §2d1, §2e1, §3: Start the records service
+  # UI-143 §5, §7: The reply the service gives when a start fails
+  test "a start whose place is refused, or has no address, replaces no records store with a copy that is ahead of it, and changes neither" do
+    base = store_with!([Enum.at(@titles, 0)])
+    ahead = store_as_copied!(base)
+    write_rules!(ahead, [Enum.at(@titles, 1)])
+    no_address = "http://999.1.1.1:#{free_port()}"
+
+    for {given, content, line} <- [
+          {"127.0.0.1:4900", nil, fn _ -> "RECS_PLACE does not name a place: 127.0.0.1:4900" end},
+          {nil, "127.0.0.1:4800\n", &(&1 <> " does not name a place: 127.0.0.1:4800")},
+          {no_address, nil, fn _ -> no_address <> ": non-existing domain" end}
+        ] do
+      store = store_as_copied!(base)
+      {folder, copy} = worktree!(ahead, content)
+      file = Path.join(Path.dirname(folder), "docs/records-service.place")
+      before = {snapshot(store), snapshot(copy)}
+
+      assert refused_line!(run_service(%{"RECS_STORE" => store, "RECS_PLACE" => given}, folder)) == @did_not_start <> line.(file)
+      assert {snapshot(store), snapshot(copy)} == before, "the records store and the copy are as they were"
+      assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store"
+    end
   end
 
   defp rule_id(store) do

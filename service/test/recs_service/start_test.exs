@@ -157,27 +157,8 @@ defmodule RecsService.StartTest do
     port = free_port()
     answering!(port)
 
-    assert assert_refused(run_service(%{"RECS_PORT" => "#{port}"})) ==
+    assert assert_refused(run_service(%{"RECS_PLACE" => "http://127.0.0.1:#{port}"})) ==
              @did_not_start <> "cannot bind 127.0.0.1:#{port}: address already in use"
-  end
-
-  # UI-137: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP port that is no number is refused as RECS_PORT is not a port, with its value as given" do
-    assert assert_refused(run_service(%{"RECS_PORT" => "abc"})) == @did_not_start <> "RECS_PORT is not a port: abc"
-  end
-
-  # UI-137: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP port past 65535 is refused as RECS_PORT is not a port, with its value as given" do
-    assert assert_refused(run_service(%{"RECS_PORT" => "99999"})) == @did_not_start <> "RECS_PORT is not a port: 99999"
-  end
-
-  # UI-137: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP host that is no IP address is refused as RECS_HOST is not an IP address, with its value as given" do
-    assert assert_refused(run_service(%{"RECS_HOST" => "localhost"})) ==
-             @did_not_start <> "RECS_HOST is not an IP address: localhost"
   end
 
   # UI-137: The reply the service gives when a start fails
@@ -185,7 +166,7 @@ defmodule RecsService.StartTest do
   test "an HTTP host the machine does not have is refused as cannot bind its address, can't assign requested address" do
     port = free_port()
 
-    assert assert_refused(run_service(%{"RECS_HOST" => "192.0.2.1", "RECS_PORT" => "#{port}"})) ==
+    assert assert_refused(run_service(%{"RECS_PLACE" => "http://192.0.2.1:#{port}"})) ==
              @did_not_start <> "cannot bind 192.0.2.1:#{port}: can't assign requested address"
   end
 
@@ -392,17 +373,6 @@ defmodule RecsService.StartTest do
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
   end
 
-  # UC-232 §4: Start the records service
-  test "the service started on an HTTP port the test gives is asked on that port" do
-    port = free_port()
-    {:answering, %{http_port: answered}} = service = run_service(%{"RECS_PORT" => "#{port}"})
-    reply = http_get(answered, "/projections/ADR")
-    stop_service(service)
-
-    assert answered == port, "the port the service was given is the port asked"
-    assert reply =~ ~r/\AHTTP\/1\.[01] 200 /
-  end
-
   # UC-239 §4: Start the records service
   test "the service started on a records store spelled through .. gives its records", %{store: store, writer: writer} do
     %{"?late" => rule} = late_book_fined!(writer)
@@ -421,13 +391,15 @@ defmodule RecsService.StartTest do
   end
 
   @file_name "docs/records-store.name"
+  @place_file "docs/records-service.place"
   @no_folder " is not there, and no other folder is named for the records store"
 
-  defp checkout!(folder, content, git \\ :folder) do
+  defp checkout!(folder, content, git \\ :folder, place \\ nil) do
     File.mkdir_p!(Path.join(folder, "docs"))
     File.mkdir_p!(Path.join(folder, "service"))
     if git == :folder, do: File.mkdir_p!(Path.join(folder, ".git")), else: File.write!(Path.join(folder, ".git"), "gitdir: elsewhere\n")
-    File.write!(Path.join(folder, @file_name), content)
+    if content, do: File.write!(Path.join(folder, @file_name), content)
+    if place, do: File.write!(Path.join(folder, @place_file), place)
     Path.join(folder, "service")
   end
 
@@ -516,6 +488,108 @@ defmodule RecsService.StartTest do
 
       assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
       assert File.ls!(home) == [], "HOME holds nothing"
+    end
+  end
+
+  defp answered!(started, port, said) do
+    assert match?({:answering, %{http_port: ^port}}, started), "#{said}, port #{port}, and not #{inspect(started)}"
+    assert http_get(port, "/projections/ADR") =~ ~r/\AHTTP\/1\.[01] 200 /, said
+  end
+
+  # UC-239 §2: Start the records service
+  # BR-259 §1: A committed file names another place for a system's service
+  # BR-261 §1, §2: RECS_PLACE names the service's place for one start of it
+  test "a start with RECS_PLACE answers there, beside the service at the place the file holds, and the next start is at the file's again" do
+    {named, given} = {free_port(), free_port()}
+    content = "http://127.0.0.1:#{named}\n"
+    folder = make_folder!("recs-test-checkout")
+    service = checkout!(folder, nil, :folder, content)
+
+    first = run_service(%{"RECS_PLACE" => nil}, service)
+    answered!(first, named, "the first service answers at the place the file holds")
+    second = run_service(%{"RECS_PLACE" => "http://127.0.0.1:#{given}"}, service)
+    answered!(second, given, "the second answers at the place RECS_PLACE names")
+    answered!(first, named, "the first still answers at its own")
+    stop_service(first)
+    stop_service(second)
+    third = run_service(%{"RECS_PLACE" => nil}, service)
+    answered!(third, named, "the next start answers at the place the file holds")
+    stop_service(third)
+
+    assert File.read!(Path.join(folder, @place_file)) == content, "the file is left as it was"
+  end
+
+  # BR-261 §3: RECS_PLACE names the service's place for one start of it
+  test "a start with an empty RECS_PLACE answers at the place the file holds" do
+    port = free_port()
+    service = checkout!(make_folder!("recs-test-checkout"), nil, :folder, "http://127.0.0.1:#{port}\n")
+
+    started = run_service(%{"RECS_PLACE" => ""}, service)
+    answered!(started, port, "the service answers at the place the file holds")
+    stop_service(started)
+  end
+
+  # BR-258: Every system's service is at one usual place by default
+  # BR-261: RECS_PLACE names the service's place for one start of it
+  test "a start with RECS_PLACE answers there, whatever the file, RECS_HOST and RECS_PORT hold" do
+    port = free_port()
+    service = checkout!(make_folder!("recs-test-checkout"), nil, :folder, "127.0.0.1:4800\n")
+    env = %{"RECS_PLACE" => "http://127.0.0.1:#{port}", "RECS_HOST" => "localhost", "RECS_PORT" => "abc"}
+
+    started = run_service(env, service)
+    answered!(started, port, "the service answers at the place RECS_PLACE names")
+    stop_service(started)
+  end
+
+  # IO-187 §host: The file that names the service's place
+  test "a start at a place whose host is a name answers at the IPv4 address of that name" do
+    port = free_port()
+
+    started = run_service(%{"RECS_PLACE" => "http://LocalHost:#{port}"})
+    answered!(started, port, "the service answers at 127.0.0.1")
+    stop_service(started)
+  end
+
+  # IO-187 §host: The file that names the service's place
+  # UI-143: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start at a place whose host has no address is refused with the place as it is named, and why" do
+    place = "http://999.1.1.1:#{free_port()}"
+
+    assert assert_refused(run_service(%{"RECS_PLACE" => place})) == @did_not_start <> place <> ": non-existing domain"
+  end
+
+  # UC-239 §2e, §2e1: Start the records service
+  # BR-261 §4: RECS_PLACE names the service's place for one start of it
+  # UI-143 §7: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start with RECS_PLACE out of the form of a place is refused with its value, whatever the file holds" do
+    service = checkout!(make_folder!("recs-test-checkout"), nil, :folder, "http://127.0.0.1:#{free_port()}\n")
+
+    assert assert_refused(run_service(%{"RECS_PLACE" => "127.0.0.1:4900"}, service)) ==
+             @did_not_start <> "RECS_PLACE does not name a place: 127.0.0.1:4900"
+  end
+
+  # UC-239 §2, §2c1, §2e1: Start the records service
+  test "a start whose folder of the records store and whose place are both refused says the folder's" do
+    assert assert_refused(run_service(%{"RECS_STORE" => "library/store", "RECS_PLACE" => "127.0.0.1:4900"})) ==
+             @did_not_start <> "RECS_STORE is not an absolute path: library/store"
+  end
+
+  # UC-239 §2d, §2d1: Start the records service
+  # UI-143 §5, §6, §11: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start with a file out of the form of a place is refused with its path, and the line it holds, that it holds more than one or that it is empty" do
+    for {content, why} <- [
+          {"127.0.0.1:4800\n", "127.0.0.1:4800"},
+          {"http://127.0.0.1:4800\nhttp://127.0.0.1:4900\n", "it holds more than one line"},
+          {"", "it is empty"}
+        ] do
+      folder = make_folder!("recs-test-checkout")
+      service = checkout!(folder, nil, :folder, content)
+
+      assert assert_refused(run_service(%{"RECS_PLACE" => nil}, service)) ==
+               @did_not_start <> Path.join(folder, @place_file) <> " does not name a place: " <> why
     end
   end
 

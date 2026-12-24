@@ -44,20 +44,21 @@ defmodule RecsService.RelateCase do
 
   def begin_service(env \\ %{}, folder \\ nil, opts \\ []) do
     dir = make_folder!("recs-test-service")
-    http_port = with {port, ""} when port in 1..65535 <- Integer.parse(env["RECS_PORT"] || ""), do: port, else: (_ -> free_port())
+    free_port = free_port()
 
     env =
       Map.merge(
         %{
           "RECS_STORE" => Path.join(dir, "store"),
           "RECS_RELATE_BIN" => RecsService.Config.relate_bin(),
-          "RECS_PORT" => "#{http_port}",
-          "RECS_PLACE" => "http://127.0.0.1:#{http_port}",
+          "RECS_PORT" => "#{free_port}",
+          "RECS_PLACE" => "http://127.0.0.1:#{free_port}",
           "HOME" => Path.join(dir, "home")
         },
         env
       )
 
+    http_port = port_to_answer_at!(env["RECS_PLACE"], folder || dir) || free_port
     File.mkdir_p!(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")
@@ -101,6 +102,27 @@ defmodule RecsService.RelateCase do
     on_exit(fn -> stop_service_process(service) end)
     %{port: port, service: service, os_pid: os_pid, http_port: http_port, files: {out, err}}
   end
+
+  @usual_port 4790
+
+  # BR-258: Every system's service is at one usual place by default
+  defp port_to_answer_at!(named, folder) do
+    before = System.get_env("RECS_PLACE")
+    put_place(named)
+
+    try do
+      %{port: port} = File.cd!(folder, &RecsService.Config.place/0)
+      if port == @usual_port, do: flunk("a test starts no service at port #{@usual_port}, where the system's own is")
+      port
+    rescue
+      ArgumentError -> nil
+    after
+      put_place(before)
+    end
+  end
+
+  defp put_place(nil), do: System.delete_env("RECS_PLACE")
+  defp put_place(named), do: System.put_env("RECS_PLACE", named)
 
   def await_started(%{port: port, service: service, http_port: http_port, files: files}) do
     await_service(port, service, http_port, files, System.monotonic_time(:millisecond) + @service_wait)
