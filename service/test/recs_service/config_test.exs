@@ -387,9 +387,9 @@ defmodule RecsService.ConfigTest do
   # BR-261 §4: RECS_PLACE names the service's place for one start of it
   # UI-143 §7: The reply the service gives when a start fails
   test "a RECS_PLACE out of the form of a place is refused with its value, whatever the file holds" do
-    folder = checkout!("recs-test-checkout", nil, "http://127.0.0.1:4800\n")
-
-    for value <- @out_of_form ++ ["http://127.0.0.1:4900\r"] do
+    for content <- ["http://127.0.0.1:4800\n", "127.0.0.1:4800\n", ""],
+        folder = checkout!("recs-test-checkout", nil, content),
+        value <- @out_of_form ++ ["http://127.0.0.1:4900\r"] do
       assert_raise ArgumentError, "RECS_PLACE does not name a place: " <> value, fn -> place_in(folder, value) end
     end
   end
