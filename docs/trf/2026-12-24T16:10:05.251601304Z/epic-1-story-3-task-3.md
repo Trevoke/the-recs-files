@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 7454723f095b56be7ca223ad17ee6aaa7c682a7b
 ---
 Every command is run in bash from recs_db/ of the worktree, on the branch trf-2026-12-23-place-epic-2, once task 2 is carried out and its guard finds the place by both names of the folder, as inference 123 says, but where a step says otherwise. Never print the environment. TMPDIR, where you set it, is a folder outside any copy of the repository, in no git worktree, and of ASCII letters alone. No recs-db that a test, a check or a run made to fail starts may ask at port 4790, where the system's own service is, as a proposal sent there would be written to the system's own records: every run is made in a network of its own, which reaches no port of the machine's, and every run of tests first sees that nothing answers at 4790 there. The order of the steps keeps it so at each commit. The commands are
 
