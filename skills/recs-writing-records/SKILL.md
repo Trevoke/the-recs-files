@@ -44,7 +44,7 @@ Use case (UC), business rule (BR), architectural decision (ADR), data descriptio
 
 ## Superseding and retiring
 
-First validate that the record still stands (`recs-db show ID`); where it does not, name it and the change that took it out of standing, and stop.
+First validate that the record still stands (`recs-db show ID`); where it does not, find its successors (`recs-db lineage ID`), name it and the change that took it out of standing, with each successor that change wrote, or that it retired the record, and stop.
 
 - **Supersede** when the record keeper says what has changed in what a standing record decides. Draft the successor; it names each record it supersedes. One successor may replace several records. Where only part of what the record decides has changed, the part that still holds goes in a successor of its own, carried over in its own words.
 - **Retire** when a standing record no longer holds and nothing replaces it. A retirement carries its reason: where the record keeper gives none, ask why the record no longer holds. Where something does replace it, ask whether to supersede it instead.
