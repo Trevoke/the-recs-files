@@ -65,15 +65,19 @@ ADR-186,Consequences,skills/recs-writing-records/SKILL.md,40,40
 BR-221,,skills/recs-writing-records/SKILL.md,40,40
 IO-158,,skills/recs-writing-records/SKILL.md,40,40
 UC-193,7,skills/recs-writing-records/SKILL.md,40,43
-UC-200,1,skills/recs-writing-records/SKILL.md,40,40
-UC-200,2,skills/recs-writing-records/SKILL.md,40,40
-UC-200,1a1,skills/recs-writing-records/SKILL.md,41,41
-UI-101,,skills/recs-writing-records/SKILL.md,41,41
+UC-236,1,skills/recs-writing-records/SKILL.md,40,40
+UC-236,2,skills/recs-writing-records/SKILL.md,40,40
+UC-236,1a1,skills/recs-writing-records/SKILL.md,41,41
+UI-125,,skills/recs-writing-records/SKILL.md,41,41
+UC-236,1b1,skills/recs-writing-records/SKILL.md,41,41
+UI-126,,skills/recs-writing-records/SKILL.md,41,41
+UC-236,2c1,skills/recs-writing-records/SKILL.md,41,41
+UI-139,,skills/recs-writing-records/SKILL.md,41,41
 UC-193,7a,skills/recs-writing-records/SKILL.md,42,42
-UC-200,2a2,skills/recs-writing-records/SKILL.md,42,42
+UC-236,2a2,skills/recs-writing-records/SKILL.md,42,42
 UI-97,,skills/recs-writing-records/SKILL.md,42,42
 UC-193,7b,skills/recs-writing-records/SKILL.md,43,43
-UC-200,2b1,skills/recs-writing-records/SKILL.md,43,43
+UC-236,2b1,skills/recs-writing-records/SKILL.md,43,43
 UI-106,,skills/recs-writing-records/SKILL.md,43,43
 UC-188,var 1,skills/recs-writing-records/SKILL.md,45,52
 UC-136,1,skills/recs-writing-records/SKILL.md,47,47
