@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 8da1dad0334566ddd5fda161ac74232d7d826bf0
 ---
 1. See the check fail on the reification map and the skill flow as they are, for `UC-240 §1, §8d1: Reify a change in the system's reification modalities` and `IO-170: A reification map`. It asks of each record they name whether it stands, of each section they give whether its record has it, and of each row whether its lines are inside its file. Run it with bash from the root of the worktree, with the records service running; it takes about a minute and a half, and reads the records alone:
 
