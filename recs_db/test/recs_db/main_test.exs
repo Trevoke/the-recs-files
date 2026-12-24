@@ -50,7 +50,7 @@ defmodule RecsDb.MainTest do
     end)
 
   found = for folder <- folders, {:ok, place} <- [RecsDb.Place.place(folder)], do: place
-  if Enum.any?([System.get_env("RECS_SERVICE", "") | found ++ named], &(URI.parse(&1).port == 4790)), do: System.halt(#{@refused})
+  if Enum.any?(found ++ named, &(URI.parse(&1).port == 4790)), do: System.halt(#{@refused})
   """
 
   defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir(), env \\ []) do
@@ -60,8 +60,6 @@ defmodule RecsDb.MainTest do
         port when is_integer(port) -> {["--service", "http://127.0.0.1:#{port}" | args], @nowhere}
         service -> {["--service", service | args], @nowhere}
       end
-
-    env = Map.merge(%{"RECS_SERVICE" => @nowhere}, Map.new(env))
 
     # BR-258: Every system's service is at one usual place by default
     # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
@@ -84,7 +82,7 @@ defmodule RecsDb.MainTest do
     ended = File.read!(status)
 
     if ended == "#{@refused}\n",
-      do: flunk("recs-db was not run, as a place it is given, or finds from its folder, has port 4790, where the system's own service is: #{inspect(argv)}, RECS_SERVICE #{inspect(env["RECS_SERVICE"])}, its file given #{inspect(place)}")
+      do: flunk("recs-db was not run, as a place it is given, or finds from its folder, has port 4790, where the system's own service is: #{inspect(argv)}, its file given #{inspect(place)}")
 
     {File.read!(errors), ended}
   end
