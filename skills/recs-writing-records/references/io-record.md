@@ -37,6 +37,6 @@ Why each part is there:
 - The title names what it gives the form of; the first sentence states the decision.
 - "Format:" gives the notation and the standard that defines it, then what the form is for, so a reader knows how to read the grammar.
 - The grammar or schema stands indented four spaces in a paragraph of its own.
-- Each entry says what one key means and its default; each is a section, cited by its key (§due), in lowercase, each run of spaces in it one hyphen (§due-date for "Due date"). The list opens with its notation's word: rule, member, section, field or exit status.
+- Each entry says what one key means and its default; each is a section, cited by its key (§due), in lowercase, each uses edge in it read as the words it says and each run of spaces one hyphen (§due-date for "Due date"). The list opens with its notation's word: rule, member, section, field or exit status.
 - "The writer" says what the grammar cannot.
 - Each example is followed by a paragraph that reads it; a refused example says where the text is out of the form, wherever a business rule refuses such a text.
