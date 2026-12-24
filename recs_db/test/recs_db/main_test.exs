@@ -475,7 +475,7 @@ defmodule RecsDb.MainTest do
       assert ended(["propose", path], {:place, at(first) <> "\n"}, dir) == {"0\n", "TRF-7: Define a quote proposed at V\n", ""},
              "propose, which asks for a title and then sends, is answered by the service the file named at its first request"
 
-      # BR-259 §1: A committed file names another place for a system's service
+      # BR-260: --service names the service's place for one call of recs-db
       refute_received {:request, ^later}, "propose sends nothing to the service the file names later"
     end
 
