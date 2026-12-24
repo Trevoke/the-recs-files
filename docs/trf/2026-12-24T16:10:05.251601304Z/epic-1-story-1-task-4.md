@@ -64,8 +64,13 @@ Every command is run in bash from the root of the worktree, on the branch trf-20
 
    `diff` against the worktree's copy.ex shows one line changed or added each time; a sed that changes none shows nothing. Remove SCRATCH by its name after.
 4. Show that the worktree holds the two tests and the citation alone, for `BR-238: A test is removed or loosened only where a record it cites was withdrawn`: `git diff --shortstat` gives 2 files, 32 insertions and no deletion, and `git diff service/lib` the one line of step 2.
-5. Run both suites after the last change, for `BR-241: Work is reported done only on checks run after its last change`:
+5. Commit the 2 files, `git status --short` empty after, with `BR-257: The records store's folder is the service's own, and is replaced whole` in the message.
+6. Then, as a commit of its own, change the citations above the test "a records store and a copy apart are compared by relate clone, which is asked" in start_copy_test.exs, for `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`:
+
+       perl -0pi -e 's/^  # BR-249 §4(: [^\n]*\n  # UC-239) §3a(: [^\n]*\n  # BR-254 §1: [^\n]*\n  test "a records store and a copy apart )/  # BR-249$1 §3, §3e, §3e1$2/m' service/test/recs_service/start_copy_test.exs
+
+   `UC-239 §3a: Start the records service` and `BR-249 §4: Starting the records service loses no record change` are of a worktree that holds no copy, and this one holds one. That relate clone is asked rests on `UC-239 §3: Start the records service` and on the rule of `BR-249: Starting the records service loses no record change`, by which the two are compared, and on none of its examples; that the start is refused with the copy's path, as relate clone fails, on `UC-239 §3e, §3e1: Start the records service`. The words after the path rest on the citation of UI-143 above the second assertion, which stays, as does the one of `BR-254 §1: RECS_STORE names another folder for the records store`, by which the records store is apart from the copy. `git diff --shortstat` gives 1 file, 2 insertions and 2 deletions, and `git diff` those two lines alone. Commit it, `git status --short` empty after, with `UC-239 §3, §3e, §3e1: Start the records service` in the message.
+7. Run both suites after the last change, for `BR-241: Work is reported done only on checks run after its last change`:
    - from service/, `mix deps.get`, which leaves mix.lock as it is, then `RECS_RELATE_BIN=/home/stag/src/workbench/recs-files-relatedb/.relate/bin/relate setsid -w mix test`, about 8 minutes: 803 tests, 0 failures, the 801 of task 3 and these 2;
    - from recs_db/, `mix test`: 395 tests, 0 failures.
    Neither suite asks the service at 127.0.0.1:4790, as task 1's plan says. TMPDIR, where you set it, is outside any copy of the repository. No process and no recs-test-* folder of a test is left.
-6. Commit the 2 files, `git status --short` empty after, with `BR-257: The records store's folder is the service's own, and is replaced whole` in the message.
