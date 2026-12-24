@@ -1,7 +1,7 @@
 ---
 carried-out: false
 ---
-1. Carry out steps 2 to 7 in order, each one sentence committed alone, its text and its rows together. In each: run its check and see it say "not so"; have the writer change the sentence, its paragraph staying one line and citing no record, for `ADR-179 §Decision: Keep the skills' and AGENTS.md's citations in a reification map`; run the check again and see it say "so"; see `git diff` show that sentence alone; run its command on the reification map, for `UC-240 §8d1: Reify a change in the system's reification modalities` and `IO-170: A reification map`; commit, with the citation the step opens with in the message.
+1. Carry out steps 2 to 7 in order, then 9, each one sentence committed alone, its text and its rows together. In each: run its check and see it say "not so"; have the writer change the sentence, its paragraph staying one line and citing no record, for `ADR-179 §Decision: Keep the skills' and AGENTS.md's citations in a reification map`; run the check again and see it say "so"; see `git diff` show that sentence alone; run its command on the reification map, for `UC-240 §8d1: Reify a change in the system's reification modalities` and `IO-170: A reification map`; commit, with the citation the step opens with in the message.
 2. What a search finds, in skills/recs-writing-records/SKILL.md, line 16, for `BR-248: A search finds each record holding any one of its words, whole`. The check:
 
        awk '/recs-db search WORDS/ && /title/ && /any one of/ { s = 1 }
@@ -118,3 +118,18 @@ carried-out: false
          $1 ~ /^(UC-129|UC-136|UC-200|UC-220|BR-222|IO-143|IO-168|UI-90|UI-101)$/' docs/reification-skills-map.csv
 
    Commit the rows alone, with `UC-240 §8d1: Reify a change in the system's reification modalities` in the message. Over steps 2 to 8, 35 rows changed and 13 were added.
+9. What a search finds, in skills/recs-brainstorming/SKILL.md, line 17, for `BR-248: A search finds each record holding any one of its words, whole`. The check:
+
+       awk '/recs-db search WORDS/ && /title/ && /any one of/ { s = 1 }
+            END { exit !s }' skills/recs-brainstorming/SKILL.md && echo so || echo not so
+
+   The line says of `recs-db search WORDS` what step 2 has recs-writing-records say; the rest of the line stays. Its rows, 1 added:
+
+       awk -F, -v OFS=, '
+       { print }
+       $1 == "ADR-183" && $3 == "skills/recs-brainstorming/SKILL.md" && $4 == 17 {
+         print "BR-248", "", $3, 17, 17
+       }' docs/reification-skills-map.csv > docs/reification-skills-map.csv.new &&
+         mv docs/reification-skills-map.csv.new docs/reification-skills-map.csv
+
+   With this step the task changes 35 rows and adds 14, and the map holds 1308. The skill's rows that name a withdrawn record are the next task's.
