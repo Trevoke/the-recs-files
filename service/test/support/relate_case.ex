@@ -44,19 +44,20 @@ defmodule RecsService.RelateCase do
 
   def begin_service(env \\ %{}, folder \\ nil, opts \\ []) do
     dir = make_folder!("recs-test-service")
+    http_port = with {port, ""} when port in 1..65535 <- Integer.parse(env["RECS_PORT"] || ""), do: port, else: (_ -> free_port())
 
     env =
       Map.merge(
         %{
           "RECS_STORE" => Path.join(dir, "store"),
           "RECS_RELATE_BIN" => RecsService.Config.relate_bin(),
-          "RECS_PORT" => Integer.to_string(free_port()),
+          "RECS_PORT" => "#{http_port}",
+          "RECS_PLACE" => "http://127.0.0.1:#{http_port}",
           "HOME" => Path.join(dir, "home")
         },
         env
       )
 
-    http_port = with {port, ""} when port in 1..65535 <- Integer.parse(env["RECS_PORT"] || ""), do: port, else: (_ -> free_port())
     File.mkdir_p!(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")
@@ -159,7 +160,7 @@ defmodule RecsService.RelateCase do
         note_started(service)
 
         cond do
-          answers?(http_port) ->
+          listens?(service, http_port) and answers?(http_port) ->
             {:answering, %{http_port: http_port, service: service}}
 
           System.monotonic_time(:millisecond) > deadline ->
@@ -170,6 +171,29 @@ defmodule RecsService.RelateCase do
             await_service(port, service, http_port, {out, err}, deadline)
         end
     end
+  end
+
+  # docs/knowledge-base/the-inode-in-a-listeners-line-of-proc-net-tcp-is-the-one-a-file-descriptor-of-its-process-leads-to-which-tells-whether-a-process-listens-at-a-port.org: The inode in a listener's line of /proc/net/tcp is the one a file descriptor of its process leads to, which tells whether a process listens at a port
+  defp listens?({{os_pid, _}, _}, port) do
+    descriptors = "/proc/#{os_pid}/fd"
+
+    with inode when inode != nil <- listener_inode(port),
+         {:ok, names} <- File.ls(descriptors) do
+      Enum.any?(names, &(File.read_link(Path.join(descriptors, &1)) == {:ok, "socket:[#{inode}]"}))
+    else
+      _ -> false
+    end
+  end
+
+  defp listener_inode(port) do
+    address = "0100007F:" <> String.pad_leading(Integer.to_string(port, 16), 4, "0")
+
+    Enum.find_value(String.split(File.read!("/proc/net/tcp"), "\n"), fn line ->
+      case String.split(line) do
+        [_, ^address, _, "0A", _, _, _, _, _, inode | _] -> inode
+        _ -> nil
+      end
+    end)
   end
 
   defp answers?(port) do
@@ -244,11 +268,22 @@ defmodule RecsService.RelateCase do
 
   defp quoted(text), do: "'" <> String.replace(to_string(text), "'", "'\\''") <> "'"
 
+  # docs/knowledge-base/linux-hands-out-by-itself-only-the-ports-of-ip-local-port-range-to-a-listener-on-port-0-and-to-an-outgoing-connection.org: Linux hands out by itself only the ports of ip_local_port_range, to a listener on port 0 and to an outgoing connection
+  # docs/knowledge-base/a-socket-bound-without-so-reuseaddr-and-given-it-then-keeps-its-port-from-a-bind-without-it-and-leaves-it-to-a-listener-that-has-it.org: A socket bound without SO_REUSEADDR and given it then keeps its port from a bind without it, and leaves it to a listener that has it
   def free_port do
-    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
-    {:ok, port} = :inet.port(socket)
-    :gen_tcp.close(socket)
-    port
+    [first_handed_out | _] = String.split(File.read!("/proc/sys/net/ipv4/ip_local_port_range"))
+    port = Enum.random(10_000..(String.to_integer(first_handed_out) - 1)//1)
+    {:ok, socket} = :socket.open(:inet, :stream, :tcp)
+
+    case :socket.bind(socket, %{family: :inet, addr: {127, 0, 0, 1}, port: port}) do
+      :ok ->
+        :ok = :socket.setopt(socket, {:socket, :reuseaddr}, true)
+        port
+
+      {:error, :eaddrinuse} ->
+        :socket.close(socket)
+        free_port()
+    end
   end
 
   def on_every_connection(conn, fun) do

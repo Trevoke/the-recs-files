@@ -15,10 +15,25 @@ defmodule RecsService.StartTest do
 
   defp assert_refused(other), do: flunk("the service did not end its start: #{inspect(other)}")
 
+  # docs/knowledge-base/a-socket-bound-without-so-reuseaddr-and-given-it-then-keeps-its-port-from-a-bind-without-it-and-leaves-it-to-a-listener-that-has-it.org: A socket bound without SO_REUSEADDR and given it then keeps its port from a bind without it, and leaves it to a listener that has it
   defp listening!(port) do
-    {:ok, socket} = :gen_tcp.listen(port, [:binary, active: false, ip: {127, 0, 0, 1}])
+    {:ok, socket} = :gen_tcp.listen(port, [:binary, active: false, reuseaddr: true, ip: {127, 0, 0, 1}])
     on_exit(fn -> :gen_tcp.close(socket) end)
     socket
+  end
+
+  defp answering!(port) do
+    listening = listening!(port)
+    start_supervised!({Task, fn -> answer_each(listening) end})
+  end
+
+  defp answer_each(listening) do
+    with {:ok, socket} <- :gen_tcp.accept(listening) do
+      :gen_tcp.recv(socket, 0, 1_000)
+      :gen_tcp.send(socket, "HTTP/1.1 200 OK\r\ncontent-length: 0\r\n\r\n")
+      :gen_tcp.close(socket)
+      answer_each(listening)
+    end
   end
 
   # UI-143: The reply the service gives when a start fails
@@ -140,7 +155,7 @@ defmodule RecsService.StartTest do
   # IO-185 §1: Exit status and stream of a start that fails
   test "an HTTP port in use is refused as cannot bind its address, address already in use" do
     port = free_port()
-    listening!(port)
+    answering!(port)
 
     assert assert_refused(run_service(%{"RECS_PORT" => "#{port}"})) ==
              @did_not_start <> "cannot bind 127.0.0.1:#{port}: address already in use"
