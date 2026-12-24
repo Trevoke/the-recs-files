@@ -51,7 +51,6 @@ defmodule RecsService.RelateCase do
         %{
           "RECS_STORE" => Path.join(dir, "store"),
           "RECS_RELATE_BIN" => RecsService.Config.relate_bin(),
-          "RECS_PORT" => "#{free_port}",
           "RECS_PLACE" => "http://127.0.0.1:#{free_port}",
           "HOME" => Path.join(dir, "home")
         },
@@ -86,7 +85,7 @@ defmodule RecsService.RelateCase do
       )
 
     unset =
-      for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS RECS_HOST XDG_DATA_HOME), not Map.has_key?(env, name),
+      for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS XDG_DATA_HOME), not Map.has_key?(env, name),
           do: {String.to_charlist(name), false}
 
     set =
