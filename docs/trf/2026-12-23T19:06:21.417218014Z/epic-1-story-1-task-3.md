@@ -1,5 +1,5 @@
 ---
-carried-out: 854a48ea387be52d814fc35dc3bebc89d26ae450
+carried-out: 5016ac283019d1e497c911fb2df2d9b698870728
 ---
 1. Carry out steps 2 to 7 in order, then 9, each one sentence committed alone, its text and its rows together. In each: run its check and see it say "not so"; have the writer change the sentence, its paragraph staying one line and citing no record, for `ADR-179 §Decision: Keep the skills' and AGENTS.md's citations in a reification map`; run the check again and see it say "so"; see `git diff` show that sentence alone; run its command on the reification map, for `UC-240 §8d1: Reify a change in the system's reification modalities` and `IO-170: A reification map`; commit, with the citation the step opens with in the message.
 2. What a search finds, in skills/recs-writing-records/SKILL.md, line 16, for `BR-248: A search finds each record holding any one of its words, whole`. The check:
