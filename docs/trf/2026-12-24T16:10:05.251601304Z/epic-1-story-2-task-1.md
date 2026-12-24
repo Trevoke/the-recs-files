@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 6ca6628b73f0e20f1ca4b9c7f615f059a208819d
 ---
 Every command is run in bash from the root of the worktree, on the branch trf-2026-12-23-place-epic-2, but where a step says otherwise. Never print the environment. TMPDIR, where you set it, is outside any copy of the repository.
 
