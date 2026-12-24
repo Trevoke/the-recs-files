@@ -82,7 +82,12 @@ neither, where each holds a record change the other lacks.
   rules as Cypher files in `service/priv/rules/`, and serves HTTP at its place,
   the usual one being `http://127.0.0.1:4790`.
 - `recs_db/` is the `recs-db` client. Run `./recs-db` from `recs_db/`; with
-  no arguments it prints its usage.
+  no arguments it prints its usage. It asks at the service's place: the one
+  `docs/records-service.place` holds in the git worktree it is run in, or, where
+  there is no such file, the usual one. `--service` names another for one call,
+  as in `./recs-db --service http://127.0.0.1:4900 proposals`, and the file is
+  then not read. `recs-db` does not read `RECS_PLACE`: where the service was
+  started with it, give each call `--service`.
 
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`

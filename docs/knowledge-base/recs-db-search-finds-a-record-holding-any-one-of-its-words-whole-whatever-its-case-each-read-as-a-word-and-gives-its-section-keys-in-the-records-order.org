@@ -20,34 +20,53 @@ Where nothing is found, recs-db says "No standing record holds", then
 each word, joined by "or", and a full stop, or with =--all= "No record
 holds" and the words, and exits 0.
 
-*On the sources.* A run on 2026-12-16 of =recs-db= built at commit
-95031db, against a service started at that commit from =service/= on
-port 4806, on a copy of =records/store= taken that day, the tree
-differing from that commit only in comments; a
-run the same day of =relate= 1.2.0 (=.relate/bin/relate=) on a store in
-memory; and a reading of =service/lib/recs_service/reads.ex= at commit
+*On the sources.* A run on 2026-12-24 of =recs-db= and the records service, both
+built at commit 9bcc6df, on the copy of the records store that commit 95031db
+holds at =records/store=, in a clone of the repository that held no
+=records/store= of its own; it gave, to the last character, what the run of
+2026-12-16 had given, with both built at commit 95031db; a run on 2026-12-16 of
+=relate= 1.2.0 (=.relate/bin/relate=) on a store in memory; and a reading of
+=service/lib/recs_service/reads.ex= at commit
 43b6305. An earlier run, at commit 301c265, found "loan AND zzzqqq"
 finding none, "invalidat*" finding the records "invalidated" and
 "invalidates" find, and the section keys in the order of the index's hits.
 
 * What each search found
 
+Run from the root of a worktree that holds no copy at =records/store=, with the
+records service and =recs-db= built in it. This repository's worktrees hold one,
+and a start in a worktree whose copy holds every record change the records store
+of commit 95031db holds, and one more, puts that copy in its place
+(=BR-249 §1: Starting the records service loses no record change=): the searches
+then find that copy's records. =R= names =.relate/bin/relate=, and =D= an empty
+folder outside the repository, each by its absolute path. Each =recs-db= is given
+=--service=: with none it asks at the service's place, where the service that
+holds this repository's own records answers.
+
 #+begin_src bash
-cd recs_db
-export RECS_SERVICE=http://127.0.0.1:4806
-./recs-db search invalidat; echo "rc=$?"
-./recs-db search --all invalidat; echo "rc=$?"
-./recs-db search invalidat zzzqqq; echo "rc=$?"
-./recs-db search invalidated | head -3
-./recs-db search invalidates | head -3
-./recs-db search 'invalidat*'; echo "rc=$?"
-./recs-db search zzzqqq; echo "rc=$?"
-./recs-db search loan zzzqqq | wc -l
-./recs-db search loan AND zzzqqq | wc -l
-./recs-db search '"renew' | head -3
-./recs-db search LOAN | head -3
-./recs-db search --limit 60 agent | grep UC-177
-./recs-db show UC-177 | grep -oE '^ *([0-9]+[a-z0-9]*)\.' | tr -d ' .' | tr '\n' ' '
+git archive 95031db records/store | tar -x -C $D
+printf 'CYPHERLITE-LOCK-v1 root\n' > $D/records/store/.cypherlite.lock
+printf 'CYPHERLITE-LOCK-v1 wal\n' > $D/records/store/wal/.cypherlite.lock
+cd service
+RECS_RELATE_BIN=$R RECS_STORE=$D/records/store RECS_PLACE=http://127.0.0.1:4806 \
+  nohup mix run --no-halt </dev/null >$D/service.log 2>&1 &
+curl -s --retry 60 --retry-delay 1 --retry-all-errors \
+  -o /dev/null http://127.0.0.1:4806/projections/ADR
+cd ../recs_db
+./recs-db --service http://127.0.0.1:4806 search invalidat; echo "rc=$?"
+./recs-db --service http://127.0.0.1:4806 search --all invalidat; echo "rc=$?"
+./recs-db --service http://127.0.0.1:4806 search invalidat zzzqqq; echo "rc=$?"
+./recs-db --service http://127.0.0.1:4806 search invalidated | head -3
+./recs-db --service http://127.0.0.1:4806 search invalidates | head -3
+./recs-db --service http://127.0.0.1:4806 search 'invalidat*'; echo "rc=$?"
+./recs-db --service http://127.0.0.1:4806 search zzzqqq; echo "rc=$?"
+./recs-db --service http://127.0.0.1:4806 search loan zzzqqq | wc -l
+./recs-db --service http://127.0.0.1:4806 search loan AND zzzqqq | wc -l
+./recs-db --service http://127.0.0.1:4806 search '"renew' | head -3
+./recs-db --service http://127.0.0.1:4806 search LOAN | head -3
+./recs-db --service http://127.0.0.1:4806 search --limit 60 agent | grep UC-177
+./recs-db --service http://127.0.0.1:4806 show UC-177 | grep -oE '^ *([0-9]+[a-z0-9]*)\.' | tr -d ' .' | tr '\n' ' '
+kill $!
 #+end_src
 
 #+begin_example
