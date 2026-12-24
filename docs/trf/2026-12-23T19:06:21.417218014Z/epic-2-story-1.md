@@ -1,0 +1,14 @@
+---
+reviewed: false
+---
+A task moves a citation only where the record that stands in its place says there what the withdrawn one said, from inference 85; no line but a citation changes in tasks 1, 2 and 4, so that each is reviewed as one difference with its citations put aside: what is left of it is empty. After each task both test suites hold as many tests as before, task 3's own apart, and none fails; and the service starts by the command of AGENTS.md as it did.
+
+19 citations stay, each with what it is about, for the user story that changes that:
+- service/test/recs_service/config_test.exs, the 2 of UI-137 and the 2 of UC-232 §4 above the four tests of RECS_PORT and RECS_HOST, and service/test/recs_service/start_test.exs, the 5 of UI-137 above the tests of an HTTP port in use, a port that is no number, one past 65535, a host that is no address and one the machine does not have: these 9 go with user story 2.
+- recs_db/test/recs_db/main_test.exs, the 4 of UI-122 in the three tests that set RECS_SERVICE: user story 3.
+- service/lib/recs_service/config.ex, IO-184 and UI-137 §1 in named_store; config_test.exs, the 2 of IO-184 and the 1 of UI-137 §1; start_test.exs, the 1 of UI-137 §1: user story 5.
+
+1. Each citation of UC-225 in service/ and recs_db/, 108 in 13 files, names `UC-236: Send a proposal`, with the sections it has; and the 5 in README.md name `UC-188: Change the standing records`, twice, `UC-193: Create a proposal`, `UC-236: Send a proposal` and `UC-194: Agree to a proposal`. The 5 files of service/priv/rules/ change in a comment alone.
+2. 64 of the 66 citations of UC-232, in 7 files of service/, name `UC-239: Start the records service`, with the sections they have, which say there what they said.
+3. A test shows that a file a person put in the folder of the records store goes with it where the copy replaces that records store, that the start is not refused for it, that it stays where the copy replaces nothing, and that one beside the folder stays, for `BR-257 §1, §2, §3, §4: The records store's folder is the service's own, and is replaced whole` and `UC-239 §3b1: Start the records service`; and the code that replaces the folder, in service/lib/recs_service/copy.ex, cites that rule. The service does so already, so the test is seen to fail on a changed copy of the code, which is not kept. It uses the setup of start_copy_test.exs, from `BR-239: A test uses the tests' own fixtures and setup before adding its own`.
+4. 73 of the 83 citations of UI-137, in 10 files of service/, name `UI-141: The reply the service gives when a start fails`, and 38 of the 42 of UI-122, in 7 files of service/ and recs_db/, `UI-139: The reply recs-db gives when the service cannot be reached or fails`, with the sections they have. It is last from inference 86: where the record keeper's answer on a file that holds no character but line ends has superseded either record by then, the citations go to its successor at once.
