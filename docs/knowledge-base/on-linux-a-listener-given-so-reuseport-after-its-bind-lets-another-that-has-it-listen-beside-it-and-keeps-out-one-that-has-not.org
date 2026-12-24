@@ -8,12 +8,19 @@ pass a port from one of its sockets to another with no moment at which a
 program that does not set SO_REUSEPORT could take it. All of them have
 SO_REUSEADDR here.
 
+The second keeps the option for as long as it listens, so until it closes any
+other program of the same user that sets the option can listen beside it too, and
+Linux then splits the connections between them with nothing said. A listener that
+is to be refused where another program has the port is opened without the option,
+whether the other has it or not.
+
 *On the sources.* A run on Linux 7.3.7 on 2026-12-24, Elixir 1.19.5 on Erlang/OTP
 28.3, from =service/=, with the script in a scratch folder $S. It was run on Linux
 alone, and whether macOS does the same is not established. socket(7) of Linux
 says other than the run: that the option must be set on each socket, the first
-included, before it is bound. Erlang has the option =reuseport= as of OTP 26.0
-(=inet.erl= of its kernel application).
+included, before it is bound. It is also where it is said that the programs must
+be of the same user, and that the connections are split. Erlang has the option
+=reuseport= as of OTP 26.0 (=inet.erl= of its kernel application).
 
 =beside.exs=:
 
@@ -36,6 +43,7 @@ IO.puts("one with it, beside the first given it: listens")
 said.("one without it, beside both", [])
 :ok = :gen_tcp.close(first)
 said.("one without it, beside the second alone", [])
+said.("one with it, beside the second alone", reuseport: true)
 :ok = :gen_tcp.close(second)
 said.("one without it, once both are closed", [])
 #+end_src
@@ -50,5 +58,6 @@ one without it, beside the first given it: eaddrinuse
 one with it, beside the first given it: listens
 one without it, beside both: eaddrinuse
 one without it, beside the second alone: eaddrinuse
+one with it, beside the second alone: listens
 one without it, once both are closed: listens
 #+end_example

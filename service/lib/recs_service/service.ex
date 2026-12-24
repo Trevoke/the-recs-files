@@ -42,18 +42,17 @@ defmodule RecsService.Service do
   # UC-239 §2f, §2f1: Start the records service
   # docs/knowledge-base/on-linux-a-listener-given-so-reuseport-after-its-bind-lets-another-that-has-it-listen-beside-it-and-keeps-out-one-that-has-not.org: On Linux a listener given SO_REUSEPORT after its bind lets another that has it listen beside it, and keeps out one that has not
   def start_bandit(place, ip, held) do
-    :inet.setopts(held, reuseport: true)
-    beside = bandit(place, ip)
+    beside = with :ok <- :inet.setopts(held, reuseport: true), do: bandit(place, ip, reuseport: true)
     :ok = :gen_tcp.close(held)
 
-    case if(beside == {:error, :eaddrinuse}, do: bandit(place, ip), else: beside) do
-      {:error, cause} when is_atom(cause) -> {:error, refusal(place, cause)}
-      other -> other
+    with {:error, refused} when is_atom(refused) <- beside,
+         {:error, cause} when is_atom(cause) <- bandit(place, ip, []) do
+      {:error, refusal(place, cause)}
     end
   end
 
-  defp bandit(place, ip) do
-    options = [transport_options: [reuseport: true]]
+  defp bandit(place, ip, transport_options) do
+    options = [transport_options: transport_options]
 
     case Bandit.start_link(plug: RecsService.Web, ip: ip, port: place.port, thousand_island_options: options) do
       {:error, {:shutdown, {:failed_to_start_child, :listener, cause}}} when is_atom(cause) -> {:error, cause}

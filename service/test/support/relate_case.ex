@@ -138,7 +138,7 @@ defmodule RecsService.RelateCase do
     relate_serves(store)
   end
 
-  defp wait_until(done?, tries \\ 250) do
+  def wait_until(done?, tries \\ 250) do
     cond do
       done?.() -> true
       tries == 0 -> false
@@ -198,7 +198,7 @@ defmodule RecsService.RelateCase do
   defp listens?({{os_pid, _}, _}, port) do
     descriptors = "/proc/#{os_pid}/fd"
 
-    with inode when inode != nil <- listener_inode(port),
+    with [inode | _] <- listeners(port),
          {:ok, names} <- File.ls(descriptors) do
       Enum.any?(names, &(File.read_link(Path.join(descriptors, &1)) == {:ok, "socket:[#{inode}]"}))
     else
@@ -206,15 +206,12 @@ defmodule RecsService.RelateCase do
     end
   end
 
-  defp listener_inode(port) do
+  def listeners(port) do
     address = "0100007F:" <> String.pad_leading(Integer.to_string(port, 16), 4, "0")
 
-    Enum.find_value(String.split(File.read!("/proc/net/tcp"), "\n"), fn line ->
-      case String.split(line) do
-        [_, ^address, _, "0A", _, _, _, _, _, inode | _] -> inode
-        _ -> nil
-      end
-    end)
+    for line <- String.split(File.read!("/proc/net/tcp"), "\n"),
+        [_, ^address, _, "0A", _, _, _, _, _, inode | _] <- [String.split(line)],
+        do: inode
   end
 
   defp answers?(port) do

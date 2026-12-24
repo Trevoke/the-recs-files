@@ -16,8 +16,8 @@ defmodule RecsService.StartTest do
   defp assert_refused(other), do: flunk("the service did not end its start: #{inspect(other)}")
 
   # docs/knowledge-base/a-socket-bound-without-so-reuseaddr-and-given-it-then-keeps-its-port-from-a-bind-without-it-and-leaves-it-to-a-listener-that-has-it.org: A socket bound without SO_REUSEADDR and given it then keeps its port from a bind without it, and leaves it to a listener that has it
-  defp listening!(port) do
-    {:ok, socket} = :gen_tcp.listen(port, [:binary, active: false, reuseaddr: true, ip: {127, 0, 0, 1}])
+  defp listening!(port, options \\ []) do
+    {:ok, socket} = :gen_tcp.listen(port, [:binary, active: false, reuseaddr: true, ip: {127, 0, 0, 1}] ++ options)
     on_exit(fn -> :gen_tcp.close(socket) end)
     socket
   end
@@ -195,6 +195,22 @@ defmodule RecsService.StartTest do
     held = Service.hold!(place, {127, 0, 0, 1})
     :ok = :gen_tcp.close(held)
     listening!(port)
+    Process.flag(:trap_exit, true)
+
+    assert Service.start_bandit(place, {127, 0, 0, 1}, held) ==
+             {:error, place.place <> " is taken; to name another place, write it in docs/records-service.place"}
+  end
+
+  # UC-239 §2f, §2f1: Start the records service
+  # UI-143 §8: The reply the service gives when a start fails
+  # docs/knowledge-base/on-linux-a-listener-given-so-reuseport-after-its-bind-lets-another-that-has-it-listen-beside-it-and-keeps-out-one-that-has-not.org: On Linux a listener given SO_REUSEPORT after its bind lets another that has it listen beside it, and keeps out one that has not
+  @tag :capture_log
+  test "a place another service has as the service comes to answer there again is refused as taken" do
+    port = free_port()
+    place = %{place: "http://127.0.0.1:#{port}", host: "127.0.0.1", port: port, named_by: "docs/records-service.place"}
+    held = Service.hold!(place, {127, 0, 0, 1})
+    :ok = :gen_tcp.close(held)
+    listening!(port, reuseport: true)
     Process.flag(:trap_exit, true)
 
     assert Service.start_bandit(place, {127, 0, 0, 1}, held) ==
@@ -784,6 +800,38 @@ defmodule RecsService.StartTest do
 
     assert {other, _} = answer, "within 10 seconds the service answers with the record, on another relate serve"
     refute other == first
+  end
+
+  # UC-239 §2f, §2f1: Start the records service
+  test "a service whose relate serve is killed does not answer beside another service that has its place by then", %{store: store, writer: writer} do
+    rule = store_with_rule!(store, writer)
+    folder = make_folder!("recs-test-relate")
+    held_back = Path.join(folder, "held-back")
+    relate = Path.join(folder, "relate")
+    File.write!(relate, "#!/bin/sh\nwhile [ -e '#{held_back}' ]; do sleep 0.05; done\nexec '#{RecsService.Config.relate_bin()}' \"$@\"\n")
+    File.chmod!(relate, 0o755)
+
+    %{http_port: port, files: {out, _}} = begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate})
+    first = await_started(begun)
+    assert http_get(port, "/projections/BR") =~ rule, "the first service gives the rule before the kill"
+
+    File.write!(held_back, "")
+    assert [serve] = relate_serves(store), "one relate serve runs on the first's records store"
+    {_, 0} = System.cmd("kill", ["-KILL", serve])
+    assert wait_until(fn -> listeners(port) == [] end), "the first leaves its place while its relate serve is away"
+
+    {:answering, _} = second = run_service(%{"RECS_PLACE" => "http://127.0.0.1:#{port}"})
+    File.rm!(held_back)
+
+    assert wait_until(fn -> File.read!(out) =~ "Application recs_service exited" or length(listeners(port)) > 1 end, 1_500),
+           "the first comes to answer again, or ends"
+
+    assert length(listeners(port)) == 1, "the second alone listens at the place"
+    reply = http_get(port, "/projections/BR")
+    assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "the second answers there"
+    refute reply =~ rule, "the answer is not the first's"
+    stop_service(second)
+    stop_service(first)
   end
 
   defp try_get(port, path) do
