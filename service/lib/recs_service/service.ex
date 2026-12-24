@@ -1,11 +1,12 @@
 defmodule RecsService.Service do
   alias RecsService.Config
 
-  # UC-239 §2, §3: Start the records service
+  # UC-239 §2, §2f, §2f1, §3: Start the records service
   def children do
     store = Config.store()
     place = Config.place()
     ip = ip!(place)
+    held = hold!(place, ip)
 
     [
       {RecsService.Copy, store: store, copy: Config.copy()},
@@ -16,29 +17,54 @@ defmodule RecsService.Service do
       {RecsService.Writer, conn: RecsService.Relate},
       %{
         id: Bandit,
-        start: {__MODULE__, :start_bandit, [ip, place.port]},
+        start: {__MODULE__, :start_bandit, [place, ip, held]},
         type: :supervisor
       }
     ]
   end
 
   # IO-187 §host: The file that names the service's place
-  # UI-143: The reply the service gives when a start fails
-  defp ip!(%{place: place, host: host}) do
+  defp ip!(%{host: host} = place) do
     case :inet.getaddr(String.to_charlist(host), :inet) do
       {:ok, ip} -> ip
-      {:error, cause} -> raise ArgumentError, "#{place}: #{:inet.format_error(cause)}"
+      {:error, cause} -> raise ArgumentError, refusal(place, cause)
     end
   end
 
-  # UI-137: The reply the service gives when a start fails
-  def start_bandit(ip, port) do
-    case Bandit.start_link(plug: RecsService.Web, ip: ip, port: port) do
-      {:error, {:shutdown, {:failed_to_start_child, :listener, cause}}} when is_atom(cause) ->
-        {:error, "cannot bind #{:inet.ntoa(ip)}:#{port}: #{:inet.format_error(cause)}"}
-
-      other ->
-        other
+  # UC-239 §2f, §2f1: Start the records service
+  def hold!(place, ip) do
+    case :gen_tcp.listen(place.port, ip: ip, reuseaddr: true) do
+      {:ok, held} -> held
+      {:error, cause} -> raise ArgumentError, refusal(place, cause)
     end
   end
+
+  # UC-239 §2f, §2f1: Start the records service
+  # docs/knowledge-base/on-linux-a-listener-given-so-reuseport-after-its-bind-lets-another-that-has-it-listen-beside-it-and-keeps-out-one-that-has-not.org: On Linux a listener given SO_REUSEPORT after its bind lets another that has it listen beside it, and keeps out one that has not
+  def start_bandit(place, ip, held) do
+    :inet.setopts(held, reuseport: true)
+    beside = bandit(place, ip)
+    :ok = :gen_tcp.close(held)
+
+    case if(beside == {:error, :eaddrinuse}, do: bandit(place, ip), else: beside) do
+      {:error, cause} when is_atom(cause) -> {:error, refusal(place, cause)}
+      other -> other
+    end
+  end
+
+  defp bandit(place, ip) do
+    options = [transport_options: [reuseport: true]]
+
+    case Bandit.start_link(plug: RecsService.Web, ip: ip, port: place.port, thousand_island_options: options) do
+      {:error, {:shutdown, {:failed_to_start_child, :listener, cause}}} when is_atom(cause) -> {:error, cause}
+      other -> other
+    end
+  end
+
+  # UI-143 §8, §9: The reply the service gives when a start fails
+  def refusal(%{place: place, named_by: "RECS_PLACE"}, :eaddrinuse), do: place <> " is taken; to name another place, set RECS_PLACE to it"
+  def refusal(%{place: place}, :eaddrinuse), do: place <> " is taken; to name another place, write it in docs/records-service.place"
+
+  # UI-143: The reply the service gives when a start fails
+  def refusal(%{place: place}, cause), do: "#{place}: #{:inet.format_error(cause)}"
 end

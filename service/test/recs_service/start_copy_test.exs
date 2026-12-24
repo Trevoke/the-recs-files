@@ -266,6 +266,7 @@ defmodule RecsService.StartCopyTest do
   # UI-143 §5, §7: The reply the service gives when a start fails
   # IO-187 §host: The file that names the service's place
   # UI-143: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
   test "a start whose place is refused, or has no address, replaces no records store with a copy that is ahead of it, and changes neither" do
     base = store_with!([Enum.at(@titles, 0)])
     ahead = store_as_copied!(base)
@@ -286,6 +287,56 @@ defmodule RecsService.StartCopyTest do
       assert {snapshot(store), snapshot(copy)} == before, "the records store and the copy are as they were"
       assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store"
     end
+  end
+
+  # UC-239 §2f, §2f1, §3: Start the records service
+  # UI-143 §8, §9: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start whose place is taken, or cannot be had, replaces no records store with a copy that is ahead of it, and what holds the place answers on" do
+    base = store_with!([Enum.at(@titles, 0)])
+    ahead = store_as_copied!(base)
+    write_rules!(ahead, [Enum.at(@titles, 1)])
+    {:answering, %{http_port: port}} = holder = run_service()
+    taken = "http://127.0.0.1:#{port}"
+    elsewhere = "http://192.0.2.1:#{port}"
+
+    for {given, content, why} <- [
+          {taken, nil, taken <> " is taken; to name another place, set RECS_PLACE to it"},
+          {nil, taken <> "\n", taken <> " is taken; to name another place, write it in docs/records-service.place"},
+          {elsewhere, nil, elsewhere <> ": can't assign requested address"}
+        ] do
+      store = store_as_copied!(base)
+      {folder, copy} = worktree!(ahead, content)
+      before = {snapshot(store), snapshot(copy)}
+      started = run_service(%{"RECS_STORE" => store, "RECS_PLACE" => given}, folder)
+
+      assert {snapshot(store), snapshot(copy)} == before, "the records store and the copy are as they were"
+      assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the records store"
+      assert refused_line!(started) == @did_not_start <> why
+      assert http_get(port, "/projections/ADR") =~ ~r/\AHTTP\/1\.[01] 200 /, "what holds the place answers on"
+    end
+
+    stop_service(holder)
+  end
+
+  # UC-239 §2, §2f, §2f1, §3: Start the records service
+  # UI-143 §9: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start has its place before it compares the records store with the copy, and another start there is refused as taken meanwhile" do
+    base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+    store = store_as_copied!(base)
+    {folder, _} = worktree!(ahead)
+    slow = relate_cloning("#{RecsService.Config.relate_bin()} \"$@\"\nstatus=$?\nsleep 4\nexit $status")
+    place = "http://127.0.0.1:#{free_port()}"
+
+    first = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => slow, "RECS_PLACE" => place}, folder)
+    await_clone!(store)
+
+    assert refused_line!(run_service(%{"RECS_PLACE" => place})) ==
+             @did_not_start <> place <> " is taken; to name another place, set RECS_PLACE to it"
+
+    answers!(await_started(first), added, "the first gives the added rule")
   end
 
   defp rule_id(store) do
