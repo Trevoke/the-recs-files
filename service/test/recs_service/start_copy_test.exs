@@ -292,8 +292,8 @@ defmodule RecsService.StartCopyTest do
     assert answer(run_service(Map.put(script, "RECS_STORE", store), no_copy)) =~ id, "no copy gives the records store's rule"
   end
 
-  # BR-249 §4: Starting the records service loses no record change
-  # UC-239 §3a: Start the records service
+  # BR-249: Starting the records service loses no record change
+  # UC-239 §3, §3e, §3e1: Start the records service
   # BR-254 §1: RECS_STORE names another folder for the records store
   test "a records store and a copy apart are compared by relate clone, which is asked" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -706,7 +706,7 @@ defmodule RecsService.StartCopyTest do
     assert RecsService.Copy.folder_of("/x/store/./") == "/x/store"
   end
 
-  # BR-249 §4: Starting the records service loses no record change
+  # BR-249: Starting the records service loses no record change
   # BR-254 §1: RECS_STORE names another folder for the records store
   test "where the copy is the records store itself, spelled through a folder that is not there and .., relate is not asked to clone" do
     base = store_with!([Enum.at(@titles, 0)])
