@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 6e7c9cd4c28b78843807a6bbffb327a9476d03f3
 ---
 Every command is run from the root of the worktree, on the branch trf-2026-12-23-place-epic-2, but where a step says otherwise. Never print the environment.
 
