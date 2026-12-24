@@ -63,6 +63,15 @@ by its absolute path. That folder is the service's own, and the service can
 replace it whole: keep no files of your own in it. The records are no
 longer org files under `docs/`.
 
+The service answers at the usual place, `http://127.0.0.1:4790`, or, where
+another is named for it, at the one the committed file
+`docs/records-service.place` holds, on one line: `http://`, the name or the
+IPv4 address of the machine the service runs on, `:` and a port, as in
+`http://127.0.0.1:4800`. `RECS_PLACE`, in the same form, names the place for
+one start, and the file is then not read. A start whose place is taken, by a
+service already running or by anything else, is refused, in one line that
+gives the place and says where to name another.
+
 This project commits a copy of its records store at `records/store`, made with
 `relate clone` while the service runs; `AGENTS.md` gives the command. A start
 compares the two: it takes the copy where that is ahead, and refuses, changing
@@ -70,13 +79,16 @@ neither, where each holds a record change the other lacks.
 
 - `service/` is the records service, in Elixir. It supervises `relate serve`
   from `.relate/bin/relate` as the one writer of the store, holds the write
-  rules as Cypher files in `service/priv/rules/`, and serves HTTP on
-  `127.0.0.1:4790`.
+  rules as Cypher files in `service/priv/rules/`, and serves HTTP at its place,
+  the usual one being `http://127.0.0.1:4790`.
 - `recs_db/` is the `recs-db` client. Run `./recs-db` from `recs_db/`; with
   no arguments it prints its usage.
 
-Start the service from `service/` with the command in `AGENTS.md`. Check that
-it answers with `curl -s 127.0.0.1:4790/projections/ADR`.
+Start the service from `service/` with the command in `AGENTS.md`, which writes
+what the service says, a refused start's line included, to `recs-service.log`
+in `$TMPDIR`, or in `/tmp` where that is not set. Check that it answers at the
+usual place with `curl -s http://127.0.0.1:4790/projections/ADR`; at another,
+put that place in the command.
 
 `recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
 `lineage`, `projection`, `context`, `proposals` and `proposal`. It writes

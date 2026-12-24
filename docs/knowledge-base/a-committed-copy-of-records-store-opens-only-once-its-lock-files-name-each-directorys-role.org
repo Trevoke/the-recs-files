@@ -15,9 +15,11 @@ as the working tree's store holds them, =root= at the top and =wal= under
 scratch folder, =kb=, and the second =relate clone=, the one with the empty
 writer files, in a second scratch folder, =kb2=, for the reification checks of
 docs/trf/2026-12-17T04:05:08.893023751Z/. =R= names =.relate/bin/relate=
-and =$C= the copy's =records/store=. =git archive= reads the repository, and =tar=
-unpacks the copy in the scratch folder: at the repository's root it would
-write over the repository's own =records/store=.
+and =$C= the copy's =records/store=, each by its absolute path. =git archive=
+reads the repository, and =tar= unpacks the copy in the scratch folder: at the
+repository's root it would write over the repository's own =records/store=. The
+records service's run was made again on 2026-12-24, at commit 89561f9, on the same
+copy, in a clone of the repository whose own =records/store= was deleted first.
 
 #+begin_src sh
 $R --version
@@ -96,15 +98,22 @@ od -c records/store/wal/.cypherlite.lock
 
 * With the two lock files written, a records service serves the copy
 
-Run from =service/=:
+Run from =service/= of a worktree that holds no copy at =records/store=. This
+repository's worktrees hold one, and a start in a worktree whose copy holds
+every record change =$C= holds, and one more, puts that copy in the place of
+=$C= (=BR-249 §1: Starting the records service loses no record change=): the
+service then answers the same, and it is not the copy taken with =git archive=
+that it opened.
 
 #+begin_src sh
 printf 'CYPHERLITE-LOCK-v1 root\n' > $C/.cypherlite.lock
 printf 'CYPHERLITE-LOCK-v1 wal\n' > $C/wal/.cypherlite.lock
-RECS_RELATE_BIN=$R RECS_STORE=$C RECS_PORT=4795 \
+RECS_RELATE_BIN=$R RECS_STORE=$C RECS_PLACE=http://127.0.0.1:4795 \
   nohup mix run --no-halt </dev/null >service.log 2>&1 &
-curl -s -o /dev/null -w "%{http_code}\n" 127.0.0.1:4795/projections/ADR
+curl -s --retry 60 --retry-delay 1 --retry-all-errors \
+  -o /dev/null -w "%{http_code}\n" 127.0.0.1:4795/projections/ADR
 curl -s 127.0.0.1:4795/projections/ADR | head -c 150
+kill $!
 #+end_src
 
 #+begin_example
