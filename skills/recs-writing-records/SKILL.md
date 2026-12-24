@@ -13,7 +13,7 @@ An accepted record is never edited. Every change to what it says, its title and 
 
 **Announce at start:** "I'm using the recs-writing-records skill to change the records."
 
-Read the records with recs-db: `recs-db show ID` for one record, `recs-db search WORDS` for the records whose text holds the words, `recs-db cited-by ID` for the records with an edge to one.
+Read the records with recs-db: `recs-db show ID` for one record, `recs-db search WORDS` for the records whose title, text or a section holds any one of the words, whole, `recs-db cited-by ID` for the records with an edge to one.
 
 ## The categories
 
