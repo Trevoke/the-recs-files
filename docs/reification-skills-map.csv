@@ -184,7 +184,7 @@ UC-156,1,skills/recs-writing-records/assets/data-description.org,1,17
 IO-165,,skills/recs-writing-records/assets/data-description.org,9,17
 IO-126,,skills/recs-writing-records/assets/io-record.org,1,7
 UC-156,1,skills/recs-writing-records/assets/io-record.org,1,29
-IO-143,,skills/recs-writing-records/assets/io-record.org,8,29
+IO-181,,skills/recs-writing-records/assets/io-record.org,8,29
 IO-158,,skills/recs-writing-records/assets/proposal.org,1,16
 ADR-186,Consequences,skills/recs-writing-records/assets/proposal.org,4,4
 IO-126,,skills/recs-writing-records/assets/proposal.org,4,7
@@ -219,7 +219,7 @@ IO-165,,skills/recs-writing-records/references/data-description.md,3,30
 UC-156,2b1,skills/recs-writing-records/references/data-description.md,27,27
 UC-156,1,skills/recs-writing-records/references/io-record.md,1,42
 IO-126,,skills/recs-writing-records/references/io-record.md,3,7
-IO-143,,skills/recs-writing-records/references/io-record.md,3,42
+IO-181,,skills/recs-writing-records/references/io-record.md,3,42
 IO-158,,skills/recs-writing-records/references/proposal.md,1,30
 IO-126,,skills/recs-writing-records/references/proposal.md,7,11
 ADR-186,Consequences,skills/recs-writing-records/references/proposal.md,26,26
