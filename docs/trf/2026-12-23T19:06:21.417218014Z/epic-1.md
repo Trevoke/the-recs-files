@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 6db44ea7638c06ce62b1fb2a4a372e3ecb36ee20
 ---
 The user stories of epic 1 of epics.md, carried out through the recs-skills-* flow. There is one: the text to change is eight places in three skills, and the record keeper agrees to them as one difference before anything is installed.
 
