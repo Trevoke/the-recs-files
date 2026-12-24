@@ -17,3 +17,8 @@ The inferences are numbered from 64, after those of docs/trf/2026-12-23T03:44:30
     - the checks that pass without showing what they say: cited-by --all as of a version, the kill -TERM half of the start ended while it clones, and each assert PATTERN = expression whose message is never shown;
     - the entry of docs/knowledge-base/ on a committed copy's lock files, which should say that its command needs a worktree with no copy.
     What epic 2 rewrites in relate_case.ex, free_port and the answer taken for the service's among it, is mended there.
+75. Epic 1 is one user story, as the record keeper agrees to the skills' text as one difference, from `UC-240 §5: Reify a change in the system's reification modalities`.
+76. A user story's reification checks are written after it is broken into tasks and before its first task's plan, from the order in `UC-240 §6, §7: Reify a change in the system's reification modalities`.
+77. What the agent does where recs-db is called wrongly, or the service cannot be reached or fails, goes into a list item recs-writing-records already has, so no line of the reification map moves for it; and a row is added only for a record whose words the changed text carries, from `IO-170: A reification map`.
+78. No eval is run for epic 1, from the record keeper's ruling of 2026-12-11 that the evals are left aside for now (rework.org): each changed sentence has a check of the text, seen to fail first, and a read-only reviewer.
+79. AGENTS.md's line on `search WORDS` changes with task 3, as it says what `BR-248: A search finds each record holding any one of its words, whole` no longer lets stand; the same line in skills/recs-kickstart/agents-seed.md waits for kickstart, from inference 66.
