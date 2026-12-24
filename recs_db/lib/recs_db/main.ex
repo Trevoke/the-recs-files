@@ -4,7 +4,7 @@ defmodule RecsDb.Main do
   # IO-182 §0, §1, §2, §3: Exit statuses and streams of recs-db
   def main(argv) do
     {service, argv} = argv |> Enum.map(&as_given/1) |> service()
-    {code, out} = RecsDb.CLI.run(argv, &RecsDb.HTTP.request(service, &1, &2, &3))
+    {code, out} = RecsDb.CLI.run(argv, &ask(service, &1, &2, &3))
     write(if(code in [0, 1], do: :stdio, else: :stderr), out)
     System.halt(code)
   end
@@ -56,13 +56,25 @@ defmodule RecsDb.Main do
     if :file.native_name_encoding() == :latin1, do: :unicode.characters_to_binary(value, :utf8, :latin1), else: value
   end
 
+  # BR-260 §1: --service names the service's place for one call of recs-db
   defp service(argv) do
-    # UI-144: The reply recs-db gives when the service cannot be reached or fails
-    # IO-182 §3: Exit statuses and streams of recs-db
     case Enum.split_while(argv, &(&1 != "--service" and not String.starts_with?(&1, "--service="))) do
       {before, ["--service=" <> url | rest]} -> {url, before ++ rest}
       {before, ["--service", url | rest]} -> {url, before ++ rest}
-      _ -> {as_given(System.get_env("RECS_SERVICE", "http://127.0.0.1:4790")), argv}
+      _ -> {nil, argv}
     end
   end
+
+  # UC-236 §1, §2c: Send a proposal
+  defp ask(service, method, path, body) do
+    with {:ok, service} <- place(service), do: RecsDb.HTTP.request(service, method, path, body)
+  end
+
+  # BR-259 §1, §4: A committed file names another place for a system's service
+  # BR-260 §1, §2: --service names the service's place for one call of recs-db
+  defp place(nil), do: Process.get(:place) || tap(RecsDb.Place.place(folder()), &Process.put(:place, &1))
+  defp place(service), do: {:ok, service}
+
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  defp folder, do: as_given(File.cwd!())
 end

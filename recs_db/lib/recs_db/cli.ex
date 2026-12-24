@@ -35,7 +35,7 @@ defmodule RecsDb.CLI do
     check citations [--as-of STAMP]
                         standing records that cite one no longer standing
 
-  The service is at --service, else RECS_SERVICE, else http://127.0.0.1:4790.
+  The service is at --service, else at the place docs/records-service.place holds, else at http://127.0.0.1:4790.
   """
 
   # DD-54: Category
@@ -504,6 +504,9 @@ defmodule RecsDb.CLI do
   # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
+  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp failed({:error, why}), do: {3, "cannot reach the service: #{why}\n"}
 
   # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db

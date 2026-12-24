@@ -1595,6 +1595,16 @@ defmodule RecsDb.CLITest do
            "frobnicate ends 2 with 'frobnicate is no command recs-db reads.', then the list"
   end
 
+  test "the list of commands ends with where the service is" do
+    # UI-126: The reply recs-db gives when it is called wrongly
+    # BR-258: Every system's service is at one usual place by default
+    # BR-259 §1: A committed file names another place for a system's service
+    # BR-260 §1: --service names the service's place for one call of recs-db
+    assert List.last(String.split(CLI.usage(), "\n", trim: true)) ==
+             "The service is at --service, else at the place docs/records-service.place holds, else at http://127.0.0.1:4790.",
+           "the last line of the list names --service, the file and the usual place, in that order, and nothing else"
+  end
+
   # UI-119: The reply that shows a record
   # ADR-193 §Consequences: Migrate the records once, in place
   test "show of an old identifier says the record was renumbered" do
