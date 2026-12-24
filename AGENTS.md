@@ -24,7 +24,7 @@ The records are kept in the records store, behind the service on
 run with no arguments it prints its usage. Its read commands:
 
 - `show ID`: a record, its text and its status.
-- `search WORDS`: the records whose text holds the words.
+- `search WORDS`: the records whose title, text or a section holds any one of the words, whole.
 - `uses ID`, `cites ID`, `cited-by ID`: the edges of a record.
 - `lineage ID`: the records a record supersedes, and its successors.
 - `context USE-CASE`: the neighbourhood of a use case.
