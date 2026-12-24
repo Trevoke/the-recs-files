@@ -77,6 +77,70 @@ defmodule RecsService.Config do
     end
   end
 
+  # BR-258: Every system's service is at one usual place by default
+  @usual_place %{place: "http://127.0.0.1:4790", host: "127.0.0.1", port: 4790, named_by: nil}
+
+  @place_file "docs/records-service.place"
+
+  # BR-261 §1, §2, §3, §4: RECS_PLACE names the service's place for one start of it
+  # UI-143 §7: The reply the service gives when a start fails
+  def place do
+    case System.get_env("RECS_PLACE", "") do
+      "" -> named_place()
+      value -> read_place(value, "RECS_PLACE") || raise ArgumentError, "RECS_PLACE does not name a place: " <> first_line(value)
+    end
+  end
+
+  # UI-143: The reply the service gives when a start fails
+  defp first_line(value) do
+    [first | _] = lines = lines(value)
+    Enum.find(lines, first, &(String.trim(&1) != ""))
+  end
+
+  # BR-259 §1, §2: A committed file names another place for a system's service
+  defp named_place do
+    worktree = worktree(File.cwd!())
+    file = worktree && Path.join(worktree, @place_file)
+
+    case file && File.read(file) do
+      {:ok, text} ->
+        line = held_line(file, text)
+        # UI-143 §5: The reply the service gives when a start fails
+        read_place(line, @place_file) || raise ArgumentError, file <> " does not name a place: " <> line
+
+      {:error, cause} when cause not in [:enoent, :enotdir] ->
+        # UI-143: The reply the service gives when a start fails
+        raise ArgumentError, file <> ": " <> to_string(:file.format_error(cause))
+
+      _ ->
+        @usual_place
+    end
+  end
+
+  # UI-143 §6, §11: The reply the service gives when a start fails
+  defp held_line(file, text) do
+    [first | others] = lines = lines(text)
+
+    cond do
+      Enum.all?(lines, &(&1 == "")) -> raise ArgumentError, file <> " does not name a place: it is empty"
+      Enum.any?(others, &(&1 != "")) -> raise ArgumentError, file <> " does not name a place: it holds more than one line"
+      true -> first
+    end
+  end
+
+  # IO-187: The file that names the service's place
+  defp lines(text), do: String.split(text, ["\r\n", "\n"])
+
+  # IO-187 §host, §port: The file that names the service's place
+  defp read_place(place, named_by) do
+    with [_, host, digits] <- Regex.run(~r/\A(?i:http):\/\/([A-Za-z0-9.-]+):([0-9]{1,5})\z/, place),
+         port when port in 1..65535 <- String.to_integer(digits) do
+      %{place: place, host: host, port: port, named_by: named_by}
+    else
+      _ -> nil
+    end
+  end
+
   def http_ip do
     value = System.get_env("RECS_HOST", "127.0.0.1")
 
