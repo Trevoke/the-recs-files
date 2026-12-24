@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 0290aa77b17dab9783de5cf332adf10ee0642998
 ---
 Every command is run in bash, with no history kept, from the root of the worktree, on the branch trf-2026-12-23-place-epic-2, once task 4 is carried out, but where a step says otherwise. Never print the environment. No service is started in the worktree, whose copy would be put in the place of an older records store: each is started in a clone, in a network of its own, which reaches no port of the machine's, with a records store and a HOME of its own, and none at port 4790. No test is written, as no step changes code, from `BR-242 §2: Code is written only after a failing test of it`; steps 3 and 4 show by runs what the two files say. P is a new folder of your scratchpad, by its absolute path, outside any copy of the repository. The commands are
 
