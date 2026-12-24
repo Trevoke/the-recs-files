@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 29b418e15a95abf26088e31267afd713413ef123
 ---
 Every command is run in bash, with no history kept, from the root of the worktree, on the branch trf-2026-12-23-place-epic-2, once task 3 is carried out, both its commits made, but where a step says otherwise. Never print the environment. No service and no recs-db is started in the worktree: a service started there would put the worktree's copy in the place of an older records store, and a recs-db with no --service would ask the system's own service. Each is started in a clone, in a network of its own, which reaches no port of the machine's and is first seen to have nothing at port 4790, with records stores, a HOME and a TMPDIR of its own, from `BR-247: Reification checks run on a records store of their own`. No test is written, as no step changes code, from `BR-242 §2: Code is written only after a failing test of it`; steps 3 and 4 show by runs what the two files say. P is a new folder of your scratchpad, by its absolute path, outside any copy of the repository. The commands are
 
