@@ -270,7 +270,7 @@ defmodule RecsService.StartCopyTest do
     id
   end
 
-  # BR-249 §4: Starting the records service loses no record change
+  # BR-249: Starting the records service loses no record change
   # UC-239 §3a: Start the records service
   # BR-254 §1: RECS_STORE names another folder for the records store
   test "where the copy is the records store itself, by its path or a link, or there is no copy, relate is not asked to clone" do

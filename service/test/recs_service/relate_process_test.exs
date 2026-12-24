@@ -319,7 +319,6 @@ defmodule RecsService.RelateProcessTest do
     assert %{shutdown: 12_000} = RecsService.RelateProcess.child_spec([])
   end
 
-  # UI-143: The reply the service gives when a start fails
   test "a relate serve killed while it is held leaves the holding to end as it was asked to" do
     done = fn store ->
       fn _ ->

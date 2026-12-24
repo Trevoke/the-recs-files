@@ -1552,7 +1552,7 @@ defmodule RecsDb.CLITest do
         reply
       end
 
-    # UI-144: The reply recs-db gives when the service cannot be reached or fails
+    # UC-194 §5: Agree to a proposal
     assert with_later == without, "accept TRF-7 --service <<0xE9>> is answered the same as accept TRF-7"
   end
 
