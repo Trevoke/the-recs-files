@@ -529,7 +529,6 @@ defmodule RecsService.StartTest do
     stop_service(started)
   end
 
-  # BR-258: Every system's service is at one usual place by default
   # BR-261: RECS_PLACE names the service's place for one start of it
   test "a start with RECS_PLACE answers there, whatever the file, RECS_HOST and RECS_PORT hold" do
     port = free_port()
@@ -571,6 +570,7 @@ defmodule RecsService.StartTest do
   end
 
   # UC-239 §2, §2c1, §2e1: Start the records service
+  # UI-143 §2: The reply the service gives when a start fails
   test "a start whose folder of the records store and whose place are both refused says the folder's" do
     assert assert_refused(run_service(%{"RECS_STORE" => "library/store", "RECS_PLACE" => "127.0.0.1:4900"})) ==
              @did_not_start <> "RECS_STORE is not an absolute path: library/store"

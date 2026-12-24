@@ -264,6 +264,8 @@ defmodule RecsService.StartCopyTest do
 
   # UC-239 §2, §2d1, §2e1, §3: Start the records service
   # UI-143 §5, §7: The reply the service gives when a start fails
+  # IO-187 §host: The file that names the service's place
+  # UI-143: The reply the service gives when a start fails
   test "a start whose place is refused, or has no address, replaces no records store with a copy that is ahead of it, and changes neither" do
     base = store_with!([Enum.at(@titles, 0)])
     ahead = store_as_copied!(base)
