@@ -87,6 +87,7 @@ Every command is run in bash from service/ of the worktree, on the branch trf-20
          # UC-239 §2f, §2f1: Start the records service
          # BR-256 §4: However the service ends, nothing it started still holds its records store
          # UI-143 §9: The reply the service gives when a start fails
+         # IO-185 §1: Exit status and stream of a start that fails
          test "of two starts at once at one place, on one records store, one answers and the other is refused as taken" do
            for _ <- 1..3 do
              port = free_port()
@@ -108,6 +109,7 @@ Every command is run in bash from service/ of the worktree, on the branch trf-20
 
          # UC-239 §2f, §2f1, §3: Start the records service
          # UI-143 §8, §9: The reply the service gives when a start fails
+         # IO-185 §1: Exit status and stream of a start that fails
          test "a start whose place is taken, or cannot be had, replaces no records store with a copy that is ahead of it, and what holds the place answers on" do
            base = store_with!([Enum.at(@titles, 0)])
            ahead = store_as_copied!(base)
@@ -137,6 +139,7 @@ Every command is run in bash from service/ of the worktree, on the branch trf-20
 
          # UC-239 §2, §2f, §2f1, §3: Start the records service
          # UI-143 §9: The reply the service gives when a start fails
+         # IO-185 §1: Exit status and stream of a start that fails
          test "a start has its place before it compares the records store with the copy, and another start there is refused as taken meanwhile" do
            base = store_with!([Enum.at(@titles, 0)])
            {ahead, added} = ahead_of!(base)
@@ -153,6 +156,11 @@ Every command is run in bash from service/ of the worktree, on the branch trf-20
 
            answers!(await_started(first), added, "the first gives the added rule")
          end
+
+   And two tests that are there check the exit status and the streams of a refused start and cite no record of it: add `# IO-185 §1: Exit status and stream of a start that fails` as the last citation above "a start whose folder of the records store and whose place are both refused says the folder's" in start_test.exs, and above "a start whose place is refused, or has no address, replaces no records store with a copy that is ahead of it, and changes neither" in start_copy_test.exs, for `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`:
+
+       sed -i "/^  test \"a start whose folder of the records store and whose place are both refused/i\  # IO-185 §1: Exit status and stream of a start that fails" test/recs_service/start_test.exs
+       sed -i "/^  test \"a start whose place is refused, or has no address/i\  # IO-185 §1: Exit status and stream of a start that fails" test/recs_service/start_copy_test.exs
 
 3. See them fail, for `BR-242: Code is written only after a failing test of it`. The tests touched give 76 tests, 8 failures, the eight of steps 1 and 2, with three warnings that refusal/2, hold!/2 and start_bandit/3 are undefined:
    - "a start at a place RECS_PLACE names that is taken…" and "a start at a place whose host the machine does not have…" on "cannot bind 127.0.0.1:PORT: address already in use" and "cannot bind 192.0.2.1:PORT: can't assign requested address";
@@ -211,7 +219,7 @@ Every command is run in bash from service/ of the worktree, on the branch trf-20
    - from service/, first the tests touched, by `touched`: 76 tests, 0 failures; then `own_network mix test`, about 8 minutes: 826 tests, 0 failures, the 820 there were with the 6 that steps 1 and 2 add;
    - from recs_db/, `own_network mix test`: 395 tests, 0 failures.
    Where "of two starts at once that both find a records store set aside…" alone fails, a test of a race, run the suite once more. No process and no recs-test-* folder of a test is left.
-7. `git grep -n "UI-137\|UC-232\|IO-184" -- .` from service/ gives the 6 lines of user story 5, in config.ex, config_test.exs and start_test.exs, and none in service.ex; `git grep -n "cannot bind" -- lib` finds nothing. `git status --short` names service.ex, start_test.exs and start_copy_test.exs alone. Commit the 3 files, each staged by its name, `git show --shortstat` giving 3 files changed, 153 insertions(+), 21 deletions(-), with this message above the attribution lines your session gives you:
+7. `git grep -n "UI-137\|UC-232\|IO-184" -- .` from service/ gives the 6 lines of user story 5, in config.ex, config_test.exs and start_test.exs, and none in service.ex; `git grep -n "cannot bind" -- lib` finds nothing. `git status --short` names service.ex, start_test.exs and start_copy_test.exs alone. Commit the 3 files, each staged by its name, `git show --shortstat` giving 3 files changed, 158 insertions(+), 21 deletions(-), with this message above the attribution lines your session gives you:
 
        service: a start whose place is taken says so before it touches the records store or the copy
 
