@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 45e3284e24142fa150a75b4a24668b7c32fe75d3
 ---
 Every command is run in bash from the root of the worktree, on the branch trf-2026-12-23-place-epic-2, but where a step says otherwise. Never print the environment. TMPDIR, where you set it, is outside any copy of the repository. No test here starts a service. "The tests of config.ex" are run from service/, in under a second once compiled, by
 
