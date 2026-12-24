@@ -30,23 +30,51 @@ defmodule RecsDb.MainTest do
     port
   end
 
+  @nowhere "http://127.0.0.1:1"
+  @refused 99
+
+  # BR-258: Every system's service is at one usual place by default
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  @guard """
+  folder = :unicode.characters_to_binary(File.cwd!(), :utf8, :file.native_name_encoding())
+
+  named =
+    Enum.flat_map(Enum.zip(argv, Enum.drop(argv, 1) ++ [""]), fn
+      {"--service", url} -> [url]
+      {"--service=" <> url, _} -> [url]
+      _ -> []
+    end)
+
+  found = with {:ok, place} <- RecsDb.Place.place(folder), do: [place], else: (_ -> [])
+  if Enum.any?([System.get_env("RECS_SERVICE", "") | found ++ named], &(URI.parse(&1).port == 4790)), do: System.halt(#{@refused})
+  """
+
   defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir(), locale \\ []) do
-    {argv, env} =
+    {argv, recs_service, place} =
       case port || serve(JSON.encode!(@record)) do
-        {:recs_service, service} -> {args, "RECS_SERVICE='#{service}' "}
-        port when is_integer(port) -> {["--service", "http://127.0.0.1:#{port}" | args], ""}
-        service -> {["--service", service | args], ""}
+        {:recs_service, service} -> {args, service, @nowhere}
+        {:place, place} -> {args, @nowhere, place}
+        port when is_integer(port) -> {["--service", "http://127.0.0.1:#{port}" | args], @nowhere, @nowhere}
+        service -> {["--service", service | args], @nowhere, @nowhere}
       end
+
+    for folder <- [".git", "docs"], do: File.mkdir_p!(Path.join(dir, folder))
+    File.write!(Path.join(dir, "docs/records-service.place"), place)
 
     errors = Path.join(dir, "stderr")
     status = Path.join(dir, "status")
     ebin = Mix.Project.compile_path()
-    main = "RecsDb.Main.main([#{Enum.map_join(argv, ", ", &~s("#{&1}"))}])"
-    elixir = ~s[#{env}elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
+    given = "[#{Enum.map_join(argv, ", ", &~s("#{&1}"))}]"
+    elixir = ~s[RECS_SERVICE='#{recs_service}' elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e 'argv = #{given}; #{@guard}' -e 'RecsDb.Main.main(#{given})' 2>"#{errors}"; echo $? >"#{status}"]
 
-    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], env: locale)
+    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], cd: dir, env: locale)
 
-    {File.read!(errors), File.read!(status)}
+    ended = File.read!(status)
+
+    if ended == "#{@refused}\n",
+      do: flunk("recs-db was not run, as a place it is given, or finds from its folder, has port 4790, where the system's own service is: #{inspect(argv)}, RECS_SERVICE #{inspect(recs_service)}, its file given #{inspect(place)}")
+
+    {File.read!(errors), ended}
   end
 
   test "an output closed early ends recs-db quietly, the read having succeeded" do
