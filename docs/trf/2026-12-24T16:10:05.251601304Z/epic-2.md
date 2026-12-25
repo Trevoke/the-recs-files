@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: f87b53c2fcb3093ea001450b3269d42c5c942dbc
 ---
 The user stories of epic 2 of epics.md, the comments of service/ and recs_db/. The record keeper gets each of them; no end user sees any. No reply and no behaviour changes, so the service is not restarted for the epic: the files of service/priv/rules/ change in a comment alone. Each user story changes test files the one before it changed, so they are carried out in this order.
 
