@@ -2,7 +2,7 @@ defmodule RecsService.Start do
   @quiet_until_started :recs_service_start
 
   # UC-239 §1a, §1a1, §4a, §4a1: Start the records service
-  # UI-143 §4: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
   # docs/knowledge-base/a-function-given-to-system-trap-signal-runs-before-the-vms-own-the-last-given-first-taking-it-away-waits-for-one-that-runs-and-one-given-for-sighup-undoes-nohup.org: A function given to System.trap_signal runs before the VM's own, the last given first, taking it away waits for one that runs, and one given for SIGHUP undoes nohup
