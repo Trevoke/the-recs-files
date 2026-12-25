@@ -29,17 +29,18 @@ defmodule RecsService.Config do
 
   # BR-251: A committed file names the records store's folder, once
   # BR-250 §1: The records store is kept outside the repository by default
-  # IO-184 §readable-name, §drawn: The file that names the records store's folder
+  # IO-186 §readable-name, §drawn: The file that names the records store's folder
   defp named_store do
     file = Path.join(worktree(File.cwd!()) || File.cwd!(), "docs/records-store.name")
 
     case File.read(file) do
       {:ok, text} ->
-        if Regex.match?(~r/\A([a-z0-9]+-)+[a-z0-9]{8}\n\z/, text) do
-          Path.expand("~/.local/share/the-recs-files/stores/" <> String.trim_trailing(text, "\n"))
+        line = held_line(file, text, "a folder")
+
+        if Regex.match?(~r/\A([a-z0-9]+-)+[a-z0-9]{8}\z/, line) do
+          Path.expand("~/.local/share/the-recs-files/stores/" <> line)
         else
-          # UI-137 §1: The reply the service gives when a start fails
-          [line | _] = String.split(text, "\n", parts: 2)
+          # UI-143 §1: The reply the service gives when a start fails
           raise ArgumentError, file <> " does not name a folder: " <> line
         end
 
@@ -104,7 +105,7 @@ defmodule RecsService.Config do
 
     case file && File.read(file) do
       {:ok, text} ->
-        line = held_line(file, text)
+        line = held_line(file, text, "a place")
         # UI-143 §5: The reply the service gives when a start fails
         read_place(line, @place_file) || raise ArgumentError, file <> " does not name a place: " <> line
 
@@ -117,17 +118,18 @@ defmodule RecsService.Config do
     end
   end
 
-  # UI-143 §6, §11: The reply the service gives when a start fails
-  defp held_line(file, text) do
+  # UI-143 §3, §6, §10, §11: The reply the service gives when a start fails
+  defp held_line(file, text, named) do
     [first | others] = lines = lines(text)
 
     cond do
-      Enum.all?(lines, &(&1 == "")) -> raise ArgumentError, file <> " does not name a place: it is empty"
-      Enum.any?(others, &(&1 != "")) -> raise ArgumentError, file <> " does not name a place: it holds more than one line"
+      Enum.all?(lines, &(&1 == "")) -> raise ArgumentError, file <> " does not name " <> named <> ": it is empty"
+      Enum.any?(others, &(&1 != "")) -> raise ArgumentError, file <> " does not name " <> named <> ": it holds more than one line"
       true -> first
     end
   end
 
+  # IO-186: The file that names the records store's folder
   # IO-187: The file that names the service's place
   defp lines(text), do: String.split(text, ["\r\n", "\n"])
 

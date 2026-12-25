@@ -51,6 +51,12 @@ defmodule RecsService.ConfigTest do
     File.cd!(folder, fn -> Config.place() end)
   end
 
+  defp folder_refused(content, why) do
+    folder = checkout!("recs-test-checkout", content)
+
+    assert_raise ArgumentError, Path.join(folder, @file_name) <> " does not name a folder: " <> why, fn -> store_in(folder) end
+  end
+
   # BR-254 §2, §4: RECS_STORE names another folder for the records store
   # BR-250 §1: The records store is kept outside the repository by default
   test "an empty RECS_STORE gives what RECS_STORE not set gives" do
@@ -63,7 +69,7 @@ defmodule RecsService.ConfigTest do
   end
 
   # BR-251 §2, §3: A committed file names the records store's folder, once
-  # IO-184 §readable-name, §drawn: The file that names the records store's folder
+  # IO-186 §readable-name, §drawn: The file that names the records store's folder
   test "the file names the folder the records store is kept in, whatever the checkout" do
     for name <- ~w(lending-library-7k3m9x2q lending-library-h5c1r6vn library-7k3m9x2q library-p04tz8wd 2-00000000) do
       folder = checkout!("recs-test-checkout", name <> "\n")
@@ -72,30 +78,49 @@ defmodule RecsService.ConfigTest do
     end
   end
 
-  # UI-137 §1: The reply the service gives when a start fails
-  # IO-184 §readable-name, §drawn: The file that names the records store's folder
-  test "a file out of its form is refused with its path and the line it holds" do
-    out_of_form =
-      ["Lending Library-7k3m9x2q", "Library-7k3m9x2q", "library-7K3M9X2Q", "lending library-7k3m9x2q", " library-7k3m9x2q",
-       "library-7k3m9x2q ", "lending_library-7k3m9x2q", "lending--library-7k3m9x2q", "../library-7k3m9x2q", "library-7k3m9x2",
-       "library-7k3m9x2q9", "7k3m9x2q"]
-      |> Enum.map(&{&1 <> "\n", &1})
-      |> Kernel.++([
-        {"library-7k3m9x2q", "library-7k3m9x2q"},
-        {"library-7k3m9x2q\n\n", "library-7k3m9x2q"},
-        {"library-7k3m9x2q\nmuseum-p04tz8wd\n", "library-7k3m9x2q"},
-        {"\nmuseum-p04tz8wd\n", ""},
-        {"library-7k3m9x2q\r\n", "library-7k3m9x2q\r"},
-        {"", ""},
-        {"\n", ""},
-        {"biblioth\xE8que-7k3m9x2q\n", "biblioth\xE8que-7k3m9x2q"}
-      ])
+  @line_ends ["", "\n", "\r\n", "\n\n\n", "\r\n\r\n", "\n\r\n"]
 
-    for {content, line} <- out_of_form do
-      folder = checkout!("recs-test-checkout", content)
-
-      assert_raise ArgumentError, Path.join(folder, @file_name) <> " does not name a folder: " <> line, fn -> store_in(folder) end
+  # IO-186: The file that names the records store's folder
+  test "after the name the file holds no line end, or any number of LF and CR LF" do
+    for ends <- @line_ends do
+      assert store_in(checkout!("recs-test-checkout", "lending-library-7k3m9x2q" <> ends)) == kept("lending-library-7k3m9x2q"),
+             "a name with #{inspect(ends)} after it names its folder"
     end
+  end
+
+  # UI-143 §1: The reply the service gives when a start fails
+  # IO-186 §readable-name, §drawn: The file that names the records store's folder
+  test "a file out of its form is refused with its path and the line it holds" do
+    for line <- ["Lending Library-7k3m9x2q", "Library-7k3m9x2q", "library-7K3M9X2Q", "lending library-7k3m9x2q", " library-7k3m9x2q",
+                 "library-7k3m9x2q ", "lending_library-7k3m9x2q", "lending--library-7k3m9x2q", "../library-7k3m9x2q", "library-7k3m9x2",
+                 "library-7k3m9x2q9", "7k3m9x2q", "library-7k3m9x2q\rlibrary-p04tz8wd", "biblioth\xE8que-7k3m9x2q", " "],
+        ends <- ["", "\n", "\r\n"] do
+      folder_refused(line <> ends, line)
+    end
+
+    folder_refused("library-7k3m9x2q\r", "library-7k3m9x2q\r")
+  end
+
+  # UI-143 §3: The reply the service gives when a start fails
+  # IO-186: The file that names the records store's folder
+  test "a file for the folder with a line after the first that is not empty is refused as holding more than one line" do
+    for content <- [
+          "library-7k3m9x2q\nmuseum-p04tz8wd\n",
+          "library-7k3m9x2q\r\nmuseum-p04tz8wd\r\n",
+          "library-7k3m9x2q\n\n\nmuseum-p04tz8wd",
+          "library-7k3m9x2q\n  \n",
+          "Lending Library-7k3m9x2q\nmuseum-p04tz8wd\n",
+          "\nmuseum-p04tz8wd\n"
+        ] do
+      folder_refused(content, "it holds more than one line")
+    end
+  end
+
+  @only_empty_lines ["", "\n", "\r\n", "\n\n", "\r\n\n"]
+
+  # UI-143 §10: The reply the service gives when a start fails
+  test "a file for the folder that is empty, or holds only empty lines, is refused as empty" do
+    for content <- @only_empty_lines, do: folder_refused(content, "it is empty")
   end
 
   # UC-239 §2, §2a: Start the records service
@@ -232,7 +257,7 @@ defmodule RecsService.ConfigTest do
 
   # IO-187: The file that names the service's place
   test "after the place the file holds no line end, or any number of LF and CR LF" do
-    for ends <- ["", "\n", "\r\n", "\n\n\n", "\r\n\r\n", "\n\r\n"] do
+    for ends <- @line_ends do
       assert %{place: "http://127.0.0.1:4800", port: 4800} = place_in(checkout!("recs-test-checkout", nil, "http://127.0.0.1:4800" <> ends))
     end
   end
@@ -295,7 +320,7 @@ defmodule RecsService.ConfigTest do
 
   # UI-143 §11: The reply the service gives when a start fails
   test "a file for the place that is empty, or holds only empty lines, is refused as empty" do
-    for content <- ["", "\n", "\r\n", "\n\n", "\r\n\n"], do: refused_in_file(content, "it is empty")
+    for content <- @only_empty_lines, do: refused_in_file(content, "it is empty")
   end
 
   # UI-143: The reply the service gives when a start fails

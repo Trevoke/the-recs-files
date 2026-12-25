@@ -507,19 +507,41 @@ defmodule RecsService.StartTest do
   end
 
   # UC-239 §2b, §2b1: Start the records service
-  # UI-137 §1: The reply the service gives when a start fails
+  # UI-143 §1, §3, §10: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
-  test "a start with a file out of its form is refused with its path and the line it holds" do
+  test "a start with a file out of its form is refused with its path, and the line it holds, that it holds more than one or that it is empty" do
     home = make_folder!("recs-test-home")
 
-    for {content, line} <- [{"Lending Library-7k3m9x2q\n", "Lending Library-7k3m9x2q"}, {"", ""}, {"library-7k3m9x2q\r\n", "library-7k3m9x2q\r"}] do
+    for {content, why} <- [
+          {"Lending Library-7k3m9x2q\n", "Lending Library-7k3m9x2q"},
+          {"lending-library-7k3m9x2q\nlibrary-p04tz8wd\n", "it holds more than one line"},
+          {"", "it is empty"}
+        ] do
       folder = make_folder!("recs-test-checkout")
       service = checkout!(folder, content)
 
       assert assert_refused(run_service(%{"HOME" => home, "RECS_STORE" => nil}, service)) ==
-               @did_not_start <> Path.join(folder, @file_name) <> " does not name a folder: " <> line
+               @did_not_start <> Path.join(folder, @file_name) <> " does not name a folder: " <> why
 
       assert File.ls!(home) == [], "HOME holds nothing"
+    end
+  end
+
+  # UC-239 §2: Start the records service
+  # IO-186 §readable-name, §drawn: The file that names the records store's folder
+  test "a start with a file whose name has no line end after it, or CR LF, answers, its records store in the folder of that name" do
+    for ends <- ["", "\r\n"] do
+      home = make_folder!("recs-test-home")
+      service = checkout!(make_folder!("recs-test-checkout"), "lending-library-7k3m9x2q" <> ends)
+      started = run_service(%{"HOME" => home, "RECS_STORE" => nil}, service)
+
+      assert match?({:answering, _}, started), "with #{inspect(ends)} after the name the service answers, and does not end with #{inspect(started)}"
+      {:answering, %{http_port: port}} = started
+      reply = http_get(port, "/projections/ADR")
+      stop_service(started)
+
+      assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
+      assert File.ls!(Path.join(home, ".local/share/the-recs-files/stores")) == ["lending-library-7k3m9x2q"], "the records store is in the folder of the name"
     end
   end
 
