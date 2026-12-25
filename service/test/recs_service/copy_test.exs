@@ -62,14 +62,14 @@ defmodule RecsService.CopyTest do
   end
 
   # BR-249 §5: Starting the records service loses no record change
-  # UC-232 §4a, §4a1: Start the records service
-  # UI-137: The reply the service gives when a start fails
+  # UC-239 §4a, §4a1: Start the records service
+  # UI-143: The reply the service gives when a start fails
   test "a rename that finds a disk mounted on the records store's folder is refused by saying so, with the records store as given" do
     assert Copy.refusal("/disk/store/.", "/disk/store", :ebusy) ==
              "/disk/store/. is where a disk is mounted, and the copy cannot take its place whole: name a folder in it"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "a rename that fails for another cause is refused by the path of the folder and what the system says" do
     assert Copy.refusal("/disk/store/.", "/disk/store", :eacces) == "/disk/store: permission denied"
   end

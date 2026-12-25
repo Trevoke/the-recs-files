@@ -1,0 +1,63 @@
+#+TITLE: On Linux a listener given SO_REUSEPORT after its bind lets another that has it listen beside it, and keeps out one that has not
+
+*What it establishes.* On Linux, a socket that listens at a port without
+SO_REUSEPORT and is given it only then lets another listener that has it take
+the port beside it, and still keeps out one that has not. The port stays taken
+as the first of the two closes, and is free once both have. So a program can
+pass a port from one of its sockets to another with no moment at which a
+program that does not set SO_REUSEPORT could take it. All of them have
+SO_REUSEADDR here.
+
+The second keeps the option for as long as it listens, so until it closes any
+other program of the same user that sets the option can listen beside it too, and
+Linux then splits the connections between them with nothing said. A listener that
+is to be refused where another program has the port is opened without the option,
+whether the other has it or not.
+
+*On the sources.* A run on Linux 7.3.7 on 2026-12-24, Elixir 1.19.5 on Erlang/OTP
+28.3, from =service/=, with the script in a scratch folder $S. It was run on Linux
+alone, and whether macOS does the same is not established. socket(7) of Linux
+says other than the run: that the option must be set on each socket, the first
+included, before it is bound. It is also where it is said that the programs must
+be of the same user, and that the connections are split. Erlang has the option
+=reuseport= as of OTP 26.0 (=inet.erl= of its kernel application).
+
+=beside.exs=:
+
+#+begin_src elixir
+listen = fn options -> :gen_tcp.listen(20_000, [ip: {127, 0, 0, 1}, reuseaddr: true] ++ options) end
+
+said = fn label, options ->
+  case listen.(options) do
+    {:ok, socket} -> IO.puts("#{label}: listens") && :gen_tcp.close(socket)
+    {:error, cause} -> IO.puts("#{label}: #{cause}")
+  end
+end
+
+{:ok, first} = listen.([])
+said.("one with it, beside a first without it", reuseport: true)
+:ok = :inet.setopts(first, reuseport: true)
+said.("one without it, beside the first given it", [])
+{:ok, second} = listen.(reuseport: true)
+IO.puts("one with it, beside the first given it: listens")
+said.("one without it, beside both", [])
+:ok = :gen_tcp.close(first)
+said.("one without it, beside the second alone", [])
+said.("one with it, beside the second alone", reuseport: true)
+:ok = :gen_tcp.close(second)
+said.("one without it, once both are closed", [])
+#+end_src
+
+#+begin_src sh
+elixir $S/beside.exs
+#+end_src
+
+#+begin_example
+one with it, beside a first without it: eaddrinuse
+one without it, beside the first given it: eaddrinuse
+one with it, beside the first given it: listens
+one without it, beside both: eaddrinuse
+one without it, beside the second alone: eaddrinuse
+one with it, beside the second alone: listens
+one without it, once both are closed: listens
+#+end_example

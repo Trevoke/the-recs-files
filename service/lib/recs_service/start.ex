@@ -1,12 +1,14 @@
 defmodule RecsService.Start do
   @quiet_until_started :recs_service_start
 
-  # UC-232 §4a, §4a1: Start the records service
-  # UI-137: The reply the service gives when a start fails
+  # UC-239 §1a, §1a1, §4a, §4a1: Start the records service
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
+  # docs/knowledge-base/a-function-given-to-system-trap-signal-runs-before-the-vms-own-the-last-given-first-taking-it-away-waits-for-one-that-runs-and-one-given-for-sighup-undoes-nohup.org: A function given to System.trap_signal runs before the VM's own, the last given first, taking it away waits for one that runs, and one given for SIGHUP undoes nohup
   def start_link(children, opts) do
-    :logger.add_primary_filter(@quiet_until_started, {&quiet/2, nil})
+    {:ok, stopped} = System.trap_signal(:sigterm, fn -> end_start("it was stopped first") end)
+    :logger.add_primary_filter(@quiet_until_started, {&quiet/2, self()})
 
     result =
       try do
@@ -18,18 +20,46 @@ defmodule RecsService.Start do
     :logger.remove_primary_filter(@quiet_until_started)
 
     case result do
-      {:ok, _} = started -> started
-      {:error, reason} -> fail(reason)
+      {:ok, _} = started ->
+        :ok = System.untrap_signal(:sigterm, stopped)
+        log_held_back()
+        started
+
+      {:error, reason} ->
+        fail(reason)
     end
   end
 
   defp quiet(%{level: level}, _) when level in [:emergency, :alert, :critical, :error, :warning, :notice], do: :stop
+
+  defp quiet(%{msg: {:string, _}} = event, start) do
+    send(start, {@quiet_until_started, event})
+    :stop
+  end
+
   defp quiet(_, _), do: :ignore
 
-  # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file
+  defp log_held_back do
+    receive do
+      {@quiet_until_started, %{level: level, msg: {:string, said}, meta: meta}} ->
+        :logger.log(level, said, meta)
+        log_held_back()
+    after
+      0 -> :ok
+    end
+  end
+
+  # UI-143: The reply the service gives when a start fails
+  # docs/knowledge-base/a-function-given-to-system-trap-signal-runs-before-the-vms-own-the-last-given-first-taking-it-away-waits-for-one-that-runs-and-one-given-for-sighup-undoes-nohup.org: A function given to System.trap_signal runs before the VM's own, the last given first, taking it away waits for one that runs, and one given for SIGHUP undoes nohup
   defp fail(reason) do
+    {:ok, _} = System.trap_signal(:sigterm, fn -> Process.sleep(:infinity) end)
+    end_start(reason(reason))
+  end
+
+  # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file
+  defp end_start(why) do
     :io.setopts(:standard_error, encoding: :latin1)
-    IO.binwrite(:stderr, ["the service did not start: ", reason(reason), "\n"])
+    IO.binwrite(:stderr, ["the service did not start: ", why, "\n"])
     System.halt(1)
   end
 
@@ -39,7 +69,7 @@ defmodule RecsService.Start do
       "to start on one, move the other to another folder and start the service again, then propose again what only the one you moved held"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   def reason({:set_aside_ahead, store, aside}),
     do: "the records store an earlier start set aside, at #{aside}, holds a record change the records store it writes, at #{store}, lacks; neither was changed"
 

@@ -44,7 +44,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     successor = draft("UC", "?lend2", %{"title" => "Lend a book", "supersedes" => [lend], "text" => "5. x\n", "sections" => [%{"kind" => "Step", "key" => "5", "text" => "x"}]})
     move = %{"record" => hold, "edge" => %{"to" => lend, "rel" => "CITES", "sections" => ["4\t"], "from" => "2"}, "successor" => "?lend2", "sections" => ["5"]}
 
-    # UC-225 §2: Send a proposal
+    # UC-236 §2: Send a proposal
     assert {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
     # UC-194 §5: Agree to a proposal
     assert {:ok, _} = agree(w, p), "the service accepts the proposal"

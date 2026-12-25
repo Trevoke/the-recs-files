@@ -1,6 +1,6 @@
 // BR-215: No two terms of one bounded context are spelled alike
 // ADR-162 §Decision: Each term and each bounded context is a record of its own
-// UC-225 §2b1: Send a proposal
+// UC-236 §2b1: Send a proposal
 // UC-194 §5b1: Agree to a proposal
 MATCH (p:Proposal {id: $proposal})
 CALL (p) {

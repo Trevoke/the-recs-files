@@ -44,19 +44,20 @@ defmodule RecsService.RelateCase do
 
   def begin_service(env \\ %{}, folder \\ nil, opts \\ []) do
     dir = make_folder!("recs-test-service")
+    free_port = free_port()
 
     env =
       Map.merge(
         %{
           "RECS_STORE" => Path.join(dir, "store"),
           "RECS_RELATE_BIN" => RecsService.Config.relate_bin(),
-          "RECS_PORT" => Integer.to_string(free_port()),
+          "RECS_PLACE" => "http://127.0.0.1:#{free_port}",
           "HOME" => Path.join(dir, "home")
         },
         env
       )
 
-    http_port = with {port, ""} when port in 1..65535 <- Integer.parse(env["RECS_PORT"] || ""), do: port, else: (_ -> free_port())
+    http_port = port_to_answer_at!(env["RECS_PLACE"], folder || dir) || free_port
     File.mkdir_p!(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")
@@ -67,6 +68,13 @@ defmodule RecsService.RelateCase do
       for path <- :code.get_path(), not String.starts_with?(to_string(path), root), do: ["-pa ", quoted(path)]
 
     exported = for {name, ""} <- env, do: "export #{name}=;"
+    starting = Path.join(dir, "starting.exs")
+    if opts[:starting], do: File.write!(starting, opts[:starting])
+
+    eval =
+      if opts[:starting],
+        do: "{ok, _} = application:ensure_all_started(logger), 'Elixir.Code':eval_file(<<\"#{starting}\">>).",
+        else: "{ok, _} = application:ensure_all_started(recs_service)."
 
     command =
       Enum.join(
@@ -77,14 +85,14 @@ defmodule RecsService.RelateCase do
             "-noshell",
             if(Keyword.get(opts, :fnu, true), do: "+fnu", else: ""),
             Enum.intersperse(paths, " "),
-            "-eval #{quoted("{ok, _} = application:ensure_all_started(recs_service).")}",
+            "-eval #{quoted(eval)}",
             ">#{quoted(out)} 2>#{quoted(err)}"
           ],
         " "
       )
 
     unset =
-      for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS RECS_HOST XDG_DATA_HOME), not Map.has_key?(env, name),
+      for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS XDG_DATA_HOME), not Map.has_key?(env, name),
           do: {String.to_charlist(name), false}
 
     set =
@@ -101,8 +109,50 @@ defmodule RecsService.RelateCase do
     %{port: port, service: service, os_pid: os_pid, http_port: http_port, files: {out, err}}
   end
 
+  @usual_port 4790
+
+  # BR-258: Every system's service is at one usual place by default
+  defp port_to_answer_at!(named, folder) do
+    before = System.get_env("RECS_PLACE")
+    put_place(named)
+
+    try do
+      %{port: port} = File.cd!(folder, &RecsService.Config.place/0)
+      if port == @usual_port, do: flunk("a test starts no service at port #{@usual_port}, where the system's own is")
+      port
+    rescue
+      ArgumentError -> nil
+    after
+      put_place(before)
+    end
+  end
+
+  defp put_place(nil), do: System.delete_env("RECS_PLACE")
+  defp put_place(named), do: System.put_env("RECS_PLACE", named)
+
   def await_started(%{port: port, service: service, http_port: http_port, files: files}) do
     await_service(port, service, http_port, files, System.monotonic_time(:millisecond) + @service_wait)
+  end
+
+  def relate_held_at!(called) do
+    dir = make_folder!("recs-test-relate-held")
+    {relate, held} = {Path.join(dir, "relate"), Path.join(dir, "held")}
+
+    File.write!(relate, """
+    #!/bin/sh
+    case "$*" in
+      #{called}) : >'#{held}'; read -r _; exit 1 ;;
+    esac
+    exec '#{RecsService.Config.relate_bin()}' "$@"
+    """)
+
+    File.chmod!(relate, 0o755)
+    {relate, held}
+  end
+
+  def stop_held!(%{os_pid: os_pid}, held, signal \\ "TERM") do
+    assert wait_until(fn -> File.exists?(held) end, 1_000), "the start comes to where it is held within 20 seconds"
+    {_, 0} = System.cmd("kill", ["-" <> signal, Integer.to_string(os_pid)])
   end
 
   def os_process_gone?(os_pid) do
@@ -116,7 +166,7 @@ defmodule RecsService.RelateCase do
     relate_serves(store)
   end
 
-  defp wait_until(done?, tries \\ 250) do
+  def wait_until(done?, tries \\ 250) do
     cond do
       done?.() -> true
       tries == 0 -> false
@@ -159,7 +209,7 @@ defmodule RecsService.RelateCase do
         note_started(service)
 
         cond do
-          answers?(http_port) ->
+          listens?(service, http_port) and answers?(http_port) ->
             {:answering, %{http_port: http_port, service: service}}
 
           System.monotonic_time(:millisecond) > deadline ->
@@ -170,6 +220,26 @@ defmodule RecsService.RelateCase do
             await_service(port, service, http_port, {out, err}, deadline)
         end
     end
+  end
+
+  # docs/knowledge-base/the-inode-in-a-listeners-line-of-proc-net-tcp-is-the-one-a-file-descriptor-of-its-process-leads-to-which-tells-whether-a-process-listens-at-a-port.org: The inode in a listener's line of /proc/net/tcp is the one a file descriptor of its process leads to, which tells whether a process listens at a port
+  defp listens?({{os_pid, _}, _}, port) do
+    descriptors = "/proc/#{os_pid}/fd"
+
+    with [inode | _] <- listeners(port),
+         {:ok, names} <- File.ls(descriptors) do
+      Enum.any?(names, &(File.read_link(Path.join(descriptors, &1)) == {:ok, "socket:[#{inode}]"}))
+    else
+      _ -> false
+    end
+  end
+
+  def listeners(port) do
+    address = "0100007F:" <> String.pad_leading(Integer.to_string(port, 16), 4, "0")
+
+    for line <- String.split(File.read!("/proc/net/tcp"), "\n"),
+        [_, ^address, _, "0A", _, _, _, _, _, inode | _] <- [String.split(line)],
+        do: inode
   end
 
   defp answers?(port) do
@@ -244,11 +314,22 @@ defmodule RecsService.RelateCase do
 
   defp quoted(text), do: "'" <> String.replace(to_string(text), "'", "'\\''") <> "'"
 
+  # docs/knowledge-base/linux-hands-out-by-itself-only-the-ports-of-ip-local-port-range-to-a-listener-on-port-0-and-to-an-outgoing-connection.org: Linux hands out by itself only the ports of ip_local_port_range, to a listener on port 0 and to an outgoing connection
+  # docs/knowledge-base/a-socket-bound-without-so-reuseaddr-and-given-it-then-keeps-its-port-from-a-bind-without-it-and-leaves-it-to-a-listener-that-has-it.org: A socket bound without SO_REUSEADDR and given it then keeps its port from a bind without it, and leaves it to a listener that has it
   def free_port do
-    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
-    {:ok, port} = :inet.port(socket)
-    :gen_tcp.close(socket)
-    port
+    [first_handed_out | _] = String.split(File.read!("/proc/sys/net/ipv4/ip_local_port_range"))
+    port = Enum.random(10_000..(String.to_integer(first_handed_out) - 1)//1)
+    {:ok, socket} = :socket.open(:inet, :stream, :tcp)
+
+    case :socket.bind(socket, %{family: :inet, addr: {127, 0, 0, 1}, port: port}) do
+      :ok ->
+        :ok = :socket.setopt(socket, {:socket, :reuseaddr}, true)
+        port
+
+      {:error, :eaddrinuse} ->
+        :socket.close(socket)
+        free_port()
+    end
   end
 
   def on_every_connection(conn, fun) do

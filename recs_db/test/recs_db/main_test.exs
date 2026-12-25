@@ -10,43 +10,81 @@ defmodule RecsDb.MainTest do
     "supersedes" => []
   }
 
-  defp serve(body, status \\ "200 OK"),
-    do: serve_bytes("HTTP/1.1 #{status}\r\ncontent-type: application/json\r\ncontent-length: #{byte_size(body)}\r\nconnection: close\r\n\r\n" <> body)
+  defp serve(body, status \\ "200 OK"), do: serve_bytes(answer(body, status))
 
-  defp serve_bytes(bytes) do
+  defp answer(body, status \\ "200 OK"),
+    do: "HTTP/1.1 #{status}\r\ncontent-type: application/json\r\ncontent-length: #{byte_size(body)}\r\nconnection: close\r\n\r\n" <> body
+
+  defp serve_bytes(answers) do
     {:ok, listen} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(listen)
     me = self()
 
     spawn_link(fn ->
-      {:ok, socket} = :gen_tcp.accept(listen)
-      {:ok, _} = :gen_tcp.recv(socket, 0)
+      for answer <- List.wrap(answers) do
+        {:ok, socket} = :gen_tcp.accept(listen)
+        {:ok, _} = :gen_tcp.recv(socket, 0)
 
-      send(me, {:request, port})
-      :gen_tcp.send(socket, bytes)
-      :gen_tcp.close(socket)
+        send(me, {:request, port})
+        :gen_tcp.send(socket, if(is_function(answer), do: answer.(), else: answer))
+        :gen_tcp.close(socket)
+      end
     end)
 
     port
   end
 
-  defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir(), locale \\ []) do
-    {argv, env} =
+  @nowhere "http://127.0.0.1:1"
+  @refused 99
+
+  # BR-258: Every system's service is at one usual place by default
+  # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+  @guard """
+  folders = [File.cwd!(), :unicode.characters_to_binary(File.cwd!(), :utf8, :file.native_name_encoding())]
+
+  named =
+    Enum.flat_map(Enum.zip(argv, Enum.drop(argv, 1) ++ [""]), fn
+      {"--service", url} -> [url]
+      {"--service=" <> url, _} -> [url]
+      _ -> []
+    end)
+
+  found = for folder <- folders, {:ok, place} <- [RecsDb.Place.place(folder)], do: place
+  if Enum.any?(found ++ named, &(URI.parse(&1).port == 4790)), do: System.halt(#{@refused})
+  """
+
+  defp run(shell, args \\ ["show", "UL-20261015-jvrn"], port \\ nil, dir \\ RecsDb.TestTmp.dir(), env \\ []) do
+    {argv, place} =
       case port || serve(JSON.encode!(@record)) do
-        {:recs_service, service} -> {args, "RECS_SERVICE='#{service}' "}
-        port when is_integer(port) -> {["--service", "http://127.0.0.1:#{port}" | args], ""}
-        service -> {["--service", service | args], ""}
+        {:place, place} -> {args, place}
+        port when is_integer(port) -> {["--service", "http://127.0.0.1:#{port}" | args], @nowhere}
+        service -> {["--service", service | args], @nowhere}
       end
+
+    # BR-258: Every system's service is at one usual place by default
+    # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
+    outer = Path.dirname(dir)
+    around = if String.starts_with?(Path.basename(outer), "recs-db-test-"), do: [{outer, "http://127.0.0.1:2"}], else: []
+
+    for {worktree, place} <- [{dir, place} | around] do
+      for folder <- [".git", "docs"], do: File.mkdir_p!(Path.join(worktree, folder))
+      File.write!(Path.join(worktree, "docs/records-service.place"), place)
+    end
 
     errors = Path.join(dir, "stderr")
     status = Path.join(dir, "status")
     ebin = Mix.Project.compile_path()
-    main = "RecsDb.Main.main([#{Enum.map_join(argv, ", ", &~s("#{&1}"))}])"
-    elixir = ~s[#{env}elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e '#{main}' 2>"#{errors}"; echo $? >"#{status}"]
+    given = "[#{Enum.map_join(argv, ", ", &~s("#{&1}"))}]"
+    elixir = ~s[elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e 'argv = #{given}; #{@guard}' -e 'RecsDb.Main.main(#{given})' 2>"#{errors}"; echo $? >"#{status}"]
 
-    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], env: locale)
+    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], cd: dir, env: env)
 
-    {File.read!(errors), File.read!(status)}
+    ended = File.read!(status)
+
+    if ended == "#{@refused}\n",
+      do: flunk("recs-db was not run, as a place it is given, or finds from its folder, has port 4790, where the system's own service is: #{inspect(argv)}, its file given #{inspect(place)}")
+
+    {File.read!(errors), ended}
   end
 
   test "an output closed early ends recs-db quietly, the read having succeeded" do
@@ -155,7 +193,7 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
 
-      # UC-225 §1a1: Send a proposal
+      # UC-236 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       # BR-229: A file or object not wholly in its form is refused whole
@@ -170,7 +208,7 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
 
-      # UC-225 §1a1: Send a proposal
+      # UC-236 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       # BR-229: A file or object not wholly in its form is refused whole
@@ -183,7 +221,7 @@ defmodule RecsDb.MainTest do
       port = serve(JSON.encode!(refused), "409 Conflict")
       path = RecsDb.TestTmp.path("lend-a-book")
       File.cp!("test/fixtures/lend-a-book", path)
-      # UC-225 §2a1, §var 2: Send a proposal
+      # UC-236 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
       # IO-182 §1: Exit statuses and streams of recs-db
       assert {1, reply} = RecsDb.CLI.run(["propose", path], fn :post, "/changes", _ -> {:ok, 409, JSON.encode!(refused)} end),
@@ -191,16 +229,16 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
 
-      # UC-225 §2a1, §var 2: Send a proposal
+      # UC-236 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
       # IO-182 §1: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"1\n", reply, ""},
              "propose --dry-run answered 409 ends 1, the reply given to the same refusal sent without --dry-run on standard output and nothing on standard error"
     end
 
-    defp ended(args, service, dir \\ RecsDb.TestTmp.dir(), locale \\ []) do
+    defp ended(args, service, dir \\ RecsDb.TestTmp.dir(), env \\ [], before \\ "") do
       out = Path.join(dir, "stdout")
-      {errors, status} = run(~s[(ELIXIR) >"#{out}"], args, service, dir, locale)
+      {errors, status} = run(~s[#{before}(ELIXIR) >"#{out}"], args, service, dir, env)
       {status, File.read!(out), errors}
     end
 
@@ -240,14 +278,14 @@ defmodule RecsDb.MainTest do
       path = given("lend-a-book")
 
       for service <- ["http://127.0.0.1:1", "http://127.0.0.1:1/"], cmd <- [["proposals"], ["propose", path]], flags <- [[], ["--json"]] do
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
-        # UC-225 §2c1: Send a proposal
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
+        # UC-236 §2c1: Send a proposal
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ cmd, service) == {"3\n", "", "cannot reach the service at #{service}: connection refused\n"},
                "#{Enum.join(flags ++ cmd, " ")} ends 3, the one line 'cannot reach the service at #{service}: connection refused' on standard error and nothing on standard output"
       end
 
-      # UC-225 §2c1: Send a proposal
+      # UC-236 §2c1: Send a proposal
       assert File.read!(path) == File.read!("test/fixtures/lend-a-book"), "the proposal file is as it was"
     end
 
@@ -267,7 +305,7 @@ defmodule RecsDb.MainTest do
           flags <- [[], ["--json"]] do
         service = service.()
 
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: #{why}\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on #{serving} ends 3, the one line 'cannot reach the service at #{service}: #{why}' on standard error and nothing on standard output"
@@ -279,7 +317,7 @@ defmodule RecsDb.MainTest do
       dir = RecsDb.TestTmp.dir()
       run = Task.async(fn -> ended(["proposals"], service, dir) end)
 
-      # UI-122: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert (Task.yield(run, 30_000) || Task.shutdown(run, :brutal_kill)) == {:ok, {"3\n", "", "cannot reach the service at #{service}: invalid argument\n"}},
              "proposals on #{service} ends 3 before the two minutes a request is given run out, the one line 'cannot reach the service at #{service}: invalid argument' on standard error and nothing on standard output"
@@ -290,7 +328,7 @@ defmodule RecsDb.MainTest do
         unsecured = serve_bytes("HTTP/1.1 400 Bad Request\r\n\r\n")
         service = "http://127.0.0.1:#{serve_bytes("HTTP/1.1 302 Found\r\nlocation: https://127.0.0.1:#{unsecured}/proposals\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")}"
 
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: protocol error\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on a server redirecting to an https address ends 3, the one line 'cannot reach the service at #{service}: protocol error' on standard error and nothing on standard output"
@@ -299,36 +337,42 @@ defmodule RecsDb.MainTest do
 
     defp each_ended(calls, locale \\ []) do
       calls
-      |> Enum.map(fn {args, service} -> {args, service, RecsDb.TestTmp.dir()} end)
+      |> Enum.map(fn call -> if tuple_size(call) == 2, do: Tuple.insert_at(call, 2, RecsDb.TestTmp.dir()), else: call end)
       |> Task.async_stream(fn {args, service, dir} -> ended(args, service, dir, locale) end, max_concurrency: 8, timeout: 60_000)
       |> Enum.map(fn {:ok, ended} -> ended end)
     end
 
-    defp assert_reaches(spellings) do
-      proposals = [%{"id" => "TRF-7", "title" => "Define a quote", "source" => "EX-4", "source_title" => "Quote", "records" => 1, "retires" => 0}]
+    @proposals [%{"id" => "TRF-7", "title" => "Define a quote", "source" => "EX-4", "source_title" => "Quote", "records" => 1, "retires" => 0}]
 
+    defp proposals_ended(flags, warned \\ "") do
+      {"0\n", if(flags == [], do: "TRF-7: Define a quote, for EX-4: Quote (proposes 1, retires 0)\n", else: JSON.encode!(@proposals) <> "\n"), warned}
+    end
+
+    defp serve_proposals, do: serve(JSON.encode!(@proposals))
+
+    defp at(port), do: "http://127.0.0.1:#{port}"
+
+    defp assert_reaches(spellings) do
       calls =
         for spelling <- spellings, flags <- [[], ["--json"]], placed <- [&(&1 ++ &2), &(&2 ++ &1)] do
-          [named, other, recs_service] = for _ <- 1..3, do: serve(JSON.encode!(proposals))
-          argv = placed.(spelling.("http://127.0.0.1:#{named}", "http://127.0.0.1:#{other}"), flags ++ ["proposals"])
-          line = if flags == [], do: "TRF-7: Define a quote, for EX-4: Quote (proposes 1, retires 0)\n", else: JSON.encode!(proposals) <> "\n"
-          {argv, named, [other, recs_service], line}
+          [named, other, in_file] = for _ <- 1..3, do: serve_proposals()
+          {placed.(spelling.(at(named), at(other)), flags ++ ["proposals"]), named, [other, in_file], proposals_ended(flags)}
         end
 
-      ended = each_ended(for {argv, _, [_, recs_service], _} <- calls, do: {argv, {:recs_service, "http://127.0.0.1:#{recs_service}"}})
+      ended = each_ended(for {argv, _, [_, in_file], _} <- calls, do: {argv, {:place, at(in_file) <> "\n"}})
 
-      for {{argv, named, others, line}, ended} <- Enum.zip(calls, ended) do
+      for {{argv, named, others, expected}, ended} <- Enum.zip(calls, ended) do
         said = Enum.join(argv, " ")
 
         # UI-93: The reply that lists the open proposals
         # IO-179: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
-        assert ended == {"0\n", line, ""}, "#{said} ends 0, the answer of the service at port #{named} on standard output and nothing on standard error"
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        assert ended == expected, "#{said} ends 0, the answer of the service at port #{named} on standard output and nothing on standard error"
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         assert_received {:request, ^named}, "#{said} reaches the service at port #{named}"
 
         for other <- others do
-          # UI-122: The reply recs-db gives when the service cannot be reached or fails
+          # BR-260 §1: --service names the service's place for one call of recs-db
           refute_received {:request, ^other}, "#{said} sends nothing to the service at port #{other}"
         end
       end
@@ -346,7 +390,7 @@ defmodule RecsDb.MainTest do
       ])
     end
 
-    test "--service=URL, before the command or after it, ends 3 where nothing answers at URL, or no URL is after the =, the address and why on standard error alone, sending nothing to the service RECS_SERVICE names" do
+    test "--service=URL, before the command or after it, ends 3 where nothing answers at URL, or no URL is after the =, the address and why on standard error alone, sending nothing to the service the file names" do
       calls =
         for {address, line} <- [
               {"http://127.0.0.1:1", "cannot reach the service at http://127.0.0.1:1: connection refused\n"},
@@ -357,16 +401,182 @@ defmodule RecsDb.MainTest do
           {argv, serve("[]"), line}
         end
 
-      for {{argv, recs_service, line}, ended} <- Enum.zip(calls, each_ended(for {argv, port, _} <- calls, do: {argv, {:recs_service, "http://127.0.0.1:#{port}"}})) do
+      for {{argv, in_file, line}, ended} <- Enum.zip(calls, each_ended(for {argv, port, _} <- calls, do: {argv, {:place, at(port) <> "\n"}})) do
         said = Enum.join(argv, " ")
 
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended == {"3\n", "", line},
                "#{said} ends 3, the one line #{inspect(line)} on standard error and nothing on standard output"
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
-        refute_received {:request, ^recs_service}, "#{said} sends nothing to the service RECS_SERVICE names"
+        # BR-260 §1: --service names the service's place for one call of recs-db
+        refute_received {:request, ^in_file}, "#{said} sends nothing to the service the file names"
       end
+    end
+
+    test "with no --service recs-db asks the service the file at the root of the worktree names, from the root and from a folder under it" do
+      for before <- ["", "mkdir under; cd under; "], flags <- [[], ["--json"]] do
+        port = serve_proposals()
+
+        # UI-93: The reply that lists the open proposals
+        # IO-179: recs-db's answer under --json
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert ended(flags ++ ["proposals"], {:place, at(port) <> "\n"}, RecsDb.TestTmp.dir(), [], before) == proposals_ended(flags),
+               "#{before}#{Enum.join(flags ++ ["proposals"], " ")} ends 0 with the answer of the service the file names"
+
+        # BR-259 §1: A committed file names another place for a system's service
+        assert_received {:request, ^port}, "#{before}#{Enum.join(flags ++ ["proposals"], " ")} asks the service the file names"
+      end
+    end
+
+    test "--service names the place for its own call alone, the file, whatever it holds, left as it was" do
+      dir = RecsDb.TestTmp.dir()
+      file = Path.join(dir, "docs/records-service.place")
+      [once, in_file] = for _ <- 1..2, do: serve_proposals()
+      place = at(in_file) <> "\n"
+
+      # BR-260 §1: --service names the service's place for one call of recs-db
+      assert ended(["proposals", "--service", at(once)], {:place, place}, dir) == proposals_ended([]), "the call with --service is answered"
+      # BR-260 §1: --service names the service's place for one call of recs-db
+      assert_received {:request, ^once}, "the call with --service asks the service --service names"
+      # BR-260 §1: --service names the service's place for one call of recs-db
+      refute_received {:request, ^in_file}, "the call with --service sends nothing to the service the file names"
+      # BR-260 §1: --service names the service's place for one call of recs-db
+      assert File.read!(file) == place, "the call with --service leaves the file as it was"
+
+      # BR-260 §2: --service names the service's place for one call of recs-db
+      assert ended(["proposals"], {:place, place}, dir) == proposals_ended([]), "the next call, with no --service, is answered"
+      # BR-260 §2: --service names the service's place for one call of recs-db
+      assert_received {:request, ^in_file}, "the next call asks the service the file names"
+
+      for place <- ["127.0.0.1:4800\n", ""] do
+        # BR-260: --service names the service's place for one call of recs-db
+        assert ended(["proposals", "--service", at(serve_proposals())], {:place, place}, dir) == proposals_ended([]),
+               "a call with --service is answered where the file holds #{inspect(place)}"
+
+        # BR-260 §1: --service names the service's place for one call of recs-db
+        assert File.read!(file) == place, "the file that holds #{inspect(place)} is left as it was"
+      end
+    end
+
+    test "a call asks at one place until it ends, where the file names another between its first request and its second" do
+      dir = RecsDb.TestTmp.dir()
+      path = given("define-a-quote")
+      later = serve_proposals()
+      made = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-41"}}
+
+      looked_up = fn ->
+        File.write!(Path.join(dir, "docs/records-service.place"), at(later) <> "\n")
+        answer(JSON.encode!(%{"record" => %{"title" => "Use pub/sub for job notifications"}}))
+      end
+
+      first = serve_bytes([looked_up, answer(JSON.encode!(made))])
+
+      # UC-236 §1, §2: Send a proposal
+      assert ended(["propose", path], {:place, at(first) <> "\n"}, dir) == {"0\n", "TRF-7: Define a quote proposed at V\n", ""},
+             "propose, which asks for a title and then sends, is answered by the service the file named at its first request"
+
+      # BR-260: --service names the service's place for one call of recs-db
+      refute_received {:request, ^later}, "propose sends nothing to the service the file names later"
+    end
+
+    test "a service the file names that nothing answers for ends 3, its address as the file writes it and why on standard error alone, the proposal file as it was" do
+      path = given("lend-a-book")
+
+      for cmd <- [["proposals"], ["propose", path]], flags <- [[], ["--json"]] do
+        # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended(flags ++ cmd, {:place, "HTTP://LocalHost:00001\r\n"}) == {"3\n", "", "cannot reach the service at HTTP://LocalHost:00001: connection refused\n"},
+               "#{Enum.join(flags ++ cmd, " ")} ends 3, the one line naming the address as the file writes it on standard error and nothing on standard output"
+      end
+
+      # UC-236 §2c1: Send a proposal
+      assert File.read!(path) == File.read!("test/fixtures/lend-a-book"), "the proposal file is as it was"
+    end
+
+    test "a file that names no place ends 3, its path and what is wrong with it on standard error alone, nothing sent and the proposal file as it was" do
+      sent = given("lend-a-book")
+      looked_up = given("define-a-quote")
+
+      calls =
+        for cmd <- [["proposals"], ["propose", sent], ["propose", looked_up]],
+            flags <- [[], ["--json"]],
+            held <- [
+              &{"127.0.0.1:#{&1}\n", "127.0.0.1:#{&1}"},
+              &{"#{at(&1)}\n#{at(&1)}\n", "it holds more than one line"},
+              &{"#{at(&1)}\n  \n", "it holds more than one line"},
+              fn _ -> {"", "it is empty"} end,
+              fn _ -> {"\n\r\n", "it is empty"} end
+            ] do
+          port = serve_proposals()
+          {place, why} = held.(port)
+          {flags ++ cmd, place, RecsDb.TestTmp.dir(), port, why}
+        end
+
+      for {{args, place, dir, port, why}, ended} <- Enum.zip(calls, each_ended(for {args, place, dir, _, _} <- calls, do: {args, {:place, place}, dir})) do
+        said = "#{Enum.join(args, " ")}, the file holding #{inspect(place)},"
+
+        # UI-144 §2, §3, §4: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended == {"3\n", "", "cannot reach the service: #{dir}/docs/records-service.place does not name a place: #{why}\n"},
+               "#{said} ends 3, the one line saying #{inspect(why)} on standard error and nothing on standard output"
+
+        # UC-236 §2c: Send a proposal
+        refute_received {:request, ^port}, "#{said} sends nothing"
+      end
+
+      # UC-236 §2c1: Send a proposal
+      assert {File.read!(sent), File.read!(looked_up)} == {File.read!("test/fixtures/lend-a-book"), File.read!("test/fixtures/define-a-quote")},
+             "the proposal files are as they were"
+    end
+
+    test "a file for the place that cannot be read ends 3, its path and why on standard error alone" do
+      for flags <- [[], ["--json"]] do
+        dir = RecsDb.TestTmp.dir()
+        port = serve_proposals()
+
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended(flags ++ ["proposals"], {:place, at(port) <> "\n"}, dir, [], "chmod 0 docs/records-service.place; ") ==
+                 {"3\n", "", "cannot reach the service: #{dir}/docs/records-service.place: permission denied\n"},
+               "#{Enum.join(flags ++ ["proposals"], " ")} ends 3, the one line naming the file and why it cannot be read on standard error and nothing on standard output"
+      end
+    end
+
+    test "a call made wrongly, and a proposal file refused for its form, are answered as such where the file names no place" do
+      path = given("lend-a-book")
+      File.write!(path, String.replace(File.read!(path), ":KIND: UC", ":KIND: F"))
+
+      for place <- ["127.0.0.1:4800\n", ""] do
+        # UC-236 §1b1: Send a proposal
+        # UI-126 §3: The reply recs-db gives when it is called wrongly
+        assert ended(["show"], {:place, place}) == {"2\n", "", "show was given the wrong arguments.\n" <> RecsDb.CLI.usage()},
+               "show with no identifier ends 2 with its own sentence, the file holding #{inspect(place)}"
+
+        # UC-236 §1a1: Send a proposal
+        # UI-125: The reply recs-db gives when it refuses a file
+        assert ended(["propose", path], {:place, place}) == {"1\n", "#{path}:6: a record of KIND F is no longer drafted\n", ""},
+               "propose of a file out of its form ends 1 with the line it refuses, the file for the place holding #{inspect(place)}"
+      end
+    end
+
+    test "RECS_SERVICE and RECS_PLACE, each naming a service, change nothing and have nothing sent there" do
+      [in_file, recs_service, recs_place] = for _ <- 1..3, do: serve_proposals()
+      env = [{"RECS_SERVICE", at(recs_service)}, {"RECS_PLACE", at(recs_place)}]
+      dir = RecsDb.TestTmp.dir()
+
+      # BR-259 §1: A committed file names another place for a system's service
+      assert ended(["proposals"], {:place, at(in_file) <> "\n"}, dir, env) == proposals_ended([]), "proposals is answered"
+      # BR-259 §1: A committed file names another place for a system's service
+      assert_received {:request, ^in_file}, "proposals asks the service the file names"
+
+      # UI-144 §4: The reply recs-db gives when the service cannot be reached or fails
+      assert ended(["proposals"], {:place, ""}, dir, env) == {"3\n", "", "cannot reach the service: #{dir}/docs/records-service.place does not name a place: it is empty\n"},
+             "proposals ends 3 where the file is empty"
+
+      # BR-259: A committed file names another place for a system's service
+      refute_received {:request, ^recs_service}, "nothing is sent to the service RECS_SERVICE names"
+      # BR-261: RECS_PLACE names the service's place for one start of it
+      refute_received {:request, ^recs_place}, "nothing is sent to the service RECS_PLACE names"
     end
 
     defp assert_fails(cmds, answers, locale \\ [], warned \\ "") do
@@ -379,7 +589,7 @@ defmodule RecsDb.MainTest do
         if locale == [], do: {"", ""}, else: {" under " <> Enum.map_join(locale, " ", fn {name, value} -> "#{name}=#{value}" end), " after Elixir's own warning"}
 
       for {{args, _, line}, ended} <- Enum.zip(calls, each_ended(for({args, service, _} <- calls, do: {args, service}), locale)) do
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended == {"3\n", "", warned <> line},
                "#{Enum.join(args, " ")}#{under} ends 3, the one line #{inspect(line)} on standard error#{following} and nothing on standard output"
@@ -398,7 +608,7 @@ defmodule RecsDb.MainTest do
         ]
       )
 
-      # UC-225 §2c1: Send a proposal
+      # UC-236 §2c1: Send a proposal
       assert {File.read!(sent), File.read!(looked_up)} == {File.read!("test/fixtures/lend-a-book"), File.read!("test/fixtures/define-a-quote")},
              "the proposal files are as they were"
     end
@@ -441,28 +651,48 @@ defmodule RecsDb.MainTest do
       end
     end
 
-    test "under LC_ALL=C an address of letters outside ASCII, given by --service or RECS_SERVICE, ends 3, the address as given on standard error alone" do
+    test "under LC_ALL=C an address of letters outside ASCII, given by --service, ends 3, the address as given on standard error alone" do
       warned = warned()
-      calls = for service <- ["é", {:recs_service, "é"}], flags <- [[], ["--json"]], do: {flags ++ ["proposals"], service}
+      calls = for flags <- [[], ["--json"]], do: {flags ++ ["proposals"], "é"}
 
       for {{args, service}, ended} <- Enum.zip(calls, each_ended(calls, @lc_all_c)) do
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended == {"3\n", "", warned <> "cannot reach the service at é: invalid argument\n"},
                "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line 'cannot reach the service at é: invalid argument' on standard error after Elixir's own warning, and nothing on standard output"
       end
     end
 
-    test "under LC_ALL=C an address holding a byte that is not UTF-8, given by --service or RECS_SERVICE, ends 3, the address as given on standard error alone" do
+    test "under LC_ALL=C an address holding a byte that is not UTF-8, given by --service, ends 3, the address as given on standard error alone" do
       warned = warned()
       address = "http://127.0.0.1:1/" <> <<0xE9>>
-      calls = for service <- [address, {:recs_service, address}], flags <- [[], ["--json"]], do: {flags ++ ["proposals"], service}
+      calls = for flags <- [[], ["--json"]], do: {flags ++ ["proposals"], address}
 
       for {{args, service}, ended} <- Enum.zip(calls, each_ended(calls, @lc_all_c)) do
-        # UI-122: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended == {"3\n", "", warned <> "cannot reach the service at " <> address <> ": invalid argument\n"},
                "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line saying it cannot reach the service at the address as given: invalid argument, on standard error after Elixir's own warning, and nothing on standard output"
+      end
+    end
+
+    test "in a worktree whose folder's name is outside ASCII, under LC_ALL=C too, the file is found, and its path and its line are said in the bytes they have" do
+      for {env, warned} <- [{[], ""}, {@lc_all_c, warned()}] do
+        dir = RecsDb.TestTmp.path("bibliothèque")
+        port = serve_proposals()
+
+        # BR-259 §1: A committed file names another place for a system's service
+        assert ended(["proposals"], {:place, at(port) <> "\n"}, dir, env) == proposals_ended([], warned), "proposals under #{inspect(env)} is answered"
+        # BR-259 §1: A committed file names another place for a system's service
+        assert_received {:request, ^port}, "proposals under #{inspect(env)} asks the service the file names"
+
+        for line <- ["http://bibliothèque.example:4800", "http://biblioth\xE8que.example:4800"], flags <- [[], ["--json"]] do
+          # UI-144 §2: The reply recs-db gives when the service cannot be reached or fails
+          # IO-182 §3: Exit statuses and streams of recs-db
+          assert ended(flags ++ ["proposals"], {:place, line <> "\n"}, dir, env) ==
+                   {"3\n", "", warned <> "cannot reach the service: " <> dir <> "/docs/records-service.place does not name a place: " <> line <> "\n"},
+                 "#{Enum.join(flags ++ ["proposals"], " ")} under #{inspect(env)} ends 3, the path and the line #{inspect(line)} byte for byte on standard error and nothing on standard output"
+        end
       end
     end
 

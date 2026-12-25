@@ -15,24 +15,8 @@ defmodule RecsService.ConfigTest do
     if value, do: System.put_env(name, value), else: System.delete_env(name)
   end
 
-  # UI-137: The reply the service gives when a start fails
-  test "an HTTP port that is no whole number from 0 to 65535 raises RECS_PORT is not a port, with its value" do
-    for value <- ["", "65536", "-1", "80x", " 80"] do
-      with_env("RECS_PORT", value)
-
-      assert_raise ArgumentError, "RECS_PORT is not a port: " <> value, fn -> Config.http_port() end
-    end
-  end
-
-  # UI-137: The reply the service gives when a start fails
-  test "an HTTP host that is empty raises RECS_HOST is not an IP address" do
-    with_env("RECS_HOST", "")
-
-    assert_raise ArgumentError, "RECS_HOST is not an IP address: ", fn -> Config.http_ip() end
-  end
-
   # BR-254 §5: RECS_STORE names another folder for the records store
-  # UI-137 §2: The reply the service gives when a start fails
+  # UI-143 §2: The reply the service gives when a start fails
   test "a records store that is no absolute path raises RECS_STORE is not an absolute path, with its value" do
     for value <- ["library/store", "./store", "../store", "~/store", " ", " /srv/library/store", "library/store ", "library/store:"] do
       with_env("RECS_STORE", value)
@@ -42,13 +26,15 @@ defmodule RecsService.ConfigTest do
   end
 
   @file_name "docs/records-store.name"
+  @place_file "docs/records-service.place"
   @kept "~/.local/share/the-recs-files/stores/"
 
-  defp checkout!(name, content) do
+  defp checkout!(name, content, place \\ nil) do
     folder = make_folder!(name)
     File.mkdir_p!(Path.join(folder, "docs"))
     File.mkdir_p!(Path.join(folder, ".git"))
     if content, do: File.write!(Path.join(folder, @file_name), content)
+    if place, do: File.write!(Path.join(folder, @place_file), place)
     folder
   end
 
@@ -59,6 +45,17 @@ defmodule RecsService.ConfigTest do
   end
 
   defp kept(name), do: Path.expand(@kept <> name)
+
+  defp place_in(folder, named \\ nil) do
+    with_env("RECS_PLACE", named)
+    File.cd!(folder, fn -> Config.place() end)
+  end
+
+  defp folder_refused(content, why) do
+    folder = checkout!("recs-test-checkout", content)
+
+    assert_raise ArgumentError, Path.join(folder, @file_name) <> " does not name a folder: " <> why, fn -> store_in(folder) end
+  end
 
   # BR-254 §2, §4: RECS_STORE names another folder for the records store
   # BR-250 §1: The records store is kept outside the repository by default
@@ -72,7 +69,7 @@ defmodule RecsService.ConfigTest do
   end
 
   # BR-251 §2, §3: A committed file names the records store's folder, once
-  # IO-184 §readable-name, §drawn: The file that names the records store's folder
+  # IO-186 §readable-name, §drawn: The file that names the records store's folder
   test "the file names the folder the records store is kept in, whatever the checkout" do
     for name <- ~w(lending-library-7k3m9x2q lending-library-h5c1r6vn library-7k3m9x2q library-p04tz8wd 2-00000000) do
       folder = checkout!("recs-test-checkout", name <> "\n")
@@ -81,33 +78,54 @@ defmodule RecsService.ConfigTest do
     end
   end
 
-  # UI-137 §1: The reply the service gives when a start fails
-  # IO-184 §readable-name, §drawn: The file that names the records store's folder
-  test "a file out of its form is refused with its path and the line it holds" do
-    out_of_form =
-      ["Lending Library-7k3m9x2q", "Library-7k3m9x2q", "library-7K3M9X2Q", "lending library-7k3m9x2q", " library-7k3m9x2q",
-       "library-7k3m9x2q ", "lending_library-7k3m9x2q", "lending--library-7k3m9x2q", "../library-7k3m9x2q", "library-7k3m9x2",
-       "library-7k3m9x2q9", "7k3m9x2q"]
-      |> Enum.map(&{&1 <> "\n", &1})
-      |> Kernel.++([
-        {"library-7k3m9x2q", "library-7k3m9x2q"},
-        {"library-7k3m9x2q\n\n", "library-7k3m9x2q"},
-        {"library-7k3m9x2q\nmuseum-p04tz8wd\n", "library-7k3m9x2q"},
-        {"\nmuseum-p04tz8wd\n", ""},
-        {"library-7k3m9x2q\r\n", "library-7k3m9x2q\r"},
-        {"", ""},
-        {"\n", ""},
-        {"biblioth\xE8que-7k3m9x2q\n", "biblioth\xE8que-7k3m9x2q"}
-      ])
+  @line_ends ["", "\n", "\r\n", "\n\n\n", "\r\n\r\n", "\n\r\n"]
 
-    for {content, line} <- out_of_form do
-      folder = checkout!("recs-test-checkout", content)
-
-      assert_raise ArgumentError, Path.join(folder, @file_name) <> " does not name a folder: " <> line, fn -> store_in(folder) end
+  # BR-250 §1: The records store is kept outside the repository by default
+  # BR-251: A committed file names the records store's folder, once
+  # IO-186: The file that names the records store's folder
+  test "after the name the file holds no line end, or any number of LF and CR LF" do
+    for ends <- @line_ends do
+      assert store_in(checkout!("recs-test-checkout", "lending-library-7k3m9x2q" <> ends)) == kept("lending-library-7k3m9x2q"),
+             "a name with #{inspect(ends)} after it names its folder"
     end
   end
 
-  # UC-232 §2, §2a: Start the records service
+  # UI-143 §1: The reply the service gives when a start fails
+  # IO-186 §readable-name, §drawn: The file that names the records store's folder
+  test "a file out of its form is refused with its path and the line it holds" do
+    for line <- ["Lending Library-7k3m9x2q", "Library-7k3m9x2q", "library-7K3M9X2Q", "lending library-7k3m9x2q", " library-7k3m9x2q",
+                 "library-7k3m9x2q ", "lending_library-7k3m9x2q", "lending--library-7k3m9x2q", "../library-7k3m9x2q", "library-7k3m9x2",
+                 "library-7k3m9x2q9", "7k3m9x2q", "library-7k3m9x2q\rlibrary-p04tz8wd", "biblioth\xE8que-7k3m9x2q", " "],
+        ends <- ["", "\n", "\r\n"] do
+      folder_refused(line <> ends, line)
+    end
+
+    folder_refused("library-7k3m9x2q\r", "library-7k3m9x2q\r")
+  end
+
+  # UI-143 §3: The reply the service gives when a start fails
+  # IO-186: The file that names the records store's folder
+  test "a file for the folder with a line after the first that is not empty is refused as holding more than one line" do
+    for content <- [
+          "library-7k3m9x2q\nmuseum-p04tz8wd\n",
+          "library-7k3m9x2q\r\nmuseum-p04tz8wd\r\n",
+          "library-7k3m9x2q\n\n\nmuseum-p04tz8wd",
+          "library-7k3m9x2q\n  \n",
+          "Lending Library-7k3m9x2q\nmuseum-p04tz8wd\n",
+          "\nmuseum-p04tz8wd\n"
+        ] do
+      folder_refused(content, "it holds more than one line")
+    end
+  end
+
+  @only_empty_lines ["", "\n", "\r\n", "\n\n", "\r\n\n"]
+
+  # UI-143 §10: The reply the service gives when a start fails
+  test "a file for the folder that is empty, or holds only empty lines, is refused as empty" do
+    for content <- @only_empty_lines, do: folder_refused(content, "it is empty")
+  end
+
+  # UC-239 §2, §2a: Start the records service
   # UI-135: The reply the service gives when nothing names its records store's folder
   test "from a worktree in a checkout the nearest .git is the worktree's and its file is the one read" do
     outer = checkout!("recs-test-outer", "library-7k3m9x2q\n")
@@ -148,7 +166,7 @@ defmodule RecsService.ConfigTest do
     assert store_in(folder) == kept("library-7k3m9x2q"), "a file in its form names the folder"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "a file that cannot be read is refused with its path and the system's words for the cause" do
     folder = checkout!("recs-test-checkout", "library-7k3m9x2q\n")
     file = Path.join(folder, @file_name)
@@ -171,21 +189,229 @@ defmodule RecsService.ConfigTest do
     end
   end
 
-  # UC-232 §4: Start the records service
-  test "an HTTP port that reads well is the number it reads as, and 4790 where none is set" do
-    for {value, port} <- [{"0", 0}, {"65535", 65535}, {"080", 80}, {"+80", 80}, {nil, 4790}] do
-      with_env("RECS_PORT", value)
+  @usual_place %{place: "http://127.0.0.1:4790", host: "127.0.0.1", port: 4790, named_by: nil}
 
-      assert Config.http_port() == port, "RECS_PORT #{inspect(value)} is port #{port}"
+  # BR-258: Every system's service is at one usual place by default
+  # BR-259 §2: A committed file names another place for a system's service
+  test "with no other place named the service's place is the usual one" do
+    folder = checkout!("recs-test-checkout", nil)
+
+    assert place_in(folder) == @usual_place, "a worktree with no such file"
+
+    File.rmdir!(Path.join(folder, "docs"))
+
+    assert place_in(folder) == @usual_place, "a worktree with no docs"
+
+    File.write!(Path.join(folder, "docs"), "")
+
+    assert place_in(folder) == @usual_place, "a worktree whose docs is a file"
+  end
+
+  # BR-259: A committed file names another place for a system's service
+  test "in a folder in no worktree the service's place is the usual one, whatever that folder holds" do
+    folder = checkout!("recs-test-archive", nil, "http://127.0.0.1:4800\n")
+    File.rmdir!(Path.join(folder, ".git"))
+
+    assert place_in(folder) == @usual_place, "the file is read at the root of a worktree alone"
+  end
+
+  # BR-259 §1: A committed file names another place for a system's service
+  test "the file at the root of the worktree names the service's place, from any folder of the worktree" do
+    folder = checkout!("recs-test-checkout", nil, "http://127.0.0.1:4800\n")
+    start = Path.join(folder, "service/lib")
+    File.mkdir_p!(start)
+    named = %{place: "http://127.0.0.1:4800", host: "127.0.0.1", port: 4800, named_by: @place_file}
+
+    assert place_in(folder) == named, "from the root"
+    assert place_in(start) == named, "from a folder under it"
+  end
+
+  # BR-259 §1, §2: A committed file names another place for a system's service
+  test "from a worktree in a checkout the file of the worktree is the one that names the place" do
+    outer = checkout!("recs-test-outer", nil, "http://127.0.0.1:4800\n")
+    inner = Path.join(outer, ".worktrees/inner")
+    File.mkdir_p!(Path.join(inner, "docs"))
+    File.write!(Path.join(inner, ".git"), "gitdir: elsewhere\n")
+
+    assert place_in(inner) == @usual_place, "the file of the checkout around it names no place for it"
+
+    File.write!(Path.join(inner, @place_file), "http://127.0.0.1:4900\n")
+
+    assert %{place: "http://127.0.0.1:4900"} = place_in(inner)
+  end
+
+  @in_form [
+    {"http://records.example:4790", "records.example", 4790},
+    {"http://localhost:1", "localhost", 1},
+    {"http://192.168.0.7:65535", "192.168.0.7", 65535},
+    {"HTTP://Records-2.Example:04800", "Records-2.Example", 4800},
+    {"hTtP://127.0.0.1:00080", "127.0.0.1", 80}
+  ]
+
+  # IO-187 §host, §port: The file that names the service's place
+  test "a place in the file is given as it is written, with its host and its port" do
+    for {place, host, port} <- @in_form do
+      assert place_in(checkout!("recs-test-checkout", nil, place <> "\n")) ==
+               %{place: place, host: host, port: port, named_by: @place_file},
+             "#{place} names its host and its port"
     end
   end
 
-  # UC-232 §4: Start the records service
-  test "an HTTP host that reads well is the address it reads as, and 127.0.0.1 where none is set" do
-    for {value, ip} <- [{nil, {127, 0, 0, 1}}, {"0.0.0.0", {0, 0, 0, 0}}, {"::1", {0, 0, 0, 0, 0, 0, 0, 1}}] do
-      with_env("RECS_HOST", value)
-
-      assert Config.http_ip() == ip, "RECS_HOST #{inspect(value)} is address #{inspect(ip)}"
+  # IO-187: The file that names the service's place
+  test "after the place the file holds no line end, or any number of LF and CR LF" do
+    for ends <- @line_ends do
+      assert %{place: "http://127.0.0.1:4800", port: 4800} = place_in(checkout!("recs-test-checkout", nil, "http://127.0.0.1:4800" <> ends))
     end
+  end
+
+  @out_of_form [
+    "127.0.0.1:4800",
+    "https://127.0.0.1:4800",
+    "http:/127.0.0.1:4800",
+    "http://127.0.0.1",
+    "http://127.0.0.1:",
+    "http://:4800",
+    "http://127.0.0.1:0",
+    "http://127.0.0.1:00000",
+    "http://127.0.0.1:65536",
+    "http://127.0.0.1:004800",
+    "http://127.0.0.1:+4800",
+    "http://127.0.0.1:48x0",
+    "http://127.0.0.1:4800/",
+    "http://ola@127.0.0.1:4800",
+    "http://[::1]:4800",
+    "http://lending_library:4800",
+    "http://bibliothèque.example:4800",
+    " http://127.0.0.1:4800",
+    "http://127.0.0.1:4800 ",
+    "http://127.0.0.1 :4800",
+    "http://127.0.0.1:4800 http://127.0.0.1:4900",
+    " "
+  ]
+
+  defp refused_in_file(content, why) do
+    folder = checkout!("recs-test-checkout", nil, content)
+
+    assert_raise ArgumentError, Path.join(folder, @place_file) <> " does not name a place: " <> why, fn -> place_in(folder) end
+  end
+
+  # UI-143 §5: The reply the service gives when a start fails
+  # IO-187 §host, §port: The file that names the service's place
+  test "a file out of the form of a place is refused with its path and the line it holds" do
+    for line <- @out_of_form ++ ["http://biblioth\xE8que.example:4800"], ends <- ["\n", "\r\n\r\n"] do
+      refused_in_file(line <> ends, line)
+    end
+
+    for line <- ["127.0.0.1:4800", "http://127.0.0.1:4800\r"], do: refused_in_file(line, line)
+  end
+
+  # UI-143 §6: The reply the service gives when a start fails
+  # IO-187: The file that names the service's place
+  test "a file with a line after the first that is not empty is refused as holding more than one line" do
+    for content <- [
+          "http://127.0.0.1:4800\nhttp://127.0.0.1:4900\n",
+          "http://127.0.0.1:4800\r\nhttp://127.0.0.1:4900\r\n",
+          "http://127.0.0.1:4800\n\n\nhttp://127.0.0.1:4900",
+          "http://127.0.0.1:4800\n  \n",
+          "127.0.0.1:4800\nhttp://127.0.0.1:4900\n",
+          "\nhttp://127.0.0.1:4800\n"
+        ] do
+      refused_in_file(content, "it holds more than one line")
+    end
+  end
+
+  # UI-143 §11: The reply the service gives when a start fails
+  test "a file for the place that is empty, or holds only empty lines, is refused as empty" do
+    for content <- @only_empty_lines, do: refused_in_file(content, "it is empty")
+  end
+
+  # UI-143: The reply the service gives when a start fails
+  test "a file for the place that cannot be read is refused with its path and the system's words for the cause" do
+    folder = checkout!("recs-test-checkout", nil, "http://127.0.0.1:4800\n")
+    file = Path.join(folder, @place_file)
+    File.chmod!(file, 0)
+
+    assert_raise ArgumentError, file <> ": permission denied", fn -> place_in(folder) end
+
+    File.rm!(file)
+    File.mkdir_p!(file)
+
+    assert_raise ArgumentError, file <> ": illegal operation on a directory", fn -> place_in(folder) end
+  end
+
+  # BR-261 §1: RECS_PLACE names the service's place for one start of it
+  test "RECS_PLACE names the place, and the file is not read and left as it was" do
+    named = %{place: "http://127.0.0.1:4900", host: "127.0.0.1", port: 4900, named_by: "RECS_PLACE"}
+
+    for content <- [nil, "http://127.0.0.1:4800\n", "127.0.0.1:4800\n", ""] do
+      folder = checkout!("recs-test-checkout", nil, content)
+      file = Path.join(folder, @place_file)
+      before = File.read(file)
+
+      assert place_in(folder, "http://127.0.0.1:4900") == named, "whatever the file holds, #{inspect(content)}"
+      assert File.read(file) == before, "the file is left as it was"
+    end
+  end
+
+  # BR-261 §2, §3: RECS_PLACE names the service's place for one start of it
+  test "an empty RECS_PLACE names no place, as one not set" do
+    folder = checkout!("recs-test-checkout", nil, "http://127.0.0.1:4800\n")
+
+    assert %{place: "http://127.0.0.1:4900"} = place_in(folder, "http://127.0.0.1:4900")
+
+    for named <- ["", nil] do
+      assert %{place: "http://127.0.0.1:4800", named_by: @place_file} = place_in(folder, named)
+    end
+
+    assert place_in(checkout!("recs-test-checkout", nil), "") == @usual_place, "with no file the place is the usual one"
+  end
+
+  # IO-187 §host, §port: The file that names the service's place
+  # BR-261: RECS_PLACE names the service's place for one start of it
+  test "a place in RECS_PLACE is given as it is written, with its host and its port" do
+    folder = checkout!("recs-test-checkout", nil)
+
+    for {place, host, port} <- @in_form do
+      assert place_in(folder, place) == %{place: place, host: host, port: port, named_by: "RECS_PLACE"},
+             "#{place} names its host and its port"
+    end
+  end
+
+  # BR-261 §4: RECS_PLACE names the service's place for one start of it
+  # UI-143 §7: The reply the service gives when a start fails
+  test "a RECS_PLACE out of the form of a place is refused with its value, whatever the file holds" do
+    for content <- ["http://127.0.0.1:4800\n", "127.0.0.1:4800\n", ""],
+        folder = checkout!("recs-test-checkout", nil, content),
+        value <- @out_of_form ++ ["http://127.0.0.1:4900\r"] do
+      assert_raise ArgumentError, "RECS_PLACE does not name a place: " <> value, fn -> place_in(folder, value) end
+    end
+  end
+
+  # UI-143 §7: The reply the service gives when a start fails
+  # IO-187: The file that names the service's place
+  test "a RECS_PLACE that holds a line end is refused with its first line that is not blank" do
+    folder = checkout!("recs-test-checkout", nil)
+
+    for {value, line} <- [
+          {"http://127.0.0.1:4900\n", "http://127.0.0.1:4900"},
+          {"http://127.0.0.1:4900\r\n", "http://127.0.0.1:4900"},
+          {"\n \nhttp://127.0.0.1:4900\nhttp://127.0.0.1:4800", "http://127.0.0.1:4900"},
+          {"\n", ""}
+        ] do
+      assert_raise ArgumentError, "RECS_PLACE does not name a place: " <> line, fn -> place_in(folder, value) end
+    end
+  end
+
+  # BR-258: Every system's service is at one usual place by default
+  # BR-259: A committed file names another place for a system's service
+  # BR-261: RECS_PLACE names the service's place for one start of it
+  test "RECS_HOST and RECS_PORT change nothing of the place found" do
+    with_env("RECS_HOST", "0.0.0.0")
+    with_env("RECS_PORT", "4700")
+    folder = checkout!("recs-test-checkout", nil, "http://127.0.0.1:4800\n")
+
+    assert %{host: "127.0.0.1", port: 4900, named_by: "RECS_PLACE"} = place_in(folder, "http://127.0.0.1:4900")
+    assert %{host: "127.0.0.1", port: 4800, named_by: @place_file} = place_in(folder)
+    assert place_in(checkout!("recs-test-checkout", nil)) == @usual_place, "the usual place is found as it is"
   end
 end

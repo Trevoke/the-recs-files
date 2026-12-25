@@ -1,0 +1,35 @@
+#+TITLE: Linux hands out by itself only the ports of ip_local_port_range, to a listener on port 0 and to an outgoing connection
+
+*What it establishes.* Where a program listens on port 0, or connects without
+naming a port of its own, Linux gives it one from the range
+=/proc/sys/net/ipv4/ip_local_port_range= holds, its two ends included. A port
+below that range is taken only by a program that names it. The range is 32768 to
+60999 on the machine of the run.
+
+*On the sources.* A run on Linux 7.3.7 on 2026-12-24, Elixir 1.19.5 on Erlang/OTP
+28.3, from =service/=, with the script in a scratch folder $S.
+The second command runs the script in a network of its own, by =unshare=, whose
+range is narrowed to ten ports: each port given is one of them.
+=proc_sys_net_ipv4(5)= says the same of the range.
+
+=ports.exs=:
+
+#+begin_src elixir
+listeners = for _ <- 1..4, do: elem(:gen_tcp.listen(0, []), 1)
+{:ok, _} = :gen_tcp.listen(20_000, [])
+connections = for _ <- 1..4, do: elem(:gen_tcp.connect({127, 0, 0, 1}, 20_000, []), 1)
+ports = fn sockets -> Enum.sort(for socket <- sockets, do: elem(:inet.port(socket), 1)) end
+IO.inspect(ports.(listeners), label: "listeners on port 0")
+IO.inspect(ports.(connections), label: "outgoing connections")
+#+end_src
+
+#+begin_src sh
+cat /proc/sys/net/ipv4/ip_local_port_range
+unshare -rn sh -c 'ip link set lo up; echo "40000 40009" >/proc/sys/net/ipv4/ip_local_port_range; elixir $S/ports.exs'
+#+end_src
+
+#+begin_example
+32768	60999
+listeners on port 0: [40003, 40005, 40007, 40009]
+outgoing connections: [40000, 40002, 40004, 40006]
+#+end_example

@@ -1,7 +1,7 @@
 defmodule RecsService.StartTest do
   use RecsService.RelateCase, async: false
 
-  alias RecsService.Start
+  alias RecsService.{Service, Start}
 
   @did_not_start "the service did not start: "
 
@@ -15,13 +15,28 @@ defmodule RecsService.StartTest do
 
   defp assert_refused(other), do: flunk("the service did not end its start: #{inspect(other)}")
 
-  defp listening!(port) do
-    {:ok, socket} = :gen_tcp.listen(port, [:binary, active: false, ip: {127, 0, 0, 1}])
+  # docs/knowledge-base/a-socket-bound-without-so-reuseaddr-and-given-it-then-keeps-its-port-from-a-bind-without-it-and-leaves-it-to-a-listener-that-has-it.org: A socket bound without SO_REUSEADDR and given it then keeps its port from a bind without it, and leaves it to a listener that has it
+  defp listening!(port, options \\ []) do
+    {:ok, socket} = :gen_tcp.listen(port, [:binary, active: false, reuseaddr: true, ip: {127, 0, 0, 1}] ++ options)
     on_exit(fn -> :gen_tcp.close(socket) end)
     socket
   end
 
-  # UI-137: The reply the service gives when a start fails
+  defp answering!(port) do
+    listening = listening!(port)
+    start_supervised!({Task, fn -> answer_each(listening) end})
+  end
+
+  defp answer_each(listening) do
+    with {:ok, socket} <- :gen_tcp.accept(listening) do
+      :gen_tcp.recv(socket, 0, 1_000)
+      :gen_tcp.send(socket, "HTTP/1.1 200 OK\r\ncontent-length: 0\r\n\r\n")
+      :gen_tcp.close(socket)
+      answer_each(listening)
+    end
+  end
+
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   test "a records store another relate serve holds is refused with its storage locked", %{store: store} do
@@ -32,7 +47,7 @@ defmodule RecsService.StartTest do
     refute line =~ "hint", "the hint is not said"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a bolt port in use is refused with what Relate says of it" do
     port = free_port()
@@ -57,8 +72,8 @@ defmodule RecsService.StartTest do
     assert String.contains?(line, "in use"), "Relate's reason is said up to \"in use\""
   end
 
-  # UC-232 §4a, §4a1: Start the records service
-  # UI-137: The reply the service gives when a start fails
+  # UC-239 §4a, §4a1: Start the records service
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store in a folder that cannot be made is refused by the path of the folder, for one no one may write into and one that is a file" do
     closed = make_folder!("recs-test-closed")
@@ -78,7 +93,7 @@ defmodule RecsService.StartTest do
            "a records store given with a last / is in the folder before it"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary that is not there is refused with its path" do
     path = Path.join(System.tmp_dir!(), "no-relate-#{System.unique_integer([:positive])}")
@@ -87,7 +102,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary not found: " <> path
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary whose path holds é is refused with its letters as given" do
     path = Path.join(System.tmp_dir!(), "no-relate-é-#{System.unique_integer([:positive])}")
@@ -96,7 +111,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary not found: " <> path
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary that says nothing is refused as one that did not answer, and its process is gone" do
     dir = make_folder!("recs-test-silent")
@@ -112,7 +127,7 @@ defmodule RecsService.StartTest do
     assert {_, 1} = System.cmd("kill", ["-0", os_pid], stderr_to_stdout: true), "the script's process is gone"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   test "a records store that holds sections in the earlier shape is refused as StoreCheck says, and left free",
@@ -136,45 +151,73 @@ defmodule RecsService.StartTest do
     assert is_integer(RecsService.RelateProcess.os_pid(relate)), "a relate serve of the test's own opens the store"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UC-239 §2f, §2f1: Start the records service
+  # UI-143 §9: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP port in use is refused as cannot bind its address, address already in use" do
+  test "a start at a place RECS_PLACE names that is taken is refused with the place as it is named, and what holds it answers on" do
     port = free_port()
+    answering!(port)
+    place = "http://LocalHost:#{port}"
+
+    assert assert_refused(run_service(%{"RECS_PLACE" => place})) ==
+             @did_not_start <> place <> " is taken; to name another place, set RECS_PLACE to it"
+
+    assert http_get(port, "/") =~ ~r/\AHTTP\/1\.1 200 /, "what holds the place answers on"
+  end
+
+  # UI-143: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start at a place whose host the machine does not have is refused with the place and why, can't assign requested address" do
+    place = "http://192.0.2.1:#{free_port()}"
+
+    assert assert_refused(run_service(%{"RECS_PLACE" => place})) == @did_not_start <> place <> ": can't assign requested address"
+  end
+
+  # UI-143 §8, §9: The reply the service gives when a start fails
+  # BR-258: Every system's service is at one usual place by default
+  test "a place that is taken is said with how to name another: by RECS_PLACE where that names it, else in docs/records-service.place, the usual place included" do
+    for {named_by, how} <- [
+          {nil, "write it in docs/records-service.place"},
+          {"docs/records-service.place", "write it in docs/records-service.place"},
+          {"RECS_PLACE", "set RECS_PLACE to it"}
+        ] do
+      assert Service.refusal(%{place: "http://127.0.0.1:4790", named_by: named_by}, :eaddrinuse) ==
+               "http://127.0.0.1:4790 is taken; to name another place, " <> how
+    end
+  end
+
+  # UC-239 §2f, §2f1: Start the records service
+  # UI-143 §8: The reply the service gives when a start fails
+  @tag :capture_log
+  test "a place another process takes as the service comes to answer there is refused as taken" do
+    port = free_port()
+    place = %{place: "http://127.0.0.1:#{port}", host: "127.0.0.1", port: port, named_by: "docs/records-service.place"}
+    held = Service.hold!(place, {127, 0, 0, 1})
+    :ok = :gen_tcp.close(held)
     listening!(port)
+    Process.flag(:trap_exit, true)
 
-    assert assert_refused(run_service(%{"RECS_PORT" => "#{port}"})) ==
-             @did_not_start <> "cannot bind 127.0.0.1:#{port}: address already in use"
+    assert Service.start_bandit(place, {127, 0, 0, 1}, held) ==
+             {:error, place.place <> " is taken; to name another place, write it in docs/records-service.place"}
   end
 
-  # UI-137: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP port that is no number is refused as RECS_PORT is not a port, with its value as given" do
-    assert assert_refused(run_service(%{"RECS_PORT" => "abc"})) == @did_not_start <> "RECS_PORT is not a port: abc"
-  end
-
-  # UI-137: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP port past 65535 is refused as RECS_PORT is not a port, with its value as given" do
-    assert assert_refused(run_service(%{"RECS_PORT" => "99999"})) == @did_not_start <> "RECS_PORT is not a port: 99999"
-  end
-
-  # UI-137: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP host that is no IP address is refused as RECS_HOST is not an IP address, with its value as given" do
-    assert assert_refused(run_service(%{"RECS_HOST" => "localhost"})) ==
-             @did_not_start <> "RECS_HOST is not an IP address: localhost"
-  end
-
-  # UI-137: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "an HTTP host the machine does not have is refused as cannot bind its address, can't assign requested address" do
+  # UC-239 §2f, §2f1: Start the records service
+  # UI-143 §8: The reply the service gives when a start fails
+  # docs/knowledge-base/on-linux-a-listener-given-so-reuseport-after-its-bind-lets-another-that-has-it-listen-beside-it-and-keeps-out-one-that-has-not.org: On Linux a listener given SO_REUSEPORT after its bind lets another that has it listen beside it, and keeps out one that has not
+  @tag :capture_log
+  test "a place another service has as the service comes to answer there again is refused as taken" do
     port = free_port()
+    place = %{place: "http://127.0.0.1:#{port}", host: "127.0.0.1", port: port, named_by: "docs/records-service.place"}
+    held = Service.hold!(place, {127, 0, 0, 1})
+    :ok = :gen_tcp.close(held)
+    listening!(port, reuseport: true)
+    Process.flag(:trap_exit, true)
 
-    assert assert_refused(run_service(%{"RECS_HOST" => "192.0.2.1", "RECS_PORT" => "#{port}"})) ==
-             @did_not_start <> "cannot bind 192.0.2.1:#{port}: can't assign requested address"
+    assert Service.start_bandit(place, {127, 0, 0, 1}, held) ==
+             {:error, place.place <> " is taken; to name another place, write it in docs/records-service.place"}
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store that is a file is refused with its path, as given, before Relate's cause" do
     dir = make_folder!("recs-test-file-store")
@@ -185,7 +228,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "#{file}: io error: Not a directory (os error 20)"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store that is a file, spelled through .., is refused with its path as it was given" do
     dir = make_folder!("recs-test-file-store")
@@ -197,7 +240,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "#{spelled}: io error: Not a directory (os error 20)"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store another relate serve holds, spelled through .., is refused with its storage locked and no path before it",
        %{store: store} do
@@ -211,7 +254,7 @@ defmodule RecsService.StartTest do
     refute String.contains?(line, ".."), "the path as given is not put before it"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of a relate serve that did not start is the line of its error" do
     assert Start.reason({:relate_serve_did_not_start, "Error: Failed to open Relate: storage locked: /s\nhint: x\n"}) ==
              "storage locked: /s"
@@ -224,7 +267,7 @@ defmodule RecsService.StartTest do
     assert Start.reason({:relate_serve_did_not_start, "\n \n"}) == "relate serve did not answer"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of an exception is the first line of its message that is not blank" do
     error = %RuntimeError{message: "\nwhy it failed\nand more"}
 
@@ -232,7 +275,7 @@ defmodule RecsService.StartTest do
     assert Start.reason({error, [{__MODULE__, :a, 0, []}]}) == "why it failed"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary that is a folder is refused as one that cannot be run" do
     folder = make_folder!("recs-test-folder")
@@ -241,7 +284,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary cannot be run: " <> folder
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary with no execute permission is refused as one that cannot be run" do
     file = Path.join(make_folder!("recs-test-not-executable"), "relate")
@@ -252,7 +295,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary cannot be run: " <> file
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary marked executable that this machine cannot run is refused as one that cannot be run" do
     file = Path.join(make_folder!("recs-test-not-runnable"), "relate")
@@ -263,7 +306,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary cannot be run: " <> file
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of an Erlang error with its stack is the message of its exception" do
     stack = [{__MODULE__, :a, 0, []}]
 
@@ -271,7 +314,7 @@ defmodule RecsService.StartTest do
     assert Start.reason({:badarg, stack}) == "argument error"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of an exception is its line as the message has it, and none is empty" do
     assert Start.reason(%ArgumentError{message: "errors were found:\n\n  * one"}) == "errors were found:"
     assert Start.reason(%RuntimeError{message: ":"}) == ":"
@@ -280,7 +323,7 @@ defmodule RecsService.StartTest do
     assert Start.reason("path/ends/in:") == "path/ends/in:"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of a relate serve that did not start is its first line that opened with Error and is not blank then, else its first line that is not blank then" do
     assert Start.reason({:relate_serve_did_not_start, "Error: \nnext\n"}) == "next"
     assert Start.reason({:relate_serve_did_not_start, "Error: Failed to open Relate: \nnext\n"}) == "next"
@@ -288,7 +331,7 @@ defmodule RecsService.StartTest do
     assert Start.reason({:relate_serve_did_not_start, "Error: \n"}) == "relate serve did not answer"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary path keeps its last colon and its last space in the line" do
     folder = make_folder!("recs-test-slips")
@@ -308,7 +351,7 @@ defmodule RecsService.StartTest do
     end
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary marked executable whose interpreter is not there is refused as one that cannot be run" do
     file = Path.join(make_folder!("recs-test-no-interpreter"), "relate")
@@ -319,13 +362,13 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary cannot be run: " <> file
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of a string is its first line, and of a statement and message the first line of the message" do
     assert Start.reason("first line\nsecond") == "first line"
     assert Start.reason({"MATCH (n) RETURN n", "the message\nits detail"}) == "the message"
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of anything else is inspect of it on one line" do
     assert Start.reason(:eaddrinuse) == ":eaddrinuse"
     reason = Start.reason({:a, %{b: String.duplicate("long ", 40)}, [1, 2]})
@@ -333,7 +376,7 @@ defmodule RecsService.StartTest do
     assert reason != ""
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   test "the reason of a supervisor that failed to start a child is that of the child's, nested once more for Bandit" do
     assert Start.reason({:shutdown, {:failed_to_start_child, X, "child said"}}) == "child said"
 
@@ -341,9 +384,9 @@ defmodule RecsService.StartTest do
              ":eaddrinuse"
   end
 
-  # UC-232 §2c, §2c1: Start the records service
+  # UC-239 §2c, §2c1: Start the records service
   # BR-254 §5: RECS_STORE names another folder for the records store
-  # UI-137 §2: The reply the service gives when a start fails
+  # UI-143 §2: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store that is a relative path is refused as RECS_STORE is not an absolute path, and no folder is made" do
     folder = make_folder!("recs-test-relative-store")
@@ -368,7 +411,7 @@ defmodule RecsService.StartTest do
     assert File.exists?(Path.join(store, "manifest.json")), "the folder named holds a manifest.json"
   end
 
-  # UC-232 §4: Start the records service
+  # UC-239 §4: Start the records service
   test "the service started on an empty folder answers" do
     {:answering, %{http_port: port}} = service = run_service()
     reply = http_get(port, "/projections/ADR")
@@ -377,18 +420,7 @@ defmodule RecsService.StartTest do
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
   end
 
-  # UC-232 §4: Start the records service
-  test "the service started on an HTTP port the test gives is asked on that port" do
-    port = free_port()
-    {:answering, %{http_port: answered}} = service = run_service(%{"RECS_PORT" => "#{port}"})
-    reply = http_get(answered, "/projections/ADR")
-    stop_service(service)
-
-    assert answered == port, "the port the service was given is the port asked"
-    assert reply =~ ~r/\AHTTP\/1\.[01] 200 /
-  end
-
-  # UC-232 §4: Start the records service
+  # UC-239 §4: Start the records service
   test "the service started on a records store spelled through .. gives its records", %{store: store, writer: writer} do
     %{"?late" => rule} = late_book_fined!(writer)
     stop_supervised!(RecsService.Writer)
@@ -406,18 +438,20 @@ defmodule RecsService.StartTest do
   end
 
   @file_name "docs/records-store.name"
+  @place_file "docs/records-service.place"
   @no_folder " is not there, and no other folder is named for the records store"
 
-  defp checkout!(folder, content, git \\ :folder) do
+  defp checkout!(folder, content, git \\ :folder, place \\ nil) do
     File.mkdir_p!(Path.join(folder, "docs"))
     File.mkdir_p!(Path.join(folder, "service"))
     if git == :folder, do: File.mkdir_p!(Path.join(folder, ".git")), else: File.write!(Path.join(folder, ".git"), "gitdir: elsewhere\n")
-    File.write!(Path.join(folder, @file_name), content)
+    if content, do: File.write!(Path.join(folder, @file_name), content)
+    if place, do: File.write!(Path.join(folder, @place_file), place)
     Path.join(folder, "service")
   end
 
   # BR-251 §1, §4, §5: A committed file names the records store's folder, once
-  # UC-232 §2: Start the records service
+  # UC-239 §2: Start the records service
   test "the service started from each checkout of one repository gives the records of one records store", %{store: store, writer: writer} do
     %{"?late" => rule} = late_book_fined!(writer)
     stop_supervised!(RecsService.Writer)
@@ -453,7 +487,7 @@ defmodule RecsService.StartTest do
     assert File.ls!(stores) == ["lending-library-7k3m9x2q"], "stores/ holds the one folder"
   end
 
-  # UC-232 §2a, §2a1: Start the records service
+  # UC-239 §2a, §2a1: Start the records service
   # BR-252 §1: The records service starts only where its records store's folder is named
   # BR-254 §3: RECS_STORE names another folder for the records store
   # UI-135: The reply the service gives when nothing names its records store's folder
@@ -472,20 +506,44 @@ defmodule RecsService.StartTest do
     end
   end
 
-  # UC-232 §2b, §2b1: Start the records service
-  # UI-137 §1: The reply the service gives when a start fails
+  # UC-239 §2b, §2b1: Start the records service
+  # UI-143 §1, §3, §10: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
-  test "a start with a file out of its form is refused with its path and the line it holds" do
+  test "a start with a file out of its form is refused with its path, and the line it holds, that it holds more than one or that it is empty" do
     home = make_folder!("recs-test-home")
 
-    for {content, line} <- [{"Lending Library-7k3m9x2q\n", "Lending Library-7k3m9x2q"}, {"", ""}, {"library-7k3m9x2q\r\n", "library-7k3m9x2q\r"}] do
+    for {content, why} <- [
+          {"Lending Library-7k3m9x2q\n", "Lending Library-7k3m9x2q"},
+          {"lending-library-7k3m9x2q\nlibrary-p04tz8wd\n", "it holds more than one line"},
+          {"", "it is empty"}
+        ] do
       folder = make_folder!("recs-test-checkout")
       service = checkout!(folder, content)
 
       assert assert_refused(run_service(%{"HOME" => home, "RECS_STORE" => nil}, service)) ==
-               @did_not_start <> Path.join(folder, @file_name) <> " does not name a folder: " <> line
+               @did_not_start <> Path.join(folder, @file_name) <> " does not name a folder: " <> why
 
       assert File.ls!(home) == [], "HOME holds nothing"
+    end
+  end
+
+  # UC-239 §2: Start the records service
+  # BR-250 §1: The records store is kept outside the repository by default
+  # BR-251: A committed file names the records store's folder, once
+  # IO-186 §readable-name, §drawn: The file that names the records store's folder
+  test "a start with a file whose name has no line end after it, or CR LF, answers, its records store in the folder of that name" do
+    for ends <- ["", "\r\n"] do
+      home = make_folder!("recs-test-home")
+      service = checkout!(make_folder!("recs-test-checkout"), "lending-library-7k3m9x2q" <> ends)
+      started = run_service(%{"HOME" => home, "RECS_STORE" => nil}, service)
+
+      assert match?({:answering, _}, started), "with #{inspect(ends)} after the name the service answers, and does not end with #{inspect(started)}"
+      {:answering, %{http_port: port}} = started
+      reply = http_get(port, "/projections/ADR")
+      stop_service(started)
+
+      assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
+      assert File.ls!(Path.join(home, ".local/share/the-recs-files/stores")) == ["lending-library-7k3m9x2q"], "the records store is in the folder of the name"
     end
   end
 
@@ -501,6 +559,182 @@ defmodule RecsService.StartTest do
 
       assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
       assert File.ls!(home) == [], "HOME holds nothing"
+    end
+  end
+
+  defp answered!(started, port, said) do
+    assert match?({:answering, %{http_port: ^port}}, started), "#{said}, port #{port}, and not #{inspect(started)}"
+    assert http_get(port, "/projections/ADR") =~ ~r/\AHTTP\/1\.[01] 200 /, said
+  end
+
+  # UC-239 §2: Start the records service
+  # BR-259 §1: A committed file names another place for a system's service
+  # BR-261 §1, §2: RECS_PLACE names the service's place for one start of it
+  test "a start with RECS_PLACE answers there, beside the service at the place the file holds, and the next start is at the file's again" do
+    {named, given} = {free_port(), free_port()}
+    content = "http://127.0.0.1:#{named}\n"
+    folder = make_folder!("recs-test-checkout")
+    service = checkout!(folder, nil, :folder, content)
+
+    first = run_service(%{"RECS_PLACE" => nil}, service)
+    answered!(first, named, "the first service answers at the place the file holds")
+    second = run_service(%{"RECS_PLACE" => "http://127.0.0.1:#{given}"}, service)
+    answered!(second, given, "the second answers at the place RECS_PLACE names")
+    answered!(first, named, "the first still answers at its own")
+    stop_service(first)
+    stop_service(second)
+    third = run_service(%{"RECS_PLACE" => nil}, service)
+    answered!(third, named, "the next start answers at the place the file holds")
+    stop_service(third)
+
+    assert File.read!(Path.join(folder, @place_file)) == content, "the file is left as it was"
+  end
+
+  # BR-261 §3: RECS_PLACE names the service's place for one start of it
+  test "a start with an empty RECS_PLACE answers at the place the file holds" do
+    port = free_port()
+    service = checkout!(make_folder!("recs-test-checkout"), nil, :folder, "http://127.0.0.1:#{port}\n")
+
+    started = run_service(%{"RECS_PLACE" => ""}, service)
+    answered!(started, port, "the service answers at the place the file holds")
+    stop_service(started)
+  end
+
+  # BR-261: RECS_PLACE names the service's place for one start of it
+  test "a start with RECS_PLACE answers there, whatever the file, RECS_HOST and RECS_PORT hold" do
+    port = free_port()
+    service = checkout!(make_folder!("recs-test-checkout"), nil, :folder, "127.0.0.1:4800\n")
+    env = %{"RECS_PLACE" => "http://127.0.0.1:#{port}", "RECS_HOST" => "localhost", "RECS_PORT" => "abc"}
+
+    started = run_service(env, service)
+    answered!(started, port, "the service answers at the place RECS_PLACE names")
+    stop_service(started)
+  end
+
+  # IO-187 §host: The file that names the service's place
+  test "a start at a place whose host is a name answers at the IPv4 address of that name" do
+    port = free_port()
+
+    started = run_service(%{"RECS_PLACE" => "http://LocalHost:#{port}"})
+    answered!(started, port, "the service answers at 127.0.0.1")
+    stop_service(started)
+  end
+
+  # IO-187 §host: The file that names the service's place
+  # UI-143: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start at a place whose host has no address is refused with the place as it is named, and why" do
+    place = "http://999.1.1.1:#{free_port()}"
+
+    assert assert_refused(run_service(%{"RECS_PLACE" => place})) == @did_not_start <> place <> ": non-existing domain"
+  end
+
+  # UC-239 §2e, §2e1: Start the records service
+  # BR-261 §4: RECS_PLACE names the service's place for one start of it
+  # UI-143 §7: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start with RECS_PLACE out of the form of a place is refused with its value, whatever the file holds" do
+    service = checkout!(make_folder!("recs-test-checkout"), nil, :folder, "http://127.0.0.1:#{free_port()}\n")
+
+    assert assert_refused(run_service(%{"RECS_PLACE" => "127.0.0.1:4900"}, service)) ==
+             @did_not_start <> "RECS_PLACE does not name a place: 127.0.0.1:4900"
+  end
+
+  # UC-239 §2, §2c1, §2e1: Start the records service
+  # UI-143 §2: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start whose folder of the records store and whose place are both refused says the folder's" do
+    assert assert_refused(run_service(%{"RECS_STORE" => "library/store", "RECS_PLACE" => "127.0.0.1:4900"})) ==
+             @did_not_start <> "RECS_STORE is not an absolute path: library/store"
+  end
+
+  # UC-239 §2f, §2f1: Start the records service
+  # BR-256 §4: However the service ends, nothing it started still holds its records store
+  @tag :capture_log
+  test "nothing else can listen at a start's place from when the start takes it until the service answers there" do
+    Process.flag(:trap_exit, true)
+
+    for _ <- 1..20 do
+      port = free_port()
+      place = %{place: "http://127.0.0.1:#{port}", host: "127.0.0.1", port: port, named_by: "docs/records-service.place"}
+      held = Service.hold!(place, {127, 0, 0, 1})
+      test = self()
+      other = Task.async(fn -> tries_to_listen(port, fn -> send(test, :tried) end) end)
+      assert_receive :tried, 5_000
+      started = Service.start_bandit(place, {127, 0, 0, 1}, held)
+      send(other.pid, :enough)
+
+      assert Task.await(other) == :never_listened, "the place is never free"
+      assert {:ok, bandit} = started
+      Supervisor.stop(bandit)
+    end
+  end
+
+  defp tries_to_listen(port, tried \\ fn -> :ok end) do
+    case :gen_tcp.listen(port, ip: {127, 0, 0, 1}, reuseaddr: true) do
+      {:ok, _} ->
+        :listened
+
+      {:error, :eaddrinuse} ->
+        tried.()
+        receive do: (:enough -> :never_listened), after: (0 -> tries_to_listen(port))
+    end
+  end
+
+  # UC-239 §2f, §2f1: Start the records service
+  # BR-256 §4: However the service ends, nothing it started still holds its records store
+  # UI-143 §8: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a second start at the place the file holds, on the records store of the service that runs there, is refused as taken, and the first runs on" do
+    port = free_port()
+    service = checkout!(make_folder!("recs-test-checkout"), nil, :folder, "http://127.0.0.1:#{port}\n")
+    env = %{"RECS_PLACE" => nil, "RECS_STORE" => Path.join(make_folder!("recs-test-store-parent"), "store")}
+
+    first = run_service(env, service)
+    answered!(first, port, "the first service answers at the place the file holds")
+
+    assert assert_refused(run_service(env, service)) ==
+             @did_not_start <> "http://127.0.0.1:#{port} is taken; to name another place, write it in docs/records-service.place"
+
+    answered!(first, port, "the first still answers there")
+    stop_service(first)
+  end
+
+  # UC-239 §2f, §2f1: Start the records service
+  # BR-256 §4: However the service ends, nothing it started still holds its records store
+  # UI-143 §9: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "of two starts at once at one place, on one records store, one answers and the other is refused as taken" do
+    for _ <- 1..3 do
+      port = free_port()
+      place = "http://127.0.0.1:#{port}"
+      env = %{"RECS_PLACE" => place, "RECS_STORE" => Path.join(make_folder!("recs-test-store-parent"), "store")}
+
+      starts = [begin_service(env), begin_service(env)]
+      {answering, refused} = starts |> Enum.map(&await_started/1) |> Enum.split_with(&match?({:answering, _}, &1))
+
+      assert [one] = answering, "one start goes on"
+      assert [other] = refused, "one start is refused"
+      assert assert_refused(other) == @did_not_start <> place <> " is taken; to name another place, set RECS_PLACE to it"
+      answered!(one, port, "the one answers at the place")
+      stop_service(one)
+    end
+  end
+
+  # UC-239 §2d, §2d1: Start the records service
+  # UI-143 §5, §6, §11: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start with a file out of the form of a place is refused with its path, and the line it holds, that it holds more than one or that it is empty" do
+    for {content, why} <- [
+          {"127.0.0.1:4800\n", "127.0.0.1:4800"},
+          {"http://127.0.0.1:4800\nhttp://127.0.0.1:4900\n", "it holds more than one line"},
+          {"", "it is empty"}
+        ] do
+      folder = make_folder!("recs-test-checkout")
+      service = checkout!(folder, nil, :folder, content)
+
+      assert assert_refused(run_service(%{"RECS_PLACE" => nil}, service)) ==
+               @did_not_start <> Path.join(folder, @place_file) <> " does not name a place: " <> why
     end
   end
 
@@ -535,8 +769,100 @@ defmodule RecsService.StartTest do
     assert reply =~ rule, "a second service gives the rule at /projections/BR"
   end
 
+  @stopped_first @did_not_start <> "it was stopped first"
+
+  # UC-239 §1a, §1a1: Start the records service
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start that gets a SIGTERM as relate serve comes up on its records store ends 1 and says that it was stopped first, that line alone" do
+    {relate, held} = relate_held_at!("'serve '*")
+    begun = begin_service(%{"RECS_RELATE_BIN" => relate})
+    stop_held!(begun, held)
+
+    assert assert_refused(await_started(begun)) == @stopped_first
+  end
+
+  @stops_itself """
+  require Logger
+  Logger.configure(level: :info)
+
+  stops_itself = fn ->
+    {_, 0} = System.cmd("kill", ["-TERM", System.pid()])
+    Process.sleep(:infinity)
+  end
+
+  """
+
+  # UC-239 §1a, §1a1: Start the records service
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start that gets a SIGTERM before it finds its records store's folder, or as its last part has logged that it runs, ends 1 and says that it was stopped first, that line alone" do
+    for {moment, children} <- [
+          {"before it finds the folder", "stops_itself"},
+          {"as its last part has logged that it runs",
+           "fn -> [%{id: :last, start: {:erlang, :apply, [fn -> Logger.info(\"the last part runs\") && stops_itself.() end, []]}}] end"}
+        ] do
+      starting = @stops_itself <> "RecsService.Start.start_link(#{children}, strategy: :one_for_one)"
+
+      assert {moment, assert_refused(run_service(%{}, nil, starting: starting))} == {moment, @stopped_first}
+    end
+  end
+
+  # UI-143: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start that has failed and gets a SIGTERM before it says why ends 1 and says why, that line alone" do
+    starting = """
+    defmodule Failed do
+      defexception []
+
+      def message(_) do
+        {_, 0} = System.cmd("kill", ["-TERM", System.pid()])
+        Process.sleep(1_000)
+        "a cause of its own"
+      end
+    end
+
+    RecsService.Start.start_link(fn -> raise Failed end, strategy: :one_for_one)
+    """
+
+    assert assert_refused(run_service(%{}, nil, starting: starting)) == @did_not_start <> "a cause of its own"
+  end
+
+  defp ended!(%{port: port, files: {out, err}}) do
+    assert_receive {^port, {:exit_status, status}}, 20_000
+    %{status: status, stdout: File.read!(out), stderr: File.read!(err)}
+  end
+
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a service that gets a SIGTERM once it answers ends 0, and says nothing of a start" do
+    begun = begin_service()
+    assert {:answering, _} = await_started(begun)
+    {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
+
+    ended = ended!(begun)
+    assert ended.status == 0, "the service ends with exit status 0"
+    refute ended.stdout <> ended.stderr =~ "did not start"
+  end
+
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "what a part of the service logs as it starts is written once the start is over, and a SIGTERM from then on ends the service with 0" do
+    starting = """
+    #{@stops_itself}
+    last = fn -> Logger.info("the last part runs") && Agent.start_link(fn -> nil end) end
+    children = fn -> [%{id: :last, start: {:erlang, :apply, [last, []]}}] end
+    {:ok, _} = RecsService.Start.start_link(children, strategy: :one_for_one)
+    stops_itself.()
+    """
+
+    ended = ended!(begin_service(%{}, nil, starting: starting))
+    assert ended.status == 0, "the service ends with exit status 0"
+    assert [_, _] = String.split(ended.stdout, "the last part runs"), "what the part logged is written once"
+    assert ended.stderr == "", "nothing is written to standard error"
+  end
+
   # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
-  # UC-232 §4: Start the records service
+  # UC-239 §4: Start the records service
   test "a service killed once it answers leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do
     rule = store_with_rule!(store, writer)
 
@@ -549,16 +875,18 @@ defmodule RecsService.StartTest do
   end
 
   # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
-  # UC-232 §4: Start the records service
-  test "a service killed as soon as its relate serve is there leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do
+  # UC-239 §1a, §4: Start the records service
+  test "a service ended by kill -KILL or kill -TERM as soon as its relate serve is there leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do
     rule = store_with_rule!(store, writer)
 
-    %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store})
-    assert [_] = relate_serve_held(store), "a relate serve holds the records store"
-    {_, 0} = System.cmd("kill", ["-KILL", Integer.to_string(os_pid)])
+    for signal <- ["KILL", "TERM"] do
+      %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store})
+      assert [_] = relate_serve_held(store), "a relate serve holds the records store"
+      {_, 0} = System.cmd("kill", ["-" <> signal, Integer.to_string(os_pid)])
 
-    assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
-    starts_again_with!(rule, store)
+      assert relate_serves_gone?(store), "after kill -#{signal} no relate serve holds the records store within 5 seconds"
+      starts_again_with!(rule, store)
+    end
   end
 
   # ADR-206 §Consequences: Run relate serve as the one writer of the records store
@@ -590,6 +918,38 @@ defmodule RecsService.StartTest do
 
     assert {other, _} = answer, "within 10 seconds the service answers with the record, on another relate serve"
     refute other == first
+  end
+
+  # UC-239 §2f, §2f1: Start the records service
+  test "a service whose relate serve is killed does not answer beside another service that has its place by then", %{store: store, writer: writer} do
+    rule = store_with_rule!(store, writer)
+    folder = make_folder!("recs-test-relate")
+    held_back = Path.join(folder, "held-back")
+    relate = Path.join(folder, "relate")
+    File.write!(relate, "#!/bin/sh\nwhile [ -e '#{held_back}' ]; do sleep 0.05; done\nexec '#{RecsService.Config.relate_bin()}' \"$@\"\n")
+    File.chmod!(relate, 0o755)
+
+    %{http_port: port, files: {out, _}} = begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate})
+    first = await_started(begun)
+    assert http_get(port, "/projections/BR") =~ rule, "the first service gives the rule before the kill"
+
+    File.write!(held_back, "")
+    assert [serve] = relate_serves(store), "one relate serve runs on the first's records store"
+    {_, 0} = System.cmd("kill", ["-KILL", serve])
+    assert wait_until(fn -> listeners(port) == [] end), "the first leaves its place while its relate serve is away"
+
+    {:answering, _} = second = run_service(%{"RECS_PLACE" => "http://127.0.0.1:#{port}"})
+    File.rm!(held_back)
+
+    assert wait_until(fn -> File.read!(out) =~ "Application recs_service exited" or length(listeners(port)) > 1 end, 1_500),
+           "the first comes to answer again, or ends"
+
+    assert length(listeners(port)) == 1, "the second alone listens at the place"
+    reply = http_get(port, "/projections/BR")
+    assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "the second answers there"
+    refute reply =~ rule, "the answer is not the first's"
+    stop_service(second)
+    stop_service(first)
   end
 
   defp try_get(port, path) do

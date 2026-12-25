@@ -1,0 +1,131 @@
+#+TITLE: A function given to System.trap_signal runs before the VM's own, the last given first, taking it away waits for one that runs, and one given for SIGHUP undoes nohup
+
+*What it establishes.* An Erlang VM ends itself on SIGTERM by a handler of its
+own, with exit status 0. A function given to Elixir's =System.trap_signal= for
+SIGTERM runs before that handler, and where more than one is given, the last
+given runs first. Each runs in one process of the VM's, =erl_signal_server=, one
+after the other, and not in the process that gave it. From that:
+
+- A function that halts the VM decides its exit status, and the VM's own handler
+  says nothing. It does so too where the process that gave it waits for
+  something else, or is gone.
+- A function that never returns keeps each one given before it, and the VM's own
+  handler, from running, for as long as the VM lasts.
+- =System.trap_signal= and =System.untrap_signal= wait for a function that runs
+  to end. So once the second gives =:ok=, the function has run whole or never
+  will, and the next SIGTERM gets the VM's own handler, as if none had been given.
+- A function given for SIGHUP runs in a program started by =nohup= too, which
+  SIGHUP does not reach otherwise.
+
+*On the sources.* The documentation of =System.trap_signal= in Elixir 1.19.5 has
+the functions run before the VM's own, the last given first, and all from one
+process, so that one that blocks holds up the next; that none can be given or
+taken away from within one; and that ={:error, :not_sup}= is given where the
+system does not support it. That the process that gave a function may be gone,
+and that taking one away waits, it does not say: both follow from its code, which
+adds a handler to =erl_signal_server= by =gen_event:add_handler= and takes it
+away by =gen_event:delete_handler=, each of which waits for its answer without
+end, and the run below shows them. =os:set_signal= of Erlang/OTP 28.3, which it calls,
+names no system it does not work on. A run on Linux 7.3.7 on 2026-12-24,
+Elixir 1.19.5 on Erlang/OTP 28.3; it was not run on macOS.
+
+=trap.exs=, in a scratch folder $S:
+
+#+begin_src elixir
+gets = fn signal ->
+  {_, 0} = System.cmd("kill", ["-" <> signal, System.pid()])
+  Process.sleep(500)
+end
+
+halts = fn -> IO.puts("it ends the VM") && System.halt(1) end
+[way] = System.argv()
+
+case way do
+  "two given" ->
+    {:ok, _} = System.trap_signal(:sigterm, fn -> IO.puts("the first given") end)
+    {:ok, _} = System.trap_signal(:sigterm, fn -> IO.puts("the last given") end)
+    gets.("TERM")
+
+  "one that halts" ->
+    {:ok, _} = System.trap_signal(:sigterm, halts)
+    gets.("TERM")
+
+  "one whose giver is gone" ->
+    giver = spawn(fn -> System.trap_signal(:sigterm, halts) end)
+    Process.sleep(500)
+    IO.puts("its giver is there: #{Process.alive?(giver)}")
+    gets.("TERM")
+
+  "the last never returns" ->
+    {:ok, _} = System.trap_signal(:sigterm, halts)
+    {:ok, _} = System.trap_signal(:sigterm, fn -> Process.sleep(:infinity) end)
+    gets.("TERM")
+    IO.puts("the VM runs on")
+    System.halt(2)
+
+  "taken away as it runs" ->
+    {:ok, id} = System.trap_signal(:sigusr2, fn -> Process.sleep(1_500) && IO.puts("it has run") end)
+    gets.("USR2")
+    IO.puts("to be taken away")
+    :ok = System.untrap_signal(:sigusr2, id)
+    IO.puts("taken away")
+    System.halt(2)
+
+  "taken away" ->
+    {:ok, id} = System.trap_signal(:sigterm, halts)
+    :ok = System.untrap_signal(:sigterm, id)
+    gets.("TERM")
+
+  "none for SIGHUP" ->
+    gets.("HUP")
+    IO.puts("the VM runs on")
+    System.halt(2)
+
+  "one for SIGHUP" ->
+    {:ok, _} = System.trap_signal(:sighup, halts)
+    gets.("HUP")
+end
+
+Process.sleep(:infinity)
+#+end_src
+
+#+begin_src bash
+for way in "two given" "one that halts" "one whose giver is gone" "the last never returns" \
+           "taken away as it runs" "taken away" "none for SIGHUP" "one for SIGHUP"; do
+  echo "$way:"
+  nohup elixir $S/trap.exs "$way" </dev/null 2>/dev/null | sed '/^$/d; s/^[0-9:.]* //; s/^/  /'
+  echo "  exit status ${PIPESTATUS[0]}"
+done
+#+end_src
+
+#+begin_example
+two given:
+  the last given
+  the first given
+  [notice] SIGTERM received - shutting down
+  exit status 0
+one that halts:
+  it ends the VM
+  exit status 1
+one whose giver is gone:
+  its giver is there: false
+  it ends the VM
+  exit status 1
+the last never returns:
+  the VM runs on
+  exit status 2
+taken away as it runs:
+  to be taken away
+  it has run
+  taken away
+  exit status 2
+taken away:
+  [notice] SIGTERM received - shutting down
+  exit status 0
+none for SIGHUP:
+  the VM runs on
+  exit status 2
+one for SIGHUP:
+  it ends the VM
+  exit status 1
+#+end_example

@@ -1,0 +1,33 @@
+#+TITLE: The inode in a listener's line of /proc/net/tcp is the one a file descriptor of its process leads to, which tells whether a process listens at a port
+
+*What it establishes.* On Linux, =/proc/net/tcp= has a line for each IPv4 socket.
+Its second field is the address and port in hexadecimal, 127.0.0.1 as 0100007F
+on a little-endian machine; its fourth is the state, 0A for one that listens; its
+tenth is the socket's inode. The process that holds the socket has a link in
+=/proc/PID/fd/= to =socket:[inode]=, which the user who runs it can read. So
+whether a process listens at a port is read from files, with no program run.
+
+*On the sources.* A run on Linux 7.3.7 on 2026-12-24, Elixir 1.19.5 on Erlang/OTP
+28.3, from =service/=, with the script in a scratch folder $S.
+Two of the three links are of sockets Erlang opened for itself.
+=proc_pid_fd(5)= says the same of the link.
+
+=owner.exs=:
+
+#+begin_src elixir
+{:ok, _} = :gen_tcp.listen(20_001, ip: {127, 0, 0, 1})
+lines = "/proc/net/tcp" |> File.read!() |> String.split("\n") |> Enum.map(&String.split/1)
+[[_, address, _, state, _, _, _, _, _, inode | _]] = Enum.filter(lines, &match?([_, "0100007F:4E21", _, "0A" | _], &1))
+IO.inspect({address, state, inode})
+descriptors = "/proc/#{System.pid()}/fd"
+IO.inspect(for name <- File.ls!(descriptors), {:ok, "socket:[" <> _ = link} <- [File.read_link(Path.join(descriptors, name))], do: link)
+#+end_src
+
+#+begin_src sh
+elixir $S/owner.exs
+#+end_src
+
+#+begin_example
+{"0100007F:4E21", "0A", "1498210956"}
+["socket:[1498242527]", "socket:[1498241765]", "socket:[1498210956]"]
+#+end_example

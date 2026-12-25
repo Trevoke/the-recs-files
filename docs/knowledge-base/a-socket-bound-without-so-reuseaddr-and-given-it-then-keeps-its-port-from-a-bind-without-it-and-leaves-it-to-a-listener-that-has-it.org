@@ -1,0 +1,58 @@
+#+TITLE: A socket bound without SO_REUSEADDR and given it then keeps its port from a bind without it, and leaves it to a listener that has it
+
+*What it establishes.* On Linux, a socket bound to a port without SO_REUSEADDR gets
+it only where no other socket has it, so of two programs that try one port, one
+alone is given it. Given SO_REUSEADDR once it is bound, and never listening, the
+socket keeps the port: another bind without SO_REUSEADDR is refused, and a
+connection to the port too, but one listener that has SO_REUSEADDR takes the
+port beside it. Bandit's listener has it
+(=deps/thousand_island/lib/thousand_island/transports/tcp.ex=). Erlang closes the socket as the
+process that opened it ends, and the port is free again.
+
+*On the sources.* A run on Linux 7.3.7 on 2026-12-24, Elixir 1.19.5 on Erlang/OTP
+28.3, from =service/=, with the script in a scratch folder $S.
+
+=hold.exs=:
+
+#+begin_src elixir
+test = self()
+
+holder =
+  spawn(fn ->
+    {:ok, held} = :socket.open(:inet, :stream, :tcp)
+    :ok = :socket.bind(held, %{family: :inet, addr: {127, 0, 0, 1}, port: 20_000})
+    send(test, :bound)
+    receive do: (:set -> :ok = :socket.setopt(held, {:socket, :reuseaddr}, true))
+    send(test, :set)
+    receive do: (:end -> :ok)
+  end)
+
+listen = fn options ->
+  with {:ok, socket} <- :gen_tcp.listen(20_000, [ip: {127, 0, 0, 1}] ++ options), do: {:ok, :gen_tcp.close(socket)}
+end
+
+receive do: (:bound -> IO.inspect(listen.(reuseaddr: true), label: "a listener with it, the socket without it"))
+send(holder, :set)
+receive do: (:set -> IO.inspect(listen.([]), label: "a listener without it, the socket with it"))
+IO.inspect(:gen_tcp.connect({127, 0, 0, 1}, 20_000, []), label: "a connection")
+IO.inspect(listen.(reuseaddr: true), label: "a listener with it, the socket with it")
+{:ok, listener} = :gen_tcp.listen(20_000, ip: {127, 0, 0, 1}, reuseaddr: true)
+IO.inspect(listen.(reuseaddr: true), label: "a second listener with it, beside the first")
+:gen_tcp.close(listener)
+send(holder, :end)
+Process.sleep(100)
+IO.inspect(listen.([]), label: "a listener without it, once the socket's process ended")
+#+end_src
+
+#+begin_src sh
+elixir $S/hold.exs
+#+end_src
+
+#+begin_example
+a listener with it, the socket without it: {:error, :eaddrinuse}
+a listener without it, the socket with it: {:error, :eaddrinuse}
+a connection: {:error, :econnrefused}
+a listener with it, the socket with it: {:ok, :ok}
+a second listener with it, beside the first: {:error, :eaddrinuse}
+a listener without it, once the socket's process ended: {:ok, :ok}
+#+end_example

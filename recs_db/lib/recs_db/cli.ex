@@ -35,7 +35,7 @@ defmodule RecsDb.CLI do
     check citations [--as-of STAMP]
                         standing records that cite one no longer standing
 
-  The service is at --service, else RECS_SERVICE, else http://127.0.0.1:4790.
+  The service is at --service, else at the place docs/records-service.place holds, else at http://127.0.0.1:4790.
   """
 
   # DD-54: Category
@@ -112,7 +112,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp fails?(["projection", _], 404), do: true
   defp fails?(_args, status), do: status >= 500
@@ -235,7 +235,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-225 §var 2: Send a proposal
+  # UC-236 §var 2: Send a proposal
   # BR-221 §2: recs-db writes the identifiers the service drew into the file
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
@@ -350,7 +350,7 @@ defmodule RecsDb.CLI do
   defp called_wrongly([]), do: {2, @usage}
 
   # IO-158: A proposal file
-  # UC-225 §1: Send a proposal
+  # UC-236 §1: Send a proposal
   # BR-206: recs-db sends a file's records as the file holds them
   # BR-229: A file or object not wholly in its form is refused whole
   defp send_proposal_file(file, f, http, dry_run, superseding) do
@@ -497,15 +497,18 @@ defmodule RecsDb.CLI do
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
   # IO-182 §1: Exit statuses and streams of recs-db
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:fails, status, answer}), do: {3, "the service answered #{status}: #{String.replace(answer, ~r/[\r\n]+\z/, "")}\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
+  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  defp failed({:error, why}), do: {3, "cannot reach the service: #{why}\n"}
 
-  # UI-122: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp why(:timeout), do: why(:etimedout)
   defp why(reason) when reason in [:closed, :socket_closed_remotely, {:shutdown, :server_closed}], do: why(:econnreset)

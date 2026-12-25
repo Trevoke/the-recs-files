@@ -74,7 +74,7 @@ defmodule RecsService.RelateProcess do
     :ok
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   def refuse!(path, cause), do: raise(ArgumentError, refusal(path, cause))
 
   def refusal(path, cause), do: path <> ": " <> to_string(:file.format_error(cause))
@@ -142,7 +142,7 @@ defmodule RecsService.RelateProcess do
     end
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # docs/knowledge-base/relate-names-the-store-by-its-real-path-in-storage-locked-and-names-no-path-in-an-io-error.org: Relate names the store by its real path in storage locked, and names no path in an io error
   defp name_store(output, store) do
     Regex.replace(~r/^Error: Failed to open Relate: [^\n]*/m, output, fn line ->
@@ -151,10 +151,10 @@ defmodule RecsService.RelateProcess do
     end, global: false)
   end
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   def named(store, cause), do: if(cause =~ ~r{(^| )/}, do: cause, else: store <> ": " <> cause)
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # docs/knowledge-base/relate-writes-its-usage-metrics-notice-on-standard-error-before-a-refusal-the-first-time-a-user-asks-it-a-statement-and-not-for-serve-clone-or-version.org: relate writes its usage-metrics notice on standard error before a refusal, the first time a user asks it a statement, and not for serve, clone or --version
   def cause(output) do
     failed = "Failed to open Relate: "

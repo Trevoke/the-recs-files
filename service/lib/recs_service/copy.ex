@@ -13,7 +13,7 @@ defmodule RecsService.Copy do
 
   def child_spec(opts), do: %{id: __MODULE__, start: {__MODULE__, :start_link, [opts]}}
 
-  # UC-232 §3, §3a, §3b, §3c, §3d, §3e: Start the records service
+  # UC-239 §3, §3a, §3b, §3c, §3d, §3e: Start the records service
   # BR-249: Starting the records service loses no record change
   def start_link(opts) do
     compare(Keyword.fetch!(opts, :store), Keyword.fetch!(opts, :copy))
@@ -57,7 +57,7 @@ defmodule RecsService.Copy do
 
   defp nothing_at?(place), do: File.lstat(place) == {:error, :enoent} or File.ls(place) == {:ok, []}
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
   defp put_back(aside, place) do
     with {:error, cause} <- File.rename(aside, place), true <- nothing_at?(place), do: RelateProcess.refuse!(place, cause)
@@ -150,7 +150,7 @@ defmodule RecsService.Copy do
   end
 
   # BR-249: Starting the records service loses no record change
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   defp refuse_unreadable_link!(store) do
     place = place(store)
@@ -159,7 +159,7 @@ defmodule RecsService.Copy do
   end
 
   # BR-249: Starting the records service loses no record change
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   defp refuse_unnamed_files!(named) do
     folder = folder_of(named)
 
@@ -208,7 +208,7 @@ defmodule RecsService.Copy do
     end
   end
 
-  # UC-232 §4: Start the records service
+  # UC-239 §4: Start the records service
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   defp remove_left_over(store), do: Enum.each(beside(store, ".copy-"), &File.rm_rf/1)
 
@@ -260,7 +260,7 @@ defmodule RecsService.Copy do
     end
   end
 
-  # UC-232 §3, §3a, §3b, §3c, §3d: Start the records service
+  # UC-239 §3, §3a, §3b, §3c, §3d: Start the records service
   # BR-249: Starting the records service loses no record change
   defp outcome(nil, cloned, _store, copy, clock) do
     version = version_of_copy(copy, clock)
@@ -312,7 +312,7 @@ defmodule RecsService.Copy do
   defp take(outcome, _held, _clone, _store, _rounds), do: outcome
 
   # BR-249 §5: Starting the records service loses no record change
-  # UC-232 §3b, §3b1: Start the records service
+  # UC-239 §3b, §3b1: Start the records service
   # docs/knowledge-base/a-rename-puts-a-directory-in-the-place-of-an-empty-one-with-its-own-mode-and-is-refused-on-a-link-to-one.org: A rename puts a directory in the place of an empty one, with its own mode, and is refused on a link to one
   # docs/knowledge-base/a-relate-serve-that-finds-no-store-makes-its-folder-then-its-lock-file-and-opens-whole-a-store-renamed-onto-that-folder-between.org: A relate serve that finds no store makes its folder, then its lock file, and opens whole a store renamed onto that folder between
   defp put_first(clone, place, store, rounds) do
@@ -327,7 +327,8 @@ defmodule RecsService.Copy do
   end
 
   # BR-249 §1: Starting the records service loses no record change
-  # UC-232 §3b1: Start the records service
+  # BR-257: The records store's folder is the service's own, and is replaced whole
+  # UC-239 §3b1: Start the records service
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
   defp replace(clone, place, store, rounds) do
@@ -347,7 +348,7 @@ defmodule RecsService.Copy do
   defp again_or_refuse(cause, _place, _store, rounds) when cause in [:eexist, :enotempty] and rounds > 1, do: {:again, rounds - 1}
   defp again_or_refuse(cause, place, store, _rounds), do: raise(ArgumentError, refusal(store, place, cause))
 
-  # UI-137: The reply the service gives when a start fails
+  # UI-143: The reply the service gives when a start fails
   def refusal(store, _place, :ebusy),
     do: store <> " is where a disk is mounted, and the copy cannot take its place whole: name a folder in it"
 
