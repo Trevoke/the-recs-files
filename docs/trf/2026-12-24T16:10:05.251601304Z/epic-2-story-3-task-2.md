@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: ec9a32fbff494cca362212e771274d47dbf04f5c
 ---
 Every command is run in bash from the root of the worktree, on the branch trf-2026-12-25-comments-epic-2, as 119be7c left it, task 1 being carried out, but where a step says otherwise, and all but the commit in one shell. Never print the environment. P is a new folder of your scratchpad, by its absolute path, outside any copy of the repository. No test may reach port 4790 of the machine, where the system's own service is, so every run of tests is in a network of its own, with a scratch HOME; the tools are named by their folders, as asdf finds none with another HOME. Signal nothing but by the exact process id of what you started. The commands are
 
