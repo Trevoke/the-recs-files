@@ -180,7 +180,7 @@ defmodule RecsService.WriterTest do
   end
 
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
-  test "a malformed change is refused before it reaches the store", %{writer: w} do
+  test "a malformed change is refused", %{writer: w} do
     assert {:malformed, [_ | _]} = Writer.apply_change(w, %{"op" => "frobnicate"})
     # BR-229: A file or object not wholly in its form is refused whole
     assert {:malformed, [_ | _]} = propose(w, term("?term", %{"kind" => "Nope"}))

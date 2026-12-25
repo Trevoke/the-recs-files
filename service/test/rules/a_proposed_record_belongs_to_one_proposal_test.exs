@@ -32,7 +32,7 @@ defmodule RecsService.Rules.AProposedRecordBelongsToOneProposalTest do
 
   # BR-205: A proposed record belongs to one proposal
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-  test "removing a record no proposal proposes, and this one does not retire, is refused", %{writer: w} do
+  test "removing a record an abandoned proposal proposes, and this one does not retire, is refused", %{writer: w} do
     {:ok, _} = propose(w, [term("?quote") | use_case_leading_to([term("?quote")])])
     {:ok, _} = propose(w, [draft("BR", "?rule") | use_case_leading_to([draft("BR", "?rule")])])
     {:ok, _} = abandon(w, "TRF-1")

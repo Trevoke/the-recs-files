@@ -39,7 +39,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
              {:refused, [%{rule: "a_proposed_records_text_cites_a_record_with_no_words_of_its_own",
                            rows: [%{"record" => "?expiry", "section" => nil, "cited" => q}]},
                          %{rule: @rule, rows: [%{"record" => "?expiry", "cited" => q}]}]},
-           "the proposal is refused by BR-224's rule and BR-244's, each naming ?expiry and the term it cites with the word quote"
+           "the proposal is refused for ?expiry alone, as it has no edge to the term its text cites and as it cites that term with words of its own"
   end
 
   # BR-224 §3: A proposed record's text cites only records it has an edge to

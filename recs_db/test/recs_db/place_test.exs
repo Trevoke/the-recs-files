@@ -20,15 +20,15 @@ defmodule RecsDb.PlaceTest do
   test "with no other place named the service's place is the usual one" do
     folder = checkout!(nil)
 
-    assert Place.place(folder) == @usual_place, "a worktree with no such file"
+    assert Place.place(folder) == @usual_place, "the place is the usual one in a worktree with no docs/records-service.place"
 
     File.rmdir!(Path.join(folder, "docs"))
 
-    assert Place.place(folder) == @usual_place, "a worktree with no docs"
+    assert Place.place(folder) == @usual_place, "the place is the usual one in a worktree with no docs"
 
     File.write!(Path.join(folder, "docs"), "")
 
-    assert Place.place(folder) == @usual_place, "a worktree whose docs is a file"
+    assert Place.place(folder) == @usual_place, "the place is the usual one in a worktree whose docs is a file"
   end
 
   # BR-259 §4: A committed file names another place for a system's service
@@ -45,8 +45,8 @@ defmodule RecsDb.PlaceTest do
     under = Path.join(folder, "service/lib")
     File.mkdir_p!(under)
 
-    assert Place.place(folder) == {:ok, "http://127.0.0.1:4800"}, "from the root"
-    assert Place.place(under) == {:ok, "http://127.0.0.1:4800"}, "from a folder under it"
+    assert Place.place(folder) == {:ok, "http://127.0.0.1:4800"}, "from the root of the worktree the place is the one its file holds"
+    assert Place.place(under) == {:ok, "http://127.0.0.1:4800"}, "from a folder under the root the place is the one the worktree's file holds"
   end
 
   # BR-259 §1, §2: A committed file names another place for a system's service

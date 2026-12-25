@@ -336,9 +336,9 @@ defmodule RecsService.RelateProcessTest do
     end
 
     store = Path.join(make_folder!("recs-test-killed-while-held"), "store")
-    assert RecsService.RelateProcess.while_held(store, done.(store)) == {:ok, :done}, "ended by the close of its standard input"
+    assert RecsService.RelateProcess.while_held(store, done.(store)) == {:ok, :done}, "the holding gives what its function gave, :done, where it is to end its relate serve by the close of its standard input"
 
     store = Path.join(make_folder!("recs-test-killed-while-held"), "store")
-    assert RecsService.RelateProcess.while_held(store, done.(store), ends_by_kill: true) == {:ok, :done}, "ended by kill"
+    assert RecsService.RelateProcess.while_held(store, done.(store), ends_by_kill: true) == {:ok, :done}, "the holding gives what its function gave, :done, where it is to end its relate serve by kill"
   end
 end

@@ -25,7 +25,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # BR-245 §2: A use case leads to each record a proposal adds or would cut off
     assert propose(w, draft("BR", "?late", %{"title" => "A late book is fined"})) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?late"}]}]},
-           "the proposal is refused by BR-245's rule alone, naming ?late"
+           "the proposal is refused for ?late alone, to which no use case would lead"
   end
 
   test "the one where a successor drops the last edge to a standing rule", %{writer: w} do
@@ -35,7 +35,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # BR-245 §3: A use case leads to each record a proposal adds or would cut off
     assert propose(w, draft("UC", "?renew2", %{"title" => "Renew a loan", "supersedes" => ["UC-1"]})) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
-           "the proposal is refused by BR-245's rule alone, naming BR-1"
+           "the proposal is refused for BR-1 alone, to which no use case would lead"
   end
 
   test "the one where a use case is retired with the only rule it cites", %{writer: w} do
@@ -46,7 +46,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert propose(w, [], retires: [%{"id" => "UC-1", "reason" => "Loans are no longer renewed."},
                                     %{"id" => "BR-1", "reason" => "Loans are no longer renewed."}]) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
-           "the proposal is refused by BR-245's rule alone, naming BR-1"
+           "the proposal is refused for BR-1 alone, to which no use case would lead"
   end
 
   test "the one where the proposal moves the edge to the successor of a cited rule", %{writer: w} do
@@ -67,14 +67,14 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # BR-245 §6: A use case leads to each record a proposal adds or would cut off
     assert propose(w, draft("BR", "?21", %{"title" => "A loan lasts 21 days", "supersedes" => ["BR-1"]})) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?21"}]}]},
-           "the proposal is refused by BR-245's rule alone, naming ?21"
+           "the proposal is refused for ?21 alone, to which no use case would lead"
   end
 
   test "a proposal of a use case of level Subfunction that no use case calls is refused, naming it", %{writer: w} do
     # BR-245: A use case leads to each record a proposal adds or would cut off
     assert propose(w, draft("UC", "?check", %{"title" => "Check a loan", "fields" => %{"level" => "Subfunction"}})) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?check"}]}]},
-           "the proposal is refused by BR-245's rule alone, naming ?check"
+           "the proposal is refused for ?check alone, to which no use case would lead"
   end
 
   test "a proposal of a use case of level User goal is made, the use case leading to itself", %{writer: w} do
@@ -117,7 +117,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # BR-245: A use case leads to each record a proposal adds or would cut off
     assert propose(w, [], retires: [%{"id" => "BR-1", "reason" => "Late books are no longer fined."}]) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "UL-1"}]}]},
-           "the proposal is refused by BR-245's rule alone, naming UL-1"
+           "the proposal is refused for UL-1 alone, to which no use case would lead"
   end
 
   test "a revision adding a record no use case leads to is refused and leaves the proposal as it was", %{writer: w, conn: c} do
@@ -128,7 +128,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # UC-236 §2b1: Send a proposal
     assert revise(w, "TRF-1", %{"records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?late"}]}]},
-           "the revision is refused by BR-245's rule alone, naming ?late"
+           "the revision is refused for ?late alone, to which no use case would lead"
 
     # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
     assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
@@ -148,7 +148,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # BR-245 §3: A use case leads to each record a proposal adds or would cut off
     # UC-194 §5b1: Agree to a proposal
     assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
-           "agreeing to the proposal is refused by BR-245's rule alone, naming BR-1"
+           "agreeing to the proposal is refused for BR-1 alone, to which no use case would lead"
 
     # UC-194 §i1: Agree to a proposal
     assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
@@ -173,7 +173,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # BR-245 §4: A use case leads to each record a proposal adds or would cut off
     # UC-194 §5b1: Agree to a proposal
     assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
-           "agreeing to the proposal is refused by BR-245's rule alone, naming BR-1"
+           "agreeing to the proposal is refused for BR-1 alone, to which no use case would lead"
 
     # UC-194 §i1: Agree to a proposal
     assert match?({:ok, %{"history" => [], "records" => [], "moves" => [],

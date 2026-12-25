@@ -233,7 +233,7 @@ defmodule RecsService.EdgeMovesTest do
 
   # ADR-191 §Consequences: Keep a node for each move of an edge
   # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
-  test "versions differing only in the width of their fraction are compared as instants" do
+  test "versions whose fractions differ in width are compared as instants" do
     moves = [hist("2026-12-07T10:00:00.5Z", 0, "UC-1", ["4"], "UC-3", ["5"]), hist("2026-12-07T10:00:00.500000001Z", 0, "UC-3", ["5"], "UC-5", ["2"])]
     edge = %{@edge | "to" => "UC-5", "sections" => ["2"]}
     assert {[%{"to" => "UC-3", "sections" => ["5"]}], _} = EdgeMoves.undo([edge], @plain, moves, "2026-12-07T10:00:00.5Z")

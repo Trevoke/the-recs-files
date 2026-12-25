@@ -24,7 +24,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     # UC-236 §2b1: Send a proposal
     assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]")) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
-           "the proposal is refused by BR-244's rule alone, naming ?fine, its step 2 and BR-1"
+           "the proposal is refused for ?fine alone, whose step 2 cites BR-1 with words of its own"
   end
 
   test "the one where a term is cited with the word its sentence says", %{writer: w} do
@@ -55,7 +55,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     # UC-236 §2b1: Send a proposal
     assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1 §1][the fine rule]]", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"], "from" => "2"}]})) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
-           "the proposal is refused by BR-244's rule alone, naming ?fine, its step 2 and BR-1"
+           "the proposal is refused for ?fine alone, whose step 2 cites a section of BR-1 with words of its own"
   end
 
   test "a bracket with words outside every section, for a term only a section uses, is made", %{writer: w} do
@@ -83,7 +83,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     assert propose(w, [late | use_case_leading_to([late])]) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?late", "section" => nil, "cited" => "UL-1"}]},
                          %{rule: @edge_rule, rows: [%{"record" => "?late", "cited" => "UL-1"}]}]},
-           "the proposal is refused by BR-244's rule, naming ?late with no section and UL-1, and by BR-224's"
+           "the proposal is refused for ?late alone, as its text cites UL-1 with words of its own, outside every section, and as it has no edge to UL-1"
   end
 
   test "a step calling a use case in double brackets with the words the step says is made", %{writer: w} do
@@ -110,7 +110,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
                                                "sections" => [%{"kind" => "Step", "key" => "3", "text" => step}],
                                                "cites" => [%{"to" => "UC-1", "rel" => "CALLS", "from" => "3"}]})) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?return", "section" => "3", "cited" => "UC-1"}]}]},
-           "the proposal is refused by BR-244's rule alone, naming ?return, its step 3 and UC-1"
+           "the proposal is refused for ?return alone, whose step 3 cites a section of UC-1 with words of its own"
   end
 
   test "a revision whose record cites a business rule with words is refused and leaves the proposal as it was", %{writer: w, conn: c} do
@@ -122,7 +122,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     # UC-236 §2b1: Send a proposal
     assert revise(w, "TRF-2", %{"records" => [fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]", %{"handle" => nil, "id" => "UC-2"})]}) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "section" => "2", "cited" => "BR-1"}]}]},
-           "the revision is refused by BR-244's rule alone, naming UC-2, its step 2 and BR-1"
+           "the revision is refused for UC-2 alone, whose step 2 cites BR-1 with words of its own"
 
     # BR-244: A proposed record's text cites a record with no words of its own
     assert Reads.show(c, "UC-2") == proposed,
@@ -140,7 +140,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     assert propose(w, [due | use_case_leading_to([due])]) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?due-date", "section" => nil, "cited" => "UL-1"}]},
                          %{rule: @edge_rule, rows: [%{"record" => "?due-date", "cited" => "UL-1"}]}]},
-           "the proposal is refused by BR-244's rule and BR-224's, each naming ?due-date and UL-1"
+           "the proposal is refused for ?due-date alone, as its text cites UL-1 with words of its own and as it has no edge to UL-1"
   end
 
   test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do

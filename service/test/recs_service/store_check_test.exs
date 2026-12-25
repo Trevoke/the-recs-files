@@ -14,7 +14,7 @@ defmodule RecsService.StoreCheckTest do
   end
 
   # UC-239 §4: Start the records service
-  test "a migrated store starts", %{conn: conn} do
+  test "a store with no sections in the earlier shape starts", %{conn: conn} do
     assert {:ok, pid} = RecsService.StoreCheck.start_link(conn: conn, name: nil)
     assert Process.alive?(pid)
   end

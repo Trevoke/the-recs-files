@@ -594,7 +594,7 @@ defmodule RecsService.WebTest do
     # BR-245 §2: A use case leads to each record a proposal adds or would cut off
     # IO-159: The service's answer to a proposal
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
-           "the dry run is answered 409, refused by BR-245's rule alone, naming ?late"
+           "the dry run is answered 409, refused for ?late alone, to which no use case would lead"
 
     # UC-236 §var 2: Send a proposal
     assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
@@ -619,7 +619,7 @@ defmodule RecsService.WebTest do
     # BR-244 §2: A proposed record's text cites a record with no words of its own
     # IO-159: The service's answer to a proposal
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
-           "the dry run is answered 409, refused by BR-244's rule alone, naming ?fine, its step 2 and BR-1"
+           "the dry run is answered 409, refused for ?fine alone, whose step 2 cites BR-1 with words of its own"
 
     # UC-236 §var 2: Send a proposal
     assert {200, proposals} == call(ctx, :get, "/proposals"), "the service makes no proposal"
@@ -644,7 +644,7 @@ defmodule RecsService.WebTest do
     # BR-245: A use case leads to each record a proposal adds or would cut off
     # IO-159: The service's answer to a proposal
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
-           "the dry run of the revision is answered 409, refused by BR-245's rule alone, naming ?late"
+           "the dry run of the revision is answered 409, refused for ?late alone, to which no use case would lead"
 
     # UC-236 §var 2: Send a proposal
     assert {200, proposal} == call(ctx, :get, "/proposals/TRF-1"), "TRF-1 is as it was"

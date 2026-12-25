@@ -64,9 +64,10 @@ defmodule RecsService.Rules.StatusMoveTest do
       id = "UL-#{n}"
       seed_chain(c, id, ["Proposed", "Abandoned", op])
 
-      assert [%{"record" => ^id, "before" => "Abandoned", "status" => ^op}] =
-               rule_rows(c, "status_move", %{"stamp" => stamp(3)}) |> Enum.filter(&(&1["record"] == id)),
-             op
+      rows = rule_rows(c, "status_move", %{"stamp" => stamp(3)}) |> Enum.filter(&(&1["record"] == id))
+
+      assert match?([%{"record" => ^id, "before" => "Abandoned", "status" => ^op}], rows),
+             "the rows that refuse #{id} are one, of its move from Abandoned to #{op}, and not #{inspect(rows)}"
     end
   end
 

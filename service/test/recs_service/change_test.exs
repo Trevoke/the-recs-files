@@ -187,7 +187,7 @@ defmodule RecsService.ChangeTest do
   # BR-229: A file or object not wholly in its form is refused whole
   # IO-167: A proposal as sent to the service
   # IO-159: The service's answer to a proposal
-  test "a BELONGS_TO edge has no sections and no from" do
+  test "a BELONGS_TO edge with sections and no from is malformed" do
     assert {:malformed, [%{at: "change.moves[0].edge"}]} =
              moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "BELONGS_TO", "sections" => ["1"]}})])
   end
@@ -241,7 +241,7 @@ defmodule RecsService.ChangeTest do
   # BR-229: A file or object not wholly in its form is refused whole
   # IO-167: A proposal as sent to the service
   # IO-159: The service's answer to a proposal
-  test "an identifier is a prefix and a number or a dated number" do
+  test "a move whose record is no identifier is malformed" do
     assert {:malformed, [%{at: "change.moves[0].record"}]} = moving([mv(%{"record" => "UC-abc"})])
   end
 
