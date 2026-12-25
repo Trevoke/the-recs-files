@@ -317,7 +317,7 @@ defmodule RecsService.EdgeOrderReadsTest do
     assert Reads.cites(c, "UC-2", as_of: made) == [edge("2", "CITES", "UC-1", "Renew a loan", ["4"]) | named],
            "cites as of a version before a move gives each record an edge names with the status it had then"
 
-    # UI-131: The reply that lists a record's edges
+    # UI-131 §2: The reply that lists a record's edges
     assert Reads.cites(c, "UC-3") == [edge(nil, "CITES", "UC-1", "Renew a loan", [], "Superseded")],
            "cites gives the record the moved edge named as Superseded, once its successor stands"
   end
@@ -344,7 +344,7 @@ defmodule RecsService.EdgeOrderReadsTest do
 
     :ok = retire!(w, "UC-2", "Books are no longer returned.")
 
-    # UI-132: The reply that lists the records with an edge to a record
+    # UI-132 §2: The reply that lists the records with an edge to a record
     assert Reads.cited_by(c, "UC-4", all: true) == [citing("UC-2", "2", "CITES", "Return a book", ["5"], "Retired")],
            "cited-by of all gives the record with the moved edge as Retired, once it is retired"
   end

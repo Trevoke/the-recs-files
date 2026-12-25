@@ -22,7 +22,6 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
 
     # BR-244 §2: A proposed record's text cites a record with no words of its own
     # UC-236 §2b1: Send a proposal
-    # UI-106: The reply that says why a write rule refused a record change
     assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]")) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
            "the proposal is refused by BR-244's rule alone, naming ?fine, its step 2 and BR-1"
@@ -125,7 +124,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
              {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "section" => "2", "cited" => "BR-1"}]}]},
            "the revision is refused by BR-244's rule alone, naming UC-2, its step 2 and BR-1"
 
-    # UI-96: The end of a reply that refuses a record change
+    # BR-244: A proposed record's text cites a record with no words of its own
     assert Reads.show(c, "UC-2") == proposed,
            "UC-2 is as it was proposed"
   end

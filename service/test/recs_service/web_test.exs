@@ -98,7 +98,7 @@ defmodule RecsService.WebTest do
 
   test "an identifier no record or proposal holds, asked for percent-encoded, is said as the identifier asked for", ctx do
     for {segment, id} <- [{"%3Floan", "?loan"}, {"%C3%A9-1", "é-1"}, {"BR%201", "BR 1"}, {"BR%2F1", "BR/1"}, {"%2525", "%25"}, {"BR+1", "BR+1"}] do
-      # UI-119: The reply that shows a record
+      # UI-119 §4: The reply that shows a record
       assert {404, %{"error" => "no record #{id}"}} == call(ctx, :get, "/records/#{segment}"),
              "/records/#{segment} is answered 404, saying no record #{id}"
 
@@ -179,8 +179,7 @@ defmodule RecsService.WebTest do
       assert {400, %{"error" => _}} = call(ctx, :post, "/read", %{"cypher" => "MATCH (r:Record) RETRUN r"})
       assert_raise RuntimeError, fn -> call(ctx, :get, "/records/BC-99?as_of=2026-13-40") end
 
-      # UI-144: The reply recs-db gives when the service cannot be reached or fails
-      # IO-182 §3: Exit statuses and streams of recs-db
+      # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
       assert match?({200, %{"record" => %{"id" => "BC-99"}}}, call(ctx, :get, "/records/BC-99")), "the record is answered after #{2 * n} refused reads"
     end
   end
@@ -281,7 +280,7 @@ defmodule RecsService.WebTest do
     for prefix <- ~w(F UW MSG), path <- ["/projections/#{prefix}", "/projections/#{prefix}?proposed=true"] do
       # DD-54: Category
       # IO-182 §2: Exit statuses and streams of recs-db
-      # UI-126: The reply recs-db gives when it is called wrongly
+      # UI-126 §5: The reply recs-db gives when it is called wrongly
       assert {404, %{"error" => error}} = call(ctx, :get, path),
              "#{path} is answered 404, as the projection of a prefix that is no category's"
 
@@ -303,13 +302,13 @@ defmodule RecsService.WebTest do
              call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}"),
            "since answers 200 with the latest version, and the term and the use case that stand since"
 
-    # UI-130: The reply that names each record standing at one version and not the other
+    # UI-130 §1: The reply that names each record standing at one version and not the other
     assert {200, %{"version" => ^before, "records" => []}} =
              call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}&as_of=#{URI.encode_www_form(before)}"),
            "since answers 200 with no record where the later version given is the other"
   end
 
-  # UI-130: The reply that names each record standing at one version and not the other
+  # UI-130 §2: The reply that names each record standing at one version and not the other
   test "since refuses a later version earlier than the other with 422, naming both", ctx do
     assert {422, %{"version" => "2026-12-03T00:00:00.100000000Z", "since" => "2026-12-03T00:00:00.200000000Z"}} =
              call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.2Z&as_of=2026-12-03T00%3A00%3A00.1Z"),
