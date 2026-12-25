@@ -5,7 +5,7 @@ The tasks of user story 1 of epic-2.md, for `ADR-182 §Decision, §Consequences:
 
 The line numbers are those of 7ae9d90, before any task; a line that goes moves those after it. Each place is a line number, the comment there, the line of code or test the comments stand above, and what the comment becomes, written out as it is to stand, with the indentation of the line it replaces. A line ending in ... is cut here. The comments beside each stay as they are.
 
-There are 137 places, where epic-2.md counts 143: judged one by one, recs_db/test/recs_db/cli_test.exs has 82, where it counts 83, 11 it counts are right as they are, from inferences 150 and 157, 2 in recs_db/test/recs_db/cli_test.exs, 2 in recs_db/lib/recs_db/cli.ex, 1 in record_text.ex beside it, 1 in service/lib/recs_service/start.ex, 1 in recs_db/test/recs_db/record_text_test.exs and 4 in service/test/recs_service/edge_moves_reads_test.exs, and 5 are beyond its 143, marked "beyond the 143": 4 lead to a reply no one gives in the tested situation, from inference 160, and 1, in recs_db/test/recs_db/cli_test.exs, leads from the reply to the exit status its check asserts. At 133 places one comment takes the place of the one there, at 4 of them of the line under it too, and at 4 places the comment goes, another there carrying the claim: 2322 comments become 2314. Every claim has a standing record, so none is left for the foreman to settle.
+There are 136 places, where epic-2.md counts 143: judged one by one, recs_db/test/recs_db/cli_test.exs has 82, where it counts 83, 12 it counts are right as they are, from inferences 150 and 157, 2 in recs_db/test/recs_db/cli_test.exs, 2 in recs_db/lib/recs_db/cli.ex, 1 in record_text.ex beside it, 1 in service/lib/recs_service/start.ex, 1 in recs_db/test/recs_db/record_text_test.exs, 1 in service/test/recs_service/edge_moves_agree_test.exs and 4 in service/test/recs_service/edge_moves_reads_test.exs, and 5 are beyond its 143, marked "beyond the 143": 4 lead to a reply no one gives in the tested situation, from inference 160, and 1, in recs_db/test/recs_db/cli_test.exs, leads from the reply to the exit status its check asserts. At 132 places one comment takes the place of the one there, at 4 of them of the line under it too, and at 4 places the comment goes, another there carrying the claim: 2322 comments become 2314. Every claim has a standing record, so none is left for the foreman to settle.
 
 1. The comments of the code, 21 places in 3 files, lead to the section, or to the entry of docs/knowledge-base/, that carries the claim. The two files of service/priv/rules/ change in a comment alone.
 
@@ -141,7 +141,7 @@ There are 137 places, where epic-2.md counts 143: judged one by one, recs_db/tes
    recs_db/test/recs_db/record_in_file_test.exs, 1:
    - 327, `# UI-125: The reply recs-db gives when it refuses a file`, above `assert refused(text) ==`: `# UI-125 §1: The reply recs-db gives when it refuses a file`
 
-3. The comments of the tests of the service, 21 places in 7 files, lead to the section, or to the record, that carries the claim.
+3. The comments of the tests of the service, 20 places in 6 files, lead to the section, or to the record, that carries the claim.
 
    service/test/recs_service/edge_moves_reads_test.exs, 2:
    - 320, `# UI-131: The reply that lists a record's edges`, above `assert Reads.cites(c, "UC-3") == [edge(nil, "CITES", "UC-1", "Renew a loan", [], "Superseded")],`: `# UI-131 §2: The reply that lists a record's edges`
@@ -158,9 +158,6 @@ There are 137 places, where epic-2.md counts 143: judged one by one, recs_db/tes
    - 348, `# UI-130: The reply that names each record standing at one version and not the other`, above `test "since names no record where none stands at one version and not the other", %{writer: w, con...`: `# UI-130 §1: The reply that names each record standing at one version and not the other`
    - 361, `# UI-130: The reply that names each record standing at one version and not the other`, above `test "since refuses a later version earlier than the other, naming both", %{writer: w, conn: c} do`: `# UI-130 §2: The reply that names each record standing at one version and not the other`
    - 368, `# UI-130: The reply that names each record standing at one version and not the other`, above `test "since against the same version names no record", %{writer: w, conn: c} do`: `# UI-130 §1: The reply that names each record standing at one version and not the other`
-
-   service/test/recs_service/edge_moves_agree_test.exs, 1:
-   - 191, `# UC-198: Abandon a proposal`, above `test "abandoning the proposal moves nothing", %{writer: w, conn: c} do`: `# UC-198 §2: Abandon a proposal`
 
    service/test/recs_service/relate_test.exs, 3:
    - 86, `# UI-144: The reply recs-db gives when the service cannot be reached or fails`, with 87, `# IO-182 §3: Exit statuses and streams of recs-db`, under it, above `assert [{:ok, [%{"n" => 1}]}, {:ok, [%{"n" => 1}]}] == on_every_connection(c, &Relate.query(&1, "...`: both give way to `# ADR-175 §Consequences: Manage concurrent access to the records through a service we ship`
@@ -191,6 +188,7 @@ Citations of a whole record in these files that stay, each judged beside what it
 - recs_db/test/recs_db/record_text_test.exs, line 578: its one check runs over rows that expect one sentence and rows that expect several, from inference 157.
 - service/test/recs_service/edge_moves_reads_test.exs, lines 312 and 316: each one answer lists edges that name records that do not stand, as `UI-131 §2: The reply that lists a record's edges` gives, and edges that name records that stand, which the opening words give, from inference 157.
 - service/test/recs_service/edge_moves_reads_test.exs, lines 333 and 341: each one answer lists records with an edge that do not stand, as `UI-132 §2: The reply that lists the records with an edge to a record` gives, and records that stand, which the opening words give, from inference 157.
+- service/test/recs_service/edge_moves_agree_test.exs, line 191: its check is that a standing record's edge is as it was once the proposal is abandoned, which the minimal guarantee of `UC-198: Abandon a proposal` says, with no key, from inference 150.
 - cli_test.exs, UI-126 above each check that no request is sent and the file left as it was, and above the checks that an option is read or listed: the opening words, from inference 159.
 - Each other citation of `UI-125: The reply recs-db gives when it refuses a file` in these files, but where one entry's keys hold more than one thing out of their form; of `UI-144: The reply recs-db gives when the service cannot be reached or fails` where the service answers 500 or more, or 404 for a category's projection; and of the replies that show, list or name records: the situation is the one of the opening words.
 - main_test.exs line 537, UI-144 above a file for the place that cannot be read: no section names that situation, and the opening words are the nearest.
