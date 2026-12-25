@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 34708579712d401b49ca4282780a16b6399cf875
 ---
 The tasks of user story 1 of epic-2.md, for `ADR-182 §Decision, §Consequences: A comment in code or a test is a citation and nothing else`. No line but a comment changes, so each task is reviewed as one difference with its comments put aside: what is left of it is empty. After each task both suites hold as many tests as before, service 839 and recs_db 416, and none fails. No run is needed to see a test fail first, as no behaviour changes.
 
