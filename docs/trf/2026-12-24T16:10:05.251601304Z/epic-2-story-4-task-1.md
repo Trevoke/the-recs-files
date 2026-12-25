@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 655c18a7892e762972d13bcdd7320cde28bf9b9e
 ---
 Every command is run in bash from the root of the worktree, on the branch trf-2026-12-25-comments-epic-2, but where a step says otherwise, and all in one shell. Never print the environment. The commands are
 

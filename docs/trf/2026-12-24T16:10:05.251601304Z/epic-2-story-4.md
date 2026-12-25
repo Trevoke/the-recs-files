@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 655c18a7892e762972d13bcdd7320cde28bf9b9e
 ---
 The task of user story 4 of epic-2.md, for `UL-137: Reification` (Record reification), `UC-188: Change the standing records`, `ADR-177 §Decision, §Consequences: Keep the evals' questions in a repository of their own`, `ADR-180 §Decision: Store the graph of the records in a Relate database`, `BR-250: The records store is kept outside the repository by default` and `DD-54: Category`, from inferences 156 and 211 to 216. Three files of prose change, README.md, CONTRIBUTING.md and workflows/skills-realization/README.md, in 10 lines, 2 of them taken out. No code, test, skill or record changes, and nothing they say how to run does.
 
