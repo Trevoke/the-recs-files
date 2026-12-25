@@ -5,11 +5,11 @@ The tasks of user story 1 of epic-2.md, for `ADR-182 §Decision, §Consequences:
 
 The line numbers are those of 7ae9d90, before any task; a line that goes moves those after it. Each place is a line number, the comment there, the line of code or test the comments stand above, and what the comment becomes, written out as it is to stand, with the indentation of the line it replaces. A line ending in ... is cut here. The comments beside each stay as they are.
 
-There are 148 places, where epic-2.md counts 143: judged one by one, two more of recs_db/test/recs_db/cli_test.exs cite whole a reply one of whose sections carries the claim, one it counts in recs_db/lib/recs_db/cli.ex is right as it is, from inference 157, and 4 more, marked "beyond the 143", lead to a reply no one gives in the tested situation, from inference 160. At 144 places one comment takes the place of the one there, at 4 of them of the line under it too, and at 4 places the comment goes, another there carrying the claim: 2322 comments become 2314. Every claim has a standing record, so none is left for the foreman to settle.
+There are 145 places, where epic-2.md counts 143: judged one by one, two more of recs_db/test/recs_db/cli_test.exs cite whole a reply one of whose sections carries the claim, 4 it counts are right as they are, from inference 157, 2 in recs_db/lib/recs_db/cli.ex, 1 in record_text.ex beside it and 1 in recs_db/test/recs_db/record_text_test.exs, and 4 more, marked "beyond the 143", lead to a reply no one gives in the tested situation, from inference 160. At 141 places one comment takes the place of the one there, at 4 of them of the line under it too, and at 4 places the comment goes, another there carrying the claim: 2322 comments become 2314. Every claim has a standing record, so none is left for the foreman to settle.
 
-1. The comments of the code, 24 places in 5 files, lead to the section, or to the entry of docs/knowledge-base/, that carries the claim. The two files of service/priv/rules/ change in a comment alone.
+1. The comments of the code, 22 places in 4 files, lead to the section, or to the entry of docs/knowledge-base/, that carries the claim. The two files of service/priv/rules/ change in a comment alone.
 
-   recs_db/lib/recs_db/cli.ex, 20:
+   recs_db/lib/recs_db/cli.ex, 19:
    - 93, `# UI-126: The reply recs-db gives when it is called wrongly`, above `unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}`: `# UI-126 §2: The reply recs-db gives when it is called wrongly`
    - 128, `# UI-126: The reply recs-db gives when it is called wrongly`, above `defp takes?(args, options), do: options -- [:json, :service | options(args)] == [] and [:proposed...`: `# UI-126 §3: The reply recs-db gives when it is called wrongly`
    - 132, `# UI-126: The reply recs-db gives when it is called wrongly`, above `defp json_holds?([cmd | args], values) when cmd in ~w(read accept abandon retire), do: Enum.all?(...`: `# UI-126 §3: The reply recs-db gives when it is called wrongly`
@@ -27,12 +27,8 @@ There are 148 places, where epic-2.md counts 143: judged one by one, two more of
    - 470, `# UI-132: The reply that lists the records with an edge to a record`, above `defp no_edge_to(read, f, held) do`: `# UI-132 §3, §4, §5: The reply that lists the records with an edge to a record`
    - 480, `# UI-118: The reply that lists the records a search finds`, above `defp holds_none(words, f) do`: `# UI-118 §2, §3: The reply that lists the records a search finds`
    - 504, `# UI-144: The reply recs-db gives when the service cannot be reached or fails`, above `defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(...`: `# UI-144 §1: The reply recs-db gives when the service cannot be reached or fails`
-   - 507, `# UI-144: The reply recs-db gives when the service cannot be reached or fails`, above `defp failed({:error, why}), do: {3, "cannot reach the service: #{why}\n"}`: `# UI-144 §2, §3, §4: The reply recs-db gives when the service cannot be reached or fails`
    - 511, `# UI-144: The reply recs-db gives when the service cannot be reached or fails`, above `defp why(:timeout), do: why(:etimedout)`: `# UI-144 §1: The reply recs-db gives when the service cannot be reached or fails`
    - 631, `# UI-119: The reply that shows a record`, above `defp proposed_by(%{"rel" => "RETIRES", "status" => nil} = q), do: ["Would be retired by " <> name...`: `# UI-119 §3: The reply that shows a record`
-
-   recs_db/lib/recs_db/record_text.ex, 1:
-   - 654, `# UI-125: The reply recs-db gives when it refuses a file`, above `defp io_key_form(keys, masked_keys) do`: `# UI-125 §1: The reply recs-db gives when it refuses a file`
 
    service/lib/recs_service/start.ex, 1:
    - 5, `# UI-143: The reply the service gives when a start fails`, above `def start_link(children, opts) do`: `# UI-143 §4: The reply the service gives when a start fails`
@@ -43,7 +39,7 @@ There are 148 places, where epic-2.md counts 143: judged one by one, two more of
    service/priv/rules/no_chain_of_edges_leads_back_to_the_record_it_starts_from.cypher, 1:
    - 2, `// A variable-length path with a node filter enumerates every path in Relate, and a staged expansion does not`, above `MATCH (s:Record)-[:STATUS_CHANGE]->(x:StatusChange)`: `// docs/knowledge-base/a-variable-length-path-with-a-node-filter-enumerates-every-path-in-relate-and-a-staged-expansion-does-not.org: A variable-length path with a node filter enumerates every path in Relate, and a staged expansion does not`
 
-2. The comments of the tests of recs-db, 99 places in 5 files, lead to the section, or to the business rule, that carries the claim.
+2. The comments of the tests of recs-db, 98 places in 4 files, lead to the section, or to the business rule, that carries the claim.
 
    recs_db/test/recs_db/cli_test.exs, 85, of which the last 3 go, as `BR-229: A file or object not wholly in its form is refused whole`, cited under each, carries the claim alone:
    - 230, `# UI-130: The reply that names each record standing at one version and not the other`, above `test "since where no record stands at one version and not the other says so under the later versi...`: `# UI-130 §1: The reply that names each record standing at one version and not the other`
@@ -151,9 +147,6 @@ There are 148 places, where epic-2.md counts 143: judged one by one, two more of
    recs_db/test/recs_db/record_in_file_test.exs, 1:
    - 327, `# UI-125: The reply recs-db gives when it refuses a file`, above `assert refused(text) ==`: `# UI-125 §1: The reply recs-db gives when it refuses a file`
 
-   recs_db/test/recs_db/record_text_test.exs, 1:
-   - 578, `# UI-125: The reply recs-db gives when it refuses a file`, above `assert form("IO", io_list("rule", entries)) == {:error, at, refused},`: `# UI-125 §1: The reply recs-db gives when it refuses a file`
-
 3. The comments of the tests of the service, 25 places in 7 files, lead to the section, or to the record, that carries the claim.
 
    service/test/recs_service/edge_moves_reads_test.exs, 6:
@@ -198,6 +191,9 @@ There are 148 places, where epic-2.md counts 143: judged one by one, two more of
 Citations of a whole record in these files that stay, each judged beside what it stands above:
 - recs_db/lib/recs_db/cli.ex, `UI-126: The reply recs-db gives when it is called wrongly` at lines 55, 80 and 102: which commands and options recs-db reads is in its opening words, and no section says it, from inference 159.
 - recs_db/lib/recs_db/cli.ex, lines 221, 287 and 647, and cli_test.exs, lines 2130, 2339 and 2530: the code or the test covers the opening words of its reply and what a section of it says, and a citation of the whole holds both, from inference 157.
+- recs_db/lib/recs_db/cli.ex, line 507: the clause answers for a file for the service's place that is out of its form, as `UI-144 §2, §3, §4: The reply recs-db gives when the service cannot be reached or fails` gives, and for one that cannot be read, which no section names; a citation of the whole holds both.
+- recs_db/lib/recs_db/record_text.ex, line 654: the function answers one fault, in the one sentence of the opening words of `UI-125: The reply recs-db gives when it refuses a file`, as well as several, as `UI-125 §1: The reply recs-db gives when it refuses a file` gives, from inference 157.
+- recs_db/test/recs_db/record_text_test.exs, line 578: its one check runs over rows that expect one sentence and rows that expect several, from inference 157.
 - cli_test.exs, UI-126 above each check that no request is sent and the file left as it was, and above the checks that an option is read or listed: the opening words, from inference 159.
 - Each other citation of `UI-125: The reply recs-db gives when it refuses a file` in these files, but where one entry's keys hold more than one thing out of their form; of `UI-144: The reply recs-db gives when the service cannot be reached or fails` where the service answers 500 or more, or 404 for a category's projection; and of the replies that show, list or name records: the situation is the one of the opening words.
 - main_test.exs line 537, UI-144 above a file for the place that cannot be read: no section names that situation, and the opening words are the nearest.
