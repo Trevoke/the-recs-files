@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 445d4c174d2880e321b7d1ed0058111c8c7d60b6
 ---
 Every command is run in bash, with no history kept, from service/ of the worktree, on the branch trf-2026-12-23-place-epic-2, once user story 3 is carried out, but where a step says otherwise. Never print the environment. TMPDIR, where you set it, is outside any copy of the repository. No start may land on port 4790 of the machine, where the system's own service is, so every run of tests and every start is made in a network of its own, which reaches no port of the machine's: `own_network curl -s -m 2 http://127.0.0.1:4790/; echo $?` gives 7, as nothing answers there. Signal nothing but by the exact process id of what you started. The commands are
 
