@@ -13,6 +13,8 @@ The other 466 are in the six tasks below, 368 in tasks 1 to 5 and 98 in task 6, 
 - A test that rests on no standing record is given no comment and is listed in the task's report. Those that seem to are named by their lines, 39 in tasks 1 to 5; the plan judges each.
 - No describe and no helper serves tests that have no citation, beyond the 5 above: the two describes that hold such tests are that of main_test.exs, whose tests rest on different records, and "check_citations on a use of a term" of reads_test.exs, whose tests seem to rest on none.
 
+Tasks 1 to 3 are carried out, 200 tests, at the record keeper's direction (2026-12-25), from inference 166. Tasks 4 and 5 are left for later and task 6 until ADR-193 is retired; rework.org holds both.
+
 1. The tests of the write rules cite the business rule each tries, by its example: 63 tests in 14 files of service/test/rules/. Worth the most: a business rule is what a record change most often moves, its tests are then found by its citation, and most of these tests play out one of its examples, so the reader sees which examples are tried and which are not.
    - a_proposal_retires_only_a_standing_record_test.exs, 4: `BR-210: A proposal retires only a standing record`.
    - a_proposals_records_rest_only_on_standing_records_and_on_one_another_test.exs, 9: `BR-220: A proposal's records rest only on standing ones and one another`.
