@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: b00ef25d805c115d16cd14f5bfc3f8b2a192726a
 ---
 The user story of epic 1 of epics.md. What a proposal's answer says changes, so the live service must be restarted after the merge, at the record keeper's direction, by no task and no subagent; until then it answers as before.
 
