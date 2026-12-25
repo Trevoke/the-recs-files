@@ -506,7 +506,7 @@ Before any run of tests, `own_network curl -s -m 2 http://127.0.0.1:4790/; echo 
 
    The first gives the check of status_move_test.exs alone. The second gives 36, the third the 6 names before and after, and the fourth nothing, no citation being added or gone. cited gives each message that names a record a comment of its file cites: none here, and 19 in before.
 
-7. Run both suites after the last change, for `BR-241: Work is reported done only on checks run after its last change`: `own_network mix test` from recs_db/, 387 tests, 0 failures, and from service/, about 10 minutes, 839 tests, 0 failures. No process and no recs-test-* folder of a test is left in $P/tmp. Then delete P, by its name, in a command of its own.
+7. Run both suites after the last change, for `BR-241: Work is reported done only on checks run after its last change`: `own_network mix test` from recs_db/, 416 tests, 0 failures, and from service/, about 10 minutes, 839 tests, 0 failures. No process and no recs-test-* folder of a test is left in $P/tmp. Then delete P, by its name, in a command of its own.
 8. `git status --short` names the 14 files of step 2 alone, and no file of service/lib/, service/priv/ or recs_db/lib/. Commit them from a shell with your own HOME, each staged by its name, `git show --shortstat` giving 14 files changed, 45 insertions(+), 44 deletions(-), with this message above the attribution lines your session gives you:
 
        service, recs_db: 36 check messages and 6 test names say what is asserted
