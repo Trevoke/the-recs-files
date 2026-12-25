@@ -4,6 +4,7 @@ defmodule RecsService.StartCopyTest do
   alias RecsService.{RelateProcess, Writer}
 
   @did_not_start "the service did not start: "
+  @stopped_first @did_not_start <> "it was stopped first"
   @titles ["A late book is fined", "A reserved book is refused", "A lost book is replaced"]
   @held_files [".cypherlite.lock", ".cypherlite.writer", "wal/.cypherlite.lock", "wal/.cypherlite.writer"]
 
@@ -135,9 +136,10 @@ defmodule RecsService.StartCopyTest do
     script
   end
 
-  defp answers!(started, id, said) do
+  defp answers!(started, ids, said) do
     assert match?({:answering, _}, started), "#{said}: the service answers, and does not end with #{inspect(started)}"
-    assert answer(started) =~ id, said
+    reply = answer(started)
+    for id <- List.wrap(ids), do: assert(reply =~ id, said)
   end
 
   defp mode_of(folder), do: Bitwise.band(File.stat!(folder).mode, 0o7777)
@@ -148,22 +150,31 @@ defmodule RecsService.StartCopyTest do
     store
   end
 
+  # UC-239 §1a, §1a1: Start the records service
   # BR-256 §2: However the service ends, nothing it started still holds its records store
-  test "a service ended by kill -KILL or kill -TERM while relate clone runs leaves no relate serve, and a start with relate gives the rule" do
+  # BR-249 §2: Starting the records service loses no record change
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start ended by kill -KILL as the copy is cloned, or kill -TERM then or as the clone is held, leaves no relate serve, and the next gives each rule; on SIGTERM it ends 1 and says that it was stopped first, that line alone" do
     base = store_with!([Enum.at(@titles, 0)])
+    {ahead, added} = ahead_of!(base)
+    rules = [rule_id(base), added]
 
-    for signal <- ["KILL", "TERM"] do
-      store = store_as_copied!(base)
+    for {signal, moment, called} <- [
+          {"KILL", "as the copy is cloned", "'clone '*"},
+          {"TERM", "as the copy is cloned", "'clone '*"},
+          {"TERM", "as the clone is held", "'serve '*.copy-*"}
+        ] do
+      store = store_as_copied!(ahead)
       {folder, _} = worktree!(base)
-      %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_cloning("sleep 3\nexit 1")}, folder)
-
+      {relate, held} = relate_held_at!(called)
+      begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate}, folder)
       assert [_ | _] = relate_serve_held(store), "a relate serve holds the records store"
+      stop_held!(begun, held, signal)
 
-      Process.sleep(500)
-      {_, 0} = System.cmd("kill", ["-" <> signal, Integer.to_string(os_pid)])
-
-      assert relate_serves_gone?(store), "after kill -#{signal} no relate serve holds the records store within 5 seconds"
-      assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ rule_id(base), "a start with relate gives the rule"
+      assert relate_serves_gone?(store), "after kill -#{signal} #{moment} no relate serve holds the records store within 5 seconds"
+      if signal == "TERM", do: assert({moment, refused_line!(await_started(begun))} == {moment, @stopped_first})
+      answers!(run_service(%{"RECS_STORE" => store}, folder), rules, "the next start gives each rule, after kill -#{signal} #{moment}")
     end
   end
 
@@ -1186,38 +1197,28 @@ defmodule RecsService.StartCopyTest do
   end
 
   # UC-239 §1a, §1a1: Start the records service
-  # UI-143 §4: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
-  test "a start that gets a SIGTERM as the copy is cloned, or as the clone is held to be compared, ends 1 and says that it was stopped first, that line alone" do
-    base = store_with!([Enum.at(@titles, 0)])
-
-    for {moment, called} <- [{"as the copy is cloned", "'clone '*"}, {"as the clone is held", "'serve '*.copy-*"}] do
-      store = store_as_copied!(base)
-      {folder, _} = worktree!(base)
-      {relate, held} = relate_held_at!(called)
-      begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate}, folder)
-      stop_held!(begun, held)
-
-      assert {moment, refused_line!(await_started(begun))} == {moment, @did_not_start <> "it was stopped first"}
-    end
-  end
-
   # BR-256 §2: However the service ends, nothing it started still holds its records store
   # BR-249 §5: Starting the records service loses no record change
-  test "a start ended by kill -KILL as it holds a clone leaves no records store, and the next two starts take the copy and leave it alone beside itself" do
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start ended by kill -KILL or kill -TERM as it holds a clone leaves no records store, and the next two starts take the copy and leave it alone beside itself" do
     base = store_with!([Enum.at(@titles, 0)])
-    {folder, _} = worktree!(base)
-    store = Path.join(make_folder!("recs-test-store-parent"), "store")
-    slow = relate_cloning("#{RecsService.Config.relate_bin()} \"$@\"\nstatus=$?\nsleep 4\nexit $status")
 
-    %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => slow}, folder)
-    await_clone!(store)
-    {_, 0} = System.cmd("kill", ["-KILL", Integer.to_string(os_pid)])
+    for signal <- ["KILL", "TERM"] do
+      {folder, _} = worktree!(base)
+      store = Path.join(make_folder!("recs-test-store-parent"), "store")
+      {relate, held} = relate_held_at!("'serve '*.copy-*")
+      begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate}, folder)
+      await_clone!(store)
+      stop_held!(begun, held, signal)
 
-    refute File.exists?(store), "the records store is not there"
-    answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the next start gives the rule")
-    answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the one after it gives the rule")
-    assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself"
+      ended = await_started(begun)
+      if signal == "TERM", do: assert(refused_line!(ended) == @stopped_first)
+      refute File.exists?(store), "the records store is not there, after kill -#{signal}"
+      answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the next start gives the rule, after kill -#{signal}")
+      answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the one after it gives the rule, after kill -#{signal}")
+      assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself, after kill -#{signal}"
+    end
   end
 
   @chars String.duplicate("0a1b2c3d", 4)
@@ -1955,22 +1956,31 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # BR-249 §1: Starting the records service loses no record change
-  # BR-256 §1: However the service ends, nothing it started still holds its records store
-  test "a start ended by kill -KILL at any moment of the replacement leaves no relate serve, and the next start takes the copy and leaves the records store alone" do
-    base = store_with!([Enum.at(@titles, 0)])
-    {ahead, added} = ahead_of!(base)
+  for signal <- ["KILL", "TERM"] do
+    # BR-249 §1: Starting the records service loses no record change
+    # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
+    # docs/knowledge-base/a-sigterm-that-reaches-an-erlang-vm-as-it-boots-is-dropped-with-no-trace-until-kernel-has-added-its-handler-and-a-second-one-ends-the-vm.org: A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM
+    test "a start ended by kill -#{signal} at any moment of the replacement leaves no relate serve, and the next start takes the copy and leaves the records store alone" do
+      base = store_with!([Enum.at(@titles, 0)])
+      {ahead, added} = ahead_of!(base)
+      rules = [rule_id(base), added]
 
-    for milliseconds <- 200..1600//200 do
-      store = store_as_copied!(base)
-      {folder, _} = worktree!(ahead)
-      %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store}, folder)
-      Process.sleep(milliseconds)
-      System.cmd("kill", ["-KILL", Integer.to_string(os_pid)], stderr_to_stdout: true)
+      for milliseconds <- [0, 100, 200, 300, 400, 500, 700, 1500] do
+        store = store_as_copied!(base)
+        {folder, _} = worktree!(ahead)
+        starts = Path.join(folder, "starts")
+        starting = "File.write!(#{inspect(starts)}, \"\")\n{:ok, _} = Application.ensure_all_started(:recs_service)"
+        %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store}, folder, starting: starting)
+        assert wait_until(fn -> File.exists?(starts) end, 1_000), "the service's own code is about to run within 20 seconds"
+        Process.sleep(milliseconds)
+        {_, 0} = System.cmd("kill", ["-" <> unquote(signal), Integer.to_string(os_pid)])
+        after_it = "after kill -#{unquote(signal)} at #{milliseconds} ms"
 
-      assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds, after #{milliseconds} ms"
-      answers!(run_service(%{"RECS_STORE" => store}, folder), added, "the next start gives the added rule, after #{milliseconds} ms")
-      assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself, after #{milliseconds} ms"
+        assert os_process_gone?(os_pid), "the start has ended within 5 seconds, #{after_it}"
+        assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds, #{after_it}"
+        answers!(run_service(%{"RECS_STORE" => store}, folder), rules, "the next start gives each rule, #{after_it}")
+        assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself, #{after_it}"
+      end
     end
   end
 

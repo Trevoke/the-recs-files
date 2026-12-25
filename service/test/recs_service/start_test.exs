@@ -851,16 +851,18 @@ defmodule RecsService.StartTest do
   end
 
   # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
-  # UC-239 §4: Start the records service
-  test "a service killed as soon as its relate serve is there leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do
+  # UC-239 §1a, §4: Start the records service
+  test "a service ended by kill -KILL or kill -TERM as soon as its relate serve is there leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do
     rule = store_with_rule!(store, writer)
 
-    %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store})
-    assert [_] = relate_serve_held(store), "a relate serve holds the records store"
-    {_, 0} = System.cmd("kill", ["-KILL", Integer.to_string(os_pid)])
+    for signal <- ["KILL", "TERM"] do
+      %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store})
+      assert [_] = relate_serve_held(store), "a relate serve holds the records store"
+      {_, 0} = System.cmd("kill", ["-" <> signal, Integer.to_string(os_pid)])
 
-    assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds"
-    starts_again_with!(rule, store)
+      assert relate_serves_gone?(store), "after kill -#{signal} no relate serve holds the records store within 5 seconds"
+      starts_again_with!(rule, store)
+    end
   end
 
   # ADR-206 §Consequences: Run relate serve as the one writer of the records store

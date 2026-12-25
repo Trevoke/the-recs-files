@@ -150,9 +150,9 @@ defmodule RecsService.RelateCase do
     {relate, held}
   end
 
-  def stop_held!(%{os_pid: os_pid}, held) do
+  def stop_held!(%{os_pid: os_pid}, held, signal \\ "TERM") do
     assert wait_until(fn -> File.exists?(held) end, 1_000), "the start comes to where it is held within 20 seconds"
-    {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(os_pid)])
+    {_, 0} = System.cmd("kill", ["-" <> signal, Integer.to_string(os_pid)])
   end
 
   def os_process_gone?(os_pid) do
