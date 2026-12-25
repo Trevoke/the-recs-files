@@ -90,7 +90,7 @@ defmodule RecsDb.CLI do
     unread = Enum.find(invalid, fn {option, _} -> option not in @option_names end)
 
     cond do
-      # UI-126: The reply recs-db gives when it is called wrongly
+      # UI-126 §2: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
       invalid != [] or not takes?(args, Keyword.keys(flags)) or not json_holds?(args, Keyword.values(Keyword.delete(flags, :service))) -> called_wrongly(args)
@@ -125,16 +125,16 @@ defmodule RecsDb.CLI do
   end
 
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-126 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp takes?(args, options), do: options -- [:json, :service | options(args)] == [] and [:proposed, :as_of] -- options != []
 
-  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-126 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp json_holds?([cmd | args], values) when cmd in ~w(read accept abandon retire), do: Enum.all?(args ++ values, &(not is_binary(&1) or String.valid?(&1)))
   defp json_holds?(_args, _values), do: true
 
-  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-126 §3: The reply recs-db gives when it is called wrongly
   # UI-118: The reply that lists the records a search finds
   # IO-182 §2: Exit statuses and streams of recs-db
   defp of_their_kind?(args, flags) do
@@ -142,7 +142,7 @@ defmodule RecsDb.CLI do
       Keyword.get(flags, :limit, 1) >= 1
   end
 
-  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-126 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp identifier?([cmd, ""]) when cmd in ~w(show uses cites cited-by lineage context proposal accept abandon retire), do: false
   defp identifier?(_args), do: true
@@ -150,7 +150,7 @@ defmodule RecsDb.CLI do
   defp versions(["since", version]), do: [version]
   defp versions(_args), do: []
 
-  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-126 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: Relate's datetime reads a date alone and a time without seconds or offset, and refuses a day that does not exist
   defp version?(given) do
@@ -169,7 +169,7 @@ defmodule RecsDb.CLI do
 
   defp command(["search" | given], f, http) when given != [] do
     if words(given) == [] do
-      # UI-126: The reply recs-db gives when it is called wrongly
+      # UI-126 §4: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       {2, "search needs a word.\n" <> @usage}
     else
@@ -197,7 +197,7 @@ defmodule RecsDb.CLI do
   defp command(["cites", id], f, http) do
     held(http, id, f, fn held ->
       render = fn
-        # UI-131: The reply that lists a record's edges
+        # UI-131 §3: The reply that lists a record's edges
         [] -> held_name(held) <> " has no edges.\n"
         rows -> lines(rows, fn r -> cited(r) end)
       end
@@ -343,7 +343,7 @@ defmodule RecsDb.CLI do
 
   defp command(args, _f, _http), do: called_wrongly(args)
 
-  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-126 §1, §3, §7: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp called_wrongly([cmd | _]) when cmd in @commands, do: {2, "#{cmd} was given the wrong arguments.\n" <> @usage}
   defp called_wrongly([cmd | _]), do: {2, "#{cmd} is no command recs-db reads.\n" <> @usage}
@@ -413,8 +413,8 @@ defmodule RecsDb.CLI do
 
         case done.(answer) do
           :ok -> {0, out}
-          # UI-123: The reply recs-db gives when a proposal is made
-          # UI-92: The reply recs-db gives when a proposal is revised
+          # UI-123 §1: The reply recs-db gives when a proposal is made
+          # UI-92 §2: The reply recs-db gives when a proposal is revised
           # IO-179: recs-db's answer under --json
           # IO-182 §0: Exit statuses and streams of recs-db
           {:error, message} -> {0, out <> message <> "\n"}
@@ -455,9 +455,9 @@ defmodule RecsDb.CLI do
   defp category(prefix), do: Map.fetch!(@categories, prefix)
 
   # IO-182 §1: Exit statuses and streams of recs-db
-  # UI-131: The reply that lists a record's edges
-  # UI-132: The reply that lists the records with an edge to a record
-  # UI-117: The reply that lists the records a record supersedes and its successors
+  # UI-131 §4: The reply that lists a record's edges
+  # UI-132 §6: The reply that lists the records with an edge to a record
+  # UI-117 §3: The reply that lists the records a record supersedes and its successors
   defp held(http, id, f, list) do
     case http.(:get, path("/records/#{seg(id)}", if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])), nil) do
       {:ok, 200, held} -> list.(held)
@@ -467,7 +467,7 @@ defmodule RecsDb.CLI do
 
   defp held_name(%{"record" => r}), do: name(r["id"], r["title"])
 
-  # UI-132: The reply that lists the records with an edge to a record
+  # UI-132 §3, §4, §5: The reply that lists the records with an edge to a record
   defp no_edge_to(read, f, held) do
     who = if f[:all], do: "No record", else: "No standing record"
     edge = if read == "uses", do: "uses", else: "has an edge to"
@@ -477,7 +477,7 @@ defmodule RecsDb.CLI do
   # BR-248: A search finds each record holding any one of its words, whole
   defp words(given), do: given |> Enum.flat_map(&String.split/1) |> Enum.filter(&String.match?(String.replace_invalid(&1), ~r/[\p{L}\p{N}]/u))
 
-  # UI-118: The reply that lists the records a search finds
+  # UI-118 §2, §3: The reply that lists the records a search finds
   defp holds_none(words, f) do
     who = if f[:all], do: "No record", else: "No standing record"
     "#{who} holds #{Enum.join(words, " or ")}.\n"
@@ -501,14 +501,14 @@ defmodule RecsDb.CLI do
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:fails, status, answer}), do: {3, "the service answered #{status}: #{String.replace(answer, ~r/[\r\n]+\z/, "")}\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
-  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
-  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144 §2, §3, §4: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, why}), do: {3, "cannot reach the service: #{why}\n"}
 
-  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp why(:timeout), do: why(:etimedout)
   defp why(reason) when reason in [:closed, :socket_closed_remotely, {:shutdown, :server_closed}], do: why(:econnreset)
@@ -628,7 +628,7 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # UI-119: The reply that shows a record
+  # UI-119 §3: The reply that shows a record
   defp proposed_by(%{"rel" => "RETIRES", "status" => nil} = q), do: ["Would be retired by " <> name(q["id"], q["title"]) <> " (Open)"]
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp proposed_by(%{"rel" => "RETIRES"}), do: []
