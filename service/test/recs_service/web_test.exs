@@ -279,8 +279,6 @@ defmodule RecsService.WebTest do
   test "a projection of F, UW or MSG is not found, naming the prefix, as of any prefix that is no category's", ctx do
     for prefix <- ~w(F UW MSG), path <- ["/projections/#{prefix}", "/projections/#{prefix}?proposed=true"] do
       # DD-54: Category
-      # IO-182 §2: Exit statuses and streams of recs-db
-      # UI-126 §5: The reply recs-db gives when it is called wrongly
       assert {404, %{"error" => error}} = call(ctx, :get, path),
              "#{path} is answered 404, as the projection of a prefix that is no category's"
 
