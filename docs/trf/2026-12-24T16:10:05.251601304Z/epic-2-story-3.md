@@ -1,11 +1,13 @@
 ---
-reviewed: false
+reviewed: ec9a32fbff494cca362212e771274d47dbf04f5c
 ---
 The tasks of user story 3 of epic-2.md, for `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`, `BR-238: A test is removed or loosened only where a record it cites was withdrawn` and `BR-239 §1, §2: A test uses the tests' own fixtures and setup before adding its own`, from inferences 74, 151, 155 and 194 to 199. Tests alone change, and no code of service/lib/ or recs_db/lib/. No test is added or removed: after each task both suites hold as many tests as before, none asserts less, and none fails.
 
 The line numbers are those of 7ddf027, before any task: the line of a check is that of its assert, and the line of a test that of its test. Counted again there: 1226 tests with 2226 checks, 1007 of them with a message. 19 messages name a business rule, 80 stand at an assert PATTERN = expression, and 17 name the case alone, one more than epic-2.md counts: start_copy_test.exs line 1431.
 
 A changed assertion or message is seen to fail before it is relied on. Where the code already does what the record says, it is seen to fail on a changed copy of the code, outside the branch, as inference 87 has it, and the copy is not kept. A mended test that fails on the code as it is shows a fault in behaviour, and stops the task: neither the test nor the code is changed to pass it before the record keeper's word.
+
+Tasks 1 and 2 are carried out, at the record keeper's direction (2026-12-25), from inference 210. Tasks 3 and 4 are left for later; rework.org holds both.
 
 1. 7 tests try what their name and the record they cite say: 2 that epic-2.md names, and 5 of the 11 whose name says other than they try. Worth the most: each would pass today with a fault it is there to find. Each gains assertions and loses none, and keeps its name.
    - service/test/recs_service/edge_moves_reads_test.exs line 340, for `UI-132 §2: The reply that lists the records with an edge to a record` and `ADR-191 §Consequences: Keep a node for each move of an edge`: before cited-by of all is read as of the version before the move, line 357, two records it lists change status, UC-2, whose edge moved, and one whose edge no move touched, such as BR-13. Both are needed, as reads.ex reads the status of the first at line 361 and of the second at line 375. The retirement of UC-2 at line 360 moves up to there, and is not made twice. Seen to fail on a copy where each of the two lines, in turn, reads today's status.
