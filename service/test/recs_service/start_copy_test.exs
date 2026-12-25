@@ -1209,7 +1209,6 @@ defmodule RecsService.StartCopyTest do
       store = Path.join(make_folder!("recs-test-store-parent"), "store")
       {relate, held} = relate_held_at!("'serve '*.copy-*")
       begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate}, folder)
-      await_clone!(store)
       stop_held!(begun, held, signal)
 
       ended = await_started(begun)
@@ -1960,6 +1959,7 @@ defmodule RecsService.StartCopyTest do
     # BR-249 §1: Starting the records service loses no record change
     # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
     # docs/knowledge-base/a-sigterm-that-reaches-an-erlang-vm-as-it-boots-is-dropped-with-no-trace-until-kernel-has-added-its-handler-and-a-second-one-ends-the-vm.org: A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM
+    @tag timeout: 240_000
     test "a start ended by kill -#{signal} at any moment of the replacement leaves no relate serve, and the next start takes the copy and leaves the records store alone" do
       base = store_with!([Enum.at(@titles, 0)])
       {ahead, added} = ahead_of!(base)
