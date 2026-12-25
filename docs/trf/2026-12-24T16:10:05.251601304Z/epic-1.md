@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: e22b07c52eac357517af9c21ff689fe9099542fa
 ---
 The user stories of epic 1 of epics.md, carried over from epic-2.md of docs/trf/2026-12-23T19:06:21.417218014Z/. The epic is merged whole, so what holds between two of them holds on its branch alone. Its first gives the record keeper what no end user sees; each of the others is seen by whoever starts the service or runs recs-db, and is a user story of its own as none rests on the one after it.
 

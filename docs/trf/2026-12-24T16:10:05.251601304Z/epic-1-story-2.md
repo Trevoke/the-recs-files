@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: e22b07c52eac357517af9c21ff689fe9099542fa
 ---
 After each task both test suites pass, and the service starts by the command of AGENTS.md, at the usual place, as it did. A test is removed only where it cites UI-137 or UC-232, both withdrawn, from `BR-238: A test is removed or loosened only where a record it cites was withdrawn`.
 

@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: e22b07c52eac357517af9c21ff689fe9099542fa
 ---
 A task moves a citation only where the record that stands in its place says there what the withdrawn one said, from inference 85; no line but a citation changes in tasks 1, 2 and 3, so that each is reviewed as one difference with its citations put aside: what is left of it is empty. After each task both test suites hold as many tests as before, task 4's own apart, and none fails; and the service starts by the command of AGENTS.md as it did.
 

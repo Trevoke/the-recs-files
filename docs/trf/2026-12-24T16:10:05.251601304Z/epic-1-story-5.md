@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: e22b07c52eac357517af9c21ff689fe9099542fa
 ---
 After the task both test suites pass, and the service starts by the command of AGENTS.md, at the usual place and on the folder it starts on today: this repository's docs/records-store.name holds a name and one LF. A test is made to assert less only where it cites IO-184 or UI-137, which are withdrawn, from `BR-238: A test is removed or loosened only where a record it cites was withdrawn`.
 
