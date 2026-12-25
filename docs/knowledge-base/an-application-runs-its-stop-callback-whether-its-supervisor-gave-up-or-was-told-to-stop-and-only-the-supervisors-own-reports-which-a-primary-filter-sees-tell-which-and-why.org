@@ -3,9 +3,11 @@
 *What it establishes.* Where the supervisor an application's =start/2= gave
 ends by itself, as it does once it has given up starting a part again, the
 VM of a =mix run --no-halt= runs on without the application. Before that, the
-application's =prep_stop/1= and =stop/1= are run, once every part has been
-stopped, and they are run the same where the application is told to stop, as
-by SIGTERM. Neither is given the cause, and the supervisor ends with
+application's =prep_stop/1= and =stop/1= are run, and they are run too where
+the application is told to stop, as by SIGTERM. =stop/1= is run once every
+part has been stopped either way; =prep_stop/1= is run before the parts are
+stopped where the application is told to, and after where the supervisor ended
+by itself. Neither is given the cause, and the supervisor ends with
 =:shutdown= either way. The supervisor's own reports tell them apart: it logs
 =:child_terminated= and =:start_error=, each with the reason, and =:shutdown=
 only where it gives up, all from its own process and before it ends. A filter
@@ -16,7 +18,8 @@ filter drops them from what is written, as it is added in front of that one.
 there in =stop/1=, as one process runs both.
 
 *On the sources.* =loop_it= of =application_master.erl= in kernel 10.5 of
-Erlang/OTP 28.3 calls =prep_stop= and =stop= in each of its three endings. The
+Erlang/OTP 28.3 calls =prep_stop= and =stop= in each of its three endings, both
+after the supervisor has ended only in the one where it ended by itself. The
 runs were made on Linux on 2026-12-25, Elixir 1.19.5 on Erlang/OTP 28.3, on
 the application below, and on a scratch clone of =service/= at ee91d68, whose
 VM ran on after "Application recs_service exited: shutdown".
@@ -35,7 +38,12 @@ defmodule Ends do
   end
 
   def part do
-    if :persistent_term.get(:refuses, false), do: {:error, "a cause of its own"}, else: Agent.start_link(fn -> nil end)
+    if :persistent_term.get(:refuses, false), do: {:error, "a cause of its own"}, else: {:ok, spawn_link(&stays/0)}
+  end
+
+  defp stays do
+    Process.flag(:trap_exit, true)
+    receive do: ({:EXIT, _, why} -> IO.puts("  the part is stopped") && exit(why))
   end
 
   defp note(%{msg: {:report, %{label: {:supervisor, kind}, report: report}}}, {supervisor, seen}) when self() == supervisor do
@@ -91,6 +99,7 @@ gives up:
 comes back, then SIGTERM:
   [notice] SIGTERM received - shutting down
   prep_stop is called
+  the part is stopped
   stop is called, and the supervisor has reported:
     child_terminated: :killed
     progress: nil
