@@ -1,3 +1,5 @@
+// BR-213 §3: An abandoned record keeps its text and its identifier
+// ADR-176 §Decision: Every change to what an accepted record says supersedes it
 UNWIND $revised AS id
 OPTIONAL MATCH (r:Record {id: id})
 CALL (r) {

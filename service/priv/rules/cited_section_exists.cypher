@@ -1,3 +1,4 @@
+// BR-223 §2: No citation joins a missing record or section
 UNWIND $cites AS c
 MATCH (t:Record {id: c.to})
 UNWIND c.sections AS section
