@@ -348,7 +348,7 @@ defmodule RecsService.ConfigTest do
       file = Path.join(folder, @place_file)
       before = File.read(file)
 
-      assert place_in(folder, "http://127.0.0.1:4900") == named, "the place is the one RECS_PLACE names, the file holding #{inspect(content)}"
+      assert place_in(folder, "http://127.0.0.1:4900") == named, "the place is the one RECS_PLACE names, #{if content, do: "the file holding #{inspect(content)}", else: "with no file"}"
       assert File.read(file) == before, "the file is left as it was"
     end
   end
