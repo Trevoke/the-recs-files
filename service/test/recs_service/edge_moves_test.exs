@@ -220,6 +220,9 @@ defmodule RecsService.EdgeMovesTest do
     moves = [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", [], p1), hist("2026-12-07T10:00:00Z", 1, "UC-2", ["1"], "UC-4", [], p2)]
     {_, back} = EdgeMoves.undo([], now, moves, "2026-12-06T00:00:00Z")
     assert back == before, "the text is read back as it stood before two moves that change its length, and not as #{inspect(back.text)}"
+
+    {_, back} = EdgeMoves.undo([], now, Enum.reverse(moves), "2026-12-06T00:00:00Z")
+    assert back == before, "the text is read back as it stood, whichever of the two moves is given first, and not as #{inspect(back.text)}"
   end
 
   # ADR-191 §Consequences: Keep a node for each move of an edge

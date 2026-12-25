@@ -362,6 +362,11 @@ defmodule RecsService.EdgeOrderReadsTest do
     assert Reads.cited_by(c, "UC-1", all: true, as_of: made) == [citing("UC-2", "2", "CITES", "Return a book", ["4"]) | having],
            "cited-by of all as of a version before a move gives each record with an edge with the status it had then"
 
+    # UI-132: The reply that lists the records with an edge to a record
+    # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
+    assert Reads.uses(c, "UC-1", all: true, as_of: made) == having,
+           "uses of all as of a version before a move gives each record with a uses edge with the status it had then"
+
     # UI-132 §2: The reply that lists the records with an edge to a record
     assert Reads.cited_by(c, "UC-4", all: true) == [citing("UC-2", "2", "CITES", "Return a book", ["5"], "Retired")],
            "cited-by of all gives the record with the moved edge as Retired, once it is retired"
