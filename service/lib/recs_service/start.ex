@@ -56,10 +56,42 @@ defmodule RecsService.Start do
     end_start(reason(reason))
   end
 
+  # BR-263: A running service that cannot come back ends, and says why
+  # docs/knowledge-base/an-application-runs-its-stop-callback-whether-its-supervisor-gave-up-or-was-told-to-stop-and-only-the-supervisors-own-reports-which-a-primary-filter-sees-tell-which-and-why.org: An application runs its stop callback whether its supervisor gave up or was told to stop, and only the supervisor's own reports, which a primary filter sees, tell which and why
+  def note_failures(service) do
+    failures = :ets.new(:failures, [:public])
+    :ok = :logger.add_primary_filter(:recs_service_failures, {&note_failure/2, {service, failures}})
+    failures
+  end
+
+  defp note_failure(%{msg: {:report, %{label: {:supervisor, kind}, report: report}}}, {service, failures}) when self() == service do
+    case kind do
+      :shutdown -> :ets.insert(failures, {:given_up, true})
+      kind when kind in [:child_terminated, :start_error] -> :ets.insert(failures, {:last, report[:reason]})
+      _ -> :ok
+    end
+
+    :ignore
+  end
+
+  defp note_failure(_, _), do: :ignore
+
+  # UI-145: The reply a running service gives when it cannot come back
+  # IO-189 §1: Exit status and stream of a running service that cannot come back
+  def end_if_given_up(failures) do
+    if :ets.member(failures, :given_up), do: say_and_halt("the service ended: ", why_it_ended(:ets.lookup_element(failures, :last, 2)))
+  end
+
+  # UI-145 §1: The reply a running service gives when it cannot come back
+  defp why_it_ended({:refused, %{place: place}, :eaddrinuse}), do: place <> " is taken"
+  defp why_it_ended(reason), do: reason(reason)
+
+  defp end_start(why), do: say_and_halt("the service did not start: ", why)
+
   # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file
-  defp end_start(why) do
+  defp say_and_halt(what, why) do
     :io.setopts(:standard_error, encoding: :latin1)
-    IO.binwrite(:stderr, ["the service did not start: ", why, "\n"])
+    IO.binwrite(:stderr, [what, why, "\n"])
     System.halt(1)
   end
 
@@ -74,6 +106,8 @@ defmodule RecsService.Start do
     do: "the records store an earlier start set aside, at #{aside}, holds a record change the records store it writes, at #{store}, lacks; neither was changed"
 
   def reason({:shutdown, {:failed_to_start_child, _child, reason}}), do: reason(reason)
+  def reason({:refused, place, cause}), do: RecsService.Service.refusal(place, cause)
+  def reason({:relate_serve_exited, status, _output}), do: "relate serve ended with exit status #{status}"
   def reason({:relate_serve_did_not_start, output}), do: relate_reason(output)
 
   def reason({exception, stack}) when is_exception(exception) and is_list(stack), do: reason(exception)

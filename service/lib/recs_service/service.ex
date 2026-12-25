@@ -47,7 +47,7 @@ defmodule RecsService.Service do
 
     with {:error, refused} when is_atom(refused) <- beside,
          {:error, cause} when is_atom(cause) <- bandit(place, ip, []) do
-      {:error, refusal(place, cause)}
+      {:error, {:refused, place, cause}}
     end
   end
 

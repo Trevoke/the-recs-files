@@ -197,8 +197,8 @@ defmodule RecsService.StartTest do
     listening!(port)
     Process.flag(:trap_exit, true)
 
-    assert Service.start_bandit(place, {127, 0, 0, 1}, held) ==
-             {:error, place.place <> " is taken; to name another place, write it in docs/records-service.place"}
+    assert {:error, refused} = Service.start_bandit(place, {127, 0, 0, 1}, held)
+    assert Start.reason(refused) == place.place <> " is taken; to name another place, write it in docs/records-service.place"
   end
 
   # UC-239 §2f, §2f1: Start the records service
@@ -213,8 +213,8 @@ defmodule RecsService.StartTest do
     listening!(port, reuseport: true)
     Process.flag(:trap_exit, true)
 
-    assert Service.start_bandit(place, {127, 0, 0, 1}, held) ==
-             {:error, place.place <> " is taken; to name another place, write it in docs/records-service.place"}
+    assert {:error, refused} = Service.start_bandit(place, {127, 0, 0, 1}, held)
+    assert Start.reason(refused) == place.place <> " is taken; to name another place, write it in docs/records-service.place"
   end
 
   # UI-143: The reply the service gives when a start fails
@@ -895,14 +895,16 @@ defmodule RecsService.StartTest do
     end
   end
 
+  # BR-263 §3: A running service that cannot come back ends, and says why
   # ADR-206 §Consequences: Run relate serve as the one writer of the records store
-  test "the service answers again, on a relate serve started again, once its relate serve is killed", %{store: store, writer: writer} do
+  test "the service answers again, on a relate serve started again, once its relate serve is killed, and a SIGTERM then ends it with 0", %{store: store, writer: writer} do
     %{"?late" => rule} = late_book_fined!(writer)
     stop_supervised!(RecsService.Writer)
     stop_supervised!(RecsService.Relate)
     stop_supervised!(RecsService.RelateProcess)
 
-    {:answering, %{http_port: port}} = service = run_service(%{"RECS_STORE" => store})
+    %{http_port: port} = begun = begin_service(%{"RECS_STORE" => store})
+    assert {:answering, _} = await_started(begun)
     assert http_get(port, "/projections/BR") =~ rule, "the service gives the record before the kill"
     assert [first] = relate_serves(store), "one relate serve runs on the records store"
     {_, 0} = System.cmd("kill", ["-KILL", first])
@@ -920,42 +922,109 @@ defmodule RecsService.StartTest do
         end
       end)
 
-    stop_service(service)
+    {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
+    ended = ended!(begun)
 
     assert {other, _} = answer, "within 10 seconds the service answers with the record, on another relate serve"
     refute other == first
+    assert ended.status == 0, "the service ends with exit status 0"
+    assert ended.stderr == "", "nothing is written to standard error"
   end
 
-  # UC-239 §2f, §2f1: Start the records service
-  test "a service whose relate serve is killed does not answer beside another service that has its place by then", %{store: store, writer: writer} do
-    rule = store_with_rule!(store, writer)
-    folder = make_folder!("recs-test-relate")
-    held_back = Path.join(folder, "held-back")
-    relate = Path.join(folder, "relate")
-    File.write!(relate, "#!/bin/sh\nwhile [ -e '#{held_back}' ]; do sleep 0.05; done\nexec '#{RecsService.Config.relate_bin()}' \"$@\"\n")
-    File.chmod!(relate, 0o755)
+  defp relate_away_at!(away, serving \\ "") do
+    relate = Path.join(Path.dirname(away), "relate")
 
-    %{http_port: port, files: {out, _}} = begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate})
-    first = await_started(begun)
+    File.write!(relate, """
+    #!/bin/sh
+    while [ -e '#{away}' ]; do sleep 0.05; done
+    #{serving}
+    exec '#{RecsService.Config.relate_bin()}' "$@"
+    """)
+
+    File.chmod!(relate, 0o755)
+    relate
+  end
+
+  defp loses_its_relate_serve!(%{http_port: port}, store, away) do
+    File.write!(away, "")
+    assert [serve] = relate_serves(store), "one relate serve runs on the service's records store"
+    {_, 0} = System.cmd("kill", ["-KILL", serve])
+    assert wait_until(fn -> listeners(port) == [] end), "the service leaves its place while its relate serve is away"
+  end
+
+  defp assert_ended_as_it_cannot_come_back(begun) do
+    %{status: status, stdout: stdout, stderr: stderr} = ended!(begun)
+    assert status == 1, "the service ends with exit status 1"
+    refute stdout =~ "the service ended", "why is not written to standard output"
+    assert [line, ""] = String.split(stderr, "\n"), "standard error holds one line, ended by a line end"
+    line
+  end
+
+  # BR-263 §1, §4: A running service that cannot come back ends, and says why
+  # UI-145 §1: The reply a running service gives when it cannot come back
+  # IO-189 §1: Exit status and stream of a running service that cannot come back
+  # BR-256: However the service ends, nothing it started still holds its records store
+  test "a service whose relate serve is killed, and whose place another service has by then, ends and says that it is taken, and the other answers on", %{store: store, writer: writer} do
+    rule = store_with_rule!(store, writer)
+    away = Path.join(make_folder!("recs-test-relate"), "away")
+
+    %{http_port: port} = first = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_away_at!(away)})
+    assert {:answering, _} = await_started(first)
     assert http_get(port, "/projections/BR") =~ rule, "the first service gives the rule before the kill"
 
-    File.write!(held_back, "")
-    assert [serve] = relate_serves(store), "one relate serve runs on the first's records store"
-    {_, 0} = System.cmd("kill", ["-KILL", serve])
-    assert wait_until(fn -> listeners(port) == [] end), "the first leaves its place while its relate serve is away"
+    loses_its_relate_serve!(first, store, away)
+    place = "http://127.0.0.1:#{port}"
+    {:answering, _} = second = run_service(%{"RECS_PLACE" => place})
+    File.rm!(away)
 
-    {:answering, _} = second = run_service(%{"RECS_PLACE" => "http://127.0.0.1:#{port}"})
-    File.rm!(held_back)
-
-    assert wait_until(fn -> File.read!(out) =~ "Application recs_service exited" or length(listeners(port)) > 1 end, 1_500),
-           "the first comes to answer again, or ends"
-
+    assert assert_ended_as_it_cannot_come_back(first) == "the service ended: " <> place <> " is taken"
+    assert relate_serves(store) == [], "no relate serve holds the first's records store"
     assert length(listeners(port)) == 1, "the second alone listens at the place"
     reply = http_get(port, "/projections/BR")
     assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "the second answers there"
     refute reply =~ rule, "the answer is not the first's"
     stop_service(second)
-    stop_service(first)
+  end
+
+  # BR-263 §2: A running service that cannot come back ends, and says why
+  # UI-145: The reply a running service gives when it cannot come back
+  # IO-189 §1: Exit status and stream of a running service that cannot come back
+  test "a service whose relate serve is killed, and whose records store another relate serve holds by then, ends and says that its storage is locked", %{store: store, writer: writer} do
+    store_with_rule!(store, writer)
+    away = Path.join(make_folder!("recs-test-relate"), "away")
+    begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_away_at!(away)})
+    assert {:answering, _} = await_started(begun)
+
+    loses_its_relate_serve!(begun, store, away)
+    other = start_supervised!({RecsService.RelateProcess, bin: RecsService.Config.relate_bin(), store: store, name: nil}, id: :other)
+    File.rm!(away)
+
+    assert String.starts_with?(assert_ended_as_it_cannot_come_back(begun), "the service ended: storage locked: ")
+    assert relate_serves(store) == [Integer.to_string(RecsService.RelateProcess.os_pid(other))], "the other relate serve alone holds the records store"
+  end
+
+  # BR-263: A running service that cannot come back ends, and says why
+  # UI-145: The reply a running service gives when it cannot come back
+  # IO-189 §1: Exit status and stream of a running service that cannot come back
+  test "a service whose relate serve is killed, and fails only after 2 seconds each time it is started again, ends and says what Relate says of it", %{store: store, writer: writer} do
+    store_with_rule!(store, writer)
+    folder = make_folder!("recs-test-relate")
+    {away, fails} = {Path.join(folder, "away"), Path.join(folder, "fails")}
+    relate = relate_away_at!(away, "[ -e '#{fails}' ] && sleep 2 && echo 'Error: a cause of its own' && exit 1")
+    begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate})
+    assert {:answering, _} = await_started(begun)
+
+    File.write!(fails, "")
+    loses_its_relate_serve!(begun, store, away)
+    File.rm!(away)
+
+    assert assert_ended_as_it_cannot_come_back(begun) == "the service ended: a cause of its own"
+  end
+
+  # UI-145: The reply a running service gives when it cannot come back
+  test "a relate serve that ended is said with its exit status, and nothing of what it wrote" do
+    assert Start.reason({:relate_serve_exited, 137, "serve: Bolt listening on bolt://127.0.0.1:4000 (auth: none)\n"}) ==
+             "relate serve ended with exit status 137"
   end
 
   defp try_get(port, path) do
