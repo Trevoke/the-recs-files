@@ -986,6 +986,14 @@ Plans: =docs/trf/2026-12-16T18:38:50.563083679Z/= (3421f10), reification checks 
                         - The tests that cite no record (record keeper, 2026-12-25): tasks 1 to 3 of the comment pass's second user story are carried out, 200 tests: the write rules, the proposals, the edges a proposal moves.
                           - [ ] Later: its tasks 4 and 5, 168 tests, of the files recs-db reads and of its replies and the reads behind them; until then they cite no record, as ADR-182 §Decision asks.
                           - Its task 6, the 98 tests of the migrations, waits until ADR-193 is retired; what becomes of the migrations' code and tests is settled then.
+                          - Carried out and reviewed at 715bcc9 (2026-12-25): 191 of the 200 cite what they rest on, 35 of them in part, and 9 rest on no record; each is listed in its task's plan and in inferences 173, 192 and 193 of docs/trf/2026-12-24T16:10:05.251601304Z/. For the record keeper, what no record says:
+                            - [ ] In what order one edge's sections may stand: the code takes any, BR-212 does not name them.
+                            - [ ] What the service answers to an agreement and to an abandonment: IO-159 covers a proposal and a revision only.
+                            - [ ] The objects a revision, an agreement and an abandonment are sent as, and the place of a fault in a held move (proposal.moves[0]).
+                            - [ ] Whether a title or a retirement's reason of spaces alone is empty: the service refuses both, BR-211, DD-62 and DD-56 say only that it is not empty.
+                            - [ ] That a revision of a record that does not exist, and an agreement to a proposal that does not exist, are refused.
+                            - [ ] That a handle outside double brackets is left as written.
+                            - [ ] The order in which show, cites and cited-by give one section's edges, and what check citations gives.
                         - Settled as detail (foreman): where both files are out of their form, the start's one line is about the folder, then the place, in the order of UC-239 §2.
                       - The live service was down from 2026-12-23 14:42, when the machine ran out of memory and its programs were killed, to 2026-12-24 09:47, when it was started again; no record change was lost and nothing had to be mended by hand. The records service of agent-protocol went down with it and was left to its own project.
                       - Which questions go to the record keeper (their rule, 2026-12-23): one that changes the user experience; one that needs changes to more than one record; one that changes the decision in one record; one that only adds detail or definition might be fine without them. The check: a one-way door always goes to them.
