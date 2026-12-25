@@ -11,8 +11,8 @@ Every command is run in bash from the root of the worktree, on the branch trf-20
        export RECS_RELATE_BIN=/home/stag/src/workbench/recs-files-relatedb/.relate/bin/relate
        own_network() { unshare -rn sh -c 'ip link set lo up; exec setsid -w unshare -U --map-user='$(id -u)' --map-group='$(id -g)' "$@"' sh "$@"; }
 
-1. Change the 99 comments of epic-2-story-1.md's task 2, in the 5 test files of recs_db/, for `ADR-182 §Decision, §Consequences: A comment in code or a test is a citation and nothing else`; from inferences 149, 150, 154 and 157 to 160. No test is new and none changes, as no behaviour does, so `BR-238: A test is removed or loosened only where a record it cites was withdrawn` holds.
-   - 94 cite the section that carries the claim in place of the whole record: 82 in cli_test.exs, 8 in main_test.exs, 2 in proposal_file_test.exs, 1 in record_in_file_test.exs and 1 in record_text_test.exs.
+1. Change the 96 comments of epic-2-story-1.md's task 2, in 4 test files of recs_db/, for `ADR-182 §Decision, §Consequences: A comment in code or a test is a citation and nothing else`; from inferences 149, 150, 154 and 157 to 160. No test is new and none changes, as no behaviour does, so `BR-238: A test is removed or loosened only where a record it cites was withdrawn` holds.
+   - 91 cite the section that carries the claim in place of the whole record: 80 in cli_test.exs, 8 in main_test.exs, 2 in proposal_file_test.exs and 1 in record_in_file_test.exs.
    - 2 in main_test.exs cite the business rule that carries the claim in place of a reply: `BR-260 §1: --service names the service's place for one call of recs-db`, where the service answers, and `BR-229: A file or object not wholly in its form is refused whole`, whose Rule paragraph has no key.
    - 3 in cli_test.exs go, `UC-236 §var 2: Send a proposal` above a proposal the service answers as malformed, which that variation does not speak of; BR-229 stands under each.
 
@@ -23,7 +23,7 @@ Every command is run in bash from the root of the worktree, on the branch trf-20
    The difference:
 
        diff --git a/recs_db/test/recs_db/cli_test.exs b/recs_db/test/recs_db/cli_test.exs
-       index 5cf92bd..a11efb9 100644
+       index 5cf92bd..b9ca3a8 100644
        --- a/recs_db/test/recs_db/cli_test.exs
        +++ b/recs_db/test/recs_db/cli_test.exs
        @@ -227,16 +227,16 @@ defmodule RecsDb.CLITest do
@@ -573,24 +573,6 @@ Every command is run in bash from the root of the worktree, on the branch trf-20
               # ADR-193 §Decision: Migrate the records once, in place
               # IO-182 §0: Exit statuses and streams of recs-db
               assert CLI.run(["show", "EX-20261201-k3v9"], fake([{{:get, "/records/EX-20261201-k3v9"}, {200, shown}}])) ==
-       @@ -2538,7 +2538,7 @@ defmodule RecsDb.CLITest do
-        
-            test "cites marks with its status what an edge names that does not stand, and leaves what stands unmarked" do
-              for {status, mark} <- [{"Superseded", " (Superseded)"}, {"Retired", " (Retired)"}, {"Proposed", " (Proposed)"}, {"Abandoned", " (Abandoned)"}, {"Accepted", ""}] do
-       -        # UI-131: The reply that lists a record's edges
-       +        # UI-131 §2: The reply that lists a record's edges
-                assert CLI.run(["cites", "EX-13"], fake([{{:get, "/records/EX-13"}, {200, @renew_a_loan}}, {{:get, "/records/EX-13/cites"}, {200, due_date_at(status)}}])) ==
-                         {0, "1 calls EX-52: Find a loan\n2 cites EX-12 §1: A loan renews twice\n2 uses EX-20: Due date#{mark}\n2 uses EX-36: Loan\n2a uses EX-36: Loan\nuses EX-36: Loan\n"},
-                       "cites EX-13, its edge to EX-20 naming a record that is #{status}, lists '2 uses EX-20: Due date#{mark}', and each other line unmarked"
-       @@ -2560,7 +2560,7 @@ defmodule RecsDb.CLITest do
-                    do: %{"from" => id, "title" => title, "section" => section, "sections" => sections, "rel" => "USES", "status" => status}
-        
-              for read <- ["cited-by", "uses"] do
-       -        # UI-132: The reply that lists the records with an edge to a record
-       +        # UI-132 §2: The reply that lists the records with an edge to a record
-                assert CLI.run([read, "EX-36", "--all"], fake([{{:get, "/records/EX-36"}, {200, @loan}}, {{:get, "/records/EX-36/#{read}?all=true"}, {200, rows}}])) ==
-                         {0, "EX-1: A loan lasts 14 days and renews twice, at 1 (Superseded)\nEX-3: Renew a loan, at 2, cites §1\nEX-9: Back up the loans every night (Retired)\n" <>
-                               "EX-13: Renew a loan, at 2, cites §1 (Proposed)\nEX-46: Loan (Abandoned)\nEX-53: The loan screen\n"},
        @@ -2581,7 +2581,7 @@ defmodule RecsDb.CLITest do
               for {args, option} <- calls, flags <- [[], ["--json"]] do
                 said = Enum.join(flags ++ args, " ")
@@ -860,19 +842,6 @@ Every command is run in bash from the root of the worktree, on the branch trf-20
             # IO-181: The text of an I/O record
             # BR-229: A file or object not wholly in its form is refused whole
             assert refused(text) ==
-       diff --git a/recs_db/test/recs_db/record_text_test.exs b/recs_db/test/recs_db/record_text_test.exs
-       index 57649c6..8381d18 100644
-       --- a/recs_db/test/recs_db/record_text_test.exs
-       +++ b/recs_db/test/recs_db/record_text_test.exs
-       @@ -575,7 +575,7 @@ defmodule RecsDb.RecordTextTest do
-                {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
-              refused = if match?([_], sentences), do: hd(sentences), else: sentences
-              # IO-181: The text of an I/O record
-       -      # UI-125: The reply recs-db gives when it refuses a file
-       +      # UI-125 §1: The reply recs-db gives when it refuses a file
-              # BR-229: A file or object not wholly in its form is refused whole
-              assert form("IO", io_list("rule", entries)) == {:error, at, refused},
-                     "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentences)}, each once"
 2. Show that comments alone changed, for `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`. Elixir's own reader says which lines of each file, at HEAD and as it is now, hold a comment and nothing else; with those lines put aside, the rest is compared as text. As 3 comments go, the lines after them move, so the lines' numbers are not compared:
 
        elixir -e '
@@ -891,7 +860,7 @@ Every command is run in bash from the root of the worktree, on the branch trf-20
            IO.puts("#{Path.basename(f)}: #{if rest == rest_now, do: "the same but for its comments", else: "MORE CHANGED"}, #{n} comments before, #{n_now} after")
          end'
 
-   It gives "the same but for its comments" of each of 5 files, with these comments before and after: cli_test.exs 625 and 622, main_test.exs 96 and 96, proposal_file_test.exs 26 and 26, record_in_file_test.exs 32 and 32, record_text_test.exs 131 and 131. `git diff --shortstat` gives 5 files changed, 96 insertions(+), 99 deletions(-), and `git diff --check` gives nothing.
+   It gives "the same but for its comments" of each of 4 files, with these comments before and after: cli_test.exs 625 and 622, main_test.exs 96 and 96, proposal_file_test.exs 26 and 26, record_in_file_test.exs 32 and 32. `git diff --shortstat` gives 4 files changed, 93 insertions(+), 96 deletions(-), and `git diff --check` gives nothing.
 3. Show that each new citation is the record's own name and holds sections the record has, for `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`. It only reads, from the service at 127.0.0.1:4790, so it is not run in a network of its own:
 
        cited() (
@@ -909,13 +878,13 @@ Every command is run in bash from the root of the worktree, on the branch trf-20
        )
        cited
 
-   It gives 43 lines, each "right", whose numbers add up to 96: 12 of `UI-144 §1: The reply recs-db gives when the service cannot be reached or fails`, 11 of `UI-126 §3: The reply recs-db gives when it is called wrongly` and 9 of `UI-123 §1: The reply recs-db gives when a proposal is made` among them. `git diff -U0 HEAD | grep -c '^- .*# UC-236 §var 2: '` gives 3, the comments that go.
+   It gives 41 lines, each "right", whose numbers add up to 93: 12 of `UI-144 §1: The reply recs-db gives when the service cannot be reached or fails`, 11 of `UI-126 §3: The reply recs-db gives when it is called wrongly` and 9 of `UI-123 §1: The reply recs-db gives when a proposal is made` among them. `git diff -U0 HEAD | grep -c '^- .*# UC-236 §var 2: '` gives 3, the comments that go.
 4. Run the suite of recs_db after the last change, for `BR-241: Work is reported done only on checks run after its last change`. First see that `own_network curl -s -m 2 http://127.0.0.1:4790/; echo $?` gives 7, as nothing answers there. Then, from recs_db/, `own_network mix test`, about half a minute: 416 tests, 0 failures. The service is not touched, so its suite is not run. No process and no recs-test-* folder of a test is left in $P/tmp. Then delete P, by its name, in a command of its own.
-5. `git status --short` names the 5 files of step 1 alone. Commit them from a shell with your own HOME, each staged by its name, `git show --shortstat` giving 5 files changed, 96 insertions(+), 99 deletions(-), with this message above the attribution lines your session gives you:
+5. `git status --short` names the 4 files of step 1 alone. Commit them from a shell with your own HOME, each staged by its name, `git show --shortstat` giving 4 files changed, 93 insertions(+), 96 deletions(-), with this message above the attribution lines your session gives you:
 
        recs_db: each comment of the tests leads to what carries its claim
 
-       94 comments cite the section that carries the claim, where they cited
+       91 comments cite the section that carries the claim, where they cited
        the whole record, 2 cite the business rule it rests on in place of a
        reply, and 3 go, the business rule under each carrying the claim alone.
        No line but a comment changes.
