@@ -1185,6 +1185,23 @@ defmodule RecsService.StartCopyTest do
     assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself"
   end
 
+  # UC-239 §1a, §1a1: Start the records service
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start that gets a SIGTERM as the copy is cloned, or as the clone is held to be compared, ends 1 and says that it was stopped first, that line alone" do
+    base = store_with!([Enum.at(@titles, 0)])
+
+    for {moment, called} <- [{"as the copy is cloned", "'clone '*"}, {"as the clone is held", "'serve '*.copy-*"}] do
+      store = store_as_copied!(base)
+      {folder, _} = worktree!(base)
+      {relate, held} = relate_held_at!(called)
+      begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate}, folder)
+      stop_held!(begun, held)
+
+      assert {moment, refused_line!(await_started(begun))} == {moment, @did_not_start <> "it was stopped first"}
+    end
+  end
+
   # BR-256 §2: However the service ends, nothing it started still holds its records store
   # BR-249 §5: Starting the records service loses no record change
   test "a start ended by kill -KILL as it holds a clone leaves no records store, and the next two starts take the copy and leave it alone beside itself" do

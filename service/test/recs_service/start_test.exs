@@ -745,6 +745,98 @@ defmodule RecsService.StartTest do
     assert reply =~ rule, "a second service gives the rule at /projections/BR"
   end
 
+  @stopped_first @did_not_start <> "it was stopped first"
+
+  # UC-239 §1a, §1a1: Start the records service
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start that gets a SIGTERM as relate serve comes up on its records store ends 1 and says that it was stopped first, that line alone" do
+    {relate, held} = relate_held_at!("'serve '*")
+    begun = begin_service(%{"RECS_RELATE_BIN" => relate})
+    stop_held!(begun, held)
+
+    assert assert_refused(await_started(begun)) == @stopped_first
+  end
+
+  @stops_itself """
+  require Logger
+  Logger.configure(level: :info)
+
+  stops_itself = fn ->
+    {_, 0} = System.cmd("kill", ["-TERM", System.pid()])
+    Process.sleep(:infinity)
+  end
+
+  """
+
+  # UC-239 §1a, §1a1: Start the records service
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start that gets a SIGTERM before it finds its records store's folder, or as its last part has logged that it runs, ends 1 and says that it was stopped first, that line alone" do
+    for {moment, children} <- [
+          {"before it finds the folder", "stops_itself"},
+          {"as its last part has logged that it runs",
+           "fn -> [%{id: :last, start: {:erlang, :apply, [fn -> Logger.info(\"the last part runs\") && stops_itself.() end, []]}}] end"}
+        ] do
+      starting = @stops_itself <> "RecsService.Start.start_link(#{children}, strategy: :one_for_one)"
+
+      assert {moment, assert_refused(run_service(%{}, nil, starting: starting))} == {moment, @stopped_first}
+    end
+  end
+
+  # UI-143: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start that has failed and gets a SIGTERM before it says why ends 1 and says why, that line alone" do
+    starting = """
+    defmodule Failed do
+      defexception []
+
+      def message(_) do
+        {_, 0} = System.cmd("kill", ["-TERM", System.pid()])
+        Process.sleep(1_000)
+        "a cause of its own"
+      end
+    end
+
+    RecsService.Start.start_link(fn -> raise Failed end, strategy: :one_for_one)
+    """
+
+    assert assert_refused(run_service(%{}, nil, starting: starting)) == @did_not_start <> "a cause of its own"
+  end
+
+  defp ended!(%{port: port, files: {out, err}}) do
+    assert_receive {^port, {:exit_status, status}}, 20_000
+    %{status: status, stdout: File.read!(out), stderr: File.read!(err)}
+  end
+
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a service that gets a SIGTERM once it answers ends 0, and says nothing of a start" do
+    begun = begin_service()
+    assert {:answering, _} = await_started(begun)
+    {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
+
+    ended = ended!(begun)
+    assert ended.status == 0, "the service ends with exit status 0"
+    refute ended.stdout <> ended.stderr =~ "did not start"
+  end
+
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "what a part of the service logs as it starts is written once the start is over, and a SIGTERM from then on ends the service with 0" do
+    starting = """
+    #{@stops_itself}
+    last = fn -> Logger.info("the last part runs") && Agent.start_link(fn -> nil end) end
+    children = fn -> [%{id: :last, start: {:erlang, :apply, [last, []]}}] end
+    {:ok, _} = RecsService.Start.start_link(children, strategy: :one_for_one)
+    stops_itself.()
+    """
+
+    ended = ended!(begin_service(%{}, nil, starting: starting))
+    assert ended.status == 0, "the service ends with exit status 0"
+    assert [_, _] = String.split(ended.stdout, "the last part runs"), "what the part logged is written once"
+    assert ended.stderr == "", "nothing is written to standard error"
+  end
+
   # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
   # UC-239 §4: Start the records service
   test "a service killed once it answers leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do

@@ -68,6 +68,13 @@ defmodule RecsService.RelateCase do
       for path <- :code.get_path(), not String.starts_with?(to_string(path), root), do: ["-pa ", quoted(path)]
 
     exported = for {name, ""} <- env, do: "export #{name}=;"
+    starting = Path.join(dir, "starting.exs")
+    if opts[:starting], do: File.write!(starting, opts[:starting])
+
+    eval =
+      if opts[:starting],
+        do: "{ok, _} = application:ensure_all_started(logger), 'Elixir.Code':eval_file(<<\"#{starting}\">>).",
+        else: "{ok, _} = application:ensure_all_started(recs_service)."
 
     command =
       Enum.join(
@@ -78,7 +85,7 @@ defmodule RecsService.RelateCase do
             "-noshell",
             if(Keyword.get(opts, :fnu, true), do: "+fnu", else: ""),
             Enum.intersperse(paths, " "),
-            "-eval #{quoted("{ok, _} = application:ensure_all_started(recs_service).")}",
+            "-eval #{quoted(eval)}",
             ">#{quoted(out)} 2>#{quoted(err)}"
           ],
         " "
@@ -125,6 +132,27 @@ defmodule RecsService.RelateCase do
 
   def await_started(%{port: port, service: service, http_port: http_port, files: files}) do
     await_service(port, service, http_port, files, System.monotonic_time(:millisecond) + @service_wait)
+  end
+
+  def relate_held_at!(called) do
+    dir = make_folder!("recs-test-relate-held")
+    {relate, held} = {Path.join(dir, "relate"), Path.join(dir, "held")}
+
+    File.write!(relate, """
+    #!/bin/sh
+    case "$*" in
+      #{called}) : >'#{held}'; read -r _; exit 1 ;;
+    esac
+    exec '#{RecsService.Config.relate_bin()}' "$@"
+    """)
+
+    File.chmod!(relate, 0o755)
+    {relate, held}
+  end
+
+  def stop_held!(%{os_pid: os_pid}, held) do
+    assert wait_until(fn -> File.exists?(held) end, 1_000), "the start comes to where it is held within 20 seconds"
+    {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(os_pid)])
   end
 
   def os_process_gone?(os_pid) do
