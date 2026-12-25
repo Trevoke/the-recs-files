@@ -992,6 +992,11 @@ Plans: =docs/trf/2026-12-16T18:38:50.563083679Z/= (3421f10), reification checks 
                               - [X] The successor of BR-212 that says so: BR-262, TRF-233 accepted (2026-12-25). Draft: rework-material/drafts/edge-sections-order/.
                               - [ ] Then the code: two moves of one edge that name its sections in two orders are one edge moved twice (DD-62 §v7), and are to be refused when the proposal is made; today both are held and the agreement fails.
                               - [ ] With it, a test for each of BR-262 §8 and §9, and the citations of BR-212 in edge_moves_test.exs and record_text_test.exs brought to BR-262.
+                              - [ ] With it, the citations the comment pass's reification checks found (2026-12-25): the comment pass is merged at c340d93, both suites passing, and 28 of its 31 checks pass; the 3 that fail are of citations alone, one of them of BR-212 above.
+                                - belongs_to_runs_from_term_to_bounded_context_test.exs lines 25 and 31 assert a refusal and cite DD-61 alone, and not BR-229.
+                                - edge_moves_propose_test.exs line 71 cites IO-159 above the set-up, and not above a check.
+                                - Rule files of service/priv/rules/ still cite UC-236 §2b1 or UC-194 §5b1, steps of the agent's, beside their business rule, as the tests no longer do.
+                                - cli.ex line 213 gives the words of UI-126 §5, and line 602 those of UI-119 §5, and neither is cited there; http.ex line 7 cites UI-144 whole, where §1 carries it.
                               - [ ] Open: no record says what becomes of an edge that names one section twice.
                             - [ ] What the service answers to an agreement and to an abandonment: IO-159 covers a proposal and a revision only.
                             - [ ] The objects a revision, an agreement and an abandonment are sent as, and the place of a fault in a held move (proposal.moves[0]).
