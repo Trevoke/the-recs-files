@@ -15,8 +15,8 @@ keeper, the person or team whose job is to manage a project's records.
 
 A project keeps **records**: short statements of what its system does and
 why, each about one thing, with an identifier and a title that states its
-substance. The records are the source of truth for the **realization**. In
-this project the realization is skill text: the `recs-*` skills under
+substance. The records are the source of truth for the **reification**. In
+this project the reification is skill text: the `recs-*` skills under
 `skills/`, checked by the evals under `evals/`. The record keepers are the
 source of truth for the records: a record changes only at their direction.
 
@@ -42,8 +42,6 @@ are the hub; most other categories are spokes that a use case's steps cite.
 | UL | Ubiquitous language: what a term means (Evans) |
 | BC | Bounded context |
 | ADR | Architectural decision: a pattern the codebase follows, and why (Nygard) |
-| F | Feature (EARS): being retired |
-| UW | User workflow: being converted to use cases |
 
 The sources of these forms are in `docs/knowledge-base/`. To see what stands
 now:
@@ -115,7 +113,7 @@ A record change is a proposal, numbered `TRF-n`. In outline:
 The records that govern this are the use cases, starting from
 `UC-188: Change the standing records`, with `UC-193: Create a proposal`,
 `UC-236: Send a proposal` and `UC-194: Agree to a proposal`. Read them with
-`./recs-db show`; each names the business rules its steps rest on.
+`./recs-db show`; a use case whose steps rest on business rules names them.
 
 ## The skills
 
@@ -129,7 +127,7 @@ The records that govern this are the use cases, starting from
   `recs-systematic-debugging`, `recs-reviewing-code`, `recs-reification-checks`,
   `recs-receiving-code-review`, `recs-using-git-worktrees`,
   `recs-finishing-a-development-branch`: the
-  development flow, from brainstorming to a realization of the records.
+  development flow, from brainstorming to a reification of the records.
 
 The skills are generic: a project's own facts live in its AGENTS.md.
 
