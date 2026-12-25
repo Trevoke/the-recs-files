@@ -8,12 +8,14 @@ defmodule RecsService.SequenceTest do
     n
   end
 
+  # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
   test "each prefix draws 1, 2, 3 from a sequence of its own", %{conn: c} do
     assert [1, 2, 3] == for(_ <- 1..3, do: draw(c, "UL"))
     assert 1 == draw(c, "TRF")
     assert 4 == draw(c, "UL")
   end
 
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a number drawn in a rolled-back transaction is drawn again", %{conn: c} do
     assert 1 == draw(c, "BR")
 

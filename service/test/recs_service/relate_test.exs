@@ -3,6 +3,7 @@ defmodule RecsService.RelateTest do
 
   alias RecsService.{Reads, Relate, RelateProcess}
 
+  # ADR-175 §Decision, §Consequences: Manage concurrent access to the records through a service we ship
   test "a statement Relate refuses rolls back its transaction and the connection keeps working",
        %{conn: c} do
     assert {:error, {:relate, _}} =

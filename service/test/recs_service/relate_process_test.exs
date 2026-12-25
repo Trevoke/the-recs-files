@@ -1,6 +1,7 @@
 defmodule RecsService.RelateProcessTest do
   use RecsService.RelateCase, async: false
 
+  # ADR-180 §Consequences: Store the graph of the records in a Relate database
   test "a second relate serve on the same store is refused", %{store: store} do
     Process.flag(:trap_exit, true)
 
@@ -14,6 +15,7 @@ defmodule RecsService.RelateProcessTest do
     assert output =~ "storage locked"
   end
 
+  # BR-256: However the service ends, nothing it started still holds its records store
   test "stopping the process stops relate serve", %{relate: relate} do
     os_pid = RecsService.RelateProcess.os_pid(relate)
     stop_supervised!(RecsService.Writer)
@@ -22,6 +24,7 @@ defmodule RecsService.RelateProcessTest do
     assert {_, 1} = System.cmd("kill", ["-0", Integer.to_string(os_pid)], stderr_to_stdout: true)
   end
 
+  # ADR-180 §Consequences: Store the graph of the records in a Relate database
   test "a second relate serve on a held store never counts as started", %{store: store} do
     Process.flag(:trap_exit, true)
 
@@ -37,6 +40,7 @@ defmodule RecsService.RelateProcessTest do
     end
   end
 
+  # BR-256: However the service ends, nothing it started still holds its records store
   test "a relate serve that never listens is stopped when the start fails", %{store: store} do
     Process.flag(:trap_exit, true)
     dir = Path.dirname(store)
@@ -45,6 +49,7 @@ defmodule RecsService.RelateProcessTest do
     File.write!(script, "#!/bin/sh\necho $$ > #{pid_file}\nexec sleep 300\n")
     File.chmod!(script, 0o755)
 
+    # UC-239 §4a: Start the records service
     assert {:error, {:relate_serve_did_not_start, ""}} =
              RecsService.RelateProcess.start_link(
                bin: script,
@@ -69,6 +74,7 @@ defmodule RecsService.RelateProcessTest do
     dir = make_folder!(name)
     assert File.dir?(dir), "the folder is there while the test runs"
 
+    # UC-239 §4a: Start the records service
     assert {:error, {%ArgumentError{}, _}} =
              RecsService.RelateProcess.start_link(
                bin: Path.join(dir, "no-relate"),

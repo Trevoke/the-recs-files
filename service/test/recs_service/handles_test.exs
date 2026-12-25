@@ -3,6 +3,9 @@ defmodule RecsService.HandlesTest do
 
   alias RecsService.Handles
 
+  # IO-164: An edge in a record's text
+  # IO-107: A block in a record's text
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle is replaced inside an edge outside a block, and a bare handle stays as written" do
     ids = %{"?quote" => "UL-36"}
     text = "A ?quote, see [[?quote §2, §3]] and [[?quote]].\n#+begin_src json\n{\"?quote\": \"[[?quote]]\"}\n#+end_src"
@@ -23,10 +26,13 @@ defmodule RecsService.HandlesTest do
              Handles.replace_edges(text, ids)
   end
 
+  # IO-164: An edge in a record's text
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a described edge naming an identifier is left as written" do
     assert "[[UL-3][quote]]" == Handles.replace_edges("[[UL-3][quote]]", %{"?quote" => "UL-36"})
   end
 
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a record is bound: its identifier, text, fields, sections, citations and supersessions" do
     record = %{
       "handle" => "?r", "id" => nil, "kind" => "BR", "title" => "Uses ?t", "text" => "See [[?t]], not ?t.",
@@ -46,6 +52,8 @@ defmodule RecsService.HandlesTest do
     assert bound["supersedes"] == ["UL-3", "BR-1"]
   end
 
+  # IO-160: A revision file
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a record named by its identifier keeps it" do
     record = %{"handle" => nil, "id" => "UL-3", "title" => "t", "text" => "[[?n]]", "fields" => %{}, "sections" => [],
                "cites" => [%{"from" => "UL-3", "to" => "?n", "section" => nil, "rel" => "CITES", "sections" => []}],
