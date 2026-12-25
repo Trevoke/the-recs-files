@@ -5,9 +5,9 @@ The tasks of user story 1 of epic-2.md, for `ADR-182 §Decision, §Consequences:
 
 The line numbers are those of 7ae9d90, before any task; a line that goes moves those after it. Each place is a line number, the comment there, the line of code or test the comments stand above, and what the comment becomes, written out as it is to stand, with the indentation of the line it replaces. A line ending in ... is cut here. The comments beside each stay as they are.
 
-There are 143 places, as many as epic-2.md counts, but not all the same: judged one by one, recs_db/test/recs_db/cli_test.exs has as many as it counts there, 83, 4 it counts elsewhere are right as they are, from inference 157, 2 in recs_db/lib/recs_db/cli.ex, 1 in record_text.ex beside it and 1 in recs_db/test/recs_db/record_text_test.exs, and 4 more, marked "beyond the 143", lead to a reply no one gives in the tested situation, from inference 160. At 139 places one comment takes the place of the one there, at 4 of them of the line under it too, and at 4 places the comment goes, another there carrying the claim: 2322 comments become 2314. Every claim has a standing record, so none is left for the foreman to settle.
+There are 138 places, where epic-2.md counts 143: judged one by one, recs_db/test/recs_db/cli_test.exs has as many as it counts there, 83, 9 it counts elsewhere are right as they are, from inference 157, 2 in recs_db/lib/recs_db/cli.ex, 1 in record_text.ex beside it, 1 in service/lib/recs_service/start.ex, 1 in recs_db/test/recs_db/record_text_test.exs and 4 in service/test/recs_service/edge_moves_reads_test.exs, and 4 more, marked "beyond the 143", lead to a reply no one gives in the tested situation, from inference 160. At 134 places one comment takes the place of the one there, at 4 of them of the line under it too, and at 4 places the comment goes, another there carrying the claim: 2322 comments become 2314. Every claim has a standing record, so none is left for the foreman to settle.
 
-1. The comments of the code, 22 places in 4 files, lead to the section, or to the entry of docs/knowledge-base/, that carries the claim. The two files of service/priv/rules/ change in a comment alone.
+1. The comments of the code, 21 places in 3 files, lead to the section, or to the entry of docs/knowledge-base/, that carries the claim. The two files of service/priv/rules/ change in a comment alone.
 
    recs_db/lib/recs_db/cli.ex, 19:
    - 93, `# UI-126: The reply recs-db gives when it is called wrongly`, above `unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}`: `# UI-126 §2: The reply recs-db gives when it is called wrongly`
@@ -29,9 +29,6 @@ There are 143 places, as many as epic-2.md counts, but not all the same: judged 
    - 504, `# UI-144: The reply recs-db gives when the service cannot be reached or fails`, above `defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(...`: `# UI-144 §1: The reply recs-db gives when the service cannot be reached or fails`
    - 511, `# UI-144: The reply recs-db gives when the service cannot be reached or fails`, above `defp why(:timeout), do: why(:etimedout)`: `# UI-144 §1: The reply recs-db gives when the service cannot be reached or fails`
    - 631, `# UI-119: The reply that shows a record`, above `defp proposed_by(%{"rel" => "RETIRES", "status" => nil} = q), do: ["Would be retired by " <> name...`: `# UI-119 §3: The reply that shows a record`
-
-   service/lib/recs_service/start.ex, 1:
-   - 5, `# UI-143: The reply the service gives when a start fails`, above `def start_link(children, opts) do`: `# UI-143 §4: The reply the service gives when a start fails`
 
    service/priv/rules/a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off.cypher, 1:
    - 31, `// A reduce whose stages each match a pattern walks a chain of as many edges as it has stages in Relate, and one walk from the use cases costs less than one from each record`, above `WITH p, would, retired, proposed + [y IN cut WHERE NOT y IN proposed] AS targets,`: `// docs/knowledge-base/a-reduce-whose-stages-each-match-a-pattern-walks-a-chain-of-as-many-edges-as-it-has-stages-in-relate-and-one-walk-from-the-use-cases-costs-less-than-one-from-each-record.org: A reduce whose stages each match a pattern walks a chain of as many edges as it has stages in Relate, and one walk from the use cases costs less than one from each record`
@@ -145,14 +142,10 @@ There are 143 places, as many as epic-2.md counts, but not all the same: judged 
    recs_db/test/recs_db/record_in_file_test.exs, 1:
    - 327, `# UI-125: The reply recs-db gives when it refuses a file`, above `assert refused(text) ==`: `# UI-125 §1: The reply recs-db gives when it refuses a file`
 
-3. The comments of the tests of the service, 25 places in 7 files, lead to the section, or to the record, that carries the claim.
+3. The comments of the tests of the service, 21 places in 7 files, lead to the section, or to the record, that carries the claim.
 
-   service/test/recs_service/edge_moves_reads_test.exs, 6:
-   - 312, `# UI-131: The reply that lists a record's edges`, above `assert Reads.cites(c, "UC-2") == [edge("2", "CITES", "UC-4", "Renew a loan", ["5"]) | named],`: `# UI-131 §2: The reply that lists a record's edges`
-   - 316, `# UI-131: The reply that lists a record's edges`, above `assert Reads.cites(c, "UC-2", as_of: made) == [edge("2", "CITES", "UC-1", "Renew a loan", ["4"])...`: `# UI-131 §2: The reply that lists a record's edges`
+   service/test/recs_service/edge_moves_reads_test.exs, 2:
    - 320, `# UI-131: The reply that lists a record's edges`, above `assert Reads.cites(c, "UC-3") == [edge(nil, "CITES", "UC-1", "Renew a loan", [], "Superseded")],`: `# UI-131 §2: The reply that lists a record's edges`
-   - 333, `# UI-132: The reply that lists the records with an edge to a record`, above `assert given.(c, "UC-1", all: true) == having,`: `# UI-132 §2: The reply that lists the records with an edge to a record`
-   - 341, `# UI-132: The reply that lists the records with an edge to a record`, above `assert Reads.cited_by(c, "UC-1", all: true, as_of: made) == [citing("UC-2", "2", "CITES", "Return...`: `# UI-132 §2: The reply that lists the records with an edge to a record`
    - 347, `# UI-132: The reply that lists the records with an edge to a record`, above `assert Reads.cited_by(c, "UC-4", all: true) == [citing("UC-2", "2", "CITES", "Return a book", ["5...`: `# UI-132 §2: The reply that lists the records with an edge to a record`
 
    service/test/recs_service/web_test.exs, 5:
@@ -191,9 +184,12 @@ Citations of a whole record in these files that stay, each judged beside what it
 - recs_db/lib/recs_db/cli.ex, lines 221, 287 and 647, and cli_test.exs, lines 2130, 2339 and 2530: the code or the test covers the opening words of its reply and what a section of it says, and a citation of the whole holds both, from inference 157.
 - recs_db/lib/recs_db/cli.ex, line 507: the clause answers for a file for the service's place that is out of its form, as `UI-144 §2, §3, §4: The reply recs-db gives when the service cannot be reached or fails` gives, and for one that cannot be read, which no section names; a citation of the whole holds both.
 - recs_db/lib/recs_db/record_text.ex, line 654: the function answers one fault, in the one sentence of the opening words of `UI-125: The reply recs-db gives when it refuses a file`, as well as several, as `UI-125 §1: The reply recs-db gives when it refuses a file` gives, from inference 157.
+- service/lib/recs_service/start.ex, line 5: the function answers a start stopped before it has started, as `UI-143 §4: The reply the service gives when a start fails` gives, and one that fails for any other cause, which the opening words give, from inference 157.
 - recs_db/test/recs_db/cli_test.exs, line 2541: its one check runs over rows whose edge names a record that does not stand, as `UI-131 §2: The reply that lists a record's edges` gives, and one whose edge names a record that stands, which the opening words give, from inference 157.
 - recs_db/test/recs_db/cli_test.exs, line 2563: its one reply lists records that do not stand, as `UI-132 §2: The reply that lists the records with an edge to a record` gives, and records that stand, which the opening words give, from inference 157.
 - recs_db/test/recs_db/record_text_test.exs, line 578: its one check runs over rows that expect one sentence and rows that expect several, from inference 157.
+- service/test/recs_service/edge_moves_reads_test.exs, lines 312 and 316: each one answer lists edges that name records that do not stand, as `UI-131 §2: The reply that lists a record's edges` gives, and edges that name records that stand, which the opening words give, from inference 157.
+- service/test/recs_service/edge_moves_reads_test.exs, lines 333 and 341: each one answer lists records with an edge that do not stand, as `UI-132 §2: The reply that lists the records with an edge to a record` gives, and records that stand, which the opening words give, from inference 157.
 - cli_test.exs, UI-126 above each check that no request is sent and the file left as it was, and above the checks that an option is read or listed: the opening words, from inference 159.
 - Each other citation of `UI-125: The reply recs-db gives when it refuses a file` in these files, but where one entry's keys hold more than one thing out of their form; of `UI-144: The reply recs-db gives when the service cannot be reached or fails` where the service answers 500 or more, or 404 for a category's projection; and of the replies that show, list or name records: the situation is the one of the opening words.
 - main_test.exs line 537, UI-144 above a file for the place that cannot be read: no section names that situation, and the opening words are the nearest.
