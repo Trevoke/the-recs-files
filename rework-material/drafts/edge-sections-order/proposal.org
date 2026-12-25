@@ -1,0 +1,65 @@
+#+TITLE: The sections one edge names are read in any order, in a file and in an object sent, and the edge is the same edge whatever their order
+#+SOURCE_RECORD: ?read-order
+#+PROPOSAL: TRF-233
+
+* ?read-order A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-212
+:CITES: IO-107; IO-126; IO-157; IO-158; IO-160; IO-162; IO-167; DD-62 §v7 from 9
+:USES: UL-76; UL-126; UL-141; UL-142; UL-143; UL-15 from 1; UL-73 from 1; UL-138 from 2; UL-75 from 4; UL-129 from 8; UL-136 from 8
+:IDENTIFIER: BR-262
+:END:
+Rule: recs-db reads a keyword's name, an [[UL-142][edge's]] name and a block's name in any case, as org reads them, and a [[UL-141][record's]] edges in any order, and a use case's [[UL-143][sections]] in any order, each once; the service reads the members of an object in any order, as JSON reads them; recs-db and the service read the sections an edge means of the record it names in any order, and the edge is the same edge whatever their order; every other word of a form, the words Retire, Move and Remove, each [[UL-76][handle]] and each [[UL-126][identifier]] among them, is read as written, as [[IO-157]], [[IO-107]], [[IO-162]], [[IO-160]], [[IO-158]], [[IO-167]] and [[IO-126]] give them.
+
+1. The one where Ola writes an edge name in lowercase
+Given line 6 of Ola's [[UL-73][proposal]] file reads ":Kind: UL", in the edges of the [[UL-15][term]] drafted as ?loan
+When Ola sends the proposal
+Then recs-db reads it as KIND, and sends ?loan as a term
+
+2. The one where Ola writes a keyword's name in lowercase
+Given line 1 of Ola's proposal file reads "#+title: Define a loan"
+When Ola sends the proposal
+Then recs-db reads Define a loan as the proposal's [[UL-138][title]]
+
+3. The one where a record's edges come in another order
+Given the edges of ?loan in Ola's proposal file give BELONGS_TO first, then KIND
+When Ola sends the proposal
+Then recs-db sends ?loan with both edges
+
+4. The one where Ola writes Retire in lowercase
+Given line 5 of Ola's proposal file proposals/broker.org reads "* retire EX-4 Use pub/sub for overdue notices"
+When Ola sends the proposal
+Then recs-db reads no [[UL-75][retirement]] at line 5, and refuses the whole file, pointing at proposals/broker.org:5
+
+5. The one where a use case gives its Scope before its Primary actor
+Given the use case drafted as ?renew in Ola's proposal file gives its Scope, then its Primary actor
+When Ola sends the proposal
+Then recs-db reads both, and sends ?renew
+
+6. The one where a use case gives its Scope twice
+Given line 20 of Ola's proposal file proposals/renew.org gives the Scope of the use case drafted as ?renew a second time
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/renew.org:20
+
+7. The one where the object sent gives its title after its records
+Given the object recs-db sends for the proposal Define a loan gives "records" before "title"
+When the service reads it
+Then the service reads both, and makes the proposal
+
+8. The one where a move gives an edge's sections in another order
+Given step 6 of the use case `EX-5: Return a book` [[UL-129][cites]] steps 2 and 4 of `EX-3: Renew a loan`
+  And Ola's proposal file [[UL-136][supersedes]] `EX-3: Renew a loan` with the use case drafted as ?renew, and under "Move EX-5 Return a book" reads ":CITES: EX-3 §4, §2 from 6 to ?renew §3, §5"
+When Ola sends the proposal
+Then the service reads a move of that edge, and makes the proposal
+
+9. The one where two moves give one edge's sections in two orders
+Given step 6 of the use case `EX-5: Return a book` cites steps 2 and 4 of `EX-3: Renew a loan`
+  And the object recs-db sends for Ola's proposal holds two moves of a citation at step 6 of `EX-5: Return a book`, one of steps 2 and 4 of `EX-3: Renew a loan`, the other of its steps 4 and 2
+When the service reads it
+Then the service reads two moves of one edge, which breaks [[DD-62 §v7]], refuses the whole object and writes nothing
+
+* Move BR-229 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: BR-212 to ?read-order
+:END:
