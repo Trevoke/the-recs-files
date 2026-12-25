@@ -50,7 +50,7 @@ If `curl -s 127.0.0.1:4790/projections/ADR` answers nothing, start the service
 from `service/`:
 
 ```
-RECS_RELATE_BIN=$PWD/../.relate/bin/relate nohup mix run --no-halt </dev/null >"${TMPDIR:-/tmp}/recs-service.log" 2>&1 &
+RECS_RELATE_BIN=$PWD/../.relate/bin/relate nohup mix run --no-halt </dev/null >>"${TMPDIR:-/tmp}/recs-service.log" 2>&1 &
 ```
 
 ## Records are read through recs-db
