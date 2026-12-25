@@ -210,7 +210,7 @@ defmodule RecsDb.CLITest do
       ]
     }
 
-    # UI-130: The reply that names each record standing at one version and not the other
+    # IO-182 §0: Exit statuses and streams of recs-db
     assert {0, out} = CLI.run(["since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer)),
            "since ends with status 0"
 
@@ -231,7 +231,7 @@ defmodule RecsDb.CLITest do
   test "since where no record stands at one version and not the other says so under the later version" do
     answer = %{"version" => "2026-12-11T22:30:10.735039770Z", "since" => "2026-12-01T09:14:02.118400310Z", "records" => []}
 
-    # UI-130 §1: The reply that names each record standing at one version and not the other
+    # IO-182 §0: Exit statuses and streams of recs-db
     assert {0, out} =
              CLI.run(["since", "2026-12-01T09:14:02.118400310Z", "--as-of", "2026-12-11T22:30:10.735039770Z"], fake([]) |> always(200, answer)),
            "since ends with status 0"
@@ -1031,7 +1031,7 @@ defmodule RecsDb.CLITest do
     {json_status, json_out} = CLI.run(["--json", "propose", path], fake([]))
     # IO-179: recs-db's answer under --json
     assert json_out == refusal, "under --json the refusal is in the words recs-db gives without --json"
-    # IO-182 §1: Exit statuses and streams of recs-db
+    # IO-182: Exit statuses and streams of recs-db
     assert json_status == status, "under --json the refusal ends with the exit status it ends with without --json"
 
     {check_status, check_out} = CLI.run(["check", "form", path], fake([]))
@@ -2823,7 +2823,7 @@ defmodule RecsDb.CLITest do
       ]
 
       for {args, sentence} <- calls do
-        # UI-126 §1, §2, §3, §7: The reply recs-db gives when it is called wrongly
+        # UI-126: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(args, fake([], {200, []})) == {2, sentence <> CLI.usage()},
                "#{Enum.join(args, " ")} ends 2 with #{inspect(sentence)}, then the list"
