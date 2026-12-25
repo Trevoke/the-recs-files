@@ -134,6 +134,12 @@ defmodule RecsService.ChangeTest do
   test "a proposal's moves are parsed in order, the edge's kind CITES where absent" do
     assert {:ok, %{moves: [%{"record" => "UC-2", "edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"], "from" => "2"},
                              "successor" => "?n", "sections" => ["5"]}]}} = moving([mv()])
+
+    {:ok, %{moves: moves}} = moving([mv(%{"record" => "UC-5"}), mv()])
+    records = Enum.map(moves, & &1["record"])
+
+    # DD-62: Proposal
+    assert records == ["UC-5", "UC-2"], "the moves come in the order they were sent, of UC-5 and then of UC-2, and not of #{inspect(records)}"
   end
 
   # IO-167: A proposal as sent to the service
@@ -190,6 +196,11 @@ defmodule RecsService.ChangeTest do
   test "a revision's moves name their successor by identifier or by a handle it adds" do
     assert {:ok, %{op: :revise, moves: [%{"successor" => "UC-3"}]}} =
              Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "UC-3"})]})
+
+    revised = Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "records" => [succ("?n", ["UC-1"])], "moves" => [mv()]})
+
+    assert match?({:ok, %{op: :revise, moves: [%{"successor" => "?n"}]}}, revised),
+           "the revision is parsed with its move to ?n, the handle of the record it adds, and not as #{inspect(revised)}"
   end
 
   # BR-229: A file or object not wholly in its form is refused whole

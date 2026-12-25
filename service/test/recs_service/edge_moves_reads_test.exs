@@ -353,11 +353,14 @@ defmodule RecsService.EdgeOrderReadsTest do
       assert given.(c, "UC-1", []) == [citing("BR-13", nil, "USES")], "#{read} gives the standing record alone"
     end
 
+    :ok = retire!(w, "UC-2", "Books are no longer returned.")
+    :ok = retire!(w, "BR-13", "The rule is no longer followed.")
+
     # UI-132: The reply that lists the records with an edge to a record
+    # ADR-191 §Consequences: Keep a node for each move of an edge
+    # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
     assert Reads.cited_by(c, "UC-1", all: true, as_of: made) == [citing("UC-2", "2", "CITES", "Return a book", ["4"]) | having],
            "cited-by of all as of a version before a move gives each record with an edge with the status it had then"
-
-    :ok = retire!(w, "UC-2", "Books are no longer returned.")
 
     # UI-132 §2: The reply that lists the records with an edge to a record
     assert Reads.cited_by(c, "UC-4", all: true) == [citing("UC-2", "2", "CITES", "Return a book", ["5"], "Retired")],

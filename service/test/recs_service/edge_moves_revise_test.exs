@@ -20,6 +20,21 @@ defmodule RecsService.EdgeMovesReviseTest do
                  %{"kind" => "Step", "key" => "5", "text" => "a"}, %{"kind" => "Step", "key" => "6", "text" => "b"}]}) |> Map.delete("handle")],
                "moves" => [return_move(%{"successor" => "UC-3", "sections" => ["6"]})]})
     assert [%{"record" => "UC-2", "successor" => "UC-3", "sections" => ["6"]}] = held(c, "TRF-2")
+
+    _ = standing!(w, draft("UC", "?lend", %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}, %{"kind" => "Step", "key" => "2", "text" => "y"}],
+                                            "cites" => [%{"to" => "UC-1", "from" => "1"}, %{"to" => "UC-1", "from" => "2"}]}))
+    lend_move = fn from, sections -> %{"record" => "UC-4", "edge" => %{"to" => "UC-1", "from" => from}, "successor" => "UC-3", "sections" => sections} end
+    moves = fn -> for m <- held(c, "TRF-2"), do: {m["record"], m["from"], m["sections"]} end
+
+    {:ok, _} = revise(w, "TRF-2", %{"moves" => [lend_move.("1", []), lend_move.("2", [])]})
+    both = moves.()
+    assert both == [{"UC-2", "2", ["6"]}, {"UC-4", "1", []}, {"UC-4", "2", []}], "the proposal holds the move of UC-2 and one of each edge of UC-4, and not #{inspect(both)}"
+
+    {:ok, _} = revise(w, "TRF-2", %{"moves" => [lend_move.("2", ["5"])]})
+    left = moves.()
+
+    assert left == [{"UC-2", "2", ["6"]}, {"UC-4", "2", ["5"]}],
+           "the one move of the revision replaces both the proposal held of UC-4's edges, the move of UC-2 staying as it was, and does not leave #{inspect(left)}"
   end
 
   # IO-160: A revision file

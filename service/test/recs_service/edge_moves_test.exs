@@ -184,6 +184,9 @@ defmodule RecsService.EdgeMovesTest do
   test "a move at or before the version read is kept" do
     {[e], _} = EdgeMoves.undo([@edge], @plain, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"])], "2026-12-07T10:00:00Z")
     assert e == @edge
+
+    {[later], _} = EdgeMoves.undo([@edge], @plain, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"])], "2026-12-08T10:00:00Z")
+    assert later == @edge, "read as of a version after the move, the edge names what the move gave it, and is not #{inspect(later)}"
   end
 
   # ADR-191 §Consequences: Keep a node for each move of an edge
@@ -210,6 +213,13 @@ defmodule RecsService.EdgeMovesTest do
     {now, p2} = EdgeMoves.rewrite(mid, m2, ["2"])
     moves = [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], p1), hist("2026-12-07T10:00:00Z", 1, "UC-2", ["1"], "UC-4", [], p2)]
     assert {_, ^before} = EdgeMoves.undo([], now, moves, "2026-12-06T00:00:00Z")
+
+    before = rec([{"2", "[[UC-1 §4]] [[UC-1 §4]] [[UC-1 §4]] [[UC-4]] [[UC-2 §1]]"}])
+    {mid, p1} = EdgeMoves.rewrite(before, %{@move | "sections" => []}, ["2"])
+    {now, p2} = EdgeMoves.rewrite(mid, m2, ["2"])
+    moves = [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", [], p1), hist("2026-12-07T10:00:00Z", 1, "UC-2", ["1"], "UC-4", [], p2)]
+    {_, back} = EdgeMoves.undo([], now, moves, "2026-12-06T00:00:00Z")
+    assert back == before, "the text is read back as it stood before two moves that change its length, and not as #{inspect(back.text)}"
   end
 
   # ADR-191 §Consequences: Keep a node for each move of an edge
