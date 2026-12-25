@@ -1,5 +1,4 @@
 // BR-244: A proposed record's text cites a record with no words of its own
-// UC-236 §2b1: Send a proposal
 UNWIND $brackets AS b
 WITH b
 WHERE b.described

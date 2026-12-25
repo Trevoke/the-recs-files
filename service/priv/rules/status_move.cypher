@@ -1,3 +1,4 @@
+// BR-152: Only a proposed or an accepted record changes status
 MATCH (r:Record)-[:STATUS_CHANGE]->(s:StatusChange)
 WHERE s.at = datetime($stamp)
 CALL (r) {

@@ -21,12 +21,14 @@ defmodule RecsService.Rules.BelongsToRunsFromTermToBoundedContextTest do
     assert [%{"from" => "UL-1", "rel" => "BELONGS_TO"}] = Reads.cited_by(c, "BC-1")
   end
 
+  # BR-229: A file or object not wholly in its form is refused whole
   # DD-61: Edge
   test "refuses a belongs-to edge from a record that is not a term", %{writer: w} do
     assert ["belongs_to_runs_from_term_to_bounded_context"] ==
              broken_rules(propose(w, [draft("BC", "?bc"), draft("BC", "?other", belongs("?bc")) | use_case_leading_to([draft("BC", "?bc"), draft("BC", "?other")])]))
   end
 
+  # BR-229: A file or object not wholly in its form is refused whole
   # DD-61: Edge
   test "refuses a belongs-to edge to a record that is not a bounded context", %{writer: w} do
     assert ["belongs_to_runs_from_term_to_bounded_context"] ==

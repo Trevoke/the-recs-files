@@ -68,8 +68,8 @@ defmodule RecsService.EdgeMovesProposeTest do
   # UC-236 §var 2: Send a proposal
   test "a dry run holds no move", %{writer: w, conn: c} do
     _ = library!(w)
-    # IO-159: The service's answer to a proposal
     {:ok, %{dry_run: true}} = propose(w, renew_successor(), moves: [return_move()], dry_run: true)
+    # IO-159: The service's answer to a proposal
     assert [] = rows!(c, "MATCH (m:EdgeMove) RETURN m", %{})
   end
 

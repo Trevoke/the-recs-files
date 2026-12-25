@@ -211,6 +211,7 @@ defmodule RecsDb.CLI do
   defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context/1)
 
   # DD-54: Category
+  # UI-126 §5: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp command(["projection", prefix], _f, _http) when not is_map_key(@categories, prefix),
     do: {2, "#{prefix} is a prefix that is no category's.\n"}
@@ -599,6 +600,7 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
+  # UI-119 §5: The reply that shows a record
   # ADR-193 §Consequences: Migrate the records once, in place
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp show(s) do

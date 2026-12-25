@@ -1,3 +1,6 @@
+// BR-209: A successor replaces only a standing record
+// BR-210: A proposal retires only a standing record
+// BR-223 §3: No citation joins a missing record or section
 UNWIND $references AS ref
 WITH DISTINCT ref.record AS record, ref.referenced AS referenced
 OPTIONAL MATCH (t:Record {id: referenced})

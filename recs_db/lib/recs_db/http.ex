@@ -4,7 +4,7 @@ defmodule RecsDb.HTTP do
   def request(service, method, path, body),
     do: if(address?(service), do: send_request(service, method, path, body), else: {:error, {service, :einval}})
 
-  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp address?(service) do
     %URI{host: host, port: port} = URI.parse(service)
