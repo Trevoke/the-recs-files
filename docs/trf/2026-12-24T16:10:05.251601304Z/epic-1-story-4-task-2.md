@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: c0ad5508f99ab8d85302e9e1ee2e1f9951ca3790
 ---
 Every command is run in bash, from service/ of the worktree, on the branch trf-2026-12-23-place-epic-2, once task 1 is carried out, but where a step says otherwise. Never print the environment. P is a new folder of your scratchpad, by its absolute path, outside any copy of the repository. Nothing may reach port 4790 of the machine, where the system's own service is, so every run of tests is in a network of its own: `own_network curl -s -m 2 http://127.0.0.1:4790/; echo $?` gives 7, as nothing answers there. HOME, RECS_STORE and RECS_PLACE are scratch ones; the tools are named by their folders, as asdf finds none with another HOME, so git is run in a shell of its own. The commands are
 
