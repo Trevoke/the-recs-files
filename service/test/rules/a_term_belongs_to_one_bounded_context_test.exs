@@ -6,6 +6,7 @@ defmodule RecsService.Rules.ATermBelongsToOneBoundedContextTest do
   defp belongs(tos),
     do: %{"cites" => Enum.map(List.wrap(tos), &%{"to" => &1, "rel" => "BELONGS_TO"})}
 
+  # BR-203: A term belongs to one bounded context
   test "refuses a term that belongs to two bounded contexts in one change", %{writer: w} do
     assert [@rule] ==
              broken_rules(
@@ -18,6 +19,7 @@ defmodule RecsService.Rules.ATermBelongsToOneBoundedContextTest do
              )
   end
 
+  # BR-203: A term belongs to one bounded context
   test "refuses a stored term revised to belong to two bounded contexts", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} =
       propose(w, [draft("BC", "?bc1"), draft("BC", "?bc2"), draft("UL", "?ul", belongs("?bc1")) | use_case_leading_to([draft("UL", "?ul"), draft("BC", "?bc2")])])
@@ -32,6 +34,7 @@ defmodule RecsService.Rules.ATermBelongsToOneBoundedContextTest do
              broken_rules(revise(w, "TRF-1", %{"records" => [revised]}))
   end
 
+  # BR-203: A term belongs to one bounded context
   test "takes two terms with the same title in two bounded contexts", %{writer: w} do
     assert {:ok, _} =
              propose(w, [
@@ -43,11 +46,13 @@ defmodule RecsService.Rules.ATermBelongsToOneBoundedContextTest do
              ])
   end
 
+  # BR-203 §2: A term belongs to one bounded context
   test "refuses a term proposed with no bounded context", %{writer: w} do
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "?quote"}]}]} =
              propose(w, [draft("UL", "?quote") | use_case_leading_to([draft("UL", "?quote")])])
   end
 
+  # BR-203 §5: A term belongs to one bounded context
   test "refuses a term revised to belong to no bounded context", %{writer: w} do
     {:ok, _} = propose(w, [draft("BC", "?bc"), draft("UL", "?quote", belongs("?bc")) | use_case_leading_to([draft("UL", "?quote"), draft("BC", "?bc")])])
 

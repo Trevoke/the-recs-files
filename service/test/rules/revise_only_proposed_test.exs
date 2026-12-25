@@ -10,11 +10,14 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     )
   end
 
+  # BR-214 §2: A record a revision removes from its proposal is abandoned
   test "a proposed record may be revised", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert {:ok, _} = revise(w, "TRF-1", %{"records" => [revised("UL-1", %{"title" => "New title"})]})
   end
 
+  # BR-202 §4: A proposal is accepted or abandoned once
+  # ADR-176 §Decision: Every change to what an accepted record says supersedes it
   test "refuses revising an accepted record", %{writer: w} do
     %{"?term" => "UL-1"} = standing!(w, [term("?term") | use_case_leading_to([term("?term")])])
 
@@ -29,14 +32,19 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
   test "refuses revising an abandoned or retired record", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?abandoned") | use_case_leading_to([term("?abandoned")])])
     {:ok, _} = abandon(w, "TRF-1")
+    # BR-202: A proposal is accepted or abandoned once
+    # BR-213 §3: An abandoned record keeps its text and its identifier
     assert ["a_proposal_is_accepted_or_abandoned_once", "revise_only_proposed"] == broken_rules(revise(w, "TRF-1", %{"records" => [revised("UL-1")]}))
 
     %{"?retired" => "UL-2"} = standing!(w, [term("?retired") | use_case_leading_to([term("?retired"), "BC-99"])])
     :ok = retire!(w, "UL-2", "Gone.")
 
+    # BR-202 §4: A proposal is accepted or abandoned once
+    # ADR-176 §Consequences: Every change to what an accepted record says supersedes it
     assert ["a_proposal_is_accepted_or_abandoned_once", "revise_only_proposed"] == broken_rules(revise(w, "TRF-2", %{"records" => [revised("UL-2")]}))
   end
 
+  # IO-159: The service's answer to a proposal
   test "refuses revising a record that does not exist", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
 

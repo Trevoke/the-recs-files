@@ -5,6 +5,7 @@ defmodule RecsService.Rules.StatusMoveTest do
 
   alias RecsService.Writer
 
+  # BR-152: Only a proposed or an accepted record changes status
   test "a proposed record may be accepted or abandoned", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?accepted") | use_case_leading_to([term("?accepted")])])
     {:ok, %{proposal: "TRF-2"}} = propose(w, [term("?abandoned") | use_case_leading_to([term("?abandoned")])])
@@ -12,6 +13,7 @@ defmodule RecsService.Rules.StatusMoveTest do
     assert {:ok, _} = abandon(w, "TRF-2")
   end
 
+  # UC-198 §2: Abandon a proposal
   test "abandon moves a proposed record to Abandoned", %{writer: w, conn: conn} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     {:ok, _} = abandon(w, "TRF-1")
@@ -19,16 +21,19 @@ defmodule RecsService.Rules.StatusMoveTest do
     assert "Abandoned" in Enum.map(rows, & &1["status"])
   end
 
+  # ADR-185 §Consequences: Send each record change as its smallest unique representation
   test "there is no reject operation", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert {:malformed, _} = Writer.apply_change(w, %{"op" => "reject", "proposal" => "TRF-1"})
   end
 
+  # ADR-185 §Consequences: Send each record change as its smallest unique representation
   test "there is no withdraw operation", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert {:malformed, _} = Writer.apply_change(w, %{"op" => "withdraw", "proposal" => "TRF-1"})
   end
 
+  # BR-152 §3: Only a proposed or an accepted record changes status
   test "an accepted record may be retired", %{writer: w, conn: conn} do
     %{"?term" => "UL-1"} = standing!(w, [term("?term") | use_case_leading_to([term("?term"), "BC-99"])])
     assert :ok = retire!(w, "UL-1", "Reason.")
@@ -37,6 +42,7 @@ defmodule RecsService.Rules.StatusMoveTest do
     assert "Retired" in Enum.map(rows, & &1["status"])
   end
 
+  # BR-152: Only a proposed or an accepted record changes status
   test "refuses accepting a record twice", %{conn: c} do
     seed_chain(c, "UL-1", ["Proposed", "Accepted", "Accepted"])
 
@@ -44,6 +50,7 @@ defmodule RecsService.Rules.StatusMoveTest do
              rule_rows(c, "status_move", %{"stamp" => stamp(3)})
   end
 
+  # BR-152 §4: Only a proposed or an accepted record changes status
   test "refuses retiring a proposed record", %{conn: c} do
     seed_chain(c, "UL-1", ["Proposed", "Retired"])
 
@@ -51,6 +58,7 @@ defmodule RecsService.Rules.StatusMoveTest do
              rule_rows(c, "status_move", %{"stamp" => stamp(2)})
   end
 
+  # BR-152: Only a proposed or an accepted record changes status
   test "refuses any move out of an abandoned record", %{conn: c} do
     for {op, n} <- Enum.with_index(~w(Accepted Retired Abandoned), 1) do
       id = "UL-#{n}"

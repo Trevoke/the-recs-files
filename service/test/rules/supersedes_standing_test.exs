@@ -1,6 +1,7 @@
 defmodule RecsService.Rules.SupersedesStandingTest do
   use RecsService.RelateCase, async: false
 
+  # BR-209 §4: A successor replaces only a standing record
   test "refuses superseding a record that is not Accepted", %{writer: w} do
     old = draft("ADR", "?old")
     {:ok, %{ids: %{"?old" => "ADR-1"}}} = propose(w, [old | use_case_leading_to([old])])
@@ -16,6 +17,8 @@ defmodule RecsService.Rules.SupersedesStandingTest do
              propose(w, [new | use_case_leading_to([new])])
   end
 
+  # BR-227: A record has edges only to its category and those it points to
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a dissolved architectural decision may be superseded by records of other categories", %{writer: w} do
     old = draft("ADR", "?old")
     %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])
@@ -27,6 +30,7 @@ defmodule RecsService.Rules.SupersedesStandingTest do
              ], moves: [leading_move("UC-1", "ADR-1", "?br")])
   end
 
+  # BR-209 §3: A successor replaces only a standing record
   test "refuses accepting a successor whose predecessor another successor has superseded", %{
     writer: w,
     conn: conn
@@ -46,9 +50,11 @@ defmodule RecsService.Rules.SupersedesStandingTest do
               }
             ]} = agree(w, "TRF-2")
 
+    # UC-194 §i1: Agree to a proposal
     assert before == rows!(conn, "MATCH (n) RETURN count(n) AS n")
   end
 
+  # BR-209 §5: A successor replaces only a standing record
   test "refuses accepting a successor whose predecessor has been retired", %{
     writer: w,
     conn: conn
@@ -67,9 +73,11 @@ defmodule RecsService.Rules.SupersedesStandingTest do
               }
             ]} = agree(w, "TRF-2")
 
+    # UC-194 §i1: Agree to a proposal
     assert before == rows!(conn, "MATCH (n) RETURN count(n) AS n")
   end
 
+  # BR-209 §5: A successor replaces only a standing record
   test "Mara's retirement agreed first: Ola's successor is refused at agreement, naming the retirement and its reason", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
     {:ok, %{proposal: ola}} = propose(w, draft("ADR", "?ola", %{"supersedes" => ["ADR-1"]}), moves: [leading_move("UC-1", "ADR-1", "?ola")])
@@ -80,6 +88,7 @@ defmodule RecsService.Rules.SupersedesStandingTest do
              Enum.find(refusals, &(&1.rule == "supersedes_standing"))
   end
 
+  # BR-209: A successor replaces only a standing record
   test "a successor itself superseded since still counts as the successor", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
     _ = standing!(w, draft("ADR", "?mara", %{"supersedes" => ["ADR-1"]}), moves: [leading_move("UC-1", "ADR-1", "?mara")])
