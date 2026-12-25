@@ -528,6 +528,8 @@ defmodule RecsService.StartTest do
   end
 
   # UC-239 §2: Start the records service
+  # BR-250 §1: The records store is kept outside the repository by default
+  # BR-251: A committed file names the records store's folder, once
   # IO-186 §readable-name, §drawn: The file that names the records store's folder
   test "a start with a file whose name has no line end after it, or CR LF, answers, its records store in the folder of that name" do
     for ends <- ["", "\r\n"] do

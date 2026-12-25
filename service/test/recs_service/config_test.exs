@@ -80,6 +80,8 @@ defmodule RecsService.ConfigTest do
 
   @line_ends ["", "\n", "\r\n", "\n\n\n", "\r\n\r\n", "\n\r\n"]
 
+  # BR-250 §1: The records store is kept outside the repository by default
+  # BR-251: A committed file names the records store's folder, once
   # IO-186: The file that names the records store's folder
   test "after the name the file holds no line end, or any number of LF and CR LF" do
     for ends <- @line_ends do
