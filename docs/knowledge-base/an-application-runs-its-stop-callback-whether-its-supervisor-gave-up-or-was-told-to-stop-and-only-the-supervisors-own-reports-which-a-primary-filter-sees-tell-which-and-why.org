@@ -1,0 +1,98 @@
+#+TITLE: An application runs its stop callback whether its supervisor gave up or was told to stop, and only the supervisor's own reports, which a primary filter sees, tell which and why
+
+*What it establishes.* Where the supervisor an application's =start/2= gave
+ends by itself, as it does once it has given up starting a part again, the
+VM of a =mix run --no-halt= runs on without the application. Before that, the
+application's =prep_stop/1= and =stop/1= are run, once every part has been
+stopped, and they are run the same where the application is told to stop, as
+by SIGTERM. Neither is given the cause, and the supervisor ends with
+=:shutdown= either way. The supervisor's own reports tell them apart: it logs
+=:child_terminated= and =:start_error=, each with the reason, and =:shutdown=
+only where it gives up, all from its own process and before it ends. A filter
+added by =:logger.add_primary_filter= is given each, though Elixir's own
+filter drops them from what is written, as it is added in front of that one.
+=System.halt(1)= in =stop/1= ends the VM with 1 before the runtime writes
+"Application ... exited". A table the application makes in =start/2= is still
+there in =stop/1=, as one process runs both.
+
+*On the sources.* =loop_it= of =application_master.erl= in kernel 10.5 of
+Erlang/OTP 28.3 calls =prep_stop= and =stop= in each of its three endings. The
+runs were made on Linux on 2026-12-25, Elixir 1.19.5 on Erlang/OTP 28.3, on
+the application below, and on a scratch clone of =service/= at ee91d68, whose
+VM ran on after "Application recs_service exited: shutdown".
+
+=ends.exs=, in a scratch folder $S:
+
+#+begin_src elixir
+defmodule Ends do
+  use Application
+
+  def start(_type, _args) do
+    seen = :ets.new(:seen, [:public])
+    {:ok, supervisor} = Supervisor.start_link([%{id: :part, start: {Ends, :part, []}}], strategy: :one_for_one)
+    :ok = :logger.add_primary_filter(:ends, {&note/2, {supervisor, seen}})
+    {:ok, supervisor, seen}
+  end
+
+  def part do
+    if :persistent_term.get(:refuses, false), do: {:error, "a cause of its own"}, else: Agent.start_link(fn -> nil end)
+  end
+
+  defp note(%{msg: {:report, %{label: {:supervisor, kind}, report: report}}}, {supervisor, seen}) when self() == supervisor do
+    :ets.insert(seen, {:ets.info(seen, :size), kind, report[:reason]})
+    :ignore
+  end
+
+  defp note(_, _), do: :ignore
+
+  def prep_stop(seen), do: tap(seen, fn _ -> IO.puts("  prep_stop is called") end)
+
+  def stop(seen) do
+    IO.puts("  stop is called, and the supervisor has reported:")
+    for {_, kind, reason} <- Enum.sort(:ets.tab2list(seen)), do: IO.puts("    #{kind}: #{inspect(reason)}")
+    if way() == "gives up", do: System.halt(1)
+  end
+
+  def way, do: hd(System.argv())
+end
+
+:ok = :application.load({:application, :ends, [mod: {Ends, []}, vsn: ~c"1", modules: [], registered: [], applications: [:kernel]]})
+:ok = :application.start(:ends)
+[master] = for {:ends, master} <- :application.info()[:running], do: master
+{supervisor, _} = :application_master.get_child(master)
+[{_, part, _, _}] = Supervisor.which_children(supervisor)
+
+case Ends.way() do
+  "gives up" -> :persistent_term.put(:refuses, true) && Process.exit(part, :kill)
+  "comes back, then SIGTERM" -> Process.exit(part, :kill) && Process.sleep(200) && System.cmd("kill", ["-TERM", System.pid()])
+end
+
+Process.sleep(:infinity)
+#+end_src
+
+#+begin_src bash
+for way in "gives up" "comes back, then SIGTERM"; do
+  echo "$way:"
+  elixir $S/ends.exs "$way" 2>&1 </dev/null | sed '/^$/d; s/^[0-9:.]* \[/  [/'
+  echo "  exit status ${PIPESTATUS[0]}"
+done
+#+end_src
+
+#+begin_example
+gives up:
+  prep_stop is called
+  stop is called, and the supervisor has reported:
+    child_terminated: :killed
+    start_error: "a cause of its own"
+    start_error: "a cause of its own"
+    start_error: "a cause of its own"
+    shutdown: :reached_max_restart_intensity
+  exit status 1
+comes back, then SIGTERM:
+  [notice] SIGTERM received - shutting down
+  prep_stop is called
+  stop is called, and the supervisor has reported:
+    child_terminated: :killed
+    progress: nil
+  exit status 0
+#+end_example

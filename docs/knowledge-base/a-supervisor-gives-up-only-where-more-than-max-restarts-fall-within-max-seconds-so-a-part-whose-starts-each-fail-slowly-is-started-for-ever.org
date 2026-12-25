@@ -1,0 +1,54 @@
+#+TITLE: A supervisor gives up only where more than max_restarts fall within max_seconds, so a part whose starts each fail slowly is started for ever
+
+*What it establishes.* A supervisor counts each time it starts a part again,
+the tries that fail included, and gives up at the first beyond =max_restarts=
+within =max_seconds=, 3 and 5 where neither is given. Where each try takes so
+long that no more than =max_restarts= fall within =max_seconds=, it never
+gives up. With =max_restarts= 3 it gives up after three failed tries in a row
+only where the three together take no longer than =max_seconds=.
+
+*On the sources.* The documentation of Elixir 1.19.5's =Supervisor= gives the
+two options and their defaults, and says nothing of slow tries. The runs were
+made on Linux on 2026-12-25, Elixir 1.19.5 on Erlang/OTP 28.3. On a scratch
+clone of =service/= at ee91d68, a service whose =relate serve= was killed and
+then said nothing each time it was started again made a try every 11 seconds,
+and was still at it after 60 seconds; with =max_seconds= 60 it gave up after
+the third, 38 seconds from the kill.
+
+=slow.exs=, run by =elixir slow.exs=:
+
+#+begin_src elixir
+defmodule Slow do
+  def part(tries) do
+    Agent.update(tries, &(&1 + 1))
+    if Agent.get(tries, & &1) == 1, do: Agent.start_link(fn -> nil end), else: Process.sleep(2_000) && {:error, "a cause of its own"}
+  end
+end
+
+Logger.configure(level: :none)
+Process.flag(:trap_exit, true)
+
+for seconds <- [5, 60] do
+  {:ok, tries} = Agent.start_link(fn -> 0 end)
+  options = [strategy: :one_for_one, max_restarts: 3, max_seconds: seconds]
+  {:ok, supervisor} = Supervisor.start_link([%{id: :part, start: {Slow, :part, [tries]}}], options)
+  [{_, part, _, _}] = Supervisor.which_children(supervisor)
+  Process.exit(part, :kill)
+
+  ended =
+    receive do
+      {:EXIT, ^supervisor, reason} -> "it ended, #{inspect(reason)}"
+    after
+      20_000 -> "it runs on after 20 seconds"
+    end
+
+  IO.puts("max_seconds #{seconds}: #{ended}, #{Agent.get(tries, & &1, :infinity) - 1} starts after the first")
+end
+
+System.halt(0)
+#+end_src
+
+#+begin_example
+max_seconds 5: it runs on after 20 seconds, 10 starts after the first
+max_seconds 60: it ended, :shutdown, 3 starts after the first
+#+end_example
