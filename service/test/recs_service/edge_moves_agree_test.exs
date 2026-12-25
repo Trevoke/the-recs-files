@@ -188,7 +188,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert text == "The last day on which a [[#{quote}][quote]] can be accepted.\n"
   end
 
-  # UC-198 §2: Abandon a proposal
+  # UC-198: Abandon a proposal
   test "abandoning the proposal moves nothing", %{writer: w, conn: c} do
     {:ok, _} = abandon(w, "TRF-2")
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
