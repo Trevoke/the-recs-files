@@ -112,7 +112,7 @@ Set-up, once for the file; its commands are for bash, and the four spaces before
         [ $((i % 20)) = 0 ] && up && { echo "no such call before it had started"; stop a; return 1; }; sleep .01
       done; echo "NOT HELD in time"; stop a; return 1; }
     # told: "told so" where a ended with status 1, nothing on standard output, and the one line on standard error
-    told() { if [ $s = 1 ] && [ ! -s $C/a.out ] && printf '%s\n' "$LINE" | cmp -s - <(/usr/bin/grep -v '^erl_child_setup: ' $C/a.err); then echo "  told so"
+    told() { if [ $s = 1 ] && [ ! -s $C/a.out ] && printf '%s\n' "$LINE" | cmp -s - $C/a.err; then echo "  told so"
       else echo "  NOT TOLD SO: status $s"; show a; fi; }
     # again: a starts no more; b is started at once on what a left, with relate itself. Says whether b answers, how UC-241 is shown,
     # and whether a process a started still runs; then stops b
@@ -162,7 +162,7 @@ Set-up, once for the file; its commands are for bash, and the four spaces before
 
 The set-up ends by showing, for `older`, that b answers and UC-241 does not stand, and, for `newer`, that b answers and UC-241 stands; where it does not, no check is run. Run the commands of check N through `check N <<'EOF'` … `EOF`, one check at a time, since they share the checkout `$W`; the first line shown is `nothing at http://127.0.0.1:4790`. A check makes many starts, so run it in the background and read what it shows once it has ended. To run a check again, `rm -rf "${S:?}/N"` first. A check stops what it started, each by its own pid, as it ends.
 
-What the checks show: `held:` is the call of relate the start was held at, so that the start is known to be under way, in the service's own code, and not to have started. "Told so" means `told so`: the start ended with status 1, `the service did not start: it was stopped first` is the one line on standard error, but for a line of Erlang's own that begins with `erl_child_setup:`, which may stand beside it, as the record keeper ruled (rework.org, 2026-12-24), and nothing is on standard output. "Goes on" means `b answers`, `UC-241 stands` and `nothing a started is left`: the next start, made at once on what the stopped one left, answers. Where it is shown that a call was not seen to have the records store open, that the start had started by then, or that there is no such call, nothing is asked of that start; a line in capitals is a failure, wherever it is shown.
+What the checks show: `held:` is the call of relate the start was held at, so that the start is known to be under way, in the service's own code, and not to have started. "Told so" means `told so`: the start ended with status 1, `the service did not start: it was stopped first` is the one line on standard error, and nothing is on standard output. "Goes on" means `b answers`, `UC-241 stands` and `nothing a started is left`: the next start, made at once on what the stopped one left, answers. Where it is shown that a call was not seen to have the records store open, that the start had started by then, or that there is no such call, nothing is asked of that start; a line in capitals is a failure, wherever it is shown.
 
 No check stops a start before its first call of relate. At the end: `cd /`; `pgrep -af "$S"` shows nothing, and a process it shows is reported, and ended by its pid; `git -C $R worktree remove --force $W`; and, in a command of its own, `rm -rf "${S:?}"`.
 

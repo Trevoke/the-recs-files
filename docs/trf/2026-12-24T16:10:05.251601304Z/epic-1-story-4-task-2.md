@@ -49,7 +49,7 @@ own_processes is own_network with process ids of its own beside: whatever a run 
 
    The test "a service ended by kill -KILL or kill -TERM while relate clone runs…", with its citation, becomes the one below, and the test of task 1 "a start that gets a SIGTERM as the copy is cloned, or as the clone is held to be compared…" goes, with its citations, as the one below asserts all it did.
    - Before: with the records store the same as the copy, a relate serve holds the records store; after each signal none does within 5 seconds, and the next start gives the rule. The SIGTERM half shows nothing, as its stand-in for relate clone ends by itself after 3 seconds, and the start with it.
-   - After: the same, with a records store one rule ahead of the copy, both of whose rules the next start gives. The stand-in ends only as the VM does: held at the clone, it outlasts any wait; held as the clone is, the start gives up by itself after about 5 seconds and says that relate serve did not answer, not that it was stopped first. A start that gets a SIGTERM, as the copy is cloned or as the clone is held, ends 1 with its line alone.
+   - After: the same, with a records store one rule ahead of the copy, both of whose rules the next start gives. The stand-in ends only as the VM does, so it outlasts any wait; a start that gets a SIGTERM, as the copy is cloned or as the clone is held, ends 1 with its line alone.
 
          # UC-239 §1a, §1a1: Start the records service
          # BR-256 §2: However the service ends, nothing it started still holds its records store
@@ -81,7 +81,7 @@ own_processes is own_network with process ids of its own beside: whatever a run 
 
    The test "a start ended by kill -KILL as it holds a clone…", with its citations, becomes
    - Before: after kill -KILL no records store is there, the next two starts give the copy's rule, and the records store is then alone beside itself.
-   - After: the same for each signal, the start held once relate has cloned the copy whole, which the hold itself shows, as relate is asked to serve the clone only once relate clone has ended 0; and the one that gets a SIGTERM ends 1 with its line alone.
+   - After: the same for each signal, the start held once relate has cloned the copy whole; and the one that gets a SIGTERM ends 1 with its line alone.
 
          # UC-239 §1a, §1a1: Start the records service
          # BR-256 §2: However the service ends, nothing it started still holds its records store
@@ -96,6 +96,7 @@ own_processes is own_network with process ids of its own beside: whatever a run 
              store = Path.join(make_folder!("recs-test-store-parent"), "store")
              {relate, held} = relate_held_at!("'serve '*.copy-*")
              begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate}, folder)
+             await_clone!(store)
              stop_held!(begun, held, signal)
 
              ended = await_started(begun)
@@ -107,7 +108,7 @@ own_processes is own_network with process ids of its own beside: whatever a run 
            end
          end
 
-   The test "a start ended by kill -KILL at any moment of the replacement…", with its citations, becomes two, one to each signal, as the two in one took up to 76 seconds with the machine busy, and ExUnit ends a test after 60; each of the two has 240, as one took 111.8 seconds on a busy machine:
+   The test "a start ended by kill -KILL at any moment of the replacement…", with its citations, becomes two, one to each signal, as the two in one took up to 76 seconds with the machine busy, and ExUnit ends a test after 60:
    - Before: at 8 moments, 200 to 1600 ms after the command, 200 apart, after kill -KILL no relate serve holds the records store within 5 seconds, the next start gives the copy's added rule, and the records store is alone beside itself.
    - After: the same for each signal at 8 moments, 0 to 1500 ms after the start says that the service's own code is about to run, about 150 ms after the command; the start has ended within 5 seconds, and the next gives the rule the records store held too. As run, the replacement was over within 500 ms of that, so 3 of the 8 moments were in it before and 5 are now. Neither line nor status is asserted, as the start may have answered by then.
 
@@ -115,7 +116,6 @@ own_processes is own_network with process ids of its own beside: whatever a run 
            # BR-249 §1: Starting the records service loses no record change
            # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
            # docs/knowledge-base/a-sigterm-that-reaches-an-erlang-vm-as-it-boots-is-dropped-with-no-trace-until-kernel-has-added-its-handler-and-a-second-one-ends-the-vm.org: A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM
-           @tag timeout: 240_000
            test "a start ended by kill -#{signal} at any moment of the replacement leaves no relate serve, and the next start takes the copy and leaves the records store alone" do
              base = store_with!([Enum.at(@titles, 0)])
              {ahead, added} = ahead_of!(base)
