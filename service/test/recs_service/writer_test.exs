@@ -216,6 +216,8 @@ defmodule RecsService.WriterTest do
              )
   end
 
+  # ADR-180 §Decision: Store the graph of the records in a Relate database
+  # IO-167: A proposal as sent to the service
   test "an interest is linked to a stakeholder shared across records", %{writer: w, conn: c} do
     sections = fn text ->
       [
@@ -298,6 +300,7 @@ defmodule RecsService.WriterTest do
              )
   end
 
+  # BR-209 §1: A successor replaces only a standing record
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing to a successor supersedes what it supersedes, under the same stamp", %{
     writer: w,

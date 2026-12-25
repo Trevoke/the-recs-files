@@ -89,14 +89,17 @@ defmodule RecsService.ReviseTest do
     adr = draft("ADR", "?adr")
     {:ok, %{proposal: "TRF-2"}} = propose(w, [adr | use_case_leading_to([adr])])
 
+    # BR-223: No citation joins a missing record or section
     assert ["cited_section_exists"] ==
              broken_rules(
                revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"cites" => [%{"to" => "ADR-1", "sections" => ["s1"]}]})]})
              )
 
+    # BR-223: No citation joins a missing record or section
     assert ["referenced_record_exists"] ==
              broken_rules(revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"cites" => [%{"to" => "ADR-404"}]})]}))
 
+    # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
     assert ["identifier_form"] ==
              broken_rules(revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"kind" => "BR"})]}))
   end

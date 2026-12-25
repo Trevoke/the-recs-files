@@ -108,6 +108,8 @@ defmodule RecsService.ProposalsTest do
     seed_status(c, "ADR-20261015-aaaa", "Accepted", 2)
   end
 
+  # BR-202 §1: A proposal is accepted or abandoned once
+  # BR-152 §1: Only a proposed or an accepted record changes status
   # UC-194 §5: Agree to a proposal
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing accepts the proposal and every record it proposes, at one version", %{writer: w, conn: c} do
@@ -120,6 +122,7 @@ defmodule RecsService.ProposalsTest do
     end
   end
 
+  # BR-209 §1: A successor replaces only a standing record
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing supersedes what the proposal's records supersede", %{writer: w, conn: c} do
     standing_adr!(c)
@@ -129,6 +132,7 @@ defmodule RecsService.ProposalsTest do
     assert RecsService.Stamp.nine(at) == v
   end
 
+  # BR-210 §1: A proposal retires only a standing record
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing retires what the proposal retires, with the reason", %{writer: w, conn: c} do
     standing_adr!(c)
