@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: b382d87b2f47922479b46ad8a8949793f9274aae
 ---
 After each task both test suites pass, and recs-db run in this repository asks the service at the usual place, as it did. A test is removed, or made to assert less, only where it cites UI-122, which is withdrawn, from `BR-238: A test is removed or loosened only where a record it cites was withdrawn`.
 
