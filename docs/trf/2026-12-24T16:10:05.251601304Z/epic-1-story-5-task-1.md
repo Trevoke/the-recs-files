@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 7dae16691656a5509b684a8eef364f6a6f35909c
 ---
 Every command is run in bash, from service/ of the worktree, on the branch trf-2026-12-23-place-epic-2, once user story 4 is carried out, but where a step says otherwise. Never print the environment. P is a new folder of your scratchpad, by its absolute path, in ASCII letters, digits, hyphens and slashes alone, outside any copy of the repository. Nothing may reach port 4790 of the machine, where the system's own service is, so every run of tests and every start is in a network of its own: `own_network curl -s -m 2 http://127.0.0.1:4790/; echo $?` gives 7, as nothing answers there; see that first. HOME is a scratch one, so no start comes to the system's own records store; the tools are named by their folders, as asdf finds none with another HOME, so git commits are made in a shell of its own. Signal nothing but by the exact process id of what you started. The commands are
 
